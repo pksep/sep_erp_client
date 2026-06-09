@@ -249,51 +249,63 @@ const createDefaultExportColumns = (
     },
 
     {
+      label: 'Готовность к комплектации',
+      field: tablesEnumConfig.childrenCalculateNeedsTime,
+      position: 10
+    },
+
+    {
       label: 'Дата плановой готовности склада',
       field: tablesEnumConfig.warehouseReadinessDate,
-      position: 10
+      position: 11
     },
 
     {
       label: 'Заказано по ПЗ',
       field: tablesEnumConfig.deficitByCurrentProductionTask,
-      position: 11
+      position: 12
     },
 
     {
       label: 'Заказано по всем ПЗ',
       field: tablesEnumConfig.deficitByProductionTask,
-      position: 12
+      position: 13
     },
 
     {
       label: 'Заказано на производстве',
       field: tablesEnumConfig.ordered,
-      position: 13
+      position: 14
     },
 
     {
       label: 'Просрочка изготовления, ч',
       field: tablesEnumConfig.productionDelay,
-      position: 14
+      position: 15
+    },
+
+    {
+      label: 'Просрочка начала работ, ч',
+      field: tablesEnumConfig.startTimeDelay,
+      position: 16
     },
 
     {
       label: 'Операции (кол-во)',
       field: tablesEnumConfig.operationsLength,
-      position: 16
+      position: 17
     },
 
     {
       label: 'Операции',
       field: tablesEnumConfig.operationList,
-      position: 17
+      position: 18
     },
 
     {
       label: '1 шт',
       field: tablesEnumConfig.totalTimePerItem,
-      position: 18,
+      position: 19,
       rowspan: 3,
       disabled: true
     },
@@ -301,14 +313,14 @@ const createDefaultExportColumns = (
     {
       label: 'Все',
       field: tablesEnumConfig.totalTime,
-      position: 19,
+      position: 20,
       disabled: true
     },
 
     {
       label: 'Оставшиеся',
       field: tablesEnumConfig.totalRemainingTime,
-      position: 20,
+      position: 21,
       disabled: true
     }
   ];
@@ -330,7 +342,7 @@ const createDefaultExportColumns = (
     items.splice(13, 0, {
       label: 'Готово к комплектации',
       field: tablesEnumConfig.readyToComplect,
-      position: 15
+      position: 16
     });
   }
 
@@ -391,6 +403,10 @@ const state = reactive({
     },
     {
       sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.startTimeDelay,
       sortDesc: undefined
     }
   ] as ITableSortThItem<ProductionPlanSortField>[]
@@ -604,7 +620,8 @@ watch(
       [
         tablesEnumConfig.productionDelay,
         ProductionPlanSortField.productionDelay
-      ]
+      ],
+      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
     ];
 
     // Если активная сортировка не изменилась, повторный запрос не нужен.
@@ -681,11 +698,13 @@ const getOnlineBoardItems = computed(() => {
           ...prod,
           calculateNeedsTime: item.calculateNeedsTime,
           calculatedCreateTime: item.calculatedCreateTime,
+          childrenCalculateNeedsTime: item.childrenCalculateNeedsTime,
           workingType: item.working_type,
           isHasMaterial: item.isHasMaterial,
           isHasIncorrectDate: item.isHasIncorrectDate,
           productionTaskId: item.id,
-          productionDelay: item.productionDelay
+          productionDelay: item.productionDelay,
+          startTimeDelay: item.startTimeDelay
         });
       });
   });
