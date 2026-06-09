@@ -250,6 +250,7 @@ import {
   ModelActions,
   RevisionEntityTypes
 } from '@pksep/zod-shared';
+import { showMessage } from '@/utils';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -479,6 +480,10 @@ const handleClickOnName = (action: ModelActions): void => {
       break;
 
     case ActionEntityTypes.mark:
+      if (action.mark && action.mark.ban) {
+        showMessage('', 'Данная отметка перенесена в архив', 'w');
+        break;
+      }
       state.isShowMarkModal = true;
       state.entityId = action.mark_id;
       break;
