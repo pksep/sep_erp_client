@@ -400,12 +400,19 @@ const productionTaskStore = useProductionTaskStore();
 const tableStore = useTablesStore();
 const { configTables } = storeToRefs(tableStore);
 
-const visibleColumns = computed<tablesEnumConfig[]>(
-  () =>
+const visibleColumns = computed<tablesEnumConfig[]>(() => {
+  if (props.sortArr?.length) {
+    // Родитель уже передает видимые колонки в порядке TableSettings.
+    return props.sortArr;
+  }
+
+  // Fallback оставляем для сценариев, где таблицу используют без sort-arr.
+  return (
     configTables.value?.metalworking_deficit_by_assemble
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || metalDeficitByAssembleTableConfig
-);
+  );
+});
 
 const timeColumns = new Set<tablesEnumConfig>([
   tablesEnumConfig.totalTimePerItem,
@@ -792,6 +799,46 @@ const renderPlanDateCell = (data: OperationTableRenderData): VNodeChild =>
   );
 
 /**
+ * Рендерит дату готовности к комплектации.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки готовности к комплектации.
+ */
+const renderChildrenCalculateNeedsTimeCell = (
+  data: OperationTableRenderData
+): VNodeChild =>
+  renderSimpleCell(
+    'center',
+    'OperationTable-tdChildrenCalculateNeedsTime',
+    getLocalDateAndTime(
+      (data.item as Record<string, any>).childrenCalculateNeedsTime,
+      true
+    ) || '-'
+  );
+
+/**
+ * Рендерит просрочку начала работ.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки просрочки начала работ.
+ */
+const renderStartTimeDelayCell = (
+  data: OperationTableRenderData
+): VNodeChild => {
+  const startTimeDelay = (data.item as Record<string, any>).startTimeDelay;
+  const isNumberDelay = typeof startTimeDelay === 'number';
+
+  // Цвет применяем только для фактически полученного числового значения.
+  return renderSimpleCell(
+    [
+      'center',
+      isNumberDelay && startTimeDelay < 0 ? 'color_red' : '',
+      isNumberDelay && startTimeDelay >= 0 ? 'color_green' : ''
+    ],
+    'OperationTable-tdStartTimeDelay',
+    isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-'
+  );
+};
+
+/**
  * Рендерит количество операций и открывает маршрут при клике.
  */
 const renderOperationsLengthCell = (
@@ -1041,6 +1088,24 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
         });
         break;
 
+      case tablesEnumConfig.startTimeDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderProductionMoSortHeader(
+              data,
+              'Просрочка начала работ, ч',
+              'OperationTable-thStartTimeDelay',
+              'OperationTableProductionMO-thStartTimeDelay',
+              ProductionPlanSortField.startTimeDelay
+            ),
+          width: 150,
+          dataTestId: 'OperationTable-thStartTimeDelay',
+          dataTourId: 'OperationTableProductionMO-thStartTimeDelay',
+          render: renderStartTimeDelayCell
+        });
+        break;
+
       case tablesEnumConfig.productionDelay:
         items.push({
           key: item,
@@ -1064,6 +1129,23 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'OperationTable-tdProductionDelay',
               getTimeHoursFromMinutes(data.item.productionDelay)
             )
+        });
+        break;
+
+      case tablesEnumConfig.childrenCalculateNeedsTime:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              'Готовность к комплектации',
+              'OperationTable-thChildrenCalculateNeedsTime',
+              'OperationTableProductionMO-thChildrenCalculateNeedsTime'
+            ),
+          width: 150,
+          dataTestId: 'OperationTable-thChildrenCalculateNeedsTime',
+          dataTourId: 'OperationTableProductionMO-thChildrenCalculateNeedsTime',
+          render: renderChildrenCalculateNeedsTimeCell
         });
         break;
 
@@ -1542,6 +1624,11 @@ const state = reactive({
       sortDesc: undefined,
       number: 0
     },
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortField: ProductionPlanSortField.startTimeDelay,
+      sortDesc: undefined,
+      number: 0
+    },
     [ProductionPlanSortField.orderedByProduction]: {
       sortField: ProductionPlanSortField.orderedByProduction,
       sortDesc: undefined,
@@ -1577,7 +1664,8 @@ watch(
       [
         tablesEnumConfig.productionDelay,
         ProductionPlanSortField.productionDelay
-      ]
+      ],
+      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
     ];
 
     for (const [column, sortType] of checkedColumns) {

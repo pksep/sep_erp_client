@@ -17,6 +17,10 @@ type ModifiedAssemble = ModelAssemble & {
   quantityToComplect?: number;
 };
 
+/**
+ * Возвращает настройки заголовков и преобразователь строк для складской таблицы сборки.
+ * @returns Настройки складской таблицы сборки.
+ */
 export const useAssembleScladTable = (): {
   assemblyTableHeaderItems: TableHeaderItems;
   assemblyTableBodyItem: (item: ModifiedAssemble) => AssembleTableBodyItem;
@@ -33,6 +37,8 @@ export const useAssembleScladTable = (): {
     { label: 'calculateNeedsTime' },
     { label: 'warehouseReadyDate' },
     { label: 'calculatedCreateTime' },
+    { label: 'complectataionReadiness' },
+    { label: 'startTimeDelay' },
     { label: 'productionDelay' },
     {
       label: 'orderDemand',
@@ -44,9 +50,19 @@ export const useAssembleScladTable = (): {
     { label: 'completionPercent' }
   ];
 
+  /**
+   * Преобразует серверную модель сборки в строку складской таблицы.
+   * @param item - Серверная модель сборки.
+   * @returns Строка складской таблицы сборки.
+   */
   const assemblyTableBodyItem = (item: ModifiedAssemble) => {
+    // Сервер присылает дополнительные поля, которых нет в опубликованном типе.
+    const serverItem = item as Record<string, any>;
+
+    // Заказанное количество нужно для расчета производственного времени.
     const ordered = moreMinusNum(item?.kolvo_shipments - item?.kolvo_create);
 
+    // Суммируем время операций по текущей потребности.
     const totalTime = calculateTotalProductionTime(
       item?.cbed?.techProcesses?.operations,
       ordered
@@ -69,6 +85,8 @@ export const useAssembleScladTable = (): {
         .start_time,
       calculateNeedsTime: item?.calculateNeedsTime,
       productionDelay: item?.productionDelay,
+      complectataionReadiness: serverItem.childrenCalculateNeedsTime,
+      startTimeDelay: serverItem.startTimeDelay,
       prevStartTime: item.calculatedCreateTime,
       firstPlanReadyDate: item.firstPlanReadyDate,
       shipmentId: item?.shipment_id,

@@ -233,45 +233,57 @@ const createDefaultExportColumns = (
     },
 
     {
+      label: 'Готовность к комплектации',
+      field: tablesEnumConfig.childrenCalculateNeedsTime,
+      position: 8
+    },
+
+    {
       label: 'Дата плановой готовности склада',
       field: tablesEnumConfig.warehouseReadinessDate,
-      position: 8
+      position: 9
     },
 
     {
       label: 'Заказано по ПЗ',
       field: tablesEnumConfig.deficitByProductionTask,
-      position: 9
+      position: 10
     },
 
     {
       label: 'Заказано на производстве',
       field: tablesEnumConfig.ordered,
-      position: 10
+      position: 11
     },
 
     {
       label: 'Просрочка изготовления, ч',
       field: tablesEnumConfig.productionDelay,
-      position: 11
+      position: 12
+    },
+
+    {
+      label: 'Просрочка начала работ, ч',
+      field: tablesEnumConfig.startTimeDelay,
+      position: 13
     },
 
     {
       label: 'Операции (кол-во)',
       field: tablesEnumConfig.operationsLength,
-      position: 13
+      position: 14
     },
 
     {
       label: 'Операции',
       field: tablesEnumConfig.operationList,
-      position: 14
+      position: 15
     },
 
     {
       label: '1 шт',
       field: tablesEnumConfig.totalTimePerItem,
-      position: 15,
+      position: 16,
       rowspan: 3,
       disabled: true
     },
@@ -279,14 +291,14 @@ const createDefaultExportColumns = (
     {
       label: 'Все',
       field: tablesEnumConfig.totalTime,
-      position: 16,
+      position: 17,
       disabled: true
     },
 
     {
       label: 'Оставшиеся',
       field: tablesEnumConfig.totalRemainingTime,
-      position: 17,
+      position: 18,
       disabled: true
     }
   ];
@@ -308,7 +320,7 @@ const createDefaultExportColumns = (
     items.splice(11, 0, {
       label: 'Готово к комплектации',
       field: tablesEnumConfig.readyToComplect,
-      position: 12
+      position: 14
     });
   }
 
@@ -385,6 +397,10 @@ const state = reactive<{
     },
     {
       sortField: ProductionPlanSortField.warehouseReadinessDate,
+      sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.startTimeDelay,
       sortDesc: undefined
     }
   ]
@@ -585,7 +601,8 @@ watch(
       [
         tablesEnumConfig.warehouseReadinessDate,
         ProductionPlanSortField.warehouseReadinessDate
-      ]
+      ],
+      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
     ];
 
     // Если активная сортировка не изменилась, повторный запрос не нужен.

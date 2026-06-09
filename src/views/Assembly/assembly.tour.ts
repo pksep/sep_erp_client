@@ -65,7 +65,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Готовность к комплектации',
       description:
-        'Быстрый фильтр для отображения только тех позиций, которые полностью готовы к передаче на комплектацию.'
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     }
   },
   {
@@ -141,8 +141,7 @@ export const assemblyTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-ordered"]' },
     content: {
       title: 'Заказано на производстве',
-      description:
-        '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
+      description: 'Кол-во: заказано на производстве.'
     }
   },
   {
@@ -174,6 +173,35 @@ export const assemblyTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
+    },
+    content: {
+      title: 'Готовность к комплектации',
+      description:
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ',
+      description: 'Начало работ - готовность к комплектации.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-productionDelay"]'
+    },
+
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-operations"]' },
     content: {
       title: 'Операции',
@@ -196,8 +224,9 @@ export const assemblyTour: TourStep[] = [
       element: '[data-tour-id="AssemblyTable-HeadRow-readinessToComplectation"]'
     },
     content: {
-      title: 'К комплектации',
-      description: 'Количество сущностей, готовых к передаче на комплектацию.'
+      title: 'Готовность к комплектации',
+      description:
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     }
   },
   {

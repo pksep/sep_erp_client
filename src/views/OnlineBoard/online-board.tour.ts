@@ -35,9 +35,9 @@ export const onlineBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Readiness"]' },
     content: {
-      title: 'Фильтр по готовность к комплектации',
+      title: 'Готовность к комплектации',
       description:
-        'Статус, который проверяет, достаточно ли на складе всех необходимых дочерних компонентов для комплектации родительской единицы.'
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -155,6 +155,32 @@ export const onlineBoardTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="OperationTable-thChildrenCalculateNeedsTime"]'
+    },
+    content: {
+      title: 'Готовность к комплектации',
+      description:
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationTable-thStartTimeDelay"]' },
+    content: {
+      title: 'Просрочка начала работ',
+      description: 'Начало работ - готовность к комплектации.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationTable-thProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="OperationTable-thWarehouseReadinessDate"]'
     },
     content: {
@@ -185,8 +211,9 @@ export const onlineBoardTour: TourStep[] = [
       element: '[data-tour-id="OperationTable-thRendessToComplectation"]'
     },
     content: {
-      title: 'Готово к комплектации',
-      description: 'Количество по текущей сущности, готовое к комплектации.'
+      title: 'Готовность к комплектации',
+      description:
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -250,6 +277,12 @@ export const onlineBoardColumnTourSelectors: Partial<
     '[data-tour-id="OperationTable-thNeedTime"]',
   [tablesEnumConfig.calculateNeedsTime]:
     '[data-tour-id="OperationTable-thEstimateDate"]',
+  [tablesEnumConfig.childrenCalculateNeedsTime]:
+    '[data-tour-id="OperationTable-thChildrenCalculateNeedsTime"]',
+  [tablesEnumConfig.startTimeDelay]:
+    '[data-tour-id="OperationTable-thStartTimeDelay"]',
+  [tablesEnumConfig.productionDelay]:
+    '[data-tour-id="OperationTable-thProductionDelay"]',
   [tablesEnumConfig.warehouseReadinessDate]:
     '[data-tour-id="OperationTable-thWarehouseReadinessDate"]',
   [tablesEnumConfig.deficitByProductionTask]:

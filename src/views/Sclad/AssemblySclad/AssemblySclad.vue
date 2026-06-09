@@ -174,7 +174,7 @@
                 class="assembly__table-orderedByPz"
                 style="width: 100px"
                 :class="{
-                  'no-print': !state.checkColumns.has('orderByPz')
+                  'no-print': !state.checkColumns.has('orderedByPz')
                 }"
               />
 
@@ -211,6 +211,24 @@
                 style="width: 120px"
                 :class="{
                   'no-print': !state.checkColumns.has('calculatedCreateTime')
+                }"
+              />
+
+              <!-- Готовность к комплектации -->
+              <col
+                class="assembly__table-calculatedCreateTime"
+                style="width: 120px"
+                :class="{
+                  'no-print': !state.checkColumns.has('complectataionReadiness')
+                }"
+              />
+
+              <!-- Просрочка начала работ,ч -->
+              <col
+                class="assembly__table-calculatedCreateTime"
+                style="width: 150px"
+                :class="{
+                  'no-print': !state.checkColumns.has('startTimeDelay')
                 }"
               />
 
@@ -525,6 +543,51 @@
                   "
                 >
                   Требуемое время готовности
+                </TableThSort>
+
+                <YTableTh
+                  id="assembly-table-complectataionReadiness"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"
+                  :class="[
+                    'assembly__table-complectataionReadiness',
+                    {
+                      'assembly__table-checked': state.checkColumns.has(
+                        'complectataionReadiness'
+                      ),
+                      'no-print': !state.checkColumns.has(
+                        'complectataionReadiness'
+                      )
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-complectataionReadiness`"
+                >
+                  Готовность к комплектации
+                </YTableTh>
+
+                <TableThSort
+                  id="assembly-table-startTimeDelay"
+                  v-model="
+                    state.sortedThColumns[
+                      ProductionPlanSortField.startTimeDelay
+                    ].sortDesc
+                  "
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-startTimeDelay"
+                  :class="[
+                    'assembly__table-startTimeDelay',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('startTimeDelay'),
+                      'no-print': !state.checkColumns.has('startTimeDelay')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-startTimeDelay`"
+                  @unmount-change="
+                    handleChangeSortTh(ProductionPlanSortField.startTimeDelay)
+                  "
+                >
+                  Просрочка начала работ,ч
                 </TableThSort>
 
                 <TableThSort
@@ -848,7 +911,7 @@
                     id="th7"
                     class="center"
                     :class="{
-                      'no-print': !state.checkColumns.has('orderByPz')
+                      'no-print': !state.checkColumns.has('orderedByPz')
                     }"
                     :data-testid="`${'AssemblySclad'}-TableBody-TdOrderedByPz`"
                   >
@@ -907,6 +970,37 @@
                     {{
                       getLocalDateAndTime(assemble.calculatedCreateTime, true)
                     }}
+                  </YTableTd>
+
+                  <!-- Готовность к комплектации -->
+                  <YTableTd
+                    class="center"
+                    data-testid="OperationTable-tdComplectataionReadiness"
+                    :class="{
+                      'no-print': !state.checkColumns.has(
+                        'complectataionReadiness'
+                      )
+                    }"
+                  >
+                    {{
+                      getLocalDateAndTime(
+                        assemble.complectataionReadiness,
+                        true
+                      )
+                    }}
+                  </YTableTd>
+
+                  <!-- Просрочка начала работ,ч -->
+                  <YTableTd
+                    class="center"
+                    data-testid="OperationTable-tdStartTimeDelay"
+                    :class="{
+                      'no-print': !state.checkColumns.has('startTimeDelay'),
+                      color_red: assemble.startTimeDelay < 0,
+                      color_green: assemble.startTimeDelay >= 0
+                    }"
+                  >
+                    {{ getTimeHoursFromMinutes(assemble.startTimeDelay) }}
                   </YTableTd>
 
                   <!-- Просрочка изготовления, ч  -->
@@ -1210,7 +1304,7 @@ import {
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleScladTable } from '@/views/Assembly/extenstions/use-assembly-sclad-table';
 import { useTour } from '@/extensions/use-tour';
-import { assemblyTour } from '@/views/Assembly/assembly.tour';
+import { assemblyScladTour } from '@/views/Sclad/AssemblySclad/assembly-sclad.tour';
 
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
@@ -1323,7 +1417,7 @@ const { setQueries } = useFilters();
 const { assemblyTableBodyItem, assemblyTableHeaderItems } =
   useAssembleScladTable();
 
-const { startThisTour } = useTour('Assembly-Tour', assemblyTour);
+const { startThisTour } = useTour('Assembly-Tour', assemblyScladTour);
 const { fetchGetUserById } = useUsers();
 
 const props = withDefaults(
@@ -1459,7 +1553,7 @@ const state = reactive({
     [ProductionPlanSortField.warehouseReadinessDate]: {
       sortDesc: false,
       sortField: ProductionPlanSortField.warehouseReadinessDate,
-      number: 1
+      number: 0
     },
     [ProductionPlanSortField.productionDelay]: {
       sortDesc: undefined,
@@ -1469,6 +1563,11 @@ const state = reactive({
     [ProductionPlanSortField.calculateNeedsTime]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.calculateNeedsTime,
+      number: 0
+    },
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.startTimeDelay,
       number: 0
     }
   } as Record<
@@ -1484,7 +1583,7 @@ const tableHeadersFiled = computed(() => {
   }));
 });
 
-const countColumn = computed(() => 19);
+const countColumn = computed(() => 21);
 
 const unmountUser = (user: TCroppedUser): void => {
   state.userInitials = [

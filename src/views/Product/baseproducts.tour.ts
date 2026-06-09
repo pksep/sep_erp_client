@@ -35,7 +35,7 @@ export const baseProductsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Filter-Discontinued"]' },
     content: {
       title: 'Снято с производства',
-      description: 'Фильтр позиций, снятых с производства.'
+      description: 'Фильтр по элементам, которые были сняты с производства.'
     }
   },
   // --- ТАБЛИЦА ИЗДЕЛИЙ ---

@@ -74,7 +74,6 @@ export interface ITableComplectItem extends IComment {
   readinessToComplectDate: string;
   startTimeDelay: number;
   productionDelay: number;
-  complectationDelay: number;
   dataShipment: string;
   operations: number;
   operationsArr: ModelOperation[];
@@ -120,7 +119,8 @@ export interface ITableComplectEmit
     ITableSortEmit<
       Exclude<
         ProductionPlanSortField,
-        ProductionPlanSortField.warehouseReadinessDate
+        | ProductionPlanSortField.warehouseReadinessDate
+        | ProductionPlanSortField.productionDelay
       >
     > {}
 

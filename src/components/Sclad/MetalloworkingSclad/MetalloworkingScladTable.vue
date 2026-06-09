@@ -100,6 +100,15 @@
         :data-testid="`${props.dataTestid}-Table-ColumnRequiredDate`"
       />
 
+      <!-- Готовность к комплектации -->
+      <col
+        style="width: 150px"
+        :class="{
+          'no-print': !props.selectedColumns.has('complectataionReadiness')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnComplectataionReadiness`"
+      />
+
       <!-- Просрочка изготовления, ч  -->
       <col
         style="width: 150px"
@@ -293,6 +302,7 @@
             'no-print': !props.selectedColumns.has('warehouseReadinessDate')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
+          data-tour-id="MetalloworkingSclad-HeadRow-WarehouseReadinessDate"
           @unmount-change="
             handleChangeSortTh(ProductionPlanSortField.warehouseReadinessDate)
           "
@@ -318,6 +328,18 @@
         >
           Требуемое время готовности
         </TableThSort>
+
+        <YTableTh
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_complectataion-readiness"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.has('complectataionReadiness'),
+            'no-print': !props.selectedColumns.has('complectataionReadiness')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-ComplectataionReadiness`"
+        >
+          Готовность к комплектации
+        </YTableTh>
 
         <TableThSort
           v-model="
@@ -432,7 +454,7 @@
           class="metalloworking-sclad-table__row"
         >
           <YTableTd
-            v-for="i in 17"
+            v-for="i in 18"
             :key="i"
             class="metalloworking-sclad-table__td"
           >
@@ -627,6 +649,19 @@
             {{ item.requiredDate }}
           </YTableTd>
 
+          <!-- Готовность к комплектации -->
+          <YTableTd
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('complectataionReadiness'),
+              'no-print': !props.selectedColumns.has('complectataionReadiness')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-ComplectataionReadiness`"
+          >
+            {{ getLocalDateAndTime(item.complectataionReadiness, true) || '-' }}
+          </YTableTd>
+
           <!-- Просрочка изготовления, ч  -->
           <YTableTd
             class="metalloworking-sclad-table__td center"
@@ -729,7 +764,7 @@
 
       <YTableRow v-if="isPaginating" class="metalloworking-sclad-table__row">
         <YTableTd
-          v-for="i in 15"
+          v-for="i in 16"
           :key="i"
           class="metalloworking-sclad-table__td"
         >
@@ -791,7 +826,8 @@ import {
   IMetalloworkingScladExtensionTableItem,
   IMetalloworkingScladTableEmit,
   IMetalloworkingScladTableProps,
-  IMetalloworkinScladTableItemWithActions
+  IMetalloworkinScladTableItemWithActions,
+  TMetalloworkingScladSortField
 } from '@/components/Sclad/MetalloworkingSclad/interface';
 import TableImage from '@/UI/TableImage.vue';
 import usePopover from '@/extensions/popover/use-popover';
@@ -881,8 +917,8 @@ const state = reactive<{
   } | null;
   selectedMetalloworkingId: number | null;
   sortThColumns: Record<
-    ProductionPlanSortField,
-    ITableSortThItemWithNumber<ProductionPlanSortField>
+    TMetalloworkingScladSortField,
+    ITableSortThItemWithNumber<TMetalloworkingScladSortField>
   >;
 }>({
   items: [],
@@ -937,7 +973,7 @@ const unmountScroll = (event: Event): void => {
  * @returns Активные колонки сортировки.
  */
 const getActiveSortColumns =
-  (): ITableSortThItemWithNumber<ProductionPlanSortField>[] => {
+  (): ITableSortThItemWithNumber<TMetalloworkingScladSortField>[] => {
     // Приоритет нужен только активным сортировкам.
     return Object.values(state.sortThColumns).filter(item =>
       isSortDescActive(item.sortDesc)
@@ -1002,7 +1038,7 @@ const getSortItemsForEmit = (): ITableSortThItem<ProductionPlanSortField>[] => {
  * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
  * @param sortType - Поле сортировки.
  */
-const handleChangeSortTh = (sortType: ProductionPlanSortField): void => {
+const handleChangeSortTh = (sortType: TMetalloworkingScladSortField): void => {
   const sortColumn = state.sortThColumns[sortType];
 
   if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
