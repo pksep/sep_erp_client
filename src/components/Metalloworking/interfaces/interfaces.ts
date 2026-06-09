@@ -100,7 +100,6 @@ export interface IMetalloworkingTableOperationItem {
   remaining: number;
   currentPlanReadyDate?: string | Date | null;
   startTimeDelay?: number | null;
-  complectationDelay?: number | null;
   standartTime: string;
   dataExecution: string;
   executer: string;

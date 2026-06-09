@@ -186,6 +186,15 @@ export const issueShipmentTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-ExpirationMake"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="IssueShipment-Table-TimeMetalloworking"]'
     },
     content: {

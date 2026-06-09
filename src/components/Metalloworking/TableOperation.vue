@@ -179,15 +179,6 @@
         :data-testid="`${props.dataTestid}-Table-ColumnStartTimeDelay`"
       />
 
-      <!-- Просрочка комплектации,ч -->
-      <col
-        style="width: 150px"
-        :class="{
-          'no-print': !selectedColumns.has('complectationDelay')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnComplectationDelay`"
-      />
-
       <!-- Норма времени -->
       <col
         style="width: 100px"
@@ -498,18 +489,6 @@
         >
           Просрочка начала работ,ч
         </TableThSort>
-
-        <YTableTh
-          class="table-operation-new__th table-operation-new__th_complectation-delay"
-          :class="{
-            'table-operation-new__th_selected':
-              selectedColumns.has('complectationDelay'),
-            'no-print': !selectedColumns.has('complectationDelay')
-          }"
-          :data-testid="`${props.dataTestid}-ThComplectationDelay-Element-Modifier`"
-        >
-          Просрочка комплектации,ч
-        </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_standart-time"
@@ -949,27 +928,6 @@
             {{
               typeof item.startTimeDelay === 'number'
                 ? getTimeHoursFromMinutes(item.startTimeDelay)
-                : '-'
-            }}
-          </YTableTd>
-
-          <!-- Просрочка комплектации,ч -->
-          <YTableTd
-            class="table-operation-new__td center"
-            :class="{
-              'no-print': !selectedColumns.has('complectationDelay'),
-              color_red:
-                typeof item.complectationDelay === 'number' &&
-                item.complectationDelay < 0,
-              color_green:
-                typeof item.complectationDelay === 'number' &&
-                item.complectationDelay >= 0
-            }"
-            :data-testid="`${props.dataTestid}-TdComplectationDelay-${item.id}`"
-          >
-            {{
-              typeof item.complectationDelay === 'number'
-                ? getTimeHoursFromMinutes(item.complectationDelay)
                 : '-'
             }}
           </YTableTd>
@@ -1617,8 +1575,7 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__th_current-plan-ready-date,
-.table-operation-new__th_start-time-delay,
-.table-operation-new__th_complectation-delay {
+.table-operation-new__th_start-time-delay {
   width: 150px;
 }
 

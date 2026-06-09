@@ -1304,7 +1304,7 @@ import {
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleScladTable } from '@/views/Assembly/extenstions/use-assembly-sclad-table';
 import { useTour } from '@/extensions/use-tour';
-import { assemblyTour } from '@/views/Assembly/assembly.tour';
+import { assemblyScladTour } from '@/views/Sclad/AssemblySclad/assembly-sclad.tour';
 
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
@@ -1417,7 +1417,7 @@ const { setQueries } = useFilters();
 const { assemblyTableBodyItem, assemblyTableHeaderItems } =
   useAssembleScladTable();
 
-const { startThisTour } = useTour('Assembly-Tour', assemblyTour);
+const { startThisTour } = useTour('Assembly-Tour', assemblyScladTour);
 const { fetchGetUserById } = useUsers();
 
 const props = withDefaults(

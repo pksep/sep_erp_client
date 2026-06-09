@@ -148,14 +148,6 @@
         </TableThSort>
 
         <YTableTh
-          class="table-complect__th table-complect__th_production-delay"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-ComplectationDelay`"
-        >
-          Просрочка комплектации,ч
-        </YTableTh>
-
-        <YTableTh
           class="table-complect__th table-complect__th_operation"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Operation`"
@@ -538,19 +530,6 @@
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
                 {{ getTimeHoursFromMinutes(item.startTimeDelay) }}
-              </YTableTd>
-
-              <!-- Просрочка комплектации,ч -->
-              <YTableTd
-                class="table-complect__td center"
-                :class="{
-                  color_red: item.complectationDelay < 0,
-                  color_green: item.complectationDelay >= 0
-                }"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-ComplectationDelay`"
-                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-              >
-                {{ getTimeHoursFromMinutes(item.complectationDelay) }}
               </YTableTd>
 
               <!-- Операции -->
@@ -952,7 +931,7 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)
 );
 
-const countCol = computed(() => (props.type === IzdType.cbed ? 26 : 25));
+const countCol = computed(() => (props.type === IzdType.cbed ? 25 : 24));
 
 const mainCountCol = computed(() => countCol.value - 4);
 
@@ -1140,7 +1119,8 @@ const getItemsWithAction = (
 
 type TableComplectSortField = Exclude<
   ProductionPlanSortField,
-  ProductionPlanSortField.warehouseReadinessDate
+  | ProductionPlanSortField.warehouseReadinessDate
+  | ProductionPlanSortField.productionDelay
 >;
 
 /**
@@ -1351,8 +1331,7 @@ th.table-complect__th {
 }
 
 .table-complect__th_readiness-to-complectation,
-.table-complect__th_start-time-delay,
-.table-complect__th_production-delay {
+.table-complect__th_start-time-delay {
   width: 150px;
 }
 

@@ -25,6 +25,13 @@ export const deficitizdTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="DeficitIzd-Filters-Discontinued"]' },
+    content: {
+      title: 'Снято с производства',
+      description: 'Фильтр по элементам, которые были сняты с производства.'
+    }
+  },
+  {
     attachTo: {
       element: '[data-tour-id="DeficitIzd-Search"]'
     },
