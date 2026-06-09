@@ -174,8 +174,28 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
+    },
+    content: {
+      title: 'Готовность к комплектации',
+      description:
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ',
+      description: 'Начало работ - готовность к комплектации.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-productionDelay"]'
     },
+
     content: {
       title: 'Просрочка изготовления, ч',
       description: 'Требуемая дата готовности – Расчётная дата изготовления.'

@@ -179,6 +179,29 @@
                 Дата фактической отгрузки
               </YTableTh>
 
+              <YTableTh
+                class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-ComplectataionReadiness"
+                width="150"
+                :data-testid="`${props.dataTestid}-Thead-ComplectataionReadiness`"
+              >
+                Готовность к комплектации
+              </YTableTh>
+
+              <TableThSort
+                v-model="
+                  state.sortedThColumns[ProductionPlanSortField.startTimeDelay]
+                    .sortDesc
+                "
+                class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-StartTimeDelay"
+                width="150"
+                :data-testid="`${props.dataTestid}-Thead-StartTimeDelay`"
+                @unmount-change="handleChangeSortTh"
+              >
+                Просрочка начала работ, ч
+              </TableThSort>
+
               <TableThSort
                 v-model="
                   state.sortedThColumns[ProductionPlanSortField.productionDelay]
@@ -246,7 +269,7 @@
           <template #body>
             <template v-if="state.loader">
               <YTableRow v-for="l in 25" :key="l" class="shipments-table__row">
-                <YTableTd v-for="i in 22" :key="i" class="shipments-table__td">
+                <YTableTd v-for="i in 24" :key="i" class="shipments-table__td">
                   <YSkeleton class="shipments-table__skeleton" />
                 </YTableTd>
               </YTableRow>
@@ -512,6 +535,33 @@
                   }}
                 </YTableTd>
 
+                <!-- Готовность к комплектации -->
+                <YTableTd
+                  class="table-yui-kit__td center"
+                  :data-testid="`${props.dataTestid}-Tbody-ComplectataionReadiness${shipments.id}`"
+                  @click.stop
+                >
+                  {{
+                    getLocalDateAndTime(
+                      shipments.childrenCalculateNeedsTime,
+                      true
+                    )
+                  }}
+                </YTableTd>
+
+                <!-- Просрочка начала работ, ч -->
+                <YTableTd
+                  class="table-yui-kit__td center"
+                  :class="{
+                    color_red: shipments.startTimeDelay < 0,
+                    color_green: shipments.startTimeDelay >= 0
+                  }"
+                  :data-testid="`${props.dataTestid}-Tbody-StartTimeDelay${shipments.id}`"
+                  @click.stop
+                >
+                  {{ getTimeHoursFromMinutes(shipments.startTimeDelay) }}
+                </YTableTd>
+
                 <!-- Просрочка изготовления, ч   -->
                 <YTableTd
                   class="table-yui-kit__td center"
@@ -578,7 +628,7 @@
             </template>
 
             <YTableRow v-if="state.isPaginating" class="shipments-table__row">
-              <YTableTd v-for="i in 22" :key="i" class="shipments-table__td">
+              <YTableTd v-for="i in 24" :key="i" class="shipments-table__td">
                 <YSkeleton class="shipments-table__skeleton" />
               </YTableTd>
             </YTableRow>
@@ -590,7 +640,7 @@
             >
               <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_result"
-                :colspan="19"
+                :colspan="21"
                 :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
               >
                 Итого:
@@ -849,6 +899,11 @@ const state = reactive({
     [ProductionPlanSortField.productionDelay]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.productionDelay
+    },
+
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.startTimeDelay
     }
   } as Record<
     TCalculatedNeedTimeWarehouseReadinessDelaySortField,

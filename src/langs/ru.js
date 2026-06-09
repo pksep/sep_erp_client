@@ -311,6 +311,7 @@ export default {
     waste: 'Отходы (стружка), кг',
     readness: 'Готовность в %',
     calculatedCreateTime: 'Расчётная дата изготовления',
+    complectataionReadiness: 'Готовность к комплектации',
     warehouseReadinessDate: 'Дата плановой готовности склада',
     requiredDate: 'Требуемое время готовности',
     calculateNeedsTime: 'Требуемое время готовности'
