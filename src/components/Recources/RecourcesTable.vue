@@ -120,9 +120,7 @@ const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
 
 const unmountSearch = (value: string): void => emit('unmount-search', value);
 
-const getMatchedAliases = (
-  item: T
-): Array<{ id: number; alias: string }> =>
+const getMatchedAliases = (item: T): Array<{ id: number; alias: string }> =>
   Array.isArray((item as any)?.matched_aliases)
     ? (item as any).matched_aliases
     : [];
