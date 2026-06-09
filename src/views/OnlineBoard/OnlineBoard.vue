@@ -339,6 +339,37 @@ const cloneDefaultExportColumns = (
   return createDefaultExportColumns(workingType).map(column => ({ ...column }));
 };
 
+/**
+ * Создает дефолтную сортировку онлайн-доски.
+ * @returns Список полей сортировки с активной дефолтной сортировкой.
+ */
+const createDefaultSortThColumns =
+  (): ITableSortThItem<ProductionPlanSortField>[] => {
+    // Расчетная дата изготовления является дефолтной активной сортировкой.
+    return [
+      {
+        sortField: ProductionPlanSortField.calculateNeedsTime,
+        sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.calculatedCreateTime,
+        sortDesc: false
+      },
+      {
+        sortField: ProductionPlanSortField.orderedByProduction,
+        sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.warehouseReadinessDate,
+        sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.startTimeDelay,
+        sortDesc: undefined
+      }
+    ];
+  };
+
 const state = reactive<{
   page: number;
   searchString: string;
@@ -358,7 +389,7 @@ const state = reactive<{
   selectedColumns: Set<tablesEnumConfig>;
   exportColumns: ITableSettingsItems<tablesEnumConfig>[];
   itemsTotalCount: number;
-  sortThColumns: ITableSortThItem[];
+  sortThColumns: ITableSortThItem<ProductionPlanSortField>[];
 }>({
   page: 0,
   searchString: props.q || '',
@@ -382,29 +413,16 @@ const state = reactive<{
   exportColumns: cloneDefaultExportColumns(
     props.orderType || StockOrderType.metall
   ),
-  sortThColumns: [
-    {
-      sortField: ProductionPlanSortField.calculateNeedsTime,
-      sortDesc: undefined
-    },
-    {
-      sortField: ProductionPlanSortField.calculatedCreateTime,
-      sortDesc: false
-    },
-    {
-      sortField: ProductionPlanSortField.orderedByProduction,
-      sortDesc: undefined
-    },
-    {
-      sortField: ProductionPlanSortField.warehouseReadinessDate,
-      sortDesc: undefined
-    },
-    {
-      sortField: ProductionPlanSortField.startTimeDelay,
-      sortDesc: undefined
-    }
-  ]
+  sortThColumns: createDefaultSortThColumns()
 });
+
+/**
+ * Сбрасывает сортировку онлайн-доски до дефолтного состояния.
+ */
+const resetSortThColumnsToDefault = (): void => {
+  // Новый массив нужен, чтобы не переиспользовать мутированное состояние таблицы.
+  state.sortThColumns = createDefaultSortThColumns();
+};
 
 /**
  * Держит query параметры страницы синхронизированными с активным состоянием.
@@ -550,6 +568,34 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
 });
 
 /**
+ * Возвращает связи колонок таблицы и полей сортировки.
+ * @returns Список колонок, сортировку которых нужно проверять на видимость.
+ */
+const getSortableColumnPairs =
+  (): [tablesEnumConfig, ProductionPlanSortField][] => {
+    // Список ограничен колонками, которые реально умеют сортироваться.
+    return [
+      [
+        tablesEnumConfig.calculateNeedsTime,
+        ProductionPlanSortField.calculateNeedsTime
+      ],
+      [
+        tablesEnumConfig.calculatedCreateTime,
+        ProductionPlanSortField.calculatedCreateTime
+      ],
+      [
+        tablesEnumConfig.orderedByProduction,
+        ProductionPlanSortField.orderedByProduction
+      ],
+      [
+        tablesEnumConfig.warehouseReadinessDate,
+        ProductionPlanSortField.warehouseReadinessDate
+      ],
+      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
+    ];
+  };
+
+/**
  * Сбрасывает активную сортировку у скрытых колонок.
  * @param checkedColumns - Связки видимой колонки и поля сортировки.
  * @returns true, если хотя бы одна сортировка была сброшена.
@@ -585,28 +631,8 @@ const resetHiddenColumnsSort = (
 watch(
   visibleColumns,
   async () => {
-    const checkedColumns: [tablesEnumConfig, ProductionPlanSortField][] = [
-      [
-        tablesEnumConfig.calculateNeedsTime,
-        ProductionPlanSortField.calculateNeedsTime
-      ],
-      [
-        tablesEnumConfig.calculatedCreateTime,
-        ProductionPlanSortField.calculatedCreateTime
-      ],
-      [
-        tablesEnumConfig.orderedByProduction,
-        ProductionPlanSortField.orderedByProduction
-      ],
-      [
-        tablesEnumConfig.warehouseReadinessDate,
-        ProductionPlanSortField.warehouseReadinessDate
-      ],
-      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
-    ];
-
     // Если активная сортировка не изменилась, повторный запрос не нужен.
-    if (!resetHiddenColumnsSort(checkedColumns)) return;
+    if (!resetHiddenColumnsSort(getSortableColumnPairs())) return;
 
     // После сброса сортировки всегда возвращаемся на первую страницу.
     state.page = 0;
@@ -1041,6 +1067,15 @@ const filterTypeWorkers = async (
   item: ISwitchEmitItem<StockOrderType>
 ): Promise<void> => {
   state.workingType = handleSwitch(item);
+
+  // Обновляем набор колонок под новый тип до проверки скрытых сортировок.
+  syncExportColumnsByConfig();
+
+  // При смене типа работ новый запрос должен уйти с дефолтной сортировкой.
+  resetSortThColumnsToDefault();
+
+  // Если дефолтная сортируемая колонка скрыта, не отправляем ее в запрос.
+  resetHiddenColumnsSort(getSortableColumnPairs());
 
   state.keyOperationTable = uuidv4();
   state.page = 0;

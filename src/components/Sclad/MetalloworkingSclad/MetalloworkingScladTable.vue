@@ -296,13 +296,13 @@
               .sortDesc
           "
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_date-ware-house"
+          data-tour-id="MetalloworkingSclad-HeadRow-WarehouseReadinessDate"
           :class="{
             'metalloworking-sclad-table__th_selected':
               props.selectedColumns.has('warehouseReadinessDate'),
             'no-print': !props.selectedColumns.has('warehouseReadinessDate')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
-          data-tour-id="MetalloworkingSclad-HeadRow-WarehouseReadinessDate"
           @unmount-change="
             handleChangeSortTh(ProductionPlanSortField.warehouseReadinessDate)
           "

@@ -37,10 +37,10 @@ export const useAuthStore = defineStore('auth', {
       state =>
       (relativeItem, acessType, childItem?, isChild = false) => {
         return isChild
-          ? state._roleAccesses?.accesses[relativeItem]?.childrens[childItem][
-              acessType
-            ]
-          : state._roleAccesses?.accesses[relativeItem][acessType];
+          ? state._roleAccesses?.accesses?.[relativeItem]?.childrens[
+              childItem
+            ]?.[acessType]
+          : state._roleAccesses?.accesses?.[relativeItem]?.[acessType];
       },
     getSessionHistory: state => state._sessionHistory
   },
