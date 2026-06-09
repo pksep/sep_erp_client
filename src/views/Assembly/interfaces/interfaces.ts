@@ -16,6 +16,8 @@ export interface AssembleTableBodyItem {
   ordered?: number;
   operations: number;
   completionPercent: number;
+  complectataionReadiness: string;
+  startTimeDelay: number;
   collected?: number;
   completionToBuild: string;
   timeComplete?: number;
@@ -42,5 +44,5 @@ export enum AssemblyTableTypeEnum {
 }
 
 export interface IAssemblyTemplateProps extends IDataTestidProp {
-  type: AssemblyTableType;
+  type: AssemblyTableTypeEnum;
 }

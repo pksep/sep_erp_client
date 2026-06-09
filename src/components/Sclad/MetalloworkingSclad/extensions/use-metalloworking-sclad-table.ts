@@ -127,6 +127,11 @@ const useMetalloworkinScladTable = (options?: {
       },
 
       {
+        label: 'complectataionReadiness',
+        field: 'complectataionReadiness'
+      },
+
+      {
         label: 'requiredDate',
         field: 'requiredDate'
       },
@@ -355,13 +360,17 @@ const useMetalloworkinScladTable = (options?: {
   const getMetalloworkingScladExtensionTableItems = (
     items: (ModelMetaloworking & {
       tech_process?: ModelTechProcess;
-      precentCreated: string;
+      precentCreated?: string;
+      calculatedCreateTime?: string;
+      calculateNeedsTime?: string;
+      childrenCalculateNeedsTime?: string;
+      isOrderedByStockOrder?: boolean;
+      warehouseReadinessDate?: string;
+      productionDelay?: number;
       production_operation_pos?: ModelProductionOperationPos[];
-      production_task?: [
-        {
-          production_operation_pos?: ModelProductionOperationPos[];
-        }
-      ];
+      production_task?: Array<{
+        production_operation_pos?: ModelProductionOperationPos[];
+      }>;
     })[]
   ): IMetalloworkingScladExtensionTableItem[] =>
     items.map(item => getMetalloworkingScladExtensionTableItem(item));
@@ -369,25 +378,24 @@ const useMetalloworkinScladTable = (options?: {
   const getMetalloworkingScladExtensionTableItem = (
     item: ModelMetaloworking & {
       tech_process?: ModelTechProcess;
-      precentCreated: string;
-      calculatedCreateTime: string;
-      calculateNeedsTime: string;
-      isOrderedByStockOrder: boolean;
-      warehouseReadinessDate: string;
-      productionDelay: number;
+      precentCreated?: string;
+      calculatedCreateTime?: string;
+      calculateNeedsTime?: string;
+      childrenCalculateNeedsTime?: string;
+      isOrderedByStockOrder?: boolean;
+      warehouseReadinessDate?: string;
+      productionDelay?: number;
       production_operation_pos?: ModelProductionOperationPos[];
 
-      production_task?: [
-        {
-          production_operation_pos?: ModelProductionOperationPos[];
-        }
-      ];
+      production_task?: Array<{
+        production_operation_pos?: ModelProductionOperationPos[];
+      }>;
     }
   ): IMetalloworkingScladExtensionTableItem => {
     let productionOperationPos: ModelProductionOperationPos[] = [];
 
     if (item.production_task) {
-      const tasks = item.production_task?.[0].production_operation_pos.filter(
+      const tasks = item.production_task?.[0]?.production_operation_pos?.filter(
         pos => pos.metall_id === item.id
       );
 
@@ -419,10 +427,11 @@ const useMetalloworkinScladTable = (options?: {
       operations: item?.tech_process?.operations?.length || 0,
       ordered: moreMinusNum(item?.kolvo_shipments - item?.kolvo_create),
       orderedByProduction,
-      readness: Number(item?.precentCreated),
+      readness: Number(item?.precentCreated || 0),
       requiredDate: getLocalDate(item?.calculatedCreateTime, '-'),
-      calculatedNeedTime: item.calculateNeedsTime,
-      delayProduction: item.productionDelay,
+      calculatedNeedTime: item.calculateNeedsTime || '',
+      complectataionReadiness: item.childrenCalculateNeedsTime || '',
+      delayProduction: item.productionDelay || 0,
       warehouseReadinessDate: getLocalDate(item?.warehouseReadinessDate, '-')
     };
   };

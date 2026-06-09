@@ -495,6 +495,11 @@ const state = reactive({
       sortField: ProductionPlanSortField.productionDelay,
       sortDesc: undefined,
       number: 0
+    },
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortField: ProductionPlanSortField.startTimeDelay,
+      sortDesc: undefined,
+      number: 0
     }
   } as Record<
     ProductionPlanSortField,
@@ -529,12 +534,19 @@ const getMaxLengthOperation = computed(() => {
   return maxSize;
 });
 
-const visibleColumns = computed<tablesEnumConfig[]>(
-  () =>
+const visibleColumns = computed<tablesEnumConfig[]>(() => {
+  if (props.sortArr?.length) {
+    // Родитель уже передает видимые колонки в порядке TableSettings.
+    return props.sortArr;
+  }
+
+  // Fallback оставляем для сценариев, где таблицу используют без sort-arr.
+  return (
     configTables.value?.online_board_production
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || onlineBoardProductionTableConfig
-);
+  );
+});
 
 watch(
   visibleColumns,
@@ -559,7 +571,8 @@ watch(
       [
         tablesEnumConfig.productionDelay,
         ProductionPlanSortField.productionDelay
-      ]
+      ],
+      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
     ];
 
     for (const [column, sortType] of checkedColumns) {
@@ -1035,6 +1048,46 @@ const renderCalculateNeedsTimeCell = (
   );
 
 /**
+ * Рендерит дату готовности к комплектации.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки готовности к комплектации.
+ */
+const renderChildrenCalculateNeedsTimeCell = (
+  data: OperationProductionRenderData
+): VNodeChild =>
+  renderTextCell(
+    'center',
+    'OperationTableProduction-tdChildrenCalculateNeedsTime',
+    getLocalDateAndTime(data.productionItem.childrenCalculateNeedsTime, true) ||
+      '-',
+    data.rowspan
+  );
+
+/**
+ * Рендерит просрочку начала работ.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки просрочки начала работ.
+ */
+const renderStartTimeDelayCell = (
+  data: OperationProductionRenderData
+): VNodeChild => {
+  const startTimeDelay = data.productionItem.startTimeDelay;
+  const isNumberDelay = typeof startTimeDelay === 'number';
+
+  // Цвет применяем только для фактически полученного числового значения.
+  return renderTextCell(
+    [
+      'center',
+      isNumberDelay && startTimeDelay < 0 ? 'color_red' : '',
+      isNumberDelay && startTimeDelay >= 0 ? 'color_green' : ''
+    ],
+    'OperationTableProduction-tdStartTimeDelay',
+    isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-',
+    data.rowspan
+  );
+};
+
+/**
  * Рендерит количество операций и открывает маршрут при наличии операций.
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки количества операций.
@@ -1423,6 +1476,24 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
         });
         break;
 
+      case tablesEnumConfig.startTimeDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderProductionSortHeader(
+              data,
+              'Просрочка начала работ, ч',
+              'OperationTableProduction-thStartTimeDelay',
+              'OperationTableProduction-thStartTimeDelay',
+              ProductionPlanSortField.startTimeDelay
+            ),
+          width: 150,
+          dataTestId: 'OperationTableProduction-thStartTimeDelay',
+          dataTourId: 'OperationTableProduction-thStartTimeDelay',
+          render: renderStartTimeDelayCell
+        });
+        break;
+
       case tablesEnumConfig.productionDelay:
         items.push({
           key: item,
@@ -1450,6 +1521,23 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data.rowspan
             );
           }
+        });
+        break;
+
+      case tablesEnumConfig.childrenCalculateNeedsTime:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderProductionHeader(
+              data,
+              'Готовность к комплектации',
+              'OperationTableProduction-thChildrenCalculateNeedsTime',
+              'OperationTableProduction-thChildrenCalculateNeedsTime'
+            ),
+          width: 150,
+          dataTestId: 'OperationTableProduction-thChildrenCalculateNeedsTime',
+          dataTourId: 'OperationTableProduction-thChildrenCalculateNeedsTime',
+          render: renderChildrenCalculateNeedsTimeCell
         });
         break;
 
