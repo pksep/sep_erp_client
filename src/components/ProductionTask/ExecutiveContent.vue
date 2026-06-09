@@ -2041,7 +2041,7 @@ defineExpose({
   overflow: auto;
   background-color: var(--white);
   border-radius: 10px;
-  height: calc(100vh - 310px);
+  max-height: calc(100vh - 310px);
 }
 
 .executive-table {

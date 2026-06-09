@@ -79,16 +79,6 @@ export const taskByEquipmentTour: TourStep[] = [
       description: 'Загрузка ресурса на следующую дату планирования.'
     }
   },
-
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Filter-Automatic-IsShowCbed"]'
-    },
-    content: {
-      title: 'Показать сборку',
-      description: 'Показывает в таблице позиции сборок и изделий .'
-    }
-  },
   // Search
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Search"]' },
@@ -323,24 +313,75 @@ export const taskByEquipmentTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Date"]' },
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Operations-Range"]'
+    },
+    content: {
+      title: 'Диапазон остальных типов',
+      description:
+        'Фильтр остальных типов расчета по выбранному диапазону дат начала работ.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Operations-Print"]'
+    },
+    content: {
+      title: 'Печать остальных типов',
+      description: 'Печать таблицы остальных типов расчета.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Automatic-Date"]'
+    },
     content: {
       title: 'Дата',
       description: 'Дата начала планирования для выбранного оборудования.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Range"]' },
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]'
+    },
     content: {
-      title: 'Фильтр диапазона дат',
-      description: 'Фильтр работ по выбранному диапазону дат для начала работ.'
+      title: 'Диапазон автоматического расчета',
+      description:
+        'Фильтр автоматического расчета по выбранному диапазону дат начала работ.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Print"]' },
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Automatic-Print"]' },
     content: {
-      title: 'Печать',
-      description: 'Печать текущей таблицы оборудования.'
+      title: 'Печать автоматического расчета',
+      description: 'Печать таблицы автоматического расчета.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]'
+    },
+    content: {
+      title: 'Дата сборок и изделий',
+      description:
+        'Дата начала планирования для таблицы сборочных единиц и изделий.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]'
+    },
+    content: {
+      title: 'Диапазон сборок и изделий',
+      description:
+        'Фильтр сборочных единиц и изделий по выбранному диапазону дат начала работ.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Cbed-Print"]' },
+    content: {
+      title: 'Печать сборок и изделий',
+      description: 'Печать таблицы сборочных единиц и изделий.'
     }
   }
 ];
@@ -397,7 +438,12 @@ export const taskByEquipmentColumnTourSelectors: Partial<
 };
 
 export const taskByEquipmentFooterTourSelectors = [
-  '[data-tour-id="TaskByEquipment-Filter-Date"]',
-  '[data-tour-id="TaskByEquipment-Filter-Range"]',
-  '[data-tour-id="TaskByEquipment-Print"]'
+  '[data-tour-id="TaskByEquipment-Filter-Operations-Range"]',
+  '[data-tour-id="TaskByEquipment-Operations-Print"]',
+  '[data-tour-id="TaskByEquipment-Filter-Automatic-Date"]',
+  '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]',
+  '[data-tour-id="TaskByEquipment-Automatic-Print"]',
+  '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]',
+  '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]',
+  '[data-tour-id="TaskByEquipment-Cbed-Print"]'
 ];
