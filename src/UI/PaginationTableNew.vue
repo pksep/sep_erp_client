@@ -57,11 +57,26 @@
           @dblclick="dbHandle(mat?.id)"
         >
           <YTableTd
-            class="table-yui-kit__td"
+            class="table-yui-kit__td base-pagination-table__cell"
             :data-testid="`${props.dataTestid}-Tbody-Title`"
           >
-            {{ mat.name }}
-            <AlertTriangle v-if="mat?.attention" :text="mat?.description" />
+            <div class="base-pagination-table__name">
+              <span>{{ mat.name }}</span>
+              <AlertTriangle v-if="mat?.attention" :text="mat?.description" />
+            </div>
+            <div
+              v-if="getMatchedAliases(mat).length"
+              class="base-pagination-table__aliases"
+            >
+              <span class="base-pagination-table__alias-badge">Алиас</span>
+              <span
+                v-for="matchedAlias in getMatchedAliases(mat)"
+                :key="matchedAlias.id"
+                class="base-pagination-table__alias-text"
+              >
+                {{ matchedAlias.alias }}
+              </span>
+            </div>
           </YTableTd>
         </YTableRow>
       </template>
@@ -115,6 +130,9 @@ const state = reactive({
 const table = useTemplateRef('table');
 const { items, type, title, count, instans, subTypeId, typeId, itemId } =
   toRefs(props);
+
+const getMatchedAliases = (mat: any): Array<{ id: number; alias: string }> =>
+  Array.isArray(mat?.matched_aliases) ? mat.matched_aliases : [];
 
 const isActiveRow = (mat: any): ComputedRef<boolean> => {
   return computed(() => {
@@ -312,5 +330,41 @@ defineExpose({
 
 .base-pagination-table__row.passive {
   background-color: var(--button-neutral-color);
+}
+
+.base-pagination-table__cell {
+  display: grid;
+  gap: 6px;
+}
+
+.base-pagination-table__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.base-pagination-table__aliases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.base-pagination-table__alias-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #f0e2ff;
+  color: #8b3dff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.base-pagination-table__alias-text {
+  color: #757d8a;
+  font-size: 14px;
 }
 </style>

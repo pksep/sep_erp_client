@@ -53,10 +53,25 @@
           @dblclick="handleDoubleClick(item as T)"
         >
           <YTableTd
-            class="resources-table__td"
+            class="resources-table__td resources-table__td_content"
             :data-testid="`${props.dataTestid}-Row-${item.id}-Name`"
           >
-            {{ item.name }}
+            <div class="resources-table__name">
+              {{ item.name }}
+            </div>
+            <div
+              v-if="getMatchedAliases(item).length"
+              class="resources-table__aliases"
+            >
+              <span class="resources-table__alias-badge">Алиас</span>
+              <span
+                v-for="matchedAlias in getMatchedAliases(item)"
+                :key="matchedAlias.id"
+                class="resources-table__alias-text"
+              >
+                {{ matchedAlias.alias }}
+              </span>
+            </div>
           </YTableTd>
         </YTableRow>
       </template>
@@ -104,6 +119,13 @@ const state = reactive<{
 const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
 
 const unmountSearch = (value: string): void => emit('unmount-search', value);
+
+const getMatchedAliases = (
+  item: T
+): Array<{ id: number; alias: string }> =>
+  Array.isArray((item as any)?.matched_aliases)
+    ? (item as any).matched_aliases
+    : [];
 
 watch([() => props.items, () => props.hidenIds], () => {
   const selectedItem = props.items.find(item => item.id === state.selectedId);
@@ -159,6 +181,41 @@ th.resources-table__th {
 .resources-table__td {
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.resources-table__td_content {
+  display: grid;
+  gap: 6px;
+}
+
+.resources-table__name {
+  overflow-wrap: anywhere;
+}
+
+.resources-table__aliases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.resources-table__alias-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #f0e2ff;
+  color: #8b3dff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.resources-table__alias-text {
+  color: #757d8a;
+  font-size: 14px;
+  line-height: 1.2;
 }
 
 .resources-table__skeleton {
