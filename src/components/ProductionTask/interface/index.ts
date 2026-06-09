@@ -318,7 +318,7 @@ export interface IOperationTableByPtOperation {
   complited: number;
   startTime: string;
   mainTime: number;
-  requiredTime: string;
+  requiredTime: string | undefined;
   plannedTime: string | null;
   calculateStartTime: string | null;
   type: StockOrderType;
@@ -334,6 +334,8 @@ export interface IOperationByPtTableItem {
   orderedByPt: number;
   operations: IOperationTableByPtOperation[];
 }
+
+export type TOperationByPtSortField = 'orderedByPt' | 'requiredTime';
 
 export interface IOperationByPtTableProps extends IDataTestidProp {
   type: StockOrderType;

@@ -16,6 +16,7 @@
           v-model="state.sortDescOrdered"
           class="operation-by-pt-table__th operation-by-pt-table__th_ordered-by-pt"
           :data-testid="`${dataTestid}-HeadRow-ThOrderedByPT`"
+          @unmount-change="handleChangeSort('orderedByPt')"
         >
           Заказано по ПЗ
         </TableThSort>
@@ -62,12 +63,14 @@
           Начало работ по операции
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="state.sortDescRequiredTime"
           class="operation-by-pt-table__th operation-by-pt-table__th_required-time"
           :data-testid="`${dataTestid}-HeadRow-ThRequiredTime`"
+          @unmount-change="handleChangeSort('requiredTime')"
         >
           Дата требуемой готовности на операцию
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_plan-time"
@@ -414,7 +417,8 @@ import {
   IOperationByPtTableEmit,
   IOperationByPtTableItem,
   IOperationByPtTableProps,
-  IOperationTableByPtOperation
+  IOperationTableByPtOperation,
+  TOperationByPtSortField
 } from '@/components/ProductionTask/interface';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
@@ -465,12 +469,16 @@ const state = reactive<{
   isShowEquipmentModal: boolean;
   isShowUserModal: boolean;
   sortDescOrdered: boolean | undefined;
+  sortDescRequiredTime: boolean | undefined;
+  sortFieldsOrder: TOperationByPtSortField[];
 }>({
   selectedId: null,
   selectedOperation: null,
   isShowEquipmentModal: false,
   isShowUserModal: false,
-  sortDescOrdered: undefined
+  sortDescOrdered: undefined,
+  sortDescRequiredTime: undefined,
+  sortFieldsOrder: []
 });
 
 const labelExecutiveType = computed<string>(() => {
@@ -484,58 +492,177 @@ const labelExecutiveType = computed<string>(() => {
   }
 });
 
+/**
+ * Возвращает позиции ПЗ с учетом активной мультисортировки таблицы.
+ *
+ * @returns Отсортированные или исходные позиции ПЗ.
+ */
 const sortedItems = computed(() => {
-  const copyArr: IOperationByPtTableItem[] = JSON.parse(
-    JSON.stringify(props.items)
+  // Получаем активные сортировки один раз для текущего пересчета computed.
+  const activeSortFields = state.sortFieldsOrder.filter(
+    field => getSortDirection(field) !== undefined
   );
 
-  switch (state.sortDescOrdered) {
-    case true: {
-      return copyArr.sort((a, b) => {
-        if (b.orderedByPt && a.orderedByPt) {
-          return (
-            new Date(b.orderedByPt).getTime() -
-            new Date(a.orderedByPt).getTime()
-          );
-        }
+  // Если активных сортировок нет, оставляем исходный порядок данных.
+  if (!activeSortFields.length) return props.items;
 
-        if (b.orderedByPt && !a.orderedByPt) {
-          return 1;
-        }
+  // Копируем только верхний массив, потому что operations сортировать не нужно.
+  const copyArr: IOperationByPtTableItem[] = [...props.items];
 
-        if (!b.orderedByPt && a.orderedByPt) {
-          return -1;
-        }
-
-        return 0;
-      });
-    }
-
-    case false: {
-      return copyArr.sort((a, b) => {
-        if (b.orderedByPt && a.orderedByPt) {
-          return (
-            new Date(a.orderedByPt).getTime() -
-            new Date(b.orderedByPt).getTime()
-          );
-        }
-
-        if (b.orderedByPt && !a.orderedByPt) {
-          return -1;
-        }
-
-        if (!b.orderedByPt && a.orderedByPt) {
-          return 1;
-        }
-
-        return 0;
-      });
-    }
-
-    default:
-      return props.items;
-  }
+  // Сортируем только позиции ПЗ; массив operations внутри позиции не трогаем.
+  return copyArr.sort((firstItem, secondItem) =>
+    compareItemsByActiveSortFields(firstItem, secondItem, activeSortFields)
+  );
 });
+
+/**
+ * Возвращает направление сортировки для поля таблицы.
+ *
+ * @param field - Поле сортировки ПЗ.
+ * @returns Направление сортировки или undefined, если сортировка выключена.
+ */
+const getSortDirection = (
+  field: TOperationByPtSortField
+): boolean | undefined => {
+  // Для количества по ПЗ используем отдельное состояние заголовка.
+  if (field === 'orderedByPt') return state.sortDescOrdered;
+
+  // Для требуемой даты используем состояние заголовка requiredTime.
+  return state.sortDescRequiredTime;
+};
+
+/**
+ * Обрабатывает изменение сортировки и сохраняет хронологический приоритет полей.
+ *
+ * @param field - Поле сортировки, по которому кликнул пользователь.
+ */
+const handleChangeSort = (field: TOperationByPtSortField): void => {
+  // Проверяем текущее направление после обновления v-model в TableThSort.
+  const sortDirection = getSortDirection(field);
+
+  if (sortDirection === undefined) {
+    // При сбросе удаляем поле из приоритетов, не затрагивая другие сортировки.
+    state.sortFieldsOrder = state.sortFieldsOrder.filter(
+      sortField => sortField !== field
+    );
+
+    return;
+  }
+
+  if (!state.sortFieldsOrder.includes(field)) {
+    // Новую активную сортировку добавляем в конец по времени включения.
+    state.sortFieldsOrder.push(field);
+  }
+};
+
+/**
+ * Сравнивает две позиции ПЗ по активным сортировкам.
+ *
+ * @param firstItem - Первая позиция ПЗ.
+ * @param secondItem - Вторая позиция ПЗ.
+ * @returns Число для Array.sort.
+ */
+const compareItemsByActiveSortFields = (
+  firstItem: IOperationByPtTableItem,
+  secondItem: IOperationByPtTableItem,
+  activeSortFields: TOperationByPtSortField[]
+): number => {
+  // Перебираем сортировки в порядке текущего приоритета.
+  for (const field of activeSortFields) {
+    // Получаем направление для текущего активного поля.
+    const sortDirection = getSortDirection(field);
+
+    if (sortDirection === undefined) {
+      // Защищаемся от сброшенного поля в списке приоритетов.
+      continue;
+    }
+
+    // Сравниваем значения текущего поля у двух ПЗ.
+    const compareResult = compareNullableValues(
+      getItemSortValue(firstItem, field),
+      getItemSortValue(secondItem, field),
+      sortDirection
+    );
+
+    if (compareResult !== 0) {
+      // Первый ненулевой результат определяет порядок строк.
+      return compareResult;
+    }
+  }
+
+  // Если все активные поля равны, сохраняем исходный относительный порядок.
+  return 0;
+};
+
+/**
+ * Возвращает значение позиции ПЗ для выбранной сортировки.
+ *
+ * @param item - Позиция ПЗ.
+ * @param field - Поле сортировки.
+ * @returns Значение для сравнения.
+ */
+const getItemSortValue = (
+  item: IOperationByPtTableItem,
+  field: TOperationByPtSortField
+): number | string | undefined => {
+  if (field === 'orderedByPt') {
+    // Для количества по ПЗ возвращаем числовое значение строки.
+    return item.orderedByPt;
+  }
+
+  // Для requiredTime берем только первую операцию, не меняя порядок operations.
+  return item.operations[0]?.requiredTime;
+};
+
+/**
+ * Сравнивает два значения с учетом пустых значений и направления сортировки.
+ *
+ * @param firstValue - Первое значение.
+ * @param secondValue - Второе значение.
+ * @param sortDesc - Направление сортировки.
+ * @returns Число для Array.sort.
+ */
+const compareNullableValues = (
+  firstValue: number | string | undefined | null,
+  secondValue: number | string | undefined | null,
+  sortDesc: boolean
+): number => {
+  // Проверяем наличие значений до преобразования в timestamp.
+  const isFirstValueExist = firstValue !== undefined && firstValue !== null;
+  const isSecondValueExist = secondValue !== undefined && secondValue !== null;
+
+  if (isFirstValueExist && isSecondValueExist) {
+    // Числа сравниваем как числа, строки с датами - как timestamp.
+    const firstComparableValue =
+      typeof firstValue === 'number'
+        ? firstValue
+        : new Date(firstValue).getTime();
+
+    // Числа сравниваем как числа, строки с датами - как timestamp.
+    const secondComparableValue =
+      typeof secondValue === 'number'
+        ? secondValue
+        : new Date(secondValue).getTime();
+
+    // При true сортируем по убыванию, при false - по возрастанию.
+    return sortDesc
+      ? secondComparableValue - firstComparableValue
+      : firstComparableValue - secondComparableValue;
+  }
+
+  if (isSecondValueExist && !isFirstValueExist) {
+    // Для убывания пустые значения уходят вниз, для возрастания - вверх.
+    return sortDesc ? 1 : -1;
+  }
+
+  if (!isSecondValueExist && isFirstValueExist) {
+    // Для убывания заполненные значения идут выше, для возрастания - ниже.
+    return sortDesc ? -1 : 1;
+  }
+
+  // Два пустых значения считаем равными.
+  return 0;
+};
 
 const unmountCloseModal = (): void => {
   state.isShowEquipmentModal = false;
@@ -762,7 +889,7 @@ th.operation-by-pt-table__th {
 }
 
 .operation-by-pt-table__th_required-time {
-  width: 130px;
+  width: 160px;
 }
 
 .operation-by-pt-table__th_plan-time {
