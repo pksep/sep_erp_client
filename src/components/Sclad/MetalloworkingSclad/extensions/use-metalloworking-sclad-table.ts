@@ -3,7 +3,6 @@ import {
   IMetalloworkingScladExtensionTableItem,
   IMetalloworkingScladTableItem
 } from '@/components/Sclad/MetalloworkingSclad/interface';
-import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import { showMessage } from '@/utils';
@@ -29,11 +28,12 @@ import {
   precentWorksAsOperation,
   returnDificit
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import printJS from 'print-js';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import useSignal from '@/extensions/use-signal';
+import useMetalloworking from '@/api/metalloworking';
 import type { LocationQueryValue } from 'vue-router';
 
 const useMetalloworkinScladTable = (options?: {
@@ -44,7 +44,11 @@ const useMetalloworkinScladTable = (options?: {
     isDiscontinued?: LocationQueryValue;
   };
 }) => {
-  const metalWorkingStore = useMetalworkingStore();
+  const {
+    fetchPagination,
+    deleteMetalloworking,
+    fetchMetalloworkingByDetalIdLight
+  } = useMetalloworking();
   const { setQueries } = useFilters();
 
   const {
@@ -53,8 +57,7 @@ const useMetalloworkinScladTable = (options?: {
     handleOpen: handleOpenSelectTablePrint
   } = useExportTable();
 
-  const { getMetaloworkings, getMetaloworkingsCount } =
-    storeToRefs(metalWorkingStore);
+  const { signal, createUpdateDataSignal } = useSignal();
 
   const state = reactive<{
     isScrolling: boolean;
@@ -62,6 +65,7 @@ const useMetalloworkinScladTable = (options?: {
       keyof IMetalloworkingScladTableItem
     >[];
     items: IMetalloworkingScladExtensionTableItem[];
+    itemsCount: number;
     page: number;
     shipmentsIds: number[] | null;
     childrenByProductionTaskIds: number[];
@@ -80,6 +84,7 @@ const useMetalloworkinScladTable = (options?: {
   }>({
     isScrolling: false,
     items: [],
+    itemsCount: 0,
     page: 0,
     childrenByProductionTaskIds: [],
     shipmentsIds: [],
@@ -183,8 +188,7 @@ const useMetalloworkinScladTable = (options?: {
   const unmountUpdateByDetalId = async (detalId: number): Promise<void> => {
     const item = state.items.find(item => item.entityId === detalId);
 
-    const newMetalloworking =
-      await metalWorkingStore.fetchMetalloworkingByDetalIdLight(detalId);
+    const newMetalloworking = await fetchMetalloworkingByDetalIdLight(detalId);
 
     const newItemWithAdditionalData = {
       ...newMetalloworking,
@@ -250,6 +254,7 @@ const useMetalloworkinScladTable = (options?: {
   const fetchOrderPagination = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
       try {
+        signal.value = createUpdateDataSignal();
         let orderIds = [];
 
         if (state.typeEntity === OrderTypeEnum.buyer) {
@@ -268,23 +273,29 @@ const useMetalloworkinScladTable = (options?: {
           };
         }
 
-        const res = await metalWorkingStore.fetchMetaloworkingPagination({
-          page: state.page,
-          isBan: false,
-          childrenByProductionTaskIds: state.childrenByProductionTaskIds,
-          byOrder,
-          searchString: state.searchString,
-          byParents: state.byParents,
-          responsibleUserId: userId,
-          sort: state.sortedThColumns.filter(
-            column => column.sortDesc !== undefined
-          ),
-          isDiscontinued: state.isDiscontinued
-        });
-
-        state.items = getMetalloworkingScladExtensionTableItems(
-          getMetaloworkings.value
+        const res = await fetchPagination(
+          {
+            page: state.page,
+            isBan: false,
+            childrenByProductionTaskIds: state.childrenByProductionTaskIds,
+            byOrder,
+            searchString: state.searchString,
+            byParents: state.byParents,
+            responsibleUserId: userId,
+            sort: state.sortedThColumns.filter(
+              column => column.sortDesc !== undefined
+            ),
+            isDiscontinued: state.isDiscontinued
+          },
+          signal.value
         );
+
+        if (signal.value?.aborted) return null;
+
+        state.items = state.items.concat(
+          getMetalloworkingScladExtensionTableItems(res.rows)
+        );
+        state.itemsCount = res.count;
 
         return res;
       } finally {
@@ -302,7 +313,7 @@ const useMetalloworkinScladTable = (options?: {
   };
 
   const paginationFetch = async (): Promise<void> => {
-    if (getMetaloworkings.value.length) {
+    if (state.items.length) {
       try {
         state.isPaginating = true;
         state.page += 1;
@@ -318,7 +329,8 @@ const useMetalloworkinScladTable = (options?: {
   const clearPagination = (): void => {
     const func = (): void => {
       state.page = 0;
-      metalWorkingStore.clearMetallworking();
+      state.items = [];
+      state.itemsCount = 0;
     };
 
     if (options?.decorators?.clearPagination) {
@@ -333,8 +345,8 @@ const useMetalloworkinScladTable = (options?: {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      itemsCount: getMetaloworkingsCount.value,
-      itemsLength: getMetaloworkings.value.length,
+      itemsCount: state.itemsCount,
+      itemsLength: state.items.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });
@@ -486,7 +498,7 @@ const useMetalloworkinScladTable = (options?: {
 
       for (const id of metalloworkingIds) {
         const func = async (): Promise<number> => {
-          const res = await metalWorkingStore.fetchMetalloworkingDelete(id);
+          const res = await deleteMetalloworking(id);
 
           return res.id;
         };

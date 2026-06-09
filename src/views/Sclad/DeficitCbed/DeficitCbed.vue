@@ -163,18 +163,6 @@ const {
       : undefined,
     orderType: props.orderType,
     isDiscontinued: props.isDiscontinued
-  },
-  decorators: {
-    fetch: calle => {
-      return async (...args) => {
-        try {
-          const res = await calle(...args);
-          return res;
-        } finally {
-          stateTable.loader = false;
-        }
-      };
-    }
   }
 });
 

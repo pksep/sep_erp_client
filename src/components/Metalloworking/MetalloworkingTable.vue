@@ -558,7 +558,7 @@ const stopClick = (event: MouseEvent, callback: () => void): void => {
  * Рендерит простую текстовую ячейку таблицы.
  */
 const renderSimpleCell = (
-  className: string,
+  className: string | string[],
   dataTestId: string,
   value: string | number
 ) =>
@@ -1100,6 +1100,43 @@ watch(
   () => props.items,
   () => {
     init();
+  },
+  {
+    deep: true
+  }
+);
+
+watch(
+  visibleColumns,
+  () => {
+    const checkedColumns: [tablesEnumConfig, ProductionPlanSortField][] = [
+      [
+        tablesEnumConfig.calculateNeedsTime,
+        ProductionPlanSortField.calculateNeedsTime
+      ],
+      [
+        tablesEnumConfig.calculatedCreateTime,
+        ProductionPlanSortField.calculatedCreateTime
+      ],
+      [
+        tablesEnumConfig.orderedByProduction,
+        ProductionPlanSortField.orderedByProduction
+      ],
+      [
+        tablesEnumConfig.productionDelay,
+        ProductionPlanSortField.productionDelay
+      ]
+    ];
+
+    for (const [column, sortType] of checkedColumns) {
+      if (!visibleColumns.value.includes(column)) {
+        const sortItem = state.sortThColumns[sortType];
+
+        if (sortItem && sortItem.sortDesc !== undefined) {
+          sortItem.sortDesc = undefined;
+        }
+      }
+    }
   },
   {
     deep: true

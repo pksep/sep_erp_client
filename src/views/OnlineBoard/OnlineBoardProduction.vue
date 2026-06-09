@@ -105,7 +105,6 @@
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
-import { useProductionTaskStore } from '@/stores/production-task';
 import {
   ModelOperation,
   onlineBoardProductionTableConfig,
@@ -145,6 +144,8 @@ import { ITableSettingsItems } from '@/UI/Table/interface';
 import TableSettings from '@/UI/Table/TableSettings.vue';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
+import useProductionTask from '@/api/production-task';
+import useSignal from '@/extensions/use-signal';
 
 const { types, handleSwitch } = useSwitch([
   {
@@ -161,8 +162,9 @@ const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 const { isOpen, handleOpen, handleClose } = useExportTable();
 const { setQueries } = useFilters();
+const { fetchOnlineBoardProduction } = useProductionTask();
+const { signal, createUpdateDataSignal } = useSignal();
 
-const productionTaskStore = useProductionTaskStore();
 const props = withDefaults(
   defineProps<{
     orderType?: StockOrderType;
@@ -386,6 +388,10 @@ const state = reactive({
     {
       sortField: ProductionPlanSortField.warehouseReadinessDate,
       sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined
     }
   ] as ITableSortThItem<ProductionPlanSortField>[]
 });
@@ -542,6 +548,85 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
   });
 });
 
+/**
+ * Сбрасывает активную сортировку у скрытых колонок.
+ * @param checkedColumns - Связки видимой колонки и поля сортировки.
+ * @returns true, если хотя бы одна сортировка была сброшена.
+ */
+const resetHiddenColumnsSort = (
+  checkedColumns: [tablesEnumConfig, ProductionPlanSortField][]
+): boolean => {
+  // Флаг нужен, чтобы не перезагружать таблицу без изменения сортировки.
+  let hasChanges = false;
+
+  checkedColumns.forEach(([column, sortField]) => {
+    // Если колонка видима, ее сортировку оставляем без изменений.
+    if (visibleColumns.value.includes(column)) return;
+
+    const sortItem = state.sortThColumns.find(item => {
+      // Ищем состояние сортировки, связанное со скрытой колонкой.
+      return item.sortField === sortField;
+    });
+
+    // Неактивная сортировка не влияет на запрос и не требует перезагрузки.
+    if (!sortItem || sortItem.sortDesc === undefined) return;
+
+    // Скрытая колонка не должна оставаться активным sortField в запросе.
+    sortItem.sortDesc = undefined;
+
+    // Отмечаем, что после сброса нужен новый запрос первой страницы.
+    hasChanges = true;
+  });
+
+  return hasChanges;
+};
+
+watch(
+  visibleColumns,
+  async () => {
+    const checkedColumns: [tablesEnumConfig, ProductionPlanSortField][] = [
+      [
+        tablesEnumConfig.calculateNeedsTime,
+        ProductionPlanSortField.calculateNeedsTime
+      ],
+      [
+        tablesEnumConfig.calculatedCreateTime,
+        ProductionPlanSortField.calculatedCreateTime
+      ],
+      [
+        tablesEnumConfig.orderedByProduction,
+        ProductionPlanSortField.orderedByProduction
+      ],
+      [
+        tablesEnumConfig.warehouseReadinessDate,
+        ProductionPlanSortField.warehouseReadinessDate
+      ],
+      [
+        tablesEnumConfig.productionDelay,
+        ProductionPlanSortField.productionDelay
+      ]
+    ];
+
+    // Если активная сортировка не изменилась, повторный запрос не нужен.
+    if (!resetHiddenColumnsSort(checkedColumns)) return;
+
+    // После сброса сортировки всегда возвращаемся на первую страницу.
+    state.page = 0;
+
+    // До первичной инициализации фильтров запрос выполнять нельзя.
+    if (!state.filters) return;
+
+    // Показываем loader на время повторной загрузки таблицы.
+    state.isLoading = true;
+
+    // Обновляем данные без скрытого sortField в параметрах запроса.
+    state.items = await unmountRefreshFilter();
+  },
+  {
+    deep: true
+  }
+);
+
 const orderedOnlineBoardProductionTour = computed(() =>
   createOrderedTour({
     columnSelectors: onlineBoardProductionColumnTourSelectors,
@@ -608,14 +693,64 @@ const getOnlineBoardItems = computed(() => {
   return tableData;
 });
 
+/**
+ * Обновляет операции производственной позиции после изменения отметок.
+ * @param newOperations - Актуальные операции, пришедшие из модального окна.
+ * @param productionId - Id производственной позиции внутри ПЗ.
+ */
+const updateOnlineBoardProductionItemOperation = (
+  newOperations: ModelOperation[],
+  productionId: number
+): void => {
+  // Нулевой id не относится к реальной производственной позиции.
+  if (productionId === 0) return;
+
+  state.items.forEach(item => {
+    // В одном ответе может быть несколько ПЗ с одной обновляемой позицией.
+    const production = item.production?.find(el => el.id === productionId);
+
+    if (!production) return;
+
+    production.operations = production.operations.map(operation => {
+      // Находим обновленную операцию по id текущей операции.
+      const newOperation = newOperations.find(el => el.id === operation.id);
+
+      if (!newOperation) {
+        // Операции без изменений возвращаем новой ссылкой.
+        return {
+          ...operation
+        };
+      }
+
+      // marks являются источником для пересчета выполненного количества.
+      operation.marks = newOperation.marks;
+
+      const markCreated = newOperation.marks.reduce((acc, mark) => {
+        // Забаненные отметки не учитываются в выполненном количестве.
+        if (!mark.ban) return (acc += mark.kol);
+
+        return acc;
+      }, 0);
+
+      return {
+        ...operation,
+        markCreated
+      };
+    });
+  });
+};
+
+/**
+ * Обрабатывает событие изменения операций из таблицы.
+ * @param newOperations - Актуальные операции после изменения отметок.
+ * @param productionId - Id производственной позиции.
+ */
 const unmountChangeOperations = (
   newOperations: ModelOperation[],
-  taskId: number
+  productionId: number
 ): void => {
-  productionTaskStore.updateOnlineBoardProductionItemOpeartion(
-    newOperations,
-    taskId
-  );
+  // Обновляем локальный state без обращения к Pinia-store.
+  updateOnlineBoardProductionItemOperation(newOperations, productionId);
 };
 
 const unmountCloseModal = (): void => {
@@ -629,10 +764,20 @@ const dbClickRows = (item: any): void => {
   state.isShowProductionModal = true;
 };
 
+/**
+ * Загружает данные онлайн-доски ПЗ по текущим фильтрам и пагинации.
+ * @param filters - Новые фильтры, если загрузка вызвана изменением фильтра.
+ * @returns Строки текущей страницы для локального state.
+ */
 const unmountRefreshFilter = async (
   filters?: IFilterObject
 ): Promise<any[]> => {
   try {
+    const currentSignal = createUpdateDataSignal();
+
+    // Сохраняем signal, чтобы следующий запрос мог отменить текущий.
+    signal.value = currentSignal;
+
     if (filters) {
       state.filters = filters;
       state.keyOperationTable = uuidv4();
@@ -686,18 +831,22 @@ const unmountRefreshFilter = async (
          * корректный productionIds для основного запроса.
          */
         if (!state.page) {
-          const initialRes =
-            await productionTaskStore.fetchOnlineBoardProductionItems({
+          const initialRes = await fetchOnlineBoardProduction(
+            {
               ...parametrs,
               productionIds: undefined,
               isComplect: false
-            });
+            },
+            currentSignal
+          );
+
+          if (currentSignal.aborted) return [];
 
           state.itemReadyToComplectationIds = initialRes?.complect || [];
         }
 
         if (!state.itemReadyToComplectationIds.length) {
-          productionTaskStore.clearOnlineBoardProductionItems();
+          clearPagination();
           return [];
         } else {
           parametrs.productionIds = state.itemReadyToComplectationIds;
@@ -705,14 +854,13 @@ const unmountRefreshFilter = async (
       }
     }
 
-    const res =
-      await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
+    const res = await fetchOnlineBoardProduction(parametrs, currentSignal);
+
+    if (currentSignal.aborted) return [];
 
     if (res) {
       state.itemsTotalCount = res.count;
-      if (!state.page) {
-        state.itemReadyToComplectationIds = res.complect;
-      }
+      state.itemReadyToComplectationIds = res.complect;
       if (res.resultTime) {
         state.totalTime = res.resultTime.totalTime;
         state.totalTimePerItem = res.resultTime.totalTimePerItem;
@@ -720,11 +868,25 @@ const unmountRefreshFilter = async (
       }
     }
 
-    return res.rows || [];
+    return res?.rows || [];
   } finally {
     state.isLoading = false;
     state.isPaginating = false;
   }
+};
+
+/**
+ * Очищает данные таблицы и итоговые значения при пустой выборке.
+ */
+const clearPagination = (): void => {
+  // После пустого complect возвращаем таблицу к состоянию первой страницы.
+  state.itemReadyToComplectationIds = [];
+  state.itemsTotalCount = 0;
+  state.page = 0;
+  state.items = [];
+  state.totalTime = 0;
+  state.totalTimePerItem = 0;
+  state.totalRemainingTime = 0;
 };
 
 const unmountOpenOrderFilter = (open: boolean): void => {

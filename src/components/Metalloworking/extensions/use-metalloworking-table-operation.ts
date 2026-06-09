@@ -29,7 +29,6 @@ import {
   workingForMarks,
   worksHors
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
 import useFilters from '@/extensions/filters/use-filter';
 import printJS from 'print-js';
 import {
@@ -42,12 +41,14 @@ import {
 } from 'vue';
 import { IShortOperationItem } from '@/components/ProductionTask/interface';
 import useMetalloworking from '@/api/metalloworking';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
+import useSignal from '@/extensions/use-signal';
 
 type MetalloworkingByOperationProductionData = ModelMetaloworkingByOperation & {
   isOrderedByStockOrder?: boolean;
   currentPlanReadyDate?: string | Date | null;
   startTimeDelay?: number | null;
-  complectationDelay?: number | null;
   calculatedCreateTime?: string | Date | null;
   calculateNeedsTime?: string | Date | null;
   production_operation_pos?: ModelProductionOperationPos[];
@@ -71,9 +72,7 @@ const useMetalloworkingTableOperation = (
   const metalloworkinStore = useMetalworkingStore();
   const { fetchMetalloworkingComplectation } = useMetalloworking();
   const { setQueries } = useFilters();
-
-  const { getMetaloworkings, getMetaloworkingsCount } =
-    storeToRefs(metalloworkinStore);
+  const { signal, createUpdateDataSignal } = useSignal();
 
   const parseInitialParentIds = (): IParentItems[] => {
     const raw = options?.filters?.parentIds;
@@ -112,6 +111,7 @@ const useMetalloworkingTableOperation = (
   const state = reactive<{
     isScrolling: boolean;
     items: IMetalloworkingTableOperationItemExtenasion[];
+    itemsCount: number;
     page: number;
     searchString: string;
     status: MetalloworkingStatus[];
@@ -137,6 +137,7 @@ const useMetalloworkingTableOperation = (
     searchString: options?.filters?.q || '',
     isCanWatch: true,
     items: [],
+    itemsCount: 0,
     status: options?.filters?.status
       ? [options.filters.status as MetalloworkingStatus]
       : [MetalloworkingStatus.all],
@@ -256,10 +257,6 @@ const useMetalloworkingTableOperation = (
         field: 'startTimeDelay'
       },
       {
-        label: 'Просрочка комплектации,ч',
-        field: 'complectationDelay'
-      },
-      {
         label: 'Норма времени',
         field: 'standartTime'
       },
@@ -328,57 +325,75 @@ const useMetalloworkingTableOperation = (
   );
 
   const fetchOperations = async (): Promise<any | null> => {
-    let orderIds = [];
+    try {
+      let orderIds = [];
 
-    if (state.orderTypeEntity === OrderTypeEnum.buyer) {
-      orderIds = state.shipmentsIds;
-    } else if (state.orderTypeEntity === OrderTypeEnum.sclad) {
-      orderIds = state.stockIds;
-    }
+      if (state.orderTypeEntity === OrderTypeEnum.buyer) {
+        orderIds = state.shipmentsIds;
+      } else if (state.orderTypeEntity === OrderTypeEnum.sclad) {
+        orderIds = state.stockIds;
+      }
 
-    let byOrder: IFiltersByByOrder | undefined;
-    if (orderIds.length) {
-      byOrder = {
-        orderId: orderIds,
-        customer: state.orderTypeEntity
-      };
-    }
+      let byOrder: IFiltersByByOrder | undefined;
+      if (orderIds.length) {
+        byOrder = {
+          orderId: orderIds,
+          customer: state.orderTypeEntity
+        };
+      }
 
-    // функция запроса данных
-    const func = async (): Promise<any | null> => {
-      const res = await fetchMetalloworkingComplectation({
-        page: state.page,
-        byParents: state.byParents,
-        byOrder,
-        searchString: state.searchString,
-        operationId: toValue(typeOperationId),
-        status: state.status[0] || MetalloworkingStatus.all,
-        sort: state.sortThColumns.filter(
-          sortColumn => sortColumn.sortDesc !== undefined
-        )
-      });
+      // функция запроса данных
+      const func = async (): Promise<any | null> => {
+        signal.value = createUpdateDataSignal();
+        const res = await fetchMetalloworkingComplectation(
+          {
+            page: state.page,
+            byParents: state.byParents,
+            byOrder,
+            searchString: state.searchString,
+            operationId: toValue(typeOperationId),
+            status: state.status[0] || MetalloworkingStatus.all,
+            sort: state.sortThColumns.filter(
+              sortColumn => sortColumn.sortDesc !== undefined
+            )
+          },
+          signal.value
+        );
 
-      state.loader = false;
+        if (signal.value.aborted) return;
 
-      if (res) {
         state.items = state.items.concat(
           res.rows.map(item => getOperationItems(item))
         );
+
+        state.itemsCount = res.count;
+
+        return res;
+      };
+
+      // если передан декоратор, то оборачиваем функию запрос в нее
+      // в основном для loader
+      if (options?.decorators?.fetch) {
+        const res = await options.decorators.fetch(func)();
+        state.loader = false;
+
         return res;
       }
-    };
 
-    // если передан декоратор, то оборачиваем функию запрос в нее
-    // в основном для loader
-    if (options?.decorators?.fetch) {
-      const res = await options.decorators.fetch(func)();
+      const res = await func();
+
+      state.loader = false;
 
       return res;
+    } catch (error) {
+      if (isClientError(error)) {
+        showMessage('', error.message, 'e');
+        state.loader = false;
+        return;
+      }
+
+      throw error;
     }
-
-    const res = await func();
-
-    return res;
   };
 
   const paginationFetch = async (): Promise<void> => {
@@ -395,8 +410,8 @@ const useMetalloworkingTableOperation = (
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      itemsCount: getMetaloworkingsCount.value,
-      itemsLength: getMetaloworkings.value.length,
+      itemsCount: state.itemsCount,
+      itemsLength: state.items.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });
@@ -459,14 +474,13 @@ const useMetalloworkingTableOperation = (
       // Передаем плановую готовность и задержки без форматирования для таблицы.
       currentPlanReadyDate: item.currentPlanReadyDate,
       startTimeDelay: item.startTimeDelay,
-      complectationDelay: item.complectationDelay,
       standartTime: getStandartTime(item),
       status,
       detalId: item.detal_id,
       worked: getTimeFromMinute(
         workingForMarks(item.current, item.current.marks)
       ),
-      workpiece: item.entity?.mat_za_obj?.name || 'Нет заготовки',
+      material: item.entity?.mat_za_obj,
       prevOperation: item.before ? getShortOperation(item, item.before) : null,
       nextOperation: item.after ? getShortOperation(item, item.after) : null,
       statusBadgesType

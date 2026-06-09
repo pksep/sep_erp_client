@@ -178,6 +178,7 @@ import {
 } from '@/components/ProductionTask/interface';
 import {
   IzdType,
+  MaterialCharacteristicsItem,
   ModelMarks,
   ModelOperation,
   productionTaskByOperationTableConfig,
@@ -272,81 +273,87 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: 'Изображение', field: tablesEnumConfig.image, position: 7 },
   { label: 'Обозначение', field: tablesEnumConfig.designation, position: 8 },
   { label: 'Наименование', field: tablesEnumConfig.name, position: 9 },
+  { label: 'Заготовка', field: tablesEnumConfig.material, position: 10 },
+  {
+    label: 'Параметры заготовки',
+    field: tablesEnumConfig.workpieceParameters,
+    position: 11
+  },
   {
     label: 'Начало работ по операции',
     field: tablesEnumConfig.startTime,
-    position: 10
+    position: 12
   },
   {
     label: 'Дата требуемой готовности на операцию',
     field: tablesEnumConfig.calculatedCreateTime,
-    position: 11
+    position: 13
   },
   {
     label: 'Дата планируемой готовности на операцию',
     field: tablesEnumConfig.calculateNeedsTime,
-    position: 12
+    position: 14
   },
   {
     label: 'Дельта по времени',
     field: tablesEnumConfig.deltaTime,
-    position: 13
+    position: 15
   },
   {
     label: 'Расчётное время выполнения ч/мин',
     field: tablesEnumConfig.calculateAssembleTime,
-    position: 14
+    position: 16
   },
   {
     label: 'Кол-во заказанное по ПЗ',
     field: tablesEnumConfig.orderedByProduction,
-    position: 15
+    position: 17
   },
   {
     label: 'Осталось сделать',
     field: tablesEnumConfig.remainingByProductionTask,
-    position: 16
+    position: 18
   },
   {
     label: 'Время на изготовление ч/мин',
     field: tablesEnumConfig.timeToProduction,
-    position: 17
+    position: 19
   },
   {
     label: 'Операции',
     field: tablesEnumConfig.operationsLength,
-    position: 18
+    position: 20
   },
   {
     label: 'Предыдущая операция',
     field: tablesEnumConfig.prevOperation,
-    position: 19
+    position: 21
   },
   {
     label: 'Текущая операция',
     field: tablesEnumConfig.currentOperation,
-    position: 20
+    position: 22
   },
   {
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
-    position: 21
+    position: 23
   },
   {
     label: 'Дата исполнения',
     field: tablesEnumConfig.totalTimePerItem,
-    position: 22,
+    position: 24,
     rowspan: 3
   },
   {
     label: 'Время ч/мин',
     field: tablesEnumConfig.totalTime,
-    position: 23
+    position: 25
   },
   {
     label: 'Кол-во, собрано',
     field: tablesEnumConfig.totalRemainingTime,
-    position: 24
+    position: 26
   }
 ];
 
@@ -653,6 +660,19 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
 
   const timeToPrepareDeficit = item.metalloworkingTime + item.assembleTime;
 
+  const material = item?.entity?.mat_za_obj;
+
+  if (material && material.characteristics) {
+    const characteristics = {};
+    for (const [key, value] of Object.entries(material.characteristics)) {
+      if (material.characteristics[key].used) {
+        characteristics[key] = (value as MaterialCharacteristicsItem).znach;
+      }
+    }
+
+    material.characteristics = characteristics;
+  }
+
   return {
     typeLabel,
     designation: item.entity.designation,
@@ -683,6 +703,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     quantityByPt: item.myQuantity,
     timeToPrepareDeficit: getTimeFromMinute(timeToPrepareDeficit),
     assembleId: item.assembleId,
+    material: item?.entity?.mat_za_obj,
     executerEntity: item.mainEquipment
       ? {
           id: item.mainEquipment.id,

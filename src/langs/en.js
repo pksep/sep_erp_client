@@ -534,7 +534,9 @@ export default {
         countDelivery: 'Quantity of materials to order',
         shippedDelivery: 'Arrived as per order',
         provider: 'Provider',
-        measurementUnit: 'Units of measurement'
+        measurementUnit: 'Units of measurement',
+        parentName: 'Name',
+        parentDesignation: 'Designation'
       }
     },
     info: {

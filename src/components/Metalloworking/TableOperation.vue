@@ -111,9 +111,9 @@
       <col
         style="width: 150px"
         :class="{
-          'no-print': !selectedColumns.has('workpiece')
+          'no-print': !selectedColumns.has('material')
         }"
-        :data-testid="`${props.dataTestid}-Table-ColumnWorkpiece`"
+        :data-testid="`${props.dataTestid}-Table-Columnmaterial`"
       />
 
       <!-- Операции -->
@@ -177,15 +177,6 @@
           'no-print': !selectedColumns.has('startTimeDelay')
         }"
         :data-testid="`${props.dataTestid}-Table-ColumnStartTimeDelay`"
-      />
-
-      <!-- Просрочка комплектации,ч -->
-      <col
-        style="width: 150px"
-        :class="{
-          'no-print': !selectedColumns.has('complectationDelay')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnComplectationDelay`"
       />
 
       <!-- Норма времени -->
@@ -400,9 +391,8 @@
         <YTableTh
           class="table-operation-new__th table-operation-new__th_workpiece"
           :class="{
-            'table-operation-new__th_selected':
-              selectedColumns.has('workpiece'),
-            'no-print': !selectedColumns.has('workpiece')
+            'table-operation-new__th_selected': selectedColumns.has('material'),
+            'no-print': !selectedColumns.has('material')
           }"
           :data-testid="`${props.dataTestid}-ThWorkpiece-Element-Modifier`"
         >
@@ -499,18 +489,6 @@
         >
           Просрочка начала работ,ч
         </TableThSort>
-
-        <YTableTh
-          class="table-operation-new__th table-operation-new__th_complectation-delay"
-          :class="{
-            'table-operation-new__th_selected':
-              selectedColumns.has('complectationDelay'),
-            'no-print': !selectedColumns.has('complectationDelay')
-          }"
-          :data-testid="`${props.dataTestid}-ThComplectationDelay-Element-Modifier`"
-        >
-          Просрочка комплектации,ч
-        </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_standart-time"
@@ -823,11 +801,13 @@
           <YTableTd
             class="table-operation-new__td"
             :class="{
-              'no-print': !selectedColumns.has('workpiece')
+              'no-print': !selectedColumns.has('material'),
+              link: item.material
             }"
             :data-testid="`${props.dataTestid}-TdWorkpiece-${item.id}`"
+            @click="handleClickMaterial(item)"
           >
-            {{ item.workpiece }}
+            {{ item.material?.name }}
           </YTableTd>
 
           <!-- Операции -->
@@ -948,27 +928,6 @@
             {{
               typeof item.startTimeDelay === 'number'
                 ? getTimeHoursFromMinutes(item.startTimeDelay)
-                : '-'
-            }}
-          </YTableTd>
-
-          <!-- Просрочка комплектации,ч -->
-          <YTableTd
-            class="table-operation-new__td center"
-            :class="{
-              'no-print': !selectedColumns.has('complectationDelay'),
-              color_red:
-                typeof item.complectationDelay === 'number' &&
-                item.complectationDelay < 0,
-              color_green:
-                typeof item.complectationDelay === 'number' &&
-                item.complectationDelay >= 0
-            }"
-            :data-testid="`${props.dataTestid}-TdComplectationDelay-${item.id}`"
-          >
-            {{
-              typeof item.complectationDelay === 'number'
-                ? getTimeHoursFromMinutes(item.complectationDelay)
                 : '-'
             }}
           </YTableTd>
@@ -1118,6 +1077,12 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalMaterialInformation
+          :id="state.selectedId"
+          :open="state.isShowMaterialModal"
+          @unmount-close="unmountCloseModal"
+        />
+
         <ModalMark
           :id="state?.selectedMetalloworkingId"
           :data-testid="`${props.dataTestid}-ModalMark-Element-Modifier`"
@@ -1177,6 +1142,7 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -1237,6 +1203,7 @@ const state = reactive<{
   isShowOrderModal: boolean;
   isShowDescription: boolean;
   isShowMarkModal: boolean;
+  isShowMaterialModal: boolean;
   isTotalSelect: boolean;
   items: IMetalloworkingTableOperationItemWithAction[];
   keyModal: number;
@@ -1246,6 +1213,7 @@ const state = reactive<{
   selectedDocuments: ModelDocuments[];
   selectedShipmentId: number | null;
   selecteOperationId: number | null;
+  selectedId: number | null;
   selecteTypeOperationId: number | null;
   searchValue: string;
   sortThColumns: Record<
@@ -1260,10 +1228,12 @@ const state = reactive<{
   isShowOrderModal: false,
   isShowDescription: false,
   isShowMarkModal: false,
+  isShowMaterialModal: false,
   isTotalSelect: false,
   items: [],
   keyModal: 0,
   selectedDetalId: null,
+  selectedId: null,
   selectedShipmentId: null,
   selectedDocuments: [],
   selectedMetalloworkingId: null,
@@ -1312,7 +1282,9 @@ const unmountCloseModal = (): void => {
   state.isShowOrderModal = false;
   state.isShowDescription = false;
   state.isShowMarkModal = false;
+  state.isShowMaterialModal = false;
   state.selectedDetalId = null;
+  state.selectedId = null;
   state.selectedMetalloworkingId = null;
   state.selectedShipmentId = null;
   state.selectedDocuments = [];
@@ -1340,6 +1312,14 @@ const handleTotalSelect = (isSelected: boolean): void => {
   });
 
   unmountSelect();
+};
+
+const handleClickMaterial = (
+  item: IMetalloworkingTableOperationItemWithAction
+): void => {
+  if (!item.material && !item.material.id) return;
+  state.selectedId = item.material.id;
+  state.isShowMaterialModal = true;
 };
 
 const handleSelect = (
@@ -1595,8 +1575,7 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__th_current-plan-ready-date,
-.table-operation-new__th_start-time-delay,
-.table-operation-new__th_complectation-delay {
+.table-operation-new__th_start-time-delay {
   width: 150px;
 }
 

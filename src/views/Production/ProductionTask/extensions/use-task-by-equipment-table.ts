@@ -17,6 +17,7 @@ import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import { isClientError } from '@pksep/reqi';
 import {
   IzdType,
+  MaterialCharacteristicsItem,
   ModelEquipment,
   ModelMarks,
   ModelOperation,
@@ -297,6 +298,42 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
   };
 
   /**
+   * Возвращает нормализованную заготовку для строки оборудования.
+   * @param item - Позиция производственного задания из API.
+   * @returns Материал заготовки с подготовленными характеристиками или undefined.
+   */
+  const getMaterial = (
+    item: TaskByEquipmentPosition
+  ): IExecutiveTableItem['material'] => {
+    // Берем материал из основного ожидаемого поля API.
+    const material = (item.mainEntity as any)?.material;
+
+    // Если материал не пришел, колонка покажет прочерк.
+    if (!material) return undefined;
+
+    // Если характеристик нет, возвращаем материал как есть.
+    if (!material.characteristics) return material;
+
+    const characteristics = {} as NonNullable<
+      IExecutiveTableItem['material']
+    >['characteristics'];
+
+    for (const [key, value] of Object.entries(material.characteristics)) {
+      // В таблице нужны только включенные характеристики.
+      if (material.characteristics[key].used) {
+        // Значение характеристики лежит в поле znach.
+        characteristics[key] = (value as MaterialCharacteristicsItem).znach;
+      }
+    }
+
+    // Возвращаем новый объект, чтобы не мутировать сырой ответ API.
+    return {
+      ...material,
+      characteristics
+    };
+  };
+
+  /**
    * Преобразует позицию API в строку таблицы задач по оборудованию.
    * @param item - Позиция производственного задания из API.
    * @param equipment - Текущее оборудование страницы.
@@ -329,6 +366,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       attention: item.mainEntity?.attention || false,
       discontinued: item.mainEntity?.discontinued || false,
       image: item.mainEntity?.avaPath,
+      material: getMaterial(item),
       operationPosId: item.operationPostionsId || 0,
       idxByCurrentEquipment: item.detalIdx,
       executerType: ExecutiveTypeEnum.equipment,

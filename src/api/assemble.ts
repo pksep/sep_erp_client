@@ -68,28 +68,54 @@ const useAssemble = () => {
   };
 
   const fetchAssemblePagination = async (
-    data: GetAssemblePaginationDtoZodType
-  ): Promise<IPaginationReturnData<ModelAssemble>> => {
+    data: GetAssemblePaginationDtoZodType,
+    signal: AbortSignal
+  ): Promise<
+    IPaginationReturnData<ModelAssemble> & {
+      notOrderedAssembleCount: number;
+      complect: number[];
+    }
+  > => {
     const res = await serverApi.post(`/assemble/pagination`, data, {
-      parsed: true
+      parsed: true,
+      requset: {
+        signal
+      }
     });
     return res;
   };
 
+  /**
+   * Получает страницу сборок для склада.
+   * @param data - Параметры пагинации и фильтрации.
+   * @param signal - Сигнал отмены активного запроса.
+   * @returns Страница складских сборок.
+   */
   const fetchAssembleScladPagination = async (
-    data: GetAssembleScladPaginationDtoZodType
+    data: GetAssembleScladPaginationDtoZodType,
+    signal?: AbortSignal
   ): Promise<IPaginationReturnData<ModelAssemble>> => {
+    // Передаем signal только для вызовов, которым нужна отмена запроса.
     const res = await serverApi.post(`/assemble/sclad/pagination`, data, {
-      parsed: true
+      parsed: true,
+      requset: signal
+        ? {
+            signal
+          }
+        : undefined
     });
     return res;
   };
 
   const fetchAssemblePlan = async (
-    data: AssemblyPaginateDtoZodType
+    data: AssemblyPaginateDtoZodType,
+    signal?: AbortSignal
   ): Promise<IPaginationReturnData<ModelAssemble>> => {
     const res = await serverApi.post(`/assemble/asstoplan`, data, {
-      parsed: true
+      parsed: true,
+      requset: {
+        signal
+      }
     });
     return res;
   };

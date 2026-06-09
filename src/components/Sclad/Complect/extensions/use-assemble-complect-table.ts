@@ -6,6 +6,7 @@ import {
   ITableCompletKit
 } from '@/components/Sclad/Complect/interfaces/interfaces';
 import useFilters from '@/extensions/filters/use-filter';
+import useSignal from '@/extensions/use-signal';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
@@ -47,6 +48,7 @@ const useAssembleComplectTable = (
   const { fetchAssemblePlan, fetchCountDisactiveKits } = useAssemble();
   const { fetchGetAllUsers } = useUsers();
   const { setQueries } = useFilters();
+  const { createUpdateDataSignal, signal } = useSignal();
 
   const state = reactive<{
     items: ITableComplectItem[];
@@ -166,6 +168,7 @@ const useAssembleComplectTable = (
   const fetchComplects = async (): Promise<void> => {
     const func = async (): Promise<void> => {
       try {
+        signal.value = createUpdateDataSignal();
         let orderIds = [];
 
         if (state.typeEntity === OrderTypeEnum.buyer) {
@@ -182,22 +185,28 @@ const useAssembleComplectTable = (
           };
         }
 
-        const res = await fetchAssemblePlan({
-          type: toValue(assembleType),
-          isShowDeactivate: state.isShowDeactivate,
-          page: state.page,
-          searchString: state.searchString,
-          byParents: state.byParents,
-          byOrder,
-          sort: state.sortThColumns.filter(
-            column => column.sortDesc !== undefined
-          )
-        });
+        const res = await fetchAssemblePlan(
+          {
+            type: toValue(assembleType),
+            isShowDeactivate: state.isShowDeactivate,
+            page: state.page,
+            searchString: state.searchString,
+            byParents: state.byParents,
+            byOrder,
+            sort: state.sortThColumns.filter(
+              column => column.sortDesc !== undefined
+            )
+          },
+          signal.value
+        );
+
+        if (signal.value?.aborted) return;
 
         state.items = state.items.concat(res.rows.map(getTableComplectItem));
         state.totalItemsCount = res.count;
-      } finally {
         state.loader = false;
+      } catch {
+        if (signal.value?.aborted) return;
       }
     };
 
@@ -302,7 +311,6 @@ const useAssembleComplectTable = (
       discontinued: assemble?.cbed?.discontinued || false,
       isOrderedByStockOrder: assemble?.isOrderedByStockOrder,
       startTimeDelay: assemble?.startTimeDelay,
-      complectationDelay: assemble?.complectationDelay,
       productionDelay: assemble?.productionDelay,
       readinessToComplectDate: assemble?.childrenCalculateNeedsTime,
       ordred: assemble.cbed?.production_ordered,

@@ -3,7 +3,7 @@
     class="modal-shipments-to-ized"
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
     data-tour-id="ModalShipmentsToIzed-RightMenu-Modal"
-    width="954px"
+    width="1145px"
     :loader="state.loader"
     :open="state.openModal"
     @close="destroyModalF"
@@ -200,7 +200,7 @@
                   @click="openShipments(shipment.id)"
                 >
                   <YTableTd
-                    class="modal-shipments-to-ized__td"
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-NumberOrder"
                   >
                     {{ shipment.number_order }}
@@ -285,7 +285,23 @@
                   data-testid="ModalShipmentsToIzed-Thead-RowParentSclad"
                 >
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-ParentDesignation"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-ParentDesignation"
+                  >
+                    {{ $t('orderList.table.headers.parentDesignation') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-ParentName"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-ParentName"
+                  >
+                    {{ $t('orderList.table.headers.parentName') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
                     data-testid="ModalShipmentsToIzed-TheadParentSclad-Number"
                     data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Number"
                   >
@@ -293,7 +309,7 @@
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
                     data-testid="ModalShipmentsToIzed-TheadParentSclad-Date"
                     data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Date"
                   >
@@ -301,7 +317,7 @@
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
                     data-testid="ModalShipmentsToIzed-TheadParentSclad-RequiredTime"
                     data-tour-id="ModalShipmentsToIzed-TheadParentSclad-RequiredTime"
                   >
@@ -309,7 +325,7 @@
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
                     data-testid="ModalShipmentsToIzed-TheadParentSclad-Warehouse"
                     data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Warehouse"
                   >
@@ -317,7 +333,7 @@
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
                     data-testid="ModalShipmentsToIzed-TheadParentSclad-Colvo"
                     data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Colvo"
                   >
@@ -325,7 +341,7 @@
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
                     data-testid="ModalShipmentsToIzed-TheadParentSclad-Capitalized"
                     data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Capitalized"
                   >
@@ -333,7 +349,7 @@
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_deficit"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
                     data-testid="ModalShipmentsToIzed-TheadParentSclad-Deficit"
                     data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Deficit"
                   >
@@ -352,6 +368,20 @@
                 >
                   <YTableTd
                     class="modal-shipments-to-ized__td"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-Designation"
+                  >
+                    {{ work.relativeDesignation || '-' }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-Name"
+                  >
+                    {{ work.relativeName || '-' }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentSclad-Number"
                   >
                     {{ work?.stock_order?.number_order }}
@@ -462,7 +492,7 @@
                   data-testid="ModalShipmentsToIzed-Thead-RowSclad"
                 >
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Number"
                     data-tour-id="ModalShipmentsToIzed-TheadSclad-Number"
                   >
@@ -470,7 +500,7 @@
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Date"
                     data-tour-id="ModalShipmentsToIzed-TheadSclad-Date"
                   >
@@ -495,7 +525,7 @@
                   </TableThSort>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Colvo"
                     data-tour-id="ModalShipmentsToIzed-TheadSclad-Colvo"
                   >
@@ -503,7 +533,7 @@
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Capitalized"
                     data-tour-id="ModalShipmentsToIzed-TheadSclad-Capitalized"
                   >
@@ -511,7 +541,7 @@
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_deficit"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
                     data-testid="ModalShipmentsToIzed-TheadSclad-deficit"
                     data-tour-id="ModalShipmentsToIzed-TheadSclad-deficit"
                   >
@@ -529,7 +559,7 @@
                   @click="openScladShipments(work)"
                 >
                   <YTableTd
-                    class="modal-shipments-to-ized__td"
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodySclad-Number"
                   >
                     {{ work?.stock_order?.number_order }}
@@ -740,42 +770,42 @@
                   data-testid="ModalShipmentsToIzed-DeliveryList-Row"
                 >
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-number"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row-Number"
                   >
                     {{ $tt('orderList.table.headers.number') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-date"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row-Date"
                   >
                     {{ $tt('orderList.table.headers.dateCreate') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-quantity"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row-Colvo"
                   >
                     {{ $tt('orderList.table.headers.countDelivery') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-quantity"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row-Colvo"
                   >
                     {{ $tt('orderList.table.headers.measurementUnit') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-shipped"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row-Shipped"
                   >
                     {{ $tt('orderList.table.headers.shippedDelivery') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-provider"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row-Company"
                   >
                     {{ $tt('orderList.table.headers.provider') }}
@@ -946,6 +976,7 @@ import {
   ModelMaterialShipmentsResponse,
   ModelStockOrder,
   ModelStockOrderItem,
+  ModuleInclude,
   moreMinusNum
 } from '@pksep/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
@@ -1365,7 +1396,8 @@ const computedShipments = async (): Promise<void> => {
         {
           state.izdels = await cbedStore.getOneCbEdById({
             id: props.id,
-            modelsInclude: []
+            modelsInclude: [],
+            isExtension: false
           });
           const result = (await cbedStore.fetchGetShipmentsAndOrders(
             props.id
@@ -1380,14 +1412,11 @@ const computedShipments = async (): Promise<void> => {
         {
           state.izdels = await productStore.getAllProductById({
             id: props.id,
-            modelsInclude: []
+            modelsInclude: [ModuleInclude.shipments, ModuleInclude.stock_order]
           });
-          const result = await productStore.fetchGetShipmentsAndOrders(
-            props.id
-          );
 
-          WI = result?.stock_orders_items || [];
-          state.shipmentsList = result?.shipments || [];
+          WI = state.izdels?.stock_orders_items || [];
+          state.shipmentsList = state.izdels?.shipments || [];
           recalculateParentScladOrders(null);
         }
         break;
@@ -1486,6 +1515,8 @@ p {
 .modal-shipments-to-ized__results {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  width: 100%;
 }
 
 .modal-shipments-to-ized__section {
@@ -1494,6 +1525,7 @@ p {
 
 .modal-shipments-to-ized__block {
   gap: 15px;
+  overflow-x: hidden;
 }
 
 .modal-shipments-to-ized__results {
@@ -1562,77 +1594,69 @@ th.modal-shipments-to-ized__th {
 
   --th-horizontal-padding: 8px;
 }
+
 .modal-shipments-to-ized__td {
   --td-vertical-padding: 11px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .modal-shipments-to-ized__th_customer {
-  width: 110px;
+  width: 130px;
 }
+
 .modal-shipments-to-ized__th_customer:nth-child(1) {
-  width: 148px;
+  width: 430px;
 }
 
-.modal-shipments-to-ized__th_customer:last-child {
-  width: 108px;
+.modal-shipments-to-ized__th_parent {
+  width: 160px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
-.modal-shipments-to-ized__th_storage:nth-child(1) {
-  width: 170px;
-}
-
-.modal-shipments-to-ized__th_deficit {
-  width: 108px;
-}
-
-.modal-shipments-to-ized__th_storage:nth-child(1) {
-  width: 110px;
-}
-
-.modal-shipments-to-ized__th_storage:nth-child(1) {
-  width: 213px;
-}
-
-.modal-shipments-to-ized__th_storage:nth-child(1) {
-  width: 188px;
-}
-
-.modal-shipments-to-ized__th_task:nth-child(1) {
-  width: 178px;
-}
-
-.modal-shipments-to-ized__th_task:nth-child(2) {
-  width: 130px;
-}
-
-.modal-shipments-to-ized__th_task:nth-child(3) {
-  width: 190px;
-}
-
-.modal-shipments-to-ized__th_task:nth-child(4) {
-  width: 198px;
-}
-
-.modal-shipments-to-ized__th_delivery-number {
-  width: 130px;
-}
-
-.modal-shipments-to-ized__th_delivery-date {
+.modal-shipments-to-ized__th_parent:nth-child(4),
+.modal-shipments-to-ized__th_parent:nth-child(5),
+.modal-shipments-to-ized__th_parent:nth-child(8) {
   width: 100px;
 }
 
-.modal-shipments-to-ized__th_delivery-quantity {
-  width: 120px;
-}
-
-.modal-shipments-to-ized__th_delivery-shipped {
+.modal-shipments-to-ized__th_parent:nth-child(6) {
   width: 130px;
 }
 
-.modal-shipments-to-ized__th_delivery-provider {
-  width: 210px;
-  hyphens: auto;
-  overflow-wrap: anywhere;
+.modal-shipments-to-ized__th_parent:nth-child(7) {
+  width: 80px;
+}
+
+.modal-shipments-to-ized__th_parent:nth-child(9) {
+  width: 90px;
+}
+
+.modal-shipments-to-ized__th_warehouse {
+  width: 130px;
+}
+
+.modal-shipments-to-ized__th_warehouse:nth-child(1) {
+  width: 300px;
+}
+
+.modal-shipments-to-ized__th_task {
+  width: 200px;
+}
+
+.modal-shipments-to-ized__th_task:nth-child(1) {
+  width: 480px;
+}
+
+.modal-shipments-to-ized__th_delivery {
+  width: 130px;
+}
+
+.modal-shipments-to-ized__th_delivery:nth-child(1),
+.modal-shipments-to-ized__th_delivery:nth-child(6) {
+  width: 280px;
 }
 
 .modal-shipments-to-ized__td_center {
@@ -1641,9 +1665,5 @@ th.modal-shipments-to-ized__th {
 
 .modal-shipments-to-ized__row_not-deficit {
   background-color: var(--button-neutral-color);
-}
-
-.modal-shipments-to-ized__td_deficit {
-  color: var(--error-dark-color);
 }
 </style>

@@ -172,10 +172,14 @@ const useProduct = () => {
    * @returns
    */
   const fetchDeficit = async (
-    data: GetDeficitDtoZodType
+    data: GetDeficitDtoZodType,
+    signal?: AbortSignal
   ): Promise<IResponseRowsPagination<ModelProductDeficit>> => {
     const result = await serverApi.post(`/product/deficits`, data, {
-      parsed: true
+      parsed: true,
+      requset: {
+        signal
+      }
     });
 
     return result;

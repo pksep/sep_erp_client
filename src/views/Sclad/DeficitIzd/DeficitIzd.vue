@@ -36,6 +36,7 @@
             v-model="stateDeficitIzdTable.isDiscontinued"
             class="deficit-izd__filter-discontinued"
             data-testid="DeficitIzd-Main-Filters-Discontinued"
+            data-tour-id="DeficitIzd-Filters-Discontinued"
             name="isDiscontinued"
             :value="true"
           >
@@ -183,16 +184,6 @@ const {
   unmountChangeSortTh
 } = useDeficitIzdTable({
   decorators: {
-    fetch: <T extends (...args: any[]) => Promise<any>>(func: T) => {
-      return async (...args: Parameters<T>): Promise<ReturnType<T>> => {
-        try {
-          const res = await func(...args);
-          return res;
-        } finally {
-          stateDeficitIzdTable.loader = false;
-        }
-      };
-    },
     clearPagination: <T extends () => void>(func: T) => {
       return () => {
         func();

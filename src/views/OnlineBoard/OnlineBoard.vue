@@ -103,7 +103,6 @@ import {
   onUnmounted
 } from 'vue';
 import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
-import { useProductionTaskStore } from '@/stores/production-task';
 import {
   ModelOperation,
   onlineBoardTableConfig,
@@ -140,13 +139,16 @@ import TableSettings from '@/UI/Table/TableSettings.vue';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
+import useProductionTask from '@/api/production-task';
+import useSignal from '@/extensions/use-signal';
 
-const productionTaskStore = useProductionTaskStore();
+const { fetchOnlineBoard } = useProductionTask();
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 
 const { isOpen, handleOpen, handleClose } = useExportTable();
 const { setQueries } = useFilters();
+const { signal, createUpdateDataSignal } = useSignal();
 
 const swtichItems: ISwtichItem<StockOrderType>[] = [
   {
@@ -531,6 +533,81 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
   });
 });
 
+/**
+ * Сбрасывает активную сортировку у скрытых колонок.
+ * @param checkedColumns - Связки видимой колонки и поля сортировки.
+ * @returns true, если хотя бы одна сортировка была сброшена.
+ */
+const resetHiddenColumnsSort = (
+  checkedColumns: [tablesEnumConfig, ProductionPlanSortField][]
+): boolean => {
+  // Флаг нужен, чтобы не перезагружать таблицу без изменения сортировки.
+  let hasChanges = false;
+
+  checkedColumns.forEach(([column, sortField]) => {
+    // Если колонка видима, ее сортировку оставляем без изменений.
+    if (visibleColumns.value.includes(column)) return;
+
+    const sortItem = state.sortThColumns.find(item => {
+      // Ищем состояние сортировки, связанное со скрытой колонкой.
+      return item.sortField === sortField;
+    });
+
+    // Неактивная сортировка не влияет на запрос и не требует перезагрузки.
+    if (!sortItem || sortItem.sortDesc === undefined) return;
+
+    // Скрытая колонка не должна оставаться активным sortField в запросе.
+    sortItem.sortDesc = undefined;
+
+    // Отмечаем, что после сброса нужен новый запрос первой страницы.
+    hasChanges = true;
+  });
+
+  return hasChanges;
+};
+
+watch(
+  visibleColumns,
+  async () => {
+    const checkedColumns: [tablesEnumConfig, ProductionPlanSortField][] = [
+      [
+        tablesEnumConfig.calculateNeedsTime,
+        ProductionPlanSortField.calculateNeedsTime
+      ],
+      [
+        tablesEnumConfig.calculatedCreateTime,
+        ProductionPlanSortField.calculatedCreateTime
+      ],
+      [
+        tablesEnumConfig.orderedByProduction,
+        ProductionPlanSortField.orderedByProduction
+      ],
+      [
+        tablesEnumConfig.warehouseReadinessDate,
+        ProductionPlanSortField.warehouseReadinessDate
+      ]
+    ];
+
+    // Если активная сортировка не изменилась, повторный запрос не нужен.
+    if (!resetHiddenColumnsSort(checkedColumns)) return;
+
+    // После сброса сортировки всегда возвращаемся на первую страницу.
+    state.page = 0;
+
+    // До первичной инициализации фильтров запрос выполнять нельзя.
+    if (!state.filters) return;
+
+    // Показываем loader на время повторной загрузки таблицы.
+    state.isLoading = true;
+
+    // Обновляем данные без скрытого sortField в параметрах запроса.
+    state.items = await unmountRefreshFilter();
+  },
+  {
+    deep: true
+  }
+);
+
 const orderedOnlineBoardTour = computed(() =>
   createOrderedTour({
     columnSelectors: onlineBoardColumnTourSelectors,
@@ -595,6 +672,7 @@ const unmountRefreshFilter = async (
   filters?: IFilterObject
 ): Promise<any[]> => {
   try {
+    signal.value = createUpdateDataSignal();
     if (filters) {
       state.filters = filters;
       state.keyOperationTable = uuidv4();
@@ -645,7 +723,7 @@ const unmountRefreshFilter = async (
          * выполнить основной запрос с productionIds.
          */
         if (!state.page) {
-          const initialRes = await productionTaskStore.fetchOnlineBoardItems({
+          const initialRes = await fetchOnlineBoard({
             ...parametrs,
             productionIds: undefined,
             isComplect: false
@@ -655,7 +733,7 @@ const unmountRefreshFilter = async (
         }
 
         if (!state.itemReadyToComplectationIds.length) {
-          productionTaskStore.clearOnlineBoardItems();
+          clearPagination();
           return [];
         } else {
           parametrs.productionIds = state.itemReadyToComplectationIds;
@@ -663,7 +741,9 @@ const unmountRefreshFilter = async (
       }
     }
 
-    const res = await productionTaskStore.fetchOnlineBoardItems(parametrs);
+    const res = await fetchOnlineBoard(parametrs, signal.value);
+
+    if (signal.value.aborted) return [];
 
     if (res) {
       state.itemsTotalCount = res.count;
@@ -684,6 +764,16 @@ const unmountRefreshFilter = async (
   }
 };
 
+const clearPagination = (): void => {
+  state.itemReadyToComplectationIds = [];
+  state.itemsTotalCount = 0;
+  state.page = 0;
+  state.items = [];
+  state.totalTimePerItem = 0;
+  state.totalTime = 0;
+  state.totalRemainingTime = 0;
+};
+
 const unmountChangeSortTh = async (
   items: ITableSortThItem[]
 ): Promise<void> => {
@@ -698,7 +788,7 @@ const unmountChangeOperations = (
   newOperations: ModelOperation[],
   taskId: number
 ): void => {
-  productionTaskStore.updateOnlineBoardItemOperation(newOperations, taskId);
+  updateOnlineBoardItemOperation(newOperations, taskId);
 };
 
 const handleFilters = async (filters?: IFilterObject): Promise<void> => {
@@ -752,6 +842,35 @@ const handleOpenSelectedVisible = (): void => {
   });
 
   handleOpen();
+};
+
+const updateOnlineBoardItemOperation = (
+  newOperations: ModelOperation[],
+  taskId: number
+): void => {
+  const task = state.items.find(el => el.id === taskId);
+  if (!task) return;
+
+  task.entity.techProcesses.operations =
+    task.entity.techProcesses.operations.map(operation => {
+      const newOperation = newOperations.find(el => el.id === operation.id);
+      if (!newOperation)
+        return {
+          ...operation
+        };
+
+      operation.marks = newOperation.marks;
+
+      const markCreated = newOperation.marks.reduce((acc, mark) => {
+        if (!mark.ban) return (acc += mark.kol);
+      }, 0);
+
+      return {
+        ...operation,
+        markCreated:
+          markCreated >= task.actualCount ? task.actualCount : markCreated
+      };
+    });
 };
 
 /**
