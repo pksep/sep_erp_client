@@ -67,6 +67,7 @@
           class="deficit-detal-table__th deficit-detal-table__th_plane-ready"
           data-testid="DeficitIzdTable-HeadRow-datePlane"
           data-tour-id="DeficitDetalTable-DatePlaneReady"
+          :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
           Дата плановой готовности склада

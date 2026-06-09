@@ -141,6 +141,7 @@
                 data-tour-id="IssueShipment-Table-PlanReadiness"
                 width="150"
                 :data-testid="`${props.dataTestid}-Thead-PlanReadiness`"
+                :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
               >
                 Расчётная дата изготовления
@@ -155,6 +156,7 @@
                 class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date shipments-content__th_warehouse-readiness-date-storage"
                 data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
+                :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
               >
                 Дата плановой готовности склада
@@ -197,6 +199,7 @@
                 data-tour-id="IssueShipment-Table-StartTimeDelay"
                 width="150"
                 :data-testid="`${props.dataTestid}-Thead-StartTimeDelay`"
+                :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
               >
                 Просрочка начала работ, ч

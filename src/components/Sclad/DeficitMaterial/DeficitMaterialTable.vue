@@ -58,6 +58,7 @@
           class="deficit-material-table__th deficit-material-table__th_date-warehouse"
           data-tour-id="DeficitMaterialTable-DateReady"
           :data-testid="`${dataTestid}-HeadRow-DateWarehouseTh`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
           Дата плановой готовности склада

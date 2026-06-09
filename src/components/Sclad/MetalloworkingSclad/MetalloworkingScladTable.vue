@@ -252,6 +252,7 @@
             'no-print': !props.selectedColumns.has('orderedByProduction')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-OrderedByProduction`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSortTh(ProductionPlanSortField.orderedByProduction)
           "
@@ -283,6 +284,7 @@
             'no-print': !props.selectedColumns.has('calculatedNeedTime')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-calculatedNeedTime`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSortTh(ProductionPlanSortField.calculateNeedsTime)
           "
@@ -296,13 +298,14 @@
               .sortDesc
           "
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_date-ware-house"
+          data-tour-id="MetalloworkingSclad-HeadRow-WarehouseReadinessDate"
           :class="{
             'metalloworking-sclad-table__th_selected':
               props.selectedColumns.has('warehouseReadinessDate'),
             'no-print': !props.selectedColumns.has('warehouseReadinessDate')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
-          data-tour-id="MetalloworkingSclad-HeadRow-WarehouseReadinessDate"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSortTh(ProductionPlanSortField.warehouseReadinessDate)
           "
@@ -322,6 +325,7 @@
             'no-print': !props.selectedColumns.has('requiredDate')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSortTh(ProductionPlanSortField.calculatedCreateTime)
           "
@@ -353,6 +357,7 @@
             'no-print': !props.selectedColumns.has('delayProduction')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-delayProduction`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSortTh(ProductionPlanSortField.productionDelay)
           "

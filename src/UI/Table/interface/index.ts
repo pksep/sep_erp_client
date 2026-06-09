@@ -76,5 +76,5 @@ export interface ITableThSortEmits {
 }
 
 export interface ITableThSortProps extends IDataTestidProp {
-  disabled: boolean | undefined;
+  disabled?: boolean | undefined;
 }

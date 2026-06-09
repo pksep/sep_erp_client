@@ -67,7 +67,9 @@ defineOptions({
   name: 'TableThSort'
 });
 
-const props = defineProps<ITableThSortProps>();
+const props = withDefaults(defineProps<ITableThSortProps>(), {
+  disabled: false
+});
 
 const emits = defineEmits<ITableThSortEmits>();
 
@@ -118,6 +120,7 @@ table th.table-th-sort {
 
 .table-th-sort__icon {
   color: var(--primary-color);
+  transition: color 0.2s ease;
 
   cursor: pointer;
 }
