@@ -34,11 +34,6 @@ import {
   TaskByEquipmentPosition
 } from '@/views/Production/ProductionTask/interfaces/task-by-equipment-table';
 import { ProductTypeEnum } from '@/utils/enums';
-import { watch } from 'vue';
-import {
-  getQueryBoolean,
-  setQueryBoolean
-} from '@/extensions/filters/query-filter-utils';
 
 /**
  * Создает независимую модель таблицы заданий по оборудованию.
@@ -105,7 +100,6 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     searchString: string;
     tasks: IExecutiveTableItem[];
     totalInfo: IExecutiveBodyTotalProps;
-    isShowCbed: boolean;
   }>({
     data: createEmptyResponse(),
     isScrolling: false,
@@ -114,20 +108,8 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     page: 0,
     searchString: options.filters.q || '',
     tasks: [],
-    totalInfo: createEmptyTotalInfo(),
-    isShowCbed: getQueryBoolean(options.filters.isShowCbed)
+    totalInfo: createEmptyTotalInfo()
   });
-
-  watch(
-    () => state.isShowCbed,
-    () => {
-      // Сохраняем состояние chip-фильтра для восстановления после перезагрузки страницы.
-      setPath();
-
-      // Обновляем только таблицу, которой принадлежит измененный фильтр.
-      reload(Number(route.params.equipmentId));
-    }
-  );
 
   /**
    * Возвращает taskId из текущего маршрута.
@@ -153,7 +135,6 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       [options.filters.queryEndDateKey]: range.value?.end
         ? range.value.end.toString()
         : null,
-      [options.filters.queryIsShowCbedKey]: setQueryBoolean(state.isShowCbed),
       [options.filters.querySearchKey]: state.searchString || undefined
     });
   };
@@ -187,7 +168,8 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       page: state.page,
       searchString: state.searchString,
       workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter,
-      isShowCbed: state.isShowCbed
+      // Фильтр сборок фиксируется конфигурацией таблицы, а не UI-состоянием.
+      isShowCbed: options.filters.isShowCbed
     };
 
     // Получаем данные только для фильтра расчета текущего accordion.
