@@ -857,6 +857,7 @@ const mapDeliveriesToProviderItems = (
         deliveryPositionIndex: position.deliveryPositionIndex,
         entityId: position.entityId,
         name: position.name,
+        aliases: position.aliases || [],
         unitType: normalizeProviderUnit(position.unit),
         unitTypeId: getProviderUnitTypeId(position.unit),
         countParish: Number(position.quantity) || 0,

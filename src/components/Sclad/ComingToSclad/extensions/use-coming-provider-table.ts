@@ -220,7 +220,14 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
     if (state.searchString) {
       const search = state.searchString.toLowerCase();
 
-      items = items.filter(item => item.name.toLowerCase().includes(search));
+      items = items.filter(item => {
+        const isMatchedByName = item.name.toLowerCase().includes(search);
+        const isMatchedByAlias = (item.aliases || []).some(alias =>
+          alias.toLowerCase().includes(search)
+        );
+
+        return isMatchedByName || isMatchedByAlias;
+      });
     }
 
     if (state.typeDirection !== 'all') {

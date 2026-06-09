@@ -12,6 +12,7 @@ export interface IDeliveryByCompanyPosition {
   quantity: number;
   sum: number;
   description: string;
+  aliases: string[];
 }
 
 export interface IDeliveryByCompany {

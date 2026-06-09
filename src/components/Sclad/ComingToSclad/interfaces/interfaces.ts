@@ -183,6 +183,7 @@ export interface IProviderItem {
   deliveryPositionIndex?: number;
   entityId?: number;
   name: string;
+  aliases?: string[];
   unitType: UnitsEnum;
   unitTypeId: number;
   countParish: number;
