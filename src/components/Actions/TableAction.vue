@@ -475,6 +475,10 @@ const handleClickOnName = (action: ModelActions): void => {
       break;
 
     case ActionEntityTypes.shcomplit:
+      if (action.shcomplit && action.shcomplit.ban) {
+        showMessage('', 'Данная отгрузка перенесена в архив', 'w');
+        break;
+      }
       state.entityId = action.shcomplit_id;
       state.isShowShComplitModal = true;
       break;
