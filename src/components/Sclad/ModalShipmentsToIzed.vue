@@ -1428,7 +1428,9 @@ const computedShipments = async (): Promise<void> => {
           state.izdels = material;
 
           state.shipmentsList = material.shipments || [];
-          recalculateParentScladOrders(null);
+          recalculateParentScladOrders(
+            material as unknown as IShipmentsAndOrdersResponse
+          );
           state.deliveriesList = getDeliveriesList(
             material.deliveries || [],
             material.id,
