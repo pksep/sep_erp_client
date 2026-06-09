@@ -138,6 +138,22 @@
                 >
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
+                    data-testid="ModalShipmentsToIzed-Thead-Designation"
+                    data-tour-id="ModalShipmentsToIzed-Thead-Designation"
+                  >
+                    Обозначение
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
+                    data-testid="ModalShipmentsToIzed-Thead-Name"
+                    data-tour-id="ModalShipmentsToIzed-Thead-Name"
+                  >
+                    Наименование
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-Order"
                     data-tour-id="ModalShipmentsToIzed-Thead-Order"
                   >
@@ -199,6 +215,20 @@
                   :data-testid="`ModalShipmentsToIzed-Tbody-List${shipment.id}`"
                   @click="openShipments(shipment.id)"
                 >
+                  <YTableTd
+                    class="modal-shipments-to-ized__td"
+                    data-testid="ModalShipmentsToIzed-Tbody-Designation"
+                  >
+                    {{ shipment?.product?.designation || '-' }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td"
+                    data-testid="ModalShipmentsToIzed-Tbody-Name"
+                  >
+                    {{ shipment?.product?.name || '-' }}
+                  </YTableTd>
+
                   <YTableTd
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-NumberOrder"
@@ -1604,11 +1634,22 @@ th.modal-shipments-to-ized__th {
 }
 
 .modal-shipments-to-ized__th_customer {
-  width: 130px;
+  width: 85px;
 }
 
-.modal-shipments-to-ized__th_customer:nth-child(1) {
-  width: 430px;
+.modal-shipments-to-ized__th_customer:nth-child(1),
+.modal-shipments-to-ized__th_customer:nth-child(2),
+.modal-shipments-to-ized__th_customer:nth-child(3) {
+  width: 160px;
+}
+
+.modal-shipments-to-ized__th_customer:nth-child(4) {
+  width: 110px;
+}
+
+.modal-shipments-to-ized__th_customer:nth-child(5),
+.modal-shipments-to-ized__th_customer:nth-child(6) {
+  width: 120px;
 }
 
 .modal-shipments-to-ized__th_parent {
