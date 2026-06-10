@@ -1,22 +1,26 @@
 <template>
-  <PushNotification :is-not-app="state.renderApplication" />
-  <div v-if="state.renderApplication" id="nav">
-    <HeadersNav @exit="unAuth" />
-    <MenuItem :active-menu="activeMenu" />
-    <UserActionNotificationsVue />
-    <div :class="{ container: true, container__large: state.isCollapsed }">
-      <YBreadCrumbs
-        v-if="breadcrumbs"
-        :key="route.path"
-        :items="breadcrumbs"
-        @click="routesSelect"
-      />
-      <router-view />
+  <div class="main-layout">
+    <div class="main-layout__page-loader" :class="classPageLoader"></div>
+
+    <PushNotification :is-not-app="state.renderApplication" />
+    <div v-if="state.renderApplication" id="nav">
+      <HeadersNav @exit="unAuth" />
+      <MenuItem :active-menu="activeMenu" />
+      <UserActionNotificationsVue />
+      <div :class="{ container: true, container__large: state.isCollapsed }">
+        <YBreadCrumbs
+          v-if="breadcrumbs"
+          :key="route.path"
+          :items="breadcrumbs"
+          @click="routesSelect"
+        />
+        <router-view />
+      </div>
     </div>
+    <template v-if="!state.renderApplication">
+      <Authorization />
+    </template>
   </div>
-  <template v-if="!state.renderApplication">
-    <Authorization />
-  </template>
 </template>
 
 <script setup lang="ts">
@@ -33,12 +37,15 @@ import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 
 import { computed, reactive } from 'vue';
 import { RouteLocation, useRoute, useRouter } from 'vue-router';
+import usePageLoader from '@/extensions/loader/use-page-loader';
 
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const navigationStore = useNavigationStore();
 const globalStore = useGlobalStore();
+
+const { isLoaded, isLoading } = usePageLoader();
 
 const state = reactive({
   renderApplication: computed(() => authStore.getAuth),
@@ -49,6 +56,13 @@ const breadcrumbs = computed<BreadcrumbsType>(() => getBreadCrumbs(route));
 const activeMenu = computed<string>(() =>
   breadcrumbs.value.length > 0 ? breadcrumbs.value[1]?.path : '/'
 );
+
+const classPageLoader = computed(() => [
+  {
+    'main-layout__page-loader_loading': isLoading.value,
+    'main-layout__page-loader_loaded': isLoaded.value
+  }
+]);
 
 const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
   const routesWithBreadcrumbs = route.matched.filter(m => m.meta?.title);
@@ -80,4 +94,55 @@ const routesSelect = item => {
 const unAuth = () => authStore.logout();
 </script>
 
-<style scoped></style>
+<style scoped>
+.main-layout__page-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 3px;
+  background-color: var(--white);
+  z-index: 9999;
+}
+
+.main-layout__page-loader::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 100%;
+  opacity: 0;
+  background-color: var(--primary-color);
+}
+
+.main-layout__page-loader.main-layout__page-loader_loading::after {
+  opacity: 1;
+  width: 70%;
+  animation: loading 2s linear;
+}
+
+.main-layout__page-loader.main-layout__page-loader_loaded::after {
+  opacity: 1;
+  width: 100%;
+  transition: width 0.5s ease-in-out;
+}
+
+@keyframes loading {
+  0% {
+    width: 0%;
+  }
+
+  50% {
+    width: 40%;
+  }
+
+  75% {
+    width: 60%;
+  }
+
+  100% {
+    width: 70%;
+  }
+}
+</style>
