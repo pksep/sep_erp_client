@@ -101,33 +101,6 @@ const useMaterials = () => {
   };
 
   /**
-   * Обновляет алиас материала
-   * @param data
-   * @returns
-   */
-  const updateMaterialAlias = async (data: {
-    id: number;
-    alias: string;
-    default?: boolean;
-  }): Promise<IMaterialAlias> => {
-    const result = await serverApi.post(`/material/aliases/update`, data, {
-      parsed: true
-    });
-
-    return result;
-  };
-
-  /**
-   * Удаляет алиас материала
-   * @param id id алиаса
-   */
-  const deleteMaterialAlias = async (id: number): Promise<void> => {
-    await serverApi.delete(`/material/aliases/${id}`, {
-      parsed: true
-    });
-  };
-
-  /**
    * Возвращает родительские ПЗ по id материала
    * @param id
    * @returns
@@ -246,8 +219,6 @@ const useMaterials = () => {
     fetchMaterialById,
     fetchMaterialAliases,
     createMaterialAlias,
-    updateMaterialAlias,
-    deleteMaterialAlias,
     fetchGetRelativesProductionTask,
     fetchAllTypeMaterialPagination,
     fetchUpdatedSubtypeMaterial,

@@ -366,51 +366,6 @@ export const useMaterialStore = defineStore('material', {
 
       return result;
     },
-    async syncMaterialAliases(materialId: number): Promise<void> {
-      const { createMaterialAlias, updateMaterialAlias } = useMaterials();
-      const aliasesForSync = [...this._materialAliases]
-        .map(materialAlias => ({
-          ...materialAlias,
-          material_id: materialId,
-          alias: materialAlias.alias.trim()
-        }))
-        .sort((a, b) => Number(b.default) - Number(a.default));
-
-      for (const materialAlias of aliasesForSync) {
-        if (materialAlias.id < 0) {
-          await createMaterialAlias({
-            material_id: materialId,
-            alias: materialAlias.alias,
-            default: materialAlias.default
-          });
-          continue;
-        }
-
-        await updateMaterialAlias({
-          id: materialAlias.id,
-          alias: materialAlias.alias,
-          default: materialAlias.default
-        });
-      }
-
-      await this.fetchMaterialAliases(materialId);
-    },
-    async removeMaterialAlias(
-      aliasId: number,
-      materialId: number
-    ): Promise<void> {
-      if (aliasId < 0) {
-        this._materialAliases = this._materialAliases.filter(
-          materialAlias => materialAlias.id !== aliasId
-        );
-        return;
-      }
-
-      const { deleteMaterialAlias } = useMaterials();
-
-      await deleteMaterialAlias(aliasId);
-      await this.fetchMaterialAliases(materialId);
-    },
     addMaterialAliasLocal(materialId: number): void {
       this._materialAliases = [
         ...this._materialAliases,
@@ -427,6 +382,11 @@ export const useMaterialStore = defineStore('material', {
         ...materialAlias,
         default: materialAlias.id === aliasId
       }));
+    },
+    removeMaterialAliasLocal(aliasId: number): void {
+      this._materialAliases = this._materialAliases.filter(
+        materialAlias => materialAlias.id !== aliasId
+      );
     },
 
     /**

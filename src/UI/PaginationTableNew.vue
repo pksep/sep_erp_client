@@ -65,14 +65,13 @@
               <AlertTriangle v-if="mat?.attention" :text="mat?.description" />
             </div>
             <div
-              v-if="getMatchedAliases(mat).length"
+              v-if="getAliases(mat).length"
               class="base-pagination-table__aliases"
             >
-              <span class="base-pagination-table__alias-badge">Алиас</span>
               <span
-                v-for="matchedAlias in getMatchedAliases(mat)"
+                v-for="matchedAlias in getAliases(mat)"
                 :key="matchedAlias.id"
-                class="base-pagination-table__alias-text"
+                class="base-pagination-table__alias-badge"
               >
                 {{ matchedAlias.alias }}
               </span>
@@ -93,6 +92,7 @@ import {
   useTemplateRef,
   ComputedRef
 } from 'vue';
+import { getAliases } from '@/utils/helpers/alias.utils';
 import { handleScroll } from '@/utils/pagination';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -130,9 +130,6 @@ const state = reactive({
 const table = useTemplateRef('table');
 const { items, type, title, count, instans, subTypeId, typeId, itemId } =
   toRefs(props);
-
-const getMatchedAliases = (mat: any): Array<{ id: number; alias: string }> =>
-  Array.isArray(mat?.matched_aliases) ? mat.matched_aliases : [];
 
 const isActiveRow = (mat: any): ComputedRef<boolean> => {
   return computed(() => {
@@ -346,7 +343,7 @@ defineExpose({
 .base-pagination-table__aliases {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
   align-items: center;
 }
 

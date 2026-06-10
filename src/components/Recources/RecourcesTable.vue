@@ -60,12 +60,12 @@
               {{ item.name }}
             </div>
             <div
-              v-if="getMatchedAliases(item).length"
+              v-if="getAliases(item).length"
               class="resources-table__aliases"
             >
               <span class="resources-table__alias-badge">Алиас</span>
               <span
-                v-for="matchedAlias in getMatchedAliases(item)"
+                v-for="matchedAlias in getAliases(item)"
                 :key="matchedAlias.id"
                 class="resources-table__alias-text"
               >
@@ -90,6 +90,7 @@ import {
   IRecourcesTableEmit,
   IRecourcesTableProps
 } from '@/components/Recources/interface/interface';
+import { getAliases } from '@/utils/helpers/alias.utils';
 import { EnumEntityDeliveryItem } from '@pksep/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 
@@ -119,11 +120,6 @@ const state = reactive<{
 const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
 
 const unmountSearch = (value: string): void => emit('unmount-search', value);
-
-const getMatchedAliases = (item: T): Array<{ id: number; alias: string }> =>
-  Array.isArray((item as any)?.matched_aliases)
-    ? (item as any).matched_aliases
-    : [];
 
 watch([() => props.items, () => props.hidenIds], () => {
   const selectedItem = props.items.find(item => item.id === state.selectedId);

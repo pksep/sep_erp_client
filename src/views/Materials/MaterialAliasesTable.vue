@@ -106,7 +106,6 @@ const props = defineProps<{
 const materialStore = useMaterialStore();
 const isDeleteModalOpen = ref(false);
 const deleteMaterialAliasId = ref<number | null>(null);
-const deleteMaterialId = ref<number | null>(null);
 const deleteMaterialAliasName = ref('');
 
 const defaultMaterialAliasId = computed<number | null>({
@@ -171,15 +170,11 @@ const handleOpenDeleteModal = (materialAlias: IMaterialAlias) => {
   if (materialAlias.default) return;
 
   if (materialAlias.id < 0) {
-    materialStore.removeMaterialAlias(
-      materialAlias.id,
-      materialAlias.material_id
-    );
+    materialStore.removeMaterialAliasLocal(materialAlias.id);
     return;
   }
 
   deleteMaterialAliasId.value = materialAlias.id;
-  deleteMaterialId.value = materialAlias.material_id;
   deleteMaterialAliasName.value = materialAlias.alias;
   isDeleteModalOpen.value = true;
 };
@@ -187,20 +182,16 @@ const handleOpenDeleteModal = (materialAlias: IMaterialAlias) => {
 const handleCloseDeleteModal = () => {
   isDeleteModalOpen.value = false;
   deleteMaterialAliasId.value = null;
-  deleteMaterialId.value = null;
   deleteMaterialAliasName.value = '';
 };
 
-const handleConfirmDeleteModal = async () => {
+const handleConfirmDeleteModal = () => {
   if (!deleteMaterialAliasId.value) {
     handleCloseDeleteModal();
     return;
   }
 
-  await materialStore.removeMaterialAlias(
-    deleteMaterialAliasId.value,
-    deleteMaterialId.value || 0
-  );
+  materialStore.removeMaterialAliasLocal(deleteMaterialAliasId.value);
 
   handleCloseDeleteModal();
 };

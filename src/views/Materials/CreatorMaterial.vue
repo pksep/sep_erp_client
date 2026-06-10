@@ -1559,6 +1559,7 @@ defineExpose({
   & .editor__providers {
     display: grid;
     gap: 10px;
+    padding-top: 20px;
 
     & > div {
       display: flex;
