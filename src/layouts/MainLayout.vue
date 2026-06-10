@@ -100,7 +100,7 @@ const unAuth = () => authStore.logout();
   top: 0;
   left: 0;
   width: 100vw;
-  height: 2px;
+  height: 3px;
   background-color: var(--white);
   z-index: 9999;
 }
