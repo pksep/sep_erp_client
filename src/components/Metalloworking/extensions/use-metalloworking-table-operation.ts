@@ -22,7 +22,6 @@ import {
   ModelMarks,
   ModelMetaloworkingByOperation,
   ModelOperation,
-  ModelProductionOperationPos,
   moreMinusNum,
   OrderTypeEnum,
   ProductionPlanSortField,
@@ -45,18 +44,6 @@ import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 import useSignal from '@/extensions/use-signal';
 
-type MetalloworkingByOperationProductionData = ModelMetaloworkingByOperation & {
-  isOrderedByStockOrder?: boolean;
-  currentPlanReadyDate?: string | Date | null;
-  startTimeDelay?: number | null;
-  calculatedCreateTime?: string | Date | null;
-  calculateNeedsTime?: string | Date | null;
-  production_operation_pos?: ModelProductionOperationPos[];
-  production_task?: {
-    production_operation_pos?: ModelProductionOperationPos[];
-  }[];
-};
-
 const useMetalloworkingTableOperation = (
   typeOperationId: () => number,
   options?: IExtenstionOptions & {
@@ -70,7 +57,7 @@ const useMetalloworkingTableOperation = (
   }
 ) => {
   const metalloworkinStore = useMetalworkingStore();
-  const { fetchMetalloworkingComplectation } = useMetalloworking();
+  const { fetchOperationPagination } = useMetalloworking();
   const { setQueries } = useFilters();
   const { signal, createUpdateDataSignal } = useSignal();
 
@@ -176,10 +163,6 @@ const useMetalloworkingTableOperation = (
       {
         sortField: ProductionPlanSortField.orderedByProduction,
         sortDesc: undefined
-      },
-      {
-        sortField: ProductionPlanSortField.startTimeDelay,
-        sortDesc: undefined
       }
     ],
     selectedColumns: new Set(),
@@ -248,14 +231,7 @@ const useMetalloworkingTableOperation = (
         label: 'Осталось, шт',
         field: 'remaining'
       },
-      {
-        label: 'Готовность к комплектации',
-        field: 'currentPlanReadyDate'
-      },
-      {
-        label: 'Просрочка начала работ,ч',
-        field: 'startTimeDelay'
-      },
+
       {
         label: 'Норма времени',
         field: 'standartTime'
@@ -345,7 +321,7 @@ const useMetalloworkingTableOperation = (
       // функция запроса данных
       const func = async (): Promise<any | null> => {
         signal.value = createUpdateDataSignal();
-        const res = await fetchMetalloworkingComplectation(
+        const res = await fetchOperationPagination(
           {
             page: state.page,
             byParents: state.byParents,
@@ -440,7 +416,7 @@ const useMetalloworkingTableOperation = (
   };
 
   const getOperationItems = (
-    item: MetalloworkingByOperationProductionData
+    item
   ): IMetalloworkingTableOperationItemExtenasion => {
     const [status, statusBadgesType] = getStatus(item);
     const count = moreMinusNum(item.kolvo_shipments - item.kolvo_create);
@@ -456,7 +432,6 @@ const useMetalloworkingTableOperation = (
       orderedByProduction: item.orderedByProduction,
       calculatedCreateTime: item.calculatedCreateTime,
       calculateNeedsTime: item.calculateNeedsTime,
-      childrenCalculateNeedsTime: item.childrenCalculateNeedsTime,
       dataExecution: getDateExecuter(item),
       currentId: item.current.id,
       currentTypeId: item.current.tOperationId,
@@ -471,9 +446,6 @@ const useMetalloworkingTableOperation = (
       operationsArr: item?.entity?.techProcesses?.operations || [],
       parametrs: item.entity.workpiece_characterization,
       remaining: leftToDoByMarks(item.current, item),
-      // Передаем плановую готовность и задержки без форматирования для таблицы.
-      currentPlanReadyDate: item.currentPlanReadyDate,
-      startTimeDelay: item.startTimeDelay,
       standartTime: getStandartTime(item),
       status,
       detalId: item.detal_id,
@@ -481,6 +453,7 @@ const useMetalloworkingTableOperation = (
         workingForMarks(item.current, item.current.marks)
       ),
       material: item.entity?.mat_za_obj,
+      workpiece: item.entity?.mat_za_obj?.name,
       prevOperation: item.before ? getShortOperation(item, item.before) : null,
       nextOperation: item.after ? getShortOperation(item, item.after) : null,
       statusBadgesType
@@ -513,8 +486,13 @@ const useMetalloworkingTableOperation = (
     item?.current?.typeOperation?.users?.[0]?.login || '-';
 
   const getShortOperation = (
-    item: ModelMetaloworkingByOperation,
-    operation: ModelOperation
+    item: ModelMetaloworkingByOperation & {
+      isHasMaterial: boolean;
+    },
+    operation: ModelOperation & {
+      planReadyDate?: string;
+      calculateNeedsTime?: string;
+    }
   ): IShortOperationItem => {
     const total = item.entity.production_ordered;
     let complited = 0;

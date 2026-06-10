@@ -33,7 +33,6 @@ export type TMetalloworkingTableOperationSortField = Extract<
   | ProductionPlanSortField.calculateNeedsTime
   | ProductionPlanSortField.calculatedCreateTime
   | ProductionPlanSortField.orderedByProduction
-  | ProductionPlanSortField.startTimeDelay
 >;
 
 export interface IModalOperationPathMetaloworkingProps
@@ -88,9 +87,9 @@ export interface IMetalloworkingTableOperationItem {
   orderedByProduction: number;
   calculatedCreateTime?: string | Date | null;
   calculateNeedsTime?: string | Date | null;
-  childrenCalculateNeedsTime?: string | Date | null;
   dateShipment: string;
   parametrs: DetalWorkpieceCharacteristics;
+  workpiece: string;
   material?: ModelMaterial;
   operations: number;
   operationsArr: ModelOperation[];
@@ -98,8 +97,6 @@ export interface IMetalloworkingTableOperationItem {
   status: string;
   complited: number;
   remaining: number;
-  currentPlanReadyDate?: string | Date | null;
-  startTimeDelay?: number | null;
   standartTime: string;
   dataExecution: string;
   executer: string;
@@ -143,7 +140,6 @@ export interface IMetalloworkinTableOperationProps
     IDataTestidProp,
     ITableLoadProps {
   items: IMetalloworkingTableOperationItemExtenasion[];
-  searchValue?: string;
 }
 
 export interface IMetalloworkinTableOperationEmit
