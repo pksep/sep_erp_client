@@ -391,6 +391,11 @@ const state = reactive<{
       sortField: ProductionPlanSortField.productionDelay,
       sortDesc: undefined,
       number: 0
+    },
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortField: ProductionPlanSortField.startTimeDelay,
+      sortDesc: undefined,
+      number: 0
     }
   }
 });
@@ -525,6 +530,7 @@ const renderMetalloworkingSortHeader = (
 
     {
       modelValue: state.sortThColumns[sortType].sortDesc,
+      disabled: props.isLoading || props.isPaginating,
       class: [
         'metalloworking-table__th',
         thClassByKey[data.key],

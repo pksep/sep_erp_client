@@ -759,6 +759,7 @@ const renderProductionSortHeader = (
     {
       class: ['operation-table__th', { 'selected-th': data.selected }],
       colspan: headerData.colspan,
+      disabled: props.isLoading || props.isPaginating,
       'data-testid': dataTestId,
       'data-tour-id': dataTourId,
       modelValue: state.sortThColumns[sortType].sortDesc,
