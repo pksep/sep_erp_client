@@ -21,6 +21,7 @@
               v-model="state.isAllSelect"
               class="deficit-detal-table__checkbox"
               data-testid="DeficitIzdTable-HeadRow-TotalCheckbox-Wrapper-Checkbox"
+              data-tour-id="DeficitDetal-HeadRow-CheckAllCheckbox"
               size="small"
               @change="handleChangeAllSelect"
             />
@@ -30,11 +31,13 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_popover"
           data-testid="DeficitIzdTable-HeadRow-Actions"
+          data-tour-id="DeficitDetal-HeadRow-Popover"
         />
 
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_number"
           data-testid="DeficitIzdTable-HeadRow-Number"
+          data-tour-id="DeficitDetal-HeadRow-Number"
         >
           №
         </YTableTh>
@@ -42,6 +45,7 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_designation"
           data-testid="DeficitIzdTable-HeadRow-Designation"
+          data-tour-id="DeficitDetalTable-Designation"
         >
           {{ $t('deficit.detal.table.headers.designation') }}
         </YTableTh>
@@ -49,20 +53,29 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_name"
           data-testid="DeficitIzdTable-HeadRow-Name"
+          data-tour-id="DeficitDetalTable-Name"
         >
           {{ $t('deficit.detal.table.headers.name') }}
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortedThColumns[
+              ProductionPlanSortField.warehouseReadinessDate
+            ].sortDesc
+          "
           class="deficit-detal-table__th deficit-detal-table__th_plane-ready"
           data-testid="DeficitIzdTable-HeadRow-datePlane"
+          data-tour-id="DeficitDetalTable-DatePlaneReady"
+          @unmount-change="handleChangeSortTh"
         >
           Дата плановой готовности склада
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_plane"
           data-testid="DeficitIzdTable-HeadRow-datePlane"
+          data-tour-id="DeficitDetalTable-DatePlane"
         >
           {{ $t('deficit.detal.table.headers.datePlane') }}
         </YTableTh>
@@ -70,13 +83,15 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_deficit"
           data-testid="DeficitIzdTable-HeadRow-Deficit"
+          data-tour-id="DeficitDetalTable-Deficit"
         >
           {{ $t('deficit.detal.table.headers.deficit') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_demand"
-          data-testid="DeficitIzdTable-HeadRow-OrderDemand"
+          data-testid="DeficitDetalTable-Demand"
+          data-tour-id="DeficitDetalTable-Demand"
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
@@ -91,6 +106,7 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_balance"
           data-testid="DeficitIzdTable-HeadRow-Balance"
+          data-tour-id="DeficitDetalTable-Remaining"
         >
           {{ $t('deficit.detal.table.headers.balance') }}
         </YTableTh>
@@ -98,6 +114,7 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_into-account-cbed-and-product"
           data-testid="DeficitIzdTable-HeadRow-takingIntoAccountCbedAndProduct"
+          data-tour-id="DeficitDetalTable-takingIntoAccountCbedAndProduct"
         >
           {{
             $t('deficit.detal.table.headers.takingIntoAccountCbedAndProduct')
@@ -107,6 +124,7 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_status"
           data-testid="DeficitIzdTable-HeadRow-Status"
+          data-tour-id="DeficitDetalTable-Status"
         >
           {{ $t('deficit.detal.table.headers.status') }}
         </YTableTh>
@@ -114,6 +132,7 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_min-balance"
           data-testid="DeficitIzdTable-HeadRow-MinBalance"
+          data-tour-id="DeficitDetalTable-MinRemaining"
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
@@ -128,6 +147,7 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_reccomendend-balance"
           data-testid="DeficitIzdTable-HeadRow-ReccomendendBalance"
+          data-tour-id="DeficitDetalTable-RecommendedRemaining"
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
@@ -142,6 +162,7 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_cnc"
           data-testid="DeficitIzdTable-HeadRow-CNC"
+          data-tour-id="DeficitDetalTable-CNC"
         >
           {{ $t('deficit.detal.table.headers.CNC') }}
         </YTableTh>
@@ -149,6 +170,7 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_standart-time"
           data-testid="DeficitIzdTable-HeadRow-StandartTimePerUnit"
+          data-tour-id="DeficitDetalTable-TimeNorm"
         >
           {{ $t('deficit.detal.table.headers.standartTimePerUnit') }}
         </YTableTh>
@@ -156,6 +178,7 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_count"
           data-testid="DeficitIzdTable-HeadRow-Count"
+          data-tour-id="DeficitDetalTable-Quantity"
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
@@ -170,6 +193,7 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_order-from-production"
           data-testid="DeficitIzdTable-HeadRow-OrderFromProduction"
+          data-tour-id="DeficitDetalTable-OrderByProduction"
         >
           {{ $t('deficit.detal.table.headers.orderFromProduction') }}
         </YTableTh>
@@ -177,6 +201,7 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_deficit-taking-into-account"
           data-testid="DeficitIzdTable-HeadRow-deficitTakingIntoAccount"
+          data-tour-id="DeficitDetalTable-deficitTakingIntoAccount"
         >
           {{ $t('deficit.detal.table.headers.deficitTakingIntoAccount') }}
         </YTableTh>
@@ -184,6 +209,7 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_real-balance"
           data-testid="DeficitIzdTable-HeadRow-RealBalance"
+          data-tour-id="DeficitDetalTable-RealRemaining"
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
@@ -202,6 +228,7 @@
         v-model="state.seartchString"
         class="deficit-detal-table__search"
         data-testid="DeficitIzdTable-Search"
+        data-tour-id="DeficitDetal-Search"
         show-history
         :placeholder="$t('deficit.detal.table.search.placeholder')"
         @choosed="handleSearch"
@@ -291,6 +318,7 @@
               :attention="detal.attention"
               :description="detal.description"
               :discontinued="detal.discontinued"
+              :is-ordered-by-stock-order="detal.isOrderedByStockOrder"
             >
               {{ detal.name }}
             </TableNameCell>
@@ -520,7 +548,8 @@ import {
   ModelDetalDeficit,
   ModelDocuments,
   ModelStockOrder,
-  ModelStockOrderItem
+  ModelStockOrderItem,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 
 import {
@@ -531,8 +560,13 @@ import {
   reactive,
   watch
 } from 'vue';
-import { ITableItemPopoverOption } from '@/UI/interfaces/interfaces';
+import {
+  ITableItemPopoverOption,
+  ITableSortThItem
+} from '@/UI/interfaces/interfaces';
+import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
@@ -585,6 +619,10 @@ const state = reactive<{
   techProcessID: number | null;
   selectIzd: IDeficitDetalTableItem | null;
   detalDocuments: ModelDocuments[];
+  sortedThColumns: Record<
+    TWarehouseReadinessSortField,
+    ITableSortThItem<TWarehouseReadinessSortField>
+  >;
 }>({
   seartchString: props.searchValue || '',
   detals: [],
@@ -601,7 +639,13 @@ const state = reactive<{
   detalDocuments: [],
   isShowShipmentOrderModal: false,
   isShowDetalModal: false,
-  isShowTechProcessModal: false
+  isShowTechProcessModal: false,
+  sortedThColumns: {
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.warehouseReadinessDate
+    }
+  }
 });
 
 const selectedIds = computed(() =>
@@ -659,6 +703,14 @@ watch(
 
 const handleSearch = (value: string) => {
   emit('unmount-search', value);
+};
+
+/**
+ * Передает выбранные правила сортировки родительскому компоненту.
+ */
+const handleChangeSortTh = (): void => {
+  // Отправляем массив правил в том же формате, который принимает API.
+  emit('unmount-sort', Object.values(state.sortedThColumns));
 };
 
 const handleChangeSelectProduct = (
@@ -822,7 +874,7 @@ onUnmounted(() => {
 }
 
 .deficit-detal-table__th_plane-ready {
-  width: 130px;
+  width: 140px;
 }
 
 .deficit-detal-table__th_deficit {

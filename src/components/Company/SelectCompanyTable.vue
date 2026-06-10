@@ -22,7 +22,7 @@
       >
         <template #head>
           <YHeadTableRow class="select-company-table__row">
-            <YTableTh class="select-company-table__th" width="52">
+            <YTableTh class="select-company-table__th" width="50">
               <div class="table-yui-kit__wrapp">
                 <YCheckbox
                   size="small"
@@ -33,11 +33,11 @@
               </div>
             </YTableTh>
 
-            <YTableTh class="select-company-table__th" width="675">
+            <YTableTh class="select-company-table__th" width="450">
               Наименование
             </YTableTh>
 
-            <YTableTh class="select-company-table__th" width="300">
+            <YTableTh class="select-company-table__th" width="250">
               Тип компании
             </YTableTh>
           </YHeadTableRow>

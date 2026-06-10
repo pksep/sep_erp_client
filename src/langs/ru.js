@@ -37,7 +37,7 @@ export default {
       name: 'Наименование',
       dueDate: 'Дата срочности',
       plannedDeliveryDate: 'Дата плановой отгрузки',
-      deficit: 'Дефицит',
+      deficit: 'Общий дефицит',
       searchPlaceholder: 'Поиск по обозначению и наименованию',
       potentialStock: 'Потребность...',
       potentialStockTooltip: 'Потребность по заказам склада',
@@ -168,6 +168,13 @@ export default {
     }
   },
   sclad: {
+    menuDeficits: 'Дефициты',
+    menuOrdersAndIncoming: 'Заказы/Приходы',
+    menuComplectation: 'Комплектация',
+    menuShipmentsAndConsumption: 'Отгрузки/Расходы',
+    menuOnlineBoard: 'Онлайн табло',
+    menuAnalysis: 'Анализ',
+    actions: 'История действий',
     deficit: 'Дефицит продукции',
     assemblies: 'Дефицит сборочных единиц',
     partsDeficit: 'Дефицит деталей',
@@ -177,7 +184,7 @@ export default {
     materialdeficit: 'Дефицит материалов',
     balancesInStock: 'Остатки материалов на складе',
     suppliers: 'Заказаны у поставщиков',
-    transit: 'Заказано/в пути',
+    transit: 'Заказано/ В пути',
     shipped: 'Отгруженные заказы',
     metalworking: 'Заказ склада на металлообработку',
     stockOrder: 'Заказ склада на сборку',
@@ -221,7 +228,8 @@ export default {
     hourlyRate: 'Стоимость норма-часа',
     settings: 'Сохранение баз данных, настроек, истории действий',
     action: 'История изменений',
-    notifications: 'Настройки уведомлений'
+    notifications: 'Настройки уведомлений',
+    exception: 'Исключения'
   },
   leftMenu: {
     generalPage: 'Главная',
@@ -303,6 +311,7 @@ export default {
     waste: 'Отходы (стружка), кг',
     readness: 'Готовность в %',
     calculatedCreateTime: 'Расчётная дата изготовления',
+    complectataionReadiness: 'Готовность к комплектации',
     warehouseReadinessDate: 'Дата плановой готовности склада',
     requiredDate: 'Требуемое время готовности',
     calculateNeedsTime: 'Требуемое время готовности'
@@ -434,6 +443,8 @@ export default {
   },
   entityNames: {
     all: 'Все',
+    [ActionEntityTypes.production_operation_positions]:
+      'Производственная операция',
     [ActionEntityTypes.product]: 'Изделие',
     [ActionEntityTypes.cbed]: 'Сборочная единица',
     [ActionEntityTypes.rack]: 'Стеллаж',
@@ -790,8 +801,10 @@ export default {
       headers: {
         number: '№ Заказа',
         dateOrder: 'Дата заказа',
+        requiredTime: 'Требуемое время готовности',
         datePlane: 'Дата плановой отгрузки',
-        countProduct: 'Кол-во изделий на заказ',
+        warehouseReadinessDate: 'Дата плановой готовности склада',
+        countProduct: 'Кол-во на заказ',
         countTask: 'Кол-во на заказ',
         deficit: 'Дефицит на заказ',
         arrivedOnOrder: 'Оприходавано по заказу',
@@ -799,7 +812,10 @@ export default {
         dateCreate: 'Дата создания',
         countDelivery: 'Кол-во материалов на заказ',
         shippedDelivery: 'Оприходавано по заказу',
-        provider: 'Поставщик'
+        provider: 'Поставщик',
+        measurementUnit: 'ЕИ',
+        parentName: 'Наименование',
+        parentDesignation: 'Обозначение'
       }
     },
     info: {
@@ -816,6 +832,7 @@ export default {
     blockTitle: {
       customerOrder: 'Заказы покупателей',
       storageOrder: 'Заказы склада',
+      parentStorageOrder: 'Заказы склада родителей',
       productionTasks: 'Производственные задания',
       deliveries: 'Поставки'
     },
@@ -823,7 +840,9 @@ export default {
       total: 'Всего',
       totalByOrders: 'Всего по заказам',
       remaining: 'Осталось сделать',
-      onTheWay: 'В пути'
+      onTheWay: 'В пути',
+      totalPieces: 'Всего (шт)',
+      onTheWayPieces: 'В пути (шт)'
     },
 
     empty: {
@@ -857,7 +876,7 @@ export default {
           designation: 'Обозначение',
           name: 'Наименование',
           datePlane: 'Дата плановой отгрузки',
-          deficit: 'Дефицит',
+          deficit: 'Общий дефицит',
           orderDemand: 'Потребность...',
           balance: 'Кол-во',
           takingIntoAccountCbedAndProduct: 'С учетом прихода Сб и Изд',
@@ -914,7 +933,7 @@ export default {
           article: 'Артикул',
           name: 'Наименование',
           datePlane: 'Дата плановой отгрузки',
-          deficit: 'Дефицит',
+          deficit: 'Общий дефицит',
           orderDemand: 'Потребность...',
           balance: 'Кол-во',
           status: 'Статус',
@@ -1031,7 +1050,7 @@ export default {
       status: {
         [EnumOrderSuppliersItemStatus.shipped]: 'Отгружено',
         [EnumOrderSuppliersItemStatus.archive]: 'В архиве',
-        [EnumOrderSuppliersItemStatus.onTheWay]: 'В пути',
+        [EnumOrderSuppliersItemStatus.ordered]: 'В пути',
         [EnumOrderSuppliersItemStatus.overdue]: 'Просрочено'
       }
     }

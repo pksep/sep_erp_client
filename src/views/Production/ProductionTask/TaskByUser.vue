@@ -28,44 +28,15 @@
             data-testid="TaskByUser-Content-LabelEmployee-Login"
             data-tour-id="TaskByUser-Label"
           >
-            {{ state.data.user?.login }}
+            {{ userLogin }}
           </div>
         </div>
 
         <div class="task-by-user__row">
           <div
             class="task-by-user__filter"
-            data-testid="TaskByUser-Content-LabelDateTime"
+            data-testid="TaskByUser-Content-SettingsWrapper"
           >
-            <YCalendar
-              class="task-by-user__date"
-              data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
-              data-tour-id="TaskByUser-Filter-Date"
-              is-select-time
-              is-small
-              :set-date="date"
-              @change="handleChangeDate"
-            />
-
-            <YTooltip
-              hint="Начало работ по операции"
-              position="top-center"
-              :data-testid="`TaskByUser-Content-LabelDateTime-Tooltip`"
-            >
-              <YCalendar
-                data-tour-id="TaskByUser-Filter-Range"
-                is-range
-                :range
-                @change="handleChangeRange"
-              />
-            </YTooltip>
-
-            <FilterStartTime
-              v-model="state.startTimeType"
-              data-testid="TaskByUser-Filter-StartTime"
-              is-posible-to-clear
-            />
-
             <SettingsChip
               v-model="isOpen"
               data-testid="TaskByUser-Content-Settings"
@@ -73,49 +44,150 @@
             />
           </div>
 
-          <Accordion
+          <SectionBlock
             class="task-by-user__accordion"
             data-testid="TaskByUser-Content-Accordion"
             data-tour-id="TaskByUser-Accordion-Workload"
-            title="Загрузка оборудования"
-            open
-            :type="AccordionTypeEnum.white"
           >
-            <WorkloadExecuterTable
-              class="task-by-user__workload-table"
-              data-testid="TaskByUser-Content-Accordion-WorkloadTable"
-              :executers="stateWorkload.items"
-              :type="StockOrderType.ass"
-            />
-          </Accordion>
+            <template #title>Загрузка оборудования</template>
+
+            <template #default>
+              <WorkloadExecuterTable
+                class="task-by-user__workload-table"
+                data-testid="TaskByUser-Content-Accordion-WorkloadTable"
+                :executers="stateWorkload.items"
+                :type="StockOrderType.ass"
+              />
+            </template>
+          </SectionBlock>
         </div>
 
-        <Loader v-if="state.loader" data-testid="TaskByUser-Loader" />
+        <Loader v-if="isPageLoading" data-testid="TaskByUser-Loader" />
 
         <div class="task-by-user__row-table">
           <div class="task-by-user__list" data-testid="TaskByUser-Content-List">
-            <ExecutiveContent
-              ref="executiveContent"
-              class="task-by-user__executive-content"
-              :data-testid="`TaskByUser-Content-List-ExecutiveContent`"
-              :positions="state.positions"
-              :search-value="state.searchString"
-              :selected-columns="state.selectedColumns"
-              :sort-arr="visibleColumns"
-              :total-info="state.totalInfo"
-              @unmount-change-executer="unmountChangeResponsible"
-              @unmount-changed-idx="unmountChangeIndex"
-              @unmount-scroll="callPagination"
-              @unmount-search="unmountSearch"
-            />
+            <Accordion
+              class="task-by-user__accordion task-by-user__accordion_main"
+              title="Остальные типы расчета"
+              :open="accordionOpenState.operations"
+              :type="AccordionTypeEnum.white"
+              @unmount-toggle="handleOperationsAccordionToggle"
+            >
+              <div
+                id="task-by-user-operations-print-content"
+                class="task-by-user__print-content"
+              >
+                <div class="task-by-user__table-filter">
+                  <YTooltip
+                    hint="Начало работ по операции"
+                    position="top-center"
+                    :data-testid="`TaskByUser-Content-Operations-RangeTooltip`"
+                  >
+                    <YCalendar
+                      data-testid="TaskByUser-Content-Operations-Range"
+                      is-range
+                      :range="operationsRange"
+                      @change="operationTable.handleRange"
+                    />
+                  </YTooltip>
+                </div>
+
+                <ExecutiveContent
+                  ref="operationExecutiveContent"
+                  class="task-by-user__executive-content"
+                  data-testid="TaskByUser-Content-List-OperationsExecutiveContent"
+                  print-button-id="task-by-user-print-operations"
+                  print-target-id="task-by-user-operations-print-content"
+                  :is-tour-enabled="false"
+                  :positions="operationTable.state.positions"
+                  :search-value="operationTable.state.searchString"
+                  :selected-columns="settingsState.selectedColumns"
+                  :sort-arr="visibleColumns"
+                  :total-info="operationTable.state.totalInfo"
+                  @unmount-change-executer="
+                    (operationPosId, userId) =>
+                      handleChangeResponsible(
+                        operationTable,
+                        operationPosId,
+                        userId
+                      )
+                  "
+                  @unmount-changed-idx="unmountChangeIndex"
+                  @unmount-scroll="operationTable.callPagination"
+                  @unmount-search="operationTable.handleSearch"
+                />
+              </div>
+            </Accordion>
+
+            <Accordion
+              class="task-by-user__accordion task-by-user__accordion_main"
+              title="Типа расчета “Автоматически”"
+              :open="accordionOpenState.automatic"
+              :type="AccordionTypeEnum.white"
+              @unmount-toggle="handleAutomaticAccordionToggle"
+            >
+              <div
+                id="task-by-user-automatic-print-content"
+                class="task-by-user__print-content"
+              >
+                <div class="task-by-user__table-filter">
+                  <YCalendar
+                    class="task-by-user__date"
+                    data-testid="TaskByUser-Content-Automatic-DatePicter"
+                    data-tour-id="TaskByUser-Filter-Date"
+                    is-select-time
+                    is-small
+                    :set-date="date"
+                    @change="handleChangeDate"
+                  />
+
+                  <YTooltip
+                    hint="Начало работ по операции"
+                    position="top-center"
+                    :data-testid="`TaskByUser-Content-Automatic-RangeTooltip`"
+                  >
+                    <YCalendar
+                      data-testid="TaskByUser-Content-Automatic-Range"
+                      data-tour-id="TaskByUser-Filter-Range"
+                      is-range
+                      :range="automaticRange"
+                      @change="automaticTable.handleRange"
+                    />
+                  </YTooltip>
+                </div>
+
+                <ExecutiveContent
+                  ref="automaticExecutiveContent"
+                  class="task-by-user__executive-content"
+                  data-testid="TaskByUser-Content-List-AutomaticExecutiveContent"
+                  print-target-id="task-by-user-automatic-print-content"
+                  :positions="automaticTable.state.positions"
+                  :search-value="automaticTable.state.searchString"
+                  :selected-columns="settingsState.selectedColumns"
+                  :sort-arr="visibleColumns"
+                  :total-info="automaticTable.state.totalInfo"
+                  @unmount-change-executer="
+                    (operationPosId, userId) =>
+                      handleChangeResponsible(
+                        automaticTable,
+                        operationPosId,
+                        userId
+                      )
+                  "
+                  @unmount-changed-idx="unmountChangeIndex"
+                  @unmount-scroll="automaticTable.callPagination"
+                  @unmount-search="automaticTable.handleSearch"
+                />
+              </div>
+            </Accordion>
           </div>
 
           <ShiftTransition>
             <TableSettings
               v-if="isOpen"
               class="task-by-user__select"
-              :check-columns="state.selectedColumns"
-              :columns="state.exportColumns"
+              :check-columns="settingsState.selectedColumns"
+              :columns="settingsState.exportColumns"
               :disabled-actions="isSending"
               @unmount-cancel="handleCloseSelectColumns"
               @unmount-save="handleSaveConfig"
@@ -138,6 +210,7 @@ import {
   onMounted,
   onUnmounted,
   reactive,
+  ref,
   useTemplateRef,
   watch
 } from 'vue';
@@ -146,32 +219,15 @@ import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import {
-  IExecutiveBodyTotalProps,
-  IExecutiveContentItem,
-  IExecutiveMark,
-  IShortOperationItem
-} from '@/components/ProductionTask/interface';
-import {
-  IzdType,
-  ModelMarks,
-  ModelOperation,
-  ProductionOperationType,
   productionTaskByUserTableConfig,
   StockOrderType,
   tablesEnumConfig,
-  worksHors,
   WorkStartCalcTypeFilter
 } from '@pksep/zod-shared';
-import { getTimeFromMinute } from '@/utils/time';
 import useCalendar from '@/extensions/use-calendar';
 import Loader from '@/UI/Loader.vue';
 import { isClientError } from '@pksep/reqi';
-import { getTimeMinutes } from '@/utils/date/default-date';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { ProductTypeEnum } from '@/utils/enums';
-import { IRangeForDatePicker } from '@/utils/interface';
 import useProductionTask from '@/api/production-task';
-import useFilters from '@/extensions/filters/use-filter';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
@@ -187,60 +243,90 @@ import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
-import { handleScroll } from '@/utils/pagination';
 import TableSettings from '@/UI/Table/TableSettings.vue';
 import { ITableSettingsItems } from '@/UI/Table/interface';
-import FilterStartTime from '@/UI/Filters/FilterStartTime.vue';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
+import useTaskByUserTable from '@/views/Production/ProductionTask/extensions/use-task-by-user-table';
+import SectionBlock from '@/UI/Block/SectionBlock.vue';
+type TaskByUserTable = ReturnType<typeof useTaskByUserTable>;
 
 const route = useRoute();
 const router = useRouter();
-const {
-  fetchGetTaskByUser,
-  fetchGetStartTimeByUserID,
-  fetchSetStartTimeByUserId,
-  fetchSetResponsibleToProductionTaskItem
-} = useProductionTask();
+const { fetchGetStartTimeByUserID, fetchSetStartTimeByUserId } =
+  useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
-
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
+const isStartTimeInitialized = ref(false);
+const accordionOpenState = reactive({
+  automatic: true,
+  operations: true
+});
 
 const { date, handleChange } = useCalendar({
   defaultDate: new Date()
 });
 
-const { setQueries } = useFilters();
-
 const props = withDefaults(
   defineProps<{
-    startDate?: string | null;
+    automaticEndDate?: string | null;
+    automaticStartDate?: string | null;
     endDate?: string | null;
+    operationsEndDate?: string | null;
+    operationsStartDate?: string | null;
+    q?: string;
+    qAutomatic?: string;
+    qOperations?: string;
+    startDate?: string | null;
     taskId: string | null;
     userId: string | null;
-    q?: string;
-    startTimeType?: WorkStartCalcTypeFilter;
   }>(),
   {
-    startDate: null,
+    automaticEndDate: null,
+    automaticStartDate: null,
     endDate: null,
-    taskId: null,
-    userId: null,
+    operationsEndDate: null,
+    operationsStartDate: null,
     q: '',
-    startTimeType: null
+    qAutomatic: '',
+    qOperations: '',
+    startDate: null,
+    taskId: null,
+    userId: null
   }
 );
 
-const defaultRange: IRangeForDatePicker = {
-  start: props.startDate ? new Date(props.startDate) : null,
-  end: props.endDate ? new Date(props.endDate) : null
-};
-
-const { range, handleChange: handleChangeRange } = useCalendar({
-  defaultRange
+const automaticTable = useTaskByUserTable({
+  filters: {
+    endDate: props.automaticEndDate ?? props.endDate,
+    q: props.qAutomatic || props.q,
+    queryEndDateKey: 'automaticEndDate',
+    querySearchKey: 'qAutomatic',
+    queryStartDateKey: 'automaticStartDate',
+    startDate: props.automaticStartDate ?? props.startDate,
+    workStartCalcTypeFilter: [WorkStartCalcTypeFilter.automatic]
+  }
 });
+
+const operationTable = useTaskByUserTable({
+  filters: {
+    endDate: props.operationsEndDate ?? props.endDate,
+    q: props.qOperations,
+    queryEndDateKey: 'operationsEndDate',
+    querySearchKey: 'qOperations',
+    queryStartDateKey: 'operationsStartDate',
+    startDate: props.operationsStartDate ?? props.startDate,
+    workStartCalcTypeFilter: [
+      WorkStartCalcTypeFilter.byNextOperation,
+      WorkStartCalcTypeFilter.byPrevOperation
+    ]
+  }
+});
+
+const automaticRange = automaticTable.range;
+const operationsRange = operationTable.range;
 
 const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: '№', field: tablesEnumConfig.number, position: 0 },
@@ -343,49 +429,16 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   }
 ];
 
-/**
- * Создает независимую копию дефолтных колонок экспорта.
- * @returns Колонки в базовом порядке.
- */
-const cloneDefaultExportColumns =
-  (): ITableSettingsItems<tablesEnumConfig>[] => {
-    // Копия нужна, чтобы state не мутировал общий дефолтный массив.
-    return defaultExportColumns.map(column => ({ ...column }));
-  };
-
-const state = reactive<{
-  positions: IExecutiveContentItem[];
-  loader: boolean;
-  data: any;
-  totalInfo: IExecutiveBodyTotalProps;
-  searchString: string;
-  startTimeType: WorkStartCalcTypeFilter | null;
-  selectedColumns: Set<tablesEnumConfig>;
-  page: number;
-  itemsCount: number;
+const settingsState = reactive<{
   exportColumns: ITableSettingsItems<tablesEnumConfig>[];
+  selectedColumns: Set<tablesEnumConfig>;
 }>({
-  loader: true,
-  data: {
-    positions: [],
-    user: { login: '' }
-  },
-  startTimeType: props.startTimeType,
-  positions: [],
-  totalInfo: {
-    deficitTime: 0,
-    remaining: 0,
-    remainingForPt: 0,
-    timeToPrepare: 0
-  },
-  page: 0,
-  searchString: props.q,
-  itemsCount: 0,
-  exportColumns: cloneDefaultExportColumns(),
+  exportColumns: [],
   selectedColumns: new Set()
 });
 
-const executiveContent = useTemplateRef('executiveContent');
+const automaticExecutiveContent = useTemplateRef('automaticExecutiveContent');
+const operationExecutiveContent = useTemplateRef('operationExecutiveContent');
 
 const orderedTaskByUserTour = computed(() =>
   createOrderedTour({
@@ -400,6 +453,30 @@ const { startThisTour: startTour } = useTour(
   'task-by-user',
   orderedTaskByUserTour
 );
+
+const isPageLoading = computed<boolean>(() => {
+  // Общий loader виден, если грузится хотя бы одна таблица.
+  return automaticTable.state.loader || operationTable.state.loader;
+});
+
+const userLogin = computed<string>(() => {
+  // Логин одинаковый для обеих таблиц, но первая может загрузиться раньше.
+  return (
+    automaticTable.state.data.user?.login ||
+    operationTable.state.data.user?.login ||
+    ''
+  );
+});
+
+/**
+ * Создает независимую копию дефолтных колонок экспорта.
+ * @returns Колонки в базовом порядке.
+ */
+const cloneDefaultExportColumns =
+  (): ITableSettingsItems<tablesEnumConfig>[] => {
+    // Копия нужна, чтобы state не мутировал общий дефолтный массив.
+    return defaultExportColumns.map(column => ({ ...column }));
+  };
 
 /**
  * Возвращает конфиг текущей таблицы с учетом поля position.
@@ -495,7 +572,7 @@ const syncExportColumnsByConfig = (
   config: ITableConfigItem[] = getTaskByUserConfig()
 ): void => {
   // Если конфига нет, возвращаем дефолтный порядок колонок.
-  state.exportColumns =
+  settingsState.exportColumns =
     config.length > 0
       ? createExportColumnsByConfig(config)
       : cloneDefaultExportColumns();
@@ -516,61 +593,59 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     .map(item => item.columnName);
 });
 
+/**
+ * Обрабатывает изменение порядка строк.
+ */
 const unmountChangeIndex = async (): Promise<void> => {
+  // Текущая серверная логика изменения порядка отключена, показываем прежний feedback.
   showMessage('', 'Компонент перемещен успешно', 's');
 };
 
-const unmountSearch = (value: string): void => {
-  state.searchString = value;
-};
-
-const unmountChangeResponsible = async (
+/**
+ * Меняет ответственного и обновляет обе таблицы.
+ * @param table - Таблица, из которой пришло событие.
+ * @param operationPosId - Id позиции операции.
+ * @param userId - Id нового исполнителя.
+ */
+const handleChangeResponsible = async (
+  table: TaskByUserTable,
   operationPosId: number,
   userId: number
 ): Promise<void> => {
-  try {
-    state.loader = true;
+  // Сохраняем исполнителя через таблицу-источник.
+  await table.changeResponsible(operationPosId, userId);
 
-    const task = state.positions.find(
-      item => item.operationPositionId === operationPosId
-    );
+  // После смены исполнителя обновляем обе таблицы страницы.
+  await reloadTables(Number(route.params.userId));
 
-    if (!task) return;
-
-    if (task.responsibleUser.id === userId) return;
-
-    await fetchSetResponsibleToProductionTaskItem({
-      productionPosId: operationPosId,
-      userId
-    });
-
-    state.positions = state.positions.filter(
-      item => item.operationPositionId !== operationPosId
-    );
-
-    const userIdpage = Number(route.params.userId);
-    init(userIdpage);
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    throw error;
-  } finally {
-    state.loader = false;
-  }
+  // Загрузка оборудования зависит от состава задач пользователя.
+  reloadWorkload(Number(route.params.userId));
 };
 
+/**
+ * Обновляет выбранные колонки в настройках.
+ * @param cols - Новый набор выбранных колонок.
+ */
 const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
-  state.selectedColumns = cols;
+  // TableSettings передает готовый Set выбранных колонок.
+  settingsState.selectedColumns = cols;
 };
 
+/**
+ * Закрывает настройки колонок без сохранения.
+ */
 const handleCloseSelectColumns = (): void => {
-  state.selectedColumns = new Set();
+  // Сбрасываем временный выбор.
+  settingsState.selectedColumns = new Set();
+
+  // Закрываем панель настроек.
   handleClose();
 };
 
+/**
+ * Сохраняет пользовательскую конфигурацию колонок.
+ * @param results - Колонки из TableSettings в текущем порядке.
+ */
 const handleSaveConfig = async (
   results: ITableSettingsItems<tablesEnumConfig>[]
 ): Promise<void> => {
@@ -580,258 +655,303 @@ const handleSaveConfig = async (
     // Колонки без field не сохраняются в пользовательский configTable.
     if (item.field === undefined) return;
 
+    // Сохраняем видимость и позицию колонки.
     items.push({
       columnName: item.field,
-      isShow: state.selectedColumns.has(item.field),
+      isShow: settingsState.selectedColumns.has(item.field),
       position: item.position
     });
   });
 
+  // Отправляем настройки в общий store таблиц.
   await tableStore.setConfigTable('production_task_by_user', items);
 
+  // Закрываем панель после успешного сохранения.
   handleCloseSelectColumns();
 };
 
+/**
+ * Заполняет выбранные колонки текущими видимыми колонками.
+ */
 const handleOpenSelectedVisible = (): void => {
   visibleColumns.value.forEach(item => {
-    const existinsColumn = state.exportColumns.map(item => item.field);
-    if (existinsColumn.includes(item)) {
-      state.selectedColumns.add(item);
+    // Собираем список колонок, доступных в настройках.
+    const existingColumns = settingsState.exportColumns.map(item => item.field);
+
+    // Выбираем только те колонки, которые реально есть в настройках.
+    if (existingColumns.includes(item)) {
+      settingsState.selectedColumns.add(item);
     }
   });
 
+  // Открываем боковую панель настроек.
   handleOpen();
 };
 
-const getType = (item: any): [IzdType, ProductTypeEnum] => {
-  switch (item.entityType) {
-    case IzdType.detal:
-      return [IzdType.detal, ProductTypeEnum.detal];
-
-    case IzdType.cbed:
-      return [IzdType.cbed, ProductTypeEnum.cbed];
-
-    case IzdType.product:
-      return [IzdType.product, ProductTypeEnum.product];
-
-    default:
-      return [IzdType.detal, ProductTypeEnum.detal];
-  }
-};
-
-const returnFirstDate = (entity: any): string => {
-  const { shipment } = entity;
-
-  return getLocalDate(shipment?.date_shipments, '-');
-};
-
-const getOperation = (
-  dataOperation: ModelOperation & {
-    countCreated: number;
-    calculateNeedsTime: string;
-    isCorrectDate: boolean;
-    startTime: string;
-    fullName: string;
-  },
-  myQuantity: number,
-  remaining: number,
-  isHasMaterial: boolean
-): IShortOperationItem => {
-  return {
-    id: dataOperation.id,
-    typeOperationId: dataOperation.name,
-    name: dataOperation.fullName,
-    complited: dataOperation.countCreated,
-    total: myQuantity,
-    dateExecute: dataOperation.calculateNeedsTime,
-    executionTime: worksHors(dataOperation, remaining),
-    mainTime: dataOperation.mainTime,
-    isCorrectDate: dataOperation.isCorrectDate,
-    isHasMaterial,
-    startTime: dataOperation.startTime
-  };
-};
-
-const getTimeToProduction = (item: any): string => {
-  const operation = item.mainOperation;
-
-  if (!operation) return getTimeFromMinute(0);
-  const timeInMinute = worksHors(operation, item.myQuantity);
-
-  return getTimeFromMinute(timeInMinute);
-};
-
-const getMark = (mark: ModelMarks): IExecutiveMark => {
-  return {
-    id: mark.id,
-    countComplited: mark.kol,
-    dateExecution: getLocalDate(mark.date_build),
-    timeExecution: getTimeMinutes(mark.execution_time)
-  };
-};
-
-const getProductionTaskProps = (position: any): IExecutiveContentItem => {
-  const [type, typeLabel] = getType(position);
-
-  const operationTypeAssign = {
-    [StockOrderType.ass]: ProductionOperationType.assembly,
-    [StockOrderType.metall]: ProductionOperationType.metalworking
-  };
-
-  return {
-    id: position.productionItemId,
-    numberTask: `№ ${position.productionTaskId} от ${getLocalDate(position.productionTaskCreatedAt, '-')}`,
-    dateExecution: getLocalDate(position.productionTaskDueData, '-'),
-    fabricationTime: position.metalloworkingTime + position.assembleTime,
-    productionTaskId: position.productionTaskId,
-    idxByCurrentUser: position.idxByCurrentUser,
-    createTimeMax: position.timeToPrepare,
-    productionOperationpositionId: position.productionOperationPositionId,
-    productionTaskDescription: position.productionTaskDescription,
-    operationPositionId: position.operationPositionId,
-    type,
-    typeLabel,
-    entityId: position.entity.id,
-    description: position.entity?.description,
-    shipmentId: position.shipment_id,
-    designation: position.entity?.designation,
-    name: position.entity?.name,
-    attention: position.entity?.attention || false,
-    discontinued: position.entity?.discontinued || false,
-    image: position.entity?.avaPath,
-    dateShipment: returnFirstDate(position),
-    countByProductionTask: position.myQuantity,
-    operation: position.operationQuantity || 0,
-    operationArr:
-      position?.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
-    remaining: position.remainingByProductionTask,
-    currentOperation: position.mainOperation
-      ? getOperation(
-          position.mainOperation,
-          position.myQuantity,
-          position.myQuantity,
-          false
-        )
-      : null,
-    prevOperation: position.prevOperation
-      ? getOperation(
-          position.prevOperation,
-          position.myQuantity,
-          position.myQuantity,
-          false
-        )
-      : null,
-    nextOperation: position.nextOperation
-      ? getOperation(
-          position.nextOperation,
-          position.myQuantity,
-          position.myQuantity,
-          false
-        )
-      : null,
-    marks: position.mainOperation?.marks?.map(getMark) || [],
-    timeToPrepare: getTimeToProduction(position),
-    operationPosId: position.operationPosId,
-    productionOperationType: operationTypeAssign[position.operationPosType],
-    responsibleUser: position.responsibleUser,
-    startTime: position.startTime
-      ? getLocalDateAndTime(position.startTime, true)
-      : '-',
-    calculatedTime: position.planReadyTime,
-    requiredTime: position.calculatedCreateTime,
-    deltaTime: position.deltaTime
-  };
-};
-
+/**
+ * Обновляет дату и время начала работ.
+ * @param newDate - Новая дата из календаря.
+ */
 const handleChangeDate = (newDate: Date): void => {
-  if (!newDate) return handleChange(null);
-  const hours = newDate.getHours();
-  const minuts = newDate.getMinutes();
+  // Пустое значение сбрасывает дату в calendar composable.
+  if (!newDate) {
+    handleChange(null);
+    return;
+  }
 
-  const formatedDate = new Date(
+  // Берем часы из выбранной даты.
+  const hours = newDate.getHours();
+
+  // Берем минуты из выбранной даты.
+  const minutes = newDate.getMinutes();
+
+  // Создаем нормализованную дату без лишних секунд и миллисекунд.
+  const formattedDate = new Date(
     newDate.getFullYear(),
     newDate.getMonth(),
     newDate.getDate(),
     hours,
-    minuts
+    minutes
   );
 
-  handleChange(formatedDate);
+  // Передаем дату в calendar composable.
+  handleChange(formattedDate);
 };
 
-const paginationFetch = async (): Promise<void> => {
-  try {
-    const userId = Number(route.params.userId);
-    state.page = state.page + 1;
-    await setData(userId);
-  } catch {
-    state.page--;
-  }
-};
-
-const callPagination = (event: Event): void => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.itemsCount,
-    itemsLength: state.positions.length,
-    state: state,
-    scrollElement: '.scroll-wrapper__slot'
-  });
-};
-
+/**
+ * Сохраняет время начала работ пользователя.
+ */
 const setTime = async (): Promise<void> => {
   const userId = Number(route.params.userId);
+
   try {
+    // Сохраняем выбранное время для пользователя.
     await fetchSetStartTimeByUserId({
       userId,
       time: date.value.toString()
     });
   } catch (error) {
+    // Клиентскую ошибку показываем пользователю.
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
       return;
     }
+
+    // Неизвестную ошибку пробрасываем выше.
+    throw error;
   }
 };
 
-const getData = async (userId: number): Promise<void> => {
-  const taskId =
-    route.params.taskId === 'null' ? null : Number(route.params.taskId);
-
+/**
+ * Перезагружает загрузку оборудования.
+ * @param userId - Id пользователя из маршрута.
+ */
+const reloadWorkload = (userId: number): void => {
+  // Без пользователя запрос загрузки оборудования не нужен.
   if (!userId) return;
 
-  state.data = await fetchGetTaskByUser({
-    userId,
-    taskId,
-    range: range.value,
-    page: state.page,
-    searchString: state.searchString,
-    workStartCalcTypeFilter: state.startTimeType || WorkStartCalcTypeFilter.all
+  // Загрузка оборудования остается общей для страницы.
+  fetchWorkload(StockOrderType.ass, {
+    userId
   });
-
-  state.itemsCount = state.data.count;
 };
 
-const setData = async (userId: number): Promise<void> => {
-  await getData(userId);
+/**
+ * Перезагружает обе таблицы страницы.
+ * @param userId - Id пользователя из маршрута.
+ */
+const reloadTables = async (userId: number): Promise<void> => {
+  // Без пользователя таблицы не перезагружаем.
+  if (!userId) return;
 
-  state.positions = state.positions.concat(
-    state.data.positions?.map(item => getProductionTaskProps(item)) || []
-  );
+  // Обе таблицы загружаются сразу при входе на страницу, независимо от accordion.
+  await Promise.all([
+    automaticTable.reload(userId),
+    operationTable.reload(userId)
+  ]);
 };
 
-const clearPagination = (): void => {
-  state.positions = [];
-  state.itemsCount = 0;
-  state.page = 0;
+/**
+ * Приводит query-параметр к строке для сравнения дат маршрута.
+ * @param value - Значение query-параметра из vue-router.
+ * @returns Строковое значение или null, если параметр не задан.
+ */
+const normalizeQueryValue = (value: unknown): string | null => {
+  // Массивы возможны при повторяющихся query-ключах, для фильтра даты берем первый элемент.
+  if (Array.isArray(value)) return normalizeQueryValue(value[0]);
+
+  // Пустые значения маршрута считаем отсутствующим фильтром.
+  if (value === null || value === undefined) return null;
+
+  // Остальные значения приводим к строке для стабильного сравнения.
+  return String(value);
 };
 
-watch([() => state.searchString, () => state.startTimeType], async () => {
-  state.page = 0;
-  state.positions = [];
-  setPath();
-});
+/**
+ * Возвращает дату таблицы из query с поддержкой общего fallback-фильтра.
+ * @param query - Query-параметры маршрута.
+ * @param primaryKey - Основной ключ даты конкретной таблицы.
+ * @param fallbackKey - Старый общий ключ даты страницы.
+ * @returns Значение даты для таблицы или null.
+ */
+const getTableDateQueryValue = (
+  query: Record<string, unknown>,
+  primaryKey: string,
+  fallbackKey: string
+): string | null => {
+  // Сначала читаем дату конкретной таблицы.
+  const primaryValue = normalizeQueryValue(query[primaryKey]);
+
+  // Если конкретная дата есть, общий fallback уже не влияет на эту таблицу.
+  if (primaryValue !== null) return primaryValue;
+
+  // Fallback нужен для старых ссылок со startDate/endDate.
+  return normalizeQueryValue(query[fallbackKey]);
+};
+
+/**
+ * Проверяет, изменился ли диапазон дат конкретной таблицы.
+ * @param toQuery - Новые query-параметры маршрута.
+ * @param fromQuery - Старые query-параметры маршрута.
+ * @param startDateKey - Query-ключ начала диапазона таблицы.
+ * @param endDateKey - Query-ключ конца диапазона таблицы.
+ * @returns true, если хотя бы одна дата диапазона изменилась.
+ */
+const isTableDateRangeChanged = (
+  toQuery: Record<string, unknown>,
+  fromQuery: Record<string, unknown>,
+  startDateKey: string,
+  endDateKey: string
+): boolean => {
+  // Сравниваем эффективную дату начала с учетом fallback startDate.
+  const startDateChanged =
+    getTableDateQueryValue(toQuery, startDateKey, 'startDate') !==
+    getTableDateQueryValue(fromQuery, startDateKey, 'startDate');
+
+  // Сравниваем эффективную дату конца с учетом fallback endDate.
+  const endDateChanged =
+    getTableDateQueryValue(toQuery, endDateKey, 'endDate') !==
+    getTableDateQueryValue(fromQuery, endDateKey, 'endDate');
+
+  // Таблицу нужно обновлять, если изменилась любая граница диапазона.
+  return startDateChanged || endDateChanged;
+};
+
+/**
+ * Приводит параметр маршрута к строке для безопасного сравнения.
+ * @param value - Значение params из vue-router.
+ * @returns Строковое значение параметра или null.
+ */
+const normalizeRouteParam = (value: unknown): string | null => {
+  // Повторяющиеся params нормализуем по первому значению.
+  if (Array.isArray(value)) return normalizeRouteParam(value[0]);
+
+  // Пустой параметр считаем отсутствующим.
+  if (value === null || value === undefined) return null;
+
+  // Сравнение выполняем строками, чтобы не смешивать id и NaN.
+  return String(value);
+};
+
+/**
+ * Проверяет, изменилась ли основная сущность страницы.
+ * @param toParams - Новые params маршрута.
+ * @param fromParams - Старые params маршрута.
+ * @returns true, если нужно полностью пересобрать страницу.
+ */
+const isPageEntityChanged = (
+  toParams: Record<string, unknown>,
+  fromParams: Record<string, unknown>
+): boolean => {
+  // Смена ПЗ меняет данные обеих таблиц.
+  const taskChanged =
+    normalizeRouteParam(toParams.taskId) !==
+    normalizeRouteParam(fromParams.taskId);
+
+  // Смена пользователя меняет заголовок, workload и обе таблицы.
+  const userChanged =
+    normalizeRouteParam(toParams.userId) !==
+    normalizeRouteParam(fromParams.userId);
+
+  // Полная перезагрузка нужна при изменении любой основной сущности.
+  return taskChanged || userChanged;
+};
+
+/**
+ * Перезагружает только таблицы с изменившимся диапазоном дат.
+ * @param userId - Id пользователя из нового маршрута.
+ * @param toQuery - Новые query-параметры маршрута.
+ * @param fromQuery - Старые query-параметры маршрута.
+ */
+const reloadTablesByChangedDates = async (
+  userId: number,
+  toQuery: Record<string, unknown>,
+  fromQuery: Record<string, unknown>
+): Promise<void> => {
+  const reloadPromises: Promise<void>[] = [];
+
+  // Автоматическую таблицу обновляем только при изменении ее дат.
+  if (
+    isTableDateRangeChanged(
+      toQuery,
+      fromQuery,
+      'automaticStartDate',
+      'automaticEndDate'
+    )
+  ) {
+    reloadPromises.push(automaticTable.reload(userId));
+  }
+
+  // Таблицу остальных типов обновляем только при изменении ее дат.
+  if (
+    isTableDateRangeChanged(
+      toQuery,
+      fromQuery,
+      'operationsStartDate',
+      'operationsEndDate'
+    )
+  ) {
+    reloadPromises.push(operationTable.reload(userId));
+  }
+
+  // Если даты не менялись, запросы таблиц не нужны.
+  await Promise.all(reloadPromises);
+};
+
+/**
+ * Обрабатывает переключение accordion автоматического расчета.
+ * @param isOpen - Текущее состояние accordion.
+ */
+const handleAutomaticAccordionToggle = (isOpen: boolean): void => {
+  // Синхронизируем локальное состояние открытия.
+  accordionOpenState.automatic = isOpen;
+};
+
+/**
+ * Обрабатывает переключение accordion расчета по операциям.
+ * @param isOpen - Текущее состояние accordion.
+ */
+const handleOperationsAccordionToggle = (isOpen: boolean): void => {
+  // Синхронизируем локальное состояние открытия.
+  accordionOpenState.operations = isOpen;
+};
+
+/**
+ * Сбрасывает состояние страницы.
+ */
+const reset = (): void => {
+  // Закрываем модалки первой таблицы.
+  automaticExecutiveContent.value?.unmountCloseModal();
+
+  // Закрываем модалки второй таблицы.
+  operationExecutiveContent.value?.unmountCloseModal();
+
+  // Сбрасываем данные первой таблицы.
+  automaticTable.reset();
+
+  // Сбрасываем данные второй таблицы.
+  operationTable.reset();
+};
 
 watch(
   () => configTables.value?.production_task_by_user,
@@ -842,99 +962,82 @@ watch(
   { deep: true, immediate: true }
 );
 
-const init = async (userId: number) => {
-  state.loader = true;
-  if (!userId) return;
-
-  fetchWorkload(StockOrderType.ass, {
-    userId
-  });
-  await setData(userId);
-
-  setTotalTime();
-
-  state.loader = false;
-};
-
-const setTotalTime = (): void => {
-  state.totalInfo = {
-    deficitTime: state?.data?.totalData?.totalChildDeficit || 0,
-    remaining: state?.data?.totalData?.totalRemaining || 0,
-    remainingForPt: state?.data?.totalData?.totalProductionTaskOrdered || 0,
-    timeToPrepare: state?.data?.totalData?.totalProductionTime || 0
-  };
-};
-
-/**
- * Устанавливаем данные для фильтров, чтобы при обновление страницы они сохранились
- */
-const setPath = (): void => {
-  setQueries({
-    startDate: range.value?.start ? range.value?.start.toString() : null,
-
-    endDate: range.value?.end ? range.value?.end.toString() : null,
-
-    startTimeType: state.startTimeType,
-    q: state.searchString
-  });
-};
-
-const reset = (): void => {
-  state.data = {
-    positions: [],
-    user: { login: '' }
-  };
-  state.positions = [];
-  executiveContent.value?.unmountCloseModal();
-  clearPagination();
-};
-
-watch([() => range.value.start, () => range.value.end], () => {
-  setPath();
-});
-
 watch(isOpen, () => {
+  // При открытии выбираем текущие видимые колонки.
   if (isOpen.value) {
     handleOpenSelectedVisible();
-  } else {
-    handleCloseSelectColumns();
+    return;
   }
+
+  // При закрытии сбрасываем временный выбор.
+  handleCloseSelectColumns();
 });
 
 watch(
   () => date.value,
   async (newVal, oldVal) => {
-    if (oldVal && newVal.toString() !== oldVal.toString()) {
-      await setTime();
-    }
-    const userId = Number(route.params.userId);
+    // Первичная установка времени из API не должна сохраняться обратно.
+    if (!isStartTimeInitialized.value) return;
 
-    reset();
-    init(userId);
+    // Если дата не изменилась, ничего не делаем.
+    if (oldVal && newVal.toString() === oldVal.toString()) return;
+
+    // Сохраняем новое время пользователя.
+    await setTime();
+
+    // Изменение времени влияет на обе загруженные таблицы.
+    await reloadTables(Number(route.params.userId));
   }
 );
 
-onBeforeRouteUpdate(to => {
-  reset();
-
+onBeforeRouteUpdate(async (to, from) => {
   const userId = Number(to.params.userId);
-  init(userId);
+
+  // При смене ПЗ или пользователя нужна полная перезагрузка страницы.
+  if (isPageEntityChanged(to.params, from.params)) {
+    // Сбрасываем данные старого пользователя.
+    reset();
+
+    // Загружаем общую загрузку оборудования для нового пользователя.
+    reloadWorkload(userId);
+
+    // Сразу загружаем таблицы нового пользователя.
+    await reloadTables(userId);
+    return;
+  }
+
+  // При смене дат перезагружаем только таблицы, чьи даты реально изменились.
+  await reloadTablesByChangedDates(userId, to.query, from.query);
 });
 
 onMounted(async () => {
   const userId = Number(route.params.userId);
+
+  // Без userId возвращаем пользователя назад.
   if (!userId) {
     showMessage('', 'Не верно переданы параметры', 'w');
     return router.go(-1);
   }
 
+  // Получаем сохраненное время начала работ.
   const res = await fetchGetStartTimeByUserID(userId);
 
+  // Устанавливаем время в календарь первого accordion.
   date.value = new Date(res?.time || Date.now());
+
+  // Загружаем общую загрузку оборудования без ожидания открытия таблиц.
+  reloadWorkload(userId);
+
+  // Сразу загружаем обе таблицы страницы.
+  await reloadTables(userId);
+
+  // После первичной загрузки пользовательские изменения времени можно сохранять.
+  isStartTimeInitialized.value = true;
 });
 
 onUnmounted(() => {
-  clearPagination();
+  // Сбрасываем данные таблиц при уходе со страницы.
+  reset();
 });
 </script>
 
@@ -949,6 +1052,10 @@ onUnmounted(() => {
   --accordion-title-font-weight: 400;
 }
 
+.task-by-user__list {
+  width: 100%;
+}
+
 .task-by-user__label {
   display: flex;
   font-size: 18px;
@@ -956,12 +1063,23 @@ onUnmounted(() => {
   align-items: center;
 }
 
-.task-by-user__filter {
+.task-by-user__filter,
+.task-by-user__table-filter {
   display: flex;
   font-size: 18px;
   max-height: 44px;
   gap: 10px;
   align-items: center;
+}
+
+.task-by-user__table-filter {
+  flex-wrap: wrap;
+}
+
+.task-by-user__print-content {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .task-by-user__employee {
@@ -981,7 +1099,12 @@ onUnmounted(() => {
 .task-by-user__accordion {
   width: 100%;
   min-width: 755px;
-  max-width: 755px;
+  max-width: 1020px;
+}
+
+.task-by-user__accordion_main {
+  min-width: none;
+  max-width: none;
 }
 
 .task-by-user__row-table,

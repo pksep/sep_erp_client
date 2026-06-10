@@ -2,43 +2,45 @@
   <ModalRight
     class="modal-chain"
     :data-testid="props.dataTestid"
+    :loader="state.loader"
     :open="state.openModal"
     @unmount-close="closeModal"
   >
-    <ModalLoader v-if="state.loader" data-testid="ModalDetal-Loader" />
-    <section
-      v-else-if="!isEmptyF(state.selectedAction)"
-      class="short-information"
-      :data-testid="`${props.dataTestid}-SectionInformation`"
-    >
-      <h3
-        class="short-information__headings"
-        :data-testid="`${props.dataTestid}-SectionInformation-Heading`"
+    <template #title> Цепочка событий </template>
+
+    <template #default>
+      <section
+        v-if="!isEmptyF(state.selectedAction)"
+        class="short-information"
+        :data-testid="`${props.dataTestid}-SectionInformation`"
       >
-        Цепочка событий
-      </h3>
+        <h3
+          class="short-information__headings"
+          :data-testid="`${props.dataTestid}-SectionInformation-Heading`"
+        ></h3>
 
-      <div class="modal-history-action__information">
-        <span class="modal-chain-action__information-title">
-          Автор события:
-        </span>
-        {{ state.selectedAction?.user?.login }}
-      </div>
-      <div class="modal-history-action__information">
-        <span class="modal-chain-action__information-title">
-          Дата создания:
-        </span>
-        {{ getLocalDate(state.selectedAction?.createdAt, '-') }}
-      </div>
+        <div class="modal-history-action__information">
+          <span class="modal-chain-action__information-title">
+            Автор события:
+          </span>
+          {{ state.selectedAction?.user?.login }}
+        </div>
+        <div class="modal-history-action__information">
+          <span class="modal-chain-action__information-title">
+            Дата создания:
+          </span>
+          {{ getLocalDate(state.selectedAction?.createdAt, '-') }}
+        </div>
 
-      <VueFlow
-        class="interaction-flow"
-        fit-view-on-init
-        :edges="edges"
-        :node-types="nodeTypes"
-        :nodes="nodes"
-      />
-    </section>
+        <VueFlow
+          class="interaction-flow"
+          fit-view-on-init
+          :edges="edges"
+          :node-types="nodeTypes"
+          :nodes="nodes"
+        />
+      </section>
+    </template>
   </ModalRight>
 </template>
 <script setup lang="ts">
@@ -52,12 +54,12 @@
 import { isEmpty } from 'lodash';
 import { markRaw, onMounted, reactive, ref, watch } from 'vue';
 import { VueFlow } from '@vue-flow/core';
-import ModalLoader from '@/UI/ModalLoader.vue';
 import { useActionsStore } from '@/stores/actions';
 import { IModalChainProps } from './interfaces/interfaces';
 import BlockNumberNode from './BlockNumberNode.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import ModalRight from '@/UI/ModalRight.vue';
+import { removeTagOverContent } from '@/utils/strings/remove-tag-over-content';
 
 const actionStore = useActionsStore();
 
@@ -110,7 +112,7 @@ const setActualData = async (): Promise<void> => {
     id: `${state.selectedAction?.id}`,
     type: 'blockNumber',
     data: {
-      label: `${state.selectedAction?.parsedActionsText?.join(', \n')}`,
+      label: `${state.selectedAction?.parsedActionsText?.map(item => removeTagOverContent(item))?.join(', \n')}`,
       createdAt: state.selectedAction?.createdAt,
       used: isCurrentUsed
     },
@@ -144,7 +146,7 @@ const calculateTreeLayout = (
       id: `${childAction.id}`,
       type: 'blockNumber',
       data: {
-        label: `${childAction?.parsedActionsText?.join(', \n')}`,
+        label: `${childAction?.parsedActionsText?.map(item => removeTagOverContent(item))?.join(', \n')}`,
         createdAt: childAction?.createdAt,
         used: isChildUsed
       },

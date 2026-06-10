@@ -41,10 +41,14 @@ const useMetalloworking = () => {
   };
 
   const fetchPagination = async (
-    data: GetMetaloworkingPaginationDtoZodType
+    data: GetMetaloworkingPaginationDtoZodType,
+    signal?: AbortSignal
   ): Promise<IPaginationReturnData<ModelMetaloworking>> => {
     const res = await serverApi.post(`/metaloworking/pagination`, data, {
-      parsed: true
+      parsed: true,
+      requset: {
+        signal
+      }
     });
     return res;
   };
@@ -98,6 +102,19 @@ const useMetalloworking = () => {
     return res.blob();
   };
 
+  const fetchMetalloworkingComplectation = async (
+    data: GetMetaloworkingByOperationPaginationDtoZodType,
+    signal?: AbortSignal
+  ): Promise<IPaginationReturnData<ModelMetaloworking>> => {
+    const res = await serverApi.post(
+      `/metaloworking/pagination/operations/complectation`,
+      data,
+      { parsed: true, requset: { signal } }
+    );
+
+    return res;
+  };
+
   return {
     shapeBid,
     fetchById,
@@ -108,7 +125,8 @@ const useMetalloworking = () => {
     fetchOperationPagination,
     fetchComingPagination,
     exportExcel,
-    fetchMetalloworkingByDetalIdLight
+    fetchMetalloworkingByDetalIdLight,
+    fetchMetalloworkingComplectation
   };
 };
 

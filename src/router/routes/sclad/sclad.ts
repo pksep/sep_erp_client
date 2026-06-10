@@ -270,7 +270,10 @@ const scaldChildren: RouteRecordRaw[] = [
       ordersIds: route.query.ordersIds,
 
       // Тип заказов
-      orderType: route.query.orderType
+      orderType: route.query.orderType,
+
+      // Снято с производства
+      isDiscontinued: route.query.isDiscontinued
     })
   },
 
@@ -291,7 +294,10 @@ const scaldChildren: RouteRecordRaw[] = [
       ordersIds: route.query.ordersIds,
 
       // Тип заказов
-      orderType: route.query.orderType
+      orderType: route.query.orderType,
+
+      // Снято с производства
+      isDiscontinued: route.query.isDiscontinued
     })
   },
 
@@ -346,7 +352,10 @@ const scaldChildren: RouteRecordRaw[] = [
       ordersIds: route.query.ordersIds,
 
       // Тип заказов
-      orderType: route.query.orderType
+      orderType: route.query.orderType,
+
+      // Снято с производства
+      isDiscontinued: route.query.isDiscontinued
     })
   },
 
@@ -381,7 +390,7 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'movement-object',
     name: 'movement-object',
     component: () => import('@/views/Sclad/MovementObject/MovementObject.vue'),
-    meta: { parent: '/sclad', title: $tt('views.movement.title') },
+    meta: { title: $tt('views.movement.title') },
     props: route => ({
       parentIds: route.query.parentIds,
       rangeStart: route.query.rangeStart,

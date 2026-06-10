@@ -29,6 +29,7 @@
         />
         <TableInstrumentList
           v-if="props.typeRecource === RecourcesEntityEnum.instrument"
+          ref="tableInstrument"
           no-filter
           :hidden-ids="state.list.map(item => item.id)"
           :instance-type-index="props.filterInstanceTypeIndex"
@@ -53,7 +54,7 @@
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
               <th class="table-yui-kit__th colored" colspan="2">
-                Выбранный инструмент
+                {{ selectTitleLabel }}
               </th>
             </tr>
           </thead>
@@ -86,7 +87,7 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { reactive, ref, toRaw, watch } from 'vue';
+import { computed, reactive, ref, toRaw, useTemplateRef, watch } from 'vue';
 import { ISelectAttachmentModal } from '@/components/Company/interfaces/interface';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
 import TableInstrumentList from '@/components/Instrument/TableInstrumentList.vue';
@@ -116,11 +117,32 @@ const state = reactive<IStateType>({
   selectedItem: null
 });
 
+const tableInstrumentRef = useTemplateRef('tableInstrument');
+
 const titles = ref({
   [RecourcesEntityEnum.material]: 'Фильтр по материалу',
   [RecourcesEntityEnum.equipment]: 'Фильтр по оборудованию',
   [RecourcesEntityEnum.instrument]: 'Добавление инструмента',
   [RecourcesEntityEnum.inventary]: 'Фильтр по технике и инвентарю'
+});
+
+const selectTitleLabel = computed(() => {
+  switch (props.typeRecource) {
+    case RecourcesEntityEnum.equipment:
+      return 'Выбрынное оборудование';
+
+    case RecourcesEntityEnum.instrument:
+      if (tableInstrumentRef.value?.subtypeInstrument === 2)
+        return 'Выбранная оснастка';
+
+      if (tableInstrumentRef.value?.subtypeInstrument === 3)
+        return 'Выбранные мерительные инструменты';
+
+      return 'Выбранные инструменты';
+
+    default:
+      return 'Выбранные инструменты';
+  }
 });
 
 const addItem = () => {

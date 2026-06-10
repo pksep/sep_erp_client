@@ -6,17 +6,13 @@
     :open="props.open"
     @unmount-close="closeModal"
   >
+    <template #title> Краткая информация о Cборочной единице </template>
+
     <template #default>
       <section
         class="short-information"
         :data-testid="`${props.dataTestid}-Section`"
       >
-        <h3
-          class="short-information__headings"
-          :data-testid="`${props.dataTestid}-Section-Title`"
-        >
-          Краткая информация о Cборочной единице
-        </h3>
         <div
           class="short-information__information"
           :data-testid="`${props.dataTestid}-Section-Information`"

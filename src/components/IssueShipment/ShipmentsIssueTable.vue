@@ -122,13 +122,19 @@
                 Статус
               </YTableTh>
 
-              <YTableTh
-                class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date"
+              <TableThSort
+                v-model="
+                  state.sortedThColumns[
+                    ProductionPlanSortField.warehouseReadinessDate
+                  ].sortDesc
+                "
+                class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date shipments-content__th_warehouse-readiness-date-storage"
                 data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
+                @unmount-change="handleChangeSortTh"
               >
                 Дата плановой готовности склада
-              </YTableTh>
+              </TableThSort>
 
               <YTableTh
                 class="table-yui-kit__th colored"
@@ -466,7 +472,8 @@ import { showMessage } from '@/utils/';
 import {
   IzdType,
   ModelShipments,
-  IPaginationReturnData
+  IPaginationReturnData,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 import {
   reactive,
@@ -493,6 +500,9 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import useShipments from '@/api/shipments';
 import { isClientError } from '@pksep/reqi';
 import useSignal from '@/extensions/use-signal';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import type { ITableSortThItem } from '@/UI/interfaces/interfaces';
+import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 
 const ModalShipments = defineAsyncComponent(
   () => import('@/components/IssueShipment/ModalShipments.vue')
@@ -569,7 +579,16 @@ const state = reactive({
   selectedProductId: null,
   modalBuyerId: null,
   showModalBuyer: false,
-  selectedShipments: []
+  selectedShipments: [],
+  sortedThColumns: {
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.warehouseReadinessDate
+    }
+  } as Record<
+    TWarehouseReadinessSortField,
+    ITableSortThItem<TWarehouseReadinessSortField>
+  >
 });
 
 const rawShipments = ref<ModelShipments[]>([]);
@@ -643,6 +662,19 @@ watch(
   () => props.shipments,
   () => (state.selectedShipments = [])
 );
+
+/**
+ * Перезапрашивает первую страницу при смене сортировки таблицы.
+ */
+const handleChangeSortTh = async (): Promise<void> => {
+  // Очищаем текущую выборку, чтобы новый порядок не смешивался со старыми строками.
+  clearShipments();
+  // Возвращаем пагинацию на первую страницу для запроса с новым sort.
+  state.currentPage = 0;
+  // Показываем состояние загрузки на время обновления строк.
+  state.loader = true;
+  await updateData();
+};
 
 const unmount_shpment = async () => {
   emit('unmount');
@@ -772,7 +804,10 @@ const updateData = async () => {
         status: props.shipmentStatus,
         dateRange: getTimeForRequest(state.range),
         companyId: state.buyerIdFromProps,
-        searchStr: state.searchString
+        searchStr: state.searchString,
+        sort: Object.values(state.sortedThColumns).filter(
+          column => column.sortDesc !== undefined
+        )
       },
       signal.value
     );
@@ -979,7 +1014,7 @@ div.shipments-content {
 }
 
 .shipments-content__th_warehouse-readiness-date-storage {
-  width: 310px;
+  width: 172px;
 }
 
 .shipments-table__search {

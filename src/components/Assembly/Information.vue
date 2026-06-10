@@ -80,8 +80,12 @@
               data-testid="ModalAddWaybill-WaybillDetails-NameCell"
               @click="handleClickOnName(state.izd.id)"
             >
-              {{ state.izd?.name || '-' }}
-              <DiscontinuedIcon v-if="state.izd?.discontinued" />
+              <TableNameCell
+                :discontinued="state.izd?.discontinued"
+                :is-ordered-by-stock-order="isStorageOrder"
+              >
+                {{ state.izd?.name || '-' }}
+              </TableNameCell>
             </YTableTd>
             <!-- Наименование -->
             <YTableTd
@@ -110,6 +114,7 @@
     </div>
 
     <div
+      v-if="state.izd?.documents?.length"
       class="main_img_container"
       data-testid="ModalAddWaybill-MainImgContainer"
     >
@@ -171,12 +176,9 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, reactive } from 'vue';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
-import { ActionEntityTypes, returnKolvoCreateWorking } from '@pksep/zod-shared';
-import { random } from 'lodash';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import { useTechProcess } from '@/stores/techprocess';
-import { useMetalworkingStore } from '@/stores/metaloworking';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
@@ -184,6 +186,7 @@ import { useDetalStore } from '@/stores/detal';
 import { useProductionTaskStore } from '@/stores/production-task';
 import useAssemblyOrders from '@/components/Assembly/extenstions/use-assembly-orders';
 import TableAssemblyOrders from '@/components/Assembly/TableAssemblyOrders.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -205,7 +208,6 @@ const ModalHistoryAction = defineAsyncComponent(
 );
 
 const techProcessStore = useTechProcess();
-const metalworkingStore = useMetalworkingStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -217,15 +219,8 @@ const props = withDefaults(defineProps<IComplectationTableProps>(), {
 });
 
 const state = reactive({
-  ass: props.entity,
-  keyOperationPathModal: random(1, 999),
-  showOperationPathModal: false,
-  assembleId: null,
-  metalloworkingId: null,
-  komplect: [],
   entityId: null,
   entityType: null,
-  openPopover: {},
   izd: null,
   openEntityId: null,
   isShowCbedModal: false,
@@ -241,15 +236,26 @@ const state = reactive({
   showedScladOrderId: null,
   loadingShipments: true,
   historyShow: false,
-  finishedOperationCount: 0,
   perecentCreated: 0,
-  operationsLength: 1,
   historyActionName: computed(() => [
     {
       key: 'Тип обьекта:',
       value: getTypeObject(state.entityType)
     }
   ])
+});
+
+const isStorageOrder = computed(() => {
+  let isStorage = false;
+  if (props.metalloworkin && !props.metalloworkin?.shipment) {
+    isStorage = true;
+  }
+
+  if (props.assemble && !props.assemble?.shipment) {
+    isStorage = true;
+  }
+
+  return isStorage;
 });
 
 const unmountCloseModal = (): void => {
@@ -302,19 +308,10 @@ onMounted(async () => {
       state.izd = techprocess.detal;
       state.title = 'детали';
     }
-
-    state.operationsLength = techprocess.operations.length || 1;
-    state.finishedOperationCount = techprocess.operations.reduce(
-      (sum, operation) => sum + returnKolvoCreateWorking(operation.marks),
-      0
-    );
   }
 
   switch (props.entityType) {
     case ActionEntityTypes.detal:
-      state.ass = await metalworkingStore.fetchMetaloworkingById(
-        props.entity.id
-      );
       result = await detalStore.fetchGetShipmentsAndOrders(props.entity?.id);
       break;
     case ActionEntityTypes.product:

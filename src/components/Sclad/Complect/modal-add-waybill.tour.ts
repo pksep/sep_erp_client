@@ -147,7 +147,7 @@ export const modalAddWaybillTour: TourStep[] = [
     content: {
       title: 'Меню действий',
       description:
-        'При клике по троеточию доступно открытие модальных окн: документы, примечания, операции и заказы.'
+        'При клике по троеточию доступно открытие модальных окон: документы, примечания, операции и заказы.'
     }
   },
   {
@@ -300,7 +300,7 @@ export const modalAddWaybillTour: TourStep[] = [
     content: {
       title: 'Меню действий',
       description:
-        'При клике по троеточию доступно открытие модальных окн: документы, примечания, операции и заказы.'
+        'При клике по троеточию доступно открытие модальных окон: документы, примечания, операции и заказы.'
     }
   },
   {
@@ -474,7 +474,7 @@ export const modalAddWaybillTour: TourStep[] = [
     content: {
       title: 'Меню действий',
       description:
-        'При клике по троеточию доступно открытие модальных окн: документы, примечание и список заказов.'
+        'При клике по троеточию доступно открытие модальных окон: документы, примечание и список заказов.'
     }
   },
   {
@@ -493,7 +493,7 @@ export const modalAddWaybillTour: TourStep[] = [
     content: {
       title: 'Наименование покупной детали',
       description:
-        'Название покупной позиции. Нажмите на значение, чтобы открыть модальное окно материала.'
+        'Название покупной детали. Нажмите на значение, чтобы открыть модальное окно материала.'
     }
   },
   {
@@ -508,11 +508,22 @@ export const modalAddWaybillTour: TourStep[] = [
   },
   {
     attachTo: {
+      element:
+        '[data-tour-id="ModalAddWaybill-PurchasedDetailsMeasureNameColumn"]'
+    },
+    content: {
+      title: 'Единица измерения покупной детали',
+      description:
+        'Единица измерения, в которой указано количество покупных деталей в спецификации.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="ModalAddWaybill-PurchasedDetailsNeedColumn"]'
     },
     content: {
       title: 'Потребность покупных деталей',
-      description: '"Кол-во на ед." * "Необходимое кол-во наборов".'
+      description: '"Кол-во на ед." * "СВОЕ кол-во".'
     }
   },
   {
@@ -543,6 +554,17 @@ export const modalAddWaybillTour: TourStep[] = [
       title: 'Общий дефицит покупных деталей',
       description:
         '"Кол-во на складе" - "Минимальный остаток" + "Потребность по сущности"'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddWaybill-PurchasedDetailsFreeQuantityColumn"]'
+    },
+    content: {
+      title: 'Свободное количество покупных деталей',
+      description:
+        'Количество, доступное для комплектации: "Кол-во на складе" - "В наборах".'
     }
   },
   {
@@ -610,7 +632,7 @@ export const modalAddWaybillTour: TourStep[] = [
     content: {
       title: 'Меню действий',
       description:
-        'При клике по троеточию доступно открытие модальных окн: документы, примечания и список заказов.'
+        'При клике по троеточию доступно открытие модальных окон: документы, примечания и список заказов.'
     }
   },
   {
@@ -643,11 +665,22 @@ export const modalAddWaybillTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsMeasureNameColumn"]'
+    },
+    content: {
+      title: 'Единица измерения материала',
+      description:
+        'Единица измерения, в которой указано количество материала в спецификации.'
+    }
+  },
+
+  {
+    attachTo: {
       element: '[data-tour-id="ModalAddWaybill-MaterialsNeedColumn"]'
     },
     content: {
       title: 'Потребность материалов',
-      description: '"Кол-во на ед." * "Необходимое кол-во наборов"'
+      description: '"Кол-во на ед." * "СВОЕ кол-во"'
     }
   },
   {
@@ -675,6 +708,16 @@ export const modalAddWaybillTour: TourStep[] = [
     content: {
       title: 'Общий дефицит материалов',
       description: 'Суммарный дефицит материалов.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsFreeQuantityColumn"]'
+    },
+    content: {
+      title: 'Свободное количество материалов',
+      description:
+        'Количество, доступное для комплектации: "Кол-во на складе" - "В наборах".'
     }
   },
   {

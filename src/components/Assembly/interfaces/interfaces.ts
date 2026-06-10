@@ -4,17 +4,24 @@ import {
   EntityTypes,
   IzdType,
   ModelAssemble,
+  ModelMetaloworking,
   ModelOperation,
   OrderTypeEnum
 } from '@pksep/zod-shared';
 
 import type { IDataTestidProp, TableHeaderConfig } from '@/utils/types/types';
-import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
+import {
+  ITableItemState,
+  IYModal,
+  IYModalEmit
+} from '@/UI/interfaces/interfaces';
 
 export interface IComplectationTableProps extends IDataTestidProp {
   entity: any;
   collected?: number;
   techProcessId?: number;
+  metalloworkin?: ModelMetaloworking;
+  assemble?: ModelAssemble;
   entityType?: ActionEntityTypes;
 }
 
@@ -82,7 +89,7 @@ export interface ITableOperationEmits {
   (e: 'unmount-pagination', event: Event): void;
 }
 
-export interface IAssemblyTableOperationBodyItem {
+export interface IAssemblyTableOperationBodyItem extends ITableItemState {
   id?: number;
   number?: number;
   entityId?: number;
@@ -90,11 +97,8 @@ export interface IAssemblyTableOperationBodyItem {
   ban?: boolean;
   image?: string;
   name?: string;
-  discontinued?: boolean;
-  attention?: boolean;
   articl?: string;
   count?: number;
-  datePlanOrdered?: string;
   operations?: number;
   status: AssembleStatus;
   statusBadgesType: 'orange' | 'blue' | 'green';

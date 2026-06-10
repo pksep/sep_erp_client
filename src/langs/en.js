@@ -96,6 +96,13 @@ export default {
     }
   },
   sclad: {
+    menuDeficits: 'Deficits',
+    menuOrdersAndIncoming: 'Orders / Incoming',
+    menuComplectation: 'Complectation',
+    menuShipmentsAndConsumption: 'Shipments / Consumption',
+    menuOnlineBoard: 'Online board',
+    menuAnalysis: 'Analysis',
+    actions: 'Actions',
     deficit: 'Product deficit',
     assemblies: 'Assembly deficit',
     partsDeficit: 'Part deficit',
@@ -517,6 +524,7 @@ export default {
         number: '№ Order',
         dateOrder: 'Order date',
         datePlane: 'Scheduled shipment date',
+        warehouseReadinessDate: 'Scheduled warehouse readiness date',
         countProduct: 'Number of items per order',
         countTask: 'Number per order',
         deficit: 'Deficit per order',
@@ -525,7 +533,10 @@ export default {
         dateCreate: 'Create date',
         countDelivery: 'Quantity of materials to order',
         shippedDelivery: 'Arrived as per order',
-        provider: 'Provider'
+        provider: 'Provider',
+        measurementUnit: 'Units of measurement',
+        parentName: 'Name',
+        parentDesignation: 'Designation'
       }
     },
     info: {
@@ -542,6 +553,7 @@ export default {
     blockTitle: {
       customerOrder: 'Customer order',
       storageOrder: 'Storage order',
+      parentStorageOrder: 'Parent storage orders',
       productionTasks: 'Production tasks',
       deliveries: 'Deliveries'
     },
@@ -549,7 +561,9 @@ export default {
       total: 'Total',
       totalByOrders: 'Total by orders',
       remaining: 'Remaining to do',
-      onTheWay: 'On the way'
+      onTheWay: 'On the way',
+      totalPieces: 'Total (p)',
+      onTheWayPieces: 'On the way (p)'
     },
 
     empty: {

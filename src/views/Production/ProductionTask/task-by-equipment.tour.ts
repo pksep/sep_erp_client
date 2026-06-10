@@ -21,6 +21,13 @@ export const taskByEquipmentTour: TourStep[] = [
       description: 'Оборудование, для которого открыт список операций.'
     }
   },
+  {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
+    content: {
+      title: 'Конфигурация таблиц',
+      description: 'Настройка видимости и позиций колонок таблицы.'
+    }
+  },
   // Workload Accordion
   {
     attachTo: {
@@ -70,28 +77,6 @@ export const taskByEquipmentTour: TourStep[] = [
     content: {
       title: 'Следующие дни',
       description: 'Загрузка ресурса на следующую дату планирования.'
-    }
-  },
-  // Filters
-  {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Date"]' },
-    content: {
-      title: 'Дата',
-      description: 'Дата начала планирования для выбранного оборудования.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Range"]' },
-    content: {
-      title: 'Фильтр диапазона дат',
-      description: 'Фильтр работ по выбранному диапазону дат для начала работ.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
-    content: {
-      title: 'Конфигурация таблиц',
-      description: 'Настройка видимости и позиций колонок таблицы.'
     }
   },
   // Search
@@ -187,6 +172,22 @@ export const taskByEquipmentTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description: 'Наименование сущности.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Material"]' },
+    content: {
+      title: 'Заготовка',
+      description: 'Материал заготовки для детали.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-WorkpieceParameters"]'
+    },
+    content: {
+      title: 'Параметры заготовки',
+      description: 'Размерные параметры заготовки, используемой для детали.'
     }
   },
   {
@@ -311,12 +312,76 @@ export const taskByEquipmentTour: TourStep[] = [
       description: 'Количество, закрытое этой отметкой.'
     }
   },
-  // Button
   {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Print"]' },
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Operations-Range"]'
+    },
     content: {
-      title: 'Печать',
-      description: 'Печать текущей таблицы оборудования.'
+      title: 'Диапазон остальных типов',
+      description:
+        'Фильтр остальных типов расчета по выбранному диапазону дат начала работ.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Operations-Print"]'
+    },
+    content: {
+      title: 'Печать остальных типов',
+      description: 'Печать таблицы остальных типов расчета.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Automatic-Date"]'
+    },
+    content: {
+      title: 'Дата',
+      description: 'Дата начала планирования для выбранного оборудования.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]'
+    },
+    content: {
+      title: 'Диапазон автоматического расчета',
+      description:
+        'Фильтр автоматического расчета по выбранному диапазону дат начала работ.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Automatic-Print"]' },
+    content: {
+      title: 'Печать автоматического расчета',
+      description: 'Печать таблицы автоматического расчета.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]'
+    },
+    content: {
+      title: 'Дата сборок и изделий',
+      description:
+        'Дата начала планирования для таблицы сборочных единиц и изделий.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]'
+    },
+    content: {
+      title: 'Диапазон сборок и изделий',
+      description:
+        'Фильтр сборочных единиц и изделий по выбранному диапазону дат начала работ.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Cbed-Print"]' },
+    content: {
+      title: 'Печать сборок и изделий',
+      description: 'Печать таблицы сборочных единиц и изделий.'
     }
   }
 ];
@@ -339,6 +404,9 @@ export const taskByEquipmentColumnTourSelectors: Partial<
   [tablesEnumConfig.designation]:
     '[data-tour-id="ExecutiveTable-Th-Designation"]',
   [tablesEnumConfig.name]: '[data-tour-id="ExecutiveTable-Th-Name"]',
+  [tablesEnumConfig.material]: '[data-tour-id="ExecutiveTable-Th-Material"]',
+  [tablesEnumConfig.workpieceParameters]:
+    '[data-tour-id="ExecutiveTable-Th-WorkpieceParameters"]',
   [tablesEnumConfig.startTime]: '[data-tour-id="ExecutiveTable-Th-StartTime"]',
   [tablesEnumConfig.calculatedCreateTime]:
     '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
@@ -370,5 +438,12 @@ export const taskByEquipmentColumnTourSelectors: Partial<
 };
 
 export const taskByEquipmentFooterTourSelectors = [
-  '[data-tour-id="TaskByEquipment-Print"]'
+  '[data-tour-id="TaskByEquipment-Filter-Operations-Range"]',
+  '[data-tour-id="TaskByEquipment-Operations-Print"]',
+  '[data-tour-id="TaskByEquipment-Filter-Automatic-Date"]',
+  '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]',
+  '[data-tour-id="TaskByEquipment-Automatic-Print"]',
+  '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]',
+  '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]',
+  '[data-tour-id="TaskByEquipment-Cbed-Print"]'
 ];

@@ -4,10 +4,11 @@ import {
   ITableItemSelected,
   ITableItemState,
   ITableLoadProps,
-  ITableProps
+  ITableProps,
+  ITableSortEmit
 } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { IUnitsMeasurement } from '@pksep/zod-shared';
+import { IUnitsMeasurement, ProductionPlanSortField } from '@pksep/zod-shared';
 
 export interface IModalMaterialParentProps extends IDataTestidProp {
   mat_id: number;
@@ -43,7 +44,9 @@ export interface IDeficitMaterialUnitItem {
 export interface IDeficitMaterialItem extends ITableItemState {
   id: number;
   name: string;
+  warehouseReadinessDate: string;
   dateShipment: string;
+  inKit: number;
   primaryUnitId: number;
   unitItems: IDeficitMaterialUnitItem[];
   originUnits: IUnitsMeasurement[];
@@ -61,6 +64,13 @@ export interface IDeficitMaterialTableProps
   items: IDeficitMaterialItem[];
 }
 
-export interface IDeficitMaterialTableEmit extends ITableEmit {
+export interface IDeficitMaterialTableEmit
+  extends ITableEmit,
+    ITableSortEmit<
+      Extract<
+        ProductionPlanSortField,
+        ProductionPlanSortField.warehouseReadinessDate
+      >
+    > {
   (e: 'unmount-select', ids: IDeficitMaterialItem[]): void;
 }

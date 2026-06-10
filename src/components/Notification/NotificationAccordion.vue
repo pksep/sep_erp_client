@@ -47,6 +47,7 @@
               <YToggle
                 type="large"
                 :data-testid="`NotificationAccordion-MasterToggle-${event}-Toggle`"
+                :disabled="disabled"
                 :model-value="isAllSelected(event)"
                 @update:model-value="value => updateAllInGroup(event, value)"
               />
@@ -74,6 +75,7 @@
             :key="entity"
             domain="erp"
             :data-testid="`NotificationAccordion-Cell-${entity}`"
+            :disabled="disabled"
             :entity="entity"
           />
         </div>
@@ -86,12 +88,14 @@
 import { ref } from 'vue';
 import type { NotificationEvent } from '@/types/notification';
 import { useNotificationSettingsStore } from '@/stores/notification-settings';
+import { isRoleNotificationEventEnabled } from '@/utils/helpers/notification-settings';
 import AccordionButton from '@/UI/AccordionButton.vue';
 import NotificationCell from './NotificationCell.vue';
 
 interface Props {
   title: string;
   entities: string[];
+  disabled?: boolean;
 }
 
 const props = defineProps<Props>();
@@ -100,7 +104,7 @@ const isOpen = ref(true);
 
 const events: NotificationEvent[] = ['create', 'change', 'ban', 'info'];
 
-const toggle = () => {
+const toggle = (): void => {
   isOpen.value = !isOpen.value;
 };
 
@@ -109,15 +113,25 @@ const toggle = () => {
  */
 const isAllSelected = (event: NotificationEvent): boolean => {
   if (props.entities.length === 0) return false;
-  return props.entities.every(
-    entity => !!settingsStore.currentSettings['erp']?.[entity]?.[event]
+
+  // Группа считается включённой только если разрешение активно у каждой сущности.
+  return props.entities.every(entity =>
+    isRoleNotificationEventEnabled(
+      settingsStore.currentSettings,
+      'erp',
+      entity,
+      event
+    )
   );
 };
 
 /**
  * Обновляет состояние события для всех сущностей в группе
  */
-const updateAllInGroup = (event: NotificationEvent, value: boolean) => {
+const updateAllInGroup = (event: NotificationEvent, value: boolean): void => {
+  if (props.disabled) return;
+
+  // Одновременно обновляем status и даты разрешений для всей группы сущностей.
   settingsStore.updateGroupSettings('erp', props.entities, event, value);
 };
 </script>
@@ -189,5 +203,27 @@ const updateAllInGroup = (event: NotificationEvent, value: boolean) => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
   gap: 20px;
+}
+
+.notification-accordion
+  :deep(.toggle-yui-kit-input:disabled + label.toggle-yui-kit-label),
+.notification-accordion
+  :deep(.toggle-yui-kit-input:checked:disabled + label.toggle-yui-kit-label) {
+  background: var(--border-color);
+  box-shadow:
+    1px 1.5px 4px 0px #0000001a inset,
+    1px 1.5px 4px 0px #00000014 inset,
+    0px -0.5px 1px 0px #ffffff40 inset,
+    0px -0.5px 1px 0px #ffffff4d inset;
+}
+
+.notification-accordion
+  :deep(.toggle-yui-kit-input:disabled + label.toggle-yui-kit-label::before),
+.notification-accordion
+  :deep(
+    .toggle-yui-kit-input:checked:disabled + label.toggle-yui-kit-label::before
+  ) {
+  background: var(--text-light-color, rgba(184, 184, 184, 1));
+  box-shadow: 0px 1px 1px 1px #00000038;
 }
 </style>

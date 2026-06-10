@@ -6,14 +6,15 @@ export const issueShipmentTour: TourStep[] = [
     content: {
       title: 'Задачи на отгрузку',
       description:
-        'Раздел для управления отгрузками, сборкой и комплектацией заказов.'
+        'Раздел предназначен для управления отгрузками, а также контроля сборки и комплектации заказов.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Filters-Calendar"]' },
     content: {
       title: 'Период',
-      description: 'Фильтрация списка задач по дате.'
+      description:
+        'Выбор временного интервала для отображения задач на отгрузку.'
     }
   },
   {
@@ -21,28 +22,28 @@ export const issueShipmentTour: TourStep[] = [
     content: {
       title: 'Статус',
       description:
-        'Выберите статус задачи: Заказано, Отгружено, Просрочено или Удалено.'
+        'Фильтрация задач по статусу: заказано, отгружено, просрочено или удалено.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Filters-Buyer"]' },
     content: {
       title: 'Покупатель',
-      description: 'Фильтрация задач по конкретному покупателю.'
+      description: 'Отбор задач по выбранному покупателю.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Filters-Clear"]' },
     content: {
-      title: 'Сбросить',
-      description: 'Сброс всех выбранных фильтров.'
+      title: 'Сброс',
+      description: 'Сброс всех установленных фильтров.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-Search"]' },
     content: {
       title: 'Поиск',
-      description: 'Поиск по номеру заказа, артикулу или наименованию.'
+      description: 'Поиск по номеру заказа, артикулу или наименованию изделия.'
     }
   },
   {
@@ -50,21 +51,21 @@ export const issueShipmentTour: TourStep[] = [
     content: {
       title: 'Действия',
       description:
-        'Меню действий с заказом: комплектация, примечание, накладная.'
+        'Доступные операции с заказом: комплектация, добавление примечания, оформление накладной.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер записи в текущем списке.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-Order"]' },
     content: {
       title: 'Заказ',
-      description: 'Номер заказа на отгрузку.'
+      description: 'Идентификатор заказа на отгрузку.'
     }
   },
   {
@@ -78,42 +79,44 @@ export const issueShipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="IssueShipment-Table-Name"]' },
     content: {
       title: 'Наименование',
-      description: 'Название изделия.'
+      description: 'Наименование изделия.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-QuanityPies"]' },
     content: {
-      title: 'Потребность по заказам покупателя',
-      description: 'Количество изделий в заказе.'
+      title: 'Количество',
+      description: 'Количество изделий в заказе покупателя.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-QuanityDays"]' },
     content: {
       title: 'Кол-во дней',
-      description: 'Количество дней с момента заказа.'
+      description:
+        'Количество дней с момента оформления заказа (разница между датой заказа и датой плановой отгрузки).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-RemainDays"]' },
     content: {
       title: 'Осталось дней',
-      description: 'Дней до плановой даты отгрузки.'
+      description:
+        'Количество дней до плановой отгрузки (разница между текущей датой и датой плановой отгрузки).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-Main"]' },
     content: {
       title: 'Основание',
-      description: 'Документ-основание для задачи.'
+      description: 'Документ, являющийся основанием для создания задачи.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-Buyer"]' },
     content: {
       title: 'Покупатель',
-      description: 'Покупатель (клиент).'
+      description: 'Контрагент, оформивший заказ.'
     }
   },
   {
@@ -122,7 +125,8 @@ export const issueShipmentTour: TourStep[] = [
     },
     content: {
       title: 'Уровень комплектации',
-      description: 'Процент укомплектованности заказа.'
+      description:
+        'Степень обеспеченности заказа комплектующими. Рассчитывается как отношение доступного количества на складе к общей потребности.'
     }
   },
   {
@@ -137,9 +141,28 @@ export const issueShipmentTour: TourStep[] = [
       element: '[data-tour-id="IssueShipment-Table-DatePlannedStorageReady"]'
     },
     content: {
-      title: 'Дата плановой готовности склада',
+      title: 'Готовность склада',
       description:
-        'Дата, к которой необходимо произвести сущность, по требованию склада.'
+        'Дата, к которой позиция должна быть подготовлена для передачи на склад или следующий этап.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-ComplectataionReadiness"]'
+    },
+    content: {
+      title: 'Готовность к комплектации',
+      description:
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-StartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ',
+      description: 'Начало работ - готовность к комплектации.'
     }
   },
   {
@@ -148,7 +171,8 @@ export const issueShipmentTour: TourStep[] = [
     },
     content: {
       title: 'Плановая отгрузка',
-      description: 'Дата, когда планируется отгрузка.'
+      description:
+        'Запланированная дата отгрузки заказа, позволяющая оценить соблюдение сроков.'
     }
   },
   {
@@ -157,7 +181,16 @@ export const issueShipmentTour: TourStep[] = [
     },
     content: {
       title: 'Фактическая отгрузка',
-      description: 'Дата фактической отгрузки заказа.'
+      description: 'Реальная дата отгрузки заказа.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-ExpirationMake"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
     }
   },
   {
@@ -166,21 +199,24 @@ export const issueShipmentTour: TourStep[] = [
     },
     content: {
       title: 'Время на МО',
-      description: 'Время на металлообработку.'
+      description:
+        'Время на металлообработку. Рассчитывается как суммарное время металлообработки изделия с учетом рекурсивного расчета.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-TimeAssemble"]' },
     content: {
       title: 'Время на сборку',
-      description: 'Время на сборку изделия.'
+      description:
+        'Время на сборку изделия. Рассчитывается как суммарное время сборки изделия с учетом рекурсивного расчета.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-TimeAtAll"]' },
     content: {
       title: 'Трудоемкость',
-      description: 'Общее время, необходимое на выполнение задачи.'
+      description:
+        'бщее время, необходимое на выполнение задачи. Рассчитывается как сумма времени на металлообработку и сборку заказанного изделия.'
     }
   },
   {
@@ -194,21 +230,23 @@ export const issueShipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="IssueShipment-Buttons-EditOrder"]' },
     content: {
       title: 'Редактировать',
-      description: 'Редактировать выбранный заказ.'
+      description:
+        'Редактирование выбранного заказа (требуется выбор позиции в таблице).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Buttons-Print"]' },
     content: {
       title: 'Печать',
-      description: 'Печать списка задач.'
+      description: 'Вывод списка задач на печать.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Buttons-Archive"]' },
     content: {
       title: 'Архив',
-      description: 'Переместить выбранный заказ в архив.'
+      description:
+        'Перемещение выбранного заказа в архив (требуется выбор позиции в таблице).'
     }
   }
 ];

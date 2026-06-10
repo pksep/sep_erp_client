@@ -4,15 +4,17 @@ import {
   IAttentionState,
   IDiscontinuedState,
   ITableEmit,
+  ITableLoadProps,
+  ITableItemState,
   ITableProps,
   ITableSelectProps,
   ITableSortProps,
   IYModal
 } from '@/UI/interfaces/interfaces';
 import { ProductTypeEnum } from '@/utils/enums';
-import { IStateEntity } from '@/utils/interface';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
+  DetalWorkpieceCharacteristics,
   IzdType,
   ModelOperation,
   ModelProductionTask,
@@ -50,6 +52,7 @@ export interface IExecutiveTableItem {
   entityId: number;
   productionOperationType: ProductionOperationType;
   attention: boolean;
+  isOrderedByStockOrder?: boolean;
   positionDescription?: string;
   description?: string;
   discontinued: boolean;
@@ -58,6 +61,11 @@ export interface IExecutiveTableItem {
   image?: string;
   designation: string;
   name: string;
+  material?: {
+    name: string;
+    id: number;
+    characteristics: DetalWorkpieceCharacteristics;
+  };
   dateShipment: string;
   dateExecution: string;
   countByProductionTask: number;
@@ -90,7 +98,7 @@ export interface IExecutiveTableItemAbstact {
   label: string;
 }
 
-export interface IExecutiveTableItemNew extends IStateEntity {
+export interface IExecutiveTableItemNew extends ITableItemState {
   id: number;
   idx: number;
   assembleId?: number;
@@ -100,6 +108,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   operationPosId: number;
   typeLabel: ProductTypeEnum;
   entityId: number;
+  isOrderedByStockOrder?: boolean;
   dateExecution: string;
   imageUrl?: string;
   imageName?: string;
@@ -113,6 +122,11 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   deltaTime: string;
   operations: number;
   calculateNeedsTime?: string;
+  material?: {
+    name: string;
+    id: number;
+    characteristics: DetalWorkpieceCharacteristics;
+  };
   calculatedCreateTime?: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
@@ -134,6 +148,7 @@ export interface IExecutiveTableProps
     ITableSortProps {
   items: IExecutiveTableItem[];
   isShowExtensionTime?: boolean;
+  isTourEnabled?: boolean;
   totalInfo?: IExecutiveBodyTotalProps;
 }
 
@@ -141,7 +156,8 @@ export interface IExecutiveTableNewProps
   extends IDataTestidProp,
     ITableProps,
     ITableSelectProps,
-    ITableSortProps {
+    ITableSortProps,
+    ITableLoadProps {
   items: IExecutiveTableItemNew[];
   type: ExecutiveTypeEnum;
   totalInfo?: IExecutiveBodyTotalProps;
@@ -173,6 +189,7 @@ export interface IExecutiveContentItem
   entityId: number;
   productionOperationType: ProductionOperationType;
   shipmentId: number;
+  isOrderedByStockOrder?: boolean;
   typeLabel: ProductTypeEnum;
   idxByCurrentUser: number;
   image?: string;
@@ -216,6 +233,9 @@ export interface IExecutiveContentProps<
     ITableProps,
     ITableSelectProps<T>,
     ITableSortProps<T> {
+  isTourEnabled?: boolean;
+  printButtonId?: string;
+  printTargetId?: string;
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
 }
@@ -298,7 +318,7 @@ export interface IOperationTableByPtOperation {
   complited: number;
   startTime: string;
   mainTime: number;
-  requiredTime: string;
+  requiredTime: string | undefined;
   plannedTime: string | null;
   calculateStartTime: string | null;
   type: StockOrderType;
@@ -314,6 +334,8 @@ export interface IOperationByPtTableItem {
   orderedByPt: number;
   operations: IOperationTableByPtOperation[];
 }
+
+export type TOperationByPtSortField = 'orderedByPt' | 'requiredTime';
 
 export interface IOperationByPtTableProps extends IDataTestidProp {
   type: StockOrderType;

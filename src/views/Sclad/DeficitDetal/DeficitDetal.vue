@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="deficit-detal" data-testid="DeficitIzd">
+  <BasePage
+    class="deficit-detal"
+    data-testid="DeficitIzd"
+    data-tour-id="DeficitDetal"
+    @unmount-support="startThisTour"
+  >
     <template #title>{{ $t('sclad.partsDeficit') }}</template>
 
     <template #default>
@@ -7,6 +12,7 @@
         <OrderFilter
           class="deficit-detal__order-filter"
           data-testid="DeficitIzd-Main-OrderFilter"
+          data-tour-id="DeficitDetal-Filters-OrderFilter"
           :selected-ids="staticOrderIds"
           :subtype-entity="[IzdType.detal]"
           :type-entity="stateDeficitDetalTable.typeEntity"
@@ -21,12 +27,24 @@
           <YFilterTag
             class="deficit-detal__filter-tag"
             data-testid="DeficitIzd-Main-Filters-Status"
+            data-tour-id="DeficitDetal-Filters-Status"
             :multiply="false"
             :options="state.statusWorkings"
             :selected-values="[stateDeficitDetalTable.selectEnumStatus]"
             :title="`${$t('deficit.detal.filters.titles.status')}:`"
             @change="value => unmountSelectFilter('selectEnumStatus', value)"
           />
+
+          <Chip
+            v-model="stateDeficitDetalTable.isDiscontinued"
+            class="deficit-detal__filter-discontinued"
+            data-testid="DeficitDetal-Filters-Discontinued"
+            data-tour-id="DeficitDetal-Filters-Discontinued"
+            name="isDiscontinued"
+            :value="true"
+          >
+            Снято с производства
+          </Chip>
         </div>
 
         <DeficitDetalTable
@@ -42,12 +60,14 @@
           @unmount-scroll="unmountScroll"
           @unmount-search="unmountSearch"
           @unmount-select="unmountSelect"
+          @unmount-sort="unmountChangeSortTh"
         />
 
         <div class="deficit-detal__footer" data-testid="DeficitIzd-Main-Footer">
           <YButton
             class="deficit-detal__button"
             data-testid="DeficitIzd-Main-Footer-Button-IntoProduction"
+            data-tour-id="DeficitDetal-StartButton"
             size="small"
             :disabled="!isCanPutIntoProduction"
             @click="handlePutIntoProduction"
@@ -91,18 +111,24 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import { useDeficitDetalTable } from '@/components/Sclad/DeficitDetal/extension/use-deficit-detal-table';
 import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
 import { IDeficitDetalTableItem } from '@/components/Sclad/DeficitDetal/interface/interface';
+import { useTour } from '@/extensions/use-tour';
+import { deficitdetalTour } from './deficit-detal.tour';
+import Chip from '@/UI/Chips/Chip.vue';
+import type { LocationQueryValue } from 'vue-router';
 
 const ModalStartProduction = defineAsyncComponent(
   () => import('@/components/Sclad/ModalStartProduction.vue')
 );
 
 const authStore = useAuthStore();
+const { startThisTour } = useTour('deficit-detal-tour', deficitdetalTour);
 
 const props = defineProps<{
   q?: string;
   statusWorking?: statusWorkingsDeficit;
   ordersIds?: string | string[];
   orderType?: OrderTypeEnum;
+  isDiscontinued?: LocationQueryValue;
 }>();
 
 const {
@@ -115,22 +141,13 @@ const {
   unmountChangeTypeOrderFilter,
   unmountSelectFilter,
   unmountSelectOrderFilter,
+  unmountChangeSortTh,
   changeMyQuantity,
   unmountChangeStockOrderItem,
   unmountDeleteStockOrder,
   unmountDeleteStockOrderItem
 } = useDeficitDetalTable({
   decorators: {
-    fetch: <T extends (...args: any[]) => Promise<any>>(calle: T) => {
-      return async (...args: Parameters<T>): Promise<ReturnType<T>> => {
-        try {
-          return await calle(...args);
-        } finally {
-          stateDeficitDetalTable.loader = false;
-        }
-      };
-    },
-
     clearPagination: <T extends () => void>(func: T) => {
       return () => {
         func();
@@ -146,7 +163,8 @@ const {
         ? props.ordersIds.map(order => Number(order))
         : [Number(props.ordersIds)]
       : undefined,
-    orderType: props.orderType
+    orderType: props.orderType,
+    isDiscontinued: props.isDiscontinued
   }
 });
 
@@ -322,6 +340,10 @@ th {
 
 .deficit-detal__filter-tag {
   grid-area: filter;
+}
+
+.deficit-detal__filter-discontinued {
+  align-self: center;
 }
 
 .deficit-detal__table-wrapper {

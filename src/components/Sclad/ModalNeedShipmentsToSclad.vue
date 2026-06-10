@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     class="modal-need-shipments-to-sclad"
-    width="1255px"
+    width="998px"
     :loader="state.loader"
     @unmount-close="unmountClose"
   >
@@ -175,7 +175,10 @@
                 </YTableTd>
 
                 <!-- Обозначение -->
-                <YTableTd class="modal-need-shipments-to-sclad__td">
+                <YTableTd
+                  class="modal-need-shipments-to-sclad__td link"
+                  @click="handleClickDesignation(item)"
+                >
                   {{ item?.designation }}
                 </YTableTd>
 
@@ -222,6 +225,27 @@
           :type="state.selectedEntityType"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalDetal
+          :id="state.selectedEntityId"
+          data-testid="ModalNeedShipmentsToSclad-ModalDetal"
+          :open="state.isShowDetalModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalProduct
+          :id="state.selectedEntityId"
+          data-testid="ModalNeedShipmentsToSclad-ModalProduct"
+          :open="state.isShowProductModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalCbed
+          :id="state.selectedEntityId"
+          data-testid="ModalNeedShipmentsToSclad-ModalCbed"
+          :open="state.isShowCbedModal"
+          @unmount-close="unmountCloseModal"
+        />
       </div>
     </template>
   </ModalRight>
@@ -235,9 +259,6 @@
  */
 
 import { showMessage } from '@/utils/';
-// import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-// import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
-// import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { computed, reactive, watch } from 'vue';
 import {
   IBelonginItem,
@@ -250,7 +271,6 @@ import {
   EntityTypes,
   ModelDetal
 } from '@pksep/zod-shared';
-// import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
@@ -258,6 +278,9 @@ import usePopover from '@/extensions/popover/use-popover';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import { useProductStore } from '@/stores/product';
 import useSclad from '@/api/sclad';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 
 const productStore = useProductStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
@@ -288,6 +311,9 @@ const state = reactive<{
   izd: ModelCbed | ModelProduct | null;
   allNeedsCount: number;
   isShowOrders: boolean;
+  isShowDetalModal: boolean;
+  isShowCbedModal: boolean;
+  isShowProductModal: boolean;
   keyModal: number;
   selectedEntityId: number | null;
   selectedEntityType: EntityTypes;
@@ -297,6 +323,9 @@ const state = reactive<{
   izd: null,
   allNeedsCount: 0,
   isShowOrders: false,
+  isShowCbedModal: false,
+  isShowDetalModal: false,
+  isShowProductModal: false,
   keyModal: 0,
   selectedEntityId: null,
   selectedEntityType: EntityTypes.detal
@@ -308,8 +337,32 @@ const unmountClose = (): void => {
 
 const unmountCloseModal = (): void => {
   state.isShowOrders = false;
+  state.isShowCbedModal = false;
+  state.isShowDetalModal = false;
+  state.isShowProductModal = false;
   state.selectedEntityId = null;
   state.selectedEntityType = EntityTypes.detal;
+};
+
+const handleClickDesignation = (item: IBelonginItem): void => {
+  state.selectedEntityId = item.id;
+
+  switch (item.type) {
+    case IzdType.cbed:
+      state.isShowCbedModal = true;
+      break;
+
+    case IzdType.detal:
+      state.isShowDetalModal = true;
+      break;
+
+    case IzdType.product:
+      state.isShowProductModal = true;
+      break;
+
+    default:
+      break;
+  }
 };
 
 const init = async (): Promise<void> => {
@@ -485,9 +538,11 @@ th.modal-need-shipments-to-sclad__th {
   height: 30px;
   line-height: 100%;
 }
-.modal-need-shipments-to-sclad__th_number,
+.modal-need-shipments-to-sclad__th_number {
+  width: 50px;
+}
 .modal-need-shipments-to-sclad__th_type {
-  width: 70px;
+  width: 60px;
 }
 
 .modal-need-shipments-to-sclad__th_popover {
@@ -495,24 +550,24 @@ th.modal-need-shipments-to-sclad__th {
 }
 
 .modal-need-shipments-to-sclad__th_designation {
-  width: 190px;
+  width: 150px;
 }
 
 .modal-need-shipments-to-sclad__th_name {
-  width: 430px;
+  width: 300px;
 }
 
 .modal-need-shipments-to-sclad__th_demand {
-  width: 110px;
+  width: 100px;
 }
 
 .modal-need-shipments-to-sclad__th_result {
-  width: 130px;
+  width: 100px;
 }
 
 .modal-need-shipments-to-sclad__th_zp,
 .modal-need-shipments-to-sclad__th_zs {
-  width: 80px;
+  width: 70px;
 }
 
 .modal-need-shipments-to-sclad th.modal-need-shipments-to-sclad__th_zp {

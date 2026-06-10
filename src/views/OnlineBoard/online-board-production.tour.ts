@@ -41,7 +41,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Готовность к комплектации',
       description:
-        'Статус, который проверяет, достаточно ли на складе всех необходимых дочерних компонентов для комплектации родительской единицы (сборки или изделия). Статус присваивается, если количество каждого дочернего компонента на складе соответствует или превышает значение, рассчитанное как "Потребность родителя" * "Требуемое количество родителя".'
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -192,6 +192,35 @@ export const onlineBoardProductionTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="OperationTableProduction-thProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="OperationTableProduction-thChildrenCalculateNeedsTime"]'
+    },
+    content: {
+      title: 'Готовность к комплектации',
+      description:
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationTableProduction-thStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ',
+      description: 'Начало работ - готовность к комплектации.'
+    }
+  },
+  {
+    attachTo: {
       element:
         '[data-tour-id="OperationTableProduction-thWarehouseReadinessDate"]'
     },
@@ -199,15 +228,6 @@ export const onlineBoardProductionTour: TourStep[] = [
       title: 'Дата плановой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="OperationTableProduction-thPlanDate"]'
-    },
-    content: {
-      title: 'Дата плановой отгрузки',
-      description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
     }
   },
   {
@@ -245,8 +265,9 @@ export const onlineBoardProductionTour: TourStep[] = [
         '[data-tour-id="OperationTableProduction-thRendessToComplectation"]'
     },
     content: {
-      title: 'Готово к комплектации',
-      description: 'Количество по текущей сущности, готовое к комплектации.'
+      title: 'Готовность к комплектации',
+      description:
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -327,10 +348,14 @@ export const onlineBoardProductionColumnTourSelectors: Partial<
     '[data-tour-id="OperationTableProduction-calculateNeedsTime"]',
   [tablesEnumConfig.calculateNeedsTime]:
     '[data-tour-id="OperationTableProduction-calculatedCreateTime"]',
+  [tablesEnumConfig.childrenCalculateNeedsTime]:
+    '[data-tour-id="OperationTableProduction-thChildrenCalculateNeedsTime"]',
+  [tablesEnumConfig.startTimeDelay]:
+    '[data-tour-id="OperationTableProduction-thStartTimeDelay"]',
+  [tablesEnumConfig.productionDelay]:
+    '[data-tour-id="OperationTableProduction-thProductionDelay"]',
   [tablesEnumConfig.warehouseReadinessDate]:
     '[data-tour-id="OperationTableProduction-thWarehouseReadinessDate"]',
-  [tablesEnumConfig.dateShipment]:
-    '[data-tour-id="OperationTableProduction-thPlanDate"]',
   [tablesEnumConfig.deficitByCurrentProductionTask]:
     '[data-tour-id="OperationTableProduction-thOrderedByProduction"]',
   [tablesEnumConfig.deficitByProductionTask]:

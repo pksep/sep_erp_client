@@ -78,11 +78,35 @@ export interface IDeliverieToIzed {
   numberOrder: string;
   dateCreated: string;
   countEntityInDelivery: number;
+  totalQty: number;
+  remainingQty: number;
+  unit: string;
   shippedEntityInDelivery: number;
   company: {
     id: number;
     name: string;
   };
+}
+
+export interface IStockOrderItemWithRequiredReadinessTime
+  extends ModelStockOrderItem {
+  requiredReadinessTime?: string | null;
+}
+
+export interface IParentStockOrderItem
+  extends IStockOrderItemWithRequiredReadinessTime {
+  countPerStockOrderItem: number;
+  deficitByStockOrderItem: number;
+  relativeId: number;
+  relativeDesignation?: string | null;
+  relativeName?: string | null;
+  relativeType: IzdType;
+}
+
+export interface IShipmentsAndOrdersResponse {
+  shipments?: any[];
+  stock_orders_items?: IStockOrderItemWithRequiredReadinessTime[];
+  parents_stock_orders_items?: IParentStockOrderItem[];
 }
 
 export interface IModalShComplitList extends IDataTestidProp, IYModal {

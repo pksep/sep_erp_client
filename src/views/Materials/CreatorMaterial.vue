@@ -634,7 +634,7 @@
 
         <template #default>
           Изменение Базовой ЕИ повлечет за собой необратимое изменение во всех
-          спецификациях в которых этот материал был занесен
+          спецификациях, в которых этот материал был занесен
         </template>
       </ModalConfirm>
     </template>
@@ -648,6 +648,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useAuthStore } from '@/stores/auth';
 import { sha256 } from 'js-sha256';
 import { useMaterialStore } from '@/stores/material';
+import useMaterials from '@/api/materials';
 
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
@@ -680,6 +681,10 @@ const { $tt } = useTransate();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {});
 const materialStore = useMaterialStore();
+const {
+  fetchActiveDeliveriesInfo,
+  fetchMeasurementCoefficientRestrictionsInfo
+} = useMaterials();
 
 const state = reactive({
   formData: null,
@@ -808,6 +813,60 @@ const emits = defineEmits(['save']);
 
 const entity = defineModel<any>();
 
+/**
+ * Проверяет ограничения на изменение коэффициентов ЕИ
+ */
+const checkMeasurementCoefficientRestrictions = async (): Promise<boolean> => {
+  if (props.action !== ActionsEnum.update || !state.entity?.id) {
+    return true;
+  }
+
+  try {
+    await fetchMeasurementCoefficientRestrictionsInfo(state.entity.id);
+
+    return true;
+  } catch (error) {
+    showMessage(
+      '',
+      error instanceof Error
+        ? error.message
+        : 'Не удалось проверить ограничения на изменение коэффициентов ЕИ',
+      'e'
+    );
+
+    return false;
+  }
+};
+
+/**
+ * Возвращает нормализованный состав ЕИ для сравнения
+ * @param units
+ */
+const getComparableUnitsMeasurement = (units: IUnitsMeasurement[]): string => {
+  return JSON.stringify(
+    units
+      .map(unit => ({
+        unitTypeId: Number(unit.unitTypeId),
+        convertRate: Number(unit.convertRate),
+        isBase: Boolean(unit.isBase)
+      }))
+      .sort(
+        (firstUnit, secondUnit) => firstUnit.unitTypeId - secondUnit.unitTypeId
+      )
+  );
+};
+
+/**
+ * Проверяет, менялись ли единицы измерения в форме
+ * @param units
+ */
+const isUnitsMeasurementChanged = (units: IUnitsMeasurement[]): boolean => {
+  return (
+    getComparableUnitsMeasurement(state.entity.unitsMeasurement || []) !==
+    getComparableUnitsMeasurement(units)
+  );
+};
+
 const unmountCloseModal = (): void => {
   state.modals.confirmChangeUnitModal = false;
   state.modals.fileModal = false;
@@ -904,7 +963,34 @@ const unmountCloseConfirmChangeUnitModal = (): void => {
 
 const handleChangeUnit = (id: number): void => {
   if (props.action === ActionsEnum.update) {
-    state.changeEdizmFunction = unmountChangeBaseUnit.bind(null, id);
+    state.changeEdizmFunction = async () => {
+      try {
+        if (state.entity?.id) {
+          const result = await fetchActiveDeliveriesInfo(state.entity.id);
+
+          if (result?.hasActiveDeliveries) {
+            unmountCloseConfirmChangeUnitModal();
+            return showMessage(
+              '',
+              'Нельзя удалять или менять базовую ЕИ материала и ее коэффициент, пока есть активные поставки',
+              'e'
+            );
+          }
+        }
+
+        unmountChangeBaseUnit(id);
+        unmountCloseModal();
+      } catch (error) {
+        unmountCloseConfirmChangeUnitModal();
+        showMessage(
+          '',
+          error instanceof Error
+            ? error.message
+            : 'Не удалось проверить активные поставки материала',
+          'e'
+        );
+      }
+    };
 
     state.modals.confirmChangeUnitModal = true;
   } else {
@@ -917,7 +1003,9 @@ const handleChangeUnit = (id: number): void => {
  *
  * Добавляет поле единицы измерения
  */
-const handleAddUnit = (): void => {
+const handleAddUnit = async (): Promise<void> => {
+  if (!(await checkMeasurementCoefficientRestrictions())) return;
+
   addUnit();
 };
 
@@ -1105,6 +1193,12 @@ const save = async (): Promise<void> => {
   const units = getUnitsForRequest();
 
   if (!isUnitCheck()) return;
+  if (
+    props.action === ActionsEnum.update &&
+    isUnitsMeasurementChanged(units) &&
+    !(await checkMeasurementCoefficientRestrictions())
+  )
+    return;
 
   state.formData.append('units_measurement', JSON.stringify(units));
   state.formData.append(

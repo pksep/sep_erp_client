@@ -11,7 +11,7 @@ export const metalloworkingBaseTour: TourStep[] = [
     content: {
       title: 'Металлообработка',
       description:
-        'Страница для управления производственными заданиями на этапе металлообработки.'
+        'Раздел предназначен для управления производственными заданиями на этапе металлообработки.'
     }
   },
   {
@@ -19,31 +19,29 @@ export const metalloworkingBaseTour: TourStep[] = [
     content: {
       title: 'Детали по операциям',
       description:
-        'Просмотр списка деталей с разбивкой по технологическим операциям, позволяющий увидеть детальный статус каждой операции.'
+        'Список деталей с разбивкой по операциям и текущему состоянию.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Metalloworking-OrderFilter"]' },
     content: {
-      title: 'Фильтр заказов',
+      title: 'Заказы',
       description:
-        'Выбор конкретного заказа (покупателя или внутреннего) для отображения связанных с ним производственных заданий.'
+        'Фильтр по заказам для отображения связанных производственных заданий.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Metalloworking-ParentFilter"]' },
     content: {
-      title: 'Фильтр по родителям',
-      description:
-        'Фильтрация списка по родительскому изделию или узлу, в состав которого входит деталь.'
+      title: 'Родитель',
+      description: 'Фильтрация по изделию или узлу.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Metalloworking-ExecutorFilter"]' },
     content: {
       title: 'Исполнитель',
-      description:
-        'Фильтрация заданий по сотруднику, назначенному исполнителем.'
+      description: 'Фильтрация по назначенному исполнителю.'
     }
   },
   {
@@ -62,7 +60,7 @@ export const metalloworkingTableFixedTour: TourStep[] = [
     },
     content: {
       title: 'Выбрать все',
-      description: 'Выделение всех отображаемых строк в таблице.'
+      description: 'Выделение всех строк в списке.'
     }
   },
   {
@@ -70,9 +68,8 @@ export const metalloworkingTableFixedTour: TourStep[] = [
       element: '[data-tour-id="MetalloworkingTable-HeadRow-Popover"]'
     },
     content: {
-      title: 'Меню действий',
-      description:
-        'Быстрый доступ к дополнительным действиям с позицией (заказы, документы, примечания).'
+      title: 'Действия',
+      description: 'Дополнительные операции: заказы, документы, примечания.'
     }
   }
 ];
@@ -86,15 +83,14 @@ export const metalloworkingColumnTourByField: Partial<
     },
     content: {
       title: '№',
-      description: 'Порядковый номер строки в текущем списке.'
+      description: 'Порядковый номер в списке.'
     }
   },
   [tablesEnumConfig.image]: {
     attachTo: { element: '[data-tour-id="MetalloworkingTable-HeadRow-Image"]' },
     content: {
       title: 'Изображение',
-      description:
-        'Превью чертежа или фотографии детали. Нажмите для просмотра в полном размере.'
+      description: 'Превью детали.'
     }
   },
   [tablesEnumConfig.designation]: {
@@ -103,15 +99,14 @@ export const metalloworkingColumnTourByField: Partial<
     },
     content: {
       title: 'Обозначение',
-      description: 'Уникальный номер или код детали (артикул).'
+      description: 'Обозначение детали.'
     }
   },
   [tablesEnumConfig.name]: {
     attachTo: { element: '[data-tour-id="MetalloworkingTable-HeadRow-Name"]' },
     content: {
       title: 'Наименование',
-      description:
-        'Название детали. Нажмите на название, чтобы открыть карточку детали с полной информацией.'
+      description: 'Наименование детали.'
     }
   },
   [tablesEnumConfig.calculatedCreateTime]: {
@@ -120,9 +115,9 @@ export const metalloworkingColumnTourByField: Partial<
         '[data-tour-id="MetalloworkingTable-HeadRow-calculatedCreateTime"]'
     },
     content: {
-      title: 'Требуемое время готовности',
+      title: 'Требуемая дата готовности',
       description:
-        'Дата и время, к которому деталь должна быть готова согласно  производственному плану.'
+        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
     }
   },
   [tablesEnumConfig.calculateNeedsTime]: {
@@ -130,9 +125,18 @@ export const metalloworkingColumnTourByField: Partial<
       element: '[data-tour-id="MetalloworkingTable-HeadRow-calculateNeedsTime"]'
     },
     content: {
-      title: 'Расчётная дата изготовления',
+      title: 'Расчётная дата',
       description:
-        'Прогнозируемая дата завершения изготовления, основанная на текущем прогрессе и нормативах.'
+        'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля дата плановой готовности на операцию.'
+    }
+  },
+  [tablesEnumConfig.productionDelay]: {
+    attachTo: {
+      element: '[data-tour-id="MetalloworkingTable-HeadRow-ProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
     }
   },
   [tablesEnumConfig.orderedByProduction]: {
@@ -142,8 +146,7 @@ export const metalloworkingColumnTourByField: Partial<
     },
     content: {
       title: 'Заказано по ПЗ',
-      description:
-        'Количество деталей, которое необходимо изготовить в рамках текущего производственного задания.'
+      description: 'Сумма всех "Потребность по ПЗ" на конкретную сущность.'
     }
   },
   [tablesEnumConfig.ordered]: {
@@ -151,18 +154,8 @@ export const metalloworkingColumnTourByField: Partial<
       element: '[data-tour-id="MetalloworkingTable-HeadRow-Ordered"]'
     },
     content: {
-      title: 'Заказано на производстве',
-      description: 'Общее количество заказанных деталей.'
-    }
-  },
-  [tablesEnumConfig.dateShipment]: {
-    attachTo: {
-      element: '[data-tour-id="MetalloworkingTable-HeadRow-DateShipment"]'
-    },
-    content: {
-      title: 'Дата плановой отгрузки',
-      description:
-        'Дата, когда готовая продукция должна быть отгружена заказчику или на склад.'
+      title: 'Заказано',
+      description: 'Заказанное кол-во на склад у производства.'
     }
   },
   [tablesEnumConfig.workpieceParameters]: {
@@ -170,9 +163,8 @@ export const metalloworkingColumnTourByField: Partial<
       element: '[data-tour-id="MetalloworkingTable-HeadRow-Workpieces"]'
     },
     content: {
-      title: 'Параметры заготовки',
-      description:
-        'Информация о материале и размерах заготовки, необходимой для производства.'
+      title: 'Заготовка',
+      description: 'Параметры используемой заготовки.'
     }
   },
   [tablesEnumConfig.material]: {
@@ -181,7 +173,7 @@ export const metalloworkingColumnTourByField: Partial<
     },
     content: {
       title: 'Материал',
-      description: 'Марка или тип материала детали.'
+      description: 'Материал детали.'
     }
   },
   [tablesEnumConfig.operationsLength]: {
@@ -191,7 +183,7 @@ export const metalloworkingColumnTourByField: Partial<
     content: {
       title: 'Операции',
       description:
-        'Список технологических операций. Нажмите для просмотра и управления статусами операций.'
+        'Информация о предыдущей, текущей и следующей операции технологического процесса.'
     }
   },
   [tablesEnumConfig.readyInProcent]: {
@@ -199,23 +191,22 @@ export const metalloworkingColumnTourByField: Partial<
       element: '[data-tour-id="MetalloworkingTable-HeadRow-Readiness"]'
     },
     content: {
-      title: 'Готовность в %',
-      description: 'Текущий прогресс выполнения задания в процентах.'
+      title: 'Готовность',
+      description: 'Процент выполнения задания.'
     }
   },
   [tablesEnumConfig.timeToProduction]: {
     attachTo: { element: '[data-tour-id="MetalloworkingTable-HeadRow-Time"]' },
     content: {
-      title: 'Время на изготовление',
-      description:
-        'Нормативное время, отведенное на изготовление одной детали или всей партии.'
+      title: 'Время',
+      description: 'Нормативное время изготовления.'
     }
   },
   [tablesEnumConfig.waste]: {
     attachTo: { element: '[data-tour-id="MetalloworkingTable-HeadRow-Waste"]' },
     content: {
       title: 'Отходы',
-      description: 'Расчетное количество отходов (стружки) в килограммах.'
+      description: 'Расчетный объем отходов.'
     }
   }
 };
@@ -224,24 +215,22 @@ export const metalloworkingFooterTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="Metalloworking-ColumnButton"]' },
     content: {
-      title: 'Настройка столбцов',
-      description:
-        'Позволяет скрыть или показать определенные столбцы в таблице для удобства просмотра или печати.'
+      title: 'Столбцы',
+      description: 'Настройка отображаемых колонок.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Metalloworking-PrintButton"]' },
     content: {
-      title: 'Экспорт в EXCEL',
-      description: 'Скачивание текущего списка заданий в формате Excel (.xlsx).'
+      title: 'Экспорт',
+      description: 'Выгрузка данных в Excel.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Metalloworking-ArchiveButton"]' },
     content: {
       title: 'Архив',
-      description:
-        'Перемещение выбранных завершенных заданий в архив. Доступно только при наличии соответствующих прав.'
+      description: 'Перемещение завершенных заданий в архив.'
     }
   }
 ];

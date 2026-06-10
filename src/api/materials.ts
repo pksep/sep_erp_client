@@ -1,7 +1,10 @@
 import serverApi from '@/utils/api/server-api';
+import type { IMaterialMeasurementCoefficientRestrictionsInfo } from '@/api/interface/interface';
 import {
+  CreateMaterialDtoZodType,
   IResponseRowsPagination,
   ModelMaterial,
+  ModelMaterialShipmentsResponse,
   GetMaterialDeficitDto,
   IPaginationReturnData,
   ModelTypeMaterial,
@@ -16,10 +19,14 @@ const useMaterials = () => {
    * @returns
    */
   const fetchDeficitMaterial = async (
-    dto: GetMaterialDeficitDto
+    dto: GetMaterialDeficitDto,
+    signal?: AbortSignal
   ): Promise<IResponseRowsPagination<ModelMaterial>> => {
     const result = await serverApi.post('/material/deficits', dto, {
-      parsed: true
+      parsed: true,
+      requset: {
+        signal
+      }
     });
 
     return result;
@@ -30,7 +37,9 @@ const useMaterials = () => {
    * @param id
    * @returns
    */
-  const fetchShipmentAndOrders = async (id: number): Promise<ModelMaterial> => {
+  const fetchShipmentAndOrders = async (
+    id: number
+  ): Promise<ModelMaterialShipmentsResponse> => {
     const result = await serverApi.get(`/material/shipments/${id}`, {
       parsed: true
     });
@@ -115,13 +124,70 @@ const useMaterials = () => {
     return result;
   };
 
+  /**
+   * Создает или обновляет материал
+   * @param data
+   * @returns
+   */
+  const fetchCreateOrUpdateMaterial = async (
+    data: CreateMaterialDtoZodType
+  ): Promise<ModelMaterial> => {
+    const result = await serverApi.post(`/material/material/`, data, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /**
+   * Возвращает информацию об активных поставках материала
+   * @param id
+   * @returns
+   */
+  const fetchActiveDeliveriesInfo = async (
+    id: number
+  ): Promise<{
+    materialId: number;
+    hasActiveDeliveries: boolean;
+  }> => {
+    const result = await serverApi.get(
+      `/material/restrictions/measurement-unit/${id}`,
+      {
+        parsed: true
+      }
+    );
+
+    return result;
+  };
+
+  /**
+   * Проверяет ограничения на изменение коэффициентов ЕИ материала
+   * @param id
+   * @returns
+   */
+  const fetchMeasurementCoefficientRestrictionsInfo = async (
+    id: number
+  ): Promise<IMaterialMeasurementCoefficientRestrictionsInfo> => {
+    const result = await serverApi.get(
+      `/material/restrictions/measurement-coefficient/${id}`,
+      {
+        parsed: true
+      }
+    );
+
+    return result;
+  };
+
   return {
     fetchDeficitMaterial,
     fetchShipmentAndOrders,
     fetchMaterialById,
     fetchGetRelativesProductionTask,
     fetchAllTypeMaterialPagination,
-    fetchUpdatedSubtypeMaterial
+    fetchUpdatedSubtypeMaterial,
+    fetchCreateOrUpdateMaterial,
+    fetchActiveDeliveriesInfo,
+    fetchMeasurementCoefficientRestrictionsInfo
   };
 };
 

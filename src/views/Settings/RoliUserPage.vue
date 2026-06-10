@@ -124,6 +124,7 @@ const state = reactive<{
         'nonProductionEquipmentAndInventory',
         'timeTracking',
         'roles',
+        'notifications',
         'positionEmployees',
         'normHours'
       ]

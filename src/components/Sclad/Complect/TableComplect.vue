@@ -64,13 +64,20 @@
           Заказано на производстве
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.orderedByProduction]
+              .sortDesc
+          "
           class="table-complect__th table-complect__th_ordered-pt"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-OrderedPT`"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.orderedByProduction)
+          "
         >
           Заказано по ПЗ
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="table-complect__th table-complect__th_date-urgency"
@@ -80,21 +87,35 @@
           Начало работ
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.calculatedCreateTime]
+              .sortDesc
+          "
           class="table-complect__th table-complect__th_required-time"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.calculatedCreateTime)
+          "
         >
           Требуемое время готовности
-        </YTableTh>
+        </TableThSort>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.calculateNeedsTime]
+              .sortDesc
+          "
           class="table-complect__th table-complect__th_estimate-date"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.calculateNeedsTime)
+          "
         >
           Расчётная дата изготовления
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="table-complect__th table-complect__th_date-shipment"
@@ -103,6 +124,28 @@
         >
           Дата плановой отгрузки
         </YTableTh>
+
+        <YTableTh
+          class="table-complect__th table-complect__th_readiness-to-complectation"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-ReadinessToComplectation`"
+        >
+          Готовность к комплектации
+        </YTableTh>
+
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.startTimeDelay].sortDesc
+          "
+          class="table-complect__th table-complect__th_start-time-delay"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-StartTimeDelay`"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.startTimeDelay)
+          "
+        >
+          Просрочка начала работ,ч
+        </TableThSort>
 
         <YTableTh
           class="table-complect__th table-complect__th_operation"
@@ -350,6 +393,7 @@
                   :attention="item.attention"
                   :description="item?.description"
                   :discontinued="item.discontinued"
+                  :is-ordered-by-stock-order="item.isOrderedByStockOrder"
                 >
                   {{ item.name }}
                 </TableNameCell>
@@ -464,6 +508,28 @@
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
                 {{ item.dataShipment }}
+              </YTableTd>
+
+              <!-- Готовность к комплектации -->
+              <YTableTd
+                class="table-complect__td center"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-ReadinessToComplectation`"
+                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              >
+                {{ getLocalDateAndTime(item.readinessToComplectDate, true) }}
+              </YTableTd>
+
+              <!-- Просрочка начала работ,ч -->
+              <YTableTd
+                class="table-complect__td center"
+                :class="{
+                  color_red: item.startTimeDelay < 0,
+                  color_green: item.startTimeDelay >= 0
+                }"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-StartTimeDelay`"
+                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              >
+                {{ getTimeHoursFromMinutes(item.startTimeDelay) }}
               </YTableTd>
 
               <!-- Операции -->
@@ -721,7 +787,7 @@
           :id="state.selectedId"
           :key="state.keyModal"
           :data-testid="`${props.dataTestid}-ModalShipmentsToIzed${state.keyModal}`"
-          :type="PositionItemType[props.type]"
+          :type="IzdType[PositionItemType[props.type]]"
           @unmount-close="unmountCloseModal"
         />
 
@@ -779,7 +845,8 @@ import {
   ActionEntityTypes,
   IzdType,
   ModelComment,
-  PositionItemType
+  PositionItemType,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -800,8 +867,15 @@ import getStartTimeClass, {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
+import {
+  ITableSortThItem,
+  ITableSortThItemWithNumber
+} from '@/UI/interfaces/interfaces';
 import { Table } from '@pksep/yui';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -876,6 +950,20 @@ const state = reactive<{
   keyModal: number;
   selectedCommentEntity: any;
   searchValue: string;
+  sortColumns: Record<
+    Exclude<
+      ProductionPlanSortField,
+      | ProductionPlanSortField.warehouseReadinessDate
+      | ProductionPlanSortField.productionDelay
+    >,
+    ITableSortThItemWithNumber<
+      Exclude<
+        ProductionPlanSortField,
+        | ProductionPlanSortField.warehouseReadinessDate
+        | ProductionPlanSortField.productionDelay
+      >
+    >
+  >;
 }>({
   isShowCbed: false,
   isShowProduct: false,
@@ -890,7 +978,32 @@ const state = reactive<{
   selectedId: null,
   keyModal: 0,
   selectedCommentEntity: null,
-  searchValue: props.searchValue
+  searchValue: props.searchValue,
+  sortColumns: {
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: false,
+      number: 1
+    },
+
+    [ProductionPlanSortField.calculatedCreateTime]: {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: false,
+      number: 0
+    },
+
+    [ProductionPlanSortField.orderedByProduction]: {
+      sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined,
+      number: 0
+    },
+
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortField: ProductionPlanSortField.startTimeDelay,
+      sortDesc: undefined,
+      number: 0
+    }
+  }
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
@@ -1004,6 +1117,102 @@ const getItemsWithAction = (
   };
 };
 
+type TableComplectSortField = Exclude<
+  ProductionPlanSortField,
+  | ProductionPlanSortField.warehouseReadinessDate
+  | ProductionPlanSortField.productionDelay
+>;
+
+/**
+ * Возвращает активные колонки сортировки с внутренним приоритетом.
+ * @returns Активные колонки сортировки.
+ */
+const getActiveSortColumns =
+  (): ITableSortThItemWithNumber<TableComplectSortField>[] => {
+    // Приоритет нужен только активным сортировкам.
+    return Object.values(state.sortColumns).filter(item =>
+      isSortDescActive(item.sortDesc)
+    );
+  };
+
+/**
+ * Возвращает следующий номер приоритета сортировки.
+ * @returns Следующий номер приоритета.
+ */
+const getNextSortNumber = (): number => {
+  // Максимальный номер среди активных колонок становится базой для следующей.
+  const maxNumber = Math.max(
+    0,
+    ...getActiveSortColumns().map(item => item.number)
+  );
+
+  // Новый приоритет всегда идет после уже активных сортировок.
+  return maxNumber + 1;
+};
+
+/**
+ * Сжимает номера активных сортировок без пропусков.
+ */
+const normalizeSortNumbers = (): void => {
+  const activeSortColumns = getActiveSortColumns().sort(
+    (firstItem, secondItem) => {
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const firstNumber =
+        firstItem.number === 0 ? Number.MAX_SAFE_INTEGER : firstItem.number;
+
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const secondNumber =
+        secondItem.number === 0 ? Number.MAX_SAFE_INTEGER : secondItem.number;
+
+      // Сортируем по текущему внутреннему приоритету.
+      return firstNumber - secondNumber;
+    }
+  );
+
+  activeSortColumns.forEach((item, index) => {
+    // После нормализации приоритеты идут подряд с единицы.
+    item.number = index + 1;
+  });
+};
+
+/**
+ * Возвращает активные сортировки для внешнего события без внутреннего number.
+ * @returns Отсортированные данные сортировки для emit.
+ */
+const getSortItemsForEmit = (): ITableSortThItem<TableComplectSortField>[] => {
+  // Внешний контракт не должен получать внутренний number.
+  return getActiveSortColumns()
+    .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+    .map(item => ({
+      sortField: item.sortField,
+      sortDesc: item.sortDesc
+    }));
+};
+
+/**
+ * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
+ * @param sortType - Поле сортировки.
+ */
+const handleChangeSort = (sortType: TableComplectSortField): void => {
+  const sortColumn = state.sortColumns[sortType];
+
+  if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
+    // Новая активная сортировка получает следующий приоритет.
+    sortColumn.number = getNextSortNumber();
+  }
+
+  if (!isSortDescActive(sortColumn.sortDesc)) {
+    // Сброшенная сортировка больше не участвует в приоритетах.
+    sortColumn.number = 0;
+  }
+
+  // Убираем пропуски в номерах после возможного сброса.
+  normalizeSortNumbers();
+
+  // Наружу отправляем только активные сортировки в порядке приоритета.
+  emit('unmount-sort', getSortItemsForEmit());
+};
+
 const init = (): void => {
   const oldSelectedIds: number[] = JSON.parse(
     JSON.stringify(selectedIds.value)
@@ -1066,17 +1275,16 @@ th.table-complect__th {
 .table-complect__th_ordered,
 .table-complect__th_date-urgency,
 .table-complect__th_date-shipment,
-.table-complect__th_ordered-pt,
-.table-complect__th_required-time {
-  width: 100px;
+.table-complect__th_ordered-pt {
+  width: 110px;
 }
 
 .table-complect__th_ordered {
   width: 120px;
 }
-
+.table-complect__th_required-time,
 .table-complect__th_estimate-date {
-  width: 120px;
+  width: 140px;
 }
 
 .table-complect__th_operation,
@@ -1120,6 +1328,11 @@ th.table-complect__th {
 
 .table-complect__th_kits {
   width: 340px;
+}
+
+.table-complect__th_readiness-to-complectation,
+.table-complect__th_start-time-delay {
+  width: 150px;
 }
 
 .table-complect__wrapper {

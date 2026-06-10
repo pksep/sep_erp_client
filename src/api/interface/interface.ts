@@ -1,4 +1,30 @@
-import { IzdType } from '@pksep/zod-shared';
+import {
+  IPaginationReturnData,
+  ITotalTimeForOnlineBoard,
+  IGetDeficitsDetalByProductionTask,
+  IzdType,
+  ModelAssemble,
+  ModelMetaloworking
+} from '@pksep/zod-shared';
+import { GetProductionTaskByOperationDtoZodType } from '@pksep/zod-shared/dist/production-tasks/dto/get-production-task-by-operation.dto';
+
+export type IOnlineBoardResponse = IPaginationReturnData<
+  ModelMetaloworking | ModelAssemble
+> & {
+  complect: number[];
+  resultTime: ITotalTimeForOnlineBoard;
+};
+
+export type IOnlineBoardProductionMOResponse =
+  IPaginationReturnData<IGetDeficitsDetalByProductionTask> & {
+    complect: number[];
+    time: ITotalTimeForOnlineBoard;
+  };
+
+export type IGetProductionTaskByOperationPayload =
+  GetProductionTaskByOperationDtoZodType & {
+    page?: number;
+  };
 
 export interface IResponseTaskByOperation {
   createTime: number;
@@ -20,4 +46,12 @@ export interface IResponseTaskByOperation {
     id: number;
     login: string;
   };
+}
+
+export interface IMaterialMeasurementCoefficientRestrictionsInfo {
+  materialId: number;
+  hasRemains: boolean;
+  hasOrders: boolean;
+  hasParentsInProduction: boolean;
+  canChangeMeasurementCoefficient: boolean;
 }

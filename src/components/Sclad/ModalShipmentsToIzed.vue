@@ -3,14 +3,14 @@
     class="modal-shipments-to-ized"
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
     data-tour-id="ModalShipmentsToIzed-RightMenu-Modal"
-    width="866px"
+    width="1145px"
     :loader="state.loader"
     :open="state.openModal"
     @close="destroyModalF"
     @unmount-support="startTour"
   >
     <template #title>
-      {{ $t('orderList.title') }}
+      {{ $tt('orderList.title') }}
     </template>
 
     <template #default>
@@ -26,7 +26,7 @@
             data-tour-id="ModalShipmentsToIzed-Type-Name"
           >
             <span class="modal-shipments-to-ized__info-designation">
-              {{ $t(`orderList.info.${props.type}`) }}:
+              {{ $tt(`orderList.info.${props.type}`) }}:
             </span>
 
             <span
@@ -46,7 +46,7 @@
             data-tour-id="ModalShipmentsToIzed-Info-Designation"
           >
             <span class="modal-shipments-to-ized__info-designation">
-              {{ $t('orderList.info.designation') }}:
+              {{ $tt('orderList.info.designation') }}:
             </span>
 
             <span
@@ -66,7 +66,7 @@
             data-tour-id="ModalShipmentsToIzed-Info-Demand"
           >
             <span class="modal-shipments-to-ized__info-designation">
-              {{ $t('orderList.info.demandByStorageOrder') }}:
+              {{ $tt('orderList.info.demandByStorageOrder') }}:
             </span>
 
             <span
@@ -83,7 +83,7 @@
             data-tour-id="ModalShipmentsToIzed-Info-QuantityInStock"
           >
             <span class="modal-shipments-to-ized__info-designation">
-              {{ $t('orderList.info.quantityInStock') }}:
+              {{ $tt('orderList.info.quantityInStock') }}:
             </span>
 
             <span
@@ -99,7 +99,7 @@
             data-tour-id="ModalShipmentsToIzed-Info-QuantityInKit"
           >
             <span class="modal-shipments-to-ized__info-designation">
-              {{ $t('orderList.info.quantityInKit') }}:
+              {{ $tt('orderList.info.quantityInKit') }}:
             </span>
 
             <span class="modal-shipments-to-ized__info-value">
@@ -112,7 +112,7 @@
             data-tour-id="ModalShipmentsToIzed-Info-FreeQuantity"
           >
             <span class="modal-shipments-to-ized__info-designation">
-              {{ $t('orderList.info.freeQuantity') }}:
+              {{ $tt('orderList.info.freeQuantity') }}:
             </span>
 
             <span class="modal-shipments-to-ized__info-value">
@@ -127,7 +127,7 @@
             data-testid="ModalShipmentsToIzed-Title-Block"
             data-tour-id="ModalShipmentsToIzed-Title-Block"
           >
-            {{ $t('orderList.blockTitle.customerOrder') }}
+            {{ $tt('orderList.blockTitle.customerOrder') }}
           </span>
 
           <template v-if="state.shipmentsList.length">
@@ -138,10 +138,26 @@
                 >
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
+                    data-testid="ModalShipmentsToIzed-Thead-Designation"
+                    data-tour-id="ModalShipmentsToIzed-Thead-Designation"
+                  >
+                    Обозначение
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
+                    data-testid="ModalShipmentsToIzed-Thead-Name"
+                    data-tour-id="ModalShipmentsToIzed-Thead-Name"
+                  >
+                    Наименование
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-Order"
                     data-tour-id="ModalShipmentsToIzed-Thead-Order"
                   >
-                    {{ $t('orderList.table.headers.number') }}
+                    {{ $tt('orderList.table.headers.number') }}
                   </YTableTh>
 
                   <YTableTh
@@ -149,7 +165,7 @@
                     data-testid="ModalShipmentsToIzed-Thead-DateOrder"
                     data-tour-id="ModalShipmentsToIzed-Thead-DateOrder"
                   >
-                    {{ $t('orderList.table.headers.dateOrder') }}
+                    {{ $tt('orderList.table.headers.dateOrder') }}
                   </YTableTh>
 
                   <YTableTh
@@ -157,15 +173,24 @@
                     data-testid="ModalShipmentsToIzed-Thead-DatePlanShipping"
                     data-tour-id="ModalShipmentsToIzed-Thead-DatePlanShipping"
                   >
-                    {{ $t('orderList.table.headers.datePlane') }}
+                    {{ $tt('orderList.table.headers.datePlane') }}
                   </YTableTh>
+
+                  <TableThSort
+                    v-model="state.sortDescShipment"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
+                    data-testid="ModalShipmentsToIzed-Thead-WarehouseReadinessDate"
+                    data-tour-id="ModalShipmentsToIzed-Thead-WarehouseReadinessDate"
+                  >
+                    {{ $t('orderList.table.headers.warehouseReadinessDate') }}
+                  </TableThSort>
 
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-ColvoOrder"
                     data-tour-id="ModalShipmentsToIzed-Thead-ColvoOrder"
                   >
-                    {{ $t('orderList.table.headers.countProduct') }}
+                    {{ $tt('orderList.table.headers.countProduct') }}
                   </YTableTh>
 
                   <YTableTh
@@ -173,14 +198,14 @@
                     data-testid="ModalShipmentsToIzed-Thead-DeficitOrder"
                     data-tour-id="ModalShipmentsToIzed-Thead-DeficitOrder"
                   >
-                    {{ $t('orderList.table.headers.deficit') }}
+                    {{ $tt('orderList.table.headers.deficit') }}
                   </YTableTh>
                 </YHeadTableRow>
               </template>
 
               <template #body>
                 <YTableRow
-                  v-for="shipment of state.shipmentsList"
+                  v-for="shipment of sortedShipmentsList"
                   :key="shipment?.id"
                   class="modal-shipments-to-ized__row"
                   :class="{
@@ -192,6 +217,20 @@
                 >
                   <YTableTd
                     class="modal-shipments-to-ized__td"
+                    data-testid="ModalShipmentsToIzed-Tbody-Designation"
+                  >
+                    {{ shipment?.product?.designation || '-' }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td"
+                    data-testid="ModalShipmentsToIzed-Tbody-Name"
+                  >
+                    {{ shipment?.product?.name || '-' }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-NumberOrder"
                   >
                     {{ shipment.number_order }}
@@ -209,6 +248,13 @@
                     data-testid="ModalShipmentsToIzed-Tbody-DateShipments"
                   >
                     {{ getLocalDate(shipment?.date_shipments) }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-Tbody-WarehouseReadinessDate"
+                  >
+                    {{ getLocalDate(shipment?.warehouse_readiness_date, '-') }}
                   </YTableTd>
 
                   <YTableTd
@@ -237,7 +283,7 @@
               data-testid="ModalShipmentsToIzed-TotalLabel"
               data-tour-id="ModalShipmentsToIzed-TotalLabel"
             >
-              {{ $t('orderList.totals.total') }}: {{ state.allKolvo }}
+              {{ $tt('orderList.totals.total') }}: {{ state.allKolvo }}
             </p>
           </template>
 
@@ -246,12 +292,218 @@
             class="modal-shipments-to-ized__empty"
             data-testid="ModalShipmentsToIzed-noOrders"
           >
+            {{ $tt('orderList.empty.order') }}
+          </span>
+        </div>
+
+        <div
+          class="modal-shipments-to-ized__block"
+          data-testid="ModalShipmentsToIzed-ParentScladOrders"
+        >
+          <p
+            class="modal-shipments-to-ized__block-title"
+            data-testid="ModalShipmentsToIzed-TitleParentSclad-Orders"
+            data-tour-id="ModalShipmentsToIzed-TitleParentSclad-Orders"
+          >
+            {{ $t('orderList.blockTitle.parentStorageOrder') }}
+          </p>
+
+          <template v-if="state.parentsStockOrders.length">
+            <YTable data-testid="ModalShipmentsToIzed-Table-ParentSclad">
+              <template #head>
+                <YHeadTableRow
+                  data-testid="ModalShipmentsToIzed-Thead-RowParentSclad"
+                >
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-ParentDesignation"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-ParentDesignation"
+                  >
+                    {{ $t('orderList.table.headers.parentDesignation') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-ParentName"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-ParentName"
+                  >
+                    {{ $t('orderList.table.headers.parentName') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-Number"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Number"
+                  >
+                    {{ $t('orderList.table.headers.number') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-Date"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Date"
+                  >
+                    {{ $t('orderList.table.headers.dateOrder') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-RequiredTime"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-RequiredTime"
+                  >
+                    {{ $t('orderList.table.headers.requiredTime') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-Warehouse"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Warehouse"
+                  >
+                    {{ $t('orderList.table.headers.warehouseReadinessDate') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-Colvo"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Colvo"
+                  >
+                    {{ $t('orderList.table.headers.countTask') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-Capitalized"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Capitalized"
+                  >
+                    {{ $t('orderList.table.headers.arrivedOnOrder') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_parent"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-Deficit"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Deficit"
+                  >
+                    {{ $t('orderList.table.headers.deficit') }}
+                  </YTableTh>
+                </YHeadTableRow>
+              </template>
+
+              <template #body>
+                <YTableRow
+                  v-for="work of state.parentsStockOrders"
+                  :key="work.id"
+                  class="modal-shipments-to-ized__row"
+                  :data-testid="`ModalShipmentsToIzed-TbodyParentSclad-StockOrder${work.id}`"
+                  @click="openScladShipments(work)"
+                >
+                  <YTableTd
+                    class="modal-shipments-to-ized__td"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-Designation"
+                  >
+                    {{ work.relativeDesignation || '-' }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-Name"
+                  >
+                    {{ work.relativeName || '-' }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-Number"
+                  >
+                    {{ work?.stock_order?.number_order }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-DateOrder"
+                  >
+                    {{
+                      work?.stock_order?.date_order
+                        ? getLocalDate(work?.stock_order?.date_order)
+                        : '-'
+                    }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-RequiredTime"
+                  >
+                    {{ getRequiredReadinessTime(work) }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center link"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-Warehouse"
+                    @click.stop="handleClickWarehouseReadinessDate(work)"
+                  >
+                    {{ getLocalDate(work?.warehouse_readiness_date, '-') }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-CountShipments"
+                  >
+                    {{ work.count_shipments }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-CountCreate"
+                  >
+                    {{ work.count_create }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-Deficit"
+                    :class="{
+                      color_red: work.deficitByStockOrderItem < 0
+                    }"
+                  >
+                    {{ work.deficitByStockOrderItem }}
+                  </YTableTd>
+                </YTableRow>
+              </template>
+            </YTable>
+
+            <div
+              class="modal-shipments-to-ized__counts"
+              data-testid="ModalShipmentsToIzed-ParentScladTotal"
+            >
+              <p
+                class="modal-shipments-to-ized__count"
+                data-testid="ModalShipmentsToIzed-ParentScladTotalLabel1"
+                data-tour-id="ModalShipmentsToIzed-ParentScladTotalLabel1"
+              >
+                {{ $t('orderList.totals.totalByOrders') }}:
+                {{ state.allKolvoParentSclad }}
+              </p>
+
+              <p
+                class="modal-shipments-to-ized__count"
+                data-testid="ModalShipmentsToIzed-ParentScladTotal-Label2"
+                data-tour-id="ModalShipmentsToIzed-ParentScladTotal-Label2"
+              >
+                {{ $t('orderList.totals.remaining') }}:
+                {{ state.allKolvoLeftToDoParentSclad }}
+              </p>
+            </div>
+          </template>
+
+          <span
+            v-else
+            class="modal-shipments-to-ized__empty"
+            data-testid="ModalShipmentsToIzed-noOrdersParentSclad"
+          >
             {{ $t('orderList.empty.order') }}
           </span>
         </div>
 
         <div
-          v-if="!props.onlyByerOrder && type !== EntityTypes.material"
           class="modal-shipments-to-ized__block"
           data-testid="ModalShipmentsToIzed-ScladOrders"
         >
@@ -260,7 +512,7 @@
             data-testid="ModalShipmentsToIzed-TitleSclad-Orders"
             data-tour-id="ModalShipmentsToIzed-TitleSclad-Orders"
           >
-            {{ $t('orderList.blockTitle.storageOrder') }}
+            {{ $tt('orderList.blockTitle.storageOrder') }}
           </p>
 
           <template v-if="state.stockOrders.length">
@@ -270,47 +522,56 @@
                   data-testid="ModalShipmentsToIzed-Thead-RowSclad"
                 >
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Number"
                     data-tour-id="ModalShipmentsToIzed-TheadSclad-Number"
                   >
-                    {{ $t('orderList.table.headers.number') }}
+                    {{ $tt('orderList.table.headers.number') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Date"
                     data-tour-id="ModalShipmentsToIzed-TheadSclad-Date"
                   >
-                    {{ $t('orderList.table.headers.dateOrder') }}
+                    {{ $tt('orderList.table.headers.dateOrder') }}
                   </YTableTh>
 
                   <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
+                    data-testid="ModalShipmentsToIzed-TheadSclad-RequiredTime"
+                    data-tour-id="ModalShipmentsToIzed-TheadSclad-RequiredTime"
+                  >
+                    {{ $tt('orderList.table.headers.requiredTime') }}
+                  </YTableTh>
+
+                  <TableThSort
+                    v-model="state.sortDescStock"
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
                     data-testid="ModalShipmentsToIzed-TheadSclad-warehouse"
                     data-tour-id="ModalShipmentsToIzed-TheadSclad-warehouse"
                   >
                     Дата плановой готовности склада
-                  </YTableTh>
+                  </TableThSort>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Colvo"
                     data-tour-id="ModalShipmentsToIzed-TheadSclad-Colvo"
                   >
-                    {{ $t('orderList.table.headers.countProduct') }}
+                    Кол-во сущностей на заказ
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Capitalized"
                     data-tour-id="ModalShipmentsToIzed-TheadSclad-Capitalized"
                   >
-                    {{ $t('orderList.table.headers.arrivedOnOrder') }}
+                    {{ $tt('orderList.table.headers.arrivedOnOrder') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_deficit"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
                     data-testid="ModalShipmentsToIzed-TheadSclad-deficit"
                     data-tour-id="ModalShipmentsToIzed-TheadSclad-deficit"
                   >
@@ -321,14 +582,14 @@
 
               <template #body>
                 <YTableRow
-                  v-for="work of state.stockOrders"
+                  v-for="work of sortedStockOrders"
                   :key="work.id"
                   class="modal-shipments-to-ized__row"
                   :data-testid="`ModalShipmentsToIzed-TbodySclad-StockOrder${work.id}`"
                   @click="openScladShipments(work)"
                 >
                   <YTableTd
-                    class="modal-shipments-to-ized__td"
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodySclad-Number"
                   >
                     {{ work?.stock_order?.number_order }}
@@ -343,6 +604,13 @@
                         ? getLocalDate(work?.stock_order?.date_order)
                         : '-'
                     }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodySclad-RequiredTime"
+                  >
+                    {{ getRequiredReadinessTime(work) }}
                   </YTableTd>
 
                   <YTableTd
@@ -389,7 +657,7 @@
                 data-testid="ModalShipmentsToIzed-ScladTotalLabel1"
                 data-tour-id="ModalShipmentsToIzed-ScladTotalLabel1"
               >
-                {{ $t('orderList.totals.totalByOrders') }}:
+                {{ $tt('orderList.totals.totalByOrders') }}:
                 {{ state.allKolvoSclad }}
               </p>
 
@@ -398,7 +666,7 @@
                 data-testid="ModalShipmentsToIzed-ScladTotal-Label2"
                 data-tour-id="ModalShipmentsToIzed-ScladTotal-Label2"
               >
-                {{ $t('orderList.totals.remaining') }}:
+                {{ $tt('orderList.totals.remaining') }}:
                 {{ state.allKolvoLeftToDo }}
               </p>
             </div>
@@ -409,12 +677,11 @@
             class="modal-shipments-to-ized__empty"
             data-testid="ModalShipmentsToIzed-noOrdersSclad"
           >
-            {{ $t('orderList.empty.order') }}
+            {{ $tt('orderList.empty.order') }}
           </span>
         </div>
 
         <div
-          v-if="!props.onlyByerOrder && type !== EntityTypes.material"
           class="modal-shipments-to-ized__block"
           data-testid="ModalShipmentsToIzed-ProductionTask"
         >
@@ -423,7 +690,7 @@
             data-testid="ModalShipmentsToIzed-ProductionTask-Title"
             data-tour-id="ModalShipmentsToIzed-ProductionTask-Title"
           >
-            {{ $t('orderList.blockTitle.productionTasks') }}
+            {{ $tt('orderList.blockTitle.productionTasks') }}
           </p>
 
           <YTable
@@ -439,7 +706,7 @@
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Number"
                   data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Number"
                 >
-                  {{ $t('orderList.table.headers.number') }}
+                  {{ $tt('orderList.table.headers.number') }}
                 </YTableTh>
 
                 <YTableTh
@@ -447,7 +714,7 @@
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Date"
                   data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Date"
                 >
-                  {{ $t('orderList.table.headers.dateCreate') }}
+                  {{ $tt('orderList.table.headers.dateCreate') }}
                 </YTableTh>
 
                 <YTableTh
@@ -455,7 +722,7 @@
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Colvo"
                   data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Colvo"
                 >
-                  {{ $t('orderList.table.headers.countTask') }}
+                  {{ $tt('orderList.table.headers.countTask') }}
                 </YTableTh>
 
                 <YTableTh
@@ -463,7 +730,7 @@
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Capitalized"
                   data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Capitalized"
                 >
-                  {{ $t('orderList.table.headers.pz') }}
+                  {{ $tt('orderList.table.headers.pz') }}
                 </YTableTh>
               </YHeadTableRow>
             </template>
@@ -510,7 +777,7 @@
             class="modal-shipments-to-ized__empty"
             data-testid="ModalShipmentsToIzed-ProductionTask-NoOrders"
           >
-            {{ $t('orderList.empty.tasks') }}
+            {{ $tt('orderList.empty.tasks') }}
           </span>
         </div>
 
@@ -523,7 +790,7 @@
             class="modal-shipments-to-ized__block-title"
             data-testid="ModalShipmentsToIzed-DeliveryList-Title"
           >
-            {{ $t('orderList.blockTitle.deliveries') }}
+            {{ $tt('orderList.blockTitle.deliveries') }}
           </p>
 
           <template v-if="state.deliveriesList.length">
@@ -533,38 +800,45 @@
                   data-testid="ModalShipmentsToIzed-DeliveryList-Row"
                 >
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-number"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row-Number"
                   >
-                    {{ $t('orderList.table.headers.number') }}
+                    {{ $tt('orderList.table.headers.number') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-date"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row-Date"
                   >
-                    {{ $t('orderList.table.headers.dateCreate') }}
+                    {{ $tt('orderList.table.headers.dateCreate') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-quantity"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row-Colvo"
                   >
-                    {{ $t('orderList.table.headers.countDelivery') }}
+                    {{ $tt('orderList.table.headers.countDelivery') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-shipped"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
+                    data-testid="ModalShipmentsToIzed-DeliveryList-Row-Colvo"
+                  >
+                    {{ $tt('orderList.table.headers.measurementUnit') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row-Shipped"
                   >
-                    {{ $t('orderList.table.headers.shippedDelivery') }}
+                    {{ $tt('orderList.table.headers.shippedDelivery') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-provider"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row-Company"
                   >
-                    {{ $t('orderList.table.headers.provider') }}
+                    {{ $tt('orderList.table.headers.provider') }}
                   </YTableTh>
                 </YHeadTableRow>
               </template>
@@ -599,6 +873,13 @@
 
                   <YTableTd
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyDeliveryList-Unit"
+                  >
+                    {{ delivery.unit || '-' }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyDeliveryList-CountShipped"
                   >
                     {{ delivery.shippedEntityInDelivery }}
@@ -620,15 +901,15 @@
                 class="modal-shipments-to-ized__count"
                 data-testid="ModalShipmentsToIzed-TotalLabel"
               >
-                {{ $t('orderList.totals.total') }}: {{ deliveriesCount }}
+                {{ $tt('orderList.totals.totalPieces') }}: {{ deliveriesCount }}
               </p>
 
               <p
                 class="modal-shipments-to-ized__count"
                 data-testid="ModalShipmentsToIzed-TotalLabel"
               >
-                {{ $t('orderList.totals.onTheWay') }}:
-                {{ deliveriesCount - deliveriesShippedCount }}
+                {{ $tt('orderList.totals.onTheWayPieces') }}:
+                {{ deliveriesRemainingCount }}
               </p>
             </div>
           </template>
@@ -638,7 +919,7 @@
             class="modal-shipments-to-ized__empty"
             data-testid="ModalShipmentsToIzed-DeliveryList-NoOrders"
           >
-            {{ $t('orderList.empty.delivery') }}
+            {{ $tt('orderList.empty.delivery') }}
           </span>
         </div>
       </section>
@@ -711,6 +992,9 @@ import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSc
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import {
   IDeliverieToIzed,
+  IParentStockOrderItem,
+  IStockOrderItemWithRequiredReadinessTime,
+  IShipmentsAndOrdersResponse,
   IModalShipmentsToIzedEmit,
   IModalShipmentsToIzedProps
 } from '@/components/Sclad/interfaces/interfaces';
@@ -718,9 +1002,11 @@ import {
   EntityTypes,
   EnumEntityDeliveryItem,
   IzdType,
-  ModelDeliveries,
+  ModelMaterialShipmentsDelivery,
+  ModelMaterialShipmentsResponse,
   ModelStockOrder,
   ModelStockOrderItem,
+  ModuleInclude,
   moreMinusNum
 } from '@pksep/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
@@ -731,14 +1017,14 @@ import useMaterials from '@/api/materials';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalShipmentsToIzedTour } from './modal-shipments-to-ized.tour';
 import { useOnboardingStore } from '@/stores/onboarding';
 import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
-
-useTour('modal-shipments-to-ized', modalShipmentsToIzedTour);
+import { $tt } from '@/utils/translate';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -757,12 +1043,15 @@ const productionTaskStore = useProductionTaskStore();
 
 const state = reactive({
   shipmentsId: null,
-  stockOrders: [],
+  stockOrders: [] as IStockOrderItemWithRequiredReadinessTime[],
+  parentsStockOrders: [] as IParentStockOrderItem[],
   shipmentsList: [],
   allKolvo: 0,
   allKolvoSclad: 0,
+  allKolvoParentSclad: 0,
   openModal: false,
   allKolvoLeftToDo: 0,
+  allKolvoLeftToDoParentSclad: 0,
 
   selectScladOrderId: null,
   selectCompanyId: null,
@@ -783,7 +1072,9 @@ const state = reactive({
     name: '',
     designation: ''
   },
-  deliveriesList: [] as IDeliverieToIzed[]
+  deliveriesList: [] as IDeliverieToIzed[],
+  sortDescStock: undefined,
+  sortDescShipment: undefined
 });
 
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, recalculateScladOrders } =
@@ -793,16 +1084,125 @@ const hasAcess = computed(() =>
   authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
 );
 
+useTour('modal-shipments-to-ized', modalShipmentsToIzedTour);
+
+/**
+ * Считает общее количество материала по активным поставкам в штуках.
+ */
 const deliveriesCount = computed(() => {
-  return state.deliveriesList.reduce((acc, item) => {
-    return acc + item.countEntityInDelivery;
+  return state.deliveriesList.reduce((sum, delivery) => {
+    return sum + Number(delivery.totalQty || 0);
   }, 0);
 });
 
-const deliveriesShippedCount = computed(() => {
-  return state.deliveriesList.reduce((acc, item) => {
-    return acc + item.shippedEntityInDelivery;
+/**
+ * Считает остаток материала в пути по активным поставкам в штуках.
+ */
+const deliveriesRemainingCount = computed(() => {
+  return state.deliveriesList.reduce((sum, delivery) => {
+    return sum + Number(delivery.remainingQty || 0);
   }, 0);
+});
+
+const sortedStockOrders = computed(() => {
+  const copyArr = JSON.parse(JSON.stringify(state.stockOrders));
+  switch (state.sortDescStock) {
+    case true: {
+      return copyArr.sort((a, b) => {
+        if (b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return (
+            new Date(b.warehouse_readiness_date).getTime() -
+            new Date(a.warehouse_readiness_date).getTime()
+          );
+        }
+
+        if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
+          return -1;
+        }
+
+        if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return 1;
+        }
+
+        return 0;
+      });
+    }
+
+    case false: {
+      return copyArr.sort((a, b) => {
+        if (b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return (
+            new Date(a.warehouse_readiness_date).getTime() -
+            new Date(b.warehouse_readiness_date).getTime()
+          );
+        }
+
+        if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
+          return 1;
+        }
+
+        if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return -1;
+        }
+
+        return 0;
+      });
+    }
+
+    default:
+      return state.stockOrders;
+  }
+});
+
+const sortedShipmentsList = computed(() => {
+  const copyArr = JSON.parse(JSON.stringify(state.shipmentsList));
+
+  switch (state.sortDescShipment) {
+    case true: {
+      return copyArr.sort((a, b) => {
+        if (b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return (
+            new Date(b.warehouse_readiness_date).getTime() -
+            new Date(a.warehouse_readiness_date).getTime()
+          );
+        }
+
+        if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
+          return -1;
+        }
+
+        if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return 1;
+        }
+
+        return 0;
+      });
+    }
+
+    case false: {
+      return copyArr.sort((a, b) => {
+        if (b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return (
+            new Date(a.warehouse_readiness_date).getTime() -
+            new Date(b.warehouse_readiness_date).getTime()
+          );
+        }
+
+        if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
+          return 1;
+        }
+
+        if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return -1;
+        }
+
+        return 0;
+      });
+    }
+
+    default:
+      return state.shipmentsList;
+  }
 });
 
 const destroyModalF = (): void => {
@@ -883,6 +1283,22 @@ const handleClickWarehouseReadinessDate = (
   state.isShowWorkersForIzd = true;
 };
 
+/**
+ * Возвращает требуемое время готовности для строки заказа склада.
+ * @param stockOrderItem строка заказа склада
+ */
+const getRequiredReadinessTime = (
+  stockOrderItem:
+    | IStockOrderItemWithRequiredReadinessTime
+    | IParentStockOrderItem
+    | null
+): string => {
+  // Для колонки "Требуемое время готовности" используем подготовленное сервером поле.
+  if (!stockOrderItem?.requiredReadinessTime) return '-';
+
+  return getLocalDateAndTime(stockOrderItem.requiredReadinessTime, true);
+};
+
 const openNeedsShipmentsToSclad = (): void => {
   state.isShowBelongin = true;
 };
@@ -899,7 +1315,7 @@ const openScladShipments = (work: any): void => {
 };
 
 const getDeliveriesList = (
-  deliveries: ModelDeliveries[],
+  deliveries: ModelMaterialShipmentsDelivery[],
   idEntity: number,
   type: EnumEntityDeliveryItem = EnumEntityDeliveryItem.material
 ): IDeliverieToIzed[] => {
@@ -918,11 +1334,67 @@ const getDeliveriesList = (
       countEntityInDelivery: item.quantity,
       dateCreated: delivery.createdAt,
       numberOrder: delivery.number_order,
+      totalQty: Number(delivery.totalQty) || 0,
+      remainingQty: Number(delivery.remainingQty) || 0,
+      unit: item.unit,
       shippedEntityInDelivery: item.shipped
     });
   });
 
   return result;
+};
+
+/**
+ * Возвращает список заказов склада родителей для текущей сущности.
+ */
+const getParentsStockOrdersItems = (
+  response: IShipmentsAndOrdersResponse | null
+): IParentStockOrderItem[] => {
+  // Если массив не пришел, возвращаем пустой список для корректного рендера таблицы.
+  if (!response?.parents_stock_orders_items?.length) return [];
+
+  return response.parents_stock_orders_items.filter(item => {
+    // Подстраховываемся от архивных строк и битых связей, чтобы не показывать мусор в таблице.
+    return !item?.ban && !item?.stock_order?.ban;
+  });
+};
+
+/**
+ * Пересчитывает итоги по заказам склада родителей.
+ */
+const recalculateParentScladOrders = (
+  response: IShipmentsAndOrdersResponse | null
+): void => {
+  const stockOrders = getParentsStockOrdersItems(response);
+
+  state.allKolvoParentSclad = 0;
+  state.allKolvoLeftToDoParentSclad = 0;
+  state.parentsStockOrders = [];
+
+  for (const stockOrder of stockOrders) {
+    if (stockOrder?.stock_order?.ban || stockOrder?.ban) continue;
+
+    state.parentsStockOrders.push(stockOrder);
+    state.allKolvoParentSclad += Number(stockOrder.count_shipments);
+
+    const countLeftToDo = moreMinusNum(
+      stockOrder.count_shipments - stockOrder.count_create
+    );
+
+    if (countLeftToDo) {
+      state.allKolvoLeftToDoParentSclad += countLeftToDo;
+    }
+  }
+
+  state.parentsStockOrders = state.parentsStockOrders.sort((a, b) => {
+    if (!a?.stock_order?.date_order) return 0;
+    if (!b?.stock_order?.date_order) return Infinity;
+
+    return (
+      new Date(a.stock_order.date_order).getTime() -
+      new Date(b.stock_order.date_order).getTime()
+    );
+  });
 };
 
 const startTour = () => {
@@ -941,46 +1413,54 @@ const computedShipments = async (): Promise<void> => {
             id: props.id,
             modelsInclude: []
           });
-          const { shipments, stock_orders_items } =
-            await detalStore.fetchGetShipmentsAndOrders(props.id);
-          WI = stock_orders_items || [];
-          state.shipmentsList = shipments || [];
+          const result = (await detalStore.fetchGetShipmentsAndOrders(
+            props.id
+          )) as IShipmentsAndOrdersResponse | null;
+
+          WI = result?.stock_orders_items || [];
+          state.shipmentsList = result?.shipments || [];
+          recalculateParentScladOrders(result);
         }
         break;
       case EntityTypes.cbed:
         {
           state.izdels = await cbedStore.getOneCbEdById({
             id: props.id,
-            modelsInclude: []
+            modelsInclude: [],
+            isExtension: false
           });
-          const { shipments, stock_orders_items } =
-            await cbedStore.fetchGetShipmentsAndOrders(props.id);
-          WI = stock_orders_items || [];
-          state.shipmentsList = shipments || [];
+          const result = (await cbedStore.fetchGetShipmentsAndOrders(
+            props.id
+          )) as IShipmentsAndOrdersResponse | null;
+
+          WI = result?.stock_orders_items || [];
+          state.shipmentsList = result?.shipments || [];
+          recalculateParentScladOrders(result);
         }
         break;
       case EntityTypes.product:
         {
           state.izdels = await productStore.getAllProductById({
             id: props.id,
-            modelsInclude: []
+            modelsInclude: [ModuleInclude.shipments, ModuleInclude.stock_order]
           });
-          const { shipments, stock_orders_items } =
-            await productStore.fetchIncludesProduct({
-              id: state.izdels?.id,
-              includes: ['shipments', 'stock_orders_items']
-            });
-          WI = stock_orders_items || [];
-          state.shipmentsList = shipments || [];
+
+          WI = state.izdels?.stock_orders_items || [];
+          state.shipmentsList = state.izdels?.shipments || [];
+          recalculateParentScladOrders(null);
         }
         break;
 
       case EntityTypes.material:
         {
-          const material = await fetchShipmentAndOrders(props.id);
+          const material: ModelMaterialShipmentsResponse =
+            await fetchShipmentAndOrders(props.id);
           state.izdels = material;
 
           state.shipmentsList = material.shipments || [];
+          recalculateParentScladOrders(
+            material as unknown as IShipmentsAndOrdersResponse
+          );
           state.deliveriesList = getDeliveriesList(
             material.deliveries || [],
             material.id,
@@ -1022,6 +1502,9 @@ const reset = (): void => {
   state.shipmentsList = [];
   state.productionTasks = [];
   state.stockOrders = [];
+  state.allKolvoParentSclad = 0;
+  state.allKolvoLeftToDoParentSclad = 0;
+  state.parentsStockOrders = [];
   state.izdels = null;
 };
 
@@ -1064,6 +1547,8 @@ p {
 .modal-shipments-to-ized__results {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  width: 100%;
 }
 
 .modal-shipments-to-ized__section {
@@ -1072,6 +1557,7 @@ p {
 
 .modal-shipments-to-ized__block {
   gap: 15px;
+  overflow-x: hidden;
 }
 
 .modal-shipments-to-ized__results {
@@ -1140,77 +1626,80 @@ th.modal-shipments-to-ized__th {
 
   --th-horizontal-padding: 8px;
 }
+
 .modal-shipments-to-ized__td {
   --td-vertical-padding: 11px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .modal-shipments-to-ized__th_customer {
-  width: 110px;
-}
-.modal-shipments-to-ized__th_customer:nth-child(1) {
-  width: 148px;
+  width: 85px;
 }
 
-.modal-shipments-to-ized__th_customer:last-child {
-  width: 108px;
+.modal-shipments-to-ized__th_customer:nth-child(1),
+.modal-shipments-to-ized__th_customer:nth-child(2),
+.modal-shipments-to-ized__th_customer:nth-child(3) {
+  width: 160px;
 }
 
-.modal-shipments-to-ized__th_storage:nth-child(1) {
-  width: 170px;
-}
-
-.modal-shipments-to-ized__th_deficit {
-  width: 108px;
-}
-
-.modal-shipments-to-ized__th_storage:nth-child(1) {
+.modal-shipments-to-ized__th_customer:nth-child(4) {
   width: 110px;
 }
 
-.modal-shipments-to-ized__th_storage:nth-child(1) {
-  width: 213px;
-}
-
-.modal-shipments-to-ized__th_storage:nth-child(1) {
-  width: 205px;
-}
-
-.modal-shipments-to-ized__th_task:nth-child(1) {
-  width: 178px;
-}
-
-.modal-shipments-to-ized__th_task:nth-child(2) {
-  width: 130px;
-}
-
-.modal-shipments-to-ized__th_task:nth-child(3) {
-  width: 190px;
-}
-
-.modal-shipments-to-ized__th_task:nth-child(4) {
-  width: 198px;
-}
-
-.modal-shipments-to-ized__th_delivery-number {
-  width: 130px;
-}
-
-.modal-shipments-to-ized__th_delivery-date {
-  width: 100px;
-}
-
-.modal-shipments-to-ized__th_delivery-quantity {
+.modal-shipments-to-ized__th_customer:nth-child(5),
+.modal-shipments-to-ized__th_customer:nth-child(6) {
   width: 120px;
 }
 
-.modal-shipments-to-ized__th_delivery-shipped {
+.modal-shipments-to-ized__th_parent {
+  width: 160px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.modal-shipments-to-ized__th_parent:nth-child(4),
+.modal-shipments-to-ized__th_parent:nth-child(5),
+.modal-shipments-to-ized__th_parent:nth-child(8) {
+  width: 100px;
+}
+
+.modal-shipments-to-ized__th_parent:nth-child(6) {
   width: 130px;
 }
 
-.modal-shipments-to-ized__th_delivery-provider {
-  width: 210px;
-  hyphens: auto;
-  overflow-wrap: anywhere;
+.modal-shipments-to-ized__th_parent:nth-child(7) {
+  width: 80px;
+}
+
+.modal-shipments-to-ized__th_parent:nth-child(9) {
+  width: 90px;
+}
+
+.modal-shipments-to-ized__th_warehouse {
+  width: 130px;
+}
+
+.modal-shipments-to-ized__th_warehouse:nth-child(1) {
+  width: 300px;
+}
+
+.modal-shipments-to-ized__th_task {
+  width: 200px;
+}
+
+.modal-shipments-to-ized__th_task:nth-child(1) {
+  width: 480px;
+}
+
+.modal-shipments-to-ized__th_delivery {
+  width: 130px;
+}
+
+.modal-shipments-to-ized__th_delivery:nth-child(1),
+.modal-shipments-to-ized__th_delivery:nth-child(6) {
+  width: 280px;
 }
 
 .modal-shipments-to-ized__td_center {
@@ -1219,9 +1708,5 @@ th.modal-shipments-to-ized__th {
 
 .modal-shipments-to-ized__row_not-deficit {
   background-color: var(--button-neutral-color);
-}
-
-.modal-shipments-to-ized__td_deficit {
-  color: var(--error-dark-color);
 }
 </style>

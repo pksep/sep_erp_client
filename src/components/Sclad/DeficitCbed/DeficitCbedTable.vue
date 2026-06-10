@@ -18,6 +18,7 @@
           <div class="deficit-cbed-table__wrapper">
             <YCheckbox
               v-model="state.isAllSelected"
+              data-tour-id="DeficitCbed-HeadRow-CheckAllCheckbox"
               size="small"
               :data-testid="`${dataTestid}-HeadRow-ThCheckbox-Checkbox`"
               :disabled="isDisabledAllSelected"
@@ -28,11 +29,13 @@
 
         <YTableTh
           class="deficit-cbed-table__th_popover"
+          data-tour-id="DeficitCbed-HeadRow-Popover"
           :data-testid="`${dataTestid}-HeadRow-ThPopover`"
         />
 
         <YTableTh
           class="deficit-cbed-table__th_number"
+          data-tour-id="DeficitCbed-HeadRow-Number"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
         >
           №
@@ -40,6 +43,7 @@
 
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_designation"
+          data-tour-id="DeficitCbedTable-Designation"
           :data-testid="`${dataTestid}-HeadRow-ThDesignation`"
         >
           Обозначение
@@ -47,20 +51,29 @@
 
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_name"
+          data-tour-id="DeficitCbedTable-Name"
           :data-testid="`${dataTestid}-HeadRow-ThName`"
         >
           Наименование
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortedThColumns[
+              ProductionPlanSortField.warehouseReadinessDate
+            ].sortDesc
+          "
           class="deficit-cbed-table__th deficit-cbed-table__th_date-ready"
+          data-tour-id="DeficitCbedTable-DateReady"
           :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
+          @unmount-change="handleChangeSortTh"
         >
           Дата плановой готовности склада
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_date-shipment"
+          data-tour-id="DeficitCbedTable-DateShipment"
           :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
         >
           Дата плановой отгрузки
@@ -68,6 +81,7 @@
 
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_deficit"
+          data-tour-id="DeficitCbedTable-Deficit"
           :data-testid="`${dataTestid}-HeadRow-ThDeficit`"
         >
           Дефицит
@@ -75,6 +89,7 @@
 
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_demand"
+          data-tour-id="DeficitCbedTable-Demand"
           :data-testid="`${dataTestid}-HeadRow-ThDemand`"
         >
           <YTooltip
@@ -88,6 +103,7 @@
 
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_remaining"
+          data-tour-id="DeficitCbedTable-Remaining"
           :data-testid="`${dataTestid}-HeadRow-ThRemaining`"
         >
           Кол-во
@@ -95,6 +111,7 @@
 
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_status"
+          data-tour-id="DeficitCbedTable-Status"
           :data-testid="`${dataTestid}-HeadRow-ThStatus`"
         >
           Статус
@@ -102,6 +119,7 @@
 
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_min-remaining"
+          data-tour-id="DeficitCbedTable-MinRemaining"
           :data-testid="`${dataTestid}-HeadRow-ThMinRemaining`"
         >
           <YTooltip
@@ -116,6 +134,7 @@
 
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_recommend-remaining"
+          data-tour-id="DeficitCbedTable-RecommendedRemaining"
           :data-testid="`${dataTestid}-HeadRow-ThRecommendRemaining`"
         >
           <YTooltip
@@ -130,6 +149,7 @@
 
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_time-norm"
+          data-tour-id="DeficitCbedTable-TimeNorm"
           :data-testid="`${dataTestid}-HeadRow-ThTimeNorm`"
         >
           Норма времени на одну единицу ч/мин
@@ -137,6 +157,7 @@
 
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_quantity"
+          data-tour-id="DeficitCbedTable-Quantity"
           :data-testid="`${dataTestid}-HeadRow-ThQuantity`"
         >
           <YTooltip
@@ -151,6 +172,7 @@
 
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_order-by-production"
+          data-tour-id="DeficitCbedTable-OrderByProduction"
           :data-testid="`${dataTestid}-HeadRow-ThOrderByProduction`"
         >
           Заказано на производстве
@@ -158,6 +180,7 @@
 
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_real-remaning"
+          data-tour-id="DeficitCbedTable-RealRemaining"
           :data-testid="`${dataTestid}-HeadRow-ThRealRemaining`"
         >
           <YTooltip
@@ -177,6 +200,7 @@
       <YSearch
         v-model="state.searchValue"
         class="deficit-cbed-table__search"
+        data-tour-id="DeficitCbed-Search"
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${dataTestid}-Search`"
@@ -270,6 +294,7 @@
               :data-testid="`${dataTestid}-Row${cbed.id}-TdName-TableNameCell`"
               :description="cbed.description"
               :discontinued="cbed.discontinued"
+              :is-ordered-by-stock-order="cbed.isOrderedByStockOrder"
             >
               {{ cbed.name }}
             </TableNameCell>
@@ -445,14 +470,20 @@ import {
   IDeficitCbedTableProps
 } from '@/components/Sclad/DeficitCbed/interface/interface';
 import usePopover from '@/extensions/popover/use-popover';
-import { ITableItemPopover } from '@/UI/interfaces/interfaces';
+import {
+  ITableItemPopover,
+  ITableSortThItem
+} from '@/UI/interfaces/interfaces';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 import {
   EntityTypes,
   IzdType,
   ModelStockOrder,
-  ModelStockOrderItem
+  ModelStockOrderItem,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
+import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import {
   computed,
   defineAsyncComponent,
@@ -496,6 +527,10 @@ const state = reactive<{
   isShowOrderModal: boolean;
   isShowBelongModal: boolean;
   description: string;
+  sortedThColumns: Record<
+    TWarehouseReadinessSortField,
+    ITableSortThItem<TWarehouseReadinessSortField>
+  >;
 }>({
   items: [],
   selectedItems: [],
@@ -506,7 +541,13 @@ const state = reactive<{
   isShowDescriptionModal: false,
   isShowOrderModal: false,
   isShowBelongModal: false,
-  description: ''
+  description: '',
+  sortedThColumns: {
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.warehouseReadinessDate
+    }
+  }
 });
 
 const isDisabledAllSelected = computed(() => {
@@ -519,6 +560,14 @@ const unmountSearch = (value: string): void => {
 
 const unmountPaginate = (value: boolean): void => {
   emit('unmount-paginate', value);
+};
+
+/**
+ * Передает выбранные правила сортировки родительскому компоненту.
+ */
+const handleChangeSortTh = (): void => {
+  // Отправляем массив правил в том же формате, который принимает API.
+  emit('unmount-sort', Object.values(state.sortedThColumns));
 };
 
 const unmountDeleteStockOrder = (stockOrder: ModelStockOrder): void => {

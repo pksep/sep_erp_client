@@ -6,15 +6,18 @@ export interface AssembleTableBodyItem {
   id?: number;
   cbedId?: number;
   discontinued?: boolean;
+  attention?: boolean;
+  isOrderedByStockOrder?: boolean;
   image: string;
   type?: IzdType;
   designation: string;
   description?: string;
   name?: string;
   ordered?: number;
-  datePlanOrdered: string;
   operations: number;
   completionPercent: number;
+  complectataionReadiness: string;
+  startTimeDelay: number;
   collected?: number;
   completionToBuild: string;
   timeComplete?: number;
@@ -41,5 +44,5 @@ export enum AssemblyTableTypeEnum {
 }
 
 export interface IAssemblyTemplateProps extends IDataTestidProp {
-  type: AssemblyTableType;
+  type: AssemblyTableTypeEnum;
 }

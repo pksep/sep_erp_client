@@ -4,8 +4,10 @@ import {
   ModelDetal,
   ModelDocuments,
   ModelMarks,
+  ModelMaterial,
   ModelOperation,
   OrderTypeEnum,
+  ProductionPlanSortField,
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
@@ -13,14 +15,26 @@ import {
   ITableEmit,
   ITableItemPopover,
   ITableItemSelected,
+  ITableItemState,
   ITableLoadProps,
   ITableProps,
   ITableSelectEmit,
   ITableSelectProps,
+  ITableSortEmit,
   ITableSortProps,
   IYModal,
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
+import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
+import { IShortOperationItem } from '@/components/ProductionTask/interface';
+
+export type TMetalloworkingTableOperationSortField = Extract<
+  ProductionPlanSortField,
+  | ProductionPlanSortField.calculateNeedsTime
+  | ProductionPlanSortField.calculatedCreateTime
+  | ProductionPlanSortField.orderedByProduction
+  | ProductionPlanSortField.startTimeDelay
+>;
 
 export interface IModalOperationPathMetaloworkingProps
   extends IYModal,
@@ -65,28 +79,27 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
   setResponsibleUsers?: boolean;
 }
 
-export interface IShortOperationItem {
-  id: number;
-  tOperationId: number;
-  name: string;
-  total?: number;
-  complited?: number;
-}
-
 export interface IMetalloworkingTableOperationItem {
   number: number;
   image: string;
   designation: string;
   name: string;
   count: number;
+  orderedByProduction: number;
+  calculatedCreateTime?: string | Date | null;
+  calculateNeedsTime?: string | Date | null;
+  childrenCalculateNeedsTime?: string | Date | null;
   dateShipment: string;
   parametrs: DetalWorkpieceCharacteristics;
-  workpiece: string;
+  material?: ModelMaterial;
   operations: number;
+  operationsArr: ModelOperation[];
   prevOperation?: IShortOperationItem | null;
   status: string;
   complited: number;
   remaining: number;
+  currentPlanReadyDate?: string | Date | null;
+  startTimeDelay?: number | null;
   standartTime: string;
   dataExecution: string;
   executer: string;
@@ -104,6 +117,7 @@ export interface IMetalloworkingTableOperationItemExtenasion
   descriptions: string;
   attention: boolean;
   discontinued: boolean;
+  isOrderedByStockOrder?: boolean;
   documents: ModelDocuments[];
   statusBadgesType: 'blue' | 'orange' | 'green';
 }
@@ -134,7 +148,8 @@ export interface IMetalloworkinTableOperationProps
 
 export interface IMetalloworkinTableOperationEmit
   extends ITableEmit,
-    ITableSelectEmit {}
+    ITableSelectEmit,
+    ITableSortEmit<TMetalloworkingTableOperationSortField> {}
 
 export interface IMetalloworkingTableItem {
   designation: string;
@@ -142,12 +157,12 @@ export interface IMetalloworkingTableItem {
   image: string;
   orderedByProduction: number;
   ordered: number;
-  dateShipment: string;
   workpieceParameters: DetalWorkpieceCharacteristics;
   material: string;
   readness: number;
   operations: number;
   timeToProduction: string;
+  productionDelay: number;
   waste: number;
   calculateNeedsTime: string;
   calculatedCreateTime: string;
@@ -155,10 +170,10 @@ export interface IMetalloworkingTableItem {
 }
 
 export interface IMetalloworkingExtensionTableItem
-  extends Omit<IMetalloworkingTableItem, 'number'> {
+  extends Omit<IMetalloworkingTableItem, 'number'>,
+    ITableItemState {
   id: number;
-  attention: boolean;
-  discontinued: boolean;
+  isOrderedByStockOrder?: boolean;
   entityId: number;
   description: string;
   documents: ModelDocuments[];
@@ -178,7 +193,9 @@ export interface IMetalloworkingTableProps
   items: IMetalloworkingExtensionTableItem[];
 }
 
-export interface IMetalloworkingTableEmit extends ITableEmit {
+export interface IMetalloworkingTableEmit
+  extends ITableEmit,
+    ITableSortEmit<TOrderedCalculatedCreatedAndNeedTimeSortField> {
   (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-update', detalId: number): void;
 }

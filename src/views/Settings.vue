@@ -195,14 +195,24 @@
             <template #default>{{ $tt('settings.action') }}</template>
           </Card>
         </router-link>
-
         <router-link
+          v-if="state.hasRoleAcess('settings', 'read', 'notifications', true)"
           data-testid="SettingsPage-Link-Notifications"
           data-tour-id="SettingsPage-Link-Notifications"
           :to="{ name: 'notifications' }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.notifications') }}</template>
+          </Card>
+        </router-link>
+
+        <router-link
+          data-testid="SettingsPage-Link-Exceptions"
+          data-tour-id="SettingsPage-Link-Exceptions"
+          :to="{ name: 'exception' }"
+        >
+          <Card class="setting-card">
+            <template #default>{{ $tt('settings.exception') }}</template>
           </Card>
         </router-link>
       </div>

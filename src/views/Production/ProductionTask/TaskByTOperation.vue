@@ -72,21 +72,22 @@
             />
           </div>
 
-          <Accordion
+          <SectionBlock
             class="task-by-operation__accordion"
             data-testid="TaskByOperation-Content-Accordion"
             data-tour-id="TaskByTOperation-Accordion-Workload"
-            title="Загрузка оборудования"
-            open
-            :type="AccordionTypeEnum.white"
           >
-            <WorkloadExecuterTable
-              class="task-by-operation__workload-table"
-              data-testid="TaskByOperation-Content-Accordion-WorkloadTable"
-              :executers="stateWorkload.items"
-              :type="StockOrderType.ass"
-            />
-          </Accordion>
+            <template #title>Загрузка оборудования</template>
+
+            <template #default>
+              <WorkloadExecuterTable
+                class="task-by-operation__workload-table"
+                data-testid="TaskByOperation-Content-Accordion-WorkloadTable"
+                :executers="stateWorkload.items"
+                :type="StockOrderType.ass"
+              />
+            </template>
+          </SectionBlock>
         </div>
 
         <div
@@ -102,6 +103,8 @@
               class="task-by-operation__table"
               data-testid="TaskByOperation-Content-RowTable-List-Table"
               :executer-options="stateEquipments.options"
+              :is-loading="state.isLoading"
+              :is-paginating="state.isPaginating"
               :items="state.positions"
               :product-type="StockOrderType.ass"
               :search-value="state.searchString"
@@ -111,6 +114,7 @@
               :type="ExecutiveTypeEnum.user"
               @unmount-change-executer="unmountChangeExecuter"
               @unmount-change-idx="unmountChangePosition"
+              @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
             />
           </div>
@@ -191,11 +195,10 @@ import useCalendar from '@/extensions/use-calendar';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import Loader from '@/UI/Loader.vue';
 import { IRangeForDatePicker } from '@/utils/interface';
+import { handleScroll } from '@/utils/pagination';
 import useFilters from '@/extensions/filters/use-filter';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
-import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
-import Accordion from '@/UI/Accordion/Accordion.vue';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 import useSelectTablePrint from '@/UI/ExportTable/extensions/use-export-table';
 import useTablesStore from '@/stores/tables';
@@ -212,6 +215,7 @@ import {
 } from '@/views/Production/ProductionTask/task-by-toperation.tour';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
+import SectionBlock from '@/UI/Block/SectionBlock.vue';
 
 const router = useRouter();
 const {
@@ -371,21 +375,31 @@ const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 
 const state = reactive<{
   loader: boolean;
+  isLoading: boolean;
+  isPaginating: boolean;
   data: any;
   positions: IExecutiveTableItemNew[];
   currentEndTime: Date | null;
+  isScrolling: boolean;
+  itemsCount: number;
+  page: number;
   totalInfo: IExecutiveBodyTotalProps;
   searchString: string;
   selectedColumns: Set<tablesEnumConfig>;
   exportColumns: ITableSettingsItems<tablesEnumConfig>[];
 }>({
   loader: false,
+  isLoading: false,
+  isPaginating: false,
   data: {
     positions: [],
     equipment: { name: '' }
   },
   positions: [],
   currentEndTime: null,
+  isScrolling: false,
+  itemsCount: 0,
+  page: 0,
   totalInfo: {
     deficitTime: 0,
     remaining: 0,
@@ -673,6 +687,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
       : '-',
     planReadyTime: item.planReadyTime,
     attention: item.entity.attention,
+    isOrderedByStockOrder: item?.isOrderedByStockOrder,
     description: item.entity.description,
     discontinued: item.entity.discontinued,
     id: item.productionTaskId,
@@ -822,25 +837,121 @@ const handlePrint = (): void => {
   });
 };
 
-const loadOperation = async (): Promise<void> => {
-  state.loader = true;
+/**
+ * Загружает текущую страницу производственных заданий по операции.
+ */
+const getData = async (): Promise<void> => {
+  // Id типа операции берется из входных параметров страницы.
   const tOperationId = Number(props.tOperationId);
+
+  // Тип производства остается фильтром текущей страницы.
   const productionOperationType = props.productionOperationType;
+
+  // Id ПЗ приходит строкой из маршрута, поэтому приводим к числу.
   const porudciontTaskId = +props.productionTaskIds;
+
+  // Запрашиваем текущую страницу данных с актуальными фильтрами.
   state.data = await fetchProductionTaskByTOperation({
     operationTypeId: tOperationId,
     taskId: porudciontTaskId,
     productionOperationType,
     equipmentIds: stateEquipments.equipmentIds.map(Number),
     range: range.value,
-    searchString: state.searchString
+    searchString: state.searchString,
+    page: state.page
   });
 
-  state.positions =
+  // Общее количество строк нужно для остановки бесконечной пагинации.
+  state.itemsCount = state.data.count || 0;
+};
+
+/**
+ * Добавляет текущую страницу данных в таблицу.
+ */
+const setData = async (): Promise<void> => {
+  // Сначала обновляем сырой ответ API.
+  await getData();
+
+  // Преобразуем позиции API в формат таблицы.
+  const positions =
     state.data.positions?.map(item => getTaskByEquipmentItem(item)) || [];
 
+  // Новая страница добавляется к уже отображенным строкам.
+  state.positions = state.positions.concat(positions);
+
+  // Итоги пересчитываются по последнему ответу API.
   setTotalTime();
-  state.loader = false;
+};
+
+/**
+ * Сбрасывает состояние пагинации таблицы.
+ */
+const clearPagination = (): void => {
+  // Очищаем текущие строки перед новой первой страницей.
+  state.positions = [];
+
+  // Сбрасываем общее количество строк.
+  state.itemsCount = 0;
+
+  // Возвращаем загрузку к первой странице.
+  state.page = 0;
+};
+
+/**
+ * Полностью перезагружает таблицу с первой страницы.
+ */
+const reloadOperation = async (): Promise<void> => {
+  try {
+    // Скелетон заменяет строки таблицы при полной перезагрузке данных.
+    state.isLoading = true;
+
+    // Фильтры всегда начинают загрузку с первой страницы.
+    clearPagination();
+
+    // Загружаем первую страницу текущего набора фильтров.
+    await setData();
+  } finally {
+    // Скелетон снимается и при успехе, и при ошибке запроса.
+    state.isLoading = false;
+  }
+};
+
+/**
+ * Загружает следующую страницу таблицы.
+ */
+const paginationFetch = async (): Promise<void> => {
+  try {
+    // Строка скелетона показывает загрузку следующей страницы.
+    state.isPaginating = true;
+
+    // Перед запросом переходим к следующей странице.
+    state.page += 1;
+
+    // Добавляем следующую страницу к текущему списку.
+    await setData();
+  } catch {
+    // При ошибке возвращаем номер страницы назад.
+    state.page -= 1;
+  } finally {
+    // Строка скелетона скрывается после завершения запроса.
+    state.isPaginating = false;
+  }
+};
+
+/**
+ * Обрабатывает scroll таблицы и запускает дозагрузку следующей страницы.
+ * @param event - Scroll event из таблицы.
+ */
+const callPagination = (event: Event): void => {
+  // Общий helper проверяет достижение нижней границы и блокирует повторы.
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.itemsCount,
+    itemsLength: state.positions.length,
+    state,
+    scrollElement: '.scroll-wrapper__slot'
+  });
 };
 
 /**
@@ -855,7 +966,7 @@ const setPath = (): void => {
 };
 
 watch([() => range.value.start, () => range.value.end], () => {
-  loadOperation();
+  reloadOperation();
   setPath();
 });
 
@@ -878,7 +989,7 @@ watch(
 
 watch(
   [() => stateEquipments.equipmentIds, () => state.searchString],
-  () => loadOperation(),
+  () => reloadOperation(),
   {
     deep: true
   }
@@ -893,7 +1004,7 @@ const init = async (): Promise<void> => {
 
   await Promise.all([
     loadEquipmentForFilter(),
-    loadOperation(),
+    reloadOperation(),
     fetchWorkload(StockOrderType.ass, {
       typeOperationId: tOperationId
     })
@@ -965,7 +1076,7 @@ onMounted(async () => {
 .task-by-operation__accordion {
   width: 100%;
   min-width: 755px;
-  max-width: 755px;
+  max-width: 1020px;
 }
 
 .task-by-operation__row-table,

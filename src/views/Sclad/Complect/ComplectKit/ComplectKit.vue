@@ -415,6 +415,9 @@
                           :attention="ass.cbed?.attention"
                           :description="ass?.cbed?.description"
                           :discontinued="ass.cbed?.discontinued"
+                          :is-ordered-by-stock-order="
+                            ass?.isOrderedByStockOrder
+                          "
                         >
                           {{ ass.cbed?.name }}
                         </TableNameCell>
@@ -635,7 +638,7 @@
             :disabled="!state.selectedAssembly"
             @click="uncomplect"
           >
-            Разкомплектовать
+            Раскомплектовать
           </YButton>
 
           <YButton

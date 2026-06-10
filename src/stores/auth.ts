@@ -37,10 +37,10 @@ export const useAuthStore = defineStore('auth', {
       state =>
       (relativeItem, acessType, childItem?, isChild = false) => {
         return isChild
-          ? state._roleAccesses?.accesses[relativeItem]?.childrens[childItem][
-              acessType
-            ]
-          : state._roleAccesses?.accesses[relativeItem][acessType];
+          ? state._roleAccesses?.accesses?.[relativeItem]?.childrens[
+              childItem
+            ]?.[acessType]
+          : state._roleAccesses?.accesses?.[relativeItem]?.[acessType];
       },
     getSessionHistory: state => state._sessionHistory
   },
@@ -112,21 +112,29 @@ export const useAuthStore = defineStore('auth', {
         return;
       }
 
+      // При частичном обновлении профиля сохраняем текущий токен и прочие
+      // служебные поля, которые не приходят из обычного user payload.
+      const normalizedAuth = {
+        ...this._auth,
+        ...auth,
+        token: auth.token || this._auth?.token || null
+      };
+
       this.setRoleAccesses({
-        ...auth.role,
-        accesses: auth.role.accesses
+        ...normalizedAuth.role,
+        accesses: normalizedAuth.role.accesses
       });
 
-      this._auth = auth;
-      localStorage.setItem('auth', JSON.stringify(auth));
+      this._auth = normalizedAuth;
+      localStorage.setItem('auth', JSON.stringify(normalizedAuth));
       if (saveSession) {
         this._sessionHistory = {
-          id: auth.id,
-          tabel: auth.tabel,
-          login: auth.login,
-          image: auth.image
+          id: normalizedAuth.id,
+          tabel: normalizedAuth.tabel,
+          login: normalizedAuth.login,
+          image: normalizedAuth.image
         };
-        cookies.set(`userSession-${auth.id}`, this._sessionHistory, {
+        cookies.set(`userSession-${normalizedAuth.id}`, this._sessionHistory, {
           maxAge: 86400
         });
       }
