@@ -86,15 +86,17 @@ const productionTaskChildren: RouteRecordRaw[] = [
 
       operationsEndDate: route.query.operationsEndDate,
 
+      cbedStartDate: route.query.cbedStartDate,
+
+      cbedEndDate: route.query.cbedEndDate,
+
       q: route.query.q,
 
       qAutomatic: route.query.qAutomatic,
 
       qOperations: route.query.qOperations,
 
-      isShowCbedAutomatic: route.query.isShowCbedAutomatic,
-
-      isShowCbedOperation: route.query.isShowCbedOperation
+      qCbed: route.query.qCbed
     }),
     meta: { title: 'Производственное задание для оборудованию' }
   },
