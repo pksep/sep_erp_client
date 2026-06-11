@@ -35,7 +35,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Order"
-                width="116"
+                width="100"
                 :data-testid="`${props.dataTestid}-Thead-Order`"
               >
                 Заказ
@@ -44,7 +44,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Article"
-                width="119"
+                width="100"
                 :data-testid="`${props.dataTestid}-Thead-Article`"
               >
                 Артикул изделия
@@ -62,10 +62,17 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-QuanityPies"
-                width="110"
+                width="100"
                 :data-testid="`${props.dataTestid}-Thead-QuanityPies`"
               >
-                Потребность по заказам покупателя
+                <YTooltip
+                  class="shipments-table__tooltip"
+                  hint="Потребность по заказам покупателя"
+                  position="top-right"
+                  :data-testid="`${props.dataTestid}-Thead-QuanityPies-Tooltip`"
+                >
+                  Потребность по заказам покупателя
+                </YTooltip>
               </YTableTh>
 
               <YTableTh
@@ -89,7 +96,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Main"
-                width="179"
+                width="100"
                 :data-testid="`${props.dataTestid}-Thead-Main`"
               >
                 Основание
@@ -98,7 +105,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Buyer"
-                width="179"
+                width="100"
                 :data-testid="`${props.dataTestid}-Thead-Buyer`"
               >
                 Покупатель
@@ -107,7 +114,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-LevelComplectation"
-                width="122"
+                width="100"
                 :data-testid="`${props.dataTestid}-Thead-LevelComplectation`"
               >
                 Уровень комплектации
@@ -116,7 +123,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Status"
-                width="110"
+                width="100"
                 :data-testid="`${props.dataTestid}-Thead-Status`"
               >
                 Статус
@@ -133,14 +140,20 @@
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
                 @unmount-change="handleChangeSortTh"
               >
-                Дата плановой готовности склада
+                <YTooltip
+                  class="shipments-table__tooltip"
+                  hint="Дата плановой готовности склада"
+                  position="top-right"
+                  :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady-Tooltip`"
+                >
+                  Дата плановой готовности склада
+                </YTooltip>
               </TableThSort>
 
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DatePlannedLoad"
-                style="padding-inline: 10px"
-                width="119"
+                width="100"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
               >
                 Дата плановой отгрузки
@@ -149,10 +162,17 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DateFactShipments"
-                width="119"
+                width="100"
                 :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
               >
-                Дата фактической отгрузки
+                <YTooltip
+                  class="shipments-table__tooltip"
+                  hint="Дата фактической отгрузки"
+                  position="top-right"
+                  :data-testid="`${props.dataTestid}-Thead-DateFactShipments-Tooltip`"
+                >
+                  Дата фактической отгрузки
+                </YTooltip>
               </YTableTh>
             </YHeadTableRow>
           </template>
@@ -240,7 +260,7 @@
                 <!-- Номер заказа -->
                 <YTableTd
                   class="table-yui-kit__td left"
-                  width="116"
+                  width="100"
                   :data-testid="`${props.dataTestid}-Tbody-NumberOrder${shipments.id}`"
                 >
                   {{ shipments.number_order }}
@@ -249,7 +269,7 @@
                 <!-- Артикл -->
                 <YTableTd
                   class="table-yui-kit__td left"
-                  width="119"
+                  width="100"
                   :data-testid="`${props.dataTestid}-Tbody-Article${shipments.id}`"
                 >
                   {{
@@ -311,7 +331,7 @@
 
                 <!-- Основное -->
                 <YTableTd
-                  width="179"
+                  width="100"
                   :class="{
                     'table-yui-kit__td left': true,
                     link: !!shipments.base
@@ -387,7 +407,7 @@
                 <!-- Дата плановой отгрузки -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="119"
+                  width="100"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
                 >
                   {{ getLocalDate(shipments.date_shipments) }}
@@ -396,7 +416,7 @@
                 <!-- Дата фактической отгрузки -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="119"
+                  width="100"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
                 >
                   {{
@@ -985,6 +1005,8 @@ div.shipments-content {
   & th {
     line-height: 18px;
     height: 66px;
+    hyphens: auto;
+    overflow-wrap: anywhere;
 
     --th-horizontal-padding: 4px;
   }
@@ -1009,12 +1031,23 @@ div.shipments-content {
   }
 }
 
+.shipments-table .shipments-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+
 .shipments-content__th_warehouse-readiness-date {
-  width: 120px;
+  width: 100px;
 }
 
 .shipments-content__th_warehouse-readiness-date-storage {
-  width: 172px;
+  width: 100px;
 }
 
 .shipments-table__search {
@@ -1053,7 +1086,7 @@ td.calendar__td {
 .shipments-content__cell_time-on-work,
 .shipments-content__cell_total-time {
   position: sticky;
-  width: 120px;
+  width: 100px;
 }
 
 .table-yui-kit__cell_time-on-mo,
@@ -1075,12 +1108,12 @@ td.calendar__td {
 
 .shipments-content__th_complete,
 .shipments-content__cell_time-on-assembly {
-  right: 120px;
+  right: 100px;
 }
 
 .shipments-content__th_required,
 .shipments-content__cell_time-on-work {
-  right: 210px;
+  right: 200px;
 }
 
 td:is(
