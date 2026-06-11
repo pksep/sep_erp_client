@@ -443,6 +443,8 @@ export default {
   },
   entityNames: {
     all: 'Все',
+    [ActionEntityTypes.production_operation_positions]:
+      'Производственная операция',
     [ActionEntityTypes.product]: 'Изделие',
     [ActionEntityTypes.cbed]: 'Сборочная единица',
     [ActionEntityTypes.rack]: 'Стеллаж',

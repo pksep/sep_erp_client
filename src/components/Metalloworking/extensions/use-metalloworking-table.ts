@@ -34,6 +34,7 @@ import { ITableConfigItem } from '@/stores/interfaces/tables';
 import { ITableSettingsItems } from '@/UI/Table/interface';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
+import { isClientError } from '@pksep/reqi';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -171,11 +172,15 @@ const useMetalloworkinTable = (options?: {
     typeEntity: OrderTypeEnum | null;
     isCanWatch: boolean;
     usersOptions: IOptionWithHint[];
+    isLoading: boolean;
+    isPaginating: boolean;
     usersId: string[];
     byParents: IFiltersByParents;
     sortThColumns: ITableSortThItem<TOrderedCalculatedCreatedAndNeedTimeSortField>[];
   }>({
     isScrolling: false,
+    isLoading: false,
+    isPaginating: false,
     items: [],
     page: 0,
     childrenByProductionTaskIds: [],
@@ -369,6 +374,7 @@ const useMetalloworkinTable = (options?: {
       state.isCanWatch = false;
       state.shipmentsIds = [];
       state.stockIds = [];
+      state.isLoading = true;
       await fetchOrderPagination();
       state.isCanWatch = true;
     },
@@ -426,6 +432,7 @@ const useMetalloworkinTable = (options?: {
     async () => {
       if (!state.isCanWatch) return;
       clearPagination();
+      state.isLoading = true;
       await fetchOrderPagination();
     },
     {
@@ -440,62 +447,78 @@ const useMetalloworkinTable = (options?: {
       state.isCanWatch = false;
       state.shipmentsIds = [];
       state.stockIds = [];
+      state.isLoading = true;
       await fetchOrderPagination();
       state.isCanWatch = true;
     }
   );
 
   const fetchOrderPagination = async (): Promise<any | null> => {
-    const func = async (): Promise<any | null> => {
-      let orderIds = [];
+    try {
+      const func = async (): Promise<any | null> => {
+        let orderIds = [];
 
-      if (state.typeEntity === OrderTypeEnum.buyer) {
-        orderIds = state.shipmentsIds;
-      } else if (state.typeEntity === OrderTypeEnum.sclad) {
-        orderIds = state.stockIds;
+        if (state.typeEntity === OrderTypeEnum.buyer) {
+          orderIds = state.shipmentsIds;
+        } else if (state.typeEntity === OrderTypeEnum.sclad) {
+          orderIds = state.stockIds;
+        }
+
+        const userId = state.usersId[0] ? Number(state.usersId[0]) : null;
+
+        let byOrder;
+        if (orderIds.length) {
+          byOrder = {
+            orderId: orderIds,
+            customer: state.typeEntity
+          };
+        }
+
+        const res = await metalWorkingStore.fetchMetaloworkingPagination({
+          page: state.page,
+          isBan: false,
+          childrenByProductionTaskIds: state.childrenByProductionTaskIds,
+          byParents: state.byParents,
+          byOrder,
+          searchString: String(state.searchString),
+
+          responsibleUserId: userId,
+          sort: state.sortThColumns.filter(item => item.sortDesc !== undefined),
+          isDiscontinued: false
+        });
+
+        state.items = getMetalloworkingExtensionTableItems(
+          getMetaloworkings.value
+        );
+
+        return res;
+      };
+
+      if (options?.decorators?.fetch) {
+        const res = await options.decorators.fetch(func)();
+
+        return res;
       }
 
-      const userId = state.usersId[0] ? Number(state.usersId[0]) : null;
-
-      let byOrder;
-      if (orderIds.length) {
-        byOrder = {
-          orderId: orderIds,
-          customer: state.typeEntity
-        };
+      return await func();
+    } catch (error) {
+      if (isClientError(error)) {
+        showMessage('', error.message, 'e');
+        return;
       }
 
-      const res = await metalWorkingStore.fetchMetaloworkingPagination({
-        page: state.page,
-        isBan: false,
-        childrenByProductionTaskIds: state.childrenByProductionTaskIds,
-        byParents: state.byParents,
-        byOrder,
-        searchString: String(state.searchString),
-
-        responsibleUserId: userId,
-        sort: state.sortThColumns.filter(item => item.sortDesc !== undefined)
-      });
-
-      state.items = getMetalloworkingExtensionTableItems(
-        getMetaloworkings.value
-      );
-
-      return res;
-    };
-
-    if (options?.decorators?.fetch) {
-      const res = await options.decorators.fetch(func)();
-
-      return res;
+      throw error;
+    } finally {
+      state.isLoading = false;
+      state.isPaginating = false;
     }
-
-    return await func();
   };
 
   const paginationFetch = async (): Promise<void> => {
     if (getMetaloworkings.value.length) {
       state.page += 1;
+      state.isPaginating = true;
+
       await fetchOrderPagination();
     }
   };

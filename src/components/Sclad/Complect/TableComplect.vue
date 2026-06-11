@@ -72,6 +72,7 @@
           class="table-complect__th table-complect__th_ordered-pt"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-OrderedPT`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSort(ProductionPlanSortField.orderedByProduction)
           "
@@ -95,6 +96,7 @@
           class="table-complect__th table-complect__th_required-time"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSort(ProductionPlanSortField.calculatedCreateTime)
           "
@@ -110,6 +112,7 @@
           class="table-complect__th table-complect__th_estimate-date"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSort(ProductionPlanSortField.calculateNeedsTime)
           "
@@ -140,6 +143,7 @@
           class="table-complect__th table-complect__th_start-time-delay"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-StartTimeDelay`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSort(ProductionPlanSortField.startTimeDelay)
           "

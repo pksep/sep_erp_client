@@ -35,6 +35,7 @@ import { getLocalDate } from '@/utils/date/date-to-locale';
 import useSignal from '@/extensions/use-signal';
 import useMetalloworking from '@/api/metalloworking';
 import type { LocationQueryValue } from 'vue-router';
+import { isClientError } from '@pksep/reqi';
 
 const useMetalloworkinScladTable = (options?: {
   decorators?: IExtensionDecorators & {
@@ -502,55 +503,68 @@ const useMetalloworkinScladTable = (options?: {
   };
 
   const unmountArchive = async (metalloworkingIds: number[]): Promise<void> => {
-    const func = async (): Promise<void> => {
-      const promises = [];
+    try {
+      const func = async (): Promise<void> => {
+        const promises = [];
 
-      for (const id of metalloworkingIds) {
-        const func = async (): Promise<number> => {
-          const res = await deleteMetalloworking(id);
+        for (const id of metalloworkingIds) {
+          const func = async (): Promise<number> => {
+            const res = await deleteMetalloworking(id);
 
-          return res.id;
-        };
+            state.items = state.items.filter(item => item.id !== id);
 
-        promises.push(func());
-      }
+            return res.id;
+          };
 
-      const res = await Promise.allSettled(promises);
-
-      for (const response of res) {
-        if (response.status === 'fulfilled') {
-          state.items = state.items.filter(item => item.id !== response.value);
+          promises.push(func());
         }
-      }
 
-      if (res.every(item => item.status === 'fulfilled')) {
-        const label = numword(res.length, ['Заказ', 'Заказы', 'Заказы']);
-        const action = numword(res.length, [
-          'перемещен',
-          'перемещены',
-          'перемещены'
-        ]);
-        showMessage(
-          '',
-          `${label} склада на металлообработку ${action} в архив`,
-          's'
-        );
-      }
+        const res = await Promise.allSettled(promises);
 
-      if (res.some(item => item.status === 'rejected')) {
-        if (res.some(item => item.status === 'fulfilled')) {
-          showMessage('', 'Не все выбранные заказы перемещены в архив', 'w');
-        } else {
-          showMessage('', 'Не удалось переместить заказы в архив', 'e');
+        for (const response of res) {
+          if (response.status === 'fulfilled') {
+            state.items = state.items.filter(
+              item => item.id !== response.value
+            );
+          }
         }
-      }
-    };
 
-    if (options?.decorators?.archive) {
-      await options.decorators.archive(func)();
+        if (res.every(item => item.status === 'fulfilled')) {
+          const label = numword(res.length, ['Заказ', 'Заказы', 'Заказы']);
+          const action = numword(res.length, [
+            'перемещен',
+            'перемещены',
+            'перемещены'
+          ]);
+          showMessage(
+            '',
+            `${label} склада на металлообработку ${action} в архив`,
+            's'
+          );
+        }
+
+        if (res.some(item => item.status === 'rejected')) {
+          if (res.some(item => item.status === 'fulfilled')) {
+            showMessage('', 'Не все выбранные заказы перемещены в архив', 'w');
+          } else {
+            showMessage('', 'Не удалось переместить заказы в архив', 'e');
+          }
+        }
+      };
+
+      if (options?.decorators?.archive) {
+        return await options.decorators.archive(func)();
+      }
+
+      return await func();
+    } catch (error) {
+      if (isClientError(error)) {
+        showMessage('', error.message, 'e');
+        return;
+      }
+
+      throw error;
     }
-
-    await func();
   };
 
   const handlePrint = (id: string): void => {

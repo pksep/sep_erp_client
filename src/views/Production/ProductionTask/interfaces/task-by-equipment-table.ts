@@ -9,14 +9,13 @@ import {
 export interface ITaskByEquipmentTableOptions {
   filters: {
     endDate?: string | null;
-    isShowCbed?: string | null;
+    isShowCbed: boolean;
     q?: string;
     queryEndDateKey: string;
-    queryIsShowCbedKey: string;
     querySearchKey: string;
     queryStartDateKey: string;
     startDate?: string | null;
-    workStartCalcTypeFilter: WorkStartCalcTypeFilter[];
+    workStartCalcTypeFilter?: WorkStartCalcTypeFilter[];
   };
 }
 

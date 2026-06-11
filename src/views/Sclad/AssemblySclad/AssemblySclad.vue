@@ -435,6 +435,7 @@
                     }
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-Orderedbypz`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(
                       ProductionPlanSortField.orderedByProduction
@@ -479,6 +480,7 @@
                     }
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-calculateNeedsTime`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(
                       ProductionPlanSortField.calculateNeedsTime
@@ -506,6 +508,7 @@
                     }
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-Warehousereadydate`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(
                       ProductionPlanSortField.warehouseReadinessDate
@@ -536,6 +539,7 @@
                     }
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-Warehousereadydate`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(
                       ProductionPlanSortField.calculatedCreateTime
@@ -583,6 +587,7 @@
                     }
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-startTimeDelay`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(ProductionPlanSortField.startTimeDelay)
                   "
@@ -608,6 +613,7 @@
                     }
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-productionDelay`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(ProductionPlanSortField.productionDelay)
                   "
@@ -2450,7 +2456,7 @@ td.assembly__td-type {
 }
 
 .assembly-table {
-  height: calc(100vh - 403px);
+  height: calc(100vh - 343px);
 }
 
 .assembly__circular-progress {

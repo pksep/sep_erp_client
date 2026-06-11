@@ -667,6 +667,7 @@ const renderOperationSortHeader = (
         timeClassByKey[data.key],
         { 'selected-th': data.selected }
       ],
+      disabled: props.isLoading || props.isPaginating,
       modelValue: state.sortThColumns[sortType].sortDesc,
       colspan: headerData.colspan,
       'data-testid': dataTestId,
