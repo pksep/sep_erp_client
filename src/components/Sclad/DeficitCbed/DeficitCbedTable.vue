@@ -66,6 +66,7 @@
           class="deficit-cbed-table__th deficit-cbed-table__th_date-ready"
           data-tour-id="DeficitCbedTable-DateReady"
           :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
           Дата плановой готовности склада

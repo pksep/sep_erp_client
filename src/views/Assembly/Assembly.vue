@@ -253,6 +253,7 @@
                     }
                   ]"
                   :data-testid="`Assembly-TableHead-Ordered`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(
                       ProductionPlanSortField.orderedByProduction
@@ -297,6 +298,7 @@
                     }
                   ]"
                   :data-testid="`Assembly-TableHead-Calculateneedstime`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(
                       ProductionPlanSortField.calculatedCreateTime
@@ -327,6 +329,7 @@
                     }
                   ]"
                   :data-testid="`Assembly-TableHead-Calculatedcreatetime`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(
                       ProductionPlanSortField.calculateNeedsTime
@@ -354,6 +357,7 @@
                     }
                   ]"
                   :data-testid="`Assembly-TableHead-startTimeDelay`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(ProductionPlanSortField.startTimeDelay)
                   "
@@ -379,6 +383,7 @@
                     }
                   ]"
                   :data-testid="`Assembly-TableHead-productionDelay`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(ProductionPlanSortField.productionDelay)
                   "
