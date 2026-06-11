@@ -241,7 +241,12 @@ import {
   type VNodeChild,
   watch
 } from 'vue';
-import { CircularProgress, TableTd, TableTh } from '@pksep/yui';
+import {
+  CircularProgress,
+  TableTd,
+  TableTh,
+  Tooltip as YTooltip
+} from '@pksep/yui';
 import {
   ITableHeaderRenderData,
   ITableSortItem,
@@ -473,18 +478,54 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
 };
 
 /**
+ * Рендерит текст заголовка с подсказкой полного названия колонки.
+ * @param label - Полное название колонки.
+ * @param dataTestId - Идентификатор заголовка для тестов.
+ * @param withTooltip - Нужно ли оборачивать текст в tooltip.
+ * @returns VNode текста заголовка с tooltip.
+ */
+const renderMetalloworkingHeaderLabel = (
+  label: string,
+  dataTestId: string,
+  withTooltip = true
+): VNodeChild => {
+  if (!withTooltip) {
+    // Без tooltip возвращаем обычный текст заголовка.
+    return label;
+  }
+
+  return h(
+    YTooltip,
+    {
+      class: 'metalloworking-table__tooltip',
+      hint: label,
+      position: 'top-right',
+      'data-testid': `${dataTestId}-Tooltip`
+    },
+    {
+      default: () => {
+        // Tooltip сохраняет полный текст при переносе сжатого заголовка.
+        return label;
+      }
+    }
+  );
+};
+
+/**
  * Рендерит th заголовка для конкретной колонки.
  * @param data - Данные состояния заголовка.
  * @param label - Текст заголовка.
  * @param dataTestId - Идентификатор для тестов.
  * @param dataTourId - Идентификатор для тура.
+ * @param withTooltip - Нужно ли показывать tooltip для текста заголовка.
  * @returns VNode th заголовка.
  */
 const renderMetalloworkingHeader = (
   data: ITableHeaderRenderData<tablesEnumConfig>,
   label: string,
   dataTestId: string,
-  dataTourId: string
+  dataTourId: string,
+  withTooltip = true
 ): VNodeChild =>
   h(
     TableTh,
@@ -500,7 +541,8 @@ const renderMetalloworkingHeader = (
       'data-tour-id': dataTourId
     },
     {
-      default: () => label
+      default: () =>
+        renderMetalloworkingHeaderLabel(label, dataTestId, withTooltip)
     }
   );
 
@@ -511,6 +553,7 @@ const renderMetalloworkingHeader = (
  * @param dataTestId - Идентификатор для тестов.
  * @param dataTourId - Идентификатор для тура.
  * @param sortType - Поле сортировки.
+ * @param withTooltip - Нужно ли показывать tooltip для текста заголовка.
  * @returns VNode th заголовка с сортировкой.
  */
 const renderMetalloworkingSortHeader = (
@@ -518,7 +561,8 @@ const renderMetalloworkingSortHeader = (
   label: string,
   dataTestId: string,
   dataTourId: string,
-  sortType: TOrderedCalculatedCreatedAndNeedTimeSortField
+  sortType: TOrderedCalculatedCreatedAndNeedTimeSortField,
+  withTooltip = true
 ): VNodeChild =>
   h(
     TableThSort,
@@ -541,7 +585,8 @@ const renderMetalloworkingSortHeader = (
       onUnmountChange: () => handleChangeThSort(sortType)
     },
     {
-      default: () => label
+      default: () =>
+        renderMetalloworkingHeaderLabel(label, dataTestId, withTooltip)
     }
   );
 
@@ -771,7 +816,8 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               data,
               '№',
               `${props.dataTestid}-HeadRow-Number`,
-              'MetalloworkingTable-HeadRow-Number'
+              'MetalloworkingTable-HeadRow-Number',
+              false
             ),
           dataTestId: `${props.dataTestid}-HeadRow-Number`,
           dataTourId: 'MetalloworkingTable-HeadRow-Number',
@@ -792,7 +838,8 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               data,
               'Изображение',
               `${props.dataTestid}-HeadRow-Image`,
-              'MetalloworkingTable-HeadRow-Image'
+              'MetalloworkingTable-HeadRow-Image',
+              false
             ),
           dataTestId: `${props.dataTestid}-HeadRow-Image`,
           dataTourId: 'MetalloworkingTable-HeadRow-Image',
@@ -808,7 +855,8 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               data,
               'Обозначение',
               `${props.dataTestid}-HeadRow-Designation`,
-              'MetalloworkingTable-HeadRow-Designation'
+              'MetalloworkingTable-HeadRow-Designation',
+              false
             ),
           dataTestId: `${props.dataTestid}-HeadRow-Designation`,
           dataTourId: 'MetalloworkingTable-HeadRow-Designation',
@@ -829,7 +877,8 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               data,
               'Наименование',
               `${props.dataTestid}-HeadRow-Name`,
-              'MetalloworkingTable-HeadRow-Name'
+              'MetalloworkingTable-HeadRow-Name',
+              false
             ),
           dataTestId: `${props.dataTestid}-HeadRow-Name`,
           dataTourId: 'MetalloworkingTable-HeadRow-Name',
@@ -880,7 +929,8 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               'Заказано по ПЗ',
               `${props.dataTestid}-HeadRow-OrderedByProduction`,
               'MetalloworkingTable-HeadRow-OrderedByProduction',
-              ProductionPlanSortField.orderedByProduction
+              ProductionPlanSortField.orderedByProduction,
+              false
             ),
           dataTestId: `${props.dataTestid}-HeadRow-OrderedByProduction`,
           dataTourId: 'MetalloworkingTable-HeadRow-OrderedByProduction',
@@ -901,7 +951,8 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               data,
               'Заказано на производстве',
               `${props.dataTestid}-HeadRow-Ordered`,
-              'MetalloworkingTable-HeadRow-Ordered'
+              'MetalloworkingTable-HeadRow-Ordered',
+              false
             ),
           dataTestId: `${props.dataTestid}-HeadRow-Ordered`,
           dataTourId: 'MetalloworkingTable-HeadRow-Ordered',
@@ -945,7 +996,8 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               data,
               'Параметры заготовки',
               `${props.dataTestid}-HeadRow-Workpieces`,
-              'MetalloworkingTable-HeadRow-Workpieces'
+              'MetalloworkingTable-HeadRow-Workpieces',
+              false
             ),
           dataTestId: `${props.dataTestid}-HeadRow-Workpieces`,
           dataTourId: 'MetalloworkingTable-HeadRow-Workpieces',
@@ -961,7 +1013,8 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               data,
               'Материал',
               `${props.dataTestid}-HeadRow-Material`,
-              'MetalloworkingTable-HeadRow-Material'
+              'MetalloworkingTable-HeadRow-Material',
+              false
             ),
           dataTestId: `${props.dataTestid}-HeadRow-Material`,
           dataTourId: 'MetalloworkingTable-HeadRow-Material',
@@ -982,7 +1035,8 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               data,
               'Операции',
               `${props.dataTestid}-HeadRow-Operation`,
-              'MetalloworkingTable-HeadRow-Operation'
+              'MetalloworkingTable-HeadRow-Operation',
+              false
             ),
           dataTestId: `${props.dataTestid}-HeadRow-Operation`,
           dataTourId: 'MetalloworkingTable-HeadRow-Operation',
@@ -998,7 +1052,8 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               data,
               'Готовность в %',
               `${props.dataTestid}-HeadRow-Readness`,
-              'MetalloworkingTable-HeadRow-Readiness'
+              'MetalloworkingTable-HeadRow-Readiness',
+              false
             ),
           dataTestId: `${props.dataTestid}-HeadRow-Readness`,
           dataTourId: 'MetalloworkingTable-HeadRow-Readiness',
@@ -1014,7 +1069,8 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               data,
               'Время на изготовление, ч/мин',
               `${props.dataTestid}-HeadRow-Time`,
-              'MetalloworkingTable-HeadRow-Time'
+              'MetalloworkingTable-HeadRow-Time',
+              false
             ),
           dataTestId: `${props.dataTestid}-HeadRow-Time`,
           dataTourId: 'MetalloworkingTable-HeadRow-Time',
@@ -1035,7 +1091,8 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               data,
               'Отходы (стружка), кг',
               `${props.dataTestid}-HeadRow-Waste`,
-              'MetalloworkingTable-HeadRow-Waste'
+              'MetalloworkingTable-HeadRow-Waste',
+              false
             ),
           dataTestId: `${props.dataTestid}-HeadRow-Waste`,
           dataTourId: 'MetalloworkingTable-HeadRow-Waste',
@@ -1421,6 +1478,8 @@ th.metalloworking-table__th {
   --th-horizontal-padding: 3px;
   height: 66px;
   line-height: 100%;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .metalloworking-table__th_checkbox {
   width: 50px;
@@ -1434,7 +1493,10 @@ th.metalloworking-table__th {
   width: 45px;
 }
 
-.metalloworking-table__th_image,
+.metalloworking-table__th_image {
+  width: 140px;
+}
+
 .metalloworking-table__th_designation {
   width: 140px;
 }
@@ -1451,7 +1513,7 @@ th.metalloworking-table__th {
 
 .metalloworking-table__th_calculate-needs-time,
 .metalloworking-table__th_production-delay {
-  width: 140px;
+  width: 100px;
 }
 
 .metalloworking-table__th_workpieces {
@@ -1462,16 +1524,15 @@ th.metalloworking-table__th {
 .metalloworking-table__th_waste,
 .metalloworking-table__th_calculated-create-time,
 .metalloworking-table__th_orderd {
-  width: 120px;
+  width: 100px;
 }
 
 th.metalloworking-table__th_time {
-  --th-horizontal-padding: 20px;
-  width: 130px;
+  width: 100px;
 }
 
 .metalloworking-table__th_readness {
-  width: 125px;
+  width: 100px;
 }
 
 th.metalloworking-table__th_selected {
@@ -1484,7 +1545,14 @@ th.metalloworking-table__th_selected {
 }
 
 .metalloworking-table .metalloworking-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
   width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .metalloworking-table__search {
