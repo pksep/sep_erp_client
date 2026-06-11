@@ -111,7 +111,7 @@
                   class="movement-object-table__row"
                 >
                   <YTableTd
-                    v-for="i in 8"
+                    v-for="i in 9"
                     :key="i"
                     class="movement-object-table__td"
                   >
@@ -289,7 +289,7 @@
                 class="movement-object-table__row"
               >
                 <YTableTd
-                  v-for="i in 8"
+                  v-for="i in 9"
                   :key="i"
                   class="movement-object-table__td"
                 >
@@ -726,6 +726,19 @@ onUnmounted(() => {
 th.movement-object-table__th {
   line-height: 100%;
   --th-horizontal-padding: 5px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.movement-object__table .movement-object-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .movement-object__table {
@@ -744,7 +757,7 @@ th.movement-object-table__th {
   }
 
   & th.movement-object-table__th_date {
-    width: 300px;
+    width: 100px;
   }
 
   & th.movement-object-table__th_name {
@@ -752,7 +765,7 @@ th.movement-object-table__th {
   }
 
   & th.movement-object-table__th_responseble {
-    width: 180px;
+    width: 100px;
   }
 
   & th.movement-object-table__th_type {
@@ -761,15 +774,15 @@ th.movement-object-table__th {
 
   & th.movement-object-table__th_start-remaining,
   & th.movement-object-table__th_end-remaining {
-    width: 125px;
+    width: 100px;
   }
 
   & th.movement-object-table__th_income {
-    width: 150px;
+    width: 100px;
   }
 
   & th.movement-object-table__th_base {
-    width: 220px;
+    width: 100px;
   }
 }
 
