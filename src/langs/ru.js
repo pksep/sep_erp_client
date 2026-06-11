@@ -699,7 +699,7 @@ export default {
         sum: 'Сумма,руб'
       },
       search: {
-        placeholder: 'Поиск по обозначение и наименованию'
+        placeholder: 'Поиск по обозначению и наименованию'
       },
       tooltips: {
         popover: 'Примечание',
