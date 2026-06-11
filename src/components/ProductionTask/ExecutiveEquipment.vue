@@ -385,7 +385,8 @@ import {
   SizesEnum,
   Table,
   TableTd,
-  TableTh
+  TableTh,
+  Tooltip as YTooltip
 } from '@pksep/yui';
 import {
   ITableHeaderRenderData,
@@ -581,16 +582,52 @@ type ExecutiveEquipmentRenderData = {
 };
 
 /**
+ * Рендерит текст заголовка с подсказкой полного названия колонки.
+ * @param label - Полное название колонки.
+ * @param dataTourId - Идентификатор тура заголовка.
+ * @param withTooltip - Нужно ли оборачивать текст в tooltip.
+ * @returns VNode текста заголовка или обычный текст.
+ */
+const renderEquipmentHeaderLabel = (
+  label: string,
+  dataTourId: string,
+  withTooltip = true
+): VNodeChild => {
+  if (!withTooltip) {
+    // Без tooltip возвращаем обычный текст заголовка.
+    return label;
+  }
+
+  return h(
+    YTooltip,
+    {
+      class: 'executive-table__tooltip',
+      hint: label,
+      position: 'top-right',
+      'data-testid': `${dataTourId}-Tooltip`
+    },
+    {
+      default: () => {
+        // Tooltip сохраняет полный текст при переносе сжатого заголовка.
+        return label;
+      }
+    }
+  );
+};
+
+/**
  * Рендерит th заголовка для конкретной колонки.
  * @param data - Данные состояния заголовка.
  * @param label - Текст заголовка.
  * @param dataTourId - Идентификатор тура для заголовка.
+ * @param withTooltip - Нужно ли показывать tooltip для текста заголовка.
  * @returns VNode th заголовка.
  */
 const renderEquipmentHeader = (
   data: ITableHeaderRenderData<tablesEnumConfig>,
   label: string,
-  dataTourId: string
+  dataTourId: string,
+  withTooltip = true
 ): VNodeChild => {
   const isMarkHeader = markColumns.includes(data.key);
 
@@ -608,7 +645,7 @@ const renderEquipmentHeader = (
       rowspan: isMarkHeader ? undefined : 2
     },
     {
-      default: () => label
+      default: () => renderEquipmentHeaderLabel(label, dataTourId, withTooltip)
     }
   );
 };
@@ -1199,7 +1236,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderEquipmentHeader(data, '№', 'ExecutiveTable-Th-Number'),
+            renderEquipmentHeader(data, '№', 'ExecutiveTable-Th-Number', false),
           width: 68,
           dataTestId: 'ExecutiveTable-Th-Number',
           render: (data: ExecutiveEquipmentRenderData) =>
@@ -1215,7 +1252,12 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderEquipmentHeader(data, '№ ПЗ', 'ExecutiveTable-Th-NumberPT'),
+            renderEquipmentHeader(
+              data,
+              '№ ПЗ',
+              'ExecutiveTable-Th-NumberPT',
+              false
+            ),
           width: 90,
           dataTestId: 'ExecutiveTable-Th-NumberPT',
           render: (data: ExecutiveEquipmentRenderData) =>
@@ -1234,9 +1276,10 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Оборудование',
-              'ExecutiveTable-Th-Equipment'
+              'ExecutiveTable-Th-Equipment',
+              false
             ),
-          width: 140,
+          width: 100,
           dataTestId: 'ExecutiveTable-Th-Equipment',
           render: renderEquipmentCell
         });
@@ -1249,9 +1292,10 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Дата выполнения',
-              'ExecutiveTable-Th-DateExecute'
+              'ExecutiveTable-Th-DateExecute',
+              false
             ),
-          width: 110,
+          width: 100,
           dataTestId: 'ExecutiveTable-Th-DateExecute',
           render: (data: ExecutiveEquipmentRenderData) =>
             renderSimpleCell(
@@ -1269,9 +1313,10 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Описание',
-              'ExecutiveTable-Th-Description'
+              'ExecutiveTable-Th-Description',
+              false
             ),
-          width: 150,
+          width: 100,
           dataTestId: 'ExecutiveTable-Th-Description',
           render: (data: ExecutiveEquipmentRenderData) =>
             renderSimpleCell(
@@ -1289,7 +1334,8 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Создать отметку',
-              'ExecutiveTable-Th-Mark'
+              'ExecutiveTable-Th-Mark',
+              false
             ),
           width: 80,
           colClass: 'no-print',
@@ -1302,7 +1348,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderEquipmentHeader(data, 'Тип', 'ExecutiveTable-Th-Type'),
+            renderEquipmentHeader(data, 'Тип', 'ExecutiveTable-Th-Type', false),
           width: 60,
           dataTestId: 'ExecutiveTable-Th-Type',
           render: renderEntityTypeCell
@@ -1316,7 +1362,8 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Изображение',
-              'ExecutiveTable-Th-Image'
+              'ExecutiveTable-Th-Image',
+              false
             ),
           width: 140,
           colClass: 'executive-equipment__col_image',
@@ -1332,7 +1379,8 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Обозначение',
-              'ExecutiveTable-Th-Designation'
+              'ExecutiveTable-Th-Designation',
+              false
             ),
           width: 140,
           dataTestId: 'ExecutiveTable-Th-Designation',
@@ -1352,7 +1400,8 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Наименование',
-              'ExecutiveTable-Th-Name'
+              'ExecutiveTable-Th-Name',
+              false
             ),
           width: 200,
           dataTestId: 'ExecutiveTable-Th-Name',
@@ -1367,9 +1416,10 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Заготовка',
-              'ExecutiveTable-Th-Material'
+              'ExecutiveTable-Th-Material',
+              false
             ),
-          width: 150,
+          width: 100,
           dataTestId: 'ExecutiveTable-Th-Material',
           render: (data: ExecutiveEquipmentRenderData) =>
             h(
@@ -1394,7 +1444,8 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Параметры заготовки',
-              'ExecutiveTable-Th-WorkpieceParameters'
+              'ExecutiveTable-Th-WorkpieceParameters',
+              false
             ),
           width: 270,
           dataTestId: 'ExecutiveTable-Th-WorkpieceParameters',
@@ -1409,7 +1460,8 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Начало работ по операции',
-              'ExecutiveTable-Th-StartTime'
+              'ExecutiveTable-Th-StartTime',
+              false
             ),
           width: 100,
           dataTestId: 'ExecutiveTable-Th-StartTime',
@@ -1426,7 +1478,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               'Дата Требуемой готовности на операцию',
               'ExecutiveTable-Th-RequiredTime'
             ),
-          width: 110,
+          width: 100,
           dataTestId: 'ExecutiveTable-Th-RequiredTime',
           render: renderRequiredTimeCell
         });
@@ -1441,7 +1493,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               'Дата планируемой готовности на операцию',
               'ExecutiveTable-Th-CalculatedDate'
             ),
-          width: 120,
+          width: 100,
           dataTestId: 'ExecutiveTable-Th-CalculatedDate',
           render: renderCalculatedTimeCell
         });
@@ -1454,7 +1506,8 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Дельта по времени',
-              'ExecutiveTable-Th-DeltaTime'
+              'ExecutiveTable-Th-DeltaTime',
+              false
             ),
           width: 100,
           dataTestId: 'ExecutiveTable-Th-DeltaTime',
@@ -1476,7 +1529,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               'Расчетное время выполнения ч/мин',
               'ExecutiveTable-Th-CalculateAssembleTime'
             ),
-          width: 150,
+          width: 100,
           dataTestId: 'ExecutiveTable-Th-CalculateAssembleTime',
           render: (data: ExecutiveEquipmentRenderData) =>
             renderSimpleCell(
@@ -1494,9 +1547,10 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Кол-во заказанное по ПЗ',
-              'ExecutiveTable-Th-CountByProductionTask'
+              'ExecutiveTable-Th-CountByProductionTask',
+              false
             ),
-          width: 120,
+          width: 100,
           dataTestId: 'ExecutiveTable-Th-CountByProductionTask',
           render: (data: ExecutiveEquipmentRenderData) =>
             renderSimpleCell(
@@ -1514,7 +1568,8 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Осталось сделать',
-              'ExecutiveTable-Th-Remaining'
+              'ExecutiveTable-Th-Remaining',
+              false
             ),
           width: 100,
           dataTestId: 'ExecutiveTable-Th-Remaining',
@@ -1534,9 +1589,10 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Время на изготовление ч/мин',
-              'ExecutiveTable-Th-TimeToPrepare'
+              'ExecutiveTable-Th-TimeToPrepare',
+              false
             ),
-          width: 140,
+          width: 100,
           dataTestId: 'ExecutiveTable-Th-TimeToPrepare',
           render: (data: ExecutiveEquipmentRenderData) =>
             renderSimpleCell(
@@ -1554,7 +1610,8 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Операции',
-              'ExecutiveTable-Th-Operation'
+              'ExecutiveTable-Th-Operation',
+              false
             ),
           width: 100,
           dataTestId: 'ExecutiveTable-Th-Operation',
@@ -1569,7 +1626,8 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Предыдущая операция',
-              'ExecutiveTable-Th-PrevOperation'
+              'ExecutiveTable-Th-PrevOperation',
+              false
             ),
           width: 150,
           dataTestId: 'ExecutiveTable-Th-PrevOperation',
@@ -1585,7 +1643,8 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Текущая операция',
-              'ExecutiveTable-Th-CurrentOperation'
+              'ExecutiveTable-Th-CurrentOperation',
+              false
             ),
           width: 130,
           dataTestId: 'ExecutiveTable-Th-CurrentOperation',
@@ -1601,7 +1660,8 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Следующая операция',
-              'ExecutiveTable-Th-NextOperation'
+              'ExecutiveTable-Th-NextOperation',
+              false
             ),
           width: 130,
           dataTestId: 'ExecutiveTable-Th-NextOperation',
@@ -1617,9 +1677,10 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Дата исполнения',
-              'ExecutiveTable-Th-DateExecuteMark'
+              'ExecutiveTable-Th-DateExecuteMark',
+              false
             ),
-          width: 110,
+          width: 100,
           dataTestId: 'ExecutiveTable-Th-DateExecuteMark',
           render: renderMarksCell
         });
@@ -1632,9 +1693,10 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Время ч/мин',
-              'ExecutiveTable-Th-TimeExecuteMark'
+              'ExecutiveTable-Th-TimeExecuteMark',
+              false
             ),
-          width: 130,
+          width: 100,
           dataTestId: 'ExecutiveTable-Th-TimeExecuteMark',
           render: renderMarksCell
         });
@@ -1647,7 +1709,8 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Кол-во, собрано',
-              'ExecutiveTable-Th-CountComplitedMark'
+              'ExecutiveTable-Th-CountComplitedMark',
+              false
             ),
           width: 100,
           dataTestId: 'ExecutiveTable-Th-CountComplitedMark',
@@ -2164,6 +2227,19 @@ th.executive-table__th {
   height: 30px;
   line-height: 100%;
   --th-horizontal-padding: 5px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.executive-table .executive-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .executive-table .executive-table__head-row:nth-child(2) .executive-table__th {
@@ -2195,10 +2271,13 @@ th.executive-table__th {
 }
 
 .executive-table__th_image,
-.executive-table__th_designation,
-.executive-table__th_time-to-prepare {
+.executive-table__th_designation {
   width: 140px;
   min-width: 140px;
+}
+
+.executive-table__th_time-to-prepare {
+  width: 100px;
 }
 
 .executive-table__th_name {
@@ -2215,7 +2294,7 @@ th.executive-table__th {
 
 .executive-table__th_count-by-production-task,
 .executive-table__th_calculated-date {
-  width: 120px;
+  width: 100px;
 }
 
 .executive-table__th_prev-operation {
@@ -2223,18 +2302,21 @@ th.executive-table__th {
 }
 
 .executive-table__th_current-operation,
-.executive-table__th_next-operation,
-.executive-table__th_time-execution {
+.executive-table__th_next-operation {
   width: 130px;
 }
 
+.executive-table__th_time-execution {
+  width: 100px;
+}
+
 .executive-table__th_mark-of-completion {
-  width: 340px;
+  width: 300px;
 }
 
 .executive-table__th_date-execution,
 .executive-table__th_required-time {
-  width: 110px;
+  width: 100px;
 }
 
 .executive-table__row_mark .executive-table__td:first-child {
@@ -2316,19 +2398,19 @@ button.executive-table__button {
 }
 
 .executive-table__date-execution-mark {
-  width: 110px;
+  width: 100px;
 }
 
 .executive-table__date-execution-mark:last-child {
-  width: 109px;
+  width: 99px;
 }
 
 .executive-table__time-mark {
-  width: 130px;
+  width: 100px;
 }
 
 .executive-table__time-mark:last-child {
-  width: 129px;
+  width: 99px;
 }
 
 .executive-table__complited-mark {
