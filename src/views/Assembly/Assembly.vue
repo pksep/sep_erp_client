@@ -259,7 +259,15 @@
                     )
                   "
                 >
-                  {{ $tt(`assembleTable.ordered`) }}
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                    :hint="$tt(`assembleTable.ordered`)"
+                  >
+                    {{ $tt(`assembleTable.ordered`) }}
+                  </YTooltip>
                 </TableThSort>
 
                 <YTableTh
@@ -303,7 +311,15 @@
                     )
                   "
                 >
-                  {{ $tt(`assembleTable.calculateNeedsTime`) }}
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                    :hint="$tt(`assembleTable.calculateNeedsTime`)"
+                  >
+                    {{ $tt(`assembleTable.calculateNeedsTime`) }}
+                  </YTooltip>
                 </TableThSort>
 
                 <TableThSort
@@ -333,7 +349,15 @@
                     )
                   "
                 >
-                  {{ $tt(`assembleTable.calculatedCreateTime`) }}
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                    :hint="$tt(`assembleTable.calculatedCreateTime`)"
+                  >
+                    {{ $tt(`assembleTable.calculatedCreateTime`) }}
+                  </YTooltip>
                 </TableThSort>
 
                 <TableThSort
@@ -358,7 +382,15 @@
                     handleChangeSortTh(ProductionPlanSortField.startTimeDelay)
                   "
                 >
-                  Просрочка начала работ, ч
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    hint="Просрочка начала работ, ч"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                  >
+                    Просрочка начала работ, ч
+                  </YTooltip>
                 </TableThSort>
 
                 <TableThSort
@@ -383,7 +415,15 @@
                     handleChangeSortTh(ProductionPlanSortField.productionDelay)
                   "
                 >
-                  Просрочка изготовления, ч
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    hint="Просрочка изготовления, ч"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                  >
+                    Просрочка изготовления, ч
+                  </YTooltip>
                 </TableThSort>
 
                 <YTableTh
@@ -437,7 +477,15 @@
                   ]"
                   :data-testid="`Assembly-TableHead-complectataionReadiness`"
                 >
-                  Готовность к комплектации
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    hint="Готовность к комплектации"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                  >
+                    Готовность к комплектации
+                  </YTooltip>
                 </YTableTh>
 
                 <YTableTh
@@ -475,6 +523,7 @@
                   :data-testid="`Assembly-TableHead-Completiontobuild`"
                 >
                   <YTooltip
+                    class="assembly__table-tooltip"
                     position="top-right"
                     size="small"
                     type="black"
@@ -2404,7 +2453,7 @@ th.assembly__table-name {
 
 th.assembly__table-prevStartTime,
 th.assembly__table-calculateNeedsTime {
-  width: 120px;
+  width: 100px;
 }
 
 th.assembly__table-startTime {
@@ -2416,7 +2465,7 @@ th.assembly__table-calculatedCreateTime,
 th.assembly__table-complectataionReadiness,
 th.assembly__table-startTimeDelay,
 th.assembly__table-productionDelay {
-  width: 130px;
+  width: 100px;
 }
 
 th.assembly__table-operations {
@@ -2424,19 +2473,19 @@ th.assembly__table-operations {
 }
 
 th.assembly__table-completionPercent {
-  width: 125px;
+  width: 100px;
 }
 
 th.assembly__table-readinessToComplectation {
-  width: 135px;
+  width: 100px;
 }
 
 th.assembly__table-warehouseReadyDate {
-  width: 130px;
+  width: 100px;
 }
 
 th.assembly__table-completionToBuild {
-  width: 110px;
+  width: 100px;
 }
 
 th.assembly__table-timeComplete {
@@ -2447,10 +2496,23 @@ th.assembly__table-th {
   --th-vertical-padding: 7.5px;
   --th-horizontal-padding: 7px;
   line-height: 17px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 
   & :deep(div.tooltip-yui-kit) {
     width: initial;
   }
+}
+
+.assembly-table .assembly__table-tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 td.assembly__td-name {

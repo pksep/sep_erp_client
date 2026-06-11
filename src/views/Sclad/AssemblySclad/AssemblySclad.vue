@@ -181,7 +181,7 @@
               <!-- Заказано на производстве -->
               <col
                 class="assembly__table-ordered"
-                style="width: 120px"
+                style="width: 100px"
                 :class="{
                   'no-print': !state.checkColumns.has('ordered')
                 }"
@@ -190,7 +190,7 @@
               <!-- Расчётная дата изготовления -->
               <col
                 class="assembly__table-ordered"
-                style="width: 150px"
+                style="width: 100px"
                 :class="{
                   'no-print': !state.checkColumns.has('calculateNeedsTime')
                 }"
@@ -199,7 +199,7 @@
               <!-- Дата плановой готовности склада -->
               <col
                 class="assembly__table-warehouseReadyDate"
-                style="width: 130px"
+                style="width: 100px"
                 :class="{
                   'no-print': !state.checkColumns.has('warehouseReadyDate')
                 }"
@@ -208,7 +208,7 @@
               <!-- Требуемое время готовности -->
               <col
                 class="assembly__table-calculatedCreateTime"
-                style="width: 120px"
+                style="width: 100px"
                 :class="{
                   'no-print': !state.checkColumns.has('calculatedCreateTime')
                 }"
@@ -217,7 +217,7 @@
               <!-- Готовность к комплектации -->
               <col
                 class="assembly__table-calculatedCreateTime"
-                style="width: 120px"
+                style="width: 100px"
                 :class="{
                   'no-print': !state.checkColumns.has('complectataionReadiness')
                 }"
@@ -226,7 +226,7 @@
               <!-- Просрочка начала работ,ч -->
               <col
                 class="assembly__table-calculatedCreateTime"
-                style="width: 150px"
+                style="width: 100px"
                 :class="{
                   'no-print': !state.checkColumns.has('startTimeDelay')
                 }"
@@ -235,7 +235,7 @@
               <!-- Просрочка изготовления, ч  -->
               <col
                 class="assembly__table-calculatedCreateTime"
-                style="width: 150px"
+                style="width: 100px"
                 :class="{
                   'no-print': !state.checkColumns.has('productionDelay')
                 }"
@@ -280,7 +280,7 @@
               <!-- Готовность в % -->
               <col
                 class="assembly__table-completionPercent"
-                style="width: 125px"
+                style="width: 100px"
                 :class="{
                   'no-print': !state.checkColumns.has('completionPercent')
                 }"
@@ -458,7 +458,15 @@
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-Ordered`"
                 >
-                  {{ $tt(`assembleTable.ordered`) }}
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                    :hint="$tt(`assembleTable.ordered`)"
+                  >
+                    {{ $tt(`assembleTable.ordered`) }}
+                  </YTooltip>
                 </YTableTh>
 
                 <TableThSort
@@ -485,7 +493,15 @@
                     )
                   "
                 >
-                  Расчётная дата изготовления
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    hint="Расчётная дата изготовления"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                  >
+                    Расчётная дата изготовления
+                  </YTooltip>
                 </TableThSort>
 
                 <TableThSort
@@ -512,7 +528,15 @@
                     )
                   "
                 >
-                  {{ $tt(`assembleTable.warehouseReadyDate`) }}
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                    :hint="$tt(`assembleTable.warehouseReadyDate`)"
+                  >
+                    {{ $tt(`assembleTable.warehouseReadyDate`) }}
+                  </YTooltip>
                 </TableThSort>
 
                 <TableThSort
@@ -542,7 +566,15 @@
                     )
                   "
                 >
-                  Требуемое время готовности
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    hint="Требуемое время готовности"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                  >
+                    Требуемое время готовности
+                  </YTooltip>
                 </TableThSort>
 
                 <YTableTh
@@ -562,7 +594,15 @@
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-complectataionReadiness`"
                 >
-                  Готовность к комплектации
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    hint="Готовность к комплектации"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                  >
+                    Готовность к комплектации
+                  </YTooltip>
                 </YTableTh>
 
                 <TableThSort
@@ -587,7 +627,15 @@
                     handleChangeSortTh(ProductionPlanSortField.startTimeDelay)
                   "
                 >
-                  Просрочка начала работ,ч
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    hint="Просрочка начала работ,ч"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                  >
+                    Просрочка начала работ,ч
+                  </YTooltip>
                 </TableThSort>
 
                 <TableThSort
@@ -612,7 +660,15 @@
                     handleChangeSortTh(ProductionPlanSortField.productionDelay)
                   "
                 >
-                  Просрочка изготовления, ч
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    hint="Просрочка изготовления, ч"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                  >
+                    Просрочка изготовления, ч
+                  </YTooltip>
                 </TableThSort>
 
                 <YTableTh
@@ -630,6 +686,7 @@
                   :data-testid="`${'AssemblySclad'}-TableHead-Orderdemand`"
                 >
                   <YTooltip
+                    class="assembly__table-tooltip"
                     position="top-right"
                     size="small"
                     type="black"
@@ -2517,7 +2574,7 @@ td.assembly__td-type {
 }
 
 .assembly__table-ordered {
-  width: 120px;
+  width: 100px;
 }
 
 .assembly__table-operations {
@@ -2525,11 +2582,11 @@ td.assembly__td-type {
 }
 
 .assembly__table-completionPercent {
-  width: 125px;
+  width: 100px;
 }
 
 .assembly__table-warehouseReadyDate {
-  width: 130px;
+  width: 100px;
 }
 
 .assembly__table-countOfSclad,
@@ -2550,10 +2607,23 @@ th.assembly__table-th {
   --th-vertical-padding: 7.5px;
   --th-horizontal-padding: 7px;
   line-height: 17px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 
   & :deep(div.tooltip-yui-kit) {
     width: initial;
   }
+}
+
+.assembly-table .assembly__table-tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 td.assembly__td-name {
