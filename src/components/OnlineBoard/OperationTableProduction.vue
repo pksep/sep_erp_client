@@ -373,7 +373,13 @@ import useProductionTask from '@/api/production-task';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
-import { Badges, BadgesTypeEnum, TableTd, TableTh } from '@pksep/yui';
+import {
+  Badges,
+  BadgesTypeEnum,
+  TableTd,
+  TableTh,
+  Tooltip as YTooltip
+} from '@pksep/yui';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import {
   ITableHeaderRenderData,
@@ -676,6 +682,42 @@ const renderHeaderLabel = (
   } as OperationProductionHeaderRenderData);
 
 /**
+ * Рендерит текст заголовка с tooltip полного названия колонки.
+ * @param label - Текст заголовка.
+ * @param dataTestId - Идентификатор заголовка для тестов.
+ * @param withTooltip - Нужно ли оборачивать текст в tooltip.
+ * @returns VNode текста заголовка.
+ */
+const renderProductionHeaderTooltip = (
+  label: string,
+  dataTestId: string,
+  withTooltip = true
+): VNodeChild => {
+  if (!withTooltip) {
+    // Без tooltip возвращаем обычный текст заголовка.
+    return label;
+  }
+
+  return h(
+    YTooltip,
+    {
+      class: 'operation-table__tooltip',
+      hint: label,
+      position: 'top-right',
+      size: 'small',
+      type: 'black',
+      'data-testid': `${dataTestId}-Tooltip`
+    },
+    {
+      default: () => {
+        // Tooltip хранит полный текст при сжатой ширине заголовка.
+        return label;
+      }
+    }
+  );
+};
+
+/**
  * Рендерит th заголовка для конкретной колонки.
  * @param data - Данные состояния заголовка.
  * @param label - Текст заголовка.
@@ -683,6 +725,7 @@ const renderHeaderLabel = (
  * @param dataTourId - Идентификатор для тура.
  * @param timeClass - CSS-класс дочерней time-колонки.
  * @param timeHeaderStyle - CSS-стили дочерней time-колонки.
+ * @param withTooltip - Нужно ли показывать tooltip для текста заголовка.
  * @returns VNode th заголовка.
  */
 const renderProductionHeader = (
@@ -690,8 +733,7 @@ const renderProductionHeader = (
   label: string,
   dataTestId: string,
   dataTourId: string,
-  timeClass?: string,
-  timeHeaderStyle?: string | Record<string, string>
+  withTooltip = true
 ): VNodeChild => {
   const headerData = data as OperationProductionHeaderRenderData;
   const timeClassByKey: Partial<Record<tablesEnumConfig, string>> = {
@@ -709,9 +751,8 @@ const renderProductionHeader = (
     [tablesEnumConfig.totalRemainingTime]:
       'color: var(--primary-color); height: 50px; padding-inline: 15px !important;'
   };
-  const currentTimeClass = timeClass ?? timeClassByKey[data.key];
-  const currentTimeHeaderStyle =
-    timeHeaderStyle ?? timeHeaderStyleByKey[data.key];
+  const currentTimeClass = timeClassByKey[data.key];
+  const currentTimeHeaderStyle = timeHeaderStyleByKey[data.key];
   const isTimeColumn = markColumns.has(data.key);
 
   // Time-колонки находятся во второй строке заголовка и не получают rowspan.
@@ -730,7 +771,8 @@ const renderProductionHeader = (
       style: isTimeColumn ? currentTimeHeaderStyle : 'height: 30px'
     },
     {
-      default: () => label
+      default: () =>
+        renderProductionHeaderTooltip(label, dataTestId, withTooltip)
     }
   );
 };
@@ -742,6 +784,7 @@ const renderProductionHeader = (
  * @param dataTestId - Идентификатор для тестов.
  * @param dataTourId - Идентификатор для тура.
  * @param sortType - Поле сортировки для запроса.
+ * @param withTooltip - Нужно ли показывать tooltip для текста заголовка.
  * @returns VNode сортируемого th заголовка.
  */
 const renderProductionSortHeader = (
@@ -749,7 +792,8 @@ const renderProductionSortHeader = (
   label: string,
   dataTestId: string,
   dataTourId: string,
-  sortType: ProductionPlanSortField
+  sortType: ProductionPlanSortField,
+  withTooltip = true
 ): VNodeChild => {
   const headerData = data as OperationProductionHeaderRenderData;
 
@@ -771,7 +815,8 @@ const renderProductionSortHeader = (
       onUnmountChange: () => handleChangeThSort(sortType)
     },
     {
-      default: () => label
+      default: () =>
+        renderProductionHeaderTooltip(label, dataTestId, withTooltip)
     }
   );
 };
@@ -1171,7 +1216,9 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               '№',
               'OperationTableProduction-thNumber',
-              'OperationTableProduction-thNumber'
+              'OperationTableProduction-thNumber',
+
+              false
             ),
           width: 60,
           dataTestId: 'OperationTableProduction-thNumber',
@@ -1194,7 +1241,9 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               'Номер ПЗ',
               'OperationTableProduction-th-number-order',
-              'OperationTableProduction-th-number-order'
+              'OperationTableProduction-th-number-order',
+
+              false
             ),
           width: 65,
           dataTestId: 'OperationTableProduction-th-number-order',
@@ -1217,7 +1266,9 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               'Дата выполнения',
               'OperationTableProduction-th-date',
-              'OperationTableProduction-th-date'
+              'OperationTableProduction-th-date',
+
+              false
             ),
           width: 100,
           dataTestId: 'OperationTableProduction-th-date',
@@ -1234,7 +1285,9 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               'Изображение',
               'OperationTableProduction-thImage',
-              'OperationTableProduction-thImage'
+              'OperationTableProduction-thImage',
+
+              false
             ),
           width: 145,
           dataTestId: 'OperationTableProduction-thImage',
@@ -1251,7 +1304,9 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               'Обозначение',
               'OperationTableProduction-thDesignation',
-              'OperationTableProduction-thDesignation'
+              'OperationTableProduction-thDesignation',
+
+              false
             ),
           width: 130,
           dataTestId: 'OperationTableProduction-thDesignation',
@@ -1274,7 +1329,9 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               'Наименование',
               'OperationTableProduction-thName',
-              'OperationTableProduction-thName'
+              'OperationTableProduction-thName',
+
+              false
             ),
           width: 160,
           dataTestId: 'OperationTableProduction-thName',
@@ -1292,7 +1349,9 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               'Тип',
               'OperationTableProduction-thType',
-              'OperationTableProduction-thType'
+              'OperationTableProduction-thType',
+
+              false
             ),
           width: 50,
           dataTestId: 'OperationTableProduction-thType',
@@ -1310,7 +1369,9 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               'Начало работ',
               'OperationTableProduction-startTime',
-              'OperationTableProduction-startTime'
+              'OperationTableProduction-startTime',
+
+              false
             ),
           width: 100,
           dataTestId: 'OperationTableProduction-startTime',
@@ -1330,7 +1391,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'OperationTableProduction-calculateNeedsTime',
               ProductionPlanSortField.calculatedCreateTime
             ),
-          width: 120,
+          width: 100,
           dataTestId: 'OperationTableProduction-calculateNeedsTime',
           dataTourId: 'OperationTableProduction-calculateNeedsTime',
           render: renderRequiredTimeCell
@@ -1348,7 +1409,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'OperationTableProduction-calculatedCreateTime',
               ProductionPlanSortField.calculateNeedsTime
             ),
-          width: 130,
+          width: 100,
           dataTestId: 'OperationTableProduction-calculatedCreateTime',
           dataTourId: 'OperationTableProduction-calculatedCreateTime',
           render: renderCalculateNeedsTimeCell
@@ -1366,7 +1427,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'OperationTableProduction-thWarehouseReadinessDate',
               ProductionPlanSortField.warehouseReadinessDate
             ),
-          width: 120,
+          width: 100,
           dataTestId: 'OperationTableProduction-thWarehouseReadinessDate',
           dataTourId: 'OperationTableProduction-thWarehouseReadinessDate',
           render: (data: OperationProductionRenderData) =>
@@ -1391,7 +1452,8 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'Заказано по ПЗ',
               'OperationTableProduction-thOrdered',
               'OperationTableProduction-thOrderedByProduction',
-              ProductionPlanSortField.orderedByProduction
+              ProductionPlanSortField.orderedByProduction,
+              false
             ),
           width: 100,
           dataTestId: 'OperationTableProduction-thOrdered',
@@ -1414,7 +1476,9 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               'Заказано по всем ПЗ',
               'OperationTableProduction-thOrdered',
-              'OperationTableProduction-thOrderedByAllProduction'
+              'OperationTableProduction-thOrderedByAllProduction',
+
+              false
             ),
           width: 90,
           dataTestId: 'OperationTableProduction-thOrdered',
@@ -1437,9 +1501,11 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               'Заказано на производстве',
               'OperationTableProduction-thOrdered',
-              'OperationTableProduction-thOrderedTotal'
+              'OperationTableProduction-thOrderedTotal',
+
+              false
             ),
-          width: 120,
+          width: 100,
           dataTestId: 'OperationTableProduction-thOrdered',
           dataTourId: 'OperationTableProduction-thOrderedTotal',
           render: (data: OperationProductionRenderData) =>
@@ -1463,7 +1529,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'OperationTableProduction-thRendessToComplectation',
               'OperationTableProduction-thRendessToComplectation'
             ),
-          width: 135,
+          width: 100,
           dataTestId: 'OperationTableProduction-thRendessToComplectation',
           dataTourId: 'OperationTableProduction-thRendessToComplectation',
           render: (data: OperationProductionRenderData) =>
@@ -1487,7 +1553,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'OperationTableProduction-thStartTimeDelay',
               ProductionPlanSortField.startTimeDelay
             ),
-          width: 150,
+          width: 100,
           dataTestId: 'OperationTableProduction-thStartTimeDelay',
           dataTourId: 'OperationTableProduction-thStartTimeDelay',
           render: renderStartTimeDelayCell
@@ -1505,7 +1571,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'OperationTableProduction-thProductionDelay',
               ProductionPlanSortField.productionDelay
             ),
-          width: 150,
+          width: 100,
           dataTestId: 'OperationTableProduction-thProductionDelay',
           dataTourId: 'OperationTableProduction-thProductionDelay',
           render: (data: OperationProductionRenderData) => {
@@ -1534,7 +1600,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'OperationTableProduction-thChildrenCalculateNeedsTime',
               'OperationTableProduction-thChildrenCalculateNeedsTime'
             ),
-          width: 150,
+          width: 100,
           dataTestId: 'OperationTableProduction-thChildrenCalculateNeedsTime',
           dataTourId: 'OperationTableProduction-thChildrenCalculateNeedsTime',
           render: renderChildrenCalculateNeedsTimeCell
@@ -1549,7 +1615,9 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               'Операции',
               'OperationTableProduction-thOperations-count',
-              'OperationTableProduction-thOperations-count'
+              'OperationTableProduction-thOperations-count',
+
+              false
             ),
           width: 90,
           dataTestId: 'OperationTableProduction-thOperations-count',
@@ -1566,7 +1634,9 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               'Операции',
               'OperationTableProduction-thOperations',
-              'OperationTableProduction-thOperations'
+              'OperationTableProduction-thOperations',
+
+              false
             ),
           width: 135,
           dataTestId: 'OperationTableProduction-thOperations',
@@ -1583,7 +1653,9 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               '1 шт',
               'OperationTableProduction-thItemTime',
-              'OperationTableProduction-thItemTime'
+              'OperationTableProduction-thItemTime',
+
+              false
             ),
           width: 90,
           dataTestId: 'OperationTableProduction-thItemTime',
@@ -1608,7 +1680,9 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               'Все по ПЗ',
               'OperationTableProduction-thAllTime',
-              'OperationTableProduction-thAllTime'
+              'OperationTableProduction-thAllTime',
+
+              false
             ),
           width: 90,
           dataTestId: 'OperationTableProduction-thAllTime',
@@ -1633,9 +1707,10 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               'Осталось на ПЗ',
               'OperationTableProduction-thLeftTime',
-              'OperationTableProduction-thLeftTime'
+              'OperationTableProduction-thLeftTime',
+              false
             ),
-          width: 105,
+          width: 100,
           dataTestId: 'OperationTableProduction-thLeftTime',
           dataTourId: 'OperationTableProduction-thLeftTime',
           timeClass: 'operation-table__cell_left',
@@ -2481,8 +2556,20 @@ td {
   height: auto;
 }
 
-th {
-  padding-inline: 5px !important;
+.operation-table__th {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.operation-table .operation-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .operation-table__th_time,
@@ -2522,13 +2609,13 @@ td.operation-table__cell_left,
     .operation-table__cell_total
   )
   .operation-table__cell_per-item {
-  right: 195px;
+  right: 190px;
 }
 
 .operation-table:has(.operation-table__cell_left) .operation-table__cell_total,
 .operation-table:has(.operation-table__cell_left)
   .operation-table__cell_per-item {
-  right: 105px;
+  right: 100px;
 }
 
 .operation-table:has(.operation-table__cell_total)

@@ -91,12 +91,16 @@ table th.table-th-sort {
   --th-horizontal-padding: 18px;
 }
 .table-th-sort__container {
+  width: 100%;
   display: flex;
 }
 
 .table-th-sort__content {
+  width: 100%;
   text-align: center;
   flex-grow: 1;
+  overflow: hidden;
+  hyphens: auto;
 }
 
 .table-th-sort .table-th-sort__tooltip {
