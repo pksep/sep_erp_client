@@ -63,11 +63,10 @@
               v-if="getAliases(item).length"
               class="resources-table__aliases"
             >
-              <span class="resources-table__alias-badge">Алиас</span>
               <span
                 v-for="matchedAlias in getAliases(item)"
                 :key="matchedAlias.id"
-                class="resources-table__alias-text"
+                class="resources-table__alias-badge"
               >
                 {{ matchedAlias.alias }}
               </span>

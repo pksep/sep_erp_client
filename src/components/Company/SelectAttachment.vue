@@ -128,6 +128,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, watch } from 'vue';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
+import { getAliases } from '@/utils/helpers/alias.utils';
 import {
   ModelEquipment,
   ModelInstrument,
@@ -196,11 +197,19 @@ const tableData = computed(() => {
   }
 });
 
-const providedPostions = computed(() =>
-  tableData.value.filter(a =>
-    a.name.toLowerCase().includes(state.searchData.toLowerCase())
-  )
-);
+const providedPostions = computed(() => {
+  const normalizedSearch = state.searchData.toLowerCase();
+
+  return tableData.value.filter(item => {
+    if (item.name.toLowerCase().includes(normalizedSearch)) return true;
+
+    if (state.is !== RecourcesEntityEnum.material) return false;
+
+    return getAliases(item).some(alias =>
+      alias.alias.toLowerCase().includes(normalizedSearch)
+    );
+  });
+});
 
 const entity = defineModel<IAttachmentList>();
 

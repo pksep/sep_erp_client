@@ -207,6 +207,7 @@ export interface IComingProviderTableProps extends IDataTestidProp {
   items: IProviderItem[];
   hideIds?: number[];
   provider?: number | null;
+  searchString?: string;
 }
 
 export interface IComingProviderTableEmit extends ITableEmit {

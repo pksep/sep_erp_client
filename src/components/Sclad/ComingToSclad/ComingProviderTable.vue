@@ -120,11 +120,28 @@
         </YTableTd>
 
         <YTableTd
-          class="coming-provider-table__td coming-provider-table__td_link"
+          class="coming-provider-table__td"
           :data-testid="`${dataTestid}-Row${item.id}-TdName`"
           @click.stop="handleOpenModal(item)"
         >
-          {{ item.name }}
+          <div class="coming-provider-table__name-cell">
+            <span class="coming-provider-table__name-link">
+              {{ item.name }}
+            </span>
+
+            <div
+              v-if="getVisibleAliases(item).length"
+              class="coming-provider-table__aliases"
+            >
+              <span
+                v-for="alias in getVisibleAliases(item)"
+                :key="`${item.id}-${alias}`"
+                class="coming-provider-table__alias-badge"
+              >
+                {{ alias }}
+              </span>
+            </div>
+          </div>
         </YTableTd>
 
         <!-- Изображение -->
@@ -225,6 +242,7 @@ const { getProviderItemsComing } = useComingProviderTable();
 
 const props = withDefaults(defineProps<IComingProviderTableProps>(), {
   provider: null,
+  searchString: '',
   dataTestid: 'ComingProviderTable'
 });
 const emit = defineEmits<IComingProviderTableEmit>();
@@ -269,6 +287,20 @@ const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
  * @param value
  */
 const unmountSearch = (value: string): void => emit('unmount-search', value);
+
+const getVisibleAliases = (item: IComingProviderItemWithSelect): string[] => {
+  const normalizedSearch = props.searchString?.trim().toLowerCase();
+
+  if (!normalizedSearch) {
+    return [];
+  }
+
+  const hasMatchedAlias = (item.aliases || []).some(alias =>
+    alias.toLowerCase().includes(normalizedSearch)
+  );
+
+  return hasMatchedAlias ? item.aliases || [] : [];
+};
 
 watch([() => props.items, () => props.hideIds, () => props.provider], () => {
   init();
@@ -427,11 +459,37 @@ th.coming-provider-table__th {
   text-align: center;
 }
 
-.coming-provider-table__td_link {
+.coming-provider-table__name-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coming-provider-table__name-link {
   color: var(--primary-color);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
+}
+
+.coming-provider-table__aliases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.coming-provider-table__alias-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #f0e2ff;
+  color: #8b3dff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .coming-provider-table__th_checkbox {

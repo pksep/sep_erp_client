@@ -93,7 +93,6 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
     ],
     async () => {
       await nextTick();
-      clearPagination();
     }
   );
 
@@ -116,23 +115,8 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
     await fetchProviderItemsComing();
   };
 
-  /**
-   * Обрабатывает подгрузку данны с помощью пагинации
-   * TODO расскоментить при реализации бэка
-   * @param event
-   */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const callPagination = (event: Event): void => {
-    // handleScroll({
-    //   event,
-    //   fetchFunction: paginationFetch,
-    //   filesCount: ___.value,
-    //   allFilesLength: ___.value.length,
-    //   state: state,
-    //   scrollElement: '.coming-table .scroll-wrapper__slot',
-    //   doc: document
-    // });
-  };
+  // Для таблицы поставщика поиск теперь серверный, без подгрузки по скроллу.
+  const callPagination = (): void => {};
 
   const clearPagination = (): void => {
     const func = () => {
@@ -215,19 +199,6 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
 
     if (state.typeEntity) {
       items = items.filter(item => item.type === state.typeEntity);
-    }
-
-    if (state.searchString) {
-      const search = state.searchString.toLowerCase();
-
-      items = items.filter(item => {
-        const isMatchedByName = item.name.toLowerCase().includes(search);
-        const isMatchedByAlias = (item.aliases || []).some(alias =>
-          alias.toLowerCase().includes(search)
-        );
-
-        return isMatchedByName || isMatchedByAlias;
-      });
     }
 
     if (state.typeDirection !== 'all') {
