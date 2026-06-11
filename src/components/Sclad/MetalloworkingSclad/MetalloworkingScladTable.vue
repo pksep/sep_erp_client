@@ -75,7 +75,7 @@
 
       <!-- Расчётная дата изготовления -->
       <col
-        style="width: 150px"
+        style="width: 100px"
         :class="{
           'no-print': !props.selectedColumns.has('calculatedNeedTime')
         }"
@@ -84,7 +84,7 @@
 
       <!-- Дата плановой готовности склада -->
       <col
-        style="width: 130px"
+        style="width: 100px"
         :class="{
           'no-print': !props.selectedColumns.has('warehouseReadinessDate')
         }"
@@ -93,7 +93,7 @@
 
       <!-- Требуемое время готовности -->
       <col
-        style="width: 110px"
+        style="width: 100px"
         :class="{
           'no-print': !props.selectedColumns.has('requiredDate')
         }"
@@ -102,7 +102,7 @@
 
       <!-- Готовность к комплектации -->
       <col
-        style="width: 150px"
+        style="width: 100px"
         :class="{
           'no-print': !props.selectedColumns.has('complectataionReadiness')
         }"
@@ -111,7 +111,7 @@
 
       <!-- Просрочка изготовления, ч  -->
       <col
-        style="width: 150px"
+        style="width: 100px"
         :class="{
           'no-print': !props.selectedColumns.has('delayProduction')
         }"
@@ -156,7 +156,7 @@
 
       <!-- Готовность в % -->
       <col
-        style="width: 125px"
+        style="width: 100px"
         :class="{
           'no-print': !props.selectedColumns.has('readness')
         }"
@@ -287,7 +287,14 @@
             handleChangeSortTh(ProductionPlanSortField.calculateNeedsTime)
           "
         >
-          Расчётная дата изготовления
+          <YTooltip
+            class="metalloworking-sclad-table__tooltip"
+            hint="Расчётная дата изготовления"
+            position="top-left"
+            :data-testid="`${props.dataTestid}-HeadRow-calculatedNeedTime-Tooltip`"
+          >
+            Расчётная дата изготовления
+          </YTooltip>
         </TableThSort>
 
         <TableThSort
@@ -307,7 +314,14 @@
             handleChangeSortTh(ProductionPlanSortField.warehouseReadinessDate)
           "
         >
-          Дата плановой готовности склада
+          <YTooltip
+            class="metalloworking-sclad-table__tooltip"
+            hint="Дата плановой готовности склада"
+            position="top-left"
+            :data-testid="`${props.dataTestid}-HeadRow-DateWarehouse-Tooltip`"
+          >
+            Дата плановой готовности склада
+          </YTooltip>
         </TableThSort>
 
         <TableThSort
@@ -326,7 +340,14 @@
             handleChangeSortTh(ProductionPlanSortField.calculatedCreateTime)
           "
         >
-          Требуемое время готовности
+          <YTooltip
+            class="metalloworking-sclad-table__tooltip"
+            hint="Требуемое время готовности"
+            position="top-left"
+            :data-testid="`${props.dataTestid}-HeadRow-DateRequired-Tooltip`"
+          >
+            Требуемое время готовности
+          </YTooltip>
         </TableThSort>
 
         <YTableTh
@@ -357,7 +378,14 @@
             handleChangeSortTh(ProductionPlanSortField.productionDelay)
           "
         >
-          Просрочка изготовления, ч
+          <YTooltip
+            class="metalloworking-sclad-table__tooltip"
+            hint="Просрочка изготовления, ч"
+            position="top-left"
+            :data-testid="`${props.dataTestid}-HeadRow-delayProduction-Tooltip`"
+          >
+            Просрочка изготовления, ч
+          </YTooltip>
         </TableThSort>
 
         <YTableTh
@@ -1212,6 +1240,8 @@ th.metalloworking-sclad-table__th {
   --th-horizontal-padding: 3px;
   height: 66px;
   line-height: 100%;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 th.metalloworking-sclad-table__th_selected {
@@ -1224,8 +1254,14 @@ th.metalloworking-sclad-table__th_selected {
 }
 
 .metalloworking-sclad-table .metalloworking-sclad-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
   width: initial;
   hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .metalloworking-sclad-table__search {
