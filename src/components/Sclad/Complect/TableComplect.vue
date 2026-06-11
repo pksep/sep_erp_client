@@ -99,7 +99,14 @@
             handleChangeSort(ProductionPlanSortField.calculatedCreateTime)
           "
         >
-          Требуемое время готовности
+          <YTooltip
+            class="table-complect__tooltip"
+            hint="Требуемое время готовности"
+            position="top-right"
+            :data-testid="`${props.dataTestid}-Thead-RequiredTime-Tooltip`"
+          >
+            Требуемое время готовности
+          </YTooltip>
         </TableThSort>
 
         <TableThSort
@@ -114,7 +121,14 @@
             handleChangeSort(ProductionPlanSortField.calculateNeedsTime)
           "
         >
-          Расчётная дата изготовления
+          <YTooltip
+            class="table-complect__tooltip"
+            hint="Расчётная дата изготовления"
+            position="top-right"
+            :data-testid="`${props.dataTestid}-Thead-EstimateDate-Tooltip`"
+          >
+            Расчётная дата изготовления
+          </YTooltip>
         </TableThSort>
 
         <YTableTh
@@ -130,7 +144,14 @@
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-ReadinessToComplectation`"
         >
-          Готовность к комплектации
+          <YTooltip
+            class="table-complect__tooltip"
+            hint="Готовность к комплектации"
+            position="top-right"
+            :data-testid="`${props.dataTestid}-Thead-ReadinessToComplectation-Tooltip`"
+          >
+            Готовность к комплектации
+          </YTooltip>
         </YTableTh>
 
         <TableThSort
@@ -144,7 +165,14 @@
             handleChangeSort(ProductionPlanSortField.startTimeDelay)
           "
         >
-          Просрочка начала работ,ч
+          <YTooltip
+            class="table-complect__tooltip"
+            hint="Просрочка начала работ,ч"
+            position="top-right"
+            :data-testid="`${props.dataTestid}-Thead-StartTimeDelay-Tooltip`"
+          >
+            Просрочка начала работ,ч
+          </YTooltip>
         </TableThSort>
 
         <YTableTh
@@ -185,7 +213,14 @@
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Readness`"
         >
-          Уровень готовности к комплектации
+          <YTooltip
+            class="table-complect__tooltip"
+            hint="Уровень готовности к комплектации"
+            position="top-right"
+            :data-testid="`${props.dataTestid}-Thead-ReadnessLevel-Tooltip`"
+          >
+            Уровень готовности к комплектации
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -931,7 +966,7 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)
 );
 
-const countCol = computed(() => (props.type === IzdType.cbed ? 25 : 24));
+const countCol = computed(() => (props.type === IzdType.cbed ? 27 : 26));
 
 const mainCountCol = computed(() => countCol.value - 4);
 
@@ -1247,6 +1282,8 @@ th.table-complect__th {
   line-height: 120%;
   --th-vertical-padding: 7px;
   --th-horizontal-padding: 5px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .table-complect__th_checkbox {
   width: 50px;
@@ -1275,16 +1312,13 @@ th.table-complect__th {
 .table-complect__th_ordered,
 .table-complect__th_date-urgency,
 .table-complect__th_date-shipment,
-.table-complect__th_ordered-pt {
-  width: 110px;
-}
-
-.table-complect__th_ordered {
-  width: 120px;
-}
+.table-complect__th_ordered-pt,
+.table-complect__th_ordered,
 .table-complect__th_required-time,
-.table-complect__th_estimate-date {
-  width: 140px;
+.table-complect__th_estimate-date,
+.table-complect__th_comment,
+.table-complect__th_readness {
+  width: 100px;
 }
 
 .table-complect__th_operation,
@@ -1297,14 +1331,6 @@ th.table-complect__th {
 .table-complect__th_complited,
 .table-complect__th_remaining {
   width: 88px;
-}
-
-.table-complect__th_comment {
-  width: 144px;
-}
-
-.table-complect__th_readness {
-  width: 125px;
 }
 
 .table-complect .table-complect__th_search {
@@ -1323,16 +1349,16 @@ th.table-complect__th {
 }
 
 .table-complect__th_executor {
-  width: 150px;
+  width: 100px;
 }
 
 .table-complect__th_kits {
-  width: 340px;
+  width: 290px;
 }
 
 .table-complect__th_readiness-to-complectation,
 .table-complect__th_start-time-delay {
-  width: 150px;
+  width: 100px;
 }
 
 .table-complect__wrapper {
@@ -1341,7 +1367,14 @@ th.table-complect__th {
 }
 
 .table-complect .table-complect__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
   width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .table-complect__search {

@@ -64,7 +64,7 @@
 
       <!-- Заказано на производстве -->
       <col
-        style="width: 120px"
+        style="width: 100px"
         :class="{
           'no-print': !selectedColumns.has('count')
         }"
@@ -73,7 +73,7 @@
 
       <!-- Заказано по ПЗ -->
       <col
-        style="width: 120px"
+        style="width: 100px"
         :class="{
           'no-print': !selectedColumns.has('orderedByProduction')
         }"
@@ -82,7 +82,7 @@
 
       <!-- Требуемое время готовности -->
       <col
-        style="width: 160px"
+        style="width: 100px"
         :class="{
           'no-print': !selectedColumns.has('calculatedCreateTime')
         }"
@@ -91,7 +91,7 @@
 
       <!-- Расчётная дата изготовления -->
       <col
-        style="width: 160px"
+        style="width: 100px"
         :class="{
           'no-print': !selectedColumns.has('calculateNeedsTime')
         }"
@@ -109,7 +109,7 @@
 
       <!-- Заготовка -->
       <col
-        style="width: 150px"
+        style="width: 100px"
         :class="{
           'no-print': !selectedColumns.has('material')
         }"
@@ -136,7 +136,7 @@
 
       <!-- Статус -->
       <col
-        style="width: 110px"
+        style="width: 100px"
         :class="{
           'no-print': !selectedColumns.has('status')
         }"
@@ -163,7 +163,7 @@
 
       <!-- Готовность к комплектации -->
       <col
-        style="width: 150px"
+        style="width: 100px"
         :class="{
           'no-print': !selectedColumns.has('currentPlanReadyDate')
         }"
@@ -172,7 +172,7 @@
 
       <!-- Просрочка начала работ,ч -->
       <col
-        style="width: 150px"
+        style="width: 100px"
         :class="{
           'no-print': !selectedColumns.has('startTimeDelay')
         }"
@@ -190,7 +190,7 @@
 
       <!-- Дата исполнения -->
       <col
-        style="width: 110px"
+        style="width: 100px"
         :class="{
           'no-print': !selectedColumns.has('dataExecution')
         }"
@@ -199,7 +199,7 @@
 
       <!-- Исполнитель -->
       <col
-        style="width: 150px"
+        style="width: 100px"
         :class="{
           'no-print': !selectedColumns.has('executer')
         }"
@@ -208,7 +208,7 @@
 
       <!-- Отработано -->
       <col
-        style="width: 110px"
+        style="width: 100px"
         :class="{
           'no-print': !selectedColumns.has('worked')
         }"
@@ -353,7 +353,14 @@
             handleChangeSort(ProductionPlanSortField.calculatedCreateTime)
           "
         >
-          Требуемое время готовности
+          <YTooltip
+            class="table-operation-new__tooltip"
+            hint="Требуемое время готовности"
+            position="top-right"
+            :data-testid="`${props.dataTestid}-ThCalculatedCreateTime-Tooltip`"
+          >
+            Требуемое время готовности
+          </YTooltip>
         </TableThSort>
 
         <TableThSort
@@ -373,7 +380,14 @@
             handleChangeSort(ProductionPlanSortField.calculateNeedsTime)
           "
         >
-          Расчётная дата изготовления
+          <YTooltip
+            class="table-operation-new__tooltip"
+            hint="Расчётная дата изготовления"
+            position="top-right"
+            :data-testid="`${props.dataTestid}-ThCalculateNeedsTime-Tooltip`"
+          >
+            Расчётная дата изготовления
+          </YTooltip>
         </TableThSort>
 
         <YTableTh
@@ -487,7 +501,14 @@
             handleChangeSort(ProductionPlanSortField.startTimeDelay)
           "
         >
-          Просрочка начала работ,ч
+          <YTooltip
+            class="table-operation-new__tooltip"
+            hint="Просрочка начала работ,ч"
+            position="top-right"
+            :data-testid="`${props.dataTestid}-ThStartTimeDelay-Tooltip`"
+          >
+            Просрочка начала работ,ч
+          </YTooltip>
         </TableThSort>
 
         <YTableTh
@@ -499,8 +520,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThStandardTime-Element-Modifier`"
         >
-          Норма времени <br />
-          ч/мин
+          Норма времени ч/мин
         </YTableTh>
 
         <YTableTh
@@ -534,8 +554,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThWorked-Element-Modifier`"
         >
-          Отработано <br />
-          ч/мин
+          Отработано ч/мин
         </YTableTh>
 
         <YTableTh
@@ -1540,6 +1559,8 @@ th.table-operation-new__th {
   --th-horizontal-padding: 3px;
   line-height: 120%;
   height: 80px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .table-operation-new__th_checkbox {
   width: 50px;
@@ -1576,27 +1597,30 @@ th.table-operation-new__th {
 
 .table-operation-new__th_current-plan-ready-date,
 .table-operation-new__th_start-time-delay {
-  width: 150px;
+  width: 100px;
 }
 
 .table-operation-new__th_count,
 .table-operation-new__th_ordered-by-production {
-  width: 120px;
+  width: 100px;
 }
 
 .table-operation-new__th_calculated-create-time,
 .table-operation-new__th_calculate-needs-time {
-  width: 160px;
+  width: 100px;
 }
 
 .table-operation-new__th_patametrs {
   width: 270px;
 }
 
-.table-operation-new__th_workpiece,
-.table-operation-new__th_executer,
 .table-operation-new__th_next-operation {
   width: 150px;
+}
+
+.table-operation-new__th_workpiece,
+.table-operation-new__th_executer {
+  width: 100px;
 }
 
 .table-operation-new__th_operations {
@@ -1608,12 +1632,23 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__th_status {
-  width: 110px;
+  width: 100px;
 }
 
 .table-operation-new__th_date-exexcution,
 .table-operation-new__th_worked {
-  width: 110px;
+  width: 100px;
+}
+
+.table-operation-new .table-operation-new__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .table-operation-new__wrapper {
