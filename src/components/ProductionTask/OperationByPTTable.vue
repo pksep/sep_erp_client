@@ -69,14 +69,28 @@
           :data-testid="`${dataTestid}-HeadRow-ThRequiredTime`"
           @unmount-change="handleChangeSort('requiredTime')"
         >
-          Дата требуемой готовности на операцию
+          <YTooltip
+            class="operation-by-pt-table__tooltip"
+            hint="Дата требуемой готовности на операцию"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-ThRequiredTime-Tooltip`"
+          >
+            Дата требуемой готовности на операцию
+          </YTooltip>
         </TableThSort>
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_plan-time"
           :data-testid="`${dataTestid}-HeadRow-ThPlanTime`"
         >
-          Дата планируемой готовности на операцию
+          <YTooltip
+            class="operation-by-pt-table__tooltip"
+            hint="Дата планируемой готовности на операцию"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-ThPlanTime-Tooltip`"
+          >
+            Дата планируемой готовности на операцию
+          </YTooltip>
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -863,10 +877,23 @@ th.operation-by-pt-table__th {
   line-height: 100%;
   height: 66px;
   --th-horizontal-padding: 5px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.operation-by-pt-table .operation-by-pt-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .operation-by-pt-table__th_number {
-  width: 130px;
+  width: 100px;
 }
 
 .operation-by-pt-table__th_name {
@@ -881,19 +908,19 @@ th.operation-by-pt-table__th {
 .operation-by-pt-table__th_calculated-start-time,
 .operation-by-pt-table__th_start-time,
 .operation-by-pt-table__th_ordered-by-pt {
-  width: 105px;
+  width: 100px;
 }
 
 .operation-by-pt-table__th_executer {
-  width: 130px;
+  width: 100px;
 }
 
 .operation-by-pt-table__th_required-time {
-  width: 160px;
+  width: 100px;
 }
 
 .operation-by-pt-table__th_plan-time {
-  width: 150px;
+  width: 100px;
 }
 
 .operation-by-pt-table__row {

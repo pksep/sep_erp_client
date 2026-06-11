@@ -1049,7 +1049,7 @@ watch(
 
 <style scoped>
 .modal-operation-by-pt {
-  max-width: 1410px;
+  max-width: 1250px;
   width: 100%;
 }
 
@@ -1109,9 +1109,23 @@ th.modal-operation-by-pt__th {
   --th-horizontal-padding: 5px;
   line-height: 100%;
   height: 66px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
+
+.modal-operation-by-pt .modal-operation-by-pt__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+
 .modal-operation-by-pt__th_number {
-  width: 130px;
+  width: 100px;
 }
 
 .modal-operation-by-pt__th_time-to-prepare,
@@ -1119,11 +1133,11 @@ th.modal-operation-by-pt__th {
 .modal-operation-by-pt__th_start-time,
 .modal-operation-by-pt__th_required-time,
 .modal-operation-by-pt__th_plan-time {
-  width: 150px;
+  width: 100px;
 }
 
 .modal-operation-by-pt__th_plan-time-before {
-  width: 160px;
+  width: 100px;
 }
 
 .modal-operation-by-pt__row {
