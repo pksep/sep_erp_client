@@ -586,33 +586,32 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
  * Возвращает связи колонок таблицы и полей сортировки.
  * @returns Список колонок, сортировку которых нужно проверять на видимость.
  */
-const getSortableColumnPairs =
-  (): [tablesEnumConfig, ProductionPlanSortField][] => {
-    // Список ограничен колонками, которые реально умеют сортироваться.
-    return [
-      [
-        tablesEnumConfig.calculateNeedsTime,
-        ProductionPlanSortField.calculateNeedsTime
-      ],
-      [
-        tablesEnumConfig.calculatedCreateTime,
-        ProductionPlanSortField.calculatedCreateTime
-      ],
-      [
-        tablesEnumConfig.orderedByProduction,
-        ProductionPlanSortField.orderedByProduction
-      ],
-      [
-        tablesEnumConfig.warehouseReadinessDate,
-        ProductionPlanSortField.warehouseReadinessDate
-      ],
-      [
-        tablesEnumConfig.productionDelay,
-        ProductionPlanSortField.productionDelay
-      ],
-      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
-    ];
-  };
+const getSortableColumnPairs = (): [
+  tablesEnumConfig,
+  ProductionPlanSortField
+][] => {
+  // Список ограничен колонками, которые реально умеют сортироваться.
+  return [
+    [
+      tablesEnumConfig.calculateNeedsTime,
+      ProductionPlanSortField.calculateNeedsTime
+    ],
+    [
+      tablesEnumConfig.calculatedCreateTime,
+      ProductionPlanSortField.calculatedCreateTime
+    ],
+    [
+      tablesEnumConfig.orderedByProduction,
+      ProductionPlanSortField.orderedByProduction
+    ],
+    [
+      tablesEnumConfig.warehouseReadinessDate,
+      ProductionPlanSortField.warehouseReadinessDate
+    ],
+    [tablesEnumConfig.productionDelay, ProductionPlanSortField.productionDelay],
+    [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
+  ];
+};
 
 /**
  * Сбрасывает активную сортировку у скрытых колонок.
