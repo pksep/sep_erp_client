@@ -60,7 +60,14 @@
           :data-testid="`${dataTestid}-HeadRow-DateWarehouseTh`"
           @unmount-change="handleChangeSortTh"
         >
-          Дата плановой готовности склада
+          <YTooltip
+            class="deficit-material-table__tooltip"
+            hint="Дата плановой готовности склада"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-DateWarehouseTh-Tooltip`"
+          >
+            Дата плановой готовности склада
+          </YTooltip>
         </TableThSort>
 
         <YTableTh
@@ -99,14 +106,7 @@
           data-tour-id="DeficitMaterialTable-Demand"
           :data-testid="`${dataTestid}-HeadRow-DemandTh`"
         >
-          <YTooltip
-            class="deficit-material-table__tooltip"
-            hint="Потребность по заказам склада"
-            position="top-left"
-            :data-testid="`${dataTestid}-HeadRow-DemandTh-Tooltip`"
-          >
-            Потребность по ЗС
-          </YTooltip>
+          Потребность по ЗС
         </YTableTh>
 
         <YTableTh
@@ -149,7 +149,7 @@
           <YTooltip
             class="deficit-material-table__tooltip"
             hint="Кол-во (по ум.=рекомендуемому кол-ву)"
-            position="top-left"
+            position="top-right"
             :data-testid="`${dataTestid}-HeadRow-QuantityTh-Tooltip`"
           >
             СВОЕ
@@ -169,14 +169,7 @@
           data-tour-id="DeficitMaterialTable-DeficitWithProduction"
           :data-testid="`${dataTestid}-HeadRow-DeficitWithProductionTh`"
         >
-          <YTooltip
-            class="deficit-material-table__tooltip"
-            hint="Дефицит с учетом производства"
-            position="top-right"
-            :data-testid="`${dataTestid}-HeadRow-DeficitWithProductionTh-Tooltip`"
-          >
-            Дефицит с учетом произв.
-          </YTooltip>
+          Дефицит с учетом произв.
         </YTableTh>
 
         <YTableTh
@@ -682,6 +675,8 @@ th.deficit-material-table__th {
   --th-horizontal-padding: 4px;
   line-height: 100%;
   height: 66px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .deficit-material-table__th_checkbox {
   width: 50px;
@@ -707,7 +702,7 @@ th.deficit-material-table__th {
 }
 
 .deficit-material-table__th_date-warehouse {
-  width: 130px;
+  width: 100px;
 }
 
 .deficit-material-table__th_measurement,
@@ -736,12 +731,12 @@ th.deficit-material-table__th {
 }
 
 .deficit-material-table__th_status {
-  width: 110px;
+  width: 100px;
 }
 
 .deficit-material-table__th_deficit-with-production,
 .deficit-material-table__th_real-remaining {
-  width: 125px;
+  width: 100px;
 }
 
 .deficit-material-table__checkbox {
@@ -792,7 +787,14 @@ th.deficit-material-table__th {
 }
 
 .deficit-material-table .deficit-material-table__tooltip {
-  width: 100%;
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 :global(.deficit-material-table__hint_real-remaining) {

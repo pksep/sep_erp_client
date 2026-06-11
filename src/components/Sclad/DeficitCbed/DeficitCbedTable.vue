@@ -68,7 +68,14 @@
           :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
           @unmount-change="handleChangeSortTh"
         >
-          Дата плановой готовности склада
+          <YTooltip
+            class="deficit-cbed-table__tooltip"
+            hint="Дата плановой готовности склада"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-ThDateReady-Tooltip`"
+          >
+            Дата плановой готовности склада
+          </YTooltip>
         </TableThSort>
 
         <YTableTh
@@ -122,14 +129,7 @@
           data-tour-id="DeficitCbedTable-MinRemaining"
           :data-testid="`${dataTestid}-HeadRow-ThMinRemaining`"
         >
-          <YTooltip
-            class="deficit-cbed-table__tooltip"
-            hint="Минимальный остаток"
-            position="top-left"
-            :data-testid="`${dataTestid}-HeadRow-ThMinRemaining-Tooltip`"
-          >
-            Мин. остаток
-          </YTooltip>
+          Мин. остаток
         </YTableTh>
 
         <YTableTh
@@ -137,14 +137,7 @@
           data-tour-id="DeficitCbedTable-RecommendedRemaining"
           :data-testid="`${dataTestid}-HeadRow-ThRecommendRemaining`"
         >
-          <YTooltip
-            class="deficit-cbed-table__tooltip"
-            hint="Рекомендуемый остаток"
-            position="top-left"
-            :data-testid="`${dataTestid}-HeadRow-ThRecommendRemaining-Tooltip`"
-          >
-            Рек. остаток
-          </YTooltip>
+          Рек. остаток
         </YTableTh>
 
         <YTableTh
@@ -152,7 +145,14 @@
           data-tour-id="DeficitCbedTable-TimeNorm"
           :data-testid="`${dataTestid}-HeadRow-ThTimeNorm`"
         >
-          Норма времени на одну единицу ч/мин
+          <YTooltip
+            class="deficit-cbed-table__tooltip"
+            hint="Норма времени на одну единицу ч/мин"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-ThTimeNorm-Tooltip`"
+          >
+            Норма времени на одну единицу ч/мин
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -163,7 +163,7 @@
           <YTooltip
             class="deficit-cbed-table__tooltip"
             hint="Кол-во (по ум.=рекомендуемому кол-ву)"
-            position="top-left"
+            position="top-right"
             :data-testid="`${dataTestid}-HeadRow-ThQuantity-Tooltip`"
           >
             СВОЕ
@@ -797,6 +797,8 @@ th.deficit-cbed-table__th {
   --th-horizontal-padding: 6px;
   line-height: 100%;
   height: 66px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .deficit-cbed-table__th_checkbox {
@@ -824,7 +826,7 @@ th.deficit-cbed-table__th {
 }
 
 .deficit-cbed-table__th_date-ready {
-  width: 130px;
+  width: 100px;
 }
 
 .deficit-cbed-table__th_deficit {
@@ -844,11 +846,11 @@ th.deficit-cbed-table__th {
 }
 
 .deficit-cbed-table__th_status {
-  width: 101px;
+  width: 100px;
 }
 
 .deficit-cbed-table__th_time-norm {
-  width: 145px;
+  width: 100px;
 }
 
 .deficit-cbed-table__th_quantity {
@@ -857,10 +859,18 @@ th.deficit-cbed-table__th {
 
 .deficit-cbed-table__th_order-by-production,
 .deficit-cbed-table__th_real-remaning {
-  width: 125px;
+  width: 100px;
 }
 
 .deficit-cbed-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .deficit-cbed-table__row {

@@ -69,7 +69,14 @@
           data-tour-id="DeficitDetalTable-DatePlaneReady"
           @unmount-change="handleChangeSortTh"
         >
-          Дата плановой готовности склада
+          <YTooltip
+            class="deficit-detal-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-datePlaneReady-Tooltip"
+            hint="Дата плановой готовности склада"
+            position="top-right"
+          >
+            Дата плановой готовности склада
+          </YTooltip>
         </TableThSort>
 
         <YTableTh
@@ -96,7 +103,7 @@
           <YTooltip
             class="deficit-detal-table__tooltip"
             data-testid="DeficitIzdTable-HeadRow-OrderDemand-Tooltip"
-            position="top-left"
+            position="top-right"
             :hint="$t('deficit.detal.table.tooltip.orderDemand')"
           >
             {{ $t('deficit.detal.table.headers.orderDemand') }}
@@ -134,14 +141,7 @@
           data-testid="DeficitIzdTable-HeadRow-MinBalance"
           data-tour-id="DeficitDetalTable-MinRemaining"
         >
-          <YTooltip
-            class="deficit-detal-table__tooltip"
-            data-testid="DeficitIzdTable-HeadRow-MinBalance-Tooltip"
-            position="top-left"
-            :hint="$t('deficit.detal.table.tooltip.minBalance')"
-          >
-            {{ $t('deficit.detal.table.headers.minBalance') }}
-          </YTooltip>
+          {{ $t('deficit.detal.table.headers.minBalance') }}
         </YTableTh>
 
         <YTableTh
@@ -149,14 +149,7 @@
           data-testid="DeficitIzdTable-HeadRow-ReccomendendBalance"
           data-tour-id="DeficitDetalTable-RecommendedRemaining"
         >
-          <YTooltip
-            class="deficit-detal-table__tooltip"
-            data-testid="DeficitIzdTable-HeadRow-recommendendBalance-Tooltip"
-            position="top-left"
-            :hint="$t('deficit.detal.table.tooltip.recommendedBalance')"
-          >
-            {{ $t('deficit.detal.table.headers.recommendedBalance') }}
-          </YTooltip>
+          {{ $t('deficit.detal.table.headers.recommendedBalance') }}
         </YTableTh>
 
         <YTableTh
@@ -172,7 +165,14 @@
           data-testid="DeficitIzdTable-HeadRow-StandartTimePerUnit"
           data-tour-id="DeficitDetalTable-TimeNorm"
         >
-          {{ $t('deficit.detal.table.headers.standartTimePerUnit') }}
+          <YTooltip
+            class="deficit-detal-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-StandartTimePerUnit-Tooltip"
+            position="top-right"
+            :hint="$t('deficit.detal.table.headers.standartTimePerUnit')"
+          >
+            {{ $t('deficit.detal.table.headers.standartTimePerUnit') }}
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -183,7 +183,7 @@
           <YTooltip
             class="deficit-detal-table__tooltip"
             data-testid="DeficitIzdTable-HeadRow-Count-Tooltip"
-            position="top-left"
+            position="top-right"
             :hint="$t('deficit.detal.table.tooltip.count')"
           >
             {{ $t('deficit.detal.table.headers.count') }}
@@ -195,7 +195,14 @@
           data-testid="DeficitIzdTable-HeadRow-OrderFromProduction"
           data-tour-id="DeficitDetalTable-OrderByProduction"
         >
-          {{ $t('deficit.detal.table.headers.orderFromProduction') }}
+          <YTooltip
+            class="deficit-detal-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-OrderFromProduction-Tooltip"
+            position="top-right"
+            :hint="$t('deficit.detal.table.headers.orderFromProduction')"
+          >
+            {{ $t('deficit.detal.table.headers.orderFromProduction') }}
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -874,7 +881,7 @@ onUnmounted(() => {
 }
 
 .deficit-detal-table__th_plane-ready {
-  width: 140px;
+  width: 100px;
 }
 
 .deficit-detal-table__th_deficit {
@@ -893,7 +900,7 @@ onUnmounted(() => {
 }
 
 .deficit-detal-table__th_status {
-  width: 104px;
+  width: 100px;
 }
 
 .deficit-detal-table__th_cnc {
@@ -901,13 +908,13 @@ onUnmounted(() => {
 }
 
 .deficit-detal-table__th_standart-time {
-  width: 140px;
+  width: 100px;
 }
 
 .deficit-detal-table__th_order-from-production,
 .deficit-detal-table__th_deficit-taking-into-account,
 .deficit-detal-table__th_real-balance {
-  width: 125px;
+  width: 100px;
 }
 
 th.deficit-detal-table__th {
@@ -915,16 +922,18 @@ th.deficit-detal-table__th {
   height: 66px;
   --th-horizontal-padding: 8px;
   hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 div.deficit-detal-table__tooltip {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-
-  width: 100%;
+  max-width: 100%;
+  width: initial;
   hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .deficit-detal-table__wrapper {
