@@ -13,13 +13,13 @@
         <col style="width: 415px" />
 
         <!-- Начало работ по операции -->
-        <col style="width: 110px" />
+        <col style="width: 100px" />
 
         <!-- Дата требуемой готовности на операцию -->
-        <col style="width: 135px" />
+        <col style="width: 100px" />
 
         <!-- Дата планируемой готовности на операцию -->
-        <col style="width: 150px" />
+        <col style="width: 100px" />
 
         <!-- Норма вр., на 1 шт, ч/мин -->
         <col style="width: 95px" />
@@ -31,7 +31,7 @@
         <col style="width: 100px" />
 
         <!-- Готовность в % -->
-        <col style="width: 105px" />
+        <col style="width: 100px" />
 
         <!-- Сделано, шт -->
         <col style="width: 95px" />
@@ -49,7 +49,7 @@
         <col style="width: 100px" />
 
         <!-- Исполнтиель -->
-        <col style="width: 160px" />
+        <col style="width: 100px" />
       </template>
 
       <template #head>
@@ -86,11 +86,25 @@
           </YTableTh>
 
           <YTableTh data-testid="OperationPathInfo-Thead-RequiredTime">
-            Дата требуемой готовности на операцию
+            <YTooltip
+              class="operation-path-info__tooltip"
+              data-testid="OperationPathInfo-Thead-RequiredTime-Tooltip"
+              hint="Дата требуемой готовности на операцию"
+              position="top-right"
+            >
+              Дата требуемой готовности на операцию
+            </YTooltip>
           </YTableTh>
 
           <YTableTh data-testid="OperationPathInfo-Thead-PlanedTime">
-            Дата планируемой готовности на операцию
+            <YTooltip
+              class="operation-path-info__tooltip"
+              data-testid="OperationPathInfo-Thead-PlanedTime-Tooltip"
+              hint="Дата планируемой готовности на операцию"
+              position="top-right"
+            >
+              Дата планируемой готовности на операцию
+            </YTooltip>
           </YTableTh>
 
           <YTableTh data-testid="OperationPathInfo-Thead-TimeForm1">
@@ -703,7 +717,21 @@ defineExpose({
 <style scoped>
 .table-th {
   line-height: 18px !important;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
+
+.operation-path-info__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+
 .head-table-row .marks_done > span:hover {
   color: #797979;
 }

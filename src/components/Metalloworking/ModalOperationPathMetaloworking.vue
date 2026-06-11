@@ -1,6 +1,6 @@
 <template>
   <ModalRight
-    width="1633px"
+    width="1900px"
     :data-testid="props.dataTestid"
     :open
     @unmount-close="closeModal"

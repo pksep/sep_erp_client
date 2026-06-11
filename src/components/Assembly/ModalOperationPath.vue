@@ -1,6 +1,6 @@
 <template>
   <ModalRight
-    width="1663px"
+    width="1900px"
     :data-testid="props.dataTestid"
     :open="props.open"
     @close="closeModal"
@@ -328,7 +328,7 @@ h4 {
 .action-buttons {
   position: sticky;
   z-index: 9;
-  width: 1603px;
+  width: 100%;
   height: 80px;
   border-radius: 10px;
   display: flex;
