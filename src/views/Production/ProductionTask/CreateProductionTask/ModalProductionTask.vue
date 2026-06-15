@@ -1,7 +1,7 @@
 <template>
   <ModalRight
     v-bind="props"
-    width="1255px"
+    width="905px"
     :loader="state.loader"
     @unmount-close="closeModal"
   >
