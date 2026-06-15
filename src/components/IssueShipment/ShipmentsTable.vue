@@ -852,12 +852,10 @@ const openWaybillModal = async shipments => {
     showMessage('', 'Невозможно открыть продукт', 'w');
     return;
   }
-  state.loader = true;
   const assembly = await assembleStore.fetchAsseblyByIzdId({
     id: productId,
     typeIzd: IzdType.product
   });
-  state.loader = false;
   if (!assembly)
     return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
   state.showWaybill = true;
