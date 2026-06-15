@@ -998,12 +998,11 @@
 
                   <!-- Просрочка начала работ,ч -->
                   <YTableTd
+                    v-number-colored.isPositive
                     class="center"
                     data-testid="OperationTable-tdStartTimeDelay"
                     :class="{
-                      'no-print': !state.checkColumns.has('startTimeDelay'),
-                      color_red: assemble.startTimeDelay < 0,
-                      color_green: assemble.startTimeDelay >= 0
+                      'no-print': !state.checkColumns.has('startTimeDelay')
                     }"
                   >
                     {{ getTimeHoursFromMinutes(assemble.startTimeDelay) }}
@@ -1012,11 +1011,10 @@
                   <!-- Просрочка изготовления, ч  -->
                   <YTableTd
                     id="th6"
+                    v-number-colored.isPositive
                     class="center"
                     :class="{
-                      'no-print': !state.checkColumns.has('productionDelay'),
-                      color_red: assemble.productionDelay < 0,
-                      color_green: assemble.productionDelay >= 0
+                      'no-print': !state.checkColumns.has('productionDelay')
                     }"
                     :data-testid="`${'AssemblySclad'}-TableBody-TdProductionDelay`"
                   >

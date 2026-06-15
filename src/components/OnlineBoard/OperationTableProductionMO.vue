@@ -303,7 +303,8 @@ import {
   reactive,
   useTemplateRef,
   type VNodeChild,
-  watch
+  watch,
+  withDirectives
 } from 'vue';
 import {
   StockOrderType,
@@ -354,6 +355,7 @@ import {
 import { TCalculatedCreatedAndNeedTimeProductionDelaySortField } from '@/utils/interface/sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import vNumberColored from '@/utils/directives/v-number-colored';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -633,6 +635,38 @@ const renderSimpleCell = (
   );
 
 /**
+ * Рендерит простую текстовую ячейку таблицы.
+ */
+const renderSimpleCellWithNumberDirective = (
+  className: string | string[],
+  dataTestId: string,
+  value: string | number,
+  isPositiveColored: boolean = false
+): VNodeChild =>
+  withDirectives(
+    h(
+      TableTd,
+      {
+        class: className,
+        'data-testid': dataTestId
+      },
+      {
+        default: () => value
+      }
+    ),
+    [
+      [
+        vNumberColored,
+        value,
+        undefined,
+        {
+          isPositive: isPositiveColored
+        }
+      ]
+    ]
+  );
+
+/**
  * Рендерит ячейку с изображением детали.
  */
 const renderImageCell = (data: OperationTableRenderData): VNodeChild =>
@@ -828,14 +862,11 @@ const renderStartTimeDelayCell = (
   const isNumberDelay = typeof startTimeDelay === 'number';
 
   // Цвет применяем только для фактически полученного числового значения.
-  return renderSimpleCell(
-    [
-      'center',
-      isNumberDelay && startTimeDelay < 0 ? 'color_red' : '',
-      isNumberDelay && startTimeDelay >= 0 ? 'color_green' : ''
-    ],
+  return renderSimpleCellWithNumberDirective(
+    ['center'],
     'OperationTable-tdStartTimeDelay',
-    isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-'
+    isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-',
+    true
   );
 };
 
@@ -1122,13 +1153,11 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           dataTestId: 'OperationTable-thPlanDate',
           dataTourId: 'OperationTableProductionMO-thPlanDate',
           render: data =>
-            renderSimpleCell(
-              [
-                'center',
-                data.item.productionDelay < 0 ? 'color_red' : 'color_green'
-              ],
+            renderSimpleCellWithNumberDirective(
+              ['center'],
               'OperationTable-tdProductionDelay',
-              getTimeHoursFromMinutes(data.item.productionDelay)
+              getTimeHoursFromMinutes(data.item.productionDelay),
+              true
             )
         });
         break;
@@ -1164,7 +1193,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           dataTestId: 'OperationTable-thNeedDeficitCount',
           dataTourId: 'OperationTableProductionMO-thNeedDeficitCount',
           render: (data: OperationTableRenderData) =>
-            renderSimpleCell(
+            renderSimpleCellWithNumberDirective(
               'center',
               'OperationTable-tdNeedDeficitCount',
               data.item.deficitByDetal

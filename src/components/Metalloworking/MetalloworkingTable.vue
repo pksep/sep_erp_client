@@ -238,6 +238,7 @@ import {
   h,
   onMounted,
   reactive,
+  withDirectives,
   type VNodeChild,
   watch
 } from 'vue';
@@ -252,6 +253,7 @@ import TableThSort from '@/UI/Table/TableThSort.vue';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import vNumberColored from '@/utils/directives/v-number-colored';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -562,12 +564,16 @@ const stopClick = (event: MouseEvent, callback: () => void): void => {
 
 /**
  * Рендерит простую текстовую ячейку таблицы.
+ * @param className - CSS-классы ячейки.
+ * @param dataTestId - Идентификатор для тестов.
+ * @param value - Значение для отображения.
+ * @returns VNode ячейки таблицы.
  */
 const renderSimpleCell = (
   className: string | string[],
   dataTestId: string,
   value: string | number
-) =>
+): VNodeChild =>
   h(
     TableTd,
     {
@@ -578,6 +584,32 @@ const renderSimpleCell = (
       default: () => value
     }
   );
+
+/**
+ * Рендерит простую текстовую ячейку таблицы с директивой цветовой подсветки числа.
+ * @param className - CSS-классы ячейки.
+ * @param dataTestId - Идентификатор для тестов.
+ * @param value - Значение для отображения и проверки знака.
+ * @param isPositiveColored - Нужно ли подсвечивать неотрицательные значения зеленым.
+ * @returns VNode ячейки таблицы с директивой.
+ */
+const renderSimpleCellWithNumberDirective = (
+  className: string | string[],
+  dataTestId: string,
+  value: string | number,
+  isPositiveColored = false
+): VNodeChild =>
+  // Передаем в директиву отображаемое значение, чтобы цвет совпадал с текстом ячейки.
+  withDirectives(renderSimpleCell(className, dataTestId, value), [
+    [
+      vNumberColored,
+      value,
+      undefined,
+      {
+        isPositive: isPositiveColored
+      }
+    ]
+  ]);
 
 /**
  * Рендерит ячейку с изображением детали.
@@ -932,13 +964,11 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               ProductionPlanSortField.productionDelay
             ),
           render: (data: MetalloworkingTableRenderData) =>
-            renderSimpleCell(
-              [
-                'metalloworking-table__td  center',
-                data?.item?.productionDelay < 0 ? 'color_red' : 'color_green'
-              ],
+            renderSimpleCellWithNumberDirective(
+              'metalloworking-table__td  center',
               `${props.dataTestid}-Row${data.idx}-ProductionDelay`,
-              getTimeHoursFromMinutes(data.item.productionDelay)
+              getTimeHoursFromMinutes(data.item.productionDelay),
+              true
             )
         });
         break;

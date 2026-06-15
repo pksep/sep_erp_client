@@ -239,7 +239,7 @@
         </YTableTd>
 
         <!-- Дефицит по ПЗ -->
-        <YTableTd class="complectation-table__td center">
+        <YTableTd v-number-colored class="complectation-table__td center">
           {{ item.deficitByPT }}
         </YTableTd>
 
