@@ -226,7 +226,10 @@
             </YTableTd>
 
             <!-- Дефицит -->
-            <YTableTd class="production-task-position-table__td center">
+            <YTableTd
+              v-number-colored
+              class="production-task-position-table__td center"
+            >
               {{ entity.deficit }}
             </YTableTd>
 
