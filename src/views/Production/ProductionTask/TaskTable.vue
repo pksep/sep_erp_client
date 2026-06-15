@@ -15,7 +15,7 @@
       <col :style="{ width: props.inModal ? '250px' : '150px' }" />
       <col
         v-if="props.showStatus"
-        :style="{ width: props.inModal ? '118px' : '154px' }"
+        :style="{ width: props.inModal ? '120px' : '154px' }"
       />
     </template>
     <template #head>
