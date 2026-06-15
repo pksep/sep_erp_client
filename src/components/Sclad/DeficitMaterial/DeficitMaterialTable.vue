@@ -61,7 +61,7 @@
           :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
-          Дата плановой готовности склада
+          Дата прихода
         </TableThSort>
 
         <YTableTh
@@ -74,6 +74,7 @@
 
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_in-kit"
+          data-tour-id="DeficitMaterialTable-InKit"
           :data-testid="`${dataTestid}-HeadRow-InKitTh`"
         >
           В наборах
@@ -172,11 +173,11 @@
         >
           <YTooltip
             class="deficit-material-table__tooltip"
-            hint="Дефицит с учетом производства"
+            hint="Дефицит с учетом прихода"
             position="top-right"
             :data-testid="`${dataTestid}-HeadRow-DeficitWithProductionTh-Tooltip`"
           >
-            Дефицит с учетом произв.
+            Дефицит с учетом прихода
           </YTooltip>
         </YTableTh>
 
@@ -286,7 +287,7 @@
               </TableNameCell>
             </YTableTd>
 
-            <!-- Дата плановой готовности склада -->
+            <!-- Дата прихода -->
             <YTableTd
               class="deficit-material-table__td center"
               :rowspan="item.unitItems?.length + 1"
