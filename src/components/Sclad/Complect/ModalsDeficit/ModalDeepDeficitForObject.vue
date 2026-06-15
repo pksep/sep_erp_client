@@ -19,7 +19,7 @@
       >
         <div class="modal-deep-deficit-for-object__row">
           <DeficitObjectTable
-            class="modal-deep-deficit-for-object__table"
+            class="modal-deep-deficit-for-object__table modal-deep-deficit-for-object__object-table"
             data-tour-prefix="ModalDeepDeficitForObject"
             :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
             :item="state.izd"
@@ -428,7 +428,7 @@ watch(
 }
 
 .modal-deep-deficit-for-object__info {
-  width: 552px;
+  width: 640px;
 }
 
 .modal-deep-deficit-for-object__complectation-content {
@@ -445,6 +445,10 @@ watch(
 }
 
 .modal-deep-deficit-for-object__table {
+}
+
+.modal-deep-deficit-for-object__object-table {
+  width: 841px;
 }
 
 .modal-deep-deficit-for-object__attention {

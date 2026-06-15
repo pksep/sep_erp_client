@@ -5,7 +5,7 @@
       <col style="width: 28px" />
       <col v-if="isFull" style="width: 135px" />
       <col v-if="isFull" style="width: 150px" />
-      <col style="width: 170px" />
+      <col style="width: 160px" />
       <col style="width: 250px" />
       <col style="width: 50px" />
       <col style="width: 70px" />
