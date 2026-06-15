@@ -201,7 +201,7 @@ export const onlineBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="OperationTable-thOrdered"]' },
     content: {
-      title: 'Заказано на производстве',
+      title: 'Заказано на складе',
       description:
         'Сумма["Кол-во сущностей на ЗС" - "Оприходованное по ЗС кол-во"].'
     }

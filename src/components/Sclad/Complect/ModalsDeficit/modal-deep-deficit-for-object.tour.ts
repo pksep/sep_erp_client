@@ -320,8 +320,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Процент готовности',
-      description:
-        '(число сделанных отметок / "Заказано на производстве") * 100%'
+      description: '(число сделанных отметок / "Заказано на складе") * 100%'
     }
   },
   {
