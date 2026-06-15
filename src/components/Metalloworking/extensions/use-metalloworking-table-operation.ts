@@ -373,10 +373,13 @@ const useMetalloworkingTableOperation = (
   };
 
   const paginationFetch = async (): Promise<void> => {
+    if (state.loader || state.isPaginating) return;
     try {
       state.isPaginating = true;
       state.page = state.page + 1;
       await fetchOperations();
+    } catch {
+      state.page = state.page - 1;
     } finally {
       state.isPaginating = false;
     }
