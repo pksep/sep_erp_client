@@ -105,7 +105,7 @@
         />
       </template>
 
-      <template #body>
+      <template #body-group>
         <Draggable
           v-model="state.positions"
           class="table-yui-kit__body"
