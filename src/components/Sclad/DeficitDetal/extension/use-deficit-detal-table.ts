@@ -330,10 +330,6 @@ export const useDeficitDetalTable = (
       originDetal.deficit + originDetal.production_ordered
     );
 
-    const datePlane = originDetal.shipment?.date_shipments
-      ? getLocalDate(originDetal.shipment.date_shipments)
-      : '-';
-
     if (
       originDetal.production_ordered +
         originDetal.quantity -
@@ -350,7 +346,6 @@ export const useDeficitDetalTable = (
     return {
       id: originDetal.id,
       cnc,
-      datePlane,
       deficitTakeIntoAccount,
       normalTime,
       status,

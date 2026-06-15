@@ -22,7 +22,7 @@ export const deficitdetalTour: TourStep[] = [
     content: {
       title: 'Фильтр по статусу',
       description:
-        'Фильтр списка по статусу: "Заказано" — дефицит покрыт, "Не заказано" — заказано недостаточно.'
+        'Фильтр списка по статусу: "Заказано" — дефицит покрыт, "Не заказано" — дефицит не покрыт.'
     }
   },
   {
@@ -90,13 +90,6 @@ export const deficitdetalTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="DeficitDetalTable-DatePlane"]' },
-    content: {
-      title: 'Дата плановой отгрузки',
-      description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="DeficitDetalTable-Deficit"]' },
     content: {
       title: 'Общий дефицит',
@@ -133,7 +126,7 @@ export const deficitdetalTour: TourStep[] = [
     content: {
       title: 'Статус',
       description:
-        'Показывает обеспеченность дефицита заказами: "Заказано" — дефицит покрыт, "Не заказано" — заказано недостаточно.'
+        'Показывает обеспеченность дефицита заказами: "Заказано" — дефицит покрыт, "Не заказано" — дефицит не покрыт.'
     }
   },
   {
