@@ -165,7 +165,7 @@ export const deficitСbedTour: TourStep[] = [
       element: '[data-tour-id="DeficitCbedTable-OrderByProduction"]'
     },
     content: {
-      title: 'Заказано на производстве',
+      title: 'Заказано на складе',
       description:
         '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
     }
@@ -174,7 +174,7 @@ export const deficitСbedTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitCbedTable-RealRemaining"]' },
     content: {
       title: 'Реальный остаток',
-      description: '"Заказано на производстве" + "Кол-во" - "Потребность по ЗС"'
+      description: '"Заказано на складе" + "Кол-во" - "Потребность по ЗС"'
     }
   },
   {

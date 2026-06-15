@@ -77,7 +77,7 @@ export const assemblyScladAdditionalTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во',
-      description: 'Заказано на производстве.'
+      description: 'Заказано на складе.'
     }
   }
 ];

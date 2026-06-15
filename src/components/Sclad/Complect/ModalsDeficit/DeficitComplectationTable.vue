@@ -150,7 +150,7 @@
           :data-testid="`${dataTestid}-HeadRow-OrderOnProduction`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationOrderOnProductionColumn`"
         >
-          Заказано на производство
+          Заказано на складе
         </YTableTh>
 
         <YTableTh
@@ -471,7 +471,7 @@
               />
             </YTableTd>
 
-            <!-- Заказано на производство -->
+            <!-- Заказано на складе -->
             <YTableTd
               class="deficit-complectation-table__td center"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-OrderedOnProduction`"

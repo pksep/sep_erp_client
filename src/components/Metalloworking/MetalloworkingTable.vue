@@ -905,7 +905,7 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
           headerLabel: data =>
             renderMetalloworkingHeader(
               data,
-              'Заказано на производстве',
+              'Заказано на складе',
               `${props.dataTestid}-HeadRow-Ordered`,
               'MetalloworkingTable-HeadRow-Ordered'
             ),

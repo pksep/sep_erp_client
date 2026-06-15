@@ -62,7 +62,7 @@
         :data-testid="`${props.dataTestid}-Table-ColumnName`"
       />
 
-      <!-- Заказано на производстве -->
+      <!-- Заказано на складе -->
       <col
         style="width: 120px"
         :class="{
@@ -311,7 +311,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThCount-Element-Modifier`"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
 
         <TableThSort

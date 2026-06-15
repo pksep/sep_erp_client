@@ -42,7 +42,7 @@
         style="width: 100px"
       />
 
-      <!-- Заказано на производстве  -->
+      <!-- Заказано на складе  -->
       <col style="width: 120px" />
 
       <!-- Запланировано по ПЗ -->
@@ -177,7 +177,7 @@
           class="common-table__th"
           data-testid="CommonTable-Header-Ordered"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
 
         <YTableTh

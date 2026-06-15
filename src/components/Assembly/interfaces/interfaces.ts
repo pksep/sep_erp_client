@@ -28,6 +28,7 @@ export interface IComplectationTableProps extends IDataTestidProp {
 export interface IComplectationTableItem {
   id: number;
   type: IzdType;
+  isOrderedByStockOrder?: boolean;
   name: string;
   designation: string;
   image: string;
