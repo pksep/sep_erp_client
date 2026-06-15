@@ -141,6 +141,7 @@
                 data-tour-id="IssueShipment-Table-PlanReadiness"
                 width="150"
                 :data-testid="`${props.dataTestid}-Thead-PlanReadiness`"
+                :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
               >
                 Расчётная дата изготовления
@@ -155,6 +156,7 @@
                 class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date shipments-content__th_warehouse-readiness-date-storage"
                 data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
+                :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
               >
                 Дата плановой готовности склада
@@ -197,6 +199,7 @@
                 data-tour-id="IssueShipment-Table-StartTimeDelay"
                 width="150"
                 :data-testid="`${props.dataTestid}-Thead-StartTimeDelay`"
+                :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
               >
                 Просрочка начала работ, ч
@@ -308,7 +311,15 @@
                           value: 'Комплектация',
                           function: () => {
                             state.selectedShipment = shipments;
-                            state.showShipmentComplectModal = true;
+                            if (shipments.productId) {
+                              state.showShipmentComplectModal = true;
+                            } else {
+                              showMessage(
+                                '',
+                                'Невозможно открыть продукт',
+                                'w'
+                              );
+                            }
                           }
                         },
                         {
@@ -551,11 +562,8 @@
 
                 <!-- Просрочка начала работ, ч -->
                 <YTableTd
+                  v-number-colored.isPositive
                   class="table-yui-kit__td center"
-                  :class="{
-                    color_red: shipments.startTimeDelay < 0,
-                    color_green: shipments.startTimeDelay >= 0
-                  }"
                   :data-testid="`${props.dataTestid}-Tbody-StartTimeDelay${shipments.id}`"
                   @click.stop
                 >
@@ -564,11 +572,8 @@
 
                 <!-- Просрочка изготовления, ч   -->
                 <YTableTd
+                  v-number-colored.isPositive
                   class="table-yui-kit__td center"
-                  :class="{
-                    color_red: shipments?.productionDelay < 0,
-                    color_green: shipments?.productionDelay >= 0
-                  }"
                   :data-testid="`${props.dataTestid}-Tbody-DateExpirationMake${shipments.id}`"
                   @click.stop
                 >
@@ -1014,7 +1019,10 @@ const updateClearPagination = async () => {
 };
 
 const handleClickName = (id?: number): void => {
-  if (!id) return;
+  if (!id) {
+    showMessage('', 'Невозможно открыть продукт', 'w');
+    return;
+  }
   state.selectedProductId = id;
   state.isShowProductModal = true;
 };
@@ -1261,13 +1269,15 @@ const shortText = (str: string) => {
 };
 
 const openWaybillModal = async shipments => {
-  state.loader = true;
   const { productId } = shipments;
+  if (!productId) {
+    showMessage('', 'Невозможно открыть продукт', 'w');
+    return;
+  }
   const assembly = await assembleStore.fetchAsseblyByIzdId({
     id: productId,
     typeIzd: IzdType.product
   });
-  state.loader = false;
   if (!assembly)
     return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
   state.showWaybill = true;

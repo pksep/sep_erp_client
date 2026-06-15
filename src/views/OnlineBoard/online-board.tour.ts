@@ -1,6 +1,13 @@
 import { StockOrderType, tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
 
+export const onlineBoardSearchTourSelector =
+  '[data-tour-id="OperationTable-SearchInput"]';
+
+export const onlineBoardHeaderServiceTourSelectors = {
+  entityPopover: '[data-tour-id="OperationTable-Popover"]'
+};
+
 export const onlineBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="OnlineBoard-Main"]' },
@@ -78,14 +85,16 @@ export const onlineBoardTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTable-SearchInput"]' },
+    attachTo: { element: onlineBoardSearchTourSelector },
     content: {
       title: 'Поиск',
       description: 'Поиск по обозначению и наименованию сущности.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTable-Popover"]' },
+    attachTo: {
+      element: onlineBoardHeaderServiceTourSelectors.entityPopover
+    },
     content: {
       title: 'Меню действий',
       description:
@@ -201,7 +210,7 @@ export const onlineBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="OperationTable-thOrdered"]' },
     content: {
-      title: 'Заказано на производстве',
+      title: 'Заказано на складе',
       description:
         'Сумма["Кол-во сущностей на ЗС" - "Оприходованное по ЗС кол-во"].'
     }
@@ -243,7 +252,7 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Время выполнения - Все',
       description:
-        'Время производства одной операции в формате ч/мин, умноженное на количество заказанного на производстве.'
+        'Время производства одной операции в формате ч/мин, умноженное на количество заказанного на складе.'
     }
   },
   {
@@ -251,7 +260,7 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Время выполнения - Оставшиеся',
       description:
-        'Время производства одной операции в формате ч/мин, умноженное на оставшееся количество заказанного на производстве.'
+        'Время производства одной операции в формате ч/мин, умноженное на оставшееся количество заказанного на складе.'
     }
   },
   {

@@ -22,6 +22,8 @@ const assemblyScladTourSelectorOrder = [
   '[data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"]',
   '[data-tour-id="AssemblyTable-HeadRow-warehouseReadyDate"]',
   '[data-tour-id="AssemblyTable-HeadRow-calculatedCreateTime"]',
+  '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]',
+  '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]',
   '[data-tour-id="AssemblyTable-HeadRow-productionDelay"]',
   '[data-tour-id="AssemblyTable-HeadRow-orderDemand"]',
   '[data-tour-id="AssemblyTable-HeadRow-deficit"]',
@@ -57,6 +59,25 @@ export const assemblyScladAdditionalTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
+    },
+    content: {
+      title: 'Готовность к комплектации',
+      description:
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ,ч',
+      description: 'Начало работ - готовность к комплектации.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-orderDemand"]' },
     content: {
       title: 'Потребность...',
@@ -77,7 +98,7 @@ export const assemblyScladAdditionalTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во',
-      description: 'Заказано на производстве.'
+      description: 'Заказано на складе.'
     }
   }
 ];

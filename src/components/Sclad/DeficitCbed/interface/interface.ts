@@ -37,7 +37,6 @@ export interface IDeficitCbedItem extends ITableItemState {
   id: number;
   designation: string;
   name: string;
-  dateByShipment: string;
   deficit: number;
   demand: number;
   remaining: number;

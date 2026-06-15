@@ -739,14 +739,8 @@
 
                     <!-- Дефицит по комплектации -->
                     <YTableTd
+                      v-number-colored
                       class="center"
-                      :class="{
-                        deficit:
-                          returnDeficit(
-                            cbed.kolForIzd * state.myCount,
-                            cbed.quantity
-                          ) < 0
-                      }"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-DeficitCell`"
                     >
                       {{
@@ -777,10 +771,8 @@
 
                     <!-- Общий дефицит -->
                     <YTableTd
+                      v-number-colored
                       class="center"
-                      :class="{
-                        deficit: cbed.deficit < 0
-                      }"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-TotalDeficitCell`"
                     >
                       {{ cbed.deficit }}
@@ -1186,14 +1178,8 @@
 
                     <!-- Дефицит по комплектации -->
                     <YTableTd
+                      v-number-colored
                       class="center"
-                      :class="{
-                        deficit:
-                          returnDeficit(
-                            det.kolForIzd * state.myCount,
-                            moreMinusNum(det.quantity - det.in_kit)
-                          ) < 0
-                      }"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-DeficitCell`"
                     >
                       {{
@@ -1220,6 +1206,7 @@
 
                     <!-- Общий дефицит -->
                     <YTableTd
+                      v-number-colored
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-TotalDeficitCell`"
                     >
@@ -1564,12 +1551,11 @@
 
                     <!-- Дефицит по комплектации -->
                     <YTableTd
+                      v-number-colored="
+                        getMaterialComplectationDeficitData(mat)
+                          .deficitByStockQuantity
+                      "
                       class="center"
-                      :class="{
-                        deficit:
-                          getMaterialComplectationDeficitByStockQuantity(mat) <
-                          0
-                      }"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-DeficitCell`"
                     >
                       {{ getMaterialComplectationDeficit(mat) }}
@@ -1585,10 +1571,8 @@
 
                     <!-- Общий дефицит -->
                     <YTableTd
+                      v-number-colored
                       class="center"
-                      :class="{
-                        deficit: mat.deficit < 0
-                      }"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-TotalDeficitCell`"
                     >
                       {{ mat.deficit }}
@@ -1918,12 +1902,8 @@
 
                     <!-- Дефицит по комплектации -->
                     <YTableTd
+                      v-number-colored
                       class="center"
-                      :class="{
-                        deficit:
-                          getMaterialComplectationDeficitByStockQuantity(mat) <
-                          0
-                      }"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-DeficitCell`"
                     >
                       {{ getMaterialComplectationDeficit(mat) }}
@@ -1939,10 +1919,8 @@
 
                     <!-- Общий дефицит -->
                     <YTableTd
+                      v-number-colored
                       class="center"
-                      :class="{
-                        deficit: mat.deficit < 0
-                      }"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-TotalDeficitCell`"
                     >
                       {{ mat.deficit }}
@@ -2624,13 +2602,6 @@ const getMaterialComplectationDeficitData = (item: any) => {
     deficitBySpecificationQuantity: 0,
     deficitByStockQuantity: 0
   };
-};
-
-/**
- * Возвращает дефицит по комплектации для материала в складских штуках
- */
-const getMaterialComplectationDeficitByStockQuantity = (item: any): number => {
-  return getMaterialComplectationDeficitData(item).deficitByStockQuantity;
 };
 
 /**
@@ -3469,9 +3440,5 @@ h3 {
 .modal-add-waybill__wrapper {
   display: flex;
   justify-content: center;
-}
-
-.deficit {
-  color: var(--error-dark-color);
 }
 </style>

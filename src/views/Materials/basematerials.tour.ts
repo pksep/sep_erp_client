@@ -6,7 +6,7 @@ export const baseMaterialsTour: TourStep[] = [
     content: {
       title: 'База материалов',
       description:
-        'Раздел для ведения справочника материалов, покупных изделий и расходных позиций, используемых в производстве.'
+        'Раздел для ведения базы материалов, покупных изделий и расходных позиций.'
     }
   },
   {
@@ -76,22 +76,22 @@ export const baseMaterialsTour: TourStep[] = [
     },
     content: {
       title: 'Поиск',
-      description: 'Поиск материала по наименованию, марке или характеристикам.'
+      description:
+        'Поиск материала по названию или алиасу. Если найдено совпадение по алиасу, список алиасов материала отображается под его наименованием.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BaseMaterials-TableMaterial-Title"]' },
     content: {
       title: 'Наименование',
-      description:
-        'Конкретная позиция справочника с указанием марки, типоразмера и стандарта.'
+      description: 'Материал с указанием марки, типоразмера и алиаса.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BaseMaterials-CreateBtn"]' },
     content: {
       title: 'Создать',
-      description: 'Добавление новой позиции в справочник.'
+      description: 'Добавление новой позиции в базу.'
     }
   },
   {

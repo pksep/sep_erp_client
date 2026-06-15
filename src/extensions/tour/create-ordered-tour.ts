@@ -1,16 +1,5 @@
 import type { TourStep } from '@/stores/onboarding';
-
-type ColumnTourSelectors<T extends string | number> = Partial<
-  Record<T, string | string[]>
->;
-
-interface ICreateOrderedTourOptions<T extends string | number> {
-  columnSelectors: ColumnTourSelectors<T>;
-  footerSelectors?: string[];
-  orderedColumns: T[];
-  stepFilter?: (step: TourStep) => boolean;
-  tour: TourStep[];
-}
+import type { ICreateOrderedTourOptions } from './interface/interface';
 
 /**
  * Собирает тур так, чтобы шаги колонок шли в текущем порядке таблицы.
@@ -21,6 +10,7 @@ export const createOrderedTour = <T extends string | number>({
   columnSelectors,
   footerSelectors = [],
   orderedColumns,
+  orderedSelectors = [],
   stepFilter,
   tour
 }: ICreateOrderedTourOptions<T>): TourStep[] => {
@@ -40,6 +30,9 @@ export const createOrderedTour = <T extends string | number>({
   // Footer переносим в конец независимо от исходной позиции.
   const footerSelectorSet = new Set(footerSelectors);
 
+  // Дополнительные управляемые селекторы исключаем из базовой части тура.
+  const orderedSelectorSet = new Set(orderedSelectors);
+
   // Базовая часть тура: фильтры, поиск, фиксированные колонки.
   const baseSteps = filteredTour.filter(step => {
     // Текущий селектор шага сравнивается со списками управляемых шагов.
@@ -47,17 +40,22 @@ export const createOrderedTour = <T extends string | number>({
 
     // Колонки и footer добавляются ниже в нужном порядке.
     return (
-      !columnSelectorList.includes(selector) && !footerSelectorSet.has(selector)
+      !columnSelectorList.includes(selector) &&
+      !footerSelectorSet.has(selector) &&
+      !orderedSelectorSet.has(selector)
     );
   });
 
+  // Если передан готовый список селекторов, он задает полный порядок таблицы.
+  const tableSelectors =
+    orderedSelectors.length > 0
+      ? orderedSelectors
+      : orderedColumns.flatMap(column => [columnSelectors[column]].flat());
+
   // Колонки восстанавливаются строго по visibleColumns/sortArr страницы.
-  const columnSteps = orderedColumns.flatMap(column =>
-    [columnSelectors[column]]
-      .flat()
-      .flatMap(selector => (selector ? [stepBySelector.get(selector)] : []))
-      .filter((step): step is TourStep => Boolean(step))
-  );
+  const columnSteps = tableSelectors
+    .flatMap(selector => (selector ? [stepBySelector.get(selector)] : []))
+    .filter((step): step is TourStep => Boolean(step));
 
   // Нижние кнопки возвращаются в порядке исходного tour-файла.
   const footerSteps = filteredTour.filter(step =>

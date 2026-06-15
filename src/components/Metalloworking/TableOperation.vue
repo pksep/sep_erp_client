@@ -62,7 +62,7 @@
         :data-testid="`${props.dataTestid}-Table-ColumnName`"
       />
 
-      <!-- Заказано на производстве -->
+      <!-- Заказано на складе -->
       <col
         style="width: 120px"
         :class="{
@@ -293,7 +293,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThCount-Element-Modifier`"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
 
         <TableThSort
@@ -310,6 +310,7 @@
             'no-print': !selectedColumns.has('orderedByProduction')
           }"
           :data-testid="`${props.dataTestid}-ThOrderedByProduction-Element-Modifier`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSort(ProductionPlanSortField.orderedByProduction)
           "
@@ -331,6 +332,7 @@
             'no-print': !selectedColumns.has('calculatedCreateTime')
           }"
           :data-testid="`${props.dataTestid}-ThCalculatedCreateTime-Element-Modifier`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSort(ProductionPlanSortField.calculatedCreateTime)
           "
@@ -351,6 +353,7 @@
             'no-print': !selectedColumns.has('calculateNeedsTime')
           }"
           :data-testid="`${props.dataTestid}-ThCalculateNeedsTime-Element-Modifier`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSort(ProductionPlanSortField.calculateNeedsTime)
           "

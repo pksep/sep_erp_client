@@ -12,6 +12,7 @@ export interface IDeliveryByCompanyPosition {
   quantity: number;
   sum: number;
   description: string;
+  aliases: string[];
 }
 
 export interface IDeliveryByCompany {
@@ -47,11 +48,18 @@ const useDelivery = () => {
    * @returns
    */
   const fetchDeliveriesByCompany = async (
-    companyId: number
+    companyId: number,
+    searchString = ''
   ): Promise<IDeliveryByCompany[]> => {
-    const res = await serverApi.get(`/deliveries/by-company/${companyId}`, {
-      parsed: true
-    });
+    const res = await serverApi.post(
+      `/deliveries/by-company/${companyId}`,
+      {
+        searchString: searchString.trim()
+      },
+      {
+        parsed: true
+      }
+    );
 
     return res || [];
   };

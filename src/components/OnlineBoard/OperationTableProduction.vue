@@ -327,6 +327,7 @@ import {
   Fragment,
   h,
   reactive,
+  withDirectives,
   type VNodeChild,
   watch
 } from 'vue';
@@ -383,6 +384,7 @@ import {
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import vNumberColored from '@/utils/directives/v-number-colored';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -759,6 +761,7 @@ const renderProductionSortHeader = (
     {
       class: ['operation-table__th', { 'selected-th': data.selected }],
       colspan: headerData.colspan,
+      disabled: props.isLoading || props.isPaginating,
       'data-testid': dataTestId,
       'data-tour-id': dataTourId,
       modelValue: state.sortThColumns[sortType].sortDesc,
@@ -801,6 +804,34 @@ const renderTextCell = (
       default: () => value
     }
   );
+
+/**
+ * Рендерит текстовую ячейку таблицы с директивой цветовой подсветки числа.
+ * @param className - CSS-классы ячейки.
+ * @param dataTestId - Идентификатор для тестов.
+ * @param value - Значение для отображения и проверки знака.
+ * @param rowspan - Количество объединенных строк.
+ * @param isPositiveColored - Нужно ли подсвечивать неотрицательные значения зеленым.
+ * @returns VNode ячейки таблицы с директивой.
+ */
+const renderTextCellWithNumberDirective = (
+  className: string | string[],
+  dataTestId: string,
+  value: string | number,
+  rowspan?: number,
+  isPositiveColored = false
+): VNodeChild =>
+  // Передаем в директиву отображаемое значение, чтобы цвет совпадал с текстом ячейки.
+  withDirectives(renderTextCell(className, dataTestId, value, rowspan), [
+    [
+      vNumberColored,
+      value,
+      undefined,
+      {
+        isPositive: isPositiveColored
+      }
+    ]
+  ]);
 
 /**
  * Рендерит ячейку даты выполнения производственного задания.
@@ -1074,16 +1105,13 @@ const renderStartTimeDelayCell = (
   const startTimeDelay = data.productionItem.startTimeDelay;
   const isNumberDelay = typeof startTimeDelay === 'number';
 
-  // Цвет применяем только для фактически полученного числового значения.
-  return renderTextCell(
-    [
-      'center',
-      isNumberDelay && startTimeDelay < 0 ? 'color_red' : '',
-      isNumberDelay && startTimeDelay >= 0 ? 'color_green' : ''
-    ],
+  // Директиву применяем только для фактически полученного числового значения.
+  return renderTextCellWithNumberDirective(
+    'center',
     'OperationTableProduction-tdStartTimeDelay',
     isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-',
-    data.rowspan
+    data.rowspan,
+    isNumberDelay
   );
 };
 
@@ -1435,7 +1463,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           headerLabel: data =>
             renderProductionHeader(
               data,
-              'Заказано на производстве',
+              'Заказано на складе',
               'OperationTableProduction-thOrdered',
               'OperationTableProduction-thOrderedTotal'
             ),
@@ -1509,16 +1537,12 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           dataTestId: 'OperationTableProduction-thProductionDelay',
           dataTourId: 'OperationTableProduction-thProductionDelay',
           render: (data: OperationProductionRenderData) => {
-            return renderTextCell(
-              [
-                'center',
-                data.productionItem.productionDelay < 0
-                  ? 'color_red'
-                  : 'color_green'
-              ],
+            return renderTextCellWithNumberDirective(
+              'center',
               'OperationTableProduction-tdProductionDelay',
               getTimeHoursFromMinutes(data.productionItem.productionDelay),
-              data.rowspan
+              data.rowspan,
+              true
             );
           }
         });

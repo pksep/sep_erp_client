@@ -382,9 +382,6 @@ const useDeficitCbedTable = (
       id: cbed.id,
       name: cbed.name,
       designation: cbed.designation,
-      dateByShipment: cbed.actual_shipment?.date_shipments
-        ? getLocalDate(cbed.actual_shipment.date_shipments)
-        : '-',
       attention: cbed.attention,
       discontinued: cbed.discontinued,
       description: cbed.description,

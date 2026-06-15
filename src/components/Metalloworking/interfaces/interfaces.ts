@@ -185,7 +185,8 @@ export interface IMetalloworkingTableProps
   extends ITableProps,
     ITableSelectProps<tablesEnumConfig>,
     ITableSortProps<tablesEnumConfig>,
-    IDataTestidProp {
+    IDataTestidProp,
+    ITableLoadProps {
   items: IMetalloworkingExtensionTableItem[];
 }
 

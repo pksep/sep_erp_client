@@ -27,6 +27,46 @@
           </YTooltip>
         </div>
       </div>
+      <div
+        v-if="state.materialAliases.length"
+        class="short-information__information short-information__information_aliases"
+      >
+        <details class="short-information__aliases">
+          <summary class="short-information__aliases-summary">
+            <span class="short-information__information-title">Алиасы:</span>
+            <span class="short-information__aliases-count">
+              {{ state.materialAliases.length }} шт
+            </span>
+            <YIcon
+              class="short-information__aliases-icon"
+              color="var(--text-light-color)"
+              height="24"
+              name="chevron-right"
+              width="24"
+            />
+          </summary>
+          <div class="short-information__aliases-list">
+            <div
+              v-for="materialAlias in state.materialAliases"
+              :key="materialAlias.id"
+              class="short-information__aliases-item"
+            >
+              <span class="short-information__aliases-text">
+                {{ materialAlias.alias }}
+              </span>
+              <YTooltip
+                height="24px"
+                hint="Копировать"
+                position="top-right"
+                size="small"
+                type="black"
+              >
+                <YCopyIcon :content="materialAlias.alias" />
+              </YTooltip>
+            </div>
+          </div>
+        </details>
+      </div>
 
       <div class="short-information__information">
         <span class="short-information__information-title"> Тип: </span>
@@ -142,6 +182,7 @@ import type {
   IModalMaterialInformationProps,
   IModalMaterialInformationEmits
 } from '@/components/Materials/interfaces/interfaces';
+import type { IMaterialAlias } from '@/api/interface/interface';
 import { checkIsArrayExist } from '@/utils';
 import { ActionEntityTypes, openInNewTab } from '@pksep/zod-shared';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
@@ -159,6 +200,7 @@ const state = reactive({
   showProvidersEq: false,
   keyProvidersModalEq: random(1, 999),
   getOneMaterial: null,
+  materialAliases: [] as IMaterialAlias[],
   getAccessoryFields: null,
   loader: false,
   historyShow: false,
@@ -202,6 +244,7 @@ watch(
       if (!props.id) return closeModal();
 
       state.loader = true;
+      state.materialAliases = [];
 
       const material = await materialStore.fetchGetOneMaterial({
         id: props.id,
@@ -213,9 +256,12 @@ watch(
           id: props.id,
           includes: ['documents']
         });
+        const materialAliases =
+          (await materialStore.fetchMaterialAliases(props.id)) || [];
 
         state.getOneMaterial = material;
         state.getOneMaterial.documents = documents ? documents : [];
+        state.materialAliases = materialAliases;
       } else {
         closeModal();
       }
@@ -230,4 +276,63 @@ watch(
 
 <style scoped>
 @import url('@/assets/style/short-information.css');
+
+.short-information__information_aliases {
+  display: block;
+  margin-top: -10px;
+}
+
+.short-information__aliases {
+  width: 100%;
+}
+
+.short-information__aliases-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+}
+
+.short-information__aliases-summary::-webkit-details-marker {
+  display: none;
+}
+
+.short-information__aliases-count {
+  color: #181818;
+  font-size: 18px;
+}
+
+.short-information__aliases-icon {
+  transition: transform 0.2s ease;
+}
+
+.short-information__aliases[open] .short-information__aliases-icon {
+  transform: rotate(90deg);
+}
+
+.short-information__aliases-list {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.short-information__aliases-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+}
+
+.short-information__aliases-text {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.short-information__aliases-item :deep(svg) {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
 </style>

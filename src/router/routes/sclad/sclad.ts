@@ -9,13 +9,6 @@ import assemblescladRoute from '@/router/routes/sclad/assemblesclad/assemblescla
 
 const scaldChildren: RouteRecordRaw[] = [
   {
-    path: 'scladtrash',
-    name: 'scladtrash',
-    component: () => import('@/views/Sclad/ScladTrash/ScladTrash.vue'),
-    meta: { title: 'Склад отходов' }
-  },
-
-  {
     path: 'comingsclad',
     name: 'comingsclad',
     component: () => import('@/views/Sclad/ComingToSclad/ComingToSclad.vue'),
@@ -104,20 +97,6 @@ const scaldChildren: RouteRecordRaw[] = [
   },
 
   {
-    path: 'defmatplanass',
-    name: 'defmatplanass',
-    component: () => import('@/views/Sclad/DefMatPlanAss/DefMatPlanAss.vue'),
-    meta: { title: 'Дефицит на сборку' }
-  },
-
-  {
-    path: 'defmatplan',
-    name: 'defmatplan',
-    component: () => import('@/views/Sclad/DefMatPlan/DefMatPlan.vue'),
-    meta: { title: 'Дефицит на металлообработку' }
-  },
-
-  {
     path: 'ostatokprod',
     name: 'ostatokprod',
     component: () => import('@/views/Sclad/OstatkPCBD/OstatkPCBD.vue'),
@@ -130,20 +109,6 @@ const scaldChildren: RouteRecordRaw[] = [
       // Поисковая строка по деталям
       qDetal: route.query.qDetal
     })
-  },
-
-  {
-    path: 'ostatolmat',
-    name: 'ostatolmat',
-    component: () => import('@/views/Sclad/OstatkiMat/OstatkiMat.vue'),
-    meta: { title: 'Остаток материалов' }
-  },
-
-  {
-    path: 'movingorder',
-    name: 'movingorder',
-    component: () => import('@/views/Sclad/MovingOrder/MovingOrder.vue'),
-    meta: { title: 'Перемещение' }
   },
 
   {

@@ -42,7 +42,7 @@
         style="width: 100px"
       />
 
-      <!-- Заказано на производстве  -->
+      <!-- Заказано на складе  -->
       <col style="width: 120px" />
 
       <!-- Запланировано по ПЗ -->
@@ -177,7 +177,7 @@
           class="common-table__th"
           data-testid="CommonTable-Header-Ordered"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
 
         <YTableTh
@@ -526,11 +526,9 @@
               <!-- Дефицит по ПЗ-->
               <YTableTd
                 v-if="typeWorking === StockOrderType.metall"
+                v-number-colored
                 class="center"
                 data-testid="CommonTable-Row-Deficit"
-                :class="{
-                  'common-table__td_deficit': item.productionTaskDeficit < 0
-                }"
               >
                 {{ item.productionTaskDeficit || 0 }}
               </YTableTd>
@@ -538,12 +536,9 @@
               <!-- Общий дефицит по ПЗ-->
               <YTableTd
                 v-if="typeWorking === StockOrderType.metall"
+                v-number-colored
                 class="center"
                 data-testid="CommonTable-Row-Deficit"
-                :class="{
-                  'common-table__td_deficit':
-                    item.globalProductionTaskDeficit < 0
-                }"
               >
                 {{ item.globalProductionTaskDeficit || 0 }}
               </YTableTd>

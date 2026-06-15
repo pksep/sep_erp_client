@@ -61,7 +61,7 @@
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Ordered`"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
 
         <TableThSort
@@ -72,6 +72,7 @@
           class="table-complect__th table-complect__th_ordered-pt"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-OrderedPT`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSort(ProductionPlanSortField.orderedByProduction)
           "
@@ -95,6 +96,7 @@
           class="table-complect__th table-complect__th_required-time"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSort(ProductionPlanSortField.calculatedCreateTime)
           "
@@ -110,6 +112,7 @@
           class="table-complect__th table-complect__th_estimate-date"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSort(ProductionPlanSortField.calculateNeedsTime)
           "
@@ -140,6 +143,7 @@
           class="table-complect__th table-complect__th_start-time-delay"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-StartTimeDelay`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSort(ProductionPlanSortField.startTimeDelay)
           "
@@ -521,11 +525,8 @@
 
               <!-- Просрочка начала работ,ч -->
               <YTableTd
+                v-number-colored.isPositive
                 class="table-complect__td center"
-                :class="{
-                  color_red: item.startTimeDelay < 0,
-                  color_green: item.startTimeDelay >= 0
-                }"
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-StartTimeDelay`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
@@ -580,6 +581,7 @@
               <!-- Дефициты -->
               <YTableTd
                 v-if="props.type === IzdType.cbed"
+                v-number-colored
                 class="table-complect__td center"
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Deficits`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
