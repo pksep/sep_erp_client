@@ -612,7 +612,9 @@ const getOnlineBoardProductionColumnTourSelectors = (
  */
 const orderedOnlineBoardProductionTableTourSelectors = computed<string[]>(
   () => {
+    // Поиск должен показываться перед всеми элементами заголовка таблицы.
     const tableSelectors: string[] = [
+      onlineBoardProductionSearchTourSelector,
       onlineBoardProductionHeaderServiceTourSelectors.productionPopover
     ];
 
@@ -640,9 +642,6 @@ const orderedOnlineBoardProductionTableTourSelectors = computed<string[]>(
         ...getOnlineBoardProductionColumnTourSelectors(column)
       );
     });
-
-    // Поиск показываем после всех заголовков таблицы.
-    tableSelectors.push(onlineBoardProductionSearchTourSelector);
 
     return tableSelectors;
   }
