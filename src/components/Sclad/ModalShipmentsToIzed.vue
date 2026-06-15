@@ -1106,157 +1106,63 @@ const deliveriesRemainingCount = computed(() => {
   }, 0);
 });
 
-const sortedStockOrders = computed(() => {
-  const copyArr = JSON.parse(JSON.stringify(state.stockOrders));
-  switch (state.sortDescStock) {
-    case true: {
-      return copyArr.sort((a, b) => {
-        if (b.warehouse_readiness_date && a.warehouse_readiness_date) {
-          return (
-            new Date(b.warehouse_readiness_date).getTime() -
-            new Date(a.warehouse_readiness_date).getTime()
-          );
-        }
+type TSortableItem = Record<string, unknown>;
 
-        if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
-          return -1;
-        }
+const sortByDate = <T extends TSortableItem>(
+  items: T[],
+  isDesc: boolean | undefined,
+  getDate: (item: T) => string | null | undefined
+): T[] => {
+  if (isDesc === undefined) return items;
 
-        if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
-          return 1;
-        }
+  const copyArr = JSON.parse(JSON.stringify(items));
 
-        return 0;
-      });
+  return copyArr.sort((a: T, b: T) => {
+    const aDate = getDate(a);
+    const bDate = getDate(b);
+
+    if (bDate && aDate) {
+      const aTime = new Date(aDate).getTime();
+      const bTime = new Date(bDate).getTime();
+
+      return isDesc ? bTime - aTime : aTime - bTime;
     }
 
-    case false: {
-      return copyArr.sort((a, b) => {
-        if (b.warehouse_readiness_date && a.warehouse_readiness_date) {
-          return (
-            new Date(a.warehouse_readiness_date).getTime() -
-            new Date(b.warehouse_readiness_date).getTime()
-          );
-        }
-
-        if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
-          return 1;
-        }
-
-        if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
-          return -1;
-        }
-
-        return 0;
-      });
+    if (bDate && !aDate) {
+      return isDesc ? -1 : 1;
     }
 
-    default:
-      return state.stockOrders;
-  }
-});
-
-const sortedShipmentsList = computed(() => {
-  const copyArr = JSON.parse(JSON.stringify(state.shipmentsList));
-
-  switch (state.sortDescShipment) {
-    case true: {
-      return copyArr.sort((a, b) => {
-        if (b.warehouse_readiness_date && a.warehouse_readiness_date) {
-          return (
-            new Date(b.warehouse_readiness_date).getTime() -
-            new Date(a.warehouse_readiness_date).getTime()
-          );
-        }
-
-        if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
-          return -1;
-        }
-
-        if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
-          return 1;
-        }
-
-        return 0;
-      });
+    if (!bDate && aDate) {
+      return isDesc ? 1 : -1;
     }
 
-    case false: {
-      return copyArr.sort((a, b) => {
-        if (b.warehouse_readiness_date && a.warehouse_readiness_date) {
-          return (
-            new Date(a.warehouse_readiness_date).getTime() -
-            new Date(b.warehouse_readiness_date).getTime()
-          );
-        }
+    return 0;
+  });
+};
 
-        if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
-          return 1;
-        }
+const sortedStockOrders = computed(() =>
+  sortByDate(
+    state.stockOrders,
+    state.sortDescStock,
+    item => item.warehouse_readiness_date
+  )
+);
 
-        if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
-          return -1;
-        }
+const sortedShipmentsList = computed(() =>
+  sortByDate(
+    state.shipmentsList,
+    state.sortDescShipment,
+    item => item.warehouse_readiness_date
+  )
+);
 
-        return 0;
-      });
-    }
-
-    default:
-      return state.shipmentsList;
-  }
-});
-
-const sortedParentStockOrders = computed(() => {
-  const copyArr = JSON.parse(JSON.stringify(state.parentsStockOrders));
-
-  switch (state.sortDescParentStock) {
-    case true: {
-      return copyArr.sort((a, b) => {
-        if (b.warehouse_readiness_date && a.warehouse_readiness_date) {
-          return (
-            new Date(b.warehouse_readiness_date).getTime() -
-            new Date(a.warehouse_readiness_date).getTime()
-          );
-        }
-
-        if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
-          return -1;
-        }
-
-        if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
-          return 1;
-        }
-
-        return 0;
-      });
-    }
-
-    case false: {
-      return copyArr.sort((a, b) => {
-        if (b.warehouse_readiness_date && a.warehouse_readiness_date) {
-          return (
-            new Date(a.warehouse_readiness_date).getTime() -
-            new Date(b.warehouse_readiness_date).getTime()
-          );
-        }
-
-        if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
-          return 1;
-        }
-
-        if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
-          return -1;
-        }
-
-        return 0;
-      });
-    }
-
-    default:
-      return state.parentsStockOrders;
-  }
-});
+const sortedParentStockOrders = computed(() =>
+  sortByDate(
+    state.parentsStockOrders,
+    state.sortDescParentStock,
+    item => item.warehouse_readiness_date
+  )
+);
 
 const destroyModalF = (): void => {
   state.openModal = false;
