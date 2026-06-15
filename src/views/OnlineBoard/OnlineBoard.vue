@@ -120,6 +120,8 @@ import { getTimeForRequest } from '@/utils/date/default-date';
 import {
   onlineBoardColumnTourSelectors,
   onlineBoardFooterTourSelectors,
+  onlineBoardHeaderServiceTourSelectors,
+  onlineBoardSearchTourSelector,
   onlineBoardTour
 } from '@/views/OnlineBoard/online-board.tour';
 import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
@@ -568,6 +570,30 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
 });
 
 /**
+ * Собирает порядок шагов тура внутри таблицы.
+ * @returns Селекторы тура: сначала поиск, затем сервисные заголовки и колонки.
+ */
+const orderedOnlineBoardTableTourSelectors = computed<string[]>(() => {
+  // Поиск должен отображаться перед любыми элементами заголовка таблицы.
+  const tableSelectors = [
+    onlineBoardSearchTourSelector,
+    onlineBoardHeaderServiceTourSelectors.entityPopover
+  ];
+
+  visibleColumns.value.forEach(column => {
+    // Для скрытых или неподдержанных колонок шаг тура не добавляется.
+    const selector = onlineBoardColumnTourSelectors[column];
+
+    if (!selector) return;
+
+    // Селектор колонки добавляется в пользовательском порядке таблицы.
+    tableSelectors.push(selector);
+  });
+
+  return tableSelectors;
+});
+
+/**
  * Возвращает связи колонок таблицы и полей сортировки.
  * @returns Список колонок, сортировку которых нужно проверять на видимость.
  */
@@ -658,6 +684,7 @@ const orderedOnlineBoardTour = computed(() =>
     columnSelectors: onlineBoardColumnTourSelectors,
     footerSelectors: onlineBoardFooterTourSelectors,
     orderedColumns: visibleColumns.value,
+    orderedSelectors: orderedOnlineBoardTableTourSelectors.value,
     stepFilter: step => {
       // Шаги с forType показываются только для подходящего типа производства.
       if (step.options?.forType) {

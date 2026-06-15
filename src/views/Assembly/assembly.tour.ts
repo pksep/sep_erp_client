@@ -78,6 +78,15 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="Assembly-Search"]'
+    },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по наименованию и обозначению.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-TotalCheckbox"]'
     },
     content: {
@@ -244,15 +253,6 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Время на изготовление',
       description: 'Нормативное или фактическое время на изготовление.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="Assembly-ScrollTable"]'
-    },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск по наименованию и обозначению.'
     }
   },
   {

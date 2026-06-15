@@ -1,6 +1,13 @@
 import { StockOrderType, tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
 
+export const onlineBoardSearchTourSelector =
+  '[data-tour-id="OperationTable-SearchInput"]';
+
+export const onlineBoardHeaderServiceTourSelectors = {
+  entityPopover: '[data-tour-id="OperationTable-Popover"]'
+};
+
 export const onlineBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="OnlineBoard-Main"]' },
@@ -78,14 +85,16 @@ export const onlineBoardTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTable-SearchInput"]' },
+    attachTo: { element: onlineBoardSearchTourSelector },
     content: {
       title: 'Поиск',
       description: 'Поиск по обозначению и наименованию сущности.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTable-Popover"]' },
+    attachTo: {
+      element: onlineBoardHeaderServiceTourSelectors.entityPopover
+    },
     content: {
       title: 'Меню действий',
       description:
