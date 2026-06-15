@@ -411,6 +411,7 @@
 
             <!-- Общий дефицит -->
             <YTableTd
+              v-number-colored
               class="deficit-complectation-table__td center"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TotalDeficit`"
             >

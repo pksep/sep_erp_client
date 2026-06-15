@@ -581,6 +581,7 @@
               <!-- Дефициты -->
               <YTableTd
                 v-if="props.type === IzdType.cbed"
+                v-number-colored
                 class="table-complect__td center"
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Deficits`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"

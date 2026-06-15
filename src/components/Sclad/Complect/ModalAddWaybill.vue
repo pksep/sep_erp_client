@@ -777,10 +777,8 @@
 
                     <!-- Общий дефицит -->
                     <YTableTd
+                      v-number-colored
                       class="center"
-                      :class="{
-                        deficit: cbed.deficit < 0
-                      }"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-TotalDeficitCell`"
                     >
                       {{ cbed.deficit }}
@@ -1220,6 +1218,7 @@
 
                     <!-- Общий дефицит -->
                     <YTableTd
+                      v-number-colored
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-TotalDeficitCell`"
                     >
@@ -1585,10 +1584,8 @@
 
                     <!-- Общий дефицит -->
                     <YTableTd
+                      v-number-colored
                       class="center"
-                      :class="{
-                        deficit: mat.deficit < 0
-                      }"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-TotalDeficitCell`"
                     >
                       {{ mat.deficit }}
@@ -1939,10 +1936,8 @@
 
                     <!-- Общий дефицит -->
                     <YTableTd
+                      v-number-colored
                       class="center"
-                      :class="{
-                        deficit: mat.deficit < 0
-                      }"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-TotalDeficitCell`"
                     >
                       {{ mat.deficit }}
@@ -3469,9 +3464,5 @@ h3 {
 .modal-add-waybill__wrapper {
   display: flex;
   justify-content: center;
-}
-
-.deficit {
-  color: var(--error-dark-color);
 }
 </style>

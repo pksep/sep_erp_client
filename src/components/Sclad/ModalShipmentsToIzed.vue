@@ -265,12 +265,9 @@
                   </YTableTd>
 
                   <YTableTd
+                    v-number-colored
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-DeficitByShipments"
-                    :class="{
-                      'modal-shipments-to-ized__td_deficit':
-                        shipment?.deficitByShipments < 0
-                    }"
                   >
                     {{ shipment?.deficitByShipments }}
                   </YTableTd>
@@ -458,11 +455,9 @@
                   </YTableTd>
 
                   <YTableTd
+                    v-number-colored
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentSclad-Deficit"
-                    :class="{
-                      color_red: work.deficitByStockOrderItem < 0
-                    }"
                   >
                     {{ work.deficitByStockOrderItem }}
                   </YTableTd>
@@ -636,11 +631,9 @@
                   </YTableTd>
 
                   <YTableTd
+                    v-number-colored
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodySclad-CountCreate"
-                    :class="{
-                      color_red: work.deficitByStockOrderItem < 0
-                    }"
                   >
                     {{ work.deficitByStockOrderItem }}
                   </YTableTd>
