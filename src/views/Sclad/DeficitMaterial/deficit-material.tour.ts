@@ -23,7 +23,7 @@ export const deficitmaterialTour: TourStep[] = [
     content: {
       title: 'Статус',
       description:
-        'Фильтр списка по статусу: "Заказано" — дефицит покрыт, "Не заказано" — заказано недостаточно'
+        'Фильтр списка по статусу: "Заказано" — дефицит покрыт, "Не заказано" — дефицит не покрыт.'
     }
   },
   {
@@ -105,7 +105,7 @@ export const deficitmaterialTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="DeficitMaterialTable-Measurement"]' },
     content: {
-      title: 'Ед. изм.',
+      title: 'Единица измерения',
       description: 'Единица измерения материала.'
     }
   },
@@ -145,7 +145,7 @@ export const deficitmaterialTour: TourStep[] = [
     content: {
       title: 'Статус',
       description:
-        'Показывает обеспеченность дефицита заказами: "Заказано" — дефицит покрыт, "Не заказано" — заказано недостаточно.'
+        'Показывает обеспеченность дефицита заказами: "Заказано" — дефицит покрыт, "Не заказано" — дефицит не покрыт.'
     }
   },
   {
