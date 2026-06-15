@@ -211,7 +211,15 @@
                           value: 'Комплектация',
                           function: () => {
                             state.selectedShipment = shipments;
-                            state.showShipmentComplectModal = true;
+                            if (shipments.productId) {
+                              state.showShipmentComplectModal = true;
+                            } else {
+                              showMessage(
+                                '',
+                                'Невозможно открыть продукт',
+                                'w'
+                              );
+                            }
                           }
                         },
                         {
@@ -688,7 +696,10 @@ const updateClearPagination = async () => {
 };
 
 const handleClickName = (id?: number): void => {
-  if (!id) return;
+  if (!id) {
+    showMessage('', 'Невозможно открыть продукт', 'w');
+    return;
+  }
   state.selectedProductId = id;
   state.isShowProductModal = true;
 };
@@ -876,8 +887,13 @@ const shortText = (str: string) => {
 };
 
 const openWaybillModal = async shipments => {
-  state.loader = true;
   const { productId } = shipments;
+  if (!productId) {
+    showMessage('', 'Невозможно открыть продукт', 'w');
+    return;
+  }
+
+  state.loader = true;
   const assembly = await assembleStore.fetchAsseblyByIzdId({
     id: productId,
     typeIzd: IzdType.product
