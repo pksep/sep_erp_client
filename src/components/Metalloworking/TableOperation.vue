@@ -917,23 +917,25 @@
 
           <!-- Просрочка начала работ,ч -->
           <YTableTd
+            v-if="typeof item.startTimeDelay === 'number'"
+            v-number-colored.isPositive
             class="table-operation-new__td center"
             :class="{
-              'no-print': !selectedColumns.has('startTimeDelay'),
-              color_red:
-                typeof item.startTimeDelay === 'number' &&
-                item.startTimeDelay < 0,
-              color_green:
-                typeof item.startTimeDelay === 'number' &&
-                item.startTimeDelay >= 0
+              'no-print': !selectedColumns.has('startTimeDelay')
             }"
             :data-testid="`${props.dataTestid}-TdStartTimeDelay-${item.id}`"
           >
-            {{
-              typeof item.startTimeDelay === 'number'
-                ? getTimeHoursFromMinutes(item.startTimeDelay)
-                : '-'
-            }}
+            {{ getTimeHoursFromMinutes(item.startTimeDelay) }}
+          </YTableTd>
+          <YTableTd
+            v-else
+            class="table-operation-new__td center"
+            :class="{
+              'no-print': !selectedColumns.has('startTimeDelay')
+            }"
+            :data-testid="`${props.dataTestid}-TdStartTimeDelay-${item.id}`"
+          >
+            -
           </YTableTd>
 
           <!-- Норма времени -->

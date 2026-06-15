@@ -669,13 +669,12 @@
 
           <!-- Просрочка изготовления, ч  -->
           <YTableTd
+            v-number-colored.isPositive
             class="metalloworking-sclad-table__td center"
             :class="{
               'metalloworking-sclad-table__td_selected':
                 props.selectedColumns.has('delayProduction'),
-              'no-print': !props.selectedColumns.has('delayProduction'),
-              color_red: item.delayProduction < 0,
-              color_green: item.delayProduction >= 0
+              'no-print': !props.selectedColumns.has('delayProduction')
             }"
             :data-testid="`${props.dataTestid}-Row${idx}-DelayProduction`"
           >

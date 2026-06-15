@@ -554,11 +554,8 @@
 
                 <!-- Просрочка начала работ, ч -->
                 <YTableTd
+                  v-number-colored.isPositive
                   class="table-yui-kit__td center"
-                  :class="{
-                    color_red: shipments.startTimeDelay < 0,
-                    color_green: shipments.startTimeDelay >= 0
-                  }"
                   :data-testid="`${props.dataTestid}-Tbody-StartTimeDelay${shipments.id}`"
                   @click.stop
                 >
@@ -567,11 +564,8 @@
 
                 <!-- Просрочка изготовления, ч   -->
                 <YTableTd
+                  v-number-colored.isPositive
                   class="table-yui-kit__td center"
-                  :class="{
-                    color_red: shipments?.productionDelay < 0,
-                    color_green: shipments?.productionDelay >= 0
-                  }"
                   :data-testid="`${props.dataTestid}-Tbody-DateExpirationMake${shipments.id}`"
                   @click.stop
                 >

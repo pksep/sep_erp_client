@@ -526,11 +526,9 @@
               <!-- Дефицит по ПЗ-->
               <YTableTd
                 v-if="typeWorking === StockOrderType.metall"
+                v-number-colored
                 class="center"
                 data-testid="CommonTable-Row-Deficit"
-                :class="{
-                  'common-table__td_deficit': item.productionTaskDeficit < 0
-                }"
               >
                 {{ item.productionTaskDeficit || 0 }}
               </YTableTd>
