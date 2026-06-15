@@ -61,7 +61,7 @@
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Ordered`"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
 
         <TableThSort

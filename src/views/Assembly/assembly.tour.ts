@@ -140,8 +140,8 @@ export const assemblyTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-ordered"]' },
     content: {
-      title: 'Заказано на производстве',
-      description: 'Кол-во: заказано на производстве.'
+      title: 'Заказано на складе',
+      description: 'Кол-во: Заказано на складе.'
     }
   },
   {
@@ -215,8 +215,7 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Готовность (%)',
-      description:
-        '(число сделанных отметок / "Заказано на производстве") * 100%'
+      description: '(число сделанных отметок / "Заказано на складе") * 100%'
     }
   },
   {

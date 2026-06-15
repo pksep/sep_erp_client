@@ -1201,7 +1201,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           headerLabel: data =>
             renderProductionMoHeader(
               data,
-              'Заказано на производстве',
+              'Заказано на складе',
               'OperationTable-thOrdered',
               'OperationTableProductionMO-thOrdered'
             ),

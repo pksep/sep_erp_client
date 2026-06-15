@@ -176,7 +176,7 @@
           data-tour-id="DeficitCbedTable-OrderByProduction"
           :data-testid="`${dataTestid}-HeadRow-ThOrderByProduction`"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
 
         <YTableTh
@@ -397,7 +397,7 @@
             />
           </YTableTd>
 
-          <!-- Заказано на производстве -->
+          <!-- Заказано на складе -->
           <YTableTd
             class="deficit-cbed-table__td center"
             :data-testid="`${dataTestid}-Row${cbed.id}-TdOrderedByProduction`"

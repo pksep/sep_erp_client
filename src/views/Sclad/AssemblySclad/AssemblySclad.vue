@@ -178,7 +178,7 @@
                 }"
               />
 
-              <!-- Заказано на производстве -->
+              <!-- Заказано на складе -->
               <col
                 class="assembly__table-ordered"
                 style="width: 120px"

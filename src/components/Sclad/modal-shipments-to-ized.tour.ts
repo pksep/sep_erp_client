@@ -381,7 +381,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     },
     content: {
       title: 'Всего по заказам',
-      description: 'Заказано на производстве.'
+      description: 'Заказано на складе.'
     }
   },
   // 22. Осталось сделать

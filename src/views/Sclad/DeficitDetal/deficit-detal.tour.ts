@@ -181,7 +181,7 @@ export const deficitdetalTour: TourStep[] = [
       element: '[data-tour-id="DeficitDetalTable-OrderByProduction"]'
     },
     content: {
-      title: 'Заказано на производстве',
+      title: 'Заказано на складе',
       description:
         'Сумма["Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"]'
     }
@@ -200,7 +200,7 @@ export const deficitdetalTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitDetalTable-RealRemaining"]' },
     content: {
       title: 'Реальный остаток с учетом планируемых отгрузок и производства',
-      description: '"Заказано на производстве" + "Кол-во" - "Потребность по ЗС"'
+      description: '"Заказано на складе" + "Кол-во" - "Потребность по ЗС"'
     }
   },
 
