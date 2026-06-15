@@ -285,7 +285,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
         '[data-tour-id="ModalDeficitForObject-ComplectationOrderOnProductionColumn"]'
     },
     content: {
-      title: 'Заказано на производство',
+      title: 'Заказано на складе',
       description:
         '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
     }
