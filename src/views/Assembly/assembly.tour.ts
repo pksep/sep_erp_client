@@ -78,6 +78,15 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="Assembly-Search"]'
+    },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по наименованию и обозначению.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-TotalCheckbox"]'
     },
     content: {
@@ -174,16 +183,6 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
-    },
-    content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]'
     },
     content: {
@@ -220,12 +219,21 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-readinessToComplectation"]'
+      element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
     },
     content: {
       title: 'Готовность к комплектации',
       description:
         'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-readinessToComplectation"]'
+    },
+    content: {
+      title: 'Готово к комплектации',
+      description: 'Готовое к комплектации число сборок.'
     }
   },
   {
@@ -244,15 +252,6 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Время на изготовление',
       description: 'Нормативное или фактическое время на изготовление.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="Assembly-ScrollTable"]'
-    },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск по наименованию и обозначению.'
     }
   },
   {

@@ -81,13 +81,6 @@ export const onlineBoardProductionTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTable-SearchInput"]' },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск по обозначению и наименованию сущности.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="OperationTableProduction-Popover"]' },
     content: {
       title: 'Меню действий',
@@ -319,6 +312,13 @@ export const onlineBoardProductionTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="OperationTable-SearchInput"]' },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по обозначению и наименованию сущности.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="OnlineBoard-PrintButton"]' },
     content: {
       title: 'Печать',
@@ -375,6 +375,20 @@ export const onlineBoardProductionColumnTourSelectors: Partial<
   [tablesEnumConfig.totalRemainingTime]:
     '[data-tour-id="OperationTableProduction-thLeftTime"]'
 };
+
+export const onlineBoardProductionHeaderServiceTourSelectors = {
+  detailPopover: '[data-tour-id="OperationTableProduction-Prodoction-Popover"]',
+  productionPopover: '[data-tour-id="OperationTableProduction-Popover"]'
+} as const;
+
+export const onlineBoardProductionSearchTourSelector =
+  '[data-tour-id="OperationTable-SearchInput"]';
+
+export const onlineBoardProductionTaskColumnKeys: tablesEnumConfig[] = [
+  tablesEnumConfig.number,
+  tablesEnumConfig.productionTaskId,
+  tablesEnumConfig.productionTaskDueDate
+];
 
 export const onlineBoardProductionFooterTourSelectors = [
   '[data-tour-id="OnlineBoard-PrintButton"]'

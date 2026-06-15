@@ -511,7 +511,7 @@
             <template #search>
               <YSearch
                 class="large-table__search"
-                data-tour-id="Assembly-ScrollTable"
+                data-tour-id="Assembly-Search"
                 show-history
                 :data-testid="`Assembly-TableHead-Search`"
                 :placeholder="$tt(`views.assembly.placeholder`)"
