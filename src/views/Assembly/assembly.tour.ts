@@ -174,16 +174,6 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
-    },
-    content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]'
     },
     content: {
@@ -221,12 +211,21 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-readinessToComplectation"]'
+      element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
     },
     content: {
       title: 'Готовность к комплектации',
       description:
         'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-readinessToComplectation"]'
+    },
+    content: {
+      title: 'Готово к комплектации',
+      description: 'Готовое к комплектации число сборок.'
     }
   },
   {

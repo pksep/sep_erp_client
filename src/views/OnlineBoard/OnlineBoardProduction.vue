@@ -118,6 +118,9 @@ import { useTour } from '@/extensions/use-tour';
 import {
   onlineBoardProductionColumnTourSelectors,
   onlineBoardProductionFooterTourSelectors,
+  onlineBoardProductionHeaderServiceTourSelectors,
+  onlineBoardProductionSearchTourSelector,
+  onlineBoardProductionTaskColumnKeys,
   onlineBoardProductionTour
 } from './online-board-production.tour';
 import { OnlineBoardEnum } from '@/utils/enums';
@@ -582,37 +585,99 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
   });
 });
 
+const onlineBoardProductionTaskColumnSet = new Set(
+  onlineBoardProductionTaskColumnKeys
+);
+
+/**
+ * Возвращает селекторы тура для колонки онлайн-табло по ПЗ.
+ * @param column - Колонка таблицы.
+ * @returns Список селекторов тура для указанной колонки.
+ */
+const getOnlineBoardProductionColumnTourSelectors = (
+  column: tablesEnumConfig
+): string[] => {
+  // Берем один селектор или массив селекторов из карты колонок тура.
+  const selectors = onlineBoardProductionColumnTourSelectors[column];
+
+  // Приводим значение к массиву и убираем отсутствующие селекторы.
+  return [selectors]
+    .flat()
+    .filter((selector): selector is string => Boolean(selector));
+};
+
+/**
+ * Формирует порядок табличных шагов тура по текущей структуре заголовка.
+ * @returns Селекторы шагов таблицы в порядке показа тура.
+ */
+const orderedOnlineBoardProductionTableTourSelectors = computed<string[]>(
+  () => {
+    const tableSelectors: string[] = [
+      onlineBoardProductionHeaderServiceTourSelectors.productionPopover
+    ];
+
+    visibleColumns.value.forEach(column => {
+      // В начале таблицы идут колонки производственного задания.
+      if (!onlineBoardProductionTaskColumnSet.has(column)) return;
+
+      // Сохраняем пользовательский порядок видимых колонок ПЗ.
+      tableSelectors.push(
+        ...getOnlineBoardProductionColumnTourSelectors(column)
+      );
+    });
+
+    // После колонок ПЗ в заголовке расположен popover действий по сущности.
+    tableSelectors.push(
+      onlineBoardProductionHeaderServiceTourSelectors.detailPopover
+    );
+
+    visibleColumns.value.forEach(column => {
+      // Колонки ПЗ уже добавлены перед вторым popover.
+      if (onlineBoardProductionTaskColumnSet.has(column)) return;
+
+      // Остальные колонки идут после второго popover.
+      tableSelectors.push(
+        ...getOnlineBoardProductionColumnTourSelectors(column)
+      );
+    });
+
+    // Поиск показываем после всех заголовков таблицы.
+    tableSelectors.push(onlineBoardProductionSearchTourSelector);
+
+    return tableSelectors;
+  }
+);
+
 /**
  * Возвращает связи колонок таблицы и полей сортировки.
  * @returns Список колонок, сортировку которых нужно проверять на видимость.
  */
-const getSortableColumnPairs =
-  (): [tablesEnumConfig, ProductionPlanSortField][] => {
-    // Список ограничен колонками, которые реально умеют сортироваться.
-    return [
-      [
-        tablesEnumConfig.calculateNeedsTime,
-        ProductionPlanSortField.calculateNeedsTime
-      ],
-      [
-        tablesEnumConfig.calculatedCreateTime,
-        ProductionPlanSortField.calculatedCreateTime
-      ],
-      [
-        tablesEnumConfig.orderedByProduction,
-        ProductionPlanSortField.orderedByProduction
-      ],
-      [
-        tablesEnumConfig.warehouseReadinessDate,
-        ProductionPlanSortField.warehouseReadinessDate
-      ],
-      [
-        tablesEnumConfig.productionDelay,
-        ProductionPlanSortField.productionDelay
-      ],
-      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
-    ];
-  };
+const getSortableColumnPairs = (): [
+  tablesEnumConfig,
+  ProductionPlanSortField
+][] => {
+  // Список ограничен колонками, которые реально умеют сортироваться.
+  return [
+    [
+      tablesEnumConfig.calculateNeedsTime,
+      ProductionPlanSortField.calculateNeedsTime
+    ],
+    [
+      tablesEnumConfig.calculatedCreateTime,
+      ProductionPlanSortField.calculatedCreateTime
+    ],
+    [
+      tablesEnumConfig.orderedByProduction,
+      ProductionPlanSortField.orderedByProduction
+    ],
+    [
+      tablesEnumConfig.warehouseReadinessDate,
+      ProductionPlanSortField.warehouseReadinessDate
+    ],
+    [tablesEnumConfig.productionDelay, ProductionPlanSortField.productionDelay],
+    [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
+  ];
+};
 
 /**
  * Сбрасывает активную сортировку у скрытых колонок.
@@ -675,6 +740,7 @@ const orderedOnlineBoardProductionTour = computed(() =>
     columnSelectors: onlineBoardProductionColumnTourSelectors,
     footerSelectors: onlineBoardProductionFooterTourSelectors,
     orderedColumns: visibleColumns.value,
+    orderedSelectors: orderedOnlineBoardProductionTableTourSelectors.value,
     stepFilter: step => {
       // Шаги с forType показываются только для подходящего типа производства.
       if (step.options?.forType) {
