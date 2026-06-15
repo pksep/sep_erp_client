@@ -91,8 +91,7 @@ export const deficitmaterialTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitMaterialTable-DateReady"]' },
     content: {
       title: 'Дата прихода',
-      description:
-        'Самая ранняя дата прихода материала.'
+      description: 'Самая ранняя дата прихода материала.'
     }
   },
   {
