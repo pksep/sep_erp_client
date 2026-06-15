@@ -427,7 +427,7 @@ const useMetalloworkingTableOperation = (
       attention: item.entity.attention,
       discontinued: item.entity.discontinued,
       isOrderedByStockOrder: item?.isOrderedByStockOrder,
-      complited: item.current.countCreated || 0,
+      complited: item.current.countCreateMarks || 0,
       count: count,
       orderedByProduction: item.orderedByProduction,
       calculatedCreateTime: item.calculatedCreateTime,
@@ -473,13 +473,11 @@ const useMetalloworkingTableOperation = (
   const getStatus = (
     item: ModelMetaloworkingByOperation
   ): [string, 'blue' | 'orange' | 'green'] => {
-    const countShipment = item.kolvo_shipments - item.kolvo_create;
+    const countCreateMarks = item.current.countCreateMarks || 0;
 
-    const countCreate = item.current.countCreated;
+    if (countCreateMarks > 0) return ['Выполняется', 'blue'];
 
-    if (countShipment - countCreate <= 0) return ['Готово', 'green'];
-    else if (countCreate) return ['Выполняется', 'blue'];
-    else return ['В очереди', 'orange'];
+    return ['В очереди', 'orange'];
   };
 
   const getUser = (item: ModelMetaloworkingByOperation): string =>
