@@ -497,7 +497,12 @@ export default {
     dataExecution: 'Дата исполнения',
     executer: 'Исполнитель',
     worked: 'Отработано, шт',
-    nextOperation: 'Следущая операция'
+    orderedByProduction: 'Заказано по ПЗ',
+    calculatedCreateTime: 'Требуемое время готовности',
+    calculateNeedsTime: 'Расчётная дата изготовления',
+    nextOperation: 'Следущая операция',
+    childrenCalculateNeedsTime: 'Готовность к комплектации',
+    startTimeDelay: 'Просрочка начала работ,ч'
   },
   entityTypes: {
     [EntityTypes.product]: 'Изделие',
