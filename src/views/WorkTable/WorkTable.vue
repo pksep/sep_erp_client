@@ -29,6 +29,45 @@
           </div>
         </div>
       </div>
+
+      <YTable>
+        <template #head>
+          <YHeadTableRow>
+            <YTableTh>id</YTableTh>
+            <YTableTh>name</YTableTh>
+          </YHeadTableRow>
+        </template>
+
+        <template #body>
+          <TableParentRow
+            v-for="item in reqursive"
+            :key="item.id"
+            children-attribute="childrens"
+            :item="item"
+          >
+            <template
+              #default="{
+                item: rowItem,
+                lvl,
+                handleToggle,
+                hasChildren,
+                isOpen
+              }"
+            >
+              <YTableTd @click="handleToggle">
+                <span :style="{ paddingLeft: `${(lvl - 1) * 20}px` }">
+                  {{ hasChildren ? (isOpen ? '-' : '+') : '' }}
+                  {{ rowItem.id }}
+                </span>
+              </YTableTd>
+
+              <YTableTd>
+                {{ rowItem.name }}
+              </YTableTd>
+            </template>
+          </TableParentRow>
+        </template>
+      </YTable>
     </template>
   </BasePage>
 </template>
@@ -47,6 +86,7 @@ import { StockOrderType } from '@pksep/zod-shared';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useFilters from '@/extensions/filters/use-filter';
 import { setQueryString } from '@/extensions/filters/query-filter-utils';
+import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
 
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
@@ -56,6 +96,80 @@ const onboardingStore = useOnboardingStore();
 const props = defineProps<{
   type?: StockOrderType;
 }>();
+
+const reqursive = [
+  {
+    id: 1,
+    name: 'test-lvl-1.1',
+    childrens: [
+      {
+        id: 2,
+        name: 'test-lvl-2.1',
+        childrens: []
+      },
+
+      {
+        id: 3,
+        name: 'test-lvl-2.2',
+        childrens: []
+      }
+    ]
+  },
+
+  {
+    id: 4,
+    name: 'test-lvl-1.2',
+    childrens: [
+      {
+        id: 5,
+        name: 'test-lvl-2.1',
+        childrens: []
+      }
+    ]
+  },
+
+  {
+    id: 6,
+    name: 'test-lvl-1.2',
+    childrens: [
+      {
+        id: 7,
+        name: 'test-lvl-2.1',
+        childrens: [
+          {
+            id: 8,
+            name: 'test-lvl-3.1',
+            childrens: [
+              {
+                id: 9,
+                name: 'test-lvl-4.1',
+                childrens: []
+              }
+            ]
+          }
+        ]
+      },
+
+      {
+        id: 10,
+        name: 'test-lvl-2.2',
+        childrens: []
+      },
+
+      {
+        id: 11,
+        name: 'test-lvl-2.3',
+        childrens: []
+      },
+
+      {
+        id: 12,
+        name: 'test-lvl-2.4',
+        childrens: []
+      }
+    ]
+  }
+];
 
 const { types, handleSwitch, getLabelByValue } = useSwitch([
   {
