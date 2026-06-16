@@ -249,12 +249,12 @@
         </YTableTd>
 
         <!-- Дефицит всего -->
-        <YTableTd class="complectation-table__td center">
+        <YTableTd v-number-colored class="complectation-table__td center">
           {{ item.totalDeficit }}
         </YTableTd>
 
         <!-- Потребность по заказам покупателя -->
-        <YTableTd class="complectation-table__td center">
+        <YTableTd vclass="complectation-table__td center">
           {{ item.demandByShipment }}
         </YTableTd>
       </YTableRow>

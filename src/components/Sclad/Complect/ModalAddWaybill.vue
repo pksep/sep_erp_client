@@ -1902,7 +1902,10 @@
 
                     <!-- Дефицит по комплектации -->
                     <YTableTd
-                      v-number-colored
+                      v-number-colored="
+                        getMaterialComplectationDeficitData(mat)
+                          .deficitByStockQuantity
+                      "
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-DeficitCell`"
                     >
