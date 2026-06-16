@@ -2,6 +2,7 @@
   <TemplateRightModal
     v-bind="props"
     class="modal-one-product-task"
+    display-close-btn
     :loader="state.loader"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
@@ -32,10 +33,12 @@
               Заказы покупателя
             </div>
 
-            <CustomerOrderTable
-              class="modal-one-product-task__table"
-              :orders="state.orders"
-            />
+            <div class="modal-one-product-task__customer-table">
+              <CustomerOrderTable
+                class="modal-one-product-task__table"
+                :orders="state.orders"
+              />
+            </div>
           </div>
 
           <div
@@ -50,12 +53,6 @@
               v-model="state.task.description"
               class="modal-one-product-task__description minor"
             />
-            <YButton
-              class="modal-one-product-task__button"
-              @click="handleRefresh"
-            >
-              Обновить
-            </YButton>
           </div>
         </div>
 
@@ -115,8 +112,21 @@
       </div>
     </template>
 
-    <!-- Обнуляем центральные кнопки -->
-    <template #center-buttons>{{}}</template>
+    <template #center-buttons>
+      <div class="modal-one-product-task__buttons">
+        <YButton
+          class="modal-one-product-task__button"
+          type="outline"
+          @click="unmountClose"
+        >
+          Отменить
+        </YButton>
+
+        <YButton class="modal-one-product-task__button" @click="handleRefresh">
+          Обновить
+        </YButton>
+      </div>
+    </template>
 
     <template #right-buttons>
       <div class="modal-one-product-task__buttons">
@@ -248,6 +258,11 @@ const state = reactive<{
   isShowConfirmModal: boolean;
   keyModal: number;
   items: IProductionTaskPosition[];
+  pendingPositionIds: Record<number, boolean>;
+  initialOperationPositionState: Record<
+    number,
+    { quantity: number; idx: number }
+  >;
   users: (ModelUser & { positionLength: number })[];
   selectedDeleteOperation: ModelProductionOperationPos | null;
   selectedDeletePosition:
@@ -262,6 +277,8 @@ const state = reactive<{
   typeOperations: [],
   orders: [],
   items: [],
+  pendingPositionIds: {},
+  initialOperationPositionState: {},
   users: [],
   isShowCreateProductionModal: false,
   isShowConfirmModal: false,
@@ -311,70 +328,54 @@ const calculateOperationPosition = (
  * @param items
  */
 const unmountChangeQueue = (
-  items: IProductionTaskPositionQueueItem[],
-  newIndex: number
+  items: IProductionTaskPositionQueueItem[]
 ): void => {
   if (!state.task) return;
   // получаем все операции
   const operationPos = state.task.production_operation_pos;
+  const queueById = new Map(items.map(item => [item.id, item.queue]));
 
   // для каждой операции меняем очередь на новую
   operationPos.forEach(operation => {
-    operation.idx = items.find(
-      pos => operation[`${operation.type}_id`] === pos.id
-    ).queue;
+    const entityId = operation[`${operation.type}_id`];
+    const queue = queueById.get(entityId);
+
+    if (queue === undefined) return;
+
+    operation.idx = queue;
+    state.pendingPositionIds[entityId] = true;
   });
 
   // Сортируем операции по очереди
   operationPos.sort((a, b) => a.idx - b.idx);
 
-  const pos = state.task.production_operation_pos[newIndex];
-
-  productionTaskStore.updateProductionTaskPositions({
-    id: pos.id,
-    type: pos.type,
-    production_task_id: pos.production_task_id,
-    operation_positions: calculateOperationPosition(pos.operation_positions),
-    quantity: +pos.quantity,
-    idx: newIndex,
-    ass_id: pos.ass_id,
-    metall_id: pos.metall_id
-  });
+  state.items = state.items
+    .map(item => ({
+      ...item,
+      idx: queueById.get(item.id) ?? item.idx
+    }))
+    .sort((a, b) => a.idx - b.idx);
 };
 
-const unmountChangeQuantity = async (
-  id: number,
-  quantity: number
-): Promise<void> => {
-  try {
-    if (!state.task) return;
+const unmountChangeQuantity = (id: number, quantity: number): void => {
+  if (!state.task) return;
 
-    const pos = state.task.production_operation_pos.find(
-      operation => operation[`${operation.type}_id`] === id
-    );
+  const pos = state.task.production_operation_pos.find(
+    operation => operation[`${operation.type}_id`] === id
+  );
 
-    if (!pos) return;
+  if (!pos) return;
 
-    pos.quantity = quantity;
-    await fetchUpdateProductionTaskPositions({
-      id: pos.id,
-      type: pos.type,
-      production_task_id: pos.production_task_id,
-      operation_positions: calculateOperationPosition(pos.operation_positions),
-      quantity: +pos.quantity,
-      idx: pos.idx,
-      ass_id: pos.ass_id,
-      metall_id: pos.metall_id
-    });
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-
-      return;
-    }
-
-    throw error;
-  }
+  pos.quantity = quantity;
+  state.pendingPositionIds[id] = true;
+  state.items = state.items.map(item =>
+    item.id === id
+      ? {
+          ...item,
+          myQuantity: quantity
+        }
+      : item
+  );
 };
 
 /**
@@ -459,10 +460,20 @@ const handleOpenNewProduction = (): void => {
  * Обновляет данные
  */
 const handleRefresh = async (): Promise<void> => {
-  const res = await updateProductionTask();
+  state.loader = true;
 
-  if (res) {
+  try {
+    const isTaskUpdated = await updateProductionTask();
+
+    if (!isTaskUpdated) return;
+
+    const isPositionsUpdated = await saveChangedPositions();
+
+    if (!isPositionsUpdated) return;
+
     await init();
+  } finally {
+    state.loader = false;
   }
 };
 
@@ -580,13 +591,13 @@ const setDate = (): void => {
 /**
  * Отправляет запрос на обновление производственной задачи
  */
-const updateProductionTask = async (): Promise<void> => {
-  if (!state.task) return;
+const updateProductionTask = async (): Promise<boolean> => {
+  if (!state.task) return false;
 
   // Првоеряем дату
   if (!date.value) {
     showMessage('', 'Выберите дату', 'w');
-    return;
+    return false;
   }
 
   // Отправляем запрос
@@ -599,11 +610,65 @@ const updateProductionTask = async (): Promise<void> => {
   // Выводим сообщение если произошла ошибка
   if (!res) {
     showMessage('', 'Произошла ошибка при обновлении задачи', 'e');
-    return;
+    return false;
   }
 
   // отправляем родителю событие об изменение даты
   unmountChangeDate(date.value);
+
+  return true;
+};
+
+/**
+ * Обновляет только измененные позиции, чтобы не делать лишние запросы.
+ */
+const saveChangedPositions = async (): Promise<boolean> => {
+  try {
+    if (!state.task) return false;
+
+    const changedIds = Object.keys(state.pendingPositionIds).map(Number);
+
+    if (!changedIds.length) return true;
+
+    for (const id of changedIds) {
+      const pos = state.task.production_operation_pos.find(
+        operation => operation[`${operation.type}_id`] === id
+      );
+      const initialState = state.initialOperationPositionState[id];
+
+      if (!pos || !initialState) continue;
+      if (
+        initialState.quantity === +pos.quantity &&
+        initialState.idx === pos.idx
+      )
+        continue;
+
+      await fetchUpdateProductionTaskPositions({
+        id: pos.id,
+        type: pos.type,
+        production_task_id: pos.production_task_id,
+        operation_positions: calculateOperationPosition(
+          pos.operation_positions
+        ),
+        quantity: +pos.quantity,
+        idx: pos.idx,
+        ass_id: pos.ass_id,
+        metall_id: pos.metall_id
+      });
+    }
+
+    state.pendingPositionIds = {};
+
+    return true;
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+
+      return false;
+    }
+
+    throw error;
+  }
 };
 
 /**
@@ -611,6 +676,20 @@ const updateProductionTask = async (): Promise<void> => {
  */
 const getProductionTaskFunc = async () => {
   state.task = await productionTaskStore.fetchProductionTaskById(props.id);
+};
+
+const setInitialOperationPositionState = (): void => {
+  if (!state.task) return;
+
+  state.initialOperationPositionState = Object.fromEntries(
+    state.task.production_operation_pos.map(operation => [
+      operation[`${operation.type}_id`],
+      {
+        quantity: +operation.quantity,
+        idx: operation.idx
+      }
+    ])
+  );
 };
 
 const init = async (): Promise<void> => {
@@ -632,9 +711,11 @@ const init = async (): Promise<void> => {
 
   setDate();
   setItems();
+  setInitialOperationPositionState();
   setUsers();
   await Promise.all([setOrders(), setTypeOperation()]);
 
+  state.pendingPositionIds = {};
   state.loader = false;
 };
 
@@ -645,6 +726,8 @@ const reset = (): void => {
   state.orders = [];
   state.users = [];
   state.items = [];
+  state.pendingPositionIds = {};
+  state.initialOperationPositionState = {};
 };
 
 watch(
@@ -714,6 +797,11 @@ onUnmounted(() => {
 }
 .modal-one-product-task__block_customer {
   max-width: 566px;
+}
+
+.modal-one-product-task__customer-table {
+  max-height: 236px;
+  overflow-y: auto;
 }
 
 .modal-one-product-task__block-title {
