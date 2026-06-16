@@ -253,7 +253,9 @@
                     )
                   "
                   :min="1"
-                  @keyup.enter="updateQuantity(entity)"
+                  @update:modelValue="
+                    value => handleInputQuantity(entity.id, value)
+                  "
                 />
               </div>
             </YTableTd>
@@ -267,20 +269,6 @@
       </Draggable>
 
       <Teleport to="body">
-        <ModalConfirm
-          :open="!!state.selectedEntityForDialog"
-          @unmount-close="state.selectedEntityForDialog = null"
-          @unmount-confirm="handleChangeQuantity"
-        >
-          <template #title>Вы уверены?</template>
-
-          <template #default>
-            Вы уверены, что хотите изменить кол-во на “{{
-              state.selectedEntityForDialog?.myQuantity
-            }}”?
-          </template>
-        </ModalConfirm>
-
         <ModalDetal
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalDetal`"
@@ -376,9 +364,6 @@ const ModalAddWaybill = defineAsyncComponent(
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
 );
-const ModalConfirm = defineAsyncComponent(
-  () => import('@/UI/ModalConfirm.vue')
-);
 
 defineOptions({
   name: 'ProductionTaskPositionTable'
@@ -402,7 +387,6 @@ const state = reactive<{
   selectedEntityId: number | null;
   selectedEntityType: EntityTypes | null;
   selectedId: number | null;
-  selectedEntityForDialog: IProductionTaskPositionWithAction | null;
 }>({
   items: [],
   isShowDetalModal: false,
@@ -414,8 +398,7 @@ const state = reactive<{
   isShowWaybillModal: false,
   selectedEntityId: null,
   selectedEntityType: null,
-  selectedId: null,
-  selectedEntityForDialog: null
+  selectedId: null
 });
 
 const unmountCloseModal = (): void => {
@@ -428,7 +411,6 @@ const unmountCloseModal = (): void => {
   state.isShowWaybillModal = false;
   state.selectedEntityId = null;
   state.selectedEntityType = null;
-  state.selectedEntityForDialog = null;
 };
 
 watch(
@@ -503,17 +485,10 @@ const handleMovedPosition = ({ moved }): void => {
   emit('unmount-change-order', quantities, moved.newIndex);
 };
 
-const handleChangeQuantity = (): void => {
-  emit(
-    'unmount-change-quantity',
-    state.selectedEntityForDialog.id,
-    state.selectedEntityForDialog.myQuantity
-  );
-  state.selectedEntityForDialog = null;
-};
+const handleInputQuantity = (id: number, value: number | null): void => {
+  if (!value) return;
 
-const updateQuantity = (entity: IProductionTaskPositionWithAction): void => {
-  state.selectedEntityForDialog = entity;
+  emit('unmount-change-quantity', id, +value);
 };
 
 const init = (): void => {
@@ -589,7 +564,7 @@ th.production-task-position-table__th {
   height: 66px;
 }
 .production-task-position-table__th_draggable {
-  width: 50px;
+  width: 35px;
 }
 
 .production-task-position-table__th_popover {
