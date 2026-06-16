@@ -858,6 +858,11 @@ const applySavedPositionState = (): void => {
   state.pendingPositionIds = {};
   state.items = state.items.map(item => ({
     ...item,
+    // После сохранения обновляем данные, чтобы можно было вернуть количество обратно без переоткрытия модалки.
+    accessPlaned:
+      item.accessPlaned - (item.myQuantity - item.initialMyQuantity),
+    planedByProductionTask:
+      item.planedByProductionTask + (item.myQuantity - item.initialMyQuantity),
     initialMyQuantity: item.myQuantity
   }));
 };
