@@ -271,6 +271,7 @@ const state = reactive<{
   keyModal: number;
   items: IProductionTaskPosition[];
   pendingPositionIds: Record<number, boolean>;
+  initialOperationEntityOrder: number[];
   initialOperationPositionState: Record<
     number,
     { quantity: number; idx: number }
@@ -295,6 +296,7 @@ const state = reactive<{
   orders: [],
   items: [],
   pendingPositionIds: {},
+  initialOperationEntityOrder: [],
   initialOperationPositionState: {},
   initialTaskState: {
     description: '',
@@ -547,10 +549,50 @@ const handleRefresh = async (): Promise<void> => {
 
     if (!isPositionsUpdated) return;
 
-    await init();
+    applySavedPositionState();
+    setInitialTaskState();
+    setInitialOperationPositionState();
+    setInitialOperationEntityOrder();
+    showMessage('', 'Изменения сохранены', 's');
   } finally {
     state.loader = false;
   }
+};
+
+const getEntityIdByOperationPos = (
+  operation: ModelProductionOperationPos
+): number => {
+  return operation[`${operation.type}_id`];
+};
+
+const setInitialOperationEntityOrder = (): void => {
+  if (!state.task) return;
+
+  state.initialOperationEntityOrder = [...state.task.production_operation_pos]
+    .sort((a, b) => a.idx - b.idx)
+    .map(getEntityIdByOperationPos);
+};
+
+const buildMoveOperations = (
+  initialOrder: number[],
+  finalOrder: number[]
+): { entityId: number; idx: number }[] => {
+  const currentOrder = [...initialOrder];
+  const result: { entityId: number; idx: number }[] = [];
+
+  finalOrder.forEach((entityId, idx) => {
+    if (currentOrder[idx] === entityId) return;
+
+    const currentIdx = currentOrder.findIndex(id => id === entityId);
+
+    if (currentIdx === -1) return;
+
+    currentOrder.splice(currentIdx, 1);
+    currentOrder.splice(idx, 0, entityId);
+    result.push({ entityId, idx });
+  });
+
+  return result;
 };
 
 /**
@@ -702,11 +744,44 @@ const saveChangedPositions = async (): Promise<boolean> => {
   try {
     if (!state.task) return false;
 
+    const currentOperationOrder = [...state.task.production_operation_pos]
+      .sort((a, b) => a.idx - b.idx)
+      .map(getEntityIdByOperationPos);
+
+    const moveOperations = buildMoveOperations(
+      state.initialOperationEntityOrder,
+      currentOperationOrder
+    );
+    const movedEntityIds = new Set(moveOperations.map(item => item.entityId));
     const changedIds = Object.keys(state.pendingPositionIds).map(Number);
 
-    if (!changedIds.length) return true;
+    if (!changedIds.length && !moveOperations.length) return true;
+
+    for (const moveOperation of moveOperations) {
+      const pos = state.task.production_operation_pos.find(
+        operation =>
+          getEntityIdByOperationPos(operation) === moveOperation.entityId
+      );
+
+      if (!pos) continue;
+
+      await fetchUpdateProductionTaskPositions({
+        id: pos.id,
+        type: pos.type,
+        production_task_id: pos.production_task_id,
+        operation_positions: calculateOperationPosition(
+          pos.operation_positions
+        ),
+        quantity: +pos.quantity,
+        idx: moveOperation.idx,
+        ass_id: pos.ass_id,
+        metall_id: pos.metall_id
+      });
+    }
 
     for (const id of changedIds) {
+      if (movedEntityIds.has(id)) continue;
+
       const pos = state.task.production_operation_pos.find(
         operation => operation[`${operation.type}_id`] === id
       );
@@ -779,6 +854,14 @@ const setInitialTaskState = (): void => {
   };
 };
 
+const applySavedPositionState = (): void => {
+  state.pendingPositionIds = {};
+  state.items = state.items.map(item => ({
+    ...item,
+    initialMyQuantity: item.myQuantity
+  }));
+};
+
 const init = async (): Promise<void> => {
   if (!props.id) return;
 
@@ -800,6 +883,7 @@ const init = async (): Promise<void> => {
   setItems();
   setInitialTaskState();
   setInitialOperationPositionState();
+  setInitialOperationEntityOrder();
   setUsers();
   await Promise.all([setOrders(), setTypeOperation()]);
 
@@ -815,6 +899,7 @@ const reset = (): void => {
   state.users = [];
   state.items = [];
   state.pendingPositionIds = {};
+  state.initialOperationEntityOrder = [];
   state.initialOperationPositionState = {};
   state.initialTaskState = {
     description: '',
