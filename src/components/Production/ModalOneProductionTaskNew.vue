@@ -195,6 +195,7 @@
 
 <script setup lang="ts">
 import useProductionTask from '@/api/production-task';
+import { getTimeToProductionMyQuantity } from '@/components/Production/extensions/get-time-to-production-my-quantity';
 import useTableProductionTaskModal from '@/components/Production/extensions/use-table-production-task-modal';
 import {
   IProductionTaskPosition,
@@ -212,6 +213,7 @@ import TemplateRightModal from '@/UI/Modal/TemplateRightModal.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getTimeFromMinute } from '@/utils/time';
 import CustomerOrderTable from '@/views/Production/ProductionTask/CustomerOrderTable.vue';
 import {
   IModalProductionTaskOneEmit,
@@ -399,6 +401,25 @@ const calculateOperationPosition = (
     equipmentId: operationPosition.equipment_id,
     employeeId: operationPosition.user_id
   }));
+};
+
+const getFormattedTimeToProductionMyQuantity = (
+  entityId: number,
+  myQuantity: number
+): string => {
+  if (!state.task) return getTimeFromMinute(0);
+
+  const workingPosition = state.task.workingPosition.find(
+    item => item.id === entityId
+  );
+  const entity =
+    workingPosition?.product || workingPosition?.detal || workingPosition?.cbed;
+  const minutes = getTimeToProductionMyQuantity(
+    entity?.techProcesses?.operations,
+    myQuantity
+  );
+
+  return getTimeFromMinute(minutes);
 };
 
 /**
@@ -863,6 +884,10 @@ const applySavedPositionState = (): void => {
       item.accessPlaned - (item.myQuantity - item.initialMyQuantity),
     planedByProductionTask:
       item.planedByProductionTask + (item.myQuantity - item.initialMyQuantity),
+    timeToProductionMyQuantity: getFormattedTimeToProductionMyQuantity(
+      item.id,
+      item.myQuantity
+    ),
     initialMyQuantity: item.myQuantity
   }));
 };
