@@ -228,10 +228,12 @@ import {
   ModelCbed,
   ModelDetal,
   ModelMetaloworking,
+  ModelOperation,
   ModelProductionOperationPos,
   ModelProductionTask,
   ModelUser,
-  StockOrderType
+  StockOrderType,
+  worksHors
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -282,7 +284,7 @@ const state = reactive<{
     description: string;
     dueDate: string | null;
   };
-  users: (ModelUser & { positionLength: number })[];
+  users: (ModelUser & { positionLength: number; requiredTime: number })[];
   selectedDeleteOperation: ModelProductionOperationPos | null;
   selectedDeletePosition:
     | ((ModelAssemble | ModelMetaloworking) & {
@@ -537,11 +539,15 @@ const deletePosition = async (): Promise<void> => {
     item => item.id !== state.selectedDeletePosition.id
   );
 
+  setUsers();
+
   if (state.task.workingPosition.length === 0) {
+    state.typeOperations = [];
     emit('unmont-delete-last-position');
   } else {
     // пересобираем массив для таблицы
     setItems();
+    setTypeOperation();
   }
 
   showMessage('', 'Позиция удалена', 's');
@@ -571,6 +577,8 @@ const handleRefresh = async (): Promise<void> => {
     if (!isPositionsUpdated) return;
 
     applySavedPositionState();
+    setUsers();
+    setTypeOperation();
     setInitialTaskState();
     setInitialOperationPositionState();
     setInitialOperationEntityOrder();
@@ -619,13 +627,57 @@ const buildMoveOperations = (
 /**
  * Формирует массив типов операций
  */
-const setTypeOperation = async (): Promise<void> => {
-  if (!state.task) return;
+const setTypeOperation = (): void => {
+  if (!state.task) {
+    state.typeOperations = [];
+    return;
+  }
 
-  state.typeOperations = await productionTaskStore.fetchTOpeartionList({
-    productionOperationType: state.task.working_type,
-    productionTaskIds: [state.task.id]
+  const operationsMap = new Map<number, IGetOperarationListResponse>();
+
+  state.task.production_operation_pos.forEach(operationPos => {
+    const typeId = operationPos.metall_id || operationPos.ass_id;
+    const item = state.task.workingPosition.find(item => item.id === typeId);
+
+    if (!item) return;
+
+    const entity = item.product || item.detal || item.cbed;
+    const operations: ModelOperation[] =
+      entity?.techProcesses?.operations || [];
+
+    operationPos.operation_positions.forEach(position => {
+      const findOperation = operations.find(
+        operation => operation.id === position.operation_id
+      );
+
+      if (!findOperation) return;
+
+      const tOperationId = Number(findOperation.name);
+
+      if (!tOperationId) return;
+
+      const currentOperation = operationsMap.get(tOperationId);
+
+      if (currentOperation) {
+        currentOperation.count++;
+        return;
+      }
+
+      operationsMap.set(tOperationId, {
+        tOperationId,
+        tOperationName: String(
+          findOperation.full_name ||
+            findOperation.fullName ||
+            findOperation.name
+        ),
+        count: 1
+      });
+    });
   });
+
+  state.typeOperations = Array.from(operationsMap.values()).sort((a, b) =>
+    a.tOperationName.localeCompare(b.tOperationName)
+  );
 };
 
 /**
@@ -687,6 +739,8 @@ const setItems = (): void => {
  * Формиурет массив пользователей, связанных с производственной задачей
  */
 const setUsers = (): void => {
+  state.users = [];
+
   state.task.production_operation_pos.forEach(operationPos => {
     const { operation_positions: operationPositions } = operationPos;
 
@@ -699,10 +753,26 @@ const setUsers = (): void => {
     // Если не нашли, то не учитываем
     if (!item) return;
 
-    const usersId = new Set();
+    const entity = item.product || item.detal || item.cbed;
+    const operations: ModelOperation[] =
+      entity?.techProcesses?.operations || [];
+    const operationTimeByUserId = new Map<number, number>();
+    const usersId = new Set<number>();
 
     operationPositions.forEach(operation => {
       usersId.add(operation.user_id);
+
+      const findOperation = operations.find(
+        techOperation => techOperation.id === operation.operation_id
+      );
+
+      if (!findOperation) return;
+
+      const currentTime = worksHors(findOperation, +operationPos.quantity);
+      operationTimeByUserId.set(
+        operation.user_id,
+        (operationTimeByUserId.get(operation.user_id) || 0) + currentTime
+      );
     });
 
     for (const userId of Array.from(usersId)) {
@@ -711,11 +781,20 @@ const setUsers = (): void => {
       if (!findUser) {
         const user = users.value.find(el => el.id === userId);
         if (user) {
-          state.users.push({ positionLength: 1, ...user });
+          state.users.push({
+            positionLength: 1,
+            requiredTime: operationTimeByUserId.get(userId) || 0,
+            ...user
+          });
         }
-      } else findUser.positionLength++;
+      } else {
+        findUser.positionLength++;
+        findUser.requiredTime += operationTimeByUserId.get(userId) || 0;
+      }
     }
   });
+
+  state.users.sort((a, b) => a.login.localeCompare(b.login));
 };
 
 /**
@@ -915,7 +994,8 @@ const init = async (): Promise<void> => {
   setInitialOperationPositionState();
   setInitialOperationEntityOrder();
   setUsers();
-  await Promise.all([setOrders(), setTypeOperation()]);
+  setTypeOperation();
+  await setOrders();
 
   state.pendingPositionIds = {};
   state.loader = false;
