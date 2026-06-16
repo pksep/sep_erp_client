@@ -3,6 +3,7 @@
     <slot
       :handle-toggle
       :has-children
+      :idx
       :is-open
       :item="props.item"
       :lvl="props.lvl"
@@ -11,9 +12,10 @@
 
   <template v-if="isOpen && hasChildren">
     <TableParentRow
-      v-for="childrenItem in children"
+      v-for="(childrenItem, idx) in children"
       :key="childrenItem.id"
       :children-attribute="props.childrenAttribute"
+      :idx="idx"
       :item="childrenItem"
       :lvl="props.lvl + 1"
     >

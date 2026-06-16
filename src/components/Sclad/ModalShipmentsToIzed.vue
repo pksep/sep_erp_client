@@ -1452,6 +1452,8 @@ const handleLoadStockOrderChildren = async (
         element.itemId
       );
 
+      console.log('result', result);
+
       for (const order of result) {
         const transformOrder = getStockOrderParentItem(
           order,
@@ -1618,6 +1620,9 @@ const reset = (): void => {
   state.allKolvoLeftToDoParentSclad = 0;
   state.parentsStockOrders = [];
   state.izdels = null;
+  newState.shipmentItems = [];
+  newState.stockOrderItems = [];
+  newState.neo4jItems = [];
 };
 
 watch(

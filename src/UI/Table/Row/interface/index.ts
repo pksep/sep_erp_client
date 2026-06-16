@@ -4,6 +4,7 @@ export type TTableParentRowItem<T> = T & {
 
 export interface ITableParentRowProps<T> {
   lvl?: number;
+  idx?: number;
   item: TTableParentRowItem<T>;
   childrenAttribute?: string;
 }
