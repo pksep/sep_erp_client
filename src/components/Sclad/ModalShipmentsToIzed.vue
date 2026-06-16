@@ -131,6 +131,8 @@
           </span>
 
           <template v-if="state.shipmentsList.length">
+            <TableShipmentOrderParent :items="[]" />
+
             <YTable data-testid="ModalShipmentsToIzed-Table-Buyers">
               <template #head>
                 <YHeadTableRow
@@ -292,6 +294,8 @@
             {{ $tt('orderList.empty.order') }}
           </span>
         </div>
+
+        <TableStockOrderParent :items="[]" />
 
         <div
           class="modal-shipments-to-ized__block"
@@ -1019,6 +1023,11 @@ import { useOnboardingStore } from '@/stores/onboarding';
 import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 import { $tt } from '@/utils/translate';
 import TableThSort from '@/UI/Table/TableThSort.vue';
+import useShipments from '@/api/shipments';
+import useStockOrder from '@/api/stock-order';
+import useNeo4j from '@/api/neo4j';
+import TableStockOrderParent from '@/components/modals/ModalShipmentToIzed/TableStockOrderParent.vue';
+import TableShipmentOrderParent from '@/components/modals/ModalShipmentToIzed/TableShipmentOrderParent.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1027,6 +1036,10 @@ const onboardingStore = useOnboardingStore();
 
 const authStore = useAuthStore();
 const { fetchShipmentAndOrders } = useMaterials();
+const { fetchGetStockOrderItems } = useStockOrder();
+const { fetchGetRelativesStairs } = useNeo4j();
+
+const { fetchGetShipmentItemsByEntity } = useShipments();
 
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {
   open: undefined
@@ -1357,7 +1370,27 @@ const computedShipments = async (): Promise<void> => {
   state.loader = true;
 
   try {
+    const shipments = await fetchGetShipmentItemsByEntity(
+      props.type as IzdType,
+      props.id
+    );
+
+    const stockOrder = await fetchGetStockOrderItems(
+      props.type as IzdType,
+      props.id
+    );
+
+    const neo4j = await fetchGetRelativesStairs(
+      props.type as IzdType,
+      props.id
+    );
+
+    console.log('shipments', shipments);
+    console.log('stockOrder', stockOrder);
+    console.log('neo4j', neo4j);
+
     let WI = [];
+
     switch (props.type) {
       case EntityTypes.detal:
         {

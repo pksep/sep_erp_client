@@ -37,7 +37,8 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<ITableParentRowProps<T>>(), {
-  lvl: 1
+  lvl: 1,
+  childrenAttribute: 'childrens'
 });
 
 const isOpen = ref(false);
