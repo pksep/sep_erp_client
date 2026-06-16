@@ -1,5 +1,6 @@
 import { tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
+import { DOCUMENTATION_URL } from '@/utils/constants/env';
 
 /**
  * @title Производственные задания для пользователя
@@ -67,7 +68,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Сегодняшняя дата',
       description:
-        'Столбец с сегодняшней датой. Отображают загрузку в формате: норма времени / дельта. Зелёный — дельта положительная и производство укладывается в срок, красный — просрочено.'
+        'Отображают загрузку в формате: норма времени / дельта. Зелёный — дельта положительная и производство укладывается в срок, красный — просрочено.'
     }
   },
   {
@@ -92,7 +93,7 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Drag"]' },
     content: {
       title: 'Перетаскивание',
-      description: 'Поле для изменения приоритета задач. Функционал отключен'
+      description: 'Поле для изменения приоритета задач, формирования списка без сохранения.'
     }
   },
   {
@@ -188,7 +189,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию.'
+        `<a class="link" href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank">Очередность</a> выполнения на ПЗ по Сотруднику.`
     }
   },
   {
@@ -196,7 +197,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Дата требуемой готовности',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата</a>, к которой сущность по операции должна быть готова.'
+                `<a href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата</a>, к которой сущность по операции должна быть готова.`
     }
   },
   {
@@ -204,7 +205,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Дата планируемой готовности',
       description:
-        'Рассчетная дата выполнения на операцию, рассчитывается по формуле: Начало работ по операции + (подготовительное время + (основное время + вспомогательное) * Кол-во заказанное по ПЗ).'
+        `<a href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#warehouse-readines-date-by-operation" target="_blank" class="link">Рассчетная дата</a> выполнения на операцию, рассчитывается по формуле: Начало работ по операции + (подготовительное время + (основное время + вспомогательное) * Кол-во заказанное по ПЗ).`
     }
   },
   {
@@ -212,7 +213,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Дельта по времени',
       description:
-        ' Разница между Дата планируемой готовности на операцию и Дата требуемой готовности на операцию. Показывает загруженность на операцию'
+       `<a class="link" href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#дельта-по-времени" target="_blank">Разница</a> между Дата планируемой готовности на операцию и Дата требуемой готовности на операцию. Показывает загруженность на операцию.`
     }
   },
   {
@@ -236,7 +237,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Время на изготовление',
       description:
-        'Время выполнения. Стандартная формула времени для всех операций ТП сущности (подготовительное время + (основное время + вспомогательное) * Кол-во заказанное по ПЗ )'
+        'Время производства одной операции в формате ч/мин, умноженное на оставшееся количество отметок по операции'
     }
   },
   {
@@ -247,12 +248,12 @@ export const taskByUserTour: TourStep[] = [
         'Количество операций в технологическом процессе. При клике открывается модальное окно производственный путь.'
     }
   },
-  {
+    {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-PrevOperation"]' },
     content: {
       title: 'Предыдущая операция',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о предыдущей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
+        `<a href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о предыдущей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям`
     }
   },
   {
@@ -262,7 +263,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Текущая операция',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о текущей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
+        `<a href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о текущей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям`
     }
   },
   {
@@ -270,7 +271,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Следующая операция',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о следующей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
+        `<a href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о следующей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям`
     }
   },
   {
@@ -323,7 +324,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Дата и время начала работ',
       description:
-        'Здесь можно установить дату и время начала работ по сотруднику.'
+        'По этой дате выставляется начало работ для первой сущности от которой идет начало работ для всех последующих сущностей.'
     }
   },
   {
