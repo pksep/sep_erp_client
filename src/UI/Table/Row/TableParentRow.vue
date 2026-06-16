@@ -62,9 +62,6 @@ const hasChildren = computed((): boolean => {
  * Переключает отображение дочерних строк текущего элемента.
  */
 const handleToggle = (): void => {
-  // Запрещаем раскрытие строки без дочерних элементов.
-  if (!hasChildren.value) return;
-
   // Меняем состояние раскрытия текущего уровня.
   isOpen.value = !isOpen.value;
 };

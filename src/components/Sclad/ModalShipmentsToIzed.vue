@@ -3,7 +3,7 @@
     class="modal-shipments-to-ized"
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
     data-tour-id="ModalShipmentsToIzed-RightMenu-Modal"
-    width="1145px"
+    width="1445px"
     :loader="state.loader"
     :open="state.openModal"
     @close="destroyModalF"
@@ -130,9 +130,8 @@
             {{ $tt('orderList.blockTitle.customerOrder') }}
           </span>
 
+          <TableShipmentOrderParent :items="newState.shipmentItems" />
           <template v-if="state.shipmentsList.length">
-            <TableShipmentOrderParent :items="[]" />
-
             <YTable data-testid="ModalShipmentsToIzed-Table-Buyers">
               <template #head>
                 <YHeadTableRow
@@ -295,8 +294,6 @@
           </span>
         </div>
 
-        <TableStockOrderParent :items="[]" />
-
         <div
           class="modal-shipments-to-ized__block"
           data-testid="ModalShipmentsToIzed-ParentScladOrders"
@@ -309,6 +306,10 @@
             {{ $t('orderList.blockTitle.parentStorageOrder') }}
           </p>
 
+          <TableStockOrderParent
+            :items="newState.stockOrderItems"
+            @load-childrens="handleLoadStockOrderChildren"
+          />
           <template v-if="state.parentsStockOrders.length">
             <YTable data-testid="ModalShipmentsToIzed-Table-ParentSclad">
               <template #head>
@@ -1005,7 +1006,9 @@ import {
   ModelStockOrder,
   ModelStockOrderItem,
   ModuleInclude,
-  moreMinusNum
+  moreMinusNum,
+  Neo4jRelativesStairs,
+  PromisePoolService
 } from '@pksep/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -1028,6 +1031,10 @@ import useStockOrder from '@/api/stock-order';
 import useNeo4j from '@/api/neo4j';
 import TableStockOrderParent from '@/components/modals/ModalShipmentToIzed/TableStockOrderParent.vue';
 import TableShipmentOrderParent from '@/components/modals/ModalShipmentToIzed/TableShipmentOrderParent.vue';
+import {
+  ITableShipmentOrderParentItem,
+  ITableStockOrderParentItem
+} from '@/components/modals/ModalShipmentToIzed/interface';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1047,6 +1054,22 @@ const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {
 const emit = defineEmits<IModalShipmentsToIzedEmit>();
 
 const productionTaskStore = useProductionTaskStore();
+
+const newState = reactive<{
+  shipmentItems: ITableShipmentOrderParentItem[];
+  stockOrderItems: ITableStockOrderParentItem[];
+  neo4jItems: Neo4jRelativesStairs[];
+}>({
+  shipmentItems: [],
+  stockOrderItems: [],
+  neo4jItems: []
+});
+
+const asignType: Record<string, IzdType> = {
+  Product: IzdType.product,
+  Cbed: IzdType.cbed,
+  Detal: IzdType.detal
+};
 
 const state = reactive({
   shipmentsId: null,
@@ -1366,28 +1389,132 @@ const startTour = () => {
   onboardingStore.runTour('modal-shipments-to-ized');
 };
 
+const getShipmentParentItem = (
+  item: any,
+  neo4jChildrens?: Neo4jRelativesStairs[]
+): ITableShipmentOrderParentItem => {
+  return {
+    id: item.id,
+    calculatedCreateTime: '',
+    countOnOrder: item.countPerShipment,
+    dateOrderd: item.shipmentOrderDate,
+    deficitOnOrder: item.deficitForOrder,
+    demand: item.needForOrder,
+    designation: item.designation,
+    image: item.avatar,
+    name: item.name,
+    numberCustomerOrder: item.shipmentNumber,
+    plannedShipmentDate: item.plannedShipmentDate,
+    warehouseReadinessDate: item.warehouseReadinessDate,
+    description: item.description,
+    attention: item.attention,
+    discontinued: item.discontinued,
+    childrens: [],
+    neo4jChildrens: neo4jChildrens || []
+  };
+};
+
+const getStockOrderParentItem = (
+  item: any,
+  neo4jChildrens?: Neo4jRelativesStairs[]
+): ITableStockOrderParentItem => {
+  return {
+    id: item.id,
+    calculatedCreateTime: item.requiredReadinessTime,
+    comingOrder: item.count_create,
+    countOnOrder: item.countForOrder,
+    dateOrderd: item.stockOrderDate,
+    deficitOnOrder: item.deficitForOrder,
+    demand: item.needForOrder,
+    designation: item.designation,
+    image: item.image,
+    name: item.name,
+    numberStorageOrder: item.stockOrderNumber,
+    type: item.type,
+    warehouseReadinessDate: item.warehouseReadinessDate,
+    attention: item.attention,
+    description: item.description,
+    discontinued: item.discontinued,
+    childrens: [],
+    neo4jChildrens: neo4jChildrens || []
+  };
+};
+
+const handleLoadStockOrderChildren = async (
+  item: ITableStockOrderParentItem
+): Promise<void> => {
+  const pool = new PromisePoolService(3);
+  const promises = [];
+  for (const element of item.neo4jChildrens) {
+    const storageFunc = async () => {
+      const result = await fetchGetStockOrderItems(
+        asignType[element.itemType],
+        element.itemId
+      );
+
+      for (const order of result) {
+        const transformOrder = getStockOrderParentItem(
+          order,
+          element.childrens
+        );
+        item.childrens.push(transformOrder);
+      }
+    };
+    promises.push(storageFunc);
+  }
+
+  await pool.runTasks(promises);
+};
+
 const computedShipments = async (): Promise<void> => {
   state.loader = true;
 
   try {
-    const shipments = await fetchGetShipmentItemsByEntity(
+    newState.neo4jItems = await fetchGetRelativesStairs(
       props.type as IzdType,
       props.id
     );
 
-    const stockOrder = await fetchGetStockOrderItems(
-      props.type as IzdType,
-      props.id
-    );
+    const promises = [];
+    const pool = new PromisePoolService(5);
 
-    const neo4j = await fetchGetRelativesStairs(
-      props.type as IzdType,
-      props.id
-    );
+    for (const element of newState.neo4jItems) {
+      const shipmentFunc = async () => {
+        const result = await fetchGetShipmentItemsByEntity(
+          asignType[element.itemType],
+          element.itemId
+        );
 
-    console.log('shipments', shipments);
-    console.log('stockOrder', stockOrder);
-    console.log('neo4j', neo4j);
+        for (const shipment of result) {
+          const transformShipment = getShipmentParentItem(
+            shipment,
+            element.childrens
+          );
+          newState.shipmentItems.push(transformShipment);
+        }
+      };
+
+      const storageFunc = async () => {
+        const result = await fetchGetStockOrderItems(
+          asignType[element.itemType],
+          element.itemId
+        );
+
+        for (const order of result) {
+          const transformOrder = getStockOrderParentItem(
+            order,
+            element.childrens
+          );
+          newState.stockOrderItems.push(transformOrder);
+        }
+      };
+
+      promises.push(storageFunc);
+
+      promises.push(shipmentFunc);
+    }
+
+    await pool.runTasks(promises);
 
     let WI = [];
 

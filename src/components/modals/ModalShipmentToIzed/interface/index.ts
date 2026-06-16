@@ -3,7 +3,7 @@ import {
   IDiscontinuedState
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
-import { IzdType } from '@pksep/zod-shared';
+import { IzdType, Neo4jRelativesStairs } from '@pksep/zod-shared';
 
 export interface ITableStockOrderParentItem
   extends IAttentionState,
@@ -21,18 +21,22 @@ export interface ITableStockOrderParentItem
   demand: number;
   comingOrder: number;
   deficitOnOrder: number;
-  children?: ITableStockOrderParentItem[];
+  neo4jChildrens: Neo4jRelativesStairs[];
+  childrens: ITableStockOrderParentItem[];
 }
 
 export interface ITableStockOrderParentProps extends IDataTestidProp {
   items: ITableStockOrderParentItem[];
 }
 
+export interface ITableStockOrderParentEmit {
+  (e: 'load-childrens', item: ITableStockOrderParentItem): void;
+}
+
 export interface ITableShipmentOrderParentItem
   extends IAttentionState,
     IDiscontinuedState {
   id: number;
-  type: IzdType;
   designation: string;
   name: string;
   image: string;
@@ -43,11 +47,15 @@ export interface ITableShipmentOrderParentItem
   calculatedCreateTime: string;
   countOnOrder: number;
   demand: number;
-  comingOrder: number;
   deficitOnOrder: number;
-  children?: ITableShipmentOrderParentItem[];
+  neo4jChildrens: Neo4jRelativesStairs[];
+  childrens: ITableShipmentOrderParentItem[];
 }
 
 export interface ITableShipmentOrderParentProps extends IDataTestidProp {
   items: ITableShipmentOrderParentItem[];
+}
+
+export interface ITableShipmentOrderParentEmit {
+  (e: 'load-childrens', item: ITableShipmentOrderParentItem): void;
 }

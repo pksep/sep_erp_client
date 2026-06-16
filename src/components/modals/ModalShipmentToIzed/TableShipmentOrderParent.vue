@@ -86,13 +86,6 @@
         </YTableTh>
 
         <YTableTh
-          class="table-shipment-order-parent__th table-shipment-order-parent__th_coming-order"
-          :data-testid="`${props.dataTestid}-HeadRow-ComingOrder`"
-        >
-          Оприходо-вано по заказу
-        </YTableTh>
-
-        <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_deficit"
           :data-testid="`${props.dataTestid}-HeadRow-DeficitOnOrder`"
         >
@@ -112,7 +105,7 @@
           <YTableTd
             class="table-shipment-order-parent__td"
             :data-testid="`${props.dataTestid}-Row${item.id}-Number`"
-            @click="handleToggle"
+            @click="handleClickOpen(handleToggle, item)"
           >
             {{ idx + 1 }}
           </YTableTd>
@@ -130,7 +123,15 @@
             class="table-shipment-order-parent__td"
             :data-testid="`${props.dataTestid}-Row${item.id}-Name`"
           >
-            {{ item.name }}
+            <TableNameCell
+              class="table-shipment-order-parent__name"
+              :attention="item.attention"
+              :description="item.description"
+              :discontinued="item.discontinued"
+              :is-link="false"
+            >
+              {{ item.name }}
+            </TableNameCell>
           </YTableTd>
 
           <!-- Фото -->
@@ -138,7 +139,7 @@
             class="table-shipment-order-parent__td"
             :data-testid="`${props.dataTestid}-Row${item.id}-Image`"
           >
-            {{ item.image }}
+            <TableImage :ava-alt="item.name" :ava-path="item.image" />
           </YTableTd>
 
           <!-- № Заказа покупателя (ЗП) -->
@@ -151,39 +152,39 @@
 
           <!-- Дата заказа -->
           <YTableTd
-            class="table-shipment-order-parent__td"
+            class="table-shipment-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-DateOrder`"
           >
-            {{ item.dateOrderd }}
+            {{ getLocalDateAndTime(item.dateOrderd, true) }}
           </YTableTd>
 
           <!-- Дата плановой отгрузки -->
           <YTableTd
-            class="table-shipment-order-parent__td"
+            class="table-shipment-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-PlannedShipmentDate`"
           >
-            {{ item.plannedShipmentDate }}
+            {{ getLocalDate(item.plannedShipmentDate) }}
           </YTableTd>
 
           <!-- Дата плановой готовности склада -->
           <YTableTd
-            class="table-shipment-order-parent__td"
+            class="table-shipment-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-WarehouseReadinessDate`"
           >
-            {{ item.warehouseReadinessDate }}
+            {{ getLocalDate(item.warehouseReadinessDate) }}
           </YTableTd>
 
           <!-- Требуемое время готовности -->
           <YTableTd
-            class="table-shipment-order-parent__td"
+            class="table-shipment-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-CalculatedCreateTime`"
           >
-            {{ item.calculatedCreateTime }}
+            {{ getLocalDateAndTime(item.calculatedCreateTime, true) }}
           </YTableTd>
 
           <!-- Кол-во на заказ -->
           <YTableTd
-            class="table-shipment-order-parent__td"
+            class="table-shipment-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-CountOnOrder`"
           >
             {{ item.countOnOrder }}
@@ -191,23 +192,16 @@
 
           <!-- Потребность на заказ -->
           <YTableTd
-            class="table-shipment-order-parent__td"
+            class="table-shipment-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-Demand`"
           >
             {{ item.demand }}
           </YTableTd>
 
-          <!-- Оприходовано по заказу -->
-          <YTableTd
-            class="table-shipment-order-parent__td"
-            :data-testid="`${props.dataTestid}-Row${item.id}-ComingOrder`"
-          >
-            {{ item.comingOrder }}
-          </YTableTd>
-
           <!-- Дефицит на заказ -->
           <YTableTd
-            class="table-shipment-order-parent__td"
+            v-number-colored
+            class="table-shipment-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-DeficitOnOrder`"
           >
             {{ item.deficitOnOrder }}
@@ -219,8 +213,15 @@
 </template>
 
 <script setup lang="ts">
-import { ITableShipmentOrderParentProps } from '@/components/modals/ModalShipmentToIzed/interface';
+import {
+  ITableShipmentOrderParentEmit,
+  ITableShipmentOrderParentItem,
+  ITableShipmentOrderParentProps
+} from '@/components/modals/ModalShipmentToIzed/interface';
 import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableImage from '@/UI/TableImage.vue';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 defineOptions({
   name: 'TableShipmentOrderParent'
@@ -229,6 +230,22 @@ defineOptions({
 const props = withDefaults(defineProps<ITableShipmentOrderParentProps>(), {
   dataTestid: 'TableShipmentOrderParent'
 });
+
+const emit = defineEmits<ITableShipmentOrderParentEmit>();
+
+const handleClickOpen = (
+  callback: () => void,
+  item: ITableShipmentOrderParentItem
+): void => {
+  callback();
+
+  if (
+    item.neo4jChildrens.length &&
+    item.childrens.length !== item.neo4jChildrens.length
+  ) {
+    emit('load-childrens', item);
+  }
+};
 </script>
 
 <style scoped>
