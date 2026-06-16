@@ -2,9 +2,10 @@
   <TemplateRightModal
     v-bind="props"
     class="modal-one-product-task"
+    width="1795px"
     display-close-btn
     :loader="state.loader"
-    @unmount-close="unmountClose"
+    @unmount-close="handleTryClose"
     @unmount-end-animation="unmountEndAnimation"
   >
     <template #title>
@@ -33,12 +34,10 @@
               Заказы покупателя
             </div>
 
-            <div class="modal-one-product-task__customer-table">
-              <CustomerOrderTable
-                class="modal-one-product-task__table"
-                :orders="state.orders"
-              />
-            </div>
+            <CustomerOrderTable
+              class="modal-one-product-task__table"
+              :orders="state.orders"
+            />
           </div>
 
           <div
@@ -117,13 +116,13 @@
         <YButton
           class="modal-one-product-task__button"
           type="outline"
-          @click="unmountClose"
+          @click="handleTryClose"
         >
           Отменить
         </YButton>
 
         <YButton class="modal-one-product-task__button" @click="handleRefresh">
-          Обновить
+          Сохранить
         </YButton>
       </div>
     </template>
@@ -175,6 +174,19 @@
               state.selectedDeletePosition?.detal?.name
             }}?</template
           >
+        </ModalConfirm>
+
+        <ModalConfirm
+          cancel-label="Нет"
+          confirm-label="Да"
+          :open="state.isShowCloseConfirmModal"
+          @unmount-close="state.isShowCloseConfirmModal = false"
+          @unmount-confirm="confirmCloseWithoutSave"
+        >
+          <template #title>Изменения не сохранены</template>
+          <template #default>
+            Внесённые изменения не сохранятся. Вы уверены, что хотите выйти?
+          </template>
         </ModalConfirm>
       </Teleport>
     </template>
@@ -263,6 +275,10 @@ const state = reactive<{
     number,
     { quantity: number; idx: number }
   >;
+  initialTaskState: {
+    description: string;
+    dueDate: string | null;
+  };
   users: (ModelUser & { positionLength: number })[];
   selectedDeleteOperation: ModelProductionOperationPos | null;
   selectedDeletePosition:
@@ -271,6 +287,7 @@ const state = reactive<{
         detal?: ModelDetal;
       })
     | null;
+  isShowCloseConfirmModal: boolean;
 }>({
   loader: false,
   task: null,
@@ -279,9 +296,14 @@ const state = reactive<{
   items: [],
   pendingPositionIds: {},
   initialOperationPositionState: {},
+  initialTaskState: {
+    description: '',
+    dueDate: null
+  },
   users: [],
   isShowCreateProductionModal: false,
   isShowConfirmModal: false,
+  isShowCloseConfirmModal: false,
   keyModal: 0,
   selectedDeleteOperation: null,
   selectedDeletePosition: null
@@ -296,6 +318,60 @@ const choosedAssembleOrMetalloworkingIds = computed(() =>
  */
 const unmountClose = (): void => {
   emit('unmount-close');
+};
+
+/**
+ * Проверяет наличие несохраненных изменений в модальном окне.
+ */
+const getHasUnsavedChanges = (): boolean => {
+  if (!state.task) return false;
+
+  if ((state.task.description || '') !== state.initialTaskState.description) {
+    return true;
+  }
+
+  const currentDueDate = date.value
+    ? dateMethods.formatToPostgresTimeFromat(date.value)
+    : null;
+
+  if (currentDueDate !== state.initialTaskState.dueDate) {
+    return true;
+  }
+
+  const changedIds = Object.keys(state.pendingPositionIds).map(Number);
+
+  return changedIds.some(id => {
+    const pos = state.task.production_operation_pos.find(
+      operation => operation[`${operation.type}_id`] === id
+    );
+    const initialState = state.initialOperationPositionState[id];
+
+    if (!pos || !initialState) return false;
+
+    return (
+      initialState.quantity !== +pos.quantity || initialState.idx !== pos.idx
+    );
+  });
+};
+
+/**
+ * Обрабатывает попытку закрытия модального окна.
+ */
+const handleTryClose = (): void => {
+  if (!getHasUnsavedChanges()) {
+    unmountClose();
+    return;
+  }
+
+  state.isShowCloseConfirmModal = true;
+};
+
+/**
+ * Подтверждает закрытие без сохранения изменений.
+ */
+const confirmCloseWithoutSave = (): void => {
+  state.isShowCloseConfirmModal = false;
+  unmountClose();
 };
 
 const unmountEndAnimation = (): void => {
@@ -692,6 +768,17 @@ const setInitialOperationPositionState = (): void => {
   );
 };
 
+const setInitialTaskState = (): void => {
+  if (!state.task) return;
+
+  state.initialTaskState = {
+    description: state.task.description || '',
+    dueDate: state.task.due_data
+      ? dateMethods.formatToPostgresTimeFromat(new Date(state.task.due_data))
+      : null
+  };
+};
+
 const init = async (): Promise<void> => {
   if (!props.id) return;
 
@@ -711,6 +798,7 @@ const init = async (): Promise<void> => {
 
   setDate();
   setItems();
+  setInitialTaskState();
   setInitialOperationPositionState();
   setUsers();
   await Promise.all([setOrders(), setTypeOperation()]);
@@ -728,6 +816,11 @@ const reset = (): void => {
   state.items = [];
   state.pendingPositionIds = {};
   state.initialOperationPositionState = {};
+  state.initialTaskState = {
+    description: '',
+    dueDate: null
+  };
+  state.isShowCloseConfirmModal = false;
 };
 
 watch(
@@ -797,11 +890,6 @@ onUnmounted(() => {
 }
 .modal-one-product-task__block_customer {
   max-width: 566px;
-}
-
-.modal-one-product-task__customer-table {
-  max-height: 236px;
-  overflow-y: auto;
 }
 
 .modal-one-product-task__block-title {

@@ -561,7 +561,7 @@ th.production-task-position-table__th {
   height: 66px;
 }
 .production-task-position-table__th_draggable {
-  width: 50px;
+  width: 35px;
 }
 
 .production-task-position-table__th_popover {
