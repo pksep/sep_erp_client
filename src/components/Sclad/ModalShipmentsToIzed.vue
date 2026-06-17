@@ -342,7 +342,7 @@
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodySclad-RequiredTime"
                   >
-                    {{ getRequiredReadinessTime(work) }}
+                    {{ getLocalDateAndTime(work?.calculatedCreateTime) }}
                   </YTableTd>
 
                   <YTableTd
@@ -1199,12 +1199,10 @@ const loadEntityInfo = async (): Promise<any[]> => {
         });
 
         // Загружаем связанные отгрузки и складские заказы для детали.
-        const result = (await detalStore.fetchGetShipmentsAndOrders(
-          props.id
-        )) as IShipmentsAndOrdersResponse | null;
+        const result = await fetchGetStockOrderItems(IzdType.detal, props.id);
 
         // Сохраняем складские заказы для пересчета нижней таблицы.
-        stockOrdersItems = result?.stock_orders_items || [];
+        stockOrdersItems = result || [];
       }
       break;
 
@@ -1218,12 +1216,10 @@ const loadEntityInfo = async (): Promise<any[]> => {
         });
 
         // Загружаем связанные отгрузки и складские заказы для сборочной единицы.
-        const result = (await cbedStore.fetchGetShipmentsAndOrders(
-          props.id
-        )) as IShipmentsAndOrdersResponse | null;
+        const result = await fetchGetStockOrderItems(IzdType.cbed, props.id);
 
         // Сохраняем складские заказы для пересчета нижней таблицы.
-        stockOrdersItems = result?.stock_orders_items || [];
+        stockOrdersItems = result || [];
       }
       break;
 
