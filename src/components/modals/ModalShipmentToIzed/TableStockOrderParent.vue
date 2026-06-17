@@ -61,7 +61,7 @@
           class="table-stock-order-parent__th table-stock-order-parent__th_calculated-create-time"
           :data-testid="`${props.dataTestid}-HeadRow-CalculatedCreateTime`"
         >
-          Требуемое время готовности...
+          Требуемое время готовности текущей сущности
         </YTableTh>
 
         <YTableTh
@@ -100,10 +100,16 @@
         :key="item.id"
         :item="item"
         :prefix="idx + 1"
-        @click="handleClickOnRow(item)"
       >
         <template
-          #default="{ item, handleToggle, idx: childrenIdx, lvl, prefix }"
+          #default="{
+            item,
+            handleToggle,
+            idx: childrenIdx,
+            lvl,
+            prefix,
+            isOpen
+          }"
         >
           <!-- №  -->
           <YTableTd
@@ -111,7 +117,17 @@
             :data-testid="`${props.dataTestid}-Row${item.id}-Number`"
             @click="handleClickOpen(handleToggle, item)"
           >
-            <div :style="`padding-left:${(lvl - 1) * 8}px`">
+            <div
+              class="table-stock-order-parent__number"
+              :style="`padding-left:${(lvl - 1) * 8}px`"
+            >
+              <YIcon
+                class="table-stock-order-parent__icon"
+                name="chevron-down"
+                :class="{
+                  'table-stock-order-parent__icon_active': isOpen
+                }"
+              />
               {{ lvl > 1 ? `${prefix}.${childrenIdx + 1}` : prefix }}
             </div>
           </YTableTd>
@@ -120,6 +136,7 @@
           <YTableTd
             class="table-stock-order-parent__td"
             :data-testid="`${props.dataTestid}-Row${item.id}-Designation`"
+            @click="handleClickOnRow(item)"
           >
             {{ item.designation }}
           </YTableTd>
@@ -128,6 +145,7 @@
           <YTableTd
             class="table-stock-order-parent__td"
             :data-testid="`${props.dataTestid}-Row${item.id}-Name`"
+            @click="handleClickOnRow(item)"
           >
             <TableNameCell
               class="table-stock-order-parent__name"
@@ -136,7 +154,13 @@
               :discontinued="item.discontinued"
               :is-link="false"
             >
-              {{ item.name }}
+              <template #default>
+                {{ item.name }}
+              </template>
+
+              <template #icons>
+                <ParentIcon />
+              </template>
             </TableNameCell>
           </YTableTd>
 
@@ -144,6 +168,7 @@
           <YTableTd
             class="table-stock-order-parent__td"
             :data-testid="`${props.dataTestid}-Row${item.id}-Image`"
+            @click="handleClickOnRow(item)"
           >
             <TableImage
               class="table-stock-order-parent__image"
@@ -156,6 +181,7 @@
           <YTableTd
             class="table-stock-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-NumberStorageOrder`"
+            @click="handleClickOnRow(item)"
           >
             {{ item.numberStorageOrder }}
           </YTableTd>
@@ -164,22 +190,25 @@
           <YTableTd
             class="table-stock-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-DateOrder`"
+            @click="handleClickOnRow(item)"
           >
             {{ getLocalDateAndTime(item.dateOrderd, true) }}
           </YTableTd>
 
           <!-- Дата плановой готовности склада -->
           <YTableTd
-            class="table-stock-order-parent__td center"
+            class="table-stock-order-parent__td center link"
             :data-testid="`${props.dataTestid}-Row${item.id}-WarehouseReadinessDate`"
+            @click="handleClickWarehouseReadinessDate(item)"
           >
-            {{ getLocalDateAndTime(item.warehouseReadinessDate) }}
+            {{ getLocalDateAndTime(item.warehouseReadinessDate, true) }}
           </YTableTd>
 
           <!-- Требуемое вермя готовности -->
           <YTableTd
             class="table-stock-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-CalculatedCreateTime`"
+            @click="handleClickOnRow(item)"
           >
             {{ getLocalDate(item.calculatedCreateTime) }}
           </YTableTd>
@@ -188,6 +217,7 @@
           <YTableTd
             class="table-stock-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-CountOnOrder`"
+            @click="handleClickOnRow(item)"
           >
             {{ item.countOnOrder }}
           </YTableTd>
@@ -196,6 +226,7 @@
           <YTableTd
             class="table-stock-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-Demand`"
+            @click="handleClickOnRow(item)"
           >
             {{ item.demand }}
           </YTableTd>
@@ -204,6 +235,7 @@
           <YTableTd
             class="table-stock-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-ComingOrder`"
+            @click="handleClickOnRow(item)"
           >
             {{ item.comingOrder }}
           </YTableTd>
@@ -213,6 +245,7 @@
             v-number-colored
             class="table-stock-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-DeficitOnOrder`"
+            @click="handleClickOnRow(item)"
           >
             {{ item.deficitOnOrder }}
           </YTableTd>
@@ -229,6 +262,13 @@
           @unmount-delete-stock-order="unmountDeleteStockOrder"
           @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
         />
+
+        <ModalWorkersForIzd
+          :izd="state.workersFotIzd"
+          :open="state.isShowWorkersModal"
+          :type="state.workersType"
+          @unmount-close="unmounCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -240,15 +280,24 @@ import {
   ITableStockOrderParentItem,
   ITableStockOrderParentProps
 } from '@/components/modals/ModalShipmentToIzed/interface';
+import ParentIcon from '@/UI/Icons/ParentIcon.vue';
 import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { ModelStockOrder, ModelStockOrderItem } from '@pksep/zod-shared';
+import {
+  IzdType,
+  ModelStockOrder,
+  ModelStockOrderItem
+} from '@pksep/zod-shared';
 import { defineAsyncComponent, reactive } from 'vue';
 
 const ModalWorker = defineAsyncComponent(
   () => import('@/components/Sclad/ModalWorker.vue')
+);
+
+const ModalWorkersForIzd = defineAsyncComponent(
+  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
 );
 
 defineOptions({
@@ -264,16 +313,29 @@ const emit = defineEmits<ITableStockOrderParentEmit>();
 const state = reactive<{
   loadedItem: number[];
   isShowWorkerModal: boolean;
+  isShowWorkersModal: boolean;
   selectedId: number | null;
+  workersFotIzd: {
+    id: number;
+    name: string;
+    designation?: string;
+  } | null;
+  workersType: IzdType | null;
 }>({
   loadedItem: [],
   isShowWorkerModal: false,
-  selectedId: null
+  isShowWorkersModal: false,
+  selectedId: null,
+  workersFotIzd: null,
+  workersType: null
 });
 
 const unmounCloseModal = (): void => {
   state.isShowWorkerModal = false;
+  state.isShowWorkersModal = false;
   state.selectedId = null;
+  state.workersFotIzd = null;
+  state.workersType = null;
 };
 
 const unnmountChangeStockOrderItem = (
@@ -293,9 +355,24 @@ const unmountDeleteStockOrderItem = (
   emit('unmount-delete-stock-order-item', stockOrderItem);
 };
 
+const handleClickWarehouseReadinessDate = (
+  item: ITableStockOrderParentItem
+): void => {
+  console.log(item);
+
+  state.workersFotIzd = {
+    id: item.entityId,
+    name: item.name,
+    designation: item.designation
+  };
+  state.workersType = item.type;
+
+  state.isShowWorkersModal = true;
+};
+
 const handleClickOnRow = (item: ITableStockOrderParentItem): void => {
   state.isShowWorkerModal = true;
-  state.selectedId = item.id;
+  state.selectedId = item.stockOrderId;
 };
 
 const handleClickOpen = (
@@ -336,5 +413,20 @@ th.table-stock-order-parent__th {
 .table-stock-order-parent__th_deficit,
 .table-stock-order-parent__td {
   width: 100px;
+}
+
+.table-stock-order-parent__number {
+  display: flex;
+
+  gap: 5px;
+  align-items: center;
+}
+
+.table-stock-order-parent__icon {
+  transition: transform 0.3s ease;
+}
+
+.table-stock-order-parent__icon_active {
+  transform: rotate(-90deg);
 }
 </style>

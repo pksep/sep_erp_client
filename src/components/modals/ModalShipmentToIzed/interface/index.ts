@@ -11,6 +11,8 @@ export interface ITableStockOrderParentItem
     IDiscontinuedState {
   id: number;
   type: IzdType;
+  stockOrderId: number;
+  entityId: number;
   designation: string;
   name: string;
   image: string;

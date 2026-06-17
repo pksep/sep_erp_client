@@ -1196,7 +1196,7 @@ const destroyModalF = (): void => {
 
 const unmountDeleteStockOrderParent = (stockOrder: ModelStockOrder): void => {
   newState.stockOrderParentItems = newState.stockOrderParentItems.filter(
-    item => item.id !== stockOrder.id
+    item => item.stockOrderId !== stockOrder.id
   );
 
   emit('unmount-delete-stock-order', stockOrder);
@@ -1384,7 +1384,7 @@ const getShipmentParentItem = (
 ): ITableShipmentOrderParentItem => {
   return {
     id: item.id,
-    calculatedCreateTime: '',
+    calculatedCreateTime: item.calculatedCreateTime,
     countOnOrder: item.countPerShipment,
     dateOrderd: item.shipmentOrderDate,
     deficitOnOrder: item.deficitForOrder,
@@ -1409,7 +1409,7 @@ const getStockOrderParentItem = (
 ): ITableStockOrderParentItem => {
   return {
     id: item.id,
-    calculatedCreateTime: item.requiredReadinessTime,
+    calculatedCreateTime: item.calculatedCreateTime,
     comingOrder: item.count_create,
     countOnOrder: item.countForOrder,
     dateOrderd: item.stockOrderDate,
@@ -1425,7 +1425,9 @@ const getStockOrderParentItem = (
     description: item.description,
     discontinued: item.discontinued,
     childrens: [],
-    neo4jChildrens: neo4jChildrens || []
+    neo4jChildrens: neo4jChildrens || [],
+    stockOrderId: item.stock_order_id,
+    entityId: item.entityId
   };
 };
 

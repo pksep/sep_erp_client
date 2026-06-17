@@ -68,7 +68,7 @@
           class="table-shipment-order-parent__th table-shipment-order-parent__th_calculated-create-time"
           :data-testid="`${props.dataTestid}-HeadRow-CalculatedCreateTime`"
         >
-          Требуемое время готовности...
+          Требуемое время готовности текущей сущности
         </YTableTh>
 
         <YTableTh
@@ -137,6 +137,7 @@
           <YTableTd
             class="table-shipment-order-parent__td"
             :data-testid="`${props.dataTestid}-Row${item.id}-Designation`"
+            @click="handleClickToOpenShipments(item)"
           >
             {{ item.designation }}
           </YTableTd>
@@ -145,6 +146,7 @@
           <YTableTd
             class="table-shipment-order-parent__td"
             :data-testid="`${props.dataTestid}-Row${item.id}-Name`"
+            @click="handleClickToOpenShipments(item)"
           >
             <TableNameCell
               class="table-shipment-order-parent__name"
@@ -153,7 +155,13 @@
               :discontinued="item.discontinued"
               :is-link="false"
             >
-              {{ item.name }}
+              <template #default>
+                {{ item.name }}
+              </template>
+
+              <template #icons>
+                <ParentIcon />
+              </template>
             </TableNameCell>
           </YTableTd>
 
@@ -161,6 +169,7 @@
           <YTableTd
             class="table-shipment-order-parent__td"
             :data-testid="`${props.dataTestid}-Row${item.id}-Image`"
+            @click="handleClickToOpenShipments(item)"
           >
             <TableImage :ava-alt="item.name" :ava-path="item.image" />
           </YTableTd>
@@ -169,6 +178,7 @@
           <YTableTd
             class="table-shipment-order-parent__td"
             :data-testid="`${props.dataTestid}-Row${item.id}-NumberCustomerOrder`"
+            @click="handleClickToOpenShipments(item)"
           >
             {{ item.numberCustomerOrder }}
           </YTableTd>
@@ -177,6 +187,7 @@
           <YTableTd
             class="table-shipment-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-DateOrder`"
+            @click="handleClickToOpenShipments(item)"
           >
             {{ getLocalDateAndTime(item.dateOrderd, true) }}
           </YTableTd>
@@ -185,6 +196,7 @@
           <YTableTd
             class="table-shipment-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-PlannedShipmentDate`"
+            @click="handleClickToOpenShipments(item)"
           >
             {{ getLocalDate(item.plannedShipmentDate) }}
           </YTableTd>
@@ -193,6 +205,7 @@
           <YTableTd
             class="table-shipment-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-WarehouseReadinessDate`"
+            @click="handleClickToOpenShipments(item)"
           >
             {{ getLocalDate(item.warehouseReadinessDate) }}
           </YTableTd>
@@ -201,6 +214,7 @@
           <YTableTd
             class="table-shipment-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-CalculatedCreateTime`"
+            @click="handleClickToOpenShipments(item)"
           >
             {{ getLocalDateAndTime(item.calculatedCreateTime, true) }}
           </YTableTd>
@@ -209,6 +223,7 @@
           <YTableTd
             class="table-shipment-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-CountOnOrder`"
+            @click="handleClickToOpenShipments(item)"
           >
             {{ item.countOnOrder }}
           </YTableTd>
@@ -217,6 +232,7 @@
           <YTableTd
             class="table-shipment-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-Demand`"
+            @click="handleClickToOpenShipments(item)"
           >
             {{ item.demand }}
           </YTableTd>
@@ -226,21 +242,32 @@
             v-number-colored
             class="table-shipment-order-parent__td center"
             :data-testid="`${props.dataTestid}-Row${item.id}-DeficitOnOrder`"
+            @click="handleClickToOpenShipments(item)"
           >
             {{ item.deficitOnOrder }}
           </YTableTd>
         </template>
       </TableParentRow>
+
+      <Teleport to="body">
+        <ModalShipments
+          :id-shipments="state.selectedId"
+          :open="state.isShowShipmentModal"
+          @unmount-close="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import {
   ITableShipmentOrderParentEmit,
   ITableShipmentOrderParentItem,
   ITableShipmentOrderParentProps
 } from '@/components/modals/ModalShipmentToIzed/interface';
+import ParentIcon from '@/UI/Icons/ParentIcon.vue';
 import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
@@ -259,9 +286,18 @@ const emit = defineEmits<ITableShipmentOrderParentEmit>();
 
 const state = reactive<{
   loadedItem: number[];
+  selectedId: number | null;
+  isShowShipmentModal: boolean;
 }>({
-  loadedItem: []
+  loadedItem: [],
+  isShowShipmentModal: false,
+  selectedId: null
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowShipmentModal = false;
+  state.selectedId = null;
+};
 
 const handleClickOpen = (
   callback: () => void,
@@ -273,6 +309,13 @@ const handleClickOpen = (
     emit('load-childrens', item);
     state.loadedItem.push(item.id);
   }
+};
+
+const handleClickToOpenShipments = (
+  item: ITableShipmentOrderParentItem
+): void => {
+  state.selectedId = item.id;
+  state.isShowShipmentModal = true;
 };
 </script>
 
