@@ -7,4 +7,5 @@ export interface ITableParentRowProps<T> {
   idx?: number;
   item: TTableParentRowItem<T>;
   childrenAttribute?: string;
+  prefix?: string | number;
 }

@@ -130,7 +130,10 @@
             {{ $tt('orderList.blockTitle.customerOrder') }}
           </span>
 
-          <TableShipmentOrderParent :items="newState.shipmentItems" />
+          <TableShipmentOrderParent
+            :items="newState.shipmentItems"
+            @load-childrens="handleLoadShipmentsChildren"
+          />
           <template v-if="state.shipmentsList.length">
             <YTable data-testid="ModalShipmentsToIzed-Table-Buyers">
               <template #head>
@@ -1438,6 +1441,29 @@ const getStockOrderParentItem = (
     childrens: [],
     neo4jChildrens: neo4jChildrens || []
   };
+};
+
+const handleLoadShipmentsChildren = async (
+  item: ITableShipmentOrderParentItem
+): Promise<void> => {
+  const pool = new PromisePoolService(3);
+  const promises = [];
+  for (const element of item.neo4jChildrens) {
+    const storageFunc = async () => {
+      const result = await fetchGetShipmentItemsByEntity(
+        asignType[element.itemType],
+        element.itemId
+      );
+
+      for (const order of result) {
+        const transformOrder = getShipmentParentItem(order, element.childrens);
+        item.childrens.push(transformOrder);
+      }
+    };
+    promises.push(storageFunc);
+  }
+
+  await pool.runTasks(promises);
 };
 
 const handleLoadStockOrderChildren = async (

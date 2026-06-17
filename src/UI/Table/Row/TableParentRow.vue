@@ -1,5 +1,5 @@
 <template>
-  <TableRow>
+  <TableRow class="table-parent-row" :class="$attrs.class">
     <slot
       :handle-toggle
       :has-children
@@ -7,6 +7,7 @@
       :is-open
       :item="props.item"
       :lvl="props.lvl"
+      :prefix="props.prefix"
     />
   </TableRow>
 
@@ -14,10 +15,15 @@
     <TableParentRow
       v-for="(childrenItem, idx) in children"
       :key="childrenItem.id"
+      class="table-parent-row__chilren-row"
       :children-attribute="props.childrenAttribute"
+      :class="{
+        'table-parent-row__chilren-row_color': (props.lvl + 1) % 2 === 0
+      }"
       :idx="idx"
       :item="childrenItem"
       :lvl="props.lvl + 1"
+      :prefix="props.prefix"
     >
       <template #default="slotProps">
         <slot v-bind="slotProps" />
@@ -35,12 +41,14 @@ import { TableRow } from '@pksep/yui';
 import { computed, ref } from 'vue';
 
 defineOptions({
-  name: 'TableParentRow'
+  name: 'TableParentRow',
+  inheritAttrs: false
 });
 
 const props = withDefaults(defineProps<ITableParentRowProps<T>>(), {
   lvl: 1,
-  childrenAttribute: 'childrens'
+  childrenAttribute: 'childrens',
+  childrenRowClass: 'table-parent-row__chilren-row'
 });
 
 const isOpen = ref(false);
@@ -71,4 +79,8 @@ const handleToggle = (): void => {
 defineExpose({ isOpen, handleToggle });
 </script>
 
-<style scoped></style>
+<style scoped>
+.table-parent-row__chilren-row_color {
+  background-color: var(--background-light-color);
+}
+</style>

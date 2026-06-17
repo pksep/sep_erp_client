@@ -99,15 +99,20 @@
         v-for="(item, idx) in props.items"
         :key="item.id"
         :item="item"
+        :prefix="idx + 1"
       >
-        <template #default="{ item, handleToggle, idx: childrenIdx, lvl }">
+        <template
+          #default="{ item, handleToggle, idx: childrenIdx, lvl, prefix }"
+        >
           <!-- №  -->
           <YTableTd
             class="table-stock-order-parent__td"
             :data-testid="`${props.dataTestid}-Row${item.id}-Number`"
             @click="handleClickOpen(handleToggle, item)"
           >
-            {{ idx + 1 }} | {{ lvl }} | {{ childrenIdx }}
+            <div :style="`padding-left:${(lvl - 1) * 8}px`">
+              {{ lvl > 1 ? `${prefix}.${childrenIdx + 1}` : prefix }}
+            </div>
           </YTableTd>
 
           <!-- Обозначение -->

@@ -98,16 +98,39 @@
       <TableParentRow
         v-for="(item, idx) in props.items"
         :key="item.id"
+        class="table-shipment-order-parent__row"
         :item="item"
+        :prefix="idx + 1"
       >
-        <template #default="{ handleToggle }">
+        <template
+          #default="{
+            handleToggle,
+            item,
+            idx: childrenIdx,
+            lvl,
+            prefix,
+            isOpen
+          }"
+        >
           <!-- № -->
           <YTableTd
             class="table-shipment-order-parent__td"
             :data-testid="`${props.dataTestid}-Row${item.id}-Number`"
             @click="handleClickOpen(handleToggle, item)"
           >
-            {{ idx + 1 }}
+            <div
+              class="table-shipment-order-parent__number"
+              :style="`padding-left:${(lvl - 1) * 8}px`"
+            >
+              <YIcon
+                class="table-shipment-order-parent__icon"
+                name="chevron-down"
+                :class="{
+                  'table-shipment-order-parent__icon_active': isOpen
+                }"
+              />
+              {{ lvl > 1 ? `${prefix}.${childrenIdx + 1}` : prefix }}
+            </div>
           </YTableTd>
 
           <!-- Обозначение -->
@@ -222,6 +245,7 @@ import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { reactive } from 'vue';
 
 defineOptions({
   name: 'TableShipmentOrderParent'
@@ -233,17 +257,21 @@ const props = withDefaults(defineProps<ITableShipmentOrderParentProps>(), {
 
 const emit = defineEmits<ITableShipmentOrderParentEmit>();
 
+const state = reactive<{
+  loadedItem: number[];
+}>({
+  loadedItem: []
+});
+
 const handleClickOpen = (
   callback: () => void,
   item: ITableShipmentOrderParentItem
 ): void => {
   callback();
 
-  if (
-    item.neo4jChildrens.length &&
-    item.childrens.length !== item.neo4jChildrens.length
-  ) {
+  if (item.neo4jChildrens.length && !state.loadedItem.includes(item.id)) {
     emit('load-childrens', item);
+    state.loadedItem.push(item.id);
   }
 };
 </script>
@@ -274,5 +302,20 @@ th.table-shipment-order-parent__th {
 .table-shipment-order-parent__th_deficit,
 .table-shipment-order-parent__td {
   width: 100px;
+}
+
+.table-shipment-order-parent__number {
+  display: flex;
+
+  gap: 5px;
+  align-items: center;
+}
+
+.table-shipment-order-parent__icon {
+  transition: transform 0.3s ease;
+}
+
+.table-shipment-order-parent__icon_active {
+  transform: rotate(-90deg);
 }
 </style>
