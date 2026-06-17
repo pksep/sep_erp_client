@@ -123,6 +123,7 @@
               :style="`padding-left:${(lvl - 1) * 8}px`"
             >
               <YIcon
+                v-if="item.neo4jChildrens.length"
                 class="table-shipment-order-parent__icon"
                 name="chevron-down"
                 :class="{

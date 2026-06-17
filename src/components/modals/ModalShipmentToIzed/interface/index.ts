@@ -40,6 +40,7 @@ export interface ITableShipmentOrderParentItem
   extends IAttentionState,
     IDiscontinuedState {
   id: number;
+  entityId: number;
   designation: string;
   name: string;
   image: string;

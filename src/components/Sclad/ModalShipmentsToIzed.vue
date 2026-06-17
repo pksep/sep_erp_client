@@ -18,106 +18,116 @@
         class="modal-shipments-to-ized__section"
         :data-testid="props.dataTestid"
       >
-        <div class="modal-shipments-to-ized__block">
-          <div
-            v-if="state.izdels"
-            class="modal-shipments-to-ized__info"
-            data-testid="ModalShipmentsToIzed-Type-Name"
-            data-tour-id="ModalShipmentsToIzed-Type-Name"
-          >
-            <span class="modal-shipments-to-ized__info-designation">
-              {{ $tt(`orderList.info.${props.type}`) }}:
-            </span>
+        <div class="modal-shipments-to-ized__info-block">
+          <TableImage
+            class="modal-shipments-to-ized__header-image"
+            :ava-alt="state.izdels.name"
+            :ava-path="state.izdels.ava_path"
+          />
 
-            <span
-              class="modal-shipments-to-ized__info-value"
-              data-testid="ModalShipmentsToIzed-Name"
+          <div class="modal-shipments-to-ized__block">
+            <div
+              v-if="state.izdels"
+              class="modal-shipments-to-ized__info"
+              data-testid="ModalShipmentsToIzed-Type-Name"
+              data-tour-id="ModalShipmentsToIzed-Type-Name"
             >
-              {{ state.izdels?.name }}
-            </span>
+              <span class="modal-shipments-to-ized__info-designation">
+                {{ $tt(`orderList.info.${props.type}`) }}:
+              </span>
 
-            <CopyIcon :content="state.izdels.name || ''" />
-          </div>
+              <span
+                class="modal-shipments-to-ized__info-value"
+                data-testid="ModalShipmentsToIzed-Name"
+              >
+                {{ state.izdels?.name }}
+              </span>
 
-          <p
-            v-if="type !== EntityTypes.material"
-            class="modal-shipments-to-ized__info"
-            data-testid="ModalShipmentsToIzed-Info-Designation"
-            data-tour-id="ModalShipmentsToIzed-Info-Designation"
-          >
-            <span class="modal-shipments-to-ized__info-designation">
-              {{ $tt('orderList.info.designation') }}:
-            </span>
+              <CopyIcon :content="state.izdels.name || ''" />
+            </div>
 
-            <span
-              class="modal-shipments-to-ized__info-value"
-              data-testid="ModalShipmentsToIzed-Designation"
+            <p
+              v-if="type !== EntityTypes.material"
+              class="modal-shipments-to-ized__info"
+              data-testid="ModalShipmentsToIzed-Info-Designation"
+              data-tour-id="ModalShipmentsToIzed-Info-Designation"
             >
-              {{ state.izdels?.designation }}
-            </span>
+              <span class="modal-shipments-to-ized__info-designation">
+                {{ $tt('orderList.info.designation') }}:
+              </span>
 
-            <CopyIcon :content="state.izdels?.designation || ''" />
-          </p>
+              <span
+                class="modal-shipments-to-ized__info-value"
+                data-testid="ModalShipmentsToIzed-Designation"
+              >
+                {{ state.izdels?.designation }}
+              </span>
 
-          <div
-            v-if="props.type !== EntityTypes.product"
-            class="modal-shipments-to-ized__info"
-            data-testid="ModalShipmentsToIzed-Info-Demand"
-            data-tour-id="ModalShipmentsToIzed-Info-Demand"
-          >
-            <span class="modal-shipments-to-ized__info-designation">
-              {{ $tt('orderList.info.demandByStorageOrder') }}:
-            </span>
+              <CopyIcon :content="state.izdels?.designation || ''" />
+            </p>
 
-            <span
-              class="modal-shipments-to-ized__info-value modal-shipments-to-ized__info-value_link"
-              @click="openNeedsShipmentsToSclad"
+            <div
+              v-if="props.type !== EntityTypes.product"
+              class="modal-shipments-to-ized__info"
+              data-testid="ModalShipmentsToIzed-Info-Demand"
+              data-tour-id="ModalShipmentsToIzed-Info-Demand"
             >
-              {{ state.izdels?.deficit_by_sclad }}
-            </span>
-          </div>
+              <span class="modal-shipments-to-ized__info-designation">
+                {{ $tt('orderList.info.demandByStorageOrder') }}:
+              </span>
 
-          <div
-            class="modal-shipments-to-ized__info"
-            data-testid="ModalShipmentsToIzed-Info-QuantityInStock"
-            data-tour-id="ModalShipmentsToIzed-Info-QuantityInStock"
-          >
-            <span class="modal-shipments-to-ized__info-designation">
-              {{ $tt('orderList.info.quantityInStock') }}:
-            </span>
+              <span
+                class="modal-shipments-to-ized__info-value modal-shipments-to-ized__info-value_link"
+                @click="openNeedsShipmentsToSclad"
+              >
+                {{ state.izdels?.deficit_by_sclad }}
+              </span>
+            </div>
 
-            <span
-              class="modal-shipments-to-ized__info-value"
-              data-testid="ModalShipmentsToIzed-CountOfSclad-Quantity"
+            <div
+              class="modal-shipments-to-ized__info"
+              data-testid="ModalShipmentsToIzed-Info-QuantityInStock"
+              data-tour-id="ModalShipmentsToIzed-Info-QuantityInStock"
             >
-              {{ state.izdels?.quantity }}
-            </span>
-          </div>
-          <div
-            class="modal-shipments-to-ized__info"
-            data-testid="ModalShipmentsToIzed-Info-QuantityInKit"
-            data-tour-id="ModalShipmentsToIzed-Info-QuantityInKit"
-          >
-            <span class="modal-shipments-to-ized__info-designation">
-              {{ $tt('orderList.info.quantityInKit') }}:
-            </span>
+              <span class="modal-shipments-to-ized__info-designation">
+                {{ $tt('orderList.info.quantityInStock') }}:
+              </span>
 
-            <span class="modal-shipments-to-ized__info-value">
-              {{ state.izdels?.in_kit }}
-            </span>
-          </div>
-          <div
-            class="modal-shipments-to-ized__info"
-            data-testid="ModalShipmentsToIzed-Info-FreeQuantity"
-            data-tour-id="ModalShipmentsToIzed-Info-FreeQuantity"
-          >
-            <span class="modal-shipments-to-ized__info-designation">
-              {{ $tt('orderList.info.freeQuantity') }}:
-            </span>
+              <span
+                class="modal-shipments-to-ized__info-value"
+                data-testid="ModalShipmentsToIzed-CountOfSclad-Quantity"
+              >
+                {{ state.izdels?.quantity }}
+              </span>
+            </div>
+            <div
+              class="modal-shipments-to-ized__info"
+              data-testid="ModalShipmentsToIzed-Info-QuantityInKit"
+              data-tour-id="ModalShipmentsToIzed-Info-QuantityInKit"
+            >
+              <span class="modal-shipments-to-ized__info-designation">
+                {{ $tt('orderList.info.quantityInKit') }}:
+              </span>
 
-            <span class="modal-shipments-to-ized__info-value">
-              {{ moreMinusNum(state.izdels?.quantity - state.izdels?.in_kit) }}
-            </span>
+              <span class="modal-shipments-to-ized__info-value">
+                {{ state.izdels?.in_kit }}
+              </span>
+            </div>
+            <div
+              class="modal-shipments-to-ized__info"
+              data-testid="ModalShipmentsToIzed-Info-FreeQuantity"
+              data-tour-id="ModalShipmentsToIzed-Info-FreeQuantity"
+            >
+              <span class="modal-shipments-to-ized__info-designation">
+                {{ $tt('orderList.info.freeQuantity') }}:
+              </span>
+
+              <span class="modal-shipments-to-ized__info-value">
+                {{
+                  moreMinusNum(state.izdels?.quantity - state.izdels?.in_kit)
+                }}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -141,7 +151,7 @@
               data-testid="ModalShipmentsToIzed-TotalLabel"
               data-tour-id="ModalShipmentsToIzed-TotalLabel"
             >
-              {{ $tt('orderList.totals.total') }}: {{ state.allKolvo }}
+              {{ $tt('orderList.totals.total') }}: {{ countShipment }}
             </p>
           </template>
 
@@ -425,6 +435,14 @@
                 </YTableTh>
 
                 <YTableTh
+                  class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task-calculated-create-time"
+                  data-testid="ModalShipmentsToIzed-ProductionTask-Row-Date"
+                  data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Date"
+                >
+                  Требуемое время готовности
+                </YTableTh>
+
+                <YTableTh
                   class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Colvo"
                   data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Colvo"
@@ -455,11 +473,19 @@
                 >
                   {{ task.id }}
                 </YTableTd>
+
                 <YTableTd
                   class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                   data-testid="ModalShipmentsToIzed-TbodyProductionTask-DateOrder"
                 >
                   {{ getLocalDate(task.due_data) }}
+                </YTableTd>
+
+                <YTableTd
+                  class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                  data-testid="ModalShipmentsToIzed-TbodyProductionTask-DateOrder"
+                >
+                  {{ getLocalDateAndTime(task.plan_ready_time, true) }}
                 </YTableTd>
 
                 <YTableTd
@@ -647,6 +673,17 @@
         @unmount-close="unmountCloseModal"
       />
 
+      <ModalWorker
+        data-testid="ModalShipmentsToIzed-ModalWorker"
+        :acess="props.acess"
+        :open="state.isShowModalScladOrder"
+        :stock-order-id="state.selectScladOrderId"
+        @unmount-change-stock-order-item="unnmountChangeStockOrderItem"
+        @unmount-close="unmountCloseModal"
+        @unmount-delete-stock-order="unmountDeleteStockOrder"
+        @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
+      />
+
       <ModalCompany
         :id="state.selectCompanyId"
         :open="state.isShowCompanyModal"
@@ -660,6 +697,19 @@
         @unmount-close="unmountCloseModal"
         @unmount-update="unmountEditWorkersForIzd"
       />
+    </template>
+
+    <template #bottom>
+      <div class="modal-shipments-to-ized__bottom">
+        <YButton
+          class="modal-shipments-to-ized__button"
+          data-testid="ModalShipmentsToIzed-ButtonClose"
+          type="outline"
+          @click="destroyModalF"
+        >
+          Закрыть
+        </YButton>
+      </div>
     </template>
   </ModalRight>
 </template>
@@ -723,6 +773,8 @@ import {
   ITableShipmentOrderParentItem,
   ITableStockOrderParentItem
 } from '@/components/modals/ModalShipmentToIzed/interface';
+import ModalWorker from '@/components/Sclad/ModalWorker.vue';
+import TableImage from '@/UI/TableImage.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -751,6 +803,13 @@ const newState = reactive<{
   shipmentItems: [],
   stockOrderParentItems: [],
   neo4jItems: []
+});
+
+const countShipment = computed(() => {
+  return newState.shipmentItems.reduce(
+    (acc, item) => acc + item.countOnOrder,
+    0
+  );
 });
 
 const asignType: Record<string, IzdType> = {
@@ -793,8 +852,7 @@ const state = reactive({
   sortDescParentStock: undefined
 });
 
-const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
-  useShipmentsForIzd(state);
+const { sortedShipmentsAndWorkings } = useShipmentsForIzd(state);
 
 const hasAcess = computed(() =>
   authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
@@ -881,6 +939,27 @@ const unmountDeleteStockOrderItemParent = (
   emit('unmount-delete-stock-order-item', stockOrderItem);
 };
 
+const unnmountChangeStockOrderItem = (
+  newItem: ModelStockOrderItem,
+  oldItem: ModelStockOrderItem
+): void => {
+  emit('unmount-change-stock-order-item', newItem, oldItem);
+};
+
+const unmountDeleteStockOrder = (stockOrder: ModelStockOrder): void => {
+  state.stockOrders = state.stockOrders.filter(
+    item => item.stock_order_id !== stockOrder.id
+  );
+
+  emit('unmount-delete-stock-order', stockOrder);
+};
+
+const unmountDeleteStockOrderItem = (
+  stockOrderItem: ModelStockOrderItem
+): void => {
+  emit('unmount-delete-stock-order-item', stockOrderItem);
+};
+
 const unnmountChangeStockOrderItemParent = (
   newItem: ModelStockOrderItem,
   oldItem: ModelStockOrderItem
@@ -894,6 +973,7 @@ const unmountCloseModal = (): void => {
   state.isShowProductionModal = false;
   state.isShowCompanyModal = false;
   state.isShowWorkersForIzd = false;
+  state.isShowModalScladOrder = false;
 };
 
 const unmountEditWorkersForIzd = async (): Promise<void> => {
@@ -1010,7 +1090,8 @@ const getShipmentParentItem = (
     attention: item.attention,
     discontinued: item.discontinued,
     childrens: [],
-    neo4jChildrens: neo4jChildrens || []
+    neo4jChildrens: neo4jChildrens || [],
+    entityId: item.entityId
   };
 };
 
@@ -1076,8 +1157,6 @@ const handleLoadStockOrderChildren = async (
         asignType[element.itemType],
         element.itemId
       );
-
-      console.log('result', result);
 
       for (const order of result) {
         const transformOrder = getStockOrderParentItem(
@@ -1166,6 +1245,7 @@ const computedShipments = async (): Promise<void> => {
             modelsInclude: [],
             isExtension: false
           });
+
           const result = (await cbedStore.fetchGetShipmentsAndOrders(
             props.id
           )) as IShipmentsAndOrdersResponse | null;
@@ -1199,7 +1279,8 @@ const computedShipments = async (): Promise<void> => {
         break;
     }
 
-    counAllKolvoIzd({ izd: state.izdels, type: props.type });
+    console.log(state.izdels);
+
     sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type }, WI);
 
     if (props.type !== EntityTypes.material) {
@@ -1265,6 +1346,18 @@ onMounted(async () => {
 <style scoped>
 p {
   margin: 0;
+}
+
+.modal-shipments-to-ized__info-block {
+  display: flex;
+  gap: 30px;
+}
+
+.modal-shipments-to-ized__header-image {
+  --width: 266px;
+  --height: 220px;
+  border-radius: 15px;
+  background-color: rgba(0, 0, 0, 0.05);
 }
 
 .modal-shipments-to-ized__title {
@@ -1438,5 +1531,10 @@ th.modal-shipments-to-ized__th {
 
 .modal-shipments-to-ized__row_not-deficit {
   background-color: var(--button-neutral-color);
+}
+
+.modal-shipments-to-ized__bottom {
+  display: flex;
+  justify-content: center;
 }
 </style>
