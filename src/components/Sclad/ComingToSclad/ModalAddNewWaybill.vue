@@ -154,6 +154,7 @@
                 :hide-ids="choosedIdsProviderItems"
                 :items="filteredProviderItems"
                 :provider="stateProvider?.selectedProvider?.id"
+                :search-string="stateProvider.searchString"
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
                 @unmount-select="unmountSelectProbiveComing"
@@ -358,27 +359,7 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
           break;
 
         case WaybilTypeComingEnums.provider: {
-          clearProviderTableData();
-
-          if (stateProvider.selectedProvider?.id) {
-            const types = stateProvider.selectedProvider?.type;
-
-            if (!types || !types.includes(EnumCompanyType.provider)) {
-              showMessage(
-                '',
-                'Выбранная компания не является поставщиком',
-                'e'
-              );
-              break;
-            }
-
-            const deliveries = await fetchDeliveriesByCompany(
-              stateProvider.selectedProvider.id
-            );
-
-            state.allProviderItems = mapDeliveriesToProviderItems(deliveries);
-            setProviderItems(state.allProviderItems);
-          }
+          await loadProviderItems();
           break;
         }
         default:
@@ -387,6 +368,26 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
       state.loader = false;
     }
   };
+};
+
+const loadProviderItems = async (): Promise<void> => {
+  if (!stateProvider.selectedProvider?.id) return;
+
+  const types = stateProvider.selectedProvider.type;
+
+  if (!types || !types.includes(EnumCompanyType.provider)) {
+    showMessage('', 'Выбранная компания не является поставщиком', 'e');
+    return;
+  }
+
+  const deliveries = await fetchDeliveriesByCompany(
+    stateProvider.selectedProvider.id,
+    stateProvider.searchString
+  );
+  const providerItems = mapDeliveriesToProviderItems(deliveries);
+
+  state.allProviderItems = providerItems;
+  setProviderItems(state.allProviderItems);
 };
 
 /**
@@ -569,7 +570,7 @@ const unmountEndAnimation = (): void => {
 /**
  * Обрабатывает поиск
  */
-const unmountSearch = (value: string): void => {
+const unmountSearch = async (value: string): Promise<void> => {
   value = value.trim();
   switch (props.type) {
     case WaybilTypeComingEnums.metal:
@@ -581,7 +582,9 @@ const unmountSearch = (value: string): void => {
       break;
 
     case WaybilTypeComingEnums.provider:
+      clearPaginationProvider();
       stateProvider.searchString = value;
+      await loadProviderItems();
       break;
 
     default:
@@ -657,6 +660,7 @@ const unmountSelecteKits = async (assembleId: number): Promise<void> => {
  * Очищает данные таблицы и выбранных позиций поставщика.
  */
 const clearProviderTableData = (): void => {
+  clearPaginationProvider();
   state.allProviderItems = [];
   state.selectedProviderComing = [];
   state.choosedProviderComing = [];
@@ -845,18 +849,15 @@ const getProviderUnitTypeId = (unit?: string): number => {
 const mapDeliveriesToProviderItems = (
   deliveries: IDeliveryByCompany[]
 ): IProviderItem[] => {
-  let rowId = 0;
-
   return deliveries.flatMap(delivery =>
     delivery.delivery_position_list.map(position => {
-      rowId += 1;
-
       return {
-        id: rowId,
+        id: position.deliveryId * 100000 + position.deliveryPositionIndex,
         deliveryId: position.deliveryId,
         deliveryPositionIndex: position.deliveryPositionIndex,
         entityId: position.entityId,
         name: position.name,
+        aliases: position.aliases || [],
         unitType: normalizeProviderUnit(position.unit),
         unitTypeId: getProviderUnitTypeId(position.unit),
         countParish: Number(position.quantity) || 0,

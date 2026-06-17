@@ -42,10 +42,7 @@
         style="width: 100px"
       />
 
-      <!-- Дата плановой отгрузки -->
-      <col style="width: 100px" />
-
-      <!-- Заказано на производстве  -->
+      <!-- Заказано на складе  -->
       <col style="width: 120px" />
 
       <!-- Запланировано по ПЗ -->
@@ -178,16 +175,9 @@
 
         <YTableTh
           class="common-table__th"
-          data-testid="CommonTable-Header-PlannedShipmentDate"
-        >
-          Дата плановой отгрузки
-        </YTableTh>
-
-        <YTableTh
-          class="common-table__th"
           data-testid="CommonTable-Header-Ordered"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
 
         <YTableTh
@@ -444,6 +434,7 @@
                   :attention="item.entity?.attention"
                   :description="item.entity?.description"
                   :discontinued="item.entity?.discontinued"
+                  :is-ordered-by-stock-order="item?.isOrderedByStockOrder"
                 >
                   {{ item.entity?.name }}
                 </TableNameCell>
@@ -472,14 +463,6 @@
                     ? getLocalDateAndTime(item.actualStartTime, true)
                     : '-'
                 }}
-              </YTableTd>
-
-              <!-- Дата плановой отгрузки -->
-              <YTableTd
-                class="center"
-                data-testid="CommonTable-Row-PlannedShipmentDate"
-              >
-                {{ getLocalDate(item?.shipment?.date_shipments, '-') }}
               </YTableTd>
 
               <!-- Заказано -->
@@ -528,12 +511,17 @@
               </YTableTd>
 
               <!-- Дефицит-->
-              <YTableTd class="center" data-testid="CommonTable-Row-Deficit">
+              <YTableTd
+                v-number-colored
+                class="center"
+                data-testid="CommonTable-Row-Deficit"
+              >
                 {{ item.entity?.deficit }}
               </YTableTd>
 
               <!-- Дефицит по заказам склада-->
               <YTableTd
+                v-number-colored
                 class="center"
                 data-testid="CommonTable-Row-DeficitBySO"
               >
@@ -543,11 +531,9 @@
               <!-- Дефицит по ПЗ-->
               <YTableTd
                 v-if="typeWorking === StockOrderType.metall"
+                v-number-colored
                 class="center"
                 data-testid="CommonTable-Row-Deficit"
-                :class="{
-                  'common-table__td_deficit': item.productionTaskDeficit < 0
-                }"
               >
                 {{ item.productionTaskDeficit || 0 }}
               </YTableTd>
@@ -555,12 +541,9 @@
               <!-- Общий дефицит по ПЗ-->
               <YTableTd
                 v-if="typeWorking === StockOrderType.metall"
+                v-number-colored
                 class="center"
                 data-testid="CommonTable-Row-Deficit"
-                :class="{
-                  'common-table__td_deficit':
-                    item.globalProductionTaskDeficit < 0
-                }"
               >
                 {{ item.globalProductionTaskDeficit || 0 }}
               </YTableTd>
@@ -740,7 +723,7 @@ import Draggable from 'vuedraggable';
 import ResetButton from '@/UI/ResetButton.vue';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';

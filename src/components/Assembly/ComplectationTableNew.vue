@@ -57,13 +57,14 @@
           Расчётная дата поставки
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
           v-if="type === IzdType.cbed || type === IzdType.detal"
+          v-model="state.sortDescCalculatedNeed"
           class="complectation-table__th complectation-table__th_calc-date-prepare"
           :data-testid="`${dataTestid}-HeadRow-ThCalcDatePrepare`"
         >
           Расчётная дата изготовления
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           v-if="type === IzdType.cbed"
@@ -134,7 +135,7 @@
 
     <template #body>
       <YTableRow
-        v-for="item of items"
+        v-for="item of sortedItems"
         :key="item.id"
         class="complectation-table__row"
       >
@@ -157,7 +158,12 @@
           class="complectation-table__td link"
           @click="handleClickOnName(item.id)"
         >
-          {{ item.name }}
+          <TableNameCell
+            :data-testid="`${props.dataTestid}-Row${item.id}-Name-TableNameCell`"
+            :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+          >
+            {{ item.name }}
+          </TableNameCell>
         </YTableTd>
 
         <!-- Процент выполнения -->
@@ -233,7 +239,7 @@
         </YTableTd>
 
         <!-- Дефицит по ПЗ -->
-        <YTableTd class="complectation-table__td center">
+        <YTableTd v-number-colored class="complectation-table__td center">
           {{ item.deficitByPT }}
         </YTableTd>
 
@@ -243,12 +249,12 @@
         </YTableTd>
 
         <!-- Дефицит всего -->
-        <YTableTd class="complectation-table__td center">
+        <YTableTd v-number-colored class="complectation-table__td center">
           {{ item.totalDeficit }}
         </YTableTd>
 
         <!-- Потребность по заказам покупателя -->
-        <YTableTd class="complectation-table__td center">
+        <YTableTd vclass="complectation-table__td center">
           {{ item.demandByShipment }}
         </YTableTd>
       </YTableRow>
@@ -305,12 +311,14 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { isClientError } from '@pksep/reqi';
 import { IzdType } from '@pksep/zod-shared';
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 
 defineOptions({
   name: 'ComplectationTableNew'
@@ -329,12 +337,67 @@ const state = reactive<{
   isShowModalOperationPath: boolean;
   isShowMaterialModal: boolean;
   selectedId: number;
+  sortDescCalculatedNeed: boolean | undefined;
 }>({
   isShowModalCbed: false,
   isShowModalDetal: false,
   isShowModalOperationPath: false,
   isShowMaterialModal: false,
-  selectedId: null
+  selectedId: null,
+  sortDescCalculatedNeed: undefined
+});
+
+const sortedItems = computed(() => {
+  const copyArr: IComplectationTableItem[] = JSON.parse(
+    JSON.stringify(props.items)
+  );
+
+  switch (state.sortDescCalculatedNeed) {
+    case true: {
+      return copyArr.sort((a, b) => {
+        if (b.calculatedTimePreapare && a.calculatedTimePreapare) {
+          return (
+            new Date(b.calculatedTimePreapare).getTime() -
+            new Date(a.calculatedTimePreapare).getTime()
+          );
+        }
+
+        if (b.calculatedTimePreapare && !a.calculatedTimePreapare) {
+          return -1;
+        }
+
+        if (!b.calculatedTimePreapare && a.calculatedTimePreapare) {
+          return 1;
+        }
+
+        return 0;
+      });
+    }
+
+    case false: {
+      return copyArr.sort((a, b) => {
+        if (b.calculatedTimePreapare && a.calculatedTimePreapare) {
+          return (
+            new Date(a.calculatedTimePreapare).getTime() -
+            new Date(b.calculatedTimePreapare).getTime()
+          );
+        }
+
+        if (b.calculatedTimePreapare && !a.calculatedTimePreapare) {
+          return 1;
+        }
+
+        if (!b.calculatedTimePreapare && a.calculatedTimePreapare) {
+          return -1;
+        }
+
+        return 0;
+      });
+    }
+
+    default:
+      return props.items;
+  }
 });
 
 const unmountCloseModal = (): void => {
@@ -413,9 +476,12 @@ th.complectation-table__th {
   width: 480px;
 }
 .complectation-table__th_calc-date-supply,
-.complectation-table__th_calc-date-prepare,
 .complectation-table__th_percent {
-  width: 115px;
+  width: 125px;
+}
+
+.complectation-table__th_calc-date-prepare {
+  width: 150px;
 }
 
 .complectation-table__th_measure {

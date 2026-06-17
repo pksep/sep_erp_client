@@ -84,8 +84,7 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Уровень комплектации',
-      description:
-        '(число сделанных отметок / "Заказано на производстве") * 100%'
+      description: '(число сделанных отметок / "Заказано на складе") * 100%'
     }
   },
   {
@@ -289,8 +288,7 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Готовность сборок',
-      description:
-        '(число сделанных отметок / "Заказано на производстве") * 100%'
+      description: '(число сделанных отметок / "Заказано на складе") * 100%'
     }
   },
   {
@@ -463,8 +461,7 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Готовность деталей',
-      description:
-        '(число сделанных отметок / "Заказано на производстве") * 100%'
+      description: '(число сделанных отметок / "Заказано на складе") * 100%'
     }
   },
   {

@@ -78,6 +78,17 @@
             @change="clearBaseFilter"
             @click="selectUser"
           />
+
+          <Chip
+            v-model="state.isDiscontinued"
+            class="assembly__filter-discontinued"
+            data-testid="AssemblySclad-Filters-Discontinued"
+            data-tour-id="Assembly-DiscontinuedFilter"
+            name="isDiscontinued"
+            :value="true"
+          >
+            Снято с производства
+          </Chip>
         </div>
 
         <section
@@ -149,21 +160,39 @@
                 }"
               />
 
+              <!-- Начало
+работ -->
+              <col
+                style="width: 100px"
+                :class="{
+                  'no-print': !state.checkColumns.has('startTime')
+                }"
+              />
+
               <!-- Заказано по ПЗ -->
               <col
                 class="assembly__table-orderedByPz"
                 style="width: 100px"
                 :class="{
-                  'no-print': !state.checkColumns.has('orderByPz')
+                  'no-print': !state.checkColumns.has('orderedByPz')
                 }"
               />
 
-              <!-- Заказано на производстве -->
+              <!-- Заказано на складе -->
               <col
                 class="assembly__table-ordered"
                 style="width: 120px"
                 :class="{
                   'no-print': !state.checkColumns.has('ordered')
+                }"
+              />
+
+              <!-- Расчётная дата изготовления -->
+              <col
+                class="assembly__table-ordered"
+                style="width: 150px"
+                :class="{
+                  'no-print': !state.checkColumns.has('calculateNeedsTime')
                 }"
               />
 
@@ -176,12 +205,39 @@
                 }"
               />
 
-              <!-- Дата плановой отгрузки -->
+              <!-- Требуемое время готовности -->
               <col
-                class="assembly__table-datePlanOrdered"
-                style="width: 100px"
+                class="assembly__table-calculatedCreateTime"
+                style="width: 120px"
                 :class="{
-                  'no-print': !state.checkColumns.has('datePlanOrdered')
+                  'no-print': !state.checkColumns.has('calculatedCreateTime')
+                }"
+              />
+
+              <!-- Готовность к комплектации -->
+              <col
+                class="assembly__table-calculatedCreateTime"
+                style="width: 120px"
+                :class="{
+                  'no-print': !state.checkColumns.has('complectataionReadiness')
+                }"
+              />
+
+              <!-- Просрочка начала работ,ч -->
+              <col
+                class="assembly__table-calculatedCreateTime"
+                style="width: 150px"
+                :class="{
+                  'no-print': !state.checkColumns.has('startTimeDelay')
+                }"
+              />
+
+              <!-- Просрочка изготовления, ч  -->
+              <col
+                class="assembly__table-calculatedCreateTime"
+                style="width: 150px"
+                :class="{
+                  'no-print': !state.checkColumns.has('productionDelay')
                 }"
               />
 
@@ -261,41 +317,401 @@
                   :data-testid="`${'AssemblySclad'}-TableHead-Popover`"
                 />
 
-                <template
-                  v-for="(item, inx) in state.assemblyTableHeaderItems"
-                  :key="inx"
+                <YTableTh
+                  id="assembly-table-number"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-number"
+                  :class="[
+                    'assembly__table-number',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('number'),
+                      'no-print': !state.checkColumns.has('number')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Number`"
                 >
-                  <YTableTh
-                    v-if="!['startTime', 'prevStartTime'].includes(item.label)"
-                    :id="`assembly-table-${item.label}`"
-                    class="assembly__table-th"
-                    :class="[
-                      `assembly__table-${item.label}`,
-                      {
-                        'assembly__table-checked': state.checkColumns.has(
-                          item.label
-                        ),
-                        'no-print': !state.checkColumns.has(item.label)
-                      }
-                    ]"
-                    :data-testid="`${'AssemblySclad'}-TableHead-${toPascalCase(item.label)}`"
-                    :data-tour-id="`AssemblyTable-HeadRow-${item.label}`"
-                  >
-                    <YTooltip
-                      v-if="item.labelTooltip"
-                      position="top-right"
-                      size="small"
-                      type="black"
-                      :hint="$tt(`assembleTable.${item.labelTooltip}`)"
-                    >
-                      {{ $tt(`assembleTable.${item.label}`) }}
-                    </YTooltip>
+                  {{ $tt(`assembleTable.number`) }}
+                </YTableTh>
 
-                    <template v-else>
-                      {{ $tt(`assembleTable.${item.label}`) }}
-                    </template>
-                  </YTableTh>
-                </template>
+                <YTableTh
+                  id="assembly-table-image"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-image"
+                  :class="[
+                    'assembly__table-image',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('image'),
+                      'no-print': !state.checkColumns.has('image')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Image`"
+                >
+                  {{ $tt(`assembleTable.image`) }}
+                </YTableTh>
+
+                <YTableTh
+                  id="assembly-table-type"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-type"
+                  :class="[
+                    'assembly__table-type',
+                    {
+                      'assembly__table-checked': state.checkColumns.has('type'),
+                      'no-print': !state.checkColumns.has('type')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Type`"
+                >
+                  {{ $tt(`assembleTable.type`) }}
+                </YTableTh>
+
+                <YTableTh
+                  id="assembly-table-designation"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-designation"
+                  :class="[
+                    'assembly__table-designation',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('designation'),
+                      'no-print': !state.checkColumns.has('designation')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Designation`"
+                >
+                  {{ $tt(`assembleTable.designation`) }}
+                </YTableTh>
+
+                <YTableTh
+                  id="assembly-table-name"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-name"
+                  :class="[
+                    'assembly__table-name',
+                    {
+                      'assembly__table-checked': state.checkColumns.has('name'),
+                      'no-print': !state.checkColumns.has('name')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Name`"
+                >
+                  {{ $tt(`assembleTable.name`) }}
+                </YTableTh>
+
+                <YTableTh
+                  id="assembly-table-startTime"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-startTime"
+                  :class="[
+                    'assembly__table-startTime',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('startTime'),
+                      'no-print': !state.checkColumns.has('startTime')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Starttime`"
+                >
+                  {{ $tt(`assembleTable.startTime`) }}
+                </YTableTh>
+
+                <TableThSort
+                  id="assembly-table-orderedByPz"
+                  v-model="
+                    state.sortedThColumns[
+                      ProductionPlanSortField.orderedByProduction
+                    ].sortDesc
+                  "
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-orderedByPz"
+                  :class="[
+                    'assembly__table-orderedByPz',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('orderedByPz'),
+                      'no-print': !state.checkColumns.has('orderedByPz')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Orderedbypz`"
+                  :disabled="state.loader"
+                  @unmount-change="
+                    handleChangeSortTh(
+                      ProductionPlanSortField.orderedByProduction
+                    )
+                  "
+                >
+                  {{ $tt(`assembleTable.orderedByPz`) }}
+                </TableThSort>
+
+                <YTableTh
+                  id="assembly-table-ordered"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-ordered"
+                  :class="[
+                    'assembly__table-ordered',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('ordered'),
+                      'no-print': !state.checkColumns.has('ordered')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Ordered`"
+                >
+                  {{ $tt(`assembleTable.ordered`) }}
+                </YTableTh>
+
+                <TableThSort
+                  id="assembly-table-calculateNeedsTime"
+                  v-model="
+                    state.sortedThColumns[
+                      ProductionPlanSortField.calculateNeedsTime
+                    ].sortDesc
+                  "
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"
+                  :class="[
+                    'assembly__table-calculateNeedsTime',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('calculateNeedsTime'),
+                      'no-print': !state.checkColumns.has('calculateNeedsTime')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-calculateNeedsTime`"
+                  :disabled="state.loader"
+                  @unmount-change="
+                    handleChangeSortTh(
+                      ProductionPlanSortField.calculateNeedsTime
+                    )
+                  "
+                >
+                  Расчётная дата изготовления
+                </TableThSort>
+
+                <TableThSort
+                  id="assembly-table-warehouseReadyDate"
+                  v-model="
+                    state.sortedThColumns[
+                      ProductionPlanSortField.warehouseReadinessDate
+                    ].sortDesc
+                  "
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-warehouseReadyDate"
+                  :class="[
+                    'assembly__table-warehouseReadyDate',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('warehouseReadyDate'),
+                      'no-print': !state.checkColumns.has('warehouseReadyDate')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Warehousereadydate`"
+                  :disabled="state.loader"
+                  @unmount-change="
+                    handleChangeSortTh(
+                      ProductionPlanSortField.warehouseReadinessDate
+                    )
+                  "
+                >
+                  {{ $tt(`assembleTable.warehouseReadyDate`) }}
+                </TableThSort>
+
+                <TableThSort
+                  id="assembly-table-calculatedCreateTime"
+                  v-model="
+                    state.sortedThColumns[
+                      ProductionPlanSortField.calculatedCreateTime
+                    ].sortDesc
+                  "
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-calculatedCreateTime"
+                  :class="[
+                    'assembly__table-calculatedCreateTime',
+                    {
+                      'assembly__table-checked': state.checkColumns.has(
+                        'calculatedCreateTime'
+                      ),
+                      'no-print': !state.checkColumns.has(
+                        'calculatedCreateTime'
+                      )
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Warehousereadydate`"
+                  :disabled="state.loader"
+                  @unmount-change="
+                    handleChangeSortTh(
+                      ProductionPlanSortField.calculatedCreateTime
+                    )
+                  "
+                >
+                  Требуемое время готовности
+                </TableThSort>
+
+                <YTableTh
+                  id="assembly-table-complectataionReadiness"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"
+                  :class="[
+                    'assembly__table-complectataionReadiness',
+                    {
+                      'assembly__table-checked': state.checkColumns.has(
+                        'complectataionReadiness'
+                      ),
+                      'no-print': !state.checkColumns.has(
+                        'complectataionReadiness'
+                      )
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-complectataionReadiness`"
+                >
+                  Готовность к комплектации
+                </YTableTh>
+
+                <TableThSort
+                  id="assembly-table-startTimeDelay"
+                  v-model="
+                    state.sortedThColumns[
+                      ProductionPlanSortField.startTimeDelay
+                    ].sortDesc
+                  "
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-startTimeDelay"
+                  :class="[
+                    'assembly__table-startTimeDelay',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('startTimeDelay'),
+                      'no-print': !state.checkColumns.has('startTimeDelay')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-startTimeDelay`"
+                  :disabled="state.loader"
+                  @unmount-change="
+                    handleChangeSortTh(ProductionPlanSortField.startTimeDelay)
+                  "
+                >
+                  Просрочка начала работ,ч
+                </TableThSort>
+
+                <TableThSort
+                  id="assembly-table-productionDelay"
+                  v-model="
+                    state.sortedThColumns[
+                      ProductionPlanSortField.productionDelay
+                    ].sortDesc
+                  "
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-productionDelay"
+                  :class="[
+                    'assembly__table-productionDelay',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('productionDelay'),
+                      'no-print': !state.checkColumns.has('productionDelay')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-productionDelay`"
+                  :disabled="state.loader"
+                  @unmount-change="
+                    handleChangeSortTh(ProductionPlanSortField.productionDelay)
+                  "
+                >
+                  Просрочка изготовления, ч
+                </TableThSort>
+
+                <YTableTh
+                  id="assembly-table-orderDemand"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-orderDemand"
+                  :class="[
+                    'assembly__table-orderDemand',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('orderDemand'),
+                      'no-print': !state.checkColumns.has('orderDemand')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Orderdemand`"
+                >
+                  <YTooltip
+                    position="top-right"
+                    size="small"
+                    type="black"
+                    :hint="$tt(`assembleTable.orderDemandTooltip`)"
+                  >
+                    {{ $tt(`assembleTable.orderDemand`) }}
+                  </YTooltip>
+                </YTableTh>
+
+                <YTableTh
+                  id="assembly-table-deficit"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-deficit"
+                  :class="[
+                    'assembly__table-deficit',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('deficit'),
+                      'no-print': !state.checkColumns.has('deficit')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Deficit`"
+                >
+                  {{ $tt(`assembleTable.deficit`) }}
+                </YTableTh>
+
+                <YTableTh
+                  id="assembly-table-countOfSclad"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-countOfSclad"
+                  :class="[
+                    'assembly__table-countOfSclad',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('countOfSclad'),
+                      'no-print': !state.checkColumns.has('countOfSclad')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Countofsclad`"
+                >
+                  {{ $tt(`assembleTable.countOfSclad`) }}
+                </YTableTh>
+
+                <YTableTh
+                  id="assembly-table-operations"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-operations"
+                  :class="[
+                    'assembly__table-operations',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('operations'),
+                      'no-print': !state.checkColumns.has('operations')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Operations`"
+                >
+                  {{ $tt(`assembleTable.operations`) }}
+                </YTableTh>
+
+                <YTableTh
+                  id="assembly-table-completionPercent"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-completionPercent"
+                  :class="[
+                    'assembly__table-completionPercent',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('completionPercent'),
+                      'no-print': !state.checkColumns.has('completionPercent')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Completionpercent`"
+                >
+                  {{ $tt(`assembleTable.completionPercent`) }}
+                </YTableTh>
               </YHeadTableRow>
             </template>
 
@@ -435,19 +851,65 @@
                     @click.stop="openIzd(assemble)"
                     @mousedown.stop
                   >
-                    <button
-                      class="none link"
-                      :data-testid="`${'AssemblySclad'}-TableBody-Name`"
-                      @click.stop="openIzd(assemble)"
-                      @keyup.enter="openIzd(assemble)"
+                    <TableNameCell
+                      :attention="assemble.attention"
+                      :description="assemble.description"
+                      :discontinued="assemble.discontinued"
+                      :is-ordered-by-stock-order="
+                        assemble.isOrderedByStockOrder
+                      "
                     >
-                      {{ assemble.name }}
-                    </button>
-                    <AlertTriangle
-                      v-if="assemble.attention"
-                      :text="assemble.description"
+                      <button
+                        class="none link"
+                        :data-testid="`${'AssemblySclad'}-TableBody-Name`"
+                        @click.stop="openIzd(assemble)"
+                        @keyup.enter="openIzd(assemble)"
+                      >
+                        {{ assemble.name }}
+                      </button>
+                    </TableNameCell>
+                  </YTableTd>
+
+                  <!-- Начало работ -->
+                  <YTableTd
+                    class="center assembly-sclad__td_start-time"
+                    :class="[
+                      {
+                        'no-print': !state.checkColumns.has('startTime')
+                      },
+                      getStartTimeClass(
+                        assemble.startTime,
+                        assemble.firstPlanReadyDate
+                      )
+                    ]"
+                    :data-testid="`${'AssemblySclad'}-TableBody-TdStartTime`"
+                  >
+                    {{ getLocalDateAndTime(assemble.startTime, true) || '-' }}
+
+                    <TableTimeAttentionIcon
+                      v-if="
+                        getStartTimeClass(
+                          assemble.startTime,
+                          assemble.firstPlanReadyDate
+                        )
+                      "
+                      class="assembly-sclad__icon_time"
+                      :tooltip="
+                        getDateTooltip([
+                          [
+                            getCheckLateStartTime(assemble.startTime),
+                            DateAlertMessage.earlyStartTime
+                          ],
+                          [
+                            getCheckOverlayStartTime(
+                              assemble.startTime,
+                              assemble.firstPlanReadyDate
+                            ),
+                            DateAlertMessage.earlyStartTimeOperation
+                          ]
+                        ])
+                      "
                     />
-                    <DiscontinuedIcon v-if="assemble.discontinued" />
                   </YTableTd>
 
                   <!-- Заказано по ПЗ -->
@@ -455,7 +917,7 @@
                     id="th7"
                     class="center"
                     :class="{
-                      'no-print': !state.checkColumns.has('orderByPz')
+                      'no-print': !state.checkColumns.has('orderedByPz')
                     }"
                     :data-testid="`${'AssemblySclad'}-TableBody-TdOrderedByPz`"
                   >
@@ -474,6 +936,18 @@
                     {{ assemble.ordered }}
                   </YTableTd>
 
+                  <!-- Расчётная дата изготовления -->
+                  <YTableTd
+                    id="th6"
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has('calculateNeedsTime')
+                    }"
+                    :data-testid="`${'AssemblySclad'}-TableBody-TdCalculateNeedsTime`"
+                  >
+                    {{ getLocalDateAndTime(assemble.calculateNeedsTime, true) }}
+                  </YTableTd>
+
                   <!-- Дата плановой готовности склада -->
                   <YTableTd
                     class="center link"
@@ -489,19 +963,65 @@
                     }}
                   </YTableTd>
 
-                  <!-- Плановая дата изготовления -->
+                  <!-- Требуемое время готовности -->
                   <YTableTd
-                    id="th7"
                     class="center"
+                    data-testid="OperationTable-tdcalculatedCreateTime"
                     :class="{
-                      'no-print': !state.checkColumns.has('datePlanOrdered')
+                      'no-print': !state.checkColumns.has(
+                        'calculatedCreateTime'
+                      )
                     }"
-                    :data-testid="`${'AssemblySclad'}-TableBody-TdFirstDate`"
                   >
-                    {{ assemble.datePlanOrdered }}
+                    {{
+                      getLocalDateAndTime(assemble.calculatedCreateTime, true)
+                    }}
                   </YTableTd>
 
-                  <!-- Заказано на складе -->
+                  <!-- Готовность к комплектации -->
+                  <YTableTd
+                    class="center"
+                    data-testid="OperationTable-tdComplectataionReadiness"
+                    :class="{
+                      'no-print': !state.checkColumns.has(
+                        'complectataionReadiness'
+                      )
+                    }"
+                  >
+                    {{
+                      getLocalDateAndTime(
+                        assemble.complectataionReadiness,
+                        true
+                      )
+                    }}
+                  </YTableTd>
+
+                  <!-- Просрочка начала работ,ч -->
+                  <YTableTd
+                    v-number-colored.isPositive
+                    class="center"
+                    data-testid="OperationTable-tdStartTimeDelay"
+                    :class="{
+                      'no-print': !state.checkColumns.has('startTimeDelay')
+                    }"
+                  >
+                    {{ getTimeHoursFromMinutes(assemble.startTimeDelay) }}
+                  </YTableTd>
+
+                  <!-- Просрочка изготовления, ч  -->
+                  <YTableTd
+                    id="th6"
+                    v-number-colored.isPositive
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has('productionDelay')
+                    }"
+                    :data-testid="`${'AssemblySclad'}-TableBody-TdProductionDelay`"
+                  >
+                    {{ getTimeHoursFromMinutes(assemble.productionDelay) }}
+                  </YTableTd>
+
+                  <!-- Потребность ... -->
                   <YTableTd
                     id="th8"
                     class="center"
@@ -776,7 +1296,7 @@
 
 <script setup lang="ts">
 import * as XLSX from 'xlsx';
-import { showMessage, toPascalCase } from '@/utils';
+import { showMessage } from '@/utils';
 import {
   computed,
   defineAsyncComponent,
@@ -788,7 +1308,7 @@ import {
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleScladTable } from '@/views/Assembly/extenstions/use-assembly-sclad-table';
 import { useTour } from '@/extensions/use-tour';
-import { assemblyTour } from '@/views/Assembly/assembly.tour';
+import { assemblyScladTour } from '@/views/Sclad/AssemblySclad/assembly-sclad.tour';
 
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
@@ -796,12 +1316,12 @@ import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import TableImage from '@/UI/TableImage.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import Chip from '@/UI/Chips/Chip.vue';
 
 import {
   AssembleIzdEnum,
@@ -811,9 +1331,11 @@ import {
   IzdType,
   ProductionOperationType,
   precentWorksAsOperation,
+  returnKolvoCreateWorking,
   ModelAssemble,
   IFiltersByByOrder,
-  ActionEntityTypes
+  ActionEntityTypes,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
@@ -822,11 +1344,33 @@ import { type AssembleTableBodyItem } from '@/views/Assembly/interfaces/interfac
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import printJS from 'print-js';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import { DateAlertMessage } from '@/utils/enums';
 
 import useFilters from '@/extensions/filters/use-filter';
+import {
+  getQueryBoolean,
+  setQueryBoolean
+} from '@/extensions/filters/query-filter-utils';
 import getInitialByParents from '@/utils/filters/get-initial-by-parents';
 import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
 import useUsers from '@/api/users';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import {
+  ITableSortThItem,
+  ITableSortThItemWithNumber
+} from '@/UI/interfaces/interfaces';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import { isClientError } from '@pksep/reqi';
+import useAssemble from '@/api/assemble';
+import useSignal from '@/extensions/use-signal';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import type { LocationQueryValue } from 'vue-router';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -869,13 +1413,15 @@ const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
+const { fetchAssembleScladPagination } = useAssemble();
+const { signal, createUpdateDataSignal } = useSignal();
 
 const { setQueries } = useFilters();
 
 const { assemblyTableBodyItem, assemblyTableHeaderItems } =
   useAssembleScladTable();
 
-const { startThisTour } = useTour('Assembly-Tour', assemblyTour);
+const { startThisTour } = useTour('Assembly-Tour', assemblyScladTour);
 const { fetchGetUserById } = useUsers();
 
 const props = withDefaults(
@@ -886,6 +1432,7 @@ const props = withDefaults(
     orderType?: OrderTypeEnum;
     sortType?: AssembleIzdEnum;
     userId?: string;
+    isDiscontinued?: LocationQueryValue;
   }>(),
   {
     sortType: AssembleIzdEnum.all,
@@ -942,6 +1489,7 @@ const state = reactive({
   productIds: [],
 
   sortReadiness: SortReadinesEnum.any,
+  isDiscontinued: getQueryBoolean(props.isDiscontinued),
 
   userInitials: [],
   choosenUsers: [],
@@ -986,14 +1534,50 @@ const state = reactive({
         detalIds: []
       },
 
-  getAssembles: computed(() => assembleStore.getAssembles),
-  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
-  getComplectIds: computed(() => assembleStore.getComplectIds),
+  getAssembles: [] as ModelAssemble[],
+  getAssemblesCount: 0,
+  getComplectIds: [] as number[],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('assembly', 'changeEverything')
   ),
   assemblyTableHeaderItems,
-  assemblyBodyItems: []
+  assemblyBodyItems: [],
+
+  sortedThColumns: {
+    [ProductionPlanSortField.calculatedCreateTime]: {
+      sortDesc: false,
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      number: 0
+    },
+    [ProductionPlanSortField.orderedByProduction]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.orderedByProduction,
+      number: 0
+    },
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortDesc: false,
+      sortField: ProductionPlanSortField.warehouseReadinessDate,
+      number: 0
+    },
+    [ProductionPlanSortField.productionDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.productionDelay,
+      number: 0
+    },
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      number: 0
+    },
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.startTimeDelay,
+      number: 0
+    }
+  } as Record<
+    ProductionPlanSortField,
+    ITableSortThItemWithNumber<ProductionPlanSortField>
+  >
 });
 
 const tableHeadersFiled = computed(() => {
@@ -1003,7 +1587,7 @@ const tableHeadersFiled = computed(() => {
   }));
 });
 
-const countColumn = computed(() => 16);
+const countColumn = computed(() => 21);
 
 const unmountUser = (user: TCroppedUser): void => {
   state.userInitials = [
@@ -1024,11 +1608,48 @@ const unmountCloseModal = (): void => {
   state.selecteEntityType = null;
 };
 
-const unmountOperationPath = async (
-  assemble: AssembleTableBodyItem
-): Promise<void> => {
+/**
+ * Обновляет локальную сборку после изменения производственного пути в модальном окне.
+ * @param assemble - Обновленная модель сборки.
+ */
+const unmountOperationPath = async (assemble: ModelAssemble): Promise<void> => {
+  // Без id нельзя найти строку в локальном списке.
   if (assemble?.id) {
-    assembleStore.updateProcessAssemble(assemble);
+    const assembly = state.getAssembles.find(
+      entity => entity.id === assemble.id
+    );
+    if (!assembly) return;
+
+    // Сохраняем комплекты, потому что ответ по техпроцессу может прийти без них.
+    const kits = assembly?.assembly_kits?.slice(0);
+    Object.assign(assembly, assemble);
+    assembly.precentCreated = precentWorksAsOperation(assemble);
+
+    // Возвращаем комплекты в обновленную локальную модель.
+    assembly.assembly_kits = kits;
+
+    if (assembly?.current) {
+      // Находим обновленную текущую операцию по id.
+      const updatedOperations = assemble.tech_process.operations.find(
+        operation => assembly.current.id === operation.id
+      );
+
+      if (!updatedOperations) return;
+
+      // Пересчитываем количество созданных отметок для текущей операции.
+      assembly.current = {
+        ...updatedOperations,
+        countCreated: returnKolvoCreateWorking(updatedOperations.marks, false)
+      };
+    }
+
+    // Обновляем уже отображаемую строку без сброса текущей пагинации.
+    const tableItem = state.assemblyBodyItems.find(
+      item => item.id === assemble.id
+    );
+    if (!tableItem) return;
+
+    Object.assign(tableItem, assemblyTableBodyItem(assembly));
   }
 };
 
@@ -1085,7 +1706,6 @@ const handleSearch = async (str: string): Promise<void> => {
   state.searchString = str;
   setPath();
   await updateData();
-  state.loader = false;
 };
 
 const typeOrderFiltering = (filter: OrderTypeEnum): void => {
@@ -1117,7 +1737,6 @@ const handleBan = async (): Promise<void> => {
   clearPaginationData();
   await updateData();
 
-  state.loader = false;
   return showMessage('', 'Статус Сборки изменен', 's');
 };
 
@@ -1201,7 +1820,6 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
   clearPaginationData();
   setPath();
   await updateData();
-  state.loader = false;
 };
 
 const getOptionsPopover = computed(() => {
@@ -1346,26 +1964,120 @@ const clearBaseFilter = (value: []): void => {
   }
 };
 
+/**
+ * Возвращает активные колонки сортировки с внутренним приоритетом.
+ * @returns Активные колонки сортировки.
+ */
+const getActiveSortColumns =
+  (): ITableSortThItemWithNumber<ProductionPlanSortField>[] => {
+    // Приоритет нужен только активным сортировкам.
+    return Object.values(state.sortedThColumns).filter(item =>
+      isSortDescActive(item.sortDesc)
+    );
+  };
+
+/**
+ * Возвращает следующий номер приоритета сортировки.
+ * @returns Следующий номер приоритета.
+ */
+const getNextSortNumber = (): number => {
+  // Максимальный номер среди активных колонок становится базой для следующей.
+  const maxNumber = Math.max(
+    0,
+    ...getActiveSortColumns().map(item => item.number)
+  );
+
+  // Новый приоритет всегда идет после уже активных сортировок.
+  return maxNumber + 1;
+};
+
+/**
+ * Сжимает номера активных сортировок без пропусков.
+ */
+const normalizeSortNumbers = (): void => {
+  const activeSortColumns = getActiveSortColumns().sort(
+    (firstItem, secondItem) => {
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const firstNumber =
+        firstItem.number === 0 ? Number.MAX_SAFE_INTEGER : firstItem.number;
+
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const secondNumber =
+        secondItem.number === 0 ? Number.MAX_SAFE_INTEGER : secondItem.number;
+
+      // Сортируем по текущему внутреннему приоритету.
+      return firstNumber - secondNumber;
+    }
+  );
+
+  activeSortColumns.forEach((item, index) => {
+    // После нормализации приоритеты идут подряд с единицы.
+    item.number = index + 1;
+  });
+};
+
+/**
+ * Возвращает активные сортировки для запроса без внутреннего number.
+ * @returns Отсортированные данные сортировки для запроса.
+ */
+const getSortItemsForRequest =
+  (): ITableSortThItem<ProductionPlanSortField>[] => {
+    // Внешний контракт не должен получать внутренний number.
+    return getActiveSortColumns()
+      .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+      .map(item => ({
+        sortField: item.sortField,
+        sortDesc: item.sortDesc
+      }));
+  };
+
+/**
+ * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
+ * @param sortType - Поле сортировки.
+ */
+const handleChangeSortTh = (sortType: ProductionPlanSortField): void => {
+  const sortColumn = state.sortedThColumns[sortType];
+
+  if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
+    // Новая активная сортировка получает следующий приоритет.
+    sortColumn.number = getNextSortNumber();
+  }
+
+  if (!isSortDescActive(sortColumn.sortDesc)) {
+    // Сброшенная сортировка больше не участвует в приоритетах.
+    sortColumn.number = 0;
+  }
+
+  // Убираем пропуски в номерах после возможного сброса.
+  normalizeSortNumbers();
+};
+
 watch(
   [
     () => state.sortTypeValue,
     () => state.userIds,
     () => state.sortReadiness,
-    () => state.byParents
+    () => state.byParents,
+    () => state.sortedThColumns,
+    () => state.isDiscontinued
   ],
   async () => {
     state.loader = true;
     clearPaginationData();
     setPath();
     await updateData();
-    state.loader = false;
   },
   {
     deep: true
   }
 );
 
+/**
+ * Формирует строки таблицы из локального списка сборок.
+ * @returns Строки таблицы без дублей и с актуальной нумерацией.
+ */
 const updateAssemblyItems = (): AssembleTableBodyItem[] => {
+  // Запоминаем уже отрисованные id при догрузке следующей страницы.
   const existingIds = new Set();
   if (state.currentPage !== 0) {
     for (const item of state.assemblyBodyItems) {
@@ -1373,6 +2085,7 @@ const updateAssemblyItems = (): AssembleTableBodyItem[] => {
     }
   }
 
+  // Преобразуем модели сборок в формат строки таблицы.
   const newItems = [];
   for (const assembly of state.getAssembles) {
     const newItem = assemblyTableBodyItem(assembly);
@@ -1388,6 +2101,7 @@ const updateAssemblyItems = (): AssembleTableBodyItem[] => {
       ? newItems
       : state.assemblyBodyItems.concat(newItems);
 
+  // Обновляем порядковые номера после фильтрации и пагинации.
   for (let i = 0; i < updatedList.length; i++) {
     updatedList[i].number = i + 1;
     updatedList[i].inx = i;
@@ -1396,40 +2110,82 @@ const updateAssemblyItems = (): AssembleTableBodyItem[] => {
   return updatedList;
 };
 
+/**
+ * Загружает страницу складской сборки и отменяет предыдущий незавершенный запрос.
+ */
 const updateData = async () => {
-  let orderIds = [];
+  // Каждый новый запуск отменяет прошлую загрузку таблицы.
+  const currentSignal = createUpdateDataSignal();
+  signal.value = currentSignal;
 
-  if (state.filteringType === OrderTypeEnum.buyer) {
-    orderIds = state.shipmentIds;
-  } else if (state.filteringType === OrderTypeEnum.sclad) {
-    orderIds = state.stockIds;
+  try {
+    let orderIds = [];
+
+    if (state.filteringType === OrderTypeEnum.buyer) {
+      orderIds = state.shipmentIds;
+    } else if (state.filteringType === OrderTypeEnum.sclad) {
+      orderIds = state.stockIds;
+    }
+
+    let byOrder: IFiltersByByOrder | undefined = undefined;
+
+    if (orderIds && orderIds.length) {
+      byOrder = {
+        orderId: orderIds,
+        customer: state.filteringType
+      };
+    }
+
+    // Запрашиваем данные напрямую через API composable, не используя store.
+    const res = await fetchAssembleScladPagination(
+      {
+        page: state.currentPage,
+        byParents: state.byParents,
+        byOrder,
+        type: state.sortTypeValue,
+        responsibleUserId: state.userIds,
+        searchString: state.searchString,
+        sort: getSortItemsForRequest(),
+        isDiscontinued: state.isDiscontinued
+      },
+      currentSignal
+    );
+
+    // Если запрос отменен новым запуском, старый результат не применяем.
+    if (currentSignal.aborted) return;
+
+    // Первую страницу заменяем, следующие страницы добавляем к списку.
+    state.getAssembles =
+      state.currentPage === 0 ? res.rows : state.getAssembles.concat(res.rows);
+    state.getAssemblesCount = res.rows.length ? res.count : 0;
+
+    // Пересчитываем строки таблицы после обновления локального списка.
+    state.assemblyBodyItems = updateAssemblyItems();
+
+    state.loader = false;
+  } catch (error) {
+    // Отмененный запрос не считается ошибкой для пользователя.
+    if (currentSignal.aborted) return;
+
+    if (isClientError(error)) {
+      // Показываем серверную ошибку и снимаем loader.
+      showMessage('', error.message, 'e');
+      state.loader = false;
+      return;
+    }
+
+    throw error;
   }
-
-  let byOrder: IFiltersByByOrder | undefined = undefined;
-
-  if (orderIds && orderIds.length) {
-    byOrder = {
-      orderId: orderIds,
-      customer: state.filteringType
-    };
-  }
-
-  await assembleStore.fetchAssembleScladPagination({
-    page: state.currentPage,
-    byParents: state.byParents,
-    byOrder,
-    type: state.sortTypeValue,
-    responsibleUserId: state.userIds,
-    searchString: state.searchString
-  });
-
-  state.assemblyBodyItems = updateAssemblyItems();
-
-  state.loader = false;
 };
 
+/**
+ * Сбрасывает локальное состояние пагинации складской сборки.
+ */
 const clearPaginationData = () => {
-  assembleStore.clearAssemble();
+  // Очищаем локальный список, не затрагивая общий store сборки.
+  state.getAssembles = [];
+  state.getAssemblesCount = 0;
+  state.getComplectIds = [];
   state.currentPage = 0;
   state.isArchive = false;
   state.checkAss.clear();
@@ -1512,7 +2268,8 @@ const setPath = (): void => {
         ? state.filteringType
         : undefined,
     sortType: state.sortTypeValue,
-    userId: state.choosenUsers?.length ? state.choosenUsers[0] : undefined
+    userId: state.choosenUsers?.length ? state.choosenUsers[0] : undefined,
+    isDiscontinued: setQueryBoolean(state.isDiscontinued)
   };
   setQueries(query);
 };
@@ -1596,7 +2353,6 @@ onMounted(async () => {
   clearPaginationData();
   await initUser();
   await updateData();
-  state.loader = false;
 });
 
 onBeforeUnmount(async () => {
@@ -1663,6 +2419,10 @@ onBeforeUnmount(async () => {
   --filter-padding: 11px 10px;
 }
 
+.assembly__filter-discontinued {
+  align-self: center;
+}
+
 td.assembly__td-type {
   div.assembly__type {
     justify-content: center;
@@ -1694,7 +2454,7 @@ td.assembly__td-type {
 }
 
 .assembly-table {
-  height: calc(100vh - 403px);
+  height: calc(100vh - 343px);
 }
 
 .assembly__circular-progress {
@@ -1744,10 +2504,6 @@ td.assembly__td-type {
   width: 45px;
 }
 
-.assembly__table-image {
-  width: 140px;
-}
-
 .assembly__table-type {
   width: 55px;
 }
@@ -1760,7 +2516,7 @@ td.assembly__td-type {
   width: 200px;
 }
 
-.assembly__table-datePlanOrdered {
+.assembly__table-startTime {
   width: 100px;
 }
 
@@ -1807,6 +2563,16 @@ th.assembly__table-th {
 td.assembly__td-name {
   overflow: hidden;
   word-wrap: break-word;
+}
+
+.assembly-sclad__td_start-time {
+  position: relative;
+}
+
+.assembly-sclad__icon_time {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
 }
 
 td.td-popover {

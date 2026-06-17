@@ -58,11 +58,13 @@ defineEmits<IYModalEmit>();
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const DEFAULT_OS: OS = 'Android';
 
-const OS_CONFIG: Record<OS, { path: string; file?: string }> = {
+const OS_CONFIG: Record<OS, { path: string }> = {
   Android: {
     path: 'https://www.rustore.ru/catalog/app/sep.pksep.app'
   },
-  Ios: { path: 'release/ios/app.ipa' }
+  Ios: {
+    path: `${CHAT_URL}?installIOS=true`
+  }
 };
 
 const SWITCH_ITEMS = [
@@ -79,7 +81,7 @@ const versions = reactive<Record<OS, string | null>>({
 const downloadUrl = computed(() => {
   const { path } = OS_CONFIG[selectedOS.value];
 
-  return path.startsWith('http') ? path : `${CHAT_URL}${path}`;
+  return path;
 });
 const currentVersion = computed(() => versions[selectedOS.value]);
 

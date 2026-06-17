@@ -1,22 +1,6 @@
 <template>
-  <PushNotification :is-not-app="state.renderApplication" />
-  <div v-if="state.renderApplication" id="nav">
-    <HeadersNav @exit="unAuth" />
-    <MenuItem :active-menu="activeMenu" />
-    <UserActionNotificationsVue />
-    <div :class="{ container: true, container__large: state.isCollapsed }">
-      <YBreadCrumbs
-        v-if="breadcrumbs"
-        :key="route.path"
-        :items="breadcrumbs"
-        @click="routesSelect"
-      />
-      <router-view />
-    </div>
-  </div>
-  <template v-if="!state.renderApplication">
-    <Authorization />
-  </template>
+  <router-view />
+
   <dialog ref="tourDialog" class="tour-dialog" @cancel.prevent @close.prevent>
     <VOnboardingWrapper
       v-if="onboardingStore.isTourRunning"
@@ -95,26 +79,6 @@
 </template>
 <script setup lang="ts">
 import '@/assets/style/style.css';
-import HeadersNav from '@/UI/HeaderNav.vue';
-import MenuItem from '@/components/MenuLeft';
-import Authorization from '@/views/Authorization';
-import {
-  computed,
-  reactive,
-  watch,
-  ref,
-  nextTick,
-  onMounted,
-  onUnmounted
-} from 'vue';
-import UserActionNotificationsVue from '@/UI/UserActionNotifications';
-import PushNotification from '@/UI/PushNotification';
-import { useAuthStore } from '@/stores/auth';
-import { RouteLocation, useRoute, useRouter } from 'vue-router';
-import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
-import { useNavigationStore } from './stores/navigation';
-import { useGlobalStore } from '@/stores/global';
-import { restoreShowMessages } from '@/utils/helpers/show-message';
 import {
   VOnboardingStep,
   VOnboardingWrapper,
@@ -122,20 +86,27 @@ import {
 } from 'v-onboarding';
 import { useOnboardingStore } from '@/stores/onboarding';
 import 'v-onboarding/dist/style.css';
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { restoreShowMessages } from '@/utils';
 
-const authStore = useAuthStore();
-const route = useRoute();
-const router = useRouter();
-const navigationStore = useNavigationStore();
-const globalStore = useGlobalStore();
 const onboardingStore = useOnboardingStore();
-
 const wrapper = ref(null);
 const tourDialog = ref<HTMLDialogElement | null>(null);
 const { start, finish, goToStep } = useVOnboarding(wrapper);
 
-const waitForAnimationFrame = () =>
-  new Promise(resolve => requestAnimationFrame(resolve));
+const findVisibleTourStepIndex = (startIndex: number, direction: 1 | -1) => {
+  for (
+    let index = startIndex;
+    index >= 0 && index < onboardingStore.activeTour.length;
+    index += direction
+  ) {
+    if (isStepVisible(onboardingStore.activeTour[index])) {
+      return index;
+    }
+  }
+
+  return -1;
+};
 
 const isStepVisible = (step?: { attachTo?: { element: string } }) => {
   const selector = step?.attachTo?.element;
@@ -144,6 +115,9 @@ const isStepVisible = (step?: { attachTo?: { element: string } }) => {
 
   return !!document.querySelector(selector);
 };
+
+const waitForAnimationFrame = () =>
+  new Promise(resolve => requestAnimationFrame(resolve));
 
 const waitForStepElement = async (selector?: string, timeout = 300) => {
   if (!selector) return true;
@@ -174,20 +148,6 @@ const waitForStepElement = async (selector?: string, timeout = 300) => {
       resolve(!!document.querySelector(selector));
     }, timeout);
   });
-};
-
-const findVisibleTourStepIndex = (startIndex: number, direction: 1 | -1) => {
-  for (
-    let index = startIndex;
-    index >= 0 && index < onboardingStore.activeTour.length;
-    index += direction
-  ) {
-    if (isStepVisible(onboardingStore.activeTour[index])) {
-      return index;
-    }
-  }
-
-  return -1;
 };
 
 const resolveVisibleTourStepIndex = async (
@@ -316,47 +276,6 @@ const onFinish = () => {
     tourDialog.value.close();
   }
 };
-
-const state = reactive({
-  renderApplication: computed(
-    () => authStore.getAuth && route.path !== '/oidc'
-  ),
-  isCollapsed: computed(() => globalStore.getCollapsedMenu)
-});
-
-const breadcrumbs = computed<BreadcrumbsType>(() => getBreadCrumbs(route));
-const activeMenu = computed<string>(() =>
-  breadcrumbs.value.length > 0 ? breadcrumbs.value[1]?.path : '/'
-);
-
-const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
-  const routesWithBreadcrumbs = route.matched.filter(m => m.meta?.title);
-
-  const firstItem = {
-    title: 'Главная',
-    path: '/'
-  };
-  if (route.path === '/') {
-    const defaultItem = [firstItem];
-    return defaultItem;
-  }
-
-  const items = routesWithBreadcrumbs.map(route => ({
-    title: route.meta.title,
-    path: route.path
-  }));
-
-  const result = [firstItem, ...items];
-  navigationStore.setCacheBreadcrumbs(result);
-
-  return result;
-};
-
-const routesSelect = item => {
-  router.push(item);
-};
-
-const unAuth = () => authStore.logout();
 
 watch(
   () => onboardingStore.isTourRunning,

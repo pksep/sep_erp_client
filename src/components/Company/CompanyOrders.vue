@@ -98,7 +98,12 @@
           v-for="(delivery, index) in filteredDeliveries"
           :key="delivery.id || `${delivery.number_order}-${index}`"
           class="table-yui-kit__tr"
+          :class="{
+            company_orders__row_selected:
+              state.selectedDeliveryId === delivery.id
+          }"
           :data-testid="`${props.dataTestid}-Tbody-Row-${index}`"
+          @click="handleClickRow(delivery)"
         >
           <YTableTd
             class="table-yui-kit__td center"
@@ -171,7 +176,7 @@
 <script setup lang="ts">
 import FilterOrders from '@/components/Company/FilterOrders.vue';
 import FilterType from '@/UI/FilterType.vue';
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import type { ICompanyOrdersProps } from '@/components/Company/interfaces/interface';
 import { EnumCompanyType, type ModelDeliveries } from '@pksep/zod-shared';
 import { EnumOrderSuppliersItemStatus } from '@/components/Sclad/OrderSuppliers/enum';
@@ -183,10 +188,14 @@ const props = withDefaults(defineProps<ICompanyOrdersProps>(), {
   deliveries: () => [],
   dataTestid: 'CompanyOrders'
 });
+const emit = defineEmits<{
+  (e: 'unmount-select-delivery', delivery: ModelDeliveries | null): void;
+}>();
 
 const state = reactive({
   searchString: '',
-  statuses: [] as string[]
+  statuses: [] as string[],
+  selectedDeliveryId: null as number | null
 });
 
 /**
@@ -200,10 +209,15 @@ const getDeliveryPositionsCount = (delivery: ModelDeliveries): number => {
  * Возвращает отображаемый статус поставки с учетом просрочки.
  */
 const getDeliveryStatus = (delivery: ModelDeliveries): string => {
+  // Архивная поставка должна всегда отображаться как удаленная, даже если плановая дата прихода уже прошла.
+  if (delivery.ban || delivery.status === 'Удалено') {
+    return 'Удалено';
+  }
+
   // Используем ту же проверку просрочки, что и на странице заказов у поставщиков.
   const isOverdue = new Date() > new Date(delivery.date_shipments);
 
-  // Просрочка имеет приоритет над исходным статусом поставки.
+  // Просрочка имеет приоритет над остальными активными статусами поставки.
   if (isOverdue) {
     return $tt(
       `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.overdue}`
@@ -238,6 +252,21 @@ const getDeliveryStatusBadgeType = (
  */
 const handleChangeStatus = (values: string[]): void => {
   state.statuses = values;
+};
+
+/**
+ * Обрабатывает выбор строки поставки.
+ * @param delivery
+ */
+const handleClickRow = (delivery: ModelDeliveries): void => {
+  // Снимаем выбор, если пользователь повторно нажал на активную строку.
+  if (state.selectedDeliveryId === delivery.id) {
+    state.selectedDeliveryId = null;
+    return;
+  }
+
+  // Запоминаем идентификатор выбранной поставки.
+  state.selectedDeliveryId = delivery.id;
 };
 
 /**
@@ -280,6 +309,35 @@ const filteredDeliveries = computed(() => {
     .filter(delivery => isMatchedDeliveryStatus(delivery))
     .filter(delivery => isMatchedDelivery(delivery, state.searchString));
 });
+
+watch(
+  () => state.selectedDeliveryId,
+  () => {
+    // Передаем выбранную поставку родителю для управления кнопкой Архив.
+    emit(
+      'unmount-select-delivery',
+      filteredDeliveries.value.find(
+        delivery => delivery.id === state.selectedDeliveryId
+      ) || null
+    );
+  }
+);
+
+watch(
+  filteredDeliveries,
+  deliveries => {
+    // Сбрасываем выбор, если текущая поставка пропала из отфильтрованного списка.
+    if (
+      state.selectedDeliveryId &&
+      !deliveries.some(delivery => delivery.id === state.selectedDeliveryId)
+    ) {
+      state.selectedDeliveryId = null;
+    }
+  },
+  {
+    deep: true
+  }
+);
 </script>
 
 <style scoped>
@@ -328,5 +386,9 @@ table.table-yui-kit {
       vertical-align: middle;
     }
   }
+}
+
+:deep(tr.company_orders__row_selected td.table-yui-kit__td) {
+  background: var(--button-neutral-color);
 }
 </style>

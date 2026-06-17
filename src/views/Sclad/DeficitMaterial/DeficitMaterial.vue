@@ -92,6 +92,7 @@
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
                 @unmount-select="unmountSelectItems"
+                @unmount-sort="unmountChangeSortTh"
               />
             </div>
           </div>
@@ -195,6 +196,7 @@ const {
   typeEntityLabel,
   getTableMaterialDeficitItem,
   unmountChangeStatusWorking,
+  unmountChangeSortTh,
   unmountChangeEntityType,
   unmountChangeEntitySubType,
   unmountSelectOrderFilter,
@@ -202,17 +204,6 @@ const {
   unmountSelectEntitySubtype,
   unmountSelectEntityType
 } = useDeficitMaterialTable({
-  decorators: {
-    fetch: calle => {
-      return async (...args) => {
-        try {
-          return await calle(...args);
-        } finally {
-          stateTable.loader = false;
-        }
-      };
-    }
-  },
   filters: {
     searchValue: props.q,
     selectedEntityType: props.sTypeEntity,

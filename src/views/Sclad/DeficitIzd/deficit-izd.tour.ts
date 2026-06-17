@@ -25,6 +25,13 @@ export const deficitizdTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="DeficitIzd-Filters-Discontinued"]' },
+    content: {
+      title: 'Снято с производства',
+      description: 'Фильтр по элементам, которые были сняты с производства.'
+    }
+  },
+  {
     attachTo: {
       element: '[data-tour-id="DeficitIzd-Search"]'
     },
@@ -122,7 +129,7 @@ export const deficitizdTour: TourStep[] = [
     content: {
       title: 'Статус',
       description:
-        'Показывает обеспеченность дефицита заказами: "Заказано" — дефицит покрыт, "Не заказано" — заказано недостаточно.'
+        'Показывает обеспеченность дефицита заказами: "Заказано" — дефицит покрыт, "Не заказано" — дефицит не покрыт.'
     }
   },
   {
@@ -163,7 +170,7 @@ export const deficitizdTour: TourStep[] = [
       element: '[data-tour-id="DeficitIzdTable-OrderByProduction"]'
     },
     content: {
-      title: 'Заказано на производстве',
+      title: 'Заказано на складе',
       description:
         '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
     }
@@ -172,7 +179,7 @@ export const deficitizdTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitIzdTable-RealRemaining"]' },
     content: {
       title: 'Реальный остаток',
-      description: '"Заказано на производстве" + "Кол-во" - "Потребность по ЗО"'
+      description: '"Заказано на складе" + "Кол-во" - "Потребность по ЗО"'
     }
   },
 

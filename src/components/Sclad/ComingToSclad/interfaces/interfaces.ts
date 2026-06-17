@@ -183,6 +183,7 @@ export interface IProviderItem {
   deliveryPositionIndex?: number;
   entityId?: number;
   name: string;
+  aliases?: string[];
   unitType: UnitsEnum;
   unitTypeId: number;
   countParish: number;
@@ -206,6 +207,7 @@ export interface IComingProviderTableProps extends IDataTestidProp {
   items: IProviderItem[];
   hideIds?: number[];
   provider?: number | null;
+  searchString?: string;
 }
 
 export interface IComingProviderTableEmit extends ITableEmit {

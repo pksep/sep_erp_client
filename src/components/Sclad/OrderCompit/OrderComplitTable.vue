@@ -219,6 +219,9 @@
                 :data-testid="`${dataTestid}-RowShipment-${shipment.id}-TdNameProduct-NameCell`"
                 :description="shipment?.product?.description"
                 :discontinued="shipment?.product?.discontinued"
+                :is-ordered-by-stock-order="
+                  shipment?.product?.isOrderedByStockOrder
+                "
               >
                 {{ shipment?.product?.name }}
               </TableNameCell>

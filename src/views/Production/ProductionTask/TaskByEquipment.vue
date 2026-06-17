@@ -75,6 +75,82 @@
           >
             <Accordion
               class="task-by-equipment__accordion-table"
+              title="Остальные типы расчета"
+              :open="accordionOpenState.operations"
+              :type="AccordionTypeEnum.white"
+              @unmount-toggle="handleOperationsAccordionToggle"
+            >
+              <div
+                id="task-by-equipment-operations-print-content"
+                class="task-by-equipment__print-content"
+              >
+                <div class="task-by-equipment__table-filter">
+                  <YTooltip
+                    hint="Начало работ по операции"
+                    position="top-center"
+                    :data-testid="`TaskByEquipment-Content-Operations-RangeTooltip`"
+                  >
+                    <YCalendar
+                      data-testid="TaskByEquipment-Content-Operations-Range"
+                      data-tour-id="TaskByEquipment-Filter-Operations-Range"
+                      is-range
+                      :range="rangeOperations"
+                      @change="handleRangeOperation"
+                    />
+                  </YTooltip>
+                </div>
+
+                <ExecutiveEquipment
+                  ref="operationExecutiveEquipment"
+                  class="task-by-equipment__table"
+                  data-testid="TaskByEquipment-Content-List-OperationsExecutiveEquipment"
+                  :is-tour-enabled="false"
+                  :items="stateOperation.tasks"
+                  :search-value="stateOperation.searchString"
+                  :selected-columns="settingsState.selectedColumns"
+                  :sort-arr="visibleColumns"
+                  :total-info="stateOperation.totalInfo"
+                  @unmount-change-executer="
+                    (operationPosId, equipmentId) =>
+                      handleChangeEquipment(
+                        changeEquipmentOperation,
+                        operationPosId,
+                        equipmentId
+                      )
+                  "
+                  @unmount-change-idx="unmountChangeIndex"
+                  @unmount-scroll="callPaginationOperation"
+                  @unmount-search="handleSearchOperation"
+                />
+
+                <YButton
+                  id="task-by-equipment-print-operations"
+                  class="task-by-equipment__button"
+                  data-testid="TaskByEquipment-Content-Operations-ButtonPrint"
+                  data-tour-id="TaskByEquipment-Operations-Print"
+                  size="small"
+                  :disabled="isSending"
+                  @click="
+                    handlePrint('task-by-equipment-operations-print-content')
+                  "
+                >
+                  <template #left-icon>
+                    <YIcon
+                      class="task-by-equipment__icon"
+                      data-testid="TaskByEquipment-Content-Operations-ButtonPrint-Icon"
+                      height="16"
+                      name="printer"
+                      width="16"
+                    />
+                  </template>
+
+                  <template #default> Печать </template>
+                </YButton>
+              </div>
+            </Accordion>
+
+            <Accordion
+              class="task-by-equipment__accordion-table"
               title="Типа расчета “Автоматически”"
               :open="accordionOpenState.automatic"
               :type="AccordionTypeEnum.white"
@@ -88,7 +164,7 @@
                   <YCalendar
                     class="task-by-equipment__date"
                     data-testid="TaskByEquipment-Content-Automatic-DatePicter"
-                    data-tour-id="TaskByEquipment-Filter-Date"
+                    data-tour-id="TaskByEquipment-Filter-Automatic-Date"
                     is-select-time
                     is-small
                     :set-date="date"
@@ -102,10 +178,10 @@
                   >
                     <YCalendar
                       data-testid="TaskByEquipment-Content-Automatic-Range"
-                      data-tour-id="TaskByEquipment-Filter-Range"
+                      data-tour-id="TaskByEquipment-Filter-Automatic-Range"
                       is-range
-                      :range="automaticRange"
-                      @change="automaticTable.handleRange"
+                      :range="rangeAutomatic"
+                      @change="handleRangeAutomatic"
                     />
                   </YTooltip>
                 </div>
@@ -114,28 +190,29 @@
                   ref="automaticExecutiveEquipment"
                   class="task-by-equipment__table"
                   data-testid="TaskByEquipment-Content-List-AutomaticExecutiveEquipment"
-                  :items="automaticTable.state.tasks"
-                  :search-value="automaticTable.state.searchString"
+                  :items="stateAutomatic.tasks"
+                  :search-value="stateAutomatic.searchString"
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
-                  :total-info="automaticTable.state.totalInfo"
+                  :total-info="stateAutomatic.totalInfo"
                   @unmount-change-executer="
                     (operationPosId, equipmentId) =>
                       handleChangeEquipment(
-                        automaticTable,
+                        changeEquipmentAutomatic,
                         operationPosId,
                         equipmentId
                       )
                   "
                   @unmount-change-idx="unmountChangeIndex"
-                  @unmount-search="automaticTable.handleSearch"
+                  @unmount-scroll="callPaginationAutomatic"
+                  @unmount-search="handleSearchAutomatic"
                 />
 
                 <YButton
                   id="task-by-equipment-print-automatic"
                   class="task-by-equipment__button"
                   data-testid="TaskByEquipment-Content-Automatic-ButtonPrint"
-                  data-tour-id="TaskByEquipment-Print"
+                  data-tour-id="TaskByEquipment-Automatic-Print"
                   size="small"
                   :disabled="isSending"
                   @click="
@@ -159,66 +236,76 @@
 
             <Accordion
               class="task-by-equipment__accordion-table"
-              title="Остальные типы расчета"
-              :open="accordionOpenState.operations"
+              title="Сборочные единицы и Изделия"
+              :open="accordionOpenState.cbed"
               :type="AccordionTypeEnum.white"
-              @unmount-toggle="handleOperationsAccordionToggle"
+              @unmount-toggle="handleCbedAccordionToggle"
             >
               <div
-                id="task-by-equipment-operations-print-content"
+                id="task-by-equipment-cbed-print-content"
                 class="task-by-equipment__print-content"
               >
                 <div class="task-by-equipment__table-filter">
+                  <YCalendar
+                    class="task-by-equipment__date"
+                    data-testid="TaskByEquipment-Content-Cbed-DatePicter"
+                    data-tour-id="TaskByEquipment-Filter-Cbed-Date"
+                    is-select-time
+                    is-small
+                    :set-date="date"
+                    @change="handleChangeDate"
+                  />
+
                   <YTooltip
                     hint="Начало работ по операции"
                     position="top-center"
-                    :data-testid="`TaskByEquipment-Content-Operations-RangeTooltip`"
+                    :data-testid="`TaskByEquipment-Content-Cbed-RangeTooltip`"
                   >
                     <YCalendar
-                      data-testid="TaskByEquipment-Content-Operations-Range"
+                      data-testid="TaskByEquipment-Content-Cbed-Range"
+                      data-tour-id="TaskByEquipment-Filter-Cbed-Range"
                       is-range
-                      :range="operationsRange"
-                      @change="operationTable.handleRange"
+                      :range="rangeCbed"
+                      @change="handleRangeCbed"
                     />
                   </YTooltip>
                 </div>
 
                 <ExecutiveEquipment
-                  ref="operationExecutiveEquipment"
+                  ref="cbedExecutiveEquipment"
                   class="task-by-equipment__table"
-                  data-testid="TaskByEquipment-Content-List-OperationsExecutiveEquipment"
-                  :is-tour-enabled="false"
-                  :items="operationTable.state.tasks"
-                  :search-value="operationTable.state.searchString"
+                  data-testid="TaskByEquipment-Content-List-CbedExecutiveEquipment"
+                  :items="stateCbed.tasks"
+                  :search-value="stateCbed.searchString"
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
-                  :total-info="operationTable.state.totalInfo"
+                  :total-info="stateCbed.totalInfo"
                   @unmount-change-executer="
                     (operationPosId, equipmentId) =>
                       handleChangeEquipment(
-                        operationTable,
+                        changeEquipmentCbed,
                         operationPosId,
                         equipmentId
                       )
                   "
                   @unmount-change-idx="unmountChangeIndex"
-                  @unmount-search="operationTable.handleSearch"
+                  @unmount-scroll="callPaginationCbed"
+                  @unmount-search="handleSearchCbed"
                 />
 
                 <YButton
-                  id="task-by-equipment-print-operations"
+                  id="task-by-equipment-print-cbed"
                   class="task-by-equipment__button"
-                  data-testid="TaskByEquipment-Content-Operations-ButtonPrint"
+                  data-testid="TaskByEquipment-Content-Cbed-ButtonPrint"
+                  data-tour-id="TaskByEquipment-Cbed-Print"
                   size="small"
                   :disabled="isSending"
-                  @click="
-                    handlePrint('task-by-equipment-operations-print-content')
-                  "
+                  @click="handlePrint('task-by-equipment-cbed-print-content')"
                 >
                   <template #left-icon>
                     <YIcon
                       class="task-by-equipment__icon"
-                      data-testid="TaskByEquipment-Content-Operations-ButtonPrint-Icon"
+                      data-testid="TaskByEquipment-Content-Cbed-ButtonPrint-Icon"
                       height="16"
                       name="printer"
                       width="16"
@@ -299,8 +386,6 @@ import useTaskByEquipmentTable from '@/views/Production/ProductionTask/extension
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
-type TaskByEquipmentTable = ReturnType<typeof useTaskByEquipmentTable>;
-
 const route = useRoute();
 const router = useRouter();
 const {
@@ -312,8 +397,9 @@ const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 const accordionOpenState = reactive({
-  automatic: false,
-  operations: false
+  automatic: true,
+  cbed: true,
+  operations: true
 });
 
 const { date, handleChange } = useCalendar({
@@ -324,12 +410,15 @@ const props = withDefaults(
   defineProps<{
     automaticEndDate?: string | null;
     automaticStartDate?: string | null;
+    cbedEndDate?: string | null;
+    cbedStartDate?: string | null;
     endDate?: string | null;
     equipmentId: string | null;
     operationsEndDate?: string | null;
     operationsStartDate?: string | null;
     q?: string;
     qAutomatic?: string;
+    qCbed?: string;
     qOperations?: string;
     startDate?: string | null;
     taskId: string | null;
@@ -337,21 +426,34 @@ const props = withDefaults(
   {
     automaticEndDate: null,
     automaticStartDate: null,
+    cbedEndDate: null,
+    cbedStartDate: null,
     endDate: null,
     equipmentId: null,
     operationsEndDate: null,
     operationsStartDate: null,
     q: '',
     qAutomatic: '',
+    qCbed: '',
     qOperations: '',
     startDate: null,
     taskId: null
   }
 );
 
-const automaticTable = useTaskByEquipmentTable({
+const {
+  range: rangeAutomatic,
+  handleRange: handleRangeAutomatic,
+  reset: resetAutomatic,
+  state: stateAutomatic,
+  reload: reloadAutomatic,
+  handleSearch: handleSearchAutomatic,
+  changeEquipment: changeEquipmentAutomatic,
+  callPagination: callPaginationAutomatic
+} = useTaskByEquipmentTable({
   filters: {
     endDate: props.automaticEndDate ?? props.endDate,
+    isShowCbed: false,
     q: props.qAutomatic || props.q,
     queryEndDateKey: 'automaticEndDate',
     querySearchKey: 'qAutomatic',
@@ -361,9 +463,19 @@ const automaticTable = useTaskByEquipmentTable({
   }
 });
 
-const operationTable = useTaskByEquipmentTable({
+const {
+  changeEquipment: changeEquipmentOperation,
+  handleRange: handleRangeOperation,
+  handleSearch: handleSearchOperation,
+  range: rangeOperations,
+  reset: resetOperation,
+  reload: reloadOperation,
+  state: stateOperation,
+  callPagination: callPaginationOperation
+} = useTaskByEquipmentTable({
   filters: {
     endDate: props.operationsEndDate ?? props.endDate,
+    isShowCbed: false,
     q: props.qOperations,
     queryEndDateKey: 'operationsEndDate',
     querySearchKey: 'qOperations',
@@ -376,8 +488,26 @@ const operationTable = useTaskByEquipmentTable({
   }
 });
 
-const automaticRange = automaticTable.range;
-const operationsRange = operationTable.range;
+const {
+  changeEquipment: changeEquipmentCbed,
+  handleRange: handleRangeCbed,
+  handleSearch: handleSearchCbed,
+  range: rangeCbed,
+  reset: resetCbed,
+  reload: reloadCbed,
+  state: stateCbed,
+  callPagination: callPaginationCbed
+} = useTaskByEquipmentTable({
+  filters: {
+    endDate: props.cbedEndDate ?? props.endDate,
+    isShowCbed: true,
+    q: props.qCbed,
+    queryEndDateKey: 'cbedEndDate',
+    querySearchKey: 'qCbed',
+    queryStartDateKey: 'cbedStartDate',
+    startDate: props.cbedStartDate ?? props.startDate
+  }
+});
 
 const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: '№', field: tablesEnumConfig.number, position: 0 },
@@ -402,73 +532,79 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: 'Изображение', field: tablesEnumConfig.image, position: 7 },
   { label: 'Обозначение', field: tablesEnumConfig.designation, position: 8 },
   { label: 'Наименование', field: tablesEnumConfig.name, position: 9 },
+  { label: 'Заготовка', field: tablesEnumConfig.material, position: 10 },
+  {
+    label: 'Параметры заготовки',
+    field: tablesEnumConfig.workpieceParameters,
+    position: 11
+  },
   {
     label: 'Начало работ по операции',
     field: tablesEnumConfig.startTime,
-    position: 10
+    position: 12
   },
   {
     label: 'Дата Требуемой готовности на операцию',
     field: tablesEnumConfig.calculatedCreateTime,
-    position: 11
+    position: 13
   },
   {
     label: 'Дата планируемой готовности на операцию',
     field: tablesEnumConfig.calculateNeedsTime,
-    position: 12
+    position: 14
   },
   {
     label: 'Дельта по времени',
     field: tablesEnumConfig.deltaTime,
-    position: 13
+    position: 15
   },
   {
     label: 'Расчетное время выполнения ч/мин',
     field: tablesEnumConfig.calculateAssembleTime,
-    position: 14
+    position: 16
   },
   {
     label: 'Осталось сделать',
     field: tablesEnumConfig.remainingByProductionTask,
-    position: 15
+    position: 17
   },
   {
     label: 'Кол-во заказанное по ПЗ',
     field: tablesEnumConfig.orderedByProduction,
-    position: 16
+    position: 18
   },
   {
     label: 'Время на изготовление ч/мин',
     field: tablesEnumConfig.timeToProduction,
-    position: 17
+    position: 19
   },
-  { label: 'Операции', field: tablesEnumConfig.operationsLength, position: 18 },
+  { label: 'Операции', field: tablesEnumConfig.operationsLength, position: 20 },
   {
     label: 'Предыдущая операция',
     field: tablesEnumConfig.prevOperation,
-    position: 19
+    position: 21
   },
   {
     label: 'Текущая операция',
     field: tablesEnumConfig.currentOperation,
-    position: 20
+    position: 22
   },
   {
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
-    position: 21
+    position: 23
   },
   {
     label: 'Дата исполнения',
     field: tablesEnumConfig.totalTimePerItem,
-    position: 22,
+    position: 24,
     rowspan: 3
   },
-  { label: 'Время ч/мин', field: tablesEnumConfig.totalTime, position: 23 },
+  { label: 'Время ч/мин', field: tablesEnumConfig.totalTime, position: 25 },
   {
     label: 'Кол-во, собрано',
     field: tablesEnumConfig.totalRemainingTime,
-    position: 24
+    position: 26
   }
 ];
 
@@ -486,6 +622,9 @@ const automaticExecutiveEquipment = useTemplateRef<InstanceType<
 const operationExecutiveEquipment = useTemplateRef<InstanceType<
   typeof ExecutiveEquipment
 > | null>('operationExecutiveEquipment');
+const cbedExecutiveEquipment = useTemplateRef<InstanceType<
+  typeof ExecutiveEquipment
+> | null>('cbedExecutiveEquipment');
 
 const orderedTaskByEquipmentTour = computed(() =>
   createOrderedTour({
@@ -503,14 +642,15 @@ const { startThisTour: startTour } = useTour(
 
 const isPageLoading = computed<boolean>(() => {
   // Общий loader виден, если грузится хотя бы одна таблица.
-  return automaticTable.state.loader || operationTable.state.loader;
+  return stateAutomatic.loader || stateOperation.loader || stateCbed.loader;
 });
 
 const equipmentName = computed<string>(() => {
-  // Название оборудования одинаковое для обеих таблиц, но первая может загрузиться раньше.
+  // Название оборудования одинаковое для всех таблиц, но любая может загрузиться первой.
   return (
-    automaticTable.state.data.equipment?.name ||
-    operationTable.state.data.equipment?.name ||
+    stateAutomatic.data.equipment?.name ||
+    stateOperation.data.equipment?.name ||
+    stateCbed.data.equipment?.name ||
     ''
   );
 });
@@ -651,20 +791,23 @@ const unmountChangeIndex = async (): Promise<void> => {
 };
 
 /**
- * Меняет оборудование и обновляет обе таблицы.
- * @param table - Таблица, из которой пришло событие.
+ * Меняет оборудование и обновляет все таблицы.
+ * @param changeCallback - Метод изменения оборудования таблицы-источника.
  * @param operationPosId - Id позиции операции.
  * @param equipmentId - Id нового оборудования.
  */
 const handleChangeEquipment = async (
-  table: TaskByEquipmentTable,
+  changeCallback: (
+    operationPosId: number,
+    equipmentId: number
+  ) => Promise<void>,
   operationPosId: number,
   equipmentId: number
 ): Promise<void> => {
   // Сохраняем оборудование через таблицу-источник.
-  await table.changeEquipment(operationPosId, equipmentId);
+  await changeCallback(operationPosId, equipmentId);
 
-  // После смены оборудования обновляем обе таблицы страницы.
+  // После смены оборудования обновляем все таблицы страницы.
   await reloadTables(Number(route.params.equipmentId));
 
   // Загрузка оборудования зависит от состава задач оборудования.
@@ -768,7 +911,7 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
   // Сохраняем новое время только после emit change от календаря.
   await setTime();
 
-  // Изменение времени влияет на обе загруженные таблицы.
+  // Изменение времени влияет на все загруженные таблицы.
   await reloadTables(Number(route.params.equipmentId));
 };
 
@@ -811,17 +954,18 @@ const reloadWorkload = (equipmentId: number): void => {
 };
 
 /**
- * Перезагружает обе таблицы страницы.
+ * Перезагружает все таблицы страницы.
  * @param equipmentId - Id оборудования из маршрута.
  */
 const reloadTables = async (equipmentId: number): Promise<void> => {
   // Без оборудования таблицы не перезагружаем.
   if (!equipmentId) return;
 
-  // Обе таблицы загружаются сразу при входе на страницу, независимо от accordion.
+  // Все таблицы загружаются сразу при входе на страницу, независимо от accordion.
   await Promise.all([
-    automaticTable.reload(equipmentId),
-    operationTable.reload(equipmentId)
+    reloadAutomatic(equipmentId),
+    reloadOperation(equipmentId),
+    reloadCbed(equipmentId)
   ]);
 };
 
@@ -917,12 +1061,12 @@ const isPageEntityChanged = (
   toParams: Record<string, unknown>,
   fromParams: Record<string, unknown>
 ): boolean => {
-  // Смена ПЗ меняет данные обеих таблиц.
+  // Смена ПЗ меняет данные всех таблиц.
   const taskChanged =
     normalizeRouteParam(toParams.taskId) !==
     normalizeRouteParam(fromParams.taskId);
 
-  // Смена оборудования меняет заголовок, workload и обе таблицы.
+  // Смена оборудования меняет заголовок, workload и все таблицы.
   const equipmentChanged =
     normalizeRouteParam(toParams.equipmentId) !==
     normalizeRouteParam(fromParams.equipmentId);
@@ -953,7 +1097,7 @@ const reloadTablesByChangedDates = async (
       'automaticEndDate'
     )
   ) {
-    reloadPromises.push(automaticTable.reload(equipmentId));
+    reloadPromises.push(reloadAutomatic(equipmentId));
   }
 
   // Таблицу остальных типов обновляем только при изменении ее дат.
@@ -965,7 +1109,14 @@ const reloadTablesByChangedDates = async (
       'operationsEndDate'
     )
   ) {
-    reloadPromises.push(operationTable.reload(equipmentId));
+    reloadPromises.push(reloadOperation(equipmentId));
+  }
+
+  // Таблицу сборок и изделий обновляем только при изменении ее дат.
+  if (
+    isTableDateRangeChanged(toQuery, fromQuery, 'cbedStartDate', 'cbedEndDate')
+  ) {
+    reloadPromises.push(reloadCbed(equipmentId));
   }
 
   // Если даты не менялись, запросы таблиц не нужны.
@@ -991,6 +1142,15 @@ const handleOperationsAccordionToggle = (isOpen: boolean): void => {
 };
 
 /**
+ * Обрабатывает переключение accordion сборок и изделий.
+ * @param isOpen - Текущее состояние accordion.
+ */
+const handleCbedAccordionToggle = (isOpen: boolean): void => {
+  // Синхронизируем локальное состояние открытия.
+  accordionOpenState.cbed = isOpen;
+};
+
+/**
  * Печатает только содержимое выбранного accordion.
  * @param printTargetId - Id блока accordion для печати.
  */
@@ -1010,6 +1170,7 @@ const handlePrint = (printTargetId: string): void => {
     ignoreElements: [
       'task-by-equipment-print-automatic',
       'task-by-equipment-print-operations',
+      'task-by-equipment-print-cbed',
       'executive-table__th_mark',
       'executive-table__td_mark'
     ],
@@ -1057,11 +1218,17 @@ const reset = (): void => {
   // Закрываем модалки второй таблицы.
   operationExecutiveEquipment.value?.unmountCloseModal();
 
+  // Закрываем модалки третьей таблицы.
+  cbedExecutiveEquipment.value?.unmountCloseModal();
+
   // Сбрасываем данные первой таблицы.
-  automaticTable.reset();
+  resetAutomatic();
 
   // Сбрасываем данные второй таблицы.
-  operationTable.reset();
+  resetOperation();
+
+  // Сбрасываем данные третьей таблицы.
+  resetCbed();
 };
 
 watch(
@@ -1117,13 +1284,13 @@ onMounted(async () => {
     // Получаем сохраненное время начала работ.
     const res = await fetchGetStartTimeDetalByEquipmentId(equipmentId);
 
-    // Устанавливаем время в календарь первого accordion.
+    // Устанавливаем время в календарь планирования.
     date.value = new Date(res?.time || Date.now());
 
     // Загружаем общую загрузку оборудования без ожидания открытия таблиц.
     reloadWorkload(equipmentId);
 
-    // Сразу загружаем обе таблицы страницы.
+    // Сразу загружаем все таблицы страницы.
     await reloadTables(equipmentId);
   } catch (error) {
     // Клиентскую ошибку показываем пользователю.
@@ -1200,7 +1367,7 @@ onUnmounted(() => {
 .task-by-equipment__accordion {
   width: 100%;
   min-width: 755px;
-  max-width: 755px;
+  max-width: 1020px;
 }
 
 .task-by-equipment__accordion-table {

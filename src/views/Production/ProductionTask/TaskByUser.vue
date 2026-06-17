@@ -68,6 +68,59 @@
           <div class="task-by-user__list" data-testid="TaskByUser-Content-List">
             <Accordion
               class="task-by-user__accordion task-by-user__accordion_main"
+              title="Остальные типы расчета"
+              :open="accordionOpenState.operations"
+              :type="AccordionTypeEnum.white"
+              @unmount-toggle="handleOperationsAccordionToggle"
+            >
+              <div
+                id="task-by-user-operations-print-content"
+                class="task-by-user__print-content"
+              >
+                <div class="task-by-user__table-filter">
+                  <YTooltip
+                    hint="Начало работ по операции"
+                    position="top-center"
+                    :data-testid="`TaskByUser-Content-Operations-RangeTooltip`"
+                  >
+                    <YCalendar
+                      data-testid="TaskByUser-Content-Operations-Range"
+                      is-range
+                      :range="operationsRange"
+                      @change="operationTable.handleRange"
+                    />
+                  </YTooltip>
+                </div>
+
+                <ExecutiveContent
+                  ref="operationExecutiveContent"
+                  class="task-by-user__executive-content"
+                  data-testid="TaskByUser-Content-List-OperationsExecutiveContent"
+                  print-button-id="task-by-user-print-operations"
+                  print-target-id="task-by-user-operations-print-content"
+                  :is-tour-enabled="false"
+                  :positions="operationTable.state.positions"
+                  :search-value="operationTable.state.searchString"
+                  :selected-columns="settingsState.selectedColumns"
+                  :sort-arr="visibleColumns"
+                  :total-info="operationTable.state.totalInfo"
+                  @unmount-change-executer="
+                    (operationPosId, userId) =>
+                      handleChangeResponsible(
+                        operationTable,
+                        operationPosId,
+                        userId
+                      )
+                  "
+                  @unmount-changed-idx="unmountChangeIndex"
+                  @unmount-scroll="operationTable.callPagination"
+                  @unmount-search="operationTable.handleSearch"
+                />
+              </div>
+            </Accordion>
+
+            <Accordion
+              class="task-by-user__accordion task-by-user__accordion_main"
               title="Типа расчета “Автоматически”"
               :open="accordionOpenState.automatic"
               :type="AccordionTypeEnum.white"
@@ -124,59 +177,6 @@
                   @unmount-changed-idx="unmountChangeIndex"
                   @unmount-scroll="automaticTable.callPagination"
                   @unmount-search="automaticTable.handleSearch"
-                />
-              </div>
-            </Accordion>
-
-            <Accordion
-              class="task-by-user__accordion task-by-user__accordion_main"
-              title="Остальные типы расчета"
-              :open="accordionOpenState.operations"
-              :type="AccordionTypeEnum.white"
-              @unmount-toggle="handleOperationsAccordionToggle"
-            >
-              <div
-                id="task-by-user-operations-print-content"
-                class="task-by-user__print-content"
-              >
-                <div class="task-by-user__table-filter">
-                  <YTooltip
-                    hint="Начало работ по операции"
-                    position="top-center"
-                    :data-testid="`TaskByUser-Content-Operations-RangeTooltip`"
-                  >
-                    <YCalendar
-                      data-testid="TaskByUser-Content-Operations-Range"
-                      is-range
-                      :range="operationsRange"
-                      @change="operationTable.handleRange"
-                    />
-                  </YTooltip>
-                </div>
-
-                <ExecutiveContent
-                  ref="operationExecutiveContent"
-                  class="task-by-user__executive-content"
-                  data-testid="TaskByUser-Content-List-OperationsExecutiveContent"
-                  print-button-id="task-by-user-print-operations"
-                  print-target-id="task-by-user-operations-print-content"
-                  :is-tour-enabled="false"
-                  :positions="operationTable.state.positions"
-                  :search-value="operationTable.state.searchString"
-                  :selected-columns="settingsState.selectedColumns"
-                  :sort-arr="visibleColumns"
-                  :total-info="operationTable.state.totalInfo"
-                  @unmount-change-executer="
-                    (operationPosId, userId) =>
-                      handleChangeResponsible(
-                        operationTable,
-                        operationPosId,
-                        userId
-                      )
-                  "
-                  @unmount-changed-idx="unmountChangeIndex"
-                  @unmount-scroll="operationTable.callPagination"
-                  @unmount-search="operationTable.handleSearch"
                 />
               </div>
             </Accordion>
@@ -261,8 +261,8 @@ const { configTables, isSending } = storeToRefs(tableStore);
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 const isStartTimeInitialized = ref(false);
 const accordionOpenState = reactive({
-  automatic: false,
-  operations: false
+  automatic: true,
+  operations: true
 });
 
 const { date, handleChange } = useCalendar({
@@ -1099,7 +1099,7 @@ onUnmounted(() => {
 .task-by-user__accordion {
   width: 100%;
   min-width: 755px;
-  max-width: 755px;
+  max-width: 1020px;
 }
 
 .task-by-user__accordion_main {

@@ -23,14 +23,15 @@
                 <span
                   class="editor__information-title"
                   data-testid="CreatorMaterial-Layout-Left-Information-Top-Inputs-Name"
-                  >Наименование:
+                  >Наименование по умолчанию:
                 </span>
 
                 <YInput
                   v-model="state.entity.name"
                   class="initial editor__information-input"
                   data-testid="CreatorMaterial-Layout-Left-Information-Top-Inputs-InputName"
-                  placeholder="Введите наименование"
+                  placeholder="Выберите наименование в “Наименования / Алиасы”"
+                  disabled
                 />
               </div>
 
@@ -534,6 +535,10 @@
         </div>
 
         <div class="editor__right" data-testid="CreatorMaterial-Layout-Right">
+          <MaterialAliasesTable
+            :aliases="state.materialAliases"
+            :material-id="state.entity.id || null"
+          />
           <section
             class="editor__description"
             data-testid="CreatorMaterial-Layout-Right-Description"
@@ -642,7 +647,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, reactive } from 'vue';
+import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useAuthStore } from '@/stores/auth';
@@ -655,6 +660,7 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 import SelectMaterialTypeTable from '@/views/Materials/SelectMaterialTypeTable.vue';
 import CharacteristicsMaterial from '@/views/Materials/CharacteristicsMaterial.vue';
+import MaterialAliasesTable from '@/views/Materials/MaterialAliasesTable.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import NodeTable from '@/components/FileBase/NodeTable.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
@@ -663,6 +669,7 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import type {
+  IMaterialAlias,
   ModelTypeMaterial,
   ModelSubtypeMaterial,
   ModelEdizm,
@@ -681,7 +688,10 @@ const { $tt } = useTransate();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {});
 const materialStore = useMaterialStore();
-const { fetchActiveDeliveriesInfo } = useMaterials();
+const {
+  fetchActiveDeliveriesInfo,
+  fetchMeasurementCoefficientRestrictionsInfo
+} = useMaterials();
 
 const state = reactive({
   formData: null,
@@ -750,6 +760,9 @@ const state = reactive({
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   ),
+  materialAliases: computed<IMaterialAlias[]>(
+    () => materialStore.getMaterialAliases
+  ),
   getOneMaterial: computed(() => materialStore.getOneMaterial),
   historyActionName: computed(() => [
     {
@@ -806,9 +819,82 @@ const unitOptions = computed<IOption<number | null>[]>(() => {
 // 3 - id кг
 const disbledUnitIds = computed(() => [state.selectedUnitId, 3]);
 
+watch(
+  () => state.materialAliases,
+  materialAliases => {
+    if (!state.entity) return;
+
+    const defaultMaterialAlias = materialAliases.find(
+      materialAlias => materialAlias.default
+    );
+
+    if (!defaultMaterialAlias) return;
+
+    state.entity.name = defaultMaterialAlias.alias;
+  },
+  {
+    deep: true,
+    immediate: true
+  }
+);
+
 const emits = defineEmits(['save']);
 
 const entity = defineModel<any>();
+
+/**
+ * Проверяет ограничения на изменение коэффициентов ЕИ
+ */
+const checkMeasurementCoefficientRestrictions = async (): Promise<boolean> => {
+  if (props.action !== ActionsEnum.update || !state.entity?.id) {
+    return true;
+  }
+
+  try {
+    await fetchMeasurementCoefficientRestrictionsInfo(state.entity.id);
+
+    return true;
+  } catch (error) {
+    showMessage(
+      '',
+      error instanceof Error
+        ? error.message
+        : 'Не удалось проверить ограничения на изменение коэффициентов ЕИ',
+      'e'
+    );
+
+    return false;
+  }
+};
+
+/**
+ * Возвращает нормализованный состав ЕИ для сравнения
+ * @param units
+ */
+const getComparableUnitsMeasurement = (units: IUnitsMeasurement[]): string => {
+  return JSON.stringify(
+    units
+      .map(unit => ({
+        unitTypeId: Number(unit.unitTypeId),
+        convertRate: Number(unit.convertRate),
+        isBase: Boolean(unit.isBase)
+      }))
+      .sort(
+        (firstUnit, secondUnit) => firstUnit.unitTypeId - secondUnit.unitTypeId
+      )
+  );
+};
+
+/**
+ * Проверяет, менялись ли единицы измерения в форме
+ * @param units
+ */
+const isUnitsMeasurementChanged = (units: IUnitsMeasurement[]): boolean => {
+  return (
+    getComparableUnitsMeasurement(state.entity.unitsMeasurement || []) !==
+    getComparableUnitsMeasurement(units)
+  );
+};
 
 const unmountCloseModal = (): void => {
   state.modals.confirmChangeUnitModal = false;
@@ -946,7 +1032,9 @@ const handleChangeUnit = (id: number): void => {
  *
  * Добавляет поле единицы измерения
  */
-const handleAddUnit = (): void => {
+const handleAddUnit = async (): Promise<void> => {
+  if (!(await checkMeasurementCoefficientRestrictions())) return;
+
   addUnit();
 };
 
@@ -1097,6 +1185,33 @@ const isUnitCheck = (): boolean => {
   return true;
 };
 
+const isMaterialAliasesValid = (): boolean => {
+  if (!state.materialAliases.length) {
+    showMessage('', 'Необходимо добавить хотя бы одно наименование.', 'w');
+    return false;
+  }
+
+  const defaultMaterialAlias = state.materialAliases.find(
+    materialAlias => materialAlias.default
+  );
+
+  if (!defaultMaterialAlias) {
+    showMessage('', 'Необходимо выбрать наименование по умолчанию.', 'w');
+    return false;
+  }
+
+  const emptyMaterialAlias = state.materialAliases.find(
+    materialAlias => !materialAlias.alias?.trim()
+  );
+
+  if (emptyMaterialAlias) {
+    showMessage('', 'Наименование алиаса не может быть пустым.', 'w');
+    return false;
+  }
+
+  return true;
+};
+
 const save = async (): Promise<void> => {
   if (!state.entity.parentId) return showMessage('', 'Выберите Подтип', 'w');
 
@@ -1111,6 +1226,7 @@ const save = async (): Promise<void> => {
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
 
   if (!isCharactersticsFilled()) return;
+  if (!isMaterialAliasesValid()) return;
 
   state.formData = new FormData();
 
@@ -1134,11 +1250,27 @@ const save = async (): Promise<void> => {
   const units = getUnitsForRequest();
 
   if (!isUnitCheck()) return;
+  if (
+    props.action === ActionsEnum.update &&
+    isUnitsMeasurementChanged(units) &&
+    !(await checkMeasurementCoefficientRestrictions())
+  )
+    return;
 
   state.formData.append('units_measurement', JSON.stringify(units));
   state.formData.append(
     'companyIds',
     JSON.stringify(state.entity.providers.map(p => p.id))
+  );
+  state.formData.append(
+    'material_aliases',
+    JSON.stringify(
+      state.materialAliases.map(materialAlias => ({
+        ...(materialAlias.id > 0 ? { id: materialAlias.id } : {}),
+        alias: materialAlias.alias.trim(),
+        default: materialAlias.default
+      }))
+    )
   );
 
   const files = state.entity.documents.map(file => file.id);
@@ -1329,6 +1461,18 @@ const init = (): void => {
   setDefaultCharacteristics();
 };
 
+const prepareMaterialAliasesForCopy = (
+  materialAliases: IMaterialAlias[]
+): IMaterialAlias[] => {
+  const copyAliasId = Date.now();
+
+  return materialAliases.map((materialAlias, index) => ({
+    ...materialAlias,
+    id: -(copyAliasId + index + 1),
+    material_id: 0
+  }));
+};
+
 onMounted(async () => {
   // Получаем все единицы измерения
   const allType = await edizmStore.getAllTypeEdizm();
@@ -1339,6 +1483,20 @@ onMounted(async () => {
 
   state.edizmUnits = quantitiesType.edizm;
   state.entity = Object.assign(entity.value, {});
+
+  if (state.entity?.id) {
+    const materialAliases = await materialStore.fetchMaterialAliases(
+      state.entity.id
+    );
+
+    if (props.action === ActionsEnum.copy) {
+      materialStore.setMaterialAliases(
+        prepareMaterialAliasesForCopy(materialAliases || [])
+      );
+    }
+  } else {
+    materialStore.setMaterialAliases([]);
+  }
 
   init();
 });
@@ -1399,9 +1557,9 @@ defineExpose({
   }
 
   & .editor__providers {
-    margin-top: 20px;
     display: grid;
     gap: 10px;
+    padding-top: 20px;
 
     & > div {
       display: flex;
@@ -1539,6 +1697,9 @@ defineExpose({
   }
 
   & .editor__right {
+    gap: 20px;
+    display: grid;
+
     .editor__description {
       .editor__description-textarea {
         height: 137px;
@@ -1552,7 +1713,6 @@ defineExpose({
     }
 
     .editor__media {
-      margin-top: 20px;
       display: grid;
       align-content: start;
       padding: 15px;

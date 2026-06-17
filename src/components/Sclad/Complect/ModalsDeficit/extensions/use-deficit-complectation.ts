@@ -318,7 +318,7 @@ const useDeficitComplectation = () => {
     if (isDeepDeficit && 'count_to_needs' in entity) {
       demand = entity.count_to_needs as number;
     }
-    // Заказано на производстве
+    // Заказано на складе
     let orderedOnProduction = 0;
 
     if ('delivery_ordered' in entity) {

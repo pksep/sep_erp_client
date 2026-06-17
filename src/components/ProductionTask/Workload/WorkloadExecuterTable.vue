@@ -227,9 +227,12 @@ th.workload-executer-table__th {
   border-right: 0.5px solid var(--border-color);
 }
 
-.workload-executer-table__th_debt,
+.workload-executer-table__th_debt {
+  width: 100px;
+}
+
 .workload-executer-table__th_date {
-  width: 85px;
+  width: 130px;
 }
 
 .workload-executer-table__th_past {

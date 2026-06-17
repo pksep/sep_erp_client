@@ -93,78 +93,14 @@
               '--notification-description-collapsed-height': `${collapsedDescriptionHeight}px`
             }"
           >
-            <template v-if="orderedNotificationChanges.length">
+            <template v-if="hasNotificationChanges">
               <div
                 v-if="isCollapsedDiffPreviewVisible"
                 ref="collapsedDiffPreviewRef"
                 class="modal-notification-diff-preview"
               >
                 <div class="modal-notification-diff-preview__line">
-                  {{ previewChangeBlock.label }}:
-                </div>
-
-                <div
-                  v-if="!collapsedPreviewContainsTable"
-                  class="modal-notification-diff-preview__line modal-notification-diff-preview__line--row"
-                >
-                  <span
-                    v-if="
-                      previewChangeItem.label &&
-                      previewChangeItem.label !== previewChangeBlock.label
-                    "
-                    class="modal-notification-diff-preview__row-label"
-                  >
-                    {{ previewChangeItem.label }}:
-                  </span>
-
-                  <template v-if="previewChangeItem.type === 'update'">
-                    <NotificationValue
-                      v-if="
-                        previewChangeItem.before &&
-                        !collapsedPreviewContainsStructuredBefore
-                      "
-                      value-class="modal-notification-diff-preview__value--before"
-                      :value="previewChangeItem.before"
-                      @entity-click="handleEntityClick"
-                    />
-                    <span
-                      v-if="
-                        previewChangeItem.before &&
-                        previewChangeItem.after &&
-                        !collapsedPreviewContainsTable
-                      "
-                      class="modal-notification-diff-preview__arrow"
-                    >
-                      <YIcon height="14" name="arrow-left" />
-                    </span>
-                    <NotificationValue
-                      v-if="
-                        previewChangeItem.after &&
-                        !collapsedPreviewContainsStructuredAfter
-                      "
-                      value-class="modal-notification-diff-preview__value--after"
-                      :value="previewChangeItem.after"
-                      @entity-click="handleEntityClick"
-                    />
-                  </template>
-
-                  <template v-else-if="previewChangeItem.type === 'add'">
-                    <NotificationValue
-                      v-if="!collapsedPreviewContainsStructuredAfter"
-                      value-class="modal-notification-diff-preview__value--after"
-                      :value="previewChangeItem.after"
-                      @entity-click="handleEntityClick"
-                    />
-                  </template>
-
-                  <template v-else-if="previewChangeItem.type === 'remove'">
-                    <NotificationValue
-                      v-if="!collapsedPreviewContainsStructuredBefore"
-                      value-class="modal-notification-diff-preview__value--before"
-                      :value="previewChangeItem.before"
-                      @entity-click="handleEntityClick"
-                    />
-                  </template>
+                  {{ collapsedPreviewText }}
                 </div>
               </div>
 
@@ -214,15 +150,13 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import type {
   INotification,
-  INotificationChangeBlock,
-  INotificationDiffValue
+  INotificationChangeBlock
 } from '@/types/notification';
 import { getNotificationLinkPayloadFromTarget } from '@/utils/helpers/notification-link';
 import { sortNotificationChanges } from '@/utils/helpers/notification-changes';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import NotificationDiff from '@/components/Notification/NotificationDiff.vue';
-import NotificationValue from '@/components/Notification/NotificationValue.vue';
 
 const EVENT_ICON_MAP: Record<string, string> = {
   create: 'add-plus',
@@ -245,10 +179,8 @@ const emit = defineEmits(['click', 'action', 'read', 'entity-click']);
 
 const READ_COLLAPSED_NOTIFICATION_MAX_HEIGHT = 147;
 const UNREAD_COLLAPSED_NOTIFICATION_MAX_HEIGHT = 190;
-const COLLAPSED_DESCRIPTION_LINES_COUNT = 2;
+const COLLAPSED_DESCRIPTION_LINES_COUNT = 1;
 const COLLAPSED_DESCRIPTION_HEIGHT_SAFE_OFFSET = 2;
-const COLLAPSED_DESCRIPTION_OVERFLOW_TOLERANCE = 2;
-const COLLAPSED_DIFF_PREVIEW_EXTRA_HEIGHT = 5;
 
 const isExpanded = ref(false);
 const isOverflowing = ref(false);
@@ -269,66 +201,40 @@ const orderedNotificationChanges = computed<INotificationChangeBlock[]>(() => {
   return sortNotificationChanges(props.notification.changes);
 });
 
+/**
+ * Возвращает признак наличия структурированных изменений в уведомлении.
+ */
+const hasNotificationChanges = computed<boolean>(() => {
+  return orderedNotificationChanges.value.length > 0;
+});
+
 const previewChangeBlock = computed<INotificationChangeBlock | null>(() => {
   return orderedNotificationChanges.value[0] ?? null;
 });
 
-const previewChangeItem = computed<INotificationDiffValue | null>(() => {
-  return previewChangeBlock.value?.items?.[0] ?? null;
+/**
+ * Собирает текст collapsed preview из первого блока изменений.
+ */
+const collapsedPreviewText = computed<string>(() => {
+  const blockLabel = previewChangeBlock.value?.label?.trim();
+  const itemLabel = previewChangeBlock.value?.items?.[0]?.label?.trim();
+
+  if (!blockLabel) {
+    return '';
+  }
+
+  if (itemLabel && itemLabel !== blockLabel) {
+    return `${blockLabel}: ${itemLabel}`;
+  }
+
+  return `${blockLabel}:`;
 });
 
 /**
  * Возвращает признак отображения collapsed preview для diff-уведомления.
  */
 const isCollapsedDiffPreviewVisible = computed<boolean>(() => {
-  return (
-    !isExpanded.value &&
-    !!orderedNotificationChanges.value.length &&
-    !!previewChangeBlock.value &&
-    !!previewChangeItem.value
-  );
-});
-
-/**
- * Проверяет, что значение diff-поля будет отображаться таблицей.
- *
- * @param value Значение поля уведомления.
- * @returns `true`, если значение соответствует structured-таблице.
- */
-const isStructuredTableValue = (value: unknown): boolean => {
-  if (!value || typeof value !== 'object') {
-    return false;
-  }
-
-  if (Array.isArray(value)) {
-    return value.some(item => isStructuredTableValue(item));
-  }
-
-  const candidate = value as Record<string, unknown>;
-
-  return (
-    typeof candidate.id === 'number' &&
-    typeof candidate.name === 'string' &&
-    typeof candidate.designation === 'string' &&
-    (typeof candidate.quantity === 'number' ||
-      typeof candidate.quantity === 'string') &&
-    typeof candidate.measure === 'string'
-  );
-};
-
-const collapsedPreviewContainsStructuredBefore = computed<boolean>(() => {
-  return isStructuredTableValue(previewChangeItem.value?.before);
-});
-
-const collapsedPreviewContainsStructuredAfter = computed<boolean>(() => {
-  return isStructuredTableValue(previewChangeItem.value?.after);
-});
-
-const collapsedPreviewContainsTable = computed<boolean>(() => {
-  return (
-    collapsedPreviewContainsStructuredBefore.value ||
-    collapsedPreviewContainsStructuredAfter.value
-  );
+  return !isExpanded.value && hasNotificationChanges.value;
 });
 
 const notificationAvatar = computed(() =>
@@ -344,20 +250,13 @@ const notificationAuthorName = computed(() =>
 const getPxNumber = (value: string) => Number.parseFloat(value) || 0;
 
 const getCollapsedNotificationMaxHeight = () =>
-  (props.notification.isRead
+  props.notification.isRead
     ? READ_COLLAPSED_NOTIFICATION_MAX_HEIGHT
-    : UNREAD_COLLAPSED_NOTIFICATION_MAX_HEIGHT) +
-  (isCollapsedDiffPreviewVisible.value
-    ? COLLAPSED_DIFF_PREVIEW_EXTRA_HEIGHT
-    : 0);
+    : UNREAD_COLLAPSED_NOTIFICATION_MAX_HEIGHT;
 
 const getTextLineHeight = (element: HTMLElement): number => {
   const styles = getComputedStyle(element);
   return getPxNumber(styles.lineHeight) || getPxNumber(styles.fontSize);
-};
-
-const getTextTwoLinesHeight = (element: HTMLElement): number => {
-  return getTextLineHeight(element) * COLLAPSED_DESCRIPTION_LINES_COUNT;
 };
 
 /**
@@ -374,23 +273,6 @@ const getSafeCollapsedHeight = (
   return Math.min(
     availableHeight,
     Math.ceil(height) + COLLAPSED_DESCRIPTION_HEIGHT_SAFE_OFFSET
-  );
-};
-
-/**
- * Проверяет переполнение с учетом погрешности округления браузера.
- *
- * @param contentHeight Полная высота контента.
- * @param visibleHeight Доступная видимая высота.
- * @returns `true`, если контент действительно выходит за границы видимой области.
- */
-const isHeightOverflowing = (
-  contentHeight: number,
-  visibleHeight: number
-): boolean => {
-  return (
-    Math.ceil(contentHeight) >
-    Math.ceil(visibleHeight) + COLLAPSED_DESCRIPTION_OVERFLOW_TOLERANCE
   );
 };
 
@@ -436,179 +318,87 @@ const getRenderedLineRects = (
   return lines;
 };
 
-const getCollapsedContentHeight = (
+/**
+ * Возвращает высоту одной collapsed-строки текста.
+ *
+ * @param element DOM-элемент текстового сообщения.
+ * @param availableHeight Максимально доступная высота внутри карточки.
+ * @returns Безопасная высота однострочного collapsed-текста.
+ */
+const getCollapsedTextHeight = (
   element: HTMLElement,
   availableHeight: number
 ): number => {
-  const renderedLineRects = getRenderedLineRects(element);
-
-  if (!renderedLineRects.length) {
-    return 0;
-  }
-
-  const elementTop = element.getBoundingClientRect().top;
-  const visibleLineRects = renderedLineRects.slice(
-    0,
-    COLLAPSED_DESCRIPTION_LINES_COUNT
-  );
-
-  const fittedHeight = visibleLineRects.reduce((height, rect) => {
-    const lineBottom = rect.bottom - elementTop;
-
-    if (lineBottom <= availableHeight + 1) {
-      return lineBottom;
-    }
-
-    return height;
-  }, 0);
-
-  if (fittedHeight > 0) {
-    return getSafeCollapsedHeight(fittedHeight, availableHeight);
-  }
-
-  return getSafeCollapsedHeight(
-    getTextTwoLinesHeight(element),
-    availableHeight
-  );
+  return getSafeCollapsedHeight(getTextLineHeight(element), availableHeight);
 };
 
-const isCollapsedDiffHidden = (): boolean => {
-  if (!orderedNotificationChanges.value.length) {
+/**
+ * Проверяет переполнение обычного текстового сообщения
+ * именно в collapsed-состоянии одной строки.
+ */
+const hasCollapsedDescriptionOverflow = (element: HTMLElement): boolean => {
+  const elementWidth = Math.ceil(element.getBoundingClientRect().width);
+
+  if (!elementWidth) {
     return false;
   }
 
-  const firstChangeBlock = previewChangeBlock.value;
+  const collapsedDescriptionClone = element.cloneNode(true) as HTMLElement;
 
-  if (!firstChangeBlock) {
-    return false;
-  }
-
-  return (
-    orderedNotificationChanges.value.length > 1 ||
-    firstChangeBlock.items.length > 1
+  collapsedDescriptionClone.classList.remove(
+    'modal-notification-description-text--expanded'
   );
+  collapsedDescriptionClone.style.position = 'absolute';
+  collapsedDescriptionClone.style.top = '0';
+  collapsedDescriptionClone.style.left = '-9999px';
+  collapsedDescriptionClone.style.visibility = 'hidden';
+  collapsedDescriptionClone.style.pointerEvents = 'none';
+  collapsedDescriptionClone.style.width = `${elementWidth}px`;
+  collapsedDescriptionClone.style.maxWidth = `${elementWidth}px`;
+  collapsedDescriptionClone.style.maxHeight = 'none';
+  collapsedDescriptionClone.style.overflow = 'visible';
+  collapsedDescriptionClone.style.whiteSpace = 'normal';
+  collapsedDescriptionClone.style.textOverflow = 'clip';
+
+  document.body.appendChild(collapsedDescriptionClone);
+
+  const renderedLineRects = getRenderedLineRects(collapsedDescriptionClone);
+
+  const hasOverflow =
+    renderedLineRects.length > COLLAPSED_DESCRIPTION_LINES_COUNT;
+
+  collapsedDescriptionClone.remove();
+
+  return hasOverflow;
 };
 
 /**
- * Проверяет, что текст внутри элемента реально обрезан браузером.
+ * Возвращает фактическую высоту collapsed preview.
  *
- * @param element DOM-элемент с `ellipsis` или ограниченной шириной.
- * @returns `true`, если содержимое не помещается в видимую область элемента.
+ * @param element DOM-элемент preview.
+ * @returns Высота preview с учетом реального рендера.
  */
-const isElementTextOverflowing = (element: HTMLElement): boolean => {
-  return (
-    Math.ceil(element.scrollWidth) >
-      Math.ceil(element.clientWidth) +
-        COLLAPSED_DESCRIPTION_OVERFLOW_TOLERANCE ||
-    Math.ceil(element.scrollHeight) >
-      Math.ceil(element.clientHeight) + COLLAPSED_DESCRIPTION_OVERFLOW_TOLERANCE
-  );
+const getCollapsedPreviewHeight = (element: HTMLElement): number => {
+  return Math.max(element.getBoundingClientRect().height, element.scrollHeight);
 };
 
 /**
- * Проверяет, что collapsed preview diff содержит значения,
- * которые обрезаны `ellipsis` и требуют раскрытия карточки.
+ * Синхронизирует флаг overflow и сбрасывает expanded,
+ * когда скрытого контента в карточке больше нет.
  *
- * @returns `true`, если хотя бы одно preview-значение скрыто не полностью.
+ * @param hasOverflow Есть ли скрытый контент в collapsed-состоянии.
  */
-const hasCollapsedDiffPreviewEllipsis = (): boolean => {
-  const collapsedDiffPreviewEl = collapsedDiffPreviewRef.value;
+const syncOverflowState = (hasOverflow: boolean): void => {
+  isOverflowing.value = hasOverflow;
 
-  if (!collapsedDiffPreviewEl) {
-    return false;
+  if (!hasOverflow) {
+    isExpanded.value = false;
   }
-
-  const previewHeaderLine = collapsedDiffPreviewEl.querySelector<HTMLElement>(
-    ':scope > .modal-notification-diff-preview__line:not(.modal-notification-diff-preview__line--row)'
-  );
-
-  if (previewHeaderLine && isElementTextOverflowing(previewHeaderLine)) {
-    return true;
-  }
-
-  const previewValueElements = Array.from(
-    collapsedDiffPreviewEl.querySelectorAll<HTMLElement>(
-      '.modal-notification-diff-preview__value--before, .modal-notification-diff-preview__value--after'
-    )
-  );
-
-  return previewValueElements.some(element => {
-    return isElementTextOverflowing(element);
-  });
 };
 
 /**
- * Возвращает количество верхнеуровневых строк в collapsed preview diff.
- *
- * @returns Число строк preview, которые реально отображаются в карточке.
+ * Пересчитывает состояние collapsed/expanded для карточки уведомления.
  */
-const getCollapsedDiffPreviewLinesCount = (): number => {
-  const collapsedDiffPreviewEl = collapsedDiffPreviewRef.value;
-
-  if (!collapsedDiffPreviewEl) {
-    return 0;
-  }
-
-  return collapsedDiffPreviewEl.querySelectorAll(
-    ':scope > .modal-notification-diff-preview__line'
-  ).length;
-};
-
-/**
- * Возвращает высоту строки preview с учетом line-height и внутренних padding.
- *
- * @param element DOM-элемент строки preview.
- * @returns Высота строки, достаточная для корректного отображения содержимого.
- */
-const getCollapsedDiffPreviewLineHeight = (element: HTMLElement): number => {
-  const elementStyles = getComputedStyle(element);
-  const lineHeight =
-    getPxNumber(elementStyles.lineHeight) ||
-    getPxNumber(elementStyles.fontSize);
-  const verticalPadding =
-    getPxNumber(elementStyles.paddingTop) +
-    getPxNumber(elementStyles.paddingBottom);
-
-  return Math.max(
-    element.getBoundingClientRect().height,
-    element.scrollHeight,
-    Math.ceil(lineHeight + verticalPadding)
-  );
-};
-
-/**
- * Возвращает высоту collapsed preview diff с учетом line-height, padding и gap между строками.
- *
- * @returns Реальная высота preview, необходимая для корректного отображения двух строк.
- */
-const getCollapsedDiffPreviewHeight = (): number => {
-  const collapsedDiffPreviewEl = collapsedDiffPreviewRef.value;
-
-  if (!collapsedDiffPreviewEl) {
-    return 0;
-  }
-
-  const collapsedDiffPreviewStyles = getComputedStyle(collapsedDiffPreviewEl);
-  const collapsedDiffPreviewGap = getPxNumber(
-    collapsedDiffPreviewStyles.rowGap || collapsedDiffPreviewStyles.gap
-  );
-  const collapsedDiffPreviewLines = Array.from(
-    collapsedDiffPreviewEl.querySelectorAll<HTMLElement>(
-      ':scope > .modal-notification-diff-preview__line'
-    )
-  );
-
-  return collapsedDiffPreviewLines.reduce((height, line, index) => {
-    const lineHeight = getCollapsedDiffPreviewLineHeight(line);
-    const gapOffset =
-      index < collapsedDiffPreviewLines.length - 1
-        ? collapsedDiffPreviewGap
-        : 0;
-
-    return height + lineHeight + gapOffset;
-  }, 0);
-};
-
 const checkOverflow = (): void => {
   nextTick(() => {
     const descriptionEl = descriptionRef.value;
@@ -662,50 +452,21 @@ const checkOverflow = (): void => {
       getCollapsedNotificationMaxHeight() - occupiedHeight
     );
 
-    if (
-      orderedNotificationChanges.value.length &&
-      collapsedDiffPreviewRef.value
-    ) {
-      const collapsedDiffPreviewHeight = getCollapsedDiffPreviewHeight();
-      const collapsedDiffPreviewLinesCount =
-        getCollapsedDiffPreviewLinesCount();
-      const hasCollapsedDiffPreviewOverflow = hasCollapsedDiffPreviewEllipsis();
-
+    if (hasNotificationChanges.value && collapsedDiffPreviewRef.value) {
       collapsedDescriptionHeight.value = getSafeCollapsedHeight(
-        collapsedDiffPreviewHeight,
+        getCollapsedPreviewHeight(collapsedDiffPreviewRef.value),
         availableDescriptionHeight
       );
-
-      isOverflowing.value =
-        collapsedDiffPreviewLinesCount > COLLAPSED_DESCRIPTION_LINES_COUNT ||
-        collapsedPreviewContainsTable.value ||
-        isCollapsedDiffHidden() ||
-        hasCollapsedDiffPreviewOverflow;
-
-      if (!isOverflowing.value) {
-        isExpanded.value = false;
-      }
+      syncOverflowState(true);
 
       return;
     }
 
-    const renderedLineRects = getRenderedLineRects(descriptionEl);
-    const collapsedContentHeight = getCollapsedContentHeight(
+    collapsedDescriptionHeight.value = getCollapsedTextHeight(
       descriptionEl,
       availableDescriptionHeight
     );
-
-    collapsedDescriptionHeight.value = collapsedContentHeight;
-
-    const fullHeight = descriptionEl.scrollHeight;
-
-    isOverflowing.value =
-      renderedLineRects.length > COLLAPSED_DESCRIPTION_LINES_COUNT ||
-      isHeightOverflowing(fullHeight, collapsedDescriptionHeight.value);
-
-    if (!isOverflowing.value) {
-      isExpanded.value = false;
-    }
+    syncOverflowState(hasCollapsedDescriptionOverflow(descriptionEl));
   });
 };
 
@@ -801,7 +562,7 @@ watch(
 
 <style scoped>
 .modal-notification {
-  min-height: 123px;
+  min-height: 117px;
   max-height: 147px;
   height: auto;
   box-sizing: border-box;
@@ -833,19 +594,19 @@ watch(
 .modal-notification--unread {
   background: var(--background-light-color);
   border: 1px solid var(--primary-color);
-  min-height: 164px;
+  min-height: 147px;
   max-height: 190px;
 }
 
 .modal-notification--expanded {
   height: auto;
-  min-height: 123px;
+  min-height: 117px;
   max-height: none;
   overflow: visible;
 }
 
 .modal-notification--expanded.modal-notification--unread {
-  min-height: 164px;
+  min-height: 147px;
   max-height: none;
 }
 
@@ -859,24 +620,26 @@ watch(
 .modal-notification-info__left {
   display: flex;
   flex-grow: 1;
-  column-gap: 10px;
+  column-gap: 5px;
   min-width: 0;
 }
 
 .modal-notification-info__right {
   flex-shrink: 0;
-  padding-left: 10px;
+  padding-left: 5px;
 }
 
 .modal-notification-avatar {
   border-radius: 50%;
-  height: 35px;
-  width: 35px;
+  height: 30px;
+  width: 30px;
 }
 
 .modal-notification-avatar-img {
-  width: 100%;
-  height: 100%;
+  height: 30px !important;
+  width: 30px !important;
+  min-height: 30px !important;
+  min-width: 30px !important;
   object-fit: cover;
 }
 
@@ -897,6 +660,7 @@ watch(
 
 .modal-notification-date-text {
   color: #757d8a;
+  font-size: 14px;
 }
 
 .modal-notification-content {
@@ -916,11 +680,11 @@ watch(
 }
 
 .modal-notification--collapsed-diff-preview {
-  max-height: calc(147px + 5px);
+  max-height: 147px;
 }
 
 .modal-notification--collapsed-diff-preview.modal-notification--unread {
-  max-height: calc(190px + 5px);
+  max-height: 190px;
 }
 
 .modal-notification-title {
@@ -934,13 +698,13 @@ watch(
 .modal-notification-tooltip {
   flex-shrink: 0;
   padding-left: 6px;
-  padding-right: 16px;
-  height: 24px;
+  padding-right: 9px;
+  height: 20px;
 }
 
 .modal-notification-icon {
-  width: 18px;
-  height: 18px;
+  width: 20px !important;
+  height: 20px !important;
   opacity: 0.8;
 }
 
@@ -995,16 +759,19 @@ watch(
   min-height: 0;
   overflow: hidden;
   z-index: 3;
-  padding-left: 46px;
+  padding-left: 35px;
   padding-right: 27px;
 }
 
 .modal-notification-description-text {
-  max-height: var(--notification-description-collapsed-height, 52px);
+  max-height: var(--notification-description-collapsed-height, 18px);
   overflow: hidden;
   margin: 0;
+  font-size: 14px;
   line-height: 120%;
   color: var(--color-text-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .modal-notification-description-text--expanded {
@@ -1012,6 +779,7 @@ watch(
   max-height: none;
   opacity: 1;
   overflow: visible;
+  white-space: normal;
 }
 
 .modal-notification-diff-preview {
@@ -1104,6 +872,7 @@ watch(
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s ease;
+  user-select: none;
 }
 
 .modal-notification-action-button:hover {
@@ -1114,7 +883,7 @@ watch(
 .modal-notification-chevron-overlay {
   position: absolute;
   right: 0;
-  bottom: 2px;
+  bottom: 0;
   z-index: 4;
   height: 22px;
   width: 22px;

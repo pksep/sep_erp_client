@@ -22,6 +22,7 @@
         style="margin-bottom: 100px"
         :entity="state.fetchedMetaloworking.detal"
         :entity-type="ActionEntityTypes.detal"
+        :metalloworkin="state.fetchedMetaloworking"
         :tech-process-id="state.fetchedMetaloworkingProcess?.id"
       />
 

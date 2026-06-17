@@ -3,7 +3,6 @@ import { getLocalDate } from '@/utils/date/date-to-locale';
 import { TableHeaderConfig } from '@/utils/types/types';
 import {
   AssembleStatus,
-  compareShipmentWorkingDate,
   leftToDoByMarks,
   ModelUser,
   moreMinusNum
@@ -70,9 +69,6 @@ export const useOperationTable = () => {
       },
       {
         label: 'count'
-      },
-      {
-        label: 'datePlanOrdered'
       },
       {
         label: 'operation'
@@ -158,7 +154,6 @@ export const useOperationTable = () => {
       attention: item?.entity?.attention,
       articl: item?.entity?.designation,
       count: item?.entity?.production_ordered,
-      datePlanOrdered: compareShipmentWorkingDate(item),
       operations: item?.tech_process?.operations?.length || 0,
       ...returnStatus(item),
       maked: item?.current?.countCreated,
@@ -185,6 +180,7 @@ export const useOperationTable = () => {
         executor: getUserById(mark?.user_id ?? mark?.user?.id, users),
         description: mark?.description
       })),
+      isOrderedByStockOrder: item?.isOrderedByStockOrder,
       description: item?.entity?.description,
       current: {
         id: item?.current?.id,

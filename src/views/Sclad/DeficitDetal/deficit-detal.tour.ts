@@ -22,7 +22,16 @@ export const deficitdetalTour: TourStep[] = [
     content: {
       title: 'Фильтр по статусу',
       description:
-        'Фильтр списка по статусу: "Заказано" — дефицит покрыт, "Не заказано" — заказано недостаточно.'
+        'Фильтр списка по статусу: "Заказано" — дефицит покрыт, "Не заказано" — дефицит не покрыт.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="DeficitDetal-Filters-Discontinued"]'
+    },
+    content: {
+      title: 'Снято с производства',
+      description: 'Фильтр по элементам, которые были сняты с производства.'
     }
   },
   {
@@ -81,13 +90,6 @@ export const deficitdetalTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="DeficitDetalTable-DatePlane"]' },
-    content: {
-      title: 'Дата плановой отгрузки',
-      description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="DeficitDetalTable-Deficit"]' },
     content: {
       title: 'Общий дефицит',
@@ -124,7 +126,7 @@ export const deficitdetalTour: TourStep[] = [
     content: {
       title: 'Статус',
       description:
-        'Показывает обеспеченность дефицита заказами: "Заказано" — дефицит покрыт, "Не заказано" — заказано недостаточно.'
+        'Показывает обеспеченность дефицита заказами: "Заказано" — дефицит покрыт, "Не заказано" — дефицит не покрыт.'
     }
   },
   {
@@ -172,7 +174,7 @@ export const deficitdetalTour: TourStep[] = [
       element: '[data-tour-id="DeficitDetalTable-OrderByProduction"]'
     },
     content: {
-      title: 'Заказано на производстве',
+      title: 'Заказано на складе',
       description:
         'Сумма["Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"]'
     }
@@ -191,7 +193,7 @@ export const deficitdetalTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitDetalTable-RealRemaining"]' },
     content: {
       title: 'Реальный остаток с учетом планируемых отгрузок и производства',
-      description: '"Заказано на производстве" + "Кол-во" - "Потребность по ЗС"'
+      description: '"Заказано на складе" + "Кол-во" - "Потребность по ЗС"'
     }
   },
 
