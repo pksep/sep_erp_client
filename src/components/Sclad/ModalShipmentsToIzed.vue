@@ -744,7 +744,6 @@ import {
   IDeliverieToIzed,
   IParentStockOrderItem,
   IStockOrderItemWithRequiredReadinessTime,
-  IShipmentsAndOrdersResponse,
   IModalShipmentsToIzedEmit,
   IModalShipmentsToIzedProps
 } from '@/components/Sclad/interfaces/interfaces';
@@ -1024,22 +1023,6 @@ const handleClickWarehouseReadinessDate = (
   };
 
   state.isShowWorkersForIzd = true;
-};
-
-/**
- * Возвращает требуемое время готовности для строки заказа склада.
- * @param stockOrderItem строка заказа склада
- */
-const getRequiredReadinessTime = (
-  stockOrderItem:
-    | IStockOrderItemWithRequiredReadinessTime
-    | IParentStockOrderItem
-    | null
-): string => {
-  // Для колонки "Требуемое время готовности" используем подготовленное сервером поле.
-  if (!stockOrderItem?.requiredReadinessTime) return '-';
-
-  return getLocalDateAndTime(stockOrderItem.requiredReadinessTime, true);
 };
 
 const openNeedsShipmentsToSclad = (): void => {
