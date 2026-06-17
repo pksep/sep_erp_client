@@ -1269,12 +1269,13 @@ const loadParentOrderItems = async (): Promise<void> => {
     const pool = new PromisePoolService(5);
 
     // Формируем задачи загрузки для каждого родственного элемента.
-    for (const element of newState.neo4jItems) {
+
+    for (const shipmentItem of newState.neo4jItems.shipments) {
       const shipmentFunc = async () => {
         // Загружаем заказы покупателя для текущего родственного элемента.
         const result = await fetchGetShipmentItemsByEntity(
-          asignType[element.itemType],
-          element.itemId
+          asignType[shipmentItem.itemType],
+          shipmentItem.itemId
         );
 
         // Преобразуем каждый заказ покупателя в строку таблицы.
@@ -1282,8 +1283,8 @@ const loadParentOrderItems = async (): Promise<void> => {
           const transformShipment = getShipmentParentItem(
             shipment,
 
-            element.isRelative,
-            element.childrens
+            shipmentItem.isRelative,
+            shipmentItem.childrens
           );
 
           // Добавляем строку заказа покупателя в таблицу.
@@ -1291,19 +1292,24 @@ const loadParentOrderItems = async (): Promise<void> => {
         }
       };
 
+      // Добавляем задачу загрузки заказов покупателя.
+      promises.push(shipmentFunc);
+    }
+
+    for (const stockOrderElement of newState.neo4jItems.stockOrders) {
       const storageFunc = async () => {
         // Загружаем заказы склада для текущего родственного элемента.
         const result = await fetchGetStockOrderItems(
-          asignType[element.itemType],
-          element.itemId
+          asignType[stockOrderElement.itemType],
+          stockOrderElement.itemId
         );
 
         // Преобразуем каждый заказ склада в строку таблицы.
         for (const order of result) {
           const transformOrder = getStockOrderParentItem(
             order,
-            element.isRelative,
-            element.childrens
+            stockOrderElement.isRelative,
+            stockOrderElement.childrens
           );
 
           // Добавляем строку заказа склада в таблицу.
@@ -1313,9 +1319,6 @@ const loadParentOrderItems = async (): Promise<void> => {
 
       // Добавляем задачу загрузки заказов склада.
       promises.push(storageFunc);
-
-      // Добавляем задачу загрузки заказов покупателя.
-      promises.push(shipmentFunc);
     }
 
     // Запускаем все задачи загрузки с ограничением параллельности.
