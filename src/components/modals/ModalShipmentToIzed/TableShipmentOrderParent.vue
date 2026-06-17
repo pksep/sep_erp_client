@@ -187,7 +187,7 @@
                   {{ item.name }}
                 </template>
 
-                <template #icons>
+                <template v-if="item.isRelative" #icons>
                   <ParentIcon @click.stop />
                 </template>
               </TableNameCell>

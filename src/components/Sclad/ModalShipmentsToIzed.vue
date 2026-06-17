@@ -150,14 +150,14 @@
               @load-childrens="handleLoadShipmentsChildren"
             />
 
-            <p
+            <!-- <p
               v-if="!state.isShipmentItemsLoading"
               class="modal-shipments-to-ized__count"
               data-testid="ModalShipmentsToIzed-TotalLabel"
               data-tour-id="ModalShipmentsToIzed-TotalLabel"
             >
               {{ $tt('orderList.totals.total') }}: {{ countShipment }}
-            </p>
+            </p> -->
           </template>
 
           <span
@@ -201,7 +201,7 @@
               "
             />
 
-            <div
+            <!-- <div
               v-if="!state.isStockOrderParentItemsLoading"
               class="modal-shipments-to-ized__counts"
               data-testid="ModalShipmentsToIzed-ParentScladTotal"
@@ -223,7 +223,7 @@
                 {{ $t('orderList.totals.remaining') }}:
                 {{ state.allKolvoLeftToDoParentSclad }}
               </p>
-            </div>
+            </div> -->
           </template>
 
           <span
@@ -1070,6 +1070,7 @@ const startTour = () => {
 
 const getShipmentParentItem = (
   item: any,
+  isRelative: boolean,
   neo4jChildrens?: Neo4jRelativesStairs[]
 ): ITableShipmentOrderParentItem => {
   return {
@@ -1090,12 +1091,14 @@ const getShipmentParentItem = (
     discontinued: item.discontinued,
     childrens: [],
     neo4jChildrens: neo4jChildrens || [],
-    entityId: item.entityId
+    entityId: item.entityId,
+    isRelative
   };
 };
 
 const getStockOrderParentItem = (
   item: any,
+  isRelative: boolean,
   neo4jChildrens?: Neo4jRelativesStairs[]
 ): ITableStockOrderParentItem => {
   return {
@@ -1118,7 +1121,8 @@ const getStockOrderParentItem = (
     childrens: [],
     neo4jChildrens: neo4jChildrens || [],
     stockOrderId: item.stock_order_id,
-    entityId: item.entityId
+    entityId: item.entityId,
+    isRelative
   };
 };
 
@@ -1254,7 +1258,7 @@ const loadParentOrderItems = async (): Promise<void> => {
 
     // Преобразуем каждый заказ покупателя в строку таблицы.
     for (const shipment of result) {
-      const transformShipment = getShipmentParentItem(shipment);
+      const transformShipment = getShipmentParentItem(shipment, false);
 
       // Добавляем строку заказа покупателя в таблицу.
       newState.shipmentItems.push(transformShipment);
@@ -1294,6 +1298,8 @@ const loadParentOrderItems = async (): Promise<void> => {
         for (const shipment of result) {
           const transformShipment = getShipmentParentItem(
             shipment,
+
+            element.isRelative,
             element.childrens
           );
 
@@ -1313,6 +1319,7 @@ const loadParentOrderItems = async (): Promise<void> => {
         for (const order of result) {
           const transformOrder = getStockOrderParentItem(
             order,
+            element.isRelative,
             element.childrens
           );
 
@@ -1368,6 +1375,7 @@ const handleLoadShipmentsChildren = async (
         for (const order of result) {
           const transformOrder = getShipmentParentItem(
             order,
+            element.isRelative,
             element.childrens
           );
 
@@ -1417,6 +1425,7 @@ const handleLoadStockOrderChildren = async (
         for (const order of result) {
           const transformOrder = getStockOrderParentItem(
             order,
+            element.isRelative,
             element.childrens
           );
 

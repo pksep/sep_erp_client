@@ -26,6 +26,7 @@ export interface ITableStockOrderParentItem
   deficitOnOrder: number;
   neo4jChildrens: Neo4jRelativesStairs[];
   childrens: ITableStockOrderParentItem[];
+  isRelative: boolean;
 }
 
 export interface ITableStockOrderParentProps extends IDataTestidProp {
@@ -58,6 +59,7 @@ export interface ITableShipmentOrderParentItem
   deficitOnOrder: number;
   neo4jChildrens: Neo4jRelativesStairs[];
   childrens: ITableShipmentOrderParentItem[];
+  isRelative: boolean;
 }
 
 export interface ITableShipmentOrderParentProps extends IDataTestidProp {
