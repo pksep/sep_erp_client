@@ -50,12 +50,13 @@
           Дата заказа
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="state.sortDescWarehouseReadinessDate"
           class="table-stock-order-parent__th table-stock-order-parent__th_warehouse-rediness"
           :data-testid="`${props.dataTestid}-HeadRow-WarehouseReadinessDate`"
         >
           Дата плановой готовности склада
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_calculated-create-time"
@@ -96,8 +97,9 @@
 
     <template #body>
       <TableParentRow
-        v-for="(item, idx) in props.items"
+        v-for="(item, idx) in sortedItems"
         :key="item.id"
+        :compare-items="compareItems"
         :item="item"
         :prefix="idx + 1"
       >
@@ -284,6 +286,7 @@ import {
 import ParentIcon from '@/UI/Icons/ParentIcon.vue';
 import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import {
@@ -291,7 +294,7 @@ import {
   ModelStockOrder,
   ModelStockOrderItem
 } from '@pksep/zod-shared';
-import { defineAsyncComponent, reactive } from 'vue';
+import { computed, defineAsyncComponent, reactive } from 'vue';
 
 const ModalWorker = defineAsyncComponent(
   () => import('@/components/Sclad/ModalWorker.vue')
@@ -322,68 +325,190 @@ const state = reactive<{
     designation?: string;
   } | null;
   workersType: IzdType | null;
+  sortDescWarehouseReadinessDate: boolean | undefined;
 }>({
   loadedItem: [],
   isShowWorkerModal: false,
   isShowWorkersModal: false,
   selectedId: null,
   workersFotIzd: null,
-  workersType: null
+  workersType: null,
+  sortDescWarehouseReadinessDate: undefined
 });
 
+/**
+ * Проверяет, что строковая дата может быть корректно преобразована во время.
+ */
+const getDateTime = (date: string | null | undefined): number | null => {
+  // Возвращаем null для пустого значения даты.
+  if (!date) return null;
+
+  // Преобразуем дату в timestamp для дальнейшего сравнения.
+  const time = new Date(date).getTime();
+
+  // Возвращаем null, если дата невалидная.
+  if (Number.isNaN(time)) return null;
+
+  // Возвращаем корректное числовое значение времени.
+  return time;
+};
+
+/**
+ * Сравнивает две строки таблицы по дате плановой готовности склада.
+ */
+const compareByWarehouseReadinessDate = (
+  a: ITableStockOrderParentItem,
+  b: ITableStockOrderParentItem
+): number => {
+  // Получаем направление сортировки из состояния таблицы.
+  const { sortDescWarehouseReadinessDate } = state;
+
+  // Сохраняем исходный порядок, если сортировка сброшена.
+  if (sortDescWarehouseReadinessDate === undefined) return 0;
+
+  // Получаем timestamp для даты первой строки.
+  const aTime = getDateTime(a.warehouseReadinessDate);
+
+  // Получаем timestamp для даты второй строки.
+  const bTime = getDateTime(b.warehouseReadinessDate);
+
+  // Сравниваем две валидные даты по выбранному направлению.
+  if (aTime !== null && bTime !== null) {
+    return sortDescWarehouseReadinessDate ? bTime - aTime : aTime - bTime;
+  }
+
+  // Поднимаем пустую дату вверх при сортировке по убыванию.
+  if (bTime !== null && aTime === null) {
+    return sortDescWarehouseReadinessDate ? -1 : 1;
+  }
+
+  // Опускаем пустую дату вниз при сортировке по возрастанию.
+  if (bTime === null && aTime !== null) {
+    return sortDescWarehouseReadinessDate ? 1 : -1;
+  }
+
+  // Сохраняем взаимный порядок строк, если обе даты пустые.
+  return 0;
+};
+
+/**
+ * Возвращает компаратор для дочерних строк только при активной сортировке.
+ */
+const compareItems = computed(() => {
+  // Не передаем компаратор в рекурсивные строки, если сортировка сброшена.
+  if (state.sortDescWarehouseReadinessDate === undefined) return undefined;
+
+  // Передаем единый компаратор, чтобы каждый уровень сортировался отдельно.
+  return compareByWarehouseReadinessDate;
+});
+
+/**
+ * Возвращает строки первого уровня с учетом выбранной сортировки.
+ */
+const sortedItems = computed((): ITableStockOrderParentItem[] => {
+  // Возвращаем исходный порядок строк, когда сортировка не активна.
+  if (state.sortDescWarehouseReadinessDate === undefined) return props.items;
+
+  // Сортируем копию массива, чтобы не мутировать props.items.
+  return [...props.items].sort(compareByWarehouseReadinessDate);
+});
+
+/**
+ * Закрывает модальные окна складского заказа и сбрасывает выбранные данные.
+ */
 const unmounCloseModal = (): void => {
+  // Скрываем модальное окно складского заказа.
   state.isShowWorkerModal = false;
+
+  // Скрываем модальное окно рабочих по сущности.
   state.isShowWorkersModal = false;
+
+  // Очищаем выбранный идентификатор складского заказа.
   state.selectedId = null;
+
+  // Очищаем выбранную сущность для модального окна рабочих.
   state.workersFotIzd = null;
+
+  // Очищаем тип выбранной сущности.
   state.workersType = null;
 };
 
+/**
+ * Передает наверх событие изменения позиции складского заказа.
+ */
 const unnmountChangeStockOrderItem = (
   newStockOrder: ModelStockOrderItem,
   oldStockOrder: ModelStockOrderItem
 ): void => {
+  // Прокидываем обновленную и исходную позиции складского заказа родителю.
   emit('unmount-change-stock-order-item', newStockOrder, oldStockOrder);
 };
 
+/**
+ * Передает наверх событие удаления складского заказа.
+ */
 const unmountDeleteStockOrder = (stockOrder: ModelStockOrder): void => {
+  // Прокидываем удаляемый складской заказ родителю.
   emit('unmount-delete-stock-order', stockOrder);
 };
 
+/**
+ * Передает наверх событие удаления позиции складского заказа.
+ */
 const unmountDeleteStockOrderItem = (
   stockOrderItem: ModelStockOrderItem
 ): void => {
+  // Прокидываем удаляемую позицию складского заказа родителю.
   emit('unmount-delete-stock-order-item', stockOrderItem);
 };
 
+/**
+ * Открывает модальное окно рабочих для выбранной строки по дате готовности склада.
+ */
 const handleClickWarehouseReadinessDate = (
   item: ITableStockOrderParentItem
 ): void => {
-  console.log(item);
-
+  // Запоминаем сущность, для которой нужно показать рабочих.
   state.workersFotIzd = {
     id: item.entityId,
     name: item.name,
     designation: item.designation
   };
+
+  // Запоминаем тип сущности для запроса и отображения рабочих.
   state.workersType = item.type;
 
+  // Показываем модальное окно рабочих по выбранной сущности.
   state.isShowWorkersModal = true;
 };
 
+/**
+ * Открывает модальное окно складского заказа для выбранной строки.
+ */
 const handleClickOnRow = (item: ITableStockOrderParentItem): void => {
+  // Показываем модальное окно складского заказа.
   state.isShowWorkerModal = true;
+
+  // Запоминаем идентификатор выбранного складского заказа.
   state.selectedId = item.stockOrderId;
 };
 
+/**
+ * Переключает раскрытие строки и загружает дочерние элементы при первом открытии.
+ */
 const handleClickOpen = (
   callback: () => void,
   item: ITableStockOrderParentItem
 ): void => {
+  // Переключаем локальное состояние раскрытия строки.
   callback();
 
+  // Загружаем дочерние строки только один раз для каждой раскрываемой строки.
   if (item.neo4jChildrens.length && !state.loadedItem.includes(item.id)) {
+    // Сообщаем родителю, что нужно загрузить дочерние строки.
     emit('load-childrens', item);
+
+    // Запоминаем, что дочерние строки для текущего элемента уже запрошены.
     state.loadedItem.push(item.id);
   }
 };

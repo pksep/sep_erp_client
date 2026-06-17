@@ -1,9 +1,5 @@
 <template>
-  <TableRow
-    class="table-parent-row"
-    :class="$attrs.class"
-    @click="$attrs.onClick"
-  >
+  <TableRow class="table-parent-row" v-bind="$attrs">
     <slot
       :handle-toggle
       :has-children
@@ -24,6 +20,7 @@
       :class="{
         'table-parent-row__chilren-row_color': (props.lvl + 1) % 2 === 0
       }"
+      :compare-items="props.compareItems"
       :idx="idx"
       :item="childrenItem"
       :lvl="props.lvl + 1"
@@ -57,16 +54,29 @@ const props = withDefaults(defineProps<ITableParentRowProps<T>>(), {
 
 const isOpen = ref(false);
 
+/**
+ * Возвращает дочерние строки текущего элемента с учетом переданного компаратора.
+ */
 const children = computed((): TTableParentRowItem<T>[] => {
   // Получаем значение поля с дочерними строками по имени из props.
   const childrenValue = props.item[props.childrenAttribute];
 
-  // Возвращаем дочерние строки только если значение является массивом.
-  return Array.isArray(childrenValue)
-    ? (childrenValue as TTableParentRowItem<T>[])
-    : [];
+  // Проверяем, что поле с дочерними строками содержит массив.
+  if (!Array.isArray(childrenValue)) return [];
+
+  // Приводим значение к типу дочерних строк таблицы.
+  const childrenItems = childrenValue as TTableParentRowItem<T>[];
+
+  // Возвращаем исходный порядок, если компаратор сортировки не передан.
+  if (!props.compareItems) return childrenItems;
+
+  // Сортируем копию массива, чтобы не мутировать item.childrens.
+  return [...childrenItems].sort(props.compareItems);
 });
 
+/**
+ * Проверяет наличие дочерних строк для отображения вложенного уровня.
+ */
 const hasChildren = computed((): boolean => {
   // Проверяем наличие дочерних строк для отображения вложенного уровня.
   return children.value.length > 0;

@@ -57,12 +57,13 @@
           Дата плановой отгрузки
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="state.sortDescWarehouseReadinessDate"
           class="table-shipment-order-parent__th table-shipment-order-parent__th_warehouse-rediness"
           :data-testid="`${props.dataTestid}-HeadRow-WarehouseReadinessDate`"
         >
           Дата плановой готовности склада
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_calculated-create-time"
@@ -96,9 +97,10 @@
 
     <template #body>
       <TableParentRow
-        v-for="(item, idx) in props.items"
+        v-for="(item, idx) in sortedItems"
         :key="item.id"
         class="table-shipment-order-parent__row"
+        :compare-items="compareItems"
         :item="item"
         :prefix="idx + 1"
       >
@@ -271,9 +273,10 @@ import {
 import ParentIcon from '@/UI/Icons/ParentIcon.vue';
 import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 
 defineOptions({
   name: 'TableShipmentOrderParent'
@@ -289,33 +292,132 @@ const state = reactive<{
   loadedItem: number[];
   selectedId: number | null;
   isShowShipmentModal: boolean;
+  sortDescWarehouseReadinessDate: boolean | undefined;
 }>({
   loadedItem: [],
   isShowShipmentModal: false,
-  selectedId: null
+  selectedId: null,
+  sortDescWarehouseReadinessDate: undefined
 });
 
+/**
+ * Проверяет, что строковая дата может быть корректно преобразована во время.
+ */
+const getDateTime = (date: string | null | undefined): number | null => {
+  // Возвращаем null для пустого значения даты.
+  if (!date) return null;
+
+  // Преобразуем дату в timestamp для дальнейшего сравнения.
+  const time = new Date(date).getTime();
+
+  // Возвращаем null, если дата невалидная.
+  if (Number.isNaN(time)) return null;
+
+  // Возвращаем корректное числовое значение времени.
+  return time;
+};
+
+/**
+ * Сравнивает две строки таблицы по дате плановой готовности склада.
+ */
+const compareByWarehouseReadinessDate = (
+  a: ITableShipmentOrderParentItem,
+  b: ITableShipmentOrderParentItem
+): number => {
+  // Получаем направление сортировки из состояния таблицы.
+  const { sortDescWarehouseReadinessDate } = state;
+
+  // Сохраняем исходный порядок, если сортировка сброшена.
+  if (sortDescWarehouseReadinessDate === undefined) return 0;
+
+  // Получаем timestamp для даты первой строки.
+  const aTime = getDateTime(a.warehouseReadinessDate);
+
+  // Получаем timestamp для даты второй строки.
+  const bTime = getDateTime(b.warehouseReadinessDate);
+
+  // Сравниваем две валидные даты по выбранному направлению.
+  if (aTime !== null && bTime !== null) {
+    return sortDescWarehouseReadinessDate ? bTime - aTime : aTime - bTime;
+  }
+
+  // Поднимаем пустую дату вверх при сортировке по убыванию.
+  if (bTime !== null && aTime === null) {
+    return sortDescWarehouseReadinessDate ? -1 : 1;
+  }
+
+  // Опускаем пустую дату вниз при сортировке по возрастанию.
+  if (bTime === null && aTime !== null) {
+    return sortDescWarehouseReadinessDate ? 1 : -1;
+  }
+
+  // Сохраняем взаимный порядок строк, если обе даты пустые.
+  return 0;
+};
+
+/**
+ * Возвращает компаратор для дочерних строк только при активной сортировке.
+ */
+const compareItems = computed(() => {
+  // Не передаем компаратор в рекурсивные строки, если сортировка сброшена.
+  if (state.sortDescWarehouseReadinessDate === undefined) return undefined;
+
+  // Передаем единый компаратор, чтобы каждый уровень сортировался отдельно.
+  return compareByWarehouseReadinessDate;
+});
+
+/**
+ * Возвращает строки первого уровня с учетом выбранной сортировки.
+ */
+const sortedItems = computed((): ITableShipmentOrderParentItem[] => {
+  // Возвращаем исходный порядок строк, когда сортировка не активна.
+  if (state.sortDescWarehouseReadinessDate === undefined) return props.items;
+
+  // Сортируем копию массива, чтобы не мутировать props.items.
+  return [...props.items].sort(compareByWarehouseReadinessDate);
+});
+
+/**
+ * Закрывает модальное окно отгрузки и сбрасывает выбранную строку.
+ */
 const unmountCloseModal = (): void => {
+  // Скрываем модальное окно отгрузки.
   state.isShowShipmentModal = false;
+
+  // Очищаем выбранный идентификатор отгрузки.
   state.selectedId = null;
 };
 
+/**
+ * Переключает раскрытие строки и загружает дочерние элементы при первом открытии.
+ */
 const handleClickOpen = (
   callback: () => void,
   item: ITableShipmentOrderParentItem
 ): void => {
+  // Переключаем локальное состояние раскрытия строки.
   callback();
 
+  // Загружаем дочерние строки только один раз для каждой раскрываемой строки.
   if (item.neo4jChildrens.length && !state.loadedItem.includes(item.id)) {
+    // Сообщаем родителю, что нужно загрузить дочерние строки.
     emit('load-childrens', item);
+
+    // Запоминаем, что дочерние строки для текущего элемента уже запрошены.
     state.loadedItem.push(item.id);
   }
 };
 
+/**
+ * Открывает модальное окно отгрузки для выбранной строки таблицы.
+ */
 const handleClickToOpenShipments = (
   item: ITableShipmentOrderParentItem
 ): void => {
+  // Запоминаем идентификатор выбранной отгрузки.
   state.selectedId = item.id;
+
+  // Показываем модальное окно с данными отгрузки.
   state.isShowShipmentModal = true;
 };
 </script>
