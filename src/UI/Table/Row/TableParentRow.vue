@@ -1,5 +1,9 @@
 <template>
-  <TableRow class="table-parent-row" :class="$attrs.class">
+  <TableRow
+    class="table-parent-row"
+    :class="$attrs.class"
+    @click="$attrs.onClick"
+  >
     <slot
       :handle-toggle
       :has-children

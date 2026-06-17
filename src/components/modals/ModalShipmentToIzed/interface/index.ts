@@ -1,3 +1,4 @@
+import { IModalStockOrderSubEmit } from '@/components/Sclad/interfaces/interfaces';
 import {
   IAttentionState,
   IDiscontinuedState
@@ -29,7 +30,7 @@ export interface ITableStockOrderParentProps extends IDataTestidProp {
   items: ITableStockOrderParentItem[];
 }
 
-export interface ITableStockOrderParentEmit {
+export interface ITableStockOrderParentEmit extends IModalStockOrderSubEmit {
   (e: 'load-childrens', item: ITableStockOrderParentItem): void;
 }
 

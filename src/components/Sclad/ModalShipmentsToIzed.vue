@@ -310,8 +310,13 @@
           </p>
 
           <TableStockOrderParent
-            :items="newState.stockOrderItems"
+            :items="newState.stockOrderParentItems"
             @load-childrens="handleLoadStockOrderChildren"
+            @unmount-change-stock-order-item="
+              unnmountChangeStockOrderItemParent
+            "
+            @unmount-delete-stock-order="unmountDeleteStockOrderParent"
+            @unmount-delete-stock-order-item="unmountDeleteStockOrderItemParent"
           />
           <template v-if="state.parentsStockOrders.length">
             <YTable data-testid="ModalShipmentsToIzed-Table-ParentSclad">
@@ -933,17 +938,6 @@
         @unmount-close="unmountCloseShipmentsModal"
       />
 
-      <ModalWorker
-        data-testid="ModalShipmentsToIzed-ModalWorker"
-        :acess="props.acess"
-        :open="state.isShowModalScladOrder"
-        :stock-order-id="state.selectScladOrderId"
-        @unmount-change-stock-order-item="unnmountChangeStockOrderItem"
-        @unmount-close="unmountCloseScladShipments"
-        @unmount-delete-stock-order="unmountDeleteStockOrder"
-        @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
-      />
-
       <ModalNeedShipmentsToSclad
         :id="props?.id"
         :acess="hasAcess"
@@ -984,7 +978,6 @@
  * Кликнул на "добавить заказ" => "список заказов"
  */
 
-import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useDetalStore } from '@/stores/detal';
@@ -1060,11 +1053,11 @@ const productionTaskStore = useProductionTaskStore();
 
 const newState = reactive<{
   shipmentItems: ITableShipmentOrderParentItem[];
-  stockOrderItems: ITableStockOrderParentItem[];
+  stockOrderParentItems: ITableStockOrderParentItem[];
   neo4jItems: Neo4jRelativesStairs[];
 }>({
   shipmentItems: [],
-  stockOrderItems: [],
+  stockOrderParentItems: [],
   neo4jItems: []
 });
 
@@ -1111,7 +1104,7 @@ const state = reactive({
   sortDescParentStock: undefined
 });
 
-const { sortedShipmentsAndWorkings, counAllKolvoIzd, recalculateScladOrders } =
+const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
   useShipmentsForIzd(state);
 
 const hasAcess = computed(() =>
@@ -1201,24 +1194,21 @@ const destroyModalF = (): void => {
   emit('unmount-close');
 };
 
-const unmountDeleteStockOrder = (stockOrder: ModelStockOrder): void => {
-  state.stockOrders = state.stockOrders.filter(
-    item => item.stock_order_id !== stockOrder.id
+const unmountDeleteStockOrderParent = (stockOrder: ModelStockOrder): void => {
+  newState.stockOrderParentItems = newState.stockOrderParentItems.filter(
+    item => item.id !== stockOrder.id
   );
-
-  recalculateScladOrders(state.stockOrders);
-  unmountCloseScladShipments();
 
   emit('unmount-delete-stock-order', stockOrder);
 };
 
-const unmountDeleteStockOrderItem = (
+const unmountDeleteStockOrderItemParent = (
   stockOrderItem: ModelStockOrderItem
 ): void => {
   emit('unmount-delete-stock-order-item', stockOrderItem);
 };
 
-const unnmountChangeStockOrderItem = (
+const unnmountChangeStockOrderItemParent = (
   newItem: ModelStockOrderItem,
   oldItem: ModelStockOrderItem
 ): void => {
@@ -1227,10 +1217,6 @@ const unnmountChangeStockOrderItem = (
 
 const unmountCloseShipmentsModal = (): void => {
   state.isShowModalShipemnts = false;
-};
-
-const unmountCloseScladShipments = (): void => {
-  state.isShowModalScladOrder = false;
 };
 
 const unmountCloseModal = (): void => {
@@ -1533,7 +1519,7 @@ const computedShipments = async (): Promise<void> => {
             order,
             element.childrens
           );
-          newState.stockOrderItems.push(transformOrder);
+          newState.stockOrderParentItems.push(transformOrder);
         }
       };
 
@@ -1647,7 +1633,7 @@ const reset = (): void => {
   state.parentsStockOrders = [];
   state.izdels = null;
   newState.shipmentItems = [];
-  newState.stockOrderItems = [];
+  newState.stockOrderParentItems = [];
   newState.neo4jItems = [];
 };
 

@@ -100,6 +100,7 @@
         :key="item.id"
         :item="item"
         :prefix="idx + 1"
+        @click="handleClickOnRow(item)"
       >
         <template
           #default="{ item, handleToggle, idx: childrenIdx, lvl, prefix }"
@@ -217,6 +218,18 @@
           </YTableTd>
         </template>
       </TableParentRow>
+
+      <Teleport to="body">
+        <ModalWorker
+          data-testid="ModalShipmentsToIzed-ModalWorker"
+          :open="state.isShowWorkerModal"
+          :stock-order-id="state.selectedId"
+          @unmount-change-stock-order-item="unnmountChangeStockOrderItem"
+          @unmount-close="unmounCloseModal"
+          @unmount-delete-stock-order="unmountDeleteStockOrder"
+          @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
+        />
+      </Teleport>
     </template>
   </YTable>
 </template>
@@ -231,7 +244,12 @@ import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { reactive } from 'vue';
+import { ModelStockOrder, ModelStockOrderItem } from '@pksep/zod-shared';
+import { defineAsyncComponent, reactive } from 'vue';
+
+const ModalWorker = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalWorker.vue')
+);
 
 defineOptions({
   name: 'TableStockOrderParent'
@@ -245,9 +263,40 @@ const emit = defineEmits<ITableStockOrderParentEmit>();
 
 const state = reactive<{
   loadedItem: number[];
+  isShowWorkerModal: boolean;
+  selectedId: number | null;
 }>({
-  loadedItem: []
+  loadedItem: [],
+  isShowWorkerModal: false,
+  selectedId: null
 });
+
+const unmounCloseModal = (): void => {
+  state.isShowWorkerModal = false;
+  state.selectedId = null;
+};
+
+const unnmountChangeStockOrderItem = (
+  newStockOrder: ModelStockOrderItem,
+  oldStockOrder: ModelStockOrderItem
+): void => {
+  emit('unmount-change-stock-order-item', newStockOrder, oldStockOrder);
+};
+
+const unmountDeleteStockOrder = (stockOrder: ModelStockOrder): void => {
+  emit('unmount-delete-stock-order', stockOrder);
+};
+
+const unmountDeleteStockOrderItem = (
+  stockOrderItem: ModelStockOrderItem
+): void => {
+  emit('unmount-delete-stock-order-item', stockOrderItem);
+};
+
+const handleClickOnRow = (item: ITableStockOrderParentItem): void => {
+  state.isShowWorkerModal = true;
+  state.selectedId = item.id;
+};
 
 const handleClickOpen = (
   callback: () => void,
