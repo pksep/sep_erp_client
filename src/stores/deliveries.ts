@@ -1,5 +1,4 @@
-import serverApi from '@/utils/api/server-api';
-import Req from '@/utils/req';
+import useDelivery, { IUpdateDeliveriesDto } from '@/api/delivery';
 import {
   AllDeliveryPaginationDtoZodType,
   CreateDeliveriesDtoZodType,
@@ -21,15 +20,7 @@ export const useDeliveriesStore = defineStore('deliveries', {
     async fetchNewDeliveries(
       data: CreateDeliveriesDtoZodType
     ): Promise<ModelDeliveries | null> {
-      const res = await serverApi.post('/deliveries', data, {
-        parsed: true,
-        requset: {
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          }
-        }
-      });
+      const res = await useDelivery().fetchNewDeliveries(data);
 
       return res;
     },
@@ -38,40 +29,34 @@ export const useDeliveriesStore = defineStore('deliveries', {
       data: AllDeliveryPaginationDtoZodType
     ): Promise<IPaginationReturnData<ModelDeliveries> | null> {
       data.page++;
-      const res = await Req(`api/deliveries/pagination`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      const res = await useDelivery().fetchGetDeliveriesPagination(data);
       if (!res) return null;
 
       this.setAllDeliveriesPagination(res);
       return res;
     },
-    async getOneDelivery(id: number) {
-      const res = await Req(`api/deliveries/${id}`);
+
+    async getOneDelivery(id: number): Promise<ModelDeliveries | null> {
+      const res = await useDelivery().getOneDelivery(id);
       if (!res) return null;
 
       return res;
     },
-    async updateDeliveries(data) {
-      const res = await Req(`api/deliveries/update`, {
-        method: 'POST',
-        body: data
-      });
+
+    async updateDeliveries(data: IUpdateDeliveriesDto | FormData) {
+      const res = await useDelivery().updateDeliveries(data);
       if (!res) return false;
       return true;
     },
-    async fetchGetDeliveriesComing() {
-      const res = await Req(`api/waybill/deliveriedcoming`);
+
+    async fetchGetDeliveriesComing(): Promise<ModelDeliveries[] | null> {
+      const res = await useDelivery().fetchGetDeliveriesComing();
       if (!res) return null;
 
       this.setAllDeliveries(res);
       return res;
     },
+
     setAllDeliveries(result) {
       this._deliveries = result;
     },

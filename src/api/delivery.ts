@@ -1,5 +1,10 @@
 import serverApi from '@/utils/api/server-api';
-import { CreateDeliveriesDtoZodType, ModelDeliveries } from '@pksep/zod-shared';
+import {
+  AllDeliveryPaginationDtoZodType,
+  CreateDeliveriesDtoZodType,
+  IPaginationReturnData,
+  ModelDeliveries
+} from '@pksep/zod-shared';
 
 export interface IDeliveryByCompanyPosition {
   deliveryId: number;
@@ -18,6 +23,10 @@ export interface IDeliveryByCompanyPosition {
 export interface IDeliveryByCompany {
   id: number;
   delivery_position_list: IDeliveryByCompanyPosition[];
+}
+
+export interface IUpdateDeliveriesDto extends CreateDeliveriesDtoZodType {
+  id: number;
 }
 
 const useDelivery = () => {
@@ -43,9 +52,61 @@ const useDelivery = () => {
   };
 
   /**
+   * Возвращает поставки с пагинацией
+   */
+  const fetchGetDeliveriesPagination = async (
+    data: AllDeliveryPaginationDtoZodType
+  ): Promise<IPaginationReturnData<ModelDeliveries>> => {
+    const res = await serverApi.post('/deliveries/pagination', data, {
+      parsed: true,
+      requset: {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      }
+    });
+
+    return res;
+  };
+
+  /**
+   * Возвращает поставку по идентификатору
+   */
+  const getOneDelivery = async (id: number): Promise<ModelDeliveries> => {
+    const res = await serverApi.get(`/deliveries/${id}`, {
+      parsed: true
+    });
+
+    return res;
+  };
+
+  /**
+   * Обновляет поставку
+   */
+  const updateDeliveries = async (
+    data: IUpdateDeliveriesDto | FormData
+  ): Promise<boolean> => {
+    const res = await serverApi.post('/deliveries/update', data, {
+      parsed: true
+    });
+
+    return Boolean(res);
+  };
+
+  /**
+   * Возвращает все актуальные поставки для прихода
+   */
+  const fetchGetDeliveriesComing = async (): Promise<ModelDeliveries[]> => {
+    const res = await serverApi.get('/waybill/deliveriedcoming', {
+      parsed: true
+    });
+
+    return res;
+  };
+
+  /**
    * Возвращает поставки выбранной компании
-   * @param companyId
-   * @returns
    */
   const fetchDeliveriesByCompany = async (
     companyId: number,
@@ -66,8 +127,6 @@ const useDelivery = () => {
 
   /**
    * Переносит поставку в архив
-   * @param id
-   * @returns
    */
   const fetchBannedDelivery = async (id: number): Promise<ModelDeliveries> => {
     const res = await serverApi.delete(`/deliveries/banned/${id}`, {
@@ -79,6 +138,10 @@ const useDelivery = () => {
 
   return {
     fetchNewDeliveries,
+    fetchGetDeliveriesPagination,
+    getOneDelivery,
+    updateDeliveries,
+    fetchGetDeliveriesComing,
     fetchDeliveriesByCompany,
     fetchBannedDelivery
   };
