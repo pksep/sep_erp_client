@@ -816,12 +816,12 @@ const newState = reactive<{
   neo4jItems: []
 });
 
-const countShipment = computed(() => {
-  return newState.shipmentItems.reduce(
-    (acc, item) => acc + item.countOnOrder,
-    0
-  );
-});
+// const countShipment = computed(() => {
+//   return newState.shipmentItems.reduce(
+//     (acc, item) => acc + item.countOnOrder,
+//     0
+//   );
+// });
 
 const asignType: Record<string, IzdType> = {
   Product: IzdType.product,
@@ -1249,23 +1249,6 @@ const loadEntityInfo = async (): Promise<any[]> => {
  * Загружает родительские заказы покупателя и склада для текущей сущности.
  */
 const loadParentOrderItems = async (): Promise<void> => {
-  if (props.type === IzdType.product) {
-    // Загружаем заказы покупателя для текущего родственного элемента.
-    const result = await fetchGetShipmentItemsByEntity(
-      IzdType.product,
-      props.id
-    );
-
-    // Преобразуем каждый заказ покупателя в строку таблицы.
-    for (const shipment of result) {
-      const transformShipment = getShipmentParentItem(shipment, false);
-
-      // Добавляем строку заказа покупателя в таблицу.
-      newState.shipmentItems.push(transformShipment);
-    }
-
-    return;
-  }
   // Показываем skeleton в таблице заказов покупателя на время запроса.
   state.isShipmentItemsLoading = true;
 
