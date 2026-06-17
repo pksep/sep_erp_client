@@ -742,7 +742,6 @@ import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSc
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import {
   IDeliverieToIzed,
-  IParentStockOrderItem,
   IStockOrderItemWithRequiredReadinessTime,
   IModalShipmentsToIzedEmit,
   IModalShipmentsToIzedProps
@@ -1246,6 +1245,23 @@ const loadEntityInfo = async (): Promise<any[]> => {
  * Загружает родительские заказы покупателя и склада для текущей сущности.
  */
 const loadParentOrderItems = async (): Promise<void> => {
+  if (props.type === IzdType.product) {
+    // Загружаем заказы покупателя для текущего родственного элемента.
+    const result = await fetchGetShipmentItemsByEntity(
+      IzdType.product,
+      props.id
+    );
+
+    // Преобразуем каждый заказ покупателя в строку таблицы.
+    for (const shipment of result) {
+      const transformShipment = getShipmentParentItem(shipment);
+
+      // Добавляем строку заказа покупателя в таблицу.
+      newState.shipmentItems.push(transformShipment);
+    }
+
+    return;
+  }
   // Показываем skeleton в таблице заказов покупателя на время запроса.
   state.isShipmentItemsLoading = true;
 
