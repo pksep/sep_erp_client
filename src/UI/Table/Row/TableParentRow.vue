@@ -11,6 +11,16 @@
     />
   </TableRow>
 
+  <template v-if="isOpen && isChildrenLoading">
+    <slot
+      name="children-loading"
+      :idx="props.idx"
+      :item="props.item"
+      :lvl="props.lvl"
+      :prefix="props.prefix"
+    />
+  </template>
+
   <template v-if="isOpen && hasChildren">
     <TableParentRow
       v-for="(childrenItem, idx) in children"
@@ -23,11 +33,16 @@
       :compare-items="props.compareItems"
       :idx="idx"
       :item="childrenItem"
+      :loading-children-ids="props.loadingChildrenIds"
       :lvl="props.lvl + 1"
       :prefix="props.prefix"
     >
       <template #default="slotProps">
         <slot v-bind="slotProps" />
+      </template>
+
+      <template #children-loading="slotProps">
+        <slot name="children-loading" v-bind="slotProps" />
       </template>
     </TableParentRow>
   </template>
@@ -49,7 +64,8 @@ defineOptions({
 const props = withDefaults(defineProps<ITableParentRowProps<T>>(), {
   lvl: 1,
   childrenAttribute: 'childrens',
-  childrenRowClass: 'table-parent-row__chilren-row'
+  childrenRowClass: 'table-parent-row__chilren-row',
+  loadingChildrenIds: () => []
 });
 
 const isOpen = ref(false);
@@ -80,6 +96,14 @@ const children = computed((): TTableParentRowItem<T>[] => {
 const hasChildren = computed((): boolean => {
   // Проверяем наличие дочерних строк для отображения вложенного уровня.
   return children.value.length > 0;
+});
+
+/**
+ * Проверяет, что для текущей строки загружаются дочерние элементы.
+ */
+const isChildrenLoading = computed((): boolean => {
+  // Ищем идентификатор текущей строки в списке загружаемых дочерних элементов.
+  return props.loadingChildrenIds.includes(props.item.id);
 });
 
 /**

@@ -30,6 +30,10 @@ export interface ITableStockOrderParentItem
 
 export interface ITableStockOrderParentProps extends IDataTestidProp {
   items: ITableStockOrderParentItem[];
+  isLoading?: boolean;
+  loadingChildrenIds?: number[];
+  loadingRowsCount?: number;
+  childrenLoadingRowsCount?: number;
 }
 
 export interface ITableStockOrderParentEmit extends IModalStockOrderSubEmit {
@@ -58,6 +62,10 @@ export interface ITableShipmentOrderParentItem
 
 export interface ITableShipmentOrderParentProps extends IDataTestidProp {
   items: ITableShipmentOrderParentItem[];
+  isLoading?: boolean;
+  loadingChildrenIds?: number[];
+  loadingRowsCount?: number;
+  childrenLoadingRowsCount?: number;
 }
 
 export interface ITableShipmentOrderParentEmit {

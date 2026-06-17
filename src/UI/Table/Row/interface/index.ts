@@ -15,4 +15,5 @@ export interface ITableParentRowProps<T> {
   prefix?: string | number;
   childrenRowClass?: string;
   compareItems?: TTableParentRowCompareItems<T>;
+  loadingChildrenIds?: number[];
 }
