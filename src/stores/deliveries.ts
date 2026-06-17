@@ -1,9 +1,12 @@
-import useDelivery, { IUpdateDeliveriesDto } from '@/api/delivery';
+import useDelivery from '@/api/delivery';
+import type {
+  IModelDeliveriesExtended,
+  IUpdateDeliveriesDto
+} from '@/api/interface/delivery.interface';
 import {
   AllDeliveryPaginationDtoZodType,
   CreateDeliveriesDtoZodType,
-  IPaginationReturnData,
-  ModelDeliveries
+  IPaginationReturnData
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
@@ -19,7 +22,7 @@ export const useDeliveriesStore = defineStore('deliveries', {
   actions: {
     async fetchNewDeliveries(
       data: CreateDeliveriesDtoZodType
-    ): Promise<ModelDeliveries | null> {
+    ): Promise<IModelDeliveriesExtended | null> {
       const res = await useDelivery().fetchNewDeliveries(data);
 
       return res;
@@ -27,7 +30,7 @@ export const useDeliveriesStore = defineStore('deliveries', {
 
     async fetchGetDeliveriesPagination(
       data: AllDeliveryPaginationDtoZodType
-    ): Promise<IPaginationReturnData<ModelDeliveries> | null> {
+    ): Promise<IPaginationReturnData<IModelDeliveriesExtended> | null> {
       data.page++;
       const res = await useDelivery().fetchGetDeliveriesPagination(data);
       if (!res) return null;
@@ -36,7 +39,7 @@ export const useDeliveriesStore = defineStore('deliveries', {
       return res;
     },
 
-    async getOneDelivery(id: number): Promise<ModelDeliveries | null> {
+    async getOneDelivery(id: number): Promise<IModelDeliveriesExtended | null> {
       const res = await useDelivery().getOneDelivery(id);
       if (!res) return null;
 
@@ -49,7 +52,9 @@ export const useDeliveriesStore = defineStore('deliveries', {
       return true;
     },
 
-    async fetchGetDeliveriesComing(): Promise<ModelDeliveries[] | null> {
+    async fetchGetDeliveriesComing(): Promise<
+      IModelDeliveriesExtended[] | null
+    > {
       const res = await useDelivery().fetchGetDeliveriesComing();
       if (!res) return null;
 

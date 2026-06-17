@@ -29,7 +29,7 @@ const useDeliverySupplyForm = () => {
     addDeliveryItem,
     deleteDeliveryItem,
     replacementDeliveryItem
-  } = useDeliverChoosedTable();
+  } = useDeliverChoosedTable(date);
 
   const state = reactive<{
     description: string;
@@ -125,6 +125,9 @@ const useDeliverySupplyForm = () => {
         description: item.description,
         entityId: item.entityId,
         ezId,
+        plannedDeliveryDate: item.plannedDeliveryDate
+          ? new Date(getUTCDate(item.plannedDeliveryDate)).toISOString()
+          : undefined,
         quantity: Number(item.quantity),
         sum: item.sum,
         type: item.type,

@@ -271,7 +271,8 @@
 </template>
 
 <script setup lang="ts">
-import useDelivery, { type IDeliveryByCompany } from '@/api/delivery';
+import useDelivery from '@/api/delivery';
+import type { IDeliveryByCompany } from '@/api/interface/delivery.interface';
 import { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
 import ModalAttachmentCompanyEntity from '@/components/Company/ModalAttachmentCompanyEntity.vue';
 import ComingProviderSelectedTable from '@/components/Sclad/ComingToSclad/comingProviderSelectedTable.vue';
