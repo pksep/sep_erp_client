@@ -160,7 +160,7 @@
               </template>
 
               <template #icons>
-                <ParentIcon />
+                <ParentIcon @click.stop />
               </template>
             </TableNameCell>
           </YTableTd>
