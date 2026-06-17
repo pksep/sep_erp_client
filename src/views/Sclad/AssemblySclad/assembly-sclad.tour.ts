@@ -9,6 +9,7 @@ const assemblyScladTourSelectorOrder = [
   '[data-tour-id="Assembly-TypeFilter"]',
   '[data-tour-id="Assembly-ExecutorFilter"]',
   '[data-tour-id="Assembly-DiscontinuedFilter"]',
+  '[data-tour-id="Assembly-Search"]',
   '[data-tour-id="AssemblyTable-HeadRow-TotalCheckbox"]',
   '[data-tour-id="AssemblyTable-HeadRow-Popover"]',
   '[data-tour-id="AssemblyTable-HeadRow-number"]',
