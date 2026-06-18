@@ -435,6 +435,11 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.coming-provider-table {
+  max-height: 532px;
+  overflow-y: auto;
+}
+
 th.coming-provider-table__th {
   line-height: 100%;
   height: 66px;

@@ -7,6 +7,7 @@ import type {
 import {
   AllDeliveryPaginationDtoZodType,
   CreateDeliveriesDtoZodType,
+  EnumStatusOrder,
   IPaginationReturnData
 } from '@pksep/zod-shared';
 
@@ -63,6 +64,41 @@ const useDelivery = () => {
   };
 
   /**
+   * Возвращает список заказов поставщика по компании
+   */
+  const fetchDeliveryOrdersByCompany = async (
+    companyId: number,
+    searchString = '',
+    status: EnumStatusOrder[] = []
+  ): Promise<IModelDeliveriesExtended[]> => {
+    const res = await serverApi.post(
+      `/deliveries/by-company/${companyId}`,
+      {
+        searchString: searchString.trim(),
+        status
+      },
+      {
+        parsed: true
+      }
+    );
+
+    return res || [];
+  };
+
+  /**
+   * Возвращает позиции конкретной поставки
+   */
+  const fetchDeliveryPositionsById = async (
+    id: number
+  ): Promise<IDeliveryByCompany | null> => {
+    const res = await serverApi.get(`/deliveries/${id}/positions`, {
+      parsed: true
+    });
+
+    return res || null;
+  };
+
+  /**
    * Обновляет заказ у поставщика
    */
   const updateDeliveries = async (
@@ -89,26 +125,6 @@ const useDelivery = () => {
   };
 
   /**
-   * Возвращает поставки выбранной компании (поставщика)
-   */
-  const fetchDeliveriesByCompany = async (
-    companyId: number,
-    searchString = ''
-  ): Promise<IDeliveryByCompany[]> => {
-    const res = await serverApi.post(
-      `/deliveries/by-company/${companyId}`,
-      {
-        searchString: searchString.trim()
-      },
-      {
-        parsed: true
-      }
-    );
-
-    return res || [];
-  };
-
-  /**
    * Переносит заказ у поставщика в архив
    */
   const fetchBannedDelivery = async (
@@ -125,9 +141,10 @@ const useDelivery = () => {
     fetchNewDeliveries,
     fetchGetDeliveriesPagination,
     getOneDelivery,
+    fetchDeliveryOrdersByCompany,
+    fetchDeliveryPositionsById,
     updateDeliveries,
     fetchGetDeliveriesComing,
-    fetchDeliveriesByCompany,
     fetchBannedDelivery
   };
 };

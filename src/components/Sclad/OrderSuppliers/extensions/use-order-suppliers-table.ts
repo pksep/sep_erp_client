@@ -13,6 +13,7 @@ import useSwitch from '@/extensions/use-switch';
 import useTransate from '@/extensions/use-translate';
 import { useDeliveriesStore } from '@/stores/deliveries';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { getDeliveryStatusBadge } from '@/utils/deliveries/get-delivery-status-badge.utils';
 import { showMessage } from '@/utils';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
@@ -304,38 +305,9 @@ const useOrderSuppliersTable = (
   const getOneOrderSuppliersItemByDelivery = (
     delivery: IModelDeliveriesExtended
   ): IOrderSuppliersItem => {
-    let badgesStatus: TOrderSuppliersBadges = 'yellow';
-    let status = '';
-
-    switch (delivery.status_computed) {
-      case EnumStatusOrder.archive:
-        badgesStatus = 'pink';
-        status = $tt(
-          `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.archive}`
-        );
-        break;
-
-      case EnumStatusOrder.overdue:
-        badgesStatus = 'red';
-        status = $tt(
-          `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.overdue}`
-        );
-        break;
-
-      case EnumStatusOrder.shipped:
-        badgesStatus = 'green';
-        status = $tt(
-          `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.shipped}`
-        );
-        break;
-
-      case EnumStatusOrder.ordered:
-        badgesStatus = 'yellow';
-        status = $tt(
-          `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.ordered}`
-        );
-        break;
-    }
+    const statusComputed = getDeliveryStatusBadge(delivery.status_computed);
+    const badgesStatus: TOrderSuppliersBadges = statusComputed.badgeType;
+    const status = statusComputed.statusValue;
 
     const name = delivery?.company?.name;
 

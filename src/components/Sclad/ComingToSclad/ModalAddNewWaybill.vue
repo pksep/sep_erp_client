@@ -50,6 +50,20 @@
           @click="state.isShowProvidersModal = true"
         />
 
+        <ContrastBlock
+          v-if="isProvider"
+          class="modal-add-new-waybill__block modal-add-new-waybill__orders-block"
+          :data-testid="`${dataTestid}-Main-ProviderOrders`"
+        >
+          <DeliveriesByCompanyTable
+            :data-testid="`${dataTestid}-Main-ProviderOrders-Table`"
+            :deliveries="state.providerDeliveries"
+            :search-string="state.providerDeliveriesSearchString"
+            @unmount-search="unmountSearchProviderDeliveries"
+            @unmount-select="unmountSelectProviderDelivery"
+          />
+        </ContrastBlock>
+
         <div
           class="modal-add-new-waybill__table-wrapper"
           :data-testid="`${dataTestid}-Main-TableWrapper`"
@@ -272,9 +286,13 @@
 
 <script setup lang="ts">
 import useDelivery from '@/api/delivery';
-import type { IDeliveryByCompany } from '@/api/interface/delivery.interface';
+import type {
+  IDeliveryByCompany,
+  IModelDeliveriesExtended
+} from '@/api/interface/delivery.interface';
 import { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
 import ModalAttachmentCompanyEntity from '@/components/Company/ModalAttachmentCompanyEntity.vue';
+import DeliveriesByCompanyTable from '@/components/Sclad/ComingToSclad/DeliveriesByCompanyTable.vue';
 import ComingProviderSelectedTable from '@/components/Sclad/ComingToSclad/comingProviderSelectedTable.vue';
 import ComingProviderTable from '@/components/Sclad/ComingToSclad/ComingProviderTable.vue';
 import ComingSelectedTable from '@/components/Sclad/ComingToSclad/ComingSelectedTable.vue';
@@ -301,6 +319,7 @@ import { showMessage } from '@/utils';
 import {
   CreateWaybillProductDto,
   EnumCompanyType,
+  EnumStatusOrder,
   ModelCompany,
   ModelDocuments,
   PositionItemType,
@@ -381,14 +400,36 @@ const loadProviderItems = async (): Promise<void> => {
     return;
   }
 
-  const deliveries = await fetchDeliveriesByCompany(
-    stateProvider.selectedProvider.id,
-    stateProvider.searchString
-  );
-  const providerItems = mapDeliveriesToProviderItems(deliveries);
+  // Временно отключили загрузку потенциальных позиций поставщика через deliveries.
+  // const deliveries = await fetchDeliveriesByCompany(
+  //   stateProvider.selectedProvider.id,
+  //   stateProvider.searchString
+  // );
+  // const providerItems = mapDeliveriesToProviderItems(deliveries);
+  const providerItems: IProviderItem[] = [];
 
   state.allProviderItems = providerItems;
   setProviderItems(state.allProviderItems);
+};
+
+const loadProviderDeliveries = async (): Promise<void> => {
+  if (!stateProvider.selectedProvider?.id) {
+    state.providerDeliveries = [];
+    return;
+  }
+
+  state.providerDeliveries = await fetchDeliveryOrdersByCompany(
+    stateProvider.selectedProvider.id,
+    state.providerDeliveriesSearchString,
+    providerDeliveriesDefaultStatuses
+  );
+};
+
+const unmountSearchProviderDeliveries = async (
+  searchString: string
+): Promise<void> => {
+  state.providerDeliveriesSearchString = searchString;
+  await loadProviderDeliveries();
 };
 
 /**
@@ -457,13 +498,22 @@ const {
 });
 
 const authStore = useAuthStore();
-const { fetchDeliveriesByCompany } = useDelivery();
+const {
+  // fetchDeliveriesByCompany,
+  fetchDeliveryOrdersByCompany,
+  fetchDeliveryPositionsById
+} = useDelivery();
 const waybillStore = useWaybillsStore();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   dataTestid: 'ModalAddNewWaybill'
 });
 const emit = defineEmits<IModalAddNewWaybillEmit>();
+
+const providerDeliveriesDefaultStatuses = [
+  EnumStatusOrder.overdue,
+  EnumStatusOrder.ordered
+];
 
 // блокировка кнопки добавления, прие отсутствие выбранных значений
 const isDisabled = computed<boolean>(
@@ -508,6 +558,8 @@ const state = reactive<{
   selectedComing: IComing[];
   choosedComing: IComing[];
   allProviderItems: IProviderItem[];
+  providerDeliveries: IModelDeliveriesExtended[];
+  providerDeliveriesSearchString: string;
   selectedProviderComing: IProviderItem[];
   choosedProviderComing: IProviderItem[];
   isSclad: boolean;
@@ -525,6 +577,8 @@ const state = reactive<{
   allComing: [],
   oldComing: [],
   allProviderItems: [],
+  providerDeliveries: [],
+  providerDeliveriesSearchString: '',
   selectedComing: [],
   choosedComing: [],
   isSclad: false,
@@ -585,7 +639,6 @@ const unmountSearch = async (value: string): Promise<void> => {
     case WaybilTypeComingEnums.provider:
       clearPaginationProvider();
       stateProvider.searchString = value;
-      await loadProviderItems();
       break;
 
     default:
@@ -663,6 +716,8 @@ const unmountSelecteKits = async (assembleId: number): Promise<void> => {
 const clearProviderTableData = (): void => {
   clearPaginationProvider();
   state.allProviderItems = [];
+  state.providerDeliveries = [];
+  state.providerDeliveriesSearchString = '';
   state.selectedProviderComing = [];
   state.choosedProviderComing = [];
   setProviderItems([]);
@@ -676,6 +731,13 @@ const clearProviderTableData = (): void => {
 const resetProviderTableState = (): void => {
   resetProviderTableFilters();
   clearProviderTableData();
+};
+
+const clearProviderItemsData = (): void => {
+  state.allProviderItems = [];
+  state.selectedProviderComing = [];
+  state.choosedProviderComing = [];
+  setProviderItems([]);
 };
 
 /**
@@ -700,7 +762,23 @@ const unmountChangeProvider = async (provider: ModelCompany): Promise<void> => {
   }
 
   stateProvider.selectedProvider = provider;
-  await fetchProviderItemsComing();
+  await loadProviderDeliveries();
+};
+
+const unmountSelectProviderDelivery = async (
+  delivery: IModelDeliveriesExtended | null
+): Promise<void> => {
+  clearProviderItemsData();
+
+  if (!delivery?.id) {
+    return;
+  }
+
+  const deliveryWithPositions = await fetchDeliveryPositionsById(delivery.id);
+  const providerItems = mapDeliveryToProviderItems(deliveryWithPositions);
+
+  state.allProviderItems = providerItems;
+  setProviderItems(state.allProviderItems);
 };
 
 /**
@@ -869,6 +947,14 @@ const mapDeliveriesToProviderItems = (
       };
     })
   );
+};
+
+const mapDeliveryToProviderItems = (
+  delivery: IDeliveryByCompany | null
+): IProviderItem[] => {
+  if (!delivery) return [];
+
+  return mapDeliveriesToProviderItems([delivery]);
 };
 
 /**
@@ -1161,6 +1247,14 @@ watch(
 
 .modal-add-new-waybill__provider-filter {
   height: 44px;
+}
+
+.modal-add-new-waybill__orders-block {
+  gap: 12px;
+}
+
+.modal-add-new-waybill__orders-empty {
+  color: var(--text-secondary-color);
 }
 
 .modal-add-new-waybill__provider-label {

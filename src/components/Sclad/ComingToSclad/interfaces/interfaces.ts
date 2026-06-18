@@ -174,9 +174,7 @@ export interface IComingSelectedTableEmit extends ITableEmit {
   (e: 'unmount-select-kits', assembleId: number): void;
 }
 
-// table provider
 
-// TODO при разработке бэка поменять на extends ModelProvider
 export interface IProviderItem {
   id: number;
   deliveryId?: number;

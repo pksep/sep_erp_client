@@ -196,6 +196,7 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
 
   const filteredItems = computed(() => {
     let items = [...sourceItems.value];
+    const normalizedSearchString = state.searchString.trim().toLowerCase();
 
     if (state.typeEntity) {
       items = items.filter(item => item.type === state.typeEntity);
@@ -215,6 +216,19 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
           item => (item as any).instance_type == targetInstanceType
         );
       }
+    }
+
+    if (normalizedSearchString) {
+      items = items.filter(item => {
+        const isMatchedByName = item.name
+          .toLowerCase()
+          .includes(normalizedSearchString);
+        const isMatchedByAlias = (item.aliases || []).some(alias =>
+          alias.toLowerCase().includes(normalizedSearchString)
+        );
+
+        return isMatchedByName || isMatchedByAlias;
+      });
     }
 
     return items;
