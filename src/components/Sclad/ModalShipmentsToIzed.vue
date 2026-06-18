@@ -992,6 +992,7 @@ const unmountCloseModal = (): void => {
 };
 
 const unmountEditWorkersForIzd = async (): Promise<void> => {
+  reset();
   computedShipments();
 };
 
