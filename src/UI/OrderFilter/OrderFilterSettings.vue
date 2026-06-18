@@ -150,7 +150,7 @@ const items = computed<IOrderFilterTableItem[]>(() => {
       id: order.id,
       name: order.number_order,
       urgentDate: '',
-      planeDate: order.date_order
+      planeDate: order.minWarehouseReadinessDate
     }));
   }
 
@@ -294,7 +294,7 @@ const fetchMissingSelectedItems = async (): Promise<void> => {
           additionalItems.value.push({
             id: order.id,
             name: order.number_order,
-            planeDate: order.date_shipments,
+            planeDate: order.warehouse_readiness_date,
             buyerName: order.company?.name,
             productName: order.product?.name
           });
@@ -306,7 +306,7 @@ const fetchMissingSelectedItems = async (): Promise<void> => {
           additionalItems.value.push({
             id: order.id,
             name: order.number_order,
-            planeDate: order.date_order
+            planeDate: order.minWarehouseReadinessDate
           });
         }
       }
