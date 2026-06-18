@@ -543,4 +543,3 @@ const useOrderSuppliersTable = (
 };
 
 export default useOrderSuppliersTable;
-

@@ -265,8 +265,8 @@
         >
           <CompanyOrders
             :key="`company-orders-${props.id || 0}-${state.ordersRefreshKey}`"
-            :data-testid="`${props.dataTestid}-CompanyOrders`"
             :company-id="props.id || null"
+            :data-testid="`${props.dataTestid}-CompanyOrders`"
             :refresh-key="state.ordersRefreshKey"
             :type="state.entity.type"
             @unmount-select-delivery="unmountSelectDelivery"
@@ -458,10 +458,9 @@ const isDisabledArchiveDelivery = computed<boolean>(
   () =>
     !state.selectedDelivery?.id ||
     Boolean(state.selectedDelivery?.ban) ||
-    ![
-      EnumStatusOrder.overdue,
-      EnumStatusOrder.ordered
-    ].includes(state.selectedDelivery?.status_computed || null)
+    ![EnumStatusOrder.overdue, EnumStatusOrder.ordered].includes(
+      state.selectedDelivery?.status_computed || null
+    )
 );
 
 watch(
