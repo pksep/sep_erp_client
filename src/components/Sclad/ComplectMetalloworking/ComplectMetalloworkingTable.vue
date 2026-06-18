@@ -315,7 +315,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThCount-Element-Modifier`"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
 
         <TableThSort
