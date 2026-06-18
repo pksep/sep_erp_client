@@ -51,9 +51,23 @@
 
         <YTableTh
           class="coming-provider-table__th coming-provider-table__th_count"
-          :data-testid="`${dataTestid}-HeadRow-ThCount`"
+          :data-testid="`${dataTestid}-HeadRow-ThCountOrdered`"
         >
-          Кол-во
+          Кол-во в заказе
+        </YTableTh>
+
+        <YTableTh
+          class="coming-provider-table__th coming-provider-table__th_count"
+          :data-testid="`${dataTestid}-HeadRow-ThCountAvailable`"
+        >
+          <YTooltip
+            class="coming-provider-table__tooltip"
+            hint="Кол-во, доступное на приход"
+            position="top-left"
+            :data-testid="`${dataTestid}-HeadRow-ThCountAvailable-Tooltip`"
+          >
+            Кол-во,<br />доступн...
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -111,7 +125,7 @@
                 class="coming-provider-table__checkbox"
                 size="small"
                 :data-testid="`${dataTestid}-Row${item.id}-TdCheckbox-Wrapper-Checkbox`"
-                :disabled="!isProviderSelected"
+                :disabled="isItemDisabled(item)"
                 @change="isSelected => handleSelectItem(item, isSelected)"
                 @click.stop
               />
@@ -158,7 +172,7 @@
         </YTableTd>
 
         <YTableTd
-          class="coming-provider-table__td coming-provider-table__td_center"
+          class="coming-provider-table__td coming-provider-table__td_center table__td-center"
           :data-testid="`${dataTestid}-Row${item.id}-TdUnit`"
         >
           {{ item.unitType }}
@@ -166,9 +180,16 @@
 
         <YTableTd
           class="coming-provider-table__td coming-provider-table__td_center"
-          :data-testid="`${dataTestid}-Row${item.id}-TdCount`"
+          :data-testid="`${dataTestid}-Row${item.id}-TdCountOrdered`"
         >
-          {{ item.countParish }}
+          {{ item.orderedQuantity ?? item.countParish }}
+        </YTableTd>
+
+        <YTableTd
+          class="coming-provider-table__td coming-provider-table__td_center"
+          :data-testid="`${dataTestid}-Row${item.id}-TdCountAvailable`"
+        >
+          {{ item.availableQuantity ?? item.countParish }}
         </YTableTd>
 
         <YTableTd
@@ -315,13 +336,16 @@ const handleSelectItem = (
   item: IComingProviderItemWithSelect,
   isSelected: boolean
 ): void => {
-  if (!isProviderSelected.value) return;
+  if (isItemDisabled(item)) return;
 
   item.isSelected = isSelected;
 
   setAllSelected();
   emit('unmount-select', selectedItems.value);
 };
+
+const isItemDisabled = (item: IComingProviderItemWithSelect): boolean =>
+  !isProviderSelected.value || Number(item.availableQuantity ?? 0) <= 0;
 
 /**
  * Переключает выделение всех строк таблицы.
@@ -460,6 +484,10 @@ th.coming-provider-table__th {
   justify-content: center;
 }
 
+.table__td-center {
+  justify-items: center;
+}
+
 .coming-provider-table__td_center {
   text-align: center;
 }
@@ -512,7 +540,7 @@ th.coming-provider-table__th {
 .coming-provider-table__th_count,
 .coming-provider-table__th_sum,
 .coming-provider-table__th_unit {
-  width: 100px;
+  width: 66px;
 }
 
 .coming-provider-table__th_note {

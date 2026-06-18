@@ -17,6 +17,8 @@ export interface IDeliveryByCompanyPosition {
   image: string | null;
   unit: string;
   quantity: number;
+  orderedQuantity?: number;
+  availableQuantity?: number;
   sum: number;
   description: string;
   aliases: string[];

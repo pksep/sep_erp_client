@@ -174,7 +174,6 @@ export interface IComingSelectedTableEmit extends ITableEmit {
   (e: 'unmount-select-kits', assembleId: number): void;
 }
 
-
 export interface IProviderItem {
   id: number;
   deliveryId?: number;
@@ -184,6 +183,8 @@ export interface IProviderItem {
   aliases?: string[];
   unitType: UnitsEnum;
   unitTypeId: number;
+  orderedQuantity?: number;
+  availableQuantity?: number;
   countParish: number;
   sum: number;
   note: string;

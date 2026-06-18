@@ -939,7 +939,11 @@ const mapDeliveriesToProviderItems = (
         aliases: position.aliases || [],
         unitType: normalizeProviderUnit(position.unit),
         unitTypeId: getProviderUnitTypeId(position.unit),
-        countParish: Number(position.quantity) || 0,
+        orderedQuantity: Number(position.orderedQuantity) || 0,
+        availableQuantity:
+          Number(position.availableQuantity ?? position.quantity) || 0,
+        countParish:
+          Number(position.availableQuantity ?? position.quantity) || 0,
         sum: Number(position.sum) || 0,
         note: position.description || '',
         type: position.type as RecourcesEntityEnum,
