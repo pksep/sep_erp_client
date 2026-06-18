@@ -141,7 +141,7 @@ const items = computed<IOrderFilterTableItem[]>(() => {
     baseItems = getShipments.value.map<IOrderFilterTableItem>(order => ({
       id: order.id,
       name: order.number_order,
-      planeDate: order.date_shipments,
+      planeDate: order.warehouse_readiness_date,
       buyerName: order.company?.name,
       productName: order.product?.name
     }));
