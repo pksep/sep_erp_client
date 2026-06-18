@@ -14,7 +14,10 @@
       @change="handleChangeStatus"
     />
 
-    <YTable :data-testid="`${props.dataTestid}-Table`">
+    <YTable
+      class="company_orders__table"
+      :data-testid="`${props.dataTestid}-Table`"
+    >
       <template #head>
         <YHeadTableRow class="select-attachment__head-row">
           <YTableTh
@@ -376,6 +379,11 @@ watch(
 
 .company_orders__search {
   max-width: 420px;
+}
+
+.company_orders__table {
+  max-height: 512px;
+  overflow-y: auto;
 }
 
 .company_orders__empty {
