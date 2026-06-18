@@ -165,7 +165,10 @@ const useComplectationTable = () => {
         opeartionCount: cbed.operationsCount,
         deficitByPT: Math.min(cbed.deficitByProductionTask, 0),
         freeCount: cbed.freeQuantity,
-        percent: cbed.percentCompletion
+        percent: cbed.percentCompletion,
+        attention: cbed.attention,
+        discontinued: cbed.discontinued,
+        description: cbed.description
       });
     }
 
@@ -192,7 +195,10 @@ const useComplectationTable = () => {
         opeartionCount: detal.operationsCount,
         deficitByPT: Math.min(detal.deficitByProductionTask, 0),
         freeCount: detal.freeQuantity,
-        percent: detal.percentCompletion
+        percent: detal.percentCompletion,
+        attention: detal.attention,
+        description: detal.description,
+        discontinued: detal.discontinued
       });
     }
 
@@ -213,7 +219,10 @@ const useComplectationTable = () => {
         opeartionCount: material.operationsCount,
         deficitByPT: Math.min(material.deficitByProductionTask, 0),
         freeCount: material.freeQuantity,
-        percent: material.percentCompletion
+        percent: material.percentCompletion,
+        attention: material.attention,
+        description: material.description,
+        discontinued: material.discontinued
       });
     }
 
@@ -234,7 +243,10 @@ const useComplectationTable = () => {
         opeartionCount: pokDet.operationsCount,
         deficitByPT: Math.min(pokDet.deficitByProductionTask, 0),
         freeCount: pokDet.freeQuantity,
-        percent: pokDet.percentCompletion
+        percent: pokDet.percentCompletion,
+        attention: pokDet.attention,
+        description: pokDet.description,
+        discontinued: pokDet.discontinued
       });
     }
   };

@@ -258,7 +258,7 @@
                   getTimeFromMinute(
                     worksHorsHandle(
                       obj.operation,
-                      props.izdeles.kolvo_shipments
+                      props.izdeles.kolvo_shipments - props.izdeles.kolvo_create
                     )
                   )
                 }}
@@ -274,8 +274,7 @@
                   getTimeFromMinute(
                     worksHorsHandle(
                       obj.operation,
-                      props?.izdeles?.kolvo_shipments -
-                        returnKolvoCreateMark(obj.operation, false)
+                      returnLeftToDoByMarks(obj.operation, props.izdeles)
                     )
                   )
                 }}
