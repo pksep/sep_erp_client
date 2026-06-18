@@ -382,7 +382,7 @@ const state = reactive<{
   selectedId: null,
   workersFotIzd: null,
   workersType: null,
-  sortDescWarehouseReadinessDate: true
+  sortDescWarehouseReadinessDate: false
 });
 
 /**
