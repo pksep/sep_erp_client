@@ -40,6 +40,7 @@ export interface ITableStockOrderParentProps extends IDataTestidProp {
 
 export interface ITableStockOrderParentEmit extends IModalStockOrderSubEmit {
   (e: 'load-childrens', item: ITableStockOrderParentItem): void;
+  (e: 'unmount-updated'): void;
 }
 
 export interface ITableShipmentOrderParentItem

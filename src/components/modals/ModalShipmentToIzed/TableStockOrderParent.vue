@@ -312,6 +312,7 @@
           :open="state.isShowWorkersModal"
           :type="state.workersType"
           @unmount-close="unmounCloseModal"
+          @unmount-update="unmountUpdatedOrder"
         />
       </Teleport>
     </template>
@@ -381,7 +382,7 @@ const state = reactive<{
   selectedId: null,
   workersFotIzd: null,
   workersType: null,
-  sortDescWarehouseReadinessDate: undefined
+  sortDescWarehouseReadinessDate: true
 });
 
 /**
@@ -408,9 +409,11 @@ const compareByWarehouseReadinessDate = (
   a: ITableStockOrderParentItem,
   b: ITableStockOrderParentItem
 ): number => {
-  // Используем сортировку по возрастанию, если явное направление не выбрано.
-  const sortDescWarehouseReadinessDate =
-    state.sortDescWarehouseReadinessDate ?? false;
+  // Получаем направление сортировки из состояния таблицы.
+  const { sortDescWarehouseReadinessDate } = state;
+
+  // Сохраняем исходный порядок, если сортировка сброшена.
+  if (sortDescWarehouseReadinessDate === undefined) return 0;
 
   // Получаем timestamp для даты первой строки.
   const aTime = getDateTime(a.warehouseReadinessDate);
@@ -441,6 +444,9 @@ const compareByWarehouseReadinessDate = (
  * Возвращает компаратор для дочерних строк только при активной сортировке.
  */
 const compareItems = computed(() => {
+  // Не передаем компаратор в рекурсивные строки, если сортировка сброшена.
+  if (state.sortDescWarehouseReadinessDate === undefined) return undefined;
+
   // Передаем единый компаратор, чтобы каждый уровень сортировался отдельно.
   return compareByWarehouseReadinessDate;
 });
@@ -449,6 +455,9 @@ const compareItems = computed(() => {
  * Возвращает строки первого уровня с учетом выбранной сортировки.
  */
 const sortedItems = computed((): ITableStockOrderParentItem[] => {
+  // Возвращаем исходный порядок строк, когда сортировка не активна.
+  if (state.sortDescWarehouseReadinessDate === undefined) return props.items;
+
   // Сортируем копию массива, чтобы не мутировать props.items.
   return [...props.items].sort(compareByWarehouseReadinessDate);
 });
@@ -471,6 +480,10 @@ const unmounCloseModal = (): void => {
 
   // Очищаем тип выбранной сущности.
   state.workersType = null;
+};
+
+const unmountUpdatedOrder = (): void => {
+  emit('unmount-updated');
 };
 
 /**

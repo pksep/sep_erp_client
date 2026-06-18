@@ -199,6 +199,7 @@
               @unmount-delete-stock-order-item="
                 unmountDeleteStockOrderItemParent
               "
+              @unmount-updated="unmountEditWorkersForIzd"
             />
 
             <!-- <div
@@ -862,9 +863,7 @@ const state = reactive({
     designation: ''
   },
   deliveriesList: [] as IDeliverieToIzed[],
-  sortDescStock: undefined,
-  sortDescShipment: undefined,
-  sortDescParentStock: undefined
+  sortDescStock: true
 });
 
 const { sortedShipmentsAndWorkings } = useShipmentsForIzd(state);

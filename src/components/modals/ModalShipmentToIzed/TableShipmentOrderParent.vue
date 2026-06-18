@@ -228,7 +228,7 @@
               :data-testid="`${props.dataTestid}-Row${item.id}-WarehouseReadinessDate`"
               @click="handleClickToOpenShipments(item)"
             >
-              {{ getLocalDate(item.warehouseReadinessDate) }}
+              {{ getLocalDateAndTime(item.warehouseReadinessDate, true) }}
             </YTableTd>
 
             <!-- Требуемое время готовности -->
