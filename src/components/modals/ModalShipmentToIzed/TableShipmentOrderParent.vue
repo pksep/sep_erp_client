@@ -130,9 +130,7 @@
           :loading-children-ids="props.loadingChildrenIds"
           :prefix="idx + 1"
         >
-          <template
-            #default="{ handleToggle, item, lvl, idx: childrenIdx, isOpen }"
-          >
+          <template #default="{ handleToggle, item, lvl, prefix, isOpen }">
             <!-- № -->
             <YTableTd
               class="table-shipment-order-parent__td"
@@ -152,7 +150,7 @@
                       !item.neo4jChildrens.length
                   }"
                 />
-                {{ lvl === 1 ? idx + 1 : childrenIdx + 1 }}
+                {{ prefix }}
               </div>
             </YTableTd>
 
