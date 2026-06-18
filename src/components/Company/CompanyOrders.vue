@@ -5,12 +5,11 @@
       :data-testid="`${props.dataTestid}-FilterOrders`"
       :type="props.type"
     />
-    <FilterType
-      is="statusType"
-      label=""
+    <YFilterTag
+      class="company_orders__filter"
       title="Статус:"
       :data-testid="`${props.dataTestid}-FilterType`"
-      :max-show-count="1"
+      :options="deliveryStatusFilterOptions"
       :selected-values="state.statuses"
       @change="handleChangeStatus"
     />
@@ -38,7 +37,7 @@
             width="140"
             :data-testid="`${props.dataTestid}-Thead-DateComing`"
           >
-            План дата прихода
+            Планируемая дата прихода
           </YTableTh>
           <YTableTh
             class="table-yui-kit__th colored"
@@ -52,7 +51,7 @@
             width="140"
             :data-testid="`${props.dataTestid}-Thead-Sum`"
           >
-            Сумма (рубли)
+            Сумма, руб
           </YTableTh>
           <YTableTh
             class="table-yui-kit__th colored"
@@ -133,7 +132,7 @@
             class="table-yui-kit__td"
             :data-testid="`${props.dataTestid}-Tbody-Row-${index}-Sum`"
           >
-            {{ delivery.count }}
+            {{ delivery.count ?? '-' }}
           </YTableTd>
           <YTableTd
             class="table-yui-kit__td"
@@ -154,7 +153,7 @@
             {{ delivery.description || '-' }}
           </YTableTd>
           <YTableTd
-            class="table-yui-kit__td"
+            class="table-yui-kit__td table__td-center"
             :data-testid="`${props.dataTestid}-Tbody-Row-${index}-Status`"
           >
             <YBadges
@@ -175,82 +174,71 @@
 
 <script setup lang="ts">
 import FilterOrders from '@/components/Company/FilterOrders.vue';
-import FilterType from '@/UI/FilterType.vue';
 import { computed, reactive, watch } from 'vue';
 import type { ICompanyOrdersProps } from '@/components/Company/interfaces/interface';
-import { EnumCompanyType, type ModelDeliveries } from '@pksep/zod-shared';
-import { EnumOrderSuppliersItemStatus } from '@/components/Sclad/OrderSuppliers/enum';
+import type { IModelDeliveriesExtended } from '@/api/interface/delivery.interface';
+import { EnumCompanyType, EnumStatusOrder } from '@pksep/zod-shared';
+import { getDeliveryStatusBadge } from '@/utils/deliveries/get-delivery-status-badge.utils';
+import { deliveryStatusFilterOptions } from '@/utils/deliveries/delivery-status-filter-options.utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { $tt } from '@/utils/translate';
+import useDelivery from '@/api/delivery';
 
 const props = withDefaults(defineProps<ICompanyOrdersProps>(), {
   type: () => [EnumCompanyType.provider, EnumCompanyType.buyer],
-  deliveries: () => [],
+  companyId: null,
+  refreshKey: 0,
   dataTestid: 'CompanyOrders'
 });
+
 const emit = defineEmits<{
-  (e: 'unmount-select-delivery', delivery: ModelDeliveries | null): void;
+  (
+    e: 'unmount-select-delivery',
+    delivery: IModelDeliveriesExtended | null
+  ): void;
 }>();
+
+const { fetchDeliveryOrdersByCompany } = useDelivery();
 
 const state = reactive({
   searchString: '',
-  statuses: [] as string[],
+  statuses: [] as EnumStatusOrder[],
+  deliveries: [] as IModelDeliveriesExtended[],
   selectedDeliveryId: null as number | null
 });
 
 /**
  * Возвращает количество позиций внутри поставки.
  */
-const getDeliveryPositionsCount = (delivery: ModelDeliveries): number => {
-  return delivery.delivery_position_list?.length || 0;
-};
-
-/**
- * Возвращает отображаемый статус поставки с учетом просрочки.
- */
-const getDeliveryStatus = (delivery: ModelDeliveries): string => {
-  // Архивная поставка должна всегда отображаться как удаленная, даже если плановая дата прихода уже прошла.
-  if (delivery.ban || delivery.status === 'Удалено') {
-    return 'Удалено';
+const getDeliveryPositionsCount = (
+  delivery: IModelDeliveriesExtended
+): number | string => {
+  if (
+    delivery.positions_count !== undefined &&
+    delivery.positions_count !== null
+  ) {
+    return delivery.positions_count;
   }
 
-  // Используем ту же проверку просрочки, что и на странице заказов у поставщиков.
-  const isOverdue = new Date() > new Date(delivery.date_shipments);
-
-  // Просрочка имеет приоритет над остальными активными статусами поставки.
-  if (isOverdue) {
-    return $tt(
-      `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.overdue}`
-    );
+  if (!Array.isArray(delivery.delivery_position_list)) {
+    return '-';
   }
 
-  return delivery.status || '-';
+  return delivery.delivery_position_list.length;
 };
 
-const DELIVERY_STATUS_BADGE_TYPES = {
-  Удалено: 'pink',
-  Отгружено: 'green',
-  Заказано: 'orange',
-  Просрочено: 'red'
-} as const;
+const getStatusBadge = (delivery: IModelDeliveriesExtended) =>
+  getDeliveryStatusBadge(delivery.status_computed);
 
-/**
- * Возвращает цвет бейджа для статуса поставки.
- */
-const getDeliveryStatusBadgeType = (
-  delivery: ModelDeliveries
-): 'pink' | 'green' | 'orange' | 'red' | undefined => {
-  const status = getDeliveryStatus(delivery);
+const getDeliveryStatus = (delivery: IModelDeliveriesExtended): string =>
+  getStatusBadge(delivery).statusValue || '-';
 
-  return DELIVERY_STATUS_BADGE_TYPES[
-    status as keyof typeof DELIVERY_STATUS_BADGE_TYPES
-  ];
-};
+const getDeliveryStatusBadgeType = (delivery: IModelDeliveriesExtended) =>
+  getStatusBadge(delivery).badgeType;
 
 /**
  * Обновляет выбранные значения фильтра статусов.
  */
-const handleChangeStatus = (values: string[]): void => {
+const handleChangeStatus = (values: EnumStatusOrder[]): void => {
   state.statuses = values;
 };
 
@@ -258,27 +246,28 @@ const handleChangeStatus = (values: string[]): void => {
  * Обрабатывает выбор строки поставки.
  * @param delivery
  */
-const handleClickRow = (delivery: ModelDeliveries): void => {
-  // Снимаем выбор, если пользователь повторно нажал на активную строку.
+const handleClickRow = (delivery: IModelDeliveriesExtended): void => {
   if (state.selectedDeliveryId === delivery.id) {
     state.selectedDeliveryId = null;
     return;
   }
 
-  // Запоминаем идентификатор выбранной поставки.
   state.selectedDeliveryId = delivery.id;
 };
 
 /**
  * Проверяет, проходит ли поставка фильтр по статусам.
  */
-const isMatchedDeliveryStatus = (delivery: ModelDeliveries): boolean => {
-  // Если статусы не выбраны, не ограничиваем таблицу по этому фильтру.
+const isMatchedDeliveryStatus = (
+  delivery: IModelDeliveriesExtended
+): boolean => {
   if (!state.statuses.length) {
     return true;
   }
 
-  return state.statuses.includes(getDeliveryStatus(delivery));
+  return delivery.status_computed
+    ? state.statuses.includes(delivery.status_computed)
+    : false;
 };
 
 /**
@@ -286,7 +275,7 @@ const isMatchedDeliveryStatus = (delivery: ModelDeliveries): boolean => {
  * по частичному номеру счета и номеру заказа.
  */
 const isMatchedDelivery = (
-  delivery: ModelDeliveries,
+  delivery: IModelDeliveriesExtended,
   searchString: string
 ): boolean => {
   if (!searchString.trim()) {
@@ -303,17 +292,39 @@ const isMatchedDelivery = (
 };
 
 const filteredDeliveries = computed(() => {
-  const deliveries = [...props.deliveries];
+  const deliveries = [...state.deliveries];
 
   return deliveries
     .filter(delivery => isMatchedDeliveryStatus(delivery))
     .filter(delivery => isMatchedDelivery(delivery, state.searchString));
 });
 
+const fetchDeliveries = async (): Promise<void> => {
+  if (!props.companyId) {
+    state.deliveries = [];
+    state.selectedDeliveryId = null;
+    return;
+  }
+
+  state.deliveries = await fetchDeliveryOrdersByCompany(
+    props.companyId,
+    state.searchString,
+    state.statuses
+  );
+
+  if (state.selectedDeliveryId) {
+    emit(
+      'unmount-select-delivery',
+      state.deliveries.find(
+        delivery => delivery.id === state.selectedDeliveryId
+      ) || null
+    );
+  }
+};
+
 watch(
   () => state.selectedDeliveryId,
   () => {
-    // Передаем выбранную поставку родителю для управления кнопкой Архив.
     emit(
       'unmount-select-delivery',
       filteredDeliveries.value.find(
@@ -326,7 +337,6 @@ watch(
 watch(
   filteredDeliveries,
   deliveries => {
-    // Сбрасываем выбор, если текущая поставка пропала из отфильтрованного списка.
     if (
       state.selectedDeliveryId &&
       !deliveries.some(delivery => delivery.id === state.selectedDeliveryId)
@@ -336,6 +346,22 @@ watch(
   },
   {
     deep: true
+  }
+);
+
+watch(
+  [
+    () => props.companyId,
+    () => props.refreshKey,
+    () => state.searchString,
+    () => state.statuses
+  ],
+  async () => {
+    await fetchDeliveries();
+  },
+  {
+    deep: true,
+    immediate: true
   }
 );
 </script>
@@ -390,5 +416,9 @@ table.table-yui-kit {
 
 :deep(tr.company_orders__row_selected td.table-yui-kit__td) {
   background: var(--button-neutral-color);
+}
+
+.table__td-center {
+  justify-items: center;
 }
 </style>

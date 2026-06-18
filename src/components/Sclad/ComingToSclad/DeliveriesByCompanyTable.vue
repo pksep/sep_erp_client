@@ -80,7 +80,7 @@
         <YTableTd class="table-yui-kit__td center">
           {{ getLocalDate(delivery.date_shipments, '-') }}
         </YTableTd>
-        <YTableTd class="table-yui-kit__td center">
+        <YTableTd class="table-yui-kit__td center table__td-center">
           <YBadges
             v-if="getStatusLabel(delivery)"
             disabled
@@ -204,5 +204,9 @@ th.deliveries-by-company-table__th {
 .deliveries-by-company-table__checkbox-wrapper {
   display: flex;
   justify-content: center;
+}
+
+.table__td-center {
+  justify-items: center;
 }
 </style>

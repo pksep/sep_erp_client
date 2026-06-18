@@ -161,7 +161,7 @@
 
               <!-- Статус -->
               <YTableTd
-                class="order-suppliers-table__td"
+                class="order-suppliers-table__td table__td-center"
                 :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdStatus`"
               >
                 <YBadges
@@ -356,5 +356,9 @@ th.order-suppliers-table__th {
 
 .order-suppliers-table__skeleton {
   min-height: 1lh;
+}
+
+.table__td-center {
+  justify-items: center;
 }
 </style>

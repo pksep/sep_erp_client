@@ -14,6 +14,10 @@ import useTransate from '@/extensions/use-translate';
 import { useDeliveriesStore } from '@/stores/deliveries';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { getDeliveryStatusBadge } from '@/utils/deliveries/get-delivery-status-badge.utils';
+import {
+  deliveryStatusFilterOptionsBase,
+  overdueDeliveryStatusFilterOption
+} from '@/utils/deliveries/delivery-status-filter-options.utils';
 import { showMessage } from '@/utils';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
@@ -91,11 +95,7 @@ const useOrderSuppliersTable = (
   const { getAllDeliveries, getAllDeliveriesCount } =
     storeToRefs(deliveriesStore);
 
-  const overdueOptionStatus = {
-    label: 'Просрочено',
-    type: 'red',
-    value: EnumStatusOrder.overdue
-  };
+  const overdueOptionStatus = overdueDeliveryStatusFilterOption;
 
   const state = reactive<{
     isScrolling: boolean;
@@ -116,27 +116,8 @@ const useOrderSuppliersTable = (
     type: options?.filters?.type || 3,
     items: [],
     status: options?.filters?.status || [],
-    optionStatus: [
-      {
-        label: 'В пути',
-        value: EnumStatusOrder.ordered,
-        type: 'yellow'
-      },
-
-      {
-        label: 'Отгружено',
-        type: 'green',
-        value: EnumStatusOrder.shipped
-      },
-
-      {
-        label: 'В архиве',
-        type: 'pink',
-        value: EnumStatusOrder.archive
-      }
-    ]
+    optionStatus: [...deliveryStatusFilterOptionsBase]
   });
-
   const selecteSwitchLabel = computed(() => getLabelByValue(state.type));
 
   watch(
@@ -562,3 +543,4 @@ const useOrderSuppliersTable = (
 };
 
 export default useOrderSuppliersTable;
+

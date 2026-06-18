@@ -6,6 +6,7 @@ import {
 
 export interface IModelDeliveriesExtended extends ModelDeliveries {
   status_computed?: EnumStatusOrder | null;
+  positions_count?: number | null;
 }
 
 export interface IDeliveryByCompanyPosition {
