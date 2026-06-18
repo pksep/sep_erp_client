@@ -16,4 +16,6 @@ export interface ITableParentRowProps<T> {
   childrenRowClass?: string;
   compareItems?: TTableParentRowCompareItems<T>;
   loadingChildrenIds?: number[];
+  // Атрибут по которому выполняется проверка лоайдера
+  loaderAttribureId?: string;
 }

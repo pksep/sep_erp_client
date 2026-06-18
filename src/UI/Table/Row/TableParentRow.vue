@@ -3,7 +3,7 @@
     <slot
       :handle-toggle
       :has-children
-      :idx
+      :idx="props.idx"
       :is-open
       :item="props.item"
       :lvl="props.lvl"
@@ -33,6 +33,7 @@
       :compare-items="props.compareItems"
       :idx="idx"
       :item="childrenItem"
+      :loader-attribure-id="props.loaderAttribureId"
       :loading-children-ids="props.loadingChildrenIds"
       :lvl="props.lvl + 1"
       :prefix="getChildPrefix(idx)"
@@ -65,7 +66,8 @@ const props = withDefaults(defineProps<ITableParentRowProps<T>>(), {
   lvl: 1,
   childrenAttribute: 'childrens',
   childrenRowClass: 'table-parent-row__chilren-row',
-  loadingChildrenIds: () => []
+  loadingChildrenIds: () => [],
+  loaderAttribureId: 'id'
 });
 
 const isOpen = ref(false);
@@ -117,7 +119,7 @@ const hasChildren = computed((): boolean => {
  */
 const isChildrenLoading = computed((): boolean => {
   // Ищем идентификатор текущей строки в списке загружаемых дочерних элементов.
-  return props.loadingChildrenIds.includes(props.item.id);
+  return props.loadingChildrenIds.includes(props.item[props.loaderAttribureId]);
 });
 
 /**

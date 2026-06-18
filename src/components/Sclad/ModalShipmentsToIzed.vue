@@ -1340,7 +1340,7 @@ const handleLoadShipmentsChildren = async (
   item: ITableShipmentOrderParentItem
 ): Promise<void> => {
   // Показываем skeleton дочерних строк для раскрытого элемента.
-  addLoadingShipmentChildrenId(item.id);
+  addLoadingShipmentChildrenId(item.entityId);
 
   try {
     // Ограничиваем количество параллельных запросов дочерних заказов.
@@ -1379,7 +1379,7 @@ const handleLoadShipmentsChildren = async (
     await pool.runTasks(promises);
   } finally {
     // Скрываем skeleton дочерних строк после завершения загрузки.
-    removeLoadingShipmentChildrenId(item.id);
+    removeLoadingShipmentChildrenId(item.entityId);
   }
 };
 
@@ -1390,7 +1390,7 @@ const handleLoadStockOrderChildren = async (
   item: ITableStockOrderParentItem
 ): Promise<void> => {
   // Показываем skeleton дочерних строк склада для раскрытого элемента.
-  addLoadingStockOrderChildrenId(item.id);
+  addLoadingStockOrderChildrenId(item.entityId);
 
   try {
     // Ограничиваем количество параллельных запросов дочерних заказов склада.
@@ -1429,7 +1429,7 @@ const handleLoadStockOrderChildren = async (
     await pool.runTasks(promises);
   } finally {
     // Скрываем skeleton дочерних складских строк после завершения загрузки.
-    removeLoadingStockOrderChildrenId(item.id);
+    removeLoadingStockOrderChildrenId(item.entityId);
   }
 };
 

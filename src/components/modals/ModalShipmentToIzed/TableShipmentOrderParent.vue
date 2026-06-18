@@ -124,12 +124,15 @@
           v-for="(item, idx) in sortedItems"
           :key="item.id"
           class="table-shipment-order-parent__row"
+          loader-attribure-id="entityId"
           :compare-items="compareItems"
           :item="item"
           :loading-children-ids="props.loadingChildrenIds"
           :prefix="idx + 1"
         >
-          <template #default="{ handleToggle, item, lvl, prefix, isOpen }">
+          <template
+            #default="{ handleToggle, item, lvl, idx: childrenIdx, isOpen }"
+          >
             <!-- № -->
             <YTableTd
               class="table-shipment-order-parent__td"
@@ -141,14 +144,15 @@
                 :style="`padding-left:${(lvl - 1) * 8}px`"
               >
                 <YIcon
-                  v-if="item.neo4jChildrens.length"
                   class="table-shipment-order-parent__icon"
                   name="chevron-down"
                   :class="{
-                    'table-shipment-order-parent__icon_active': isOpen
+                    'table-shipment-order-parent__icon_active': isOpen,
+                    'table-shipment-order-parent__icon_hidden':
+                      !item.neo4jChildrens.length
                   }"
                 />
-                {{ prefix }}
+                {{ lvl === 1 ? idx + 1 : childrenIdx + 1 }}
               </div>
             </YTableTd>
 
@@ -445,12 +449,12 @@ const handleClickOpen = (
   callback();
 
   // Загружаем дочерние строки только один раз для каждой раскрываемой строки.
-  if (item.neo4jChildrens.length && !state.loadedItem.includes(item.id)) {
+  if (item.neo4jChildrens.length && !state.loadedItem.includes(item.entityId)) {
     // Сообщаем родителю, что нужно загрузить дочерние строки.
     emit('load-childrens', item);
 
     // Запоминаем, что дочерние строки для текущего элемента уже запрошены.
-    state.loadedItem.push(item.id);
+    state.loadedItem.push(item.entityId);
   }
 };
 
@@ -510,6 +514,10 @@ th.table-shipment-order-parent__th {
 
 .table-shipment-order-parent__icon_active {
   transform: rotate(0deg);
+}
+
+.table-shipment-order-parent__icon_hidden {
+  opacity: 0;
 }
 
 .table-shipment-order-parent__skeleton {

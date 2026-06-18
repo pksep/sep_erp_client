@@ -123,13 +123,16 @@
         <TableParentRow
           v-for="(item, idx) in sortedItems"
           :key="item.id"
+          loader-attribure-id="entityId"
           :compare-items="compareItems"
           :item="item"
           :loading-children-ids="props.loadingChildrenIds"
           :prefix="idx + 1"
         >
-          <template #default="{ item, handleToggle, lvl, prefix, isOpen }">
-            <!-- №  -->
+          <template
+            #default="{ item, handleToggle, lvl, idx: childrenIdx, isOpen }"
+          >
+            <!-- № -->
             <YTableTd
               class="table-stock-order-parent__td"
               :data-testid="`${props.dataTestid}-Row${item.id}-Number`"
@@ -140,14 +143,15 @@
                 :style="`padding-left:${(lvl - 1) * 8}px`"
               >
                 <YIcon
-                  v-if="item.neo4jChildrens.length"
                   class="table-stock-order-parent__icon"
                   name="chevron-down"
                   :class="{
-                    'table-stock-order-parent__icon_active': isOpen
+                    'table-stock-order-parent__icon_active': isOpen,
+                    'table-stock-order-parent__icon_hidden':
+                      !item.neo4jChildrens.length
                   }"
                 />
-                {{ prefix }}
+                {{ lvl === 1 ? idx + 1 : childrenIdx + 1 }}
               </div>
             </YTableTd>
 
@@ -601,6 +605,10 @@ th.table-stock-order-parent__th {
 
 .table-stock-order-parent__icon_active {
   transform: rotate(0deg);
+}
+
+.table-stock-order-parent__icon_hidden {
+  opacity: 0;
 }
 
 .table-stock-order-parent__skeleton {
