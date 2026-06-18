@@ -7,7 +7,7 @@
       :is-open
       :item="props.item"
       :lvl="props.lvl"
-      :prefix="props.prefix"
+      :prefix="rowPrefix"
     />
   </TableRow>
 
@@ -17,7 +17,7 @@
       :idx="props.idx"
       :item="props.item"
       :lvl="props.lvl"
-      :prefix="props.prefix"
+      :prefix="rowPrefix"
     />
   </template>
 
@@ -35,7 +35,7 @@
       :item="childrenItem"
       :loading-children-ids="props.loadingChildrenIds"
       :lvl="props.lvl + 1"
-      :prefix="props.prefix"
+      :prefix="getChildPrefix(idx)"
     >
       <template #default="slotProps">
         <slot v-bind="slotProps" />
@@ -69,6 +69,20 @@ const props = withDefaults(defineProps<ITableParentRowProps<T>>(), {
 });
 
 const isOpen = ref(false);
+
+/**
+ * Возвращает полный порядковый номер текущей строки таблицы.
+ */
+const rowPrefix = computed((): string => {
+  // Используем переданный префикс, если родительская строка уже сформировала путь.
+  if (props.prefix !== undefined && props.prefix !== null) {
+    // Приводим префикс к строке для единообразной склейки уровней.
+    return String(props.prefix);
+  }
+
+  // Формируем номер строки по индексу, если внешний префикс не передан.
+  return String((props.idx ?? 0) + 1);
+});
 
 /**
  * Возвращает дочерние строки текущего элемента с учетом переданного компаратора.
@@ -112,6 +126,14 @@ const isChildrenLoading = computed((): boolean => {
 const handleToggle = (): void => {
   // Меняем состояние раскрытия текущего уровня.
   isOpen.value = !isOpen.value;
+};
+
+/**
+ * Формирует полный порядковый номер дочерней строки.
+ */
+const getChildPrefix = (childrenIdx: number): string => {
+  // Добавляем к текущему номеру индекс дочерней строки.
+  return `${rowPrefix.value}.${childrenIdx + 1}`;
 };
 
 defineExpose({ isOpen, handleToggle });

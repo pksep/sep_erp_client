@@ -128,16 +128,7 @@
           :loading-children-ids="props.loadingChildrenIds"
           :prefix="idx + 1"
         >
-          <template
-            #default="{
-              item,
-              handleToggle,
-              idx: childrenIdx,
-              lvl,
-              prefix,
-              isOpen
-            }"
-          >
+          <template #default="{ item, handleToggle, lvl, prefix, isOpen }">
             <!-- №  -->
             <YTableTd
               class="table-stock-order-parent__td"
@@ -156,7 +147,7 @@
                     'table-stock-order-parent__icon_active': isOpen
                   }"
                 />
-                {{ lvl > 1 ? `${prefix}.${childrenIdx + 1}` : prefix }}
+                {{ prefix }}
               </div>
             </YTableTd>
 
@@ -605,10 +596,11 @@ th.table-stock-order-parent__th {
 
 .table-stock-order-parent__icon {
   transition: transform 0.3s ease;
+  transform: rotate(-90deg);
 }
 
 .table-stock-order-parent__icon_active {
-  transform: rotate(-90deg);
+  transform: rotate(0deg);
 }
 
 .table-stock-order-parent__skeleton {
