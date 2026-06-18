@@ -118,8 +118,16 @@ const hasChildren = computed((): boolean => {
  * Проверяет, что для текущей строки загружаются дочерние элементы.
  */
 const isChildrenLoading = computed((): boolean => {
+  // Получаем значение поля, по которому текущая строка связывается с loader.
+  const loadingId = props.item[props.loaderAttribureId];
+
+  // Не отображаем loader, если выбранное поле не является допустимым идентификатором.
+  if (typeof loadingId !== 'number' && typeof loadingId !== 'string') {
+    return false;
+  }
+
   // Ищем идентификатор текущей строки в списке загружаемых дочерних элементов.
-  return props.loadingChildrenIds.includes(props.item[props.loaderAttribureId]);
+  return props.loadingChildrenIds.includes(loadingId);
 });
 
 /**

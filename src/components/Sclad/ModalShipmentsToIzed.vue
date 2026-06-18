@@ -847,9 +847,9 @@ const state = reactive({
   isShowWorkersForIzd: false,
   loader: true,
   isShipmentItemsLoading: false,
-  loadingShipmentChildrenIds: [] as number[],
+  loadingShipmentChildrenIds: [] as Array<string | number>,
   isStockOrderParentItemsLoading: false,
-  loadingStockOrderChildrenIds: [] as number[],
+  loadingStockOrderChildrenIds: [] as Array<string | number>,
 
   izdels: null,
   isShowBelongin: false,
@@ -1072,10 +1072,12 @@ const startTour = () => {
 const getShipmentParentItem = (
   item: any,
   isRelative: boolean,
-  neo4jChildrens?: Neo4jRelativesStairs[]
+  neo4jChildrens?: Neo4jRelativesStairs[],
+  parentLoadedId?: string | number
 ): ITableShipmentOrderParentItem => {
   return {
     id: item.id,
+    loadedId: `${parentLoadedId ? `${parentLoadedId}-` : ''}${item.id}-${item.entityId}`,
     calculatedCreateTime: item.calculatedCreateTime,
     countOnOrder: item.countPerShipment,
     dateOrderd: item.shipmentOrderDate,
@@ -1100,10 +1102,12 @@ const getShipmentParentItem = (
 const getStockOrderParentItem = (
   item: any,
   isRelative: boolean,
-  neo4jChildrens?: Neo4jRelativesStairs[]
+  neo4jChildrens?: Neo4jRelativesStairs[],
+  parentLoadedId?: string | number
 ): ITableStockOrderParentItem => {
   return {
     id: item.id,
+    loadedId: `${parentLoadedId ? `${parentLoadedId}-` : ''}${item.id}-${item.entityId}-${item.stock_order_id}`,
     calculatedCreateTime: item.calculatedCreateTime,
     comingOrder: item.count_create,
     countOnOrder: item.countForOrder,
@@ -1130,7 +1134,7 @@ const getStockOrderParentItem = (
 /**
  * Добавляет идентификатор строки в список загружаемых дочерних заказов покупателя.
  */
-const addLoadingShipmentChildrenId = (id: number): void => {
+const addLoadingShipmentChildrenId = (id: string | number): void => {
   // Не добавляем один и тот же идентификатор повторно.
   if (state.loadingShipmentChildrenIds.includes(id)) return;
 
@@ -1141,7 +1145,7 @@ const addLoadingShipmentChildrenId = (id: number): void => {
 /**
  * Удаляет идентификатор строки из списка загружаемых дочерних заказов покупателя.
  */
-const removeLoadingShipmentChildrenId = (id: number): void => {
+const removeLoadingShipmentChildrenId = (id: string | number): void => {
   // Оставляем в списке только идентификаторы других загружаемых строк.
   state.loadingShipmentChildrenIds = state.loadingShipmentChildrenIds.filter(
     loadingId => loadingId !== id
@@ -1151,7 +1155,7 @@ const removeLoadingShipmentChildrenId = (id: number): void => {
 /**
  * Добавляет идентификатор строки в список загружаемых дочерних заказов склада.
  */
-const addLoadingStockOrderChildrenId = (id: number): void => {
+const addLoadingStockOrderChildrenId = (id: number | string): void => {
   // Не добавляем один и тот же идентификатор повторно.
   if (state.loadingStockOrderChildrenIds.includes(id)) return;
 
@@ -1162,7 +1166,7 @@ const addLoadingStockOrderChildrenId = (id: number): void => {
 /**
  * Удаляет идентификатор строки из списка загружаемых дочерних заказов склада.
  */
-const removeLoadingStockOrderChildrenId = (id: number): void => {
+const removeLoadingStockOrderChildrenId = (id: number | string): void => {
   // Оставляем в списке только идентификаторы других загружаемых складских строк.
   state.loadingStockOrderChildrenIds =
     state.loadingStockOrderChildrenIds.filter(loadingId => loadingId !== id);
@@ -1340,7 +1344,7 @@ const handleLoadShipmentsChildren = async (
   item: ITableShipmentOrderParentItem
 ): Promise<void> => {
   // Показываем skeleton дочерних строк для раскрытого элемента.
-  addLoadingShipmentChildrenId(item.entityId);
+  addLoadingShipmentChildrenId(item.loadedId);
 
   try {
     // Ограничиваем количество параллельных запросов дочерних заказов.
@@ -1351,7 +1355,7 @@ const handleLoadShipmentsChildren = async (
 
     // Формируем задачу загрузки для каждого дочернего neo4j-элемента.
     for (const element of item.neo4jChildrens) {
-      const storageFunc = async () => {
+      const shipmentFunc = async () => {
         // Загружаем дочерние заказы покупателя для текущего элемента.
         const result = await fetchGetShipmentItemsByEntity(
           asignType[element.itemType],
@@ -1363,7 +1367,8 @@ const handleLoadShipmentsChildren = async (
           const transformOrder = getShipmentParentItem(
             order,
             element.isRelative,
-            element.childrens
+            element.childrens,
+            item.loadedId
           );
 
           // Добавляем дочернюю строку в раскрытый элемент.
@@ -1372,14 +1377,14 @@ const handleLoadShipmentsChildren = async (
       };
 
       // Добавляем задачу загрузки дочерних строк.
-      promises.push(storageFunc);
+      promises.push(shipmentFunc);
     }
 
     // Запускаем загрузку дочерних строк с ограничением параллельности.
     await pool.runTasks(promises);
   } finally {
     // Скрываем skeleton дочерних строк после завершения загрузки.
-    removeLoadingShipmentChildrenId(item.entityId);
+    removeLoadingShipmentChildrenId(item.loadedId);
   }
 };
 
@@ -1390,7 +1395,7 @@ const handleLoadStockOrderChildren = async (
   item: ITableStockOrderParentItem
 ): Promise<void> => {
   // Показываем skeleton дочерних строк склада для раскрытого элемента.
-  addLoadingStockOrderChildrenId(item.entityId);
+  addLoadingStockOrderChildrenId(item.loadedId);
 
   try {
     // Ограничиваем количество параллельных запросов дочерних заказов склада.
@@ -1413,7 +1418,8 @@ const handleLoadStockOrderChildren = async (
           const transformOrder = getStockOrderParentItem(
             order,
             element.isRelative,
-            element.childrens
+            element.childrens,
+            item.loadedId
           );
 
           // Добавляем дочернюю строку в раскрытый элемент.
@@ -1429,7 +1435,7 @@ const handleLoadStockOrderChildren = async (
     await pool.runTasks(promises);
   } finally {
     // Скрываем skeleton дочерних складских строк после завершения загрузки.
-    removeLoadingStockOrderChildrenId(item.entityId);
+    removeLoadingStockOrderChildrenId(item.loadedId);
   }
 };
 

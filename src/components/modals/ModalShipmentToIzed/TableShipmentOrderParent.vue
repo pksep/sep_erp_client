@@ -124,7 +124,7 @@
           v-for="(item, idx) in sortedItems"
           :key="item.id"
           class="table-shipment-order-parent__row"
-          loader-attribure-id="entityId"
+          loader-attribure-id="loadedId"
           :compare-items="compareItems"
           :item="item"
           :loading-children-ids="props.loadingChildrenIds"
@@ -339,7 +339,7 @@ const SKELETON_COLUMNS_COUNT = 12;
 const IMAGE_SKELETON_COLUMN_INDEX = 4;
 
 const state = reactive<{
-  loadedItem: number[];
+  loadedItem: Array<string | number>;
   selectedId: number | null;
   isShowShipmentModal: boolean;
   sortDescWarehouseReadinessDate: boolean | undefined;
@@ -449,12 +449,12 @@ const handleClickOpen = (
   callback();
 
   // Загружаем дочерние строки только один раз для каждой раскрываемой строки.
-  if (item.neo4jChildrens.length && !state.loadedItem.includes(item.entityId)) {
+  if (item.neo4jChildrens.length && !state.loadedItem.includes(item.loadedId)) {
     // Сообщаем родителю, что нужно загрузить дочерние строки.
     emit('load-childrens', item);
 
     // Запоминаем, что дочерние строки для текущего элемента уже запрошены.
-    state.loadedItem.push(item.entityId);
+    state.loadedItem.push(item.loadedId);
   }
 };
 

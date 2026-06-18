@@ -123,7 +123,7 @@
         <TableParentRow
           v-for="(item, idx) in sortedItems"
           :key="item.id"
-          loader-attribure-id="entityId"
+          loader-attribure-id="loadedId"
           :compare-items="compareItems"
           :item="item"
           :loading-children-ids="props.loadingChildrenIds"
@@ -365,7 +365,7 @@ const SKELETON_COLUMNS_COUNT = 12;
 const IMAGE_SKELETON_COLUMN_INDEX = 4;
 
 const state = reactive<{
-  loadedItem: number[];
+  loadedItem: Array<string | number>;
   isShowWorkerModal: boolean;
   isShowWorkersModal: boolean;
   selectedId: number | null;
@@ -410,11 +410,9 @@ const compareByWarehouseReadinessDate = (
   a: ITableStockOrderParentItem,
   b: ITableStockOrderParentItem
 ): number => {
-  // Получаем направление сортировки из состояния таблицы.
-  const { sortDescWarehouseReadinessDate } = state;
-
-  // Сохраняем исходный порядок, если сортировка сброшена.
-  if (sortDescWarehouseReadinessDate === undefined) return 0;
+  // Используем сортировку по возрастанию, если явное направление не выбрано.
+  const sortDescWarehouseReadinessDate =
+    state.sortDescWarehouseReadinessDate ?? false;
 
   // Получаем timestamp для даты первой строки.
   const aTime = getDateTime(a.warehouseReadinessDate);
@@ -445,9 +443,6 @@ const compareByWarehouseReadinessDate = (
  * Возвращает компаратор для дочерних строк только при активной сортировке.
  */
 const compareItems = computed(() => {
-  // Не передаем компаратор в рекурсивные строки, если сортировка сброшена.
-  if (state.sortDescWarehouseReadinessDate === undefined) return undefined;
-
   // Передаем единый компаратор, чтобы каждый уровень сортировался отдельно.
   return compareByWarehouseReadinessDate;
 });
@@ -456,9 +451,6 @@ const compareItems = computed(() => {
  * Возвращает строки первого уровня с учетом выбранной сортировки.
  */
 const sortedItems = computed((): ITableStockOrderParentItem[] => {
-  // Возвращаем исходный порядок строк, когда сортировка не активна.
-  if (state.sortDescWarehouseReadinessDate === undefined) return props.items;
-
   // Сортируем копию массива, чтобы не мутировать props.items.
   return [...props.items].sort(compareByWarehouseReadinessDate);
 });
@@ -554,12 +546,12 @@ const handleClickOpen = (
   callback();
 
   // Загружаем дочерние строки только один раз для каждой раскрываемой строки.
-  if (item.neo4jChildrens.length && !state.loadedItem.includes(item.id)) {
+  if (item.neo4jChildrens.length && !state.loadedItem.includes(item.loadedId)) {
     // Сообщаем родителю, что нужно загрузить дочерние строки.
     emit('load-childrens', item);
 
     // Запоминаем, что дочерние строки для текущего элемента уже запрошены.
-    state.loadedItem.push(item.id);
+    state.loadedItem.push(item.loadedId);
   }
 };
 </script>

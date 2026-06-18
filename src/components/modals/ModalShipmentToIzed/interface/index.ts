@@ -10,9 +10,10 @@ export interface ITableStockOrderParentItem
   extends IAttentionState,
     IDiscontinuedState {
   id: number;
-  type: IzdType;
   stockOrderId: number;
   entityId: number;
+  loadedId: string | number;
+  type: IzdType;
   designation: string;
   name: string;
   image: string;
@@ -32,7 +33,7 @@ export interface ITableStockOrderParentItem
 export interface ITableStockOrderParentProps extends IDataTestidProp {
   items: ITableStockOrderParentItem[];
   isLoading?: boolean;
-  loadingChildrenIds?: number[];
+  loadingChildrenIds?: Array<string | number>;
   loadingRowsCount?: number;
   childrenLoadingRowsCount?: number;
 }
@@ -46,6 +47,7 @@ export interface ITableShipmentOrderParentItem
     IDiscontinuedState {
   id: number;
   entityId: number;
+  loadedId: string | number;
   designation: string;
   name: string;
   image: string;
@@ -65,7 +67,7 @@ export interface ITableShipmentOrderParentItem
 export interface ITableShipmentOrderParentProps extends IDataTestidProp {
   items: ITableShipmentOrderParentItem[];
   isLoading?: boolean;
-  loadingChildrenIds?: number[];
+  loadingChildrenIds?: Array<string | number>;
   loadingRowsCount?: number;
   childrenLoadingRowsCount?: number;
 }
