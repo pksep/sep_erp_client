@@ -19,7 +19,6 @@ export interface IDeficitDetalTableItem extends ITableItemState {
   id: number;
   designation: string;
   name: string;
-  datePlane: string;
   deficit: number;
   demand: number;
   quantity: number;

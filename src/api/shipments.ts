@@ -1,8 +1,10 @@
 import serverApi from '@/utils/api/server-api';
 import {
   ChangeDateUrgencyDto,
+  ShipmentItemByEntityResponse,
   GetAttributesDto,
   IPaginationReturnData,
+  IzdType,
   ModelShComplit,
   ModelShipments,
   ShCheckDto,
@@ -213,6 +215,19 @@ const useShipments = () => {
     return response;
   };
 
+  const fetchGetShipmentItemsByEntity = async (
+    entityType: IzdType,
+    entityId: number
+  ): Promise<ShipmentItemByEntityResponse[]> => {
+    const res = await serverApi.get(
+      `/shipments/items/by-entity/${entityType}/${entityId}`,
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
   return {
     fetchCreateShipments,
     createShComplit,
@@ -233,7 +248,8 @@ const useShipments = () => {
     fetchAllShipmentsListPagination,
     updateDateUrgency,
     fetchDocumentsShipments,
-    fetchSetWarehouseReadinessDate
+    fetchSetWarehouseReadinessDate,
+    fetchGetShipmentItemsByEntity
   };
 };
 

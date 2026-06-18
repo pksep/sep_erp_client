@@ -61,7 +61,7 @@
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Ordered`"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
 
         <TableThSort
@@ -525,11 +525,8 @@
 
               <!-- Просрочка начала работ,ч -->
               <YTableTd
+                v-number-colored.isPositive
                 class="table-complect__td center"
-                :class="{
-                  color_red: item.startTimeDelay < 0,
-                  color_green: item.startTimeDelay >= 0
-                }"
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-StartTimeDelay`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
@@ -584,6 +581,7 @@
               <!-- Дефициты -->
               <YTableTd
                 v-if="props.type === IzdType.cbed"
+                v-number-colored
                 class="table-complect__td center"
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Deficits`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"

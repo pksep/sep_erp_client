@@ -308,7 +308,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
         '[data-tour-id="ModalDeepDeficitForObject-ComplectationOrderOnProductionColumn"]'
     },
     content: {
-      title: 'Заказано на производство',
+      title: 'Заказано на складе',
       description:
         '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
     }
@@ -320,8 +320,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Процент готовности',
-      description:
-        '(число сделанных отметок / "Заказано на производстве") * 100%'
+      description: '(число сделанных отметок / "Заказано на складе") * 100%'
     }
   },
   {

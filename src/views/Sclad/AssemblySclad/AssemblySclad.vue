@@ -178,7 +178,7 @@
                 }"
               />
 
-              <!-- Заказано на производстве -->
+              <!-- Заказано на складе -->
               <col
                 class="assembly__table-ordered"
                 style="width: 120px"
@@ -719,7 +719,7 @@
               <YSearch
                 v-model="state.searchString"
                 class="large-table__search"
-                data-tour-id="Assembly-ScrollTable"
+                data-tour-id="Assembly-Search"
                 show-history
                 :data-testid="`${'AssemblySclad'}-TableHead-Search`"
                 :placeholder="$tt(`views.assembly.placeholder`)"
@@ -998,12 +998,11 @@
 
                   <!-- Просрочка начала работ,ч -->
                   <YTableTd
+                    v-number-colored.isPositive
                     class="center"
                     data-testid="OperationTable-tdStartTimeDelay"
                     :class="{
-                      'no-print': !state.checkColumns.has('startTimeDelay'),
-                      color_red: assemble.startTimeDelay < 0,
-                      color_green: assemble.startTimeDelay >= 0
+                      'no-print': !state.checkColumns.has('startTimeDelay')
                     }"
                   >
                     {{ getTimeHoursFromMinutes(assemble.startTimeDelay) }}
@@ -1012,11 +1011,10 @@
                   <!-- Просрочка изготовления, ч  -->
                   <YTableTd
                     id="th6"
+                    v-number-colored.isPositive
                     class="center"
                     :class="{
-                      'no-print': !state.checkColumns.has('productionDelay'),
-                      color_red: assemble.productionDelay < 0,
-                      color_green: assemble.productionDelay >= 0
+                      'no-print': !state.checkColumns.has('productionDelay')
                     }"
                     :data-testid="`${'AssemblySclad'}-TableBody-TdProductionDelay`"
                   >

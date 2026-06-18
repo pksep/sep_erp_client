@@ -106,7 +106,7 @@
           class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThShipmentFromProduction`"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -236,7 +236,7 @@
           {{ item.minRemeining }}
         </YTableTd>
 
-        <!-- Заказано на производстве -->
+        <!-- Заказано на складе -->
         <YTableTd
           class="stock-order-supply-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-TdOrderedOnProduction`"

@@ -107,7 +107,7 @@
                 <!-- Наименование -->
                 <col style="width: 256px" />
 
-                <!-- Заказано на производстве -->
+                <!-- Заказано на складе -->
                 <col style="width: 120px" />
 
                 <!-- Начало работ -->
@@ -195,7 +195,7 @@
                     data-testid="ComplectKit-TableHeader-Ordered"
                     rowspan="3"
                   >
-                    Заказано на производстве
+                    Заказано на складе
                   </YTableTh>
                   <YTableTh
                     class="p-5"

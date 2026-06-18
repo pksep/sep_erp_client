@@ -166,6 +166,8 @@ export const useNotificationStore = defineStore('notification', () => {
   let queueTimer: ReturnType<typeof setTimeout> | null = null;
   let lastUnreadRequestId = 0;
   let broadcastTimer: ReturnType<typeof setTimeout> | null = null;
+  let syncNotificationsAfterRead: Promise<void> | null = null;
+  let repeatSyncAfterRead = false;
 
   const allSortedNotifications = computed(() =>
     sortNotifications(notifications.value)
@@ -447,11 +449,13 @@ export const useNotificationStore = defineStore('notification', () => {
       // При чтении самого нового несистемного popup скрываем все несистемные popup во всех вкладках.
       setNonSystemPushNotificationCutoff(payload.cutoffIsoString);
       removeNonSystemPushNotifications();
+      syncLoadedNotificationsAfterRead();
       return;
     }
 
     // Для обычного случая достаточно убрать только конкретное popup-уведомление.
     removePushNotification(payload.notificationUuid);
+    syncLoadedNotificationsAfterRead();
   };
 
   /**
@@ -552,6 +556,74 @@ export const useNotificationStore = defineStore('notification', () => {
     } finally {
       isLoading.value = false;
     }
+  };
+
+  /**
+   * Загружает с сервера текущее окно уведомлений до указанного размера
+   */
+  const fetchNotificationWindow = async (
+    targetLength: number
+  ): Promise<{
+    items: INotification[];
+    hasNextPage: boolean;
+  }> => {
+    const notificationWindow: INotification[] = [];
+    let offset = 0;
+    let hasNextPage = true;
+
+    while (hasNextPage && notificationWindow.length < targetLength) {
+      const batch = await api.fetchNotifications(offset);
+
+      if (!batch.length) {
+        hasNextPage = false;
+        break;
+      }
+
+      const enrichedBatch = await api.enrichNotifications(batch);
+      notificationWindow.push(...enrichedBatch);
+      hasNextPage = batch.length >= PAGE_SIZE;
+      offset += batch.length;
+    }
+
+    return {
+      items: sortNotifications(notificationWindow).slice(0, targetLength),
+      hasNextPage
+    };
+  };
+
+  /**
+   * Синхронизирует уже загруженную часть списка после чтения уведомления
+   */
+  const syncLoadedNotificationsAfterRead = async (): Promise<void> => {
+    if (!notifications.value.length) {
+      return;
+    }
+
+    repeatSyncAfterRead = true;
+
+    if (syncNotificationsAfterRead) {
+      await syncNotificationsAfterRead;
+      return;
+    }
+
+    syncNotificationsAfterRead = (async () => {
+      isLoading.value = true;
+
+      while (repeatSyncAfterRead) {
+        repeatSyncAfterRead = false;
+        const targetLength = notifications.value.length;
+        const { items, hasNextPage } =
+          await fetchNotificationWindow(targetLength);
+
+        notifications.value = items;
+        hasMore.value = hasNextPage;
+      }
+    })().finally(() => {
+      isLoading.value = false;
+      syncNotificationsAfterRead = null;
+    });
+
+    await syncNotificationsAfterRead;
   };
 
   /**
@@ -680,6 +752,8 @@ export const useNotificationStore = defineStore('notification', () => {
       } else {
         removePushNotification(notificationUuid);
       }
+
+      await syncLoadedNotificationsAfterRead();
 
       // Отдельно синхронизируем удаление popup-уведомления между вкладками.
       broadcastReadNotification({

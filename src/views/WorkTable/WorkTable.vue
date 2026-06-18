@@ -118,7 +118,7 @@ onMounted(async () => {
   onboardingStore.registerTour('home', homeTour);
 
   await operationStore.getAllTypeOperationsStatic({
-    forWorking: 'metall'
+    forWorking: state.isWorker
   });
   state.loader = false;
 });
