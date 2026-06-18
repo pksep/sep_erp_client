@@ -15,17 +15,6 @@
         <div class="template-right-modal__title">
           <slot name="title" />
         </div>
-
-        <slot name="header-right">
-          <YButton
-            v-if="props.displayCloseBtn"
-            size="small"
-            type="ghost"
-            @click="unmountClose"
-          >
-            <YIcon name="cross-small" />
-          </YButton>
-        </slot>
       </div>
     </template>
 
