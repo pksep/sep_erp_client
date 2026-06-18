@@ -23,7 +23,7 @@
         <YTableTh
           class="table-yui-kit__th colored center deliveries-by-company-table__th"
         >
-          Сумма, руб.
+          Сумма, руб
         </YTableTh>
         <YTableTh
           class="table-yui-kit__th colored center deliveries-by-company-table__th"
