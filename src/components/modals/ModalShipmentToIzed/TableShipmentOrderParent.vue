@@ -345,7 +345,7 @@ const state = reactive<{
   loadedItem: [],
   isShowShipmentModal: false,
   selectedId: null,
-  sortDescWarehouseReadinessDate: undefined
+  sortDescWarehouseReadinessDate: false
 });
 
 /**
