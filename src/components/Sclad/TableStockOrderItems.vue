@@ -302,9 +302,7 @@ const state = reactive<{
 /**
  * Проверяет, что дата готовности склада может быть корректно преобразована во время.
  */
-const getDateTime = (
-  date: Date | string | null | undefined
-): number | null => {
+const getDateTime = (date: Date | string | null | undefined): number | null => {
   // Возвращаем null для пустого значения даты.
   if (!date) return null;
 
