@@ -603,7 +603,6 @@ watch(
 </script>
 
 <style scoped>
-
 .modal-shipments-component {
   padding: 30px;
   min-height: 100vh;
