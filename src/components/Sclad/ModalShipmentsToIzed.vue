@@ -863,7 +863,7 @@ const state = reactive({
     designation: ''
   },
   deliveriesList: [] as IDeliverieToIzed[],
-  sortDescStock: true
+  sortDescStock: false
 });
 
 const { sortedShipmentsAndWorkings } = useShipmentsForIzd(state);
