@@ -198,10 +198,8 @@
 
           <!-- Дефицит по ПЗ -->
           <YTableTd
+            v-number-colored
             class="table-pt-by-entity__td center"
-            :class="{
-              'table-pt-by-entity__td_deficit': item.deficit < 0
-            }"
             :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Deficit`"
           >
             {{ item.deficit }}

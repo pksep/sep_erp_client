@@ -272,6 +272,7 @@ import {
   Fragment,
   h,
   reactive,
+  withDirectives,
   type VNodeChild,
   watch
 } from 'vue';
@@ -324,6 +325,7 @@ import {
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import vNumberColored from '@/utils/directives/v-number-colored';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -710,6 +712,32 @@ const renderTextCell = (
   );
 
 /**
+ * Рендерит текстовую ячейку таблицы с директивой цветовой подсветки числа.
+ * @param className - CSS-классы ячейки.
+ * @param dataTestId - Идентификатор для тестов.
+ * @param value - Значение для отображения и проверки знака.
+ * @param isPositiveColored - Нужно ли подсвечивать неотрицательные значения зеленым.
+ * @returns VNode ячейки таблицы с директивой.
+ */
+const renderTextCellWithNumberDirective = (
+  className: string | string[],
+  dataTestId: string,
+  value: string | number,
+  isPositiveColored = false
+): VNodeChild =>
+  // Передаем в директиву отображаемое значение, чтобы цвет совпадал с текстом ячейки.
+  withDirectives(renderTextCell(className, dataTestId, value), [
+    [
+      vNumberColored,
+      value,
+      undefined,
+      {
+        isPositive: isPositiveColored
+      }
+    ]
+  ]);
+
+/**
  * Рендерит изображение производственной сущности.
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки изображения.
@@ -938,15 +966,12 @@ const renderStartTimeDelayCell = (data: OperationRenderData): VNodeChild => {
   const startTimeDelay = data.item.startTimeDelay;
   const isNumberDelay = typeof startTimeDelay === 'number';
 
-  // Цвет применяем только для фактически полученного числового значения.
-  return renderTextCell(
-    [
-      'center',
-      isNumberDelay && startTimeDelay < 0 ? 'color_red' : '',
-      isNumberDelay && startTimeDelay >= 0 ? 'color_green' : ''
-    ],
+  // Директиву применяем только для фактически полученного числового значения.
+  return renderTextCellWithNumberDirective(
+    'center',
     'OperationTable-tdStartTimeDelay',
-    isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-'
+    isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-',
+    isNumberDelay
   );
 };
 
@@ -1204,7 +1229,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
           headerLabel: data =>
             renderOperationHeader(
               data,
-              'Заказано на производстве',
+              'Заказано на складе',
               'OperationTable-thOrdered',
               'OperationTable-thOrdered'
             ),
@@ -1231,13 +1256,11 @@ const visibleItems = computed<OperationColumn[]>(() => {
             ),
           width: 150,
           render: (data: OperationRenderData) =>
-            renderTextCell(
-              [
-                'center',
-                data.item.productionDelay < 0 ? 'color_red' : 'color_green'
-              ],
+            renderTextCellWithNumberDirective(
+              'center',
               'OperationTable-tdProductionDelay-2',
-              getTimeHoursFromMinutes(data.item.productionDelay)
+              getTimeHoursFromMinutes(data.item.productionDelay),
+              true
             )
         });
         break;

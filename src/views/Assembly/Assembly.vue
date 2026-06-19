@@ -511,7 +511,7 @@
             <template #search>
               <YSearch
                 class="large-table__search"
-                data-tour-id="Assembly-ScrollTable"
+                data-tour-id="Assembly-Search"
                 show-history
                 :data-testid="`Assembly-TableHead-Search`"
                 :placeholder="$tt(`views.assembly.placeholder`)"
@@ -798,11 +798,10 @@
 
                   <!-- Просрочка начала работ, ч -->
                   <YTableTd
+                    v-number-colored.isPositive
                     class="center"
                     :class="{
-                      'no-print': !state.checkColumns.has('startTimeDelay'),
-                      color_red: assemble.startTimeDelay < 0,
-                      color_green: assemble.startTimeDelay >= 0
+                      'no-print': !state.checkColumns.has('startTimeDelay')
                     }"
                     :data-testid="`Assembly-TableBody-TdStartTimeDelay`"
                   >
@@ -863,11 +862,10 @@
                   </YTableTd>
 
                   <YTableTd
+                    v-number-colored.isPositive
                     class="center"
                     :class="{
-                      'no-print': !state.checkColumns.has('productionDelay'),
-                      color_red: assemble.productionDelay < 0,
-                      color_green: assemble.productionDelay >= 0
+                      'no-print': !state.checkColumns.has('productionDelay')
                     }"
                     :data-testid="`Assembly-TableBody-TdProductionDelay`"
                   >

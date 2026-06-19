@@ -346,6 +346,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       designation: item.mainEntity?.designation,
       name: item.mainEntity?.name,
       attention: item.mainEntity?.attention || false,
+      isOrderedByStockOrder: item.isOrderedByStockOrder,
       discontinued: item.mainEntity?.discontinued || false,
       image: item.mainEntity?.avaPath,
       material: getMaterial(item),

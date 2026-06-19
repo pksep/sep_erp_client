@@ -4,10 +4,12 @@ import {
   CreateStockOrderDtoZodType,
   GetOneStockOrderDto,
   IPaginationReturnData,
+  IzdType,
   ModelStockOrder,
   ModelStockOrderItem,
   ShipmentsListPaginationResponseDto,
-  UpdateStockOrderItemDtoZodType
+  UpdateStockOrderItemDtoZodType,
+  StockOrderItemByEntityResponse
 } from '@pksep/zod-shared';
 
 const useStockOrder = () => {
@@ -210,6 +212,20 @@ const useStockOrder = () => {
     return response;
   };
 
+  const fetchGetStockOrderItems = async (
+    entityType: IzdType,
+    entityId: number
+  ): Promise<StockOrderItemByEntityResponse[]> => {
+    const res = await serverApi.get(
+      `/stock-order/items/by-entity/${entityType}/${entityId}`,
+      {
+        parsed: true
+      }
+    );
+
+    return res;
+  };
+
   return {
     fetchAllStockOrdersPagination,
     fetchOneStockOrder,
@@ -225,7 +241,8 @@ const useStockOrder = () => {
     fetchStockOrdersByObjectId,
     fetchOneStockOrderItem,
     fetchStockOrderItemsByOrderId,
-    fetchSetWarehouseReadinessDate
+    fetchSetWarehouseReadinessDate,
+    fetchGetStockOrderItems
   };
 };
 

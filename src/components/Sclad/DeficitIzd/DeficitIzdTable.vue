@@ -419,7 +419,7 @@
             />
           </YTableTd>
 
-          <!-- Заказано на производстве -->
+          <!-- Заказано на складе -->
           <YTableTd
             class="deficit-izd-table__td deficit-izd-table__td_center"
             :data-testid="`${dataTestid}-Row-ProductionOrdered`"

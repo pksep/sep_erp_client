@@ -78,6 +78,15 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="Assembly-Search"]'
+    },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по наименованию и обозначению.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-TotalCheckbox"]'
     },
     content: {
@@ -140,8 +149,8 @@ export const assemblyTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-ordered"]' },
     content: {
-      title: 'Заказано на производстве',
-      description: 'Кол-во: заказано на производстве.'
+      title: 'Заказано на складе',
+      description: 'Кол-во: Заказано на складе.'
     }
   },
   {
@@ -170,16 +179,6 @@ export const assemblyTour: TourStep[] = [
       title: 'Расчётная дата изготовления',
       description:
         'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля дата плановой готовности на операцию.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
-    },
-    content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     }
   },
   {
@@ -215,8 +214,17 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Готовность (%)',
+      description: '(число сделанных отметок / "Заказано на складе") * 100%'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
+    },
+    content: {
+      title: 'Готовность к комплектации',
       description:
-        '(число сделанных отметок / "Заказано на производстве") * 100%'
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     }
   },
   {
@@ -224,9 +232,8 @@ export const assemblyTour: TourStep[] = [
       element: '[data-tour-id="AssemblyTable-HeadRow-readinessToComplectation"]'
     },
     content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+      title: 'Готово к комплектации',
+      description: 'Готовое к комплектации число сборок.'
     }
   },
   {
@@ -245,15 +252,6 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Время на изготовление',
       description: 'Нормативное или фактическое время на изготовление.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="Assembly-ScrollTable"]'
-    },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск по наименованию и обозначению.'
     }
   },
   {
