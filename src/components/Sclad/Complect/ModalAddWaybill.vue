@@ -2369,8 +2369,7 @@ const informationLabel = computed(() => {
   return 'изделию';
 });
 
-const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
-  useShipmentsForIzd(state);
+const { sortedShipmentsAndWorkings } = useShipmentsForIzd(state);
 
 watch(
   () => props.open,
@@ -3280,7 +3279,7 @@ const initFetch = async (isUpdate = false) => {
     state?.ass?.type_izd || state.product ? IzdType.product : IzdType.cbed;
 
   const izd = { izd: item, type };
-  counAllKolvoIzd(izd);
+
   sortedShipmentsAndWorkings(izd, working);
 
   if (props.assemblyId) {
