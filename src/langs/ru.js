@@ -644,7 +644,7 @@ export default {
       headers: {
         order: 'Заказ покупателя из задач на отгрузку',
         storage: 'Заказ склада',
-        planeDate: 'Дата плановой отгрузки'
+        planeDate: 'Дата плановой готовности склада'
       },
       placeholder: {
         search: 'Поиск по номеру заказа'

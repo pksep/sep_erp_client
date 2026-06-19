@@ -123,8 +123,8 @@ const {
   modelsInclude: props.subtypeEntity
 });
 
-const { fetchOneShipment } = useShipments();
-const { fetchOneStockOrder } = useStockOrder();
+const { fetchAllShipmentsListPagination } = useShipments();
+const { fetchAllStockOrdersPagination } = useStockOrder();
 
 const additionalItems = ref<IOrderFilterTableItem[]>([]);
 
@@ -141,7 +141,7 @@ const items = computed<IOrderFilterTableItem[]>(() => {
     baseItems = getShipments.value.map<IOrderFilterTableItem>(order => ({
       id: order.id,
       name: order.number_order,
-      planeDate: order.date_shipments,
+      planeDate: order.warehouse_readiness_date,
       buyerName: order.company?.name,
       productName: order.product?.name
     }));
@@ -150,7 +150,7 @@ const items = computed<IOrderFilterTableItem[]>(() => {
       id: order.id,
       name: order.number_order,
       urgentDate: '',
-      planeDate: order.date_order
+      planeDate: order.minWarehouseReadinessDate
     }));
   }
 
@@ -282,45 +282,57 @@ const fetchMissingSelectedItems = async (): Promise<void> => {
 
   stateStorage.value.loader = true;
   stateShipments.value.loader = true;
+  try {
+    if (orderType.value === OrderTypeEnum.buyer) {
+      const res = await fetchAllShipmentsListPagination(
+        {
+          attributes: ['buyerName', 'productName'],
+          page: 1,
+          modelsInclude: JSON.stringify(props.subtypeEntity),
+          searchString: '',
+          shipmentIds: missingIds
+        },
+        true
+      );
 
-  for (const id of missingIds) {
-    if (additionalItems.value.some(item => item.id === id)) continue;
-
-    try {
-      if (orderType.value === OrderTypeEnum.buyer) {
-        const order = await fetchOneShipment(id);
-
-        if (order) {
-          additionalItems.value.push({
-            id: order.id,
-            name: order.number_order,
-            planeDate: order.date_shipments,
-            buyerName: order.company?.name,
-            productName: order.product?.name
-          });
-        }
-      } else {
-        const order = await fetchOneStockOrder({ id, light: true });
-
-        if (order) {
-          additionalItems.value.push({
-            id: order.id,
-            name: order.number_order,
-            planeDate: order.date_order
-          });
-        }
+      for (const order of res.rows) {
+        additionalItems.value.push({
+          id: order.id,
+          name: order.number_order,
+          planeDate: order.warehouse_readiness_date,
+          buyerName: order.company?.name,
+          productName: order.product?.name
+        });
       }
-    } catch (e) {
-      if (isClientError(e)) {
-        showMessage('', e.message, 'e');
-        return;
-      }
+    } else {
+      const res = await fetchAllStockOrdersPagination({
+        isArchive: false,
+        modelsInclude: JSON.stringify(props.subtypeEntity),
+        searchString: '',
+        page: 1,
+        stockOrderIds: missingIds
+      });
 
-      throw e;
-    } finally {
-      stateStorage.value.loader = false;
-      stateShipments.value.loader = false;
+      for (const order of res.rows) {
+        additionalItems.value.push({
+          id: order.id,
+          name: order.number_order,
+          planeDate: order.minWarehouseReadinessDate,
+          buyerName: order?.company?.name,
+          productName: order.product?.name
+        });
+      }
     }
+  } catch (e) {
+    if (isClientError(e)) {
+      showMessage('', e.message, 'e');
+      return;
+    }
+
+    throw e;
+  } finally {
+    stateStorage.value.loader = false;
+    stateShipments.value.loader = false;
   }
 };
 
