@@ -608,8 +608,8 @@ export const modalAddWaybillTour: TourStep[] = [
         '[data-tour-id="ModalAddWaybill-PurchasedDetailsPlannedArrivalDateColumn"]'
     },
     content: {
-      title: 'Дата планируемого прихода',
-      description: 'Ожидаемая дата прихода покупных деталей.'
+      title: 'Планируемая дата прихода',
+      description: 'Самая ранняя планируемая дата прихода покупных деталей.'
     }
   },
   {
@@ -760,8 +760,8 @@ export const modalAddWaybillTour: TourStep[] = [
         '[data-tour-id="ModalAddWaybill-MaterialsPlannedArrivalDateColumn"]'
     },
     content: {
-      title: 'Дата планируемого прихода материалов',
-      description: 'Ожидаемая дата поставки материалов.'
+      title: 'Планируемая дата прихода материала',
+      description: 'Самая ранняя планируемая дата прихода материала.'
     }
   },
   {

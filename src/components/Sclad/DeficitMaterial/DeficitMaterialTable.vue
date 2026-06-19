@@ -61,7 +61,7 @@
           :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
-          Дата прихода
+          Планируемая дата прихода
         </TableThSort>
 
         <YTableTh
@@ -287,7 +287,7 @@
               </TableNameCell>
             </YTableTd>
 
-            <!-- Дата прихода -->
+            <!-- Планируемая дата прихода -->
             <YTableTd
               class="deficit-material-table__td center"
               :rowspan="item.unitItems?.length + 1"

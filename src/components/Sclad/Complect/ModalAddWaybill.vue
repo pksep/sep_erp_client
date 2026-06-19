@@ -1452,7 +1452,7 @@
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-PlannedArrivalDateColumn"
                       data-tour-id="ModalAddWaybill-PurchasedDetailsPlannedArrivalDateColumn"
                     >
-                      Дата планируемого прихода
+                      Планируемая дата прихода
                     </YTableTh>
                     <YTableTh
                       class="th-color-blue"
@@ -1636,7 +1636,7 @@
                       {{ mat.delivery_ordered }}
                     </YTableTd>
 
-                    <!-- Дата планируемого прихода -->
+                    <!-- Планируемая дата прихода -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-PlannedArrivalDateCell`"
@@ -1806,7 +1806,7 @@
                       data-testid="ModalAddWaybill-MaterialsTable-PlannedArrivalDateColumn"
                       data-tour-id="ModalAddWaybill-MaterialsPlannedArrivalDateColumn"
                     >
-                      Дата планируемого прихода
+                      Планируемая дата прихода
                     </YTableTh>
                     <YTableTh
                       class="th-color-blue"

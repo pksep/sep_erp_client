@@ -1,11 +1,8 @@
 import useDelivery from '@/api/delivery';
-import type {
-  IModelDeliveriesExtended,
-  IUpdateDeliveriesDto
-} from '@/api/interface/delivery.interface';
+import type { IModelDeliveriesExtended } from '@/api/interface/delivery.interface';
 import {
   AllDeliveryPaginationDtoZodType,
-  CreateDeliveriesDtoZodType,
+  CreateDeliveriesByPositionsDtoZodType,
   IPaginationReturnData
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
@@ -21,7 +18,7 @@ export const useDeliveriesStore = defineStore('deliveries', {
   },
   actions: {
     async fetchNewDeliveries(
-      data: CreateDeliveriesDtoZodType
+      data: CreateDeliveriesByPositionsDtoZodType
     ): Promise<IModelDeliveriesExtended | null> {
       const res = await useDelivery().fetchNewDeliveries(data);
 
@@ -44,12 +41,6 @@ export const useDeliveriesStore = defineStore('deliveries', {
       if (!res) return null;
 
       return res;
-    },
-
-    async updateDeliveries(data: IUpdateDeliveriesDto | FormData) {
-      const res = await useDelivery().updateDeliveries(data);
-      if (!res) return false;
-      return true;
     },
 
     async fetchGetDeliveriesComing(): Promise<

@@ -1,12 +1,11 @@
 import serverApi from '@/utils/api/server-api';
 import type {
   IDeliveryByCompany,
-  IModelDeliveriesExtended,
-  IUpdateDeliveriesDto
+  IModelDeliveriesExtended
 } from '@/api/interface/delivery.interface';
 import {
   AllDeliveryPaginationDtoZodType,
-  CreateDeliveriesDtoZodType,
+  CreateDeliveriesByPositionsDtoZodType,
   EnumStatusOrder,
   IPaginationReturnData
 } from '@pksep/zod-shared';
@@ -16,7 +15,7 @@ const useDelivery = () => {
    * Создает новый заказ у поставщика и возвращает ее данные
    */
   const fetchNewDeliveries = async (
-    data: CreateDeliveriesDtoZodType
+    data: CreateDeliveriesByPositionsDtoZodType
   ): Promise<IModelDeliveriesExtended | null> => {
     const res = await serverApi.post('/deliveries', data, {
       parsed: true,
@@ -99,19 +98,6 @@ const useDelivery = () => {
   };
 
   /**
-   * Обновляет заказ у поставщика
-   */
-  const updateDeliveries = async (
-    data: IUpdateDeliveriesDto | FormData
-  ): Promise<boolean> => {
-    const res = await serverApi.post('/deliveries/update', data, {
-      parsed: true
-    });
-
-    return Boolean(res);
-  };
-
-  /**
    * Возвращает все актуальные поставки для прихода
    */
   const fetchGetDeliveriesComing = async (): Promise<
@@ -143,7 +129,6 @@ const useDelivery = () => {
     getOneDelivery,
     fetchDeliveryOrdersByCompany,
     fetchDeliveryPositionsById,
-    updateDeliveries,
     fetchGetDeliveriesComing,
     fetchBannedDelivery
   };

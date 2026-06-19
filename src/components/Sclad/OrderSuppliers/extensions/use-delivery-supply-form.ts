@@ -7,7 +7,8 @@ import { showMessage } from '@/utils';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 import { isClientError } from '@pksep/reqi';
 import {
-  DELIVERY_POSITION_LIST_ITEM,
+  CreateDeliveryPositionDtoZodType,
+  EnumEntityDeliveryItem,
   ModelCompany,
   ModelDeliveries,
   ModelDocuments
@@ -89,14 +90,14 @@ const useDeliverySupplyForm = () => {
       return null;
     }
 
-    const deliveryPositionList = getDeliveryListItem(stateDilveryTable.items);
+    const positions = getDeliveryPositions(stateDilveryTable.items);
     const documentsIds = state.documents.map(document => document.id);
 
     try {
       const delivery = await fetchNewDeliveries({
         count: Number(state.sum),
         dateShipments: getUTCDate(date.value).toString(),
-        deliveryPositionList,
+        positions,
         description: state.description,
         nds: Number(state.nds),
         numberCheck: state.numberAccount,
@@ -114,24 +115,67 @@ const useDeliverySupplyForm = () => {
     }
   };
 
-  const getDeliveryListItem = (
+  const getDeliveryPositionEntityFields = (
+    item: IDeliveryItem
+  ): Pick<
+    CreateDeliveryPositionDtoZodType,
+    'materialId' | 'equipmentId' | 'instrumentId' | 'inventaryId'
+  > => {
+    switch (item.type) {
+      case EnumEntityDeliveryItem.material:
+        return {
+          materialId: item.entityId,
+          equipmentId: undefined,
+          instrumentId: undefined,
+          inventaryId: undefined
+        };
+      case EnumEntityDeliveryItem.equipment:
+        return {
+          materialId: undefined,
+          equipmentId: item.entityId,
+          instrumentId: undefined,
+          inventaryId: undefined
+        };
+      case EnumEntityDeliveryItem.instrument:
+        return {
+          materialId: undefined,
+          equipmentId: undefined,
+          instrumentId: item.entityId,
+          inventaryId: undefined
+        };
+      case EnumEntityDeliveryItem.inventary:
+        return {
+          materialId: undefined,
+          equipmentId: undefined,
+          instrumentId: undefined,
+          inventaryId: item.entityId
+        };
+      default:
+        return {
+          materialId: undefined,
+          equipmentId: undefined,
+          instrumentId: undefined,
+          inventaryId: undefined
+        };
+    }
+  };
+
+  const getDeliveryPositions = (
     items: IDeliveryItem[]
-  ): DELIVERY_POSITION_LIST_ITEM[] =>
-    items.map<DELIVERY_POSITION_LIST_ITEM>(item => {
-      const ezId = item.unitId || 1;
+  ): CreateDeliveryPositionDtoZodType[] =>
+    items.map<CreateDeliveryPositionDtoZodType>(item => {
+      const unitMeasurementId = item.unitId || 1;
 
       return {
-        coming: 0,
+        ...getDeliveryPositionEntityFields(item),
         description: item.description,
-        entityId: item.entityId,
-        ezId,
+        entityType: item.type,
         plannedDeliveryDate: item.plannedDeliveryDate
           ? new Date(getUTCDate(item.plannedDeliveryDate)).toISOString()
           : undefined,
-        quantity: Number(item.quantity),
-        sum: item.sum,
-        type: item.type,
-        shipped: 0
+        orderedQuantity: Number(item.quantity),
+        totalAmount: item.sum,
+        unitMeasurementId
       };
     });
 

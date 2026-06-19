@@ -1,5 +1,4 @@
 import {
-  CreateDeliveriesDtoZodType,
   EnumStatusOrder,
   ModelDeliveries
 } from '@pksep/zod-shared';
@@ -28,8 +27,4 @@ export interface IDeliveryByCompanyPosition {
 export interface IDeliveryByCompany {
   id: number;
   delivery_position_list: IDeliveryByCompanyPosition[];
-}
-
-export interface IUpdateDeliveriesDto extends CreateDeliveriesDtoZodType {
-  id: number;
 }
