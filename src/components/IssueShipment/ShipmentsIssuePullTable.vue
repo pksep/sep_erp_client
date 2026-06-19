@@ -116,7 +116,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Status"
-                width="110"
+                width="160"
                 :data-testid="`${props.dataTestid}-Thead-Status`"
               >
                 Статус
@@ -467,7 +467,12 @@
                 >
                   <div class="shipments-table__wrapper">
                     <YBadges
-                      v-if="!!shipments.status"
+                      v-if="
+                        shipments.product?.quantity <= 0 ||
+                        shipments.status === statusShipment.ban ||
+                        shipments.status === statusShipment.done ||
+                        shipments.status === statusShipment.readyToShip
+                      "
                       class="badge"
                       disabled
                       readonly
@@ -482,6 +487,41 @@
                           'Готово к отгрузке': 'green'
                         }[shipments.status]
                       "
+                    />
+
+                    <YFilterTag
+                      v-else
+                      disallow-null
+                      :icon-name="null"
+                      :multiply="false"
+                      :options="[
+                        {
+                          value: shipments.status,
+                          label: shipments.status,
+                          type: {
+                            Удалено: 'pink',
+                            Отгружено: 'green',
+                            Заказано: 'orange',
+                            Просрочено: 'red',
+                            'Готово к отгрузке': 'green'
+                          }[shipments.status]
+                        },
+                        {
+                          value: statusShipment.readyToShip,
+                          label: statusShipment.readyToShip,
+                          type: 'green'
+                        }
+                      ]"
+                      :selected-values="[shipments.status]"
+                      @change="
+                        value =>
+                          handleChangeStatusShipment(
+                            shipments.id,
+                            value,
+                            shipments.status
+                          )
+                      "
+                      @click.stop
                     />
                   </div>
                 </YTableTd>
@@ -827,7 +867,8 @@ const ModalWorkersForIzd = defineAsyncComponent(
 );
 
 const shipmentsStore = useShipmentStore();
-const { fetchShipmentsPagination } = useShipments();
+const { fetchShipmentsPagination, fetchUpdateReadyToShipStatus } =
+  useShipments();
 const assembleStore = useAssembleStore();
 const { fetchAssembleByIzdId } = useAssemble();
 
@@ -1086,6 +1127,28 @@ const handleActiveShipment = (shipment: ModelShipments): void => {
       state.activedShipment = shipment;
       emit('unmount', shipment);
     }
+  }
+};
+
+const handleChangeStatusShipment = async (
+  id: number,
+  newValue: [statusShipment],
+  oldValue: statusShipment
+): Promise<void> => {
+  try {
+    const isReadyToShip = newValue[0] === statusShipment.readyToShip;
+    await fetchUpdateReadyToShipStatus(id, isReadyToShip);
+
+    showMessage('', 'Статус изменен', 's');
+  } catch (error) {
+    const shipment = state.getShipments.find(p => p.id === id);
+    shipment.status = oldValue;
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
 };
 
