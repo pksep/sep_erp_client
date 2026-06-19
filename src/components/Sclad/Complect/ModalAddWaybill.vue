@@ -2858,8 +2858,7 @@ const unmountCloseShipmentsModal = (): void => {
 };
 
 const openScladShipments = work => {
-  if (work?.id) return false;
-  state.selectWorkerId = work.id;
+  state.selectWorkerId = work.stock_order.id;
   state.isShowWorkerModal = true;
 };
 
