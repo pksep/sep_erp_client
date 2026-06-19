@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     data-tour-id="ModalAddWaybill-Main"
-    width="1880px"
+    width="1875px"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
     @unmount-support="startThisTour"
