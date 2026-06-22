@@ -130,7 +130,16 @@
           :loading-children-ids="props.loadingChildrenIds"
           :prefix="idx + 1"
         >
-          <template #default="{ handleToggle, item, lvl, prefix, isOpen }">
+          <template
+            #default="{
+              handleToggle,
+              item,
+              lvl,
+              prefix,
+              isOpen,
+              countOpenRowspanByChildren
+            }"
+          >
             <!-- № -->
             <YTableTd
               class="table-shipment-order-parent__td"
@@ -233,8 +242,10 @@
 
             <!-- Требуемое время готовности -->
             <YTableTd
+              v-if="lvl === 1"
               class="table-shipment-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-CalculatedCreateTime`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickToOpenShipments(item)"
             >
               {{ getLocalDateAndTime(item.calculatedCreateTime, true) }}
@@ -242,8 +253,10 @@
 
             <!-- Кол-во на заказ -->
             <YTableTd
+              v-if="lvl === 1"
               class="table-shipment-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-CountOnOrder`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickToOpenShipments(item)"
             >
               {{ item.countOnOrder }}
@@ -251,8 +264,10 @@
 
             <!-- Потребность на заказ -->
             <YTableTd
+              v-if="lvl === 1"
               class="table-shipment-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-Demand`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickToOpenShipments(item)"
             >
               {{ item.demand }}
@@ -260,9 +275,11 @@
 
             <!-- Дефицит на заказ -->
             <YTableTd
+              v-if="lvl === 1"
               v-number-colored
               class="table-shipment-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-DeficitOnOrder`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickToOpenShipments(item)"
             >
               {{ item.deficitOnOrder }}

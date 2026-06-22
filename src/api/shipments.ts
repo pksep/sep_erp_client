@@ -4,7 +4,6 @@ import {
   ShipmentItemByEntityResponse,
   GetAttributesDto,
   IPaginationReturnData,
-  IzdType,
   ModelShComplit,
   ModelShipments,
   ShCheckDto,
