@@ -827,7 +827,8 @@ const newState = reactive<{
 const asignType: Record<string, IzdType> = {
   Product: IzdType.product,
   Cbed: IzdType.cbed,
-  Detal: IzdType.detal
+  Detal: IzdType.detal,
+  Material: IzdType.material
 };
 
 const state = reactive({
@@ -1094,7 +1095,7 @@ const getShipmentParentItem = (
     childrens: [],
     neo4jChildrens: neo4jChildrens || [],
     entityId: item.entityId,
-    type: IzdType.product,
+    type: item.entityType,
     isRelative
   };
 };

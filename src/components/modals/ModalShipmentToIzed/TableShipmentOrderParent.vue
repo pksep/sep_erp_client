@@ -326,14 +326,35 @@
           :open="state.isShowProductModal"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalDetal
+          :id="state.selectedId"
+          :open="state.isShowDetalModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalCbed
+          :id="state.selectedId"
+          :open="state.isShowCbedModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalMaterialInformation
+          :id="state.selectedId"
+          :open="state.isShowMaterialInformationModal"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import {
   ITableShipmentOrderParentEmit,
   ITableShipmentOrderParentItem,
@@ -345,6 +366,7 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { IzdType } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
 
 defineOptions({
@@ -369,13 +391,19 @@ const state = reactive<{
   selectedId: number | null;
   isShowShipmentModal: boolean;
   isShowProductModal: boolean;
+  isShowDetalModal: boolean;
+  isShowCbedModal: boolean;
+  isShowMaterialInformationModal: boolean;
   sortDescWarehouseReadinessDate: boolean | undefined;
 }>({
   loadedItem: [],
   isShowShipmentModal: false,
+  isShowCbedModal: false,
+  isShowDetalModal: false,
+  isShowProductModal: false,
+  isShowMaterialInformationModal: false,
   selectedId: null,
-  sortDescWarehouseReadinessDate: false,
-  isShowProductModal: false
+  sortDescWarehouseReadinessDate: false
 });
 
 /**
@@ -462,7 +490,9 @@ const unmountCloseModal = (): void => {
   // Скрываем модальное окно отгрузки.
   state.isShowShipmentModal = false;
   state.isShowProductModal = false;
-
+  state.isShowDetalModal = false;
+  state.isShowCbedModal = false;
+  state.isShowMaterialInformationModal = false;
   // Очищаем выбранный идентификатор отгрузки.
   state.selectedId = null;
 };
@@ -502,8 +532,23 @@ const handleClickToOpenShipments = (
 
 const handleClickOnName = (item: ITableShipmentOrderParentItem): void => {
   // Показываем модальное окно с данными продукта.
-  state.isShowProductModal = true;
+
   state.selectedId = item.entityId;
+
+  switch (item.type) {
+    case IzdType.cbed:
+      state.isShowCbedModal = true;
+      break;
+    case IzdType.detal:
+      state.isShowDetalModal = true;
+      break;
+    case IzdType.product:
+      state.isShowProductModal = true;
+      break;
+    case IzdType.material:
+      state.isShowMaterialInformationModal = true;
+      break;
+  }
 };
 </script>
 

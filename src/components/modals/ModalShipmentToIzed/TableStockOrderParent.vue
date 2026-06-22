@@ -348,12 +348,18 @@
           :open="state.isShowCbedModal"
           @unmount-close="unmounCloseModal"
         />
+        <ModalMaterialInformation
+          :id="state.selectedId"
+          :open="state.isShowMaterialInformationModal"
+          @unmount-close="unmounCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import {
   ITableStockOrderParentEmit,
   ITableStockOrderParentItem,
@@ -416,6 +422,7 @@ const state = reactive<{
   isShowDetalModal: boolean;
   isShowProductModal: boolean;
   isShowCbedModal: boolean;
+  isShowMaterialInformationModal: boolean;
   selectedId: number | null;
   workersFotIzd: {
     id: number;
@@ -431,6 +438,7 @@ const state = reactive<{
   isShowDetalModal: false,
   isShowProductModal: false,
   isShowCbedModal: false,
+  isShowMaterialInformationModal: false,
   selectedId: null,
   workersFotIzd: null,
   workersType: null,
@@ -532,6 +540,9 @@ const unmounCloseModal = (): void => {
   // Скрываем модальное окно продукта.
   state.isShowProductModal = false;
 
+  // Скрываем модальное окно материалов.
+  state.isShowMaterialInformationModal = false;
+
   // Очищаем выбранный идентификатор складского заказа.
   state.selectedId = null;
 
@@ -610,14 +621,17 @@ const handleClickOnName = (item: ITableStockOrderParentItem): void => {
   state.selectedId = item.entityId;
 
   switch (item.type) {
-    case 'cbed':
+    case IzdType.cbed:
       state.isShowCbedModal = true;
       break;
-    case 'detal':
+    case IzdType.detal:
       state.isShowDetalModal = true;
       break;
-    case 'product':
+    case IzdType.product:
       state.isShowProductModal = true;
+      break;
+    case IzdType.material:
+      state.isShowMaterialInformationModal = true;
       break;
   }
 };
