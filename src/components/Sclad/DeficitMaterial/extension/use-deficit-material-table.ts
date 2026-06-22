@@ -340,7 +340,8 @@ const useDeficitMaterialTable = (
               .filter(column => column.sortDesc !== undefined)
               .map(column => ({
                 sortField:
-                  column.sortField || MaterialDeficitSortField.plannedDeliveryDate,
+                  column.sortField ||
+                  MaterialDeficitSortField.plannedDeliveryDate,
                 sortDesc: column.sortDesc
               }))
           },
