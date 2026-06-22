@@ -176,7 +176,7 @@
             <YTableTd
               class="table-shipment-order-parent__td"
               :data-testid="`${props.dataTestid}-Row${item.id}-Name`"
-              @click="handleClickToOpenShipments(item)"
+              @click="handleClickOnName(item)"
             >
               <TableNameCell
                 class="table-shipment-order-parent__name"
@@ -320,12 +320,19 @@
           :open="state.isShowShipmentModal"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalProduct
+          :id="state.selectedId"
+          :open="state.isShowProductModal"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import {
   ITableShipmentOrderParentEmit,
@@ -361,12 +368,14 @@ const state = reactive<{
   loadedItem: Array<string | number>;
   selectedId: number | null;
   isShowShipmentModal: boolean;
+  isShowProductModal: boolean;
   sortDescWarehouseReadinessDate: boolean | undefined;
 }>({
   loadedItem: [],
   isShowShipmentModal: false,
   selectedId: null,
-  sortDescWarehouseReadinessDate: false
+  sortDescWarehouseReadinessDate: false,
+  isShowProductModal: false
 });
 
 /**
@@ -452,6 +461,7 @@ const sortedItems = computed((): ITableShipmentOrderParentItem[] => {
 const unmountCloseModal = (): void => {
   // Скрываем модальное окно отгрузки.
   state.isShowShipmentModal = false;
+  state.isShowProductModal = false;
 
   // Очищаем выбранный идентификатор отгрузки.
   state.selectedId = null;
@@ -488,6 +498,12 @@ const handleClickToOpenShipments = (
 
   // Показываем модальное окно с данными отгрузки.
   state.isShowShipmentModal = true;
+};
+
+const handleClickOnName = (item: ITableShipmentOrderParentItem): void => {
+  // Показываем модальное окно с данными продукта.
+  state.isShowProductModal = true;
+  state.selectedId = item.entityId;
 };
 </script>
 

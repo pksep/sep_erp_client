@@ -129,7 +129,16 @@
           :loading-children-ids="props.loadingChildrenIds"
           :prefix="idx + 1"
         >
-          <template #default="{ item, handleToggle, lvl, prefix, isOpen }">
+          <template
+            #default="{
+              item,
+              handleToggle,
+              lvl,
+              prefix,
+              isOpen,
+              countOpenRowspanByChildren
+            }"
+          >
             <!-- № -->
             <YTableTd
               class="table-stock-order-parent__td"
@@ -166,14 +175,13 @@
             <YTableTd
               class="table-stock-order-parent__td"
               :data-testid="`${props.dataTestid}-Row${item.id}-Name`"
-              @click="handleClickOnRow(item)"
+              @click="handleClickOnName(item)"
             >
               <TableNameCell
                 class="table-stock-order-parent__name"
                 :attention="item.attention"
                 :description="item.description"
                 :discontinued="item.discontinued"
-                :is-link="false"
               >
                 <template #default>
                   {{ item.name }}
@@ -227,8 +235,10 @@
 
             <!-- Требуемое вермя готовности -->
             <YTableTd
+              v-if="lvl === 1"
               class="table-stock-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-CalculatedCreateTime`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickOnRow(item)"
             >
               {{ getLocalDate(item.calculatedCreateTime) }}
@@ -236,8 +246,10 @@
 
             <!--  кол-во на заказ -->
             <YTableTd
+              v-if="lvl === 1"
               class="table-stock-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-CountOnOrder`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickOnRow(item)"
             >
               {{ item.countOnOrder }}
@@ -245,8 +257,10 @@
 
             <!-- Потребность на заказ -->
             <YTableTd
+              v-if="lvl === 1"
               class="table-stock-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-Demand`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickOnRow(item)"
             >
               {{ item.demand }}
@@ -254,8 +268,10 @@
 
             <!-- Оприходовано по заказу -->
             <YTableTd
+              v-if="lvl === 1"
               class="table-stock-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-ComingOrder`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickOnRow(item)"
             >
               {{ item.comingOrder }}
@@ -263,9 +279,11 @@
 
             <!-- Дефицит на заказ -->
             <YTableTd
+              v-if="lvl === 1"
               v-number-colored
               class="table-stock-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-DeficitOnOrder`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickOnRow(item)"
             >
               {{ item.deficitOnOrder }}
@@ -314,6 +332,22 @@
           @unmount-close="unmounCloseModal"
           @unmount-update="unmountUpdatedOrder"
         />
+
+        <ModalDetal
+          :id="state.selectedId"
+          :open="state.isShowDetalModal"
+          @unmount-close="unmounCloseModal"
+        />
+        <ModalProduct
+          :id="state.selectedId"
+          :open="state.isShowProductModal"
+          @unmount-close="unmounCloseModal"
+        />
+        <ModalCbed
+          :id="state.selectedId"
+          :open="state.isShowCbedModal"
+          @unmount-close="unmounCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -346,6 +380,18 @@ const ModalWorkersForIzd = defineAsyncComponent(
   () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
 );
 
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+
 defineOptions({
   name: 'TableStockOrderParent'
 });
@@ -367,6 +413,9 @@ const state = reactive<{
   loadedItem: Array<string | number>;
   isShowWorkerModal: boolean;
   isShowWorkersModal: boolean;
+  isShowDetalModal: boolean;
+  isShowProductModal: boolean;
+  isShowCbedModal: boolean;
   selectedId: number | null;
   workersFotIzd: {
     id: number;
@@ -379,6 +428,9 @@ const state = reactive<{
   loadedItem: [],
   isShowWorkerModal: false,
   isShowWorkersModal: false,
+  isShowDetalModal: false,
+  isShowProductModal: false,
+  isShowCbedModal: false,
   selectedId: null,
   workersFotIzd: null,
   workersType: null,
@@ -472,6 +524,14 @@ const unmounCloseModal = (): void => {
   // Скрываем модальное окно рабочих по сущности.
   state.isShowWorkersModal = false;
 
+  state.isShowCbedModal = false;
+
+  // Скрываем модальное окно детали.
+  state.isShowDetalModal = false;
+
+  // Скрываем модальное окно продукта.
+  state.isShowProductModal = false;
+
   // Очищаем выбранный идентификатор складского заказа.
   state.selectedId = null;
 
@@ -544,6 +604,22 @@ const handleClickOnRow = (item: ITableStockOrderParentItem): void => {
 
   // Запоминаем идентификатор выбранного складского заказа.
   state.selectedId = item.stockOrderId;
+};
+
+const handleClickOnName = (item: ITableStockOrderParentItem): void => {
+  state.selectedId = item.entityId;
+
+  switch (item.type) {
+    case 'cbed':
+      state.isShowCbedModal = true;
+      break;
+    case 'detal':
+      state.isShowDetalModal = true;
+      break;
+    case 'product':
+      state.isShowProductModal = true;
+      break;
+  }
 };
 
 /**

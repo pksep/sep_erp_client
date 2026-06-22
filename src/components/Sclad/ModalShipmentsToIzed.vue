@@ -1094,6 +1094,7 @@ const getShipmentParentItem = (
     childrens: [],
     neo4jChildrens: neo4jChildrens || [],
     entityId: item.entityId,
+    type: IzdType.product,
     isRelative
   };
 };
