@@ -6,6 +6,7 @@ import type {
   ModelWaybillProduct,
   ParentTypeEnum,
   EntityTypes,
+  InstansMaterial,
   UnitsEnum,
   WaybilTypeComingEnums
 } from '@pksep/zod-shared';
@@ -183,6 +184,7 @@ export interface IProviderItem {
   aliases?: string[];
   unitType: UnitsEnum;
   unitTypeId: number;
+  instance_type?: InstansMaterial | null;
   orderedQuantity?: number;
   availableQuantity?: number;
   countParish: number;

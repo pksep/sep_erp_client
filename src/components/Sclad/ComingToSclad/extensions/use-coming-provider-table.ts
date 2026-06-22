@@ -212,9 +212,7 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
       const targetInstanceType = dirMap[state.typeDirection];
 
       if (targetInstanceType !== undefined) {
-        items = items.filter(
-          item => (item as any).instance_type == targetInstanceType
-        );
+        items = items.filter(item => item.instance_type === targetInstanceType);
       }
     }
 

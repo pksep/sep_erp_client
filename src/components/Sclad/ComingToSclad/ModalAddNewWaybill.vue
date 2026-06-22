@@ -939,6 +939,7 @@ const mapDeliveriesToProviderItems = (
         aliases: position.aliases || [],
         unitType: normalizeProviderUnit(position.unit),
         unitTypeId: getProviderUnitTypeId(position.unit),
+        instance_type: position.instance_type ?? null,
         orderedQuantity: Number(position.orderedQuantity) || 0,
         availableQuantity:
           Number(position.availableQuantity ?? position.quantity) || 0,

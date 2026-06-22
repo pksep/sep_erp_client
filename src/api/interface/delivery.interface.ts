@@ -1,4 +1,4 @@
-import { EnumStatusOrder, ModelDeliveries } from '@pksep/zod-shared';
+import { EnumStatusOrder, InstansMaterial, ModelDeliveries } from '@pksep/zod-shared';
 
 export interface IModelDeliveriesExtended extends ModelDeliveries {
   status_computed?: EnumStatusOrder | null;
@@ -16,6 +16,7 @@ export interface IDeliveryByCompanyPosition {
   quantity: number;
   orderedQuantity?: number;
   availableQuantity?: number;
+  instance_type?: InstansMaterial | null;
   sum: number;
   description: string;
   aliases: string[];
