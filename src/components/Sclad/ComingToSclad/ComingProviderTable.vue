@@ -22,7 +22,7 @@
               class="coming-provider-table__checkbox"
               size="small"
               :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper-Checkbox`"
-              :disabled="isCanChangeTotalSelect"
+              :disabled="isAllSelectDisabled"
               @change="handleChangeAllSelected"
             />
           </div>
@@ -270,13 +270,17 @@ const emit = defineEmits<IComingProviderTableEmit>();
 
 // выбран ли постащик
 const isProviderSelected = computed(() => props.provider !== null);
-// можно ли менять глобальный чекбокс
-const isCanChangeTotalSelect = computed(
-  () => !isProviderSelected.value && state.items.length > 0
-);
 // выбранные элементы
 const selectedItems = computed(() =>
   state.items.filter(item => item.isSelected)
+);
+
+const selectableItems = computed(() =>
+  state.items.filter(item => !isItemDisabled(item))
+);
+
+const isAllSelectDisabled = computed(
+  () => !isProviderSelected.value || selectableItems.value.length === 0
 );
 
 const state = reactive<{
@@ -349,14 +353,13 @@ const isItemDisabled = (item: IComingProviderItemWithSelect): boolean =>
 
 /**
  * Переключает выделение всех строк таблицы.
- * @param isSelected
  */
 const handleChangeAllSelected = (isSelected: boolean): void => {
   state.isAllSelected = isSelected;
 
   state.items = state.items.map(item => ({
     ...item,
-    isSelected: isSelected
+    isSelected: isItemDisabled(item) ? false : isSelected
   }));
 
   emit('unmount-select', selectedItems.value);
@@ -408,12 +411,12 @@ const handleCloseModal = (): void => {
  * Устанавливает состояние глобального чекбокса.
  */
 const setAllSelected = (): void => {
-  if (state.items.length === 0) {
+  if (selectableItems.value.length === 0) {
     state.isAllSelected = false;
     return;
   }
 
-  state.isAllSelected = state.items.every(item => item.isSelected);
+  state.isAllSelected = selectableItems.value.every(item => item.isSelected);
 };
 
 /**
