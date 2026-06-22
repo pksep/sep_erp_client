@@ -19,7 +19,6 @@ import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
-import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import { handleScroll } from '@/utils/pagination';
 import { $tt } from '@/utils/translate';
 import { isClientError } from '@pksep/reqi';
@@ -31,11 +30,11 @@ import {
   IResponseRowsPagination,
   IUnitsMeasurement,
   lessPlusNum,
+  MaterialDeficitSortField,
   ModelEdizm,
   ModelMaterial,
   ModelShipments,
   OrderTypeEnum,
-  ProductionPlanSortField,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
@@ -142,7 +141,7 @@ const useDeficitMaterialTable = (
     entitySubtypeId: number | undefined;
     loader: boolean;
     isPaginating: boolean;
-    sortedThColumns: ITableSortThItem<TWarehouseReadinessSortField>[];
+    sortedThColumns: ITableSortThItem<MaterialDeficitSortField>[];
   }>({
     originItems: [],
     items: [],
@@ -172,7 +171,7 @@ const useDeficitMaterialTable = (
     sortedThColumns: [
       {
         sortDesc: undefined,
-        sortField: ProductionPlanSortField.warehouseReadinessDate
+        sortField: MaterialDeficitSortField.plannedDeliveryDate
       }
     ],
     statusWorkings: [
@@ -337,9 +336,13 @@ const useDeficitMaterialTable = (
             subTypeMaterialIds,
             searchString: state.searchValue,
             page: state.page,
-            sort: state.sortedThColumns.filter(
-              column => column.sortDesc !== undefined
-            )
+            sort: state.sortedThColumns
+              .filter(column => column.sortDesc !== undefined)
+              .map(column => ({
+                sortField:
+                  column.sortField || MaterialDeficitSortField.plannedDeliveryDate,
+                sortDesc: column.sortDesc
+              }))
           },
           signal.value
         );
@@ -427,7 +430,7 @@ const useDeficitMaterialTable = (
     material: ModelMaterial & {
       myQuantity?: number;
       shipment?: ModelShipments;
-      warehouseReadinessDate?: string | null;
+      plannedDeliveryDate?: string | null;
     }
   ): IDeficitMaterialItem => {
     const units: IDeficitMaterialUnitItem[] = [];
@@ -448,10 +451,7 @@ const useDeficitMaterialTable = (
       id: material.id,
       name: material.name,
       attention: material.attention,
-      warehouseReadinessDate: getLocalDate(
-        material.warehouseReadinessDate,
-        '-'
-      ),
+      plannedDeliveryDate: getLocalDate(material.plannedDeliveryDate, '-'),
       dateShipment: getLocalDate(material?.shipment?.date_shipments, '-'),
       inKit: material.in_kit,
       description: material.description,
@@ -551,7 +551,7 @@ const useDeficitMaterialTable = (
    * @param items правила сортировки, выбранные в заголовке таблицы
    */
   const unmountChangeSortTh = async (
-    items: ITableSortThItem<TWarehouseReadinessSortField>[]
+    items: ITableSortThItem<MaterialDeficitSortField>[]
   ): Promise<void> => {
     // Сохраняем выбранные правила, чтобы следующий запрос ушел с актуальной сортировкой.
     state.sortedThColumns = items;
