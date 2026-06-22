@@ -170,6 +170,7 @@
         </div>
 
         <div
+          v-if="props.type !== IzdType.product"
           class="modal-shipments-to-ized__block"
           data-testid="ModalShipmentsToIzed-ParentScladOrders"
         >
@@ -1300,30 +1301,31 @@ const loadParentOrderItems = async (): Promise<void> => {
       promises.push(shipmentFunc);
     }
 
-    for (const stockOrderElement of newState.neo4jItems.stockOrders) {
-      const storageFunc = async () => {
-        // Загружаем заказы склада для текущего родственного элемента.
-        const result = await fetchGetStockOrderItems(
-          asignType[stockOrderElement.itemType],
-          stockOrderElement.itemId
-        );
-
-        // Преобразуем каждый заказ склада в строку таблицы.
-        for (const order of result) {
-          const transformOrder = getStockOrderParentItem(
-            order,
-            stockOrderElement.isRelative,
-            stockOrderElement.childrens
+    if (props.type !== IzdType.product)
+      for (const stockOrderElement of newState.neo4jItems.stockOrders) {
+        const storageFunc = async () => {
+          // Загружаем заказы склада для текущего родственного элемента.
+          const result = await fetchGetStockOrderItems(
+            asignType[stockOrderElement.itemType],
+            stockOrderElement.itemId
           );
 
-          // Добавляем строку заказа склада в таблицу.
-          newState.stockOrderParentItems.push(transformOrder);
-        }
-      };
+          // Преобразуем каждый заказ склада в строку таблицы.
+          for (const order of result) {
+            const transformOrder = getStockOrderParentItem(
+              order,
+              stockOrderElement.isRelative,
+              stockOrderElement.childrens
+            );
 
-      // Добавляем задачу загрузки заказов склада.
-      promises.push(storageFunc);
-    }
+            // Добавляем строку заказа склада в таблицу.
+            newState.stockOrderParentItems.push(transformOrder);
+          }
+        };
+
+        // Добавляем задачу загрузки заказов склада.
+        promises.push(storageFunc);
+      }
 
     // Запускаем все задачи загрузки с ограничением параллельности.
     await pool.runTasks(promises);
