@@ -194,13 +194,45 @@ const useMetalloworkinScladTable = (options?: {
   const unmountUpdateByDetalId = async (detalId: number): Promise<void> => {
     const item = state.items.find(item => item.entityId === detalId);
 
-    const newMetalloworking = await fetchMetalloworkingByDetalIdLight(detalId);
+    let orderIds = [];
 
-    const newItemWithAdditionalData = {
-      ...newMetalloworking,
-      precentCreated: String(precentWorksAsOperation(newMetalloworking)),
-      tech_process: newMetalloworking.detal.techProcesses
-    };
+    if (state.typeEntity === OrderTypeEnum.buyer) {
+      orderIds = state.shipmentsIds;
+    } else if (state.typeEntity === OrderTypeEnum.sclad) {
+      orderIds = state.stockIds;
+    }
+
+    const userId = state.usersId[0] ? Number(state.usersId[0]) : null;
+
+    let byOrder: IFiltersByByOrder | undefined;
+    if (orderIds.length) {
+      byOrder = {
+        orderId: orderIds,
+        customer: state.typeEntity
+      };
+    }
+
+    const newMetalloworking = await fetchPagination(
+      {
+        page: state.page,
+        isBan: false,
+        childrenByProductionTaskIds: state.childrenByProductionTaskIds,
+        byOrder,
+        searchString: state.searchString,
+        byParents: state.byParents,
+        responsibleUserId: userId,
+        sort: state.sortedThColumns.filter(
+          column => column.sortDesc !== undefined
+        ),
+        metalloworkingID: item.id,
+        isDiscontinued: state.isDiscontinued
+      },
+      signal.value
+    );
+
+    const newItemWithAdditionalData = newMetalloworking.rows[0];
+
+    if (newItemWithAdditionalData.id !== item.id) return;
 
     const formtedItem = getMetalloworkingScladExtensionTableItem(
       newItemWithAdditionalData
