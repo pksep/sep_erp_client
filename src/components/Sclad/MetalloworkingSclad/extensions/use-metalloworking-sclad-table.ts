@@ -25,7 +25,6 @@ import {
   moreMinusNum,
   OrderTypeEnum,
   ProductionPlanSortField,
-  precentWorksAsOperation,
   returnDificit
 } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
@@ -45,11 +44,7 @@ const useMetalloworkinScladTable = (options?: {
     isDiscontinued?: LocationQueryValue;
   };
 }) => {
-  const {
-    fetchPagination,
-    deleteMetalloworking,
-    fetchMetalloworkingByDetalIdLight
-  } = useMetalloworking();
+  const { fetchPagination, deleteMetalloworking } = useMetalloworking();
   const { setQueries } = useFilters();
 
   const {
