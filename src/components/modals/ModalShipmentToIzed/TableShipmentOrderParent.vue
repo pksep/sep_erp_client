@@ -292,19 +292,23 @@
               :key="rowIdx"
               class="table-shipment-order-parent__row"
             >
-              <YTableTd
+              <template
                 v-for="cellIdx in SKELETON_COLUMNS_COUNT"
                 :key="cellIdx"
-                class="table-shipment-order-parent__td"
               >
-                <YSkeleton
-                  class="table-shipment-order-parent__skeleton"
-                  :class="{
-                    'table-shipment-order-parent__skeleton_image':
-                      cellIdx === IMAGE_SKELETON_COLUMN_INDEX
-                  }"
-                />
-              </YTableTd>
+                <YTableTd
+                  v-if="cellIdx <= 8"
+                  class="table-shipment-order-parent__td"
+                >
+                  <YSkeleton
+                    class="table-shipment-order-parent__skeleton"
+                    :class="{
+                      'table-shipment-order-parent__skeleton_image':
+                        cellIdx === IMAGE_SKELETON_COLUMN_INDEX
+                    }"
+                  />
+                </YTableTd>
+              </template>
             </YTableRow>
           </template>
         </TableParentRow>

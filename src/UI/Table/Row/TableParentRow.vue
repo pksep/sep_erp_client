@@ -78,6 +78,8 @@ const childrenRows = ref(null);
 
 const countOpenRowspanByChildren = computed((): number => {
   let count = props.lvl === 1 ? 1 : 0;
+
+  if (isChildrenLoading.value) return count + 1;
   if (!isOpen.value || !props.item[props.childrenAttribute]?.length)
     return count;
 
