@@ -28,7 +28,7 @@
         <YTableTh
           class="table-yui-kit__th colored center deliveries-by-company-table__th"
         >
-          Дата прихода
+          Планируемая дата прихода
         </YTableTh>
         <YTableTh
           class="table-yui-kit__th colored center deliveries-by-company-table__th"

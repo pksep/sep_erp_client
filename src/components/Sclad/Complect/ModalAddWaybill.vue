@@ -1639,9 +1639,9 @@
                     <!-- Планируемая дата прихода -->
                     <YTableTd
                       class="center"
-                      :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-PlannedArrivalDateCell`"
+                      :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-PlannedDeliveryDateCell`"
                     >
-                      {{ '-' }}
+                      {{ getMaterialPlannedDeliveryDateLabel(mat) }}
                     </YTableTd>
 
                     <!-- Заказы поставщиков -->
@@ -1987,12 +1987,12 @@
                       {{ mat.delivery_ordered }}
                     </YTableTd>
 
-                    <!-- ата планируемого прихода -->
+                    <!-- Планируемая дата прихода -->
                     <YTableTd
                       class="center"
-                      :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-PlannedArrivalDateCell`"
+                      :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-PlannedDeliveryDateCell`"
                     >
-                      {{ '-' }}
+                      {{ getMaterialPlannedDeliveryDateLabel(mat) }}
                     </YTableTd>
 
                     <!-- Заказы поставщиков -->
@@ -2552,6 +2552,14 @@ const getMaterialNeedLabel = (item: any): string => {
 
   return formatMaterialNumber(needBySpecificationQuantity);
 };
+
+/**
+ * Возвращает самую раннюю планируемую дату прихода материала
+ */
+const getMaterialPlannedDeliveryDateLabel = (item: any): string => {
+  return getLocalDate(item?.plannedDeliveryDate, '-') || '-';
+};
+
 /**
  * Возвращает все строки одной и той же сущности из обеих таблиц
  */
@@ -3153,6 +3161,7 @@ const mergeMaterialWithSpecification = (
     deficit: Number(material?.deficit || 0),
     deficit_by_sclad: Number(material?.deficit_by_sclad || 0),
     delivery_ordered: Number(material?.delivery_ordered || 0),
+    plannedDeliveryDate: material?.plannedDeliveryDate || null,
     documents: material?.documents || [],
     description: material?.description || ''
   };

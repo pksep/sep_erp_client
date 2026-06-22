@@ -1,7 +1,4 @@
-import {
-  EnumStatusOrder,
-  ModelDeliveries
-} from '@pksep/zod-shared';
+import { EnumStatusOrder, ModelDeliveries } from '@pksep/zod-shared';
 
 export interface IModelDeliveriesExtended extends ModelDeliveries {
   status_computed?: EnumStatusOrder | null;
