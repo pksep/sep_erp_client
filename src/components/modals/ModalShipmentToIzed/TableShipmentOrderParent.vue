@@ -183,7 +183,6 @@
                 :attention="item.attention"
                 :description="item.description"
                 :discontinued="item.discontinued"
-                :is-link="false"
               >
                 <template #default>
                   {{ item.name }}
