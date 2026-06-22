@@ -1277,10 +1277,12 @@ const loadParentOrderItems = async (): Promise<void> => {
     for (const shipmentItem of newState.neo4jItems.shipments) {
       const shipmentFunc = async () => {
         // Загружаем заказы покупателя для текущего родственного элемента.
-        const result = await fetchGetShipmentItemsByEntity(
-          asignType[shipmentItem.itemType],
-          shipmentItem.itemId
-        );
+        const result = await fetchGetShipmentItemsByEntity({
+          entityType: asignType[shipmentItem.itemType],
+          entityId: shipmentItem.itemId,
+          childId: props.id,
+          childType: props.type as IzdType
+        });
 
         // Преобразуем каждый заказ покупателя в строку таблицы.
         for (const shipment of result) {
@@ -1356,10 +1358,13 @@ const handleLoadShipmentsChildren = async (
     for (const element of item.neo4jChildrens) {
       const shipmentFunc = async () => {
         // Загружаем дочерние заказы покупателя для текущего элемента.
-        const result = await fetchGetShipmentItemsByEntity(
-          asignType[element.itemType],
-          element.itemId
-        );
+        const result = await fetchGetShipmentItemsByEntity({
+          entityType: asignType[element.itemType],
+          entityId: element.itemId,
+          childId: props.id,
+          childType: props.type as IzdType,
+          shipmentId: item.id
+        });
 
         // Преобразуем каждый дочерний заказ в строку таблицы.
         for (const order of result) {

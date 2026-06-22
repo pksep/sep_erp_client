@@ -12,7 +12,8 @@ import {
   ShipmentsListPaginationDto,
   ShipmentsListPaginationResponseDto,
   ShipmentsPaginateDto,
-  UpCreateShipmentsDto
+  UpCreateShipmentsDto,
+  GetShipmentItemsByEntityDto
 } from '@pksep/zod-shared';
 
 const useShipments = () => {
@@ -216,15 +217,11 @@ const useShipments = () => {
   };
 
   const fetchGetShipmentItemsByEntity = async (
-    entityType: IzdType,
-    entityId: number
+    dto: GetShipmentItemsByEntityDto
   ): Promise<ShipmentItemByEntityResponse[]> => {
-    const res = await serverApi.get(
-      `/shipments/items/by-entity/${entityType}/${entityId}`,
-      {
-        parsed: true
-      }
-    );
+    const res = await serverApi.post(`/shipments/items/by-entity`, dto, {
+      parsed: true
+    });
     return res;
   };
 
