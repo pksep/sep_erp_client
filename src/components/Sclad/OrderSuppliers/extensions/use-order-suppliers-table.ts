@@ -242,9 +242,15 @@ const useOrderSuppliersTable = (
     stock: ModelStockOrder
   ): IOrderSuppliersItem => {
     let badgesStatus: TOrderSuppliersBadges = stock.ban ? 'pink' : 'yellow';
-    const status = $tt(`orderSuppliers.table.status.${stock.status}`);
+    const stockStatus = Object.values(EnumStatusOrder).includes(
+      stock.status as EnumStatusOrder
+    )
+      ? (stock.status as EnumStatusOrder)
+      : EnumStatusOrder.ordered;
 
-    if (stock.status === EnumOrderSuppliersItemStatus.shipped) {
+    const status = $tt(`orderSuppliers.table.status.${stockStatus}`);
+
+    if (stockStatus === EnumOrderSuppliersItemStatus.shipped) {
       badgesStatus = 'green';
     }
     const tooltips = getTooltipByStockOrderItems(stock.items);
