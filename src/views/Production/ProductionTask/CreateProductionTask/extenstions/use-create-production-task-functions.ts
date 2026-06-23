@@ -22,6 +22,7 @@ import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 export interface ICreateProductionTaskFunctionsOptions {
   state: ICreateProductionTaskState;
@@ -113,15 +114,6 @@ export const useCreateProductionTaskFunctions = (
 
     state.loader = true;
 
-    if (
-      state.productionOperationType === StockOrderType.metall &&
-      filters?.range?.end
-    ) {
-      filters.range.end = new Date(
-        filters.range.end.setHours(23, 59, 59)
-      ) as Date & string;
-    }
-
     state.filterObject = {
       byParents: filters?.byParents,
       byOrder: filters?.byOrder,
@@ -130,7 +122,8 @@ export const useCreateProductionTaskFunctions = (
       workingType: state.productionOperationType,
       childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
       searchStr: state.searchStr,
-      range: filters.range,
+
+      range: getTimeForRequest(filters.range),
       sortReadiness: filters.sortReadiness,
       typeOperationIds: filters.typeOperationIds,
       excludeIds: props.excludeIds,
