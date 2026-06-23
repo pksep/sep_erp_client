@@ -235,10 +235,8 @@
 
             <!-- Требуемое вермя готовности -->
             <YTableTd
-              v-if="lvl === 1"
               class="table-stock-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-CalculatedCreateTime`"
-              :rowspan="countOpenRowspanByChildren"
               @click="handleClickOnRow(item)"
             >
               {{ getLocalDate(item.calculatedCreateTime) }}
@@ -246,10 +244,8 @@
 
             <!--  кол-во на заказ -->
             <YTableTd
-              v-if="lvl === 1"
               class="table-stock-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-CountOnOrder`"
-              :rowspan="countOpenRowspanByChildren"
               @click="handleClickOnRow(item)"
             >
               {{ item.countOnOrder }}
@@ -257,10 +253,8 @@
 
             <!-- Потребность на заказ -->
             <YTableTd
-              v-if="lvl === 1"
               class="table-stock-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-Demand`"
-              :rowspan="countOpenRowspanByChildren"
               @click="handleClickOnRow(item)"
             >
               {{ item.demand }}
@@ -268,10 +262,8 @@
 
             <!-- Оприходовано по заказу -->
             <YTableTd
-              v-if="lvl === 1"
               class="table-stock-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-ComingOrder`"
-              :rowspan="countOpenRowspanByChildren"
               @click="handleClickOnRow(item)"
             >
               {{ item.comingOrder }}
@@ -279,11 +271,9 @@
 
             <!-- Дефицит на заказ -->
             <YTableTd
-              v-if="lvl === 1"
               v-number-colored
               class="table-stock-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-DeficitOnOrder`"
-              :rowspan="countOpenRowspanByChildren"
               @click="handleClickOnRow(item)"
             >
               {{ item.deficitOnOrder }}
