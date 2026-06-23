@@ -28,7 +28,7 @@ import '@/assets/style/style.css';
 import HeadersNav from '@/UI/HeaderNav.vue';
 import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
-import UserActionNotificationsVue from '@/UI/UserActionNotifications';
+import UserActionNotificationsVue from '@/UI/UserActionNotifications.vue';
 import PushNotification from '@/UI/PushNotification';
 import { useAuthStore } from '@/stores/auth';
 import { useGlobalStore } from '@/stores/global';
