@@ -53,6 +53,16 @@ export const metalloworkingBaseTour: TourStep[] = [
   }
 ];
 
+export const metalloworkingTableSearchTour: TourStep[] = [
+  {
+    attachTo: { element: '[data-tour-id="MetalloworkingTable-Search"]' },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по обозначению и наименованию детали.'
+    }
+  }
+];
+
 export const metalloworkingTableFixedTour: TourStep[] = [
   {
     attachTo: {
@@ -237,6 +247,7 @@ export const metalloworkingFooterTour: TourStep[] = [
 
 export const metalloworkingTour: TourStep[] = [
   ...metalloworkingBaseTour,
+  ...metalloworkingTableSearchTour,
   ...metalloworkingTableFixedTour,
   ...Object.values(metalloworkingColumnTourByField),
   ...metalloworkingFooterTour

@@ -51,6 +51,7 @@
     <template #search>
       <YSearch
         class="metalloworking-table__search"
+        data-tour-id="MetalloworkingTable-Search"
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
