@@ -5,7 +5,7 @@ export const getTimeFromMinute = (minute: number) => {
   return (
     Math.max(Number((minute / 60).toFixed(2)), 0.01) +
     ' / ' +
-    Number(minute.toFixed(0))
+    Number(minute.toFixed(2))
   );
 };
 
