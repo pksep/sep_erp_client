@@ -224,6 +224,20 @@ const useShipments = () => {
     return res;
   };
 
+  /**
+   * Меняем состояние готовности
+   * @param id
+   * @param isReadyToShip
+   * @returns
+   */
+  const fetchUpdateReadyToShipStatus = (id: number, isReadyToShip: boolean) => {
+    const res = serverApi.put(`/shipments/status/ready-to-ship/${id}`, {
+      readyToShip: isReadyToShip
+    });
+
+    return res;
+  };
+
   return {
     fetchCreateShipments,
     createShComplit,
@@ -245,7 +259,8 @@ const useShipments = () => {
     updateDateUrgency,
     fetchDocumentsShipments,
     fetchSetWarehouseReadinessDate,
-    fetchGetShipmentItemsByEntity
+    fetchGetShipmentItemsByEntity,
+    fetchUpdateReadyToShipStatus
   };
 };
 
