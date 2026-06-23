@@ -129,16 +129,7 @@
           :loading-children-ids="props.loadingChildrenIds"
           :prefix="idx + 1"
         >
-          <template
-            #default="{
-              item,
-              handleToggle,
-              lvl,
-              prefix,
-              isOpen,
-              countOpenRowspanByChildren
-            }"
-          >
+          <template #default="{ item, handleToggle, lvl, prefix, isOpen }">
             <!-- № -->
             <YTableTd
               class="table-stock-order-parent__td"
