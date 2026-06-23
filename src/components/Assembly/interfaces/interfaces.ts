@@ -11,6 +11,8 @@ import {
 
 import type { IDataTestidProp, TableHeaderConfig } from '@/utils/types/types';
 import {
+  IAttentionState,
+  IDiscontinuedState,
   ITableItemState,
   IYModal,
   IYModalEmit
@@ -25,7 +27,9 @@ export interface IComplectationTableProps extends IDataTestidProp {
   entityType?: ActionEntityTypes;
 }
 
-export interface IComplectationTableItem {
+export interface IComplectationTableItem
+  extends IAttentionState,
+    IDiscontinuedState {
   id: number;
   type: IzdType;
   isOrderedByStockOrder?: boolean;

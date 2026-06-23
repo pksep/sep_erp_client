@@ -130,7 +130,16 @@
           :loading-children-ids="props.loadingChildrenIds"
           :prefix="idx + 1"
         >
-          <template #default="{ handleToggle, item, lvl, prefix, isOpen }">
+          <template
+            #default="{
+              handleToggle,
+              item,
+              lvl,
+              prefix,
+              isOpen,
+              countOpenRowspanByChildren
+            }"
+          >
             <!-- № -->
             <YTableTd
               class="table-shipment-order-parent__td"
@@ -167,14 +176,13 @@
             <YTableTd
               class="table-shipment-order-parent__td"
               :data-testid="`${props.dataTestid}-Row${item.id}-Name`"
-              @click="handleClickToOpenShipments(item)"
+              @click="handleClickOnName(item)"
             >
               <TableNameCell
                 class="table-shipment-order-parent__name"
                 :attention="item.attention"
                 :description="item.description"
                 :discontinued="item.discontinued"
-                :is-link="false"
               >
                 <template #default>
                   {{ item.name }}
@@ -233,8 +241,10 @@
 
             <!-- Требуемое время готовности -->
             <YTableTd
+              v-if="lvl === 1"
               class="table-shipment-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-CalculatedCreateTime`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickToOpenShipments(item)"
             >
               {{ getLocalDateAndTime(item.calculatedCreateTime, true) }}
@@ -242,8 +252,10 @@
 
             <!-- Кол-во на заказ -->
             <YTableTd
+              v-if="lvl === 1"
               class="table-shipment-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-CountOnOrder`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickToOpenShipments(item)"
             >
               {{ item.countOnOrder }}
@@ -251,8 +263,10 @@
 
             <!-- Потребность на заказ -->
             <YTableTd
+              v-if="lvl === 1"
               class="table-shipment-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-Demand`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickToOpenShipments(item)"
             >
               {{ item.demand }}
@@ -260,9 +274,11 @@
 
             <!-- Дефицит на заказ -->
             <YTableTd
+              v-if="lvl === 1"
               v-number-colored
               class="table-shipment-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-DeficitOnOrder`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickToOpenShipments(item)"
             >
               {{ item.deficitOnOrder }}
@@ -275,19 +291,23 @@
               :key="rowIdx"
               class="table-shipment-order-parent__row"
             >
-              <YTableTd
+              <template
                 v-for="cellIdx in SKELETON_COLUMNS_COUNT"
                 :key="cellIdx"
-                class="table-shipment-order-parent__td"
               >
-                <YSkeleton
-                  class="table-shipment-order-parent__skeleton"
-                  :class="{
-                    'table-shipment-order-parent__skeleton_image':
-                      cellIdx === IMAGE_SKELETON_COLUMN_INDEX
-                  }"
-                />
-              </YTableTd>
+                <YTableTd
+                  v-if="cellIdx <= 8"
+                  class="table-shipment-order-parent__td"
+                >
+                  <YSkeleton
+                    class="table-shipment-order-parent__skeleton"
+                    :class="{
+                      'table-shipment-order-parent__skeleton_image':
+                        cellIdx === IMAGE_SKELETON_COLUMN_INDEX
+                    }"
+                  />
+                </YTableTd>
+              </template>
             </YTableRow>
           </template>
         </TableParentRow>
@@ -299,13 +319,41 @@
           :open="state.isShowShipmentModal"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalProduct
+          :id="state.selectedId"
+          :open="state.isShowProductModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalDetal
+          :id="state.selectedId"
+          :open="state.isShowDetalModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalCbed
+          :id="state.selectedId"
+          :open="state.isShowCbedModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalMaterialInformation
+          :id="state.selectedId"
+          :open="state.isShowMaterialInformationModal"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import {
   ITableShipmentOrderParentEmit,
   ITableShipmentOrderParentItem,
@@ -317,6 +365,7 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { IzdType } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
 
 defineOptions({
@@ -340,10 +389,18 @@ const state = reactive<{
   loadedItem: Array<string | number>;
   selectedId: number | null;
   isShowShipmentModal: boolean;
+  isShowProductModal: boolean;
+  isShowDetalModal: boolean;
+  isShowCbedModal: boolean;
+  isShowMaterialInformationModal: boolean;
   sortDescWarehouseReadinessDate: boolean | undefined;
 }>({
   loadedItem: [],
   isShowShipmentModal: false,
+  isShowCbedModal: false,
+  isShowDetalModal: false,
+  isShowProductModal: false,
+  isShowMaterialInformationModal: false,
   selectedId: null,
   sortDescWarehouseReadinessDate: false
 });
@@ -431,7 +488,10 @@ const sortedItems = computed((): ITableShipmentOrderParentItem[] => {
 const unmountCloseModal = (): void => {
   // Скрываем модальное окно отгрузки.
   state.isShowShipmentModal = false;
-
+  state.isShowProductModal = false;
+  state.isShowDetalModal = false;
+  state.isShowCbedModal = false;
+  state.isShowMaterialInformationModal = false;
   // Очищаем выбранный идентификатор отгрузки.
   state.selectedId = null;
 };
@@ -467,6 +527,27 @@ const handleClickToOpenShipments = (
 
   // Показываем модальное окно с данными отгрузки.
   state.isShowShipmentModal = true;
+};
+
+const handleClickOnName = (item: ITableShipmentOrderParentItem): void => {
+  // Показываем модальное окно с данными продукта.
+
+  state.selectedId = item.entityId;
+
+  switch (item.type) {
+    case IzdType.cbed:
+      state.isShowCbedModal = true;
+      break;
+    case IzdType.detal:
+      state.isShowDetalModal = true;
+      break;
+    case IzdType.product:
+      state.isShowProductModal = true;
+      break;
+    case IzdType.material:
+      state.isShowMaterialInformationModal = true;
+      break;
+  }
 };
 </script>
 

@@ -229,20 +229,22 @@
           </template>
         </Draggable>
 
-        <YTableRow
-          v-if="positions.length"
-          class="executive-table__row executive-table__row_result no-print"
-        >
-          <YTableTd
-            v-for="cell in resultRowCells"
-            :key="cell.key"
-            class="executive-table__td"
-            :class="cell.classes"
-            :colspan="cell.colspan"
+        <tbody>
+          <YTableRow
+            v-if="positions.length"
+            class="executive-table__row executive-table__row_result no-print"
           >
-            {{ cell.value }}
-          </YTableTd>
-        </YTableRow>
+            <YTableTd
+              v-for="cell in resultRowCells"
+              :key="cell.key"
+              class="executive-table__td"
+              :class="cell.classes"
+              :colspan="cell.colspan"
+            >
+              {{ cell.value }}
+            </YTableTd>
+          </YTableRow>
+        </tbody>
       </template>
     </YTable>
   </div>
@@ -2158,7 +2160,7 @@ button.executive-table__button {
   .table-yui-kit__body
   .executive-table__row:last-child
   .executive-table__td {
-  border-bottom: 0.5px solid transparent;
+  /* border-bottom: 0.5px solid transparent; */
 }
 
 .executive-table__td_bold {
@@ -2256,6 +2258,6 @@ button.executive-table__button {
 }
 
 .executive-table__row td.executive-table__td {
-  border-bottom: 0.5px solid transparent;
+  /* border-bottom: 0.5px solid transparent; */
 }
 </style>

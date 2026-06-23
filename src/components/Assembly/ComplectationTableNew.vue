@@ -159,7 +159,10 @@
           @click="handleClickOnName(item.id)"
         >
           <TableNameCell
+            :attention="item.attention"
             :data-testid="`${props.dataTestid}-Row${item.id}-Name-TableNameCell`"
+            :description="item.description"
+            :discontinued="item.discontinued"
             :is-ordered-by-stock-order="item.isOrderedByStockOrder"
           >
             {{ item.name }}
