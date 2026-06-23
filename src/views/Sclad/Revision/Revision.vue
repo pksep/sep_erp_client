@@ -650,14 +650,6 @@ onMounted(async () => {
 
   updateData(entityId);
 
-  router.replace({
-    name: 'revision',
-    params: {
-      entityId: 'null',
-      entityType: 'null'
-    }
-  });
-
   watch(
     () => state.typeObject,
     async () => {
