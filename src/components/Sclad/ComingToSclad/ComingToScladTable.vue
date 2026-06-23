@@ -356,11 +356,7 @@ const handleClickCopamnyName = (waybill: ModelWaybill): void => {
 };
 
 const getOrderInfo = (waybill: ModelWaybill): string => {
-  if (
-    !waybill.order_number ||
-    !waybill.order_date
-  )
-    return '-';
+  if (!waybill.order_number || !waybill.order_date) return '-';
 
   return `№ ${waybill.order_number} от ${getLocalDate(waybill.order_date)}`;
 };
