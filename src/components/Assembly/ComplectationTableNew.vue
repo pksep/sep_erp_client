@@ -54,7 +54,7 @@
           class="complectation-table__th complectation-table__th_calc-date-supply"
           :data-testid="`${dataTestid}-HeadRow-ThCalcDateSupply`"
         >
-          Расчётная дата поставки
+          Планируемая дата прихода
         </YTableTh>
 
         <TableThSort
@@ -194,7 +194,7 @@
           {{ item.opeartionCount }}
         </YTableTd>
 
-        <!-- Расчётная дата поставки -->
+        <!-- Планируемая дата прихода -->
         <YTableTd
           v-if="type === IzdType.material"
           class="complectation-table__td center"

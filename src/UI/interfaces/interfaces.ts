@@ -78,7 +78,7 @@ export interface ITableEmit {
 }
 
 export interface ITableSortEmit<
-  T extends ProductionPlanSortField = ProductionPlanSortField
+  T extends string | number = ProductionPlanSortField
 > {
   (e: 'unmount-sort', list: ITableSortThItem<T>[]): void;
 }

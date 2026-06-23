@@ -38,7 +38,7 @@
             data-testid="TableSpecification-Thead-Ez"
             width="10%"
           >
-            Ед.
+            ЕИ
           </th>
           <th
             class="table-yui-kit__th colored"

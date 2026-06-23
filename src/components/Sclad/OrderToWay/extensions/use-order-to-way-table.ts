@@ -9,6 +9,7 @@ import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
+  EnumStatusOrder,
   IResponseRowsPagination,
   ModelDeliveries,
   ModelStockOrder,
@@ -162,7 +163,8 @@ const useOrderToWayTable = (
             res = await deliveriesStore.fetchGetDeliveriesPagination({
               dateRange: date,
               page: state.page,
-              searchString: state.searchString
+              searchString: state.searchString,
+              status: [EnumStatusOrder.ordered, EnumStatusOrder.overdue]
             });
 
             if (res) {

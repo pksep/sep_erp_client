@@ -5,9 +5,9 @@ import { useEdizmStore } from '@/stores/edizm';
 import { $tt } from '@/utils/translate';
 import { EnumEntityDeliveryItem, UnitsEnum } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, type Ref } from 'vue';
 
-const useDeliverChoosedTable = () => {
+const useDeliverChoosedTable = (defaultPlannedDate?: Ref<Date | null>) => {
   const edizmStore = useEdizmStore();
 
   const { allTypeEdizm } = storeToRefs(edizmStore);
@@ -70,6 +70,7 @@ const useDeliverChoosedTable = () => {
       quantity: item.myQuantity || 0,
       sum: 0,
       type,
+      plannedDeliveryDate: defaultPlannedDate?.value || null,
       description: '',
       availableUnits
     };
