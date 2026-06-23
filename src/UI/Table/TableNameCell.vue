@@ -1,6 +1,13 @@
 <template>
   <div class="table-name-cell" :date-testid="`${dataTestid}`">
-    <StorageIcon v-if="isOrderedByStockOrder" @click.stop />
+    <div
+      v-if="$slots['icons'] || isOrderedByStockOrder"
+      class="table-name-cell__states"
+    >
+      <slot name="icons"></slot>
+
+      <StorageIcon v-if="isOrderedByStockOrder" @click.stop />
+    </div>
 
     <div
       class="table-name-cell__wrapper"
