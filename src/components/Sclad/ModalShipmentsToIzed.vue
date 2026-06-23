@@ -170,6 +170,7 @@
         </div>
 
         <div
+          v-if="props.type !== IzdType.product"
           class="modal-shipments-to-ized__block"
           data-testid="ModalShipmentsToIzed-ParentScladOrders"
         >
@@ -827,7 +828,8 @@ const newState = reactive<{
 const asignType: Record<string, IzdType> = {
   Product: IzdType.product,
   Cbed: IzdType.cbed,
-  Detal: IzdType.detal
+  Detal: IzdType.detal,
+  Material: IzdType.material
 };
 
 const state = reactive({
@@ -1094,6 +1096,7 @@ const getShipmentParentItem = (
     childrens: [],
     neo4jChildrens: neo4jChildrens || [],
     entityId: item.entityId,
+    type: item.entityType,
     isRelative
   };
 };
@@ -1277,10 +1280,12 @@ const loadParentOrderItems = async (): Promise<void> => {
     for (const shipmentItem of newState.neo4jItems.shipments) {
       const shipmentFunc = async () => {
         // Загружаем заказы покупателя для текущего родственного элемента.
-        const result = await fetchGetShipmentItemsByEntity(
-          asignType[shipmentItem.itemType],
-          shipmentItem.itemId
-        );
+        const result = await fetchGetShipmentItemsByEntity({
+          entityType: asignType[shipmentItem.itemType],
+          entityId: shipmentItem.itemId,
+          childId: props.id,
+          childType: props.type as IzdType
+        });
 
         // Преобразуем каждый заказ покупателя в строку таблицы.
         for (const shipment of result) {
@@ -1300,30 +1305,31 @@ const loadParentOrderItems = async (): Promise<void> => {
       promises.push(shipmentFunc);
     }
 
-    for (const stockOrderElement of newState.neo4jItems.stockOrders) {
-      const storageFunc = async () => {
-        // Загружаем заказы склада для текущего родственного элемента.
-        const result = await fetchGetStockOrderItems(
-          asignType[stockOrderElement.itemType],
-          stockOrderElement.itemId
-        );
-
-        // Преобразуем каждый заказ склада в строку таблицы.
-        for (const order of result) {
-          const transformOrder = getStockOrderParentItem(
-            order,
-            stockOrderElement.isRelative,
-            stockOrderElement.childrens
+    if (props.type !== IzdType.product)
+      for (const stockOrderElement of newState.neo4jItems.stockOrders) {
+        const storageFunc = async () => {
+          // Загружаем заказы склада для текущего родственного элемента.
+          const result = await fetchGetStockOrderItems(
+            asignType[stockOrderElement.itemType],
+            stockOrderElement.itemId
           );
 
-          // Добавляем строку заказа склада в таблицу.
-          newState.stockOrderParentItems.push(transformOrder);
-        }
-      };
+          // Преобразуем каждый заказ склада в строку таблицы.
+          for (const order of result) {
+            const transformOrder = getStockOrderParentItem(
+              order,
+              stockOrderElement.isRelative,
+              stockOrderElement.childrens
+            );
 
-      // Добавляем задачу загрузки заказов склада.
-      promises.push(storageFunc);
-    }
+            // Добавляем строку заказа склада в таблицу.
+            newState.stockOrderParentItems.push(transformOrder);
+          }
+        };
+
+        // Добавляем задачу загрузки заказов склада.
+        promises.push(storageFunc);
+      }
 
     // Запускаем все задачи загрузки с ограничением параллельности.
     await pool.runTasks(promises);
@@ -1356,10 +1362,13 @@ const handleLoadShipmentsChildren = async (
     for (const element of item.neo4jChildrens) {
       const shipmentFunc = async () => {
         // Загружаем дочерние заказы покупателя для текущего элемента.
-        const result = await fetchGetShipmentItemsByEntity(
-          asignType[element.itemType],
-          element.itemId
-        );
+        const result = await fetchGetShipmentItemsByEntity({
+          entityType: asignType[element.itemType],
+          entityId: element.itemId,
+          childId: props.id,
+          childType: props.type as IzdType,
+          shipmentId: item.id
+        });
 
         // Преобразуем каждый дочерний заказ в строку таблицы.
         for (const order of result) {

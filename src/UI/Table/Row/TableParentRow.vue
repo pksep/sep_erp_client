@@ -1,6 +1,7 @@
 <template>
   <TableRow class="table-parent-row" v-bind="$attrs">
     <slot
+      :count-open-rowspan-by-children="countOpenRowspanByChildren"
       :handle-toggle
       :has-children
       :idx="props.idx"
@@ -25,6 +26,7 @@
     <TableParentRow
       v-for="(childrenItem, idx) in children"
       :key="childrenItem.id"
+      ref="childrenRows"
       class="table-parent-row__chilren-row"
       :children-attribute="props.childrenAttribute"
       :class="{
@@ -55,7 +57,7 @@ import {
   TTableParentRowItem
 } from '@/UI/Table/Row/interface';
 import { TableRow } from '@pksep/yui';
-import { computed, ref } from 'vue';
+import { computed, ref, watchEffect } from 'vue';
 
 defineOptions({
   name: 'TableParentRow',
@@ -71,6 +73,29 @@ const props = withDefaults(defineProps<ITableParentRowProps<T>>(), {
 });
 
 const isOpen = ref(false);
+
+const childrenRows = ref(null);
+
+const countOpenRowspanByChildren = computed((): number => {
+  let count = props.lvl === 1 ? 1 : 0;
+
+  if (isChildrenLoading.value) return count + 1;
+  if (!isOpen.value || !props.item[props.childrenAttribute]?.length)
+    return count;
+
+  const grandchildrensCount =
+    childrenRows.value?.reduce((acc, childrenRow) => {
+      return acc + childrenRow.countOpenRowspanByChildren || 0;
+    }, 0) || 0;
+
+  const childrendsCount = props.item[props.childrenAttribute].length || 1;
+
+  count += childrendsCount + grandchildrensCount;
+
+  return count;
+});
+
+watchEffect(() => {});
 
 /**
  * Возвращает полный порядковый номер текущей строки таблицы.
@@ -146,7 +171,7 @@ const getChildPrefix = (childrenIdx: number): string => {
   return `${rowPrefix.value}.${childrenIdx + 1}`;
 };
 
-defineExpose({ isOpen, handleToggle });
+defineExpose({ isOpen, handleToggle, countOpenRowspanByChildren });
 </script>
 
 <style scoped>

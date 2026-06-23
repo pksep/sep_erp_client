@@ -48,6 +48,7 @@ export interface ITableShipmentOrderParentItem
     IDiscontinuedState {
   id: number;
   entityId: number;
+  type: IzdType;
   loadedId: string | number;
   designation: string;
   name: string;

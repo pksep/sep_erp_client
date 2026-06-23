@@ -166,14 +166,13 @@
             <YTableTd
               class="table-stock-order-parent__td"
               :data-testid="`${props.dataTestid}-Row${item.id}-Name`"
-              @click="handleClickOnRow(item)"
+              @click="handleClickOnName(item)"
             >
               <TableNameCell
                 class="table-stock-order-parent__name"
                 :attention="item.attention"
                 :description="item.description"
                 :discontinued="item.discontinued"
-                :is-link="false"
               >
                 <template #default>
                   {{ item.name }}
@@ -314,12 +313,34 @@
           @unmount-close="unmounCloseModal"
           @unmount-update="unmountUpdatedOrder"
         />
+
+        <ModalDetal
+          :id="state.selectedId"
+          :open="state.isShowDetalModal"
+          @unmount-close="unmounCloseModal"
+        />
+        <ModalProduct
+          :id="state.selectedId"
+          :open="state.isShowProductModal"
+          @unmount-close="unmounCloseModal"
+        />
+        <ModalCbed
+          :id="state.selectedId"
+          :open="state.isShowCbedModal"
+          @unmount-close="unmounCloseModal"
+        />
+        <ModalMaterialInformation
+          :id="state.selectedId"
+          :open="state.isShowMaterialInformationModal"
+          @unmount-close="unmounCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import {
   ITableStockOrderParentEmit,
   ITableStockOrderParentItem,
@@ -346,6 +367,18 @@ const ModalWorkersForIzd = defineAsyncComponent(
   () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
 );
 
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+
 defineOptions({
   name: 'TableStockOrderParent'
 });
@@ -367,6 +400,10 @@ const state = reactive<{
   loadedItem: Array<string | number>;
   isShowWorkerModal: boolean;
   isShowWorkersModal: boolean;
+  isShowDetalModal: boolean;
+  isShowProductModal: boolean;
+  isShowCbedModal: boolean;
+  isShowMaterialInformationModal: boolean;
   selectedId: number | null;
   workersFotIzd: {
     id: number;
@@ -379,6 +416,10 @@ const state = reactive<{
   loadedItem: [],
   isShowWorkerModal: false,
   isShowWorkersModal: false,
+  isShowDetalModal: false,
+  isShowProductModal: false,
+  isShowCbedModal: false,
+  isShowMaterialInformationModal: false,
   selectedId: null,
   workersFotIzd: null,
   workersType: null,
@@ -472,6 +513,17 @@ const unmounCloseModal = (): void => {
   // Скрываем модальное окно рабочих по сущности.
   state.isShowWorkersModal = false;
 
+  state.isShowCbedModal = false;
+
+  // Скрываем модальное окно детали.
+  state.isShowDetalModal = false;
+
+  // Скрываем модальное окно продукта.
+  state.isShowProductModal = false;
+
+  // Скрываем модальное окно материалов.
+  state.isShowMaterialInformationModal = false;
+
   // Очищаем выбранный идентификатор складского заказа.
   state.selectedId = null;
 
@@ -544,6 +596,25 @@ const handleClickOnRow = (item: ITableStockOrderParentItem): void => {
 
   // Запоминаем идентификатор выбранного складского заказа.
   state.selectedId = item.stockOrderId;
+};
+
+const handleClickOnName = (item: ITableStockOrderParentItem): void => {
+  state.selectedId = item.entityId;
+
+  switch (item.type) {
+    case IzdType.cbed:
+      state.isShowCbedModal = true;
+      break;
+    case IzdType.detal:
+      state.isShowDetalModal = true;
+      break;
+    case IzdType.product:
+      state.isShowProductModal = true;
+      break;
+    case IzdType.material:
+      state.isShowMaterialInformationModal = true;
+      break;
+  }
 };
 
 /**
