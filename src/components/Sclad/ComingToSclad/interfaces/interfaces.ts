@@ -178,7 +178,7 @@ export interface IComingSelectedTableEmit extends ITableEmit {
 export interface IProviderItem {
   id: number;
   deliveryId?: number;
-  deliveryPositionIndex?: number;
+  deliveryPositionId: number;
   entityId?: number;
   name: string;
   aliases?: string[];

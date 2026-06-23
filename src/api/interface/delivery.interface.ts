@@ -11,7 +11,7 @@ export interface IModelDeliveriesExtended extends ModelDeliveries {
 
 export interface IDeliveryByCompanyPosition {
   deliveryId: number;
-  deliveryPositionIndex: number;
+  deliveryPositionId: number;
   entityId: number;
   type: string;
   name: string;
@@ -28,5 +28,5 @@ export interface IDeliveryByCompanyPosition {
 
 export interface IDeliveryByCompany {
   id: number;
-  delivery_position_list: IDeliveryByCompanyPosition[];
+  delivery_positions: IDeliveryByCompanyPosition[];
 }

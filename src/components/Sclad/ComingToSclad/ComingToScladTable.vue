@@ -357,7 +357,6 @@ const handleClickCopamnyName = (waybill: ModelWaybill): void => {
 
 const getOrderInfo = (waybill: ModelWaybill): string => {
   if (
-    waybill.type_сoming === WaybilTypeComingEnums.provider ||
     !waybill.order_number ||
     !waybill.order_date
   )
