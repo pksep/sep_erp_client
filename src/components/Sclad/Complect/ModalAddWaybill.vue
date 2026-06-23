@@ -411,7 +411,7 @@
             class="main_img_container"
             data-testid="ModalAddWaybill-MainImgContainer"
           >
-            <h3>Медиа</h3>
+            <h3 v-if="state?.documents?.length">Медиа</h3>
             <MediaSlider
               data-testid="ModalAddWaybill-MediaSlider"
               style="width: 451px"
