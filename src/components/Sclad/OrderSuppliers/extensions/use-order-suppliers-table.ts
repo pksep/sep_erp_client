@@ -301,7 +301,10 @@ const useOrderSuppliersTable = (
     const nameCheck =
       delivery.number_check + ' от ' + getLocalDate(delivery.createdAt, '-');
 
-    const tooltips = getTooltipItemsByDelivery(delivery);
+    const tooltips = getTooltipItemsByDelivery(delivery, {
+      isShowCompletedPositions:
+        delivery.status_computed === EnumStatusOrder.shipped
+    });
 
     const createdAt = getLocalDate(delivery.createdAt, '-');
 
