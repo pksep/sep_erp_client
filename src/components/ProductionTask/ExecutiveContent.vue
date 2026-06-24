@@ -1080,7 +1080,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           headerLabel: data =>
             renderExecutiveContentHeader(
               data,
-              'Дата планируемой готовности на операцию',
+              'Расчётная дата изготовления на операцию',
               'ExecutiveTable-Th-CalculatedDate'
             ),
           width: 120,
