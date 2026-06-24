@@ -153,8 +153,8 @@ const useComplectationTable = () => {
         calculatedTimePreapare: cbed.calculateNeedsTime
           ? String(cbed.calculateNeedsTime)
           : null,
-        calculatedTimeComplectation: cbed.calculatedComplectationDate
-          ? String(cbed.calculatedComplectationDate)
+        calculatedTimeComplectation: cbed.calculatedNeedsComplectTime
+          ? String(cbed.calculatedNeedsComplectTime)
           : null,
         requiredTime: cbed.calculatedCreateTime
           ? String(cbed.calculatedCreateTime)
