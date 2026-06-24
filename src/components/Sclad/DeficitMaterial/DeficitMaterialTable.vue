@@ -219,7 +219,7 @@
           :data-testid="`${dataTestid}-SkeletonRow${l}`"
         >
           <YTableTd
-            v-for="i in 19"
+            v-for="i in 18"
             :key="i"
             class="deficit-material-table__td"
             :data-testid="`${dataTestid}-SkeletonRow${l}-Td${i}`"
@@ -469,7 +469,7 @@
         :data-testid="`${dataTestid}-PaginatingRow`"
       >
         <YTableTd
-          v-for="i in 19"
+          v-for="i in 18"
           :key="i"
           class="deficit-material-table__td"
           :data-testid="`${dataTestid}-PaginatingRow-Td${i}`"
