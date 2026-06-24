@@ -1041,7 +1041,7 @@ export default {
     [RecourcesEntityEnum.material]: 'Материал',
     [RecourcesEntityEnum.instrument]: 'Инструмент',
     [RecourcesEntityEnum.inventary]: 'Техника',
-    [RecourcesEntityEnum.equipment]: 'Обородование'
+    [RecourcesEntityEnum.equipment]: 'Оборудование'
   },
   userBlock: {
     subdivision: {

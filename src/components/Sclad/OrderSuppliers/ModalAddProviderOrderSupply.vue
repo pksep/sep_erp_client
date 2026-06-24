@@ -169,6 +169,7 @@
 
           <DeliveryChoosedTable
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block2-DeliveryChoosedTable`"
+            :default-planned-date="date"
             :items="stateDilveryTable.items"
             @unmount-change-item="unmountReplacementDeliveryItem"
             @unmount-delete-item="unmountDeleteDeliver"

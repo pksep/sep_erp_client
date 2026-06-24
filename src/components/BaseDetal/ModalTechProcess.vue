@@ -861,16 +861,10 @@ th.modal-tech-process__th_time {
 .modal-tech-process {
   min-height: 100vh;
   display: grid;
-  width: 1330px;
-  min-width: 1330px;
-  max-width: 1330px;
   overflow-x: hidden;
 }
 
 .modal-tech-process :deep(.modal-yui-kit__modal-content) {
-  width: 1330px !important;
-  min-width: 1330px;
-  max-width: 1330px;
   box-sizing: border-box;
 }
 

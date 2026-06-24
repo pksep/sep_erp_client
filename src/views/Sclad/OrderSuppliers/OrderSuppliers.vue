@@ -24,7 +24,7 @@
 
           <YFilterTag
             class="order-suppliers__filter"
-            data-testid="DeficitIzd-Main-Filters-Status"
+            data-testid="OrderSuppliersTable-Main-Filters-Status"
             :options="stateOrderSuppliersTable.optionStatus"
             :selected-values="stateOrderSuppliersTable.status"
             :title="`Статус:`"

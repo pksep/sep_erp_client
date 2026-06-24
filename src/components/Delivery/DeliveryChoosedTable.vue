@@ -41,6 +41,13 @@
         </YTableTh>
 
         <YTableTh
+          class="delivery-choosed-table__th delivery-choosed-table__th_planned-date"
+          :data-testid="`${props.dataTestid}-HeadRow-ThPlannedDate`"
+        >
+          Планируемая дата прихода
+        </YTableTh>
+
+        <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_note"
           :data-testid="`${props.dataTestid}-HeadRow-ThNote`"
         >
@@ -72,7 +79,7 @@
 
         <!-- Тип -->
         <YTableTd
-          class="delivery-choosed-table__td delivery-choosed-table__td_type"
+          class="delivery-choosed-table__td delivery-choosed-table__td_type table__td-center"
           :data-testid="`${props.dataTestid}-Row${idx}-TdType`"
         >
           <YBadges
@@ -129,6 +136,20 @@
             size="small"
             :data-testid="`${props.dataTestid}-Row${idx}-TdSum-InputNumber`"
             @update:modelValue="handleChangeItem(item)"
+          />
+        </YTableTd>
+
+        <!-- Планируемая дата прихода -->
+        <YTableTd
+          class="delivery-choosed-table__td center"
+          :data-testid="`${props.dataTestid}-Row${idx}-TdPlannedDate`"
+          @mousedown.stop
+        >
+          <DeliveryPlannedDateLink
+            class="delivery-choosed-table__planned-date-link"
+            :data-testid="`${props.dataTestid}-Row${idx}-TdPlannedDate-Calendar`"
+            :date="item.plannedDeliveryDate"
+            @change="value => handleChangePlannedDate(value, item)"
           />
         </YTableTd>
 
@@ -206,6 +227,7 @@ import {
   IDeliveryChoosedTableProps,
   IDeliveryItem
 } from '@/components/Delivery/interface';
+import DeliveryPlannedDateLink from '@/components/Delivery/DeliveryPlannedDateLink.vue';
 import ModalEquipment from '@/components/Equipment/ModalInformation.vue';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import { IOption } from '@/components/interface';
@@ -235,6 +257,7 @@ const state = reactive<{
   isShowMaterial: boolean;
   isShowEquipment: boolean;
   selectedId: number | null;
+  lastDefaultPlannedDate: Date | null;
 }>({
   items: [],
   unitsOptions: [
@@ -263,8 +286,16 @@ const state = reactive<{
   isShowInstrumen: false,
   isShowInventary: false,
   isShowMaterial: false,
-  selectedId: null
+  selectedId: null,
+  lastDefaultPlannedDate: props.defaultPlannedDate || null
 });
+
+const isSameDate = (left: Date | null, right: Date | null): boolean => {
+  if (!left && !right) return true;
+  if (!left || !right) return false;
+
+  return left.getTime() === right.getTime();
+};
 
 const unmountCloseModal = (): void => {
   state.isShowEquipment = false;
@@ -279,11 +310,29 @@ const handleClickDelete = (item: IDeliveryItem): void =>
 const handleChangeItem = (item: IDeliveryItem): void =>
   emit('unmount-change-item', item);
 
+const handleChangePlannedDate = (value: Date, item: IDeliveryItem): void => {
+  item.plannedDeliveryDate = value;
+  emit('unmount-change-item', item);
+};
+
 const handleChangeUnitType = (id: number, item: IDeliveryItem): void => {
   item.ezType = EdizmNameById[id];
   item.unitId = id;
 
   emit('unmount-change-item', item);
+};
+
+const syncDefaultPlannedDate = (): void => {
+  state.items.forEach(item => {
+    if (
+      !item.plannedDeliveryDate ||
+      isSameDate(item.plannedDeliveryDate, state.lastDefaultPlannedDate)
+    ) {
+      item.plannedDeliveryDate = props.defaultPlannedDate || null;
+    }
+  });
+
+  state.lastDefaultPlannedDate = props.defaultPlannedDate || null;
 };
 
 const handleClickName = (item: IDeliveryItem): void => {
@@ -316,8 +365,8 @@ const handleClickName = (item: IDeliveryItem): void => {
  * Проверяет были добалвены новые элементы
  */
 const init = (): void => {
-  const newItems = [];
-  const existingItems = [];
+  const newItems: IDeliveryItem[] = [];
+  const existingItems: IDeliveryItem[] = [];
 
   props.items.forEach(item => {
     const existingItem = state.items.find(
@@ -328,6 +377,8 @@ const init = (): void => {
     if (existingItem) {
       existingItems.push(existingItem);
     } else {
+      item.plannedDeliveryDate =
+        item.plannedDeliveryDate || props.defaultPlannedDate || null;
       newItems.push(item);
     }
   });
@@ -342,8 +393,16 @@ watch(
   }
 );
 
+watch(
+  () => props.defaultPlannedDate,
+  () => {
+    syncDefaultPlannedDate();
+  }
+);
+
 onMounted(() => {
   init();
+  syncDefaultPlannedDate();
 });
 </script>
 
@@ -376,8 +435,12 @@ th.delivery-choosed-table__th {
   width: 95px;
 }
 
+.delivery-choosed-table__th_planned-date {
+  width: 115px;
+}
+
 .delivery-choosed-table__th_note {
-  width: 400px;
+  width: 290px;
 }
 
 .delivery-choosed-table__th_delete {
@@ -431,5 +494,13 @@ fieldset.input-yui-kit.delivery-choosed-table__input {
 
 :deep(.delivery-choosed-table__dropdown .dropdown-yui-kit__text) {
   padding: 5.5px 0;
+}
+
+.delivery-choosed-table__planned-date-link {
+  width: 100%;
+}
+
+.table__td-center {
+  justify-items: center;
 }
 </style>
