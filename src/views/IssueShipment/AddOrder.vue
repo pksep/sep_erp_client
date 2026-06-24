@@ -874,8 +874,7 @@ const saveOrder = async () => {
       return;
     }
 
-    if (Number(route.params.parent))
-      data['parent_id'] = state.shipIdForChildren;
+    if (Number(route.params.parent)) data['parentId'] = state.shipIdForChildren;
 
     state.loader = true;
     const res = await shipmentsStore.fetchCreateShipments(data);
@@ -902,7 +901,7 @@ const saveOrder = async () => {
       state.loader = false;
     } else {
       if (Number(route.params.parent))
-        data['parent_id'] = state.shipIdForChildren;
+        data['parentId'] = state.shipIdForChildren;
 
       state.loader = true;
       const res = await shipmentsStore.fetchCreateShipments(data);
