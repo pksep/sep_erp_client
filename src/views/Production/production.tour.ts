@@ -309,6 +309,15 @@ export const productionTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="EquipmentTask-OperationTypeFilter"]'
+    },
+    content: {
+      title: 'Тип операции',
+      description: 'Фильтр по виду операции. '
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="EquipmentTable-Th-Actions"]' },
     content: {
       title: 'Меню действия',
