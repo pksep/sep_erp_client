@@ -448,8 +448,8 @@
 
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task-calculated-create-time"
-                    data-testid="ModalShipmentsToIzed-ProductionTask-Row-Date"
-                    data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Date"
+                    data-testid="ModalShipmentsToIzed-ProductionTask-Row-RequiredTime"
+                    data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-RequiredTime"
                   >
                     Требуемое время готовности
                   </YTableTh>

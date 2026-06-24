@@ -1,4 +1,5 @@
 import { TourStep } from '@/stores/onboarding';
+import { DOCUMENTATION_URL } from '@/utils/constants/env';
 
 /**
  * @title Тур для модального окна краткого дефицита
@@ -57,8 +58,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Дата плановой отгрузки',
-      description:
-        'Ближайшая <a class="link" href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.'
+      description: `Ближайшая <a class="link" href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.`
     }
   },
   {
@@ -67,8 +67,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Заказано',
-      description:
-        '<a class="link" href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#ordered" target="_blank">Заказанное</a> кол-во на склад у производства.'
+      description: `<a class="link" href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#ordered" target="_blank">Заказанное</a> кол-во на склад у производства.`
     }
   },
   {

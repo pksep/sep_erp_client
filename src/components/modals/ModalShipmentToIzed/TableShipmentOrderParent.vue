@@ -10,6 +10,7 @@
       >
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_number"
+          data-tour-id="ModalShipmentsToIzed-Thead-Number"
           :data-testid="`${props.dataTestid}-HeadRow-Number`"
         >
           №
@@ -17,6 +18,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_designation"
+          data-tour-id="ModalShipmentsToIzed-Thead-Designation"
           :data-testid="`${props.dataTestid}-HeadRow-Designation`"
         >
           Обозначение
@@ -24,6 +26,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_name"
+          data-tour-id="ModalShipmentsToIzed-Thead-Name"
           :data-testid="`${props.dataTestid}-HeadRow-Name`"
         >
           Наименование
@@ -31,6 +34,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_image"
+          data-tour-id="ModalShipmentsToIzed-Thead-Image"
           :data-testid="`${props.dataTestid}-HeadRow-Image`"
         >
           Фото
@@ -38,6 +42,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_number-order"
+          data-tour-id="ModalShipmentsToIzed-Thead-Order"
           :data-testid="`${props.dataTestid}-HeadRow-NumberCustomerOrder`"
         >
           № Заказа покупателя(ЗП)
@@ -45,6 +50,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_date-order"
+          data-tour-id="ModalShipmentsToIzed-Thead-DateOrder"
           :data-testid="`${props.dataTestid}-HeadRow-DateOrder`"
         >
           Дата заказа
@@ -52,6 +58,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_planned-shipment-date"
+          data-tour-id="ModalShipmentsToIzed-Thead-DatePlanShipping"
           :data-testid="`${props.dataTestid}-HeadRow-PlannedShipmentDate`"
         >
           Дата плановой отгрузки
@@ -60,6 +67,7 @@
         <TableThSort
           v-model="state.sortDescWarehouseReadinessDate"
           class="table-shipment-order-parent__th table-shipment-order-parent__th_warehouse-rediness"
+          data-tour-id="ModalShipmentsToIzed-Thead-WarehouseReadinessDate"
           :data-testid="`${props.dataTestid}-HeadRow-WarehouseReadinessDate`"
           :disabled="props.isLoading"
         >
@@ -68,6 +76,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_calculated-create-time"
+          data-tour-id="ModalShipmentsToIzed-Thead-CalculatedCreateTime"
           :data-testid="`${props.dataTestid}-HeadRow-CalculatedCreateTime`"
         >
           Требуемое время готовности текущей сущности
@@ -75,6 +84,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_count"
+          data-tour-id="ModalShipmentsToIzed-Thead-ColvoOrder"
           :data-testid="`${props.dataTestid}-HeadRow-CountOnOrder`"
         >
           Кол-во на заказ
@@ -82,6 +92,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_demand"
+          data-tour-id="ModalShipmentsToIzed-Thead-Demand"
           :data-testid="`${props.dataTestid}-HeadRow-Demand`"
         >
           Потреб-ность на заказ
@@ -89,6 +100,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_deficit"
+          data-tour-id="ModalShipmentsToIzed-Thead-DeficitOrder"
           :data-testid="`${props.dataTestid}-HeadRow-DeficitOnOrder`"
         >
           Дефицит на заказ
@@ -200,7 +212,11 @@
               :data-testid="`${props.dataTestid}-Row${item.id}-Image`"
               @click="handleClickToOpenShipments(item)"
             >
-              <TableImage :ava-alt="item.name" :ava-path="item.image" />
+              <TableImage
+                :ava-alt="item.name"
+                :ava-path="item.image"
+                :data-tour-id="`${props.dataTestid}-Row${item.id}-ImagePreview`"
+              />
             </YTableTd>
 
             <!-- № Заказа покупателя (ЗП) -->

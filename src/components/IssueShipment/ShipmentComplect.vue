@@ -1,6 +1,9 @@
 <template>
   <div :data-testid="props.dataTestid">
-    <div :data-testid="`${props.dataTestid}-Block`">
+    <div
+      data-tour-id="ModalShipments-Complect"
+      :data-testid="`${props.dataTestid}-Block`"
+    >
       <h3
         v-if="props.inEditor"
         class="in-editor"
@@ -13,6 +16,7 @@
       </h3>
       <YButton
         class="specification__btns-full"
+        data-tour-id="ModalShipments-Complect-FullSpecification"
         size="small"
         type="outline"
         :data-testid="`${props.dataTestid}-Button-Full`"
@@ -20,7 +24,11 @@
       >
         Полная спецификация
       </YButton>
-      <div id="table" :data-testid="`${props.dataTestid}-Table-Container`">
+      <div
+        id="table"
+        data-tour-id="ModalShipments-Complect-SpecificationTable"
+        :data-testid="`${props.dataTestid}-Table-Container`"
+      >
         <TableSpecification
           ref="refTableSpecification"
           :data-testid="`${props.dataTestid}-Table-Spec`"

@@ -9,19 +9,27 @@
       v-if="state.getOneShipments"
       id="print-content"
       class="modal-shipments-component"
+      data-tour-id="ModalShipments-Modal"
     >
-      <h3>
+      <BaseTitle
+        data-tour-id="ModalShipments-Title"
+        :data-testid="`${props.dataTestid}-Title`"
+        :on-unmount-support="startThisTour"
+        @unmount-support="startThisTour"
+      >
         Заказ {{ state.pretterNumberOrder }}
         <span
           v-if="!!state.selectProduct?.attention"
           class="warning-block"
+          data-tour-id="ModalShipments-Warning"
           :data-testid="`${props.dataTestid}-Warning-Block`"
         >
           <YIcon height="24" name="alert-triangle" width="24" />
         </span>
-      </h3>
+      </BaseTitle>
       <div
         class="modal-shipments-component__info"
+        data-tour-id="ModalShipments-Info"
         :data-testid="`${props.dataTestid}-Shipments-Info`"
       >
         <div
@@ -29,6 +37,7 @@
           :data-testid="`${props.dataTestid}-ShipmentsInfo-Left`"
         >
           <ShipmentsHeader
+            data-tour-id="ModalShipments-Header"
             :data-testid="`${props.dataTestid}-ShipmentsHeader`"
           />
 
@@ -49,6 +58,7 @@
             </div>
             <div
               class="file_content"
+              data-tour-id="ModalShipments-Files"
               :data-testid="`${props.dataTestid}-FileContent`"
             >
               <h3 :data-testid="`${props.dataTestid}-AttachFile-Title`">
@@ -87,6 +97,7 @@
             <div>
               <span
                 class="title"
+                data-tour-id="ModalShipments-Product"
                 :data-testid="`${props.dataTestid}-Attachments-Product`"
                 >Изделие:</span
               >
@@ -113,6 +124,7 @@
             <div :data-testid="`${props.dataTestid}-Company`">
               <span
                 class="title"
+                data-tour-id="ModalShipments-Company"
                 :data-testid="`${props.dataTestid}-Company-Title`"
                 >Покупатель:</span
               >
@@ -126,6 +138,7 @@
             <div :data-testid="`${props.dataTestid}-Base`">
               <span
                 class="title"
+                data-tour-id="ModalShipments-Base"
                 :data-testid="`${props.dataTestid}-Base-Title`"
                 >Основание:</span
               >
@@ -139,6 +152,7 @@
             <div :data-testid="`${props.dataTestid}-Manager`">
               <span
                 class="title"
+                data-tour-id="ModalShipments-Manager"
                 :data-testid="`${props.dataTestid}-Manager-Title`"
                 >Менеджер:</span
               >
@@ -149,6 +163,7 @@
           </div>
           <div
             class="description-section"
+            data-tour-id="ModalShipments-Description"
             :data-testid="`${props.dataTestid}-Description`"
           >
             <h3 :data-testid="`${props.dataTestid}-Description-Title`">
@@ -165,6 +180,7 @@
           </div>
           <YButton
             class="history-btn"
+            data-tour-id="ModalShipments-History"
             type="outline"
             :data-testid="`${props.dataTestid}-HistoryAction`"
             @click="historyAction"
@@ -183,6 +199,7 @@
             state.childrens.length &&
             state.getOneShipments?.id
           "
+          data-tour-id="ModalShipments-PositionsBlock"
           :data-testid="`${props.dataTestid}-Childrens`"
         >
           <h4 :data-testid="`${props.dataTestid}-Childrens-Title`">
@@ -193,6 +210,7 @@
             }}
           </h4>
           <ShipmentsTable
+            data-tour-id-prefix="ModalShipments-ChildrensTable"
             in-modal
             :enable-selecting="props.shipmentSclad"
             :parent-id="
@@ -209,6 +227,7 @@
       <YButton
         v-if="props.shipmentSclad && state.childrens.length"
         class="add-button"
+        data-tour-id="ModalShipments-AddSelected"
         size="small"
         :data-testid="`${props.dataTestid}-AddButton`"
         :disabled="!state.selectedShipments.length"
@@ -227,11 +246,15 @@
         :data-testid="`${props.dataTestid}-SelectFromOrder`"
       >
         <div :data-testid="`${props.dataTestid}-SelectFromOrder-Wrapper`">
-          <h4 :data-testid="`${props.dataTestid}-SelectFromOrder-Title`">
+          <h4
+            data-tour-id="ModalShipments-SelectedShipmentsTitle"
+            :data-testid="`${props.dataTestid}-SelectFromOrder-Title`"
+          >
             Выбранные на отгрузку
           </h4>
 
           <ShipmentsTable
+            data-tour-id-prefix="ModalShipments-SelectedTable"
             delete-icon
             enable-selecting
             in-modal
@@ -279,6 +302,7 @@
     </div>
     <div v-if="props.shipmentSclad" class="base-modal__section-button-return">
       <YButton
+        data-tour-id="ModalShipments-Cancel"
         type="outline"
         :data-testid="`${props.dataTestid}-CancelButton`"
         @click="handleCloseModal"
@@ -286,6 +310,7 @@
         Отменить
       </YButton>
       <YButton
+        data-tour-id="ModalShipments-Ship"
         :data-testid="`${props.dataTestid}-ReturnButton-AddedShipment`"
         :disabled="!state.addedShipments.length"
         @click="handleShip"
@@ -295,6 +320,7 @@
       <div v-if="props.shipmentSclad" class="print-buttons">
         <YButton
           class="no-print print-button"
+          data-tour-id="ModalShipments-PrintSelected"
           size="small"
           type="outline"
           :data-testid="`${props.dataTestid}-HandlePrint`"
@@ -308,6 +334,7 @@
         </YButton>
         <YButton
           class="no-print print-button"
+          data-tour-id="ModalShipments-Print"
           size="small"
           type="outline"
           :data-testid="`${props.dataTestid}-HandlePrint`"
@@ -347,6 +374,9 @@ import { toShortText } from '@/utils';
 import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import print from 'print-js';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
+import { useTour } from '@/extensions/use-tour';
+import { modalShipmentsTour } from './modal-shipments.tour';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -391,6 +421,42 @@ const state = reactive({
     return state.getOneShipments.number_order;
   })
 });
+
+/**
+ * Возвращает шаги тура, которые соответствуют текущему состоянию модального окна.
+ */
+const modalShipmentsTourSteps = computed(() => {
+  // Собираем tour-id элементов, которые сейчас не отрисованы в DOM.
+  const unavailableTourIds = [
+    state.selectProduct?.attention ? null : 'ModalShipments-Warning',
+    state.childrens?.length ? null : 'ModalShipments-PositionsBlock',
+    state.childrens?.length ? null : 'ModalShipments-ChildrensTable',
+    props.shipmentSclad && state.childrens?.length
+      ? null
+      : 'ModalShipments-AddSelected',
+    state.addedShipments.length
+      ? null
+      : 'ModalShipments-SelectedShipmentsTitle',
+    state.addedShipments.length ? null : 'ModalShipments-SelectedTable',
+    props.shipmentSclad ? null : 'ModalShipments-Cancel',
+    props.shipmentSclad ? null : 'ModalShipments-Ship',
+    props.shipmentSclad ? null : 'ModalShipments-PrintSelected',
+    props.shipmentSclad ? null : 'ModalShipments-Print'
+  ].filter(Boolean);
+
+  // Оставляем в туре только шаги с доступными элементами.
+  return modalShipmentsTour.filter(step => {
+    // Селектор содержит data-tour-id, по нему сверяем доступность шага.
+    const elementSelector = step.attachTo.element;
+
+    // Если id не найден среди недоступных, шаг можно запускать.
+    return !unavailableTourIds.some(id => elementSelector.includes(`${id}`));
+  });
+});
+const { startThisTour } = useTour(
+  'modal-shipments-tour',
+  modalShipmentsTourSteps
+);
 
 const unmountCloseModal = (): void => {
   state.openModalProduct = false;

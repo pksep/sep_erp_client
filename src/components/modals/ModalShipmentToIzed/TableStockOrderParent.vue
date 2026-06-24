@@ -10,6 +10,7 @@
       >
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_number"
+          data-tour-id="ModalShipmentsToIzed-TheadParentSclad-NumberRow"
           :data-testid="`${props.dataTestid}-HeadRow-Number`"
         >
           №
@@ -17,6 +18,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_designation"
+          data-tour-id="ModalShipmentsToIzed-TheadParentSclad-ParentDesignation"
           :data-testid="`${props.dataTestid}-HeadRow-Designation`"
         >
           Обозначение
@@ -24,6 +26,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_name"
+          data-tour-id="ModalShipmentsToIzed-TheadParentSclad-ParentName"
           :data-testid="`${props.dataTestid}-HeadRow-Name`"
         >
           Наименование
@@ -31,6 +34,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_image"
+          data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Image"
           :data-testid="`${props.dataTestid}-HeadRow-Image`"
         >
           Фото
@@ -38,6 +42,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_number-order"
+          data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Number"
           :data-testid="`${props.dataTestid}-HeadRow-NumberStorageOrder`"
         >
           № Заказа склада (ЗС)
@@ -45,6 +50,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_date-order"
+          data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Date"
           :data-testid="`${props.dataTestid}-HeadRow-DateOrder`"
         >
           Дата заказа
@@ -53,6 +59,7 @@
         <TableThSort
           v-model="state.sortDescWarehouseReadinessDate"
           class="table-stock-order-parent__th table-stock-order-parent__th_warehouse-rediness"
+          data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Warehouse"
           :data-testid="`${props.dataTestid}-HeadRow-WarehouseReadinessDate`"
           :disabled="props.isLoading"
         >
@@ -61,6 +68,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_calculated-create-time"
+          data-tour-id="ModalShipmentsToIzed-TheadParentSclad-RequiredTime"
           :data-testid="`${props.dataTestid}-HeadRow-CalculatedCreateTime`"
         >
           Требуемое время готовности текущей сущности
@@ -68,6 +76,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_count"
+          data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Colvo"
           :data-testid="`${props.dataTestid}-HeadRow-CountOnOrder`"
         >
           Кол-во на заказ
@@ -75,6 +84,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_demand"
+          data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Demand"
           :data-testid="`${props.dataTestid}-HeadRow-Demand`"
         >
           Потреб-ность на заказ
@@ -82,6 +92,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_coming-order"
+          data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Capitalized"
           :data-testid="`${props.dataTestid}-HeadRow-ComingOrder`"
         >
           Оприходо-вано по заказу
@@ -89,6 +100,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_deficit"
+          data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Deficit"
           :data-testid="`${props.dataTestid}-HeadRow-DeficitOnOrder`"
         >
           Дефицит на заказ
@@ -194,6 +206,7 @@
                 class="table-stock-order-parent__image"
                 :ava-alt="item.name"
                 :ava-path="item.image"
+                :data-tour-id="`${props.dataTestid}-Row${item.id}-ImagePreview`"
               />
             </YTableTd>
 
