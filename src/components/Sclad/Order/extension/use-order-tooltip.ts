@@ -70,7 +70,8 @@ const useOrderTooltip = () => {
    * @returns
    */
   const getTooltipItemsByDelivery = (
-    delivery: ModelDeliveries
+    delivery: ModelDeliveries,
+    options?: { isShowCompletedPositions?: boolean }
   ): IOrderTooltip[] => {
     const results: IOrderTooltip[] = [];
     const items = delivery.delivery_position_list;
@@ -127,6 +128,16 @@ const useOrderTooltip = () => {
       }
 
       const name = entity.name;
+      const remainingQuantity = Math.max(
+        Number(item.quantity || 0) -
+          Math.max(Number(item.shipped || 0), Number(item.coming || 0)),
+        0
+      );
+      const quantity = options?.isShowCompletedPositions
+        ? Number(item.quantity || 0)
+        : remainingQuantity;
+
+      if (quantity === 0) continue;
 
       results.push({
         name,
@@ -134,7 +145,7 @@ const useOrderTooltip = () => {
         note: item.description,
         edShortName,
         typeLabel,
-        quantity: Number(item.quantity || 0) - Number(item.shipped || 0),
+        quantity,
         sum: item.sum
       });
     }

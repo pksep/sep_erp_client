@@ -28,9 +28,16 @@
 
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_count"
+          :data-testid="`${dataTestid}-HeadRow-ThCountOrdered`"
+        >
+          Кол-во в заказе
+        </YTableTh>
+
+        <YTableTh
+          class="coming-provider-selected-table__th coming-provider-selected-table__th_count"
           :data-testid="`${dataTestid}-HeadRow-ThCount`"
         >
-          Кол-во
+          Кол-во на приход
         </YTableTh>
 
         <YTableTh
@@ -91,7 +98,15 @@
           {{ coming.unitType }}
         </YTableTd>
 
-        <!-- Кол-во -->
+        <!-- Кол-во в заказе -->
+        <YTableTd
+          class="coming-provider-selected-table__td coming-provider-selected-table__td_center"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdCountOrdered`"
+        >
+          {{ coming.orderedQuantity ?? coming.countParish }}
+        </YTableTd>
+
+        <!-- Кол-во на приход -->
         <YTableTd
           class="coming-provider-selected-table__td coming-provider-selected-table__td_center"
           :data-testid="`${dataTestid}-Row${coming.id}-TdCount`"
@@ -101,6 +116,7 @@
             class="coming-provider-selected-table__number-input minor"
             size="small"
             :data-testid="`${dataTestid}-Row${coming.id}-TdCount-Input`"
+            :max="coming.availableQuantity ?? coming.countParish"
             :min="0"
           />
         </YTableTd>
@@ -204,7 +220,7 @@ th.coming-provider-selected-table__th {
 }
 
 .coming-provider-selected-table__th_note {
-  width: 405px;
+  width: 305px;
 }
 
 .coming-provider-selected-table__th_delete {

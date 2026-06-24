@@ -37,16 +37,16 @@
       >
         <YTableTh
           class="executive-table__th executive-table__th_drag no-print"
-          data-tour-id="ExecutiveTable-Th-Drag"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
+          :data-tour-id="getTourId('ExecutiveTable-Th-Drag')"
         />
 
         <YTableTh
           class="executive-table__th executive-table__th_popover no-print"
-          data-tour-id="ExecutiveTable-Th-Popup"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThPopover`"
+          :data-tour-id="getTourId('ExecutiveTable-Th-Popup')"
         />
 
         <template v-for="headItem in sortedHeaderItems" :key="headItem.key">
@@ -98,10 +98,10 @@
       <YSearch
         v-model="state.searchString"
         class="executive-table__search"
-        data-tour-id="ExecutiveTable-Search"
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${dataTestid}-Table-Search`"
+        :data-tour-id="getTourId('ExecutiveTable-Search')"
         @choosed="handleSearch"
         @enter="handleSearch"
       />
@@ -446,9 +446,11 @@ defineOptions({
 
 const props = withDefaults(defineProps<IExecutiveTableProps>(), {
   isShowExtensionTime: false,
+  isTourEnabled: true,
   searchValue: '',
   dataTestid: 'ExecutiveTable',
-  sortArr: () => productionTaskByEquipmentTableConfig
+  sortArr: () => productionTaskByEquipmentTableConfig,
+  tourIdPrefix: 'ExecutiveTable'
 });
 
 const emit = defineEmits<IExecutiveEquipmentEmit>();
@@ -581,6 +583,22 @@ type ExecutiveEquipmentRenderData = {
 };
 
 /**
+ * Возвращает data-tour-id с учетом префикса конкретного экземпляра таблицы.
+ * @param dataTourId - Базовый идентификатор тура компонента ExecutiveTable.
+ * @returns Идентификатор тура для текущего экземпляра или undefined, если тур выключен.
+ */
+const getTourId = (dataTourId: string): string | undefined => {
+  // Если тур для экземпляра отключен, Vue не добавит атрибут data-tour-id.
+  if (!props.isTourEnabled) return undefined;
+
+  // Дефолтный префикс сохраняет обратную совместимость старых селекторов.
+  if (props.tourIdPrefix === 'ExecutiveTable') return dataTourId;
+
+  // Меняем только ведущий префикс, чтобы суффиксы колонок оставались общими.
+  return dataTourId.replace(/^ExecutiveTable/, props.tourIdPrefix);
+};
+
+/**
  * Рендерит th заголовка для конкретной колонки.
  * @param data - Данные состояния заголовка.
  * @param label - Текст заголовка.
@@ -604,7 +622,7 @@ const renderEquipmentHeader = (
         { 'selected-th': data.selected }
       ],
       'data-testid': `${props.dataTestid}-HeadRow${isMarkHeader ? 2 : 1}-Th${data.key}`,
-      'data-tour-id': dataTourId,
+      'data-tour-id': getTourId(dataTourId),
       rowspan: isMarkHeader ? undefined : 2
     },
     {

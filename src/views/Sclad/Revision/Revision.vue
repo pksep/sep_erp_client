@@ -573,6 +573,7 @@ const clearPaginationData = (): void => {
   state.searchString = '';
   scladStore.clearRemains();
   state.items = [];
+  state.itemsTotalCount = 0;
 };
 
 const paginationFetch = async (): Promise<void> => {

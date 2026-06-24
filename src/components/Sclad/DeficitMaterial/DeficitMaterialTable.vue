@@ -51,9 +51,8 @@
 
         <TableThSort
           v-model="
-            state.sortedThColumns[
-              ProductionPlanSortField.warehouseReadinessDate
-            ].sortDesc
+            state.sortedThColumns[MaterialDeficitSortField.plannedDeliveryDate]
+              .sortDesc
           "
           class="deficit-material-table__th deficit-material-table__th_date-warehouse"
           data-tour-id="DeficitMaterialTable-DateReady"
@@ -61,7 +60,7 @@
           :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
-          Дата плановой готовности склада
+          Планируемая дата прихода
         </TableThSort>
 
         <YTableTh
@@ -74,6 +73,7 @@
 
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_in-kit"
+          data-tour-id="DeficitMaterialTable-InKit"
           :data-testid="`${dataTestid}-HeadRow-InKitTh`"
         >
           В наборах
@@ -172,11 +172,11 @@
         >
           <YTooltip
             class="deficit-material-table__tooltip"
-            hint="Дефицит с учетом производства"
+            hint="Дефицит с учетом прихода"
             position="top-right"
             :data-testid="`${dataTestid}-HeadRow-DeficitWithProductionTh-Tooltip`"
           >
-            Дефицит с учетом произв.
+            Дефицит с учетом прихода
           </YTooltip>
         </YTableTh>
 
@@ -286,12 +286,12 @@
               </TableNameCell>
             </YTableTd>
 
-            <!-- Дата плановой готовности склада -->
+            <!-- Планируемая дата прихода -->
             <YTableTd
               class="deficit-material-table__td center"
               :rowspan="item.unitItems?.length + 1"
             >
-              {{ item.warehouseReadinessDate }}
+              {{ item.plannedDeliveryDate }}
             </YTableTd>
 
             <!-- Дата плановой отгрузки -->
@@ -380,7 +380,7 @@
               {{ unit.ordered }}
             </YTableTd>
 
-            <!-- Дефицит с учетом производства -->
+            <!-- Дефицит с учетом прихода -->
             <YTableTd
               class="deficit-material-table__td center"
               :class="{
@@ -451,13 +451,12 @@ import {
 } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
-import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import {
   EntityTypes,
   IzdType,
-  ProductionPlanSortField
+  MaterialDeficitSortField
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -503,8 +502,8 @@ const state = reactive<{
   searchValue: string;
   description: string;
   sortedThColumns: Record<
-    TWarehouseReadinessSortField,
-    ITableSortThItem<TWarehouseReadinessSortField>
+    MaterialDeficitSortField,
+    ITableSortThItem<MaterialDeficitSortField>
   >;
 }>({
   items: [],
@@ -518,9 +517,9 @@ const state = reactive<{
   searchValue: props.searchValue || '',
   description: '',
   sortedThColumns: {
-    [ProductionPlanSortField.warehouseReadinessDate]: {
+    [MaterialDeficitSortField.plannedDeliveryDate]: {
       sortDesc: undefined,
-      sortField: ProductionPlanSortField.warehouseReadinessDate
+      sortField: MaterialDeficitSortField.plannedDeliveryDate
     }
   }
 });
