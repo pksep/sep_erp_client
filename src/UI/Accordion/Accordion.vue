@@ -114,8 +114,13 @@ onMounted(() => {
 }
 
 .accordion_minor {
+  --size-accordion-button: 25px;
   background-color: var(--background-light-color);
   --accordion-button-background-color: var(--white);
+}
+
+.accordion_minor hr {
+  display: none;
 }
 
 .accordion_white h3 {
