@@ -919,21 +919,17 @@ const getProviderUnitTypeId = (unit?: string): number => {
 };
 
 /**
- * Преобразует список поставок компании в строки таблицы выбранных позиций
- * Сохраняет идентификаторы поставки и индекс позиции, чтобы их можно было
- * пробросить в payload при создании прихода.
- * @param deliveries
- * @returns
+ * Преобразует список поставок компании в строки таблицы выбранных позиций.
  */
 const mapDeliveriesToProviderItems = (
   deliveries: IDeliveryByCompany[]
 ): IProviderItem[] => {
-  return deliveries.flatMap(delivery =>
-    delivery.delivery_position_list.map(position => {
+  return deliveries.flatMap(delivery => {
+    return delivery.delivery_positions.map(position => {
       return {
-        id: position.deliveryId * 100000 + position.deliveryPositionIndex,
+        id: position.deliveryPositionId,
         deliveryId: position.deliveryId,
-        deliveryPositionIndex: position.deliveryPositionIndex,
+        deliveryPositionId: position.deliveryPositionId,
         entityId: position.entityId,
         name: position.name,
         aliases: position.aliases || [],
@@ -950,8 +946,8 @@ const mapDeliveriesToProviderItems = (
         type: position.type as RecourcesEntityEnum,
         ava_path: position.image || undefined
       };
-    })
-  );
+    });
+  });
 };
 
 const mapDeliveryToProviderItems = (
@@ -1038,15 +1034,15 @@ const setKitsToAssemble = async (
 
 type TWaybillProductPayload = CreateWaybillProductDto & {
   deliveryId?: number | null;
-  deliveryPositionIndex?: number | null;
+  deliveryPositionId?: number | null;
   unitTypeId?: number | null;
 };
 
 /**
  * Получаем продукт для отправки на сервер
  * Для поставщиков дополнительно дублируем числовой id единицы измерения
- * в поле `unitTypeId`, а также сохраняем ссылку на исходную позицию поставки
- * через `deliveryId` и `deliveryPositionIndex`.
+ * в поле `unitTypeId`, а также сохраняем ссылку на исходную позицию заказа
+ * через `deliveryId` и `deliveryPositionId`.
  */
 const getProductList = (data: IComing[] | any[]): TWaybillProductPayload[] => {
   const cloned = JSON.parse(JSON.stringify(data));
@@ -1097,11 +1093,10 @@ const getProductList = (data: IComing[] | any[]): TWaybillProductPayload[] => {
         props.type === WaybilTypeComingEnums.provider
           ? currentElement.deliveryId ?? null
           : undefined;
-      const deliveryPositionIndex =
+      const deliveryPositionId =
         props.type === WaybilTypeComingEnums.provider
-          ? currentElement.deliveryPositionIndex ?? null
+          ? currentElement.deliveryPositionId ?? null
           : undefined;
-
       return {
         art: currentElement.designation || currentElement.articl,
         name: currentElement.name,
@@ -1113,7 +1108,7 @@ const getProductList = (data: IComing[] | any[]): TWaybillProductPayload[] => {
         sum: currentElement.sum,
         kitsSelected: currentElement.kitsSelected,
         deliveryId,
-        deliveryPositionIndex,
+        deliveryPositionId,
         unitType,
         unitTypeId,
         materialId,
