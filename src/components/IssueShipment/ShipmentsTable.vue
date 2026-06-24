@@ -34,44 +34,44 @@
               <YTableTh
                 id="check"
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-Check"
                 width="26"
                 :data-testid="`${props.dataTestid}-Thead-CheckNoSetting`"
+                :data-tour-id="`${props.dataTourIdPrefix}-Check`"
               >
                 {{ ' ' }}
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-Number"
                 width="50"
                 :data-testid="`${props.dataTestid}-Thead-Number`"
+                :data-tour-id="`${props.dataTourIdPrefix}-Number`"
               >
                 №
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-Order"
                 width="116"
                 :data-testid="`${props.dataTestid}-Thead-Order`"
+                :data-tour-id="`${props.dataTourIdPrefix}-Order`"
               >
                 Заказ
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-Article"
                 width="119"
                 :data-testid="`${props.dataTestid}-Thead-Article`"
+                :data-tour-id="`${props.dataTourIdPrefix}-Article`"
               >
                 Артикул изделия
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-Name"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
+                :data-tour-id="`${props.dataTourIdPrefix}-Name`"
                 :width="props.inModal ? '190' : '251'"
               >
                 Наименование изделия
@@ -79,90 +79,90 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-QuanityPies"
                 width="110"
                 :data-testid="`${props.dataTestid}-Thead-QuanityPies`"
+                :data-tour-id="`${props.dataTourIdPrefix}-QuanityPies`"
               >
                 Потребность по заказам покупателя
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-QuanityDays"
                 width="60"
                 :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
+                :data-tour-id="`${props.dataTourIdPrefix}-QuanityDays`"
               >
                 Кол-во дней
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-RemainDays"
                 width="75"
                 :data-testid="`${props.dataTestid}-Thead-RemainDays`"
+                :data-tour-id="`${props.dataTourIdPrefix}-RemainDays`"
               >
                 Осталось дней
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-Main"
                 width="179"
                 :data-testid="`${props.dataTestid}-Thead-Main`"
+                :data-tour-id="`${props.dataTourIdPrefix}-Main`"
               >
                 Основание
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-Buyer"
                 width="179"
                 :data-testid="`${props.dataTestid}-Thead-Buyer`"
+                :data-tour-id="`${props.dataTourIdPrefix}-Buyer`"
               >
                 Покупатель
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-LevelComplectation"
                 width="110"
                 :data-testid="`${props.dataTestid}-Thead-LevelComplectation`"
+                :data-tour-id="`${props.dataTourIdPrefix}-LevelComplectation`"
               >
                 Уровень комплектации
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-Status"
                 width="95"
                 :data-testid="`${props.dataTestid}-Thead-Status`"
+                :data-tour-id="`${props.dataTourIdPrefix}-Status`"
               >
                 Статус
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date"
-                data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
+                :data-tour-id="`${props.dataTourIdPrefix}-DatePlannedStorageReady`"
               >
                 Дата плановой готовности склада
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-DatePlannedLoad"
                 style="padding-inline: 10px"
                 width="110"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
+                :data-tour-id="`${props.dataTourIdPrefix}-DatePlannedLoad`"
               >
                 Дата плановой отгрузки
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-DateFactShipments"
                 width="110"
                 :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
+                :data-tour-id="`${props.dataTourIdPrefix}-DateFactShipments`"
               >
                 Дата фактической отгрузки
               </YTableTh>
@@ -173,9 +173,9 @@
             <YSearch
               v-model="state.searchString"
               class="shipments-table__search"
-              data-tour-id="IssueShipment-Table-Search"
               show-history
               :data-testid="`${props.dataTestid}-Thead-SearchInput`"
+              :data-tour-id="`${props.dataTourIdPrefix}-Search`"
               :placeholder="'Поиск по номеру заказа, артиклу или наименованию'"
               @enter="keySearch"
             />
@@ -567,7 +567,8 @@ const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
   enableSelecting: false,
   deleteIcon: false,
-  dataTestid: 'Shipment'
+  dataTestid: 'Shipment',
+  dataTourIdPrefix: 'IssueShipment-Table'
 });
 
 const state = reactive({

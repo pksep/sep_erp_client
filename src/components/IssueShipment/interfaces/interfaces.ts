@@ -61,6 +61,7 @@ export interface IShipmentsListTableProps extends IDataTestidProp {
 }
 
 export interface IShipmentsTableProps extends IDataTestidProp {
+  dataTourIdPrefix?: string;
   isSclad?: boolean;
   range?: {
     start: string | Date | null;
