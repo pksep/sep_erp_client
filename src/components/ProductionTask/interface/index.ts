@@ -149,6 +149,7 @@ export interface IExecutiveTableProps
   items: IExecutiveTableItem[];
   isShowExtensionTime?: boolean;
   isTourEnabled?: boolean;
+  tourIdPrefix?: string;
   totalInfo?: IExecutiveBodyTotalProps;
 }
 

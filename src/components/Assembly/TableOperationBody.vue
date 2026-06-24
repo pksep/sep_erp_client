@@ -528,6 +528,8 @@ const updateAssemblyItems = (): any => {
 };
 
 const callPagination = (event: Event): void => {
+  console.log(state.getAssemblesCount, state.getAssembles.length);
+
   handleScroll({
     event,
     fetchFunction: paginationFetch,
