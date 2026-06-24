@@ -472,7 +472,6 @@ const state = reactive({
   historyModal: false,
   idWithThisDesignation: Number(route.params.id),
   loader: false,
-  formData: new FormData(),
   showBuyer: false,
   documentsData: [],
   date_order: new Date(),
@@ -837,16 +836,16 @@ const saveOrder = async () => {
     return showMessage('', 'Выберите Дата план. отгрузки', 'w');
 
   const data = {
-    date_order: state.date_order,
-    date_shipments: state.date_shipments,
+    dateOrder: state.date_order,
+    dateShipments: state.date_shipments,
     kol: state.kol,
     bron: state.bron,
     base: state.base,
     buyer: state.selectedCompany.id,
-    is_custom_product: state.isCustomProduct,
+    isCustomProduct: state.isCustomProduct,
     description: state.description,
-    name_custom_product: state.nameCustomProduct,
-    manager_id: state.userOptions.find(item => item.used)?.id
+    nameCustomProduct: state.nameCustomProduct,
+    managerId: state.userOptions.find(item => item.used)?.id
   };
 
   data['documentsData'] = JSON.stringify(state.documentsData.map(d => d.id));
@@ -859,13 +858,11 @@ const saveOrder = async () => {
   }
 
   try {
-    state.formData = new FormData();
     if (route.params.edit === 'true') {
       data['id'] = state.getOneShipments?.id;
-      state.formData.append('data', JSON.stringify(data));
 
       state.loader = true;
-      const res = await shipmentsStore.fetchUpdateShipments(state.formData);
+      const res = await shipmentsStore.fetchUpdateShipments(data);
       state.loader = false;
 
       if (res) {
@@ -880,10 +877,8 @@ const saveOrder = async () => {
     if (Number(route.params.parent))
       data['parent_id'] = state.shipIdForChildren;
 
-    state.formData.append('data', JSON.stringify(data));
-
     state.loader = true;
-    const res = await shipmentsStore.fetchCreateShipments(state.formData);
+    const res = await shipmentsStore.fetchCreateShipments(data);
 
     state.loader = false;
 
@@ -909,10 +904,8 @@ const saveOrder = async () => {
       if (Number(route.params.parent))
         data['parent_id'] = state.shipIdForChildren;
 
-      state.formData.append('data', JSON.stringify(data));
-
       state.loader = true;
-      const res = await shipmentsStore.fetchCreateShipments(state.formData);
+      const res = await shipmentsStore.fetchCreateShipments(data);
 
       state.loader = false;
 
