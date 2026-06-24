@@ -196,13 +196,13 @@ const useComingToSclad = (
   /**
    * Обрабатывает создание нового прихода.
    *
-   * Добавляет его в список, если сейчас выбран соответсвующий тип прихода
-   * @param waybill
+   * После создания перезагружаем таблицу с текущими фильтрами,
+   * чтобы новая запись пришла в том же формате, что и в пагинации.
    */
-  const unmountCreateWaybill = (waybill: ModelWaybill): void => {
-    if (state.typeComing === waybill.type_сoming) {
-      state.waybills = state.waybills.concat(waybill);
-    }
+  const unmountCreateWaybill = async (): Promise<void> => {
+    clearPagination();
+    state.loader = true;
+    state.waybills = await fetchWaybill();
   };
 
   // Получаем все накладные в форматированном виде
