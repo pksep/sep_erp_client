@@ -110,7 +110,8 @@ export const issueShipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="IssueShipment-Table-Main"]' },
     content: {
       title: 'Основание',
-      description: ''
+      description:
+        'Документ, прикрепленный к заказу покупателя и отмеченный пользователем как главный.'
     }
   },
   {
