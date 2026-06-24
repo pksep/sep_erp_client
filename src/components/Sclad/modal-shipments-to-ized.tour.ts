@@ -288,23 +288,23 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   {
     attachTo: {
       element:
-        '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-RequiredTime"]'
-    },
-    content: {
-      title: 'Требуемое время готовности',
-      description:
-        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
-    }
-  },
-  {
-    attachTo: {
-      element:
         '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Warehouse"]'
     },
     content: {
       title: 'Дата плановой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-RequiredTime"]'
+    },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
     }
   },
   {
@@ -508,6 +508,17 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Дата создания',
       description: 'Дата создания производственного задания.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-RequiredTime"]'
+    },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
     }
   },
   // 26. Столбец «Кол-во на заказ» (ПЗ)
