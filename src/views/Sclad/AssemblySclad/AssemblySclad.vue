@@ -463,14 +463,14 @@
                 </YTableTh>
 
                 <TableThSort
-                  id="assembly-table-calculateNeedsTime"
+                  id="assembly-table-calculatedCreateTime"
                   v-model="
                     state.sortedThColumns[
                       ProductionPlanSortField.calculateNeedsTime
                     ].sortDesc
                   "
                   class="assembly__table-th"
-                  data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"
+                  data-tour-id="AssemblyTable-HeadRow-calculatedCreateTime"
                   :class="[
                     'assembly__table-calculateNeedsTime',
                     {
@@ -519,14 +519,14 @@
                 </TableThSort>
 
                 <TableThSort
-                  id="assembly-table-calculatedCreateTime"
+                  id="assembly-table-calculateNeedsTime"
                   v-model="
                     state.sortedThColumns[
                       ProductionPlanSortField.calculatedCreateTime
                     ].sortDesc
                   "
                   class="assembly__table-th"
-                  data-tour-id="AssemblyTable-HeadRow-calculatedCreateTime"
+                  data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"
                   :class="[
                     'assembly__table-calculatedCreateTime',
                     {
@@ -538,7 +538,7 @@
                       )
                     }
                   ]"
-                  :data-testid="`${'AssemblySclad'}-TableHead-Warehousereadydate`"
+                  :data-testid="`${'AssemblySclad'}-TableHead-calculateNeedsTime`"
                   :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(
@@ -719,7 +719,7 @@
               <YSearch
                 v-model="state.searchString"
                 class="large-table__search"
-                data-tour-id="Assembly-ScrollTable"
+                data-tour-id="Assembly-Search"
                 show-history
                 :data-testid="`${'AssemblySclad'}-TableHead-Search`"
                 :placeholder="$tt(`views.assembly.placeholder`)"

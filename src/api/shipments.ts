@@ -1,6 +1,7 @@
 import serverApi from '@/utils/api/server-api';
 import {
   ChangeDateUrgencyDto,
+  ShipmentItemByEntityResponse,
   GetAttributesDto,
   IPaginationReturnData,
   ModelShComplit,
@@ -10,7 +11,8 @@ import {
   ShipmentsListPaginationDto,
   ShipmentsListPaginationResponseDto,
   ShipmentsPaginateDto,
-  UpCreateShipmentsDto
+  UpCreateShipmentsDto,
+  GetShipmentItemsByEntityDto
 } from '@pksep/zod-shared';
 
 const useShipments = () => {
@@ -213,6 +215,29 @@ const useShipments = () => {
     return response;
   };
 
+  const fetchGetShipmentItemsByEntity = async (
+    dto: GetShipmentItemsByEntityDto
+  ): Promise<ShipmentItemByEntityResponse[]> => {
+    const res = await serverApi.post(`/shipments/items/by-entity`, dto, {
+      parsed: true
+    });
+    return res;
+  };
+
+  /**
+   * Меняем состояние готовности
+   * @param id
+   * @param isReadyToShip
+   * @returns
+   */
+  const fetchUpdateReadyToShipStatus = (id: number, isReadyToShip: boolean) => {
+    const res = serverApi.put(`/shipments/status/ready-to-ship/${id}`, {
+      readyToShip: isReadyToShip
+    });
+
+    return res;
+  };
+
   return {
     fetchCreateShipments,
     createShComplit,
@@ -233,7 +258,9 @@ const useShipments = () => {
     fetchAllShipmentsListPagination,
     updateDateUrgency,
     fetchDocumentsShipments,
-    fetchSetWarehouseReadinessDate
+    fetchSetWarehouseReadinessDate,
+    fetchGetShipmentItemsByEntity,
+    fetchUpdateReadyToShipStatus
   };
 };
 

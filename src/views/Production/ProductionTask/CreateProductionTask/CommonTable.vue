@@ -511,12 +511,17 @@
               </YTableTd>
 
               <!-- Дефицит-->
-              <YTableTd class="center" data-testid="CommonTable-Row-Deficit">
+              <YTableTd
+                v-number-colored
+                class="center"
+                data-testid="CommonTable-Row-Deficit"
+              >
                 {{ item.entity?.deficit }}
               </YTableTd>
 
               <!-- Дефицит по заказам склада-->
               <YTableTd
+                v-number-colored
                 class="center"
                 data-testid="CommonTable-Row-DeficitBySO"
               >

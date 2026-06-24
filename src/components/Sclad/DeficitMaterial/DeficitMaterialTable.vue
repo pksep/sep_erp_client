@@ -51,9 +51,8 @@
 
         <TableThSort
           v-model="
-            state.sortedThColumns[
-              ProductionPlanSortField.warehouseReadinessDate
-            ].sortDesc
+            state.sortedThColumns[MaterialDeficitSortField.plannedDeliveryDate]
+              .sortDesc
           "
           class="deficit-material-table__th deficit-material-table__th_date-warehouse"
           data-tour-id="DeficitMaterialTable-DateReady"
@@ -61,7 +60,7 @@
           :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
-          Дата прихода
+          Планируемая дата прихода
         </TableThSort>
 
         <YTableTh
@@ -287,12 +286,12 @@
               </TableNameCell>
             </YTableTd>
 
-            <!-- Дата прихода -->
+            <!-- Планируемая дата прихода -->
             <YTableTd
               class="deficit-material-table__td center"
               :rowspan="item.unitItems?.length + 1"
             >
-              {{ item.warehouseReadinessDate }}
+              {{ item.plannedDeliveryDate }}
             </YTableTd>
 
             <!-- Дата плановой отгрузки -->
@@ -452,13 +451,12 @@ import {
 } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
-import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import {
   EntityTypes,
   IzdType,
-  ProductionPlanSortField
+  MaterialDeficitSortField
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -504,8 +502,8 @@ const state = reactive<{
   searchValue: string;
   description: string;
   sortedThColumns: Record<
-    TWarehouseReadinessSortField,
-    ITableSortThItem<TWarehouseReadinessSortField>
+    MaterialDeficitSortField,
+    ITableSortThItem<MaterialDeficitSortField>
   >;
 }>({
   items: [],
@@ -519,9 +517,9 @@ const state = reactive<{
   searchValue: props.searchValue || '',
   description: '',
   sortedThColumns: {
-    [ProductionPlanSortField.warehouseReadinessDate]: {
+    [MaterialDeficitSortField.plannedDeliveryDate]: {
       sortDesc: undefined,
-      sortField: ProductionPlanSortField.warehouseReadinessDate
+      sortField: MaterialDeficitSortField.plannedDeliveryDate
     }
   }
 });

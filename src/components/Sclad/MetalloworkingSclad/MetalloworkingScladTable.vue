@@ -697,6 +697,7 @@
 
           <!-- Дефицит с учетом минимального остатка -->
           <YTableTd
+            v-number-colored
             class="metalloworking-sclad-table__td center"
             :class="{
               'metalloworking-sclad-table__td_selected':

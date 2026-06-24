@@ -116,7 +116,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Status"
-                width="110"
+                width="190"
                 :data-testid="`${props.dataTestid}-Thead-Status`"
               >
                 Статус
@@ -467,7 +467,11 @@
                 >
                   <div class="shipments-table__wrapper">
                     <YBadges
-                      v-if="!!shipments.status"
+                      v-if="
+                        shipments.product?.quantity <= 0 ||
+                        shipments.status === statusShipment.ban ||
+                        shipments.status === statusShipment.done
+                      "
                       class="badge"
                       disabled
                       readonly
@@ -482,6 +486,44 @@
                           'Готово к отгрузке': 'green'
                         }[shipments.status]
                       "
+                    />
+
+                    <YFilterTag
+                      v-else
+                      disallow-null
+                      :icon-name="null"
+                      :multiply="false"
+                      :options="[
+                        {
+                          value: shipments.status,
+                          label: shipments.status,
+                          type: {
+                            Удалено: 'pink',
+                            Отгружено: 'green',
+                            Заказано: 'orange',
+                            Просрочено: 'red',
+                            'Готово к отгрузке': 'green'
+                          }[shipments.status]
+                        },
+                        shipments.status !== statusShipment.readyToShip && {
+                          value: statusShipment.readyToShip,
+                          label: statusShipment.readyToShip,
+                          type: 'green'
+                        }
+                      ]"
+                      :selected-values="[shipments.status]"
+                      :show-clear-button="
+                        shipments.status === statusShipment.readyToShip
+                      "
+                      @change="
+                        value =>
+                          handleChangeStatusShipment(
+                            shipments.id,
+                            value,
+                            shipments.status
+                          )
+                      "
+                      @click.stop
                     />
                   </div>
                 </YTableTd>
@@ -827,7 +869,11 @@ const ModalWorkersForIzd = defineAsyncComponent(
 );
 
 const shipmentsStore = useShipmentStore();
-const { fetchShipmentsPagination } = useShipments();
+const {
+  fetchShipmentsPagination,
+  fetchUpdateReadyToShipStatus,
+  fetchOneShipment
+} = useShipments();
 const assembleStore = useAssembleStore();
 const { fetchAssembleByIzdId } = useAssemble();
 
@@ -1089,8 +1135,66 @@ const handleActiveShipment = (shipment: ModelShipments): void => {
   }
 };
 
+/**
+ * Меняет статус готовности к отгрузке и синхронизирует значение выбранного статуса в строке таблицы.
+ *
+ * @param id ID отгрузки, в которой меняется статус.
+ * @param newValue Новое значение из YFilterTag.
+ * @param oldValue Статус до изменения, нужен для восстановления при ошибке.
+ */
+const handleChangeStatusShipment = async (
+  id: number,
+  newValue: statusShipment[],
+  oldValue: statusShipment
+): Promise<void> => {
+  try {
+    // Получаем строку текущей отгрузки, чтобы обновить selected-values через shipments.status.
+    const changedShipment = state.getShipments.find(p => p.id === id);
+
+    // Если строка не найдена, прекращаем обработку без обращения к несуществующему объекту.
+    if (!changedShipment) return;
+
+    // Определяем, включили ли статус "Готово к отгрузке".
+    const isReadyToShip = newValue[0] === statusShipment.readyToShip;
+
+    // Сохраняем изменение статуса на сервере.
+    await fetchUpdateReadyToShipStatus(id, isReadyToShip);
+
+    // При снятии готовности получаем фактический статус с сервера.
+    if (oldValue === statusShipment.readyToShip) {
+      const shipment = await fetchOneShipment(id);
+
+      // Если сервер не вернул отгрузку, оставляем локальное состояние без изменений.
+      if (!shipment) return;
+
+      // Обновляем статус текущей строки, от которого зависит selected-values.
+      changedShipment.status = shipment.status;
+    } else {
+      // При установке готовности сразу обновляем статус текущей строки.
+      changedShipment.status = newValue[0];
+    }
+
+    showMessage('', 'Статус изменен', 's');
+  } catch (error) {
+    // На ошибке возвращаем старый статус текущей строки.
+    const shipment = state.getShipments.find(p => p.id === id);
+    if (shipment) shipment.status = oldValue;
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
+};
+
 const openShipmentModal = (shipment: ModelShipments): void => {
   if (!props.inModal) {
+    if (!shipment.productId) {
+      showMessage('', 'У заказа не найдено изделие', 'w');
+      return;
+    }
     state.selectedShipment = shipment;
     state.arrShipmentsState = state.getShipments;
     state.showModalShipments = true;

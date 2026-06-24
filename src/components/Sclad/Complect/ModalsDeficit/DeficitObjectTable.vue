@@ -267,19 +267,19 @@ th.deficit-object-table__th {
 }
 
 .deficit-object-table__th_designation {
-  width: 170px;
+  width: 140px;
 }
 
 .deficit-object-table__th_name {
-  width: clamp(150px, 100%, 600px);
+  width: 350px;
 }
 
 .deficit-object-table__th_date-urgency {
-  width: 115px;
+  width: 90px;
 }
 
 .deficit-object-table__th_date-shipment {
-  width: 130px;
+  width: 100px;
 }
 
 .deficit-object-table__th_ordered,
@@ -288,7 +288,7 @@ th.deficit-object-table__th {
 }
 
 .deficit-object-table__th_required-kits {
-  width: 135px;
+  width: 110px;
 }
 
 .deficit-object-table__td {

@@ -2,6 +2,7 @@ import {
   EnumOrderSuppliers,
   EnumOrderSuppliersItemStatus
 } from '@/components/Sclad/OrderSuppliers/enum';
+import type { IModelDeliveriesExtended } from '@/api/interface/delivery.interface';
 import {
   IOrderSuppliersItem,
   TOrderSuppliersBadges,
@@ -12,15 +13,18 @@ import useSwitch from '@/extensions/use-switch';
 import useTransate from '@/extensions/use-translate';
 import { useDeliveriesStore } from '@/stores/deliveries';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { getDeliveryStatusBadge } from '@/utils/deliveries/get-delivery-status-badge.utils';
+import {
+  deliveryStatusFilterOptionsBase,
+  overdueDeliveryStatusFilterOption
+} from '@/utils/deliveries/delivery-status-filter-options.utils';
 import { showMessage } from '@/utils';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
   AllDeliveryPaginationDtoZodType,
   AllStockOrderPaginationDtoZodType,
-  EnumStatusDelivery,
   EnumStatusOrder,
-  ModelDeliveries,
   ModelStockOrder,
   StockOrderType
 } from '@pksep/zod-shared';
@@ -91,11 +95,7 @@ const useOrderSuppliersTable = (
   const { getAllDeliveries, getAllDeliveriesCount } =
     storeToRefs(deliveriesStore);
 
-  const overdueOptionStatus = {
-    label: 'Просрочено',
-    type: 'red',
-    value: EnumStatusOrder.overdue
-  };
+  const overdueOptionStatus = overdueDeliveryStatusFilterOption;
 
   const state = reactive<{
     isScrolling: boolean;
@@ -116,27 +116,8 @@ const useOrderSuppliersTable = (
     type: options?.filters?.type || 3,
     items: [],
     status: options?.filters?.status || [],
-    optionStatus: [
-      {
-        label: 'В пути',
-        value: EnumStatusOrder.ordered,
-        type: 'yellow'
-      },
-
-      {
-        label: 'Отгружено',
-        type: 'green',
-        value: EnumStatusOrder.shipped
-      },
-
-      {
-        label: 'В архиве',
-        type: 'pink',
-        value: EnumStatusOrder.archive
-      }
-    ]
+    optionStatus: [...deliveryStatusFilterOptionsBase]
   });
-
   const selecteSwitchLabel = computed(() => getLabelByValue(state.type));
 
   watch(
@@ -223,7 +204,7 @@ const useOrderSuppliersTable = (
 
   const fetchDeliveries = async (
     data: AllDeliveryPaginationDtoZodType
-  ): Promise<ModelDeliveries[] | null> => {
+  ): Promise<IModelDeliveriesExtended[] | null> => {
     const result = await deliveriesStore.fetchGetDeliveriesPagination(data);
 
     if (result) return result.rows;
@@ -261,9 +242,15 @@ const useOrderSuppliersTable = (
     stock: ModelStockOrder
   ): IOrderSuppliersItem => {
     let badgesStatus: TOrderSuppliersBadges = stock.ban ? 'pink' : 'yellow';
-    const status = $tt(`orderSuppliers.table.status.${stock.status}`);
+    const stockStatus = Object.values(EnumStatusOrder).includes(
+      stock.status as EnumStatusOrder
+    )
+      ? (stock.status as EnumStatusOrder)
+      : EnumStatusOrder.ordered;
 
-    if (stock.status === EnumOrderSuppliersItemStatus.shipped) {
+    const status = $tt(`orderSuppliers.table.status.${stockStatus}`);
+
+    if (stockStatus === EnumOrderSuppliersItemStatus.shipped) {
       badgesStatus = 'green';
     }
     const tooltips = getTooltipByStockOrderItems(stock.items);
@@ -298,56 +285,26 @@ const useOrderSuppliersTable = (
   };
 
   const getOrderSuppliersItemsByDeliveries = (
-    deliveries: ModelDeliveries[]
+    deliveries: IModelDeliveriesExtended[]
   ): IOrderSuppliersItem[] =>
     deliveries.map(delivery => getOneOrderSuppliersItemByDelivery(delivery));
 
   const getOneOrderSuppliersItemByDelivery = (
-    delivery: ModelDeliveries
+    delivery: IModelDeliveriesExtended
   ): IOrderSuppliersItem => {
-    const currentDate = new Date();
-
-    const isOverdue = currentDate > new Date(delivery.date_shipments);
-    let badgesStatus: TOrderSuppliersBadges = 'yellow';
-    let status = '';
-
-    if (isOverdue) {
-      badgesStatus = 'red';
-      status = $tt(
-        `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.overdue}`
-      );
-    } else {
-      switch (delivery.status) {
-        case EnumStatusDelivery.order:
-          badgesStatus = 'yellow';
-          break;
-
-        case EnumStatusDelivery.done:
-          badgesStatus = 'green';
-          break;
-      }
-
-      switch (delivery.status) {
-        case EnumStatusDelivery.order:
-          status = $tt(
-            `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.onTheWay}`
-          );
-          break;
-
-        case EnumStatusDelivery.done:
-          status = $tt(
-            `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.shipped}`
-          );
-          break;
-      }
-    }
+    const statusComputed = getDeliveryStatusBadge(delivery.status_computed);
+    const badgesStatus: TOrderSuppliersBadges = statusComputed.badgeType;
+    const status = statusComputed.statusValue;
 
     const name = delivery?.company?.name;
 
     const nameCheck =
       delivery.number_check + ' от ' + getLocalDate(delivery.createdAt, '-');
 
-    const tooltips = getTooltipItemsByDelivery(delivery);
+    const tooltips = getTooltipItemsByDelivery(delivery, {
+      isShowCompletedPositions:
+        delivery.status_computed === EnumStatusOrder.shipped
+    });
 
     const createdAt = getLocalDate(delivery.createdAt, '-');
 
@@ -397,9 +354,9 @@ const useOrderSuppliersTable = (
   };
 
   const addOrderSupplyByDelivery = async (
-    deliver: ModelDeliveries
+    deliver: IModelDeliveriesExtended
   ): Promise<void> => {
-    let order: ModelDeliveries = JSON.parse(JSON.stringify(deliver));
+    let order: IModelDeliveriesExtended = JSON.parse(JSON.stringify(deliver));
 
     if (
       !order.materials ||

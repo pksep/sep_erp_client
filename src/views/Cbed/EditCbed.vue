@@ -13,7 +13,6 @@
     @save="saveCbed"
   />
   <ModalConfirm
-    v-if="state.isOpenConfirm"
     :open="state.isOpenConfirm"
     @unmount-close="unmountCloseConfirm"
     @unmount-confirm="updateCbed"
@@ -221,7 +220,8 @@ const getCbed = async (id: number): Promise<void> => {
       ModuleInclude.detal,
       ModuleInclude.product,
       ModuleInclude.document
-    ]
+    ],
+    isExtension: true
   });
   if (!res) {
     router.push({ name: 'not-found' });

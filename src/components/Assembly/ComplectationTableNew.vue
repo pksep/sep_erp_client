@@ -54,7 +54,7 @@
           class="complectation-table__th complectation-table__th_calc-date-supply"
           :data-testid="`${dataTestid}-HeadRow-ThCalcDateSupply`"
         >
-          Расчётная дата поставки
+          Планируемая дата прихода
         </YTableTh>
 
         <TableThSort
@@ -159,7 +159,10 @@
           @click="handleClickOnName(item.id)"
         >
           <TableNameCell
+            :attention="item.attention"
             :data-testid="`${props.dataTestid}-Row${item.id}-Name-TableNameCell`"
+            :description="item.description"
+            :discontinued="item.discontinued"
             :is-ordered-by-stock-order="item.isOrderedByStockOrder"
           >
             {{ item.name }}
@@ -191,7 +194,7 @@
           {{ item.opeartionCount }}
         </YTableTd>
 
-        <!-- Расчётная дата поставки -->
+        <!-- Планируемая дата прихода -->
         <YTableTd
           v-if="type === IzdType.material"
           class="complectation-table__td center"
@@ -249,12 +252,12 @@
         </YTableTd>
 
         <!-- Дефицит всего -->
-        <YTableTd class="complectation-table__td center">
+        <YTableTd v-number-colored class="complectation-table__td center">
           {{ item.totalDeficit }}
         </YTableTd>
 
         <!-- Потребность по заказам покупателя -->
-        <YTableTd class="complectation-table__td center">
+        <YTableTd vclass="complectation-table__td center">
           {{ item.demandByShipment }}
         </YTableTd>
       </YTableRow>

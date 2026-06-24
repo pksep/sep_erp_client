@@ -10,11 +10,13 @@ export interface IDeliveryItem {
   sum: number;
   ezType: string;
   unitId: number;
+  plannedDeliveryDate: Date | null;
   availableUnits: IOption<number>[];
   description?: string;
 }
 export interface IDeliveryChoosedTableProps extends IDataTestidProp {
   items: IDeliveryItem[];
+  defaultPlannedDate?: Date | null;
 }
 
 export interface IDeliveryChoosedTableEmit {

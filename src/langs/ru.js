@@ -497,7 +497,12 @@ export default {
     dataExecution: 'Дата исполнения',
     executer: 'Исполнитель',
     worked: 'Отработано, шт',
-    nextOperation: 'Следущая операция'
+    orderedByProduction: 'Заказано по ПЗ',
+    calculatedCreateTime: 'Требуемое время готовности',
+    calculateNeedsTime: 'Расчётная дата изготовления',
+    nextOperation: 'Следущая операция',
+    childrenCalculateNeedsTime: 'Готовность к комплектации',
+    startTimeDelay: 'Просрочка начала работ,ч'
   },
   entityTypes: {
     [EntityTypes.product]: 'Изделие',
@@ -639,7 +644,7 @@ export default {
       headers: {
         order: 'Заказ покупателя из задач на отгрузку',
         storage: 'Заказ склада',
-        planeDate: 'Дата плановой отгрузки'
+        planeDate: 'Дата плановой готовности склада'
       },
       placeholder: {
         search: 'Поиск по номеру заказа'
@@ -1036,7 +1041,7 @@ export default {
     [RecourcesEntityEnum.material]: 'Материал',
     [RecourcesEntityEnum.instrument]: 'Инструмент',
     [RecourcesEntityEnum.inventary]: 'Техника',
-    [RecourcesEntityEnum.equipment]: 'Обородование'
+    [RecourcesEntityEnum.equipment]: 'Оборудование'
   },
   userBlock: {
     subdivision: {

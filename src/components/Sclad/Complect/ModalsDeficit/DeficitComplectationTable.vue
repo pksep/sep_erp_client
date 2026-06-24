@@ -1,5 +1,28 @@
 <template>
   <YTable class="deficit-complectation-table" :data-testid>
+    <template #colspan>
+      <col v-if="isSelect" style="width: 50px" />
+      <col style="width: 28px" />
+      <col v-if="isFull" style="width: 135px" />
+      <col v-if="isFull" style="width: 150px" />
+      <col style="width: 160px" />
+      <col style="width: 250px" />
+      <col style="width: 50px" />
+      <col style="width: 70px" />
+      <col style="width: 100px" />
+      <col style="width: 110px" />
+      <col v-if="isFull" style="width: 90px" />
+      <col style="width: 110px" />
+      <col style="width: 80px" />
+      <col style="width: 90px" />
+      <col style="width: 70px" />
+      <col style="width: 80px" />
+      <col style="width: 70px" />
+      <col style="width: 105px" />
+      <col style="width: 120px" />
+      <col style="width: 90px" />
+    </template>
+
     <template #head>
       <YHeadTableRow
         class="deficit-complectation-table__head-row"
@@ -7,7 +30,7 @@
       >
         <YTableTh
           v-if="isSelect"
-          class="deficit-complectation-table__th deficit-complectation-table__th_checkbox no-print"
+          class="deficit-complectation-table__th no-print"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Checkbox`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationCheckboxColumn`"
@@ -28,7 +51,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_popover no-print"
+          class="deficit-complectation-table__th no-print"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Popover`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationPopoverColumn`"
@@ -45,7 +68,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_designation"
+          class="deficit-complectation-table__th"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Designation`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationDesignationColumn`"
@@ -54,7 +77,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_name"
+          class="deficit-complectation-table__th"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Name`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationNameColumn`"
@@ -63,7 +86,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_ei"
+          class="deficit-complectation-table__th"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-EI`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationEIColumn`"
@@ -72,7 +95,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_count-per-unit"
+          class="deficit-complectation-table__th"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-CountPerUnit`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationCountPerUnitColumn`"
@@ -81,7 +104,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_demand"
+          class="deficit-complectation-table__th"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Demand`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationDemandColumn`"
@@ -90,7 +113,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_deficit-by-complectation"
+          class="deficit-complectation-table__th"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-DeficitByComplectation`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationDeficitByComplectationColumn`"
@@ -100,7 +123,7 @@
 
         <YTableTh
           v-if="isFull"
-          class="deficit-complectation-table__th deficit-complectation-table__th_complited-by-parent"
+          class="deficit-complectation-table__th"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-ComplitedByParent`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationCompletedByParentColumn`"
@@ -109,7 +132,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_total-demand"
+          class="deficit-complectation-table__th"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-TotalDemand`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationTotalDemandColumn`"
@@ -118,7 +141,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_total-deficit"
+          class="deficit-complectation-table__th"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-TotalDeficit`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationTotalDeficitColumn`"
@@ -136,7 +159,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_status"
+          class="deficit-complectation-table__th"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Status`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationStatusColumn`"
@@ -145,7 +168,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_order-on-production"
+          class="deficit-complectation-table__th"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-OrderOnProduction`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationOrderOnProductionColumn`"
@@ -154,7 +177,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_readness"
+          class="deficit-complectation-table__th"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Readness`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationReadinessColumn`"
@@ -169,7 +192,7 @@
       >
         <YTableTh
           v-if="isFull"
-          class="deficit-complectation-table__th deficit-complectation-table__th_sub-designation"
+          class="deficit-complectation-table__th"
           :data-testid="`${dataTestid}-HeadRowSub-Designation`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationBelongingDesignationColumn`"
         >
@@ -178,7 +201,7 @@
 
         <YTableTh
           v-if="isFull"
-          class="deficit-complectation-table__th deficit-complectation-table__th_sub-name"
+          class="deficit-complectation-table__th"
           :data-testid="`${dataTestid}-HeadRowSub-Name`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationBelongingNameColumn`"
         >
@@ -186,7 +209,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_free-count"
+          class="deficit-complectation-table__th"
           :data-testid="`${dataTestid}-HeadRowSub-FreeCount`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationFreeCountColumn`"
         >
@@ -194,7 +217,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_count"
+          class="deficit-complectation-table__th"
           :data-testid="`${dataTestid}-HeadRowSub-Count`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationCountColumn`"
         >
@@ -202,7 +225,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_in-kits"
+          class="deficit-complectation-table__th"
           :data-testid="`${dataTestid}-HeadRowSub-InKits`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationInKitsColumn`"
         >
@@ -210,7 +233,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_pleace"
+          class="deficit-complectation-table__th"
           :data-testid="`${dataTestid}-HeadRowSub-Pleace`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationPlaceColumn`"
         >
@@ -936,82 +959,14 @@ th.deficit-complectation-table__th {
   border-left: 0.5px solid var(--border-color);
 }
 
-.deficit-complectation-table__th_checkbox {
-  width: 50px;
-}
-
-.deficit-complectation-table__th_popover {
-  width: 28px;
-}
-
-.deficit-complectation-table__th_designation {
-  width: 170px;
-}
-
-.deficit-complectation-table__th_name {
-  width: 250px;
-}
-
-.deficit-complectation-table__th_ei,
-.deficit-complectation-table__th_count-per-unit {
-  width: 70px;
-}
-
-.deficit-complectation-table__th_demand {
-  width: 120px;
-}
-
-.deficit-complectation-table__th_deficit-by-complectation,
-.deficit-complectation-table__th_order-on-production {
-  width: 125px;
-}
-
-.deficit-complectation-table__th_total-demand {
-  width: 110px;
-}
-
-.deficit-complectation-table__th_total-deficit {
-  width: 90px;
-}
-
 th.deficit-complectation-table__th_on-storage {
-  width: 340px;
+  width: 310px;
   border-bottom: 0.5px solid transparent;
-}
-
-.deficit-complectation-table__th_status {
-  width: 105px;
 }
 
 th.deficit-complectation-table__th_belongin {
   width: 285px;
   border-bottom: 0.5px solid transparent;
-}
-
-.deficit-complectation-table__th_sub-designation {
-  width: 135px;
-}
-
-.deficit-complectation-table__th_sub-name {
-  width: 150px;
-}
-
-.deficit-complectation-table__th_complited-by-parent {
-  width: 110px;
-}
-
-.deficit-complectation-table__th_readness {
-  width: 115px;
-}
-
-.deficit-complectation-table__th_free-count,
-.deficit-complectation-table__th_in-kits {
-  width: 90px;
-}
-
-.deficit-complectation-table__th_count,
-.deficit-complectation-table__th_pleace {
-  width: 80px;
 }
 
 .deficit-complectation-table__td {

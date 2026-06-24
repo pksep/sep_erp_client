@@ -722,6 +722,10 @@ const handleActiveShipment = (shipment: ModelShipments): void => {
 
 const openShipmentModal = (shipment: ModelShipments): void => {
   if (!props.inModal) {
+    if (!shipment.productId) {
+      showMessage('', 'У заказа не найдено изделие', 'w');
+      return;
+    }
     state.selectedShipment = shipment;
     state.arrShipmentsState = state.getShipments;
     state.showModalShipments = true;

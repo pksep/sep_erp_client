@@ -22,7 +22,7 @@
               class="coming-provider-table__checkbox"
               size="small"
               :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper-Checkbox`"
-              :disabled="isCanChangeTotalSelect"
+              :disabled="isAllSelectDisabled"
               @change="handleChangeAllSelected"
             />
           </div>
@@ -51,9 +51,23 @@
 
         <YTableTh
           class="coming-provider-table__th coming-provider-table__th_count"
-          :data-testid="`${dataTestid}-HeadRow-ThCount`"
+          :data-testid="`${dataTestid}-HeadRow-ThCountOrdered`"
         >
-          Кол-во
+          Кол-во в заказе
+        </YTableTh>
+
+        <YTableTh
+          class="coming-provider-table__th coming-provider-table__th_count"
+          :data-testid="`${dataTestid}-HeadRow-ThCountAvailable`"
+        >
+          <YTooltip
+            class="coming-provider-table__tooltip"
+            hint="Кол-во, доступное на приход"
+            position="top-left"
+            :data-testid="`${dataTestid}-HeadRow-ThCountAvailable-Tooltip`"
+          >
+            Кол-во,<br />доступн...
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -111,7 +125,7 @@
                 class="coming-provider-table__checkbox"
                 size="small"
                 :data-testid="`${dataTestid}-Row${item.id}-TdCheckbox-Wrapper-Checkbox`"
-                :disabled="!isProviderSelected"
+                :disabled="isItemDisabled(item)"
                 @change="isSelected => handleSelectItem(item, isSelected)"
                 @click.stop
               />
@@ -158,7 +172,7 @@
         </YTableTd>
 
         <YTableTd
-          class="coming-provider-table__td coming-provider-table__td_center"
+          class="coming-provider-table__td coming-provider-table__td_center table__td-center"
           :data-testid="`${dataTestid}-Row${item.id}-TdUnit`"
         >
           {{ item.unitType }}
@@ -166,9 +180,16 @@
 
         <YTableTd
           class="coming-provider-table__td coming-provider-table__td_center"
-          :data-testid="`${dataTestid}-Row${item.id}-TdCount`"
+          :data-testid="`${dataTestid}-Row${item.id}-TdCountOrdered`"
         >
-          {{ item.countParish }}
+          {{ item.orderedQuantity ?? item.countParish }}
+        </YTableTd>
+
+        <YTableTd
+          class="coming-provider-table__td coming-provider-table__td_center"
+          :data-testid="`${dataTestid}-Row${item.id}-TdCountAvailable`"
+        >
+          {{ item.availableQuantity ?? item.countParish }}
         </YTableTd>
 
         <YTableTd
@@ -249,13 +270,17 @@ const emit = defineEmits<IComingProviderTableEmit>();
 
 // выбран ли постащик
 const isProviderSelected = computed(() => props.provider !== null);
-// можно ли менять глобальный чекбокс
-const isCanChangeTotalSelect = computed(
-  () => !isProviderSelected.value && state.items.length > 0
-);
 // выбранные элементы
 const selectedItems = computed(() =>
   state.items.filter(item => item.isSelected)
+);
+
+const selectableItems = computed(() =>
+  state.items.filter(item => !isItemDisabled(item))
+);
+
+const isAllSelectDisabled = computed(
+  () => !isProviderSelected.value || selectableItems.value.length === 0
 );
 
 const state = reactive<{
@@ -315,7 +340,7 @@ const handleSelectItem = (
   item: IComingProviderItemWithSelect,
   isSelected: boolean
 ): void => {
-  if (!isProviderSelected.value) return;
+  if (isItemDisabled(item)) return;
 
   item.isSelected = isSelected;
 
@@ -323,16 +348,18 @@ const handleSelectItem = (
   emit('unmount-select', selectedItems.value);
 };
 
+const isItemDisabled = (item: IComingProviderItemWithSelect): boolean =>
+  !isProviderSelected.value || Number(item.availableQuantity ?? 0) <= 0;
+
 /**
  * Переключает выделение всех строк таблицы.
- * @param isSelected
  */
 const handleChangeAllSelected = (isSelected: boolean): void => {
   state.isAllSelected = isSelected;
 
   state.items = state.items.map(item => ({
     ...item,
-    isSelected: isSelected
+    isSelected: isItemDisabled(item) ? false : isSelected
   }));
 
   emit('unmount-select', selectedItems.value);
@@ -384,12 +411,12 @@ const handleCloseModal = (): void => {
  * Устанавливает состояние глобального чекбокса.
  */
 const setAllSelected = (): void => {
-  if (state.items.length === 0) {
+  if (selectableItems.value.length === 0) {
     state.isAllSelected = false;
     return;
   }
 
-  state.isAllSelected = state.items.every(item => item.isSelected);
+  state.isAllSelected = selectableItems.value.every(item => item.isSelected);
 };
 
 /**
@@ -435,6 +462,11 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.coming-provider-table {
+  max-height: 532px;
+  overflow-y: auto;
+}
+
 th.coming-provider-table__th {
   line-height: 100%;
   height: 66px;
@@ -453,6 +485,10 @@ th.coming-provider-table__th {
 .coming-provider-table__wrapper {
   display: flex;
   justify-content: center;
+}
+
+.table__td-center {
+  justify-items: center;
 }
 
 .coming-provider-table__td_center {
@@ -507,7 +543,7 @@ th.coming-provider-table__th {
 .coming-provider-table__th_count,
 .coming-provider-table__th_sum,
 .coming-provider-table__th_unit {
-  width: 100px;
+  width: 66px;
 }
 
 .coming-provider-table__th_note {

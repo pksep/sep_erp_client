@@ -1,18 +1,14 @@
-import useCbed from '@/api/cbed';
-import useDetal from '@/api/detal';
-import useMaterials from '@/api/materials';
 import useProductionTask from '@/api/production-task';
+import useSpecification from '@/api/specification';
 import { IComplectationTableItem } from '@/components/Assembly/interfaces/interfaces';
 import { useEdizmStore } from '@/stores/edizm';
 import { $tt } from '@/utils/translate';
 import {
-  calculateByMeasurementRate,
   EntityCommonSpecification,
   IzdType,
   ModelCbed,
   ModelDetal,
   ModelTechProcess,
-  ModuleInclude,
   moreMinusNum,
   returnKolvoCreateWorking
 } from '@pksep/zod-shared';
@@ -24,9 +20,7 @@ const useComplectationTable = () => {
   const { allEdizm } = storeToRefs(edizmStore);
 
   const { fetchNeedsByProductionTask } = useProductionTask();
-  const { fetchById, fetchGetOneCbedTechProcess } = useCbed();
-  const { fetchGetDetal, fetchGetOneDetalTechProcess } = useDetal();
-  const { fetchMaterialById } = useMaterials();
+  const { fetchGetFirstLevelChildren } = useSpecification();
 
   const state = reactive<{
     detals: IComplectationTableItem[];
@@ -93,7 +87,7 @@ const useComplectationTable = () => {
   };
 
   const initComplectationTable = async (
-    entityType: IzdType,
+    entityType: IzdType.cbed | IzdType.detal | IzdType.product,
     entity: {
       id: number;
       production_ordered: number;
@@ -133,202 +127,129 @@ const useComplectationTable = () => {
     state.productionOrdered = entity.production_ordered;
     state.shipmentQuantity = entity.shipments_kolvo;
 
-    if (entityType !== IzdType.detal) {
-      if (entity.listCbed) {
-        try {
-          const listCbed = entity.listCbed;
+    const children = await fetchGetFirstLevelChildren({
+      itemId: entity.id,
+      itemType: entityType
+    });
 
-          for (const listCbedItem of listCbed) {
-            const cbed = await fetchById({
-              id: listCbedItem.id,
-              modelsInclude: [ModuleInclude.assemble, ModuleInclude.techProcess]
-            });
-            if (!cbed) continue;
+    const {
+      cbed: cbeds,
+      detal: detals,
+      material: materials,
+      pokDet: pokDets
+    } = children;
 
-            const { techProcesses } = await fetchGetOneCbedTechProcess(cbed.id);
-            const percent = getPercentComplect(techProcesses, cbed);
-
-            state.cbeds.push({
-              id: listCbedItem.id,
-              type: IzdType.cbed,
-              designation: listCbedItem.designation,
-              name: listCbedItem.name,
-              isOrderedByStockOrder: cbed.isOrderedByStockOrder,
-              countPerCbed: listCbedItem.quantity,
-              unit: getMesureShortName(listCbedItem.measureId),
-              image: cbed.ava_path,
-              demandByPT: listCbedItem.quantity * state.needByParent,
-              calculatedTimePreapare: cbed.calculateNeedsTime,
-              calculatedTimeComplectation: cbed.calculateComplectNeedsTime,
-              requiredTime: cbed.calculatedCreateTime,
-              demandByShipment: state.shipmentQuantity * listCbedItem.quantity,
-              totalDeficit: cbed.deficit,
-              demandByStorage: state.productionOrdered * listCbedItem.quantity,
-              opeartionCount: techProcesses.operations.length,
-              deficitByPT: Math.min(
-                calculateDeficitByProductionTask(cbed, listCbedItem.quantity),
-                0
-              ),
-              freeCount: Math.max(cbed.quantity - cbed.in_kit, 0),
-              percent
-            });
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      }
-      if (entity.listDetal) {
-        try {
-          const det = entity.listDetal;
-          for (const listDetalItem of det) {
-            const detal = await fetchGetDetal({
-              id: listDetalItem.id,
-              modelsInclude: [ModuleInclude.metaloworking]
-            });
-            if (!detal) continue;
-
-            const { techProcesses } = await fetchGetOneDetalTechProcess(
-              detal.id
-            );
-
-            const percent = getPercentComplect(techProcesses, detal);
-
-            state.detals.push({
-              id: listDetalItem.id,
-              type: IzdType.detal,
-              image: detal.ava_path,
-              designation: listDetalItem.designation,
-              name: listDetalItem.name,
-              isOrderedByStockOrder: detal.isOrderedByStockOrder,
-              countPerCbed: listDetalItem.quantity,
-              unit: getMesureShortName(listDetalItem.measureId),
-              calculatedTimePreapare: detal.calculateNeedsTime,
-              requiredTime: detal.calculatedCreateTime,
-              demandByShipment: state.shipmentQuantity * listDetalItem.quantity,
-              totalDeficit: detal.deficit,
-              demandByPT: listDetalItem.quantity * state.needByParent,
-              demandByStorage: state.productionOrdered * listDetalItem.quantity,
-              opeartionCount: techProcesses.operations.length,
-              deficitByPT: Math.min(
-                calculateDeficitByProductionTask(detal, listDetalItem.quantity),
-                0
-              ),
-              freeCount: Math.max(detal.quantity - detal.in_kit, 0),
-              percent
-            });
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      }
-      if (entity.listPokDet) {
-        try {
-          const listPokDet = entity.listPokDet;
-
-          for (const listPokDetItem of listPokDet) {
-            const material = await fetchMaterialById(listPokDetItem.id, true);
-            if (!material) continue;
-
-            let avaPath = '';
-
-            if (material.documents && material.documents.length > 0) {
-              material.documents.forEach(doc => {
-                if (doc.ava) {
-                  avaPath = doc.path;
-                }
-              });
-            }
-
-            const convertRate = calculateByMeasurementRate(
-              material.units_measurement,
-              listPokDetItem.measureId
-            );
-
-            const listItemQuantity = convertRate
-              ? Math.ceil(listPokDetItem.quantity / convertRate)
-              : 0;
-
-            const shipmentsKolvo =
-              state.shipmentQuantity * listPokDetItem.quantity;
-            state.pokMaterials.push({
-              id: listPokDetItem.id,
-              type: IzdType.material,
-              image: avaPath,
-              designation: listPokDetItem.designation,
-              name: listPokDetItem.name,
-              isOrderedByStockOrder: material.isOrderedByStockOrder,
-              countPerCbed: listPokDetItem.quantity,
-              unit: getMesureShortName(listPokDetItem.measureId),
-              demandByPT: listPokDetItem.quantity * state.needByParent,
-              demandByShipment: shipmentsKolvo,
-              totalDeficit: material.deficit,
-              demandByStorage: material.deficit_by_sclad,
-              deficitByPT: Math.min(
-                calculateDeficitByProductionTask(material, listItemQuantity),
-                0
-              ),
-              freeCount: Math.max(material.quantity - material.in_kit, 0),
-              percent: 0
-            });
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      }
+    for (const cbed of cbeds) {
+      state.cbeds.push({
+        id: cbed.id,
+        type: IzdType.cbed,
+        designation: cbed.designation,
+        name: cbed.name,
+        isOrderedByStockOrder: cbed.isOrderedByStockOrder,
+        countPerCbed: cbed.quantityPerAssembly,
+        unit: getMesureShortName(1),
+        image: cbed.image,
+        demandByPT: cbed.needsByProductionTask,
+        calculatedTimePreapare: cbed.calculateNeedsTime
+          ? String(cbed.calculateNeedsTime)
+          : null,
+        calculatedTimeComplectation: cbed.calculatedNeedsComplectTime
+          ? String(cbed.calculatedNeedsComplectTime)
+          : null,
+        requiredTime: cbed.calculatedCreateTime
+          ? String(cbed.calculatedCreateTime)
+          : null,
+        demandByShipment: cbed.needsByCustomerOrders,
+        totalDeficit: cbed.totalDeficit,
+        demandByStorage: cbed.needsByStockOrders,
+        opeartionCount: cbed.operationsCount,
+        deficitByPT: Math.min(cbed.deficitByProductionTask, 0),
+        freeCount: cbed.freeQuantity,
+        percent: cbed.percentCompletion,
+        attention: cbed.attention,
+        discontinued: cbed.discontinued,
+        description: cbed.description
+      });
     }
-    if (entity.materialList) {
-      try {
-        const materialList = entity.materialList;
 
-        for (const materialListItem of materialList) {
-          const material = await fetchMaterialById(materialListItem.id, true);
-          if (!material) continue;
+    for (const detal of detals) {
+      state.detals.push({
+        id: detal.id,
+        type: IzdType.detal,
+        image: detal.image,
+        designation: detal.designation,
+        name: detal.name,
+        isOrderedByStockOrder: detal.isOrderedByStockOrder,
+        countPerCbed: detal.quantityPerAssembly,
+        unit: getMesureShortName(1),
+        calculatedTimePreapare: detal.calculateNeedsTime
+          ? String(detal.calculateNeedsTime)
+          : null,
+        requiredTime: detal.calculatedCreateTime
+          ? String(detal.calculatedCreateTime)
+          : null,
+        demandByShipment: detal.needsByCustomerOrders,
+        totalDeficit: detal.totalDeficit,
+        demandByPT: detal.needsByProductionTask,
+        demandByStorage: detal.needsByStockOrders,
+        opeartionCount: detal.operationsCount,
+        deficitByPT: Math.min(detal.deficitByProductionTask, 0),
+        freeCount: detal.freeQuantity,
+        percent: detal.percentCompletion,
+        attention: detal.attention,
+        description: detal.description,
+        discontinued: detal.discontinued
+      });
+    }
 
-          let avaPath = '';
+    for (const material of materials) {
+      state.materials.push({
+        id: material.id,
+        type: IzdType.material,
+        image: material.image,
+        designation: material.designation || '-',
+        name: material.name,
+        isOrderedByStockOrder: material.isOrderedByStockOrder,
+        calculatedTimeDelivery: material.minDeliveryDate,
+        countPerCbed: material.quantityPerAssembly,
+        unit: getMesureShortName(material.measureId),
+        demandByShipment: material.needsByCustomerOrders,
+        totalDeficit: material.totalDeficit,
+        demandByPT: material.needsByProductionTask,
+        demandByStorage: material.needsByStockOrders,
+        opeartionCount: material.operationsCount,
+        deficitByPT: Math.min(material.deficitByProductionTask, 0),
+        freeCount: material.freeQuantity,
+        percent: material.percentCompletion,
+        attention: material.attention,
+        description: material.description,
+        discontinued: material.discontinued
+      });
+    }
 
-          if (material.documents && material.documents.length > 0) {
-            material.documents.forEach(doc => {
-              if (doc.ava) {
-                avaPath = doc.path;
-              }
-            });
-          }
-
-          const convertRate = calculateByMeasurementRate(
-            material.units_measurement,
-            materialListItem.measureId
-          );
-
-          const listItemQuantity = convertRate
-            ? Math.ceil(materialListItem.quantity / convertRate)
-            : 0;
-
-          const shipmentsKolvo =
-            state.shipmentQuantity * materialListItem.quantity;
-          state.materials.push({
-            id: materialListItem.id,
-            type: IzdType.material,
-            designation: materialListItem.designation,
-            name: materialListItem.name,
-            isOrderedByStockOrder: material.isOrderedByStockOrder,
-            image: avaPath,
-            countPerCbed: materialListItem.quantity,
-            unit: getMesureShortName(materialListItem.measureId),
-            demandByShipment: shipmentsKolvo,
-            totalDeficit: material.deficit,
-            demandByStorage: material.deficit_by_sclad,
-            demandByPT: materialListItem.quantity * state.needByParent,
-            deficitByPT: Math.min(
-              calculateDeficitByProductionTask(material, listItemQuantity),
-              0
-            ),
-            freeCount: Math.max(material.quantity - material.in_kit, 0),
-            percent: 0
-          });
-        }
-      } catch (e) {
-        console.error(e);
-      }
+    for (const pokDet of pokDets) {
+      state.pokMaterials.push({
+        id: pokDet.id,
+        type: IzdType.material,
+        image: pokDet.image,
+        designation: pokDet.designation || '-',
+        name: pokDet.name,
+        isOrderedByStockOrder: pokDet.isOrderedByStockOrder,
+        countPerCbed: pokDet.quantityPerAssembly,
+        calculatedTimeDelivery: pokDet.minDeliveryDate,
+        unit: getMesureShortName(pokDet.measureId),
+        demandByShipment: pokDet.needsByCustomerOrders,
+        totalDeficit: pokDet.totalDeficit,
+        demandByPT: pokDet.needsByProductionTask,
+        demandByStorage: pokDet.needsByStockOrders,
+        opeartionCount: pokDet.operationsCount,
+        deficitByPT: Math.min(pokDet.deficitByProductionTask, 0),
+        freeCount: pokDet.freeQuantity,
+        percent: pokDet.percentCompletion,
+        attention: pokDet.attention,
+        description: pokDet.description,
+        discontinued: pokDet.discontinued
+      });
     }
   };
 
