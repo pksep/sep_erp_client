@@ -1,3 +1,23 @@
+# [1.5.0](https://github.com/pksep/sep_erp_client/compare/v1.4.0...v1.5.0) (2026-05-06)
+
+
+### Bug Fixes
+
+* comments width ([7760aa7](https://github.com/pksep/sep_erp_client/commit/7760aa78a43c403a4e30cc5bc79fff8bd83e0857))
+* design file icon ([89eda98](https://github.com/pksep/sep_erp_client/commit/89eda98f7262f370f145517e7638eec6e55d9d5c))
+* lint ([029305d](https://github.com/pksep/sep_erp_client/commit/029305d1a2ee3f9797ab26787141ad88f5f55c7e))
+* lint ([da8a444](https://github.com/pksep/sep_erp_client/commit/da8a4443f37942c6208d2f171e3d15626ad3a41e))
+
+
+### Features
+
+* add comments in tasks ([85cb47d](https://github.com/pksep/sep_erp_client/commit/85cb47d170c8bceec40c33221797f7bfaa3c5aab))
+* add pin comments and media ([cbf91d3](https://github.com/pksep/sep_erp_client/commit/cbf91d3b2e05f2b26a270980f49b4a814c95fe2d))
+* Добавил возможность откреплять задачи от родительских. ([96fe709](https://github.com/pksep/sep_erp_client/commit/96fe70957b040bfcea445175a13c750dc88daedb))
+* Добавил отображение количества задач на доске и в каждой колонке, а также скрытие/раскрытие списка досок ([3b0287f](https://github.com/pksep/sep_erp_client/commit/3b0287fcbbbf3b3d8e2be5d21d6dd6ee0953244e))
+* Поправил некоторые нюансы при работе с подзадачами ([1a80e3d](https://github.com/pksep/sep_erp_client/commit/1a80e3d6d85ebae2300f58355c956459d75f4891))
+* Сверстал сервис задач ([fc926cb](https://github.com/pksep/sep_erp_client/commit/fc926cbb3ed5f43299ad37b96df664a940ff2904))
+
 # [1.4.0](https://github.com/pksep/sep_erp_client/compare/v1.3.1...v1.4.0) (2026-04-06)
 
 

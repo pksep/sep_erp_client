@@ -1,6 +1,7 @@
 <template>
   <YModal
-    class="right-menu-modal modal-shipments"
+    class="modal-shipments"
+    width="1735px"
     :open
     @close="handleCloseModal"
   >
@@ -602,14 +603,10 @@ watch(
 </script>
 
 <style scoped>
-.modal-shipments {
-  width: max-content;
-}
-
 .modal-shipments-component {
   padding: 30px;
   min-height: 100vh;
-  width: 1728px;
+  box-sizing: border-box;
   margin-bottom: 30px;
 
   & h3 {
@@ -630,7 +627,7 @@ watch(
     margin-top: 15px;
 
     & .modal-shipments-component__info__left {
-      width: 1124px;
+      width: 1032px;
 
       & .modal-shipments-component__info__left__content {
         display: flex;
@@ -638,14 +635,31 @@ watch(
         gap: 20px;
 
         & .complectaion_block {
-          width: 586px;
+          width: 494px;
+          box-sizing: border-box;
           padding: 15px;
           background-color: var(--background-light-color);
           border-radius: 10px;
+
+          :deep(table.table-yui-kit th.table-yui-kit__th:nth-child(1)),
+          :deep(table.draggable-table td.table-yui-kit__td:nth-child(1)) {
+            width: 50px;
+          }
+
+          :deep(table.table-yui-kit th.table-yui-kit__th:nth-child(4)),
+          :deep(table.draggable-table td.table-yui-kit__td:nth-child(4)) {
+            width: 50px;
+          }
+
+          :deep(table.table-yui-kit th.table-yui-kit__th:nth-child(5)),
+          :deep(table.draggable-table td.table-yui-kit__td:nth-child(5)) {
+            width: 50px;
+          }
         }
 
         & .file_content {
           width: 518px;
+          box-sizing: border-box;
           padding: 15px;
           background-color: var(--background-light-color);
           border-radius: 10px;

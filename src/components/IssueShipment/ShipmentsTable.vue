@@ -44,7 +44,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Number"
-                width="64"
+                width="50"
                 :data-testid="`${props.dataTestid}-Thead-Number`"
               >
                 №
@@ -89,7 +89,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-QuanityDays"
-                width="69"
+                width="60"
                 :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
               >
                 Кол-во дней
@@ -98,7 +98,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-RemainDays"
-                width="84"
+                width="75"
                 :data-testid="`${props.dataTestid}-Thead-RemainDays`"
               >
                 Осталось дней
@@ -125,7 +125,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-LevelComplectation"
-                width="122"
+                width="110"
                 :data-testid="`${props.dataTestid}-Thead-LevelComplectation`"
               >
                 Уровень комплектации
@@ -134,7 +134,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Status"
-                width="110"
+                width="95"
                 :data-testid="`${props.dataTestid}-Thead-Status`"
               >
                 Статус
@@ -152,7 +152,7 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DatePlannedLoad"
                 style="padding-inline: 10px"
-                width="119"
+                width="110"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
               >
                 Дата плановой отгрузки
@@ -161,7 +161,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DateFactShipments"
-                width="119"
+                width="110"
                 :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
               >
                 Дата фактической отгрузки
@@ -246,7 +246,15 @@
                           value: 'Комплектация',
                           function: () => {
                             state.selectedShipment = shipments;
-                            state.showShipmentComplectModal = true;
+                            if (shipments.productId) {
+                              state.showShipmentComplectModal = true;
+                            } else {
+                              showMessage(
+                                '',
+                                'Невозможно открыть продукт',
+                                'w'
+                              );
+                            }
                           }
                         },
                         {
@@ -266,7 +274,7 @@
                 <!-- Номер -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="64"
+                  width="50"
                   :data-testid="`${props.dataTestid}-Tbody-Number${shipments.id}`"
                 >
                   {{ index + 1 }}
@@ -315,7 +323,7 @@
                 <!-- Количество шт -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="69"
+                  width="110"
                   :data-testid="`${props.dataTestid}-Product-Kol${shipments.id}`"
                 >
                   {{ shipments.kol }}
@@ -324,7 +332,7 @@
                 <!-- кол-во дней -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="69"
+                  width="60"
                   :data-testid="`${props.dataTestid}-Product-DateOrder${shipments.id}`"
                 >
                   {{
@@ -338,7 +346,7 @@
                 <!-- Осталось дней -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="84"
+                  width="75"
                   :class="{ color_red: daysToGo(shipments.date_shipments) < 0 }"
                   :data-testid="`${props.dataTestid}-Product-ReaminingDays${shipments.id}`"
                 >
@@ -380,7 +388,7 @@
                 <!-- Статус -->
                 <YTableTd
                   class="table-yui-kit__td left"
-                  width="100"
+                  width="95"
                   :data-testid="`${props.dataTestid}-Tbody-Status${shipments.id}`"
                 >
                   <div class="shipments-table__wrapper">
@@ -423,7 +431,7 @@
                 <!-- Дата плановой отгрузки -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="119"
+                  width="110"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
                 >
                   {{ getLocalDate(shipments.date_shipments) }}
@@ -432,7 +440,7 @@
                 <!-- Дата фактической отгрузки -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="119"
+                  width="110"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
                 >
                   {{
@@ -671,7 +679,10 @@ const updateClearPagination = async () => {
 };
 
 const handleClickName = (id?: number): void => {
-  if (!id) return;
+  if (!id) {
+    showMessage('', 'Невозможно открыть продукт', 'w');
+    return;
+  }
   state.selectedProductId = id;
   state.isShowProductModal = true;
 };
@@ -711,6 +722,10 @@ const handleActiveShipment = (shipment: ModelShipments): void => {
 
 const openShipmentModal = (shipment: ModelShipments): void => {
   if (!props.inModal) {
+    if (!shipment.productId) {
+      showMessage('', 'У заказа не найдено изделие', 'w');
+      return;
+    }
     state.selectedShipment = shipment;
     state.arrShipmentsState = state.getShipments;
     state.showModalShipments = true;
@@ -836,13 +851,15 @@ const shortText = (str: string) => {
 };
 
 const openWaybillModal = async shipments => {
-  state.loader = true;
   const { productId } = shipments;
+  if (!productId) {
+    showMessage('', 'Невозможно открыть продукт', 'w');
+    return;
+  }
   const assembly = await assembleStore.fetchAsseblyByIzdId({
     id: productId,
     typeIzd: IzdType.product
   });
-  state.loader = false;
   if (!assembly)
     return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
   state.showWaybill = true;
@@ -967,7 +984,7 @@ defineExpose({
 }
 
 .shipments-content__th_warehouse-readiness-date {
-  width: 120px;
+  width: 110px;
 }
 
 .shipments-content__th_warehouse-readiness-date-storage {

@@ -531,6 +531,8 @@ const setEventOnMarks = (): void => {
 
   // Получаем все марки в модальном окне
   const marks = contentRef.value.querySelectorAll('mark');
+
+  if (!marks || marks.length === 0) return;
   // Получаем все замещенные ключи
   const keys = getKeysArray(stateActions.actions);
 

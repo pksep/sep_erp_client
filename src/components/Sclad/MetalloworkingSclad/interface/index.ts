@@ -2,19 +2,32 @@ import {
   ITableEmit,
   ITableLoadProps,
   ITableProps,
-  ITableSelectProps
+  ITableSelectProps,
+  ITableSortEmit
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
+import { ProductionPlanSortField } from '@pksep/zod-shared';
+
+export type TMetalloworkingScladSortField = Extract<
+  ProductionPlanSortField,
+  | ProductionPlanSortField.warehouseReadinessDate
+  | ProductionPlanSortField.orderedByProduction
+  | ProductionPlanSortField.calculatedCreateTime
+  | ProductionPlanSortField.productionDelay
+  | ProductionPlanSortField.calculateNeedsTime
+>;
 
 export interface IMetalloworkingScladTableItem {
   number: number;
   image: string;
   designation: string;
   name: string;
+  calculatedNeedTime: string;
+  complectataionReadiness: string;
   orderedByProduction: number;
   ordered: number;
-  dateShipment: string;
   demand: number;
+  delayProduction: number;
   minRemainingDeficit: number;
   countOnWarehouse: number;
   operations: number;
@@ -30,6 +43,7 @@ export interface IMetalloworkingScladExtensionTableItem
   description: string;
   attention: boolean;
   discontinued: boolean;
+  isOrderedByStockOrder?: boolean;
 }
 
 export interface IMetalloworkinScladTableItemWithActions
@@ -46,7 +60,9 @@ export interface IMetalloworkingScladTableProps
   items: IMetalloworkingScladExtensionTableItem[];
 }
 
-export interface IMetalloworkingScladTableEmit extends ITableEmit {
+export interface IMetalloworkingScladTableEmit
+  extends ITableEmit,
+    ITableSortEmit<ProductionPlanSortField> {
   (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-update', detalId: number): void;
   (e: 'unmount-delete-all', metalloworkingId: number): void;

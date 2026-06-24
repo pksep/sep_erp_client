@@ -801,13 +801,14 @@ const init = async (): Promise<void> => {
   if (props.update) {
     if (!props.markId) return closeModal();
     state.izd = await marksStore.fetchOneMark(props.markId, false);
-    if (!state.izd) {
+
+    if (!state.izd || !state.izd.current) {
       state.loader = false;
       showMessage('', 'Информация по отметке не доступна', 'w');
       return closeModal();
     }
 
-    state.currentMark = state.izd.current.marks.find(
+    state.currentMark = state.izd.current?.marks.find(
       mark => mark.id === Number(props.markId)
     );
     if (state.currentMark) {
@@ -830,11 +831,11 @@ const init = async (): Promise<void> => {
 
   await operationStore.getAllTypeOperations();
   state.typeIzdFromProps = state.izd.typeIzd;
-  state.operationExecutionTime.preTime = state.izd.current.preTime;
-  state.operationExecutionTime.mainTime = state.izd.current.mainTime;
-  state.oldMainTime = state.izd.current.mainTime;
-  state.operationExecutionTime.helperTime = state.izd.current.helperTime;
-  state.description = state.izd.current.description;
+  state.operationExecutionTime.preTime = state.izd.current?.preTime || 0;
+  state.operationExecutionTime.mainTime = state.izd.current?.mainTime || 0;
+  state.oldMainTime = state.izd.current?.mainTime || 0;
+  state.operationExecutionTime.helperTime = state.izd.current?.helperTime || 0;
+  state.description = state.izd.current?.description || '';
   state.executionTime =
     state.izd.execution_time || worksHors(state.izd.current, state.actualKol);
   // Сортируем пользователей по отношению к операции
@@ -885,7 +886,7 @@ const init = async (): Promise<void> => {
 
   updateObjMaxKolvo();
 
-  state.operationId = state.izd.operation_id || state.izd.current.id;
+  state.operationId = state.izd.operation_id || state.izd.current?.id;
 
   if (state.objMaxDet <= 0) {
     state.minDet = 0;
@@ -936,13 +937,13 @@ const updateObjMaxKolvo = () => {
     state.objMaxDet =
       moreMinusNum(
         state.objKolvoAll -
-          state.izd.current.marks
+          state.izd.current?.marks
             .filter(mark => mark.id !== Number(props.markId))
             .reduce((sum, mark) => {
               if (!mark.brak && !mark.ban)
                 sum += moreMinusNum(mark.kol - mark.quantity_shipped);
               return sum;
-            }, 0)
+            }, 0) || 0
       ) + state.quantityShipped;
   } else {
     state.objMaxDet =

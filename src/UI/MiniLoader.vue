@@ -4,8 +4,7 @@
 
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
-import { checlMinusTd } from '@/workers';
-import { onBeforeUnmount, onMounted, onUnmounted, reactive, watch } from 'vue';
+import { onBeforeUnmount, onMounted, reactive, watch } from 'vue';
 
 const state = reactive({
   time: 0,
@@ -15,8 +14,6 @@ const state = reactive({
 onBeforeUnmount(() => {
   if (state.id_interval) clearInterval(state.id_interval);
 });
-
-onUnmounted(() => setTimeout(() => checlMinusTd(), 1000));
 
 onMounted(() => {
   state.id_interval = setInterval(() => state.time++, 1000);

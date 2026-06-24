@@ -93,7 +93,6 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
     ],
     async () => {
       await nextTick();
-      clearPagination();
     }
   );
 
@@ -116,23 +115,8 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
     await fetchProviderItemsComing();
   };
 
-  /**
-   * Обрабатывает подгрузку данны с помощью пагинации
-   * TODO расскоментить при реализации бэка
-   * @param event
-   */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const callPagination = (event: Event): void => {
-    // handleScroll({
-    //   event,
-    //   fetchFunction: paginationFetch,
-    //   filesCount: ___.value,
-    //   allFilesLength: ___.value.length,
-    //   state: state,
-    //   scrollElement: '.coming-table .scroll-wrapper__slot',
-    //   doc: document
-    // });
-  };
+  // Для таблицы поставщика поиск теперь серверный, без подгрузки по скроллу.
+  const callPagination = (): void => {};
 
   const clearPagination = (): void => {
     const func = () => {
@@ -212,15 +196,10 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
 
   const filteredItems = computed(() => {
     let items = [...sourceItems.value];
+    const normalizedSearchString = state.searchString.trim().toLowerCase();
 
     if (state.typeEntity) {
       items = items.filter(item => item.type === state.typeEntity);
-    }
-
-    if (state.searchString) {
-      const search = state.searchString.toLowerCase();
-
-      items = items.filter(item => item.name.toLowerCase().includes(search));
     }
 
     if (state.typeDirection !== 'all') {
@@ -233,10 +212,21 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
       const targetInstanceType = dirMap[state.typeDirection];
 
       if (targetInstanceType !== undefined) {
-        items = items.filter(
-          item => (item as any).instance_type == targetInstanceType
-        );
+        items = items.filter(item => item.instance_type === targetInstanceType);
       }
+    }
+
+    if (normalizedSearchString) {
+      items = items.filter(item => {
+        const isMatchedByName = item.name
+          .toLowerCase()
+          .includes(normalizedSearchString);
+        const isMatchedByAlias = (item.aliases || []).some(alias =>
+          alias.toLowerCase().includes(normalizedSearchString)
+        );
+
+        return isMatchedByName || isMatchedByAlias;
+      });
     }
 
     return items;

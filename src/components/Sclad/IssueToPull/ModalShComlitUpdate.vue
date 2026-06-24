@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     class="modal-sh-complit-list"
-    width="1536px"
+    width="1538px"
     :loader="stateNew.loader"
     @unmount-close="closeModal"
     @unmount-end-animation="$emit('unmount-end-animation')"

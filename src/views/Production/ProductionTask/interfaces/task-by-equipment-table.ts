@@ -9,16 +9,18 @@ import {
 export interface ITaskByEquipmentTableOptions {
   filters: {
     endDate?: string | null;
+    isShowCbed: boolean;
     q?: string;
     queryEndDateKey: string;
     querySearchKey: string;
     queryStartDateKey: string;
     startDate?: string | null;
-    workStartCalcTypeFilter: WorkStartCalcTypeFilter[];
+    workStartCalcTypeFilter?: WorkStartCalcTypeFilter[];
   };
 }
 
 export interface ITaskByEquipmentResponse {
+  count?: number;
   equipment?: ModelEquipment;
   positions?: TaskByEquipmentPosition[];
   totalData?: ITotalTimeData;

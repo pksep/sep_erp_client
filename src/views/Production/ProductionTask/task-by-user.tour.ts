@@ -22,6 +22,13 @@ export const taskByUserTour: TourStep[] = [
         'ФИО выбранного сотрудника, для которого отображаются задания.'
     }
   },
+  {
+    attachTo: { element: '[data-tour-id="TaskByUser-Filter-Settings"]' },
+    content: {
+      title: 'Конфигурация столбцов',
+      description: 'Настройка видимости и позиций колонок таблицы.'
+    }
+  },
   // Workload Accordion
   {
     attachTo: { element: '[data-tour-id="TaskByUser-Accordion-Workload"]' },
@@ -70,30 +77,6 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Дата',
       description: 'Загрузка по следующим дням.'
-    }
-  },
-  // Filters
-  {
-    attachTo: { element: '[data-tour-id="TaskByUser-Filter-Date"]' },
-    content: {
-      title: 'Дата и время начала работ',
-      description:
-        'Здесь можно установить дату и время начала работ по сотруднику.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TaskByUser-Filter-Range"]' },
-    content: {
-      title: 'Фильтр по дате начала работ',
-      description:
-        'Выбор диапазона дат для фильтрации заданий по дате начала работ.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TaskByUser-Filter-Settings"]' },
-    content: {
-      title: 'Конфигурация столбцов',
-      description: 'Настройка видимости и позиций колонок таблицы.'
     }
   },
   // Search
@@ -334,6 +317,22 @@ export const taskByUserTour: TourStep[] = [
       title: 'Печать',
       description: 'Кнопка для печати списка задач.'
     }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskByUser-Filter-Date"]' },
+    content: {
+      title: 'Дата и время начала работ',
+      description:
+        'Здесь можно установить дату и время начала работ по сотруднику.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskByUser-Filter-Range"]' },
+    content: {
+      title: 'Фильтр по дате начала работ',
+      description:
+        'Выбор диапазона дат для фильтрации заданий по дате начала работ.'
+    }
   }
 ];
 
@@ -388,5 +387,7 @@ export const taskByUserColumnTourSelectors: Partial<
 };
 
 export const taskByUserFooterTourSelectors = [
-  '[data-tour-id="TaskByUser-PrintButton"]'
+  '[data-tour-id="TaskByUser-PrintButton"]',
+  '[data-tour-id="TaskByUser-Filter-Date"]',
+  '[data-tour-id="TaskByUser-Filter-Range"]'
 ];

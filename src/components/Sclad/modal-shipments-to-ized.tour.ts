@@ -121,7 +121,19 @@ export const modalShipmentsToIzedTour: TourStep[] = [
       description: `Ближайшая <a class="link" href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.`
     }
   },
-  // 12. Столбец «Кол-во на заказ»
+  // 12. Столбец «Дата плановой готовности склада»
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipmentsToIzed-Thead-WarehouseReadinessDate"]'
+    },
+    content: {
+      title: 'Дата плановой готовности склада',
+      description:
+        'Необходимая дата производства сущности для отгрузки на склад.'
+    }
+  },
+  // 13. Столбец «Кол-во на заказ»
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-Thead-ColvoOrder"]'
@@ -132,7 +144,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Сколько единиц данной сущности необходимо для конкретного заказа покупателя.'
     }
   },
-  // 13. Столбец «Дефицит на заказ»
+  // 14. Столбец «Дефицит на заказ»
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-Thead-DeficitOrder"]'
@@ -143,12 +155,135 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Разница между необходимым и доступным количеством. 0 — дефицита нет. Отрицательное значение (красным) — столько единиц не хватает для выполнения заказа.'
     }
   },
-  // 14. Итого по заказам покупателей
+  // 15. Итого по заказам покупателей
   {
     attachTo: { element: '[data-tour-id="ModalShipmentsToIzed-TotalLabel"]' },
     content: {
       title: 'Всего',
       description: 'Суммарное количество сущности по всем заказам покупателей.'
+    }
+  },
+
+  // ============ ЗАКАЗЫ СКЛАДА РОДИТЕЛЕЙ ============
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalShipmentsToIzed-TitleParentSclad-Orders"]'
+    },
+    content: {
+      title: 'Заказы склада родителей',
+      description:
+        'Раздел показывает заказы склада родительских сущностей. Клик по строке открывает карточку соответствующего заказа.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-ParentDesignation"]'
+    },
+    content: {
+      title: 'Обозначение',
+      description: 'Обозначение сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-ParentName"]'
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Number"]'
+    },
+    content: {
+      title: '№ Заказа',
+      description:
+        'Номер внутреннего заказа склада родительской сущности. Помогает быстро перейти к нужному заказу.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Date"]'
+    },
+    content: {
+      title: 'Дата заказа',
+      description: 'Дата создания заказа родителя на склад.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-RequiredTime"]'
+    },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Warehouse"]'
+    },
+    content: {
+      title: 'Дата плановой готовности склада',
+      description:
+        'Необходимая дата производства сущности для отгрузки на склад.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Colvo"]'
+    },
+    content: {
+      title: 'Кол-во на заказ',
+      description: 'Необходимое количество сущностей на заказ.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Capitalized"]'
+    },
+    content: {
+      title: 'Оприходовано по заказу',
+      description:
+        'Сколько единиц уже изготовлено и принято на склад по данному заказу.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Deficit"]'
+    },
+    content: {
+      title: 'Дефицит на заказ',
+      description:
+        'Разница между необходимым и доступным количеством. 0 — дефицита нет. Отрицательное значение (красным) — столько единиц не хватает для выполнения заказа.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalShipmentsToIzed-ParentScladTotalLabel1"]'
+    },
+    content: {
+      title: 'Всего по заказам',
+      description:
+        'Суммарное количество позиции по всем заказам склада родителей.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalShipmentsToIzed-ParentScladTotal-Label2"]'
+    },
+    content: {
+      title: 'Осталось сделать',
+      description:
+        'Оставшееся количество, которое требуется изготовить по заказам склада родителей.'
     }
   },
 
@@ -184,6 +319,16 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Дата заказа',
       description: 'Дата создания заказа на склад.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-RequiredTime"]'
+    },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
     }
   },
   // 18. Столбец «Дата плановой готовности склада»
@@ -236,7 +381,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     },
     content: {
       title: 'Всего по заказам',
-      description: 'Заказано на производстве.'
+      description: 'Заказано на складе.'
     }
   },
   // 22. Осталось сделать

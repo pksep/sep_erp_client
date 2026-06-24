@@ -5,12 +5,12 @@
       style="height: calc(100vh - 240px)"
     >
       <template #colspan>
-        <col style="width: 68px" />
-        <col style="width: 140px" />
+        <col style="width: 50px" />
+        <col style="width: 120px" />
         <col style="width: 130px" />
-        <col style="width: 350px" />
-        <col style="width: 110px" />
-        <col style="width: 200px" />
+        <col style="width: 300px" />
+        <col style="width: 90px" />
+        <col style="width: 160px" />
         <col />
       </template>
 

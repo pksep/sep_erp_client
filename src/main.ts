@@ -5,7 +5,6 @@ import Loader from '@/UI/Loader.vue';
 import Search from '@/UI/Search.vue';
 import i18n from '@/langs/config';
 import { $tt } from './utils/translate';
-import '@/workers';
 import Pagination from '@/UI/Pagination.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import QuickFilter from '@/UI/QuickFilter.vue';
@@ -18,6 +17,7 @@ import '@pksep/yui/styles';
 import '@fontsource-variable/inter';
 import { isServerError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
+import vNumberColored from '@/utils/directives/v-number-colored';
 
 // @ts-ignore
 const app = createApp(App);
@@ -70,4 +70,5 @@ app
   .component('Multiselect', Multiselect)
   // @ts-ignore
   .component('Pagination', Pagination)
+  .directive('numberColored', vNumberColored)
   .mount('#app');

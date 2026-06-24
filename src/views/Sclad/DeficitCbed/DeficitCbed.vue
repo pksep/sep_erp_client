@@ -33,6 +33,17 @@
             :selected-values="[stateTable.statusWorking]"
             @change="unmountChangeStatusWorking"
           />
+
+          <Chip
+            v-model="stateTable.isDiscontinued"
+            class="deficit-cbed__filter-discontinued"
+            data-testid="DeficitCbed-Filters-Discontinued"
+            data-tour-id="DeficitCbed-Filters-Discontinued"
+            name="isDiscontinued"
+            :value="true"
+          >
+            Снято с производства
+          </Chip>
         </div>
         <section
           class="deficit-cbed__section"
@@ -54,6 +65,7 @@
             @unmount-scroll="callPagination"
             @unmount-search="unmountSearch"
             @unmount-select="unmountSelectCbeds"
+            @unmount-sort="unmountChangeSortTh"
           />
         </section>
 
@@ -105,6 +117,8 @@ import useDeficitCbedTable from '@/components/Sclad/DeficitCbed/extension/use-de
 import { IDeficitCbedTableItem } from '@/components/Sclad/DeficitCbed/interface/interface';
 import { useTour } from '@/extensions/use-tour';
 import { deficitСbedTour } from './deficit-cbed.tour';
+import Chip from '@/UI/Chips/Chip.vue';
+import type { LocationQueryValue } from 'vue-router';
 
 const ModalStartProduction = defineAsyncComponent(
   () => import('@/components/Sclad/ModalStartProduction.vue')
@@ -119,6 +133,7 @@ const props = defineProps<{
   statusWorking?: statusWorkingsDeficit;
   ordersIds?: string | string[];
   orderType?: OrderTypeEnum;
+  isDiscontinued?: LocationQueryValue;
 }>();
 
 const {
@@ -134,6 +149,7 @@ const {
   unmountDeleteStockOrder,
   unmountDeleteStockOrderItem,
   unmountChangeStatusWorking,
+  unmountChangeSortTh,
   unmountChangeTypeOrderFilter,
   unmountSelectOrderFilter
 } = useDeficitCbedTable({
@@ -145,19 +161,8 @@ const {
         ? props.ordersIds.map(order => Number(order))
         : [Number(props.ordersIds)]
       : undefined,
-    orderType: props.orderType
-  },
-  decorators: {
-    fetch: calle => {
-      return async (...args) => {
-        try {
-          const res = await calle(...args);
-          return res;
-        } finally {
-          stateTable.loader = false;
-        }
-      };
-    }
+    orderType: props.orderType,
+    isDiscontinued: props.isDiscontinued
   }
 });
 
@@ -270,6 +275,10 @@ onBeforeUnmount(() => {
   grid-auto-flow: column;
   justify-content: start;
   gap: 10px;
+}
+
+.deficit-cbed__filter-discontinued {
+  align-self: center;
 }
 
 .deficit-cbed__section {

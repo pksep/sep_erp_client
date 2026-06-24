@@ -50,7 +50,7 @@ export default {
       recommendedStock: 'Рек. остаток',
       recommendedStockTooltip: 'Рекомендуемый остаток',
       timeNormPerUnit: 'Норма времени на одну единицу',
-      orderedForProduction: 'Заказано на производстве',
+      orderedForProduction: 'Заказано на складе',
       actualStock: 'Реальный остаток...',
       actualStockTooltip:
         'Реальный остаток с учетом планируемых отгрузок и планируемого производства'
@@ -168,6 +168,13 @@ export default {
     }
   },
   sclad: {
+    menuDeficits: 'Дефициты',
+    menuOrdersAndIncoming: 'Заказы/Приходы',
+    menuComplectation: 'Комплектация',
+    menuShipmentsAndConsumption: 'Отгрузки/Расходы',
+    menuOnlineBoard: 'Онлайн табло',
+    menuAnalysis: 'Анализ',
+    actions: 'История действий',
     deficit: 'Дефицит продукции',
     assemblies: 'Дефицит сборочных единиц',
     partsDeficit: 'Дефицит деталей',
@@ -177,7 +184,7 @@ export default {
     materialdeficit: 'Дефицит материалов',
     balancesInStock: 'Остатки материалов на складе',
     suppliers: 'Заказаны у поставщиков',
-    transit: 'Заказано/в пути',
+    transit: 'Заказано/ В пути',
     shipped: 'Отгруженные заказы',
     metalworking: 'Заказ склада на металлообработку',
     stockOrder: 'Заказ склада на сборку',
@@ -304,6 +311,7 @@ export default {
     waste: 'Отходы (стружка), кг',
     readness: 'Готовность в %',
     calculatedCreateTime: 'Расчётная дата изготовления',
+    complectataionReadiness: 'Готовность к комплектации',
     warehouseReadinessDate: 'Дата плановой готовности склада',
     requiredDate: 'Требуемое время готовности',
     calculateNeedsTime: 'Требуемое время готовности'
@@ -323,7 +331,7 @@ export default {
     articl: 'Обозначение',
     type: 'Тип',
     name: 'Наименование',
-    count: 'Заказано на производстве',
+    count: 'Заказано на складе',
     dateByUrgency: 'Дата по срочности',
     datePlanOrdered: 'Дата плановой отгрузки',
     operation: 'Операции',
@@ -352,7 +360,7 @@ export default {
     designation: 'Обозначение',
     name: 'Наименование',
     orderedByPz: 'Заказано по ПЗ',
-    ordered: 'Заказано на производстве',
+    ordered: 'Заказано на складе',
     startTime: 'Начало работ',
     calculateNeedsTime: 'Требуемое время готовности',
     calculatedCreateTime: 'Расчётная дата изготовления',
@@ -435,6 +443,8 @@ export default {
   },
   entityNames: {
     all: 'Все',
+    [ActionEntityTypes.production_operation_positions]:
+      'Производственная операция',
     [ActionEntityTypes.product]: 'Изделие',
     [ActionEntityTypes.cbed]: 'Сборочная единица',
     [ActionEntityTypes.rack]: 'Стеллаж',
@@ -487,7 +497,12 @@ export default {
     dataExecution: 'Дата исполнения',
     executer: 'Исполнитель',
     worked: 'Отработано, шт',
-    nextOperation: 'Следущая операция'
+    orderedByProduction: 'Заказано по ПЗ',
+    calculatedCreateTime: 'Требуемое время готовности',
+    calculateNeedsTime: 'Расчётная дата изготовления',
+    nextOperation: 'Следущая операция',
+    childrenCalculateNeedsTime: 'Готовность к комплектации',
+    startTimeDelay: 'Просрочка начала работ,ч'
   },
   entityTypes: {
     [EntityTypes.product]: 'Изделие',
@@ -575,7 +590,7 @@ export default {
       articl: 'Артикул',
       name: 'Наименование',
       stock: 'Кол-во',
-      plannedArrival: 'Заказано на производстве',
+      plannedArrival: 'Заказано на складе',
       inKits: 'В наборах'
     }
   },
@@ -629,7 +644,7 @@ export default {
       headers: {
         order: 'Заказ покупателя из задач на отгрузку',
         storage: 'Заказ склада',
-        planeDate: 'Дата плановой отгрузки'
+        planeDate: 'Дата плановой готовности склада'
       },
       placeholder: {
         search: 'Поиск по номеру заказа'
@@ -689,7 +704,7 @@ export default {
         sum: 'Сумма,руб'
       },
       search: {
-        placeholder: 'Поиск по обозначение и наименованию'
+        placeholder: 'Поиск по обозначению и наименованию'
       },
       tooltips: {
         popover: 'Примечание',
@@ -791,8 +806,10 @@ export default {
       headers: {
         number: '№ Заказа',
         dateOrder: 'Дата заказа',
+        requiredTime: 'Требуемое время готовности',
         datePlane: 'Дата плановой отгрузки',
-        countProduct: 'Кол-во изделий на заказ',
+        warehouseReadinessDate: 'Дата плановой готовности склада',
+        countProduct: 'Кол-во на заказ',
         countTask: 'Кол-во на заказ',
         deficit: 'Дефицит на заказ',
         arrivedOnOrder: 'Оприходавано по заказу',
@@ -801,7 +818,9 @@ export default {
         countDelivery: 'Кол-во материалов на заказ',
         shippedDelivery: 'Оприходавано по заказу',
         provider: 'Поставщик',
-        measurementUnit: 'ЕИ'
+        measurementUnit: 'ЕИ',
+        parentName: 'Наименование',
+        parentDesignation: 'Обозначение'
       }
     },
     info: {
@@ -818,6 +837,7 @@ export default {
     blockTitle: {
       customerOrder: 'Заказы покупателей',
       storageOrder: 'Заказы склада',
+      parentStorageOrder: 'Заказы склада родителей',
       productionTasks: 'Производственные задания',
       deliveries: 'Поставки'
     },
@@ -871,7 +891,7 @@ export default {
           CNC: 'ЧПУ',
           standartTimePerUnit: 'Норма времени на одну единицу ч/мин.',
           count: 'СВОЕ',
-          orderFromProduction: 'Заказано на производстве',
+          orderFromProduction: 'Заказано на складе',
           deficitTakingIntoAccount: 'Дефицит с учетом произв.',
           realBalance: 'Реальный остаток...'
         },
@@ -926,7 +946,7 @@ export default {
           recommendedBalance: 'Рек. остаток',
           standartTimePerUnit: 'Норма времени на одну единицу ч/мин.',
           count: 'СВОЕ',
-          orderFromProduction: 'Заказано на производстве',
+          orderFromProduction: 'Заказано на складе',
           realBalance: 'Реальный остаток...'
         },
         search: {
@@ -1021,7 +1041,7 @@ export default {
     [RecourcesEntityEnum.material]: 'Материал',
     [RecourcesEntityEnum.instrument]: 'Инструмент',
     [RecourcesEntityEnum.inventary]: 'Техника',
-    [RecourcesEntityEnum.equipment]: 'Обородование'
+    [RecourcesEntityEnum.equipment]: 'Оборудование'
   },
   userBlock: {
     subdivision: {

@@ -49,13 +49,19 @@
           Наименование
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortedThColumns[MaterialDeficitSortField.plannedDeliveryDate]
+              .sortDesc
+          "
           class="deficit-material-table__th deficit-material-table__th_date-warehouse"
           data-tour-id="DeficitMaterialTable-DateReady"
           :data-testid="`${dataTestid}-HeadRow-DateWarehouseTh`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="handleChangeSortTh"
         >
-          Дата плановой готовности склада
-        </YTableTh>
+          Планируемая дата прихода
+        </TableThSort>
 
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_date-shipment"
@@ -67,6 +73,7 @@
 
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_in-kit"
+          data-tour-id="DeficitMaterialTable-InKit"
           :data-testid="`${dataTestid}-HeadRow-InKitTh`"
         >
           В наборах
@@ -165,11 +172,11 @@
         >
           <YTooltip
             class="deficit-material-table__tooltip"
-            hint="Дефицит с учетом производства"
+            hint="Дефицит с учетом прихода"
             position="top-right"
             :data-testid="`${dataTestid}-HeadRow-DeficitWithProductionTh-Tooltip`"
           >
-            Дефицит с учетом произв.
+            Дефицит с учетом прихода
           </YTooltip>
         </YTableTh>
 
@@ -273,17 +280,18 @@
                 :attention="item.attention"
                 :description="item.description"
                 :discontinued="item.discontinued"
+                :is-ordered-by-stock-order="item.isOrderedByStockOrder"
               >
                 {{ item.name }}
               </TableNameCell>
             </YTableTd>
 
-            <!-- Дата плановой готовности склада -->
+            <!-- Планируемая дата прихода -->
             <YTableTd
               class="deficit-material-table__td center"
               :rowspan="item.unitItems?.length + 1"
             >
-              -
+              {{ item.plannedDeliveryDate }}
             </YTableTd>
 
             <!-- Дата плановой отгрузки -->
@@ -372,7 +380,7 @@
               {{ unit.ordered }}
             </YTableTd>
 
-            <!-- Дефицит с учетом производства -->
+            <!-- Дефицит с учетом прихода -->
             <YTableTd
               class="deficit-material-table__td center"
               :class="{
@@ -442,8 +450,14 @@ import {
   IDeficitMaterialUnitItem
 } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import { EntityTypes, IzdType } from '@pksep/zod-shared';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import {
+  EntityTypes,
+  IzdType,
+  MaterialDeficitSortField
+} from '@pksep/zod-shared';
 import {
   computed,
   defineAsyncComponent,
@@ -487,6 +501,10 @@ const state = reactive<{
   isShowDescriptionModal: boolean;
   searchValue: string;
   description: string;
+  sortedThColumns: Record<
+    MaterialDeficitSortField,
+    ITableSortThItem<MaterialDeficitSortField>
+  >;
 }>({
   items: [],
   isAllSelected: false,
@@ -497,7 +515,13 @@ const state = reactive<{
   isShowOrderModal: false,
   isShowDescriptionModal: false,
   searchValue: props.searchValue || '',
-  description: ''
+  description: '',
+  sortedThColumns: {
+    [MaterialDeficitSortField.plannedDeliveryDate]: {
+      sortDesc: undefined,
+      sortField: MaterialDeficitSortField.plannedDeliveryDate
+    }
+  }
 });
 
 const isAllSelectDiabled = computed(() => {
@@ -525,6 +549,14 @@ const unmountCloseModal = (): void => {
 
 const unmountSearch = (value: string): void => {
   emits('unmount-search', value);
+};
+
+/**
+ * Передает выбранные правила сортировки родительскому компоненту.
+ */
+const handleChangeSortTh = (): void => {
+  // Отправляем массив правил в том же формате, который принимает API.
+  emits('unmount-sort', Object.values(state.sortedThColumns));
 };
 
 const handleClickOnName = (material: IDeficitMaterialItemWithActions): void => {

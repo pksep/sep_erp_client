@@ -1,10 +1,9 @@
-import serverApi from '@/utils/api/server-api';
-import Req from '@/utils/req';
+import useDelivery from '@/api/delivery';
+import type { IModelDeliveriesExtended } from '@/api/interface/delivery.interface';
 import {
   AllDeliveryPaginationDtoZodType,
-  CreateDeliveriesDtoZodType,
-  IPaginationReturnData,
-  ModelDeliveries
+  CreateDeliveriesByPositionsDtoZodType,
+  IPaginationReturnData
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
@@ -19,59 +18,41 @@ export const useDeliveriesStore = defineStore('deliveries', {
   },
   actions: {
     async fetchNewDeliveries(
-      data: CreateDeliveriesDtoZodType
-    ): Promise<ModelDeliveries | null> {
-      const res = await serverApi.post('/deliveries', data, {
-        parsed: true,
-        requset: {
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          }
-        }
-      });
+      data: CreateDeliveriesByPositionsDtoZodType
+    ): Promise<IModelDeliveriesExtended | null> {
+      const res = await useDelivery().fetchNewDeliveries(data);
 
       return res;
     },
 
     async fetchGetDeliveriesPagination(
       data: AllDeliveryPaginationDtoZodType
-    ): Promise<IPaginationReturnData<ModelDeliveries> | null> {
+    ): Promise<IPaginationReturnData<IModelDeliveriesExtended> | null> {
       data.page++;
-      const res = await Req(`api/deliveries/pagination`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      const res = await useDelivery().fetchGetDeliveriesPagination(data);
       if (!res) return null;
 
       this.setAllDeliveriesPagination(res);
       return res;
     },
-    async getOneDelivery(id: number) {
-      const res = await Req(`api/deliveries/${id}`);
+
+    async getOneDelivery(id: number): Promise<IModelDeliveriesExtended | null> {
+      const res = await useDelivery().getOneDelivery(id);
       if (!res) return null;
 
       return res;
     },
-    async updateDeliveries(data) {
-      const res = await Req(`api/deliveries/update`, {
-        method: 'POST',
-        body: data
-      });
-      if (!res) return false;
-      return true;
-    },
-    async fetchGetDeliveriesComing() {
-      const res = await Req(`api/waybill/deliveriedcoming`);
+
+    async fetchGetDeliveriesComing(): Promise<
+      IModelDeliveriesExtended[] | null
+    > {
+      const res = await useDelivery().fetchGetDeliveriesComing();
       if (!res) return null;
 
       this.setAllDeliveries(res);
       return res;
     },
+
     setAllDeliveries(result) {
       this._deliveries = result;
     },

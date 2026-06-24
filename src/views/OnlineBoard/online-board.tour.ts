@@ -1,6 +1,13 @@
 import { StockOrderType, tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
 
+export const onlineBoardSearchTourSelector =
+  '[data-tour-id="OperationTable-SearchInput"]';
+
+export const onlineBoardHeaderServiceTourSelectors = {
+  entityPopover: '[data-tour-id="OperationTable-Popover"]'
+};
+
 export const onlineBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="OnlineBoard-Main"]' },
@@ -35,9 +42,9 @@ export const onlineBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Readiness"]' },
     content: {
-      title: 'Фильтр по готовность к комплектации',
+      title: 'Готовность к комплектации',
       description:
-        'Статус, который проверяет, достаточно ли на складе всех необходимых дочерних компонентов для комплектации родительской единицы.'
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -78,14 +85,16 @@ export const onlineBoardTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTable-SearchInput"]' },
+    attachTo: { element: onlineBoardSearchTourSelector },
     content: {
       title: 'Поиск',
       description: 'Поиск по обозначению и наименованию сущности.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTable-Popover"]' },
+    attachTo: {
+      element: onlineBoardHeaderServiceTourSelectors.entityPopover
+    },
     content: {
       title: 'Меню действий',
       description:
@@ -155,19 +164,38 @@ export const onlineBoardTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="OperationTable-thChildrenCalculateNeedsTime"]'
+    },
+    content: {
+      title: 'Готовность к комплектации',
+      description:
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationTable-thStartTimeDelay"]' },
+    content: {
+      title: 'Просрочка начала работ',
+      description: 'Начало работ - готовность к комплектации.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationTable-thProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="OperationTable-thWarehouseReadinessDate"]'
     },
     content: {
       title: 'Дата плановой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="OperationTable-thPlanDate"]' },
-    content: {
-      title: 'Дата плановой отгрузки',
-      description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
     }
   },
   {
@@ -182,7 +210,7 @@ export const onlineBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="OperationTable-thOrdered"]' },
     content: {
-      title: 'Заказано на производстве',
+      title: 'Заказано на складе',
       description:
         'Сумма["Кол-во сущностей на ЗС" - "Оприходованное по ЗС кол-во"].'
     }
@@ -192,8 +220,9 @@ export const onlineBoardTour: TourStep[] = [
       element: '[data-tour-id="OperationTable-thRendessToComplectation"]'
     },
     content: {
-      title: 'Готово к комплектации',
-      description: 'Количество по текущей сущности, готовое к комплектации.'
+      title: 'Готовность к комплектации',
+      description:
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -223,7 +252,7 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Время выполнения - Все',
       description:
-        'Время производства одной операции в формате ч/мин, умноженное на количество заказанного на производстве.'
+        'Время производства одной операции в формате ч/мин, умноженное на количество заказанного на складе.'
     }
   },
   {
@@ -231,7 +260,7 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Время выполнения - Оставшиеся',
       description:
-        'Время производства одной операции в формате ч/мин, умноженное на оставшееся количество заказанного на производстве.'
+        'Время производства одной операции в формате ч/мин, умноженное на оставшееся количество заказанного на складе.'
     }
   },
   {
@@ -257,9 +286,14 @@ export const onlineBoardColumnTourSelectors: Partial<
     '[data-tour-id="OperationTable-thNeedTime"]',
   [tablesEnumConfig.calculateNeedsTime]:
     '[data-tour-id="OperationTable-thEstimateDate"]',
+  [tablesEnumConfig.childrenCalculateNeedsTime]:
+    '[data-tour-id="OperationTable-thChildrenCalculateNeedsTime"]',
+  [tablesEnumConfig.startTimeDelay]:
+    '[data-tour-id="OperationTable-thStartTimeDelay"]',
+  [tablesEnumConfig.productionDelay]:
+    '[data-tour-id="OperationTable-thProductionDelay"]',
   [tablesEnumConfig.warehouseReadinessDate]:
     '[data-tour-id="OperationTable-thWarehouseReadinessDate"]',
-  [tablesEnumConfig.dateShipment]: '[data-tour-id="OperationTable-thPlanDate"]',
   [tablesEnumConfig.deficitByProductionTask]:
     '[data-tour-id="OperationTable-thOrderedByProduction"]',
   [tablesEnumConfig.ordered]: '[data-tour-id="OperationTable-thOrdered"]',

@@ -1,11 +1,13 @@
 <template>
-  <main class="base-page" :data-testid="props.dataTestid">
+  <main
+    class="base-page"
+    data-tour-id="BasePage-Title"
+    :data-testid="props.dataTestid"
+  >
     <div class="base-page__content">
       <BaseTitle
         v-if="$slots.title"
         class="base-page__title"
-        data-tour-id="BasePage-Title"
-        :data-testid="`${props.dataTestid}-Title`"
         @unmount-support="props.onUnmountSupport"
       >
         <slot name="title" />

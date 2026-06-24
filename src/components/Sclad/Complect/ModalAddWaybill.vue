@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     data-tour-id="ModalAddWaybill-Main"
-    width="1880px"
+    width="1875px"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
     @unmount-support="startThisTour"
@@ -99,6 +99,7 @@
                         state.product?.discontinued
                       "
                       :is-link="false"
+                      :is-ordered-by-stock-order="isStorageOrder"
                     >
                       {{ state.ass?.cbed?.name || state.product.name || '-' }}
                     </TableNameCell>
@@ -738,14 +739,8 @@
 
                     <!-- Дефицит по комплектации -->
                     <YTableTd
+                      v-number-colored
                       class="center"
-                      :class="{
-                        deficit:
-                          returnDeficit(
-                            cbed.kolForIzd * state.myCount,
-                            cbed.quantity
-                          ) < 0
-                      }"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-DeficitCell`"
                     >
                       {{
@@ -776,10 +771,8 @@
 
                     <!-- Общий дефицит -->
                     <YTableTd
+                      v-number-colored
                       class="center"
-                      :class="{
-                        deficit: cbed.deficit < 0
-                      }"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-TotalDeficitCell`"
                     >
                       {{ cbed.deficit }}
@@ -1185,14 +1178,8 @@
 
                     <!-- Дефицит по комплектации -->
                     <YTableTd
+                      v-number-colored
                       class="center"
-                      :class="{
-                        deficit:
-                          returnDeficit(
-                            det.kolForIzd * state.myCount,
-                            moreMinusNum(det.quantity - det.in_kit)
-                          ) < 0
-                      }"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-DeficitCell`"
                     >
                       {{
@@ -1219,6 +1206,7 @@
 
                     <!-- Общий дефицит -->
                     <YTableTd
+                      v-number-colored
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-TotalDeficitCell`"
                     >
@@ -1464,7 +1452,7 @@
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-PlannedArrivalDateColumn"
                       data-tour-id="ModalAddWaybill-PurchasedDetailsPlannedArrivalDateColumn"
                     >
-                      Дата планируемого прихода
+                      Планируемая дата прихода
                     </YTableTh>
                     <YTableTh
                       class="th-color-blue"
@@ -1563,12 +1551,11 @@
 
                     <!-- Дефицит по комплектации -->
                     <YTableTd
+                      v-number-colored="
+                        getMaterialComplectationDeficitData(mat)
+                          .deficitByStockQuantity
+                      "
                       class="center"
-                      :class="{
-                        deficit:
-                          getMaterialComplectationDeficitByStockQuantity(mat) <
-                          0
-                      }"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-DeficitCell`"
                     >
                       {{ getMaterialComplectationDeficit(mat) }}
@@ -1584,10 +1571,8 @@
 
                     <!-- Общий дефицит -->
                     <YTableTd
+                      v-number-colored
                       class="center"
-                      :class="{
-                        deficit: mat.deficit < 0
-                      }"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-TotalDeficitCell`"
                     >
                       {{ mat.deficit }}
@@ -1651,12 +1636,12 @@
                       {{ mat.delivery_ordered }}
                     </YTableTd>
 
-                    <!-- Дата планируемого прихода -->
+                    <!-- Планируемая дата прихода -->
                     <YTableTd
                       class="center"
-                      :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-PlannedArrivalDateCell`"
+                      :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-PlannedDeliveryDateCell`"
                     >
-                      {{ '-' }}
+                      {{ getMaterialPlannedDeliveryDateLabel(mat) }}
                     </YTableTd>
 
                     <!-- Заказы поставщиков -->
@@ -1821,7 +1806,7 @@
                       data-testid="ModalAddWaybill-MaterialsTable-PlannedArrivalDateColumn"
                       data-tour-id="ModalAddWaybill-MaterialsPlannedArrivalDateColumn"
                     >
-                      Дата планируемого прихода
+                      Планируемая дата прихода
                     </YTableTh>
                     <YTableTh
                       class="th-color-blue"
@@ -1917,12 +1902,11 @@
 
                     <!-- Дефицит по комплектации -->
                     <YTableTd
+                      v-number-colored="
+                        getMaterialComplectationDeficitData(mat)
+                          .deficitByStockQuantity
+                      "
                       class="center"
-                      :class="{
-                        deficit:
-                          getMaterialComplectationDeficitByStockQuantity(mat) <
-                          0
-                      }"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-DeficitCell`"
                     >
                       {{ getMaterialComplectationDeficit(mat) }}
@@ -1938,10 +1922,8 @@
 
                     <!-- Общий дефицит -->
                     <YTableTd
+                      v-number-colored
                       class="center"
-                      :class="{
-                        deficit: mat.deficit < 0
-                      }"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-TotalDeficitCell`"
                     >
                       {{ mat.deficit }}
@@ -2005,12 +1987,12 @@
                       {{ mat.delivery_ordered }}
                     </YTableTd>
 
-                    <!-- ата планируемого прихода -->
+                    <!-- Планируемая дата прихода -->
                     <YTableTd
                       class="center"
-                      :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-PlannedArrivalDateCell`"
+                      :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-PlannedDeliveryDateCell`"
                     >
-                      {{ '-' }}
+                      {{ getMaterialPlannedDeliveryDateLabel(mat) }}
                     </YTableTd>
 
                     <!-- Заказы поставщиков -->
@@ -2346,6 +2328,15 @@ const state = reactive({
   documents: []
 });
 
+const isStorageOrder = computed(() => {
+  let isStorageOrder = false;
+  if (state.ass && !state.ass.shipment_id) {
+    isStorageOrder = true;
+  }
+
+  return isStorageOrder;
+});
+
 const maxMeKol = computed(() => {
   if (props.typeOpen === 'change' || !props.assemblyId) {
     return Infinity;
@@ -2378,8 +2369,7 @@ const informationLabel = computed(() => {
   return 'изделию';
 });
 
-const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
-  useShipmentsForIzd(state);
+const { sortedShipmentsAndWorkings } = useShipmentsForIzd(state);
 
 watch(
   () => props.open,
@@ -2562,6 +2552,14 @@ const getMaterialNeedLabel = (item: any): string => {
 
   return formatMaterialNumber(needBySpecificationQuantity);
 };
+
+/**
+ * Возвращает самую раннюю планируемую дату прихода материала
+ */
+const getMaterialPlannedDeliveryDateLabel = (item: any): string => {
+  return getLocalDate(item?.plannedDeliveryDate, '-') || '-';
+};
+
 /**
  * Возвращает все строки одной и той же сущности из обеих таблиц
  */
@@ -2614,13 +2612,6 @@ const getMaterialComplectationDeficitData = (item: any) => {
     deficitBySpecificationQuantity: 0,
     deficitByStockQuantity: 0
   };
-};
-
-/**
- * Возвращает дефицит по комплектации для материала в складских штуках
- */
-const getMaterialComplectationDeficitByStockQuantity = (item: any): number => {
-  return getMaterialComplectationDeficitData(item).deficitByStockQuantity;
 };
 
 /**
@@ -2875,8 +2866,7 @@ const unmountCloseShipmentsModal = (): void => {
 };
 
 const openScladShipments = work => {
-  if (work?.id) return false;
-  state.selectWorkerId = work.id;
+  state.selectWorkerId = work.stock_order.id;
   state.isShowWorkerModal = true;
 };
 
@@ -3171,6 +3161,7 @@ const mergeMaterialWithSpecification = (
     deficit: Number(material?.deficit || 0),
     deficit_by_sclad: Number(material?.deficit_by_sclad || 0),
     delivery_ordered: Number(material?.delivery_ordered || 0),
+    plannedDeliveryDate: material?.plannedDeliveryDate || null,
     documents: material?.documents || [],
     description: material?.description || ''
   };
@@ -3296,7 +3287,7 @@ const initFetch = async (isUpdate = false) => {
     state?.ass?.type_izd || state.product ? IzdType.product : IzdType.cbed;
 
   const izd = { izd: item, type };
-  counAllKolvoIzd(izd);
+
   sortedShipmentsAndWorkings(izd, working);
 
   if (props.assemblyId) {
@@ -3459,9 +3450,5 @@ h3 {
 .modal-add-waybill__wrapper {
   display: flex;
   justify-content: center;
-}
-
-.deficit {
-  color: var(--error-dark-color);
 }
 </style>

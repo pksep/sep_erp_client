@@ -8,6 +8,7 @@ import {
   ModelProductionTask,
   ModelUser,
   ModuleInclude,
+  ProductionPlanSortField,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -17,6 +18,7 @@ import {
   ITableLoadProps,
   ITableProps,
   ITableSelectProps,
+  ITableSortEmit,
   ITableSortProps
 } from '@/UI/interfaces/interfaces';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
@@ -37,7 +39,9 @@ export interface IOperationTabelProps<
   typeOperationIds?: number[] | null;
 }
 
-export interface IOperationTableEmit {
+export interface IOperationTableEmit<
+  T extends ProductionPlanSortField = ProductionPlanSortField
+> extends ITableSortEmit<T> {
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-pagination', event: Event): void;
   (e: 'unmount-ban-mark', mark: ModelMarks, taskId: number): void;
@@ -91,7 +95,8 @@ export interface IOperationTableProduction
   typeOperationIds?: number[] | null;
 }
 
-export interface IOperationTableProductionEmit {
+export interface IOperationTableProductionEmit
+  extends ITableSortEmit<ProductionPlanSortField> {
   (e: 'unmount-dbclick', item: any): void;
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-pagination', event: Event): void;

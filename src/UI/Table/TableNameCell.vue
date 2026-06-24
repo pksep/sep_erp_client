@@ -1,29 +1,43 @@
 <template>
-  <div class="table-name-cell__wrapper" :date-testid="`${dataTestid}-Wrapper`">
+  <div class="table-name-cell" :date-testid="`${dataTestid}`">
     <div
-      class="table-name-cell__wrapper-name"
-      :class="nameClass"
-      :data-testid="`${dataTestid}-Wrapper-Name`"
+      v-if="$slots['icons'] || isOrderedByStockOrder"
+      class="table-name-cell__states"
     >
-      <slot></slot>
+      <slot name="icons"></slot>
+
+      <StorageIcon v-if="isOrderedByStockOrder" @click.stop />
     </div>
 
     <div
-      class="table-name-cell__states"
-      :data-testid="`${dataTestid}-Wrapper-States`"
+      class="table-name-cell__wrapper"
+      :date-testid="`${dataTestid}-Wrapper`"
     >
-      <AlertTriangle
-        v-if="attention"
-        :data-testid="`${dataTestid}-Wrapper-States-Attention`"
-        :text="description"
-        @click.stop
-      />
+      <div
+        class="table-name-cell__wrapper-name"
+        :class="nameClass"
+        :data-testid="`${dataTestid}-Wrapper-Name`"
+      >
+        <slot></slot>
+      </div>
 
-      <DiscontinuedIcon
-        v-if="discontinued"
-        :data-testid="`${dataTestid}-Wrapper-States-Discontinued`"
-        @click.stop
-      />
+      <div
+        class="table-name-cell__states"
+        :data-testid="`${dataTestid}-Wrapper-States`"
+      >
+        <AlertTriangle
+          v-if="attention"
+          :data-testid="`${dataTestid}-Wrapper-States-Attention`"
+          :text="description"
+          @click.stop
+        />
+
+        <DiscontinuedIcon
+          v-if="discontinued"
+          :data-testid="`${dataTestid}-Wrapper-States-Discontinued`"
+          @click.stop
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -31,6 +45,7 @@
 <script setup lang="ts">
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import StorageIcon from '@/UI/Icons/StorageIcon.vue';
 import { ITableItemState } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { computed } from 'vue';
@@ -52,7 +67,11 @@ const nameClass = computed(() => [
 
 <style scoped>
 .table-name-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
+
 .table-name-cell__wrapper {
   display: flex;
   gap: 5px;

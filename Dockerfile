@@ -10,7 +10,7 @@ ENV CI=1
 ENV PNPM_SKIP_PREPARE=1
 
 COPY package.json bun.lock ./
-RUN bun install
+RUN bun install --ignore-scripts
 
 ARG ENV_FILE=.env.production
 COPY . .

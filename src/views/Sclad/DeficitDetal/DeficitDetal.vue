@@ -34,6 +34,17 @@
             :title="`${$t('deficit.detal.filters.titles.status')}:`"
             @change="value => unmountSelectFilter('selectEnumStatus', value)"
           />
+
+          <Chip
+            v-model="stateDeficitDetalTable.isDiscontinued"
+            class="deficit-detal__filter-discontinued"
+            data-testid="DeficitDetal-Filters-Discontinued"
+            data-tour-id="DeficitDetal-Filters-Discontinued"
+            name="isDiscontinued"
+            :value="true"
+          >
+            Снято с производства
+          </Chip>
         </div>
 
         <DeficitDetalTable
@@ -49,6 +60,7 @@
           @unmount-scroll="unmountScroll"
           @unmount-search="unmountSearch"
           @unmount-select="unmountSelect"
+          @unmount-sort="unmountChangeSortTh"
         />
 
         <div class="deficit-detal__footer" data-testid="DeficitIzd-Main-Footer">
@@ -101,6 +113,8 @@ import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfa
 import { IDeficitDetalTableItem } from '@/components/Sclad/DeficitDetal/interface/interface';
 import { useTour } from '@/extensions/use-tour';
 import { deficitdetalTour } from './deficit-detal.tour';
+import Chip from '@/UI/Chips/Chip.vue';
+import type { LocationQueryValue } from 'vue-router';
 
 const ModalStartProduction = defineAsyncComponent(
   () => import('@/components/Sclad/ModalStartProduction.vue')
@@ -114,6 +128,7 @@ const props = defineProps<{
   statusWorking?: statusWorkingsDeficit;
   ordersIds?: string | string[];
   orderType?: OrderTypeEnum;
+  isDiscontinued?: LocationQueryValue;
 }>();
 
 const {
@@ -126,22 +141,13 @@ const {
   unmountChangeTypeOrderFilter,
   unmountSelectFilter,
   unmountSelectOrderFilter,
+  unmountChangeSortTh,
   changeMyQuantity,
   unmountChangeStockOrderItem,
   unmountDeleteStockOrder,
   unmountDeleteStockOrderItem
 } = useDeficitDetalTable({
   decorators: {
-    fetch: <T extends (...args: any[]) => Promise<any>>(calle: T) => {
-      return async (...args: Parameters<T>): Promise<ReturnType<T>> => {
-        try {
-          return await calle(...args);
-        } finally {
-          stateDeficitDetalTable.loader = false;
-        }
-      };
-    },
-
     clearPagination: <T extends () => void>(func: T) => {
       return () => {
         func();
@@ -157,7 +163,8 @@ const {
         ? props.ordersIds.map(order => Number(order))
         : [Number(props.ordersIds)]
       : undefined,
-    orderType: props.orderType
+    orderType: props.orderType,
+    isDiscontinued: props.isDiscontinued
   }
 });
 
@@ -333,6 +340,10 @@ th {
 
 .deficit-detal__filter-tag {
   grid-area: filter;
+}
+
+.deficit-detal__filter-discontinued {
+  align-self: center;
 }
 
 .deficit-detal__table-wrapper {

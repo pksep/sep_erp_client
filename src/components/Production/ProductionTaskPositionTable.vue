@@ -55,7 +55,7 @@
         <YTableTh
           class="production-task-position-table__th production-task-position-table__th_planned-by-production-task"
         >
-          Запланировано по ПЗ
+          Запланиро-<br />вано по ПЗ
         </YTableTh>
 
         <YTableTh
@@ -226,7 +226,10 @@
             </YTableTd>
 
             <!-- Дефицит -->
-            <YTableTd class="production-task-position-table__td center">
+            <YTableTd
+              v-number-colored
+              class="production-task-position-table__td center"
+            >
               {{ entity.deficit }}
             </YTableTd>
 
@@ -250,7 +253,9 @@
                     )
                   "
                   :min="1"
-                  @keyup.enter="updateQuantity(entity)"
+                  @update:modelValue="
+                    value => handleInputQuantity(entity.id, value)
+                  "
                 />
               </div>
             </YTableTd>
@@ -264,20 +269,6 @@
       </Draggable>
 
       <Teleport to="body">
-        <ModalConfirm
-          :open="!!state.selectedEntityForDialog"
-          @unmount-close="state.selectedEntityForDialog = null"
-          @unmount-confirm="handleChangeQuantity"
-        >
-          <template #title>Вы уверены?</template>
-
-          <template #default>
-            Вы уверены, что хотите изменить кол-во на “{{
-              state.selectedEntityForDialog?.myQuantity
-            }}”?
-          </template>
-        </ModalConfirm>
-
         <ModalDetal
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalDetal`"
@@ -373,9 +364,6 @@ const ModalAddWaybill = defineAsyncComponent(
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
 );
-const ModalConfirm = defineAsyncComponent(
-  () => import('@/UI/ModalConfirm.vue')
-);
 
 defineOptions({
   name: 'ProductionTaskPositionTable'
@@ -399,7 +387,6 @@ const state = reactive<{
   selectedEntityId: number | null;
   selectedEntityType: EntityTypes | null;
   selectedId: number | null;
-  selectedEntityForDialog: IProductionTaskPositionWithAction | null;
 }>({
   items: [],
   isShowDetalModal: false,
@@ -411,8 +398,7 @@ const state = reactive<{
   isShowWaybillModal: false,
   selectedEntityId: null,
   selectedEntityType: null,
-  selectedId: null,
-  selectedEntityForDialog: null
+  selectedId: null
 });
 
 const unmountCloseModal = (): void => {
@@ -425,7 +411,6 @@ const unmountCloseModal = (): void => {
   state.isShowWaybillModal = false;
   state.selectedEntityId = null;
   state.selectedEntityType = null;
-  state.selectedEntityForDialog = null;
 };
 
 watch(
@@ -500,17 +485,10 @@ const handleMovedPosition = ({ moved }): void => {
   emit('unmount-change-order', quantities, moved.newIndex);
 };
 
-const handleChangeQuantity = (): void => {
-  emit(
-    'unmount-change-quantity',
-    state.selectedEntityForDialog.id,
-    state.selectedEntityForDialog.myQuantity
-  );
-  state.selectedEntityForDialog = null;
-};
+const handleInputQuantity = (id: number, value: number | null): void => {
+  if (!value) return;
 
-const updateQuantity = (entity: IProductionTaskPositionWithAction): void => {
-  state.selectedEntityForDialog = entity;
+  emit('unmount-change-quantity', id, +value);
 };
 
 const init = (): void => {
@@ -586,7 +564,7 @@ th.production-task-position-table__th {
   height: 66px;
 }
 .production-task-position-table__th_draggable {
-  width: 50px;
+  width: 35px;
 }
 
 .production-task-position-table__th_popover {
@@ -594,17 +572,19 @@ th.production-task-position-table__th {
 }
 
 .production-task-position-table__th_number {
-  width: 70px;
+  width: 50px;
 }
 
-.production-task-position-table__th_image,
-.production-task-position-table__th_designation,
-.production-task-position-table__th_access-count {
+.production-task-position-table__th_image {
+  width: 120px;
+}
+
+.production-task-position-table__th_designation {
   width: 140px;
 }
 
 .production-task-position-table__th_name {
-  width: 230px;
+  width: 250px;
 }
 
 .production-task-position-table__th_number-order {
@@ -612,21 +592,34 @@ th.production-task-position-table__th {
 }
 
 .production-task-position-table__th_data-urgency,
-.production-task-position-table__th_date-shipment,
 .production-task-position-table__th_ordered,
 .production-task-position-table__th_operations,
-.production-task-position-table__th_deficit,
+.production-task-position-table__th_deficit {
+  width: 80px;
+}
+
 .production-task-position-table__th_my-quantity {
+  width: 90px;
+}
+
+.production-task-position-table__th_access-count {
+  width: 120px;
+}
+
+.production-task-position-table__th_date-shipment {
   width: 100px;
 }
 
 .production-task-position-table__th_planned-by-production-task {
-  width: 130px;
+  width: 100px;
 }
 
-.production-task-position-table__th_readness,
+.production-task-position-table__th_readness {
+  width: 100px;
+}
+
 .production-task-position-table__th_time-to-production {
-  width: 120px;
+  width: 110px;
 }
 
 .production-task-position-table__row {
