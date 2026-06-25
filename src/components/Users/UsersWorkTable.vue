@@ -145,4 +145,8 @@ const handleScroll = (e: Event): void => {
 .users-work-table__td {
   word-break: break-all;
 }
+
+.users-work-table__td {
+  height: 40px;
+}
 </style>
