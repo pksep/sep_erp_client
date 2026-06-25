@@ -12,10 +12,19 @@ const useNotificationApi = () => {
    * Получить список уведомлений с пагинацией (по 20 штук).
    */
   const fetchNotifications = async (
-    offset: number = 0
+    offset: number = 0,
+    limit?: number
   ): Promise<INotification[]> => {
+    const query = new URLSearchParams({
+      offset: String(offset)
+    });
+
+    if (typeof limit === 'number') {
+      query.set('limit', String(limit));
+    }
+
     const response = await notificationApi.get(
-      `/notifications?offset=${offset}`,
+      `/notifications?${query.toString()}`,
       {
         parsed: true
       }
