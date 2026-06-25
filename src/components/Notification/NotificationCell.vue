@@ -35,7 +35,7 @@
 <script setup lang="ts">
 import type { NotificationEvent } from '@/types/notification';
 import { useNotificationSettingsStore } from '@/stores/notification-settings';
-import { isRoleNotificationEventEnabled } from '@/utils/helpers/notification-settings';
+import { isUserNotificationEventEnabled } from '@/utils/helpers/notification-settings';
 
 interface Props {
   domain: string;
@@ -53,7 +53,7 @@ const events: NotificationEvent[] = ['create', 'change', 'ban', 'info'];
  */
 const getEventValue = (event: NotificationEvent): boolean => {
   // Читаем новое состояние события через единый helper, чтобы работать только с полем status.
-  return isRoleNotificationEventEnabled(
+  return isUserNotificationEventEnabled(
     settingsStore.currentSettings,
     props.domain,
     props.entity,

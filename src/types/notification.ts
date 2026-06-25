@@ -88,7 +88,14 @@ export interface INotification {
 /**
  * Состояние конкретного события уведомления в настройках роли.
  */
-export interface IRoleNotificationEventState {
+export interface INotificationModalProps {
+  open: boolean;
+}
+
+/**
+ * ????????? ??????????? ??????? ??????????? ? ?????????? ????????????.
+ */
+export interface INotificationEventState {
   status: boolean;
   createdAt: string;
   updatedAt: string;
@@ -97,26 +104,26 @@ export interface IRoleNotificationEventState {
 /**
  * Набор событий для одной сущности в рамках настроек роли.
  */
-export interface IRoleNotificationEntitySettings {
-  [event: string]: IRoleNotificationEventState;
+export interface INotificationEntitySettings {
+  [event: string]: INotificationEventState;
 }
 
 /**
  * Матрица настроек уведомлений по доменам, сущностям и событиям.
  */
-export interface IRoleNotificationSettings {
+export interface INotificationDomainSettings {
   [domain: string]: {
-    [entity: string]: IRoleNotificationEntitySettings;
+    [entity: string]: INotificationEntitySettings;
   };
 }
 
 /**
  * Настройка уведомлений, привязанная к роли.
  */
-export interface IRoleNotificationSetting {
+export interface INotificationSettings {
   uuid: string;
-  roleId: number;
-  settings: IRoleNotificationSettings;
+  userId: number;
+  settings: INotificationDomainSettings;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -124,6 +131,14 @@ export interface IRoleNotificationSetting {
 /**
  * Пропсы модального окна уведомлений.
  */
-export interface INotificationModalProps {
-  open: boolean;
+export interface ICreateUserNotificationSettingsPayload {
+  userId: number;
+  settings: INotificationDomainSettings;
+}
+
+/**
+ * Payload
+ */
+export interface IUpdateUserNotificationSettingsPayload {
+  settings: INotificationDomainSettings;
 }

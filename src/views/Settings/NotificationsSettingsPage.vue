@@ -7,18 +7,10 @@
     <template #default>
       <div class="notifications-settings-page__content">
         <div class="notifications-settings-page__header">
-          <YBaseFilter
-            v-model="state.selectedRoleId"
-            class="notifications-settings-page__filter"
-            is-search
-            :options="roleOptions"
-            :title="$tt('notifications.role')"
-            @change="handleRoleChange"
-          />
           <YButton
             class="notifications-settings-page__button"
             size="small"
-            :disabled="!canChangeNotificationsSettings || !state.selectedRoleId"
+            :disabled="!canChangeNotificationsSettings || !currentUserId"
             @click="saveSettings"
           >
             {{ $tt('notifications.update') }}
@@ -50,9 +42,8 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, computed, onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useRolesStore } from '@/stores/roles';
 import { useNotificationSettingsStore } from '@/stores/notification-settings';
 import { showMessage } from '@/utils';
 import { $tt } from '@/utils/translate';
@@ -60,23 +51,10 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import NotificationAccordion from '@/components/Notification/NotificationAccordion.vue';
 
 const authStore = useAuthStore();
-const rolesStore = useRolesStore();
 const settingsStore = useNotificationSettingsStore();
 
-const state = reactive({
-  selectedRoleId: null as number | null
-});
+const currentUserId = computed(() => authStore.getAuth?.id ?? null);
 
-const roleOptions = computed(() => {
-  return rolesStore.allRoles.map(role => ({
-    key: String(role.id),
-    value: role.name
-  }));
-});
-
-/**
- * Проверяет, может ли пользователь изменять настройки уведомлений.
- */
 const canChangeNotificationsSettings = computed(() =>
   Boolean(
     authStore.hasRoleAccess(
@@ -88,41 +66,24 @@ const canChangeNotificationsSettings = computed(() =>
   )
 );
 
-/**
- * Обрабатывает смену выбранной роли.
- */
-const handleRoleChange = async (): Promise<void> => {
-  if (state.selectedRoleId) {
-    await settingsStore.fetchSettings(Number(state.selectedRoleId));
-    if (settingsStore.isError) {
-      showMessage('', $tt('notifications.serviceLoadingError'), 'e');
-    }
+onMounted(async () => {
+  if (!currentUserId.value) {
+    return;
   }
-};
 
-/**
- * Сохраняет настройки уведомлений.
- */
+  await settingsStore.fetchUserSettingsByUserId(currentUserId.value);
+});
+
 const saveSettings = async (): Promise<void> => {
-  if (!canChangeNotificationsSettings.value || !state.selectedRoleId) return;
+  if (!canChangeNotificationsSettings.value || !currentUserId.value) return;
 
-  const success = await settingsStore.saveSettings(
-    Number(state.selectedRoleId)
-  );
+  const success = await settingsStore.saveSettings(currentUserId.value);
   if (success) {
     showMessage('', $tt('notifications.success'), 's');
   } else {
     showMessage('', $tt('notifications.error'), 'e');
   }
 };
-
-onMounted(async () => {
-  await rolesStore.fetchRoles();
-  if (rolesStore.allRoles.length > 0) {
-    state.selectedRoleId = rolesStore.allRoles[0].id;
-    await handleRoleChange();
-  }
-});
 </script>
 
 <style scoped>
