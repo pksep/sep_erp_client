@@ -275,6 +275,16 @@
                     </YTableTd>
                   </template>
 
+                  <template v-else-if="hist.revision_id && hist.material_id">
+                    <YTableTd
+                      class="link"
+                      :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                      @click="handleClickRevision(hist.product_id, hist.type)"
+                    >
+                      {{ hist.base }}
+                    </YTableTd>
+                  </template>
+
                   <template v-else>
                     <YTableTd
                       :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
