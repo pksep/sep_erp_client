@@ -25,15 +25,15 @@
             </h3>
 
             <YTable
+              class="modal-add-waybill__table"
               data-testid="ModalAddWaybill-WaybillDetails-AssemblyTable"
-              style="width: 580px; margin-bottom: 15px"
             >
               <template #colspan>
-                <col style="width: 110px" />
-                <col style="width: 170px" />
-                <col style="width: 95px" />
-                <col style="width: 120px" />
-                <col />
+                <col style="width: 140px" />
+                <col style="width: 100%" />
+                <col style="width: 80px" />
+                <col style="width: 100px" />
+                <col style="width: 90px" />
               </template>
               <template #head>
                 <YTableRow
@@ -209,6 +209,7 @@
           <div>
             <h3></h3>
             <YTable
+              class="modal-add-waybill__table"
               data-testid="ModalAddWaybill-ShipmentDetailsTable-Table"
               style="width: 602px"
             >
@@ -3462,8 +3463,8 @@ h3 {
   min-height: 105px;
 }
 
-.modal-add-waybill__table {
-  --th-horizontal-padding: 2px;
+.modal-add-waybill__table td {
+  height: 40px;
 }
 
 .modal-add-waybill__wrapper {

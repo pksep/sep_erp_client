@@ -1013,6 +1013,7 @@ th.deficit-complectation-table__th_belongin {
 }
 
 .deficit-complectation-table__td {
+  height: 40px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }

@@ -4,7 +4,12 @@
       v-if="state.loader"
       data-testid="OperationPathInfo-MiniLoader"
     />
-    <YTable v-else data-testid="OperationPathInfo-Table" style="width: auto">
+    <YTable
+      v-else
+      class="operation-path-info__table"
+      data-testid="OperationPathInfo-Table"
+      style="width: auto"
+    >
       <template #colspan>
         <!-- № -->
         <col style="width: 66px" />
@@ -788,5 +793,9 @@ defineExpose({
 
 .operation-path-info__row_ban {
   background-color: var(--ban-color);
+}
+
+.operation-path-info__table td {
+  height: 40px;
 }
 </style>

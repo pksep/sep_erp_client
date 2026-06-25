@@ -766,4 +766,8 @@ tbody tr.table-yui-kit__tr:first-child {
   display: flex;
   justify-content: center;
 }
+
+.modal-history-action__table td {
+  height: 40px;
+}
 </style>
