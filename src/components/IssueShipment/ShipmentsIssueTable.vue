@@ -1151,4 +1151,9 @@ td:is(
   display: flex;
   justify-content: center;
 }
+
+.table-yui-kit__td,
+.shipments-table__td {
+  height: 40px;
+}
 </style>

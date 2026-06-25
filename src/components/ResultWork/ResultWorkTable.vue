@@ -567,11 +567,6 @@ col.result-work__table-tr2__col-count {
     line-height: 100%;
   }
 
-  & td {
-    --td-vertical-padding: 5.5px;
-    --td-horizontal-padding: 8px;
-  }
-
   & th.result-work__table-image {
     border-left: 0.5px solid #e5e5e5;
   }
@@ -609,8 +604,6 @@ col.result-work__table-tr2__col-count {
   }
 
   th.table-th.search {
-    --th-vertical-padding: 4px;
-    --th-horizontal-padding: 5px;
     background-color: var(--white);
   }
   .table-yui-kit__td-search__input {

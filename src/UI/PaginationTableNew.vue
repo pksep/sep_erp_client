@@ -313,4 +313,8 @@ defineExpose({
 .base-pagination-table__row.passive {
   background-color: var(--button-neutral-color);
 }
+
+.table-yui-kit__td {
+  height: 40px;
+}
 </style>

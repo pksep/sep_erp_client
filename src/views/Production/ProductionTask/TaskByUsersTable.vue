@@ -1,5 +1,5 @@
 <template>
-  <YTable data-testid="TaskByUsersTable-Table">
+  <YTable class="task-by-users-table" data-testid="TaskByUsersTable-Table">
     <template #colspan>
       <col style="width: 28px" />
       <col style="width: 190px" />
@@ -164,5 +164,9 @@ const handleOpenTask = (
 
 .task-by-users-table__skeleton {
   min-height: 1lh;
+}
+
+.task-by-users-table td {
+  height: 40px;
 }
 </style>
