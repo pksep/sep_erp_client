@@ -149,7 +149,8 @@
                     {{
                       hist?.product?.name ||
                       hist?.cbed?.name ||
-                      hist?.detal?.name
+                      hist?.detal?.name ||
+                      hist?.material?.name
                     }}
                   </YTableTd>
 
@@ -341,6 +342,12 @@
         @unmount-close="unmountCloseModal"
       />
 
+      <ModalMaterialInformation
+        :id="state.selectedId"
+        :open="state.isShowMaterialModal"
+        @unmount-close="unmountCloseModal"
+      />
+
       <ModalProduct
         :id="state.selectedId"
         :open="state.isShowProductModal"
@@ -380,6 +387,7 @@ import {
   IzdType,
   ModelCbed,
   ModelDetal,
+  ModelMaterial,
   ModelProduct,
   openInNewTab
 } from '@pksep/zod-shared';
@@ -390,6 +398,7 @@ import useCalendar from '@/extensions/use-calendar';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import useFilters from '@/extensions/filters/use-filter';
 import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 
 const ModalUserInfo = defineAsyncComponent(
   () => import('@/components/Users/ModalUserInfo.vue')
@@ -446,6 +455,7 @@ const state = reactive({
   isShowDetalModal: false,
   isShowProductModal: false,
   isShowCbedModal: false,
+  isShowMaterialModal: false,
   isShowUserModal: false,
   selectedId: null,
   shComplitId: null,
@@ -510,6 +520,7 @@ const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
   state.isShowProductModal = false;
   state.isShowUserModal = false;
+  state.isShowMaterialModal = false;
   state.selectedId = null;
 };
 
@@ -555,9 +566,11 @@ const handleClickOnName = (item: {
   product?: ModelProduct;
   cbed?: ModelCbed;
   detal?: ModelDetal;
+  material?: ModelMaterial;
   type: IzdType;
 }) => {
-  state.selectedId = item.product?.id || item.cbed?.id || item.detal?.id;
+  state.selectedId =
+    item.product?.id || item.cbed?.id || item.detal?.id || item.material?.id;
 
   switch (item.type) {
     case IzdType.cbed:
@@ -570,6 +583,10 @@ const handleClickOnName = (item: {
 
     case IzdType.detal:
       state.isShowDetalModal = true;
+      break;
+
+    case IzdType.material:
+      state.isShowMaterialModal = true;
       break;
   }
 };
