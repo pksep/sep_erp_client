@@ -13,6 +13,7 @@ const PAGE_SIZE = 20;
 const NOTIFICATION_LIMIT = 50;
 const MAX_PUSH_NOTIFICATION_POOL_SIZE = PAGE_SIZE;
 const SYSTEM_PUSH_NOTIFICATION_LIMIT = 3;
+const UNREAD_NOTIFICATIONS_BUFFER_SIZE = 5;
 
 /**
  * Сортирует уведомления по времени создания от новых к старым.
@@ -139,6 +140,47 @@ export const useNotificationStore = defineStore('notification', () => {
   };
 
   /**
+   * Удаляет уведомление из popup-пула и обновляет ключ перерисовки.
+   */
+  const removePushNotificationFromPool = (notificationUuid: string): void => {
+    const nextPushNotificationPool = pushNotificationPool.value.filter(
+      notification => notification.uuid !== notificationUuid
+    );
+
+    if (nextPushNotificationPool.length === pushNotificationPool.value.length) {
+      return;
+    }
+
+    setPushNotificationPool(nextPushNotificationPool);
+    pushNotificationsKey.value += 1;
+  };
+
+  /**
+   * Локально помечает уведомление как прочитанное без перезагрузки списка.
+   */
+  const applyReadStateLocally = (
+    notificationUuid: string,
+    cutoffIsoString?: string | null
+  ): boolean => {
+    const targetNotification = notifications.value.find(
+      notification => notification.uuid === notificationUuid
+    );
+    const wasUnread = Boolean(targetNotification && !targetNotification.isRead);
+
+    if (targetNotification) {
+      targetNotification.isRead = true;
+    }
+
+    removePushNotificationFromPool(notificationUuid);
+
+    if (cutoffIsoString) {
+      setNonSystemPushNotificationCutoff(cutoffIsoString);
+    }
+
+    return wasUnread;
+  };
+
+  /**
    * Добавляет новые websocket-уведомления в пул popup-уведомлений
    */
   const mergePushNotificationPool = (
@@ -181,6 +223,13 @@ export const useNotificationStore = defineStore('notification', () => {
 
       if (event.data.type === 'SYNC_UNREAD') {
         void loadUnreadCount();
+      }
+
+      if (event.data.type === 'MARK_READ') {
+        applyReadStateLocally(
+          event.data.notificationUuid,
+          event.data.cutoffIsoString
+        );
       }
 
       if (event.data.type === 'SYNC_NOTIFICATIONS') {
@@ -276,6 +325,32 @@ export const useNotificationStore = defineStore('notification', () => {
     }
   };
 
+  /**
+   * Тихо обновляет верхнюю страницу уведомлений без общего loader в модалке.
+   */
+  const refreshTopNotificationsSilently = async (): Promise<void> => {
+    try {
+      const batch = await api.fetchNotifications(0);
+      const enriched = await api.enrichNotifications(batch);
+      const existingNotifications = notifications.value.filter(
+        notification =>
+          !enriched.some(
+            freshNotification => freshNotification.uuid === notification.uuid
+          )
+      );
+
+      notifications.value = sortNotifications([
+        ...enriched,
+        ...existingNotifications
+      ]).slice(0, Math.max(notifications.value.length, PAGE_SIZE));
+
+      setPushNotificationPool(enriched);
+      hasMore.value = batch.length >= PAGE_SIZE;
+    } catch (error) {
+      console.error('Ошибка тихого обновления уведомлений:', error);
+    }
+  };
+
   const enqueueNotification = (notification: INotification): void => {
     notificationQueue.push(notification);
 
@@ -351,31 +426,67 @@ export const useNotificationStore = defineStore('notification', () => {
    * Отметить одно уведомление как прочитанное.
    */
   const markRead = async (notificationUuid: string): Promise<void> => {
-    try {
-      const latestUnreadNonSystemNotification =
-        getLatestUnreadNonSystemPushNotification();
-      const nextNonSystemCutoffIsoString =
-        latestUnreadNonSystemNotification?.uuid === notificationUuid
-          ? latestUnreadNonSystemNotification.createdAt
-          : null;
+    const targetNotification = notifications.value.find(
+      notification => notification.uuid === notificationUuid
+    );
 
+    if (targetNotification?.isRead) {
+      return;
+    }
+
+    const latestUnreadNonSystemNotification =
+      getLatestUnreadNonSystemPushNotification();
+    const nextNonSystemCutoffIsoString =
+      latestUnreadNonSystemNotification?.uuid === notificationUuid
+        ? latestUnreadNonSystemNotification.createdAt
+        : null;
+    const previousUnreadCount = unreadCount.value;
+    const previousNotificationIsRead = targetNotification?.isRead ?? null;
+    const previousPushNotificationPool = [...pushNotificationPool.value];
+    const previousNonSystemCutoffIsoString =
+      nonSystemPushNotificationCutoff.value;
+
+    const wasUnread = applyReadStateLocally(
+      notificationUuid,
+      nextNonSystemCutoffIsoString
+    );
+
+    if (wasUnread) {
+      setUnreadCount(Math.max(0, previousUnreadCount - 1));
+    }
+
+    try {
       await api.markAsRead(notificationUuid);
 
-      if (nextNonSystemCutoffIsoString) {
-        setNonSystemPushNotificationCutoff(nextNonSystemCutoffIsoString);
-        bc.postMessage({
-          type: 'SYNC_NON_SYSTEM_PUSH_CUTOFF',
-          cutoffIsoString: nextNonSystemCutoffIsoString
-        });
+      if (wasUnread) {
+        broadcastUnread(unreadCount.value);
       }
 
-      await loadNotifications();
+      if (
+        unreadNotifications.value.length === UNREAD_NOTIFICATIONS_BUFFER_SIZE &&
+        unreadCount.value > unreadNotifications.value.length
+      ) {
+        await refreshTopNotificationsSilently();
+      }
 
-      const count = await loadUnreadCount();
-      setUnreadCount(count);
-      broadcastUnread(count);
-      bc.postMessage({ type: 'SYNC_NOTIFICATIONS' });
+      bc.postMessage({
+        type: 'MARK_READ',
+        notificationUuid,
+        cutoffIsoString: nextNonSystemCutoffIsoString
+      });
     } catch (error) {
+      if (targetNotification && previousNotificationIsRead !== null) {
+        targetNotification.isRead = previousNotificationIsRead;
+      }
+
+      setPushNotificationPool(previousPushNotificationPool);
+      setNonSystemPushNotificationCutoff(previousNonSystemCutoffIsoString);
+
+      if (wasUnread) {
+        setUnreadCount(previousUnreadCount);
+      }
+
+      pushNotificationsKey.value += 1;
       console.error('Ошибка отметки уведомления:', error);
     }
   };
@@ -465,6 +576,7 @@ export const useNotificationStore = defineStore('notification', () => {
     resetPagination,
     loadMore,
     loadNotifications,
+    refreshTopNotificationsSilently,
     enqueueNotification,
     flushQueue,
     loadUnreadCount,
