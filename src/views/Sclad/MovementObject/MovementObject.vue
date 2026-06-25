@@ -111,7 +111,7 @@
                   class="movement-object-table__row"
                 >
                   <YTableTd
-                    v-for="i in 8"
+                    v-for="i in 9"
                     :key="i"
                     class="movement-object-table__td"
                   >
@@ -289,7 +289,7 @@
                 class="movement-object-table__row"
               >
                 <YTableTd
-                  v-for="i in 8"
+                  v-for="i in 9"
                   :key="i"
                   class="movement-object-table__td"
                 >
@@ -433,7 +433,8 @@ const { range, handleChange } = useCalendar({
 const assigneType = {
   [IzdType.product]: ProductTypeEnum.product,
   [IzdType.cbed]: ProductTypeEnum.cbed,
-  [IzdType.detal]: ProductTypeEnum.detal
+  [IzdType.detal]: ProductTypeEnum.detal,
+  [IzdType.material]: ProductTypeEnum.material
 };
 
 const state = reactive({
