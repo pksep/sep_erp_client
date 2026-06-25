@@ -52,6 +52,7 @@
             :is-loading="stateDeficitIzdTable.loader"
             :is-paginating="stateDeficitIzdTable.isPaginating"
             :products="stateDeficitIzdTable.items"
+            :search-value="stateDeficitIzdTable.searchString"
             @unmount-open-description="unmountOpenDescription"
             @unmount-open-order="unmountOpenOrder"
             @unmount-open-product="unmountOpenProduct"
