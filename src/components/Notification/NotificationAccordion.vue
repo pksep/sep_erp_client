@@ -173,7 +173,7 @@ const updateAllInGroup = (event: NotificationEvent, value: boolean): void => {
 
 .notification-accordion__master-toggles {
   display: flex;
-  gap: 20px;
+  gap: 35px;
   padding-top: 25px;
 }
 
@@ -195,7 +195,7 @@ const updateAllInGroup = (event: NotificationEvent, value: boolean): void => {
 
 .notification-accordion__content-inner {
   padding-top: 25px;
-  margin-left: 95px;
+  padding-left: 105px;
   border-top: 1px solid var(--border-color);
 }
 
