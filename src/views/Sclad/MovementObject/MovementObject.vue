@@ -279,7 +279,7 @@
                     <YTableTd
                       class="link"
                       :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-                      @click="handleClickRevision(hist.product_id, hist.type)"
+                      @click="handleClickRevision(hist.material_id, hist.type)"
                     >
                       {{ hist.base }}
                     </YTableTd>
