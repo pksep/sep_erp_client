@@ -76,7 +76,7 @@
           class="operation-by-pt-table__th operation-by-pt-table__th_plan-time"
           :data-testid="`${dataTestid}-HeadRow-ThPlanTime`"
         >
-          Дата планируемой готовности на операцию
+          Расчётная дата изготовления на операцию
         </YTableTh>
       </YHeadTableRow>
     </template>
