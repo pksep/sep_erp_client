@@ -1456,7 +1456,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           headerLabel: data =>
             renderEquipmentHeader(
               data,
-              'Дата планируемой готовности на операцию',
+              'Расчётная дата изготовления на операцию',
               'ExecutiveTable-Th-CalculatedDate'
             ),
           width: 120,

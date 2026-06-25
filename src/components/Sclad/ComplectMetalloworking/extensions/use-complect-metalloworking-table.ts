@@ -467,7 +467,7 @@ const useComplectMetalloworkingTable = (
         workingForMarks(item.current, item.current.marks)
       ),
       material: item.entity?.mat_za_obj,
-      workpiece: item.entity?.mat_za_obj.name,
+      workpiece: item.entity?.mat_za_obj?.name,
       prevOperation: item.before ? getShortOperation(item, item.before) : null,
       nextOperation: item.after ? getShortOperation(item, item.after) : null,
       statusBadgesType

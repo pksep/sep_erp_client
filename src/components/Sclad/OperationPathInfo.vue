@@ -90,7 +90,7 @@
           </YTableTh>
 
           <YTableTh data-testid="OperationPathInfo-Thead-PlanedTime">
-            Дата планируемой готовности на операцию
+            Расчётная дата изготовления на операцию
           </YTableTh>
 
           <YTableTh data-testid="OperationPathInfo-Thead-TimeForm1">

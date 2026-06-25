@@ -1461,7 +1461,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           headerLabel: data =>
             renderExecutiveHeader(
               data,
-              'Дата планируемой готовности на операцию',
+              'Расчётная дата изготовления на операцию',
               'ExecutiveTable-Th-CalculatedDate'
             ),
           width: 120,

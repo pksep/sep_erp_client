@@ -152,7 +152,7 @@
                 class="coming-to-sclad-table__td"
                 :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdNumberOrder`"
               >
-                {{ waybill.name }}
+                {{ getOrderInfo(waybill) }}
               </YTableTd>
 
               <!-- Поставщик -->
@@ -249,6 +249,7 @@ import {
 import OrderTooltip from '@/components/Sclad/Order/OrderTooltip.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import {
   ModelDocuments,
   ModelWaybill,
@@ -352,6 +353,12 @@ const handleClickCopamnyName = (waybill: ModelWaybill): void => {
     state.selectedCompanyId = waybill.company_id;
     state.isShowCompanyModal = true;
   }
+};
+
+const getOrderInfo = (waybill: ModelWaybill): string => {
+  if (!waybill.order_number || !waybill.order_date) return '-';
+
+  return `№ ${waybill.order_number} от ${getLocalDate(waybill.order_date)}`;
 };
 
 /**
