@@ -362,9 +362,6 @@ export const useDeficitDetalTable = (
       parametrs: originDetal.parametrs,
       productionOrdered: originDetal.production_ordered,
       quantity: originDetal.quantity,
-      quantityWithCbedAndProduct: moreMinusNum(
-        originDetal.remainder_after_coming - originDetal.min_remaining
-      ),
       realRemaining: deficitTakeIntoAccount,
       techProcess: originDetal.techProcesses,
       attention: originDetal.attention,
