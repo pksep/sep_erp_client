@@ -1248,7 +1248,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 60,
+          width: 40,
           dataTestId: 'OperationTableProduction-thNumber',
           dataTourId: 'OperationTableProduction-thNumber',
           render: (data: OperationProductionRenderData) =>
@@ -1298,7 +1298,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'OperationTableProduction-th-date',
           dataTourId: 'OperationTableProduction-th-date',
           render: renderProductionTaskDueDateCell
@@ -1317,7 +1317,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 145,
+          width: 95,
           dataTestId: 'OperationTableProduction-thImage',
           dataTourId: 'OperationTableProduction-thImage',
           render: renderImageCell
@@ -1336,7 +1336,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 130,
+          width: 140,
           dataTestId: 'OperationTableProduction-thDesignation',
           dataTourId: 'OperationTableProduction-thDesignation',
           render: (data: OperationProductionRenderData) =>
@@ -1361,7 +1361,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 160,
+          width: 180,
           dataTestId: 'OperationTableProduction-thName',
           dataTourId: 'OperationTableProduction-thName',
           render: renderNameCell
@@ -1401,7 +1401,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'OperationTableProduction-startTime',
           dataTourId: 'OperationTableProduction-startTime',
           render: renderStartTimeCell
@@ -1533,7 +1533,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'OperationTableProduction-thOrdered',
           dataTourId: 'OperationTableProduction-thOrderedTotal',
           render: (data: OperationProductionRenderData) =>
@@ -1557,7 +1557,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'OperationTableProduction-thRendessToComplectation',
               'OperationTableProduction-thRendessToComplectation'
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'OperationTableProduction-thRendessToComplectation',
           dataTourId: 'OperationTableProduction-thRendessToComplectation',
           render: (data: OperationProductionRenderData) =>
@@ -1624,7 +1624,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'OperationTableProduction-thChildrenCalculateNeedsTime',
               'OperationTableProduction-thChildrenCalculateNeedsTime'
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'OperationTableProduction-thChildrenCalculateNeedsTime',
           dataTourId: 'OperationTableProduction-thChildrenCalculateNeedsTime',
           render: renderChildrenCalculateNeedsTimeCell
@@ -1643,7 +1643,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 90,
+          width: 65,
           dataTestId: 'OperationTableProduction-thOperations-count',
           dataTourId: 'OperationTableProduction-thOperations-count',
           render: renderOperationsLengthCell
@@ -1681,7 +1681,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 90,
+          width: 80,
           dataTestId: 'OperationTableProduction-thItemTime',
           dataTourId: 'OperationTableProduction-thItemTime',
           timeClass: 'operation-table__cell_per-item',
@@ -1708,7 +1708,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 90,
+          width: 80,
           dataTestId: 'OperationTableProduction-thAllTime',
           dataTourId: 'OperationTableProduction-thAllTime',
           timeClass: 'operation-table__cell_total',
@@ -1734,7 +1734,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'OperationTableProduction-thLeftTime',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'OperationTableProduction-thLeftTime',
           dataTourId: 'OperationTableProduction-thLeftTime',
           timeClass: 'operation-table__cell_left',
@@ -2633,18 +2633,18 @@ td.operation-table__cell_left,
     .operation-table__cell_total
   )
   .operation-table__cell_per-item {
-  right: 190px;
+  right: 160px;
 }
 
 .operation-table:has(.operation-table__cell_left) .operation-table__cell_total,
 .operation-table:has(.operation-table__cell_left)
   .operation-table__cell_per-item {
-  right: 100px;
+  right: 80px;
 }
 
 .operation-table:has(.operation-table__cell_total)
   .operation-table__cell_per-item {
-  right: 90px;
+  right: 80px;
 }
 
 .operation-table__row_result > td.operation-table__td {
@@ -2657,8 +2657,8 @@ td.operation-table__cell_left,
 }
 
 .operation-table__image {
-  --width: 100px;
-  --height: 100px;
+  --width: 85px;
+  --height: 76px;
 }
 
 .operation-table-production__td {

@@ -2307,8 +2307,8 @@ td.operation-table__cell_left,
 }
 
 .operation-table__image {
-  --width: 100px;
-  --height: 100px;
+  --width: 85px;
+  --height: 76px;
 }
 
 .operation-table__skeleton {
@@ -2316,8 +2316,8 @@ td.operation-table__cell_left,
 }
 
 .operation-table__skeleton_image {
-  width: 100px;
-  height: 100px;
+  width: 85px;
+  height: 76px;
   margin: 0 auto;
 }
 

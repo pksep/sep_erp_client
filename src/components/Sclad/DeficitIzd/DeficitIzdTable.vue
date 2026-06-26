@@ -94,7 +94,14 @@
           data-tour-id="DeficitIzdTable-DateShipment"
           :data-testid="`${dataTestid}-HeadRow-datePlane`"
         >
-          {{ $tt('deficit.izd.table.headers.datePlane') }}
+          <YTooltip
+            class="deficit-izd-table__tooltip"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-datePlane-Tooltip`"
+            :hint="$tt('deficit.izd.table.headers.datePlane')"
+          >
+            {{ $tt('deficit.izd.table.headers.datePlane') }}
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -692,15 +699,15 @@ onMounted(() => {
 }
 
 .deficit-izd-table__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .deficit-izd-table__th_popover {
-  width: 28px;
+  width: 26px;
 }
 
 .deficit-izd-table__th_number {
-  width: 68px;
+  width: 40px;
 }
 
 .deficit-izd-table__th_designation {
@@ -712,19 +719,19 @@ onMounted(() => {
 }
 
 .deficit-izd-table__th_name {
-  width: 260px;
+  width: 180px;
 }
 
 .deficit-izd-table__th_date-plane {
-  width: 100px;
+  width: 80px;
 }
 
 .deficit-izd-table__th_deficit {
-  width: 90px;
+  width: 80px;
 }
 
 .deficit-izd-table__th_order-demand {
-  width: 88px;
+  width: 80px;
 }
 
 .deficit-izd-table__th_status {
@@ -734,11 +741,11 @@ onMounted(() => {
 .deficit-izd-table__th_balance,
 .deficit-izd-table__th_min-balance,
 .deficit-izd-table__th_recommended-balance {
-  width: 85px;
+  width: 70px;
 }
 
 .deficit-izd-table__th_standart-time-per-unit {
-  width: 100px;
+  width: 80px;
 }
 
 .deficit-izd-table__th_count {
@@ -747,7 +754,7 @@ onMounted(() => {
 
 .deficit-izd-table__th_order-from-production,
 .deficit-izd-table__th_real-balance {
-  width: 100px;
+  width: 80px;
 }
 
 .deficit-izd-table__th_date-plane-ready {
@@ -757,7 +764,6 @@ onMounted(() => {
 th.deficit-izd-table__th {
   line-height: 100%;
   height: 66px;
-  --th-horizontal-padding: 8px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -789,7 +795,6 @@ div.deficit-izd-table__search {
 
 .deficit-izd-table__td {
   hyphens: auto;
-  --td-vertical-padding: 4.5px;
 }
 
 .deficit-izd-table__td:nth-child(5) {

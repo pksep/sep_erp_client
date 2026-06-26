@@ -779,7 +779,6 @@ defineExpose({
 }
 
 th.deficit-cbed-table__th {
-  --th-horizontal-padding: 6px;
   line-height: 100%;
   height: 66px;
   hyphens: auto;
@@ -787,15 +786,15 @@ th.deficit-cbed-table__th {
 }
 
 .deficit-cbed-table__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .deficit-cbed-table__th_popover {
-  width: 28px;
+  width: 26px;
 }
 
 .deficit-cbed-table__th_number {
-  width: 68px;
+  width: 40px;
 }
 
 .deficit-cbed-table__th_designation {
@@ -803,7 +802,7 @@ th.deficit-cbed-table__th {
 }
 
 .deficit-cbed-table__th_name {
-  width: 260px;
+  width: 180px;
 }
 
 .deficit-cbed-table__th_date-ready {
@@ -811,11 +810,11 @@ th.deficit-cbed-table__th {
 }
 
 .deficit-cbed-table__th_deficit {
-  width: 90px;
+  width: 80px;
 }
 
 .deficit-cbed-table__th_demand {
-  width: 88px;
+  width: 80px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -823,7 +822,7 @@ th.deficit-cbed-table__th {
 .deficit-cbed-table__th_remaining,
 .deficit-cbed-table__th_min-remaining,
 .deficit-cbed-table__th_recommend-remaining {
-  width: 85px;
+  width: 70px;
 }
 
 .deficit-cbed-table__th_status {
@@ -831,7 +830,7 @@ th.deficit-cbed-table__th {
 }
 
 .deficit-cbed-table__th_time-norm {
-  width: 100px;
+  width: 80px;
 }
 
 .deficit-cbed-table__th_quantity {
@@ -840,7 +839,7 @@ th.deficit-cbed-table__th {
 
 .deficit-cbed-table__th_order-by-production,
 .deficit-cbed-table__th_real-remaning {
-  width: 100px;
+  width: 80px;
 }
 
 .deficit-cbed-table__tooltip {
@@ -858,7 +857,6 @@ th.deficit-cbed-table__th {
 }
 
 .deficit-cbed-table__td {
-  --td-vertical-padding: 4px;
 }
 
 .deficit-cbed-table__td_normal {
@@ -871,6 +869,7 @@ th.deficit-cbed-table__th {
 
 .deficit-cbed-table__wrapper {
   display: flex;
+  flex-shrink: 0;
   justify-content: center;
 }
 

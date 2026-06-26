@@ -999,7 +999,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'OperationTableProductionMO-thNumber',
               false
             ),
-          width: 60,
+          width: 40,
           dataTestId: 'OperationTable-thNumber',
           dataTourId: 'OperationTableProductionMO-thNumber',
           render: (data: OperationTableRenderData) =>
@@ -1041,7 +1041,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'OperationTableProductionMO-thProductionTaskFinishDate',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'OperationTable-thProductionTaskFinishDate',
           dataTourId: 'OperationTableProductionMO-thProductionTaskFinishDate',
           render: (data: OperationTableRenderData) =>
@@ -1064,7 +1064,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'OperationTableProductionMO-thImage',
               false
             ),
-          width: 145,
+          width: 95,
           dataTestId: 'OperationTable-thImage',
           dataTourId: 'OperationTableProductionMO-thImage',
           render: renderImageCell
@@ -1082,7 +1082,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'OperationTableProductionMO-thDesignation',
               false
             ),
-          width: 110,
+          width: 140,
           dataTestId: 'OperationTable-thDesignation',
           dataTourId: 'OperationTableProductionMO-thDesignation',
           render: (data: OperationTableRenderData) =>
@@ -1105,7 +1105,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'OperationTableProductionMO-thName',
               false
             ),
-          width: 185,
+          width: 180,
           dataTestId: 'OperationTable-thName',
           dataTourId: 'OperationTableProductionMO-thName',
           render: renderNameCell
@@ -1218,7 +1218,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'OperationTable-thChildrenCalculateNeedsTime',
               'OperationTableProductionMO-thChildrenCalculateNeedsTime'
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'OperationTable-thChildrenCalculateNeedsTime',
           dataTourId: 'OperationTableProductionMO-thChildrenCalculateNeedsTime',
           render: renderChildrenCalculateNeedsTimeCell
@@ -1236,7 +1236,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'OperationTableProductionMO-thNeedDeficitCount',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'OperationTable-thNeedDeficitCount',
           dataTourId: 'OperationTableProductionMO-thNeedDeficitCount',
           render: (data: OperationTableRenderData) =>
@@ -1257,10 +1257,9 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'Заказано по ПЗ МО',
               'OperationTable-thOrderedProductionTaskMO',
               'OperationTableProductionMO-thOrderedProductionTaskMO',
-              ProductionPlanSortField.orderedByProduction,
-              false
+              ProductionPlanSortField.orderedByProduction
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'OperationTable-thOrderedProductionTaskMO',
           dataTourId: 'OperationTableProductionMO-thOrderedProductionTaskMO',
           render: (data: OperationTableRenderData) =>
@@ -1283,7 +1282,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'OperationTableProductionMO-thOrdered',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'OperationTable-thOrdered',
           dataTourId: 'OperationTableProductionMO-thOrdered',
           render: (data: OperationTableRenderData) =>
@@ -1306,7 +1305,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'OperationTableProductionMO-thOperations-count',
               false
             ),
-          width: 90,
+          width: 65,
           dataTestId: 'OperationTable-thOperations-count',
           dataTourId: 'OperationTableProductionMO-thOperations-count',
           render: renderOperationsLengthCell
@@ -1342,7 +1341,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'OperationTableProductionMO-thItemTime',
               false
             ),
-          width: 90,
+          width: 80,
           dataTestId: 'OperationTable-thItemTime',
           dataTourId: 'OperationTableProductionMO-thItemTime',
           timeClass: 'operation-table__cell_per-item',
@@ -1368,7 +1367,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'OperationTableProductionMO-thAllTime',
               false
             ),
-          width: 90,
+          width: 80,
           dataTestId: 'OperationTable-thAllTime',
           dataTourId: 'OperationTableProductionMO-thAllTime',
           timeClass: 'operation-table__cell_total',
@@ -1394,7 +1393,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'OperationTableProductionMO-thLeftTime',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'OperationTable-thLeftTime',
           dataTourId: 'OperationTableProductionMO-thLeftTime',
           timeClass: 'operation-table__cell_left',
@@ -2191,18 +2190,18 @@ td.operation-table__cell_left,
     .operation-table__cell_total
   )
   .operation-table__cell_per-item {
-  right: 190px;
+  right: 160px;
 }
 
 .operation-table:has(.operation-table__cell_left) .operation-table__cell_total,
 .operation-table:has(.operation-table__cell_left)
   .operation-table__cell_per-item {
-  right: 100px;
+  right: 80px;
 }
 
 .operation-table:has(.operation-table__cell_total)
   .operation-table__cell_per-item {
-  right: 90px;
+  right: 80px;
 }
 
 .operation-table__row_result > td.operation-table__td {
@@ -2215,8 +2214,8 @@ td.operation-table__cell_left,
 }
 
 .operation-table__image {
-  --width: 100px;
-  --height: 100px;
+  --width: 85px;
+  --height: 76px;
 }
 
 .operation-table-production-mo__td {
@@ -2252,8 +2251,8 @@ td.operation-table__cell_left,
 }
 
 .operation-table__skeleton_image {
-  width: 100px;
-  height: 100px;
+  width: 85px;
+  height: 76px;
   margin: 0 auto;
 }
 
