@@ -10,13 +10,13 @@
       <template #colspan>
         <!-- drag -->
         <col
-          style="width: 50px"
+          style="width: 34px"
           :data-testid="`${dataTestid}-Table-ColumnDrag`"
         />
 
         <!-- popover -->
         <col
-          style="width: 28px"
+          style="width: 26px"
           :data-testid="`${dataTestid}-Table-ColumnPopover`"
         />
 
@@ -875,7 +875,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                 'ExecutiveTable-Th-Equipment',
                 false
               ),
-            width: 100,
+            width: 140,
             dataTestId: 'ExecutiveTable-Th-Equipment',
             render: (data: { position: IExecutiveContentItem }) =>
               h(TableTd, null, {
@@ -979,7 +979,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-Image',
               false
             ),
-          width: 140,
+          width: 95,
           dataTestId: 'ExecutiveTable-Th-Image',
           render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
             h(TableTd, null, {
@@ -1005,7 +1005,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-Name',
               false
             ),
-          width: 200,
+          width: 180,
           dataTestId: 'ExecutiveTable-Th-Name',
           render: renderNameCell
         });
@@ -1018,10 +1018,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             renderExecutiveContentHeader(
               data,
               'Время изг. дефицитных Д/СБ',
-              'ExecutiveTable-Th-Time',
-              false
+              'ExecutiveTable-Th-Time'
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-Time',
           render: (data: { position: IExecutiveContentItem }) =>
             h(
@@ -1043,10 +1042,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             renderExecutiveContentHeader(
               data,
               'Начало работ по операции',
-              'ExecutiveTable-Th-StartTime',
-              false
+              'ExecutiveTable-Th-StartTime'
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-StartTime',
           render: (data: { position: IExecutiveContentItem }) =>
             h(
@@ -1099,7 +1097,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'Дата требуемой готовности на операцию',
               'ExecutiveTable-Th-RequiredTime'
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-RequiredTime',
           render: (data: { position: IExecutiveContentItem }) =>
             h(
@@ -1124,7 +1122,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'Дата планируемой готовности на операцию',
               'ExecutiveTable-Th-CalculatedDate'
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-CalculatedDate',
           render: (data: { position: IExecutiveContentItem }) =>
             h(
@@ -1184,7 +1182,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-DeltaTime',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-DeltaTime',
           render: (data: { position: IExecutiveContentItem }) =>
             h(
@@ -1210,7 +1208,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-CountByProductionTask',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-CountByProductionTask',
           render: (data: { position: IExecutiveContentItem }) =>
             h(
@@ -1253,10 +1251,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             renderExecutiveContentHeader(
               data,
               'Время на изготовление ч/мин',
-              'ExecutiveTable-Th-TimeToPrepare',
-              false
+              'ExecutiveTable-Th-TimeToPrepare'
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-TimeToPrepare',
           render: (data: { position: IExecutiveContentItem }) =>
             h(
@@ -1279,7 +1276,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-Operation',
               false
             ),
-          width: 100,
+          width: 65,
           dataTestId: 'ExecutiveTable-Th-Operation',
           render: (data: { position: IExecutiveContentItem }) =>
             h(
@@ -1303,7 +1300,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-Number',
               false
             ),
-          width: 38,
+          width: 40,
           dataTestId: 'ExecutiveTable-Th-Number',
           render: (data: { pIdx: number }) =>
             h(
@@ -1326,7 +1323,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-NumberPT',
               false
             ),
-          width: 96,
+          width: 50,
           dataTestId: 'ExecutiveTable-Th-NumberPT',
           render: (data: { position: IExecutiveContentItem }) =>
             h(TableTd, null, { default: () => data.position.numberTask })
@@ -1343,7 +1340,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-DateExecute',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-DateExecute',
           render: (data: { position: IExecutiveContentItem }) =>
             h(
@@ -1366,7 +1363,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-Description',
               false
             ),
-          width: 100,
+          width: 120,
           dataTestId: 'ExecutiveTable-Th-Description',
           render: (data: { position: IExecutiveContentItem }) =>
             h(TableTd, null, {
@@ -1402,7 +1399,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-Type',
               false
             ),
-          width: 60,
+          width: 50,
           dataTestId: 'ExecutiveTable-Th-Type',
           render: (data: { position: IExecutiveContentItem }) =>
             h(TableTd, null, {
@@ -1430,10 +1427,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             renderExecutiveContentHeader(
               data,
               'Создать отметку',
-              'ExecutiveTable-Th-Mark',
-              false
+              'ExecutiveTable-Th-Mark'
             ),
-          width: 80,
+          width: 70,
           dataTestId: 'ExecutiveTable-Th-Mark',
           render: (data: { position: IExecutiveContentItem }) =>
             h(TableTd, null, {
@@ -1475,7 +1471,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-PrevOperation',
               false
             ),
-          width: 150,
+          width: 134,
           dataTestId: 'ExecutiveTable-Th-PrevOperation',
           render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
             h(
@@ -1514,7 +1510,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-CurrentOperation',
               false
             ),
-          width: 130,
+          width: 134,
           dataTestId: 'ExecutiveTable-Th-CurrentOperation',
           render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
             h(
@@ -1553,7 +1549,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-NextOperation',
               false
             ),
-          width: 130,
+          width: 134,
           dataTestId: 'ExecutiveTable-Th-NextOperation',
           render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
             h(
@@ -1585,7 +1581,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.totalTimePerItem:
         visibleItems.push({
           key: item,
-          width: 100,
+          width: 80,
           headerLabel: data =>
             renderExecutiveContentHeader(
               data,
@@ -1601,7 +1597,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.totalTime:
         visibleItems.push({
           key: item,
-          width: 100,
+          width: 80,
           headerLabel: data =>
             renderExecutiveContentHeader(
               data,
@@ -1617,7 +1613,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.totalRemainingTime:
         visibleItems.push({
           key: item,
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-CountComplitedMark',
           headerLabel: data =>
             renderExecutiveContentHeader(
@@ -2214,24 +2210,15 @@ button.executive-table__button {
   }
 }
 
-.executive-content__date-execution-mark {
-  width: 100px;
-}
-
-.executive-content__date-execution-mark:last-child {
-  width: 99px;
-}
-
+.executive-content__date-execution-mark,
 .executive-content__time-mark {
-  width: 100px;
+  width: 80px;
 }
 
-.executive-content__time-mark:last-child {
-  width: 99px;
-}
-
+.executive-content__date-execution-mark:last-child,
+.executive-content__time-mark:last-child,
 .executive-content__complited-mark {
-  width: 99px;
+  width: 79px;
 }
 
 .executive-table:has(.executive-table__row_result)
