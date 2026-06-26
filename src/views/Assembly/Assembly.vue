@@ -505,7 +505,15 @@
                   ]"
                   :data-testid="`Assembly-TableHead-Readinesstocomplectation`"
                 >
-                  {{ $tt(`assembleTable.readinessToComplectation`) }}
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    :hint="$tt(`assembleTable.readinessToComplectation`)"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                  >
+                    {{ $tt(`assembleTable.readinessToComplectation`) }}
+                  </YTooltip>
                 </YTableTh>
 
                 <YTableTh
@@ -547,7 +555,15 @@
                   ]"
                   :data-testid="`Assembly-TableHead-Timecomplete`"
                 >
-                  {{ $tt(`assembleTable.timeComplete`) }}
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    :hint="$tt(`assembleTable.timeComplete`)"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                  >
+                    {{ $tt(`assembleTable.timeComplete`) }}
+                  </YTooltip>
                 </YTableTh>
               </YHeadTableRow>
             </template>
@@ -2424,7 +2440,7 @@ td.assembly__td-type {
   font-size: 14px;
 }
 th.assemble__table-th__checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 th.assemble__table-th__popover {
@@ -2436,19 +2452,19 @@ th.assembly__table-number {
 }
 
 th.assembly__table-image {
-  width: 140px;
+  width: 95px;
 }
 
 th.assembly__table-type {
-  width: 55px;
+  width: 50px;
 }
 
 th.assembly__table-designation {
-  width: 160px;
+  width: 140px;
 }
 
 th.assembly__table-name {
-  width: 200px;
+  width: 180px;
 }
 
 th.assembly__table-prevStartTime,
@@ -2459,7 +2475,7 @@ th.assembly__table-calculateNeedsTime {
 th.assembly__table-startTime {
   width: 100px;
 }
-th.assembly__table-ordered,
+
 th.assembly__table-estimateDate,
 th.assembly__table-calculatedCreateTime,
 th.assembly__table-complectataionReadiness,
@@ -2469,15 +2485,16 @@ th.assembly__table-productionDelay {
 }
 
 th.assembly__table-operations {
-  width: 95px;
+  width: 65px;
 }
 
 th.assembly__table-completionPercent {
   width: 100px;
 }
 
+th.assembly__table-ordered,
 th.assembly__table-readinessToComplectation {
-  width: 100px;
+  width: 80px;
 }
 
 th.assembly__table-warehouseReadyDate {
@@ -2489,7 +2506,7 @@ th.assembly__table-completionToBuild {
 }
 
 th.assembly__table-timeComplete {
-  width: 95px;
+  width: 80px;
 }
 
 th.assembly__table-th {
