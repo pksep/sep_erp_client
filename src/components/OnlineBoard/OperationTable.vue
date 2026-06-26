@@ -8,7 +8,7 @@
   >
     <template #colspan>
       <!-- popover -->
-      <col class="no-print" style="width: 28px" />
+      <col class="no-print" style="width: 26px" />
 
       <col
         v-for="column in sortedColgroupItems"
@@ -1081,7 +1081,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thNumber',
               false
             ),
-          width: 60,
+          width: 40,
           dataTestId: 'OperationTable-thNumber',
           dataTourId: 'OperationTable-thNumber',
           render: (data: OperationRenderData) =>
@@ -1100,7 +1100,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thImage',
               false
             ),
-          width: 145,
+          width: 95,
           render: renderImageCell
         });
         break;
@@ -1116,7 +1116,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thDesignation',
               false
             ),
-          width: 110,
+          width: 140,
           render: (data: OperationRenderData) =>
             renderTextCell(
               '',
@@ -1137,7 +1137,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thName',
               false
             ),
-          width: 185,
+          width: 180,
           render: renderNameCell
         });
         break;
@@ -1171,7 +1171,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thStartTime',
               false
             ),
-          width: 100,
+          width: 80,
           render: renderStartTimeCell
         });
         break;
@@ -1241,7 +1241,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               ProductionPlanSortField.orderedByProduction,
               false
             ),
-          width: 90,
+          width: 100,
           render: (data: OperationRenderData) =>
             renderTextCell(
               'center',
@@ -1257,12 +1257,12 @@ const visibleItems = computed<OperationColumn[]>(() => {
           headerLabel: data =>
             renderOperationHeader(
               data,
-              'Заказано на производстве',
+              'Заказано на складе',
               'OperationTable-thOrdered',
               'OperationTable-thOrdered',
               false
             ),
-          width: 100,
+          width: 80,
           render: (data: OperationRenderData) =>
             renderTextCell(
               'center',
@@ -1339,7 +1339,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thRendessToComplectation',
               false
             ),
-          width: 100,
+          width: 80,
           render: (data: OperationRenderData) =>
             renderTextCell(
               'center',
@@ -1360,7 +1360,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thOperations-count',
               false
             ),
-          width: 90,
+          width: 65,
           render: renderOperationsLengthCell
         });
         break;
@@ -1376,7 +1376,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thOperations',
               false
             ),
-          width: 135,
+          width: 134,
           render: renderOperationListCell
         });
         break;
@@ -1392,7 +1392,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thItemTime',
               false
             ),
-          width: 90,
+          width: 80,
           timeClass: 'operation-table__cell_per-item',
           timeHeaderStyle:
             'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-color);',
@@ -1416,7 +1416,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thAllTime',
               false
             ),
-          width: 90,
+          width: 80,
           timeClass: 'operation-table__cell_total',
           timeHeaderStyle:
             'color: var(--primary-color); height: 50px; padding-inline: 22px !important;',
@@ -1440,7 +1440,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thLeftTime',
               false
             ),
-          width: 100,
+          width: 80,
           timeClass: 'operation-table__cell_left',
           timeHeaderStyle: 'color: var(--primary-color); height: 50px;',
           render: (data: OperationRenderData) =>
@@ -2243,18 +2243,18 @@ td.operation-table__cell_left,
     .operation-table__cell_total
   )
   .operation-table__cell_per-item {
-  right: 190px;
+  right: 160px;
 }
 
 .operation-table:has(.operation-table__cell_left) .operation-table__cell_total,
 .operation-table:has(.operation-table__cell_left)
   .operation-table__cell_per-item {
-  right: 100px;
+  right: 80px;
 }
 
 .operation-table:has(.operation-table__cell_total)
   .operation-table__cell_per-item {
-  right: 90px;
+  right: 80px;
 }
 
 .operation-table__row_result > td.operation-table__td {
