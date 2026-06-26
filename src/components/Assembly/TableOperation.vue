@@ -8,13 +8,13 @@
       <!-- popover1 -->
       <col
         class="no-print"
-        style="width: 28px"
+        style="width: 26px"
         :data-testid="`${props.dataTestid}-Table-ColumnPopover1`"
       />
 
       <!-- number -->
       <col
-        style="width: 45px"
+        style="width: 40px"
         :class="{
           'no-print': !props.selected.has('number')
         }"
@@ -24,13 +24,13 @@
       <!-- createMark -->
       <col
         class="no-print"
-        style="width: 80px"
+        style="width: 70px"
         :data-testid="`${props.dataTestid}-Table-ColumnCreateMark`"
       />
 
       <!-- image -->
       <col
-        style="width: 140px"
+        style="width: 95px"
         :class="{
           'no-print': !props.selected.has('image')
         }"
@@ -39,7 +39,7 @@
 
       <!-- type -->
       <col
-        style="width: 60px"
+        style="width: 50px"
         :class="{
           'no-print': !props.selected.has('type')
         }"
@@ -57,7 +57,7 @@
 
       <!-- name -->
       <col
-        style="width: 170px"
+        style="width: 180px"
         :class="{
           'no-print': !props.selected.has('name')
         }"
@@ -66,7 +66,7 @@
 
       <!-- count -->
       <col
-        style="width: 120px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selected.has('count')
         }"
@@ -75,7 +75,7 @@
 
       <!-- operation -->
       <col
-        style="width: 100px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selected.has('operation')
         }"
@@ -84,7 +84,7 @@
 
       <!-- status -->
       <col
-        style="width: 110px"
+        style="width: 100px"
         :class="{
           'no-print': !props.selected.has('status')
         }"
@@ -93,7 +93,7 @@
 
       <!-- maked -->
       <col
-        style="width: 100px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selected.has('maked')
         }"
@@ -102,7 +102,7 @@
 
       <!-- remainder -->
       <col
-        style="width: 100px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selected.has('remainder')
         }"
@@ -139,25 +139,25 @@
       <!-- popover2 -->
       <col
         class="no-print"
-        style="width: 28px"
+        style="width: 26px"
         :data-testid="`${props.dataTestid}-Table-ColumnPopover2`"
       />
 
       <!-- marks (dateExecution) -->
       <col
-        style="width: 110px"
+        style="width: 80px"
         :data-testid="`${props.dataTestid}-Table-ColumnDateExecution`"
       />
 
       <!-- marks (countOfComplete) -->
       <col
-        style="width: 110px"
+        style="width: 80px"
         :data-testid="`${props.dataTestid}-Table-ColumnCountOfComplete`"
       />
 
       <!-- marks (executor) -->
       <col
-        style="width: 130px"
+        style="width: 140px"
         :data-testid="`${props.dataTestid}-Table-ColumnExecutor`"
       />
     </template>
@@ -199,6 +199,15 @@
             :rowspan="item.rowspan || 2"
           >
             <template v-if="item.label.startsWith('popover')"></template>
+
+            <YTooltip
+              v-else-if="item.label === 'createMark'"
+              position="top-right"
+              :data-testid="`${props.dataTestid}-TableHeader-${toPascalCase(item.label)}Tooltip`"
+              :hint="$tt(`tableOperation.${item.label}`)"
+            >
+              {{ $tt(`tableOperation.${item.label}`) }}
+            </YTooltip>
 
             <template v-else>
               {{ $tt(`tableOperation.${item.label}`) }}

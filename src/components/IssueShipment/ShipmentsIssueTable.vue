@@ -8,6 +8,53 @@
           :data-testid="`${props.dataTestid}-Table`"
           @unmount-scroll="e => nextTick(() => callPagination(e))"
         >
+          <template #colspan>
+            <!-- Действия -->
+            <col style="width: 26px" />
+
+            <!-- № -->
+            <col style="width: 40px" />
+
+            <!-- Заказ -->
+            <col style="width: 100px" />
+
+            <!-- Артикул изделия -->
+            <col style="width: 100px" />
+
+            <!-- Наименование изделия -->
+            <col style="width: 180px" />
+
+            <!-- Потребность по заказам покупателя -->
+            <col style="width: 80px" />
+
+            <!-- Кол-во дней -->
+            <col style="width: 70px" />
+
+            <!-- Осталось дней -->
+            <col style="width: 70px" />
+
+            <!-- Основание -->
+            <col style="width: 120px" />
+
+            <!-- Покупатель -->
+            <col style="width: 140px" />
+
+            <!-- Уровень комплектации -->
+            <col style="width: 80px" />
+
+            <!-- Статус -->
+            <col style="width: 100px" />
+
+            <!-- Дата плановой готовности склада -->
+            <col style="width: 100px" />
+
+            <!-- Дата плановой отгрузки -->
+            <col style="width: 80px" />
+
+            <!-- Дата фактической отгрузки -->
+            <col style="width: 80px" />
+          </template>
+
           <template #head>
             <YHeadTableRow
               class="table-yui-kit__tr"
