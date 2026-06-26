@@ -60,16 +60,14 @@
           :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
-          <<<<<<< HEAD
           <YTooltip
             class="deficit-material-table__tooltip"
-            hint="Дата плановой готовности склада"
+            hint="Планируемая дата прихода"
             position="top-right"
             :data-testid="`${dataTestid}-HeadRow-DateWarehouseTh-Tooltip`"
           >
-            Дата плановой готовности склада
+            Планируемая дата прихода
           </YTooltip>
-          ======= Планируемая дата прихода >>>>>>> canary
         </TableThSort>
 
         <YTableTh
