@@ -8,20 +8,20 @@
       <!-- checkbox -->
       <col
         class="no-print"
-        style="width: 50px"
+        style="width: 26px"
         :data-testid="`${props.dataTestid}-Table-ColumnCheckbox`"
       />
 
       <!-- popover -->
       <col
         class="no-print"
-        style="width: 28px"
+        style="width: 26px"
         :data-testid="`${props.dataTestid}-Table-ColumnPopover`"
       />
 
       <!-- № -->
       <col
-        style="width: 45px"
+        style="width: 40px"
         :class="{
           'no-print': !props.selectedColumns.has('number')
         }"
@@ -30,7 +30,7 @@
 
       <!-- Изображения -->
       <col
-        style="width: 140px"
+        style="width: 95px"
         :class="{
           'no-print': !props.selectedColumns.has('image')
         }"
@@ -48,7 +48,7 @@
 
       <!-- Наименование -->
       <col
-        style="width: 205px"
+        style="width: 180px"
         :class="{
           'no-print': !props.selectedColumns.has('name')
         }"
@@ -66,7 +66,7 @@
 
       <!-- Заказано -->
       <col
-        style="width: 100px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selectedColumns.has('ordered')
         }"
@@ -102,7 +102,7 @@
 
       <!-- Готовность к комплектации -->
       <col
-        style="width: 100px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selectedColumns.has('complectataionReadiness')
         }"
@@ -120,7 +120,7 @@
 
       <!-- Потребность по заказам склада -->
       <col
-        style="width: 88px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selectedColumns.has('demand')
         }"
@@ -129,7 +129,7 @@
 
       <!-- Дефицит с учетом минимального остатка -->
       <col
-        style="width: 95px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selectedColumns.has('minRemainingDeficit')
         }"
@@ -138,7 +138,7 @@
 
       <!-- Кол-во -->
       <col
-        style="width: 100px"
+        style="width: 70px"
         :class="{
           'no-print': !props.selectedColumns.has('countOnWarehouse')
         }"
@@ -147,7 +147,7 @@
 
       <!-- Операции -->
       <col
-        style="width: 95px"
+        style="width: 65px"
         :class="{
           'no-print': !props.selectedColumns.has('operations')
         }"
@@ -156,7 +156,7 @@
 
       <!-- Готовность в % -->
       <col
-        style="width: 100px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selectedColumns.has('readness')
         }"
@@ -363,7 +363,14 @@
           }"
           :data-testid="`${props.dataTestid}-HeadRow-ComplectataionReadiness`"
         >
-          Готовность к комплектации
+          <YTooltip
+            class="metalloworking-sclad-table__tooltip"
+            hint="Готовность к комплектации"
+            position="top-left"
+            :data-testid="`${props.dataTestid}-HeadRow-ComplectataionReadiness-Tooltip`"
+          >
+            Готовность к комплектации
+          </YTooltip>
         </YTableTh>
 
         <TableThSort
