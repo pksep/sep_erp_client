@@ -94,14 +94,7 @@
           data-tour-id="DeficitIzdTable-DateShipment"
           :data-testid="`${dataTestid}-HeadRow-datePlane`"
         >
-          <YTooltip
-            class="deficit-izd-table__tooltip"
-            position="top-right"
-            :data-testid="`${dataTestid}-HeadRow-datePlane-Tooltip`"
-            :hint="$tt('deficit.izd.table.headers.datePlane')"
-          >
-            {{ $tt('deficit.izd.table.headers.datePlane') }}
-          </YTooltip>
+          {{ $tt('deficit.izd.table.headers.datePlane') }}
         </YTableTh>
 
         <YTableTh

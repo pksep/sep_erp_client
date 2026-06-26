@@ -841,15 +841,15 @@ onUnmounted(() => {
 }
 
 .deficit-detal-table__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .deficit-detal-table__th_popover {
-  width: 28px;
+  width: 26px;
 }
 
 .deficit-detal-table__th_number {
-  width: 45px;
+  width: 40px;
 }
 
 .deficit-detal-table__th_designation {
@@ -857,11 +857,11 @@ onUnmounted(() => {
 }
 
 .deficit-detal-table__th_name {
-  width: 260px;
+  width: 180px;
 }
 
 .deficit-detal-table__th_into-account-cbed-and-product {
-  width: 100px;
+  width: 80px;
 }
 
 .deficit-detal-table__th_plane-ready {
@@ -869,18 +869,18 @@ onUnmounted(() => {
 }
 
 .deficit-detal-table__th_deficit {
-  width: 90px;
+  width: 80px;
 }
 
 .deficit-detal-table__th_demand {
-  width: 88px;
+  width: 80px;
 }
 
 .deficit-detal-table__th_balance,
 .deficit-detal-table__th_min-balance,
 .deficit-detal-table__th_reccomendend-balance,
 .deficit-detal-table__th_count {
-  width: 85px;
+  width: 70px;
 }
 
 .deficit-detal-table__th_status {
@@ -888,23 +888,22 @@ onUnmounted(() => {
 }
 
 .deficit-detal-table__th_cnc {
-  width: 70px;
+  width: 60px;
 }
 
 .deficit-detal-table__th_standart-time {
-  width: 100px;
+  width: 80px;
 }
 
 .deficit-detal-table__th_order-from-production,
 .deficit-detal-table__th_deficit-taking-into-account,
 .deficit-detal-table__th_real-balance {
-  width: 100px;
+  width: 80px;
 }
 
 th.deficit-detal-table__th {
   line-height: 100%;
   height: 66px;
-  --th-horizontal-padding: 8px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -937,7 +936,6 @@ div.deficit-detal-table__search {
 }
 
 .deficit-detal-table__td {
-  --td-vertical-padding: 5px;
   color: var(--black3);
   hyphens: auto;
 }
