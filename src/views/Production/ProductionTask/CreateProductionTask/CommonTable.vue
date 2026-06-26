@@ -4,85 +4,85 @@
       <col v-if="props.changePrioryIdx" style="width: 50px" />
 
       <!-- checkbox -->
-      <col style="width: 50px" />
+      <col style="width: 26px" />
 
       <!-- popover -->
-      <col style="width: 28px" />
+      <col style="width: 26px" />
 
       <!-- № -->
-      <col
-        v-if="props.typeWorking === StockOrderType.metall"
-        style="width: 32px"
-      />
+      <col style="width: 40px" />
 
       <!-- Номер ПЗ -->
-      <col style="width: 70px" />
+      <col
+        v-if="props.typeWorking === StockOrderType.metall"
+        style="width: 65px"
+      />
 
       <!-- Изображение -->
-      <col style="width: 140px" />
+      <col style="width: 95px" />
 
       <!-- Тип -->
       <col
         v-if="props.typeWorking === StockOrderType.ass"
-        style="width: 60px"
+        style="width: 50px"
       />
 
       <!-- Обозначение -->
       <col style="width: 140px" />
 
       <!-- Нааименование -->
-      <col style="width: 220px" />
+      <col style="width: 180px" />
 
       <!-- № Заказа покупателя -->
-      <col style="width: 110px" />
+      <col style="width: 80px" />
 
       <!-- Требуемое время готовности -->
       <col
         v-if="props.typeWorking === StockOrderType.metall"
-        style="width: 100px"
+        style="width: 80px"
       />
 
       <!-- Заказано на производстве  -->
-      <col style="width: 120px" />
+      <col style="width: 80px" />
 
       <!-- Запланировано по ПЗ -->
-      <col style="width: 128px" />
+      <col style="width: 80px" />
 
       <!-- Доступно к планированиюю -->
-      <col style="width: 144px" />
+      <col style="width: 80px" />
 
       <!-- Опрации -->
-      <col style="width: 100px" />
+      <col style="width: 65px" />
 
       <!-- Готовность в % -->
-      <col style="width: 125px" />
+      <col style="width: 80px" />
 
       <!-- Дефицит -->
-      <col style="width: 100px" />
+      <col style="width: 80px" />
 
       <!-- Дефицит по ЗО -->
-      <col style="width: 100px" />
+      <col style="width: 80px" />
 
       <!-- Дефицит по ПЗ -->
-      <col v-if="typeWorking === StockOrderType.metall" style="width: 100px" />
+      <col v-if="typeWorking === StockOrderType.metall" style="width: 80px" />
 
       <!-- Общий дефицит по ПЗ -->
-      <col v-if="typeWorking === StockOrderType.metall" style="width: 100px" />
+      <col v-if="typeWorking === StockOrderType.metall" style="width: 80px" />
 
       <!-- Время изгтовления 1 шт ч/мин -->
-      <col style="width: 120px" />
+      <col style="width: 80px" />
 
       <!-- Потребность по ЗО -->
-      <col style="width: 120px" />
+      <col style="width: 80px" />
 
       <!-- Свободное кол-во -->
-      <col style="width: 120px" />
+      <col style="width: 80px" />
 
       <!-- СВОЕ кол-во -->
-      <col style="width: 100px" />
+      <col style="width: 85px" />
 
       <!-- Время изготвления -->
-      <col style="width: 120px" />
+      <col style="width: 80px" />
     </template>
     <template #head>
       <YHeadTableRow data-testid="CommonTable-Header-Columns">
@@ -177,7 +177,13 @@
           class="common-table__th"
           data-testid="CommonTable-Header-Ordered"
         >
-          Заказано на производстве
+          <YTooltip
+            class="common-table__tooltip"
+            hint="Заказано на производстве"
+            position="top-center"
+          >
+            Заказано на производстве
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -191,7 +197,13 @@
           class="common-table__th"
           data-testid="CommonTable-Header-AvailableForPZ"
         >
-          Доступно к планированию по ПЗ
+          <YTooltip
+            class="common-table__tooltip"
+            hint="Доступно к планированию по ПЗ"
+            position="top-center"
+          >
+            Доступно к планированию по ПЗ
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -248,7 +260,13 @@
           class="common-table__th"
           data-testid="CommonTable-Header-ProductionTime"
         >
-          Время изготовления &ensp;1 шт ч/мин
+          <YTooltip
+            class="common-table__tooltip"
+            hint="Время изготовления 1 шт ч/мин"
+            position="top-center"
+          >
+            Время изготовления &ensp;1 шт ч/мин
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -277,7 +295,13 @@
           class="common-table__th"
           data-testid="CommonTable-Header-MyProductionTime"
         >
-          Время изготовления СВОЕ ч/мин
+          <YTooltip
+            class="common-table__tooltip"
+            hint="Время изготовления СВОЕ ч/мин"
+            position="top-center"
+          >
+            Время изготовления СВОЕ ч/мин
+          </YTooltip>
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -1084,7 +1108,6 @@ defineExpose({
 }
 
 th.common-table__th {
-  --th-horizontal-padding: 4px;
   overflow-wrap: anywhere;
 }
 
@@ -1094,6 +1117,10 @@ th.common-table__th {
 
 .common-table__tooltip {
   width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .common-table__search {
