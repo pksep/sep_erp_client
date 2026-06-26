@@ -90,46 +90,46 @@
             >
               <template #colspan>
                 <!-- checkbox -->
-                <col style="width: 50px" />
+                <col style="width: 26px" />
 
                 <!-- № -->
-                <col style="width: 68px" />
+                <col style="width: 40px" />
 
                 <!-- Изображение -->
-                <col style="width: 140px" />
+                <col style="width: 95px" />
 
                 <!-- Тип -->
-                <col style="width: 70px" />
+                <col style="width: 50px" />
 
                 <!-- Обозначение -->
                 <col style="width: 140px" />
 
                 <!-- Наименование -->
-                <col style="width: 256px" />
+                <col style="width: 180px" />
 
                 <!-- Заказано на складе -->
-                <col style="width: 100px" />
+                <col style="width: 80px" />
 
                 <!-- Начало работ -->
-                <col style="width: 100px" />
+                <col style="width: 80px" />
 
                 <!-- Расчётная дата изготовления -->
                 <col style="width: 100px" />
 
                 <!-- Дата плановой отгрузки -->
-                <col style="width: 100px" />
+                <col style="width: 80px" />
 
                 <!-- Собрано -->
-                <col style="width: 100px" />
+                <col style="width: 80px" />
 
                 <!-- Комментарии -->
-                <col style="width: 100px" />
+                <col style="width: 120px" />
 
                 <!-- Popover -->
-                <col style="width: 28px" />
+                <col style="width: 26px" />
 
                 <!-- Кол-во -->
-                <col style="width: 80px" />
+                <col style="width: 70px" />
 
                 <!-- № заказа -->
                 <col style="width: 100px" />
@@ -138,19 +138,19 @@
                 <col style="width: 100px" />
 
                 <!-- Сотрудник -->
-                <col style="width: 100px" />
+                <col style="width: 140px" />
 
                 <!-- Осталось собрать -->
-                <col style="width: 100px" />
+                <col style="width: 80px" />
 
                 <!-- На складе -->
-                <col style="width: 100px" />
+                <col style="width: 80px" />
 
                 <!-- Передано на сборку -->
-                <col style="width: 100px" />
+                <col style="width: 80px" />
 
                 <!-- Осталось передать -->
-                <col style="width: 100px" />
+                <col style="width: 80px" />
               </template>
               <template #head>
                 <YHeadTableRow

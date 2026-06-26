@@ -26,7 +26,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Number"
-                width="64"
+                width="40"
                 :data-testid="`${props.dataTestid}-Thead-Number`"
               >
                 №
@@ -54,7 +54,7 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Name"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
-                :width="props.inModal ? '190' : '251'"
+                :width="180"
               >
                 Наименование изделия
               </YTableTh>
@@ -62,7 +62,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-QuanityPies"
-                width="100"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-QuanityPies`"
               >
                 <YTooltip
@@ -78,7 +78,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-QuanityDays"
-                width="69"
+                width="70"
                 :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
               >
                 Кол-во дней
@@ -87,7 +87,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-RemainDays"
-                width="84"
+                width="70"
                 :data-testid="`${props.dataTestid}-Thead-RemainDays`"
               >
                 Осталось дней
@@ -96,7 +96,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Main"
-                width="100"
+                width="120"
                 :data-testid="`${props.dataTestid}-Thead-Main`"
               >
                 Основание
@@ -105,7 +105,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Buyer"
-                width="100"
+                width="140"
                 :data-testid="`${props.dataTestid}-Thead-Buyer`"
               >
                 Покупатель
@@ -114,7 +114,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-LevelComplectation"
-                width="100"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-LevelComplectation`"
               >
                 Уровень комплектации
@@ -123,7 +123,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Status"
-                width="100"
+                width="163"
                 :data-testid="`${props.dataTestid}-Thead-Status`"
               >
                 Статус
@@ -132,7 +132,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-StartTime"
-                width="100"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-StartTime`"
               >
                 Начало работ
@@ -189,13 +189,20 @@
                 width="100"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
               >
-                Дата плановой отгрузки
+                <YTooltip
+                  class="shipments-table__tooltip"
+                  hint="Дата плановой отгрузки"
+                  position="top-right"
+                  :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad-Tooltip`"
+                >
+                  Дата плановой отгрузки
+                </YTooltip>
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DateFactShipments"
-                width="100"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
               >
                 <YTooltip
@@ -211,7 +218,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-ComplectataionReadiness"
-                width="100"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-ComplectataionReadiness`"
               >
                 <YTooltip
@@ -270,7 +277,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Comment"
-                width="100"
+                width="120"
                 :data-testid="`${props.dataTestid}-Thead-Comment`"
               >
                 Комментарии
@@ -279,7 +286,7 @@
               <YTableTh
                 class="table-yui-kit__th table-yui-kit__cell_time-on-mo colored"
                 data-tour-id="IssueShipment-Table-TimeMetalloworking"
-                width="85"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-TimeMetalloworking`"
               >
                 Время на МО ч/мин
@@ -288,7 +295,7 @@
               <YTableTh
                 class="table-yui-kit__th table-yui-kit__cell_time-on-assembly colored"
                 data-tour-id="IssueShipment-Table-TimeAssemble"
-                width="90"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-TimeAssemble`"
               >
                 Время на сборку ч/мин
@@ -297,10 +304,17 @@
               <YTableTh
                 class="table-yui-kit__th table-yui-kit__cell_total-time colored"
                 data-tour-id="IssueShipment-Table-TimeAtAll"
-                width="100"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-TimeAtAll`"
               >
-                Общая трудоемкость ч/мин
+                <YTooltip
+                  class="shipments-table__tooltip"
+                  hint="Общая трудоемкость ч/мин"
+                  position="top-right"
+                  :data-testid="`${props.dataTestid}-Thead-TimeAtAll-Tooltip`"
+                >
+                  Общая трудоемкость ч/мин
+                </YTooltip>
               </YTableTh>
             </YHeadTableRow>
           </template>
@@ -1651,18 +1665,13 @@ td.calendar__td {
 .shipments-content__th_complete,
 .shipments-content__cell_time-on-assembly,
 .shipments-content:has(:not(.in-modal)) .table-yui-kit__cell_time-on-assembly {
-  right: 100px;
+  right: 80px;
 }
 
 .shipments-content__th_required,
 .shipments-content__cell_time-on-work,
 .shipments-content:has(:not(.in-modal)) .table-yui-kit__cell_time-on-mo {
-  right: 190px;
-}
-
-.shipments-content:has(.in-modal)
-  :is(.shipments-content__th_required, .shipments-content__cell_time-on-work) {
-  right: 200px;
+  right: 160px;
 }
 
 td:is(

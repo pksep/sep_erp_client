@@ -5,6 +5,89 @@
     :data-testid="`${props.dataTestid}`"
     @unmount-scroll="unmountScroll"
   >
+    <template #colspan>
+      <!-- Заказы, операции и др. -->
+      <col style="width: 26px" />
+
+      <!-- № -->
+      <col style="width: 40px" />
+
+      <!-- Номер ПЗ -->
+      <col style="width: 65px" />
+
+      <!-- Изображение -->
+      <col style="width: 95px" />
+
+      <!-- Обозначение -->
+      <col style="width: 140px" />
+
+      <!-- Наименование -->
+      <col style="width: 180px" />
+
+      <!-- Заказано на складе -->
+      <col style="width: 80px" />
+
+      <!-- Заказано по ПЗ -->
+      <col style="width: 100px" />
+
+      <!-- Начало работ -->
+      <col style="width: 80px" />
+
+      <!-- Требуемое время готовности -->
+      <col style="width: 100px" />
+
+      <!-- Расчётная дата изготовления -->
+      <col style="width: 100px" />
+
+      <!-- Дата плановой отгрузки -->
+      <col style="width: 100px" />
+
+      <!-- Готовность к комплектации -->
+      <col style="width: 100px" />
+
+      <!-- Просрочка начала работ,ч -->
+      <col style="width: 100px" />
+
+      <!-- Операции -->
+      <col style="width: 65px" />
+
+      <!-- Готово к комплектации -->
+      <col style="width: 80px" />
+
+      <!-- Статус -->
+      <col style="width: 80px" />
+
+      <!-- Дефициты -->
+      <col v-if="props.type === IzdType.cbed" style="width: 80px" />
+
+      <!-- Уровень готовности к комплектации -->
+      <col style="width: 80px" />
+
+      <!-- Сделано, шт -->
+      <col style="width: 80px" />
+
+      <!-- Осталось, шт -->
+      <col style="width: 80px" />
+
+      <!-- Осталось сделать по ПЗ -->
+      <col style="width: 95px" />
+
+      <!-- Комментарии -->
+      <col style="width: 120px" />
+
+      <!-- Примечание и др. -->
+      <col style="width: 26px" />
+
+      <!-- Дата исполнения -->
+      <col style="width: 80px" />
+
+      <!-- Кол-во, собрано -->
+      <col style="width: 80px" />
+
+      <!-- Исполнитель -->
+      <col style="width: 140px" />
+    </template>
+
     <template #head>
       <YHeadTableRow
         class="table-complect__head-row"
@@ -1281,58 +1364,60 @@ onMounted(() => {
 }
 
 th.table-complect__th {
-  line-height: 120%;
-  --th-vertical-padding: 7px;
-  --th-horizontal-padding: 5px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
 .table-complect__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .table-complect__th_popover {
-  width: 28px;
+  width: 26px;
 }
 .table-complect__th_number-pt {
-  width: 70px;
+  width: 65px;
 }
 
 .table-complect__th_number {
-  width: 45px;
+  width: 40px;
 }
 
-.table-complect__th_image,
+.table-complect__th_image {
+  width: 95px;
+}
+
 .table-complect__th_designation {
   width: 140px;
 }
 
 .table-complect__th_name {
-  width: 250px;
+  width: 180px;
 }
 
 .table-complect__th_ordered,
 .table-complect__th_date-urgency,
-.table-complect__th_date-shipment,
-.table-complect__th_ordered-pt,
 .table-complect__th_ordered,
-.table-complect__th_required-time,
-.table-complect__th_estimate-date,
-.table-complect__th_comment,
 .table-complect__th_readness {
-  width: 100px;
+  width: 80px;
 }
 
-.table-complect__th_operation,
+.table-complect__th_comment {
+  width: 120px;
+}
+
 .table-complect__th_remaining-pt {
   width: 95px;
+}
+
+.table-complect__th_operation {
+  width: 65px;
 }
 
 .table-complect__th_status,
 .table-complect__th_deficit,
 .table-complect__th_complited,
 .table-complect__th_remaining {
-  width: 88px;
+  width: 80px;
 }
 
 .table-complect .table-complect__th_search {
@@ -1341,21 +1426,24 @@ th.table-complect__th {
 
   background-color: var(--white);
 }
-
-.table-complect__th_date-complite {
+.table-complect__th_required-time,
+.table-complect__th_estimate-date,
+.table-complect__th_date-shipment,
+.table-complect__th_ordered-pt {
   width: 100px;
 }
 
+.table-complect__th_date-complite,
 .table-complect__th_coun-complite {
-  width: 90px;
+  width: 80px;
 }
 
 .table-complect__th_executor {
-  width: 100px;
+  width: 140px;
 }
 
 .table-complect__th_kits {
-  width: 290px;
+  width: 300px;
 }
 
 .table-complect__th_readiness-to-complectation,
