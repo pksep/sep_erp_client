@@ -241,12 +241,7 @@ import {
   type VNodeChild,
   watch
 } from 'vue';
-import {
-  CircularProgress,
-  TableTd,
-  TableTh,
-  Tooltip as YTooltip
-} from '@pksep/yui';
+import { TableTd, TableTh, Tooltip as YTooltip } from '@pksep/yui';
 import {
   ITableHeaderRenderData,
   ITableSortItem,
@@ -254,6 +249,7 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import TableThSort from '@/UI/Table/TableThSort.vue';
+import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
@@ -769,33 +765,17 @@ const renderReadinessCell = (data: MetalloworkingTableRenderData) =>
   h(
     TableTd,
     {
-      class: 'metalloworking-table__td',
+      class: 'metalloworking-table__td center',
       'data-testid': `${props.dataTestid}-Row${data.idx}-Readiness`
     },
     {
       default: () =>
-        h(
-          'div',
-          {
-            class: 'metalloworking-table__wrapper',
-            'data-testid': `${props.dataTestid}-Row${data.idx}-Readiness-Wrapper`
-          },
-          h(
-            'div',
-            {
-              class: 'metalloworking-table__progress-wrapper',
-              'data-testid': `${props.dataTestid}-Row${data.idx}-Readiness-Wrapper-Progress`
-            },
-            [
-              h(CircularProgress, {
-                class: 'metalloworking-table__progress',
-                'data-testid': `${props.dataTestid}-Row${data.idx}-Readiness-Wrapper-Progress-Progress`,
-                percent: data.item.readness
-              }),
-              `${data.item.readness}%`
-            ]
-          )
-        )
+        h(TableProgressCell, {
+          class: 'metalloworking-table__progress-cell',
+          // Передаем процент готовности в общий компонент прогресс-ячейки.
+          percent: data.item.readness,
+          dataTestid: `${props.dataTestid}-Row${data.idx}-Readiness`
+        })
     }
   );
 
@@ -1070,7 +1050,7 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               'Время на изготовление, ч/мин',
               `${props.dataTestid}-HeadRow-Time`,
               'MetalloworkingTable-HeadRow-Time',
-              false
+              true
             ),
           dataTestId: `${props.dataTestid}-HeadRow-Time`,
           dataTourId: 'MetalloworkingTable-HeadRow-Time',
@@ -1482,7 +1462,7 @@ th.metalloworking-table__th {
   overflow-wrap: anywhere;
 }
 .metalloworking-table__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .metalloworking-table__th_popover {
@@ -1494,7 +1474,7 @@ th.metalloworking-table__th {
 }
 
 .metalloworking-table__th_image {
-  width: 140px;
+  width: 95px;
 }
 
 .metalloworking-table__th_designation {
@@ -1502,7 +1482,7 @@ th.metalloworking-table__th {
 }
 
 .metalloworking-table__th_name {
-  width: 205px;
+  width: 180px;
 }
 
 .metalloworking-table__th_ordered-by-production,
@@ -1517,7 +1497,7 @@ th.metalloworking-table__th {
 }
 
 .metalloworking-table__th_workpieces {
-  width: 220px;
+  width: 130px;
 }
 
 .metalloworking-table__th_material,
@@ -1528,11 +1508,11 @@ th.metalloworking-table__th {
 }
 
 th.metalloworking-table__th_time {
-  width: 100px;
+  width: 80px;
 }
 
 .metalloworking-table__th_readness {
-  width: 100px;
+  width: 80px;
 }
 
 th.metalloworking-table__th_selected {
@@ -1576,10 +1556,8 @@ th.metalloworking-table__th_selected {
   border-radius: 5px;
 }
 
-.metalloworking-table__progress-wrapper {
-  width: calc(16px + 4.5ch);
-  display: flex;
-  justify-content: flex-start;
+.metalloworking-table__progress-cell {
+  margin: 0 auto;
 }
 
 .metalloworking-table__name-wrapper {

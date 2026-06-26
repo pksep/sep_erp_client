@@ -17,7 +17,11 @@
     "@fontsource-variable/inter": "^5.2.8",
     "@pksep/reqi": "^0.0.26",
     "@pksep/yui": "link:local-packages/sep-yui",
+<<<<<<< Updated upstream
     "@pksep/zod-shared": "^0.0.542",
+=======
+    "@pksep/zod-shared": "^0.0.549",
+>>>>>>> Stashed changes
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.16.1",
     "@tiptap/core": "^3.27.1",
@@ -45,7 +49,7 @@
     "uuid": "^9.0.1",
     "v-calendar": "3.1.2",
     "v-onboarding": "^2.12.4",
-    "vue": "^3.5.38",
+    "vue": "^3.5.39",
     "vue-eslint-parser": "^9.4.3",
     "vue-i18n": "^9.14.5",
     "vue-native-websocket": "^2.0.15",
