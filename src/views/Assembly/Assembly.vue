@@ -507,10 +507,10 @@
                 >
                   <YTooltip
                     class="assembly__table-tooltip"
-                    :hint="$tt(`assembleTable.readinessToComplectation`)"
                     position="top-right"
                     size="small"
                     type="black"
+                    :hint="$tt(`assembleTable.readinessToComplectation`)"
                   >
                     {{ $tt(`assembleTable.readinessToComplectation`) }}
                   </YTooltip>
@@ -557,10 +557,10 @@
                 >
                   <YTooltip
                     class="assembly__table-tooltip"
-                    :hint="$tt(`assembleTable.timeComplete`)"
                     position="top-right"
                     size="small"
                     type="black"
+                    :hint="$tt(`assembleTable.timeComplete`)"
                   >
                     {{ $tt(`assembleTable.timeComplete`) }}
                   </YTooltip>
