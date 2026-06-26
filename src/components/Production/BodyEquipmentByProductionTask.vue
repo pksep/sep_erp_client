@@ -6,6 +6,7 @@
   >
     <YBaseFilter
       v-model="stateTable.typeOperationId"
+      data-tour-id="EquipmentTask-OperationTypeFilter"
       default-option="Все"
       no-option-text="Все"
       title="Тип операции:"

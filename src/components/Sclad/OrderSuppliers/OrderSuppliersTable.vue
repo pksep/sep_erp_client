@@ -48,7 +48,7 @@
           class="order-suppliers-table__th order-suppliers-table__th_date-coming"
           :data-testid="`${props.dataTestid}-HeadRow-ThDateComing`"
         >
-          Дата прихода
+          Планируемая дата прихода
         </YTableTh>
 
         <YTableTh
@@ -151,7 +151,7 @@
                 {{ item.sum }}
               </YTableTd>
 
-              <!-- Дата прихода -->
+              <!-- Планируемая дата прихода -->
               <YTableTd
                 class="order-suppliers-table__td center"
                 :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateComing`"
@@ -161,7 +161,7 @@
 
               <!-- Статус -->
               <YTableTd
-                class="order-suppliers-table__td"
+                class="order-suppliers-table__td table__td-center"
                 :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdStatus`"
               >
                 <YBadges
@@ -360,5 +360,9 @@ th.order-suppliers-table__th {
 
 .order-suppliers-table__skeleton {
   min-height: 1lh;
+}
+
+.table__td-center {
+  justify-items: center;
 }
 </style>

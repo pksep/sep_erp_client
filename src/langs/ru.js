@@ -50,7 +50,7 @@ export default {
       recommendedStock: 'Рек. остаток',
       recommendedStockTooltip: 'Рекомендуемый остаток',
       timeNormPerUnit: 'Норма времени на одну единицу',
-      orderedForProduction: 'Заказано на производстве',
+      orderedForProduction: 'Заказано на складе',
       actualStock: 'Реальный остаток...',
       actualStockTooltip:
         'Реальный остаток с учетом планируемых отгрузок и планируемого производства'
@@ -331,7 +331,7 @@ export default {
     articl: 'Обозначение',
     type: 'Тип',
     name: 'Наименование',
-    count: 'Заказано на производстве',
+    count: 'Заказано на складе',
     dateByUrgency: 'Дата по срочности',
     datePlanOrdered: 'Дата плановой отгрузки',
     operation: 'Операции',
@@ -497,7 +497,12 @@ export default {
     dataExecution: 'Дата исполнения',
     executer: 'Исполнитель',
     worked: 'Отработано, шт',
-    nextOperation: 'Следущая операция'
+    orderedByProduction: 'Заказано по ПЗ',
+    calculatedCreateTime: 'Требуемое время готовности',
+    calculateNeedsTime: 'Расчётная дата изготовления',
+    nextOperation: 'Следущая операция',
+    childrenCalculateNeedsTime: 'Готовность к комплектации',
+    startTimeDelay: 'Просрочка начала работ,ч'
   },
   entityTypes: {
     [EntityTypes.product]: 'Изделие',
@@ -585,7 +590,7 @@ export default {
       articl: 'Артикул',
       name: 'Наименование',
       stock: 'Кол-во',
-      plannedArrival: 'Заказано на производстве',
+      plannedArrival: 'Заказано на складе',
       inKits: 'В наборах'
     }
   },
@@ -639,7 +644,7 @@ export default {
       headers: {
         order: 'Заказ покупателя из задач на отгрузку',
         storage: 'Заказ склада',
-        planeDate: 'Дата плановой отгрузки'
+        planeDate: 'Дата плановой готовности склада'
       },
       placeholder: {
         search: 'Поиск по номеру заказа'
@@ -699,7 +704,7 @@ export default {
         sum: 'Сумма,руб'
       },
       search: {
-        placeholder: 'Поиск по обозначение и наименованию'
+        placeholder: 'Поиск по обозначению и наименованию'
       },
       tooltips: {
         popover: 'Примечание',
@@ -886,7 +891,7 @@ export default {
           CNC: 'ЧПУ',
           standartTimePerUnit: 'Норма времени на одну единицу ч/мин.',
           count: 'СВОЕ',
-          orderFromProduction: 'Заказано на производстве',
+          orderFromProduction: 'Заказано на складе',
           deficitTakingIntoAccount: 'Дефицит с учетом произв.',
           realBalance: 'Реальный остаток...'
         },
@@ -941,7 +946,7 @@ export default {
           recommendedBalance: 'Рек. остаток',
           standartTimePerUnit: 'Норма времени на одну единицу ч/мин.',
           count: 'СВОЕ',
-          orderFromProduction: 'Заказано на производстве',
+          orderFromProduction: 'Заказано на складе',
           realBalance: 'Реальный остаток...'
         },
         search: {
@@ -1036,7 +1041,7 @@ export default {
     [RecourcesEntityEnum.material]: 'Материал',
     [RecourcesEntityEnum.instrument]: 'Инструмент',
     [RecourcesEntityEnum.inventary]: 'Техника',
-    [RecourcesEntityEnum.equipment]: 'Обородование'
+    [RecourcesEntityEnum.equipment]: 'Оборудование'
   },
   userBlock: {
     subdivision: {

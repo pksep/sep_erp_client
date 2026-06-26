@@ -14,6 +14,22 @@ export interface IMediaSliderProps extends IDataTestidProp {
   width_main?: string;
 }
 
+export type TMediaSliderExpectedFileType = 'img' | 'pdf';
+
+export interface IMediaSliderPreloadResult {
+  type: 'img' | 'movi' | 'doc';
+  typename?: string;
+}
+
+export interface IMediaSliderPreparedFile {
+  id: number;
+  path: string;
+  type?: string;
+  name?: string;
+  ava?: boolean;
+  createdAt?: string;
+}
+
 export interface IMiniTableProps extends IDataTestidProp {
   arrFileGet?: any[];
 }

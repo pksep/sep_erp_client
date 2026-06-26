@@ -31,7 +31,8 @@ export enum OnlineBoardEnum {
 export enum ProductTypeEnum {
   product = 'ИЗД',
   cbed = 'СБ',
-  detal = 'Д'
+  detal = 'Д',
+  material = 'М'
 }
 
 export enum ItemTypeEnum {

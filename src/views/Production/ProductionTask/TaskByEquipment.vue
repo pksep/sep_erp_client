@@ -104,7 +104,7 @@
                   ref="operationExecutiveEquipment"
                   class="task-by-equipment__table"
                   data-testid="TaskByEquipment-Content-List-OperationsExecutiveEquipment"
-                  :is-tour-enabled="false"
+                  tour-id-prefix="TaskByEquipment-OperationsTable"
                   :items="stateOperation.tasks"
                   :search-value="stateOperation.searchString"
                   :selected-columns="settingsState.selectedColumns"
@@ -190,6 +190,7 @@
                   ref="automaticExecutiveEquipment"
                   class="task-by-equipment__table"
                   data-testid="TaskByEquipment-Content-List-AutomaticExecutiveEquipment"
+                  tour-id-prefix="TaskByEquipment-AutomaticTable"
                   :items="stateAutomatic.tasks"
                   :search-value="stateAutomatic.searchString"
                   :selected-columns="settingsState.selectedColumns"
@@ -275,6 +276,7 @@
                   ref="cbedExecutiveEquipment"
                   class="task-by-equipment__table"
                   data-testid="TaskByEquipment-Content-List-CbedExecutiveEquipment"
+                  tour-id-prefix="TaskByEquipment-CbedTable"
                   :items="stateCbed.tasks"
                   :search-value="stateCbed.searchString"
                   :selected-columns="settingsState.selectedColumns"
@@ -367,8 +369,8 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 import {
+  createTaskByEquipmentOrderedTourSelectors,
   taskByEquipmentColumnTourSelectors,
-  taskByEquipmentFooterTourSelectors,
   taskByEquipmentTour
 } from '@/views/Production/ProductionTask/task-by-equipment.tour';
 import useTablesStore from '@/stores/tables';
@@ -629,8 +631,10 @@ const cbedExecutiveEquipment = useTemplateRef<InstanceType<
 const orderedTaskByEquipmentTour = computed(() =>
   createOrderedTour({
     columnSelectors: taskByEquipmentColumnTourSelectors,
-    footerSelectors: taskByEquipmentFooterTourSelectors,
     orderedColumns: visibleColumns.value,
+    orderedSelectors: createTaskByEquipmentOrderedTourSelectors(
+      visibleColumns.value
+    ),
     tour: taskByEquipmentTour
   })
 );

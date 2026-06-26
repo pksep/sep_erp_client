@@ -66,6 +66,7 @@
           class="deficit-cbed-table__th deficit-cbed-table__th_date-ready"
           data-tour-id="DeficitCbedTable-DateReady"
           :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
           <YTooltip
@@ -77,14 +78,6 @@
             Дата плановой готовности склада
           </YTooltip>
         </TableThSort>
-
-        <YTableTh
-          class="deficit-cbed-table__th deficit-cbed-table__th_date-shipment"
-          data-tour-id="DeficitCbedTable-DateShipment"
-          :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
-        >
-          Дата плановой отгрузки
-        </YTableTh>
 
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_deficit"
@@ -175,7 +168,7 @@
           data-tour-id="DeficitCbedTable-OrderByProduction"
           :data-testid="`${dataTestid}-HeadRow-ThOrderByProduction`"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
 
         <YTableTh
@@ -212,7 +205,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 25" :key="l" class="deficit-cbed-table__row">
-          <YTableTd v-for="i in 17" :key="i" class="deficit-cbed-table__td">
+          <YTableTd v-for="i in 16" :key="i" class="deficit-cbed-table__td">
             <YSkeleton class="deficit-cbed-table__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -308,14 +301,6 @@
             {{ cbed.warehouseReadinessDate }}
           </YTableTd>
 
-          <!-- Дата плановой отгрузки -->
-          <YTableTd
-            class="deficit-cbed-table__td center"
-            :data-testid="`${dataTestid}-Row${cbed.id}-TdPlanDate`"
-          >
-            {{ cbed.dateByShipment }}
-          </YTableTd>
-
           <!-- Дефицит -->
           <YTableTd
             class="deficit-cbed-table__td center"
@@ -396,7 +381,7 @@
             />
           </YTableTd>
 
-          <!-- Заказано на производстве -->
+          <!-- Заказано на складе -->
           <YTableTd
             class="deficit-cbed-table__td center"
             :data-testid="`${dataTestid}-Row${cbed.id}-TdOrderedByProduction`"
@@ -821,10 +806,6 @@ th.deficit-cbed-table__th {
   width: 260px;
 }
 
-.deficit-cbed-table__th_date-shipment {
-  width: 100px;
-}
-
 .deficit-cbed-table__th_date-ready {
   width: 100px;
 }
@@ -909,7 +890,7 @@ th.deficit-cbed-table__th {
   min-height: 1lh;
 }
 
-.deficit-cbed-table__td:nth-child(15) .deficit-cbed-table__skeleton {
+.deficit-cbed-table__td:nth-child(14) .deficit-cbed-table__skeleton {
   min-height: 30px;
 }
 </style>

@@ -62,7 +62,7 @@
         :data-testid="`${props.dataTestid}-Table-ColumnName`"
       />
 
-      <!-- Заказано на производстве -->
+      <!-- Заказано на складе -->
       <col
         style="width: 100px"
         :class="{
@@ -159,24 +159,6 @@
           'no-print': !selectedColumns.has('remaining')
         }"
         :data-testid="`${props.dataTestid}-Table-ColumnRemaining`"
-      />
-
-      <!-- Готовность к комплектации -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !selectedColumns.has('currentPlanReadyDate')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnCurrentPlanReadyDate`"
-      />
-
-      <!-- Просрочка начала работ,ч -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !selectedColumns.has('startTimeDelay')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnStartTimeDelay`"
       />
 
       <!-- Норма времени -->
@@ -311,7 +293,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThCount-Element-Modifier`"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
 
         <TableThSort
@@ -328,6 +310,7 @@
             'no-print': !selectedColumns.has('orderedByProduction')
           }"
           :data-testid="`${props.dataTestid}-ThOrderedByProduction-Element-Modifier`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSort(ProductionPlanSortField.orderedByProduction)
           "
@@ -349,6 +332,7 @@
             'no-print': !selectedColumns.has('calculatedCreateTime')
           }"
           :data-testid="`${props.dataTestid}-ThCalculatedCreateTime-Element-Modifier`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSort(ProductionPlanSortField.calculatedCreateTime)
           "
@@ -376,6 +360,7 @@
             'no-print': !selectedColumns.has('calculateNeedsTime')
           }"
           :data-testid="`${props.dataTestid}-ThCalculateNeedsTime-Element-Modifier`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="
             handleChangeSort(ProductionPlanSortField.calculateNeedsTime)
           "
@@ -473,45 +458,6 @@
         </YTableTh>
 
         <YTableTh
-          class="table-operation-new__th table-operation-new__th_current-plan-ready-date"
-          :class="{
-            'table-operation-new__th_selected': selectedColumns.has(
-              'currentPlanReadyDate'
-            ),
-            'no-print': !selectedColumns.has('currentPlanReadyDate')
-          }"
-          :data-testid="`${props.dataTestid}-ThCurrentPlanReadyDate-Element-Modifier`"
-        >
-          Готовность к комплектации
-        </YTableTh>
-
-        <TableThSort
-          v-model="
-            state.sortThColumns[ProductionPlanSortField.startTimeDelay].sortDesc
-          "
-          class="table-operation-new__th table-operation-new__th_start-time-delay"
-          data-tour-id="TableOperation-ThStartTimeDelay"
-          :class="{
-            'table-operation-new__th_selected':
-              selectedColumns.has('startTimeDelay'),
-            'no-print': !selectedColumns.has('startTimeDelay')
-          }"
-          :data-testid="`${props.dataTestid}-ThStartTimeDelay-Element-Modifier`"
-          @unmount-change="
-            handleChangeSort(ProductionPlanSortField.startTimeDelay)
-          "
-        >
-          <YTooltip
-            class="table-operation-new__tooltip"
-            hint="Просрочка начала работ,ч"
-            position="top-right"
-            :data-testid="`${props.dataTestid}-ThStartTimeDelay-Tooltip`"
-          >
-            Просрочка начала работ,ч
-          </YTooltip>
-        </TableThSort>
-
-        <YTableTh
           class="table-operation-new__th table-operation-new__th_standart-time"
           :class="{
             'table-operation-new__th_selected':
@@ -594,7 +540,7 @@
             <TableZag is-loading :characteristics="{}" />
           </YTableTd>
 
-          <YTableTd v-for="i in 14" :key="i" class="table-operation-new__td">
+          <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
             <YSkeleton class="table-operation-new__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -917,40 +863,6 @@
             {{ item.remaining }}
           </YTableTd>
 
-          <!-- Готовность к комплектации -->
-          <YTableTd
-            class="table-operation-new__td center"
-            :class="{
-              'no-print': !selectedColumns.has('currentPlanReadyDate')
-            }"
-            :data-testid="`${props.dataTestid}-TdCurrentPlanReadyDate-${item.id}`"
-          >
-            {{
-              getLocalDateAndTime(item.childrenCalculateNeedsTime, true) || '-'
-            }}
-          </YTableTd>
-
-          <!-- Просрочка начала работ,ч -->
-          <YTableTd
-            class="table-operation-new__td center"
-            :class="{
-              'no-print': !selectedColumns.has('startTimeDelay'),
-              color_red:
-                typeof item.startTimeDelay === 'number' &&
-                item.startTimeDelay < 0,
-              color_green:
-                typeof item.startTimeDelay === 'number' &&
-                item.startTimeDelay >= 0
-            }"
-            :data-testid="`${props.dataTestid}-TdStartTimeDelay-${item.id}`"
-          >
-            {{
-              typeof item.startTimeDelay === 'number'
-                ? getTimeHoursFromMinutes(item.startTimeDelay)
-                : '-'
-            }}
-          </YTableTd>
-
           <!-- Норма времени -->
           <YTableTd
             class="table-operation-new__td center"
@@ -1036,7 +948,7 @@
       </template>
 
       <YTableRow v-if="isPaginating" class="table-operation-new__row">
-        <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
+        <YTableTd v-for="i in 10" :key="i" class="table-operation-new__td">
           <YSkeleton class="table-operation-new__skeleton" />
         </YTableTd>
 
@@ -1044,7 +956,7 @@
           <TableZag is-loading :characteristics="{}" />
         </YTableTd>
 
-        <YTableTd v-for="i in 14" :key="i" class="table-operation-new__td">
+        <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
           <YSkeleton class="table-operation-new__skeleton" />
         </YTableTd>
       </YTableRow>
@@ -1148,7 +1060,6 @@ import {
 } from 'vue';
 import { useRouter } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
@@ -1275,12 +1186,6 @@ const state = reactive<{
 
     [ProductionPlanSortField.orderedByProduction]: {
       sortField: ProductionPlanSortField.orderedByProduction,
-      sortDesc: undefined,
-      number: 0
-    },
-
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortField: ProductionPlanSortField.startTimeDelay,
       sortDesc: undefined,
       number: 0
     }

@@ -16,6 +16,7 @@
             height="16"
             name="asc"
             width="16"
+            :class="classIcon"
             @click="handleClickSort"
           />
         </YTooltip>
@@ -32,6 +33,7 @@
             height="16"
             name="desc"
             width="16"
+            :class="classIcon"
             @click="handleClickSort"
           />
         </YTooltip>
@@ -48,6 +50,7 @@
             height="16"
             name="reset"
             width="16"
+            :class="classIcon"
             @click="handleClickSort"
           />
         </YTooltip>
@@ -57,22 +60,32 @@
 </template>
 
 <script setup lang="ts">
-import { ITableThSortEmits } from '@/UI/Table/interface';
-import { IDataTestidProp } from '@/utils/types/types';
+import { ITableThSortEmits, ITableThSortProps } from '@/UI/Table/interface';
+import { computed } from 'vue';
 
 defineOptions({
   name: 'TableThSort'
 });
 
-defineProps<IDataTestidProp>();
+const props = withDefaults(defineProps<ITableThSortProps>(), {
+  disabled: false
+});
 
 const emits = defineEmits<ITableThSortEmits>();
+
+const classIcon = computed(() => [
+  {
+    'table-th-sort__icon_disabled': props.disabled
+  }
+]);
 
 const sortDesc = defineModel<boolean | undefined>({
   default: undefined
 });
 
 const handleClickSort = (): void => {
+  if (props.disabled) return;
+
   if (sortDesc.value === undefined) {
     sortDesc.value = true;
   } else if (sortDesc.value === true) {
@@ -111,7 +124,12 @@ table th.table-th-sort {
 
 .table-th-sort__icon {
   color: var(--primary-color);
+  transition: color 0.2s ease;
 
   cursor: pointer;
+}
+
+.table-th-sort__icon_disabled {
+  color: var(--text-light-color);
 }
 </style>

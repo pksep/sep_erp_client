@@ -34,7 +34,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import AccordionButton from '@/UI/AccordionButton.vue';
-import { checlMinusTd } from '@/workers';
 import {
   BadAccordionProps,
   IAccordionEmit
@@ -72,7 +71,6 @@ watch(
 watch(opened, async val => {
   if (val) {
     await nextTick();
-    checlMinusTd();
   }
 });
 
@@ -116,8 +114,13 @@ onMounted(() => {
 }
 
 .accordion_minor {
+  --size-accordion-button: 25px;
   background-color: var(--background-light-color);
   --accordion-button-background-color: var(--white);
+}
+
+.accordion_minor hr {
+  display: none;
 }
 
 .accordion_white h3 {

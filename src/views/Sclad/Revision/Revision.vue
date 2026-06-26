@@ -245,7 +245,7 @@ import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { $tt } from '@/utils/translate';
 import { useMaterialStore } from '@/stores/material';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { useTour } from '@/extensions/use-tour';
 import { revisionTour } from './revision.tour';
 import useFilters from '@/extensions/filters/use-filter';
@@ -295,7 +295,6 @@ const ModalEquipmentInformation = defineAsyncComponent(
 );
 
 const route = useRoute();
-const router = useRouter();
 const { setQueries } = useFilters();
 
 const props = defineProps<{
@@ -573,6 +572,7 @@ const clearPaginationData = (): void => {
   state.searchString = '';
   scladStore.clearRemains();
   state.items = [];
+  state.itemsTotalCount = 0;
 };
 
 const paginationFetch = async (): Promise<void> => {
@@ -649,14 +649,6 @@ onMounted(async () => {
   }
 
   updateData(entityId);
-
-  router.replace({
-    name: 'revision',
-    params: {
-      entityId: 'null',
-      entityType: 'null'
-    }
-  });
 
   watch(
     () => state.typeObject,

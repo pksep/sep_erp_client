@@ -54,7 +54,7 @@
           class="complectation-table__th complectation-table__th_calc-date-supply"
           :data-testid="`${dataTestid}-HeadRow-ThCalcDateSupply`"
         >
-          Расчётная дата поставки
+          Планируемая дата прихода
         </YTableTh>
 
         <TableThSort
@@ -193,7 +193,15 @@
           class="complectation-table__td link"
           @click="handleClickOnName(item.id)"
         >
-          {{ item.name }}
+          <TableNameCell
+            :attention="item.attention"
+            :data-testid="`${props.dataTestid}-Row${item.id}-Name-TableNameCell`"
+            :description="item.description"
+            :discontinued="item.discontinued"
+            :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+          >
+            {{ item.name }}
+          </TableNameCell>
         </YTableTd>
 
         <!-- Процент выполнения -->
@@ -221,7 +229,7 @@
           {{ item.opeartionCount }}
         </YTableTd>
 
-        <!-- Расчётная дата поставки -->
+        <!-- Планируемая дата прихода -->
         <YTableTd
           v-if="type === IzdType.material"
           class="complectation-table__td center"
@@ -269,7 +277,7 @@
         </YTableTd>
 
         <!-- Дефицит по ПЗ -->
-        <YTableTd class="complectation-table__td center">
+        <YTableTd v-number-colored class="complectation-table__td center">
           {{ item.deficitByPT }}
         </YTableTd>
 
@@ -279,12 +287,12 @@
         </YTableTd>
 
         <!-- Дефицит всего -->
-        <YTableTd class="complectation-table__td center">
+        <YTableTd v-number-colored class="complectation-table__td center">
           {{ item.totalDeficit }}
         </YTableTd>
 
         <!-- Потребность по заказам покупателя -->
-        <YTableTd class="complectation-table__td center">
+        <YTableTd vclass="complectation-table__td center">
           {{ item.demandByShipment }}
         </YTableTd>
       </YTableRow>
@@ -342,6 +350,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';

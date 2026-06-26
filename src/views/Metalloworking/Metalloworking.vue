@@ -79,6 +79,8 @@
             <MetalloworkingTable
               class="metalloworking__table"
               data-testid="Metalloworking-Content-WithFilters-Table-Table"
+              :is-loading="stateMetalloworkinTable.isLoading"
+              :is-paginating="stateMetalloworkinTable.isPaginating"
               :items="stateMetalloworkinTable.items"
               :selected-columns="stateMetalloworkinTable.selectColumns"
               :sort-arr="visibleColumns"
@@ -251,7 +253,8 @@ import {
   metalloworkingBaseTour,
   metalloworkingColumnTourByField,
   metalloworkingFooterTour,
-  metalloworkingTableFixedTour
+  metalloworkingTableFixedTour,
+  metalloworkingTableSearchTour
 } from './metalloworking.tour';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import TableSettings from '@/UI/Table/TableSettings.vue';
@@ -333,6 +336,7 @@ const createMetalloworkingColumnTour = (): TourStep[] => {
 
 const metalloworkingTour = computed<TourStep[]>(() => [
   ...metalloworkingBaseTour,
+  ...metalloworkingTableSearchTour,
   ...metalloworkingTableFixedTour,
   ...createMetalloworkingColumnTour(),
   ...metalloworkingFooterTour

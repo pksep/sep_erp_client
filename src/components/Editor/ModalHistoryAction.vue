@@ -66,6 +66,7 @@
 
             <YButton
               class="modal-history-action__button"
+              size="small"
               :disabled="isDisabledResetButton"
               @click="handleResetButton"
             >
@@ -744,6 +745,7 @@ tbody tr.table-yui-kit__tr:first-child {
 
 .modal-history-action__filter {
   width: auto;
+  --filter-padding: 11px 10px;
 }
 
 .modal-history-action__content {

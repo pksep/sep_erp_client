@@ -85,11 +85,11 @@
         >
           <YTooltip
             class="operation-by-pt-table__tooltip"
-            hint="Дата планируемой готовности на операцию"
+            hint="Расчётная дата изготовления на операцию на операцию"
             position="top-right"
             :data-testid="`${dataTestid}-HeadRow-ThPlanTime-Tooltip`"
           >
-            Дата планируемой готовности на операцию
+            Расчётная дата изготовления на операцию на операцию
           </YTooltip>
         </YTableTh>
       </YHeadTableRow>

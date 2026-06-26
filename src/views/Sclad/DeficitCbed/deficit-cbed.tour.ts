@@ -22,7 +22,7 @@ export const deficitСbedTour: TourStep[] = [
     content: {
       title: 'Статус',
       description:
-        'Фильтрация списка по статусу: "Заказано" — дефицит покрыт, "Не заказано" — заказано недостаточно.'
+        'Фильтр списка по статусу: "Заказано" — дефицит покрыт, "Не заказано" — дефицит не покрыт.'
     }
   },
   {
@@ -90,13 +90,6 @@ export const deficitСbedTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="DeficitCbedTable-DateShipment"]' },
-    content: {
-      title: 'Дата плановой отгрузки',
-      description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="DeficitCbedTable-Deficit"]' },
     content: {
       title: 'Общий дефицит',
@@ -123,7 +116,7 @@ export const deficitСbedTour: TourStep[] = [
     content: {
       title: 'Статус',
       description:
-        'Показывает обеспеченность дефицита заказами: "Заказано" — дефицит покрыт, "Не заказано" — заказано недостаточно.'
+        'Показывает обеспеченность дефицита заказами: "Заказано" — дефицит покрыт, "Не заказано" — дефицит не покрыт.'
     }
   },
   {
@@ -165,7 +158,7 @@ export const deficitСbedTour: TourStep[] = [
       element: '[data-tour-id="DeficitCbedTable-OrderByProduction"]'
     },
     content: {
-      title: 'Заказано на производстве',
+      title: 'Заказано на складе',
       description:
         '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
     }
@@ -174,7 +167,7 @@ export const deficitСbedTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitCbedTable-RealRemaining"]' },
     content: {
       title: 'Реальный остаток',
-      description: '"Заказано на производстве" + "Кол-во" - "Потребность по ЗС"'
+      description: '"Заказано на складе" + "Кол-во" - "Потребность по ЗС"'
     }
   },
   {

@@ -76,6 +76,7 @@
           class="deficit-izd-table__th deficit-izd-table__th_date-plane-ready"
           data-tour-id="DeficitIzdTable-DateReady"
           :data-testid="`${dataTestid}-HeadRow-datePlaneReady`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
           <YTooltip
@@ -418,7 +419,7 @@
             />
           </YTableTd>
 
-          <!-- Заказано на производстве -->
+          <!-- Заказано на складе -->
           <YTableTd
             class="deficit-izd-table__td deficit-izd-table__td_center"
             :data-testid="`${dataTestid}-Row-ProductionOrdered`"
@@ -505,7 +506,7 @@ const state = reactive<{
     >
   >;
 }>({
-  seartchString: '',
+  seartchString: props.searchValue || '',
   products: [],
   selectedItems: [],
   isAllSelected: false,

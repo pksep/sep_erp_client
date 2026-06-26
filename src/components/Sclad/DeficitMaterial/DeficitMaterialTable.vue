@@ -51,15 +51,16 @@
 
         <TableThSort
           v-model="
-            state.sortedThColumns[
-              ProductionPlanSortField.warehouseReadinessDate
-            ].sortDesc
+            state.sortedThColumns[MaterialDeficitSortField.plannedDeliveryDate]
+              .sortDesc
           "
           class="deficit-material-table__th deficit-material-table__th_date-warehouse"
           data-tour-id="DeficitMaterialTable-DateReady"
           :data-testid="`${dataTestid}-HeadRow-DateWarehouseTh`"
+          :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
+          <<<<<<< HEAD
           <YTooltip
             class="deficit-material-table__tooltip"
             hint="Дата плановой готовности склада"
@@ -68,6 +69,7 @@
           >
             Дата плановой готовности склада
           </YTooltip>
+          ======= Планируемая дата прихода >>>>>>> canary
         </TableThSort>
 
         <YTableTh
@@ -80,6 +82,7 @@
 
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_in-kit"
+          data-tour-id="DeficitMaterialTable-InKit"
           :data-testid="`${dataTestid}-HeadRow-InKitTh`"
         >
           В наборах
@@ -169,7 +172,14 @@
           data-tour-id="DeficitMaterialTable-DeficitWithProduction"
           :data-testid="`${dataTestid}-HeadRow-DeficitWithProductionTh`"
         >
-          Дефицит с учетом произв.
+          <YTooltip
+            class="deficit-material-table__tooltip"
+            hint="Дефицит с учетом прихода"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-DeficitWithProductionTh-Tooltip`"
+          >
+            Дефицит с учетом прихода
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -204,9 +214,22 @@
 
     <template #body>
       <template v-if="isLoading">
-        <YTableRow v-for="l in 25" :key="l" class="deficit-material-table__row">
-          <YTableTd v-for="i in 19" :key="i" class="deficit-material-table__td">
-            <YSkeleton class="deficit-material-table__skeleton" />
+        <YTableRow
+          v-for="l in 25"
+          :key="l"
+          class="deficit-material-table__row"
+          :data-testid="`${dataTestid}-SkeletonRow${l}`"
+        >
+          <YTableTd
+            v-for="i in 18"
+            :key="i"
+            class="deficit-material-table__td"
+            :data-testid="`${dataTestid}-SkeletonRow${l}-Td${i}`"
+          >
+            <YSkeleton
+              class="deficit-material-table__skeleton"
+              :data-testid="`${dataTestid}-SkeletonRow${l}-Td${i}-Skeleton`"
+            />
           </YTableTd>
         </YTableRow>
       </template>
@@ -215,18 +238,24 @@
         <template v-for="(item, idx) in state.items" :key="item.id">
           <YTableRow
             class="deficit-material-table__row deficit-material-table__row_item"
+            :data-testid="`${dataTestid}-Table-Row${item.id}`"
             @click="handleChangeSelectItem(!item.isSelected, item)"
           >
             <!-- checkbox -->
             <YTableTd
               class="deficit-material-table__td"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-TdCheckbox`"
               :rowspan="item.unitItems?.length + 1"
             >
-              <div class="deficit-material-table__wrapper">
+              <div
+                class="deficit-material-table__wrapper"
+                :data-testid="`${dataTestid}-Table-Row${item.id}-TdCheckbox-Wrapper`"
+              >
                 <YCheckbox
                   v-model="item.isSelected"
                   class="deficit-material-table__checkbox"
                   size="small"
+                  :data-testid="`${dataTestid}-Table-Row${item.id}-TdCheckbox-Checkbox`"
                   @change="
                     (isSelect: boolean) =>
                       handleChangeSelectItem(isSelect, item)
@@ -239,13 +268,18 @@
             <!-- popover -->
             <YTableTd
               class="deficit-material-table__td"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-TdPopover`"
               :rowspan="item.unitItems?.length + 1"
               @click.stop="togglePopover(item.id, $event)"
             >
-              <div class="deficit-material-table__wrapper">
+              <div
+                class="deficit-material-table__wrapper"
+                :data-testid="`${dataTestid}-Table-Row${item.id}-TdPopover-Wrapper`"
+              >
                 <YPopover
                   class="deficit-material-table__popover"
                   tooltip="Заказы и др."
+                  :data-testid="`${dataTestid}-Table-Row${item.id}-TdPopover-Popover`"
                   :is-show="statePopover.popoverOpen[item.id]"
                   :options="item.popover"
                   @close="closePopover(item.id)"
@@ -256,6 +290,7 @@
             <!-- № -->
             <YTableTd
               class="deficit-material-table__td center"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-TdNumber`"
               :rowspan="item.unitItems?.length + 1"
             >
               {{ idx + 1 }}
@@ -264,12 +299,14 @@
             <!-- Наименование -->
             <YTableTd
               class="deficit-material-table__td link"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-TdName`"
               :rowspan="item.unitItems?.length + 1"
               @click.stop="handleClickOnName(item)"
             >
               <TableNameCell
                 class="deficit-material-table__name-cell"
                 :attention="item.attention"
+                :data-testid="`${dataTestid}-Table-Row${item.id}-TdName-NameCell`"
                 :description="item.description"
                 :discontinued="item.discontinued"
                 :is-ordered-by-stock-order="item.isOrderedByStockOrder"
@@ -278,17 +315,19 @@
               </TableNameCell>
             </YTableTd>
 
-            <!-- Дата плановой готовности склада -->
+            <!-- Планируемая дата прихода -->
             <YTableTd
               class="deficit-material-table__td center"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-TdWarehouseReadinessDate`"
               :rowspan="item.unitItems?.length + 1"
             >
-              {{ item.warehouseReadinessDate }}
+              {{ item.plannedDeliveryDate }}
             </YTableTd>
 
             <!-- Дата плановой отгрузки -->
             <YTableTd
               class="deficit-material-table__td center"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-TdDateShipment`"
               :rowspan="item.unitItems?.length + 1"
             >
               {{ item.dateShipment }}
@@ -297,6 +336,7 @@
             <!-- in_kit -->
             <YTableTd
               class="deficit-material-table__td center"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-TdInKit`"
               :rowspan="item.unitItems?.length + 1"
             >
               {{ item.inKit }}
@@ -304,13 +344,17 @@
           </YTableRow>
 
           <YTableRow
-            v-for="unit of item.unitItems"
+            v-for="(unit, unitIdx) of item.unitItems"
             :key="`${item.id}-${unit.measurement}`"
             class="deficit-material-table__row deficit-material-table__row_unit"
+            :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}`"
             @click="handleChangeSelectItem(!item.isSelected, item)"
           >
             <!-- ЕИ -->
-            <YTableTd class="deficit-material-table__td center">
+            <YTableTd
+              class="deficit-material-table__td center"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdMeasurement`"
+            >
               {{ unit.measurement }}
             </YTableTd>
 
@@ -320,6 +364,7 @@
               :class="{
                 'deficit-material-table__td_deficit': unit.deficit < 0
               }"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdDeficit`"
             >
               {{ unit.deficit }}
             </YTableTd>
@@ -327,58 +372,81 @@
             <!-- Потребность по заказам склада -->
             <YTableTd
               class="deficit-material-table__td center link"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdDemand`"
               @click.stop="handleClickOnDemand(item)"
             >
               {{ unit.demand }}
             </YTableTd>
 
             <!-- Остаток -->
-            <YTableTd class="deficit-material-table__td center">
+            <YTableTd
+              class="deficit-material-table__td center"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdRemaining`"
+            >
               {{ unit.remaining }}
             </YTableTd>
 
             <!-- Статус -->
-            <YTableTd class="deficit-material-table__td">
+            <YTableTd
+              class="deficit-material-table__td"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdStatus`"
+            >
               <YBadges
                 class="deficit-material-table__badges"
                 disabled
+                :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdStatus-Badges`"
                 :text="unit.status"
                 :type="unit.statusType"
               />
             </YTableTd>
 
             <!-- Минимальный остаток -->
-            <YTableTd class="deficit-material-table__td center">
+            <YTableTd
+              class="deficit-material-table__td center"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdMinRemaining`"
+            >
               {{ unit.minRemaining }}
             </YTableTd>
 
             <!-- Рекомендуемый остаток -->
-            <YTableTd class="deficit-material-table__td center">
+            <YTableTd
+              class="deficit-material-table__td center"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdRecommendedRemaining`"
+            >
               {{ unit.recommendedRemaining }}
             </YTableTd>
 
             <!-- СВОЕ -->
-            <YTableTd class="deficit-material-table__td" @click.stop>
+            <YTableTd
+              class="deficit-material-table__td"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdMyQuantity`"
+              @click.stop
+            >
               <YInputNumber
                 v-model="unit.myQuantity"
                 class="deficit-material-table__input minor"
                 size="small"
+                :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdMyQuantity-Input`"
                 @update:modelValue="value => handleInputCount(unit, value)"
               />
             </YTableTd>
 
             <!-- Заказано -->
-            <YTableTd class="deficit-material-table__td center">
+            <YTableTd
+              class="deficit-material-table__td center"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdOrdered`"
+            >
               {{ unit.ordered }}
             </YTableTd>
 
-            <!-- Дефицит с учетом производства -->
+            <!-- Дефицит с учетом прихода -->
             <YTableTd
               class="deficit-material-table__td center"
               :class="{
                 'deficit-material-table__td_deficit':
                   unit.deficitWithProduction < 0
               }"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdDeficitWithProduction`"
             >
               {{ unit.deficitWithProduction }}
             </YTableTd>
@@ -389,6 +457,7 @@
               :class="{
                 'deficit-material-table__td_deficit': unit.realReamining < 0
               }"
+              :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdRealRemaining`"
             >
               {{ unit.realReamining }}
             </YTableTd>
@@ -396,21 +465,35 @@
         </template>
       </template>
 
-      <YTableRow v-if="isPaginating" class="deficit-material-table__row">
-        <YTableTd v-for="i in 19" :key="i" class="deficit-material-table__td">
-          <YSkeleton class="deficit-material-table__skeleton" />
+      <YTableRow
+        v-if="isPaginating"
+        class="deficit-material-table__row"
+        :data-testid="`${dataTestid}-PaginatingRow`"
+      >
+        <YTableTd
+          v-for="i in 18"
+          :key="i"
+          class="deficit-material-table__td"
+          :data-testid="`${dataTestid}-PaginatingRow-Td${i}`"
+        >
+          <YSkeleton
+            class="deficit-material-table__skeleton"
+            :data-testid="`${dataTestid}-PaginatingRow-Td${i}-Skeleton`"
+          />
         </YTableTd>
       </YTableRow>
 
       <Teleport to="body">
         <ModalMaterialInformation
           :id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalMaterialInformation`"
           :open="state.isShowMaterialModal"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalNeedShipmentsToSclad
           :id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalNeedShipmentsToSclad`"
           :open="state.isShowBelonginModal"
           :type="IzdType.material"
           @unmount-close="unmountCloseModal"
@@ -418,12 +501,14 @@
 
         <ModalShipmentsToIzed
           :id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalShipmentsToIzed`"
           :open="state.isShowOrderModal"
           :type="EntityTypes.material"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalDescription
+          :data-testid="`${dataTestid}-ModalDescription`"
           :open="state.isShowDescriptionModal"
           :parametrs="state.description"
           @unmount-close="unmountCloseModal"
@@ -443,13 +528,12 @@ import {
 } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
-import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import {
   EntityTypes,
   IzdType,
-  ProductionPlanSortField
+  MaterialDeficitSortField
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -495,8 +579,8 @@ const state = reactive<{
   searchValue: string;
   description: string;
   sortedThColumns: Record<
-    TWarehouseReadinessSortField,
-    ITableSortThItem<TWarehouseReadinessSortField>
+    MaterialDeficitSortField,
+    ITableSortThItem<MaterialDeficitSortField>
   >;
 }>({
   items: [],
@@ -510,9 +594,9 @@ const state = reactive<{
   searchValue: props.searchValue || '',
   description: '',
   sortedThColumns: {
-    [ProductionPlanSortField.warehouseReadinessDate]: {
+    [MaterialDeficitSortField.plannedDeliveryDate]: {
       sortDesc: undefined,
-      sortField: ProductionPlanSortField.warehouseReadinessDate
+      sortField: MaterialDeficitSortField.plannedDeliveryDate
     }
   }
 });

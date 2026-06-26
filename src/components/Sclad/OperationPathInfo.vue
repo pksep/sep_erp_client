@@ -23,7 +23,7 @@
         <!-- Дата требуемой готовности на операцию -->
         <col style="width: 100px" />
 
-        <!-- Дата планируемой готовности на операцию -->
+        <!-- Расчётная дата изготовления на операцию -->
         <col style="width: 100px" />
 
         <!-- Норма вр., на 1 шт, ч/мин -->
@@ -105,10 +105,10 @@
             <YTooltip
               class="operation-path-info__tooltip"
               data-testid="OperationPathInfo-Thead-PlanedTime-Tooltip"
-              hint="Дата планируемой готовности на операцию"
+              hint="Расчётная дата изготовления на операцию"
               position="top-right"
             >
-              Дата планируемой готовности на операцию
+              Расчётная дата изготовления на операцию
             </YTooltip>
           </YTableTh>
 
@@ -241,7 +241,7 @@
                 {{ getLocalDateAndTime(obj.operation.planReadyDate, true) }}
               </YTableTd>
 
-              <!-- Дата планируемой готовности на операцию -->
+              <!-- Расчётная дата изготовления на операцию -->
               <YTableTd
                 class="center"
                 data-testid="OperationPathInfo-Tbody-FullName"
@@ -277,7 +277,7 @@
                   getTimeFromMinute(
                     worksHorsHandle(
                       obj.operation,
-                      props.izdeles.kolvo_shipments
+                      props.izdeles.kolvo_shipments - props.izdeles.kolvo_create
                     )
                   )
                 }}
@@ -293,8 +293,7 @@
                   getTimeFromMinute(
                     worksHorsHandle(
                       obj.operation,
-                      props?.izdeles?.kolvo_shipments -
-                        returnKolvoCreateMark(obj.operation, false)
+                      returnLeftToDoByMarks(obj.operation, props.izdeles)
                     )
                   )
                 }}

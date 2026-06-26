@@ -303,7 +303,8 @@ import {
   reactive,
   useTemplateRef,
   type VNodeChild,
-  watch
+  watch,
+  withDirectives
 } from 'vue';
 import {
   StockOrderType,
@@ -354,6 +355,7 @@ import {
 import { TCalculatedCreatedAndNeedTimeProductionDelaySortField } from '@/utils/interface/sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import vNumberColored from '@/utils/directives/v-number-colored';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -618,6 +620,7 @@ const renderProductionMoSortHeader = (
     {
       class: ['operation-table__th', { 'selected-th': data.selected }],
       colspan: headerData.colspan,
+      disabled: props.isLoading || props.isPaginating,
       'data-testid': dataTestId,
       'data-tour-id': dataTourId,
       modelValue: state.sortThColumns[sortType].sortDesc,
@@ -668,6 +671,38 @@ const renderSimpleCell = (
     {
       default: () => value
     }
+  );
+
+/**
+ * Рендерит простую текстовую ячейку таблицы.
+ */
+const renderSimpleCellWithNumberDirective = (
+  className: string | string[],
+  dataTestId: string,
+  value: string | number,
+  isPositiveColored: boolean = false
+): VNodeChild =>
+  withDirectives(
+    h(
+      TableTd,
+      {
+        class: className,
+        'data-testid': dataTestId
+      },
+      {
+        default: () => value
+      }
+    ),
+    [
+      [
+        vNumberColored,
+        value,
+        undefined,
+        {
+          isPositive: isPositiveColored
+        }
+      ]
+    ]
   );
 
 /**
@@ -866,14 +901,11 @@ const renderStartTimeDelayCell = (
   const isNumberDelay = typeof startTimeDelay === 'number';
 
   // Цвет применяем только для фактически полученного числового значения.
-  return renderSimpleCell(
-    [
-      'center',
-      isNumberDelay && startTimeDelay < 0 ? 'color_red' : '',
-      isNumberDelay && startTimeDelay >= 0 ? 'color_green' : ''
-    ],
+  return renderSimpleCellWithNumberDirective(
+    ['center'],
     'OperationTable-tdStartTimeDelay',
-    isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-'
+    isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-',
+    true
   );
 };
 
@@ -1167,13 +1199,11 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           dataTestId: 'OperationTable-thPlanDate',
           dataTourId: 'OperationTableProductionMO-thPlanDate',
           render: data =>
-            renderSimpleCell(
-              [
-                'center',
-                data.item.productionDelay < 0 ? 'color_red' : 'color_green'
-              ],
+            renderSimpleCellWithNumberDirective(
+              ['center'],
               'OperationTable-tdProductionDelay',
-              getTimeHoursFromMinutes(data.item.productionDelay)
+              getTimeHoursFromMinutes(data.item.productionDelay),
+              true
             )
         });
         break;
@@ -1210,7 +1240,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           dataTestId: 'OperationTable-thNeedDeficitCount',
           dataTourId: 'OperationTableProductionMO-thNeedDeficitCount',
           render: (data: OperationTableRenderData) =>
-            renderSimpleCell(
+            renderSimpleCellWithNumberDirective(
               'center',
               'OperationTable-tdNeedDeficitCount',
               data.item.deficitByDetal
@@ -1248,7 +1278,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           headerLabel: data =>
             renderProductionMoHeader(
               data,
-              'Заказано на производстве',
+              'Заказано на складе',
               'OperationTable-thOrdered',
               'OperationTableProductionMO-thOrdered',
               false
@@ -1333,7 +1363,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           headerLabel: data =>
             renderProductionMoHeader(
               data,
-              'Все',
+              'Все по ПЗ',
               'OperationTable-thAllTime',
               'OperationTableProductionMO-thAllTime',
               false
@@ -1359,7 +1389,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           headerLabel: data =>
             renderProductionMoHeader(
               data,
-              'Оставшиеся',
+              'Осталось на ПЗ',
               'OperationTable-thLeftTime',
               'OperationTableProductionMO-thLeftTime',
               false

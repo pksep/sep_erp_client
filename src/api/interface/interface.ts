@@ -55,3 +55,12 @@ export interface IMaterialMeasurementCoefficientRestrictionsInfo {
   hasParentsInProduction: boolean;
   canChangeMeasurementCoefficient: boolean;
 }
+
+export interface IMaterialAlias {
+  id: number;
+  material_id: number;
+  alias: string;
+  default: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}

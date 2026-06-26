@@ -178,7 +178,7 @@
                 }"
               />
 
-              <!-- Заказано на производстве -->
+              <!-- Заказано на складе -->
               <col
                 class="assembly__table-ordered"
                 style="width: 100px"
@@ -435,6 +435,7 @@
                     }
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-Orderedbypz`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(
                       ProductionPlanSortField.orderedByProduction
@@ -470,14 +471,14 @@
                 </YTableTh>
 
                 <TableThSort
-                  id="assembly-table-calculateNeedsTime"
+                  id="assembly-table-calculatedCreateTime"
                   v-model="
                     state.sortedThColumns[
                       ProductionPlanSortField.calculateNeedsTime
                     ].sortDesc
                   "
                   class="assembly__table-th"
-                  data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"
+                  data-tour-id="AssemblyTable-HeadRow-calculatedCreateTime"
                   :class="[
                     'assembly__table-calculateNeedsTime',
                     {
@@ -487,6 +488,7 @@
                     }
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-calculateNeedsTime`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(
                       ProductionPlanSortField.calculateNeedsTime
@@ -522,6 +524,7 @@
                     }
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-Warehousereadydate`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(
                       ProductionPlanSortField.warehouseReadinessDate
@@ -540,14 +543,14 @@
                 </TableThSort>
 
                 <TableThSort
-                  id="assembly-table-calculatedCreateTime"
+                  id="assembly-table-calculateNeedsTime"
                   v-model="
                     state.sortedThColumns[
                       ProductionPlanSortField.calculatedCreateTime
                     ].sortDesc
                   "
                   class="assembly__table-th"
-                  data-tour-id="AssemblyTable-HeadRow-calculatedCreateTime"
+                  data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"
                   :class="[
                     'assembly__table-calculatedCreateTime',
                     {
@@ -559,7 +562,8 @@
                       )
                     }
                   ]"
-                  :data-testid="`${'AssemblySclad'}-TableHead-Warehousereadydate`"
+                  :data-testid="`${'AssemblySclad'}-TableHead-calculateNeedsTime`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(
                       ProductionPlanSortField.calculatedCreateTime
@@ -623,6 +627,7 @@
                     }
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-startTimeDelay`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(ProductionPlanSortField.startTimeDelay)
                   "
@@ -656,6 +661,7 @@
                     }
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-productionDelay`"
+                  :disabled="state.loader"
                   @unmount-change="
                     handleChangeSortTh(ProductionPlanSortField.productionDelay)
                   "
@@ -770,7 +776,7 @@
               <YSearch
                 v-model="state.searchString"
                 class="large-table__search"
-                data-tour-id="Assembly-ScrollTable"
+                data-tour-id="Assembly-Search"
                 show-history
                 :data-testid="`${'AssemblySclad'}-TableHead-Search`"
                 :placeholder="$tt(`views.assembly.placeholder`)"
@@ -1049,12 +1055,11 @@
 
                   <!-- Просрочка начала работ,ч -->
                   <YTableTd
+                    v-number-colored.isPositive
                     class="center"
                     data-testid="OperationTable-tdStartTimeDelay"
                     :class="{
-                      'no-print': !state.checkColumns.has('startTimeDelay'),
-                      color_red: assemble.startTimeDelay < 0,
-                      color_green: assemble.startTimeDelay >= 0
+                      'no-print': !state.checkColumns.has('startTimeDelay')
                     }"
                   >
                     {{ getTimeHoursFromMinutes(assemble.startTimeDelay) }}
@@ -1063,11 +1068,10 @@
                   <!-- Просрочка изготовления, ч  -->
                   <YTableTd
                     id="th6"
+                    v-number-colored.isPositive
                     class="center"
                     :class="{
-                      'no-print': !state.checkColumns.has('productionDelay'),
-                      color_red: assemble.productionDelay < 0,
-                      color_green: assemble.productionDelay >= 0
+                      'no-print': !state.checkColumns.has('productionDelay')
                     }"
                     :data-testid="`${'AssemblySclad'}-TableBody-TdProductionDelay`"
                   >
@@ -2507,7 +2511,7 @@ td.assembly__td-type {
 }
 
 .assembly-table {
-  height: calc(100vh - 403px);
+  height: calc(100vh - 343px);
 }
 
 .assembly__circular-progress {

@@ -51,6 +51,7 @@
     <template #search>
       <YSearch
         class="metalloworking-table__search"
+        data-tour-id="MetalloworkingTable-Search"
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
@@ -238,6 +239,7 @@ import {
   h,
   onMounted,
   reactive,
+  withDirectives,
   type VNodeChild,
   watch
 } from 'vue';
@@ -253,6 +255,7 @@ import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import vNumberColored from '@/utils/directives/v-number-colored';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -390,6 +393,11 @@ const state = reactive<{
     },
     [ProductionPlanSortField.productionDelay]: {
       sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortField: ProductionPlanSortField.startTimeDelay,
       sortDesc: undefined,
       number: 0
     }
@@ -565,6 +573,7 @@ const renderMetalloworkingSortHeader = (
 
     {
       modelValue: state.sortThColumns[sortType].sortDesc,
+      disabled: props.isLoading || props.isPaginating,
       class: [
         'metalloworking-table__th',
         thClassByKey[data.key],
@@ -597,12 +606,16 @@ const stopClick = (event: MouseEvent, callback: () => void): void => {
 
 /**
  * Рендерит простую текстовую ячейку таблицы.
+ * @param className - CSS-классы ячейки.
+ * @param dataTestId - Идентификатор для тестов.
+ * @param value - Значение для отображения.
+ * @returns VNode ячейки таблицы.
  */
 const renderSimpleCell = (
   className: string | string[],
   dataTestId: string,
   value: string | number
-) =>
+): VNodeChild =>
   h(
     TableTd,
     {
@@ -613,6 +626,32 @@ const renderSimpleCell = (
       default: () => value
     }
   );
+
+/**
+ * Рендерит простую текстовую ячейку таблицы с директивой цветовой подсветки числа.
+ * @param className - CSS-классы ячейки.
+ * @param dataTestId - Идентификатор для тестов.
+ * @param value - Значение для отображения и проверки знака.
+ * @param isPositiveColored - Нужно ли подсвечивать неотрицательные значения зеленым.
+ * @returns VNode ячейки таблицы с директивой.
+ */
+const renderSimpleCellWithNumberDirective = (
+  className: string | string[],
+  dataTestId: string,
+  value: string | number,
+  isPositiveColored = false
+): VNodeChild =>
+  // Передаем в директиву отображаемое значение, чтобы цвет совпадал с текстом ячейки.
+  withDirectives(renderSimpleCell(className, dataTestId, value), [
+    [
+      vNumberColored,
+      value,
+      undefined,
+      {
+        isPositive: isPositiveColored
+      }
+    ]
+  ]);
 
 /**
  * Рендерит ячейку с изображением детали.
@@ -929,7 +968,7 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
           headerLabel: data =>
             renderMetalloworkingHeader(
               data,
-              'Заказано на производстве',
+              'Заказано на складе',
               `${props.dataTestid}-HeadRow-Ordered`,
               'MetalloworkingTable-HeadRow-Ordered',
               false
@@ -957,13 +996,11 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               ProductionPlanSortField.productionDelay
             ),
           render: (data: MetalloworkingTableRenderData) =>
-            renderSimpleCell(
-              [
-                'metalloworking-table__td  center',
-                data?.item?.productionDelay < 0 ? 'color_red' : 'color_green'
-              ],
+            renderSimpleCellWithNumberDirective(
+              'metalloworking-table__td  center',
               `${props.dataTestid}-Row${data.idx}-ProductionDelay`,
-              getTimeHoursFromMinutes(data.item.productionDelay)
+              getTimeHoursFromMinutes(data.item.productionDelay),
+              true
             )
         });
         break;

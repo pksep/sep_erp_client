@@ -645,7 +645,6 @@ const save = async (): Promise<void> => {
       })
     );
   }
-  state.loader = true;
   state.formData.append('attention', state.entity.attention);
 
   if (state.entity.workpieceCharacterization) {

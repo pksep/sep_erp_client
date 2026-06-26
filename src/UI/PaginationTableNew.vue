@@ -57,11 +57,25 @@
           @dblclick="dbHandle(mat?.id)"
         >
           <YTableTd
-            class="table-yui-kit__td"
+            class="table-yui-kit__td base-pagination-table__cell"
             :data-testid="`${props.dataTestid}-Tbody-Title`"
           >
-            {{ mat.name }}
-            <AlertTriangle v-if="mat?.attention" :text="mat?.description" />
+            <div class="base-pagination-table__name">
+              <span>{{ mat.name }}</span>
+              <AlertTriangle v-if="mat?.attention" :text="mat?.description" />
+            </div>
+            <div
+              v-if="getAliases(mat).length"
+              class="base-pagination-table__aliases"
+            >
+              <span
+                v-for="matchedAlias in getAliases(mat)"
+                :key="matchedAlias.id"
+                class="base-pagination-table__alias-badge"
+              >
+                {{ matchedAlias.alias }}
+              </span>
+            </div>
           </YTableTd>
         </YTableRow>
       </template>
@@ -78,6 +92,7 @@ import {
   useTemplateRef,
   ComputedRef
 } from 'vue';
+import { getAliases } from '@/utils/helpers/alias.utils';
 import { handleScroll } from '@/utils/pagination';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -316,5 +331,40 @@ defineExpose({
 
 .table-yui-kit__td {
   height: 40px;
+}
+.base-pagination-table__cell {
+  display: grid;
+  gap: 6px;
+}
+
+.base-pagination-table__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.base-pagination-table__aliases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.base-pagination-table__alias-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #f0e2ff;
+  color: #8b3dff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.base-pagination-table__alias-text {
+  color: #757d8a;
+  font-size: 14px;
 }
 </style>

@@ -251,7 +251,7 @@
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_plan-time-before"
                   :data-testid="`${dataTestid}-Operation-Table-Head-ThPlanTimeBefore`"
                 >
-                  Дата планируемой готовности на пред. операцию
+                  Расчётная дата изготовления на пред. операцию
                 </YTableTh>
 
                 <YTableTh
@@ -272,7 +272,7 @@
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_plan-time"
                   :data-testid="`${dataTestid}-Operation-Table-Head-ThPlanTime`"
                 >
-                  Дата планируемой готовности на операцию
+                  Расчётная дата изготовления на операцию
                 </YTableTh>
               </YHeadTableRow>
             </template>

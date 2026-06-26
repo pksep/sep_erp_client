@@ -1,7 +1,7 @@
 <template>
   <YModal
-    class="right-menu-modal modal-shipments"
-    width="1651px"
+    class="modal-shipments"
+    width="1735px"
     :open
     @close="handleCloseModal"
   >
@@ -603,14 +603,6 @@ watch(
 </script>
 
 <style scoped>
-.modal-shipments {
-  width: 1651px;
-}
-
-.modal-shipments :deep(.modal-yui-kit__modal-content) {
-  width: 1645px !important;
-}
-
 .modal-shipments-component {
   padding: 30px;
   min-height: 100vh;

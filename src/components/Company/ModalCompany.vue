@@ -264,8 +264,10 @@
           :data-testid="`${props.dataTestid}-CompanyOrders-Wrapper`"
         >
           <CompanyOrders
+            :key="`company-orders-${props.id || 0}-${state.ordersRefreshKey}`"
+            :company-id="props.id || null"
             :data-testid="`${props.dataTestid}-CompanyOrders`"
-            :deliveries="state.entity.deliveries || []"
+            :refresh-key="state.ordersRefreshKey"
             :type="state.entity.type"
             @unmount-select-delivery="unmountSelectDelivery"
           />
@@ -415,10 +417,11 @@ import RequisiteTable from '@/components/Contact/RequisiteTable.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import AttachContactComponent from '@/components/Contact/AttachContactComponent.vue';
 import SelectAttachment from '@/components/Company/SelectAttachment.vue';
+import type { IModelDeliveriesExtended } from '@/api/interface/delivery.interface';
 import {
   EnumCompanyType,
+  EnumStatusOrder,
   ModelDocuments,
-  ModelDeliveries,
   CreateCompanyDtoZodType,
   UpdateCompanyDtoZodType
 } from '@pksep/zod-shared';
@@ -447,11 +450,17 @@ const state = reactive({
   action: ActionsEnum.update,
   historyModal: false,
   historyActionName: computed(() => []),
-  selectedDelivery: null as ModelDeliveries | null
+  ordersRefreshKey: 0,
+  selectedDelivery: null as IModelDeliveriesExtended | null
 });
 
 const isDisabledArchiveDelivery = computed<boolean>(
-  () => !state.selectedDelivery?.id || Boolean(state.selectedDelivery?.ban)
+  () =>
+    !state.selectedDelivery?.id ||
+    Boolean(state.selectedDelivery?.ban) ||
+    ![EnumStatusOrder.overdue, EnumStatusOrder.ordered].includes(
+      state.selectedDelivery?.status_computed || null
+    )
 );
 
 watch(
@@ -468,11 +477,11 @@ watch(
         'materials',
         'equipments',
         'inventary',
-        'contacts',
-        'deliveries'
+        'contacts'
       ]);
 
       state.entity = JSON.parse(JSON.stringify(state.company));
+      state.ordersRefreshKey += 1;
       state.selectedDelivery = null;
     } else {
       state.action = ActionsEnum.create;
@@ -596,7 +605,9 @@ const saveCompany = async (): Promise<void> => {
  * Обрабатывает выбор поставки в таблице компании.
  * @param delivery
  */
-const unmountSelectDelivery = (delivery: ModelDeliveries | null): void => {
+const unmountSelectDelivery = (
+  delivery: IModelDeliveriesExtended | null
+): void => {
   // Сохраняем выбранную поставку для управления кнопкой Архив.
   state.selectedDelivery = delivery;
 };
@@ -606,7 +617,7 @@ const unmountSelectDelivery = (delivery: ModelDeliveries | null): void => {
  */
 const banDelivery = async (): Promise<void> => {
   // Если поставка не выбрана, просто закрываем confirm.
-  if (!state.selectedDelivery?.id || !state.entity?.deliveries) {
+  if (!state.selectedDelivery?.id) {
     state.deliveryBanDialogOpen = false;
     return;
   }
@@ -622,12 +633,11 @@ const banDelivery = async (): Promise<void> => {
 
     // Обновляем архивированную поставку в текущем списке,
     // чтобы строка осталась в таблице с новым статусом.
-    state.entity.deliveries = state.entity.deliveries.map(delivery =>
-      delivery.id === deliveryId ? { ...delivery, ...result } : delivery
-    );
-    state.selectedDelivery =
-      state.entity.deliveries.find(delivery => delivery.id === deliveryId) ||
-      null;
+    state.selectedDelivery = {
+      ...state.selectedDelivery,
+      ...result
+    };
+    state.ordersRefreshKey += 1;
 
     showMessage('Успешно', 'Поставка успешно отправлена в архив', 's');
   } catch {

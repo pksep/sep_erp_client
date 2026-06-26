@@ -42,7 +42,7 @@
         style="width: 80px"
       />
 
-      <!-- Заказано на производстве  -->
+      <!-- Заказано на складе  -->
       <col style="width: 80px" />
 
       <!-- Запланировано по ПЗ -->
@@ -179,10 +179,10 @@
         >
           <YTooltip
             class="common-table__tooltip"
-            hint="Заказано на производстве"
+            hint="Заказано на складе"
             position="top-center"
           >
-            Заказано на производстве
+            Заказано на складе
           </YTooltip>
         </YTableTh>
 
@@ -535,12 +535,17 @@
               </YTableTd>
 
               <!-- Дефицит-->
-              <YTableTd class="center" data-testid="CommonTable-Row-Deficit">
+              <YTableTd
+                v-number-colored
+                class="center"
+                data-testid="CommonTable-Row-Deficit"
+              >
                 {{ item.entity?.deficit }}
               </YTableTd>
 
               <!-- Дефицит по заказам склада-->
               <YTableTd
+                v-number-colored
                 class="center"
                 data-testid="CommonTable-Row-DeficitBySO"
               >
@@ -550,11 +555,9 @@
               <!-- Дефицит по ПЗ-->
               <YTableTd
                 v-if="typeWorking === StockOrderType.metall"
+                v-number-colored
                 class="center"
                 data-testid="CommonTable-Row-Deficit"
-                :class="{
-                  'common-table__td_deficit': item.productionTaskDeficit < 0
-                }"
               >
                 {{ item.productionTaskDeficit || 0 }}
               </YTableTd>
@@ -562,12 +565,9 @@
               <!-- Общий дефицит по ПЗ-->
               <YTableTd
                 v-if="typeWorking === StockOrderType.metall"
+                v-number-colored
                 class="center"
                 data-testid="CommonTable-Row-Deficit"
-                :class="{
-                  'common-table__td_deficit':
-                    item.globalProductionTaskDeficit < 0
-                }"
               >
                 {{ item.globalProductionTaskDeficit || 0 }}
               </YTableTd>
