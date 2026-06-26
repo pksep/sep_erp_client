@@ -3,8 +3,8 @@
     <table class="table-yui-kit">
       <tbody>
         <tr v-if="props.characteristics?.length" class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored left" width="30%">Д</th>
-          <td class="table-yui-kit__td" width="60%">
+          <th class="table-yui-kit__th colored left" width="20%">Д</th>
+          <td class="table-yui-kit__td" width="70%">
             {{ props.characteristics.length }} мм
           </td>
         </tr>
@@ -103,7 +103,6 @@ table.table-yui-kit {
   border: initial;
   margin: 0;
   table-layout: fixed;
-  font-size: 14px;
   width: 100%;
 }
 
@@ -111,10 +110,14 @@ div.table-yui-kit__border {
   width: 100%;
 }
 
+table.table-yui-kit th.table-yui-kit__th {
+  width: 40px;
+}
+
 table.table-yui-kit th.table-yui-kit__th,
 table.table-yui-kit td.table-yui-kit__td {
   font-size: 14px;
-  padding: 6.5px 8px;
+  padding: 6.5px 5px;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {

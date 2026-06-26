@@ -360,7 +360,7 @@ export default {
     designation: 'Обозначение',
     name: 'Наименование',
     orderedByPz: 'Заказано по ПЗ',
-    ordered: 'Заказано на производстве',
+    ordered: 'Заказано на складе',
     startTime: 'Начало работ',
     calculateNeedsTime: 'Требуемое время готовности',
     calculatedCreateTime: 'Расчётная дата изготовления',
