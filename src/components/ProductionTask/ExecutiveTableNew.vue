@@ -1218,7 +1218,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           key: item,
           headerLabel: data =>
             renderExecutiveHeader(data, '№', 'ExecutiveTable-Th-Number', false),
-          width: 68,
+          width: 40,
           dataTestId: 'ExecutiveTable-Th-Number',
           render: (data: { pIdx: number }) =>
             h(
@@ -1239,7 +1239,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-NumberPT',
               false
             ),
-          width: 90,
+          width: 50,
           dataTestId: 'ExecutiveTable-Th-NumberPT',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
@@ -1262,7 +1262,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-Equipment',
               false
             ),
-          width: 100,
+          width: 140,
           dataTestId: 'ExecutiveTable-Th-Equipment',
           render: renderExecuterCell
         });
@@ -1278,7 +1278,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-DateExecute',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-DateExecute',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
@@ -1299,7 +1299,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-Description',
               false
             ),
-          width: 100,
+          width: 120,
           dataTestId: 'ExecutiveTable-Th-Description',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
@@ -1320,7 +1320,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-Mark',
               false
             ),
-          width: 80,
+          width: 70,
           dataTestId: 'ExecutiveTable-Th-Mark',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td no-print' }, () =>
@@ -1350,7 +1350,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           key: item,
           headerLabel: data =>
             renderExecutiveHeader(data, 'Тип', 'ExecutiveTable-Th-Type', false),
-          width: 60,
+          width: 50,
           dataTestId: 'ExecutiveTable-Th-Type',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td' }, () =>
@@ -1376,7 +1376,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-Image',
               false
             ),
-          width: 140,
+          width: 95,
           dataTestId: 'ExecutiveTable-Th-Image',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td' }, () =>
@@ -1421,7 +1421,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-Name',
               false
             ),
-          width: 200,
+          width: 180,
           dataTestId: 'ExecutiveTable-Th-Name',
           render: renderNameCell
         });
@@ -1437,7 +1437,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-Material',
               false
             ),
-          width: 100,
+          width: 120,
           dataTestId: 'ExecutiveTable-Th-Material',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
@@ -1464,7 +1464,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-WorkpieceParameters',
               false
             ),
-          width: 270,
+          width: 130,
           dataTestId: 'ExecutiveTable-Th-WorkpieceParameters',
           render: (data: { position: IExecutiveTableItemNew }) =>
             renderWorkpieceParametersCell(data.position)
@@ -1481,7 +1481,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-StartTime',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-StartTime',
           render: renderStartTimeCell
         });
@@ -1496,7 +1496,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'Дата требуемой готовности на операцию',
               'ExecutiveTable-Th-RequiredTime'
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-RequiredTime',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td center' }, () =>
@@ -1516,7 +1516,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'Дата планируемой готовности на операцию',
               'ExecutiveTable-Th-CalculatedDate'
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-CalculatedDate',
           render: renderCalculatedNeedsTimeCell
         });
@@ -1552,7 +1552,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-DeltaTime',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-DeltaTime',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
@@ -1578,7 +1578,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-CountByProductionTask',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-CountByProductionTask',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
@@ -1599,7 +1599,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-Remaining',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-Remaining',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
@@ -1620,7 +1620,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-TimeToPrepare',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-TimeToPrepare',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td center' }, () =>
@@ -1639,7 +1639,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-Operation',
               false
             ),
-          width: 100,
+          width: 65,
           dataTestId: 'ExecutiveTable-Th-Operation',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
@@ -1673,7 +1673,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
                   : 'ExecutiveTable-Th-NextOperation',
               false
             ),
-          width: 180,
+          width: 134,
           dataTestId:
             item === tablesEnumConfig.prevOperation
               ? 'ExecutiveTable-Th-PrevOperation'
@@ -1695,7 +1695,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-DateExecuteMark',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-DateExecuteMark',
           render: renderMarksCell
         });
@@ -1711,7 +1711,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-TimeExecuteMark',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-TimeExecuteMark',
           render: renderMarksCell
         });
@@ -1727,7 +1727,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               'ExecutiveTable-Th-CountComplitedMark',
               false
             ),
-          width: 100,
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-CountComplitedMark',
           render: renderMarksCell
         });
@@ -2450,8 +2450,8 @@ th.executive-table__th {
 }
 
 .executive-table__skeleton_image {
-  width: 100px;
-  height: 100px;
+  width: 85px;
+  height: 75px;
   margin: 0 auto;
 }
 
