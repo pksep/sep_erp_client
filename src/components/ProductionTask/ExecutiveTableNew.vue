@@ -1317,8 +1317,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
             renderExecutiveHeader(
               data,
               'Создать отметку',
-              'ExecutiveTable-Th-Mark',
-              false
+              'ExecutiveTable-Th-Mark'
             ),
           width: 70,
           dataTestId: 'ExecutiveTable-Th-Mark',
@@ -1478,8 +1477,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
             renderExecutiveHeader(
               data,
               'Начало работ по операции',
-              'ExecutiveTable-Th-StartTime',
-              false
+              'ExecutiveTable-Th-StartTime'
             ),
           width: 80,
           dataTestId: 'ExecutiveTable-Th-StartTime',
@@ -1617,8 +1615,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
             renderExecutiveHeader(
               data,
               'Время на изготовление ч/мин',
-              'ExecutiveTable-Th-TimeToPrepare',
-              false
+              'ExecutiveTable-Th-TimeToPrepare'
             ),
           width: 80,
           dataTestId: 'ExecutiveTable-Th-TimeToPrepare',
@@ -2215,10 +2212,15 @@ defineExpose({ refreshPositions });
 }
 
 .executive-table__col_execute-date,
-.executive-table__col_date-finished,
-.executive-table__cell:first-child,
 .executive-table__col_required-time {
   width: 100px;
+}
+.executive-table__col_count-finished,
+.executive-table__col_time,
+.executive-table__col_date-finished,
+.executive-table__cell:first-child,
+.executive-table__cell:nth-child(2) {
+  width: 80px;
 }
 
 .executive-table__col_description {
@@ -2255,7 +2257,6 @@ defineExpose({ refreshPositions });
 .executive-table__col_start-time,
 .executive-table__col_remaining,
 .executive-table__col_operation,
-.executive-table__col_count-finished,
 .executive-table__col_delta-time,
 .executive-table__cell:last-child {
   width: 100px;
@@ -2272,13 +2273,8 @@ defineExpose({ refreshPositions });
   width: 180px;
 }
 
-.executive-table__col_time,
-.executive-table__cell:nth-child(2) {
-  width: 100px;
-}
-
 .executive-table__cell_count-finished:last-child {
-  width: 99px;
+  width: 79px;
 }
 
 th.executive-table__th {
