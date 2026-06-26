@@ -16,13 +16,13 @@
       <col class="result-work__table-tr2__col-type" />
       <col class="result-work__table-tr2__col-designation" />
       <col class="result-work__table-tr2__col-name" />
-      <col class="result-work__table-tr2__col-count" />
-      <col class="result-work__table-tr2__col-categories" />
-      <col class="result-work__table-tr2__col-time" />
-      <col class="result-work__table-tr2__col-other" />
-      <col />
-      <col />
-      <col />
+      <col class="result-work__table-tr2__col-pre-time" />
+      <col class="result-work__table-tr2__col-help-time" />
+      <col class="result-work__table-tr2__col-main-time" />
+      <col class="result-work__table-tr2__col-pre-time" />
+      <col class="result-work__table-tr2__col-help-time" />
+      <col class="result-work__table-tr2__col-main-time" />
+      <col class="result-work__table-tr2__col-fact-time" />
     </template>
 
     <template #head>
@@ -512,50 +512,56 @@ td div.result-work-table__image-div {
 }
 
 col.result-work__table-tr2__col-image {
-  width: 117px;
+  width: 95px;
 }
 
 col.result-work__table-tr2__col-type {
-  width: 90px;
+  width: 50px;
 }
 
 col.result-work__table-tr2__col-designation {
-  width: 120px;
+  width: 140px;
 }
 
 col.result-work__table-tr2__col-name {
-  width: 150px;
+  width: 180px;
 }
 
-col.result-work__table-tr2__col-count {
+col.result-work__table-tr2__col-help-time,
+col.result-work__table-tr2__col-main-time,
+col.result-work__table-tr2__col-pre-time {
   width: 70px;
+}
+
+col.result-work__table-tr2__col-fact-time {
+  width: 80px;
 }
 
 .result-work__col_time-mark {
   width: 140px;
 }
 .result-work__col_popover {
-  width: 28px;
+  width: 26px;
 }
 
 .result-work__col_number {
-  width: 68px;
+  width: 40px;
 }
 
 .result-work__col_tabel {
-  width: 110px;
-}
-
-.result-work__col_employes {
-  width: 170px;
-}
-
-.result-work__col_date {
   width: 100px;
 }
 
+.result-work__col_employes {
+  width: 140px;
+}
+
+.result-work__col_date {
+  width: 80px;
+}
+
 .result-work__col_operation {
-  width: 190px;
+  width: 100px;
 }
 
 .result-work-table {

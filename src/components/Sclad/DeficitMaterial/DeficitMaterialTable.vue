@@ -754,33 +754,41 @@ onMounted(() => {
 }
 
 th.deficit-material-table__th {
-  --th-horizontal-padding: 4px;
   line-height: 100%;
   height: 66px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
 .deficit-material-table__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .deficit-material-table__th_popover {
-  width: 28px;
+  width: 26px;
 }
 
 .deficit-material-table__th_number {
-  width: 68px;
+  width: 40px;
 }
 
 .deficit-material-table__th_name {
-  width: 260px;
+  width: 180px;
 }
 
-.deficit-material-table__th_date-urgency,
-.deficit-material-table__th_date-shipment,
-.deficit-material-table__th_in-kit,
-.deficit-material-table__th_ordered {
+.deficit-material-table__th_date-shipment {
+  width: 80px;
+}
+
+.deficit-material-table__th_in-kit {
+  width: 70px;
+}
+
+.deficit-material-table__th_date-urgency {
   width: 100px;
+}
+
+.deficit-material-table__th_ordered {
+  width: 80px;
 }
 
 .deficit-material-table__th_date-warehouse {
@@ -793,15 +801,15 @@ th.deficit-material-table__th {
 }
 
 .deficit-material-table__th_quantity {
-  width: 100px;
+  width: 80px;
 }
 
 .deficit-material-table__th_deficit {
-  width: 90px;
+  width: 80px;
 }
 
 .deficit-material-table__th_demand {
-  width: 88px;
+  width: 80px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -809,7 +817,7 @@ th.deficit-material-table__th {
 .deficit-material-table__th_remaining,
 .deficit-material-table__th_min-remaining,
 .deficit-material-table__th_recommended-remaining {
-  width: 85px;
+  width: 70px;
 }
 
 .deficit-material-table__th_status {
@@ -818,7 +826,7 @@ th.deficit-material-table__th {
 
 .deficit-material-table__th_deficit-with-production,
 .deficit-material-table__th_real-remaining {
-  width: 100px;
+  width: 80px;
 }
 
 .deficit-material-table__checkbox {
