@@ -1311,7 +1311,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           headerLabel: data =>
             renderProductionMoHeader(
               data,
-              'Все',
+              'Все по ПЗ',
               'OperationTable-thAllTime',
               'OperationTableProductionMO-thAllTime'
             ),
@@ -1336,7 +1336,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           headerLabel: data =>
             renderProductionMoHeader(
               data,
-              'Оставшиеся',
+              'Осталось на ПЗ',
               'OperationTable-thLeftTime',
               'OperationTableProductionMO-thLeftTime'
             ),

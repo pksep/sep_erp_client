@@ -160,6 +160,7 @@
                 :min="0"
                 :model-value="item.modalQuantity"
                 @click.stop="clickInput(item)"
+                @dblclick.stop
                 @focused.stop="clickItem(item)"
                 @keyup.enter.stop.prevent="
                   updateQuantity(item, item.modalQuantity)

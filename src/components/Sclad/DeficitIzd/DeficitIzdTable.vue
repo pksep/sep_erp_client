@@ -506,7 +506,7 @@ const state = reactive<{
     >
   >;
 }>({
-  seartchString: '',
+  seartchString: props.searchValue || '',
   products: [],
   selectedItems: [],
   isAllSelected: false,

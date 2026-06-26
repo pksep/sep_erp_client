@@ -47,6 +47,7 @@
         :default-companies="state.entity.companies"
         :open="state.showDialog"
         @change="setCompany"
+        @unmount="state.showDialog = false"
       />
     </template>
 

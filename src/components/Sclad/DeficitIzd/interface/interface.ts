@@ -1,4 +1,4 @@
-import { ITableLoadProps, ITableSortEmit } from '@/UI/interfaces/interfaces';
+import { ITableLoadProps, ITableProps, ITableSortEmit } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   ModelProductDeficit,
@@ -8,7 +8,7 @@ import {
 
 export interface IDeficitIzdTableProps
   extends IDataTestidProp,
-    ITableLoadProps {
+    ITableLoadProps, ITableProps {
   products: (ModelProductDeficit & {
     warehouseReadinessDate?: string | null;
   })[];
