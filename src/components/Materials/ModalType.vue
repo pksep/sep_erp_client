@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <ModalRight
     class="modal-type"
     data-testid="ModalType"
@@ -23,6 +23,23 @@
             class="minor"
             placeholder="Введите наименование"
             @change="checkNameExistingHandle"
+          />
+        </div>
+
+        <div
+          v-if="state.workpieceMassFormulaOptions.length"
+          class="modal-type__formula"
+          data-testid="ModalType-Content-Formula"
+        >
+          <YBaseFilter
+            v-model="state.selectedWorkpieceMassFormulaKey"
+            class="modal-type__formula-filter"
+            data-testid="ModalType-Content-Formula-Filter"
+            default-option="Не выбрана"
+            title="Формула расчета массы заготовки:"
+            is-posible-to-clear
+            is-search
+            :options="state.workpieceMassFormulaOptions"
           />
         </div>
 
@@ -213,12 +230,14 @@
  * Кликнул на "Создать тип" или "Редактировать"
  */
 
-import { computed, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 
 import ModalRight from '@/UI/ModalRight.vue';
+
+import type { IOption } from '@/components/interface';
 
 import { MaterialCharacterTypeEnum } from '@/components/Materials/enums/enums';
 import type {
@@ -229,12 +248,18 @@ import type {
   TItemCharacteristics
 } from '@/components/Materials/interfaces/interfaces';
 import { TypeSubTypeEntities } from '@pksep/zod-shared';
+import useMaterials, {
+  type IDefaultWorkpieceMassFormulas,
+  type IWorkpieceMassFormula,
+  type IWorkpieceMassFormulaVariable,
+  type IWorkpieceMassFormulasResponse
+} from '@/api/materials';
 import { useMaterialStore } from '@/stores/material';
-import { onUnmounted } from 'vue';
-import { defaultCharacteristic } from './default-values/default-values';
 
 const authStore = useAuthStore();
 const materialStore = useMaterialStore();
+const { fetchWorkpieceMassSettings } = useMaterials();
+let shouldSkipFormulaSync = false;
 
 const props = defineProps<IModalTypeProps>();
 const emit = defineEmits<IModalTypeEmit>();
@@ -243,25 +268,101 @@ const hasAcess = computed(() =>
   authStore.hasRoleAccess('baseMaterial', 'changeEverything')
 );
 
+const getEmptyCharacters = (): Record<TCharacter, IMaterialCharacter> =>
+  ({}) as Record<TCharacter, IMaterialCharacter>;
+
+const copyCharacters = (
+  characters: Record<TCharacter, IMaterialCharacter>
+): Record<TCharacter, IMaterialCharacter> =>
+  JSON.parse(JSON.stringify(characters));
+
 const state = reactive<{
   nameType: string;
   density: any;
   hashObjet: any;
-  characters: Record<TCharacter, IMaterialCharacter> | null;
+  characters: Record<TCharacter, IMaterialCharacter>;
+  defaultCharacteristics: Record<TCharacter, IMaterialCharacter>;
+  defaultFormulas: IDefaultWorkpieceMassFormulas;
+  workpieceMassFormulas: IWorkpieceMassFormula[];
+  workpieceMassFormulaOptions: IOption<string>[];
+  selectedWorkpieceMassFormulaKey: string | null;
 }>({
   hashObjet: {},
   nameType: '',
   density: null,
-  characters: JSON.parse(JSON.stringify(defaultCharacteristic))
+  characters: getEmptyCharacters(),
+  defaultCharacteristics: getEmptyCharacters(),
+  defaultFormulas: {
+    workpieceMassFormulaKey: null,
+    workpieceMassFormulaParams: {}
+  },
+  workpieceMassFormulas: [],
+  workpieceMassFormulaOptions: [],
+  selectedWorkpieceMassFormulaKey: null
+});
+
+const resetToDefaults = (): void => {
+  state.nameType = '';
+  state.characters = copyCharacters(state.defaultCharacteristics);
+  state.selectedWorkpieceMassFormulaKey =
+    state.defaultFormulas.workpieceMassFormulaKey;
+};
+
+const getCharacterTypeByFormulaSource = (
+  source: IWorkpieceMassFormulaVariable['source']
+): MaterialCharacterTypeEnum =>
+  source === 'material'
+    ? MaterialCharacterTypeEnum.permanent
+    : MaterialCharacterTypeEnum.variable;
+
+const syncCharactersByFormula = (formulaKey: string | null): void => {
+  state.characters = copyCharacters(state.defaultCharacteristics);
+
+  if (!formulaKey) return;
+
+  const formula = state.defaultFormulas.find(item => item.key === formulaKey);
+  if (!formula) return;
+
+  for (const variable of formula.variables) {
+    if (!(variable.key in state.characters)) continue;
+
+    const characterKey = variable.key as TCharacter;
+    state.characters[characterKey].isActive = true;
+    state.characters[characterKey].type = getCharacterTypeByFormulaSource(
+      variable.source
+    );
+  }
+};
+
+onMounted(async () => {
+  await fetchWorkpieceMassFormulaSettings();
+  resetToDefaults();
+
+  if (props.open) setCharacters();
 });
 
 watch(
   () => props.open,
   () => {
-    setCharacters();
+    if (props.open) {
+      setCharacters();
+      return;
+    }
 
-    if (!props.open)
-      state.characters = JSON.parse(JSON.stringify(defaultCharacteristic));
+    shouldSkipFormulaSync = false;
+    resetToDefaults();
+  }
+);
+
+watch(
+  () => state.selectedWorkpieceMassFormulaKey,
+  formulaKey => {
+    if (shouldSkipFormulaSync) {
+      shouldSkipFormulaSync = false;
+      return;
+    }
+
+    syncCharactersByFormula(formulaKey);
   }
 );
 
@@ -271,10 +372,16 @@ const handleCancel = () => {
 
 const setCharacters = () => {
   state.hashObjet = {};
+
   if (props.typeMaterial) {
     state.nameType = props.typeMaterial.name;
+    state.characters = copyCharacters(state.defaultCharacteristics);
 
-    if (props.instance === 1) {
+    shouldSkipFormulaSync = true;
+    state.selectedWorkpieceMassFormulaKey =
+      props.typeMaterial.workpieceMassFormulaKey || null;
+
+    if (props.instance === 1 && props.typeMaterial.characteristics) {
       for (const [key, value] of Object.entries(
         props.typeMaterial.characteristics
       )) {
@@ -287,9 +394,27 @@ const setCharacters = () => {
         };
       }
     }
-  } else {
-    state.nameType = '';
+
+    return;
   }
+
+  shouldSkipFormulaSync = false;
+  resetToDefaults();
+};
+
+const fetchWorkpieceMassFormulaSettings = async (): Promise<void> => {
+  const result: IWorkpieceMassFormulasResponse =
+    await fetchWorkpieceMassSettings();
+
+  state.defaultCharacteristics = result.defaultCharacteristics as Record<
+    TCharacter,
+    IMaterialCharacter
+  >;
+  state.defaultFormulas = result.defaultFormulas;
+  state.workpieceMassFormulaOptions = state.defaultFormulas.map(formula => ({
+    key: formula.key,
+    value: `${formula.name}: ${formula.description}`
+  }));
 };
 
 const checkNameExistingHandle = async (): Promise<boolean> => {
@@ -333,22 +458,20 @@ const create = async (): Promise<void> => {
       name: state.nameType,
       density: state.density,
       characteristics: getCharacteries(),
+      workpieceMassFormulaKey: state.selectedWorkpieceMassFormulaKey || null,
       typeMaterial: props.typeMaterial
     });
 
     emit('unmount-close');
   }
 };
-
-onUnmounted(() => {
-  state.characters = null;
-});
 </script>
 
 <style scoped>
 .modal-type__content,
 .modal-type__label,
-.modal-type__radios {
+.modal-type__radios,
+.modal-type__formula {
   display: flex;
   flex-direction: column;
 }
@@ -359,6 +482,14 @@ onUnmounted(() => {
 
 .modal-type__label {
   gap: 10px;
+}
+
+.modal-type__formula {
+  gap: 10px;
+}
+
+.modal-type__formula-filter:deep(.filter__header) {
+  max-width: fit-content;
 }
 
 .modal-type__row {

@@ -38,6 +38,7 @@ export interface ITypeMaterial {
   id: number;
   ban: boolean;
   characteristics: TItemCharacteristics | null;
+  workpieceMassFormulaKey?: string | null;
 }
 
 export interface ISubtypeMaterial {
@@ -62,6 +63,7 @@ export interface IModalTypeEmit {
       name: string;
       density: number;
       characteristics: Partial<TItemCharacteristics>;
+      workpieceMassFormulaKey: string | null;
       typeMaterial: ITypeMaterial;
     }
   );

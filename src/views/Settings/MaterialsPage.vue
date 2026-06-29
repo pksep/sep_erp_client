@@ -316,6 +316,8 @@ const unmount = async (res): Promise<void> => {
   // Сохраняем/Обновляем ТИП
   if (state.typeEntity === MaterialTypeEnity.TYPE) {
     state.dataToUpdate.characteristics = res?.characteristics;
+    state.dataToUpdate.workpieceMassFormulaKey =
+      res?.workpieceMassFormulaKey || null;
 
     state.dataToUpdate.instance_type = state.instance;
     if (res?.typeMaterial) {

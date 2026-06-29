@@ -1,4 +1,4 @@
-import serverApi from '@/utils/api/server-api';
+﻿import serverApi from '@/utils/api/server-api';
 import type {
   IMaterialAlias,
   IMaterialMeasurementCoefficientRestrictionsInfo
@@ -14,6 +14,38 @@ import {
   GetMaterialsPaginateDtoZodType,
   CreateSubtypeMaterialDtoZodType
 } from '@pksep/zod-shared';
+
+export interface IWorkpieceMassFormulaVariable {
+  key: string;
+  name: string;
+  source: 'material' | 'workpiece';
+  required: boolean;
+}
+
+export interface IWorkpieceMassFormula {
+  key: string;
+  name: string;
+  description: string;
+  variables: IWorkpieceMassFormulaVariable[];
+}
+
+export interface IDefaultTypeMaterialCharacteristic {
+  id: number;
+  isActive: boolean;
+  name: string;
+  measure: string;
+  type: string;
+}
+
+export interface IDefaultWorkpieceMassFormulas {
+  workpieceMassFormulaKey: string | null;
+  workpieceMassFormulaParams: Record<string, number>;
+}
+
+export interface IWorkpieceMassFormulasResponse {
+  defaultFormulas: IWorkpieceMassFormula[];
+  defaultCharacteristics: Record<string, IDefaultTypeMaterialCharacteristic>;
+}
 
 const useMaterials = () => {
   /**
@@ -213,6 +245,15 @@ const useMaterials = () => {
     return result;
   };
 
+  const fetchWorkpieceMassSettings =
+    async (): Promise<IWorkpieceMassFormulasResponse> => {
+      const result = await serverApi.get('/material/type-material/formulas', {
+        parsed: true
+      });
+
+      return result;
+    };
+
   return {
     fetchDeficitMaterial,
     fetchShipmentAndOrders,
@@ -224,7 +265,8 @@ const useMaterials = () => {
     fetchUpdatedSubtypeMaterial,
     fetchCreateOrUpdateMaterial,
     fetchActiveDeliveriesInfo,
-    fetchMeasurementCoefficientRestrictionsInfo
+    fetchMeasurementCoefficientRestrictionsInfo,
+    fetchWorkpieceMassSettings
   };
 };
 
