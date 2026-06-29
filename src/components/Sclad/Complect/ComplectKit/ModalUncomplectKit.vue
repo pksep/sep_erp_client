@@ -1,18 +1,18 @@
 <template>
   <ModalRight
     v-bind="filteredProps"
-    width="758px"
+    width="590px"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
   >
     <template #title>Раскомплектовка</template>
     <template #default>
       <div data-testid="ModalUncomplectKit-RightContent">
-        <div data-testid="ModalUncomplectKit-Hiddens">
-          <h3
-            style="margin: 0 0 15px 0"
-            :data-testid="`ModalUncomplectKit-AssemblyInfo`"
-          >
+        <div
+          class="modal-uncomplect-kit__content"
+          data-testid="ModalUncomplectKit-Hiddens"
+        >
+          <h3 :data-testid="`ModalUncomplectKit-AssemblyInfo`">
             Информация о сущности
           </h3>
           <div
@@ -56,10 +56,10 @@
           <div :data-testid="`ModalUncomplectKit-AssemblyBlock`">
             <YTable :data-testid="`${props.dataTestid}-AssemblyTable`">
               <template #colspan>
-                <col />
-                <col style="width: 150px" />
-                <col style="width: 135px" />
-                <col style="width: 183px" />
+                <col style="width: clamp(150px, 290px, 100%)" />
+                <col style="width: 80px" />
+                <col style="width: 80px" />
+                <col style="width: 80px" />
               </template>
               <template #head>
                 <YTableRow
@@ -123,7 +123,7 @@
                       v-model="item.uncomplectQuntity"
                       class="minor"
                       size="small"
-                      style="width: 140px"
+                      style="width: 100%"
                       is-integer
                       :disabled="item.kolvo_collected < 1"
                       :max="item.kolvo_collected"
@@ -290,6 +290,15 @@ h3 {
       padding-top: 4px;
     }
   }
+}
+h3 {
+  margin: 0;
+}
+
+.modal-uncomplect-kit__content {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .template-item-modal__bottom .center_block {
