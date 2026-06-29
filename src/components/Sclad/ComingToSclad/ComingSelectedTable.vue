@@ -246,9 +246,11 @@ th.coming-selected-table__th {
   width: 85px;
 }
 
-.coming-selected-table__th_max,
-.coming-selected-table__th_plane {
+.coming-selected-table__th_max {
   width: 80px;
+}
+.coming-selected-table__th_plane {
+  width: 90px;
 }
 
 .coming-selected-table__th_delete {

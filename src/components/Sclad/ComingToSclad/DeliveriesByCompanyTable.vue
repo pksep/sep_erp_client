@@ -206,7 +206,7 @@ th.deliveries-by-company-table__th {
 }
 
 .deliveries-by-company-table__th_date-create {
-  width: 80px;
+  width: 90px;
 }
 
 .deliveries-by-company-table__th_number-check {

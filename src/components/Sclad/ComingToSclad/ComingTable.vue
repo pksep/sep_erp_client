@@ -608,7 +608,7 @@ th.coming-table__th {
   width: 80px;
 }
 .coming-table__th_plane {
-  width: 80px;
+  width: 90px;
 }
 
 .coming-table__th_image {
