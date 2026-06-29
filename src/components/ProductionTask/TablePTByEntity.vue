@@ -312,33 +312,41 @@ const handleClickOnStartTime = (item: ITablePTByEntityTask): void => {
 }
 
 th.table-pt-by-entity__th {
-  --th-horizontal-padding: 5px;
   line-height: 100%;
   hyphens: auto;
   height: 66px;
 }
-.table-pt-by-entity__th_number,
-.table-pt-by-entity__th_type {
-  width: 60px;
+.table-pt-by-entity__th_number {
+  width: 40px;
 }
 
-.table-pt-by-entity__th_pt-number,
+.table-pt-by-entity__th_type {
+  width: 50px;
+}
+
+.table-pt-by-entity__th_pt-number {
+  width: 65px;
+}
+
+.table-pt-by-entity__th_calculated-start-time {
+  width: 80px;
+}
+
 .table-pt-by-entity__th_start-time,
-.table-pt-by-entity__th_calculated-start-time,
 .table-pt-by-entity__th_demand {
-  width: 100px;
+  width: 80px;
 }
 
 .table-pt-by-entity__th_execution-date {
-  width: 110px;
+  width: 80px;
 }
 
 .table-pt-by-entity__th_name {
-  width: 160px;
+  width: 180px;
 }
 
 .table-pt-by-entity__th_designation {
-  width: 120px;
+  width: 140px;
 }
 
 .table-pt-by-entity__th_deficit {

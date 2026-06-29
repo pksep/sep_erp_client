@@ -150,6 +150,12 @@
         </div>
       </div>
     </template>
+
+    <template #bottom>
+      <div class="modal-production-task-by-parents__buttons">
+        <YButton type="outline" @click="unmountClose">Закрыть</YButton>
+      </div>
+    </template>
   </ModalRight>
 </template>
 
@@ -316,7 +322,7 @@ watch(
 
 <style scoped>
 .modal-production-task-by-parents {
-  max-width: 1053px;
+  max-width: 940px;
   color: var(--text-color);
 }
 .modal-production-task-by-parents__content,
@@ -358,6 +364,8 @@ watch(
   color: var(--text-color);
 }
 
-.modal-production-task-by-parents__table {
+.modal-production-task-by-parents__buttons {
+  display: flex;
+  justify-content: center;
 }
 </style>

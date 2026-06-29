@@ -206,10 +206,7 @@
 
         <!-- Процент выполнения -->
         <YTableTd class="complectation-table__td">
-          <div class="complectation-table__wrapper">
-            <YCircularProgress :percent="item.percent" />
-            {{ item.percent + '%' }}
-          </div>
+          <TableProgressCell :percent="item.percent" />
         </YTableTd>
 
         <!-- ЕИ -->
@@ -357,6 +354,7 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { isClientError } from '@pksep/reqi';
 import { IzdType } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
+import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 
 defineOptions({
   name: 'ComplectationTableNew'
