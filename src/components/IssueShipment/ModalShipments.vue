@@ -636,6 +636,7 @@ watch(
 
         & .complectaion_block {
           width: 510px;
+          align-self: flex-start;
           box-sizing: border-box;
           padding: 15px;
           background-color: var(--background-light-color);
@@ -659,6 +660,7 @@ watch(
 
         & .file_content {
           width: Max(400px, 100%);
+          align-self: flex-start;
           box-sizing: border-box;
           padding: 15px;
           background-color: var(--background-light-color);
