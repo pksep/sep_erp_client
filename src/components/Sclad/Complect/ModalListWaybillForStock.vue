@@ -1,7 +1,7 @@
 <template>
   <ModalRight
     v-bind="props"
-    width="758px"
+    width="600px"
     :loader="state.loader"
     @unmount-close="closeModal"
   >
@@ -14,10 +14,10 @@
             data-testid="ModalListWaybillForStock-Table"
           >
             <template #colspan>
-              <col style="width: 60px" />
-              <col style="width: 255px" />
-              <col style="width: 110px" />
-              <col />
+              <col style="width: 40px" />
+              <col style="width: 100px" />
+              <col style="width: 70px" />
+              <col style="width: clamp(100px, 320px, 100%)" />
             </template>
             <template #head>
               <YHeadTableRow
