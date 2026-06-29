@@ -254,32 +254,30 @@ th.stock-choosed-order-supply-table__th {
   height: 66px;
 }
 .stock-choosed-order-supply-table__th_designation {
-  width: 195px;
+  width: 140px;
 }
 
 .stock-choosed-order-supply-table__th_name {
-  width: 490px;
+  width: clamp(200px, 422px, 100%);
 }
 
 .stock-choosed-order-supply-table__th_count-by-ordere-company {
-  width: 110px;
+  width: 80px;
 }
 
 .stock-choosed-order-supply-table__th_recommendation {
-  width: 120px;
+  width: 80px;
 }
 
 .stock-choosed-order-supply-table__th_quantity {
-  --th-horizontal-padding: 20px;
-  width: 110px;
+  width: 85px;
 }
 
 .stock-choosed-order-supply-table__th_delete {
-  width: 50px;
+  width: 34px;
 }
 
 .stock-choosed-order-supply-table__td {
-  --td-vertical-padding: 4px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
