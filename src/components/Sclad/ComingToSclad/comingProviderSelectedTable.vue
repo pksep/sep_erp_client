@@ -34,7 +34,7 @@
         </YTableTh>
 
         <YTableTh
-          class="coming-provider-selected-table__th coming-provider-selected-table__th_count"
+          class="coming-provider-selected-table__th coming-provider-selected-table__th_count-parish"
           :data-testid="`${dataTestid}-HeadRow-ThCount`"
         >
           Кол-во на приход
@@ -195,42 +195,45 @@ const unmountDelete = (id: number): void => emit('unmount-delete', id);
 
 <style scoped>
 th.coming-provider-selected-table__th {
-  --th-horizontal-padding: 2px;
   line-height: 100%;
   height: 40px;
 }
 
 .coming-provider-selected-table__th_type {
-  width: 114px;
+  width: 110px;
 }
 
 .coming-provider-selected-table__th_name {
-  width: 356px;
+  width: clamp(100px, 231px, 100%);
 }
 
 .coming-provider-selected-table__th_unit {
-  width: 88px;
+  width: 70px;
 }
 
 .coming-provider-selected-table__th_count {
+  width: 80px;
+}
+
+.coming-provider-selected-table__th_count-parish {
   width: 85px;
 }
+
 .coming-provider-selected-table__th_sum {
-  width: 95px;
+  width: 85px;
 }
 
 .coming-provider-selected-table__th_note {
-  width: 305px;
+  width: 180px;
 }
 
 .coming-provider-selected-table__th_delete {
-  width: 50px;
+  width: 34px;
 }
 
 .coming-provider-selected-table__td {
   hyphens: auto;
   overflow-wrap: anywhere;
-  --td-vertical-padding: 4.5px;
 }
 
 .coming-provider-selected-table__td_center {

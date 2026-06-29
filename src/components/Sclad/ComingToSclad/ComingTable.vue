@@ -184,28 +184,14 @@
           @click="handleClickName(coming)"
           @mousedown.stop
         >
-          <div
-            class="coming-table__label"
-            :data-testid="`${dataTestid}-Row${coming.id}-TdName-Label`"
+          <TableNameCell
+            :attention="returnComintEntity(coming)?.attention"
+            :dataTestid="`${dataTestid}-Row${coming.id}-TdName-Label-TableNameCell`"
+            :description="returnComintEntity(coming)?.description"
+            :discontinued="returnComintEntity(coming)?.discontinued"
           >
             {{ coming.name }}
-
-            <div
-              class="coming-table__icons"
-              :data-testid="`${dataTestid}-Row${coming.id}-TdName-Label-Icons`"
-            >
-              <DiscontinuedIcon
-                v-if="returnComintEntity(coming)?.discontinued"
-                :data-testid="`${dataTestid}-Row${coming.id}-TdName-Label-Icons-DiscontinuedIcon`"
-              />
-
-              <AlertTriangle
-                v-if="returnComintEntity(coming)?.attention"
-                :data-testid="`${dataTestid}-Row${coming.id}-TdName-Label-Icons-AlertTriangle`"
-                :text="returnComintEntity(coming)?.description"
-              />
-            </div>
-          </div>
+          </TableNameCell>
         </YTableTd>
 
         <!-- Тип -->
@@ -272,22 +258,7 @@
           class="coming-table__td"
           :data-testid="`${dataTestid}-Row${coming.id}-TdPercent`"
         >
-          <div
-            class="coming-table__wrapper coming-table__wrapper_percent"
-            :data-testid="`${dataTestid}-Row${coming.id}-TdPercent-Wrapper`"
-          >
-            <YCircularProgress
-              :data-testid="`${dataTestid}-Row${coming.id}-TdPercent-Wrapper-CircularProgress`"
-              :percent="precentWorksAsOperation(coming)"
-            />
-
-            <div
-              class="coming-table__percent"
-              :data-testid="`${dataTestid}-Row${coming.id}-TdPercent-Wrapper-Percent`"
-            >
-              {{ precentWorksAsOperation(coming) }}%
-            </div>
-          </div>
+          <TableProgressCell :percent="+precentWorksAsOperation(coming)" />
         </YTableTd>
 
         <!-- План. дата прихода -->
@@ -361,8 +332,8 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
 import {
@@ -620,33 +591,36 @@ onMounted(() => {
 th.coming-table__th {
   line-height: 100%;
   height: 66px;
-
-  --th-horizontal-padding: 4px;
 }
 .coming-table__th_checkbox {
-  width: 52px;
+  width: 26px;
 }
 
 .coming-table__th_popover {
-  width: 28px;
+  width: 26px;
 }
 
-.coming-table__th_designation,
-.coming-table__th_counts,
-.coming-table__th_plane {
-  width: 120px;
-}
-
-.coming-table__th_image {
+.coming-table__th_designation {
   width: 140px;
 }
 
+.coming-table__th_counts {
+  width: 80px;
+}
+.coming-table__th_plane {
+  width: 80px;
+}
+
+.coming-table__th_image {
+  width: 95px;
+}
+
 .coming-table__th_name {
-  width: 265px;
+  width: 180px;
 }
 
 .coming-table__th_type {
-  width: 70px;
+  width: 50px;
 }
 
 .coming-table:has(.coming-table__th_type) .coming-table__th_name {
@@ -654,12 +628,12 @@ th.coming-table__th {
 }
 
 .coming-table__th_count-parish {
-  width: 115px;
+  width: 85px;
 }
 
 .coming-table__th_max,
 .coming-table__th_procent {
-  width: 100px;
+  width: 80px;
 }
 
 .coming-table__wrapper {
@@ -684,13 +658,8 @@ th.coming-table__th {
 }
 
 .coming-table__td {
-  --td-vertical-padding: 2px;
   hyphens: auto;
   overflow-wrap: anywhere;
-}
-
-.coming-table__td_input {
-  --td-vertical-padding: 4px;
 }
 
 .coming-table__td_center {
