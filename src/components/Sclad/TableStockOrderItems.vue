@@ -4,13 +4,13 @@
     :data-testid="`${props.dataTestid}-TableStockOrderItems-Table`"
   >
     <template #colspan>
-      <col style="width: 50px" />
-      <col class="table-stock-order-items__col" style="width: 73px" />
+      <col style="width: 26px" />
       <col class="table-stock-order-items__col" style="width: 100px" />
-      <col class="table-stock-order-items__col" style="width: 225px" />
+      <col class="table-stock-order-items__col" style="width: 140px" />
+      <col class="table-stock-order-items__col" style="width: 180px" />
       <col class="table-stock-order-items__col" style="width: 100px" />
-      <col class="table-stock-order-items__col" style="width: 80px" />
-      <col class="table-stock-order-items__col" style="width: 80px" />
+      <col class="table-stock-order-items__col" style="width: 70px" />
+      <col class="table-stock-order-items__col" style="width: 85px" />
     </template>
 
     <template #head>
@@ -561,6 +561,10 @@ onMounted(() => {
 .table-stock-order-items .table-stock-order-items__tooltip {
   display: flex;
   justify-content: center;
+}
+
+.table-stock-order-items__wrapper input {
+  flex-shrink: 0;
 }
 
 .table-stock-order-items__td,

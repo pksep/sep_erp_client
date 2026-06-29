@@ -582,6 +582,26 @@
           >
             <template v-if="state.deliveriesList.length">
               <YTable data-testid="ModalShipmentsToIzed-DeliveryList-Table">
+                <template #colspan>
+                  <!-- № Заказа -->
+                  <col style="width: clamp(100px, 430px, 100%)" />
+
+                  <!-- Дата создания -->
+                  <col style="width: 90px" />
+
+                  <!-- Кол-во материалов на заказ -->
+                  <col style="width: 80px" />
+
+                  <!-- ЕИ -->
+                  <col style="width: 50px" />
+
+                  <!-- Оприходо-вано по заказу -->
+                  <col style="width: 140px" />
+
+                  <!-- Поставщик -->
+                  <col style="width: 140px" />
+                </template>
+
                 <template #head>
                   <YHeadTableRow
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row"

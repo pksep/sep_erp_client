@@ -332,35 +332,34 @@ th.workers-for-izd-table__th {
 }
 
 th.workers-for-izd-table__th {
-  --th-horizontal-padding: 6px;
   line-height: 120%;
 }
 
 .workers-for-izd-table__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .workers-for-izd-table__th_number {
-  width: 45px;
+  width: 40px;
 }
 
 .workers-for-izd-table__th_order-number {
-  width: 190px;
-}
-
-.workers-for-izd-table__th_date-order {
   width: 100px;
 }
 
+.workers-for-izd-table__th_date-order {
+  width: 90px;
+}
+
 .workers-for-izd-table__th_count-made {
-  width: 150px;
+  width: 80px;
 }
 
 .workers-for-izd-table__th_count-shipment {
-  width: 125px;
+  width: 85px;
 }
 
 .workers-for-izd-table__th_date-warehouse-ready {
-  width: 330px;
+  width: 270px;
 }
 </style>
