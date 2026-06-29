@@ -19,7 +19,7 @@
                 v-if="props.enableSelecting"
                 id="check"
                 class="table-yui-kit__th colored"
-                width="50"
+                width="26"
                 :data-testid="`${props.dataTestid}-Thead-Popover`"
               >
                 <YCheckbox
@@ -44,7 +44,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Number"
-                width="50"
+                width="40"
                 :data-testid="`${props.dataTestid}-Thead-Number`"
               >
                 №
@@ -71,8 +71,8 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Name"
+                width="180"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
-                :width="props.inModal ? '190' : '251'"
               >
                 Наименование изделия
               </YTableTh>
@@ -80,16 +80,23 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-QuanityPies"
-                width="100"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-QuanityPies`"
               >
-                Потребность по заказам покупателя
+                <YTooltip
+                  class="shipments-table__tooltip"
+                  hint="Потребность по заказам покупателя"
+                  position="top-right"
+                  :data-testid="`${props.dataTestid}-Thead-QuanityPies-Tooltip`"
+                >
+                  Потребность по заказам покупателя
+                </YTooltip>
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-QuanityDays"
-                width="60"
+                width="70"
                 :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
               >
                 Кол-во дней
@@ -98,7 +105,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-RemainDays"
-                width="75"
+                width="70"
                 :data-testid="`${props.dataTestid}-Thead-RemainDays`"
               >
                 Осталось дней
@@ -107,7 +114,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Main"
-                width="100"
+                width="120"
                 :data-testid="`${props.dataTestid}-Thead-Main`"
               >
                 Основание
@@ -116,7 +123,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Buyer"
-                width="100"
+                width="140"
                 :data-testid="`${props.dataTestid}-Thead-Buyer`"
               >
                 Покупатель
@@ -125,7 +132,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-LevelComplectation"
-                width="100"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-LevelComplectation`"
               >
                 Уровень комплектации
@@ -134,7 +141,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Status"
-                width="95"
+                width="100"
                 :data-testid="`${props.dataTestid}-Thead-Status`"
               >
                 Статус
@@ -145,13 +152,20 @@
                 data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
               >
-                Дата плановой готовности склада
+                <YTooltip
+                  class="shipments-table__tooltip"
+                  hint="Дата плановой готовности склада"
+                  position="top-right"
+                  :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady-Tooltip`"
+                >
+                  Дата плановой готовности склада
+                </YTooltip>
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DatePlannedLoad"
-                width="100"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
               >
                 Дата плановой отгрузки
@@ -160,7 +174,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DateFactShipments"
-                width="100"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
               >
                 Дата фактической отгрузки
@@ -996,11 +1010,11 @@ defineExpose({
 }
 
 .shipments-content__th_warehouse-readiness-date {
-  width: 100px;
+  width: 80px;
 }
 
 .shipments-content__th_warehouse-readiness-date-storage {
-  width: 100px;
+  width: 80px;
 }
 
 .shipments-table__search {

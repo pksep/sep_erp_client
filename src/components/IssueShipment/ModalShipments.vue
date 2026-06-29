@@ -627,7 +627,7 @@ watch(
     margin-top: 15px;
 
     & .modal-shipments-component__info__left {
-      width: 1032px;
+      width: 960px;
 
       & .modal-shipments-component__info__left__content {
         display: flex;
@@ -635,7 +635,7 @@ watch(
         gap: 20px;
 
         & .complectaion_block {
-          width: 494px;
+          width: 510px;
           box-sizing: border-box;
           padding: 15px;
           background-color: var(--background-light-color);
@@ -658,7 +658,7 @@ watch(
         }
 
         & .file_content {
-          width: 518px;
+          width: Max(400px, 100%);
           box-sizing: border-box;
           padding: 15px;
           background-color: var(--background-light-color);
@@ -680,8 +680,6 @@ watch(
     }
 
     & .modal-shipments-component__info__right {
-      width: 519px;
-
       & .attachments-section {
         padding: 20px;
         border-radius: 5px;
