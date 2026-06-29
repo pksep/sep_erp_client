@@ -263,7 +263,7 @@ th.deficit-object-table__th {
   height: 66px;
 }
 .deficit-object-table__th_image {
-  width: 140px;
+  width: 95px;
 }
 
 .deficit-object-table__th_designation {
@@ -271,7 +271,7 @@ th.deficit-object-table__th {
 }
 
 .deficit-object-table__th_name {
-  width: 350px;
+  width: Min(200px, 100%);
 }
 
 .deficit-object-table__th_date-urgency {
@@ -279,16 +279,11 @@ th.deficit-object-table__th {
 }
 
 .deficit-object-table__th_date-shipment {
-  width: 100px;
-}
-
-.deficit-object-table__th_ordered,
-.deficit-object-table__th_completed-kits {
-  width: 120px;
+  width: 80px;
 }
 
 .deficit-object-table__th_required-kits {
-  width: 110px;
+  width: 80px;
 }
 
 .deficit-object-table__td {
