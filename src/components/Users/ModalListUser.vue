@@ -5,18 +5,14 @@
     :open="state.openModal"
     @close="closeModal"
   >
+    <template #title>Сотрудники</template>
+
     <template #default>
       <div class="modal-list-user__section-content">
         <section
           class="modal-list-user__section"
           data-testid="ModalListUser-Section"
         >
-          <h3
-            class="modal-list-user__section-title"
-            data-testid="ModalListUser-Section-Title"
-          >
-            Сотрудники
-          </h3>
           <UserTableList
             :get-one="props.getOne"
             :ids="state.userListArr.map(user => user.id) || []"

@@ -628,6 +628,7 @@ watch(
 
     & .modal-shipments-component__info__left {
       width: 960px;
+      flex-shrink: 0;
 
       & .modal-shipments-component__info__left__content {
         display: flex;
