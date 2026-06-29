@@ -1,5 +1,5 @@
 <template>
-  <div style="margin-bottom: 15px">
+  <div>
     <YButton
       size="small"
       type="outline"
@@ -29,15 +29,12 @@
     <div data-testid="ModalAddWaybill-WaybillDetails-InfoBlock">
       <h3 data-testid="ModalAddWaybill-WaybillDetails-InfoHeading"></h3>
 
-      <YTable
-        data-testid="ModalAddWaybill-WaybillDetails-AssemblyTable"
-        style="width: 515px; margin-bottom: 15px"
-      >
+      <YTable data-testid="ModalAddWaybill-WaybillDetails-AssemblyTable">
         <template #colspan>
-          <col style="width: 110px" />
-          <col style="width: 170px" />
-          <col style="width: 120px" />
-          <col />
+          <col style="width: 140px" />
+          <col style="width: clamp(140px, 170px, 100%)" />
+          <col style="width: 100px" />
+          <col style="width: 100px" />
         </template>
         <template #head>
           <YHeadTableRow
@@ -115,13 +112,12 @@
 
     <div
       v-if="state.izd?.documents?.length"
-      class="main_img_container"
+      class="information__slider"
       data-testid="ModalAddWaybill-MainImgContainer"
     >
       <h3 data-testid="ModalAddWaybilld-Title">Медиа</h3>
       <MediaSlider
         data-testid="ModalAddWaybilld-MediaSlider"
-        style="width: 411px"
         :data="state.izd?.documents || []"
       />
     </div>
@@ -398,7 +394,12 @@ h3 {
 }
 
 .information__orders-table {
-  width: 520px;
-  --table-assembly-orders-th-customer-width: 168px;
+  width: 395px;
+  --table-assembly-orders-th-customer-width: 140px;
+}
+
+.information__slider {
+  width: 400px;
+  flex-shrink: 0;
 }
 </style>

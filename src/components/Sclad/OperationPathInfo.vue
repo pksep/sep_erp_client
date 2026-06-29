@@ -12,49 +12,49 @@
     >
       <template #colspan>
         <!-- № -->
-        <col style="width: 66px" />
+        <col style="width: 40px" />
 
         <!-- Операции -->
-        <col style="width: 415px" />
+        <col style="width: clamp(200px, 350px, 100%)" />
 
         <!-- Начало работ по операции -->
-        <col style="width: 100px" />
+        <col style="width: 80px" />
 
         <!-- Дата требуемой готовности на операцию -->
-        <col style="width: 100px" />
+        <col style="width: 80px" />
 
         <!-- Расчётная дата изготовления на операцию -->
-        <col style="width: 100px" />
+        <col style="width: 80px" />
 
         <!-- Норма вр., на 1 шт, ч/мин -->
-        <col style="width: 95px" />
+        <col style="width: 80px" />
 
         <!-- Норма вр., Итого ч/мин -->
-        <col style="width: 95px" />
+        <col style="width: 80px" />
 
         <!-- Осталось в номро ч/мин -->
-        <col style="width: 100px" />
+        <col style="width: 80px" />
 
         <!-- Готовность в % -->
-        <col style="width: 100px" />
+        <col style="width: 80px" />
 
         <!-- Сделано, шт -->
-        <col style="width: 95px" />
+        <col style="width: 85px" />
 
         <!-- Осталось сделать, шт -->
-        <col style="width: 95px" />
+        <col style="width: 80px" />
 
         <!-- popover -->
-        <col style="width: 28px" />
+        <col style="width: 26px" />
 
         <!-- Дата исполнения -->
-        <col style="width: 100px" />
+        <col style="width: 80px" />
 
         <!-- Кол-во сделано, шт -->
-        <col style="width: 100px" />
+        <col style="width: 80px" />
 
         <!-- Исполнтиель -->
-        <col style="width: 100px" />
+        <col style="width: 140px" />
       </template>
 
       <template #head>

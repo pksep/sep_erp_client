@@ -292,7 +292,7 @@
         </YTableTd>
 
         <!-- Потребность по заказам покупателя -->
-        <YTableTd vclass="complectation-table__td center">
+        <YTableTd class="complectation-table__td center">
           {{ item.demandByShipment }}
         </YTableTd>
       </YTableRow>
@@ -517,22 +517,27 @@ th.complectation-table__th {
 }
 
 .complectation-table__th_image {
-  width: 140px;
+  width: 95px;
 }
 
 .complectation-table__th_designation {
-  width: 170px;
+  width: 140px;
 }
 
 .complectation-table__th_name {
-  width: 480px;
+  width: clamp(100px, 180px, 100%);
 }
-.complectation-table__th_calc-date-supply,
+
 .complectation-table__th_percent {
+  width: 80px;
+}
+
+.complectation-table__th_calc-date-supply {
   width: 100px;
 }
 
-.complectation-table__th_calc-date-prepare {
+.complectation-table__th_calc-date-prepare,
+.complectation-table__th_calc-date-complect {
   width: 100px;
 }
 
@@ -540,22 +545,21 @@ th.complectation-table__th {
   width: 90px;
 }
 
-.complectation-table__th_total-deficit,
-.complectation-table__th_free-count,
 .complectation-table__th_operation {
-  width: 100px;
+  width: 65px;
 }
 
-.complectation-table__th_demand-by-shipment,
+.complectation-table__th_total-deficit,
+.complectation-table__th_free-count,
+.complectation-table__th_demand-by-pt,
 .complectation-table__th_demand-by-sclad,
 .complectation-table__th_deficit-by-pt,
-.complectation-table__th_demand-by-pt,
-.complectation-table__th_calc-date-complect {
-  width: 100px;
+.complectation-table__th_demand-by-shipment {
+  width: 80px;
 }
 
 .complectation-table__th_count-per-sb {
-  width: 100px;
+  width: 70px;
 }
 
 .complectation-table__row {
