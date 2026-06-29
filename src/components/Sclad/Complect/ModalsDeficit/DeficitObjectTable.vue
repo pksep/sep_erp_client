@@ -60,7 +60,13 @@
           :data-testid="`${dataTestid}-HeadRow-RequiredKits`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectRequiredKitsColumn`"
         >
-          Необходимое кол-во наборов
+          <YTooltip
+            class="deficit-object-table__tooltip"
+            hint="Необходимое кол-во наборов"
+            position="top-right"
+          >
+            Необходимое кол-во наборов
+          </YTooltip>
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -259,7 +265,6 @@ const getRoute = (): RouteLocationResolvedGeneric =>
 
 th.deficit-object-table__th {
   line-height: 100%;
-  --th-horizontal-padding: 5px;
   height: 66px;
 }
 .deficit-object-table__th_image {
@@ -278,6 +283,11 @@ th.deficit-object-table__th {
   width: 90px;
 }
 
+.deficit-object-table__th_ordered,
+.deficit-object-table__th_completed-kits {
+  width: 80px;
+}
+
 .deficit-object-table__th_date-shipment {
   width: 80px;
 }
@@ -292,13 +302,18 @@ th.deficit-object-table__th {
   overflow-wrap: anywhere;
 }
 
-.deficit-object-table__td_image {
-  --td-vertical-padding: 4px;
-}
-
 .deficit-object-table__image {
   --width: 86px;
   --height: 75px;
+}
+
+.deficit-object-table__tooltip {
+  width: 100%;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 @media print {
