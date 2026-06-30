@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <BasePage class="editor" :data-testid="props.dataTestid">
     <template #title>
       {{ props.title }}
@@ -650,7 +650,9 @@ const save = async (): Promise<void> => {
   if (state.entity.workpieceCharacterization) {
     const workpieceCharacterizationValues =
       state.entity.workpieceCharacterization
-        .filter(item => item?.key && item.key !== 'mass' && item.key !== 'trash')
+        .filter(
+          item => item?.key && item.key !== 'mass' && item.key !== 'trash'
+        )
         .map(item => ({ [item.key]: item.znach }))
         .reduce((acc, entity) => ({ ...acc, ...entity }), {});
 
@@ -1135,5 +1137,3 @@ section {
   border-radius: 5px;
 }
 </style>
-
-

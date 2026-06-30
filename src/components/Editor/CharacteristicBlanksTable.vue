@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div
     class="editor__specification-characteristic__table"
     :data-testid="props.dataTestid"

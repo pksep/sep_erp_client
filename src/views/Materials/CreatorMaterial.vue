@@ -1396,7 +1396,9 @@ const setDefaultCharacteristics = () => {
     };
   }
   if (state.entity.typeMaterial?.characteristics) {
-    syncMaterialCharacteristicsByType(state.entity.typeMaterial.characteristics);
+    syncMaterialCharacteristicsByType(
+      state.entity.typeMaterial.characteristics
+    );
 
     if (state.entity.typeMaterial?.instance_type === 1) {
       state.showCharacteristics = true;
