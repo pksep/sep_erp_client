@@ -297,7 +297,7 @@
           <YTooltip
             class="common-table__tooltip"
             hint="Время изготовления СВОЕ ч/мин"
-            position="top-center"
+            position="top-right"
           >
             Время изготовления СВОЕ ч/мин
           </YTooltip>
