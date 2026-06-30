@@ -2101,7 +2101,6 @@ defineExpose({
 
 <style scoped>
 .executive-content {
-  padding: 15px;
   display: flex;
   flex-direction: column;
   gap: 15px;

@@ -101,11 +101,12 @@ const handleClickSort = (): void => {
 <style scoped>
 table th.table-th-sort {
   position: relative;
-  --th-horizontal-padding: 18px;
+  --th-vertical-padding: 18px;
 }
 .table-th-sort__container {
   width: 100%;
   display: flex;
+  flex-direction: column;
 }
 
 .table-th-sort__content {
@@ -118,6 +119,7 @@ table th.table-th-sort {
 
 .table-th-sort .table-th-sort__tooltip {
   position: absolute;
+  align-self: flex-end;
   bottom: 1px;
   right: 1px;
 }

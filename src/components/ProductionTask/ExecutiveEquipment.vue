@@ -1354,7 +1354,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               'Создать отметку',
               'ExecutiveTable-Th-Mark'
             ),
-          width: 70,
+          width: 71,
           colClass: 'no-print',
           dataTestId: 'ExecutiveTable-Th-Mark',
           render: renderCreateMarkCell

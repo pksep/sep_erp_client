@@ -2513,8 +2513,6 @@ th.assembly__table-timeComplete {
 }
 
 th.assembly__table-th {
-  --th-vertical-padding: 7.5px;
-  --th-horizontal-padding: 7px;
   line-height: 17px;
   hyphens: auto;
   overflow-wrap: anywhere;
