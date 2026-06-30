@@ -187,14 +187,7 @@
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
                 @unmount-change="handleChangeSortTh"
               >
-                <YTooltip
-                  class="shipments-table__tooltip"
-                  hint="Дата плановой готовности склада"
-                  position="top-right"
-                  :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady-Tooltip`"
-                >
-                  Дата плановой готовности склада
-                </YTooltip>
+                Дата плановой готовности склада
               </TableThSort>
 
               <YTableTh
@@ -212,14 +205,7 @@
                 width="100"
                 :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
               >
-                <YTooltip
-                  class="shipments-table__tooltip"
-                  hint="Дата фактической отгрузки"
-                  position="top-right"
-                  :data-testid="`${props.dataTestid}-Thead-DateFactShipments-Tooltip`"
-                >
-                  Дата фактической отгрузки
-                </YTooltip>
+                Дата фактической отгрузки
               </YTableTh>
             </YHeadTableRow>
           </template>

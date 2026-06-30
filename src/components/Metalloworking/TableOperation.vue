@@ -91,7 +91,7 @@
 
       <!-- Расчётная дата изготовления -->
       <col
-        style="width: 100px"
+        style="width: 110px"
         :class="{
           'no-print': !selectedColumns.has('calculateNeedsTime')
         }"
@@ -136,7 +136,7 @@
 
       <!-- Статус -->
       <col
-        style="width: 100px"
+        style="width: 105px"
         :class="{
           'no-print': !selectedColumns.has('status')
         }"
@@ -172,7 +172,7 @@
 
       <!-- Дата исполнения -->
       <col
-        style="width: 80px"
+        style="width: 90px"
         :class="{
           'no-print': !selectedColumns.has('dataExecution')
         }"
@@ -337,14 +337,7 @@
             handleChangeSort(ProductionPlanSortField.calculatedCreateTime)
           "
         >
-          <YTooltip
-            class="table-operation-new__tooltip"
-            hint="Требуемое время готовности"
-            position="top-right"
-            :data-testid="`${props.dataTestid}-ThCalculatedCreateTime-Tooltip`"
-          >
-            Требуемое время готовности
-          </YTooltip>
+          Требуемое время готовности
         </TableThSort>
 
         <TableThSort
@@ -365,14 +358,7 @@
             handleChangeSort(ProductionPlanSortField.calculateNeedsTime)
           "
         >
-          <YTooltip
-            class="table-operation-new__tooltip"
-            hint="Расчётная дата изготовления"
-            position="top-right"
-            :data-testid="`${props.dataTestid}-ThCalculateNeedsTime-Tooltip`"
-          >
-            Расчётная дата изготовления
-          </YTooltip>
+          Расчётная дата изготовления
         </TableThSort>
 
         <YTableTh

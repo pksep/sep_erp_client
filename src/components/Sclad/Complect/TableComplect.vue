@@ -31,19 +31,19 @@
       <col style="width: 100px" />
 
       <!-- Начало работ -->
-      <col style="width: 80px" />
+      <col style="width: 90px" />
 
       <!-- Требуемое время готовности -->
       <col style="width: 100px" />
 
       <!-- Расчётная дата изготовления -->
-      <col style="width: 100px" />
+      <col style="width: 110px" />
 
       <!-- Дата плановой отгрузки -->
       <col style="width: 100px" />
 
       <!-- Готовность к комплектации -->
-      <col style="width: 100px" />
+      <col style="width: 110px" />
 
       <!-- Просрочка начала работ,ч -->
       <col style="width: 100px" />
@@ -79,7 +79,7 @@
       <col style="width: 26px" />
 
       <!-- Дата исполнения -->
-      <col style="width: 80px" />
+      <col style="width: 90px" />
 
       <!-- Кол-во, собрано -->
       <col style="width: 80px" />
@@ -184,14 +184,7 @@
             handleChangeSort(ProductionPlanSortField.calculatedCreateTime)
           "
         >
-          <YTooltip
-            class="table-complect__tooltip"
-            hint="Требуемое время готовности"
-            position="top-right"
-            :data-testid="`${props.dataTestid}-Thead-RequiredTime-Tooltip`"
-          >
-            Требуемое время готовности
-          </YTooltip>
+          Требуемое время готовности
         </TableThSort>
 
         <TableThSort
@@ -207,14 +200,7 @@
             handleChangeSort(ProductionPlanSortField.calculateNeedsTime)
           "
         >
-          <YTooltip
-            class="table-complect__tooltip"
-            hint="Расчётная дата изготовления"
-            position="top-right"
-            :data-testid="`${props.dataTestid}-Thead-EstimateDate-Tooltip`"
-          >
-            Расчётная дата изготовления
-          </YTooltip>
+          Расчётная дата изготовления
         </TableThSort>
 
         <YTableTh
@@ -230,14 +216,7 @@
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-ReadinessToComplectation`"
         >
-          <YTooltip
-            class="table-complect__tooltip"
-            hint="Готовность к комплектации"
-            position="top-right"
-            :data-testid="`${props.dataTestid}-Thead-ReadinessToComplectation-Tooltip`"
-          >
-            Готовность к комплектации
-          </YTooltip>
+          Готовность к комплектации
         </YTableTh>
 
         <TableThSort
@@ -252,14 +231,7 @@
             handleChangeSort(ProductionPlanSortField.startTimeDelay)
           "
         >
-          <YTooltip
-            class="table-complect__tooltip"
-            hint="Просрочка начала работ,ч"
-            position="top-right"
-            :data-testid="`${props.dataTestid}-Thead-StartTimeDelay-Tooltip`"
-          >
-            Просрочка начала работ,ч
-          </YTooltip>
+          Просрочка начала работ,ч
         </TableThSort>
 
         <YTableTh

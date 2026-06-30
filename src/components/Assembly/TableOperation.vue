@@ -24,7 +24,7 @@
       <!-- createMark -->
       <col
         class="no-print"
-        style="width: 70px"
+        style="width: 71px"
         :data-testid="`${props.dataTestid}-Table-ColumnCreateMark`"
       />
 
@@ -199,15 +199,6 @@
             :rowspan="item.rowspan || 2"
           >
             <template v-if="item.label.startsWith('popover')"></template>
-
-            <YTooltip
-              v-else-if="item.label === 'createMark'"
-              position="top-right"
-              :data-testid="`${props.dataTestid}-TableHeader-${toPascalCase(item.label)}Tooltip`"
-              :hint="$tt(`tableOperation.${item.label}`)"
-            >
-              {{ $tt(`tableOperation.${item.label}`) }}
-            </YTooltip>
 
             <template v-else>
               {{ $tt(`tableOperation.${item.label}`) }}

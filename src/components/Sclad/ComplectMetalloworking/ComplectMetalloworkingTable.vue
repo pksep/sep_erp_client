@@ -91,7 +91,7 @@
 
       <!-- Расчётная дата изготовления -->
       <col
-        style="width: 100px"
+        style="width: 110px"
         :class="{
           'no-print': !selectedColumns.has('calculateNeedsTime')
         }"
@@ -163,7 +163,7 @@
 
       <!-- Готовность к комплектации -->
       <col
-        style="width: 80px"
+        style="width: 110px"
         :class="{
           'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
         }"
@@ -357,14 +357,7 @@
             handleChangeSort(ProductionPlanSortField.calculatedCreateTime)
           "
         >
-          <YTooltip
-            class="complect-metalloworking-table__tooltip"
-            hint="Требуемое время готовности"
-            position="top-right"
-            :data-testid="`${props.dataTestid}-ThCalculatedCreateTime-Tooltip`"
-          >
-            Требуемое время готовности
-          </YTooltip>
+          Требуемое время готовности
         </TableThSort>
 
         <TableThSort
@@ -384,14 +377,7 @@
             handleChangeSort(ProductionPlanSortField.calculateNeedsTime)
           "
         >
-          <YTooltip
-            class="complect-metalloworking-table__tooltip"
-            hint="Расчётная дата изготовления"
-            position="top-right"
-            :data-testid="`${props.dataTestid}-ThCalculateNeedsTime-Tooltip`"
-          >
-            Расчётная дата изготовления
-          </YTooltip>
+          Расчётная дата изготовления
         </TableThSort>
 
         <YTableTh
@@ -488,14 +474,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThChildrenCalculateNeedsTime-Element-Modifier`"
         >
-          <YTooltip
-            class="complect-metalloworking-table__tooltip"
-            hint="Готовность к комплектации"
-            position="top-right"
-            :data-testid="`${props.dataTestid}-ThChildrenCalculateNeedsTime-Tooltip`"
-          >
-            Готовность к комплектации
-          </YTooltip>
+          Готовность к комплектации
         </YTableTh>
 
         <TableThSort
@@ -514,14 +493,7 @@
             handleChangeSort(ProductionPlanSortField.startTimeDelay)
           "
         >
-          <YTooltip
-            class="complect-metalloworking-table__tooltip"
-            hint="Просрочка начала работ,ч"
-            position="top-right"
-            :data-testid="`${props.dataTestid}-ThStartTimeDelay-Tooltip`"
-          >
-            Просрочка начала работ,ч
-          </YTooltip>
+          Просрочка начала работ,ч
         </TableThSort>
 
         <YTableTh
@@ -570,8 +542,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThWorked-Element-Modifier`"
         >
-          Отработано <br />
-          ч/мин
+          Отработано ч/мин
         </YTableTh>
 
         <YTableTh

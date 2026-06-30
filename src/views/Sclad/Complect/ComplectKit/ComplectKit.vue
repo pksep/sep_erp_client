@@ -111,13 +111,13 @@
                 <col style="width: 80px" />
 
                 <!-- Начало работ -->
-                <col style="width: 80px" />
+                <col style="width: 90px" />
 
                 <!-- Расчётная дата изготовления -->
-                <col style="width: 100px" />
+                <col style="width: 110px" />
 
                 <!-- Дата плановой отгрузки -->
-                <col style="width: 80px" />
+                <col style="width: 90px" />
 
                 <!-- Собрано -->
                 <col style="width: 80px" />
@@ -216,14 +216,7 @@
                     data-testid="ComplectKit-TableHeader-EstimateDate"
                     rowspan="3"
                   >
-                    <YTooltip
-                      class="complect-table__tooltip"
-                      data-testid="ComplectKit-TableHeader-EstimateDate-Tooltip"
-                      hint="Расчётная дата изготовления"
-                      position="top-right"
-                    >
-                      Расчётная дата изготовления
-                    </YTooltip>
+                    Расчётная дата изготовления
                   </YTableTh>
 
                   <YTableTh
