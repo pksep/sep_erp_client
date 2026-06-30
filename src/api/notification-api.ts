@@ -2,8 +2,9 @@ import notificationApi from '@/utils/api/notification-api';
 import serverApi from '@/utils/api/server-api';
 import type {
   INotification,
-  IRoleNotificationSetting,
-  IRoleNotificationSettings
+  INotificationSettings,
+  ICreateUserNotificationSettingsPayload,
+  IUpdateUserNotificationSettingsPayload
 } from '@/types/notification';
 
 const useNotificationApi = () => {
@@ -11,10 +12,19 @@ const useNotificationApi = () => {
    * Получить список уведомлений с пагинацией (по 20 штук).
    */
   const fetchNotifications = async (
-    offset: number = 0
+    offset: number = 0,
+    limit?: number
   ): Promise<INotification[]> => {
+    const query = new URLSearchParams({
+      offset: String(offset)
+    });
+
+    if (typeof limit === 'number') {
+      query.set('limit', String(limit));
+    }
+
     const response = await notificationApi.get(
-      `/notifications?offset=${offset}`,
+      `/notifications?${query.toString()}`,
       {
         parsed: true
       }
@@ -66,11 +76,11 @@ const useNotificationApi = () => {
   /**
    * Получить настройки уведомлений для роли.
    */
-  const fetchRoleSettings = async (
-    roleId: number
-  ): Promise<IRoleNotificationSetting[]> => {
+  const fetchUserSettings = async (
+    userId: number
+  ): Promise<INotificationSettings | null> => {
     const response = await notificationApi.get(
-      `/notifications/settings/${roleId}`,
+      `/notifications/settings/${userId}`,
       {
         parsed: true
       }
@@ -81,9 +91,9 @@ const useNotificationApi = () => {
   /**
    * Создать настройки уведомлений для роли.
    */
-  const createRoleSettings = async (
-    data: Omit<IRoleNotificationSetting, 'uuid' | 'createdAt' | 'updatedAt'>
-  ): Promise<IRoleNotificationSetting> => {
+  const createUserSettings = async (
+    data: ICreateUserNotificationSettingsPayload
+  ): Promise<INotificationSettings> => {
     const response = await notificationApi.post(
       '/notifications/settings',
       data,
@@ -97,12 +107,12 @@ const useNotificationApi = () => {
   /**
    * Обновить настройки уведомлений для роли.
    */
-  const updateRoleSettings = async (
-    roleId: number,
-    data: { settings: IRoleNotificationSettings }
-  ): Promise<IRoleNotificationSetting> => {
+  const updateUserSettings = async (
+    userId: number,
+    data: IUpdateUserNotificationSettingsPayload
+  ): Promise<INotificationSettings> => {
     const response = await notificationApi.patch(
-      `/notifications/settings/${roleId}`,
+      `/notifications/settings/${userId}`,
       data,
       {
         parsed: true
@@ -135,9 +145,9 @@ const useNotificationApi = () => {
     fetchUnreadCount,
     markAsRead,
     markAllAsRead,
-    fetchRoleSettings,
-    createRoleSettings,
-    updateRoleSettings,
+    fetchUserSettings,
+    createUserSettings,
+    updateUserSettings,
     enrichNotifications
   };
 };

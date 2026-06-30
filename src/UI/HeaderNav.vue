@@ -305,15 +305,11 @@ watch(
     }
 
     if (newToken) {
-      // Во время refresh сразу показываем сохраненный push, если он еще актуален локально.
-      if (pushNotifications.value.length) {
-        showNotificationPush();
-      } else {
-        hideNotificationPush();
-      }
-
       try {
-        await notificationStore.rebuildPushNotificationPool();
+        await Promise.all([
+          notificationStore.loadUnreadCount(),
+          notificationStore.loadNotifications()
+        ]);
       } catch (error) {
         console.error('Ошибка пересборки push-уведомлений:', error);
       }
@@ -347,7 +343,6 @@ watch(
 
 onMounted(() => {
   notificationStore.initCrossTabSync();
-  notificationStore.loadUnreadCount();
 });
 
 onUnmounted(() => {
