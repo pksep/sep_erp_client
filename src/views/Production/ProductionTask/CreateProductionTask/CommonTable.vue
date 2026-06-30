@@ -39,7 +39,7 @@
       <!-- Требуемое время готовности -->
       <col
         v-if="props.typeWorking === StockOrderType.metall"
-        style="width: 80px"
+        style="width: 90px"
       />
 
       <!-- Заказано на складе  -->
@@ -170,20 +170,20 @@
           class="common-table__th"
           data-testid="CommonTable-Header-RequiredTimeToReady"
         >
-          Требуемое время готовности
+          <YTooltip
+            class="common-table__tooltip"
+            hint="Требуемое время готовности"
+            position="top-center"
+          >
+            Требуемое время готовности
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-Ordered"
         >
-          <YTooltip
-            class="common-table__tooltip"
-            hint="Заказано на складе"
-            position="top-center"
-          >
-            Заказано на складе
-          </YTooltip>
+          Заказано на складе
         </YTableTh>
 
         <YTableTh
@@ -286,7 +286,6 @@
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-MyQuantity"
-          style="padding-inline: 20px"
         >
           СВОЕ кол-во
         </YTableTh>

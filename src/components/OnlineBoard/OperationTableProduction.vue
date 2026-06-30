@@ -1417,7 +1417,8 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'Требуемое время готовности',
               'OperationTableProduction-calculateNeedsTime',
               'OperationTableProduction-calculateNeedsTime',
-              ProductionPlanSortField.calculatedCreateTime
+              ProductionPlanSortField.calculatedCreateTime,
+              false
             ),
           width: 100,
           dataTestId: 'OperationTableProduction-calculateNeedsTime',
@@ -1435,9 +1436,10 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'Расчётная дата изготовления',
               'OperationTableProduction-calculatedCreateTime',
               'OperationTableProduction-calculatedCreateTime',
-              ProductionPlanSortField.calculateNeedsTime
+              ProductionPlanSortField.calculateNeedsTime,
+              false
             ),
-          width: 100,
+          width: 108,
           dataTestId: 'OperationTableProduction-calculatedCreateTime',
           dataTourId: 'OperationTableProduction-calculatedCreateTime',
           render: renderCalculateNeedsTimeCell
@@ -1555,7 +1557,8 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               'Готово к комплектации',
               'OperationTableProduction-thRendessToComplectation',
-              'OperationTableProduction-thRendessToComplectation'
+              'OperationTableProduction-thRendessToComplectation',
+              false
             ),
           width: 80,
           dataTestId: 'OperationTableProduction-thRendessToComplectation',
@@ -1579,7 +1582,8 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'Просрочка начала работ, ч',
               'OperationTableProduction-thStartTimeDelay',
               'OperationTableProduction-thStartTimeDelay',
-              ProductionPlanSortField.startTimeDelay
+              ProductionPlanSortField.startTimeDelay,
+              false
             ),
           width: 100,
           dataTestId: 'OperationTableProduction-thStartTimeDelay',
@@ -1597,7 +1601,8 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'Просрочка изготовления, ч',
               'OperationTableProduction-thProductionDelay',
               'OperationTableProduction-thProductionDelay',
-              ProductionPlanSortField.productionDelay
+              ProductionPlanSortField.productionDelay,
+              false
             ),
           width: 100,
           dataTestId: 'OperationTableProduction-thProductionDelay',
@@ -1622,9 +1627,10 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               data,
               'Готовность к комплектации',
               'OperationTableProduction-thChildrenCalculateNeedsTime',
-              'OperationTableProduction-thChildrenCalculateNeedsTime'
+              'OperationTableProduction-thChildrenCalculateNeedsTime',
+              false
             ),
-          width: 80,
+          width: 110,
           dataTestId: 'OperationTableProduction-thChildrenCalculateNeedsTime',
           dataTourId: 'OperationTableProduction-thChildrenCalculateNeedsTime',
           render: renderChildrenCalculateNeedsTimeCell

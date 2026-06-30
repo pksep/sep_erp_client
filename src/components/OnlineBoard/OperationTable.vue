@@ -1211,7 +1211,8 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'Требуемое время готовности',
               'OperationTable-thNeedTime',
               'OperationTable-thNeedTime',
-              ProductionPlanSortField.calculatedCreateTime
+              ProductionPlanSortField.calculatedCreateTime,
+              false
             ),
           width: 100,
           render: renderRequiredTimeCell
@@ -1227,9 +1228,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'Расчётная дата изготовления',
               'OperationTable-thEstimateDate',
               'OperationTable-thEstimateDate',
-              ProductionPlanSortField.calculateNeedsTime
+              ProductionPlanSortField.calculateNeedsTime,
+              false
             ),
-          width: 100,
+          width: 108,
           render: renderCalculateNeedsTimeCell
         });
         break;
@@ -1307,7 +1309,8 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'Просрочка изготовления, ч',
               'OperationTable-thProductionDelay',
               'OperationTable-thProductionDelay',
-              ProductionPlanSortField.productionDelay
+              ProductionPlanSortField.productionDelay,
+              false
             ),
           width: 100,
           render: (data: OperationRenderData) =>
@@ -1329,7 +1332,8 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'Просрочка начала работ, ч',
               'OperationTable-thStartTimeDelay',
               'OperationTable-thStartTimeDelay',
-              ProductionPlanSortField.startTimeDelay
+              ProductionPlanSortField.startTimeDelay,
+              false
             ),
           width: 100,
           render: renderStartTimeDelayCell
@@ -1344,9 +1348,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               data,
               'Готовность к комплектации',
               'OperationTable-thChildrenCalculateNeedsTime',
-              'OperationTable-thChildrenCalculateNeedsTime'
+              'OperationTable-thChildrenCalculateNeedsTime',
+              false
             ),
-          width: 100,
+          width: 108,
           render: renderChildrenCalculateNeedsTimeCell
         });
         break;
