@@ -132,7 +132,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-StartTime"
-                width="80"
+                width="90"
                 :data-testid="`${props.dataTestid}-Thead-StartTime`"
               >
                 Начало работ
@@ -146,19 +146,12 @@
                 "
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-PlanReadiness"
-                width="100"
+                width="110"
                 :data-testid="`${props.dataTestid}-Thead-PlanReadiness`"
                 :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
               >
-                <YTooltip
-                  class="shipments-table__tooltip"
-                  hint="Расчётная дата изготовления"
-                  position="top-right"
-                  :data-testid="`${props.dataTestid}-Thead-PlanReadiness-Tooltip`"
-                >
-                  Расчётная дата изготовления
-                </YTooltip>
+                Расчётная дата изготовления
               </TableThSort>
 
               <TableThSort
@@ -173,14 +166,7 @@
                 :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
               >
-                <YTooltip
-                  class="shipments-table__tooltip"
-                  hint="Дата плановой готовности склада"
-                  position="top-right"
-                  :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady-Tooltip`"
-                >
-                  Дата плановой готовности склада
-                </YTooltip>
+                Дата плановой готовности склада
               </TableThSort>
 
               <YTableTh
@@ -189,46 +175,25 @@
                 width="100"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
               >
-                <YTooltip
-                  class="shipments-table__tooltip"
-                  hint="Дата плановой отгрузки"
-                  position="top-right"
-                  :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad-Tooltip`"
-                >
-                  Дата плановой отгрузки
-                </YTooltip>
+                Дата плановой отгрузки
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DateFactShipments"
-                width="80"
+                width="90"
                 :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
               >
-                <YTooltip
-                  class="shipments-table__tooltip"
-                  hint="Дата фактической отгрузки"
-                  position="top-right"
-                  :data-testid="`${props.dataTestid}-Thead-DateFactShipments-Tooltip`"
-                >
-                  Дата фактической отгрузки
-                </YTooltip>
+                Дата фактической отгрузки
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-ComplectataionReadiness"
-                width="80"
+                width="110"
                 :data-testid="`${props.dataTestid}-Thead-ComplectataionReadiness`"
               >
-                <YTooltip
-                  class="shipments-table__tooltip"
-                  hint="Готовность к комплектации"
-                  position="top-right"
-                  :data-testid="`${props.dataTestid}-Thead-ComplectataionReadiness-Tooltip`"
-                >
-                  Готовность к комплектации
-                </YTooltip>
+                Готовность к комплектации
               </YTableTh>
 
               <TableThSort
@@ -243,14 +208,7 @@
                 :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
               >
-                <YTooltip
-                  class="shipments-table__tooltip"
-                  hint="Просрочка начала работ, ч"
-                  position="top-right"
-                  :data-testid="`${props.dataTestid}-Thead-StartTimeDelay-Tooltip`"
-                >
-                  Просрочка начала работ, ч
-                </YTooltip>
+                Просрочка начала работ, ч
               </TableThSort>
 
               <TableThSort
@@ -264,14 +222,7 @@
                 :data-testid="`${props.dataTestid}-Thead-ExpirationMake`"
                 @unmount-change="handleChangeSortTh"
               >
-                <YTooltip
-                  class="shipments-table__tooltip"
-                  hint="Просрочка изготовления, ч"
-                  position="top-right"
-                  :data-testid="`${props.dataTestid}-Thead-ExpirationMake-Tooltip`"
-                >
-                  Просрочка изготовления, ч
-                </YTooltip>
+                Просрочка изготовления, ч
               </TableThSort>
 
               <YTableTh

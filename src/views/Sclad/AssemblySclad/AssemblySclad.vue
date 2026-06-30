@@ -163,7 +163,7 @@
               <!-- Начало
 работ -->
               <col
-                style="width: 80px"
+                style="width: 90px"
                 :class="{
                   'no-print': !state.checkColumns.has('startTime')
                 }"
@@ -190,7 +190,7 @@
               <!-- Расчётная дата изготовления -->
               <col
                 class="assembly__table-ordered"
-                style="width: 100px"
+                style="width: 110px"
                 :class="{
                   'no-print': !state.checkColumns.has('calculateNeedsTime')
                 }"
@@ -217,7 +217,7 @@
               <!-- Готовность к комплектации -->
               <col
                 class="assembly__table-calculatedCreateTime"
-                style="width: 80px"
+                style="width: 110px"
                 :class="{
                   'no-print': !state.checkColumns.has('complectataionReadiness')
                 }"
@@ -459,15 +459,7 @@
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-Ordered`"
                 >
-                  <YTooltip
-                    class="assembly__table-tooltip"
-                    position="top-right"
-                    size="small"
-                    type="black"
-                    :hint="$tt(`assembleTable.ordered`)"
-                  >
-                    {{ $tt(`assembleTable.ordered`) }}
-                  </YTooltip>
+                  {{ $tt(`assembleTable.ordered`) }}
                 </YTableTh>
 
                 <TableThSort
@@ -495,15 +487,7 @@
                     )
                   "
                 >
-                  <YTooltip
-                    class="assembly__table-tooltip"
-                    hint="Расчётная дата изготовления"
-                    position="top-right"
-                    size="small"
-                    type="black"
-                  >
-                    Расчётная дата изготовления
-                  </YTooltip>
+                  Расчётная дата изготовления
                 </TableThSort>
 
                 <TableThSort
@@ -570,15 +554,7 @@
                     )
                   "
                 >
-                  <YTooltip
-                    class="assembly__table-tooltip"
-                    hint="Требуемое время готовности"
-                    position="top-right"
-                    size="small"
-                    type="black"
-                  >
-                    Требуемое время готовности
-                  </YTooltip>
+                  Требуемое время готовности
                 </TableThSort>
 
                 <YTableTh
@@ -598,15 +574,7 @@
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-complectataionReadiness`"
                 >
-                  <YTooltip
-                    class="assembly__table-tooltip"
-                    hint="Готовность к комплектации"
-                    position="top-right"
-                    size="small"
-                    type="black"
-                  >
-                    Готовность к комплектации
-                  </YTooltip>
+                  Готовность к комплектации
                 </YTableTh>
 
                 <TableThSort
@@ -632,15 +600,7 @@
                     handleChangeSortTh(ProductionPlanSortField.startTimeDelay)
                   "
                 >
-                  <YTooltip
-                    class="assembly__table-tooltip"
-                    hint="Просрочка начала работ,ч"
-                    position="top-right"
-                    size="small"
-                    type="black"
-                  >
-                    Просрочка начала работ,ч
-                  </YTooltip>
+                  Просрочка начала работ,ч
                 </TableThSort>
 
                 <TableThSort
@@ -666,15 +626,7 @@
                     handleChangeSortTh(ProductionPlanSortField.productionDelay)
                   "
                 >
-                  <YTooltip
-                    class="assembly__table-tooltip"
-                    hint="Просрочка изготовления, ч"
-                    position="top-right"
-                    size="small"
-                    type="black"
-                  >
-                    Просрочка изготовления, ч
-                  </YTooltip>
+                  Просрочка изготовления, ч
                 </TableThSort>
 
                 <YTableTh
@@ -2608,8 +2560,6 @@ td.assembly__td-type {
 }
 
 th.assembly__table-th {
-  --th-vertical-padding: 7.5px;
-  --th-horizontal-padding: 7px;
   line-height: 17px;
   hyphens: auto;
   overflow-wrap: anywhere;

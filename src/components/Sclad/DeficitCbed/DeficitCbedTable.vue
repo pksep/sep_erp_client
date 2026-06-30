@@ -69,14 +69,7 @@
           :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
-          <YTooltip
-            class="deficit-cbed-table__tooltip"
-            hint="Дата плановой готовности склада"
-            position="top-right"
-            :data-testid="`${dataTestid}-HeadRow-ThDateReady-Tooltip`"
-          >
-            Дата плановой готовности склада
-          </YTooltip>
+          Дата плановой готовности склада
         </TableThSort>
 
         <YTableTh
@@ -95,6 +88,7 @@
           <YTooltip
             class="deficit-cbed-table__tooltip"
             hint="Потребность по заказам"
+            position="top-center"
             :data-testid="`${dataTestid}-HeadRow-ThDemand-Tooltip`"
           >
             Потребность...
@@ -336,7 +330,9 @@
             class="deficit-cbed-table__td"
             :data-testid="`${dataTestid}-Row${cbed.id}-TdOrderedStatus`"
           >
-            <YBadges disabled :text="cbed.status" :type="cbed.statusType" />
+            <div class="deficit-cbed-table__wrapper">
+              <YBadges disabled :text="cbed.status" :type="cbed.statusType" />
+            </div>
           </YTableTd>
 
           <!-- Минимальный остаток -->

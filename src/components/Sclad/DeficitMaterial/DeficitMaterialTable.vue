@@ -60,14 +60,7 @@
           :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
-          <YTooltip
-            class="deficit-material-table__tooltip"
-            hint="Планируемая дата прихода"
-            position="top-right"
-            :data-testid="`${dataTestid}-HeadRow-DateWarehouseTh-Tooltip`"
-          >
-            Планируемая дата прихода
-          </YTooltip>
+          Планируемая дата прихода
         </TableThSort>
 
         <YTableTh
@@ -170,14 +163,7 @@
           data-tour-id="DeficitMaterialTable-DeficitWithProduction"
           :data-testid="`${dataTestid}-HeadRow-DeficitWithProductionTh`"
         >
-          <YTooltip
-            class="deficit-material-table__tooltip"
-            hint="Дефицит с учетом прихода"
-            position="top-right"
-            :data-testid="`${dataTestid}-HeadRow-DeficitWithProductionTh-Tooltip`"
-          >
-            Дефицит с учетом прихода
-          </YTooltip>
+          Дефицит с учетом прихода
         </YTableTh>
 
         <YTableTh
@@ -776,7 +762,7 @@ th.deficit-material-table__th {
 }
 
 .deficit-material-table__th_date-shipment {
-  width: 80px;
+  width: 90px;
 }
 
 .deficit-material-table__th_in-kit {

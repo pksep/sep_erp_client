@@ -102,7 +102,7 @@
 
       <!-- Готовность к комплектации -->
       <col
-        style="width: 80px"
+        style="width: 90px"
         :class="{
           'no-print': !props.selectedColumns.has('complectataionReadiness')
         }"
@@ -289,14 +289,7 @@
             handleChangeSortTh(ProductionPlanSortField.calculateNeedsTime)
           "
         >
-          <YTooltip
-            class="metalloworking-sclad-table__tooltip"
-            hint="Расчётная дата изготовления"
-            position="top-left"
-            :data-testid="`${props.dataTestid}-HeadRow-calculatedNeedTime-Tooltip`"
-          >
-            Расчётная дата изготовления
-          </YTooltip>
+          Расчётная дата изготовления
         </TableThSort>
 
         <TableThSort
@@ -317,14 +310,7 @@
             handleChangeSortTh(ProductionPlanSortField.warehouseReadinessDate)
           "
         >
-          <YTooltip
-            class="metalloworking-sclad-table__tooltip"
-            hint="Дата плановой готовности склада"
-            position="top-left"
-            :data-testid="`${props.dataTestid}-HeadRow-DateWarehouse-Tooltip`"
-          >
-            Дата плановой готовности склада
-          </YTooltip>
+          Дата плановой готовности склада
         </TableThSort>
 
         <TableThSort
@@ -344,14 +330,7 @@
             handleChangeSortTh(ProductionPlanSortField.calculatedCreateTime)
           "
         >
-          <YTooltip
-            class="metalloworking-sclad-table__tooltip"
-            hint="Требуемое время готовности"
-            position="top-left"
-            :data-testid="`${props.dataTestid}-HeadRow-DateRequired-Tooltip`"
-          >
-            Требуемое время готовности
-          </YTooltip>
+          Требуемое время готовности
         </TableThSort>
 
         <YTableTh
@@ -363,14 +342,7 @@
           }"
           :data-testid="`${props.dataTestid}-HeadRow-ComplectataionReadiness`"
         >
-          <YTooltip
-            class="metalloworking-sclad-table__tooltip"
-            hint="Готовность к комплектации"
-            position="top-left"
-            :data-testid="`${props.dataTestid}-HeadRow-ComplectataionReadiness-Tooltip`"
-          >
-            Готовность к комплектации
-          </YTooltip>
+          Готовность к комплектации
         </YTableTh>
 
         <TableThSort
@@ -390,14 +362,7 @@
             handleChangeSortTh(ProductionPlanSortField.productionDelay)
           "
         >
-          <YTooltip
-            class="metalloworking-sclad-table__tooltip"
-            hint="Просрочка изготовления, ч"
-            position="top-left"
-            :data-testid="`${props.dataTestid}-HeadRow-delayProduction-Tooltip`"
-          >
-            Просрочка изготовления, ч
-          </YTooltip>
+          Просрочка изготовления, ч
         </TableThSort>
 
         <YTableTh

@@ -79,14 +79,7 @@
           :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
-          <YTooltip
-            class="deficit-izd-table__tooltip"
-            hint="Дата плановой готовности склада"
-            position="top-right"
-            :data-testid="`${dataTestid}-HeadRow-datePlaneReady-Tooltip`"
-          >
-            Дата плановой готовности склада
-          </YTooltip>
+          Дата плановой готовности склада
         </TableThSort>
 
         <YTableTh
@@ -369,14 +362,16 @@
             class="deficit-izd-table__td"
             :data-testid="`${dataTestid}-Row-Status`"
           >
-            <YBadges
-              v-if="product.shipment?.status"
-              class="deficit-izd-table__badges"
-              disabled
-              :data-testid="`${dataTestid}-Row-Status-Badges`"
-              :text="product.status"
-              :type="product.statusColor"
-            />
+            <div class="deficit-izd-table__wrapper">
+              <YBadges
+                v-if="product.shipment?.status"
+                class="deficit-izd-table__badges"
+                disabled
+                :data-testid="`${dataTestid}-Row-Status-Badges`"
+                :text="product.status"
+                :type="product.statusColor"
+              />
+            </div>
           </YTableTd>
 
           <!-- Мин. остаток -->
