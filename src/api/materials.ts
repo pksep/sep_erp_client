@@ -1,4 +1,4 @@
-﻿import serverApi from '@/utils/api/server-api';
+import serverApi from '@/utils/api/server-api';
 import type {
   IMaterialAlias,
   IMaterialMeasurementCoefficientRestrictionsInfo
@@ -18,8 +18,6 @@ import {
 export interface IWorkpieceMassFormulaVariable {
   key: string;
   name: string;
-  source: 'material' | 'workpiece';
-  required: boolean;
 }
 
 export interface IWorkpieceMassFormula {
@@ -31,15 +29,8 @@ export interface IWorkpieceMassFormula {
 
 export interface IDefaultTypeMaterialCharacteristic {
   id: number;
-  isActive: boolean;
   name: string;
   measure: string;
-  type: string;
-}
-
-export interface IDefaultWorkpieceMassFormulas {
-  workpieceMassFormulaKey: string | null;
-  workpieceMassFormulaParams: Record<string, number>;
 }
 
 export interface IWorkpieceMassFormulasResponse {

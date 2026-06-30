@@ -100,6 +100,34 @@ export const useWorkpieceCharacterizationItems = (
     });
   }
 
+  if (material?.typeMaterial?.characteristics['acrossFlats'].znach) {
+    result.push({
+      name: 'Размер под ключ (S)',
+      key: 'acrossFlats',
+      ez: 'мм',
+      znach:
+        material.characteristics['acrossFlats']?.znach ||
+        defaultValue?.['acrossFlats'],
+      editable:
+        material?.typeMaterial?.characteristics['acrossFlats'].znach !==
+        TypeMaterialCharZnachEnum.permanent
+    });
+  }
+
+  if (material?.typeMaterial?.characteristics['massPerMeter'].znach) {
+    result.push({
+      name: 'Масса погонного метра (МПМ)',
+      key: 'massPerMeter',
+      ez: 'кг/м',
+      znach:
+        material.characteristics['massPerMeter']?.znach ||
+        defaultValue?.['massPerMeter'],
+      editable:
+        material?.typeMaterial?.characteristics['massPerMeter'].znach !==
+        TypeMaterialCharZnachEnum.permanent
+    });
+  }
+
   if (material?.characteristics?.['density']?.znach) {
     result.push({
       name: 'Плотность (П)',

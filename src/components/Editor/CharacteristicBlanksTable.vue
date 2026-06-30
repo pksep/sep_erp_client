@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div
     class="editor__specification-characteristic__table"
     :data-testid="props.dataTestid"
@@ -198,7 +198,7 @@
                   size="small"
                   :data-testid="`${props.dataTestid}-Tbody-InputNumber${inx}`"
                   :min="0"
-                  @update:model-value="updateCharacteristic()"
+                  @update:model-value="syncWorkpieceCharacterization()"
                 />
               </template>
             </td>
@@ -250,7 +250,7 @@
     @unmount-close="state.openBanDialog = false"
     @unmount-confirm="clearMaterial"
   >
-    <template #title>Cбросить материал</template>
+    <template #title>Сбросить материал</template>
 
     <template #default>
       Вы уверены, что хотите сбросить материал “{{
@@ -262,7 +262,7 @@
 
 <script setup lang="ts">
 import { reactive, watch, computed, onMounted } from 'vue';
-import { type ModelMaterial, moreMinusNum, UnitsEnum } from '@pksep/zod-shared';
+import { type ModelMaterial, UnitsEnum } from '@pksep/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
 
@@ -327,57 +327,7 @@ const checkedValuesEmit = (value): void => {
   emits('check-variables-records', !isAllVariableRecord(value));
 };
 
-const updateCharacteristic = (): void => {
-  if (!state.workpieceCharacterization?.length) return;
-
-  const densityZnach =
-    state.workpieceCharacterization.find(ch => ch.key === 'density')?.znach ||
-    1;
-
-  const areaCrossSectionalZnach =
-    +state.workpieceCharacterization.find(ch => ch.key === 'areaCrossSectional')
-      ?.znach || 1;
-
-  const lengthObj = state.workpieceCharacterization.find(
-    ch => ch.key === 'length'
-  );
-
-  const lengthZnach =
-    state.workpieceCharacterization.find(ch => ch.key === 'length')?.znach || 0;
-
-  const widthObj = state.workpieceCharacterization.find(
-    ch => ch.key === 'width'
-  );
-
-  const heightObj = state.workpieceCharacterization.find(
-    ch => ch.key === 'height'
-  );
-
-  state.workpieceCharacterization.find(ch => ch.key === 'mass').znach =
-    lengthObj?.editable && widthObj?.editable
-      ? Number(
-          (
-            (Number(lengthObj?.znach) / 1000) *
-            (Number(widthObj?.znach) / 1000) *
-            (Number(heightObj?.znach) / 1000) *
-            densityZnach
-          ).toFixed(3)
-        )
-      : Number(
-          (
-            densityZnach *
-            (Number(areaCrossSectionalZnach) * Number(lengthZnach / 1000))
-          ).toFixed(3)
-        ) || 0;
-
-  const massZnach = state.workpieceCharacterization.find(
-    ch => ch.key === 'mass'
-  ).znach;
-
-  state.workpieceCharacterization.find(ch => ch.key === 'trash').znach = Number(
-    moreMinusNum(massZnach - props.massDetal).toFixed(3)
-  );
-
+const syncWorkpieceCharacterization = (): void => {
   model.value = state.workpieceCharacterization;
   emits('change', state.workpieceCharacterization);
   checkedValuesEmit(state.workpieceCharacterization);
@@ -392,7 +342,7 @@ watch(
       state.selectedMaterial,
       state.getOneSelectalDetal?.workpiece_characterization
     );
-    updateCharacteristic();
+    syncWorkpieceCharacterization();
   },
   { immediate: true }
 );
@@ -401,13 +351,6 @@ watch(
   () => props.matZagZam,
   () => {
     state.selectedZamMaterial = props.matZagZam;
-  }
-);
-
-watch(
-  () => props.massDetal,
-  () => {
-    updateCharacteristic();
   }
 );
 
@@ -424,7 +367,7 @@ const unmountMaterial = (materials: ModelMaterial[] | null): void => {
       state.selectedMaterial,
       null
     );
-    emits('change', state.workpieceCharacterization);
+    syncWorkpieceCharacterization();
   }
   state.showMaterialListModal = false;
 };
@@ -457,6 +400,7 @@ const clearMaterial = (): void => {
       state.getOneSelectalDetal?.workpiece_characterization
     );
     emits('change-mat-zag', null);
+    syncWorkpieceCharacterization();
     state.showMaterialListModal = true;
   } else if (state.resetMaterial === 'zam') {
     state.selectedZamMaterial = null;
@@ -475,7 +419,7 @@ onMounted(async () => {
     state.selectedMaterial,
     state.getOneSelectalDetal?.workpiece_characterization
   );
-  updateCharacteristic();
+  syncWorkpieceCharacterization();
 });
 </script>
 

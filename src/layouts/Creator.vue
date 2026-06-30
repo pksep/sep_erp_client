@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <BasePage class="editor" :data-testid="props.dataTestid">
     <template #title>
       {{ props.title }}
@@ -427,7 +427,7 @@ const state = reactive({
     historyKey: random(1, 999),
     historyActionName: computed(() => [
       {
-        key: 'Тип обьекта:',
+        key: 'Тип объекта:',
         value: getTypeObject(props.is)
       }
     ])
@@ -650,7 +650,8 @@ const save = async (): Promise<void> => {
   if (state.entity.workpieceCharacterization) {
     const workpieceCharacterizationValues =
       state.entity.workpieceCharacterization
-        .map(item => item.key && { [item.key]: item.znach })
+        .filter(item => item?.key && item.key !== 'mass' && item.key !== 'trash')
+        .map(item => ({ [item.key]: item.znach }))
         .reduce((acc, entity) => ({ ...acc, ...entity }), {});
 
     state.formData.append(
@@ -875,7 +876,7 @@ const hideAccessory = (): void => {
 onBeforeMount(async () => {
   fillCharacteriticWithUpdate();
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.entity.responsible
   )?.login;
@@ -1134,3 +1135,5 @@ section {
   border-radius: 5px;
 }
 </style>
+
+

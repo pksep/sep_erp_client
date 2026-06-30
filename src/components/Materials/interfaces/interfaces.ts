@@ -18,8 +18,10 @@ export interface IMaterialTableListProps extends IDataTestidProp {
 export type TTypeMaterial = 'TYPE' | 'SUBTYPE';
 export type TCharacter =
   | 'areaCrossSectional'
+  | 'acrossFlats'
   | 'height'
   | 'length'
+  | 'massPerMeter'
   | 'outsideDiameter'
   | 'thickness'
   | 'wallThickness'

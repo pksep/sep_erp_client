@@ -41,6 +41,8 @@ const characteristicLabels = {
   outsideDiameter: { name: 'Наружный Диаметр (НД)', unit: 'мм (миллиметр)' },
   thickness: { name: 'Толщина (Т)', unit: 'мм (миллиметр)' },
   areaCrossSectional: { name: 'Площадь сечения (ПС)', unit: 'метр. кв.' },
+  acrossFlats: { name: 'Размер под ключ (S)', unit: 'мм (миллиметр)' },
+  massPerMeter: { name: 'Масса погонного метра (МПМ)', unit: 'кг/м' },
   density: { name: 'Плотность (П)', unit: 'кг/м.куб.' }
 };
 </script>
