@@ -27,7 +27,7 @@ import {
   SpetificationEntityKeys,
   StockOrderType
 } from '@pksep/zod-shared';
-import { assign, isNumber } from 'lodash';
+import { isNumber } from 'lodash';
 import { reactive } from 'vue';
 
 const useDeficitComplectation = () => {
