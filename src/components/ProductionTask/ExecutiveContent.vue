@@ -1044,9 +1044,10 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             renderExecutiveContentHeader(
               data,
               'Начало работ по операции',
-              'ExecutiveTable-Th-StartTime'
+              'ExecutiveTable-Th-StartTime',
+              false
             ),
-          width: 80,
+          width: 90,
           dataTestId: 'ExecutiveTable-Th-StartTime',
           render: (data: { position: IExecutiveContentItem }) =>
             h(
@@ -1099,7 +1100,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'Дата требуемой готовности на операцию',
               'ExecutiveTable-Th-RequiredTime'
             ),
-          width: 80,
+          width: 90,
           dataTestId: 'ExecutiveTable-Th-RequiredTime',
           render: (data: { position: IExecutiveContentItem }) =>
             h(
@@ -1124,7 +1125,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'Расчётная дата изготовления на операцию',
               'ExecutiveTable-Th-CalculatedDate'
             ),
-          width: 80,
+          width: 90,
           dataTestId: 'ExecutiveTable-Th-CalculatedDate',
           render: (data: { position: IExecutiveContentItem }) =>
             h(
@@ -1342,7 +1343,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-DateExecute',
               false
             ),
-          width: 80,
+          width: 90,
           dataTestId: 'ExecutiveTable-Th-DateExecute',
           render: (data: { position: IExecutiveContentItem }) =>
             h(
@@ -1429,9 +1430,10 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             renderExecutiveContentHeader(
               data,
               'Создать отметку',
-              'ExecutiveTable-Th-Mark'
+              'ExecutiveTable-Th-Mark',
+              false
             ),
-          width: 70,
+          width: 71,
           dataTestId: 'ExecutiveTable-Th-Mark',
           render: (data: { position: IExecutiveContentItem }) =>
             h(TableTd, null, {
@@ -1583,7 +1585,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.totalTimePerItem:
         visibleItems.push({
           key: item,
-          width: 80,
+          width: 90,
           headerLabel: data =>
             renderExecutiveContentHeader(
               data,
@@ -2211,12 +2213,18 @@ button.executive-table__button {
   }
 }
 
-.executive-content__date-execution-mark,
+.executive-content__date-execution-mark {
+  width: 90px;
+}
+
 .executive-content__time-mark {
   width: 80px;
 }
 
-.executive-content__date-execution-mark:last-child,
+.executive-content__date-execution-mark:last-child {
+  width: 89px;
+}
+
 .executive-content__time-mark:last-child,
 .executive-content__complited-mark {
   width: 79px;

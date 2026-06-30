@@ -260,15 +260,7 @@
                     )
                   "
                 >
-                  <YTooltip
-                    class="assembly__table-tooltip"
-                    position="top-right"
-                    size="small"
-                    type="black"
-                    :hint="$tt(`assembleTable.ordered`)"
-                  >
-                    {{ $tt(`assembleTable.ordered`) }}
-                  </YTooltip>
+                  {{ $tt(`assembleTable.ordered`) }}
                 </TableThSort>
 
                 <YTableTh
@@ -313,15 +305,7 @@
                     )
                   "
                 >
-                  <YTooltip
-                    class="assembly__table-tooltip"
-                    position="top-right"
-                    size="small"
-                    type="black"
-                    :hint="$tt(`assembleTable.calculateNeedsTime`)"
-                  >
-                    {{ $tt(`assembleTable.calculateNeedsTime`) }}
-                  </YTooltip>
+                  {{ $tt(`assembleTable.calculateNeedsTime`) }}
                 </TableThSort>
 
                 <TableThSort
@@ -352,15 +336,7 @@
                     )
                   "
                 >
-                  <YTooltip
-                    class="assembly__table-tooltip"
-                    position="top-right"
-                    size="small"
-                    type="black"
-                    :hint="$tt(`assembleTable.calculatedCreateTime`)"
-                  >
-                    {{ $tt(`assembleTable.calculatedCreateTime`) }}
-                  </YTooltip>
+                  {{ $tt(`assembleTable.calculatedCreateTime`) }}
                 </TableThSort>
 
                 <TableThSort
@@ -386,15 +362,7 @@
                     handleChangeSortTh(ProductionPlanSortField.startTimeDelay)
                   "
                 >
-                  <YTooltip
-                    class="assembly__table-tooltip"
-                    hint="Просрочка начала работ, ч"
-                    position="top-right"
-                    size="small"
-                    type="black"
-                  >
-                    Просрочка начала работ, ч
-                  </YTooltip>
+                  Просрочка начала работ, ч
                 </TableThSort>
 
                 <TableThSort
@@ -420,15 +388,7 @@
                     handleChangeSortTh(ProductionPlanSortField.productionDelay)
                   "
                 >
-                  <YTooltip
-                    class="assembly__table-tooltip"
-                    hint="Просрочка изготовления, ч"
-                    position="top-right"
-                    size="small"
-                    type="black"
-                  >
-                    Просрочка изготовления, ч
-                  </YTooltip>
+                  Просрочка изготовления, ч
                 </TableThSort>
 
                 <YTableTh
@@ -482,15 +442,7 @@
                   ]"
                   :data-testid="`Assembly-TableHead-complectataionReadiness`"
                 >
-                  <YTooltip
-                    class="assembly__table-tooltip"
-                    hint="Готовность к комплектации"
-                    position="top-right"
-                    size="small"
-                    type="black"
-                  >
-                    Готовность к комплектации
-                  </YTooltip>
+                  Готовность к комплектации
                 </YTableTh>
 
                 <YTableTh
@@ -510,15 +462,7 @@
                   ]"
                   :data-testid="`Assembly-TableHead-Readinesstocomplectation`"
                 >
-                  <YTooltip
-                    class="assembly__table-tooltip"
-                    position="top-right"
-                    size="small"
-                    type="black"
-                    :hint="$tt(`assembleTable.readinessToComplectation`)"
-                  >
-                    {{ $tt(`assembleTable.readinessToComplectation`) }}
-                  </YTooltip>
+                  {{ $tt(`assembleTable.readinessToComplectation`) }}
                 </YTableTh>
 
                 <YTableTh
@@ -560,15 +504,7 @@
                   ]"
                   :data-testid="`Assembly-TableHead-Timecomplete`"
                 >
-                  <YTooltip
-                    class="assembly__table-tooltip"
-                    position="top-right"
-                    size="small"
-                    type="black"
-                    :hint="$tt(`assembleTable.timeComplete`)"
-                  >
-                    {{ $tt(`assembleTable.timeComplete`) }}
-                  </YTooltip>
+                  {{ $tt(`assembleTable.timeComplete`) }}
                 </YTableTh>
               </YHeadTableRow>
             </template>
@@ -2479,9 +2415,12 @@ th.assembly__table-startTime {
   width: 100px;
 }
 
-th.assembly__table-estimateDate,
-th.assembly__table-calculatedCreateTime,
 th.assembly__table-complectataionReadiness,
+th.assembly__table-calculatedCreateTime {
+  width: 110px;
+}
+
+th.assembly__table-estimateDate,
 th.assembly__table-startTimeDelay,
 th.assembly__table-productionDelay {
   width: 100px;

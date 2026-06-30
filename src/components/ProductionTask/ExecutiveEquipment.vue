@@ -1313,7 +1313,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               'ExecutiveTable-Th-DateExecute',
               false
             ),
-          width: 80,
+          width: 90,
           dataTestId: 'ExecutiveTable-Th-DateExecute',
           render: (data: ExecutiveEquipmentRenderData) =>
             renderSimpleCell(
@@ -1477,9 +1477,10 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderEquipmentHeader(
               data,
               'Начало работ по операции',
-              'ExecutiveTable-Th-StartTime'
+              'ExecutiveTable-Th-StartTime',
+              false
             ),
-          width: 80,
+          width: 90,
           dataTestId: 'ExecutiveTable-Th-StartTime',
           render: renderStartTimeCell
         });
@@ -1494,7 +1495,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               'Дата требуемой готовности на операцию',
               'ExecutiveTable-Th-RequiredTime'
             ),
-          width: 80,
+          width: 90,
           dataTestId: 'ExecutiveTable-Th-RequiredTime',
           render: renderRequiredTimeCell
         });
@@ -1509,7 +1510,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               'Расчётная дата изготовления на операцию',
               'ExecutiveTable-Th-CalculatedDate'
             ),
-          width: 80,
+          width: 90,
           dataTestId: 'ExecutiveTable-Th-CalculatedDate',
           render: renderCalculatedTimeCell
         });
@@ -1695,7 +1696,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               'ExecutiveTable-Th-DateExecuteMark',
               false
             ),
-          width: 80,
+          width: 90,
           dataTestId: 'ExecutiveTable-Th-DateExecuteMark',
           render: renderMarksCell
         });
@@ -2412,12 +2413,18 @@ button.executive-table__button {
   }
 }
 
-.executive-table__date-execution-mark,
+.executive-table__date-execution-mark {
+  width: 90px;
+}
+
 .executive-table__time-mark {
   width: 80px;
 }
 
-.executive-table__date-execution-mark:last-child,
+.executive-table__date-execution-mark:last-child {
+  width: 90px;
+}
+
 .executive-table__time-mark:last-child,
 .executive-table__complited-mark {
   width: 79px;

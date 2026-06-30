@@ -914,7 +914,8 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               'Требуемое время готовности',
               `${props.dataTestid}-HeadRow-calculatedCreateTime`,
               'MetalloworkingTable-HeadRow-calculatedCreateTime',
-              ProductionPlanSortField.calculatedCreateTime
+              ProductionPlanSortField.calculatedCreateTime,
+              false
             ),
           dataTestId: `${props.dataTestid}-HeadRow-calculatedCreateTime`,
           dataTourId: 'MetalloworkingTable-HeadRow-calculatedCreateTime',
@@ -931,7 +932,8 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               'Расчётная дата изготовления',
               `${props.dataTestid}-HeadRow-calculateNeedsTime`,
               'MetalloworkingTable-HeadRow-calculateNeedsTime',
-              ProductionPlanSortField.calculateNeedsTime
+              ProductionPlanSortField.calculateNeedsTime,
+              false
             ),
           dataTestId: `${props.dataTestid}-HeadRow-calculateNeedsTime`,
           dataTourId: 'MetalloworkingTable-HeadRow-calculateNeedsTime',
@@ -993,7 +995,8 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               'Просрочка изготовления, ч',
               `${props.dataTestid}-HeadRow-ProductionDelay`,
               'MetalloworkingTable-HeadRow-ProductionDelay',
-              ProductionPlanSortField.productionDelay
+              ProductionPlanSortField.productionDelay,
+              false
             ),
           render: (data: MetalloworkingTableRenderData) =>
             renderSimpleCellWithNumberDirective(
@@ -1528,7 +1531,10 @@ th.metalloworking-table__th {
   width: 100px;
 }
 
-.metalloworking-table__th_calculate-needs-time,
+.metalloworking-table__th_calculate-needs-time {
+  width: 110px;
+}
+
 .metalloworking-table__th_production-delay {
   width: 100px;
 }
