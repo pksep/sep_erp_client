@@ -1,157 +1,175 @@
 import { ModelMaterial, TypeMaterialCharZnachEnum } from '@pksep/zod-shared';
 
+type TWorkpieceCharacteristicKey =
+  | 'length'
+  | 'width'
+  | 'height'
+  | 'wallThickness'
+  | 'outsideDiameter'
+  | 'thickness'
+  | 'areaCrossSectional'
+  | 'acrossFlats'
+  | 'massPerMeter';
+
+type TWorkpieceDefaultValues = Record<string, any> | null | undefined;
+
+const CHARACTERISTIC_CONFIG: Array<{
+  key: TWorkpieceCharacteristicKey;
+  name: string;
+  defaultUnit: string;
+}> = [
+  { key: 'length', name: 'Длина (Д)', defaultUnit: 'mm' },
+  { key: 'width', name: 'Ширина (Ш)', defaultUnit: 'mm' },
+  { key: 'height', name: 'Высота (В)', defaultUnit: 'mm' },
+  {
+    key: 'wallThickness',
+    name: 'Толщина стенки (ТС)',
+    defaultUnit: 'mm'
+  },
+  { key: 'outsideDiameter', name: 'Диаметр (НД)', defaultUnit: 'mm' },
+  { key: 'thickness', name: 'Толщина (Т)', defaultUnit: 'mm' },
+  {
+    key: 'areaCrossSectional',
+    name: 'Площадь сечения (ПС)',
+    defaultUnit: 'm2'
+  },
+  {
+    key: 'acrossFlats',
+    name: 'Размер под ключ (S)',
+    defaultUnit: 'mm'
+  },
+  {
+    key: 'massPerMeter',
+    name: 'Масса погонного метра (МПМ)',
+    defaultUnit: 'kg/m'
+  }
+];
+
+const hasWorkpieceMassFormula = (material: ModelMaterial | null | undefined): boolean => {
+  return Boolean(material?.typeMaterial?.workpieceMassFormulaKey);
+};
+
+const getMaterialCharacteristic = (
+  material: ModelMaterial | null | undefined,
+  key: TWorkpieceCharacteristicKey | 'density'
+) => {
+  return material?.characteristics?.[key];
+};
+
+const getTypeMaterialCharacteristic = (
+  material: ModelMaterial | null | undefined,
+  key: TWorkpieceCharacteristicKey
+) => {
+  return material?.typeMaterial?.characteristics?.[key];
+};
+
+const getCharacteristicValue = (primaryValue: any, fallbackValue: any) => {
+  return primaryValue || fallbackValue || 0;
+};
+
+const getCharacteristicUnit = (
+  material: ModelMaterial | null | undefined,
+  key: TWorkpieceCharacteristicKey,
+  defaultUnit: string
+): string => {
+  return (
+    getMaterialCharacteristic(material, key)?.shortName ||
+    getTypeMaterialCharacteristic(material, key)?.shortName ||
+    defaultUnit
+  );
+};
+
+const shouldShowCharacteristic = (
+  material: ModelMaterial | null | undefined,
+  key: TWorkpieceCharacteristicKey
+): boolean => {
+  if (!material) return false;
+
+  if (!hasWorkpieceMassFormula(material)) {
+    return Boolean(getMaterialCharacteristic(material, key)?.used);
+  }
+
+  return Boolean(getTypeMaterialCharacteristic(material, key)?.znach);
+};
+
+const isCharacteristicEditable = (
+  material: ModelMaterial | null | undefined,
+  key: TWorkpieceCharacteristicKey
+): boolean => {
+  if (!material || !hasWorkpieceMassFormula(material)) {
+    return false;
+  }
+
+  return (
+    getTypeMaterialCharacteristic(material, key)?.znach !==
+    TypeMaterialCharZnachEnum.permanent
+  );
+};
+
+const shouldShowDensity = (material: ModelMaterial | null | undefined): boolean => {
+  if (!material?.characteristics?.density) return false;
+
+  if (!hasWorkpieceMassFormula(material)) {
+    return Boolean(material.characteristics.density.used);
+  }
+
+  return Boolean(material.characteristics.density.znach);
+};
+
 export const useWorkpieceCharacterizationItems = (
   material: ModelMaterial,
-  defaultValue
+  defaultValue: TWorkpieceDefaultValues
 ) => {
   const result = [];
 
-  if (material?.typeMaterial?.characteristics['length'].znach) {
+  for (const characteristic of CHARACTERISTIC_CONFIG) {
+    if (!shouldShowCharacteristic(material, characteristic.key)) {
+      continue;
+    }
+
     result.push({
-      name: 'Длина (Д)',
-      key: 'length',
-      ez: 'мм',
-      znach:
-        material.characteristics['length'].znach || defaultValue?.['length'],
-      editable:
-        material?.typeMaterial?.characteristics['length'].znach !==
-        TypeMaterialCharZnachEnum.permanent
+      name: characteristic.name,
+      key: characteristic.key,
+      ez: getCharacteristicUnit(
+        material,
+        characteristic.key,
+        characteristic.defaultUnit
+      ),
+      znach: getCharacteristicValue(
+        getMaterialCharacteristic(material, characteristic.key)?.znach,
+        defaultValue?.[characteristic.key]
+      ),
+      editable: isCharacteristicEditable(material, characteristic.key)
     });
   }
 
-  if (material?.typeMaterial?.characteristics['width'].znach) {
-    result.push({
-      name: 'Ширина (Ш)',
-      key: 'width',
-      ez: 'мм',
-      znach: material.characteristics['width'].znach || defaultValue?.['width'],
-      editable:
-        material?.typeMaterial?.characteristics['width'].znach !==
-        TypeMaterialCharZnachEnum.permanent
-    });
-  }
-
-  if (material?.typeMaterial?.characteristics['height'].znach) {
-    result.push({
-      name: 'Высота (В)',
-      key: 'height',
-      ez: 'мм',
-      znach:
-        material.characteristics['height'].znach || defaultValue?.['height'],
-      editable:
-        material?.typeMaterial?.characteristics['height'].znach !==
-        TypeMaterialCharZnachEnum.permanent
-    });
-  }
-
-  if (material?.typeMaterial?.characteristics['wallThickness'].znach) {
-    result.push({
-      name: 'Толщина стенки (ТС)',
-      key: 'wallThickness',
-      ez: 'мм',
-      znach:
-        material.characteristics['wallThickness'].znach ||
-        defaultValue?.['wallThickness'],
-      editable:
-        material?.typeMaterial?.characteristics['wallThickness'].znach !==
-        TypeMaterialCharZnachEnum.permanent
-    });
-  }
-
-  if (material?.typeMaterial?.characteristics['outsideDiameter'].znach) {
-    result.push({
-      name: 'Диаметр (НД)',
-      key: 'outsideDiameter',
-      ez: 'мм',
-      znach:
-        material.characteristics['outsideDiameter'].znach ||
-        defaultValue?.['outsideDiameter'],
-      editable:
-        material?.typeMaterial?.characteristics['outsideDiameter'].znach !==
-        TypeMaterialCharZnachEnum.permanent
-    });
-  }
-
-  if (material?.typeMaterial?.characteristics['thickness'].znach) {
-    result.push({
-      name: 'Толщина (Т)',
-      key: 'thickness',
-      ez: 'мм',
-      znach:
-        material.characteristics['thickness'].znach ||
-        defaultValue?.['thickness'],
-      editable:
-        material?.typeMaterial?.characteristics['thickness'].znach !==
-        TypeMaterialCharZnachEnum.permanent
-    });
-  }
-
-  if (material?.typeMaterial?.characteristics['areaCrossSectional'].znach) {
-    result.push({
-      name: 'Площадь сечения (ПС)',
-      key: 'areaCrossSectional',
-      ez: 'м.кв',
-      znach:
-        material.characteristics['areaCrossSectional'].znach ||
-        defaultValue?.['areaCrossSectional'],
-      editable:
-        material?.typeMaterial?.characteristics['areaCrossSectional'].znach !==
-        TypeMaterialCharZnachEnum.permanent
-    });
-  }
-
-  if (material?.typeMaterial?.characteristics['acrossFlats'].znach) {
-    result.push({
-      name: 'Размер под ключ (S)',
-      key: 'acrossFlats',
-      ez: 'мм',
-      znach:
-        material.characteristics['acrossFlats']?.znach ||
-        defaultValue?.['acrossFlats'],
-      editable:
-        material?.typeMaterial?.characteristics['acrossFlats'].znach !==
-        TypeMaterialCharZnachEnum.permanent
-    });
-  }
-
-  if (material?.typeMaterial?.characteristics['massPerMeter'].znach) {
-    result.push({
-      name: 'Масса погонного метра (МПМ)',
-      key: 'massPerMeter',
-      ez: 'кг/м',
-      znach:
-        material.characteristics['massPerMeter']?.znach ||
-        defaultValue?.['massPerMeter'],
-      editable:
-        material?.typeMaterial?.characteristics['massPerMeter'].znach !==
-        TypeMaterialCharZnachEnum.permanent
-    });
-  }
-
-  if (material?.characteristics?.['density']?.znach) {
+  if (shouldShowDensity(material)) {
     result.push({
       name: 'Плотность (П)',
       key: 'density',
-      ez: 'кг/м.куб',
-      znach: material?.characteristics['density'].znach,
+      ez: material?.characteristics?.density?.shortName || 'kg/m3',
+      znach: getCharacteristicValue(
+        material?.characteristics?.density?.znach,
+        defaultValue?.density
+      ),
       editable: false
     });
   }
 
   result.push({
     name: 'Расчетная масса заготовки',
-    ez: 'кг',
+    ez: 'kg',
     key: 'mass',
     znach:
-      material?.characteristics['mass']?.znach || defaultValue?.['mass'] || 0,
+      material?.characteristics?.mass?.znach || defaultValue?.mass || 0,
     editable: false
   });
 
   result.push({
     name: 'Отходы',
     key: 'trash',
-    ez: 'кг',
-    znach: defaultValue?.['trash'] || 0,
+    ez: 'kg',
+    znach: defaultValue?.trash || 0,
     editable: false
   });
 
