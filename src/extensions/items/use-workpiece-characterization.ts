@@ -45,7 +45,9 @@ const CHARACTERISTIC_CONFIG: Array<{
   }
 ];
 
-const hasWorkpieceMassFormula = (material: ModelMaterial | null | undefined): boolean => {
+const hasWorkpieceMassFormula = (
+  material: ModelMaterial | null | undefined
+): boolean => {
   return Boolean(material?.typeMaterial?.workpieceMassFormulaKey);
 };
 
@@ -106,7 +108,9 @@ const isCharacteristicEditable = (
   );
 };
 
-const shouldShowDensity = (material: ModelMaterial | null | undefined): boolean => {
+const shouldShowDensity = (
+  material: ModelMaterial | null | undefined
+): boolean => {
   if (!material?.characteristics?.density) return false;
 
   if (!hasWorkpieceMassFormula(material)) {
@@ -160,8 +164,7 @@ export const useWorkpieceCharacterizationItems = (
     name: 'Расчетная масса заготовки',
     ez: 'kg',
     key: 'mass',
-    znach:
-      material?.characteristics?.mass?.znach || defaultValue?.mass || 0,
+    znach: material?.characteristics?.mass?.znach || defaultValue?.mass || 0,
     editable: false
   });
 
