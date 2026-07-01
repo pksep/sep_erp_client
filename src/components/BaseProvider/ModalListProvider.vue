@@ -8,39 +8,53 @@
         @select="selectProvider"
       />
 
-      <YTableSimple
-        v-if="state.selectedProviders.length > 0"
-        class="table-yui-kit"
-      >
-        <thead class="table-yui-kit__thead">
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="65">№</th>
-            <th class="table-yui-kit__th colored" width="150">ИНН</th>
-            <th class="table-yui-kit__th colored" width="433">Выбранное</th>
-            <th class="table-yui-kit__th colored" width="50"></th>
-          </tr>
-        </thead>
-        <tbody class="table-yui-kit__tbody">
-          <tr
+      <YTable v-if="state.selectedProviders.length > 0" class="table-yui-kit">
+        <template #colspan>
+          <col style="width: 40px" />
+          <col style="width: 120px" />
+          <col style="width: 300px" />
+          <col style="width: 34px" />
+        </template>
+
+        <template #head>
+          <YHeadTableRow>
+            <YTableTh class="modal-list-provider__th">№</YTableTh>
+
+            <YTableTh class="modal-list-provider__th">ИНН</YTableTh>
+
+            <YTableTh class="modal-list-provider__th">Выбранное</YTableTh>
+
+            <YTableTh class="modal-list-provider__th" />
+          </YHeadTableRow>
+        </template>
+
+        <template #body>
+          <YTableRow
             v-for="(provider, i) of state.selectedProviders"
             :key="provider.id"
-            class="table-yui-kit__tr"
           >
-            <td class="table-yui-kit__td">{{ i + 1 }}</td>
-            <td class="table-yui-kit__td table-yui-kit__td-left">
+            <YTableTd class="modal-list-provider__td">{{ i + 1 }}</YTableTd>
+
+            <YTableTd class="modal-list-provider__td">
               {{ provider.inn }}
-            </td>
-            <td class="table-yui-kit__td table-yui-kit__td-left">
+            </YTableTd>
+
+            <YTableTd class="modal-list-provider__td">
               {{ provider.name }}
-            </td>
-            <td class="table-yui-kit__td center" @click="unselect(provider.id)">
-              <YButton size="small" type="ghost">
-                <YIcon name="delete-small" />
-              </YButton>
-            </td>
-          </tr>
-        </tbody>
-      </YTableSimple>
+            </YTableTd>
+
+            <YTableTd
+              class="modal-list-provider__td"
+              @click="unselect(provider.id)"
+            >
+              <YIcon
+                class="modal-list-provider__icon_error"
+                name="delete-small"
+              />
+            </YTableTd>
+          </YTableRow>
+        </template>
+      </YTable>
     </div>
     <div class="base-modal__footer">
       <div class="base-modal__section-button-return">
@@ -116,7 +130,7 @@ onMounted(async () => {
 
 <style scoped>
 .modal-providers {
-  width: 765px;
+  width: 620px;
   height: 100%;
   overflow-y: scroll;
 
@@ -147,35 +161,13 @@ onMounted(async () => {
   gap: 30px;
 }
 
-table.table-yui-kit {
-  margin-top: 20px;
-  overflow: hidden;
+.modal-list-provider__td,
+.modal-list-provider__th {
+  height: 40px;
 }
 
-table.table-yui-kit th.table-yui-kit__th {
-  padding-block: 10px;
-}
-
-table.table-yui-kit td.table-yui-kit__td {
-  padding: 0px 13px;
-
-  &.table-yui-kit__td-left {
-    text-align: left;
-  }
-}
-
-table.table-yui-kit tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
-  border-bottom: 0 !important;
-}
-
-table.table-yui-kit td.table-yui-kit__td {
-  & button.button-yui-kit {
-    padding: 2px;
-
-    & .icon-yui-kit {
-      color: var(--color, var(--error-color));
-    }
-  }
+.modal-list-provider__icon_error {
+  color: var(--color, var(--error-color));
 }
 
 .base-modal__footer {
