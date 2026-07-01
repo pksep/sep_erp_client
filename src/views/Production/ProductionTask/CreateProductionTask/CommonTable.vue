@@ -294,7 +294,31 @@
       />
     </template>
     <template #body>
+      <template v-if="props.isLoading">
+        <YTableRow
+          v-for="row in SKELETON_ROWS_COUNT"
+          :key="row"
+          class="td-row"
+          :data-testid="`CommonTable-SkeletonRow${row}`"
+        >
+          <YTableTd
+            v-for="(columnType, columnIndex) in skeletonColumns"
+            :key="columnIndex"
+            class="center"
+            :data-testid="`CommonTable-SkeletonRow${row}-Cell${columnIndex}`"
+          >
+            <YSkeleton
+              class="common-table__skeleton"
+              :class="{
+                'common-table__skeleton_image': columnType === 'image'
+              }"
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
+
       <Draggable
+        v-else
         class="table-yui-kit__body"
         group="operations"
         handle=".drag-handle"
@@ -602,6 +626,26 @@
         </template>
       </Draggable>
 
+      <YTableRow
+        v-if="props.isPaginating && !props.isLoading"
+        class="td-row"
+        data-testid="CommonTable-PaginationSkeletonRow"
+      >
+        <YTableTd
+          v-for="(columnType, columnIndex) in skeletonColumns"
+          :key="columnIndex"
+          class="center"
+          :data-testid="`CommonTable-PaginationSkeletonCell${columnIndex}`"
+        >
+          <YSkeleton
+            class="common-table__skeleton"
+            :class="{
+              'common-table__skeleton_image': columnType === 'image'
+            }"
+          />
+        </YTableTd>
+      </YTableRow>
+
       <Teleport to="body">
         <ModalOperationPathMetaloworking
           v-if="typeWorking === StockOrderType.metall"
@@ -745,6 +789,8 @@ const { fetchGetRelativeDateForEntity } = useProductionTask();
 
 const props = defineProps<ICommonTableProps>();
 
+const SKELETON_ROWS_COUNT = 15;
+
 const emits = defineEmits([
   'unmount-change-position',
   'scroll',
@@ -790,8 +836,43 @@ const state = reactive({
   entiesToStartProduction: 0
 });
 
+/**
+ * Возвращает типы skeleton-ячеек в том же количестве, что и реальные колонки.
+ */
+const skeletonColumns = computed((): string[] => {
+  const columns: string[] = [];
+
+  // В таблице выбранных позиций добавляется колонка drag-handle.
+  if (props.changePrioryIdx) columns.push('default');
+
+  // Служебные колонки: checkbox/delete, popover и порядковый номер.
+  columns.push('default', 'default', 'default');
+
+  // Для металлообработки перед изображением есть номер связанного ПЗ сборки.
+  if (props.typeWorking === StockOrderType.metall) columns.push('default');
+
+  // Skeleton изображения должен совпадать с размером обычной картинки.
+  columns.push('image');
+
+  // Для сборки отображается отдельная колонка типа позиции.
+  if (props.typeWorking === StockOrderType.ass) columns.push('default');
+
+  // Общие контентные колонки после изображения.
+  columns.push(...Array.from({ length: 15 }, () => 'default'));
+
+  if (props.typeWorking === StockOrderType.metall) {
+    // Металлообработка добавляет требуемое время и два столбца дефицита по ПЗ.
+    columns.push('default', 'default', 'default');
+  }
+
+  return columns;
+});
+
 const isDisabledCheckAll = computed(
-  () => !state.items.some(item => item.maxAvailable || item.myQuantity >= 1)
+  () =>
+    props.isLoading ||
+    props.isPaginating ||
+    !state.items.some(item => item.maxAvailable || item.myQuantity >= 1)
 );
 
 watch(
@@ -1104,5 +1185,16 @@ th.common-table__th {
 .common-table__image {
   --width: 86px;
   --height: 86px;
+}
+
+.common-table__skeleton {
+  min-height: 20px;
+  width: 100%;
+}
+
+.common-table__skeleton_image {
+  height: 86px;
+  margin: 0 auto;
+  width: 86px;
 }
 </style>
