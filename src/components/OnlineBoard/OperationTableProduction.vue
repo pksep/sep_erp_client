@@ -335,12 +335,9 @@ import {
   dateToFormat,
   StockOrderType,
   ActionEntityTypes,
-  ModelMetaloworking,
-  ModelAssemble,
   ModelOperation,
   ModelMarks,
   ProductionPlanSortField,
-  worksHors,
   IzdType,
   tablesEnumConfig,
   onlineBoardProductionTableConfig
