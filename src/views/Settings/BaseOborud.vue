@@ -17,6 +17,8 @@
               isTypeTable
               :count="state.allEquipmentTypeCount"
               :items="state.allEquipmentType"
+              :is-loading="state.tableLoaders.type.isLoading"
+              :is-paginating="state.tableLoaders.type.isPaginating"
               :search-string="state.searchType"
               :sub-type-id="state.subTypeId"
               :type="PaginationTableTypes.type"
@@ -38,6 +40,8 @@
               title="Подтип"
               :count="state.allEquipmentSubtypeCount"
               :items="state.allEquipmentSubtype"
+              :is-loading="state.tableLoaders.subType.isLoading"
+              :is-paginating="state.tableLoaders.subType.isPaginating"
               :search-string="state.searchSubType"
               :sub-type-id="state.subTypeId"
               :type="PaginationTableTypes.subtype"
@@ -178,6 +182,7 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { IModalEquipmentActionDto } from '@/components/Equipment/interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import useFilters from '@/extensions/filters/use-filter';
+import type { TSettingsPaginationTableKey } from '@/views/Settings/interface';
 
 const equipmentStore = useEquipmentStore();
 const authStore = useAuthStore();
@@ -201,6 +206,16 @@ const state = reactive({
   equipmentType: null,
   equipmentSubtype: null,
   loader: false,
+  tableLoaders: {
+    type: {
+      isLoading: false,
+      isPaginating: false
+    },
+    subType: {
+      isLoading: false,
+      isPaginating: false
+    }
+  },
   typeId: null,
   subTypeId: null,
   isShowConfirm: false,
@@ -266,17 +281,26 @@ const unmount = async (res: IModalEquipmentActionDto): Promise<void> => {
   state.loader = false;
 };
 
-const unmountFetchPagination = (data: {
+/**
+ * Загружает типы оборудования и сохраняет строку поиска в query.
+ * @param data Параметры пагинации таблицы типов.
+ */
+const unmountFetchPagination = async (data: {
   page: number;
   instans: number;
   searchString: string;
   subTypeId: number;
   typeId: number;
-}): void => {
+}): Promise<void> => {
+  // Поиск живет внутри таблицы, поэтому сохраняем его в query.
   setQueries({
     qType: data.searchString
   });
-  equipmentStore.fetchEquipmentTypePagination(data);
+
+  await updateTableData('type', data, async () => {
+    // Загружаем типы оборудования с текущими параметрами пагинации.
+    await equipmentStore.fetchEquipmentTypePagination(data);
+  });
 };
 
 const showConfirmRemove = (): void => {
@@ -286,20 +310,87 @@ const showConfirmRemove = (): void => {
 //Нужна задержка из-за дублирования запроса при обновление typeId
 // дублирование происходит при срабатывание watch внутри PaginationTableNew
 const unmountsDebounceSubtypeFetch = debounce(
-  (data: {
+  async (data: {
     page: number;
     instans: number;
     searchString: string;
     subTypeId: number;
     typeId: number;
-  }) => {
+  }): Promise<void> => {
+    // Поиск живет внутри таблицы, поэтому сохраняем его в query.
     setQueries({
       qSubType: data.searchString
     });
-    equipmentStore.fetchEquipmentSubtypePagination(data);
+
+    await updateTableData('subType', data, async () => {
+      // Загружаем подтипы оборудования с текущими параметрами пагинации.
+      await equipmentStore.fetchEquipmentSubtypePagination(data);
+    });
   },
   200
 );
+
+/**
+ * Включает нужный skeleton для таблицы оборудования.
+ * @param key Ключ таблицы, в которой начался запрос.
+ * @param data Параметры пагинации текущей таблицы.
+ * @returns Признак запроса следующей страницы.
+ */
+const startTableLoading = (
+  key: TSettingsPaginationTableKey,
+  data: any
+): boolean => {
+  // Страницы больше нулевой считаем догрузкой по пагинации.
+  const isPaginating = Boolean(data?.page > 0);
+
+  // Для первой страницы показываем полный skeleton таблицы.
+  state.tableLoaders[key].isLoading = !isPaginating;
+
+  // Для следующих страниц показываем skeleton пагинации.
+  state.tableLoaders[key].isPaginating = isPaginating;
+
+  // Возвращаем тип загрузки, чтобы корректно снять нужное состояние.
+  return isPaginating;
+};
+
+/**
+ * Выключает skeleton таблицы оборудования после завершения запроса.
+ * @param key Ключ таблицы, в которой завершился запрос.
+ * @param isPaginating Признак завершенной пагинационной загрузки.
+ */
+const stopTableLoading = (
+  key: TSettingsPaginationTableKey,
+  isPaginating: boolean
+): void => {
+  // Пагинационный skeleton всегда снимаем после завершения запроса.
+  state.tableLoaders[key].isPaginating = false;
+
+  // Полный skeleton снимаем только после загрузки первой страницы.
+  if (!isPaginating) state.tableLoaders[key].isLoading = false;
+};
+
+/**
+ * Выполняет загрузку таблицы оборудования и удерживает skeleton до конца запроса.
+ * @param key Ключ таблицы оборудования.
+ * @param data Параметры пагинации и поиска.
+ * @param callback Функция запроса данных таблицы.
+ */
+const updateTableData = async (
+  key: TSettingsPaginationTableKey,
+  data: any,
+  callback: () => Promise<void>
+): Promise<void> => {
+  // Включаем подходящий skeleton и запоминаем тип загрузки.
+  const isPaginating = startTableLoading(key, data);
+
+  try {
+    // Выполняем переданный запрос данных.
+    await callback();
+  } finally {
+    // Снимаем skeleton даже если запрос завершился ошибкой.
+    stopTableLoading(key, isPaginating);
+  }
+};
 
 const unmountsChange = async (parametrs: { id: number; type: string }) => {
   if (parametrs.type === PaginationTableTypes.type) {

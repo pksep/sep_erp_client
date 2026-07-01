@@ -3,10 +3,6 @@
     :class="`base-pagination-table ${type}`"
     :data-testid="`${props.dataTestid}-Wrapper`"
   >
-    <MiniLoader
-      v-if="state.loader && !props.isLoading && !props.isPaginating"
-      :data-testid="`${props.dataTestid}-Loader`"
-    />
     <YTable
       ref="table"
       class="base-pagination-table__table table-yui-kit"
@@ -159,7 +155,6 @@ const PAGINATION_TABLE_COLUMNS_COUNT = 1;
 
 const state = reactive({
   isActive: false,
-  loader: false,
   page: 0,
   searchString: props.searchString || '',
   isTableScrolling: false
@@ -229,10 +224,8 @@ const scrollToTop = (): void => {
 
 const clearFilters = async (): Promise<void> => {
   scrollToTop();
-  state.loader = true;
   clearPaginationData();
   await updateData();
-  state.loader = false;
 };
 
 const clearPaginationData = (): void => {
@@ -241,7 +234,6 @@ const clearPaginationData = (): void => {
 };
 
 const updateData = async (): Promise<void> => {
-  state.loader = true;
   emit('paginationFunction', {
     page: state.page,
     instans: instans.value,
@@ -249,18 +241,14 @@ const updateData = async (): Promise<void> => {
     subTypeId: props.subTypeId,
     typeId: props.typeId
   });
-  state.loader = false;
 };
 
 const paginationFetch = async (): Promise<void> => {
-  state.loader = true;
   state.page += 1;
   await updateData();
-  state.loader = false;
 };
 
 const callPagination = (event: Event): void => {
-  state.loader = true;
   handleScroll({
     event,
     fetchFunction: paginationFetch,
@@ -269,8 +257,6 @@ const callPagination = (event: Event): void => {
     state: state,
     scrollElement: `.${type.value}`
   });
-
-  state.loader = false;
 };
 
 const handleSearch = async (str: string): Promise<void> => {
