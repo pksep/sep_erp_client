@@ -262,7 +262,12 @@
 
 <script setup lang="ts">
 import { reactive, watch, computed, onMounted } from 'vue';
-import { type ModelMaterial, UnitsEnum } from '@pksep/zod-shared';
+import {
+  calculateWorkpieceMassPreview,
+  type ModelMaterial,
+  moreMinusNum,
+  UnitsEnum
+} from '@pksep/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
 
@@ -327,7 +332,68 @@ const checkedValuesEmit = (value): void => {
   emits('check-variables-records', !isAllVariableRecord(value));
 };
 
+const roundPreviewValue = (value: number): number => {
+  return Number(Number(value || 0).toFixed(7));
+};
+
+const getWorkpieceCharacteristicPayload = (): Record<string, number> => {
+  return state.workpieceCharacterization.reduce((acc, item) => {
+    if (!item?.key) return acc;
+
+    const value = Number(item.znach);
+
+    if (Number.isNaN(value)) return acc;
+
+    acc[item.key] = value;
+
+    return acc;
+  }, {});
+};
+
+const setWorkpieceCalculatedValue = (
+  key: 'mass' | 'trash',
+  value: number
+): void => {
+  const item = state.workpieceCharacterization.find(
+    characteristic => characteristic.key === key
+  );
+
+  if (!item) return;
+
+  item.znach = roundPreviewValue(value);
+};
+
+const syncWorkpieceMassPreview = (): void => {
+  if (!state.selectedMaterial?.typeMaterial?.workpieceMassFormulaKey) {
+    return;
+  }
+
+  try {
+    const preview = calculateWorkpieceMassPreview({
+      typeMaterial: state.selectedMaterial.typeMaterial,
+      material: state.selectedMaterial,
+      workpieceCharacterization: getWorkpieceCharacteristicPayload()
+    });
+
+    if (!preview) {
+      setWorkpieceCalculatedValue('mass', 0);
+      setWorkpieceCalculatedValue('trash', 0);
+      return;
+    }
+
+    const mass = roundPreviewValue(preview.mass);
+    const trash = roundPreviewValue(moreMinusNum(mass - props.massDetal));
+
+    setWorkpieceCalculatedValue('mass', mass);
+    setWorkpieceCalculatedValue('trash', trash);
+  } catch (_error) {
+    setWorkpieceCalculatedValue('mass', 0);
+    setWorkpieceCalculatedValue('trash', 0);
+  }
+};
+
 const syncWorkpieceCharacterization = (): void => {
+  syncWorkpieceMassPreview();
   model.value = state.workpieceCharacterization;
   emits('change', state.workpieceCharacterization);
   checkedValuesEmit(state.workpieceCharacterization);
