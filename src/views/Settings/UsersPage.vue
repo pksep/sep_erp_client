@@ -22,6 +22,8 @@
             <UserTableListNew
               ref="table"
               class="users-page__table"
+              :is-loading="stateTable.isLoading"
+              :is-paginating="stateTable.isPaginating"
               :searchStr
               :select-id="state.selectUser?.id"
               :users
@@ -184,6 +186,9 @@ const state = reactive<{
 });
 
 const checkFirstOpenTable = async (): Promise<void> => {
+  // Ждем отрисовку строк после выключения полного skeleton.
+  await nextTick();
+
   if (tableRef.value) {
     const clientHeight = tableRef.value.$el.clientHeight;
 
@@ -197,7 +202,7 @@ const checkFirstOpenTable = async (): Promise<void> => {
 
       const totalHeight = rect.height * children.length;
       if (totalHeight < clientHeight) {
-        await paginationFetch();
+        await paginationWithSkeleton();
       }
     }
   }
@@ -207,9 +212,10 @@ const {
   callPagination,
   users,
   searchStr,
-  paginationFetch,
-  fetchUsersWithPagination,
-  roleId
+  paginationWithSkeleton,
+  fetchUsersWithSkeleton,
+  roleId,
+  state: stateTable
 } = useUsersTable({
   search: checkFirstOpenTable
 });
@@ -467,11 +473,9 @@ const unwrapTitle = (objectItems: ModelRole[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.name, value: item.name }));
 
 onMounted(async () => {
-  state.loader = true;
   state.roles = await useRoles.fetchRoles();
-  await fetchUsersWithPagination();
+  await fetchUsersWithSkeleton();
   await checkFirstOpenTable();
-  state.loader = false;
 });
 
 onUnmounted(() => {
