@@ -2,23 +2,28 @@
   <ModalRight
     class="modal-subtype"
     data-testid="ModalSubtype"
+    data-tour-id="ModalSubtype-Main"
     width="639px"
     :open
     @unmount-close="handleCancel"
+    @unmount-support="startThisTour"
   >
     <template #title> <slot name="title" /> </template>
 
     <template #default>
       <div class="modal-subtype__content" data-testid="ModalSubtype-Content">
-        <FilterTypeMaterial
-          v-model="state.typeIds"
-          data-testid="ModalSubtype-Content-FilterTypeMaterial"
-          :instance="props.instance"
-        />
+        <div data-tour-id="ModalSubtype-TypeFilter">
+          <FilterTypeMaterial
+            v-model="state.typeIds"
+            data-testid="ModalSubtype-Content-FilterTypeMaterial"
+            :instance="props.instance"
+          />
+        </div>
 
         <div
           class="modal-subtype__label"
           data-testid="ModalSubtype-Content_Label"
+          data-tour-id="ModalSubtype-NameField"
         >
           <div
             class="modal-subtype__label-text"
@@ -40,6 +45,7 @@
           v-if="instance === 1"
           class="modal-subtype__characters"
           data-testid="ModalSubtype-Content-Characters"
+          data-tour-id="ModalSubtype-Characteristics"
         >
           <div
             class="modal-subtype__characters-title"
@@ -133,6 +139,7 @@
       >
         <YButton
           data-testid="ModalSubtype-Content-Button-1"
+          data-tour-id="ModalSubtype-ButtonCancel"
           type="outline"
           autofocus
           @click="handleCancel"
@@ -142,6 +149,7 @@
 
         <YButton
           data-testid="ModalSubtype-Content-Button-2"
+          data-tour-id="ModalSubtype-ButtonSave"
           :disabled="isDiabledCreate"
           @click="create"
         >
@@ -166,11 +174,13 @@ import {
 } from '@/components/Materials/interfaces/interfaces';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
+import { useTour } from '@/extensions/use-tour';
 import FilterTypeMaterial from '@/UI/Filters/FilterTypeMaterial.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
+import { modalSubtypeTour } from './modal-subtype.tour';
 
 defineOptions({
   name: 'ModalSubtype'
@@ -185,6 +195,7 @@ const emit = defineEmits<IModalSubtypeEmit>();
 const hasAcess = computed(() =>
   authStore.hasRoleAccess('baseMaterial', 'changeEverything')
 );
+const { startThisTour } = useTour('modal-subtype', modalSubtypeTour);
 
 const state = reactive<{
   density: number;

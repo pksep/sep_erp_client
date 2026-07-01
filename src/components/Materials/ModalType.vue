@@ -2,15 +2,21 @@
   <ModalRight
     class="modal-type"
     data-testid="ModalType"
+    data-tour-id="ModalType-Main"
     width="639px"
     :open
     @unmount-close="handleCancel"
+    @unmount-support="startThisTour"
   >
     <template #title> <slot name="title" /> </template>
 
     <template #default>
       <div class="modal-type__content" data-testid="ModalType-Content">
-        <div class="modal-type__label" data-testid="ModalType-Content-Label">
+        <div
+          class="modal-type__label"
+          data-testid="ModalType-Content-Label"
+          data-tour-id="ModalType-NameField"
+        >
           <div
             class="modal-type__label-text"
             data-testid="ModalType-Content-LabelText"
@@ -30,6 +36,7 @@
           v-if="state.workpieceMassFormulaOptions.length"
           class="modal-type__formula"
           data-testid="ModalType-Content-Formula"
+          data-tour-id="ModalType-Formula"
         >
           <YBaseFilter
             v-model="state.selectedWorkpieceMassFormulaKey"
@@ -47,6 +54,7 @@
           v-if="instance === 1"
           class="modal-type__characters"
           data-testid="ModalType-Content-Characters"
+          data-tour-id="ModalType-Characteristics"
         >
           <div
             class="modal-type__characters-title"
@@ -82,23 +90,27 @@
                 <YTableTh
                   class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-1"
+                  data-tour-id="ModalType-Table-Characteristic"
                 />
 
                 <YTableTh
                   class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-2"
+                   data-tour-id="ModalType-Table-Name"
                   >Наименование</YTableTh
                 >
 
                 <YTableTh
                   class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-3"
+                   data-tour-id="ModalType-Table-MeasurementUnit"
                   >ЕИ</YTableTh
                 >
 
                 <YTableTh
                   class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-4"
+                  data-tour-id="ModalType-Table-Value"
                   >Значение</YTableTh
                 >
               </YHeadTableRow>
@@ -207,6 +219,7 @@
       >
         <YButton
           data-testid="ModalType-Content-Buttons-Button-1"
+          data-tour-id="ModalType-ButtonCancel"
           type="outline"
           autofocus
           @click="handleCancel"
@@ -214,6 +227,7 @@
         >
         <YButton
           data-testid="ModalType-Content-Buttons-Button-2"
+          data-tour-id="ModalType-ButtonSave"
           @click="create"
           >Сохранить</YButton
         >
@@ -236,6 +250,8 @@ import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 
 import ModalRight from '@/UI/ModalRight.vue';
+import { useTour } from '@/extensions/use-tour';
+import { modalTypeTour } from './modal-type.tour';
 
 import type { IOption } from '@/components/interface';
 
@@ -259,12 +275,17 @@ const materialStore = useMaterialStore();
 const { fetchWorkpieceMassSettings } = useMaterials();
 let shouldSkipFormulaSync = false;
 
+defineOptions({
+  name: 'ModalType'
+});
+
 const props = defineProps<IModalTypeProps>();
 const emit = defineEmits<IModalTypeEmit>();
 
 const hasAcess = computed(() =>
   authStore.hasRoleAccess('baseMaterial', 'changeEverything')
 );
+const { startThisTour } = useTour('modal-type', modalTypeTour);
 
 const getEmptyCharacters = (): Record<TCharacter, IMaterialCharacter> =>
   ({}) as Record<TCharacter, IMaterialCharacter>;
