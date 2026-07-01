@@ -82,118 +82,153 @@
     </template>
 
     <template #body>
+      <template v-if="props.isLoading">
+        <YTableRow
+          v-for="row in SKELETON_ROWS_COUNT"
+          :key="row"
+          data-testid="TaskTable-Tbody-SkeletonRow"
+        >
+          <YTableTd
+            v-for="column in skeletonColumnsCount"
+            :key="column"
+            class="center"
+            :data-testid="`TaskTable-Tbody-SkeletonRow${row}-Cell${column}`"
+          >
+            <YSkeleton class="task-table__skeleton" />
+          </YTableTd>
+        </YTableRow>
+      </template>
+
+      <template v-else>
+        <YTableRow
+          v-for="(item, inx) of props.productionTasks"
+          :key="inx"
+          data-testid="TaskTable-Tbody-Tr"
+          :class="{
+            'td-row': true,
+            'td-row-all': item.id === state.selectItem?.id,
+            tooltip: true
+          }"
+          @click="click(item)"
+          @dblclick="dbClick(item)"
+        >
+          <YTableTd
+            v-if="props.inModal"
+            class="center"
+            data-testid="TaskTable-Td-Number"
+            @click.stop
+          >
+            <YCheckbox
+              size="small"
+              :model-value="state.selectItem?.id === item.id"
+              @update:model-value="() => click(item)"
+            />
+          </YTableTd>
+          <YTableTd
+            v-if="props.inModal"
+            class="center"
+            data-testid="TaskTable-Td-Number"
+          >
+            {{ inx + 1 }}
+          </YTableTd>
+          <YTableTd class="center" data-testid="TaskTable-Td-NumberPZ">
+            {{ item.id }}
+          </YTableTd>
+          <YTableTd
+            class="center"
+            data-testid="TaskTable-Td-DateCreate"
+            style="padding-inline: 0"
+          >
+            {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
+          </YTableTd>
+
+          <YTableTd data-testid="TaskTable-Td-TaskType">
+            <div class="center_block">
+              <YBadges
+                type="contrast-blue"
+                disabled
+                readonly
+                :text="
+                  item.working_type === StockOrderType.metall ? 'МО' : 'СБ'
+                "
+              />
+            </div>
+          </YTableTd>
+
+          <YTableTd
+            class="center"
+            data-testid="TaskTable-Td-DueDate"
+            @dblclick.stop
+          >
+            <span v-if="!props.showStatus || props.inModal">
+              {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}
+            </span>
+            <DueCalendar
+              v-else
+              data-testid="TaskTable-Td-DueCalendar"
+              :date="item.due_data"
+              :production-task-id="item.id"
+            />
+          </YTableTd>
+
+          <YTableTd data-testid="TaskTable-Td-Description">{{
+            item.description
+          }}</YTableTd>
+
+          <YTableTd
+            v-if="props.showStatus"
+            class="center"
+            data-testid="TaskTable-Td-Status"
+            @click.stop
+            @dblclick.stop
+          >
+            <div v-if="props.inModal || item.ban" class="task-table__wrapper">
+              <YBadges
+                disabled
+                :text="item.ban ? 'В архиве' : 'Действущий'"
+                :type="item.ban ? 'pink' : 'green'"
+              />
+            </div>
+            <div v-else class="task-table__wrapper">
+              <SelectStatus
+                v-model="item.ban"
+                data-testid="TaskTable-Td-StatusSelect"
+                @change="() => changeBan(item)"
+              />
+            </div>
+          </YTableTd>
+        </YTableRow>
+      </template>
+
       <YTableRow
-        v-for="(item, inx) of props.productionTasks"
-        :key="inx"
-        data-testid="TaskTable-Tbody-Tr"
-        :class="{
-          'td-row': true,
-          'td-row-all': item.id === state.selectItem?.id,
-          tooltip: true
-        }"
-        @click="click(item)"
-        @dblclick="dbClick(item)"
+        v-if="props.isPaginating && !props.isLoading"
+        data-testid="TaskTable-Tbody-PaginationSkeletonRow"
       >
         <YTableTd
-          v-if="props.inModal"
+          v-for="column in skeletonColumnsCount"
+          :key="column"
           class="center"
-          data-testid="TaskTable-Td-Number"
-          @click.stop
+          :data-testid="`TaskTable-Tbody-PaginationSkeletonCell${column}`"
         >
-          <YCheckbox
-            size="small"
-            :model-value="state.selectItem?.id === item.id"
-            @update:model-value="() => click(item)"
-          />
-        </YTableTd>
-        <YTableTd
-          v-if="props.inModal"
-          class="center"
-          data-testid="TaskTable-Td-Number"
-        >
-          {{ inx + 1 }}
-        </YTableTd>
-        <YTableTd class="center" data-testid="TaskTable-Td-NumberPZ">
-          {{ item.id }}
-        </YTableTd>
-        <YTableTd
-          class="center"
-          data-testid="TaskTable-Td-DateCreate"
-          style="padding-inline: 0"
-        >
-          {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
-        </YTableTd>
-
-        <YTableTd data-testid="TaskTable-Td-TaskType">
-          <div class="center_block">
-            <YBadges
-              type="contrast-blue"
-              disabled
-              readonly
-              :text="item.working_type === StockOrderType.metall ? 'МО' : 'СБ'"
-            />
-          </div>
-        </YTableTd>
-
-        <YTableTd
-          class="center"
-          data-testid="TaskTable-Td-DueDate"
-          @dblclick.stop
-        >
-          <span v-if="!props.showStatus || props.inModal">
-            {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}
-          </span>
-          <DueCalendar
-            v-else
-            data-testid="TaskTable-Td-DueCalendar"
-            :date="item.due_data"
-            :production-task-id="item.id"
-          />
-        </YTableTd>
-
-        <YTableTd data-testid="TaskTable-Td-Description">{{
-          item.description
-        }}</YTableTd>
-
-        <YTableTd
-          v-if="props.showStatus"
-          class="center"
-          data-testid="TaskTable-Td-Status"
-          @click.stop
-          @dblclick.stop
-        >
-          <div v-if="props.inModal || item.ban" class="task-table__wrapper">
-            <YBadges
-              disabled
-              :text="item.ban ? 'В архиве' : 'Действущий'"
-              :type="item.ban ? 'pink' : 'green'"
-            />
-          </div>
-          <div v-else class="task-table__wrapper">
-            <SelectStatus
-              v-model="item.ban"
-              data-testid="TaskTable-Td-StatusSelect"
-              @change="() => changeBan(item)"
-            />
-          </div>
+          <YSkeleton class="task-table__skeleton" />
         </YTableTd>
       </YTableRow>
     </template>
   </YTable>
-  <Loader v-if="state.loader" />
 </template>
 
 <script setup lang="ts">
 import { StatusProductionTaskEnum, StockOrderType } from '@pksep/zod-shared';
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
 import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
-import Loader from '@/UI/Loader.vue';
 import { ITaskTableEmit } from '@/components/ProductionTask/interface';
-import { ITableProps } from '@/UI/interfaces/interfaces';
+import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
 import { showMessage } from '@/utils';
 
-interface ITaskTableProps extends ITableProps {
+const SKELETON_ROWS_COUNT = 25;
+
+interface ITaskTableProps extends ITableProps, ITableLoadProps {
   showStatus: boolean;
   status?: StatusProductionTaskEnum;
   style?: string;
@@ -211,15 +246,32 @@ const props = withDefaults(defineProps<ITaskTableProps>(), {
   inModal: false,
   isSearch: false,
   productionTaskCount: 0,
-  productionTasks: () => []
+  productionTasks: () => [],
+  isLoading: false,
+  isPaginating: false
 });
 const emits = defineEmits<ITaskTableEmit>();
 
 const state = reactive({
   selectItem: null,
   currentPage: 0,
-  loader: false,
   searchValue: props.searchValue || ''
+});
+
+/**
+ * Возвращает количество skeleton-ячеек по текущему набору видимых колонок
+ */
+const skeletonColumnsCount = computed((): number => {
+  // Базовые колонки строки: номер ПЗ, дата создания, тип, дата выполнения, описание.
+  let columnsCount = 5;
+
+  // В модальном режиме добавляются checkbox и порядковый номер.
+  if (props.inModal) columnsCount += 2;
+
+  // Колонка статуса отображается только при включенном showStatus.
+  if (props.showStatus) columnsCount += 1;
+
+  return columnsCount;
 });
 
 /**
@@ -310,5 +362,10 @@ const handleSearch = (value: string): void => {
 .task-table__wrapper {
   display: flex;
   justify-content: center;
+}
+
+.task-table__skeleton {
+  height: 20px;
+  width: 100%;
 }
 </style>
