@@ -58,38 +58,73 @@
       </template>
 
       <template #body>
-        <YTableRow
-          v-for="(item, inx) in props.data.body"
-          :key="inx"
-          :class="[`uni-table__row`, item.styleClass]"
-          :data-testid="`${props.dataTestid}-TableRow-${inx}`"
-          @click.stop="unmountClick(item)"
-          @dblclick.stop="unmountDblClick(item)"
-        >
-          <slot name="body-row" />
-
-          <template v-for="entity of props.data.header" :key="entity.label">
+        <template v-if="props.isLoading">
+          <YTableRow
+            v-for="row in SKELETON_ROWS_COUNT"
+            :key="row"
+            class="uni-table__row"
+            :data-testid="`${props.dataTestid}-SkeletonRow-${row}`"
+          >
             <YTableTd
-              :class="['uni-table__td', `uni-table__${entity.label}`]"
-              :data-testid="`${props.dataTestid}-TableCell-${entity.label}`"
+              v-for="column in skeletonColumnsCount"
+              :key="column"
+              class="uni-table__td"
+              :data-testid="`${props.dataTestid}-SkeletonRow-${row}-Cell-${column}`"
             >
-              <div
-                v-if="entity.label === 'checkbox'"
-                class="uni-table-checkbox__wrapper"
-              >
-                <YCheckbox
-                  size="small"
-                  :data-testid="`${props.dataTestid}-Tbody-Checkbox`"
-                  :model-value="state.checked.has(item['id'])"
-                  @change="() => handleSelect(item['id'] as number)"
-                  @click.stop
-                />
-              </div>
-              <template v-else>
-                {{ item[entity.label] }}
-              </template>
+              <YSkeleton class="uni-table__skeleton" />
             </YTableTd>
-          </template>
+          </YTableRow>
+        </template>
+
+        <template v-else>
+          <YTableRow
+            v-for="(item, inx) in props.data.body"
+            :key="inx"
+            :class="[`uni-table__row`, item.styleClass]"
+            :data-testid="`${props.dataTestid}-TableRow-${inx}`"
+            @click.stop="unmountClick(item)"
+            @dblclick.stop="unmountDblClick(item)"
+          >
+            <slot name="body-row" />
+
+            <template v-for="entity of props.data.header" :key="entity.label">
+              <YTableTd
+                :class="['uni-table__td', `uni-table__${entity.label}`]"
+                :data-testid="`${props.dataTestid}-TableCell-${entity.label}`"
+              >
+                <div
+                  v-if="entity.label === 'checkbox'"
+                  class="uni-table-checkbox__wrapper"
+                >
+                  <YCheckbox
+                    size="small"
+                    :data-testid="`${props.dataTestid}-Tbody-Checkbox`"
+                    :model-value="state.checked.has(item['id'])"
+                    @change="() => handleSelect(item['id'] as number)"
+                    @click.stop
+                  />
+                </div>
+                <template v-else>
+                  {{ item[entity.label] }}
+                </template>
+              </YTableTd>
+            </template>
+          </YTableRow>
+        </template>
+
+        <YTableRow
+          v-if="props.isPaginating"
+          class="uni-table__row"
+          :data-testid="`${props.dataTestid}-PaginationSkeletonRow`"
+        >
+          <YTableTd
+            v-for="column in skeletonColumnsCount"
+            :key="column"
+            class="uni-table__td"
+            :data-testid="`${props.dataTestid}-PaginationSkeletonCell-${column}`"
+          >
+            <YSkeleton class="uni-table__skeleton" />
+          </YTableTd>
         </YTableRow>
       </template>
     </YTable>
@@ -105,10 +140,13 @@ import { ClassValue } from '@/utils/types/types';
 import { computed } from 'vue';
 
 const props = withDefaults(defineProps<IUniTableProps<T>>(), {
-  dataTestid: `UniTable`
+  dataTestid: `UniTable`,
+  isLoading: false,
+  isPaginating: false
 });
 
 const emits = defineEmits<IUniTableEmits<T>>();
+const SKELETON_ROWS_COUNT = 25;
 
 const state = reactive<{ searchString: string; checked: Set<number> }>({
   searchString: props.data.searchString || '',
@@ -119,6 +157,15 @@ const allCheckedValue = computed(
   () =>
     state.checked.size === props.data.body.length && props.data.body.length > 0
 );
+
+/**
+ * Возвращает количество колонок для skeleton-строк.
+ * @returns Количество колонок таблицы или безопасный fallback.
+ */
+const skeletonColumnsCount = computed(() => {
+  // Количество skeleton-колонок должно совпадать с количеством заголовков.
+  return Math.max(props.data.header?.length || 0, 1);
+});
 
 watch(
   () => props.data.searchString,
@@ -189,5 +236,9 @@ const handleSelect = (id: number): void => {
 .uni-table-checkbox__wrapper {
   display: grid;
   place-items: center;
+}
+
+.uni-table__skeleton {
+  min-height: 1lh;
 }
 </style>
