@@ -1,11 +1,12 @@
 import type { IDataBaseEntity, IDataTestidProp } from '@/utils/types/types';
+import type { ITableLoadProps } from '@/UI/interfaces/interfaces';
 import {
   ModelActions,
   ActionWithParsedTextType,
   ModelUser
 } from '@pksep/zod-shared';
 
-export interface ITableActionProps extends IDataTestidProp {
+export interface ITableActionProps extends IDataTestidProp, ITableLoadProps {
   actions: ActionWithParsedTextType[];
 }
 
