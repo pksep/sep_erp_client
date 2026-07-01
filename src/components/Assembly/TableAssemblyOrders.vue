@@ -264,11 +264,11 @@ th.table-assembly-orders__th {
 }
 
 .table-assembly-orders__th_planned-shipment-date {
-  width: 80px;
+  width: 90px;
 }
 
 .table-assembly-orders__th_customer {
-  width: var(--table-assembly-orders-th-customer-width, 140px);
+  width: var(--table-assembly-orders-th-customer-width, 230px);
 }
 
 .table-assembly-orders__th_quantity {

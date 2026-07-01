@@ -32,8 +32,8 @@
                 <template #colspan>
                   <col style="width: 140px" />
                   <col style="width: 100%" />
-                  <col style="width: 80px" />
-                  <col style="width: 100px" />
+                  <col style="width: 90px" />
+                  <col style="width: 110px" />
                   <col style="width: 90px" />
                 </template>
                 <template #head>
@@ -217,8 +217,8 @@
               <template #colspan>
                 <col style="width: 26px" />
                 <col style="width: 100px" />
-                <col style="width: 80px" />
-                <col style="width: 140px" />
+                <col style="width: 90px" />
+                <col style="width: 180px" />
                 <col style="width: 50px" />
               </template>
               <template #head>
@@ -3592,7 +3592,7 @@ h3 {
 }
 
 .modal-add-waybill__orders-wrapper {
-  width: 400px;
+  width: 450px;
 }
 
 .modal-add-waybill__orders-wrapper .modal-add-waybill__table {

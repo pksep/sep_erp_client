@@ -328,17 +328,17 @@ th.table-pt-by-entity__th {
   width: 65px;
 }
 
+.table-pt-by-entity__th_start-time,
 .table-pt-by-entity__th_calculated-start-time {
-  width: 80px;
+  width: 90px;
 }
 
-.table-pt-by-entity__th_start-time,
 .table-pt-by-entity__th_demand {
   width: 80px;
 }
 
 .table-pt-by-entity__th_execution-date {
-  width: 80px;
+  width: 90px;
 }
 
 .table-pt-by-entity__th_name {

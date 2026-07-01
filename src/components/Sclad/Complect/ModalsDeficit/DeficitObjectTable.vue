@@ -60,13 +60,7 @@
           :data-testid="`${dataTestid}-HeadRow-RequiredKits`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectRequiredKitsColumn`"
         >
-          <YTooltip
-            class="deficit-object-table__tooltip"
-            hint="Необходимое кол-во наборов"
-            position="top-right"
-          >
-            Необходимое кол-во наборов
-          </YTooltip>
+          Необходимое кол-во наборов
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -289,11 +283,11 @@ th.deficit-object-table__th {
 }
 
 .deficit-object-table__th_date-shipment {
-  width: 80px;
+  width: 90px;
 }
 
 .deficit-object-table__th_required-kits {
-  width: 80px;
+  width: 100px;
 }
 
 .deficit-object-table__td {

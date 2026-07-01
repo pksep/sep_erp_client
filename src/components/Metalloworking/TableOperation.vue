@@ -1,6 +1,7 @@
 <template>
   <YTable
     class="table-operation-new"
+    :column-count="22"
     :data-testid="`${props.dataTestid}-Element-Modifier`"
     @unmount-scroll="unmountScroll"
   >

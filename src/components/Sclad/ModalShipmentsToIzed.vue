@@ -260,7 +260,7 @@
                   <col style="width: 160px" />
 
                   <!-- Дата плановой готовности склада -->
-                  <col style="width: 100px" />
+                  <col style="width: 110px" />
 
                   <!-- Кол-во сущностей на заказ -->
                   <col style="width: 80px" />
@@ -458,7 +458,7 @@
               <template #colspan>
                 <col style="width: clamp(100px, 635px, 100%)" />
                 <col style="width: 90px" />
-                <col style="width: 90px" />
+                <col style="width: 100px" />
                 <col style="width: 80px" />
                 <col style="width: 80px" />
               </template>

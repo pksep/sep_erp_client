@@ -18,13 +18,13 @@
         <col style="width: clamp(200px, 350px, 100%)" />
 
         <!-- Начало работ по операции -->
-        <col style="width: 80px" />
+        <col style="width: 90px" />
 
         <!-- Дата требуемой готовности на операцию -->
-        <col style="width: 80px" />
+        <col style="width: 90px" />
 
         <!-- Расчётная дата изготовления на операцию -->
-        <col style="width: 80px" />
+        <col style="width: 90px" />
 
         <!-- Норма вр., на 1 шт, ч/мин -->
         <col style="width: 80px" />
@@ -48,7 +48,7 @@
         <col style="width: 26px" />
 
         <!-- Дата исполнения -->
-        <col style="width: 80px" />
+        <col style="width: 90px" />
 
         <!-- Кол-во сделано, шт -->
         <col style="width: 80px" />

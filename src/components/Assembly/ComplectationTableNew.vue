@@ -63,14 +63,7 @@
           class="complectation-table__th complectation-table__th_calc-date-prepare"
           :data-testid="`${dataTestid}-HeadRow-ThCalcDatePrepare`"
         >
-          <YTooltip
-            class="complectation-table__tooltip"
-            hint="Расчётная дата изготовления"
-            position="top-right"
-            :data-testid="`${dataTestid}-HeadRow-ThCalcDatePrepare-Tooltip`"
-          >
-            Расчётная дата изготовления
-          </YTooltip>
+          Расчётная дата изготовления
         </TableThSort>
 
         <YTableTh
@@ -78,14 +71,7 @@
           class="complectation-table__th complectation-table__th_calc-date-complect"
           :data-testid="`${dataTestid}-HeadRow-ThCalcDateComplect`"
         >
-          <YTooltip
-            class="complectation-table__tooltip"
-            hint="Расчётная дата комплектации"
-            position="top-right"
-            :data-testid="`${dataTestid}-HeadRow-ThCalcDateComplect-Tooltip`"
-          >
-            Расчётная дата комплектации
-          </YTooltip>
+          Расчётная дата комплектации
         </YTableTh>
 
         <YTableTh
@@ -93,14 +79,7 @@
           class="complectation-table__th complectation-table__th_calc-date-prepare"
           :data-testid="`${dataTestid}-HeadRow-ThCalcDatePrepare`"
         >
-          <YTooltip
-            class="complectation-table__tooltip"
-            hint="Требуемое дата изготовления"
-            position="top-right"
-            :data-testid="`${dataTestid}-HeadRow-ThRequiredDatePrepare-Tooltip`"
-          >
-            Требуемое дата изготовления
-          </YTooltip>
+          Требуемое дата изготовления
         </YTableTh>
 
         <YTableTh
@@ -534,9 +513,12 @@ th.complectation-table__th {
   width: 100px;
 }
 
-.complectation-table__th_calc-date-prepare,
+.complectation-table__th_calc-date-prepare {
+  width: 110px;
+}
+
 .complectation-table__th_calc-date-complect {
-  width: 100px;
+  width: 115px;
 }
 
 .complectation-table__th_measure {
