@@ -59,76 +59,111 @@
     </template>
 
     <template #body>
-      <YTableRow
-        v-for="company in state.allCompanies"
-        :key="company.id"
-        class="table-company__tr"
-        @click="checkCompany(company.id)"
-      >
-        <YTableTd class="table-company__td">
-          <div class="table-company__wrapper">
-            <YCheckbox
-              class="table-company__checkbox"
-              size="small"
-              :model-value="isChecked(company.id)"
-              @click.stop
-              @update:model-value="checkCompany(company.id)"
-            />
-          </div>
-        </YTableTd>
-
-        <YTableTd class="table-company__td">
-          {{ company.inn }}
-        </YTableTd>
-
-        <YTableTd
-          class="table-company__td"
-          @click.stop="openCompanyInfo(company.id)"
+      <template v-if="state.isLoading">
+        <YTableRow
+          v-for="row in SKELETON_ROWS_COUNT"
+          :key="row"
+          class="table-company__tr"
+          :data-testid="`TableCompany-Tbody-SkeletonRow${row}`"
         >
-          <span class="link">
-            {{ company.name }}
-          </span>
+          <YTableTd
+            v-for="column in COMPANY_TABLE_COLUMNS_COUNT"
+            :key="column"
+            class="table-company__td"
+            :data-testid="`TableCompany-Tbody-SkeletonRow${row}-Cell${column}`"
+          >
+            <YSkeleton class="table-company__skeleton" />
+          </YTableTd>
+        </YTableRow>
+      </template>
 
-          <AlertTriangle
-            v-if="company?.attention"
-            :text="company?.description"
-          />
-        </YTableTd>
+      <template v-else>
+        <YTableRow
+          v-for="company in state.allCompanies"
+          :key="company.id"
+          class="table-company__tr"
+          @click="checkCompany(company.id)"
+        >
+          <YTableTd class="table-company__td">
+            <div class="table-company__wrapper">
+              <YCheckbox
+                class="table-company__checkbox"
+                size="small"
+                :model-value="isChecked(company.id)"
+                @click.stop
+                @update:model-value="checkCompany(company.id)"
+              />
+            </div>
+          </YTableTd>
 
-        <YTableTd class="table-company__td">
-          <div class="badges">
-            <YBadges
-              v-if="company.type.includes(EnumCompanyType.buyer)"
-              text="Покупатель"
-              type="green"
-              disabled
-              readonly
-            />
-            <YBadges
-              v-if="company.type.includes(EnumCompanyType.provider)"
-              text="Поставщик"
-              type="blue"
-              disabled
-              readonly
-            />
-            <YBadges
-              v-if="company.type.includes(EnumCompanyType.dealer)"
-              text="Дилер"
-              type="violet"
-              disabled
-              readonly
-            />
-            <YBadges
-              v-if="company.type.length === 0"
-              text="Не выбрано"
-              type="orange"
-              readonly
-            />
-          </div>
-        </YTableTd>
+          <YTableTd class="table-company__td">
+            {{ company.inn }}
+          </YTableTd>
 
-        <YTableTd class="table-company__td">
-          {{ getLocalDate(company?.createdAt, '-') }}
+          <YTableTd
+            class="table-company__td"
+            @click.stop="openCompanyInfo(company.id)"
+          >
+            <span class="link">
+              {{ company.name }}
+            </span>
+
+            <AlertTriangle
+              v-if="company?.attention"
+              :text="company?.description"
+            />
+          </YTableTd>
+
+          <YTableTd class="table-company__td">
+            <div class="badges">
+              <YBadges
+                v-if="company.type.includes(EnumCompanyType.buyer)"
+                text="Покупатель"
+                type="green"
+                disabled
+                readonly
+              />
+              <YBadges
+                v-if="company.type.includes(EnumCompanyType.provider)"
+                text="Поставщик"
+                type="blue"
+                disabled
+                readonly
+              />
+              <YBadges
+                v-if="company.type.includes(EnumCompanyType.dealer)"
+                text="Дилер"
+                type="violet"
+                disabled
+                readonly
+              />
+              <YBadges
+                v-if="company.type.length === 0"
+                text="Не выбрано"
+                type="orange"
+                readonly
+              />
+            </div>
+          </YTableTd>
+
+          <YTableTd class="table-company__td">
+            {{ getLocalDate(company?.createdAt, '-') }}
+          </YTableTd>
+        </YTableRow>
+      </template>
+
+      <YTableRow
+        v-if="state.isPaginating && !state.isLoading"
+        class="table-company__tr"
+        data-testid="TableCompany-Tbody-PaginationSkeletonRow"
+      >
+        <YTableTd
+          v-for="column in COMPANY_TABLE_COLUMNS_COUNT"
+          :key="column"
+          class="table-company__td"
+          :data-testid="`TableCompany-Tbody-PaginationSkeletonCell${column}`"
+        >
+          <YSkeleton class="table-company__skeleton" />
         </YTableTd>
       </YTableRow>
 
@@ -138,7 +173,6 @@
           :open="state.showModal"
           @close="closeModal"
         />
-        <Loader v-if="state.loader" />
       </Teleport>
     </template>
   </YTable>
@@ -148,6 +182,7 @@ import { handleScroll } from '@/utils/pagination';
 import {
   computed,
   defineAsyncComponent,
+  nextTick,
   onMounted,
   reactive,
   useTemplateRef,
@@ -176,10 +211,14 @@ const props = withDefaults(defineProps<ITableCompanyProps>(), {
   searchString: ''
 });
 
+const SKELETON_ROWS_COUNT = 25;
+const COMPANY_TABLE_COLUMNS_COUNT = 5;
+
 const state = reactive({
   currentPage: 0,
   searchString: props.searchString,
-  loader: false,
+  isLoading: false,
+  isPaginating: false,
   isScrolling: false,
   allCompanies: computed(() => companyStore.allCompanies),
   allCompaniesCount: computed(() => companyStore.allCompaniesCount),
@@ -194,13 +233,15 @@ const tableRef = useTemplateRef<InstanceType<typeof TableNew> | null>('table');
 
 watch(
   () => props.params,
-  () => {
+  async () => {
     state.params = JSON.parse(JSON.stringify(props.params));
     companyStore.clearCompanyPagination();
     state.currentPage = 0;
     state.checkedIds = [];
     state.isFirstLoad = true;
-    updateData();
+
+    // Смена фильтров перезагружает первую страницу, поэтому используем полный skeleton.
+    await reloadFirstPageWithSkeleton();
   },
   { deep: true }
 );
@@ -245,7 +286,9 @@ const keySearch = async (key: string): Promise<void> => {
   state.isFirstLoad = true;
   emit('unmount-search', key);
   companyStore.clearCompanyPagination();
-  await updateData();
+
+  // Поиск перезагружает первую страницу, поэтому используем полный skeleton.
+  await reloadFirstPageWithSkeleton();
 };
 
 const updateData = async (): Promise<void> => {
@@ -257,21 +300,64 @@ const updateData = async (): Promise<void> => {
 
   if (state.isFirstLoad) {
     state.isFirstLoad = false;
-    checkFirstOpenTable();
   }
 };
 
-const paginationFetch = async () => {
-  state.loader = true;
+/**
+ * Загружает следующую страницу компаний без управления состоянием skeleton.
+ */
+const paginationFetch = async (): Promise<void> => {
   state.currentPage += 1;
-  const res = await updateData();
-  state.loader = false;
-  return res;
+  await updateData();
 };
-const callPagination = event => {
-  handleScroll({
+
+/**
+ * Загружает следующую страницу компаний и показывает skeleton пагинации.
+ */
+const paginationWithLoad = async (): Promise<void> => {
+  // Если идет полная загрузка, нижний skeleton не нужен.
+  state.isPaginating = !state.isLoading;
+
+  try {
+    // Добавляем следующую страницу к текущему списку компаний.
+    await paginationFetch();
+  } finally {
+    // Снимаем skeleton пагинации после завершения запроса.
+    state.isPaginating = false;
+  }
+};
+
+/**
+ * Перезагружает первую страницу компаний с полным skeleton.
+ */
+const reloadFirstPageWithSkeleton = async (): Promise<void> => {
+  // Полный skeleton показываем только на время запроса первой страницы.
+  state.isLoading = true;
+
+  try {
+    // Загружаем первую страницу с текущими поиском и фильтрами.
+    await updateData();
+  } finally {
+    // Снимаем skeleton до проверки высоты, чтобы в DOM появились реальные строки.
+    state.isLoading = false;
+  }
+
+  // Ждем отрисовку строк после выключения skeleton.
+  await nextTick();
+
+  // Дозагружаем данные, если первая страница не заполнила высоту таблицы.
+  await checkFirstOpenTable();
+};
+
+/**
+ * Обрабатывает scroll таблицы и запускает догрузку следующей страницы.
+ * @param event Событие прокрутки таблицы.
+ */
+const callPagination = async (event: Event): Promise<void> => {
+  // handleScroll сам проверяет, достигнут ли низ таблицы.
+  await handleScroll({
     event,
-    fetchFunction: paginationFetch,
+    fetchFunction: paginationWithLoad,
     itemsCount: state.allCompaniesCount,
     itemsLength: state.allCompanies.length,
     state: state,
@@ -296,18 +382,20 @@ const checkFirstOpenTable = async (): Promise<void> => {
 
       const totalHeight = rect.height * children.length;
       if (totalHeight < clientHeight) {
-        await paginationFetch();
+        await paginationWithLoad();
       }
     }
   }
 };
 
 onMounted(async () => {
-  state.loader = true;
   companyStore.clearCompanyPagination();
   state.searchString = props.searchString;
-  await updateData();
-  state.loader = false;
+
+  // Первая загрузка таблицы должна отображать полный skeleton.
+  await reloadFirstPageWithSkeleton();
+
+  // Синхронизируем локальные параметры после первичной загрузки.
   state.params = JSON.parse(JSON.stringify(props.params));
 });
 </script>
@@ -349,5 +437,9 @@ onMounted(async () => {
 
 .table-company__td {
   --td-vertical-padding: 10px;
+}
+
+.table-company__skeleton {
+  min-height: 1lh;
 }
 </style>
