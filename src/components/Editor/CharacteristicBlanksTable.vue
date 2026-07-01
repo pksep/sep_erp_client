@@ -418,10 +418,9 @@ const getLegacyWorkpieceMassPreview = (): number | null => {
     (isLengthVariable
       ? getPayloadValue(payload, 'length')
       : getMaterialCharacteristicValue('length')) / 1000;
-  const areaCrossSectional =
-    (isAreaSectionalVariable
-      ? getPayloadValue(payload, 'areaCrossSectional')
-      : getMaterialCharacteristicValue('areaCrossSectional')) / 1000;
+  const areaCrossSectional = isAreaSectionalVariable
+    ? getPayloadValue(payload, 'areaCrossSectional')
+    : getMaterialCharacteristicValue('areaCrossSectional');
 
   if (length <= 0 || areaCrossSectional <= 0 || density <= 0) {
     return null;
