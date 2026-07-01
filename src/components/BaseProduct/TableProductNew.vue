@@ -7,7 +7,6 @@
       :is-show-responsible-filter="false"
       :items-length="state.allProduct?.length || 0"
       :light="props.light"
-      :loader="state.loader"
       :placeholder="$tt('tables.product.placeholder')"
       :search-string="props.searchString"
       :title="$tt('tables.product.title')"
@@ -43,42 +42,77 @@
       </template>
 
       <template v-slot:table-body>
+        <template v-if="state.loader">
+          <YTableRow
+            v-for="row in SKELETON_ROWS_COUNT"
+            :key="row"
+            class="table-yui-kit__tr"
+            :data-testid="`TableProduct-TableBody-SkeletonRow${row}`"
+          >
+            <YTableTd
+              v-for="column in TABLE_PRODUCT_COLUMNS_COUNT"
+              :key="column"
+              class="table-yui-kit__td"
+              :data-testid="`TableProduct-TableBody-SkeletonRow${row}-Cell${column}`"
+            >
+              <YSkeleton class="table-product__skeleton" />
+            </YTableTd>
+          </YTableRow>
+        </template>
+
+        <template v-else>
+          <YTableRow
+            v-for="product in state.allProduct"
+            :key="product.id"
+            :class="['table-yui-kit__tr', activateElement(product.id)]"
+            :data-testid="`TableProduct-TableBody-TableRow${product.id}`"
+            @click="umountSetElements(product)"
+            @dblclick="unmountDbClick(product)"
+          >
+            <YTableTd
+              width="25%"
+              :data-testid="`TableProduct-TableBody-Designation${product.id}`"
+            >
+              {{ product.designation }}
+            </YTableTd>
+
+            <YTableTd
+              class="table-yui-kit__td break-word"
+              width="20%"
+              :data-testid="`TableProduct-TableBody-Designation${product.id}`"
+            >
+              {{ product.articl }}
+            </YTableTd>
+
+            <YTableTd
+              class="table-yui-kit__td"
+              width="55%"
+              :data-testid="`TableProduct-TableBody-Name${product.id}`"
+            >
+              <TableNameCell
+                :attention="product?.attention"
+                :description="product?.description"
+                :discontinued="product.discontinued"
+                :is-link="false"
+              >
+                {{ product.name }}
+              </TableNameCell>
+            </YTableTd>
+          </YTableRow>
+        </template>
+
         <YTableRow
-          v-for="product in state.allProduct"
-          :key="product.id"
-          :class="['table-yui-kit__tr', activateElement(product.id)]"
-          :data-testid="`TableProduct-TableBody-TableRow${product.id}`"
-          @click="umountSetElements(product)"
-          @dblclick="unmountDbClick(product)"
+          v-if="state.isPaginating"
+          class="table-yui-kit__tr"
+          data-testid="TableProduct-TableBody-PaginationSkeletonRow"
         >
           <YTableTd
-            width="25%"
-            :data-testid="`TableProduct-TableBody-Designation${product.id}`"
-          >
-            {{ product.designation }}
-          </YTableTd>
-
-          <YTableTd
-            class="table-yui-kit__td break-word"
-            width="20%"
-            :data-testid="`TableProduct-TableBody-Designation${product.id}`"
-          >
-            {{ product.articl }}
-          </YTableTd>
-
-          <YTableTd
+            v-for="column in TABLE_PRODUCT_COLUMNS_COUNT"
+            :key="column"
             class="table-yui-kit__td"
-            width="55%"
-            :data-testid="`TableProduct-TableBody-Name${product.id}`"
+            :data-testid="`TableProduct-TableBody-PaginationSkeletonCell${column}`"
           >
-            <TableNameCell
-              :attention="product?.attention"
-              :description="product?.description"
-              :discontinued="product.discontinued"
-              :is-link="false"
-            >
-              {{ product.name }}
-            </TableNameCell>
+            <YSkeleton class="table-product__skeleton" />
           </YTableTd>
         </YTableRow>
       </template>
@@ -104,8 +138,12 @@ const props = withDefaults(defineProps<ITableProductNewProps>(), {});
 
 const emits = defineEmits<IBasePaginationTableNewEmits<ModelProduct>>();
 
+const SKELETON_ROWS_COUNT = 25;
+const TABLE_PRODUCT_COLUMNS_COUNT = 3;
+
 const state = reactive({
   loader: false,
+  isPaginating: false,
   withOperationsProductsCount: [],
   allProduct: computed(() =>
     productStore.allProduct.filter(item =>
@@ -124,17 +162,51 @@ const { entity, activateElement } = useActiveElements(props);
 watch(
   () => props.filterParams,
   async () => {
-    basePaginationTable.value.clearFilters();
-    state.unmountPaginationData.page = 0;
-    await updateDataFetch(true);
+    // Показываем полный скелетон, так как смена фильтра перезапрашивает таблицу с первой страницы.
+    state.loader = true;
+
+    try {
+      // Сбрасываем параметры общего пагинатора перед запросом с новыми фильтрами.
+      basePaginationTable.value.clearFilters();
+
+      // Возвращаем запрос к первой странице после смены фильтров.
+      state.unmountPaginationData.page = 0;
+
+      // Загружаем новые данные таблицы с очисткой старых строк.
+      await updateDataFetch(true);
+    } finally {
+      // Скрываем полный скелетон после завершения запроса.
+      state.loader = false;
+    }
   },
   { deep: true }
 );
 
 const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
+  // Пагинацией считаем только запросы страниц больше первой.
+  const isPagination = data.page > 0;
+
+  // Сохраняем параметры пагинатора для запроса в стор.
   state.unmountPaginationData = data;
+
+  // Нижний скелетон показываем только при догрузке следующей страницы.
+  state.isPaginating = isPagination;
+
+  // Для первой страницы показываем полный скелетон вместо строк.
+  if (!isPagination) state.loader = true;
+
   emits('unmount-search', data.searchString);
-  await updateDataFetch();
+
+  try {
+    // Загружаем данные таблицы по текущим параметрам пагинации.
+    await updateDataFetch();
+  } finally {
+    // Снимаем скелетон пагинации после завершения запроса.
+    state.isPaginating = false;
+
+    // Снимаем полный скелетон после завершения запроса первой страницы.
+    if (!isPagination) state.loader = false;
+  }
 };
 
 const umountSetElements = (product: ModelProduct): void => {
@@ -165,12 +237,11 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     }
     throw error;
   }
-  productStore.getAllProductPagination(parametrs, deleteOlds);
+  await productStore.fetchAllProductPagination(parametrs, deleteOlds);
 };
 
 onMounted(async () => {
   try {
-    state.loader = true;
     state.withOperationsProductsCount =
       await productStore.fetchAllProductOperation({
         ...state.unmountPaginationData,
@@ -187,8 +258,6 @@ onMounted(async () => {
       showMessage('', 'Ошибка при получении данных на клиенте', 'e');
     }
     throw error;
-  } finally {
-    state.loader = false;
   }
 });
 </script>
@@ -202,5 +271,9 @@ onMounted(async () => {
 }
 .table-product__articl {
   width: 112px;
+}
+
+.table-product__skeleton {
+  min-height: 1lh;
 }
 </style>
