@@ -4,7 +4,7 @@
     :data-testid="`${props.dataTestid}-Wrapper`"
   >
     <MiniLoader
-      v-if="state.loader"
+      v-if="state.loader && !props.isLoading && !props.isPaginating"
       :data-testid="`${props.dataTestid}-Loader`"
     />
     <YTable
@@ -46,36 +46,71 @@
       </template>
 
       <template #body>
+        <template v-if="props.isLoading">
+          <YTableRow
+            v-for="row in SKELETON_ROWS_COUNT"
+            :key="row"
+            class="base-pagination-table__row table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-Tbody-SkeletonRow${row}`"
+          >
+            <YTableTd
+              v-for="column in PAGINATION_TABLE_COLUMNS_COUNT"
+              :key="column"
+              class="table-yui-kit__td base-pagination-table__cell"
+              :data-testid="`${props.dataTestid}-Tbody-SkeletonRow${row}-Cell${column}`"
+            >
+              <YSkeleton class="base-pagination-table__skeleton" />
+            </YTableTd>
+          </YTableRow>
+        </template>
+
+        <template v-else>
+          <YTableRow
+            v-for="mat in items"
+            :key="mat.id"
+            class="base-pagination-table__row"
+            :class="['table-yui-kit__tr', { passive: isPassiveRow(mat).value }]"
+            :data-testid="`${props.dataTestid}-Tbody-TableRow`"
+            :type="isActiveRow(mat).value && 'selected'"
+            @click="() => handleClick(mat, type)"
+            @dblclick="dbHandle(mat?.id)"
+          >
+            <YTableTd
+              class="table-yui-kit__td base-pagination-table__cell"
+              :data-testid="`${props.dataTestid}-Tbody-Title`"
+            >
+              <div class="base-pagination-table__name">
+                <span>{{ mat.name }}</span>
+                <AlertTriangle v-if="mat?.attention" :text="mat?.description" />
+              </div>
+              <div
+                v-if="getAliases(mat).length"
+                class="base-pagination-table__aliases"
+              >
+                <span
+                  v-for="matchedAlias in getAliases(mat)"
+                  :key="matchedAlias.id"
+                  class="base-pagination-table__alias-badge"
+                >
+                  {{ matchedAlias.alias }}
+                </span>
+              </div>
+            </YTableTd>
+          </YTableRow>
+        </template>
+
         <YTableRow
-          v-for="mat in items"
-          :key="mat.id"
-          class="base-pagination-table__row"
-          :class="['table-yui-kit__tr', { passive: isPassiveRow(mat).value }]"
-          :data-testid="`${props.dataTestid}-Tbody-TableRow`"
-          :type="isActiveRow(mat).value && 'selected'"
-          @click="() => handleClick(mat, type)"
-          @dblclick="dbHandle(mat?.id)"
+          v-if="props.isPaginating"
+          class="base-pagination-table__row table-yui-kit__tr"
+          :data-testid="`${props.dataTestid}-Tbody-PaginationSkeletonRow`"
         >
           <YTableTd
+            v-for="column in PAGINATION_TABLE_COLUMNS_COUNT"
+            :key="column"
             class="table-yui-kit__td base-pagination-table__cell"
-            :data-testid="`${props.dataTestid}-Tbody-Title`"
+            :data-testid="`${props.dataTestid}-Tbody-PaginationSkeletonCell${column}`"
           >
-            <div class="base-pagination-table__name">
-              <span>{{ mat.name }}</span>
-              <AlertTriangle v-if="mat?.attention" :text="mat?.description" />
-            </div>
-            <div
-              v-if="getAliases(mat).length"
-              class="base-pagination-table__aliases"
-            >
-              <span
-                v-for="matchedAlias in getAliases(mat)"
-                :key="matchedAlias.id"
-                class="base-pagination-table__alias-badge"
-              >
-                {{ matchedAlias.alias }}
-              </span>
-            </div>
+            <YSkeleton class="base-pagination-table__skeleton" />
           </YTableTd>
         </YTableRow>
       </template>
@@ -118,6 +153,9 @@ const props = withDefaults(defineProps<IPaginationTableProps>(), {
   dataTestid: 'PaginationTable',
   dataTourId: ''
 });
+
+const SKELETON_ROWS_COUNT = 25;
+const PAGINATION_TABLE_COLUMNS_COUNT = 1;
 
 const state = reactive({
   isActive: false,
@@ -363,5 +401,9 @@ defineExpose({
 .base-pagination-table__alias-text {
   color: #757d8a;
   font-size: 14px;
+}
+
+.base-pagination-table__skeleton {
+  min-height: 1lh;
 }
 </style>
