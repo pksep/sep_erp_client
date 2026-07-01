@@ -12,31 +12,15 @@ import {
   IPaginationReturnData,
   ModelTypeMaterial,
   GetMaterialsPaginateDtoZodType,
-  CreateSubtypeMaterialDtoZodType
+  CreateSubtypeMaterialDtoZodType,
+  type IWorkpieceMassFormulasResponse
 } from '@pksep/zod-shared';
 
-export interface IWorkpieceMassFormulaVariable {
-  key: string;
-  name: string;
-}
-
-export interface IWorkpieceMassFormula {
-  key: string;
-  name: string;
-  description: string;
-  variables: IWorkpieceMassFormulaVariable[];
-}
-
-export interface IDefaultTypeMaterialCharacteristic {
-  id: number;
-  name: string;
-  measure: string;
-}
-
-export interface IWorkpieceMassFormulasResponse {
-  defaultFormulas: IWorkpieceMassFormula[];
-  defaultCharacteristics: Record<string, IDefaultTypeMaterialCharacteristic>;
-}
+export type {
+  IDefaultTypeMaterialCharacteristic,
+  IWorkpieceMassFormula,
+  IWorkpieceMassFormulasResponse
+} from '@pksep/zod-shared';
 
 const useMaterials = () => {
   /**
