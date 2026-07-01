@@ -13,6 +13,18 @@ type TWorkpieceCharacteristicKey =
 
 type TWorkpieceDefaultValues = Record<string, any> | null | undefined;
 
+const WORKPIECE_UNIT_LABELS: Record<string, string> = {
+  mm: 'мм',
+  m2: 'м.кв',
+  'kg/m3': 'кг/м.куб',
+  'kg/m': 'кг/м',
+  kg: 'кг'
+};
+
+const getDisplayUnitLabel = (unit: string): string => {
+  return WORKPIECE_UNIT_LABELS[unit] || unit;
+};
+
 const CHARACTERISTIC_CONFIG: Array<{
   key: TWorkpieceCharacteristicKey;
   name: string;
@@ -74,10 +86,10 @@ const getCharacteristicUnit = (
   key: TWorkpieceCharacteristicKey,
   defaultUnit: string
 ): string => {
-  return (
+  return getDisplayUnitLabel(
     getMaterialCharacteristic(material, key)?.shortName ||
-    getTypeMaterialCharacteristic(material, key)?.shortName ||
-    defaultUnit
+      getTypeMaterialCharacteristic(material, key)?.shortName ||
+      defaultUnit
   );
 };
 
@@ -151,7 +163,9 @@ export const useWorkpieceCharacterizationItems = (
     result.push({
       name: 'Плотность (П)',
       key: 'density',
-      ez: material?.characteristics?.density?.shortName || 'kg/m3',
+      ez: getDisplayUnitLabel(
+        material?.characteristics?.density?.shortName || 'kg/m3'
+      ),
       znach: getCharacteristicValue(
         material?.characteristics?.density?.znach,
         defaultValue?.density
@@ -162,7 +176,7 @@ export const useWorkpieceCharacterizationItems = (
 
   result.push({
     name: 'Расчетная масса заготовки',
-    ez: 'kg',
+    ez: getDisplayUnitLabel('kg'),
     key: 'mass',
     znach: material?.characteristics?.mass?.znach || defaultValue?.mass || 0,
     editable: false
@@ -171,7 +185,7 @@ export const useWorkpieceCharacterizationItems = (
   result.push({
     name: 'Отходы',
     key: 'trash',
-    ez: 'kg',
+    ez: getDisplayUnitLabel('kg'),
     znach: defaultValue?.trash || 0,
     editable: false
   });
