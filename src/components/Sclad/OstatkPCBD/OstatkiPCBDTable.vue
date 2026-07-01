@@ -286,8 +286,6 @@ td.ostatkipcbd-table__body-center {
   align-content: start;
   gap: 15px;
   border-radius: 5px;
-  --th-vertical-padding: 19px;
-  --th-horizontal-padding: 6px;
   & th {
     line-height: 100%;
   }
@@ -308,22 +306,23 @@ td.ostatkipcbd-table__body-center {
     overflow-wrap: anywhere;
   }
   & th.ostatki-table__th-designation {
-    width: 112px;
+    width: 120px;
+    height: 40px;
   }
   & th.ostatki-table__th-articl {
     width: 90px;
   }
   & th.ostatki-table__th-name {
-    width: 130px;
+    width: 140px;
   }
   & th.ostatki-table__th-stock {
     width: 60px;
   }
   & th.ostatki-table__th-plannedArrival {
-    width: 124px;
+    width: 90px;
   }
   & th.ostatki-table__th-inKits {
-    width: 85px;
+    width: 90px;
   }
   & td.table-yui-kit__td-search {
     border-bottom: 0.5px solid var(--border-color);
@@ -341,7 +340,7 @@ td.ostatkipcbd-table__body-center {
 }
 
 .ostatkipcbd-table__table-wrapper {
-  padding: 12px;
+  padding: 12px 3px 12px 12px;
   overflow: auto;
   scrollbar-width: none;
 }
