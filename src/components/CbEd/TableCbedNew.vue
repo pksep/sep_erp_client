@@ -46,7 +46,6 @@
         >
           <YTableTd
             class="table-yui-kit__td"
-            width="36%"
             :data-testid="`TableCbed-TableBody-Designation${cb.id}`"
           >
             {{ cb.designation }}
@@ -54,7 +53,6 @@
 
           <YTableTd
             class="table-yui-kit__td"
-            width="66%"
             :data-testid="`TableCbed-TableBody-Name${cb.id}`"
           >
             <TableNameCell
@@ -72,7 +70,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import BasePaginationTable from '@/UI/BasePaginationTable';
+import BasePaginationTable from '@/UI/BasePaginationTable.vue';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { isClientError } from '@pksep/reqi';
 import { useCbedStore } from '@/stores/cbed';
@@ -187,9 +185,10 @@ onMounted(async () => {
 
 <style scoped>
 .table-cbed__designation {
-  width: 181px;
+  width: 140px;
+  height: 66px;
 }
 .table-cbed__name {
-  width: 340px;
+  width: clamp(160px, 10vw, 320px);
 }
 </style>
