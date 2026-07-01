@@ -1,4 +1,4 @@
-import { ModelMaterial, TypeMaterialCharZnachEnum } from '@pksep/zod-shared';
+﻿import { ModelMaterial, TypeMaterialCharZnachEnum } from '@pksep/zod-shared';
 
 type TWorkpieceCharacteristicKey =
   | 'length'
@@ -99,25 +99,30 @@ const shouldShowCharacteristic = (
 ): boolean => {
   if (!material) return false;
 
-  if (!hasWorkpieceMassFormula(material)) {
-    return Boolean(getMaterialCharacteristic(material, key)?.used);
+  const typeCharacteristic = getTypeMaterialCharacteristic(material, key);
+
+  if (typeCharacteristic?.znach !== undefined) {
+    return Boolean(typeCharacteristic.znach);
   }
 
-  return Boolean(getTypeMaterialCharacteristic(material, key)?.znach);
+  return Boolean(getMaterialCharacteristic(material, key)?.used);
 };
 
 const isCharacteristicEditable = (
   material: ModelMaterial | null | undefined,
   key: TWorkpieceCharacteristicKey
 ): boolean => {
-  if (!material || !hasWorkpieceMassFormula(material)) {
+  if (!material) {
     return false;
   }
 
-  return (
-    getTypeMaterialCharacteristic(material, key)?.znach !==
-    TypeMaterialCharZnachEnum.permanent
-  );
+  const typeCharacteristic = getTypeMaterialCharacteristic(material, key);
+
+  if (!typeCharacteristic?.znach) {
+    return false;
+  }
+
+  return typeCharacteristic.znach !== TypeMaterialCharZnachEnum.permanent;
 };
 
 const shouldShowDensity = (
