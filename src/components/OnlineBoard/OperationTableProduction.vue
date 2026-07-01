@@ -2350,64 +2350,6 @@ const openOperationPath = entity => {
 };
 
 /**
- * Считает время выполнения по операциям.
- * @param item - Производственная сущность с операциями.
- * @param isMultyOperationCount - Нужно ли умножать время на количество.
- * @returns Время выполнения в минутах.
- */
-const getExecutionTime = (
-  item: (ModelMetaloworking | ModelAssemble) & {
-    operations: (ModelOperation & {
-      actualCount: number;
-    })[];
-  },
-  isMultyOperationCount: boolean = false
-) => {
-  const operations = item.operations;
-  // Суммируем подготовительное, вспомогательное и основное время операций.
-  return operations.reduce(
-    (aggr, operation) =>
-      aggr +
-      operation.preTime +
-      (operation.helperTime + operation.mainTime) *
-        (isMultyOperationCount ? operation.actualCount : 1),
-    0
-  );
-};
-
-/**
- * Считает оставшееся время выполнения по операциям.
- * @param item - Производственная сущность с операциями.
- * @returns Оставшееся время в минутах.
- */
-const getLeftTime = (
-  item: (ModelMetaloworking | ModelAssemble) & {
-    operations: (ModelOperation & {
-      actualCount: number;
-      markCreated: number;
-    })[];
-  }
-) => {
-  const operations = item.operations;
-  const time = operations.reduce((aggr, operation) => {
-    // Учитываем только незакрытое количество по операции.
-    const count = Math.max(operation.actualCount - operation.markCreated, 0);
-
-    if (count) {
-      // worksHors возвращает время для оставшегося количества операции.
-      const timePerOpertaion =
-        count === 0 ? 0 : Math.ceil(worksHors(operation, count));
-
-      aggr += timePerOpertaion;
-    }
-
-    return aggr;
-  }, 0);
-
-  return time;
-};
-
-/**
  * Передает поисковую строку в родительский компонент.
  * @param val - Новая строка поиска.
  */
