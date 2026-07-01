@@ -187,163 +187,185 @@
           </template>
 
           <template #body>
-            <YTableRow
-              v-for="(operation, idx) in computedOptions"
-              :key="idx"
-              class="operation-teh-page__row"
-              :class="getRowClass(operation.id)"
-              :data-testid="`OperationTeh-Content-Table-Row-${idx}`"
-              @click="selectOperation(operation.id)"
-            >
-              <YTableTd
-                class="operation-teh-page__td"
-                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-1`"
+            <template v-if="state.isTableLoading">
+              <YTableRow
+                v-for="row in SKELETON_ROWS_COUNT"
+                :key="row"
+                class="operation-teh-page__row"
+                :data-testid="`OperationTeh-Content-Table-SkeletonRow-${row}`"
               >
-                <div
-                  class="operation-teh-page__td-wrapper"
-                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-1-wrapper`"
+                <YTableTd
+                  v-for="column in OPERATION_TEH_TABLE_COLUMNS_COUNT"
+                  :key="column"
+                  class="operation-teh-page__td"
+                  :data-testid="`OperationTeh-Content-Table-SkeletonRow-${row}-Cell-${column}`"
                 >
-                  {{ idx + 1 }}
-                </div>
-              </YTableTd>
+                  <YSkeleton class="operation-teh-page__skeleton" />
+                </YTableTd>
+              </YTableRow>
+            </template>
 
-              <YTableTd
-                class="operation-teh-page__td"
-                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-2`"
+            <template v-else>
+              <YTableRow
+                v-for="(operation, idx) in computedOptions"
+                :key="idx"
+                class="operation-teh-page__row"
+                :class="getRowClass(operation.id)"
+                :data-testid="`OperationTeh-Content-Table-Row-${idx}`"
+                @click="selectOperation(operation.id)"
               >
-                {{ operation.name }}
-              </YTableTd>
-
-              <YTableTd
-                class="operation-teh-page__td"
-                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-3`"
-              >
-                <div
-                  class="operation-teh-page__td-wrapper"
-                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-3-wrapper`"
+                <YTableTd
+                  class="operation-teh-page__td"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-1`"
                 >
-                  <YCheckbox
-                    v-model="operation.preparatory"
-                    class="operation-teh-page__checkbox"
-                    disabled
-                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-3-checkbox`"
-                  />
-                </div>
-              </YTableTd>
+                  <div
+                    class="operation-teh-page__td-wrapper"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-1-wrapper`"
+                  >
+                    {{ idx + 1 }}
+                  </div>
+                </YTableTd>
 
-              <YTableTd
-                class="operation-teh-page__td"
-                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-4`"
-              >
-                <div
-                  class="operation-teh-page__td-wrapper"
-                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-4-wrapper`"
+                <YTableTd
+                  class="operation-teh-page__td"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-2`"
                 >
-                  <YCheckbox
-                    v-model="operation.auxiliary"
-                    class="operation-teh-page__checkbox"
-                    disabled
-                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-4-checkbox`"
-                  />
-                </div>
-              </YTableTd>
+                  {{ operation.name }}
+                </YTableTd>
 
-              <YTableTd
-                class="operation-teh-page__td"
-                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-5`"
-              >
-                <div
-                  class="operation-teh-page__td-wrapper"
-                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-5-wrapper`"
+                <YTableTd
+                  class="operation-teh-page__td"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-3`"
                 >
-                  <YCheckbox
-                    v-model="operation.main"
-                    class="operation-teh-page__checkbox"
-                    disabled
-                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-5-checkbox`"
-                  />
-                </div>
-              </YTableTd>
+                  <div
+                    class="operation-teh-page__td-wrapper"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-3-wrapper`"
+                  >
+                    <YCheckbox
+                      v-model="operation.preparatory"
+                      class="operation-teh-page__checkbox"
+                      disabled
+                      :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-3-checkbox`"
+                    />
+                  </div>
+                </YTableTd>
 
-              <YTableTd
-                class="operation-teh-page__td"
-                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-6`"
-              >
-                <div
-                  class="operation-teh-page__td-wrapper"
-                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-6-wrapper`"
+                <YTableTd
+                  class="operation-teh-page__td"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-4`"
                 >
-                  <YCheckbox
-                    v-model="operation.CNC"
-                    class="operation-teh-page__checkbox"
-                    disabled
-                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-6-checkbox`"
-                  />
-                </div>
-              </YTableTd>
+                  <div
+                    class="operation-teh-page__td-wrapper"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-4-wrapper`"
+                  >
+                    <YCheckbox
+                      v-model="operation.auxiliary"
+                      class="operation-teh-page__checkbox"
+                      disabled
+                      :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-4-checkbox`"
+                    />
+                  </div>
+                </YTableTd>
 
-              <YTableTd
-                class="operation-teh-page__td"
-                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-7`"
-              >
-                <div
-                  class="operation-teh-page__td-wrapper"
-                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-7-wrapper`"
+                <YTableTd
+                  class="operation-teh-page__td"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-5`"
                 >
-                  <YRadio
-                    v-model="operation.cut"
-                    disabled
-                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-7-radio`"
-                    :name="`patametr-${operation.name}`"
-                    :value="OperationTehCutType.square"
-                  />
-                </div>
-              </YTableTd>
+                  <div
+                    class="operation-teh-page__td-wrapper"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-5-wrapper`"
+                  >
+                    <YCheckbox
+                      v-model="operation.main"
+                      class="operation-teh-page__checkbox"
+                      disabled
+                      :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-5-checkbox`"
+                    />
+                  </div>
+                </YTableTd>
 
-              <YTableTd
-                class="operation-teh-page__td"
-                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-8`"
-              >
-                <div
-                  class="operation-teh-page__td-wrapper"
-                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-8-wrapper`"
+                <YTableTd
+                  class="operation-teh-page__td"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-6`"
                 >
-                  <YRadio
-                    v-model="operation.cut"
-                    disabled
-                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-8-radio`"
-                    :name="`patametr-${operation.name}`"
-                    :value="OperationTehCutType.list"
-                  />
-                </div>
-              </YTableTd>
+                  <div
+                    class="operation-teh-page__td-wrapper"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-6-wrapper`"
+                  >
+                    <YCheckbox
+                      v-model="operation.CNC"
+                      class="operation-teh-page__checkbox"
+                      disabled
+                      :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-6-checkbox`"
+                    />
+                  </div>
+                </YTableTd>
 
-              <YTableTd
-                class="operation-teh-page__td"
-                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-9`"
-              >
-                <div
-                  class="operation-teh-page__badges"
-                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-9-badges`"
+                <YTableTd
+                  class="operation-teh-page__td"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-7`"
                 >
-                  <YBadges
-                    v-for="(login, idy) in returnUsersLogin(operation.usersId)"
-                    :key="idy"
-                    type="blue"
-                    disabled
-                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-9-badges-${idy}`"
-                    :text="login"
-                  />
-                </div>
-              </YTableTd>
+                  <div
+                    class="operation-teh-page__td-wrapper"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-7-wrapper`"
+                  >
+                    <YRadio
+                      v-model="operation.cut"
+                      disabled
+                      :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-7-radio`"
+                      :name="`patametr-${operation.name}`"
+                      :value="OperationTehCutType.square"
+                    />
+                  </div>
+                </YTableTd>
 
-              <YTableTd
-                class="operation-teh-page__td"
-                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-9`"
-              >
-                {{ operation.workStartCalcTypeLabel }}
-              </YTableTd>
-            </YTableRow>
+                <YTableTd
+                  class="operation-teh-page__td"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-8`"
+                >
+                  <div
+                    class="operation-teh-page__td-wrapper"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-8-wrapper`"
+                  >
+                    <YRadio
+                      v-model="operation.cut"
+                      disabled
+                      :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-8-radio`"
+                      :name="`patametr-${operation.name}`"
+                      :value="OperationTehCutType.list"
+                    />
+                  </div>
+                </YTableTd>
+
+                <YTableTd
+                  class="operation-teh-page__td"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-9`"
+                >
+                  <div
+                    class="operation-teh-page__badges"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-9-badges`"
+                  >
+                    <YBadges
+                      v-for="(login, idy) in returnUsersLogin(
+                        operation.usersId
+                      )"
+                      :key="idy"
+                      type="blue"
+                      disabled
+                      :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-9-badges-${idy}`"
+                      :text="login"
+                    />
+                  </div>
+                </YTableTd>
+
+                <YTableTd
+                  class="operation-teh-page__td"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-9`"
+                >
+                  {{ operation.workStartCalcTypeLabel }}
+                </YTableTd>
+              </YTableRow>
+            </template>
           </template>
         </YTable>
 
@@ -476,6 +498,10 @@ const ModalOperationTeh = defineAsyncComponent(
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
 const authStore = useAuthStore();
+
+const SKELETON_ROWS_COUNT = 25;
+const OPERATION_TEH_TABLE_COLUMNS_COUNT = 10;
+
 const state = reactive({
   operations: [],
   isCreate: false,
@@ -483,6 +509,7 @@ const state = reactive({
   selected: null,
   span: null,
   loader: false,
+  isTableLoading: false,
 
   optionsUsers: [] as IUser[],
 
@@ -663,20 +690,37 @@ const editTypeOperation = async (
   });
 };
 
+/**
+ * Загружает типы технологических операций в локальное состояние таблицы.
+ */
 const setTypeOperation = async (): Promise<void> => {
+  // Получаем актуальный список операций без использования кеша.
   await operationStore.getAllTypeOperations(false);
+
+  // Обновляем строки таблицы только при наличии данных в store.
   if (state.getTypeOperations) state.operations = state.getTypeOperations;
 };
 
-onMounted(async () => {
-  state.loader = true;
-  await Promise.all([
-    usersStore.getAllUsers({ light: true, checkedCache: false }),
-    setTypeOperation()
-  ]);
+/**
+ * Загружает данные страницы и показывает skeleton таблицы до завершения запросов.
+ */
+const loadInitialData = async (): Promise<void> => {
+  // Включаем skeleton на время первой загрузки таблицы.
+  state.isTableLoading = true;
 
-  state.loader = false;
-});
+  try {
+    // Загружаем пользователей и операции параллельно, чтобы таблица открылась после готовности бейджей.
+    await Promise.all([
+      usersStore.getAllUsers({ light: true, checkedCache: false }),
+      setTypeOperation()
+    ]);
+  } finally {
+    // Снимаем skeleton даже при ошибке запроса, чтобы страница не зависла в состоянии загрузки.
+    state.isTableLoading = false;
+  }
+};
+
+onMounted(loadInitialData);
 </script>
 
 <style scoped>
@@ -808,6 +852,26 @@ onMounted(async () => {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+}
+
+.operation-teh-page__skeleton {
+  width: 100%;
+  height: 16px;
+}
+
+.operation-teh-page__td:nth-child(1) .operation-teh-page__skeleton,
+.operation-teh-page__td:nth-child(3) .operation-teh-page__skeleton,
+.operation-teh-page__td:nth-child(4) .operation-teh-page__skeleton,
+.operation-teh-page__td:nth-child(5) .operation-teh-page__skeleton,
+.operation-teh-page__td:nth-child(6) .operation-teh-page__skeleton,
+.operation-teh-page__td:nth-child(7) .operation-teh-page__skeleton,
+.operation-teh-page__td:nth-child(8) .operation-teh-page__skeleton {
+  width: 16px;
+  margin: 0 auto;
+}
+
+.operation-teh-page__td:nth-child(9) .operation-teh-page__skeleton {
+  width: 80%;
 }
 
 .operation-teh-page__buttons {

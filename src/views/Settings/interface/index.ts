@@ -33,3 +33,5 @@ export interface IOperationTehOption {
   workStartCalcType: WorkStartCalcType;
   workStartCalcTypeLabel: WorkStartCalcTypeLabelEnum;
 }
+
+export type TSettingsMaterialTableKey = 'type' | 'subType';
