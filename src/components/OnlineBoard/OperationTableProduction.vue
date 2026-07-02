@@ -787,6 +787,7 @@ const renderProductionHeader = (
  * @param dataTourId - Идентификатор для тура.
  * @param sortType - Поле сортировки для запроса.
  * @param withTooltip - Нужно ли показывать tooltip для текста заголовка.
+ * @param classes - Дополнительные CSS-классы для точечной настройки заголовка.
  * @returns VNode сортируемого th заголовка.
  */
 const renderProductionSortHeader = (
@@ -795,7 +796,8 @@ const renderProductionSortHeader = (
   dataTestId: string,
   dataTourId: string,
   sortType: ProductionPlanSortField,
-  withTooltip = true
+  withTooltip = true,
+  classes: string[] = []
 ): VNodeChild => {
   const headerData = data as OperationProductionHeaderRenderData;
 
@@ -803,7 +805,12 @@ const renderProductionSortHeader = (
   return h(
     TableThSort,
     {
-      class: ['operation-table__th', { 'selected-th': data.selected }],
+      class: [
+        'operation-table__th',
+        { 'selected-th': data.selected },
+        // Дополнительные классы позволяют переопределять оформление отдельных th.
+        ...classes
+      ],
       colspan: headerData.colspan,
       disabled: props.isLoading || props.isPaginating,
       'data-testid': dataTestId,
@@ -1583,7 +1590,8 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
               'OperationTableProduction-thStartTimeDelay',
               'OperationTableProduction-thStartTimeDelay',
               ProductionPlanSortField.startTimeDelay,
-              false
+              false,
+              ['operation-table__th_delay-start']
             ),
           width: 100,
           dataTestId: 'OperationTableProduction-thStartTimeDelay',
@@ -2693,6 +2701,12 @@ td.operation-table__cell_left,
 
 .operation-table__skeleton {
   min-height: 1lh;
+}
+
+.operation-table__th.operation-table__th_delay-start
+  :deep(.table-th-sort__content) {
+  hyphens: none;
+  overflow-wrap: normal;
 }
 
 .operation-table__skeleton_image {

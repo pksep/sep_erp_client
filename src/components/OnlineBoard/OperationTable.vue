@@ -686,7 +686,8 @@ const renderOperationSortHeader = (
   dataTestId: string,
   dataTourId: string,
   sortType: ProductionPlanSortField,
-  withTooltip = true
+  withTooltip = true,
+  classes: string[] = []
 ): VNodeChild => {
   const headerData = data as OperationHeaderRenderData;
   const timeClassByKey: Partial<Record<tablesEnumConfig, string>> = {
@@ -713,7 +714,8 @@ const renderOperationSortHeader = (
       class: [
         'operation-table__th',
         timeClassByKey[data.key],
-        { 'selected-th': data.selected }
+        { 'selected-th': data.selected },
+        ...classes
       ],
       disabled: props.isLoading || props.isPaginating,
       modelValue: state.sortThColumns[sortType].sortDesc,
@@ -1333,7 +1335,8 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thStartTimeDelay',
               'OperationTable-thStartTimeDelay',
               ProductionPlanSortField.startTimeDelay,
-              false
+              false,
+              ['operation-table__th_delay-start']
             ),
           width: 100,
           render: renderStartTimeDelayCell
@@ -2318,6 +2321,12 @@ td.operation-table__cell_left,
 
 .operation-table__skeleton {
   min-height: 1lh;
+}
+
+.operation-table__th.operation-table__th_delay-start
+  :deep(.table-th-sort__content) {
+  hyphens: none;
+  overflow-wrap: normal;
 }
 
 .operation-table__skeleton_image {
