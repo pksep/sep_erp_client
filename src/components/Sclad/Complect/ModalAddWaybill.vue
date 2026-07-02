@@ -497,7 +497,7 @@
                   <col style="width: 70px" />
 
                   <!-- в наборах -->
-                  <col style="width: 70px" />
+                  <col style="width: 71px" />
 
                   <!-- Место -->
                   <col style="width: 70px" />
@@ -959,7 +959,7 @@
                   <col style="width: 70px" />
 
                   <!-- В наборах -->
-                  <col style="width: 70px" />
+                  <col style="width: 71px" />
 
                   <!-- Место -->
                   <col style="width: 70px" />
