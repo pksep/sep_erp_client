@@ -155,7 +155,7 @@
               <template #head>
                 <YHeadTableRow
                   data-testid="ComplectKit-Table-HeadRow"
-                  style="height: 50px; color: var(--text-color)"
+                  style="color: var(--text-color)"
                 >
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Check"
@@ -256,7 +256,7 @@
 
                 <YHeadTableRow
                   data-testid="ComplectKit-TableHeadRow-Kits"
-                  style="height: 50px; color: var(--text-color)"
+                  style="color: var(--text-color)"
                 >
                   <YTableTh
                     class="border-left"
@@ -1403,7 +1403,7 @@ onUnmounted(() => {
   height: calc(100vh - 345px);
 
   & th {
-    line-height: 18px;
+    line-height: 100%;
     height: 30px;
     hyphens: auto;
     overflow-wrap: anywhere;
