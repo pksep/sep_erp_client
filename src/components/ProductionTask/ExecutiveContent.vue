@@ -2106,7 +2106,6 @@ defineExpose({
   display: flex;
   flex-direction: column;
   gap: 15px;
-  overflow: auto;
   background-color: var(--white);
   border-radius: 10px;
   max-height: calc(100vh - 310px);
