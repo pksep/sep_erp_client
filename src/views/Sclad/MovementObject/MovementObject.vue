@@ -750,7 +750,7 @@ onUnmounted(() => {
 }
 
 .movement-object__section {
-  width: min-content;
+  width: 100%;
   padding: 10px;
   background-color: var(--white);
   border-radius: 10px;
@@ -818,7 +818,6 @@ th.movement-object-table__th {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: min-content;
   grid-area: table;
 }
 
