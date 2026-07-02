@@ -112,16 +112,6 @@ export const deficitdetalTour: TourStep[] = [
     }
   },
   {
-    attachTo: {
-      element:
-        '[data-tour-id="DeficitDetalTable-takingIntoAccountCbedAndProduct"]'
-    },
-    content: {
-      title: 'С учетом прихода сборок и изделий',
-      description: '"Остаток с учетом прихода" - "Минимальный остаток"'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="DeficitDetalTable-Status"]' },
     content: {
       title: 'Статус',
