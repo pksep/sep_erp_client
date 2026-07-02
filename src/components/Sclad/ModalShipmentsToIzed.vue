@@ -457,10 +457,10 @@
             >
               <template #colspan>
                 <col style="width: clamp(100px, 635px, 100%)" />
-                <col style="width: 90px" />
-                <col style="width: 100px" />
-                <col style="width: 80px" />
-                <col style="width: 80px" />
+                <col style="width: 150px" />
+                <col style="width: 150px" />
+                <col style="width: 150px" />
+                <col style="width: 150px" />
               </template>
 
               <template #head>
@@ -488,13 +488,7 @@
                     data-testid="ModalShipmentsToIzed-ProductionTask-Row-Date"
                     data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Date"
                   >
-                    <YTooltip
-                      class="modal-shipments-to-ized__tooltip"
-                      hint="Требуемое время готовности"
-                      position="top-right"
-                    >
-                      Требуемое время готовности
-                    </YTooltip>
+                    Требуемое время готовности
                   </YTableTh>
 
                   <YTableTh
