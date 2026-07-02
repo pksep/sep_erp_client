@@ -760,7 +760,7 @@ th.deficit-material-table__th {
 .deficit-material-table__th_name {
   width: 180px;
 }
-
+.deficit-material-table__th_real-remaining,
 .deficit-material-table__th_date-shipment {
   width: 90px;
 }
@@ -781,7 +781,10 @@ th.deficit-material-table__th {
   width: 100px;
 }
 
-.deficit-material-table__th_measurement,
+.deficit-material-table__th_measurement {
+  width: 50px;
+}
+
 .deficit-material-table__th_quantity {
   width: 80px;
 }
@@ -810,8 +813,7 @@ th.deficit-material-table__th {
   width: 100px;
 }
 
-.deficit-material-table__th_deficit-with-production,
-.deficit-material-table__th_real-remaining {
+.deficit-material-table__th_deficit-with-production {
   width: 80px;
 }
 
