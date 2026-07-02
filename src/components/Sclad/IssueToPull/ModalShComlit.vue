@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     class="modal-sh-complit"
-    width="1538px"
+    width="1420px"
     @close="closeModal"
   >
     <template #title>Отгрузка</template>
@@ -1030,7 +1030,7 @@ table {
   border-radius: 10px;
   position: sticky;
   z-index: 9;
-  width: 1476px;
+  width: 100%;
   bottom: 30px;
   background-color: var(--white);
 
