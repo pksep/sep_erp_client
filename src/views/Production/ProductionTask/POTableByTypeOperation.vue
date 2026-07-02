@@ -24,7 +24,7 @@
         <col style="width: 140px" />
 
         <!-- Оборудование -->
-        <col style="width: 140px" />
+        <col style="width: 175px" />
       </template>
 
       <template #head>

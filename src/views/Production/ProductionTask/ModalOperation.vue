@@ -2,7 +2,7 @@
   <ModalRight
     class="modal-operation__create"
     v-bind="props"
-    width="880px"
+    width="940px"
     :data-testid="props.dataTestid"
     @unmount-close="unmountCancel"
   >

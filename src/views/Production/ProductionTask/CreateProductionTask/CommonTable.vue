@@ -1,10 +1,12 @@
 <template>
   <YTable data-testid="CommonTable-Table" @unmount-scroll="callPagination">
     <template #colspan>
-      <col v-if="props.changePrioryIdx" style="width: 50px" />
-
       <!-- checkbox -->
-      <col style="width: 26px" />
+      <col v-if="!props.changePrioryIdx" style="width: 26px" />
+
+      <col v-if="props.changePrioryIdx" style="width: 34px" />
+
+      <col v-if="props.changePrioryIdx" style="width: 40px" />
 
       <!-- popover -->
       <col style="width: 26px" />
