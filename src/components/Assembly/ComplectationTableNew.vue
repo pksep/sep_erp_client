@@ -522,7 +522,7 @@ th.complectation-table__th {
 }
 
 .complectation-table__th_measure {
-  width: 90px;
+  width: 50px;
 }
 
 .complectation-table__th_operation {

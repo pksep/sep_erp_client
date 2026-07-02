@@ -120,24 +120,15 @@
             Норма вр., Итого ч/мин
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-Complete"
-            style="padding-inline: 10px"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-Complete">
             Осталось в нормо ч/мин
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-Status"
-            style="padding-inline: 10px"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-Status">
             Готовность в %
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-Maked"
-            style="padding-inline: 10px"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-Maked">
             Сделано, шт
           </YTableTh>
 

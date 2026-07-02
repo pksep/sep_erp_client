@@ -1,17 +1,13 @@
 <template>
   <ModalRight
-    width="1900px"
+    width="1500px"
     :data-testid="props.dataTestid"
+    :loader="state.loader"
     :open
     @unmount-close="closeModal"
   >
     <template #title>Производственный путь</template>
-    <MiniLoader
-      v-if="state.loader"
-      data-testid="ModalOperationPathMetaloworking-Loader"
-    />
     <div
-      v-if="!state.loader"
       id="spec_table"
       class="modal-operation-path-metalloworking__main"
       data-testid="ModalOperationPathMetaloworking-LoadingBlock"
@@ -29,7 +25,6 @@
       <div
         class="operation_table"
         data-testid="ModalOperationPathMetaloworking-OperationTable-Wrapper"
-        style="margin: 20px 0"
       >
         <OperationPathInfo
           v-if="state.fetchedMetaloworkingProcess && state.fetchedMetaloworking"
@@ -60,7 +55,7 @@
     </div>
 
     <template #bottom>
-      <div
+      <!-- <div
         id="button_control"
         class="action-buttons"
         data-testid="ModalOperationPath-ContainerOutBtnControl"
@@ -97,7 +92,7 @@
             Добавить отметку
           </YButton>
         </YTooltip>
-      </div>
+      </div> -->
     </template>
   </ModalRight>
 </template>
