@@ -906,10 +906,10 @@ th.operation-by-pt-table__th {
 .operation-by-pt-table__th_time-per-item {
   width: 80px;
 }
+.operation-by-pt-table__th_start-time,
 .operation-by-pt-table__th_calculated-start-time {
   width: 90px;
 }
-.operation-by-pt-table__th_start-time,
 .operation-by-pt-table__th_ordered-by-pt {
   width: 100px;
 }
@@ -919,11 +919,11 @@ th.operation-by-pt-table__th {
 }
 
 .operation-by-pt-table__th_required-time {
-  width: 100px;
+  width: 90px;
 }
 
 .operation-by-pt-table__th_plan-time {
-  width: 100px;
+  width: 90px;
 }
 
 .operation-by-pt-table__row {
@@ -971,13 +971,13 @@ th.operation-by-pt-table__th {
 .operation-by-pt-table__icon_not-exist {
   color: var(--text-color);
   position: absolute;
-  right: 8px;
-  bottom: 8px;
+  right: 5px;
+  bottom: 2px;
 }
 
 .operation-by-pt-table__icon_time {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
+  left: 5px;
+  bottom: 2px;
 }
 </style>
