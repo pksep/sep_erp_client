@@ -186,7 +186,7 @@
                       style="width: 74px"
                       is-integer
                       :max="maxMeKol"
-                      :min="1"
+                      :min="0"
                     />
                   </YTableTd>
                   <YTableTd class="center" style="height: 45px">
@@ -2832,13 +2832,25 @@ const createComplectKit = async () => {
 
   if (!props.assemblyId) return showMessage('', 'Сборка не выбрана', 'w');
 
+  if (state.myCount <= 0)
+    return showMessage('', 'Кол-во для сборки не может быть 0', 'w');
+
   const payload = getCreateComplectKitPayload();
 
   state.loader = true;
-  const res = await assembleStore.fetchCreateAssembleKit(payload);
-  state.loader = false;
+  try {
+    const res = await assembleStore.fetchCreateAssembleKit(payload);
+    if (res) showMessage('', 'Собрано!', 's');
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
 
-  if (res) showMessage('', 'Собрано!', 's');
+    throw error;
+  } finally {
+    state.loader = false;
+  }
 
   return closeModal();
 };
