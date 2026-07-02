@@ -631,7 +631,9 @@ th.coming-table__th {
   width: 85px;
 }
 
-.coming-table__th_max,
+.coming-table__th_max {
+  width: 82px;
+}
 .coming-table__th_procent {
   width: 80px;
 }

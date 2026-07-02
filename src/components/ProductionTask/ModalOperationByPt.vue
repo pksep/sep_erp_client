@@ -1049,7 +1049,7 @@ watch(
 
 <style scoped>
 .modal-operation-by-pt {
-  max-width: 1250px;
+  max-width: 1140px;
   width: 100%;
 }
 
@@ -1083,7 +1083,7 @@ watch(
 }
 
 .modal-operation-by-pt__table {
-  max-width: 1320px;
+  max-width: 1050px;
 }
 
 .modal-operation-by-pt__bottom {
@@ -1102,11 +1102,10 @@ watch(
 
 .modal-operation-by-pt__table_operation {
   width: 100%;
-  max-width: 1180px;
+  max-width: 1080px;
 }
 
 th.modal-operation-by-pt__th {
-  --th-horizontal-padding: 5px;
   line-height: 100%;
   height: 66px;
   hyphens: auto;

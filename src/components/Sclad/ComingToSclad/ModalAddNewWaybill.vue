@@ -2,8 +2,8 @@
   <WaybillTemplateModal
     v-bind="props"
     height="auto"
-    width="1040px"
     is-edit
+    :class="classes"
     :description="state.description"
     :documents="state.documents"
     :loader="state.loader"
@@ -534,6 +534,17 @@ const choosedIdsComing = computed<number[]>(() =>
 const choosedIdsProviderItems = computed<number[]>(() =>
   state.choosedProviderComing.map(coming => coming.id)
 );
+
+const classes = computed(() => [
+  {
+    'modal-add-new-waybill': true,
+    'modal-add-new-waybill_metalloworking':
+      props.type === WaybilTypeComingEnums.metal,
+    'modal-add-new-waybill_assemble': props.type === WaybilTypeComingEnums.cbed,
+    'modal-add-new-waybill_provider':
+      props.type === WaybilTypeComingEnums.provider
+  }
+]);
 
 const hasAccess = computed(() =>
   authStore.hasRoleAccess(
@@ -1234,6 +1245,17 @@ watch(
 </script>
 
 <style scoped>
+.modal-add-new-waybill_assemble {
+  width: 1050px;
+}
+.modal-add-new-waybill_provider {
+  width: 940px;
+}
+
+.modal-add-new-waybill_metalloworking {
+  width: 985px;
+}
+
 .modal-add-new-waybill__main,
 .modal-add-new-waybill__table-wrapper,
 .modal-add-new-waybill__block {

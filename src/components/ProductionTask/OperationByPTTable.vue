@@ -876,7 +876,6 @@ onUnmounted(() => {
 th.operation-by-pt-table__th {
   line-height: 100%;
   height: 66px;
-  --th-horizontal-padding: 5px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -897,22 +896,26 @@ th.operation-by-pt-table__th {
 }
 
 .operation-by-pt-table__th_name {
-  width: 240px;
+  width: 180px;
 }
 
 .operation-by-pt-table__th_complited {
   width: 80px;
 }
 
-.operation-by-pt-table__th_time-per-item,
-.operation-by-pt-table__th_calculated-start-time,
+.operation-by-pt-table__th_time-per-item {
+  width: 80px;
+}
+.operation-by-pt-table__th_calculated-start-time {
+  width: 90px;
+}
 .operation-by-pt-table__th_start-time,
 .operation-by-pt-table__th_ordered-by-pt {
   width: 100px;
 }
 
 .operation-by-pt-table__th_executer {
-  width: 100px;
+  width: 140px;
 }
 
 .operation-by-pt-table__th_required-time {
