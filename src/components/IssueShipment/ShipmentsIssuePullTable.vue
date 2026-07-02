@@ -553,13 +553,15 @@
                   @click.stop
                 >
                   <span
-                    :class="{
-                      link: !!shipments.productId
-                    }"
                     :data-testid="`${props.dataTestid}-Tbody-WarehouseReadinessDateLink${shipments.id}`"
-                    @click.stop="handleClickWarehouseReadinessDate(shipments)"
                   >
-                    {{ getLocalDate(shipments.warehouse_readiness_date, '-') }}
+                    <PlannedDateLink
+                      :date="shipments.warehouse_readiness_date"
+                      @change="
+                        value =>
+                          handleChangeWarehouseReadinessDate(shipments, value)
+                      "
+                    />
                   </span>
                 </YTableTd>
 
@@ -835,6 +837,7 @@ import useSignal from '@/extensions/use-signal';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import type { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import type { TCalculatedNeedTimeWarehouseReadinessDelaySortField } from '@/utils/interface/sorting';
+import PlannedDateLink from '@/UI/Table/PlannedDateLink.vue';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -872,7 +875,8 @@ const shipmentsStore = useShipmentStore();
 const {
   fetchShipmentsPagination,
   fetchUpdateReadyToShipStatus,
-  fetchOneShipment
+  fetchOneShipment,
+  fetchSetWarehouseReadinessDate
 } = useShipments();
 const assembleStore = useAssembleStore();
 const { fetchAssembleByIzdId } = useAssemble();
@@ -1078,22 +1082,30 @@ const handleClickComment = (shipment: ModelShipments): void => {
   state.isShowCommentModal = true;
 };
 
-/**
- * Открывает модальное окно редактирования заказа из колонки плановой готовности склада
- */
-const handleClickWarehouseReadinessDate = (shipment: ModelShipments): void => {
-  if (!shipment.productId) {
-    showMessage('', 'У заказа не найдено изделие', 'w');
-    return;
-  }
+const handleChangeWarehouseReadinessDate = async (
+  shipment: ModelShipments,
+  date: Date
+): Promise<void> => {
+  try {
+    if (
+      date.toString() === new Date(shipment.warehouse_readiness_date).toString()
+    ) {
+      return;
+    }
 
-  state.workersForIzd = {
-    id: shipment.productId,
-    type: IzdType.product,
-    name: shipment.product?.name || 'Нет Изделия',
-    designation: shipment.product?.designation || shipment.product?.articl || ''
-  };
-  state.isShowWorkersForIzd = true;
+    const res = await fetchSetWarehouseReadinessDate(shipment.id, date);
+
+    shipment.warehouse_readiness_date = res.warehouse_readiness_date;
+
+    showMessage('', `Дата изменена для ${shipment.product?.name} `, 's');
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 const handleUpdateComment = (comment: ModelComment): void => {
