@@ -220,6 +220,7 @@
                   </YTableTh>
 
                   <YTableTh
+                    class="complect-kit__th complect-kit__th_warehouse-readiness-date"
                     data-testid="ComplectKit-TableHeader-PlannedShipmentDate"
                     rowspan="3"
                   >
@@ -1455,6 +1456,10 @@ onUnmounted(() => {
   & button {
     min-height: 40px;
   }
+}
+
+th.complect-kit__th_warehouse-readiness-date {
+  hyphens: none;
 }
 
 .border-left {

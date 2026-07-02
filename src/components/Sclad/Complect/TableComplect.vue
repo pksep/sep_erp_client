@@ -1428,6 +1428,10 @@ th.table-complect__th {
   justify-content: center;
 }
 
+th.table-complect__th_date-shipment {
+  hyphens: none;
+}
+
 .table-complect .table-complect__tooltip {
   display: -webkit-box;
   max-width: 100%;
