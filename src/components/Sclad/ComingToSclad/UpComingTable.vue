@@ -6,13 +6,7 @@
           Обозначение
         </YTableTh>
 
-        <YTableTh
-          class="up-coming-table__th up-coming-table__th_name"
-          :class="{
-            'up-coming-table__th_name-assemble': isAssemble,
-            'up-coming-table__th_name-metalloworking': isMetalloworking
-          }"
-        >
+        <YTableTh class="up-coming-table__th up-coming-table__th_name">
           Наименование
         </YTableTh>
 
@@ -250,9 +244,6 @@ const isProvider = computed<boolean>(
 const isAssemble = computed<boolean>(
   () => props.type === WaybilTypeComingEnums.cbed
 );
-const isMetalloworking = computed<boolean>(
-  () => props.type === WaybilTypeComingEnums.metal
-);
 
 const state = reactive<{
   isShowCbedModal: boolean;
@@ -357,15 +348,7 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
 }
 
 .up-coming-table__th_name {
-  width: Max(200px, 100%);
-}
-
-.up-coming-table__th_name-assemble {
-  width: 843px;
-}
-
-.up-coming-table__th_name-metalloworking {
-  width: 910px;
+  width: clamp(310px, 100%, 670px);
 }
 
 .up-coming-table__th_ez {

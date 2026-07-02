@@ -3,7 +3,7 @@
     v-bind="props"
     id="modal-up-coming"
     class="modal-up-coming"
-    width="1255px"
+    width="940px"
     is-edit
     :description="state.description"
     :documents="state.documents"
