@@ -1,4 +1,5 @@
 ﻿import { ModelMaterial, TypeMaterialCharZnachEnum } from '@pksep/zod-shared';
+import { getWorkpieceUnitLabel } from '@/components/Materials/constants/workpiece-unit-labels';
 
 type TWorkpieceCharacteristicKey =
   | 'length'
@@ -13,16 +14,8 @@ type TWorkpieceCharacteristicKey =
 
 type TWorkpieceDefaultValues = Record<string, any> | null | undefined;
 
-const WORKPIECE_UNIT_LABELS: Record<string, string> = {
-  mm: 'мм',
-  m2: 'м.кв',
-  'kg/m3': 'кг/м.куб',
-  'kg/m': 'кг/м',
-  kg: 'кг'
-};
-
 const getDisplayUnitLabel = (unit: string): string => {
-  return WORKPIECE_UNIT_LABELS[unit] || unit;
+  return getWorkpieceUnitLabel(unit);
 };
 
 const CHARACTERISTIC_CONFIG: Array<{

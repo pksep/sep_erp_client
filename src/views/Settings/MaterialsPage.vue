@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <BasePage class="materials-page" data-testid="MaterialsPage">
     <template #title>
       {{ state.titlePage }}
@@ -197,7 +197,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
+import { isEqual, random } from 'lodash';
 import { showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -221,6 +221,11 @@ import {
   setQueryNumber,
   setQueryString
 } from '@/extensions/filters/query-filter-utils';
+import type {
+  ISubtypeMaterial,
+  ITypeMaterial,
+  TItemCharacteristics
+} from '@/components/Materials/interfaces/interfaces';
 
 type QueryProp = LocationQueryValue | LocationQueryValue[];
 
@@ -278,6 +283,90 @@ const isTypeMaterialId = computed<boolean>(() =>
 );
 const isSubtypeId = computed<boolean>(() => Boolean(!state.subtypeId));
 
+const normalizeTypeCharacteristics = (
+  characteristics?: Partial<TItemCharacteristics> | null
+): Record<string, { edizmId: number; shortName: string; znach: unknown }> => {
+  if (!characteristics) return {};
+
+  return Object.keys(characteristics)
+    .sort()
+    .reduce<
+      Record<string, { edizmId: number; shortName: string; znach: unknown }>
+    >((acc, key) => {
+      const value = characteristics[key];
+
+      if (!value) return acc;
+
+      acc[key] = {
+        edizmId: value.edizmId,
+        shortName: value.shortName,
+        znach: value.znach
+      };
+
+      return acc;
+    }, {});
+};
+
+const hasTypeMaterialChanges = (
+  currentTypeMaterial: ITypeMaterial | null | undefined,
+  nextValue: {
+    name: string;
+    characteristics?: Partial<TItemCharacteristics>;
+    workpieceMassFormulaKey?: string | null;
+  }
+): boolean => {
+  if (!currentTypeMaterial) return true;
+
+  return !isEqual(
+    {
+      name: currentTypeMaterial.name,
+      characteristics: normalizeTypeCharacteristics(
+        currentTypeMaterial.characteristics
+      ),
+      workpieceMassFormulaKey:
+        currentTypeMaterial.workpieceMassFormulaKey || null
+    },
+    {
+      name: nextValue.name,
+      characteristics: normalizeTypeCharacteristics(nextValue.characteristics),
+      workpieceMassFormulaKey: nextValue.workpieceMassFormulaKey || null
+    }
+  );
+};
+
+const hasSubtypeMaterialChanges = (
+  currentSubtypeMaterial: ISubtypeMaterial | null | undefined,
+  nextValue: {
+    name: string;
+    density: number;
+    typeIds: number[];
+  }
+): boolean => {
+  if (!currentSubtypeMaterial) return true;
+
+  const currentTypeIds = currentSubtypeMaterial.typeMaterials
+    .filter(type => !type.ban)
+    .map(type => Number(type.id))
+    .sort((left, right) => left - right);
+
+  const nextTypeIds = nextValue.typeIds
+    .map(id => Number(id))
+    .sort((left, right) => left - right);
+
+  return !isEqual(
+    {
+      name: currentSubtypeMaterial.name,
+      density: Number(currentSubtypeMaterial.density),
+      typeIds: currentTypeIds
+    },
+    {
+      name: nextValue.name,
+      density: Number(nextValue.density),
+      typeIds: nextTypeIds
+    }
+  );
+};
+
 const unmountUpdate = async (): Promise<void> => {
   state.isShowConfirmEdit = false;
   if (state.typeEntity === MaterialTypeEnity.TYPE) {
@@ -312,7 +401,6 @@ const unmount = async (res): Promise<void> => {
     name: res.name
   };
 
-  state.loader = true;
   // Сохраняем/Обновляем ТИП
   if (state.typeEntity === MaterialTypeEnity.TYPE) {
     state.dataToUpdate.characteristics = res?.characteristics;
@@ -321,9 +409,22 @@ const unmount = async (res): Promise<void> => {
 
     state.dataToUpdate.instance_type = state.instance;
     if (res?.typeMaterial) {
+      if (
+        !hasTypeMaterialChanges(res.typeMaterial, {
+          name: res.name,
+          characteristics: res.characteristics,
+          workpieceMassFormulaKey: res.workpieceMassFormulaKey || null
+        })
+      ) {
+        state.dataToUpdate = null;
+        return;
+      }
+
+      state.loader = true;
       state.dataToUpdate.id = res.typeMaterial?.id;
       state.isShowConfirmEdit = true;
     } else {
+      state.loader = true;
       showMessage('', 'Тип создался успешно', 's');
       await materialStore.createMaterialType(state.dataToUpdate);
     }
@@ -337,9 +438,22 @@ const unmount = async (res): Promise<void> => {
     state.dataToUpdate.parentMaterialIds = res.typeIds;
 
     if (res?.typeMaterial) {
+      if (
+        !hasSubtypeMaterialChanges(res.typeMaterial, {
+          name: res.name,
+          density: +res.density,
+          typeIds: res.typeIds
+        })
+      ) {
+        state.dataToUpdate = null;
+        return;
+      }
+
+      state.loader = true;
       state.dataToUpdate.id = res.typeMaterial?.id;
       state.isShowConfirmEdit = true;
     } else {
+      state.loader = true;
       showMessage('', 'Подтип создался успешно', 's');
       await materialStore.createSubType(state.dataToUpdate);
     }

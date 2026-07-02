@@ -1,4 +1,5 @@
-﻿﻿import type { TourStep } from '@/stores/onboarding';
+﻿import type { TourStep } from '@/stores/onboarding';
+import { DOCUMENTATION_URL } from '@/utils/constants/env';
 
 export const modalTypeTour: TourStep[] = [
   {
@@ -21,8 +22,7 @@ export const modalTypeTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalType-Formula"]' },
     content: {
       title: 'Формула расчета массы заготовки',
-      description:
-        'Выпадающий список с формулами, предопределенными в системе. От выбранной формулы зависит, какие характеристики обязательны для заполнения и как производится расчет массы заготовки.'
+      description: `Выпадающий список с <a class="link" href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0002-workpiece-formulas.html#формулы" target="_blank">формулами</a>, предопределенными в системе. От выбранной формулы зависит, какие характеристики обязательны для заполнения и как производится расчет массы заготовки.`
     }
   },
   {

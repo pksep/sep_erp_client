@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <ModalRight
     class="modal-type"
     data-testid="ModalType"
@@ -96,14 +96,14 @@
                 <YTableTh
                   class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-2"
-                   data-tour-id="ModalType-Table-Name"
+                  data-tour-id="ModalType-Table-Name"
                   >Наименование</YTableTh
                 >
 
                 <YTableTh
                   class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-3"
-                   data-tour-id="ModalType-Table-MeasurementUnit"
+                  data-tour-id="ModalType-Table-MeasurementUnit"
                   >ЕИ</YTableTh
                 >
 
@@ -152,7 +152,7 @@
                   class="modal-type__td modal-type__col"
                   :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-3`"
                 >
-                  {{ row.measure }}
+                  {{ getWorkpieceUnitLabel(row.measure) }}
                 </YTableTd>
 
                 <YTableTd
@@ -252,6 +252,7 @@ import { useAuthStore } from '@/stores/auth';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalTypeTour } from './modal-type.tour';
+import { getWorkpieceUnitLabel } from '@/components/Materials/constants/workpiece-unit-labels';
 
 import type { IOption } from '@/components/interface';
 

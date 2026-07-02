@@ -1,4 +1,4 @@
-﻿﻿import type { TourStep } from '@/stores/onboarding';
+﻿import type { TourStep } from '@/stores/onboarding';
 
 export const modalSubtypeTour: TourStep[] = [
   {
