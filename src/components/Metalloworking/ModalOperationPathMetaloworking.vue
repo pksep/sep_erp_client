@@ -55,7 +55,7 @@
     </div>
 
     <template #bottom>
-      <!-- <div
+      <div
         id="button_control"
         class="action-buttons"
         data-testid="ModalOperationPath-ContainerOutBtnControl"
@@ -92,7 +92,7 @@
             Добавить отметку
           </YButton>
         </YTooltip>
-      </div> -->
+      </div>
     </template>
   </ModalRight>
 </template>
@@ -119,7 +119,6 @@ import {
   ModelMarks,
   ModelOperation
 } from '@pksep/zod-shared';
-import MiniLoader from '@/UI/MiniLoader.vue';
 import useComplectationTable from '@/components/Assembly/extenstions/use-complectation-table';
 import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
