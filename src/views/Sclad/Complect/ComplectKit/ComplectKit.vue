@@ -99,7 +99,7 @@
                 <col style="width: 95px" />
 
                 <!-- Тип -->
-                <col style="width: 50px" />
+                <col style="width: 55px" />
 
                 <!-- Обозначение -->
                 <col style="width: 140px" />

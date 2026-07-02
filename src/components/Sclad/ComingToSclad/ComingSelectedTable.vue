@@ -232,6 +232,7 @@ const handleClickOnName = (coming: IComing): void => {
 th.coming-selected-table__th {
   line-height: 100%;
   height: 40px;
+  hyphens: auto;
 }
 
 .coming-selected-table__th_article {
@@ -247,7 +248,7 @@ th.coming-selected-table__th {
 }
 
 .coming-selected-table__th_max {
-  width: 80px;
+  width: 110px;
 }
 .coming-selected-table__th_plane {
   width: 90px;
@@ -258,6 +259,7 @@ th.coming-selected-table__th {
 }
 
 .coming-selected-table__td {
+  height: 40px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
