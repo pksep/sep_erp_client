@@ -892,8 +892,6 @@ onBeforeMount(async () => {
 <style scoped>
 .assembly-table-operation {
   & th {
-    --th-vertical-padding: 7.75px;
-    --th-horizontal-padding: 8px;
     line-height: 1rem;
   }
   & th.table-operation__th-checkbox {
@@ -990,8 +988,6 @@ button.table-operation__create-mark.ghost-yui-kit {
 }
 
 th.table-th.search {
-  --th-vertical-padding: 4px;
-  --th-horizontal-padding: 5px;
   background-color: var(--white);
 }
 
