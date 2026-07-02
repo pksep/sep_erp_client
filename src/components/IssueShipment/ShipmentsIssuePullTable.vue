@@ -1082,24 +1082,6 @@ const handleClickComment = (shipment: ModelShipments): void => {
   state.isShowCommentModal = true;
 };
 
-/**
- * Открывает модальное окно редактирования заказа из колонки плановой готовности склада
- */
-const handleClickWarehouseReadinessDate = (shipment: ModelShipments): void => {
-  if (!shipment.productId) {
-    showMessage('', 'У заказа не найдено изделие', 'w');
-    return;
-  }
-
-  state.workersForIzd = {
-    id: shipment.productId,
-    type: IzdType.product,
-    name: shipment.product?.name || 'Нет Изделия',
-    designation: shipment.product?.designation || shipment.product?.articl || ''
-  };
-  state.isShowWorkersForIzd = true;
-};
-
 const handleChangeWarehouseReadinessDate = async (
   shipment: ModelShipments,
   date: Date
