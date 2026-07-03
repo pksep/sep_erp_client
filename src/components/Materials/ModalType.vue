@@ -517,6 +517,10 @@ const create = async (): Promise<void> => {
   flex-direction: column;
 }
 
+.modal-type:deep(.modal-right__main_with-bottom) {
+  padding-bottom: 0;
+}
+
 .modal-type__content {
   gap: 20px;
 }
