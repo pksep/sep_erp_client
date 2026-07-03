@@ -185,7 +185,7 @@ onMounted(async () => {
 }
 
 :deep(div.tables) {
-  gap: 15px;
+  gap: 10px;
 }
 
 :deep(div.switch) {
