@@ -8,6 +8,7 @@
           ref="tableRef"
           class="dolzn-user__table"
           :choosed-role
+          :is-loading="state.isTableLoading"
           :roles="allRoles"
           @unmount-choose="handleChoose"
         />
@@ -113,6 +114,7 @@ const state = reactive<{
   isShowModal: boolean;
   isShowConfirm: boolean;
   loader: boolean;
+  isTableLoading: boolean;
   type: ActionsEnum.create | ActionsEnum.update;
 
   hasAcess: ComputedRef<boolean>;
@@ -121,6 +123,7 @@ const state = reactive<{
   isShowConfirm: false,
   isShowModal: false,
   loader: false,
+  isTableLoading: false,
   type: ActionsEnum.create,
 
   hasAcess: computed(() =>
@@ -195,6 +198,22 @@ const handleAction = async (data: IModalRoleActionDto): Promise<void> => {
   state.loader = false;
 };
 
+/**
+ * Загружает список должностей с табличным skeleton.
+ */
+const fetchRolesWithSkeleton = async (): Promise<void> => {
+  // Включаем skeleton только для данных таблицы.
+  state.isTableLoading = true;
+
+  try {
+    // Запрашиваем актуальный список должностей сотрудников.
+    await fetchRoles();
+  } finally {
+    // Снимаем skeleton даже при ошибке запроса.
+    state.isTableLoading = false;
+  }
+};
+
 const setHeight = (): void => {
   if (tableRef.value) {
     const height = document.documentElement.clientHeight;
@@ -213,9 +232,7 @@ const setHeight = (): void => {
 onMounted(async () => {
   setHeight();
   window.addEventListener('resize', setHeight);
-  state.loader = true;
-  await fetchRoles();
-  state.loader = false;
+  await fetchRolesWithSkeleton();
 });
 
 onUnmounted(() => {
