@@ -90,72 +90,72 @@
             >
               <template #colspan>
                 <!-- checkbox -->
-                <col style="width: 50px" />
+                <col style="width: 26px" />
 
                 <!-- № -->
-                <col style="width: 68px" />
+                <col style="width: 40px" />
 
                 <!-- Изображение -->
-                <col style="width: 140px" />
+                <col style="width: 95px" />
 
                 <!-- Тип -->
-                <col style="width: 70px" />
+                <col style="width: 55px" />
 
                 <!-- Обозначение -->
                 <col style="width: 140px" />
 
                 <!-- Наименование -->
-                <col style="width: 256px" />
+                <col style="width: 180px" />
 
                 <!-- Заказано на складе -->
-                <col style="width: 120px" />
-
-                <!-- Начало работ -->
-                <col style="width: 100px" />
-
-                <!-- Расчётная дата изготовления -->
-                <col style="width: 120px" />
-
-                <!-- Дата плановой отгрузки -->
-                <col style="width: 100px" />
-
-                <!-- Собрано -->
-                <col style="width: 100px" />
-
-                <!-- Комментарии -->
-                <col style="width: 160px" />
-
-                <!-- Popover -->
-                <col style="width: 28px" />
-
-                <!-- Кол-во -->
                 <col style="width: 80px" />
 
+                <!-- Начало работ -->
+                <col style="width: 90px" />
+
+                <!-- Расчётная дата изготовления -->
+                <col style="width: 110px" />
+
+                <!-- Дата плановой отгрузки -->
+                <col style="width: 90px" />
+
+                <!-- Собрано -->
+                <col style="width: 80px" />
+
+                <!-- Комментарии -->
+                <col style="width: 120px" />
+
+                <!-- Popover -->
+                <col style="width: 26px" />
+
+                <!-- Кол-во -->
+                <col style="width: 70px" />
+
                 <!-- № заказа -->
-                <col style="width: 145px" />
+                <col style="width: 100px" />
 
                 <!-- № комлпектации -->
-                <col style="width: 150px" />
+                <col style="width: 100px" />
 
                 <!-- Сотрудник -->
-                <col style="width: 160px" />
+                <col style="width: 140px" />
 
                 <!-- Осталось собрать -->
-                <col style="width: 100px" />
+                <col style="width: 80px" />
 
                 <!-- На складе -->
-                <col style="width: 100px" />
+                <col style="width: 80px" />
 
                 <!-- Передано на сборку -->
-                <col style="width: 100px" />
+                <col style="width: 80px" />
 
                 <!-- Осталось передать -->
-                <col style="width: 100px" />
+                <col style="width: 80px" />
               </template>
               <template #head>
                 <YHeadTableRow
                   data-testid="ComplectKit-Table-HeadRow"
-                  style="height: 50px; color: var(--text-color)"
+                  style="color: var(--text-color)"
                 >
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Check"
@@ -167,36 +167,42 @@
                   >
                     №
                   </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Image"
                     rowspan="3"
                   >
                     Изображение
                   </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Type"
                     rowspan="3"
                   >
                     Тип
                   </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Designation"
                     rowspan="3"
                   >
                     Обозначение
                   </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Name"
                     rowspan="3"
                   >
                     Наименование
                   </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Ordered"
                     rowspan="3"
                   >
                     Заказано на складе
                   </YTableTh>
+
                   <YTableTh
                     class="p-5"
                     data-testid="ComplectKit-TableHeader-StartTime"
@@ -204,6 +210,7 @@
                   >
                     Начало работ
                   </YTableTh>
+
                   <YTableTh
                     class="p-5"
                     data-testid="ComplectKit-TableHeader-EstimateDate"
@@ -211,28 +218,34 @@
                   >
                     Расчётная дата изготовления
                   </YTableTh>
+
                   <YTableTh
+                    class="complect-kit__th complect-kit__th_warehouse-readiness-date"
                     data-testid="ComplectKit-TableHeader-PlannedShipmentDate"
                     rowspan="3"
                   >
                     Дата плановой отгрузки
                   </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Assembled"
                     rowspan="3"
                   >
                     Собрано
                   </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Comment"
                     rowspan="3"
                   >
                     Комментарии
                   </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Popover"
                     rowspan="3"
                   />
+
                   <YTableTh
                     colspan="8"
                     data-testid="ComplectKit-TableHeader-Kits"
@@ -240,9 +253,10 @@
                     Наборы
                   </YTableTh>
                 </YHeadTableRow>
+
                 <YHeadTableRow
                   data-testid="ComplectKit-TableHeadRow-Kits"
-                  style="height: 50px; color: var(--text-color)"
+                  style="color: var(--text-color)"
                 >
                   <YTableTh
                     class="border-left"
@@ -251,24 +265,28 @@
                   >
                     Информация о сборке набора
                   </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-RemainingToAssemble"
                     rowspan="2"
                   >
                     Осталось собрать
                   </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-InStock"
                     rowspan="2"
                   >
                     На складе
                   </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-TransferredToAssembly"
                     rowspan="2"
                   >
                     Передано на сборку
                   </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-RemainingToTransfer"
                     rowspan="2"
@@ -276,6 +294,7 @@
                     Осталось передать
                   </YTableTh>
                 </YHeadTableRow>
+
                 <YHeadTableRow
                   data-testid="ComplectKit-MovementTable-FixedRow"
                   style="height: 50px; color: var(--primary-color)"
@@ -286,16 +305,19 @@
                   >
                     Кол-во
                   </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-MovementTable-OrderNumberColumn"
                   >
                     № заказа
                   </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-MovementTable-KitNumberColumn"
                   >
                     № Комплектации
                   </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-MovementTable-EmployeeColumn"
                   >
@@ -303,6 +325,7 @@
                   </YTableTh>
                 </YHeadTableRow>
               </template>
+
               <template #search>
                 <YSearch
                   v-model="state.searchStr"
@@ -314,6 +337,7 @@
                   @enter="keySearch"
                 />
               </template>
+
               <template #body>
                 <template v-if="state.loader">
                   <YTableRow
@@ -1379,8 +1403,10 @@ onUnmounted(() => {
   height: calc(100vh - 345px);
 
   & th {
-    line-height: 18px;
+    line-height: 100%;
     height: 30px;
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
 
   & td {
@@ -1403,6 +1429,17 @@ onUnmounted(() => {
   }
 }
 
+.complect-table .complect-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+
 .complect-table__search {
   max-width: 590px;
   height: 40px !important;
@@ -1419,6 +1456,10 @@ onUnmounted(() => {
   & button {
     min-height: 40px;
   }
+}
+
+th.complect-kit__th_warehouse-readiness-date {
+  hyphens: none;
 }
 
 .border-left {

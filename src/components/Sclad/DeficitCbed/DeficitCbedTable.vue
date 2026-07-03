@@ -88,6 +88,7 @@
           <YTooltip
             class="deficit-cbed-table__tooltip"
             hint="Потребность по заказам"
+            position="top-center"
             :data-testid="`${dataTestid}-HeadRow-ThDemand-Tooltip`"
           >
             Потребность...
@@ -115,14 +116,7 @@
           data-tour-id="DeficitCbedTable-MinRemaining"
           :data-testid="`${dataTestid}-HeadRow-ThMinRemaining`"
         >
-          <YTooltip
-            class="deficit-cbed-table__tooltip"
-            hint="Минимальный остаток"
-            position="top-left"
-            :data-testid="`${dataTestid}-HeadRow-ThMinRemaining-Tooltip`"
-          >
-            Мин. остаток
-          </YTooltip>
+          Мин. остаток
         </YTableTh>
 
         <YTableTh
@@ -130,14 +124,7 @@
           data-tour-id="DeficitCbedTable-RecommendedRemaining"
           :data-testid="`${dataTestid}-HeadRow-ThRecommendRemaining`"
         >
-          <YTooltip
-            class="deficit-cbed-table__tooltip"
-            hint="Рекомендуемый остаток"
-            position="top-left"
-            :data-testid="`${dataTestid}-HeadRow-ThRecommendRemaining-Tooltip`"
-          >
-            Рек. остаток
-          </YTooltip>
+          Рек. остаток
         </YTableTh>
 
         <YTableTh
@@ -145,7 +132,14 @@
           data-tour-id="DeficitCbedTable-TimeNorm"
           :data-testid="`${dataTestid}-HeadRow-ThTimeNorm`"
         >
-          Норма времени на одну единицу ч/мин
+          <YTooltip
+            class="deficit-cbed-table__tooltip"
+            hint="Норма времени на одну единицу ч/мин"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-ThTimeNorm-Tooltip`"
+          >
+            Норма времени на одну единицу ч/мин
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -156,7 +150,7 @@
           <YTooltip
             class="deficit-cbed-table__tooltip"
             hint="Кол-во (по ум.=рекомендуемому кол-ву)"
-            position="top-left"
+            position="top-right"
             :data-testid="`${dataTestid}-HeadRow-ThQuantity-Tooltip`"
           >
             СВОЕ
@@ -336,7 +330,9 @@
             class="deficit-cbed-table__td"
             :data-testid="`${dataTestid}-Row${cbed.id}-TdOrderedStatus`"
           >
-            <YBadges disabled :text="cbed.status" :type="cbed.statusType" />
+            <div class="deficit-cbed-table__wrapper">
+              <YBadges disabled :text="cbed.status" :type="cbed.statusType" />
+            </div>
           </YTableTd>
 
           <!-- Минимальный остаток -->
@@ -779,21 +775,22 @@ defineExpose({
 }
 
 th.deficit-cbed-table__th {
-  --th-horizontal-padding: 6px;
   line-height: 100%;
   height: 66px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .deficit-cbed-table__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .deficit-cbed-table__th_popover {
-  width: 28px;
+  width: 26px;
 }
 
 .deficit-cbed-table__th_number {
-  width: 68px;
+  width: 40px;
 }
 
 .deficit-cbed-table__th_designation {
@@ -801,19 +798,19 @@ th.deficit-cbed-table__th {
 }
 
 .deficit-cbed-table__th_name {
-  width: 260px;
+  width: 180px;
 }
 
 .deficit-cbed-table__th_date-ready {
-  width: 130px;
+  width: 100px;
 }
 
 .deficit-cbed-table__th_deficit {
-  width: 90px;
+  width: 80px;
 }
 
 .deficit-cbed-table__th_demand {
-  width: 88px;
+  width: 80px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -821,15 +818,15 @@ th.deficit-cbed-table__th {
 .deficit-cbed-table__th_remaining,
 .deficit-cbed-table__th_min-remaining,
 .deficit-cbed-table__th_recommend-remaining {
-  width: 85px;
+  width: 70px;
 }
 
 .deficit-cbed-table__th_status {
-  width: 101px;
+  width: 100px;
 }
 
 .deficit-cbed-table__th_time-norm {
-  width: 145px;
+  width: 80px;
 }
 
 .deficit-cbed-table__th_quantity {
@@ -838,17 +835,24 @@ th.deficit-cbed-table__th {
 
 .deficit-cbed-table__th_order-by-production,
 .deficit-cbed-table__th_real-remaning {
-  width: 125px;
+  width: 80px;
 }
 
 .deficit-cbed-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .deficit-cbed-table__row {
 }
 
 .deficit-cbed-table__td {
-  --td-vertical-padding: 4px;
 }
 
 .deficit-cbed-table__td_normal {
@@ -861,6 +865,7 @@ th.deficit-cbed-table__th {
 
 .deficit-cbed-table__wrapper {
   display: flex;
+  flex-shrink: 0;
   justify-content: center;
 }
 

@@ -190,4 +190,8 @@ const handleSelect = (id: number): void => {
   display: grid;
   place-items: center;
 }
+
+.uni-table__td {
+  height: 40px;
+}
 </style>

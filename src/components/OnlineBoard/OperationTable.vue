@@ -8,7 +8,7 @@
   >
     <template #colspan>
       <!-- popover -->
-      <col class="no-print" style="width: 28px" />
+      <col class="no-print" style="width: 26px" />
 
       <col
         v-for="column in sortedColgroupItems"
@@ -315,7 +315,13 @@ import Loader from '@/UI/Loader.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import { Badges, BadgesTypeEnum, TableTd, TableTh } from '@pksep/yui';
+import {
+  Badges,
+  BadgesTypeEnum,
+  TableTd,
+  TableTh,
+  Tooltip as YTooltip
+} from '@pksep/yui';
 import {
   ITableHeaderRenderData,
   ITableSortItem,
@@ -583,18 +589,56 @@ const renderHeaderLabel = (
   } as OperationHeaderRenderData);
 
 /**
+ * Рендерит текст заголовка с tooltip полного названия колонки.
+ * @param label - Текст заголовка.
+ * @param dataTestId - Идентификатор заголовка для тестов.
+ * @param withTooltip - Нужно ли оборачивать текст в tooltip.
+ * @returns VNode текста заголовка.
+ */
+const renderOperationHeaderTooltip = (
+  label: string,
+  dataTestId: string,
+  withTooltip = true
+): VNodeChild => {
+  if (!withTooltip) {
+    // Без tooltip возвращаем обычный текст заголовка.
+    return label;
+  }
+
+  return h(
+    YTooltip,
+    {
+      class: 'operation-table__tooltip',
+      hint: label,
+      position: 'top-right',
+      size: 'small',
+      type: 'black',
+      'data-testid': `${dataTestId}-Tooltip`
+    },
+    {
+      default: () => {
+        // Tooltip хранит полный текст при сжатой ширине заголовка.
+        return label;
+      }
+    }
+  );
+};
+
+/**
  * Рендерит th заголовка для конкретной колонки.
  * @param data - Данные состояния заголовка.
  * @param label - Текст заголовка.
  * @param dataTestId - Идентификатор для тестов.
  * @param dataTourId - Идентификатор для тура.
+ * @param withTooltip - Нужно ли показывать tooltip для текста заголовка.
  * @returns VNode th заголовка.
  */
 const renderOperationHeader = (
   data: ITableHeaderRenderData<tablesEnumConfig>,
   label: string,
   dataTestId: string,
-  dataTourId: string
+  dataTourId: string,
+  withTooltip = true
 ): VNodeChild => {
   const headerData = data as OperationHeaderRenderData;
   const timeClassByKey: Partial<Record<tablesEnumConfig, string>> = {
@@ -630,7 +674,8 @@ const renderOperationHeader = (
       style: isTimeColumn ? timeHeaderStyleByKey[data.key] : 'height: 30px'
     },
     {
-      default: () => label
+      default: () =>
+        renderOperationHeaderTooltip(label, dataTestId, withTooltip)
     }
   );
 };
@@ -640,7 +685,9 @@ const renderOperationSortHeader = (
   label: string,
   dataTestId: string,
   dataTourId: string,
-  sortType: ProductionPlanSortField
+  sortType: ProductionPlanSortField,
+  withTooltip = true,
+  classes: string[] = []
 ): VNodeChild => {
   const headerData = data as OperationHeaderRenderData;
   const timeClassByKey: Partial<Record<tablesEnumConfig, string>> = {
@@ -667,7 +714,8 @@ const renderOperationSortHeader = (
       class: [
         'operation-table__th',
         timeClassByKey[data.key],
-        { 'selected-th': data.selected }
+        { 'selected-th': data.selected },
+        ...classes
       ],
       disabled: props.isLoading || props.isPaginating,
       modelValue: state.sortThColumns[sortType].sortDesc,
@@ -683,7 +731,8 @@ const renderOperationSortHeader = (
       onUnmountChange: () => handleChangeThSort(sortType)
     },
     {
-      default: () => label
+      default: () =>
+        renderOperationHeaderTooltip(label, dataTestId, withTooltip)
     }
   );
 };
@@ -1057,9 +1106,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               data,
               '№',
               'OperationTable-thNumber',
-              'OperationTable-thNumber'
+              'OperationTable-thNumber',
+              false
             ),
-          width: 60,
+          width: 40,
           dataTestId: 'OperationTable-thNumber',
           dataTourId: 'OperationTable-thNumber',
           render: (data: OperationRenderData) =>
@@ -1075,9 +1125,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               data,
               'Изображение',
               'OperationTable-thImage',
-              'OperationTable-thImage'
+              'OperationTable-thImage',
+              false
             ),
-          width: 145,
+          width: 95,
           render: renderImageCell
         });
         break;
@@ -1090,9 +1141,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               data,
               'Обозначение',
               'OperationTable-thDesignation',
-              'OperationTable-thDesignation'
+              'OperationTable-thDesignation',
+              false
             ),
-          width: 110,
+          width: 140,
           render: (data: OperationRenderData) =>
             renderTextCell(
               '',
@@ -1110,9 +1162,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               data,
               'Наименование',
               'OperationTable-thName',
-              'OperationTable-thName'
+              'OperationTable-thName',
+              false
             ),
-          width: 185,
+          width: 180,
           render: renderNameCell
         });
         break;
@@ -1126,7 +1179,8 @@ const visibleItems = computed<OperationColumn[]>(() => {
               data,
               'Тип',
               'OperationTable-thType',
-              'OperationTable-thType'
+              'OperationTable-thType',
+              false
             ),
           width: 50,
           render: renderEntityTypeCell
@@ -1142,9 +1196,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               data,
               'Начало работ',
               'OperationTable-thStartTime',
-              'OperationTable-thStartTime'
+              'OperationTable-thStartTime',
+              false
             ),
-          width: 100,
+          width: 80,
           render: renderStartTimeCell
         });
         break;
@@ -1158,9 +1213,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'Требуемое время готовности',
               'OperationTable-thNeedTime',
               'OperationTable-thNeedTime',
-              ProductionPlanSortField.calculatedCreateTime
+              ProductionPlanSortField.calculatedCreateTime,
+              false
             ),
-          width: 120,
+          width: 100,
           render: renderRequiredTimeCell
         });
         break;
@@ -1174,9 +1230,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'Расчётная дата изготовления',
               'OperationTable-thEstimateDate',
               'OperationTable-thEstimateDate',
-              ProductionPlanSortField.calculateNeedsTime
+              ProductionPlanSortField.calculateNeedsTime,
+              false
             ),
-          width: 140,
+          width: 108,
           render: renderCalculateNeedsTimeCell
         });
         break;
@@ -1192,7 +1249,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thWarehouseReadinessDate',
               ProductionPlanSortField.warehouseReadinessDate
             ),
-          width: 120,
+          width: 100,
           render: (data: OperationRenderData) =>
             renderTextCell(
               'center',
@@ -1211,9 +1268,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'Заказано по ПЗ',
               'OperationTable-thOrdered',
               'OperationTable-thOrderedByProduction',
-              ProductionPlanSortField.orderedByProduction
+              ProductionPlanSortField.orderedByProduction,
+              false
             ),
-          width: 90,
+          width: 100,
           render: (data: OperationRenderData) =>
             renderTextCell(
               'center',
@@ -1231,9 +1289,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               data,
               'Заказано на складе',
               'OperationTable-thOrdered',
-              'OperationTable-thOrdered'
+              'OperationTable-thOrdered',
+              false
             ),
-          width: 120,
+          width: 80,
           render: (data: OperationRenderData) =>
             renderTextCell(
               'center',
@@ -1252,9 +1311,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'Просрочка изготовления, ч',
               'OperationTable-thProductionDelay',
               'OperationTable-thProductionDelay',
-              ProductionPlanSortField.productionDelay
+              ProductionPlanSortField.productionDelay,
+              false
             ),
-          width: 150,
+          width: 100,
           render: (data: OperationRenderData) =>
             renderTextCellWithNumberDirective(
               'center',
@@ -1274,9 +1334,11 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'Просрочка начала работ, ч',
               'OperationTable-thStartTimeDelay',
               'OperationTable-thStartTimeDelay',
-              ProductionPlanSortField.startTimeDelay
+              ProductionPlanSortField.startTimeDelay,
+              false,
+              ['operation-table__th_delay-start']
             ),
-          width: 150,
+          width: 100,
           render: renderStartTimeDelayCell
         });
         break;
@@ -1289,9 +1351,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               data,
               'Готовность к комплектации',
               'OperationTable-thChildrenCalculateNeedsTime',
-              'OperationTable-thChildrenCalculateNeedsTime'
+              'OperationTable-thChildrenCalculateNeedsTime',
+              false
             ),
-          width: 150,
+          width: 108,
           render: renderChildrenCalculateNeedsTimeCell
         });
         break;
@@ -1305,9 +1368,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               data,
               'Готово к комплектации',
               'OperationTable-thRendessToComplectation',
-              'OperationTable-thRendessToComplectation'
+              'OperationTable-thRendessToComplectation',
+              false
             ),
-          width: 135,
+          width: 80,
           render: (data: OperationRenderData) =>
             renderTextCell(
               'center',
@@ -1325,9 +1389,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               data,
               'Операции',
               'OperationTable-thOperations-count',
-              'OperationTable-thOperations-count'
+              'OperationTable-thOperations-count',
+              false
             ),
-          width: 90,
+          width: 65,
           render: renderOperationsLengthCell
         });
         break;
@@ -1340,9 +1405,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               data,
               'Операции',
               'OperationTable-thOperations',
-              'OperationTable-thOperations'
+              'OperationTable-thOperations',
+              false
             ),
-          width: 135,
+          width: 134,
           render: renderOperationListCell
         });
         break;
@@ -1355,9 +1421,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               data,
               '1 шт',
               'OperationTable-thItemTime',
-              'OperationTable-thItemTime'
+              'OperationTable-thItemTime',
+              false
             ),
-          width: 90,
+          width: 80,
           timeClass: 'operation-table__cell_per-item',
           timeHeaderStyle:
             'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-color);',
@@ -1378,9 +1445,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               data,
               'Все',
               'OperationTable-thAllTime',
-              'OperationTable-thAllTime'
+              'OperationTable-thAllTime',
+              false
             ),
-          width: 90,
+          width: 80,
           timeClass: 'operation-table__cell_total',
           timeHeaderStyle:
             'color: var(--primary-color); height: 50px; padding-inline: 22px !important;',
@@ -1401,9 +1469,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
               data,
               'Оставшиеся',
               'OperationTable-thLeftTime',
-              'OperationTable-thLeftTime'
+              'OperationTable-thLeftTime',
+              false
             ),
-          width: 105,
+          width: 80,
           timeClass: 'operation-table__cell_left',
           timeHeaderStyle: 'color: var(--primary-color); height: 50px;',
           render: (data: OperationRenderData) =>
@@ -2149,8 +2218,20 @@ td {
   height: auto;
 }
 
-th {
-  padding-inline: 5px !important;
+.operation-table__th {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.operation-table .operation-table__tooltip {
+  display: -webkit-box;
+  width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .operation-table__td {
@@ -2194,18 +2275,18 @@ td.operation-table__cell_left,
     .operation-table__cell_total
   )
   .operation-table__cell_per-item {
-  right: 195px;
+  right: 160px;
 }
 
 .operation-table:has(.operation-table__cell_left) .operation-table__cell_total,
 .operation-table:has(.operation-table__cell_left)
   .operation-table__cell_per-item {
-  right: 105px;
+  right: 80px;
 }
 
 .operation-table:has(.operation-table__cell_total)
   .operation-table__cell_per-item {
-  right: 90px;
+  right: 80px;
 }
 
 .operation-table__row_result > td.operation-table__td {
@@ -2234,17 +2315,23 @@ td.operation-table__cell_left,
 }
 
 .operation-table__image {
-  --width: 100px;
-  --height: 100px;
+  --width: 85px;
+  --height: 76px;
 }
 
 .operation-table__skeleton {
   min-height: 1lh;
 }
 
+.operation-table__th.operation-table__th_delay-start
+  :deep(.table-th-sort__content) {
+  hyphens: none;
+  overflow-wrap: normal;
+}
+
 .operation-table__skeleton_image {
-  width: 100px;
-  height: 100px;
+  width: 85px;
+  height: 76px;
   margin: 0 auto;
 }
 

@@ -89,7 +89,7 @@
           <YTooltip
             class="deficit-detal-table__tooltip"
             data-testid="DeficitIzdTable-HeadRow-OrderDemand-Tooltip"
-            position="top-left"
+            position="top-right"
             :hint="$t('deficit.detal.table.tooltip.orderDemand')"
           >
             {{ $t('deficit.detal.table.headers.orderDemand') }}
@@ -105,16 +105,6 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-detal-table__th deficit-detal-table__th_into-account-cbed-and-product"
-          data-testid="DeficitIzdTable-HeadRow-takingIntoAccountCbedAndProduct"
-          data-tour-id="DeficitDetalTable-takingIntoAccountCbedAndProduct"
-        >
-          {{
-            $t('deficit.detal.table.headers.takingIntoAccountCbedAndProduct')
-          }}
-        </YTableTh>
-
-        <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_status"
           data-testid="DeficitIzdTable-HeadRow-Status"
           data-tour-id="DeficitDetalTable-Status"
@@ -127,14 +117,7 @@
           data-testid="DeficitIzdTable-HeadRow-MinBalance"
           data-tour-id="DeficitDetalTable-MinRemaining"
         >
-          <YTooltip
-            class="deficit-detal-table__tooltip"
-            data-testid="DeficitIzdTable-HeadRow-MinBalance-Tooltip"
-            position="top-left"
-            :hint="$t('deficit.detal.table.tooltip.minBalance')"
-          >
-            {{ $t('deficit.detal.table.headers.minBalance') }}
-          </YTooltip>
+          {{ $t('deficit.detal.table.headers.minBalance') }}
         </YTableTh>
 
         <YTableTh
@@ -142,14 +125,7 @@
           data-testid="DeficitIzdTable-HeadRow-ReccomendendBalance"
           data-tour-id="DeficitDetalTable-RecommendedRemaining"
         >
-          <YTooltip
-            class="deficit-detal-table__tooltip"
-            data-testid="DeficitIzdTable-HeadRow-recommendendBalance-Tooltip"
-            position="top-left"
-            :hint="$t('deficit.detal.table.tooltip.recommendedBalance')"
-          >
-            {{ $t('deficit.detal.table.headers.recommendedBalance') }}
-          </YTooltip>
+          {{ $t('deficit.detal.table.headers.recommendedBalance') }}
         </YTableTh>
 
         <YTableTh
@@ -165,7 +141,14 @@
           data-testid="DeficitIzdTable-HeadRow-StandartTimePerUnit"
           data-tour-id="DeficitDetalTable-TimeNorm"
         >
-          {{ $t('deficit.detal.table.headers.standartTimePerUnit') }}
+          <YTooltip
+            class="deficit-detal-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-StandartTimePerUnit-Tooltip"
+            position="top-right"
+            :hint="$t('deficit.detal.table.headers.standartTimePerUnit')"
+          >
+            {{ $t('deficit.detal.table.headers.standartTimePerUnit') }}
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -176,7 +159,7 @@
           <YTooltip
             class="deficit-detal-table__tooltip"
             data-testid="DeficitIzdTable-HeadRow-Count-Tooltip"
-            position="top-left"
+            position="top-right"
             :hint="$t('deficit.detal.table.tooltip.count')"
           >
             {{ $t('deficit.detal.table.headers.count') }}
@@ -188,7 +171,14 @@
           data-testid="DeficitIzdTable-HeadRow-OrderFromProduction"
           data-tour-id="DeficitDetalTable-OrderByProduction"
         >
-          {{ $t('deficit.detal.table.headers.orderFromProduction') }}
+          <YTooltip
+            class="deficit-detal-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-OrderFromProduction-Tooltip"
+            position="top-right"
+            :hint="$t('deficit.detal.table.headers.orderFromProduction')"
+          >
+            {{ $t('deficit.detal.table.headers.orderFromProduction') }}
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -357,27 +347,21 @@
             {{ detal.quantity }}
           </YTableTd>
 
-          <!-- С учетом прихода Сб. и Изд. -->
-          <YTableTd
-            class="deficit-detal-table__td deficit-detal-table__td_center"
-            :data-testid="`DeficitIzdTable-Row-Quantity-${detal.id}`"
-          >
-            {{ detal.quantityWithCbedAndProduct }}
-          </YTableTd>
-
           <!-- Статус -->
           <YTableTd
             class="deficit-detal-table__td"
             :data-testid="`DeficitIzdTable-Row-Status-${detal.id}`"
           >
-            <YBadges
-              v-if="detal.status"
-              class="deficit-detal-table__badges"
-              disabled
-              :data-testid="`DeficitIzdTable-Row-Status-Badges-${detal.id}`"
-              :text="detal.status"
-              :type="detal.statusType"
-            />
+            <div class="deficit-detal-table__wrapper">
+              <YBadges
+                v-if="detal.status"
+                class="deficit-detal-table__badges"
+                disabled
+                :data-testid="`DeficitIzdTable-Row-Status-Badges-${detal.id}`"
+                :text="detal.status"
+                :type="detal.statusType"
+              />
+            </div>
           </YTableTd>
 
           <!-- Мин. остаток -->
@@ -834,15 +818,15 @@ onUnmounted(() => {
 }
 
 .deficit-detal-table__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .deficit-detal-table__th_popover {
-  width: 28px;
+  width: 26px;
 }
 
 .deficit-detal-table__th_number {
-  width: 45px;
+  width: 40px;
 }
 
 .deficit-detal-table__th_designation {
@@ -850,65 +834,66 @@ onUnmounted(() => {
 }
 
 .deficit-detal-table__th_name {
-  width: 260px;
+  width: 180px;
 }
 
 .deficit-detal-table__th_into-account-cbed-and-product {
-  width: 100px;
+  width: 80px;
 }
 
 .deficit-detal-table__th_plane-ready {
-  width: 140px;
+  width: 100px;
 }
 
 .deficit-detal-table__th_deficit {
-  width: 90px;
+  width: 80px;
 }
 
 .deficit-detal-table__th_demand {
-  width: 88px;
+  width: 80px;
 }
 
 .deficit-detal-table__th_balance,
 .deficit-detal-table__th_min-balance,
 .deficit-detal-table__th_reccomendend-balance,
 .deficit-detal-table__th_count {
-  width: 85px;
-}
-
-.deficit-detal-table__th_status {
-  width: 104px;
-}
-
-.deficit-detal-table__th_cnc {
   width: 70px;
 }
 
+.deficit-detal-table__th_status {
+  width: 100px;
+}
+
+.deficit-detal-table__th_cnc {
+  width: 60px;
+}
+
 .deficit-detal-table__th_standart-time {
-  width: 140px;
+  width: 80px;
 }
 
 .deficit-detal-table__th_order-from-production,
 .deficit-detal-table__th_deficit-taking-into-account,
 .deficit-detal-table__th_real-balance {
-  width: 125px;
+  width: 80px;
 }
 
 th.deficit-detal-table__th {
   line-height: 100%;
   height: 66px;
-  --th-horizontal-padding: 8px;
   hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 div.deficit-detal-table__tooltip {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-
-  width: 100%;
+  max-width: 100%;
+  width: initial;
   hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .deficit-detal-table__wrapper {
@@ -928,7 +913,6 @@ div.deficit-detal-table__search {
 }
 
 .deficit-detal-table__td {
-  --td-vertical-padding: 5px;
   color: var(--black3);
   hyphens: auto;
 }

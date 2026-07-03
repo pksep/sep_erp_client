@@ -322,28 +322,27 @@ th.kits-list-table__th {
 }
 
 .kits-list-table__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .kits-list-table__th_queue {
-  width: 61px;
+  width: 40px;
 }
 
 .kits-list-table__th_number {
-  width: 140px;
+  width: 100px;
 }
 
 .kits-list-table__th_complited {
-  width: 110px;
+  width: 80px;
 }
 
 .kits-list-table__th_employee {
-  width: 185px;
+  width: 175px;
 }
 
 .kits-list-table__th_count {
-  --th-horizontal-padding: 12px;
-  width: 150px;
+  width: 110px;
 }
 
 .kits-list-table__td_center {

@@ -1,6 +1,7 @@
 <template>
   <YTable
     class="table-operation-new"
+    :column-count="22"
     :data-testid="`${props.dataTestid}-Element-Modifier`"
     @unmount-scroll="unmountScroll"
   >
@@ -15,13 +16,13 @@
       <!-- popover -->
       <col
         class="no-print"
-        style="width: 28px"
+        style="width: 26px"
         :data-testid="`${props.dataTestid}-Table-ColumnPopover`"
       />
 
       <!-- № -->
       <col
-        style="width: 45px"
+        style="width: 40px"
         :class="{
           'no-print': !selectedColumns.has('number')
         }"
@@ -31,13 +32,13 @@
       <!-- Создать отметку -->
       <col
         class="no-print"
-        style="width: 80px"
+        style="width: 70px"
         :data-testid="`${props.dataTestid}-Table-ColumnCreateMark`"
       />
 
       <!-- Изображение -->
       <col
-        style="width: 140px"
+        style="width: 95px"
         :class="{
           'no-print': !selectedColumns.has('image')
         }"
@@ -55,7 +56,7 @@
 
       <!-- Наименование -->
       <col
-        style="width: 170px"
+        style="width: 180px"
         :class="{
           'no-print': !selectedColumns.has('name')
         }"
@@ -64,7 +65,7 @@
 
       <!-- Заказано на складе -->
       <col
-        style="width: 120px"
+        style="width: 80px"
         :class="{
           'no-print': !selectedColumns.has('count')
         }"
@@ -73,7 +74,7 @@
 
       <!-- Заказано по ПЗ -->
       <col
-        style="width: 120px"
+        style="width: 100px"
         :class="{
           'no-print': !selectedColumns.has('orderedByProduction')
         }"
@@ -82,7 +83,7 @@
 
       <!-- Требуемое время готовности -->
       <col
-        style="width: 160px"
+        style="width: 100px"
         :class="{
           'no-print': !selectedColumns.has('calculatedCreateTime')
         }"
@@ -91,7 +92,7 @@
 
       <!-- Расчётная дата изготовления -->
       <col
-        style="width: 160px"
+        style="width: 110px"
         :class="{
           'no-print': !selectedColumns.has('calculateNeedsTime')
         }"
@@ -100,7 +101,7 @@
 
       <!-- Параметры заготовки -->
       <col
-        style="width: 270px"
+        style="width: 130px"
         :class="{
           'no-print': !selectedColumns.has('parametrs')
         }"
@@ -109,7 +110,7 @@
 
       <!-- Заготовка -->
       <col
-        style="width: 150px"
+        style="width: 120px"
         :class="{
           'no-print': !selectedColumns.has('material')
         }"
@@ -118,7 +119,7 @@
 
       <!-- Операции -->
       <col
-        style="width: 90px"
+        style="width: 65px"
         :class="{
           'no-print': !selectedColumns.has('operations')
         }"
@@ -127,7 +128,7 @@
 
       <!-- Предыдущая операция -->
       <col
-        style="width: 180px"
+        style="width: 134px"
         :class="{
           'no-print': !selectedColumns.has('prevOperation')
         }"
@@ -136,7 +137,7 @@
 
       <!-- Статус -->
       <col
-        style="width: 110px"
+        style="width: 105px"
         :class="{
           'no-print': !selectedColumns.has('status')
         }"
@@ -145,7 +146,7 @@
 
       <!-- Сделано, шт -->
       <col
-        style="width: 100px"
+        style="width: 80px"
         :class="{
           'no-print': !selectedColumns.has('complited')
         }"
@@ -154,7 +155,7 @@
 
       <!-- Осталось, шт -->
       <col
-        style="width: 100px"
+        style="width: 80px"
         :class="{
           'no-print': !selectedColumns.has('remaining')
         }"
@@ -163,7 +164,7 @@
 
       <!-- Норма времени -->
       <col
-        style="width: 100px"
+        style="width: 80px"
         :class="{
           'no-print': !selectedColumns.has('standartTime')
         }"
@@ -172,7 +173,7 @@
 
       <!-- Дата исполнения -->
       <col
-        style="width: 110px"
+        style="width: 90px"
         :class="{
           'no-print': !selectedColumns.has('dataExecution')
         }"
@@ -181,7 +182,7 @@
 
       <!-- Исполнитель -->
       <col
-        style="width: 150px"
+        style="width: 140px"
         :class="{
           'no-print': !selectedColumns.has('executer')
         }"
@@ -190,7 +191,7 @@
 
       <!-- Отработано -->
       <col
-        style="width: 110px"
+        style="width: 80px"
         :class="{
           'no-print': !selectedColumns.has('worked')
         }"
@@ -199,7 +200,7 @@
 
       <!-- Следущая операция -->
       <col
-        style="width: 180px"
+        style="width: 140px"
         :class="{
           'no-print': !selectedColumns.has('nextOperation')
         }"
@@ -452,8 +453,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThStandardTime-Element-Modifier`"
         >
-          Норма времени <br />
-          ч/мин
+          Норма времени ч/мин
         </YTableTh>
 
         <YTableTh
@@ -487,8 +487,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThWorked-Element-Modifier`"
         >
-          Отработано <br />
-          ч/мин
+          Отработано ч/мин
         </YTableTh>
 
         <YTableTh
@@ -1452,6 +1451,8 @@ th.table-operation-new__th {
   --th-horizontal-padding: 3px;
   line-height: 120%;
   height: 80px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .table-operation-new__th_checkbox {
   width: 50px;
@@ -1488,27 +1489,30 @@ th.table-operation-new__th {
 
 .table-operation-new__th_current-plan-ready-date,
 .table-operation-new__th_start-time-delay {
-  width: 150px;
+  width: 100px;
 }
 
 .table-operation-new__th_count,
 .table-operation-new__th_ordered-by-production {
-  width: 120px;
+  width: 100px;
 }
 
 .table-operation-new__th_calculated-create-time,
 .table-operation-new__th_calculate-needs-time {
-  width: 160px;
+  width: 100px;
 }
 
 .table-operation-new__th_patametrs {
   width: 270px;
 }
 
-.table-operation-new__th_workpiece,
-.table-operation-new__th_executer,
 .table-operation-new__th_next-operation {
   width: 150px;
+}
+
+.table-operation-new__th_workpiece,
+.table-operation-new__th_executer {
+  width: 100px;
 }
 
 .table-operation-new__th_operations {
@@ -1520,12 +1524,23 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__th_status {
-  width: 110px;
+  width: 100px;
 }
 
 .table-operation-new__th_date-exexcution,
 .table-operation-new__th_worked {
-  width: 110px;
+  width: 100px;
+}
+
+.table-operation-new .table-operation-new__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .table-operation-new__wrapper {

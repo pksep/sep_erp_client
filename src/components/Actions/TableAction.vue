@@ -648,6 +648,10 @@ const parseActionsHtml = (actions?: string[] | null): string => {
   min-height: 40px;
 }
 
+.table-action__td {
+  height: 40px;
+}
+
 .table-action__td:first-child {
   --td-vertical-padding: 0px;
   --td-horizontal-padding: 0px;

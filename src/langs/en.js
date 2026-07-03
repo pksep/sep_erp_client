@@ -590,8 +590,6 @@ export default {
           deficit: 'Deficit',
           orderDemand: 'warehouse order demand',
           balance: 'Balance',
-          takingIntoAccountCbedAndProduct:
-            'Taking into account the receipt of assembly and product',
           status: 'Status',
           minBalance: 'Min balance',
           recommendedBalance: 'recommended balance',

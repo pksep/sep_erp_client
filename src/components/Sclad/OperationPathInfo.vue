@@ -4,52 +4,57 @@
       v-if="state.loader"
       data-testid="OperationPathInfo-MiniLoader"
     />
-    <YTable v-else data-testid="OperationPathInfo-Table" style="width: auto">
+    <YTable
+      v-else
+      class="operation-path-info__table"
+      data-testid="OperationPathInfo-Table"
+      style="width: auto"
+    >
       <template #colspan>
         <!-- № -->
-        <col style="width: 66px" />
+        <col style="width: 40px" />
 
         <!-- Операции -->
-        <col style="width: 415px" />
+        <col style="width: clamp(200px, 350px, 100%)" />
 
         <!-- Начало работ по операции -->
-        <col style="width: 110px" />
+        <col style="width: 90px" />
 
         <!-- Дата требуемой готовности на операцию -->
-        <col style="width: 135px" />
+        <col style="width: 90px" />
 
-        <!-- Дата планируемой готовности на операцию -->
-        <col style="width: 150px" />
+        <!-- Расчётная дата изготовления на операцию -->
+        <col style="width: 90px" />
 
         <!-- Норма вр., на 1 шт, ч/мин -->
-        <col style="width: 95px" />
+        <col style="width: 80px" />
 
         <!-- Норма вр., Итого ч/мин -->
-        <col style="width: 95px" />
+        <col style="width: 80px" />
 
         <!-- Осталось в номро ч/мин -->
-        <col style="width: 100px" />
+        <col style="width: 80px" />
 
         <!-- Готовность в % -->
-        <col style="width: 105px" />
+        <col style="width: 80px" />
 
         <!-- Сделано, шт -->
-        <col style="width: 95px" />
+        <col style="width: 85px" />
 
         <!-- Осталось сделать, шт -->
-        <col style="width: 95px" />
+        <col style="width: 80px" />
 
         <!-- popover -->
-        <col style="width: 28px" />
+        <col style="width: 26px" />
 
         <!-- Дата исполнения -->
-        <col style="width: 100px" />
+        <col style="width: 90px" />
 
         <!-- Кол-во сделано, шт -->
-        <col style="width: 100px" />
+        <col style="width: 80px" />
 
         <!-- Исполнтиель -->
-        <col style="width: 160px" />
+        <col style="width: 140px" />
       </template>
 
       <template #head>
@@ -86,11 +91,25 @@
           </YTableTh>
 
           <YTableTh data-testid="OperationPathInfo-Thead-RequiredTime">
-            Дата требуемой готовности на операцию
+            <YTooltip
+              class="operation-path-info__tooltip"
+              data-testid="OperationPathInfo-Thead-RequiredTime-Tooltip"
+              hint="Дата требуемой готовности на операцию"
+              position="top-right"
+            >
+              Дата требуемой готовности на операцию
+            </YTooltip>
           </YTableTh>
 
           <YTableTh data-testid="OperationPathInfo-Thead-PlanedTime">
-            Расчётная дата изготовления на операцию
+            <YTooltip
+              class="operation-path-info__tooltip"
+              data-testid="OperationPathInfo-Thead-PlanedTime-Tooltip"
+              hint="Расчётная дата изготовления на операцию"
+              position="top-right"
+            >
+              Расчётная дата изготовления на операцию
+            </YTooltip>
           </YTableTh>
 
           <YTableTh data-testid="OperationPathInfo-Thead-TimeForm1">
@@ -101,24 +120,15 @@
             Норма вр., Итого ч/мин
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-Complete"
-            style="padding-inline: 10px"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-Complete">
             Осталось в нормо ч/мин
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-Status"
-            style="padding-inline: 10px"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-Status">
             Готовность в %
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-Maked"
-            style="padding-inline: 10px"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-Maked">
             Сделано, шт
           </YTableTh>
 
@@ -222,7 +232,7 @@
                 {{ getLocalDateAndTime(obj.operation.planReadyDate, true) }}
               </YTableTd>
 
-              <!-- Дата планируемой готовности на операцию -->
+              <!-- Расчётная дата изготовления на операцию -->
               <YTableTd
                 class="center"
                 data-testid="OperationPathInfo-Tbody-FullName"
@@ -702,7 +712,21 @@ defineExpose({
 <style scoped>
 .table-th {
   line-height: 18px !important;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
+
+.operation-path-info__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+
 .head-table-row .marks_done > span:hover {
   color: #797979;
 }
@@ -759,5 +783,9 @@ defineExpose({
 
 .operation-path-info__row_ban {
   background-color: var(--ban-color);
+}
+
+.operation-path-info__table td {
+  height: 40px;
 }
 </style>

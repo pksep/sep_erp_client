@@ -63,14 +63,28 @@
           :data-testid="`${props.dataTestid}-HeadRow-WarehouseReadinessDate`"
           :disabled="props.isLoading"
         >
-          Дата плановой готовности склада
+          <YTooltip
+            class="table-shipment-order-parent__tooltip"
+            hint="Дата плановой готовности склада"
+            position="top-right"
+            :data-testid="`${props.dataTestid}-HeadRow-WarehouseReadinessDate-Tooltip`"
+          >
+            Дата плановой готовности склада
+          </YTooltip>
         </TableThSort>
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_calculated-create-time"
           :data-testid="`${props.dataTestid}-HeadRow-CalculatedCreateTime`"
         >
-          Требуемое время готовности текущей сущности
+          <YTooltip
+            class="table-shipment-order-parent__tooltip"
+            hint="Требуемое время готовности текущей сущности"
+            position="top-right"
+            :data-testid="`${props.dataTestid}-HeadRow-CalculatedCreateTime-Tooltip`"
+          >
+            Требуемое время готовности текущей сущности
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -559,24 +573,49 @@ th.table-shipment-order-parent__th {
   line-height: 100%;
 }
 
-.table-shipment-order-parent__th_number,
-.table-shipment-order-parent__th_designation,
-.table-shipment-order-parent__th_name {
+.table-shipment-order-parent__th_number {
   width: 160px;
 }
 
-.table-shipment-order-parent__th_image,
-.table-shipment-order-parent__th_number-order,
-.table-shipment-order-parent__th_date-order,
-.table-shipment-order-parent__th_planned-shipment-date,
-.table-shipment-order-parent__th_warehouse-rediness,
+.table-shipment-order-parent__th_designation {
+  width: 140px;
+}
+
+.table-shipment-order-parent__th_name {
+  width: 200px;
+}
+
+.table-shipment-order-parent__th_image {
+  width: 95px;
+}
+
 .table-shipment-order-parent__th_calculated-create-time,
-.table-shipment-order-parent__th_count,
-.table-shipment-order-parent__th_demand,
-.table-shipment-order-parent__th_coming-order,
+.table-shipment-order-parent__th_planned-shipment-date,
+.table-shipment-order-parent__th_date-order {
+  width: 90px;
+}
+
 .table-shipment-order-parent__th_deficit,
-.table-shipment-order-parent__td {
+.table-shipment-order-parent__th_demand,
+.table-shipment-order-parent__th_count {
+  width: 80px;
+}
+
+.table-shipment-order-parent__th_number-order,
+.table-shipment-order-parent__th_warehouse-rediness,
+.table-shipment-order-parent__th_coming-order {
   width: 100px;
+}
+
+.table-shipment-order-parent__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .table-shipment-order-parent__number {

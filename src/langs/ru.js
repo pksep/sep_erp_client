@@ -886,7 +886,6 @@ export default {
           deficit: 'Общий дефицит',
           orderDemand: 'Потребность...',
           balance: 'Кол-во',
-          takingIntoAccountCbedAndProduct: 'С учетом прихода Сб и Изд',
           status: 'Статус',
           minBalance: 'Мин. остаток',
           recommendedBalance: 'Рек. остаток',

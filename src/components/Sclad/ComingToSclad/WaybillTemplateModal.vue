@@ -169,8 +169,6 @@ watch(
 
 .waybill-template-modal__content-wrapper {
   align-self: flex-start;
-  --background-attachment: var(--background-light-color);
-  --background: var(--white);
 }
 
 :deep(.waybill-template-modal__content-wrapper label.dnd-yui-kit__label) {

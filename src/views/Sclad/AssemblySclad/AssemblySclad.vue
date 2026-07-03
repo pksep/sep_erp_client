@@ -106,19 +106,19 @@
               <!-- checkbox -->
               <col
                 class="assemble__table-th__checkbox no-print"
-                style="width: 50px"
+                style="width: 26px"
               />
 
               <!-- popover -->
               <col
                 class="assemble__table-th__popover no-print"
-                style="width: 28px"
+                style="width: 26px"
               />
 
               <!-- № -->
               <col
                 class="assembly__table-number"
-                style="width: 45px"
+                style="width: 40px"
                 :class="{
                   'no-print': !state.checkColumns.has('number')
                 }"
@@ -127,7 +127,7 @@
               <!-- Изображение -->
               <col
                 class="assembly__table-image"
-                style="width: 140px"
+                style="width: 95px"
                 :class="{
                   'no-print': !state.checkColumns.has('image')
                 }"
@@ -136,7 +136,7 @@
               <!-- Тип -->
               <col
                 class="assembly__table-type"
-                style="width: 70px"
+                style="width: 50px"
                 :class="{
                   'no-print': !state.checkColumns.has('type')
                 }"
@@ -145,7 +145,7 @@
               <!-- Обозначение -->
               <col
                 class="assembly__table-designation"
-                style="width: 160px"
+                style="width: 140px"
                 :class="{
                   'no-print': !state.checkColumns.has('designation')
                 }"
@@ -154,7 +154,7 @@
               <!-- Наименование -->
               <col
                 class="assembly__table-name"
-                style="width: 200px"
+                style="width: 180px"
                 :class="{
                   'no-print': !state.checkColumns.has('name')
                 }"
@@ -163,7 +163,7 @@
               <!-- Начало
 работ -->
               <col
-                style="width: 100px"
+                style="width: 90px"
                 :class="{
                   'no-print': !state.checkColumns.has('startTime')
                 }"
@@ -181,7 +181,7 @@
               <!-- Заказано на складе -->
               <col
                 class="assembly__table-ordered"
-                style="width: 120px"
+                style="width: 80px"
                 :class="{
                   'no-print': !state.checkColumns.has('ordered')
                 }"
@@ -190,7 +190,7 @@
               <!-- Расчётная дата изготовления -->
               <col
                 class="assembly__table-ordered"
-                style="width: 150px"
+                style="width: 110px"
                 :class="{
                   'no-print': !state.checkColumns.has('calculateNeedsTime')
                 }"
@@ -199,7 +199,7 @@
               <!-- Дата плановой готовности склада -->
               <col
                 class="assembly__table-warehouseReadyDate"
-                style="width: 130px"
+                style="width: 100px"
                 :class="{
                   'no-print': !state.checkColumns.has('warehouseReadyDate')
                 }"
@@ -208,7 +208,7 @@
               <!-- Требуемое время готовности -->
               <col
                 class="assembly__table-calculatedCreateTime"
-                style="width: 120px"
+                style="width: 100px"
                 :class="{
                   'no-print': !state.checkColumns.has('calculatedCreateTime')
                 }"
@@ -217,7 +217,7 @@
               <!-- Готовность к комплектации -->
               <col
                 class="assembly__table-calculatedCreateTime"
-                style="width: 120px"
+                style="width: 110px"
                 :class="{
                   'no-print': !state.checkColumns.has('complectataionReadiness')
                 }"
@@ -226,7 +226,7 @@
               <!-- Просрочка начала работ,ч -->
               <col
                 class="assembly__table-calculatedCreateTime"
-                style="width: 150px"
+                style="width: 100px"
                 :class="{
                   'no-print': !state.checkColumns.has('startTimeDelay')
                 }"
@@ -235,7 +235,7 @@
               <!-- Просрочка изготовления, ч  -->
               <col
                 class="assembly__table-calculatedCreateTime"
-                style="width: 150px"
+                style="width: 100px"
                 :class="{
                   'no-print': !state.checkColumns.has('productionDelay')
                 }"
@@ -244,7 +244,7 @@
               <!-- Потребность... -->
               <col
                 class="assembly__table-orderDemand"
-                style="width: 88px"
+                style="width: 100px"
                 :class="{
                   'no-print': !state.checkColumns.has('orderedDemand')
                 }"
@@ -253,7 +253,7 @@
               <!-- Дефицит -->
               <col
                 class="assembly__table-deficit"
-                style="width: 95px"
+                style="width: 80px"
                 :class="{
                   'no-print': !state.checkColumns.has('deficit')
                 }"
@@ -262,7 +262,7 @@
               <!-- Кол-во -->
               <col
                 class="assembly__table-countOfSclad"
-                style="width: 100px"
+                style="width: 70px"
                 :class="{
                   'no-print': !state.checkColumns.has('countOfSclad')
                 }"
@@ -271,7 +271,7 @@
               <!-- Операции -->
               <col
                 class="assembly__table-operations"
-                style="width: 95px"
+                style="width: 65px"
                 :class="{
                   'no-print': !state.checkColumns.has('operations')
                 }"
@@ -280,7 +280,7 @@
               <!-- Готовность в % -->
               <col
                 class="assembly__table-completionPercent"
-                style="width: 125px"
+                style="width: 80px"
                 :class="{
                   'no-print': !state.checkColumns.has('completionPercent')
                 }"
@@ -515,7 +515,15 @@
                     )
                   "
                 >
-                  {{ $tt(`assembleTable.warehouseReadyDate`) }}
+                  <YTooltip
+                    class="assembly__table-tooltip"
+                    position="top-right"
+                    size="small"
+                    type="black"
+                    :hint="$tt(`assembleTable.warehouseReadyDate`)"
+                  >
+                    {{ $tt(`assembleTable.warehouseReadyDate`) }}
+                  </YTooltip>
                 </TableThSort>
 
                 <TableThSort
@@ -636,6 +644,7 @@
                   :data-testid="`${'AssemblySclad'}-TableHead-Orderdemand`"
                 >
                   <YTooltip
+                    class="assembly__table-tooltip"
                     position="top-right"
                     size="small"
                     type="black"
@@ -2521,7 +2530,7 @@ td.assembly__td-type {
 }
 
 .assembly__table-ordered {
-  width: 120px;
+  width: 100px;
 }
 
 .assembly__table-operations {
@@ -2529,11 +2538,11 @@ td.assembly__td-type {
 }
 
 .assembly__table-completionPercent {
-  width: 125px;
+  width: 100px;
 }
 
 .assembly__table-warehouseReadyDate {
-  width: 130px;
+  width: 100px;
 }
 
 .assembly__table-countOfSclad,
@@ -2551,13 +2560,24 @@ td.assembly__td-type {
 }
 
 th.assembly__table-th {
-  --th-vertical-padding: 7.5px;
-  --th-horizontal-padding: 7px;
   line-height: 17px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 
   & :deep(div.tooltip-yui-kit) {
     width: initial;
   }
+}
+
+.assembly-table .assembly__table-tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 td.assembly__td-name {
