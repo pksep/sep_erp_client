@@ -34,6 +34,36 @@ export const modalTypeTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="ModalType-Table-Checkbox"]' },
+    content: {
+      title: 'Выбрать',
+      description:
+        'При выборе активирует характеристику для указания ее значений.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalType-Table-Name"]' },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование характеристики.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalType-Table-MeasurementUnit"]' },
+    content: {
+      title: 'Единица измерения',
+      description: 'Единица измерения характеристики'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalType-Table-Value"]' },
+    content: {
+      title: 'Значение',
+      description:
+        '"Постоянное" - характеристика обязательна для материала, "Переменное - характеристика определяется при выборе заготовки для детали.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ModalType-ButtonCancel"]' },
     content: {
       title: 'Отметить',

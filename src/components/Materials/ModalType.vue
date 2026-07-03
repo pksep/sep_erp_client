@@ -90,7 +90,7 @@
                 <YTableTh
                   class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-1"
-                  data-tour-id="ModalType-Table-Characteristic"
+                  data-tour-id="ModalType-Table-Checkbox"
                 />
 
                 <YTableTh
@@ -149,7 +149,7 @@
                 </YTableTd>
 
                 <YTableTd
-                  class="modal-type__td modal-type__col"
+                  class="modal-type__td modal-type__col modal-type__col-center"
                   :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-3`"
                 >
                   {{ getWorkpieceUnitLabel(row.measure) }}
@@ -595,5 +595,8 @@ const create = async (): Promise<void> => {
   display: flex;
   justify-content: center;
   gap: 20px;
+}
+.modal-type__col-center {
+  text-align: center;
 }
 </style>
