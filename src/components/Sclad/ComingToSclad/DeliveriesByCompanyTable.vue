@@ -6,32 +6,32 @@
           class="table-yui-kit__th colored deliveries-by-company-table__th deliveries-by-company-table__th_checkbox"
         />
         <YTableTh
-          class="table-yui-kit__th colored deliveries-by-company-table__th"
+          class="table-yui-kit__th colored center deliveries-by-company-table__th deliveries-by-company-table__th_number-order"
         >
           № Заказа
         </YTableTh>
         <YTableTh
-          class="table-yui-kit__th colored center deliveries-by-company-table__th"
+          class="table-yui-kit__th colored center deliveries-by-company-table__th deliveries-by-company-table__th_date-create"
         >
           Дата создания
         </YTableTh>
         <YTableTh
-          class="table-yui-kit__th colored center deliveries-by-company-table__th"
+          class="table-yui-kit__th colored center deliveries-by-company-table__th deliveries-by-company-table__th_number-check"
         >
           № Счёта и дата
         </YTableTh>
         <YTableTh
-          class="table-yui-kit__th colored center deliveries-by-company-table__th"
+          class="table-yui-kit__th colored center deliveries-by-company-table__th deliveries-by-company-table__th_sum"
         >
           Сумма, руб
         </YTableTh>
         <YTableTh
-          class="table-yui-kit__th colored center deliveries-by-company-table__th"
+          class="table-yui-kit__th colored center deliveries-by-company-table__th deliveries-by-company-table__th_date-shipments"
         >
           Планируемая дата прихода
         </YTableTh>
         <YTableTh
-          class="table-yui-kit__th colored center deliveries-by-company-table__th"
+          class="table-yui-kit__th colored center deliveries-by-company-table__th deliveries-by-company-table__th_status"
         >
           Статус
         </YTableTh>
@@ -198,10 +198,35 @@ th.deliveries-by-company-table__th {
 }
 
 .deliveries-by-company-table__th_checkbox {
-  width: 52px;
+  width: 26px;
 }
 
-.deliveries-by-company-table__checkbox-wrapper {
+.deliveries-by-company-table__th_number-order {
+  width: clamp(150px, 330px, 100%);
+}
+
+.deliveries-by-company-table__th_date-create {
+  width: 90px;
+}
+
+.deliveries-by-company-table__th_number-check {
+  width: 100px;
+}
+
+.deliveries-by-company-table__th_sum {
+  width: 80px;
+}
+
+.deliveries-by-company-table__th_date-shipments {
+  width: 130px;
+}
+
+.deliveries-by-company-table__th_status {
+  width: 100px;
+}
+
+.deliveries-by-company-table__th_number
+  .deliveries-by-company-table__checkbox-wrapper {
   display: flex;
   justify-content: center;
 }

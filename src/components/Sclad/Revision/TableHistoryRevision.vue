@@ -331,6 +331,10 @@ defineExpose({
   }
 }
 
+.revision__history__table-pagination td {
+  height: 40px;
+}
+
 th.revision-history-table__th-number {
   width: 40px;
 }

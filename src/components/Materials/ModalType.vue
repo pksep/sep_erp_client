@@ -107,6 +107,7 @@
                   >
                     <YCheckbox
                       v-model="row.isActive"
+                      size="small"
                       :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-1-WrapperCheckbox-Checkbox`"
                     />
                   </div>
@@ -403,19 +404,19 @@ onUnmounted(() => {
 }
 
 .modal-type__col:first-child {
-  width: 52px;
+  width: 26px;
 }
 
 .modal-type__col:nth-child(2) {
-  width: 300px;
+  width: clamp(150px, 274px, 100%);
 }
 
 .modal-type__col:nth-child(3) {
-  width: 72px;
+  width: 50px;
 }
 
 .modal-type__col:nth-child(4) {
-  width: 140px;
+  width: 180px;
 }
 
 .modal-type__radios {

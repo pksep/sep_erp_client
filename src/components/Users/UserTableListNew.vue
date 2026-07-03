@@ -157,6 +157,7 @@ watchEffect(() => (state.searchStr = props.searchStr));
 }
 
 .user-table-list-new__td {
+  height: 40px;
   hyphens: auto;
 }
 </style>

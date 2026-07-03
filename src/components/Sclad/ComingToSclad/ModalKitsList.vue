@@ -1,7 +1,7 @@
 <template>
   <ModalRight
     class="modal-kits-list"
-    width="785px"
+    width="600px"
     :data-testid
     :height
     :open

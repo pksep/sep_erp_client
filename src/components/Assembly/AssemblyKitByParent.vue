@@ -224,4 +224,8 @@ th.assembly-kit-by-parent__th {
 .assembly-kit-by-parent__th_in-kits {
   width: 190px;
 }
+
+.assembly-kit-by-parent__td {
+  height: 40px;
+}
 </style>

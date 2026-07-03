@@ -69,14 +69,28 @@
           :data-testid="`${dataTestid}-HeadRow-ThRequiredTime`"
           @unmount-change="handleChangeSort('requiredTime')"
         >
-          Дата требуемой готовности на операцию
+          <YTooltip
+            class="operation-by-pt-table__tooltip"
+            hint="Дата требуемой готовности на операцию"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-ThRequiredTime-Tooltip`"
+          >
+            Дата требуемой готовности на операцию
+          </YTooltip>
         </TableThSort>
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_plan-time"
           :data-testid="`${dataTestid}-HeadRow-ThPlanTime`"
         >
-          Расчётная дата изготовления на операцию
+          <YTooltip
+            class="operation-by-pt-table__tooltip"
+            hint="Расчётная дата изготовления на операцию на операцию"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-ThPlanTime-Tooltip`"
+          >
+            Расчётная дата изготовления на операцию на операцию
+          </YTooltip>
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -862,38 +876,54 @@ onUnmounted(() => {
 th.operation-by-pt-table__th {
   line-height: 100%;
   height: 66px;
-  --th-horizontal-padding: 5px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.operation-by-pt-table .operation-by-pt-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .operation-by-pt-table__th_number {
-  width: 130px;
+  width: 100px;
 }
 
 .operation-by-pt-table__th_name {
-  width: 240px;
+  width: 180px;
 }
 
 .operation-by-pt-table__th_complited {
   width: 80px;
 }
 
-.operation-by-pt-table__th_time-per-item,
-.operation-by-pt-table__th_calculated-start-time,
+.operation-by-pt-table__th_time-per-item {
+  width: 80px;
+}
 .operation-by-pt-table__th_start-time,
+.operation-by-pt-table__th_calculated-start-time {
+  width: 90px;
+}
 .operation-by-pt-table__th_ordered-by-pt {
-  width: 105px;
+  width: 100px;
 }
 
 .operation-by-pt-table__th_executer {
-  width: 130px;
+  width: 140px;
 }
 
 .operation-by-pt-table__th_required-time {
-  width: 160px;
+  width: 90px;
 }
 
 .operation-by-pt-table__th_plan-time {
-  width: 150px;
+  width: 90px;
 }
 
 .operation-by-pt-table__row {
@@ -941,13 +971,13 @@ th.operation-by-pt-table__th {
 .operation-by-pt-table__icon_not-exist {
   color: var(--text-color);
   position: absolute;
-  right: 8px;
-  bottom: 8px;
+  right: 5px;
+  bottom: 2px;
 }
 
 .operation-by-pt-table__icon_time {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
+  left: 5px;
+  bottom: 2px;
 }
 </style>

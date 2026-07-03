@@ -529,25 +529,28 @@ th.coming-provider-table__th {
 }
 
 .coming-provider-table__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .coming-provider-table__th_name {
-  width: 374px;
+  width: clamp(200px, 310px, 100%);
 }
 
 .coming-provider-table__th_image {
-  width: 140px;
+  width: 95px;
+}
+
+.coming-provider-table__th_unit {
+  width: 50px;
 }
 
 .coming-provider-table__th_count,
-.coming-provider-table__th_sum,
-.coming-provider-table__th_unit {
-  width: 66px;
+.coming-provider-table__th_sum {
+  width: 80px;
 }
 
 .coming-provider-table__th_note {
-  width: 299px;
+  width: 120px;
 }
 
 .coming-provider-table__image {

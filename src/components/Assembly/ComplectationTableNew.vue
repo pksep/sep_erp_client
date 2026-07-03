@@ -115,7 +115,14 @@
           class="complectation-table__th complectation-table__th_demand-by-sclad"
           :data-testid="`${dataTestid}-HeadRow-ThDemandBySclad`"
         >
-          Потребность по заказам склада
+          <YTooltip
+            class="complectation-table__tooltip"
+            hint="Потребность по заказам склада"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-ThDemandBySclad-Tooltip`"
+          >
+            Потребность по заказам склада
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -129,7 +136,14 @@
           class="complectation-table__th complectation-table__th_demand-by-shipment"
           :data-testid="`${dataTestid}-HeadRow-ThDemandByShipment`"
         >
-          Потребность по заказам покупателя
+          <YTooltip
+            class="complectation-table__tooltip"
+            hint="Потребность по заказам покупателя"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-ThDemandByShipment-Tooltip`"
+          >
+            Потребность по заказам покупателя
+          </YTooltip>
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -468,49 +482,70 @@ const handleClickOnOperation = async (
 th.complectation-table__th {
   line-height: 100%;
   height: 66px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 
   --th-horizontal-padding: 5px;
 }
+
+.complectation-table .complectation-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+
 .complectation-table__th_image {
-  width: 140px;
+  width: 95px;
 }
 
 .complectation-table__th_designation {
-  width: 170px;
+  width: 140px;
 }
 
 .complectation-table__th_name {
-  width: 480px;
+  width: clamp(100px, 180px, 100%);
 }
-.complectation-table__th_calc-date-supply,
+
 .complectation-table__th_percent {
-  width: 125px;
+  width: 80px;
+}
+
+.complectation-table__th_calc-date-supply {
+  width: 100px;
 }
 
 .complectation-table__th_calc-date-prepare {
-  width: 150px;
+  width: 110px;
+}
+
+.complectation-table__th_calc-date-complect {
+  width: 115px;
 }
 
 .complectation-table__th_measure {
-  width: 90px;
+  width: 50px;
+}
+
+.complectation-table__th_operation {
+  width: 65px;
 }
 
 .complectation-table__th_total-deficit,
 .complectation-table__th_free-count,
-.complectation-table__th_operation {
-  width: 100px;
-}
-
-.complectation-table__th_demand-by-shipment,
+.complectation-table__th_demand-by-pt,
 .complectation-table__th_demand-by-sclad,
 .complectation-table__th_deficit-by-pt,
-.complectation-table__th_demand-by-pt,
-.complectation-table__th_calc-date-complect {
-  width: 120px;
+.complectation-table__th_demand-by-shipment {
+  width: 80px;
 }
 
 .complectation-table__th_count-per-sb {
-  width: 130px;
+  width: 70px;
 }
 
 .complectation-table__row {

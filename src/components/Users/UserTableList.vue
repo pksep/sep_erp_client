@@ -74,13 +74,15 @@
           class="table-yui-kit__td user-table-list__td td-flex"
           data-testid="UserTableList-Tbody-Checkbox"
         >
-          <YCheckbox
-            data-testid="UserTableList-Tbody-CheckboxInput"
-            size="small"
-            :model-value="state.checkUserList.has(user.id)"
-            @click.stop
-            @update:model-value="() => getCheckUser(user)"
-          />
+          <div class="user-table-list__wrapper">
+            <YCheckbox
+              data-testid="UserTableList-Tbody-CheckboxInput"
+              size="small"
+              :model-value="state.checkUserList.has(user.id)"
+              @click.stop
+              @update:model-value="() => getCheckUser(user)"
+            />
+          </div>
         </YTableTd>
 
         <YTableTd
@@ -312,6 +314,10 @@ onMounted(async () => {
   border-radius: 5px;
 }
 
+td.table-yui-kit__td {
+  height: 40px;
+}
+
 table.table-yui-kit {
   width: 100%;
   border: none;
@@ -332,7 +338,6 @@ table.table-yui-kit {
 }
 
 input.checkbox-yui-kit {
-  margin-top: 4px;
 }
 
 table.table-yui-kit td.table-yui-kit__td.user-table-list__td {
@@ -345,7 +350,6 @@ table.table-yui-kit th.table-yui-kit__th {
 
 .modal-list-user__section-button-add {
   justify-self: end;
-  margin-top: -5px;
 }
 
 .table-yui-kit {
@@ -361,5 +365,10 @@ table.table-yui-kit th.table-yui-kit__th {
     display: flex;
     justify-content: center;
   }
+}
+
+.user-table-list__wrapper {
+  display: flex;
+  align-items: center;
 }
 </style>

@@ -339,6 +339,10 @@ th.order-suppliers-table__th {
   hyphens: auto;
 }
 
+.order-suppliers-table__td {
+  height: 40px;
+}
+
 .order-suppliers-table__search {
   max-width: 580px;
 }

@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     class="modal-start-production"
-    width="1000px"
+    width="870px"
     @unmount-close="unmountCloseModal"
   >
     <template #title>{{ $t('startProduction.title') }}</template>
@@ -79,9 +79,22 @@
                   class="modal-start-production__th modal-start-production__th_count"
                   data-testid="ModalStartProduction-ComplectationTableHeader-OrderQuantity"
                 >
-                  {{
-                    $t('startProduction.table.headers.quantityByCustomerOrders')
-                  }}
+                  <YTooltip
+                    class="modal-start-production__tooltip"
+                    data-testid="ModalStartProduction-ComplectationTableHeader-OrderQuantity-Tooltip"
+                    position="top-right"
+                    :hint="
+                      $t(
+                        'startProduction.table.headers.quantityByCustomerOrders'
+                      )
+                    "
+                  >
+                    {{
+                      $t(
+                        'startProduction.table.headers.quantityByCustomerOrders'
+                      )
+                    }}
+                  </YTooltip>
                 </YTableTh>
 
                 <YTableTh
@@ -415,37 +428,45 @@ const endResult = async (res): Promise<void> => {
 }
 
 th.modal-start-production__th {
-  --th-horizontal-padding: 8px;
-
   line-height: 100%;
   height: 66px;
   hyphens: auto;
   overflow-wrap: break-word;
 }
 .modal-start-production__th_designation {
-  width: 90px;
+  width: 140px;
 }
 
 .modal-start-production__th_name {
-  width: 250px;
+  width: 180px;
 }
 
 th.modal-start-production__th_date {
   hyphens: none;
-  width: 300px;
+  width: 240px;
 }
 
 th.modal-start-production__th_count {
-  --th-horizontal-padding: 0px;
-  width: 85px;
+  width: 80px;
+}
+
+.modal-start-production__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 th.modal-start-production__th_recomendation {
-  width: 115px;
+  width: 80px;
 }
 
 .modal-start-production__th_quantity {
-  width: 80px;
+  width: 85px;
 }
 
 td.modal-start-production__td {

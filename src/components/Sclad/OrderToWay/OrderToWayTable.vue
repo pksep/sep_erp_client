@@ -394,7 +394,7 @@ th.order-to-way-table__th {
 }
 
 .order-to-way-table__td {
-  --td-vertical-padding: 10px;
+  height: 40px;
 }
 .order-to-way-table__td_link {
   color: var(--link-color);
