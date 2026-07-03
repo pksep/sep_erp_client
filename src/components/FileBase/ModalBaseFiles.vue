@@ -93,17 +93,19 @@
                 class="table-yui-kit__td table-yui-kit__td_button"
                 :data-testid="`${props.dataTestid}-Tbody-Remove${file.id}`"
               >
-                <YButton
-                  size="small"
-                  type="ghost"
-                  :data-testid="`${props.dataTestid}-ButtonRemove${file.id}`"
-                  @click="deleteFile(file.id)"
-                >
-                  <YIcon
-                    name="delete-small"
-                    :data-testid="`${props.dataTestid}-ButtonRemove-Icon${file.id}`"
-                  />
-                </YButton>
+                <div class="modal-base-files__wrapper">
+                  <YButton
+                    size="small"
+                    type="ghost"
+                    :data-testid="`${props.dataTestid}-ButtonRemove${file.id}`"
+                    @click="deleteFile(file.id)"
+                  >
+                    <YIcon
+                      name="delete-small"
+                      :data-testid="`${props.dataTestid}-ButtonRemove-Icon${file.id}`"
+                    />
+                  </YButton>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -272,7 +274,7 @@ table.table-yui-kit {
   overflow: hidden;
 
   & td.table-yui-kit__td {
-    padding: 3px 8px;
+    padding: 2px 5px;
     text-align: left;
 
     & button.button-yui-kit {
@@ -319,6 +321,11 @@ table.table-yui-kit {
 
 table {
   font-size: 14px;
+}
+
+.modal-base-files__wrapper {
+  display: flex;
+  justify-content: center;
 }
 
 :deep(.file-window__filters) {
