@@ -195,13 +195,13 @@ onMounted(async () => {
 
 <style scoped>
 .table-product__designation {
-  width: clamp(100px, 10vw, 140px);
+  width: 140px;
   height: 66px;
 }
 .table-product__name {
-  width: clamp(130px, 10vw, 180px);
+  width: 180px;
 }
 .table-product__articl {
-  width: clamp(100px, 10vw, 140px);
+  width: 140px;
 }
 </style>

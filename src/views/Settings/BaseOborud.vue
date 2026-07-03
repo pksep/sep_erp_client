@@ -417,7 +417,7 @@ const remove = async (): Promise<void> => {
 
 .base-oborud__column {
   flex: 1 1 0;
-  width: 28.385416667vw;
+  width: 480px;
 
   display: flex;
   flex-direction: column;
@@ -428,7 +428,7 @@ const remove = async (): Promise<void> => {
   --base-pagination-table-height: calc(100vh - 239px);
   height: 100%;
   width: 100%;
-  padding: 15px 5px 15px 15px;
+  padding: 10px 1px 10px 10px;
 }
 
 :deep(.base-oborud__table .table__body) {

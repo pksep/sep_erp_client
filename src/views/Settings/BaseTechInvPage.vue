@@ -477,7 +477,7 @@ onMounted(async () => {
 
 .base-tech-inv-page__column {
   flex: 1 1 0;
-  width: 28.385416667vw;
+  width: 480px;
 
   display: flex;
   flex-direction: column;
@@ -488,7 +488,7 @@ onMounted(async () => {
   --base-pagination-table-height: calc(100vh - 239px);
   height: 100%;
   width: 100%;
-  padding: 15px 5px 15px 15px;
+  padding: 10px 1px 10px 10px;
 }
 
 :deep(.base-tech-inv-page__table .table__body) {

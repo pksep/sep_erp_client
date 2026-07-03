@@ -189,6 +189,6 @@ onMounted(async () => {
   height: 66px;
 }
 .table-cbed__name {
-  width: clamp(160px, 10vw, 320px);
+  width: 320px;
 }
 </style>
