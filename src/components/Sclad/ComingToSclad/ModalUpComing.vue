@@ -3,7 +3,7 @@
     v-bind="props"
     id="modal-up-coming"
     class="modal-up-coming"
-    width="1255px"
+    width="940px"
     is-edit
     :description="state.description"
     :documents="state.documents"
@@ -360,6 +360,10 @@ watch(
 </script>
 
 <style scoped>
+.modal-up-coming {
+  --background-attachment: var(--white);
+}
+
 .modal-up-coming__block,
 .modal-up-coming__main {
   display: flex;
@@ -387,13 +391,6 @@ watch(
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.modal-up-coming__content-wrapper {
-  padding: 15px;
-  border-radius: 5px;
-  background-color: var(--background-light-color);
-  --background-attachment: var(--background-light-color);
 }
 
 :deep(.modal-up-coming__content-wrapper label.dnd-yui-kit__label) {

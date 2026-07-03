@@ -480,6 +480,7 @@
                   :data-testid="`Assembly-TableHead-Completiontobuild`"
                 >
                   <YTooltip
+                    class="assembly__table-tooltip"
                     position="top-right"
                     size="small"
                     type="black"
@@ -2378,7 +2379,7 @@ td.assembly__td-type {
   font-size: 14px;
 }
 th.assemble__table-th__checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 th.assemble__table-th__popover {
@@ -2390,70 +2391,85 @@ th.assembly__table-number {
 }
 
 th.assembly__table-image {
-  width: 140px;
+  width: 95px;
 }
 
 th.assembly__table-type {
-  width: 55px;
+  width: 50px;
 }
 
 th.assembly__table-designation {
-  width: 160px;
+  width: 140px;
 }
 
 th.assembly__table-name {
-  width: 200px;
+  width: 180px;
 }
 
 th.assembly__table-prevStartTime,
 th.assembly__table-calculateNeedsTime {
-  width: 120px;
+  width: 100px;
 }
 
 th.assembly__table-startTime {
   width: 100px;
 }
-th.assembly__table-ordered,
-th.assembly__table-estimateDate,
-th.assembly__table-calculatedCreateTime,
+
 th.assembly__table-complectataionReadiness,
-th.assembly__table-startTimeDelay,
-th.assembly__table-productionDelay {
-  width: 130px;
-}
-
-th.assembly__table-operations {
-  width: 95px;
-}
-
-th.assembly__table-completionPercent {
-  width: 125px;
-}
-
-th.assembly__table-readinessToComplectation {
-  width: 135px;
-}
-
-th.assembly__table-warehouseReadyDate {
-  width: 130px;
-}
-
-th.assembly__table-completionToBuild {
+th.assembly__table-calculatedCreateTime {
   width: 110px;
 }
 
+th.assembly__table-estimateDate,
+th.assembly__table-startTimeDelay,
+th.assembly__table-productionDelay {
+  width: 100px;
+}
+
+th.assembly__table-operations {
+  width: 65px;
+}
+
+th.assembly__table-completionPercent {
+  width: 100px;
+}
+
+th.assembly__table-ordered,
+th.assembly__table-readinessToComplectation {
+  width: 80px;
+}
+
+th.assembly__table-warehouseReadyDate {
+  width: 100px;
+}
+
+th.assembly__table-completionToBuild {
+  width: 100px;
+}
+
 th.assembly__table-timeComplete {
-  width: 95px;
+  width: 80px;
 }
 
 th.assembly__table-th {
-  --th-vertical-padding: 7.5px;
-  --th-horizontal-padding: 7px;
   line-height: 17px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 
   & :deep(div.tooltip-yui-kit) {
     width: initial;
   }
+}
+
+.assembly-table .assembly__table-tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 td.assembly__td-name {

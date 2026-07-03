@@ -22,7 +22,6 @@ export interface IDeficitDetalTableItem extends ITableItemState {
   deficit: number;
   demand: number;
   quantity: number;
-  quantityWithCbedAndProduct: number;
   status: string;
   statusType: TDetalDeficitStatus;
   minRemaining: number;

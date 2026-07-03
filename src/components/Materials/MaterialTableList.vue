@@ -105,7 +105,7 @@ import {
 } from 'vue';
 import Filter from '@/UI/Filter.vue';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
-import PaginationTable from '@/UI/PaginationTableNew';
+import PaginationTable from '@/UI/PaginationTableNew.vue';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import { ParametrsType } from '@/UI/types/pagination-table';
 import type {

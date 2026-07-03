@@ -1,8 +1,8 @@
 <template>
   <ModalRight
     v-bind="props"
-    class="modal-sh-complit-list"
-    width="1538px"
+    class="modal-sh-complit"
+    width="1420px"
     @close="closeModal"
   >
     <template #title>Отгрузка</template>
@@ -130,43 +130,43 @@
           >
             <template #colspan>
               <!-- № -->
-              <col style="width: 68px" />
+              <col style="width: 40px" />
 
               <!-- Наименование изделия -->
-              <col style="width: 269px" />
+              <col style="width: 180px" />
 
               <!-- Потребность по заказам покупателя -->
-              <col style="width: 110px" />
+              <col style="width: 80px" />
 
               <!-- Отгруженное кол-во -->
-              <col style="width: 115px" />
+              <col style="width: 80px" />
 
               <!-- Кол-во к отгрузке -->
-              <col style="width: 115px" />
+              <col style="width: 80px" />
 
               <!-- Свободное кол-во -->
-              <col style="width: 110px" />
+              <col style="width: 80px" />
 
               <!-- Основание -->
-              <col style="width: 150px" />
+              <col style="width: 120px" />
 
               <!-- Покупатель -->
-              <col style="width: 200px" />
+              <col style="width: 140px" />
 
               <!-- Потребность к отгрузке -->
-              <col style="width: 115px" />
+              <col style="width: 80px" />
 
               <!-- Артикул -->
-              <col style="width: 110px" />
-
-              <!-- Дата плановой отгрузки -->
               <col style="width: 100px" />
 
+              <!-- Дата плановой отгрузки -->
+              <col style="width: 80px" />
+
               <!-- ФИО сборщика -->
-              <col style="width: 214px" />
+              <col style="width: 120px" />
 
               <!-- ФИО контроль -->
-              <col style="width: 214px" />
+              <col style="width: 120px" />
             </template>
 
             <template #head>
@@ -180,7 +180,14 @@
                 </YTableTh>
 
                 <YTableTh data-testid="ModalShComlit-TableHead-Quantity">
-                  Потребность по заказам покупателя
+                  <YTooltip
+                    class="modal-sh-comlit__tooltip"
+                    data-testid="ModalShComlit-TableHead-Quantity-Tooltip"
+                    hint="Потребность по заказам покупателя"
+                    position="top-right"
+                  >
+                    Потребность по заказам покупателя
+                  </YTooltip>
                 </YTableTh>
 
                 <YTableTh data-testid="ModalShComlit-TableHead-Shipped">
@@ -279,7 +286,7 @@
                 >
                   <YInputNumber
                     v-model="shipmentShildren.countToShipp"
-                    class="minor table-input input-number"
+                    class="minor modal-sh-comlit__input"
                     data-testid="ModalShComlit-TableBody-NeedByShipmentInput"
                     size="small"
                     is-integer
@@ -291,7 +298,6 @@
                       )
                     "
                     :min="!shipmentShildren.countToShipp ? 0 : 1"
-                    :style="{ width: '70px' }"
                   />
                 </YTableTd>
 
@@ -341,11 +347,9 @@
                     class="td-flex"
                     :data-testid="`ModalShComlit-TableBodyChild-NeedForShipment`"
                   >
-                    <YCircularProgress
-                      :data-testid="`${props.dataTestid}-CircleProgress`"
+                    <TableProgressCell
                       :percent="shipmentShildren?.lvl_complectation || 0"
                     />
-                    {{ (shipmentShildren?.lvl_complectation || 0) + '%' }}
                   </div>
                 </YTableTd>
 
@@ -598,6 +602,7 @@ import ModalComplect from '@/components/IssueShipment/ModalComplect.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -1000,16 +1005,6 @@ table {
     line-height: 18px;
   }
 
-  & .td-flex {
-    margin-left: 22px;
-    display: flex;
-    gap: 10px;
-
-    & > div {
-      margin: 0;
-    }
-  }
-
   & .select-button,
   & .reset-button {
     width: 75px;
@@ -1035,7 +1030,7 @@ table {
   border-radius: 10px;
   position: sticky;
   z-index: 9;
-  width: 1476px;
+  width: 100%;
   bottom: 30px;
   background-color: var(--white);
 
@@ -1047,12 +1042,27 @@ table {
   }
 }
 
+.modal-sh-complit .modal-sh-comlit__input {
+  width: 100%;
+}
+
 * {
   overflow-wrap: anywhere;
 }
 
 .modal-content {
   min-height: calc(100vh - 194px);
+}
+
+.modal-sh-comlit__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 :deep(.shCompit-textarea.input-yui-kit .input-yui-kit__input) {

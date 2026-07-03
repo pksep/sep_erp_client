@@ -241,4 +241,7 @@ const handleSelect = (id: number): void => {
 .uni-table__skeleton {
   min-height: 1lh;
 }
+.uni-table__td {
+  height: 40px;
+}
 </style>

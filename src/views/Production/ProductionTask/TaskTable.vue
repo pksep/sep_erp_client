@@ -8,14 +8,14 @@
     <template #colspan>
       <col v-if="props.inModal" style="width: 50px" />
       <col v-if="props.inModal" style="width: 60px" />
-      <col :style="{ width: props.inModal ? '75px' : '70px' }" />
-      <col :style="{ width: props.inModal ? '90px' : '100px' }" />
-      <col :style="{ width: props.inModal ? '70px' : '80px' }" />
-      <col :style="{ width: props.inModal ? '100px' : '182px' }" />
-      <col :style="{ width: props.inModal ? '250px' : '150px' }" />
+      <col :style="{ width: props.inModal ? '75px' : '65px' }" />
+      <col :style="{ width: props.inModal ? '90px' : '80px' }" />
+      <col :style="{ width: props.inModal ? '70px' : '70px' }" />
+      <col :style="{ width: props.inModal ? '100px' : '160px' }" />
+      <col :style="{ width: props.inModal ? '250px' : '120px' }" />
       <col
         v-if="props.showStatus"
-        :style="{ width: props.inModal ? '120px' : '154px' }"
+        :style="{ width: props.inModal ? '120px' : '145px' }"
       />
     </template>
     <template #head>
@@ -29,7 +29,6 @@
         <YTableTh
           data-testid="TaskTable-Th-NumberPZ"
           data-tour-id="ProductionTaskTable-thPZNumber"
-          :style="{ 'padding-inline': props.inModal ? '10px' : 0 }"
           >Номер ПЗ</YTableTh
         >
 
@@ -42,14 +41,12 @@
         <YTableTh
           data-testid="TaskTable-Th-TypePZ"
           data-tour-id="ProductionTaskTable-thType"
-          style="padding-inline: 10px"
           >ПЗ на Сборку /МО</YTableTh
         >
 
         <YTableTh
           data-testid="TaskTable-Th-DateDone"
           data-tour-id="ProductionTaskTable-thDueDate"
-          :style="{ 'padding-inline': props.inModal ? 0 : '40px' }"
           >Дата выполнения</YTableTh
         >
 

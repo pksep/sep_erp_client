@@ -428,7 +428,7 @@ watch(
 }
 
 .modal-deep-deficit-for-object__info {
-  width: 640px;
+  width: min-content;
 }
 
 .modal-deep-deficit-for-object__complectation-content {
@@ -448,7 +448,7 @@ watch(
 }
 
 .modal-deep-deficit-for-object__object-table {
-  width: 841px;
+  width: 100%;
 }
 
 .modal-deep-deficit-for-object__attention {

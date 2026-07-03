@@ -2,7 +2,7 @@
   <TemplateRightModal
     v-bind="props"
     class="modal-one-product-task"
-    width="1795px"
+    width="1510px"
     display-close-btn
     :loader="state.loader"
     @unmount-close="handleTryClose"

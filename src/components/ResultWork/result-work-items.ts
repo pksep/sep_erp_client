@@ -28,28 +28,28 @@ export const resultWorkItems: {
       label: 'preTime',
       tooltip: {
         label: 'preTimeFull',
-        position: 'top-left'
+        position: 'top-right'
       }
     },
     {
       label: 'auxTime',
       tooltip: {
         label: 'auxTimeFull',
-        position: 'top-left'
+        position: 'top-right'
       }
     },
     {
       label: 'machTime',
       tooltip: {
         label: 'machTimeFull',
-        position: 'bottom-right'
+        position: 'top-right'
       }
     },
     {
       label: 'preTime',
       tooltip: {
         label: 'preTimeFull',
-        position: 'bottom-right'
+        position: 'top-right'
       }
     },
     {
@@ -57,7 +57,7 @@ export const resultWorkItems: {
 
       tooltip: {
         label: 'auxTimeFull',
-        position: 'bottom-right'
+        position: 'top-right'
       }
     },
 
@@ -65,7 +65,7 @@ export const resultWorkItems: {
       label: 'machTime',
       tooltip: {
         label: 'machTimeFull',
-        position: 'bottom-right'
+        position: 'top-right'
       }
     }
   ]

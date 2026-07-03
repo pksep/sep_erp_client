@@ -191,4 +191,8 @@ const handleScroll = (e: Event): void => {
 .users-work-table__skeleton {
   min-height: 1lh;
 }
+
+.users-work-table__td {
+  height: 40px;
+}
 </style>
