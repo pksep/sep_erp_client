@@ -53,9 +53,11 @@
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored" colspan="2">
+              <th class="table-yui-kit__th colored" width="480">
                 {{ selectTitleLabel }}
               </th>
+
+              <th class="table-yui-kit__th colored" width="34"></th>
             </tr>
           </thead>
           <tbody class="table-yui-kit__tbody">
@@ -64,8 +66,8 @@
               :key="item.id"
               class="table-yui-kit__tr"
             >
-              <td class="table-yui-kit__td" width="765">{{ item.name }}</td>
-              <td class="table-yui-kit__td" width="50">
+              <td class="table-yui-kit__td">{{ item.name }}</td>
+              <td class="table-yui-kit__td">
                 <YButton
                   class="delete-button"
                   size="small"
@@ -250,11 +252,12 @@ watch(
 
   & table.table-yui-kit {
     & th.table-yui-kit__th {
-      padding: 10px;
+      height: 40px;
     }
 
     & td.table-yui-kit__td {
-      padding: 6px 8px;
+      padding: 2px 5px;
+      height: 40px;
       text-align: start;
 
       & .delete-button {

@@ -33,7 +33,9 @@
             v-for="(provider, i) of state.selectedProviders"
             :key="provider.id"
           >
-            <YTableTd class="modal-list-provider__td">{{ i + 1 }}</YTableTd>
+            <YTableTd class="modal-list-provider__td center">{{
+              i + 1
+            }}</YTableTd>
 
             <YTableTd class="modal-list-provider__td">
               {{ provider.inn }}
