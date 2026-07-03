@@ -329,6 +329,9 @@ defineExpose({
   background-color: var(--button-neutral-color);
 }
 
+.table-yui-kit__td {
+  height: 40px;
+}
 .base-pagination-table__cell {
   display: grid;
   gap: 6px;

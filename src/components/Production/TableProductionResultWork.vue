@@ -219,6 +219,10 @@ th.table-production-result-work__th {
   }
 }
 
+.table-production-result-work td {
+  height: 40px;
+}
+
 @media print {
   .result-row {
     position: static;

@@ -1,26 +1,46 @@
 <template>
   <YTable class="deficit-complectation-table" :data-testid>
     <template #colspan>
-      <col v-if="isSelect" style="width: 50px" />
-      <col style="width: 28px" />
-      <col v-if="isFull" style="width: 135px" />
-      <col v-if="isFull" style="width: 150px" />
-      <col style="width: 160px" />
-      <col style="width: 250px" />
+      <!-- checkbox -->
+      <col v-if="isSelect" style="width: 26px" />
+      <!-- popover -->
+      <col style="width: 26px" />
+      <!-- Принадлежность обозначение -->
+      <col v-if="isFull" style="width: 140px" />
+      <!-- Принадлежность наименований -->
+      <col v-if="isFull" style="width: 180px" />
+      <!-- Обозначение -->
+      <col style="width: 140px" />
+      <!-- Наименование -->
+      <col style="width: 180px" />
+      <!-- ЕИ -->
       <col style="width: 50px" />
+      <!-- Кол-во на ед. -->
       <col style="width: 70px" />
+      <!-- Потребность -->
+      <col style="width: 80px" />
+      <!-- Дефицит по комплектации -->
+      <col style="width: 80px" />
+      <!-- Собрано наборов родителя -->
+      <col v-if="isFull" style="width: 80px" />
+      <!-- Потребность по ЗС -->
+      <col style="width: 80px" />
+      <!-- Общий дефицит -->
+      <col style="width: 80px" />
+      <!-- Свободное Кол-во  -->
+      <col style="width: 70px" />
+      <!-- Кол-во -->
+      <col style="width: 70px" />
+      <!-- В наборах -->
+      <col style="width: 70px" />
+      <!-- Место -->
+      <col style="width: 70px" />
+      <!-- Статус -->
       <col style="width: 100px" />
-      <col style="width: 110px" />
-      <col v-if="isFull" style="width: 90px" />
-      <col style="width: 110px" />
+      <!-- Заказано на складе -->
       <col style="width: 80px" />
-      <col style="width: 90px" />
-      <col style="width: 70px" />
+      <!-- Готовность в % -->
       <col style="width: 80px" />
-      <col style="width: 70px" />
-      <col style="width: 105px" />
-      <col style="width: 120px" />
-      <col style="width: 90px" />
     </template>
 
     <template #head>
@@ -970,11 +990,13 @@ th.deficit-complectation-table__th_belongin {
 }
 
 .deficit-complectation-table__td {
+  height: 40px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
 
 .deficit-complectation-table__td_title {
+  height: 1lh;
   position: relative;
   color: var(--primary-color);
   font-weight: 700;

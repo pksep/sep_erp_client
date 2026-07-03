@@ -70,9 +70,6 @@ const state = reactive<{
   background-color: transparent;
   color: #181818;
 }
-.uthet-work-time-table__th {
-  --th-vertical-padding: 5.5px;
-}
 
 .uthet-work-time-table__cell:first-child {
   width: 70px;
@@ -93,5 +90,9 @@ const state = reactive<{
 
 .uthet-work-time-table__td_center {
   text-align: center;
+}
+
+.uthet-work-time-table__td {
+  height: 40px;
 }
 </style>

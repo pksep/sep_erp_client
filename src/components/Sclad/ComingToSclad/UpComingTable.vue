@@ -6,13 +6,7 @@
           Обозначение
         </YTableTh>
 
-        <YTableTh
-          class="up-coming-table__th up-coming-table__th_name"
-          :class="{
-            'up-coming-table__th_name-assemble': isAssemble,
-            'up-coming-table__th_name-metalloworking': isMetalloworking
-          }"
-        >
+        <YTableTh class="up-coming-table__th up-coming-table__th_name">
           Наименование
         </YTableTh>
 
@@ -82,29 +76,25 @@
         </YTableTd>
 
         <!-- Тип -->
-        <YTableTd
-          v-if="isProvider || isAssemble"
-          class="up-coming-table__td up-coming-table__td_center"
-        >
-          <YBadges
-            class="up-coming-table__badges"
-            type="contrast-blue"
-            disabled
-            :text="
-              $t(
-                isAssemble
-                  ? `entityType.${product.entity_type}`
-                  : `recources.${product.entity_type}`
-              )
-            "
-          />
+        <YTableTd v-if="isProvider || isAssemble" class="up-coming-table__td">
+          <div class="up-coming-table__wrapper">
+            <YBadges
+              class="up-coming-table__badges"
+              type="contrast-blue"
+              disabled
+              :text="
+                $t(
+                  isAssemble
+                    ? `entityType.${product.entity_type}`
+                    : `recources.${product.entity_type}`
+                )
+              "
+            />
+          </div>
         </YTableTd>
 
         <!-- ЕИ -->
-        <YTableTd
-          v-if="isProvider"
-          class="up-coming-table__td up-coming-table__td_center"
-        >
+        <YTableTd v-if="isProvider" class="up-coming-table__td center">
           {{
             product?.ez?.short_name
               ? $t(`unitDefignation.${product.ez.short_name}`)
@@ -113,7 +103,7 @@
         </YTableTd>
 
         <!-- Кол-во -->
-        <YTableTd class="up-coming-table__td up-coming-table__td_center">
+        <YTableTd class="up-coming-table__td center">
           {{ product.quantity }}
         </YTableTd>
 
@@ -123,10 +113,7 @@
         </YTableTd>
 
         <!-- Сумма -->
-        <YTableTd
-          v-if="isProvider"
-          class="up-coming-table__td up-coming-table__td_center"
-        >
+        <YTableTd v-if="isProvider" class="up-coming-table__td center">
           {{ product.sum }}
         </YTableTd>
       </YTableRowNew>
@@ -135,10 +122,7 @@
         v-if="isProvider"
         class="up-coming-table__row up-coming-table__row_total"
       >
-        <YTableTd
-          class="up-coming-table__td up-coming-table__td_center"
-          colspan="7"
-        >
+        <YTableTd class="up-coming-table__td up-coming-table__sum" colspan="7">
           Общая сумма: {{ totalSum }}
         </YTableTd>
       </YTableRowNew>
@@ -260,9 +244,6 @@ const isProvider = computed<boolean>(
 const isAssemble = computed<boolean>(
   () => props.type === WaybilTypeComingEnums.cbed
 );
-const isMetalloworking = computed<boolean>(
-  () => props.type === WaybilTypeComingEnums.metal
-);
 
 const state = reactive<{
   isShowCbedModal: boolean;
@@ -351,56 +332,46 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
 }
 
 .up-coming-table__td {
-  --td-vertical-padding: 10.5px;
+  height: 40px;
+}
+
+.up-coming-table__sum {
+  height: 30px;
+}
+
+.up-coming-table__td {
   overflow-wrap: anywhere;
 }
 
-.up-coming-table:has(.up-coming-table__badges) .up-coming-table__td {
-  --td-vertical-padding: 9px;
-}
-
-.up-coming-table__td_center {
-  text-align: center;
-}
-
 .up-coming-table__th_designation {
-  width: 170px;
+  width: 140px;
 }
 
 .up-coming-table__th_name {
-  width: 308px;
-}
-
-.up-coming-table__th_name-assemble {
-  width: 843px;
-}
-
-.up-coming-table__th_name-metalloworking {
-  width: 910px;
+  width: clamp(310px, 100%, 670px);
 }
 
 .up-coming-table__th_ez {
-  width: 110px;
+  width: 70px;
 }
 .up-coming-table__th_sum {
-  width: 90px;
+  width: 80px;
 }
 
 .up-coming-table__th_type {
-  width: 70px;
-  max-width: 115px;
+  width: 50px;
 }
 
 .up-coming-table__th_type-wide {
-  width: 115px;
-}
-
-.up-coming-table__th_count {
   width: 110px;
 }
 
+.up-coming-table__th_count {
+  width: 70px;
+}
+
 .up-coming-table__th_note {
-  width: 290px;
+  width: 120px;
 }
 
 .up-coming-table__name-wrapper {
@@ -411,6 +382,11 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
 }
 
 .up-coming-table__name {
+}
+
+.up-coming-table__wrapper {
+  display: flex;
+  justify-content: center;
 }
 
 .up-coming-table__icons {

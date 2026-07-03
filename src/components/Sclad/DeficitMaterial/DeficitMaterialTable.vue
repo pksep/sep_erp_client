@@ -100,14 +100,7 @@
           data-tour-id="DeficitMaterialTable-Demand"
           :data-testid="`${dataTestid}-HeadRow-DemandTh`"
         >
-          <YTooltip
-            class="deficit-material-table__tooltip"
-            hint="Потребность по заказам склада"
-            position="top-left"
-            :data-testid="`${dataTestid}-HeadRow-DemandTh-Tooltip`"
-          >
-            Потребность по ЗС
-          </YTooltip>
+          Потребность по ЗС
         </YTableTh>
 
         <YTableTh
@@ -150,7 +143,7 @@
           <YTooltip
             class="deficit-material-table__tooltip"
             hint="Кол-во (по ум.=рекомендуемому кол-ву)"
-            position="top-left"
+            position="top-right"
             :data-testid="`${dataTestid}-HeadRow-QuantityTh-Tooltip`"
           >
             СВОЕ
@@ -170,14 +163,7 @@
           data-tour-id="DeficitMaterialTable-DeficitWithProduction"
           :data-testid="`${dataTestid}-HeadRow-DeficitWithProductionTh`"
         >
-          <YTooltip
-            class="deficit-material-table__tooltip"
-            hint="Дефицит с учетом прихода"
-            position="top-right"
-            :data-testid="`${dataTestid}-HeadRow-DeficitWithProductionTh-Tooltip`"
-          >
-            Дефицит с учетом прихода
-          </YTooltip>
+          Дефицит с учетом прихода
         </YTableTh>
 
         <YTableTh
@@ -754,52 +740,65 @@ onMounted(() => {
 }
 
 th.deficit-material-table__th {
-  --th-horizontal-padding: 4px;
   line-height: 100%;
   height: 66px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .deficit-material-table__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .deficit-material-table__th_popover {
-  width: 28px;
+  width: 26px;
 }
 
 .deficit-material-table__th_number {
-  width: 68px;
+  width: 40px;
 }
 
 .deficit-material-table__th_name {
-  width: 260px;
+  width: 180px;
+}
+.deficit-material-table__th_real-remaining,
+.deficit-material-table__th_date-shipment {
+  width: 90px;
 }
 
-.deficit-material-table__th_date-urgency,
-.deficit-material-table__th_date-shipment,
-.deficit-material-table__th_in-kit,
-.deficit-material-table__th_ordered {
+.deficit-material-table__th_in-kit {
+  width: 70px;
+}
+
+.deficit-material-table__th_date-urgency {
   width: 100px;
 }
 
-.deficit-material-table__th_date-warehouse {
-  width: 130px;
+.deficit-material-table__th_ordered {
+  width: 80px;
 }
 
-.deficit-material-table__th_measurement,
+.deficit-material-table__th_date-warehouse {
+  width: 100px;
+}
+
+.deficit-material-table__th_measurement {
+  width: 50px;
+}
+
 .deficit-material-table__th_quantity {
   width: 80px;
 }
 
 .deficit-material-table__th_quantity {
-  width: 100px;
+  width: 80px;
 }
 
 .deficit-material-table__th_deficit {
-  width: 90px;
+  width: 80px;
 }
 
 .deficit-material-table__th_demand {
-  width: 88px;
+  width: 80px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -807,16 +806,15 @@ th.deficit-material-table__th {
 .deficit-material-table__th_remaining,
 .deficit-material-table__th_min-remaining,
 .deficit-material-table__th_recommended-remaining {
-  width: 85px;
+  width: 70px;
 }
 
 .deficit-material-table__th_status {
-  width: 110px;
+  width: 100px;
 }
 
-.deficit-material-table__th_deficit-with-production,
-.deficit-material-table__th_real-remaining {
-  width: 125px;
+.deficit-material-table__th_deficit-with-production {
+  width: 80px;
 }
 
 .deficit-material-table__checkbox {
@@ -867,7 +865,14 @@ th.deficit-material-table__th {
 }
 
 .deficit-material-table .deficit-material-table__tooltip {
-  width: 100%;
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 :global(.deficit-material-table__hint_real-remaining) {

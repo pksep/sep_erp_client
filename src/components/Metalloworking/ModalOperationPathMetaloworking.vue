@@ -1,17 +1,13 @@
 <template>
   <ModalRight
-    width="1633px"
+    width="1500px"
     :data-testid="props.dataTestid"
+    :loader="state.loader"
     :open
     @unmount-close="closeModal"
   >
     <template #title>Производственный путь</template>
-    <MiniLoader
-      v-if="state.loader"
-      data-testid="ModalOperationPathMetaloworking-Loader"
-    />
     <div
-      v-if="!state.loader"
       id="spec_table"
       class="modal-operation-path-metalloworking__main"
       data-testid="ModalOperationPathMetaloworking-LoadingBlock"
@@ -29,7 +25,6 @@
       <div
         class="operation_table"
         data-testid="ModalOperationPathMetaloworking-OperationTable-Wrapper"
-        style="margin: 20px 0"
       >
         <OperationPathInfo
           v-if="state.fetchedMetaloworkingProcess && state.fetchedMetaloworking"
@@ -124,7 +119,6 @@ import {
   ModelMarks,
   ModelOperation
 } from '@pksep/zod-shared';
-import MiniLoader from '@/UI/MiniLoader.vue';
 import useComplectationTable from '@/components/Assembly/extenstions/use-complectation-table';
 import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';

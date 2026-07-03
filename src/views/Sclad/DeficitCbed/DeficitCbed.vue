@@ -290,14 +290,6 @@ onBeforeUnmount(() => {
   max-width: calc(100vw - 265px);
 }
 
-td.deficit-cbed__td {
-  --td-vertical-padding: 4.5px;
-}
-
-td.deficit-cbed__checkbox {
-  --td-vertical-padding: 4.5px;
-}
-
 .deficit-cbed__with-filters:has(.order-filter_open) {
   grid-template-areas:
     'filter filters'
@@ -332,8 +324,6 @@ td.deficit-cbed__checkbox {
 
 .deficit-cbed__table td.td-popover {
   overflow: visible;
-  padding-left: 5px;
-  --td-vertical-padding: 4.5px;
 
   & :deep(.popover-yui-kit__wrapper) {
     height: 100%;
@@ -355,82 +345,6 @@ td.deficit-cbed__checkbox {
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
     padding-block: 5px;
-  }
-}
-.deficit-cbed__table {
-  width: 100%;
-  --th-horizontal-padding: 8px;
-
-  & :deep(.tooltip-yui-kit) {
-    width: initial;
-  }
-  & th {
-    max-height: 66px;
-  }
-
-  & th.deficit-cbed__th-checkbox {
-    width: 50px;
-    vertical-align: middle;
-
-    & .checkbox-yui-kit {
-      margin-top: 5px;
-      margin-left: 0.5px;
-    }
-  }
-
-  & th.deficit-cbed__th-popover {
-    width: 28px;
-  }
-
-  & th.deficit-cbed__th-number {
-    width: 45px;
-  }
-
-  & th.deficit-cbed__th-designation {
-    width: 140px;
-  }
-
-  & th.deficit-cbed__th-name {
-    width: 260px;
-  }
-
-  & th.deficit-cbed__th-dueDate,
-  th.deficit-cbed__th-plannedDeliveryDate {
-    width: 100px;
-  }
-
-  & th.deficit-cbed__th-deficit {
-    width: 90px;
-  }
-  & th.deficit-cbed__th-potentialStock {
-    width: 88px;
-    overflow: hidden;
-    & :deep(.tooltip-yui-kit) {
-      hyphens: auto;
-    }
-  }
-
-  & th.deficit-cbed__th-stock,
-  th.deficit-cbed__th-minStock,
-  th.deficit-cbed__th-recommendedStock {
-    width: 85px;
-  }
-
-  & th.deficit-cbed__th-status {
-    width: 101px;
-  }
-
-  & th.deficit-cbed__th-timeNormPerUnit {
-    width: 145px;
-  }
-
-  & th.deficit-cbed__th-qwq {
-    width: 80px;
-  }
-
-  & th.deficit-cbed__th-orderedForProduction,
-  th.deficit-cbed__th-actualStock {
-    width: 125px;
   }
 }
 

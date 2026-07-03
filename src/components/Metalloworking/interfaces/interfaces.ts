@@ -65,6 +65,22 @@ export interface ITableZagProps extends IDataTestidProp {
   loadingCountRow?: number;
 }
 
+export type TTableZagCharacteristicKey =
+  | 'length'
+  | 'width'
+  | 'height'
+  | 'wallThickness'
+  | 'outsideDiameter'
+  | 'thickness'
+  | 'areaCrossSectional';
+
+export interface ITableZagRow {
+  key: TTableZagCharacteristicKey;
+  label: string;
+  unit: string;
+  value: string;
+}
+
 export interface ITableZagMaterialProps extends IDataTestidProp {
   square: number;
   mass: number;

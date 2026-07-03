@@ -230,36 +230,38 @@ const handleClickOnName = (coming: IComing): void => {
 
 <style scoped>
 th.coming-selected-table__th {
-  --th-horizontal-padding: 2px;
   line-height: 100%;
   height: 40px;
+  hyphens: auto;
 }
 
 .coming-selected-table__th_article {
-  width: 141px;
+  width: 140px;
 }
 
 .coming-selected-table__th_name {
-  width: 472px;
+  width: clamp(200px, 480px, 100%);
 }
 
 .coming-selected-table__th_count-parish {
-  width: 130px;
+  width: 85px;
 }
 
-.coming-selected-table__th_max,
+.coming-selected-table__th_max {
+  width: 110px;
+}
 .coming-selected-table__th_plane {
-  width: 200px;
+  width: 90px;
 }
 
 .coming-selected-table__th_delete {
-  width: 50px;
+  width: 34px;
 }
 
 .coming-selected-table__td {
+  height: 40px;
   hyphens: auto;
   overflow-wrap: anywhere;
-  --td-vertical-padding: 7px;
 }
 
 .coming-selected-table__td_center {

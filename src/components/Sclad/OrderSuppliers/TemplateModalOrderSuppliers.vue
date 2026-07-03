@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     class="template-modal-order-suppliers"
-    width="1142px"
+    width="910px"
     :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"

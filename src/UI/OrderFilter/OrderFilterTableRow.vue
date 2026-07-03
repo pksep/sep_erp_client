@@ -134,4 +134,8 @@ const handleClick = (id: number): void => {
   text-decoration-skip-ink: none;
   text-underline-offset: 2px;
 }
+
+.order-filter-table-row__td {
+  height: 40px;
+}
 </style>
