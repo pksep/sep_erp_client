@@ -407,7 +407,8 @@ const setCharacters = () => {
     state.nameType = props.typeMaterial.name;
     syncCharactersWithState(state.defaultCharacteristics);
 
-    const initialFormulaKey = props.typeMaterial.workpieceMassFormulaKey || null;
+    const initialFormulaKey =
+      props.typeMaterial.workpieceMassFormulaKey || null;
     shouldSkipFormulaSync = initialFormulaKey !== null;
     state.selectedWorkpieceMassFormulaKey = initialFormulaKey;
 

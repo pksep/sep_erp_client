@@ -597,14 +597,6 @@ const handleClickOnName = (action: ModelActions): void => {
   }
 };
 
-const getActionEntityLabel = (entityType?: string | null): string => {
-  if (!entityType) return '';
-
-  const entityLabel = $tt(`entityNames.${entityType}`);
-
-  return entityLabel === `entityNames.${entityType}` ? entityType : entityLabel;
-};
-
 const getPopoverOptions = (action: ModelActions) => {
   const options = [];
 
