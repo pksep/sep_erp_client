@@ -27,6 +27,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="type !== IzdType.material"
           class="complectation-table__th complectation-table__th_percent"
           :data-testid="`${dataTestid}-HeadRow-ThPercent`"
         >
@@ -170,10 +171,12 @@
         </YTableTd>
 
         <!-- Процент выполнения -->
-        <YTableTd class="complectation-table__td">
+        <YTableTd
+          v-if="type !== IzdType.material"
+          class="complectation-table__td"
+        >
           <div class="complectation-table__wrapper">
-            <YCircularProgress :percent="item.percent" />
-            {{ item.percent + '%' }}
+            <TableProgressCell :percent="item.percent" />
           </div>
         </YTableTd>
 
@@ -257,7 +260,7 @@
         </YTableTd>
 
         <!-- Потребность по заказам покупателя -->
-        <YTableTd vclass="complectation-table__td center">
+        <YTableTd class="complectation-table__td center">
           {{ item.demandByShipment }}
         </YTableTd>
       </YTableRow>
@@ -322,6 +325,7 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { isClientError } from '@pksep/reqi';
 import { IzdType } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
+import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 
 defineOptions({
   name: 'ComplectationTableNew'
