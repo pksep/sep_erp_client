@@ -52,7 +52,7 @@
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityColumn"
             >
-              Необходимое кол-во по<br />заказу склада
+              Необходимое кол-во по заказу склада
             </YTableTh>
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityColumn"
@@ -68,6 +68,7 @@
           >
             <YTableTd
               data-testid="ModalAddWaybill-WaybillDetails-DesignationCell"
+              style="height: 40px"
             >
               {{ state.izd?.designation || '-' }}
             </YTableTd>
