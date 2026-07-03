@@ -12,6 +12,8 @@
               title="Тип (Инструмента или оснастки)"
               is-type-table
               :count="state.allTypeInstrumentCount"
+              :is-loading="state.tableLoaders.type.isLoading"
+              :is-paginating="state.tableLoaders.type.isPaginating"
               :items="state.allTypeInstrument"
               :search-string="state.typeSearchString"
               :sub-type-id="state.subTypeId"
@@ -29,6 +31,8 @@
               class="instr-osnast-page__table"
               title="Подтип"
               :count="state.allSubtypeInstrumentCount"
+              :is-loading="state.tableLoaders.subType.isLoading"
+              :is-paginating="state.tableLoaders.subType.isPaginating"
               :items="state.allSubtypeInstrument"
               :search-string="state.subtypeSearchString"
               :sub-type-id="state.subTypeId"
@@ -150,8 +154,6 @@
           }}”?
         </template>
       </ModalConfirm>
-
-      <Loader v-if="state.loader" data-testid="InstrOsnastPage-Loader" />
     </template>
   </BasePage>
 </template>
@@ -178,6 +180,7 @@ import {
   setQueryNumber,
   setQueryString
 } from '@/extensions/filters/query-filter-utils';
+import type { TSettingsPaginationTableKey } from '@/views/Settings/interface';
 
 type QueryProp = LocationQueryValue | LocationQueryValue[];
 
@@ -198,7 +201,16 @@ const state = reactive({
   keyModals: random(20, 999),
   instrumentType: null,
   instrumentSubtype: null,
-  loader: false,
+  tableLoaders: {
+    type: {
+      isLoading: false,
+      isPaginating: false
+    },
+    subType: {
+      isLoading: false,
+      isPaginating: false
+    }
+  },
   typeId: getQueryNumber(route.query.settingsInstrumentTypeId, null),
   subTypeId: getQueryNumber(route.query.settingsInstrumentSubtypeId, null),
   typeSearchString: getQueryString(route.query.settingsInstrumentTypeQ),
@@ -241,7 +253,10 @@ const fetchTypeInstrumentPagination = async (data: any): Promise<void> => {
     settingsInstrumentTypeQ: setQueryString(state.typeSearchString)
   });
 
-  await instrumentStore.fetchAllTypeInstrumentPagination(data);
+  await updateTableData('type', data, async () => {
+    // Загружаем типы инструмента с текущими параметрами пагинации.
+    await instrumentStore.fetchAllTypeInstrumentPagination(data);
+  });
 };
 
 /**
@@ -257,7 +272,72 @@ const fetchSubtypeInstrumentPagination = async (data: any): Promise<void> => {
     settingsInstrumentSubtypeQ: setQueryString(state.subtypeSearchString)
   });
 
-  await instrumentStore.fetchAllSubtypeInstrumentPagination(data);
+  await updateTableData('subType', data, async () => {
+    // Загружаем подтипы инструмента с текущими параметрами пагинации.
+    await instrumentStore.fetchAllSubtypeInstrumentPagination(data);
+  });
+};
+
+/**
+ * Включает нужный skeleton для таблицы инструмента и оснастки.
+ * @param key Ключ таблицы, в которой начался запрос.
+ * @param data Параметры пагинации текущей таблицы.
+ * @returns Признак запроса следующей страницы.
+ */
+const startTableLoading = (
+  key: TSettingsPaginationTableKey,
+  data: any
+): boolean => {
+  // Страницы больше нулевой считаем догрузкой по пагинации.
+  const isPaginating = Boolean(data?.page > 0);
+
+  // Для первой страницы показываем полный skeleton таблицы.
+  state.tableLoaders[key].isLoading = !isPaginating;
+
+  // Для следующих страниц показываем skeleton пагинации.
+  state.tableLoaders[key].isPaginating = isPaginating;
+
+  // Возвращаем тип загрузки, чтобы корректно снять нужное состояние.
+  return isPaginating;
+};
+
+/**
+ * Выключает skeleton таблицы инструмента и оснастки после завершения запроса.
+ * @param key Ключ таблицы, в которой завершился запрос.
+ * @param isPaginating Признак завершенной пагинационной загрузки.
+ */
+const stopTableLoading = (
+  key: TSettingsPaginationTableKey,
+  isPaginating: boolean
+): void => {
+  // Пагинационный skeleton всегда снимаем после завершения запроса.
+  state.tableLoaders[key].isPaginating = false;
+
+  // Полный skeleton снимаем только после загрузки первой страницы.
+  if (!isPaginating) state.tableLoaders[key].isLoading = false;
+};
+
+/**
+ * Выполняет загрузку таблицы инструмента и оснастки и удерживает skeleton до конца запроса.
+ * @param key Ключ таблицы инструмента и оснастки.
+ * @param data Параметры пагинации и поиска.
+ * @param callback Функция запроса данных таблицы.
+ */
+const updateTableData = async (
+  key: TSettingsPaginationTableKey,
+  data: any,
+  callback: () => Promise<void>
+): Promise<void> => {
+  // Включаем подходящий skeleton и запоминаем тип загрузки.
+  const isPaginating = startTableLoading(key, data);
+
+  try {
+    // Выполняем переданный запрос данных.
+    await callback();
+  } finally {
+    // Снимаем skeleton даже если запрос завершился ошибкой.
+    stopTableLoading(key, isPaginating);
+  }
 };
 
 // Нужна задержка из-за дублирования запроса при обновлении typeId.
@@ -450,7 +530,6 @@ const remove = async (): Promise<void> => {
 };
 
 onMounted(async () => {
-  state.loader = true;
   await fetchTypeInstrumentPagination({
     page: 0,
     searchString: state.typeSearchString
@@ -474,8 +553,6 @@ onMounted(async () => {
       state.subTypeId
     );
   }
-
-  state.loader = false;
 });
 </script>
 

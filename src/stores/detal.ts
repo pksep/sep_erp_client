@@ -56,6 +56,19 @@ export const useDetalStore = defineStore('detal', {
       return res;
     },
 
+    /**
+     * Загружает страницу деталей без debounce и возвращает результат запроса.
+     * @param data Параметры пагинации и фильтрации деталей.
+     * @param deleteOlds Флаг очистки старых строк перед записью результата.
+     */
+    async fetchAllDetalPagination(
+      data: DetalPaginationDtoType,
+      deleteOlds = false
+    ): Promise<IPaginationReturnData<ModelDetal> | null> {
+      // Используем существующую реализацию записи результата в стор без задержки debounce.
+      return await this._getAllDetalPagination(data, deleteOlds);
+    },
+
     getAllDetalPagination(data: DetalPaginationDtoType, deleteOlds = false) {
       if (!debouncedFetch) {
         debouncedFetch = debounce(this._getAllDetalPagination, 300);

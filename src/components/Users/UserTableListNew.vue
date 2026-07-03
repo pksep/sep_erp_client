@@ -32,25 +32,60 @@
     </template>
 
     <template #body>
+      <template v-if="props.isLoading">
+        <YTableRowNew
+          v-for="row in SKELETON_ROWS_COUNT"
+          :key="row"
+          class="user-table-list-new__row"
+          :data-testid="`${props.dataTestid}-SkeletonRow-${row}`"
+        >
+          <YTableTd
+            v-for="column in USERS_TABLE_COLUMNS_COUNT"
+            :key="column"
+            class="user-table-list-new__td user-table-list-new__cell"
+            :data-testid="`${props.dataTestid}-SkeletonRow-${row}-Cell-${column}`"
+          >
+            <YSkeleton class="user-table-list-new__skeleton" />
+          </YTableTd>
+        </YTableRowNew>
+      </template>
+
+      <template v-else>
+        <YTableRowNew
+          v-for="user in props.users"
+          :key="user.id"
+          class="user-table-list-new__row"
+          :class="{
+            'user-table-list-new__row_active': user.id === state.selectId
+          }"
+          @click="unmountsChooseUser(user.id)"
+        >
+          <YTableTd class="user-table-list-new__td user-table-list-new__cell">
+            {{ user.tabel }}
+          </YTableTd>
+
+          <YTableTd class="user-table-list-new__td user-table-list-new__cell">
+            {{ user.role.name }}
+          </YTableTd>
+
+          <YTableTd class="user-table-list-new__td user-table-list-new__cell">
+            {{ user.initial }}
+          </YTableTd>
+        </YTableRowNew>
+      </template>
+
       <YTableRowNew
-        v-for="user in users"
-        :key="user.id"
+        v-if="props.isPaginating && !props.isLoading"
         class="user-table-list-new__row"
-        :class="{
-          'user-table-list-new__row_active': user.id === state.selectId
-        }"
-        @click="unmountsChooseUser(user.id)"
+        :data-testid="`${props.dataTestid}-PaginationSkeletonRow`"
       >
-        <YTableTd class="user-table-list-new__td user-table-list-new__cell">
-          {{ user.tabel }}
-        </YTableTd>
-
-        <YTableTd class="user-table-list-new__td user-table-list-new__cell">
-          {{ user.role.name }}
-        </YTableTd>
-
-        <YTableTd class="user-table-list-new__td user-table-list-new__cell">
-          {{ user.initial }}
+        <YTableTd
+          v-for="column in USERS_TABLE_COLUMNS_COUNT"
+          :key="column"
+          class="user-table-list-new__td user-table-list-new__cell"
+          :data-testid="`${props.dataTestid}-PaginationSkeletonCell-${column}`"
+        >
+          <YSkeleton class="user-table-list-new__skeleton" />
         </YTableTd>
       </YTableRowNew>
     </template>
@@ -70,10 +105,14 @@ defineOptions({
 
 const props = withDefaults(defineProps<IUserTableListNewProps>(), {
   isLight: false,
-  dataTestid: 'UserTableList'
+  dataTestid: 'UserTableList',
+  isLoading: false,
+  isPaginating: false
 });
 
 const emit = defineEmits<IUserTableListEmit>();
+const SKELETON_ROWS_COUNT = 25;
+const USERS_TABLE_COLUMNS_COUNT = 3;
 const state = reactive<{
   searchStr: string;
   selectId: number | null;
@@ -159,5 +198,9 @@ watchEffect(() => (state.searchStr = props.searchStr));
 .user-table-list-new__td {
   height: 40px;
   hyphens: auto;
+}
+
+.user-table-list-new__skeleton {
+  min-height: 1lh;
 }
 </style>

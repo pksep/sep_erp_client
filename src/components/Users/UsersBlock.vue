@@ -199,6 +199,8 @@
 
       <UsersWorkTable
         data-testid="UsersBlock-Block-5-WorkTable"
+        :is-loading="markTable.state.isLoading"
+        :is-paginating="markTable.state.isPaginating"
         :results="sortedMarkByDate"
         @unmount-scroll="unmountsScrollWorks"
       />
@@ -598,7 +600,7 @@ watch(dateWorkUp, () => {
 
 const loadMarks = debounce(async () => {
   markTable.clearMarkResults();
-  await markTable.updateData(computedMarkResultFetch.value);
+  await markTable.updateDataWithSkeleton(computedMarkResultFetch.value);
 }, 100);
 
 const setStageData = (): void => {

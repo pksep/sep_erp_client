@@ -54,90 +54,125 @@
       </template>
 
       <template #body>
-        <YTableRow
-          v-for="(action, idx) in actions"
-          :key="action.id"
-          class="table-action__row"
-          :data-testid="`TableAction-${state.id}-row-${idx}`"
-        >
-          <!-- popover -->
-          <YTableTd
-            class="table-action__td table-action__cell"
-            :data-testid="`TableAction-${state.id}-row-${idx}-cell-1`"
-            @click="openPopover(action.id)"
-            @click.stop
+        <template v-if="props.isLoading">
+          <YTableRow
+            v-for="row in SKELETON_ROWS_COUNT"
+            :key="row"
+            class="table-action__row"
+            :data-testid="`TableAction-${state.id}-SkeletonRow-${row}`"
           >
-            <YPopover
-              class="table-action__popover"
-              tooltip="Цепочка событий"
-              tooltip-position="top-left"
-              :data-testid="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
-              :is-show="state.openPopover[action.id]"
-              :options="getPopoverOptions(action)"
-              @close="() => (state.openPopover[action.id] = false)"
-            />
-          </YTableTd>
+            <YTableTd
+              v-for="column in ACTION_TABLE_COLUMNS_COUNT"
+              :key="column"
+              class="table-action__td table-action__cell"
+              :data-testid="`TableAction-${state.id}-SkeletonRow-${row}-Cell-${column}`"
+            >
+              <YSkeleton class="table-action__skeleton" />
+            </YTableTd>
+          </YTableRow>
+        </template>
 
-          <!-- Дата и время -->
-          <YTableTd
-            class="table-action__td table-action__cell"
-            :data-testid="`TableAction-${state.id}-row-${idx}-cell-2`"
+        <template v-else>
+          <YTableRow
+            v-for="(action, idx) in props.actions"
+            :key="action.id"
+            class="table-action__row"
+            :data-testid="`TableAction-${state.id}-row-${idx}`"
           >
-            {{ getLocalDateAndTime(action.createdAt) }}
-          </YTableTd>
-
-          <!-- Сотрудник -->
-          <YTableTd
-            class="table-action__td table-action__cell link"
-            :data-testid="`TableAction-${state.id}-row-${idx}-cell-3`"
-            @click="handleClickOnUser(action?.user?.id)"
-          >
-            {{ action?.user?.login }}
-          </YTableTd>
-
-          <!-- Тип сущности -->
-          <YTableTd
-            class="table-action__td table-action__cell"
-            :data-testid="`TableAction-${state.id}-row-${idx}-cell-4`"
-          >
-            <div class="table-action__wrapper">
-              <YBadges
-                type="contrast-blue"
-                disabled
-                :text="getActionEntityLabel(action?.type_object)"
+            <!-- popover -->
+            <YTableTd
+              class="table-action__td table-action__cell"
+              :data-testid="`TableAction-${state.id}-row-${idx}-cell-1`"
+              @click="openPopover(action.id)"
+              @click.stop
+            >
+              <YPopover
+                class="table-action__popover"
+                tooltip="Цепочка событий"
+                tooltip-position="top-left"
+                :data-testid="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
+                :is-show="state.openPopover[action.id]"
+                :options="getPopoverOptions(action)"
+                @close="() => (state.openPopover[action.id] = false)"
               />
-            </div>
-          </YTableTd>
+            </YTableTd>
 
-          <!-- Идентификатор сущности -->
+            <!-- Дата и время -->
+            <YTableTd
+              class="table-action__td table-action__cell"
+              :data-testid="`TableAction-${state.id}-row-${idx}-cell-2`"
+            >
+              {{ getLocalDateAndTime(action.createdAt) }}
+            </YTableTd>
+
+            <!-- Сотрудник -->
+            <YTableTd
+              class="table-action__td table-action__cell link"
+              :data-testid="`TableAction-${state.id}-row-${idx}-cell-3`"
+              @click="handleClickOnUser(action?.user?.id)"
+            >
+              {{ action?.user?.login }}
+            </YTableTd>
+
+            <!-- Тип сущности -->
+            <YTableTd
+              class="table-action__td table-action__cell"
+              :data-testid="`TableAction-${state.id}-row-${idx}-cell-4`"
+            >
+              <div class="table-action__wrapper">
+                <YBadges
+                  type="contrast-blue"
+                  disabled
+                  :text="$tt('entityNames', action?.type_object)"
+                />
+              </div>
+            </YTableTd>
+
+            <!-- Идентификатор сущности -->
+            <YTableTd
+              class="table-action__td table-action__cell"
+              :class="{
+                link: getIsLinkClass(action)
+              }"
+              :data-testid="`TableAction-${state.id}-row-${idx}-cell-5`"
+              @click="handleClickOnName(action)"
+            >
+              <template v-if="action.nameEntity">
+                {{ action.nameEntity }}
+              </template>
+
+              <template v-else-if="action.relatedEntityName"
+                >Для "{{ action.relatedEntityName }}"
+              </template>
+
+              <template v-else-if="action.entityId">
+                Id
+                {{ action.entityId }}
+              </template>
+            </YTableTd>
+
+            <!-- Действие -->
+            <YTableTd
+              class="table-action__td table-action__cell"
+              :data-testid="`TableAction-${state.id}-row-${idx}-cell-5`"
+            >
+              <div v-html="parseActionsHtml(action?.parsedActionsText)" />
+            </YTableTd>
+          </YTableRow>
+        </template>
+
+        <YTableRow
+          v-if="props.isPaginating && !props.isLoading"
+          class="table-action__row"
+          :data-testid="`TableAction-${state.id}-PaginationSkeletonRow`"
+        >
           <YTableTd
+            v-for="column in ACTION_TABLE_COLUMNS_COUNT"
+            :key="column"
             class="table-action__td table-action__cell"
-            :class="{
-              link: getIsLinkClass(action)
-            }"
-            :data-testid="`TableAction-${state.id}-row-${idx}-cell-5`"
-            @click="handleClickOnName(action)"
+            :data-testid="`TableAction-${state.id}-PaginationSkeletonCell-${column}`"
           >
-            <template v-if="action.nameEntity">
-              {{ action.nameEntity }}
-            </template>
-
-            <template v-else-if="action.relatedEntityName"
-              >Для "{{ action.relatedEntityName }}"
-            </template>
-
-            <template v-else-if="action.entityId">
-              Id
-              {{ action.entityId }}
-            </template>
-          </YTableTd>
-
-          <!-- Действие -->
-          <YTableTd
-            class="table-action__td table-action__cell"
-            :data-testid="`TableAction-${state.id}-row-${idx}-cell-5`"
-          >
-            <div v-html="parseActionsHtml(action?.parsedActionsText)" />
+            <YSkeleton class="table-action__skeleton" />
           </YTableTd>
         </YTableRow>
 
@@ -302,8 +337,14 @@ const ModalChain = defineAsyncComponent(
 defineOptions({
   name: 'TableAction'
 });
-defineProps<ITableActionProps>();
+const props = withDefaults(defineProps<ITableActionProps>(), {
+  actions: () => [],
+  isLoading: false,
+  isPaginating: false
+});
 const emit = defineEmits<ITableActionEmits>();
+const SKELETON_ROWS_COUNT = 25;
+const ACTION_TABLE_COLUMNS_COUNT = 6;
 
 const state = reactive<{
   id: string;
@@ -648,6 +689,9 @@ const parseActionsHtml = (actions?: string[] | null): string => {
   min-height: 40px;
 }
 
+.table-action__skeleton {
+  min-height: 1lh;
+}
 .table-action__td {
   height: 40px;
 }

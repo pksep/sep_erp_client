@@ -1,6 +1,6 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { IRole } from '@/stores/interfaces/roles/interface';
-import { IYModal } from '@/UI/interfaces/interfaces';
+import { ITableLoadProps, IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IModalAddRolesProps extends IDataTestidProp, IYModal {
@@ -23,7 +23,7 @@ export interface IModalAddRolesEmit {
   (e: 'unmount-action', data: IModalRoleActionDto);
 }
 
-export interface ITableDolznProps {
+export interface ITableDolznProps extends ITableLoadProps {
   roles: IRole[];
   choosedRole: IRole | null;
 }

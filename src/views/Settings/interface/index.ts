@@ -33,3 +33,6 @@ export interface IOperationTehOption {
   workStartCalcType: WorkStartCalcType;
   workStartCalcTypeLabel: WorkStartCalcTypeLabelEnum;
 }
+
+export type TSettingsPaginationTableKey = 'type' | 'subType';
+export type TSettingsMaterialTableKey = TSettingsPaginationTableKey;

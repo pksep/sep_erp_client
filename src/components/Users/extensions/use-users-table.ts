@@ -19,9 +19,13 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
   const state = ref<{
     isScrolling: boolean;
     isArchiveUsers: boolean;
+    isLoading: boolean;
+    isPaginating: boolean;
   }>({
     isScrolling: false,
-    isArchiveUsers: false
+    isArchiveUsers: false,
+    isLoading: false,
+    isPaginating: false
   });
   const roleId = ref<number>(null);
 
@@ -31,7 +35,7 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
       searchStr.value = newSearchString;
       currentPage.value = 1;
       usersStore.clearUsersFromPagination();
-      await fetchUsersWithPagination();
+      await fetchUsersWithSkeleton();
       await callbacks.search?.();
     }
   );
@@ -42,7 +46,7 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
       searchStr.value = '';
       currentPage.value = 1;
       usersStore.clearUsersFromPagination();
-      await fetchUsersWithPagination();
+      await fetchUsersWithSkeleton();
       await callbacks.search?.();
     }
   );
@@ -69,15 +73,55 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
     return res;
   };
 
+  /**
+   * Загружает первую страницу сотрудников с полным skeleton.
+   */
+  const fetchUsersWithSkeleton = async (): Promise<void> => {
+    // Полный skeleton показываем только на время загрузки первой страницы.
+    state.value.isLoading = true;
+
+    try {
+      // Выполняем существующую загрузку сотрудников.
+      await fetchUsersWithPagination();
+    } finally {
+      // Снимаем skeleton независимо от результата запроса.
+      state.value.isLoading = false;
+    }
+  };
+
+  /**
+   * Загружает следующую страницу сотрудников без управления skeleton.
+   */
   const paginationFetch = async (): Promise<void> => {
     currentPage.value++;
     await fetchUsersWithPagination();
   };
 
-  const callPagination = (event: Event): void => {
-    handleScroll({
+  /**
+   * Загружает следующую страницу сотрудников и показывает skeleton пагинации.
+   */
+  const paginationWithSkeleton = async (): Promise<void> => {
+    // При полной загрузке нижний skeleton не нужен.
+    state.value.isPaginating = !state.value.isLoading;
+
+    try {
+      // Добавляем следующую страницу к текущему списку.
+      await paginationFetch();
+    } finally {
+      // Снимаем skeleton пагинации после завершения запроса.
+      state.value.isPaginating = false;
+    }
+  };
+
+  /**
+   * Обрабатывает scroll таблицы сотрудников и запускает догрузку.
+   * @param event Событие прокрутки таблицы.
+   */
+  const callPagination = async (event: Event): Promise<void> => {
+    // handleScroll сам проверяет, достигнут ли низ таблицы.
+    await handleScroll({
       event,
-      fetchFunction: paginationFetch,
+      fetchFunction: paginationWithSkeleton,
       itemsCount: getUsersCount.value,
       itemsLength: getUsersPaginate.value.length,
       state: state,
@@ -92,14 +136,17 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
   return {
     callPagination,
     fetchUsersWithPagination,
+    fetchUsersWithSkeleton,
     users,
     searchStr,
     roleId,
     getUsersCount,
     getUserBan,
     getUsersPaginate,
+    state,
     totalCount,
-    paginationFetch
+    paginationFetch,
+    paginationWithSkeleton
   };
 };
 

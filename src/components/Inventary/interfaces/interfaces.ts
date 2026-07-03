@@ -35,3 +35,5 @@ export interface IInventaryTableListProps extends IDataTestidProp {
   hiddenIds?: number[];
   isFilter?: boolean;
 }
+
+export type TInventaryTableKey = 'type' | 'subType' | 'inventary';

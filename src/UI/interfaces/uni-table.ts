@@ -4,9 +4,11 @@ import {
   TableHeaderItem
 } from '@/utils/types/types';
 import { ActionEntityTypes } from '@pksep/zod-shared';
+import type { ITableLoadProps } from '@/UI/interfaces/interfaces';
 
 export interface IUniTableProps<T extends { styleClass?: ClassValue }>
-  extends IDataTestidProp {
+  extends IDataTestidProp,
+    ITableLoadProps {
   data: {
     type: ActionEntityTypes;
     header: TableHeaderItem[];
