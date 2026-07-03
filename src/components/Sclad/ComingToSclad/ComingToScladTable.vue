@@ -429,9 +429,12 @@ onMounted(() => {
 }
 
 .coming-to-sclad-table__td {
-  --td-vertical-padding: 9.5px;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.coming-to-sclad-table__td {
+  height: 40px;
 }
 
 .coming-to-sclad-table__td_link {

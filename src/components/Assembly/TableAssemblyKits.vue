@@ -277,6 +277,7 @@ th.table-assembly-kits__th {
 }
 
 .table-assembly-kits__td {
+  height: 40px;
 }
 
 .table-assembly-kits__wrapper {

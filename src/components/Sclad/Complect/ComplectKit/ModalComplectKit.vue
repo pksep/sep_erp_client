@@ -1,7 +1,7 @@
 <template>
   <ModalRight
     v-bind="props"
-    width="758px"
+    width="590px"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
   >
@@ -72,7 +72,7 @@
           </div>
           <p
             data-testid="ModalComplectKit-AssemblyKitQuantityInfo"
-            style="width: 610px; font-size: 14px; margin-block: 20px"
+            style="font-size: 14px; margin-block: 20px"
           >
             <span
               data-testid="ModalDeepDeficitForObject-DeficitExplanation-RedAsterisk"
@@ -85,11 +85,11 @@
           <div :data-testid="`ModalComplectKit-AssemblyBlock`">
             <YTable :data-testid="`ModalComplectKit-AssemblyTable`">
               <template #colspan>
-                <col style="width: 150px" />
-                <col style="width: 100px" />
-                <col style="width: 108px" />
-                <col />
-                <col style="width: 90px" />
+                <col style="width: 145px" />
+                <col style="width: 80px" />
+                <col style="width: 80px" />
+                <col style="width: clamp(100px, 140px, 100%)" />
+                <col style="width: 85px" />
               </template>
               <template #head>
                 <YTableRow

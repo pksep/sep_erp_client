@@ -256,7 +256,6 @@ const handleClickWorker = (id: number): void => {
 }
 
 th.table-assembly-orders__th {
-  --th-horizontal-padding: 5px;
   height: 66px;
   line-height: 100%;
 }
@@ -264,13 +263,12 @@ th.table-assembly-orders__th {
   width: 100px;
 }
 
-.table-assembly-orders__th_urgency-date,
 .table-assembly-orders__th_planned-shipment-date {
   width: 90px;
 }
 
 .table-assembly-orders__th_customer {
-  width: var(--table-assembly-orders-th-customer-width, 200px);
+  width: var(--table-assembly-orders-th-customer-width, 230px);
 }
 
 .table-assembly-orders__th_quantity {
@@ -286,11 +284,12 @@ th.table-assembly-orders__th {
 }
 
 .table-assembly-orders__td {
-  --td-vertical-padding: 10.5px;
+  height: 40px;
 }
 .table-assembly-orders__td_title,
 .table-assembly-orders__td_total {
   color: var(--primary-color);
   font-weight: 700;
+  height: 30px;
 }
 </style>

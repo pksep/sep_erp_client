@@ -145,7 +145,7 @@
           :data-testid="`${props.dataTestid}-Row${idx}-TdPlannedDate`"
           @mousedown.stop
         >
-          <DeliveryPlannedDateLink
+          <PlannedDateLink
             class="delivery-choosed-table__planned-date-link"
             :data-testid="`${props.dataTestid}-Row${idx}-TdPlannedDate-Calendar`"
             :date="item.plannedDeliveryDate"
@@ -227,12 +227,12 @@ import {
   IDeliveryChoosedTableProps,
   IDeliveryItem
 } from '@/components/Delivery/interface';
-import DeliveryPlannedDateLink from '@/components/Delivery/DeliveryPlannedDateLink.vue';
 import ModalEquipment from '@/components/Equipment/ModalInformation.vue';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import { IOption } from '@/components/interface';
 import ModalInventary from '@/components/Inventary/ModalInformation.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import PlannedDateLink from '@/UI/Table/PlannedDateLink.vue';
 import {
   EdizmNameById,
   EnumEntityDeliveryItem,

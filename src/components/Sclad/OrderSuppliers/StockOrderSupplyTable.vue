@@ -5,16 +5,16 @@
     @unmount-scroll="unmountScroll"
   >
     <template #colspan>
-      <col style="width: 50px" />
-      <col style="width: 28px" />
-      <col style="width: 50px" />
-      <col style="width: 120px" />
-      <col style="width: 130px" />
-      <col style="width: 300px" />
-      <col style="width: 90px" />
-      <col style="width: 100px" />
+      <col style="width: 26px" />
+      <col style="width: 26px" />
+      <col style="width: 40px" />
+      <col style="width: 95px" />
+      <col style="width: 140px" />
+      <col style="width: 180px" />
       <col style="width: 80px" />
-      <col style="width: 110px" />
+      <col style="width: 80px" />
+      <col style="width: 70px" />
+      <col style="width: 80px" />
     </template>
 
     <template #head>
@@ -482,10 +482,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.stock-order-supply-table {
-  width: 1082px;
-}
-
 th.stock-order-supply-table__th {
   height: 66px;
   --th-horizontal-padding: 3px;

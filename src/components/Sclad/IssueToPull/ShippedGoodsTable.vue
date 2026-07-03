@@ -1,16 +1,35 @@
 <template>
   <YTable class="shipped-goods-table">
     <template #colspan>
-      <col style="width: 150px" />
-      <col style="width: 150px" />
-      <col style="width: 150px" />
-      <col style="width: 200px" />
+      <!-- № Заказа / подзаказа -->
       <col style="width: 100px" />
-      <col style="width: 90px" />
+
+      <!-- Артикул заказа / подзаказа -->
       <col style="width: 100px" />
-      <col style="width: 110px" />
-      <col style="width: 200px" />
-      <col style="width: 200px" />
+
+      <!-- Наименование заказа / подзаказа -->
+      <col style="width: 180px" />
+
+      <!-- Наименование изделия -->
+      <col style="width: 180px" />
+
+      <!-- Отгружено по этой отгрузке -->
+      <col style="width: 80px" />
+
+      <!-- Отгружено всего -->
+      <col style="width: 80px" />
+
+      <!-- Оставшееся кол-во -->
+      <col style="width: 80px" />
+
+      <!-- Дата фактической отгрузки -->
+      <col style="width: 80px" />
+
+      <!-- ФИО сборщика -->
+      <col style="width: 140px" />
+
+      <!-- ФИО контроль -->
+      <col style="width: 140px" />
     </template>
 
     <template #head>
@@ -32,7 +51,13 @@
         </YTableTh>
 
         <YTableTh class="shipped-goods-table__th">
-          Отгружено по этой отгрузке
+          <YTooltip
+            class="shipped-goods-table__tooltip"
+            hint="Отгружено по этой отгрузке"
+            position="top-right"
+          >
+            Отгружено по этой отгрузке
+          </YTooltip>
         </YTableTh>
 
         <YTableTh class="shipped-goods-table__th"> Отгружено всего </YTableTh>
@@ -40,7 +65,13 @@
         <YTableTh class="shipped-goods-table__th"> Оставшееся кол-во </YTableTh>
 
         <YTableTh class="shipped-goods-table__th">
-          Дата фактической отгрузки
+          <YTooltip
+            class="shipped-goods-table__tooltip"
+            hint="Дата фактической отгрузки"
+            position="top-right"
+          >
+            Дата фактической отгрузки
+          </YTooltip>
         </YTableTh>
 
         <YTableTh class="shipped-goods-table__th"> ФИО сборщика </YTableTh>
@@ -270,6 +301,17 @@ const showUserChoseModal = (): void => {
 th.shipped-goods-table__th {
   height: 66px;
   line-height: 100%;
+}
+
+.shipped-goods-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .shipped-goods-table__row {

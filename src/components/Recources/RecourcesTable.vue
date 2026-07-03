@@ -172,6 +172,7 @@ th.resources-table__th {
 }
 
 .resources-table__td {
+  height: 40px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }

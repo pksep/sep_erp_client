@@ -352,4 +352,8 @@ td.ostatkipcbd-table__body-center {
 .ostatkipcbd-table__skeleton {
   min-height: 1lh;
 }
+
+.ostatkipcbd-table td {
+  height: 40px;
+}
 </style>
