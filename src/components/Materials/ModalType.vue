@@ -318,14 +318,37 @@ const state = reactive<{
   selectedWorkpieceMassFormulaKey: null
 });
 
+const syncCharactersWithState = (
+  characters: Record<TCharacter, IMaterialCharacter>
+): void => {
+  const nextCharacters = copyCharacters(characters);
+
+  for (const key of Object.keys(state.characters) as TCharacter[]) {
+    if (!(key in nextCharacters)) {
+      delete state.characters[key];
+    }
+  }
+
+  for (const [key, value] of Object.entries(nextCharacters)) {
+    const characterKey = key as TCharacter;
+
+    if (!state.characters[characterKey]) {
+      state.characters[characterKey] = value;
+      continue;
+    }
+
+    Object.assign(state.characters[characterKey], value);
+  }
+};
+
 const resetToDefaults = (): void => {
   state.nameType = '';
-  state.characters = copyCharacters(state.defaultCharacteristics);
+  syncCharactersWithState(state.defaultCharacteristics);
   state.selectedWorkpieceMassFormulaKey = null;
 };
 
 const syncCharactersByFormula = (formulaKey: string | null): void => {
-  state.characters = copyCharacters(state.defaultCharacteristics);
+  syncCharactersWithState(state.defaultCharacteristics);
 
   if (!formulaKey) return;
 
@@ -381,11 +404,11 @@ const setCharacters = () => {
 
   if (props.typeMaterial) {
     state.nameType = props.typeMaterial.name;
-    state.characters = copyCharacters(state.defaultCharacteristics);
+    syncCharactersWithState(state.defaultCharacteristics);
 
-    shouldSkipFormulaSync = true;
-    state.selectedWorkpieceMassFormulaKey =
-      props.typeMaterial.workpieceMassFormulaKey || null;
+    const initialFormulaKey = props.typeMaterial.workpieceMassFormulaKey || null;
+    shouldSkipFormulaSync = initialFormulaKey !== null;
+    state.selectedWorkpieceMassFormulaKey = initialFormulaKey;
 
     if (state.selectedWorkpieceMassFormulaKey) {
       syncCharactersByFormula(state.selectedWorkpieceMassFormulaKey);
@@ -507,6 +530,11 @@ const create = async (): Promise<void> => {
 .modal-type__formula-filter:deep(.filter__header) {
   width: fit-content;
   max-width: 580px;
+}
+
+.modal-type__formula-filter:deep(.select-list-yui-kit__list) {
+  display: grid;
+  width: max-content !important;
 }
 
 .modal-type__row {
