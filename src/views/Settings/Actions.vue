@@ -44,13 +44,12 @@
           <TableAction
             class="actions__table"
             :actions="stataActions.actions"
+            :is-loading="stataActions.isLoading"
+            :is-paginating="stataActions.isPaginating"
             @unmount-scroll="formatedCallPagination"
           />
         </div>
       </div>
-
-      <Loader v-if="state.loader" data-testid="Actions-Component-Loader" />
-
       <ModalUsersList
         :get_one="false"
         :open-modal="state.isShowUserChose"
@@ -122,7 +121,6 @@ const state = reactive<{
   choosenUser: string[];
   isShowUserChose: boolean;
   isDefaultValue: boolean;
-  loader: boolean;
 }>({
   choosenCategory: props.typeEntity || null,
   choosenUser: props.responsibleUserIds
@@ -132,21 +130,17 @@ const state = reactive<{
     : [],
   isDefaultValue: true,
   isShowUserChose: false,
-  optionsUser: [],
-  loader: false
+  optionsUser: []
 });
 
 const {
   clearActions,
-  fetchActions,
+  fetchActionsWithSkeleton,
   callPagination,
   state: stataActions
-} = useActionTable({
-  loader: state.loader
-});
+} = useActionTable();
 
 const changeFilters = async (): Promise<void> => {
-  state.loader = true;
   clearActions();
   const type =
     (state.choosenCategory as string) === '' ? null : state.choosenCategory;
@@ -154,13 +148,11 @@ const changeFilters = async (): Promise<void> => {
     ? state.choosenUser.map(id => Number(id))
     : undefined;
 
-  await fetchActions({
+  await fetchActionsWithSkeleton({
     typeObject: type,
     responsibleId: usersIds,
     rangeDate: range.value
   });
-
-  state.loader = false;
 };
 
 const unmountChooseUser = (value: TCroppedUser[]): void => {
@@ -285,7 +277,6 @@ const setInitialUserOptions = async (): Promise<void> => {
 };
 
 onMounted(async () => {
-  state.loader = true;
   clearActions();
 
   const usersIds = state.choosenUser.length
@@ -293,7 +284,7 @@ onMounted(async () => {
     : undefined;
 
   await Promise.all([
-    fetchActions({
+    fetchActionsWithSkeleton({
       rangeDate: range.value,
       responsibleId: usersIds,
       typeObject: state.choosenCategory
@@ -303,8 +294,6 @@ onMounted(async () => {
   ]);
 
   checkDefaultFilters();
-
-  state.loader = false;
 });
 </script>
 <style scoped>

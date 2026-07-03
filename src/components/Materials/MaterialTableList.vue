@@ -26,6 +26,8 @@
       :data-testid="`${props.dataTestid}-Table-Type`"
       :filter-params="state.filterParams"
       :instans="state.instansLet"
+      :is-loading="state.tableLoaders.type.isLoading"
+      :is-paginating="state.tableLoaders.type.isPaginating"
       :item-id="state.selectEntities.materialId"
       :items="state.allTypeMaterials"
       :search-string="state.search.type"
@@ -47,6 +49,8 @@
       :data-testid="`${props.dataTestid}-Table-SubType`"
       :filter-params="state.filterParams"
       :instans="state.instansLet"
+      :is-loading="state.tableLoaders.subType.isLoading"
+      :is-paginating="state.tableLoaders.subType.isPaginating"
       :item-id="state.selectEntities.materialId"
       :items="state.allSubTypeMaterial"
       :search-string="state.search.subType"
@@ -69,6 +73,8 @@
       :data-testid="`${props.dataTestid}-Table-Item`"
       :filter-params="state.filterParams"
       :instans="state.instansLet"
+      :is-loading="state.tableLoaders.material.isLoading"
+      :is-paginating="state.tableLoaders.material.isPaginating"
       :item-id="state.selectEntities.materialId"
       :items="state.getAllMaterials"
       :search-string="state.search.material"
@@ -134,6 +140,7 @@ const props = withDefaults(defineProps<IMaterialTableListProps>(), {
 const emits = defineEmits<IMaterialTableListEmits>();
 const shouldUseSavedFilters = route.name === 'basematerial' && !props.noFilter;
 const canSaveFilters = computed(() => shouldUseSavedFilters);
+type TMaterialTableKey = 'type' | 'subType' | 'material';
 
 const state = reactive({
   instansLet: shouldUseSavedFilters
@@ -171,6 +178,20 @@ const state = reactive({
     type: null,
     subType: null,
     material: null
+  },
+  tableLoaders: {
+    type: {
+      isLoading: false,
+      isPaginating: false
+    },
+    subType: {
+      isLoading: false,
+      isPaginating: false
+    },
+    material: {
+      isLoading: false,
+      isPaginating: false
+    }
   },
   selectEntities: {
     typeId: null,
@@ -283,20 +304,78 @@ const updateDataFetch = async (data, fn) =>
     'filterByOwn'
   ]);
 
+/**
+ * Включает нужный тип скелетона для таблицы материалов.
+ * @param key Ключ таблицы, для которой запускается запрос.
+ * @param data Параметры пагинации текущей таблицы.
+ * @returns Признак запроса следующей страницы.
+ */
+const startTableLoading = (key: TMaterialTableKey, data): boolean => {
+  // Страницы больше нулевой считаем догрузкой по пагинации.
+  const isPaginating = Boolean(data?.page > 0);
+
+  // Полный скелетон показываем только для первой страницы.
+  state.tableLoaders[key].isLoading = !isPaginating;
+
+  // Нижний скелетон показываем только при догрузке следующей страницы.
+  state.tableLoaders[key].isPaginating = isPaginating;
+
+  // Возвращаем тип загрузки, чтобы корректно снять состояние в finally.
+  return isPaginating;
+};
+
+/**
+ * Выключает скелетон таблицы материалов после завершения запроса.
+ * @param key Ключ таблицы, для которой завершился запрос.
+ * @param isPaginating Признак завершенной пагинационной загрузки.
+ */
+const stopTableLoading = (
+  key: TMaterialTableKey,
+  isPaginating: boolean
+): void => {
+  // Всегда снимаем состояние пагинации после завершения запроса.
+  state.tableLoaders[key].isPaginating = false;
+
+  // Полный loader снимаем только для запросов первой страницы.
+  if (!isPaginating) state.tableLoaders[key].isLoading = false;
+};
+
+/**
+ * Обновляет данные конкретной таблицы и держит skeleton до конца запроса.
+ * @param key Ключ таблицы материалов.
+ * @param data Параметры пагинации и поиска.
+ * @param fn Объект с функцией запроса для useFilterFetch.
+ */
+const updateTableData = async (
+  key: TMaterialTableKey,
+  data,
+  fn
+): Promise<void> => {
+  // Включаем нужный skeleton и запоминаем, был ли запрос пагинационным.
+  const isPaginating = startTableLoading(key, data);
+
+  try {
+    // Выполняем существующую загрузку с учетом chip-фильтров.
+    await updateDataFetch(data, fn);
+  } finally {
+    // Снимаем skeleton независимо от результата запроса.
+    stopTableLoading(key, isPaginating);
+  }
+};
+
 const updateFunction = {
-  type: type => {
-    updateDataFetch(type, {
+  type: type =>
+    updateTableData('type', type, {
       fetch: async parametrs =>
         await materialStore.fetchAllTypeMaterialPagination(parametrs)
-    });
-  },
+    }),
   subType: subType =>
-    updateDataFetch(subType, {
+    updateTableData('subType', subType, {
       fetch: async parametrs =>
         await materialStore.fetchAllSubtypeMaterialPagination(parametrs)
     }),
   material: material =>
-    updateDataFetch(material, {
+    updateTableData('material', material, {
       fetch: async parametrs =>
         await materialStore.fetchGetAllMaterialsPagination(parametrs)
     })
@@ -304,13 +383,15 @@ const updateFunction = {
 
 watch(
   () => state.filterParams,
-  () => {
+  async () => {
     clearTypeMaterial();
     clearSubtypeMaterial();
     clearMaterial();
-    for (const key of Object.keys(state.unmountPagination)) {
+    for (const key of Object.keys(
+      state.unmountPagination
+    ) as TMaterialTableKey[]) {
       if (updateFunction[key] !== undefined) {
-        updateFunction[key](state.unmountPagination[key]);
+        await updateFunction[key](state.unmountPagination[key]);
       }
     }
   },
@@ -318,20 +399,20 @@ watch(
 );
 
 const paginationFunction = {
-  type: data => {
+  type: async data => {
     state.unmountPagination.type = data;
     saveSearchQuery('type', data.searchString);
-    updateFunction.type(state.unmountPagination.type);
+    await updateFunction.type(state.unmountPagination.type);
   },
-  subType: data => {
+  subType: async data => {
     state.unmountPagination.subType = data;
     saveSearchQuery('subType', data.searchString);
-    updateFunction.subType(state.unmountPagination.subType);
+    await updateFunction.subType(state.unmountPagination.subType);
   },
-  material: data => {
+  material: async data => {
     state.unmountPagination.material = data;
     saveSearchQuery('material', data.searchString);
-    updateFunction.material(state.unmountPagination.material);
+    await updateFunction.material(state.unmountPagination.material);
   }
 };
 

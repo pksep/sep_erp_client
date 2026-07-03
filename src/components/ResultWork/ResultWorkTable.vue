@@ -96,170 +96,232 @@
       </YHeadTableRow>
     </template>
 
-    <template v-if="stateNew.items?.length" #body>
-      <YTableRow
-        v-for="(mark, idx) of stateNew.items"
-        :key="mark.id"
-        class="result-work__tr"
-        data-testid="ResultWork-TbodyRow"
-      >
-        <!-- popover -->
-        <YTableTd
-          class="result-work__table-tbody__td-popover"
-          data-testid="ResultWork-TbodyRow-More"
-          @click="togglePopover(mark.id, $event)"
-          @click.stop
+    <template #body>
+      <template v-if="isLoading">
+        <YTableRow
+          v-for="row in SKELETON_ROWS_COUNT"
+          :key="row"
+          class="result-work__tr"
+          :data-testid="`ResultWork-TbodyRowSkeleton-${row}`"
         >
-          <YPopover
-            tooltip="Примечание"
-            :is-show="statePopover.popoverOpen[mark.id]"
-            :options="mark.popover"
-            @close="closePopover(mark.id)"
-          />
-        </YTableTd>
-
-        <!-- № -->
-        <YTableTd class="center" data-testid="ResultWork-TbodyRow-Number">
-          <span>{{ idx + 1 }}</span>
-        </YTableTd>
-
-        <!-- Табельный номер -->
-        <YTableTd data-testid="ResultWork-TbodyRow-Tabel">
-          {{ mark?.user?.tabel || '-' }}
-        </YTableTd>
-
-        <!-- Сотрудник -->
-        <YTableTd
-          class="link"
-          data-testid="ResultWork-TbodyRow-Login"
-          @click="handleOpenUserModal(mark?.user?.id)"
-        >
-          {{ mark?.user?.login || '-' }}
-        </YTableTd>
-
-        <!-- Дата -->
-        <YTableTd data-testid="ResultWork-TbodyRow-Date">
-          {{ getLocalDate(mark.date_build) }}
-        </YTableTd>
-
-        <!-- Операция -->
-        <YTableTd data-testid="ResultWork-TbodyRow-actionDescription">
-          {{ mark.operation?.full_name }}
-        </YTableTd>
-
-        <!-- Изображение -->
-        <YTableTd class="center" data-testid="ResultWork-TbodyRow-Image">
-          <TableImage
-            class="result-work__table-image"
-            data-testid="ResultWork-TbodyRow-Image"
-            :ava-alt="mark.entity?.name || 'Enitity Image'"
-            :ava-path="mark.entity?.ava?.path"
-          />
-        </YTableTd>
-
-        <!-- Тип -->
-        <YTableTd data-testid="ResultWork-TbodyRow-Type">
-          {{ mark.entityType ? $tt(`entityNames.${mark.entityType}`) : '-' }}
-        </YTableTd>
-
-        <!-- Обозначение -->
-        <YTableTd
-          class="link"
-          data-testid="ResultWork-TbodyRow-Designation"
-          @click.stop="openModalEntity(mark)"
-          @dblclick.stop="openModalEntity(mark)"
-        >
-          {{ mark.entity?.designation || mark.entity?.articl }}
-        </YTableTd>
-
-        <!-- Наименование -->
-        <YTableTd
-          class="link"
-          data-testid="ResultWork-TbodyRow-Name"
-          @click.stop="openModalEntity(mark)"
-          @dblclick.stop="openModalEntity(mark)"
-        >
-          <TableNameCell
-            :attention="mark.entity?.attention"
-            :description="mark.entity?.description"
-            :discontinued="mark.entity?.discontinued"
+          <YTableTd
+            v-for="column in RESULT_WORK_TABLE_COLUMNS_COUNT"
+            :key="column"
+            class="result-work__td"
+            :class="{
+              center: column === RESULT_WORK_TABLE_IMAGE_COLUMN_INDEX
+            }"
+            :data-testid="`ResultWork-TbodyRowSkeleton-${row}-Cell-${column}`"
           >
-            {{ mark?.entity?.name }}
-          </TableNameCell>
-        </YTableTd>
+            <YSkeleton
+              class="result-work-table__skeleton"
+              :class="{
+                'result-work-table__skeleton_image':
+                  column === RESULT_WORK_TABLE_IMAGE_COLUMN_INDEX
+              }"
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
 
-        <!-- Кол-во -->
-        <YTableTd class="center" data-testid="ResultWork-TbodyRow-NumberOrder">
-          {{ mark.kol }}
-        </YTableTd>
-
-        <!-- Подг.вр., н-ч/мин -->
-        <YTableTd class="center" data-testid="ResultWork-TbodyRow-HelperTime">
-          {{ getTimeFromMinute(mark.operation_execution_time.preTime) }}
-        </YTableTd>
-
-        <!-- Всп.вр., н-ч/мин -->
-        <YTableTd class="center" data-testid="ResultWork-TbodyRow-HelperTime">
-          {{ getTimeFromMinute(mark.operation_execution_time.helperTime) }}
-        </YTableTd>
-
-        <!-- Маш.вр., н-ч/мин -->
-        <YTableTd class="center" data-testid="ResultWork-TbodyRow-MainTime">
-          {{ getTimeFromMinute(mark.operation_execution_time.mainTime) }}
-        </YTableTd>
-
-        <!-- Подг.вр., н-ч/мин -->
-        <YTableTd
-          class="center"
-          data-testid="ResultWork-TbodyRow-preparationTime"
+      <template v-else>
+        <YTableRow
+          v-for="(mark, idx) of stateNew.items"
+          :key="mark.id"
+          class="result-work__tr"
+          data-testid="ResultWork-TbodyRow"
         >
-          {{ getTimeFromMinute(mark.operation_execution_time.preTime) }}
-        </YTableTd>
+          <!-- popover -->
+          <YTableTd
+            class="result-work__table-tbody__td-popover"
+            data-testid="ResultWork-TbodyRow-More"
+            @click="togglePopover(mark.id, $event)"
+            @click.stop
+          >
+            <YPopover
+              tooltip="Примечание"
+              :is-show="statePopover.popoverOpen[mark.id]"
+              :options="mark.popover"
+              @close="closePopover(mark.id)"
+            />
+          </YTableTd>
 
-        <!-- Всп.вр., н-ч/мин -->
-        <YTableTd class="center" data-testid="ResultWork-TbodyRow-helperTime">
-          {{
-            getTimeFromMinute(
-              mark.operation_execution_time.helperTime * mark.kol
-            )
-          }}
-        </YTableTd>
+          <!-- № -->
+          <YTableTd class="center" data-testid="ResultWork-TbodyRow-Number">
+            <span>{{ idx + 1 }}</span>
+          </YTableTd>
 
-        <!-- Маш.вр., н-ч/мин -->
-        <YTableTd class="center" data-testid="ResultWork-TbodyRow-machineTime">
-          {{
-            getTimeFromMinute(mark.operation_execution_time.mainTime * mark.kol)
-          }}
-        </YTableTd>
+          <!-- Табельный номер -->
+          <YTableTd data-testid="ResultWork-TbodyRow-Tabel">
+            {{ mark?.user?.tabel || '-' }}
+          </YTableTd>
 
-        <!-- Всего н-ч/ мин -->
-        <YTableTd
-          class="center result-work__td_all-time"
-          data-testid="ResultWork-TbodyRow-allTime"
+          <!-- Сотрудник -->
+          <YTableTd
+            class="link"
+            data-testid="ResultWork-TbodyRow-Login"
+            @click="handleOpenUserModal(mark?.user?.id)"
+          >
+            {{ mark?.user?.login || '-' }}
+          </YTableTd>
+
+          <!-- Дата -->
+          <YTableTd data-testid="ResultWork-TbodyRow-Date">
+            {{ getLocalDate(mark.date_build) }}
+          </YTableTd>
+
+          <!-- Операция -->
+          <YTableTd data-testid="ResultWork-TbodyRow-actionDescription">
+            {{ mark.operation?.full_name }}
+          </YTableTd>
+
+          <!-- Изображение -->
+          <YTableTd class="center" data-testid="ResultWork-TbodyRow-Image">
+            <TableImage
+              class="result-work__table-image"
+              data-testid="ResultWork-TbodyRow-Image"
+              :ava-alt="mark.entity?.name || 'Enitity Image'"
+              :ava-path="mark.entity?.ava?.path"
+            />
+          </YTableTd>
+
+          <!-- Тип -->
+          <YTableTd data-testid="ResultWork-TbodyRow-Type">
+            {{ mark.entityType ? $tt(`entityNames.${mark.entityType}`) : '-' }}
+          </YTableTd>
+
+          <!-- Обозначение -->
+          <YTableTd
+            class="link"
+            data-testid="ResultWork-TbodyRow-Designation"
+            @click.stop="openModalEntity(mark)"
+            @dblclick.stop="openModalEntity(mark)"
+          >
+            {{ mark.entity?.designation || mark.entity?.articl }}
+          </YTableTd>
+
+          <!-- Наименование -->
+          <YTableTd
+            class="link"
+            data-testid="ResultWork-TbodyRow-Name"
+            @click.stop="openModalEntity(mark)"
+            @dblclick.stop="openModalEntity(mark)"
+          >
+            <TableNameCell
+              :attention="mark.entity?.attention"
+              :description="mark.entity?.description"
+              :discontinued="mark.entity?.discontinued"
+            >
+              {{ mark?.entity?.name }}
+            </TableNameCell>
+          </YTableTd>
+
+          <!-- Кол-во -->
+          <YTableTd
+            class="center"
+            data-testid="ResultWork-TbodyRow-NumberOrder"
+          >
+            {{ mark.kol }}
+          </YTableTd>
+
+          <!-- Подг.вр., н-ч/мин -->
+          <YTableTd class="center" data-testid="ResultWork-TbodyRow-HelperTime">
+            {{ getTimeFromMinute(mark.operation_execution_time.preTime) }}
+          </YTableTd>
+
+          <!-- Всп.вр., н-ч/мин -->
+          <YTableTd class="center" data-testid="ResultWork-TbodyRow-HelperTime">
+            {{ getTimeFromMinute(mark.operation_execution_time.helperTime) }}
+          </YTableTd>
+
+          <!-- Маш.вр., н-ч/мин -->
+          <YTableTd class="center" data-testid="ResultWork-TbodyRow-MainTime">
+            {{ getTimeFromMinute(mark.operation_execution_time.mainTime) }}
+          </YTableTd>
+
+          <!-- Подг.вр., н-ч/мин -->
+          <YTableTd
+            class="center"
+            data-testid="ResultWork-TbodyRow-preparationTime"
+          >
+            {{ getTimeFromMinute(mark.operation_execution_time.preTime) }}
+          </YTableTd>
+
+          <!-- Всп.вр., н-ч/мин -->
+          <YTableTd class="center" data-testid="ResultWork-TbodyRow-helperTime">
+            {{
+              getTimeFromMinute(
+                mark.operation_execution_time.helperTime * mark.kol
+              )
+            }}
+          </YTableTd>
+
+          <!-- Маш.вр., н-ч/мин -->
+          <YTableTd
+            class="center"
+            data-testid="ResultWork-TbodyRow-machineTime"
+          >
+            {{
+              getTimeFromMinute(
+                mark.operation_execution_time.mainTime * mark.kol
+              )
+            }}
+          </YTableTd>
+
+          <!-- Всего н-ч/ мин -->
+          <YTableTd
+            class="center result-work__td_all-time"
+            data-testid="ResultWork-TbodyRow-allTime"
+          >
+            {{ getTimeFromMinute(mark.execution_time) }}
+          </YTableTd>
+        </YTableRow>
+
+        <YTableRow
+          v-if="stateNew.items?.length"
+          class="result-work__tr result-work__tr_result"
+          data-testid="ResultWork-TbodyRowTotal"
         >
-          {{ getTimeFromMinute(mark.execution_time) }}
-        </YTableTd>
-      </YTableRow>
+          <YTableTd
+            class="result-work__td result-work__td_result"
+            colspan="17"
+            data-testid="ResultWork-TbodyRowTotal-Result"
+            data-tour-id="ResultWork-TbodyRowTotal-Result"
+          >
+            Итого:
+          </YTableTd>
+
+          <YTableTd
+            class="result-work__td result-work__td_all-time center"
+            data-testid="ResultWork-TbodyRowTotal-AllTime"
+            data-tour-id="ResultWork-TbodyRowTotal-Alltime"
+          >
+            {{ getTimeFromMinute(props.totalTime) }}
+          </YTableTd>
+        </YTableRow>
+      </template>
 
       <YTableRow
-        class="result-work__tr result-work__tr_result"
-        data-testid="ResultWork-TbodyRowTotal"
+        v-if="isPaginating && !isLoading"
+        class="result-work__tr"
+        data-testid="ResultWork-TbodyRowPaginationSkeleton"
       >
         <YTableTd
-          class="result-work__td result-work__td_result"
-          colspan="17"
-          data-testid="ResultWork-TbodyRowTotal-Result"
-          data-tour-id="ResultWork-TbodyRowTotal-Result"
+          v-for="column in RESULT_WORK_TABLE_COLUMNS_COUNT"
+          :key="column"
+          class="result-work__td"
+          :class="{
+            center: column === RESULT_WORK_TABLE_IMAGE_COLUMN_INDEX
+          }"
+          :data-testid="`ResultWork-TbodyRowPaginationSkeleton-Cell-${column}`"
         >
-          Итого:
-        </YTableTd>
-
-        <YTableTd
-          class="result-work__td result-work__td_all-time center"
-          data-testid="ResultWork-TbodyRowTotal-AllTime"
-          data-tour-id="ResultWork-TbodyRowTotal-Alltime"
-        >
-          {{ getTimeFromMinute(props.totalTime) }}
+          <YSkeleton
+            class="result-work-table__skeleton"
+            :class="{
+              'result-work-table__skeleton_image':
+                column === RESULT_WORK_TABLE_IMAGE_COLUMN_INDEX
+            }"
+          />
         </YTableTd>
       </YTableRow>
 
@@ -340,6 +402,10 @@ const ModalUserInfo = defineAsyncComponent(
 
 const props = defineProps<IResultWorkTableProps>();
 const emit = defineEmits<IResultWorkTableEmit>();
+
+const SKELETON_ROWS_COUNT = 25;
+const RESULT_WORK_TABLE_COLUMNS_COUNT = 18;
+const RESULT_WORK_TABLE_IMAGE_COLUMN_INDEX = 7;
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
@@ -664,5 +730,16 @@ col.result-work__table-tr2__col-fact-time {
 .result-work__td_result {
   font-weight: 700;
   font-size: 16;
+}
+
+.result-work-table__skeleton {
+  min-height: 1lh;
+}
+
+.result-work-table__skeleton_image {
+  width: 85px;
+  height: 76px;
+  min-height: 76px;
+  margin: 0 auto;
 }
 </style>
