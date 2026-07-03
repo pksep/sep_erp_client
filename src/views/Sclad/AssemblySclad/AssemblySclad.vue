@@ -205,21 +205,21 @@
                 }"
               />
 
-              <!-- Требуемое время готовности -->
-              <col
-                class="assembly__table-calculatedCreateTime"
-                style="width: 100px"
-                :class="{
-                  'no-print': !state.checkColumns.has('calculatedCreateTime')
-                }"
-              />
-
               <!-- Готовность к комплектации -->
               <col
                 class="assembly__table-calculatedCreateTime"
                 style="width: 110px"
                 :class="{
                   'no-print': !state.checkColumns.has('complectataionReadiness')
+                }"
+              />
+
+              <!-- Требуемое время готовности -->
+              <col
+                class="assembly__table-calculatedCreateTime"
+                style="width: 100px"
+                :class="{
+                  'no-print': !state.checkColumns.has('calculatedCreateTime')
                 }"
               />
 
@@ -526,6 +526,26 @@
                   </YTooltip>
                 </TableThSort>
 
+                <YTableTh
+                  id="assembly-table-complectataionReadiness"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"
+                  :class="[
+                    'assembly__table-complectataionReadiness',
+                    {
+                      'assembly__table-checked': state.checkColumns.has(
+                        'complectataionReadiness'
+                      ),
+                      'no-print': !state.checkColumns.has(
+                        'complectataionReadiness'
+                      )
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-complectataionReadiness`"
+                >
+                  Готовность к комплектации
+                </YTableTh>
+
                 <TableThSort
                   id="assembly-table-calculateNeedsTime"
                   v-model="
@@ -556,26 +576,6 @@
                 >
                   Требуемое время готовности
                 </TableThSort>
-
-                <YTableTh
-                  id="assembly-table-complectataionReadiness"
-                  class="assembly__table-th"
-                  data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"
-                  :class="[
-                    'assembly__table-complectataionReadiness',
-                    {
-                      'assembly__table-checked': state.checkColumns.has(
-                        'complectataionReadiness'
-                      ),
-                      'no-print': !state.checkColumns.has(
-                        'complectataionReadiness'
-                      )
-                    }
-                  ]"
-                  :data-testid="`${'AssemblySclad'}-TableHead-complectataionReadiness`"
-                >
-                  Готовность к комплектации
-                </YTableTh>
 
                 <TableThSort
                   id="assembly-table-startTimeDelay"
@@ -972,21 +972,6 @@
                     }}
                   </YTableTd>
 
-                  <!-- Требуемое время готовности -->
-                  <YTableTd
-                    class="center"
-                    data-testid="OperationTable-tdcalculatedCreateTime"
-                    :class="{
-                      'no-print': !state.checkColumns.has(
-                        'calculatedCreateTime'
-                      )
-                    }"
-                  >
-                    {{
-                      getLocalDateAndTime(assemble.calculatedCreateTime, true)
-                    }}
-                  </YTableTd>
-
                   <!-- Готовность к комплектации -->
                   <YTableTd
                     class="center"
@@ -1002,6 +987,21 @@
                         assemble.complectataionReadiness,
                         true
                       )
+                    }}
+                  </YTableTd>
+
+                  <!-- Требуемое время готовности -->
+                  <YTableTd
+                    class="center"
+                    data-testid="OperationTable-tdcalculatedCreateTime"
+                    :class="{
+                      'no-print': !state.checkColumns.has(
+                        'calculatedCreateTime'
+                      )
+                    }"
+                  >
+                    {{
+                      getLocalDateAndTime(assemble.calculatedCreateTime, true)
                     }}
                   </YTableTd>
 

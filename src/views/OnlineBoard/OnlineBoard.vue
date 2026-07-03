@@ -229,63 +229,63 @@ const createDefaultExportColumns = (
     },
 
     {
+      label: 'Готовность к комплектации',
+      field: tablesEnumConfig.childrenCalculateNeedsTime,
+      position: 7
+    },
+
+    {
       label: 'Расчетная дата изготовления',
       field: tablesEnumConfig.calculateNeedsTime,
       position: 8
     },
 
     {
-      label: 'Готовность к комплектации',
-      field: tablesEnumConfig.childrenCalculateNeedsTime,
-      position: 9
-    },
-
-    {
       label: 'Дата плановой готовности склада',
       field: tablesEnumConfig.warehouseReadinessDate,
-      position: 10
+      position: 9
     },
 
     {
       label: 'Заказано по ПЗ',
       field: tablesEnumConfig.deficitByProductionTask,
-      position: 11
+      position: 10
     },
 
     {
       label: 'Заказано на складе',
       field: tablesEnumConfig.ordered,
-      position: 12
+      position: 11
     },
 
     {
       label: 'Просрочка изготовления, ч',
       field: tablesEnumConfig.productionDelay,
-      position: 13
+      position: 12
     },
 
     {
       label: 'Просрочка начала работ, ч',
       field: tablesEnumConfig.startTimeDelay,
-      position: 14
+      position: 13
     },
 
     {
       label: 'Операции (кол-во)',
       field: tablesEnumConfig.operationsLength,
-      position: 15
+      position: 14
     },
 
     {
       label: 'Операции',
       field: tablesEnumConfig.operationList,
-      position: 16
+      position: 15
     },
 
     {
       label: '1 шт',
       field: tablesEnumConfig.totalTimePerItem,
-      position: 17,
+      position: 16,
       rowspan: 3,
       disabled: true
     },
@@ -293,14 +293,14 @@ const createDefaultExportColumns = (
     {
       label: 'Все',
       field: tablesEnumConfig.totalTime,
-      position: 18,
+      position: 17,
       disabled: true
     },
 
     {
       label: 'Оставшиеся',
       field: tablesEnumConfig.totalRemainingTime,
-      position: 19,
+      position: 18,
       disabled: true
     }
   ];
@@ -319,10 +319,10 @@ const createDefaultExportColumns = (
       position: 6
     });
 
-    items.splice(6, 0, {
+    items.splice(11, 0, {
       label: 'Готово к комплектации',
       field: tablesEnumConfig.readyToComplect,
-      position: 7
+      position: 14
     });
   }
 
