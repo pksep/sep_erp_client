@@ -27,6 +27,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="type !== IzdType.material"
           class="complectation-table__th complectation-table__th_percent"
           :data-testid="`${dataTestid}-HeadRow-ThPercent`"
         >
@@ -184,8 +185,13 @@
         </YTableTd>
 
         <!-- Процент выполнения -->
-        <YTableTd class="complectation-table__td">
-          <TableProgressCell :percent="item.percent" />
+        <YTableTd
+          v-if="type !== IzdType.material"
+          class="complectation-table__td"
+        >
+          <div class="complectation-table__wrapper">
+            <TableProgressCell :percent="item.percent" />
+          </div>
         </YTableTd>
 
         <!-- ЕИ -->
