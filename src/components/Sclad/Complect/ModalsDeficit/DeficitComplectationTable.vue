@@ -421,7 +421,7 @@
               {{ item.demand }}
             </YTableTd>
 
-            <!-- Дефицит по комплектации -->
+            <!-- Дефицит по комплектации  -->
             <YTableTd
               v-number-colored
               class="deficit-complectation-table__td center"
@@ -430,7 +430,7 @@
               {{ item.deficitByComplectation }}
             </YTableTd>
 
-            <!-- Собрано наборов родителя -->
+            <!-- Собрано наборов родителя  -->
             <YTableTd
               v-if="isFull"
               class="deficit-complectation-table__td center"
@@ -439,7 +439,7 @@
               {{ item?.parent?.countCompleted || 0 }}
             </YTableTd>
 
-            <!-- Общая потребность на склад -->
+            <!-- Общая потребность на склад  -->
             <YTableTd
               class="deficit-complectation-table__td center"
               :class="{
@@ -453,7 +453,7 @@
               {{ item.totalDemand }}
             </YTableTd>
 
-            <!-- Общий дефицит -->
+            <!-- Общий дефицит  -->
             <YTableTd
               v-number-colored
               class="deficit-complectation-table__td center"
@@ -462,7 +462,7 @@
               {{ item.totalDeficit }}
             </YTableTd>
 
-            <!-- свободное кол-во -->
+            <!-- свободное кол-во  -->
             <YTableTd
               class="deficit-complectation-table__td center"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-FreeCount`"
@@ -470,7 +470,7 @@
               {{ item.freeCount }}
             </YTableTd>
 
-            <!-- Кол-во -->
+            <!-- Кол-во  -->
             <YTableTd
               class="deficit-complectation-table__td center link"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Count`"

@@ -335,12 +335,9 @@ import {
   dateToFormat,
   StockOrderType,
   ActionEntityTypes,
-  ModelMetaloworking,
-  ModelAssemble,
   ModelOperation,
   ModelMarks,
   ProductionPlanSortField,
-  worksHors,
   IzdType,
   tablesEnumConfig,
   onlineBoardProductionTableConfig
@@ -1705,7 +1702,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
             renderTextCell(
               'center operation-table__cell_per-item',
               'OperationTableProduction-tdItemTime',
-              getTimeFromMinute(getExecutionTime(data.productionItem))
+              getTimeFromMinute(data.productionItem.productionTime)
             )
         });
         break;
@@ -1732,7 +1729,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
             renderTextCell(
               'center operation-table__cell_total',
               'OperationTableProduction-tdAllTime',
-              getTimeFromMinute(getExecutionTime(data.productionItem, true))
+              getTimeFromMinute(data.productionItem.productionTimeTotal)
             )
         });
         break;
@@ -1758,7 +1755,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
             renderTextCell(
               'center operation-table__cell_left',
               'OperationTableProduction-tdLeftTime',
-              getTimeFromMinute(getLeftTime(data.productionItem))
+              getTimeFromMinute(data.productionItem.productionTimeCurrent)
             )
         });
         break;
@@ -2436,64 +2433,6 @@ const openOperationPath = entity => {
   }
 
   state.keyOperationPathModal = random(1, 999);
-};
-
-/**
- * Считает время выполнения по операциям.
- * @param item - Производственная сущность с операциями.
- * @param isMultyOperationCount - Нужно ли умножать время на количество.
- * @returns Время выполнения в минутах.
- */
-const getExecutionTime = (
-  item: (ModelMetaloworking | ModelAssemble) & {
-    operations: (ModelOperation & {
-      actualCount: number;
-    })[];
-  },
-  isMultyOperationCount: boolean = false
-) => {
-  const operations = item.operations;
-  // Суммируем подготовительное, вспомогательное и основное время операций.
-  return operations.reduce(
-    (aggr, operation) =>
-      aggr +
-      operation.preTime +
-      (operation.helperTime + operation.mainTime) *
-        (isMultyOperationCount ? operation.actualCount : 1),
-    0
-  );
-};
-
-/**
- * Считает оставшееся время выполнения по операциям.
- * @param item - Производственная сущность с операциями.
- * @returns Оставшееся время в минутах.
- */
-const getLeftTime = (
-  item: (ModelMetaloworking | ModelAssemble) & {
-    operations: (ModelOperation & {
-      actualCount: number;
-      markCreated: number;
-    })[];
-  }
-) => {
-  const operations = item.operations;
-  const time = operations.reduce((aggr, operation) => {
-    // Учитываем только незакрытое количество по операции.
-    const count = Math.max(operation.actualCount - operation.markCreated, 0);
-
-    if (count) {
-      // worksHors возвращает время для оставшегося количества операции.
-      const timePerOpertaion =
-        count === 0 ? 0 : Math.ceil(worksHors(operation, count));
-
-      aggr += timePerOpertaion;
-    }
-
-    return aggr;
-  }, 0);
-
-  return time;
 };
 
 /**

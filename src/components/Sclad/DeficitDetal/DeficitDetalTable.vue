@@ -105,16 +105,6 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-detal-table__th deficit-detal-table__th_into-account-cbed-and-product"
-          data-testid="DeficitIzdTable-HeadRow-takingIntoAccountCbedAndProduct"
-          data-tour-id="DeficitDetalTable-takingIntoAccountCbedAndProduct"
-        >
-          {{
-            $t('deficit.detal.table.headers.takingIntoAccountCbedAndProduct')
-          }}
-        </YTableTh>
-
-        <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_status"
           data-testid="DeficitIzdTable-HeadRow-Status"
           data-tour-id="DeficitDetalTable-Status"
@@ -355,14 +345,6 @@
             :data-testid="`DeficitIzdTable-Row-Quantity-${detal.id}`"
           >
             {{ detal.quantity }}
-          </YTableTd>
-
-          <!-- С учетом прихода Сб. и Изд. -->
-          <YTableTd
-            class="deficit-detal-table__td deficit-detal-table__td_center"
-            :data-testid="`DeficitIzdTable-Row-Quantity-${detal.id}`"
-          >
-            {{ detal.quantityWithCbedAndProduct }}
           </YTableTd>
 
           <!-- Статус -->
