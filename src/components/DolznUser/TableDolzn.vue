@@ -135,7 +135,7 @@ watch(props, () => setChoosedRole(), {
 }
 
 .table-dolzn__td {
-  --td-vertical-padding: 11.5px;
+  height: 40px;
   color: #181818;
 }
 
@@ -157,11 +157,7 @@ watch(props, () => setChoosedRole(), {
 }
 
 .table-dolzn__cell:first-child .table-dolzn__skeleton {
-  width: 32px;
+  width: 100%;
   margin: 0 auto;
-}
-
-.table-dolzn__cell:last-child .table-dolzn__skeleton {
-  max-width: 280px;
 }
 </style>
