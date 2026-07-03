@@ -275,7 +275,9 @@ export default {
     [ActionEntityTypes.type_operation]: 'Operation type',
     [ActionEntityTypes.contact]: 'Contact',
     [ActionEntityTypes.company]: 'Company',
-    [ActionEntityTypes.revision]: 'Revision'
+    [ActionEntityTypes.revision]: 'Revision',
+    [ActionEntityTypes.type_material]: 'Material type',
+    [ActionEntityTypes.subtype_material]: 'Material subtype'
   },
   operation: {
     number: '№',
@@ -752,3 +754,4 @@ export default {
     }
   }
 };
+

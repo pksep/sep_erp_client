@@ -41,7 +41,7 @@
             class="table-action__th table-action__cell"
             :data-testid="`TableAction-${state.id}-th-1`"
           >
-            Индетификатор сущности
+            Идентификатор сущности
           </YTableTh>
 
           <YTableTh
@@ -104,7 +104,7 @@
               <YBadges
                 type="contrast-blue"
                 disabled
-                :text="$tt('entityNames', action?.type_object)"
+                :text="getActionEntityLabel(action?.type_object)"
               />
             </div>
           </YTableTd>
@@ -251,6 +251,7 @@ import {
   RevisionEntityTypes
 } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
+import { $tt } from '@/utils/translate';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -553,6 +554,14 @@ const handleClickOnName = (action: ModelActions): void => {
     default:
       break;
   }
+};
+
+const getActionEntityLabel = (entityType?: string | null): string => {
+  if (!entityType) return '';
+
+  const entityLabel = $tt(`entityNames.${entityType}`);
+
+  return entityLabel === `entityNames.${entityType}` ? entityType : entityLabel;
 };
 
 const getPopoverOptions = (action: ModelActions) => {
