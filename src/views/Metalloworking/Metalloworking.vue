@@ -253,7 +253,8 @@ import {
   metalloworkingBaseTour,
   metalloworkingColumnTourByField,
   metalloworkingFooterTour,
-  metalloworkingTableFixedTour
+  metalloworkingTableFixedTour,
+  metalloworkingTableSearchTour
 } from './metalloworking.tour';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import TableSettings from '@/UI/Table/TableSettings.vue';
@@ -296,16 +297,6 @@ const {
   unmountChangeSortTh
 } = useMetalloworkinTable({
   decorators: {
-    fetch: calle => {
-      return async () => {
-        try {
-          state.loader = true;
-          return await calle();
-        } finally {
-          state.loader = false;
-        }
-      };
-    },
     archive: calle => {
       return async () => {
         try {
@@ -335,6 +326,7 @@ const createMetalloworkingColumnTour = (): TourStep[] => {
 
 const metalloworkingTour = computed<TourStep[]>(() => [
   ...metalloworkingBaseTour,
+  ...metalloworkingTableSearchTour,
   ...metalloworkingTableFixedTour,
   ...createMetalloworkingColumnTour(),
   ...metalloworkingFooterTour

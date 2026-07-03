@@ -88,7 +88,7 @@
 import { ref } from 'vue';
 import type { NotificationEvent } from '@/types/notification';
 import { useNotificationSettingsStore } from '@/stores/notification-settings';
-import { isRoleNotificationEventEnabled } from '@/utils/helpers/notification-settings';
+import { isUserNotificationEventEnabled } from '@/utils/helpers/notification-settings';
 import AccordionButton from '@/UI/AccordionButton.vue';
 import NotificationCell from './NotificationCell.vue';
 
@@ -116,7 +116,7 @@ const isAllSelected = (event: NotificationEvent): boolean => {
 
   // Группа считается включённой только если разрешение активно у каждой сущности.
   return props.entities.every(entity =>
-    isRoleNotificationEventEnabled(
+    isUserNotificationEventEnabled(
       settingsStore.currentSettings,
       'erp',
       entity,
@@ -173,7 +173,7 @@ const updateAllInGroup = (event: NotificationEvent, value: boolean): void => {
 
 .notification-accordion__master-toggles {
   display: flex;
-  gap: 20px;
+  gap: 35px;
   padding-top: 25px;
 }
 
@@ -195,7 +195,7 @@ const updateAllInGroup = (event: NotificationEvent, value: boolean): void => {
 
 .notification-accordion__content-inner {
   padding-top: 25px;
-  margin-left: 95px;
+  padding-left: 105px;
   border-top: 1px solid var(--border-color);
 }
 

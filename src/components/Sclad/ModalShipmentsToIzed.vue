@@ -3,7 +3,7 @@
     class="modal-shipments-to-ized"
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
     data-tour-id="ModalShipmentsToIzed-RightMenu-Modal"
-    width="1445px"
+    width="1400px"
     :loader="state.loader"
     :open="state.openModal"
     @close="destroyModalF"
@@ -249,6 +249,29 @@
           >
             <template v-if="state.stockOrders.length">
               <YTable data-testid="ModalShipmentsToIzed-Table-Sclad">
+                <template #colspan>
+                  <!-- № Заказа -->
+                  <col style="width: clamp(300px, 680px, 100%)" />
+
+                  <!-- Дата заказа -->
+                  <col style="width: 90px" />
+
+                  <!-- Требуемое время готовности -->
+                  <col style="width: 160px" />
+
+                  <!-- Дата плановой готовности склада -->
+                  <col style="width: 110px" />
+
+                  <!-- Кол-во сущностей на заказ -->
+                  <col style="width: 80px" />
+
+                  <!-- Оприходавано по заказу -->
+                  <col style="width: 80px" />
+
+                  <!-- Дефицит на заказ -->
+                  <col style="width: 80px" />
+                </template>
+
                 <template #head>
                   <YHeadTableRow
                     data-testid="ModalShipmentsToIzed-Thead-RowSclad"
@@ -283,7 +306,13 @@
                       data-testid="ModalShipmentsToIzed-TheadSclad-warehouse"
                       data-tour-id="ModalShipmentsToIzed-TheadSclad-warehouse"
                     >
-                      Дата плановой готовности склада
+                      <YTooltip
+                        class="modal-shipments-to-ized__tooltip"
+                        hint="Дата плановой готовности склада"
+                        position="top-right"
+                      >
+                        Дата плановой готовности склада
+                      </YTooltip>
                     </TableThSort>
 
                     <YTableTh
@@ -426,6 +455,14 @@
               v-if="state.productionTasks.length"
               data-testid="ModalShipmentsToIzed-ProductionTask-Table"
             >
+              <template #colspan>
+                <col style="width: clamp(100px, 635px, 100%)" />
+                <col style="width: 150px" />
+                <col style="width: 150px" />
+                <col style="width: 150px" />
+                <col style="width: 150px" />
+              </template>
+
               <template #head>
                 <YHeadTableRow
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row"
@@ -539,6 +576,26 @@
           >
             <template v-if="state.deliveriesList.length">
               <YTable data-testid="ModalShipmentsToIzed-DeliveryList-Table">
+                <template #colspan>
+                  <!-- № Заказа -->
+                  <col style="width: clamp(100px, 430px, 100%)" />
+
+                  <!-- Дата создания -->
+                  <col style="width: 90px" />
+
+                  <!-- Кол-во материалов на заказ -->
+                  <col style="width: 80px" />
+
+                  <!-- ЕИ -->
+                  <col style="width: 50px" />
+
+                  <!-- Оприходо-вано по заказу -->
+                  <col style="width: 140px" />
+
+                  <!-- Поставщик -->
+                  <col style="width: 140px" />
+                </template>
+
                 <template #head>
                   <YHeadTableRow
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row"
@@ -1676,83 +1733,23 @@ p {
 th.modal-shipments-to-ized__th {
   line-height: 100%;
   height: 66px;
+}
 
-  --th-horizontal-padding: 8px;
+.modal-shipments-to-ized__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .modal-shipments-to-ized__td {
-  --td-vertical-padding: 11px;
   overflow-wrap: anywhere;
   word-break: break-word;
-}
-
-.modal-shipments-to-ized__th_customer {
-  width: 85px;
-}
-
-.modal-shipments-to-ized__th_customer:nth-child(1),
-.modal-shipments-to-ized__th_customer:nth-child(2),
-.modal-shipments-to-ized__th_customer:nth-child(3) {
-  width: 160px;
-}
-
-.modal-shipments-to-ized__th_customer:nth-child(4) {
-  width: 110px;
-}
-
-.modal-shipments-to-ized__th_customer:nth-child(5),
-.modal-shipments-to-ized__th_customer:nth-child(6) {
-  width: 120px;
-}
-
-.modal-shipments-to-ized__th_parent {
-  width: 160px;
-  hyphens: auto;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.modal-shipments-to-ized__th_parent:nth-child(4),
-.modal-shipments-to-ized__th_parent:nth-child(5),
-.modal-shipments-to-ized__th_parent:nth-child(8) {
-  width: 100px;
-}
-
-.modal-shipments-to-ized__th_parent:nth-child(6) {
-  width: 130px;
-}
-
-.modal-shipments-to-ized__th_parent:nth-child(7) {
-  width: 80px;
-}
-
-.modal-shipments-to-ized__th_parent:nth-child(9) {
-  width: 90px;
-}
-
-.modal-shipments-to-ized__th_warehouse {
-  width: 130px;
-}
-
-.modal-shipments-to-ized__th_warehouse:nth-child(1) {
-  width: 300px;
-}
-
-.modal-shipments-to-ized__th_task {
-  width: 200px;
-}
-
-.modal-shipments-to-ized__th_task:nth-child(1) {
-  width: 480px;
-}
-
-.modal-shipments-to-ized__th_delivery {
-  width: 130px;
-}
-
-.modal-shipments-to-ized__th_delivery:nth-child(1),
-.modal-shipments-to-ized__th_delivery:nth-child(6) {
-  width: 280px;
+  height: 40px;
 }
 
 .modal-shipments-to-ized__td_center {

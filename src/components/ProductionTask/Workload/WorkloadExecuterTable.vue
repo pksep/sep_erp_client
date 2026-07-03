@@ -243,6 +243,7 @@ th.workload-executer-table__th {
 }
 
 .workload-executer-table__td {
+  height: 40px;
   transition: all 0.2s ease;
 }
 

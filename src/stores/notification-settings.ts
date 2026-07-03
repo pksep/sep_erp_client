@@ -2,83 +2,69 @@ import { ref } from 'vue';
 import { defineStore } from 'pinia';
 import useNotificationApi from '@/api/notification-api';
 import type {
-  IRoleNotificationEventState,
-  IRoleNotificationSettings,
-  IRoleNotificationSetting
+  INotificationDomainSettings,
+  INotificationEventState,
+  INotificationSettings
 } from '@/types/notification';
-import { useNotificationStore } from './erp-notifications';
 import {
-  normalizeRoleNotificationSettings,
-  resolveNextRoleNotificationEventState
+  normalizeUserNotificationSettings,
+  resolveNextUserNotificationEventState
 } from '@/utils/helpers/notification-settings';
+
+const isNotFoundError = (error: unknown): boolean => {
+  const errorWithStatus = error as {
+    status?: number;
+    response?: {
+      status?: number;
+    };
+  };
+
+  return (
+    errorWithStatus?.status === 404 || errorWithStatus?.response?.status === 404
+  );
+};
 
 export const useNotificationSettingsStore = defineStore(
   'notification-settings',
   () => {
-    const currentSettings = ref<IRoleNotificationSettings>({});
+    const currentSettings = ref<INotificationDomainSettings>({});
     const isLoading = ref(false);
     const isError = ref(false);
-    const currentRoleSetting = ref<IRoleNotificationSetting | null>(null);
+    const currentUserSettings = ref<INotificationSettings | null>(null);
 
     /**
-     * Нормализует запись role_settings к актуальному формату вложенных событий.
-     *
-     * @param roleSetting Исходная запись настроек роли.
+     * Загружает запись настроек пользователя из сервиса уведомлений.
      */
-    const normalizeRoleSetting = (
-      roleSetting: IRoleNotificationSetting
-    ): IRoleNotificationSetting => {
-      // Для legacy-настроек используем даты самой записи role_settings.
-      const fallbackCreatedAt = roleSetting.createdAt ?? '';
-      const fallbackUpdatedAt = roleSetting.updatedAt ?? '';
-
-      return {
-        ...roleSetting,
-        settings: normalizeRoleNotificationSettings(
-          roleSetting.settings,
-          fallbackCreatedAt,
-          fallbackUpdatedAt
-        )
-      };
-    };
-
-    /**
-     * Загружает запись настроек роли напрямую из notification service.
-     *
-     * @param roleId Идентификатор роли.
-     */
-    const fetchRoleSettingByRoleId = async (
-      roleId: number
-    ): Promise<IRoleNotificationSetting | null> => {
-      const api = useNotificationApi();
-      const response = await api.fetchRoleSettings(roleId);
-
-      // В бекенде используется массив, поэтому берём только первую найденную запись.
-      if (!response || response.length === 0) {
-        return null;
-      }
-
-      return normalizeRoleSetting(response[0]);
-    };
-
-    /**
-     * Загрузить настройки для конкретной роли.
-     */
-    const fetchSettings = async (roleId: number): Promise<void> => {
+    const fetchUserSettingsByUserId = async (userId: number): Promise<void> => {
       isLoading.value = true;
 
       try {
         isError.value = false;
-        const roleSetting = await fetchRoleSettingByRoleId(roleId);
+        const api = useNotificationApi();
+        const result = await api.fetchUserSettings(userId);
+        const normalizedSettings = normalizeUserNotificationSettings(
+          result?.settings ?? {}
+        );
 
-        // Сохраняем нормализованную запись для режима администрирования.
-        currentRoleSetting.value = roleSetting;
-        currentSettings.value = roleSetting?.settings ?? {};
+        currentUserSettings.value = result
+          ? {
+              ...result,
+              settings: normalizedSettings
+            }
+          : null;
+        currentSettings.value = normalizedSettings;
       } catch (error) {
+        if (isNotFoundError(error)) {
+          isError.value = false;
+          currentSettings.value = {};
+          currentUserSettings.value = null;
+          return;
+        }
+
         console.error('Ошибка при загрузке настроек уведомлений:', error);
         isError.value = true;
         currentSettings.value = {};
-        currentRoleSetting.value = null;
+        currentUserSettings.value = null;
       } finally {
         isLoading.value = false;
       }
@@ -87,50 +73,49 @@ export const useNotificationSettingsStore = defineStore(
     /**
      * Создать или обновить настройки для роли.
      */
-    const saveSettings = async (roleId: number): Promise<boolean> => {
+    const saveSettings = async (userId: number): Promise<boolean> => {
       const api = useNotificationApi();
+      isLoading.value = true;
 
       try {
-        if (currentRoleSetting.value) {
-          currentRoleSetting.value = normalizeRoleSetting(
-            await api.updateRoleSettings(roleId, {
-              settings: currentSettings.value
-            })
-          );
-        } else {
-          currentRoleSetting.value = normalizeRoleSetting(
-            await api.createRoleSettings({
-              roleId,
-              settings: currentSettings.value
-            })
-          );
-        }
+        isError.value = false;
 
-        // Обновляем локальную форму редактирования актуальным ответом сервера.
-        currentSettings.value = currentRoleSetting.value.settings;
-        const notificationStore = useNotificationStore();
-        await notificationStore.loadUnreadCount();
+        const result = currentUserSettings.value?.uuid
+          ? await api.updateUserSettings(userId, {
+              settings: currentSettings.value
+            })
+          : await api.createUserSettings({
+              userId,
+              settings: currentSettings.value
+            });
+
+        const normalizedSettings = normalizeUserNotificationSettings(
+          result.settings ?? {}
+        );
+
+        currentUserSettings.value = {
+          ...result,
+          settings: normalizedSettings
+        };
+        currentSettings.value = normalizedSettings;
 
         return true;
       } catch (error) {
         console.error('Ошибка при сохранении настроек уведомлений:', error);
         return false;
+      } finally {
+        isLoading.value = false;
       }
     };
 
     /**
      * Возвращает текущее состояние события из матрицы настроек.
-     *
-     * @param domain Домен уведомления.
-     * @param entity Сущность уведомления.
-     * @param event Событие уведомления.
      */
     const getCurrentEventState = (
       domain: string,
       entity: string,
       event: string
-    ): IRoleNotificationEventState | null => {
-      // Достаём вложенную настройку и возвращаем null, если её ещё нет.
+    ): INotificationEventState | null => {
       return currentSettings.value[domain]?.[entity]?.[event] ?? null;
     };
 
@@ -158,7 +143,7 @@ export const useNotificationSettingsStore = defineStore(
 
       // Обновляем объект события в новом формате с датами createdAt/updatedAt.
       currentSettings.value[domain][entity][event] =
-        resolveNextRoleNotificationEventState(
+        resolveNextUserNotificationEventState(
           getCurrentEventState(domain, entity, event),
           value,
           nowIsoString
@@ -184,8 +169,8 @@ export const useNotificationSettingsStore = defineStore(
       currentSettings,
       isLoading,
       isError,
-      currentRoleSetting,
-      fetchSettings,
+      currentUserSettings,
+      fetchUserSettingsByUserId,
       saveSettings,
       updateLocalSettings,
       updateGroupSettings

@@ -226,6 +226,7 @@ th.table-task-by-entity__th {
 }
 
 .table-task-by-entity__td {
+  height: 40px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }

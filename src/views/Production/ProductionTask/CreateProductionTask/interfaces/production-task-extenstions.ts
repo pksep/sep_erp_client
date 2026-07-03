@@ -30,6 +30,8 @@ export interface IUniqueOperation {
 
 export interface ICreateProductionTaskState {
   loader: boolean;
+  isLoading: boolean;
+  isPaginating: boolean;
   isFectching: boolean;
   items: IProductionTaskItem[];
   openOrderFilter: boolean;

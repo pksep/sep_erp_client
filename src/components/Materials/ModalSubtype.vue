@@ -306,21 +306,14 @@ const setData = () => {
   background-color: var(--button-neutral-color);
 }
 .modal-subtype .modal-subtype__th {
-  --th-horizontal-padding: 8px;
-  --th-vertical-padding: 11px;
+  height: 40px;
   line-height: 17px;
 }
 
-.modal-subtype__td_input {
-  --td-vertical-padding: 4.5px;
-}
 .modal-subtype__row_disabled .modal-subtype__radio-label {
   cursor: default;
 }
 
-.modal-subtype .modal-subtype__col {
-  --td-vertical-padding: 4.5px;
-}
 .modal-subtype__td {
   color: var(--text-color);
 }
@@ -331,11 +324,11 @@ const setData = () => {
 }
 
 .modal-subtype__col:first-child {
-  width: 287px;
+  width: 290px;
 }
 
 .modal-subtype__col:nth-child(2) {
-  width: 88px;
+  width: 90px;
 }
 
 .modal-subtype__col:nth-child(3) {

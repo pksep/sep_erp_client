@@ -56,14 +56,28 @@
           :data-testid="`${props.dataTestid}-HeadRow-WarehouseReadinessDate`"
           :disabled="props.isLoading"
         >
-          Дата плановой готовности склада
+          <YTooltip
+            class="table-stock-order-parent__tooltip"
+            hint="Дата плановой готовности склада"
+            position="top-right"
+            :data-testid="`${props.dataTestid}-HeadRow-WarehouseReadinessDate-Tooltip`"
+          >
+            Дата плановой готовности склада
+          </YTooltip>
         </TableThSort>
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_calculated-create-time"
           :data-testid="`${props.dataTestid}-HeadRow-CalculatedCreateTime`"
         >
-          Требуемое время готовности текущей сущности
+          <YTooltip
+            class="table-stock-order-parent__tooltip"
+            hint="Требуемое время готовности текущей сущности"
+            position="top-right"
+            :data-testid="`${props.dataTestid}-HeadRow-CalculatedCreateTime-Tooltip`"
+          >
+            Требуемое время готовности текущей сущности
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -646,23 +660,49 @@ th.table-stock-order-parent__th {
   line-height: 100%;
 }
 
-.table-stock-order-parent__th_number,
-.table-stock-order-parent__th_designation,
-.table-stock-order-parent__th_name {
+.table-stock-order-parent__th_number {
   width: 160px;
 }
 
-.table-stock-order-parent__th_image,
-.table-stock-order-parent__th_number-order,
-.table-stock-order-parent__th_date-order,
-.table-stock-order-parent__th_warehouse-rediness,
+.table-stock-order-parent__th_designation {
+  width: 140px;
+}
+
+.table-stock-order-parent__th_name {
+  width: 180px;
+}
+
+.table-stock-order-parent__th_image {
+  width: 95px;
+}
+
 .table-stock-order-parent__th_calculated-create-time,
-.table-stock-order-parent__th_count,
-.table-stock-order-parent__th_demand,
-.table-stock-order-parent__th_coming-order,
+.table-stock-order-parent__th_date-order {
+  width: 90px;
+}
+
 .table-stock-order-parent__th_deficit,
+.table-stock-order-parent__th_demand,
+.table-stock-order-parent__th_count {
+  width: 80px;
+}
+
+.table-stock-order-parent__th_number-order,
+.table-stock-order-parent__th_warehouse-rediness,
+.table-stock-order-parent__th_coming-order,
 .table-stock-order-parent__td {
   width: 100px;
+}
+
+.table-stock-order-parent__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .table-stock-order-parent__number {

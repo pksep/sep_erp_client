@@ -27,91 +27,283 @@
           />
         </div>
 
-        <section class="movement-object__section">
-          <YTable
-            class="movement-object__table"
-            data-testid="MovementObject-MovementObject-Table"
-            @unmount-scroll="callPagination"
-          >
-            <template #head>
-              <YHeadTableRow
-                class="movement-object__table-row"
-                data-testid="MovementObject-MovementObject-TableHeaderRow"
-              >
-                <YTableTh
-                  class="movement-object-table__th movement-object-table__th-number"
-                  data-testid="MovementObject-MovementObject-TableHeaderNumber"
+        <div class="movement-object__table-section">
+          <section class="movement-object__section">
+            <YTable
+              class="movement-object__table"
+              data-testid="MovementObject-MovementObject-Table"
+              @unmount-scroll="callPagination"
+            >
+              <template #head>
+                <YHeadTableRow
+                  class="movement-object__table-row"
+                  data-testid="MovementObject-MovementObject-TableHeaderRow"
                 >
-                  №
-                </YTableTh>
+                  <YTableTh
+                    class="movement-object-table__th movement-object-table__th-number"
+                    data-testid="MovementObject-MovementObject-TableHeaderNumber"
+                  >
+                    №
+                  </YTableTh>
 
-                <YTableTh
-                  class="movement-object-table__th movement-object-table__th_date"
-                  :data-testid="`DeficitCbed-TableHeader-Date`"
-                >
-                  Дата и время создания
-                </YTableTh>
+                  <YTableTh
+                    class="movement-object-table__th movement-object-table__th_date"
+                    :data-testid="`DeficitCbed-TableHeader-Date`"
+                  >
+                    Дата и время создания
+                  </YTableTh>
 
-                <YTableTh
-                  class="movement-object-table__th movement-object-table__th_name"
-                  :data-testid="`DeficitCbed-TableHeader-Name`"
-                >
-                  Наименование
-                </YTableTh>
+                  <YTableTh
+                    class="movement-object-table__th movement-object-table__th_name"
+                    :data-testid="`DeficitCbed-TableHeader-Name`"
+                  >
+                    Наименование
+                  </YTableTh>
 
-                <YTableTh
-                  class="movement-object-table__th movement-object-table__th_responseble"
-                  :data-testid="`DeficitCbed-TableHeader-Responseble`"
-                >
-                  Ответственный
-                </YTableTh>
+                  <YTableTh
+                    class="movement-object-table__th movement-object-table__th_responseble"
+                    :data-testid="`DeficitCbed-TableHeader-Responseble`"
+                  >
+                    Ответственный
+                  </YTableTh>
 
-                <YTableTh
-                  class="movement-object-table__th movement-object-table__th_type"
-                  :data-testid="`DeficitCbed-TableHeader-Type`"
-                >
-                  Тип
-                </YTableTh>
+                  <YTableTh
+                    class="movement-object-table__th movement-object-table__th_type"
+                    :data-testid="`DeficitCbed-TableHeader-Type`"
+                  >
+                    Тип
+                  </YTableTh>
 
-                <YTableTh
-                  class="movement-object-table__th movement-object-table__th_start-remaining"
-                  :data-testid="`DeficitCbed-TableHeader-StartRemaining`"
-                >
-                  Начальный остаток
-                </YTableTh>
+                  <YTableTh
+                    class="movement-object-table__th movement-object-table__th_start-remaining"
+                    :data-testid="`DeficitCbed-TableHeader-StartRemaining`"
+                  >
+                    Начальный остаток
+                  </YTableTh>
 
-                <YTableTh
-                  class="movement-object-table__th movement-object-table__th_income"
-                  :data-testid="`DeficitCbed-TableHeader-Income`"
-                >
-                  Приход / Расход
-                </YTableTh>
+                  <YTableTh
+                    class="movement-object-table__th movement-object-table__th_income"
+                    :data-testid="`DeficitCbed-TableHeader-Income`"
+                  >
+                    Приход / Расход
+                  </YTableTh>
 
-                <YTableTh
-                  class="movement-object-table__th movement-object-table__th_end-remaining"
-                  :data-testid="`DeficitCbed-TableHeader-EndRemaining`"
-                >
-                  Конечный остаток
-                </YTableTh>
+                  <YTableTh
+                    class="movement-object-table__th movement-object-table__th_end-remaining"
+                    :data-testid="`DeficitCbed-TableHeader-EndRemaining`"
+                  >
+                    Конечный остаток
+                  </YTableTh>
 
-                <YTableTh
-                  class="movement-object-table__th movement-object-table__th_base"
-                  :data-testid="`DeficitCbed-TableHeader-Base`"
-                >
-                  Основание
-                </YTableTh>
-              </YHeadTableRow>
-            </template>
+                  <YTableTh
+                    class="movement-object-table__th movement-object-table__th_base"
+                    :data-testid="`DeficitCbed-TableHeader-Base`"
+                  >
+                    Основание
+                  </YTableTh>
+                </YHeadTableRow>
+              </template>
 
-            <template #body>
-              <template v-if="state.loader">
+              <template #body>
+                <template v-if="state.loader">
+                  <YTableRow
+                    v-for="l in 25"
+                    :key="l"
+                    class="movement-object-table__row"
+                  >
+                    <YTableTd
+                      v-for="i in 9"
+                      :key="i"
+                      class="movement-object-table__td"
+                    >
+                      <YSkeleton class="movement-object-table__skeleton" />
+                    </YTableTd>
+                  </YTableRow>
+                </template>
+
+                <template v-else>
+                  <YTableRow
+                    v-for="(hist, inx) of state.movementObjectsHistory"
+                    :key="hist.id"
+                    :data-testid="`MovementObject-MovementObject-TableRow-${hist.id}`"
+                  >
+                    <YTableTd
+                      class="center"
+                      :data-testid="`MovementObject-MovementObject-TableCell-Number${hist.id}`"
+                    >
+                      {{ inx + 1 }}
+                    </YTableTd>
+
+                    <!-- Дата и время создания -->
+                    <YTableTd
+                      :data-testid="`MovementObject-MovementObject-TableCell-CreationDate${hist.id}`"
+                    >
+                      {{ getLocalDateAndTime(hist.createdAt) }}
+                    </YTableTd>
+
+                    <!-- Наименование -->
+                    <YTableTd
+                      class="link"
+                      :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
+                      @click="handleClickOnName(hist)"
+                    >
+                      {{
+                        hist?.product?.name ||
+                        hist?.cbed?.name ||
+                        hist?.detal?.name ||
+                        hist?.material?.name
+                      }}
+                    </YTableTd>
+
+                    <!-- Ответственный -->
+                    <YTableTd
+                      class="link"
+                      :data-testid="`MovementObject-MovementObject-TableCell-Responseble${hist.id}`"
+                      @click="handleClickOnUser(hist?.user?.id)"
+                    >
+                      {{ hist?.user?.login || '' }}
+                    </YTableTd>
+
+                    <!-- Тип -->
+                    <YTableTd
+                      :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
+                    >
+                      <div class="movement-object__wrapper">
+                        <YBadges
+                          class="movement-object__badges"
+                          type="contrast-blue"
+                          disabled
+                          :text="assigneType[hist.type]"
+                        />
+                      </div>
+                    </YTableTd>
+
+                    <!-- Начальный остаток -->
+                    <YTableTd
+                      class="center"
+                      :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
+                    >
+                      {{ hist.remindsBefore }}
+                    </YTableTd>
+
+                    <!-- Приход / Расход -->
+                    <YTableTd
+                      class="center"
+                      :data-testid="`MovementObject-MovementObject-TableCell-Incoming${hist.id}`"
+                      @click="openComing(hist.waybill_id)"
+                    >
+                      <template v-if="hist.coming && hist.coming > 0">
+                        <span
+                          :class="[
+                            `movement-object__table__td-coming`,
+                            {
+                              'text-underline': hist.waybill_id
+                            }
+                          ]"
+                        >
+                          {{ hist.coming }}
+                          <YIcon height="16" name="arrow-up" width="16" />
+                        </span>
+                      </template>
+
+                      <span
+                        v-else-if="hist.consumption && hist.consumption > 0"
+                        class="movement-object__table__td-consumption"
+                      >
+                        {{ hist.consumption }}
+                        <YIcon height="16" name="arrow-down" width="16" />
+                      </span>
+
+                      <template v-else> 0 </template>
+                    </YTableTd>
+
+                    <!-- Конечный остаток -->
+                    <YTableTd
+                      class="movement-object__table__td-outgoing center"
+                      :data-testid="`MovementObject-MovementObject-TableCell-Balance${hist.id}`"
+                    >
+                      {{ hist.remainder || 0 }}
+                    </YTableTd>
+
+                    <!-- Основание -->
+                    <template v-if="hist.sh_complit_id">
+                      <YTableTd
+                        class="link"
+                        :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                        @click="handleClickShComplit(hist.sh_complit_id)"
+                      >
+                        {{ hist.base }}
+                      </YTableTd>
+                    </template>
+
+                    <template v-else-if="hist.waybill_id">
+                      <YTableTd
+                        class="link"
+                        :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                        @click="openComing(hist.waybill_id)"
+                      >
+                        {{ hist.base }}
+                      </YTableTd>
+                    </template>
+
+                    <template v-else-if="hist.revision_id && hist.cbed_id">
+                      <YTableTd
+                        class="link"
+                        :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                        @click="handleClickRevision(hist.cbed_id, hist.type)"
+                      >
+                        {{ hist.base }}
+                      </YTableTd>
+                    </template>
+
+                    <template v-else-if="hist.revision_id && hist.detal_id">
+                      <YTableTd
+                        class="link"
+                        :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                        @click="handleClickRevision(hist.detal_id, hist.type)"
+                      >
+                        {{ hist.base }}
+                      </YTableTd>
+                    </template>
+
+                    <template v-else-if="hist.revision_id && hist.product_id">
+                      <YTableTd
+                        class="link"
+                        :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                        @click="handleClickRevision(hist.product_id, hist.type)"
+                      >
+                        {{ hist.base }}
+                      </YTableTd>
+                    </template>
+
+                    <template v-else-if="hist.revision_id && hist.material_id">
+                      <YTableTd
+                        class="link"
+                        :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                        @click="
+                          handleClickRevision(hist.material_id, hist.type)
+                        "
+                      >
+                        {{ hist.base }}
+                      </YTableTd>
+                    </template>
+
+                    <template v-else>
+                      <YTableTd
+                        :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                      >
+                        {{ hist.base }}
+                      </YTableTd>
+                    </template>
+                  </YTableRow>
+                </template>
+
                 <YTableRow
-                  v-for="l in 25"
-                  :key="l"
+                  v-if="state.isPaginating"
                   class="movement-object-table__row"
                 >
                   <YTableTd
-                    v-for="i in 8"
+                    v-for="i in 9"
                     :key="i"
                     class="movement-object-table__td"
                   >
@@ -119,201 +311,24 @@
                   </YTableTd>
                 </YTableRow>
               </template>
+            </YTable>
+          </section>
 
-              <template v-else>
-                <YTableRow
-                  v-for="(hist, inx) of state.movementObjectsHistory"
-                  :key="hist.id"
-                  :data-testid="`MovementObject-MovementObject-TableRow-${hist.id}`"
-                >
-                  <YTableTd
-                    class="center"
-                    :data-testid="`MovementObject-MovementObject-TableCell-Number${hist.id}`"
-                  >
-                    {{ inx + 1 }}
-                  </YTableTd>
-
-                  <!-- Дата и время создания -->
-                  <YTableTd
-                    :data-testid="`MovementObject-MovementObject-TableCell-CreationDate${hist.id}`"
-                  >
-                    {{ getLocalDateAndTime(hist.createdAt) }}
-                  </YTableTd>
-
-                  <!-- Наименование -->
-                  <YTableTd
-                    class="link"
-                    :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
-                    @click="handleClickOnName(hist)"
-                  >
-                    {{
-                      hist?.product?.name ||
-                      hist?.cbed?.name ||
-                      hist?.detal?.name
-                    }}
-                  </YTableTd>
-
-                  <!-- Ответственный -->
-                  <YTableTd
-                    class="link"
-                    :data-testid="`MovementObject-MovementObject-TableCell-Responseble${hist.id}`"
-                    @click="handleClickOnUser(hist?.user?.id)"
-                  >
-                    {{ hist?.user?.login || '' }}
-                  </YTableTd>
-
-                  <!-- Тип -->
-                  <YTableTd
-                    :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
-                  >
-                    <div class="movement-object__wrapper">
-                      <YBadges
-                        class="movement-object__badges"
-                        type="contrast-blue"
-                        disabled
-                        :text="assigneType[hist.type]"
-                      />
-                    </div>
-                  </YTableTd>
-
-                  <!-- Начальный остаток -->
-                  <YTableTd
-                    class="center"
-                    :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
-                  >
-                    {{ hist.remindsBefore }}
-                  </YTableTd>
-
-                  <!-- Приход / Расход -->
-                  <YTableTd
-                    class="center"
-                    :data-testid="`MovementObject-MovementObject-TableCell-Incoming${hist.id}`"
-                    @click="openComing(hist.waybill_id)"
-                  >
-                    <template v-if="hist.coming && hist.coming > 0">
-                      <span
-                        :class="[
-                          `movement-object__table__td-coming`,
-                          {
-                            'text-underline': hist.waybill_id
-                          }
-                        ]"
-                      >
-                        {{ hist.coming }}
-                        <YIcon height="16" name="arrow-up" width="16" />
-                      </span>
-                    </template>
-
-                    <span
-                      v-else-if="hist.consumption && hist.consumption > 0"
-                      class="movement-object__table__td-consumption"
-                    >
-                      {{ hist.consumption }}
-                      <YIcon height="16" name="arrow-down" width="16" />
-                    </span>
-
-                    <template v-else> 0 </template>
-                  </YTableTd>
-
-                  <!-- Конечный остаток -->
-                  <YTableTd
-                    class="movement-object__table__td-outgoing center"
-                    :data-testid="`MovementObject-MovementObject-TableCell-Balance${hist.id}`"
-                  >
-                    {{ hist.remainder || 0 }}
-                  </YTableTd>
-
-                  <!-- Основание -->
-                  <template v-if="hist.sh_complit_id">
-                    <YTableTd
-                      class="link"
-                      :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-                      @click="handleClickShComplit(hist.sh_complit_id)"
-                    >
-                      {{ hist.base }}
-                    </YTableTd>
-                  </template>
-
-                  <template v-else-if="hist.waybill_id">
-                    <YTableTd
-                      class="link"
-                      :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-                      @click="openComing(hist.waybill_id)"
-                    >
-                      {{ hist.base }}
-                    </YTableTd>
-                  </template>
-
-                  <template v-else-if="hist.revision_id && hist.cbed_id">
-                    <YTableTd
-                      class="link"
-                      :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-                      @click="handleClickRevision(hist.cbed_id, hist.type)"
-                    >
-                      {{ hist.base }}
-                    </YTableTd>
-                  </template>
-
-                  <template v-else-if="hist.revision_id && hist.detal_id">
-                    <YTableTd
-                      class="link"
-                      :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-                      @click="handleClickRevision(hist.detal_id, hist.type)"
-                    >
-                      {{ hist.base }}
-                    </YTableTd>
-                  </template>
-
-                  <template v-else-if="hist.revision_id && hist.product_id">
-                    <YTableTd
-                      class="link"
-                      :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-                      @click="handleClickRevision(hist.product_id, hist.type)"
-                    >
-                      {{ hist.base }}
-                    </YTableTd>
-                  </template>
-
-                  <template v-else>
-                    <YTableTd
-                      :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-                    >
-                      {{ hist.base }}
-                    </YTableTd>
-                  </template>
-                </YTableRow>
+          <div class="movement-object__buttons">
+            <YButton
+              class="editor-buttons__button"
+              size="small"
+              type="primary"
+              :data-testid="`MovementObject-ButtonsRight-Print`"
+              @click="printPage"
+            >
+              <template v-slot:left-icon>
+                <YIcon height="16" name="printer" width="16" />
               </template>
-
-              <YTableRow
-                v-if="state.isPaginating"
-                class="movement-object-table__row"
-              >
-                <YTableTd
-                  v-for="i in 8"
-                  :key="i"
-                  class="movement-object-table__td"
-                >
-                  <YSkeleton class="movement-object-table__skeleton" />
-                </YTableTd>
-              </YTableRow>
-            </template>
-          </YTable>
-        </section>
-      </div>
-
-      <div class="movement-object__buttons">
-        <YButton
-          class="editor-buttons__button"
-          size="small"
-          type="primary"
-          :data-testid="`MovementObject-ButtonsRight-Print`"
-          @click="printPage"
-        >
-          <template v-slot:left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
+              Печать
+            </YButton>
+          </div>
+        </div>
       </div>
 
       <ModalUpComing
@@ -338,6 +353,12 @@
       <ModalCbed
         :id="state.selectedId"
         :open="state.isShowCbedModal"
+        @unmount-close="unmountCloseModal"
+      />
+
+      <ModalMaterialInformation
+        :id="state.selectedId"
+        :open="state.isShowMaterialModal"
         @unmount-close="unmountCloseModal"
       />
 
@@ -380,6 +401,7 @@ import {
   IzdType,
   ModelCbed,
   ModelDetal,
+  ModelMaterial,
   ModelProduct,
   openInNewTab
 } from '@pksep/zod-shared';
@@ -390,6 +412,7 @@ import useCalendar from '@/extensions/use-calendar';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import useFilters from '@/extensions/filters/use-filter';
 import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 
 const ModalUserInfo = defineAsyncComponent(
   () => import('@/components/Users/ModalUserInfo.vue')
@@ -433,7 +456,8 @@ const { range, handleChange } = useCalendar({
 const assigneType = {
   [IzdType.product]: ProductTypeEnum.product,
   [IzdType.cbed]: ProductTypeEnum.cbed,
-  [IzdType.detal]: ProductTypeEnum.detal
+  [IzdType.detal]: ProductTypeEnum.detal,
+  [IzdType.material]: ProductTypeEnum.material
 };
 
 const state = reactive({
@@ -445,6 +469,7 @@ const state = reactive({
   isShowDetalModal: false,
   isShowProductModal: false,
   isShowCbedModal: false,
+  isShowMaterialModal: false,
   isShowUserModal: false,
   selectedId: null,
   shComplitId: null,
@@ -509,6 +534,7 @@ const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
   state.isShowProductModal = false;
   state.isShowUserModal = false;
+  state.isShowMaterialModal = false;
   state.selectedId = null;
 };
 
@@ -554,9 +580,11 @@ const handleClickOnName = (item: {
   product?: ModelProduct;
   cbed?: ModelCbed;
   detal?: ModelDetal;
+  material?: ModelMaterial;
   type: IzdType;
 }) => {
-  state.selectedId = item.product?.id || item.cbed?.id || item.detal?.id;
+  state.selectedId =
+    item.product?.id || item.cbed?.id || item.detal?.id || item.material?.id;
 
   switch (item.type) {
     case IzdType.cbed:
@@ -569,6 +597,10 @@ const handleClickOnName = (item: {
 
     case IzdType.detal:
       state.isShowDetalModal = true;
+      break;
+
+    case IzdType.material:
+      state.isShowMaterialModal = true;
       break;
   }
 };
@@ -711,66 +743,86 @@ onUnmounted(() => {
 }
 
 .movement-object__buttons {
-  justify-self: end;
+  display: flex;
+  justify-content: flex-end;
   height: initial;
-  width: inherit;
+  width: 100%;
 }
 
 .movement-object__section {
+  width: 100%;
   padding: 10px;
   background-color: var(--white);
   border-radius: 10px;
-  grid-area: table;
 }
 
 th.movement-object-table__th {
   line-height: 100%;
-  --th-horizontal-padding: 5px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.movement-object__table .movement-object-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .movement-object__table {
   height: calc(100vh - 308px);
-
-  & .table-td {
-    --td-vertical-padding: 11px;
-  }
 
   & th {
     height: 66px;
   }
 
   & th.movement-object-table__th-number {
-    width: 45px;
+    width: 40px;
   }
 
   & th.movement-object-table__th_date {
-    width: 300px;
+    width: 100px;
   }
 
   & th.movement-object-table__th_name {
-    width: 400px;
-  }
-
-  & th.movement-object-table__th_responseble {
     width: 180px;
   }
 
+  & th.movement-object-table__th_responseble {
+    width: 140px;
+  }
+
   & th.movement-object-table__th_type {
-    width: 70px;
+    width: 50px;
   }
 
   & th.movement-object-table__th_start-remaining,
   & th.movement-object-table__th_end-remaining {
-    width: 125px;
+    width: 80px;
   }
 
   & th.movement-object-table__th_income {
-    width: 150px;
+    width: 80px;
   }
 
   & th.movement-object-table__th_base {
-    width: 220px;
+    width: 180px;
   }
+}
+
+.movement-object__table-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  grid-area: table;
+}
+
+.movement-object__table td {
+  height: 40px;
 }
 
 span.movement-object__table__td-coming {

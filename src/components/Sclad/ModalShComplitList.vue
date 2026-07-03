@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     class="modal-sh-complit-list"
-    width="758px"
+    width="590px"
     @close="closeModal"
   >
     <template #title>Список отгрузок</template>
@@ -21,41 +21,52 @@
       >
         <YTable
           v-if="state.shipmentList?.length"
+          class="modal-sh-complit-list__table"
           data-testid="ModalShComplitList-Table-Buyers"
         >
           <template #colspan>
-            <col style="width: 170px" />
-            <col style="width: 165px" />
+            <col style="width: 100px" />
+            <col style="width: 90px" />
             <col style="width: 233px" />
-            <col />
+            <col style="width: 100px" />
           </template>
           <template #head>
             <YHeadTableRowNew data-testid="ModalShComplitList-RowBuyers">
               <YTableTh
+                class="modal-sh-complit-list__th"
                 data-testid="ModalShComplitList-TableHeader-NumberOrder"
                 rowspan="2"
               >
                 № отгрузки
               </YTableTh>
+
               <YTableTh
+                class="modal-sh-complit-list__th"
                 data-testid="ModalShComplitList-TableHeader-DateShipmentFakt"
                 rowspan="2"
-                style="padding-inline: 50px; line-height: 18px"
               >
                 Дата отгрузки
               </YTableTh>
-              <YTableTh colspan="2" rowspan="1">Отгруженные заказы</YTableTh>
+
+              <YTableTh
+                class="modal-sh-complit-list__th"
+                colspan="2"
+                rowspan="1"
+                >Отгруженные заказы</YTableTh
+              >
             </YHeadTableRowNew>
+
             <YHeadTableRowNew>
               <YTableTh
-                class="border-left blue-title"
+                class="border-left blue-title modal-sh-complit-list__th"
                 data-testid="ModalShComplitList-TableHeader-NumberOrder"
                 rowspan="2"
               >
                 № заказа
               </YTableTh>
+
               <YTableTh
-                class="blue-title"
+                class="blue-title modal-sh-complit-list__th"
                 colspan="1"
                 data-testid="ModalShComplitList-TableHeader-Shipped"
               >
@@ -113,6 +124,18 @@
         </span>
       </div>
     </div>
+
+    <template #bottom>
+      <div class="modal-sh-complit-list__buttons">
+        <YButton
+          class="modal-sh-complit-list__button"
+          type="outline"
+          @click="closeModal"
+        >
+          Закрыть
+        </YButton>
+      </div>
+    </template>
   </ModalRight>
 
   <ModalShComlitUpdate
@@ -262,8 +285,17 @@ watch(
   border-top: 0.5px solid var(--border-color) !important;
 }
 
-.head-table-row {
+.modal-sh-complit-list__table td {
   height: 40px;
+}
+
+.modal-sh-complit-list__th {
+  height: 40px;
+}
+
+.modal-sh-complit-list__buttons {
+  display: flex;
+  justify-content: center;
 }
 
 .blue-title {

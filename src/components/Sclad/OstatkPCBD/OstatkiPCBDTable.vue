@@ -317,7 +317,7 @@ td.ostatkipcbd-table__body-center {
     width: 130px;
   }
   & th.ostatki-table__th-stock {
-    width: 65px;
+    width: 60px;
   }
   & th.ostatki-table__th-plannedArrival {
     width: 124px;
@@ -337,7 +337,7 @@ td.ostatkipcbd-table__body-center {
 
 .ostatkipcbd-table__table:not(:has(.ostatki-table__th-articl))
   th.ostatki-table__th-plannedArrival {
-  width: 104px;
+  width: 90px;
 }
 
 .ostatkipcbd-table__table-wrapper {
@@ -352,5 +352,9 @@ td.ostatkipcbd-table__body-center {
 
 .ostatkipcbd-table__skeleton {
   min-height: 1lh;
+}
+
+.ostatkipcbd-table td {
+  height: 40px;
 }
 </style>

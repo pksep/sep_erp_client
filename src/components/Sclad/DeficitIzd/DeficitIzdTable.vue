@@ -105,7 +105,7 @@
         >
           <YTooltip
             class="deficit-izd-table__tooltip"
-            position="top-left"
+            position="top-right"
             :data-testid="`${dataTestid}-HeadRow-OrderDemand-Tooltip`"
             :hint="$tt('deficit.izd.table.tooltip.orderDemand')"
           >
@@ -134,14 +134,7 @@
           data-tour-id="DeficitIzdTable-MinRemaining"
           :data-testid="`${dataTestid}-HeadRow-MinBalance`"
         >
-          <YTooltip
-            class="deficit-izd-table__tooltip"
-            position="top-left"
-            :data-testid="`${dataTestid}-HeadRow-MinBalance-Tooltip`"
-            :hint="$tt('deficit.izd.table.tooltip.minBalance')"
-          >
-            {{ $tt('deficit.izd.table.headers.minBalance') }}
-          </YTooltip>
+          {{ $tt('deficit.izd.table.headers.minBalance') }}
         </YTableTh>
 
         <YTableTh
@@ -149,14 +142,7 @@
           data-tour-id="DeficitIzdTable-RecommendedRemaining"
           :data-testid="`${dataTestid}-HeadRow-ReccomendendBalance`"
         >
-          <YTooltip
-            class="deficit-izd-table__tooltip"
-            position="top-left"
-            :data-testid="`${dataTestid}-HeadRow-recommendendBalance-Tooltip`"
-            :hint="$tt('deficit.izd.table.tooltip.recommendedBalance')"
-          >
-            {{ $tt('deficit.izd.table.headers.recommendedBalance') }}
-          </YTooltip>
+          {{ $tt('deficit.izd.table.headers.recommendedBalance') }}
         </YTableTh>
 
         <YTableTh
@@ -164,7 +150,14 @@
           data-tour-id="DeficitIzdTable-TimeNorm"
           :data-testid="`${dataTestid}-HeadRow-StandartTimePerUnit`"
         >
-          {{ $tt('deficit.izd.table.headers.standartTimePerUnit') }}
+          <YTooltip
+            class="deficit-izd-table__tooltip"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-StandartTimePerUnit-Tooltip`"
+            :hint="$tt('deficit.izd.table.headers.standartTimePerUnit')"
+          >
+            {{ $tt('deficit.izd.table.headers.standartTimePerUnit') }}
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -174,7 +167,7 @@
         >
           <YTooltip
             class="deficit-izd-table__tooltip"
-            position="top-left"
+            position="top-right"
             :data-testid="`${dataTestid}-HeadRow-Count-Tooltip`"
             :hint="$tt('deficit.izd.table.tooltip.count')"
           >
@@ -369,14 +362,16 @@
             class="deficit-izd-table__td"
             :data-testid="`${dataTestid}-Row-Status`"
           >
-            <YBadges
-              v-if="product.shipment?.status"
-              class="deficit-izd-table__badges"
-              disabled
-              :data-testid="`${dataTestid}-Row-Status-Badges`"
-              :text="product.status"
-              :type="product.statusColor"
-            />
+            <div class="deficit-izd-table__wrapper">
+              <YBadges
+                v-if="product.shipment?.status"
+                class="deficit-izd-table__badges"
+                disabled
+                :data-testid="`${dataTestid}-Row-Status-Badges`"
+                :text="product.status"
+                :type="product.statusColor"
+              />
+            </div>
           </YTableTd>
 
           <!-- Мин. остаток -->
@@ -506,7 +501,7 @@ const state = reactive<{
     >
   >;
 }>({
-  seartchString: '',
+  seartchString: props.searchValue || '',
   products: [],
   selectedItems: [],
   isAllSelected: false,
@@ -692,15 +687,15 @@ onMounted(() => {
 }
 
 .deficit-izd-table__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .deficit-izd-table__th_popover {
-  width: 28px;
+  width: 26px;
 }
 
 .deficit-izd-table__th_number {
-  width: 68px;
+  width: 40px;
 }
 
 .deficit-izd-table__th_designation {
@@ -708,23 +703,23 @@ onMounted(() => {
 }
 
 .deficit-izd-table__th_article {
-  width: 101px;
-}
-
-.deficit-izd-table__th_name {
-  width: 260px;
-}
-
-.deficit-izd-table__th_date-plane {
   width: 100px;
 }
 
+.deficit-izd-table__th_name {
+  width: 180px;
+}
+
+.deficit-izd-table__th_date-plane {
+  width: 80px;
+}
+
 .deficit-izd-table__th_deficit {
-  width: 90px;
+  width: 80px;
 }
 
 .deficit-izd-table__th_order-demand {
-  width: 88px;
+  width: 80px;
 }
 
 .deficit-izd-table__th_status {
@@ -734,11 +729,11 @@ onMounted(() => {
 .deficit-izd-table__th_balance,
 .deficit-izd-table__th_min-balance,
 .deficit-izd-table__th_recommended-balance {
-  width: 85px;
+  width: 70px;
 }
 
 .deficit-izd-table__th_standart-time-per-unit {
-  width: 145px;
+  width: 80px;
 }
 
 .deficit-izd-table__th_count {
@@ -747,27 +742,29 @@ onMounted(() => {
 
 .deficit-izd-table__th_order-from-production,
 .deficit-izd-table__th_real-balance {
-  width: 125px;
+  width: 80px;
 }
 
 .deficit-izd-table__th_date-plane-ready {
-  width: 130px;
+  width: 100px;
 }
 
 th.deficit-izd-table__th {
   line-height: 100%;
   height: 66px;
-  --th-horizontal-padding: 8px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 div.deficit-izd-table__tooltip {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-
-  width: 100%;
+  max-width: 100%;
+  width: initial;
   hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .deficit-izd-table__wrapper {
@@ -786,7 +783,6 @@ div.deficit-izd-table__search {
 
 .deficit-izd-table__td {
   hyphens: auto;
-  --td-vertical-padding: 4.5px;
 }
 
 .deficit-izd-table__td:nth-child(5) {

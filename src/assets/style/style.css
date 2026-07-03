@@ -16,6 +16,9 @@
   --accordion-button-active-background-color: var(--primary-pressed-light-color);
   --accordion-button-active-color: var(--primary-color);
   --size-accordion-button: 60px;
+
+  --th-vertical-padding: 2px;
+  --th-horizontal-padding: 5px;
 }
 
 body {

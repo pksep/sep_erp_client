@@ -8,20 +8,20 @@
       <!-- checkbox -->
       <col
         class="no-print"
-        style="width: 50px"
+        style="width: 26px"
         :data-testid="`${props.dataTestid}-Table-ColumnCheckbox`"
       />
 
       <!-- popover -->
       <col
         class="no-print"
-        style="width: 28px"
+        style="width: 26px"
         :data-testid="`${props.dataTestid}-Table-ColumnPopover`"
       />
 
       <!-- № -->
       <col
-        style="width: 45px"
+        style="width: 40px"
         :class="{
           'no-print': !props.selectedColumns.has('number')
         }"
@@ -30,7 +30,7 @@
 
       <!-- Изображения -->
       <col
-        style="width: 140px"
+        style="width: 95px"
         :class="{
           'no-print': !props.selectedColumns.has('image')
         }"
@@ -48,7 +48,7 @@
 
       <!-- Наименование -->
       <col
-        style="width: 205px"
+        style="width: 180px"
         :class="{
           'no-print': !props.selectedColumns.has('name')
         }"
@@ -66,7 +66,7 @@
 
       <!-- Заказано -->
       <col
-        style="width: 100px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selectedColumns.has('ordered')
         }"
@@ -75,7 +75,7 @@
 
       <!-- Расчётная дата изготовления -->
       <col
-        style="width: 150px"
+        style="width: 100px"
         :class="{
           'no-print': !props.selectedColumns.has('calculatedNeedTime')
         }"
@@ -84,7 +84,7 @@
 
       <!-- Дата плановой готовности склада -->
       <col
-        style="width: 130px"
+        style="width: 100px"
         :class="{
           'no-print': !props.selectedColumns.has('warehouseReadinessDate')
         }"
@@ -93,7 +93,7 @@
 
       <!-- Требуемое время готовности -->
       <col
-        style="width: 110px"
+        style="width: 100px"
         :class="{
           'no-print': !props.selectedColumns.has('requiredDate')
         }"
@@ -102,7 +102,7 @@
 
       <!-- Готовность к комплектации -->
       <col
-        style="width: 150px"
+        style="width: 90px"
         :class="{
           'no-print': !props.selectedColumns.has('complectataionReadiness')
         }"
@@ -111,7 +111,7 @@
 
       <!-- Просрочка изготовления, ч  -->
       <col
-        style="width: 150px"
+        style="width: 100px"
         :class="{
           'no-print': !props.selectedColumns.has('delayProduction')
         }"
@@ -120,7 +120,7 @@
 
       <!-- Потребность по заказам склада -->
       <col
-        style="width: 88px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selectedColumns.has('demand')
         }"
@@ -129,7 +129,7 @@
 
       <!-- Дефицит с учетом минимального остатка -->
       <col
-        style="width: 95px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selectedColumns.has('minRemainingDeficit')
         }"
@@ -138,7 +138,7 @@
 
       <!-- Кол-во -->
       <col
-        style="width: 100px"
+        style="width: 70px"
         :class="{
           'no-print': !props.selectedColumns.has('countOnWarehouse')
         }"
@@ -147,7 +147,7 @@
 
       <!-- Операции -->
       <col
-        style="width: 95px"
+        style="width: 65px"
         :class="{
           'no-print': !props.selectedColumns.has('operations')
         }"
@@ -156,7 +156,7 @@
 
       <!-- Готовность в % -->
       <col
-        style="width: 125px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selectedColumns.has('readness')
         }"
@@ -1217,6 +1217,8 @@ th.metalloworking-sclad-table__th {
   --th-horizontal-padding: 3px;
   height: 66px;
   line-height: 100%;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 th.metalloworking-sclad-table__th_selected {
@@ -1229,8 +1231,14 @@ th.metalloworking-sclad-table__th_selected {
 }
 
 .metalloworking-sclad-table .metalloworking-sclad-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
   width: initial;
   hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .metalloworking-sclad-table__search {

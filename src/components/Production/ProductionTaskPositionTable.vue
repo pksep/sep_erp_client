@@ -55,7 +55,7 @@
         <YTableTh
           class="production-task-position-table__th production-task-position-table__th_planned-by-production-task"
         >
-          Запланиро-<br />вано по ПЗ
+          Запланировано по ПЗ
         </YTableTh>
 
         <YTableTh
@@ -98,7 +98,14 @@
         <YTableTh
           class="production-task-position-table__th production-task-position-table__th_time-to-production"
         >
-          Время изготовления СВОЕго ч/мин
+          <YTooltip
+            class="production-task-position-table__tooltip"
+            hint="Время изготовления СВОЕго ч/мин"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-TimeToProductionMyQuantity-Tooltip`"
+          >
+            Время изготовления СВОЕго ч/мин
+          </YTooltip>
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -576,7 +583,7 @@ th.production-task-position-table__th {
 }
 
 .production-task-position-table__th_image {
-  width: 120px;
+  width: 95px;
 }
 
 .production-task-position-table__th_designation {
@@ -584,26 +591,31 @@ th.production-task-position-table__th {
 }
 
 .production-task-position-table__th_name {
-  width: 250px;
+  width: 180px;
 }
 
 .production-task-position-table__th_number-order {
-  width: 110px;
+  width: 80px;
+}
+.production-task-position-table__th_data-urgency {
+  width: 90px;
 }
 
-.production-task-position-table__th_data-urgency,
+.production-task-position-table__th_operations {
+  width: 65px;
+}
+
 .production-task-position-table__th_ordered,
-.production-task-position-table__th_operations,
 .production-task-position-table__th_deficit {
   width: 80px;
 }
 
 .production-task-position-table__th_my-quantity {
-  width: 90px;
+  width: 85px;
 }
 
 .production-task-position-table__th_access-count {
-  width: 120px;
+  width: 80px;
 }
 
 .production-task-position-table__th_date-shipment {
@@ -611,15 +623,26 @@ th.production-task-position-table__th {
 }
 
 .production-task-position-table__th_planned-by-production-task {
-  width: 100px;
+  width: 80px;
 }
 
 .production-task-position-table__th_readness {
-  width: 100px;
+  width: 80px;
 }
 
 .production-task-position-table__th_time-to-production {
-  width: 110px;
+  width: 80px;
+}
+
+.production-task-position-table .production-task-position-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .production-task-position-table__row {

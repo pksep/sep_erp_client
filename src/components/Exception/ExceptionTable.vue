@@ -253,6 +253,10 @@ th.exception-table__th {
   background-color: var(--primary-hover-light-color);
 }
 
+.exception-table td {
+  height: 40px;
+}
+
 @media (max-width: 1800px) {
   .exception-table__th_type {
     width: 160px;

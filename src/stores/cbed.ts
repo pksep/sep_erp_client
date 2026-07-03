@@ -60,7 +60,7 @@ export const useCbedStore = defineStore('cbed', {
     async _getAllCbedPagination(
       data: CbedPaginationDtoZodType,
       deleteOlds = false
-    ) {
+    ): Promise<IPaginationReturnData<ModelCbed> | null> {
       const res = await useCbed().fetchCbedWithPagination(data);
       if (!res) return null;
 
@@ -72,6 +72,19 @@ export const useCbedStore = defineStore('cbed', {
 
       return res;
     },
+    /**
+     * Загружает страницу сборочных единиц без debounce и возвращает результат запроса.
+     * @param data Параметры пагинации и фильтрации сборочных единиц.
+     * @param deleteOlds Флаг очистки старых строк перед записью результата.
+     */
+    async fetchAllCbedPagination(
+      data: CbedPaginationDtoZodType,
+      deleteOlds = false
+    ): Promise<IPaginationReturnData<ModelCbed> | null> {
+      // Используем существующую реализацию записи результата в стор без задержки debounce.
+      return await this._getAllCbedPagination(data, deleteOlds);
+    },
+
     getAllCbedPagination(data, deleteOlds = false) {
       if (!debouncedFetch) {
         debouncedFetch = debounce(this._getAllCbedPagination, 300);

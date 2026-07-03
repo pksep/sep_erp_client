@@ -142,13 +142,6 @@ export const productionTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="UserTask-Print"]' },
-    content: {
-      title: 'Печать',
-      description: 'Печать текущей таблицы пользователей.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="UserTable-Th-Actions"]' },
     content: {
       title: 'Меню действий',
@@ -242,6 +235,13 @@ export const productionTour: TourStep[] = [
         'Группировка данных по типу операции, показывающая работу, доступную для выполнения прямо сейчас.'
     }
   },
+  {
+    attachTo: { element: '[data-tour-id="UserTask-Print"]' },
+    content: {
+      title: 'Печать',
+      description: 'Печать текущей таблицы пользователей.'
+    }
+  },
   // Common Entity Tables (triggered when opening valid rows)
   {
     attachTo: { element: '[data-tour-id="EntityTaskTable-Th-Number"]' },
@@ -309,10 +309,12 @@ export const productionTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="EquipmentTask-Print"]' },
+    attachTo: {
+      element: '[data-tour-id="EquipmentTask-OperationTypeFilter"]'
+    },
     content: {
-      title: 'Печать',
-      description: 'Печать текущей таблицы оборудования.'
+      title: 'Тип операции',
+      description: 'Фильтр по виду операции. '
     }
   },
   {
@@ -390,6 +392,13 @@ export const productionTour: TourStep[] = [
         'Операции металлообработки, которые закреплены за этим ресурсом и формируют его очередь и загрузку.'
     }
   },
+  {
+    attachTo: { element: '[data-tour-id="EquipmentTask-Print"]' },
+    content: {
+      title: 'Печать',
+      description: 'Печать текущей таблицы оборудования.'
+    }
+  },
   // Results Accordion
   {
     attachTo: { element: '[data-tour-id="Production-Accordion-Results"]' },
@@ -410,13 +419,6 @@ export const productionTour: TourStep[] = [
     content: {
       title: 'Фильтр типа',
       description: 'Фильтр по подраздалению.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="Results-Print"]' },
-    content: {
-      title: 'Печать',
-      description: 'Печать текущего отчета по результатам работ.'
     }
   },
   {
@@ -460,6 +462,13 @@ export const productionTour: TourStep[] = [
       title: '	Затраченное время ч/мин',
       description:
         'Суммарное время, затраченное сотрудником за выбранный период.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Results-Print"]' },
+    content: {
+      title: 'Печать',
+      description: 'Печать текущего отчета по результатам работ.'
     }
   }
 ];

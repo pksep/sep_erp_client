@@ -22,6 +22,7 @@ import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 export interface ICreateProductionTaskFunctionsOptions {
   state: ICreateProductionTaskState;
@@ -111,76 +112,73 @@ export const useCreateProductionTaskFunctions = (
       state.currentPage = 0;
     }
 
-    state.loader = true;
+    state.isLoading = newPage === 0;
+    state.isPaginating = newPage > 0;
 
-    if (
-      state.productionOperationType === StockOrderType.metall &&
-      filters?.range?.end
-    ) {
-      filters.range.end = new Date(
-        filters.range.end.setHours(23, 59, 59)
-      ) as Date & string;
-    }
+    try {
+      state.filterObject = {
+        byParents: filters?.byParents,
+        byOrder: filters?.byOrder,
+        onlyDeficit: state.onlyDeficit,
+        page: newPage,
+        workingType: state.productionOperationType,
+        childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
+        searchStr: state.searchStr,
 
-    state.filterObject = {
-      byParents: filters?.byParents,
-      byOrder: filters?.byOrder,
-      onlyDeficit: state.onlyDeficit,
-      page: newPage,
-      workingType: state.productionOperationType,
-      childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
-      searchStr: state.searchStr,
-      range: filters.range,
-      sortReadiness: filters.sortReadiness,
-      typeOperationIds: filters.typeOperationIds,
-      excludeIds: props.excludeIds,
-      assembleIds: filters.shouldReadinessToComplectation
-        ? state.readinesstoComplectationIds
-        : [],
-      deficitFilteringType: state.deficitFilter
-    };
+        range: getTimeForRequest(filters.range),
+        sortReadiness: filters.sortReadiness,
+        typeOperationIds: filters.typeOperationIds,
+        excludeIds: props.excludeIds,
+        assembleIds: filters.shouldReadinessToComplectation
+          ? state.readinesstoComplectationIds
+          : [],
+        deficitFilteringType: state.deficitFilter
+      };
 
-    const detailSorting: IDescriptionFilters = {
-      byOrder: filters.byOrder,
-      onlyDeficit: state.onlyDeficit,
-      childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
-      byParents: {
-        cbedIds: filters.byParents.cbedIds,
-        productIds: filters.byParents.productIds
-      },
-      typeOperationIds: filters.typeOperationIds
-    };
+      const detailSorting: IDescriptionFilters = {
+        byOrder: filters.byOrder,
+        onlyDeficit: state.onlyDeficit,
+        childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
+        byParents: {
+          cbedIds: filters.byParents.cbedIds,
+          productIds: filters.byParents.productIds
+        },
+        typeOperationIds: filters.typeOperationIds
+      };
 
-    state.historySearch = detailSorting;
+      state.historySearch = detailSorting;
 
-    const res = await productionTaskStore.fetchPlanForProductionTask(
-      state.filterObject
-    );
+      const res = await productionTaskStore.fetchPlanForProductionTask(
+        state.filterObject
+      );
 
-    state.countReadinessToComplectation = res.complect?.length || 0;
-    state.readinesstoComplectationIds = res.complect;
+      state.countReadinessToComplectation = res.complect?.length || 0;
+      state.readinesstoComplectationIds = res.complect;
 
-    if (
-      filters.shouldReadinessToComplectation &&
-      state.countReadinessToComplectation === 0
-    ) {
-      state.items = [];
-    } else {
-      if (getProductionTask?.value) {
-        const oldItems = JSON.parse(JSON.stringify(state.items));
+      if (
+        filters.shouldReadinessToComplectation &&
+        state.countReadinessToComplectation === 0
+      ) {
+        state.items = [];
+      } else {
+        if (getProductionTask?.value) {
+          const oldItems = JSON.parse(JSON.stringify(state.items));
 
-        state.items = getProductionTask.value.map((item, index) => ({
-          ...item,
-          isSelected: state.items[index]?.isSelected || false,
-          myQuantity:
-            oldItems.find(i => i.id === item.id)?.myQuantity || item.myQuantity,
-          typeIzd: item.type_izd || EntityTypes.detal
-        }));
-        state.allCount = getProductionTaskCount.value;
+          state.items = getProductionTask.value.map((item, index) => ({
+            ...item,
+            isSelected: state.items[index]?.isSelected || false,
+            myQuantity:
+              oldItems.find(i => i.id === item.id)?.myQuantity ||
+              item.myQuantity,
+            typeIzd: item.type_izd || EntityTypes.detal
+          }));
+          state.allCount = getProductionTaskCount.value;
+        }
       }
+    } finally {
+      state.isLoading = false;
+      state.isPaginating = false;
     }
-
-    state.loader = false;
   };
 
   const handleSearch = async (searchStr: string): Promise<void> => {
