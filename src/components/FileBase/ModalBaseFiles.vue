@@ -35,28 +35,28 @@
             >
               <th
                 class="table-yui-kit__th colored"
-                width="65px"
+                width="40px"
                 :data-testid="`${props.dataTestid}-Thead-Number`"
               >
                 №
               </th>
               <th
                 class="table-yui-kit__th colored"
-                width="150px"
+                width="50px"
                 :data-testid="`${props.dataTestid}-Thead-Type`"
               >
                 Тип
               </th>
               <th
                 class="table-yui-kit__th colored"
-                width="550px"
+                width="380px"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
               >
                 Выбранное
               </th>
               <th
                 class="table-yui-kit__th colored"
-                width="50px"
+                width="34px"
                 :data-testid="`${props.dataTestid}-Thead-Remove`"
               ></th>
             </tr>
@@ -73,28 +73,24 @@
             >
               <td
                 class="table-yui-kit__td"
-                width="65px"
                 :data-testid="`${props.dataTestid}-Tbody-Number${file.id}`"
               >
                 {{ i + 1 }}
               </td>
               <td
                 class="table-yui-kit__td"
-                width="150px"
                 :data-testid="`${props.dataTestid}-Tbody-Type${file.id}`"
               >
                 {{ file.type }}
               </td>
               <td
                 class="table-yui-kit__td"
-                width="550px"
                 :data-testid="`${props.dataTestid}-Tbody-Name${file.id}`"
               >
                 {{ file.name }}
               </td>
               <td
                 class="table-yui-kit__td table-yui-kit__td_button"
-                width="50px"
                 :data-testid="`${props.dataTestid}-Tbody-Remove${file.id}`"
               >
                 <YButton
@@ -252,7 +248,7 @@ onMounted(async () => {
 
 .modal-files {
   overflow-y: scroll;
-  width: 1028px;
+  width: 590px;
   height: 100%;
 
   & .modal-files-content {
@@ -273,13 +269,11 @@ onMounted(async () => {
 
 table.table-yui-kit {
   margin-top: 20px;
-  margin-right: 144px;
   overflow: hidden;
 
   & td.table-yui-kit__td {
     padding: 3px 8px;
     text-align: left;
-    max-width: 550px;
 
     & button.button-yui-kit {
       padding: 2px;
@@ -305,7 +299,7 @@ table.table-yui-kit {
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;
-  width: 962px;
+  width: 100%;
   border-radius: 5px;
 }
 
@@ -338,5 +332,9 @@ table {
 
 :deep(.select-list-yui-kit__current) {
   --white: var(--background-light-color);
+}
+
+:deep(.file-window__dropdown) {
+  --width: 204px;
 }
 </style>

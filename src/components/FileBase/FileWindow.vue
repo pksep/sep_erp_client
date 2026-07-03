@@ -409,17 +409,15 @@ defineExpose({
 .file-window__table-wrapper {
   display: grid;
   justify-items: center;
-  min-width: calc(100vw - 939px);
   align-items: center;
   align-content: start;
   height: calc(100vh - 350px);
   border-radius: 15px;
 
   &.in-modal {
-    min-width: min-content;
     background-color: var(--background-light-color);
     & :deep(th.uni-table__th.uni-table__name) {
-      width: 395px;
+      width: 165px;
     }
   }
 }
@@ -436,6 +434,11 @@ defineExpose({
     overflow-wrap: anywhere;
     height: 40px;
   }
+
+  & th.uni-table__th.uni-table__checkbox {
+    width: 26px;
+  }
+
   & th.uni-table__th.uni-table__number {
     width: 40px;
   }

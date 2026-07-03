@@ -184,7 +184,7 @@ watch(
 <style scoped>
 .base-modal {
   height: 100vh;
-  width: min-content;
+  width: 1540px;
   overflow-y: scroll;
   & > :deep(.modal-yui-kit__modal-content) {
     padding: 30px 24px 30px 30px;
