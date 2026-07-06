@@ -117,6 +117,7 @@
             open
             :data-testid="`${props.dataTestid}-Accordion-Cbed`"
             :title="`Сборочная единица (${state.cbeds.length})`"
+            :type="AccordionTypeEnum.minor"
           >
             <template v-slot:summary>
               <h3 :data-testid="`${props.dataTestid}-AccordionCbed-Title`">
@@ -346,6 +347,7 @@
             open
             :data-testid="`${props.dataTestid}-Accordion-Detal`"
             :title="`Детали (${state.detals.length})`"
+            :type="AccordionTypeEnum.minor"
           >
             <template v-slot:summary>
               <h3
@@ -589,6 +591,7 @@
             open
             :data-testid="`${props.dataTestid}-Accordion-BuyersMaterial`"
             :title="`Покупные материалы (${state.materials.two.length})`"
+            :type="AccordionTypeEnum.minor"
           >
             <template v-slot:summary>
               <h3
@@ -677,6 +680,7 @@
             open
             :data-testid="`${props.dataTestid}-Accordion-MaterialDetal`"
             :title="`Материалы для деталей (${state.materials.one.length})`"
+            :type="AccordionTypeEnum.minor"
           >
             <template v-slot:summary>
               <h3 :data-testid="`${props.dataTestid}-MaterialDetal-Title`">
@@ -768,6 +772,7 @@
           <Accordion
             :data-testid="`${props.dataTestid}-Accordion-MaterialRashod`"
             :title="`Расходные материалы (${state.materials.three.length})`"
+            :type="AccordionTypeEnum.minor"
           >
             <div
               class="modal_complect_accordion__content"
@@ -896,6 +901,7 @@ import { $tt } from '@/utils/translate';
 import TableZagMaterial from '../Metalloworking/TableZagMaterial.vue';
 import BaseImage from '@/UI/Files/BaseImage.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
