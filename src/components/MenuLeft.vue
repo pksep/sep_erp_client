@@ -146,7 +146,7 @@ ul.menu__list {
 .menu__list-icon {
   grid-area: a;
   font-size: 14px;
-  color: var(--text-black);
+  color: var(--text-primary);
   flex-shrink: 0;
 }
 
