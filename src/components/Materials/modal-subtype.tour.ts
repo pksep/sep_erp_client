@@ -20,7 +20,7 @@ export const modalSubtypeTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalSubtype-NameField"]' },
     content: {
-      title: 'Наименование подтипа',
+      title: 'Наименование',
       description: 'Название подтипа материала.'
     }
   },
@@ -35,7 +35,7 @@ export const modalSubtypeTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalSubtype-ButtonCancel"]' },
     content: {
-      title: 'Отметить',
+      title: 'Отменить',
       description: 'Закрыть модальное окно без сохранения изменений.'
     }
   },
