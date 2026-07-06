@@ -52,12 +52,24 @@
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityColumn"
             >
-              Необходимое кол-во по заказу склада
+              <YTooltip
+                class="information__tooltip"
+                hint="Необходимое кол-во по заказу склада"
+                position="top-center"
+              >
+                Необходимое кол-во по заказу склада
+              </YTooltip>
             </YTableTh>
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityColumn"
             >
-              Уровень готовности к комплектации по ПЗ
+              <YTooltip
+                class="information__tooltip"
+                hint="Уровень готовности к комплектации по ПЗ"
+                position="top-center"
+              >
+                Уровень готовности к комплектации по ПЗ
+              </YTooltip>
             </YTableTh>
           </YHeadTableRow>
         </template>
@@ -402,5 +414,13 @@ h3 {
 .information__slider {
   width: 400px;
   flex-shrink: 0;
+}
+
+.information__tooltip {
+  width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 </style>
