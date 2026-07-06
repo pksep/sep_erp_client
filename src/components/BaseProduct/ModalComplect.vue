@@ -112,13 +112,10 @@
           </div>
         </div>
 
-        <YAccordion
+        <Accordion
           open
-          :class="{
-            modal_complect_accordion: true,
-            disabled: !state.cbeds.length
-          }"
           :data-testid="`${props.dataTestid}-Accordion-Cbed`"
+          :title="`Сборочная единица (${state.cbeds.length})`"
         >
           <template v-slot:summary>
             <h3 :data-testid="`${props.dataTestid}-AccordionCbed-Title`">
@@ -340,20 +337,15 @@
               </table>
             </div>
           </div>
-        </YAccordion>
+        </Accordion>
 
-        <YAccordion
+        <Accordion
           open
-          :class="{
-            modal_complect_accordion: true,
-            disabled: !state.detals.length
-          }"
           :data-testid="`${props.dataTestid}-Accordion-Detal`"
+          :title="`Детали (${state.detals.length})`"
         >
           <template v-slot:summary>
-            <h3 :data-testid="`${props.dataTestid}-AccordionDetal-Title`">
-              Детали ({{ state.detals.length }})
-            </h3>
+            <h3 :data-testid="`${props.dataTestid}-AccordionDetal-Title`"></h3>
           </template>
 
           <div
@@ -584,22 +576,17 @@
               </table>
             </div>
           </div>
-        </YAccordion>
+        </Accordion>
 
-        <YAccordion
+        <Accordion
           open
-          :class="{
-            modal_complect_accordion: true,
-            disabled: !state.materials.two.length
-          }"
           :data-testid="`${props.dataTestid}-Accordion-BuyersMaterial`"
+          :title="`Покупные материалы (${state.materials.two.length})`"
         >
           <template v-slot:summary>
             <h3
               :data-testid="`${props.dataTestid}-AccordionBuyersMaterial-Title`"
-            >
-              Покупные материалы ({{ state.materials.two.length }})
-            </h3>
+            ></h3>
           </template>
 
           <div
@@ -677,15 +664,12 @@
               </table>
             </div>
           </div>
-        </YAccordion>
+        </Accordion>
 
-        <YAccordion
+        <Accordion
           open
-          :class="{
-            modal_complect_accordion: true,
-            disabled: !state.materials.one.length
-          }"
           :data-testid="`${props.dataTestid}-Accordion-MaterialDetal`"
+          :title="`Материалы для деталей (${state.materials.one.length})`"
         >
           <template v-slot:summary>
             <h3 :data-testid="`${props.dataTestid}-MaterialDetal-Title`">
@@ -772,24 +756,12 @@
               </table>
             </div>
           </div>
-        </YAccordion>
+        </Accordion>
 
-        <YAccordion
-          open
-          :class="{
-            modal_complect_accordion: true,
-            disabled: !state.materials.three.length
-          }"
+        <Accordion
           :data-testid="`${props.dataTestid}-Accordion-MaterialRashod`"
+          :title="`Расходные материалы (${state.materials.three.length})`"
         >
-          <template v-slot:summary>
-            <h3
-              :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Title`"
-            >
-              Расходные материалы ({{ state.materials.three.length }})
-            </h3>
-          </template>
-
           <div
             class="modal_complect_accordion__content"
             :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Content`"
@@ -865,7 +837,7 @@
               </table>
             </div>
           </div>
-        </YAccordion>
+        </Accordion>
       </div>
     </div>
     <ModalDetal
@@ -915,6 +887,7 @@ import print from 'print-js';
 import { $tt } from '@/utils/translate';
 import TableZagMaterial from '../Metalloworking/TableZagMaterial.vue';
 import BaseImage from '@/UI/Files/BaseImage.vue';
+import Accordion from '@/UI/Accordion/Accordion.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
