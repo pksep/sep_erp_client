@@ -1,6 +1,6 @@
 <template>
-  <YModal
-    class="modal right-menu-modal"
+  <ModalRight
+    class="modal modal-complect right-menu-modal"
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @close="closeModal"
@@ -111,6 +111,7 @@
             <YButton
               id="print-button"
               class="no-print print-button"
+              size="small"
               type="primary"
               :data-testid="`${props.dataTestid}-HandlePrint`"
               :disabled="state.loader"
@@ -147,14 +148,14 @@
               >
                 <template #colspan>
                   <col style="width: 66px" />
-                  <col style="width: 85px" />
+                  <col style="width: 100px" />
+                  <col style="width: 150px" />
                   <col style="width: 170px" />
-                  <col style="width: 140px" />
-                  <col style="width: 85px" />
-                  <col style="width: 325px" />
-                  <col style="width: 240px" />
-                  <col style="width: 475px" />
-                  <col style="width: 105px" />
+                  <col style="width: 100px" />
+                  <col style="width: 230px" />
+                  <col style="width: 170px" />
+                  <col style="width: 340px" />
+                  <col style="width: 120px" />
                 </template>
 
                 <template #head>
@@ -265,7 +266,12 @@
                           class="table-yui-kit__td modal-complect-table__td center extra-small-padding"
                           :data-testid="`${props.dataTestid}-CbedsTbody-ParentType${parentIndex}-${cbed.id}`"
                         >
-                          {{ $tt(`entityNames.${parent.parent_type}`) }}
+                          <div class="modal-complect__wrapper">
+                            <YBadges
+                              type="blue"
+                              :text="ProductTypeEnum[parent.parent_type]"
+                            />
+                          </div>
                         </YTableTd>
 
                         <!-- Изображение родителя -->
@@ -407,17 +413,17 @@
                 :data-testid="`${props.dataTestid}-AccordionDetalContent-Table`"
               >
                 <template #colspan>
-                  <col style="width: 66px" />
+                  <col style="width: 51px" />
                   <col style="width: 85px" />
-                  <col style="width: 170px" />
-                  <col style="width: 140px" />
-                  <col style="width: 85px" />
-                  <col style="width: 170px" />
-                  <col style="width: 120px" />
-                  <col style="width: 205px" />
-                  <col style="width: 220px" />
-                  <col style="width: 250px" />
-                  <col style="width: 105px" />
+                  <col style="width: 130px" />
+                  <col style="width: 110px" />
+                  <col style="width: 90px" />
+                  <col style="width: 130px" />
+                  <col style="width: 110px" />
+                  <col style="width: 327px" />
+                  <col style="width: 180px" />
+                  <col style="width: 130px" />
+                  <col style="width: 110px" />
                 </template>
 
                 <template #head>
@@ -542,7 +548,12 @@
                           class="table-yui-kit__td modal-complect-table__td center extra-small-padding"
                           :data-testid="`${props.dataTestid}-DetalsTableBody-ParentType${detal.id}`"
                         >
-                          {{ $tt(`entityNames.${parent.parent_type}`) }}
+                          <div class="modal-complect__wrapper">
+                            <YBadges
+                              type="blue"
+                              :text="ProductTypeEnum[parent.parent_type]"
+                            />
+                          </div>
                         </YTableTd>
 
                         <!-- Изображение родителя -->
@@ -688,9 +699,9 @@
                 :data-testid="`${props.dataTestid}-AccordionBuyersMaterial-Table`"
               >
                 <template #colspan>
-                  <col style="width: 66px" />
-                  <col />
-                  <col style="width: 180px" />
+                  <col style="width: 68px" />
+                  <col style="width: 1118px" />
+                  <col style="width: 260px" />
                 </template>
 
                 <template #head>
@@ -763,7 +774,7 @@
                       </YTableTd>
                       <!-- Кол-во -->
                       <YTableTd
-                        class="table-yui-kit__td modal-complect-table__td"
+                        class="table-yui-kit__td modal-complect-table__td center"
                         :data-testid="`${props.dataTestid}-Tbody-Count${material.id}`"
                       >
                         {{ material.count_to_obj }}
@@ -796,9 +807,9 @@
                 :data-testid="`${props.dataTestid}-ModalComplect-MateriaDetalTable`"
               >
                 <template #colspan>
-                  <col style="width: 66px" />
-                  <col />
-                  <col style="width: 220px" />
+                  <col style="width: 68px" />
+                  <col style="width: 1176px" />
+                  <col style="width: 202px" />
                 </template>
 
                 <template #head>
@@ -875,13 +886,16 @@
                         class="table-yui-kit__td modal-complect-table__td"
                         :data-testid="`${props.dataTestid}-Tbody-Length${material.id}`"
                       >
-                        <TableZagMaterial
-                          :key="material.id"
-                          :data-testid="`${props.dataTestid}-MaterialTableBody-WorkpieceCharacterizationTable${material.id}`"
-                          :len="material?.len || 0"
-                          :mass="material?.mass || 0"
-                          :square="material.square"
-                        />
+                        <div class="modal-complect__wrapper">
+                          <TableZagMaterial
+                            :key="material.id"
+                            class="modal-complect__zag-material"
+                            :data-testid="`${props.dataTestid}-MaterialTableBody-WorkpieceCharacterizationTable${material.id}`"
+                            :len="material?.len || 0"
+                            :mass="material?.mass || 0"
+                            :square="material.square"
+                          />
+                        </div>
                       </YTableTd>
                     </YTableRow>
                   </template>
@@ -904,9 +918,9 @@
                 :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Table`"
               >
                 <template #colspan>
-                  <col style="width: 66px" />
-                  <col />
-                  <col style="width: 180px" />
+                  <col style="width: 68px" />
+                  <col style="width: 1118px" />
+                  <col style="width: 260px" />
                 </template>
 
                 <template #head>
@@ -1011,7 +1025,7 @@
       :open="Boolean(state.materialId)"
       @unmount-close="unmountCloseModal"
     />
-  </YModal>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -1033,13 +1047,14 @@ import { ActionEntityTypes, IzdType, copyObject } from '@pksep/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import print from 'print-js';
-import { $tt } from '@/utils/translate';
 import TableZagMaterial from '../Metalloworking/TableZagMaterial.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import TableImage from '@/UI/TableImage.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import BaseImage from '@/UI/Files/BaseImage.vue';
+import ModalRight from '@/UI/ModalRight.vue';
+import { ProductTypeEnum } from '@/utils/enums';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1399,21 +1414,7 @@ onMounted(async () => {
 
 <style scoped>
 .modal {
-  width: 100%;
-  height: 100%;
-  max-width: 80%;
-}
-
-.modal-complect {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  padding: 30px;
+  width: 1560px;
 }
 
 .modal-complect__title {
@@ -1504,29 +1505,11 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.modal_complect_accordion__content {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  padding: 0 15px;
 }
 
 .modal-complect__text-skeleton {
-  width: 260px;
-  height: 22px;
-}
-
-.modal-complect-table {
-  display: block;
   width: 100%;
-  max-width: 100%;
-  min-width: 0;
+  height: 1lh;
 }
 
 .modal-complect-table :deep(.head-table-row) {
@@ -1548,6 +1531,10 @@ onMounted(async () => {
   }
 }
 
+.modal-complect table td {
+  height: 40px;
+}
+
 .modal-complect__image {
   width: 266px;
   height: 220px;
@@ -1563,5 +1550,9 @@ onMounted(async () => {
 .modal-complect__wrapper {
   display: flex;
   justify-content: center;
+}
+
+.modal-complect__zag-material {
+  width: 120px;
 }
 </style>
