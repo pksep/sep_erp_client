@@ -505,12 +505,12 @@ onMounted(async () => {});
 
 .base-modal__section__tables {
   display: flex;
-  column-gap: 20px;
+  column-gap: 10px;
   & :deep(.data-items) {
     --primary: var(--background-light-color);
   }
   & :deep(div.tables) {
-    gap: 20px;
+    gap: 10px;
   }
   & :deep(div.table-yui-kit__border) {
     --width: inherit;
@@ -528,15 +528,14 @@ onMounted(async () => {});
 
 table {
   th.table-th {
-    --th-vertical-padding: 13px;
-    --th-horizontal-padding: 8px;
     border: none;
     border-top: 0;
     border-right: 0.5px solid var(--border-color);
     line-height: 100%;
+    height: 40px;
   }
   th.base-modal__table-designation {
-    width: 260px;
+    width: 240px;
   }
   th.base-modal__table-name {
     width: 280px;
@@ -545,10 +544,10 @@ table {
     width: 100px;
   }
   th.base-modal__table-count {
-    width: 160px;
+    width: 100px;
   }
   th.base-modal__table-remove {
-    width: 40px;
+    width: 34px;
   }
 }
 
