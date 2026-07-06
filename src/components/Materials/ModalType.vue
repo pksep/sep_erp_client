@@ -584,6 +584,10 @@ const create = async (): Promise<void> => {
   justify-content: center;
 }
 
+.modal-type__col {
+  height: 67px;
+}
+
 .modal-type__col:first-child {
   width: 26px;
 }
