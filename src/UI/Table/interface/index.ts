@@ -78,3 +78,16 @@ export interface ITableThSortEmits {
 export interface ITableThSortProps extends IDataTestidProp {
   disabled?: boolean | undefined;
 }
+
+export interface ITableNameFooterStatusProps extends IDataTestidProp {
+  operations: number;
+  readness: number;
+  isOrderedByStockOrder?: boolean;
+  operationsTooltip?: string;
+  storageTooltip?: string;
+  readnessTooltip?: string;
+}
+
+export interface ITableNameFooterStatusEmit {
+  (e: 'unmount-click-operation'): void;
+}

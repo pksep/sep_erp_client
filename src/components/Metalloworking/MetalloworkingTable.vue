@@ -287,6 +287,7 @@ import useTablesStore from '@/stores/tables';
 import Loader from '@/UI/Loader.vue';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
@@ -322,7 +323,6 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import TableThSort from '@/UI/Table/TableThSort.vue';
-import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
@@ -764,11 +764,20 @@ const renderImageCell = (data: MetalloworkingTableRenderData) =>
 /**
  * Рендерит кликабельную ячейку наименования.
  */
+const renderNameFooter = (data: MetalloworkingTableRenderData) =>
+  h(TableNameFooterStatus, {
+    dataTestid: `${props.dataTestid}-Row${data.idx}-Name-Footer`,
+    isOrderedByStockOrder: data.item.isOrderedByStockOrder,
+    operations: data.item.operations,
+    onUnmountClickOperation: () => handleClickOperation(data.item),
+    readness: data.item.readness
+  });
+
 const renderNameCell = (data: MetalloworkingTableRenderData) =>
   h(
     TableTd,
     {
-      class: 'metalloworking-table__td link',
+      class: 'metalloworking-table__td metalloworking-table__td_name',
       'data-testid': `${props.dataTestid}-Row${data.idx}-Name`,
       onClick: (event: MouseEvent) =>
         stopClick(event, () => handleClickName(data.item.entityId))
@@ -779,20 +788,18 @@ const renderNameCell = (data: MetalloworkingTableRenderData) =>
           TableNameCell,
           {
             attention: data.item.attention,
+            dataTestid: `${props.dataTestid}-Row${data.idx}-Name-TableNameCell`,
             description: data.item.description,
-            discontinued: data.item.discontinued,
-            isOrderedByStockOrder: data.item.isOrderedByStockOrder
+            discontinued: data.item.discontinued
           },
           {
-            default: () => data.item.name
+            default: () => data.item.name,
+            footer: () => renderNameFooter(data)
           }
         )
     }
   );
 
-/**
- * Рендерит ячейку требуемого времени готовности.
- */
 const renderRequiredTimeCell = (data: MetalloworkingTableRenderData) =>
   h(
     TableTd,
@@ -863,44 +870,6 @@ const renderWorkpieceParametersCell = (data: MetalloworkingTableRenderData) =>
       default: () =>
         h(TableZag, {
           characteristics: data.item.workpieceParameters
-        })
-    }
-  );
-
-/**
- * Рендерит кликабельную ячейку количества операций.
- */
-const renderOperationsCell = (data: MetalloworkingTableRenderData) =>
-  h(
-    TableTd,
-    {
-      class: 'metalloworking-table__td center link',
-      'data-testid': `${props.dataTestid}-Row${data.idx}-Operation`,
-      onClick: (event: MouseEvent) =>
-        stopClick(event, () => handleClickOperation(data.item))
-    },
-    {
-      default: () => data.item.operations
-    }
-  );
-
-/**
- * Рендерит ячейку готовности в процентах.
- */
-const renderReadinessCell = (data: MetalloworkingTableRenderData) =>
-  h(
-    TableTd,
-    {
-      class: 'metalloworking-table__td center',
-      'data-testid': `${props.dataTestid}-Row${data.idx}-Readiness`
-    },
-    {
-      default: () =>
-        h(TableProgressCell, {
-          class: 'metalloworking-table__progress-cell',
-          // Передаем процент готовности в общий компонент прогресс-ячейки.
-          percent: data.item.readness,
-          dataTestid: `${props.dataTestid}-Row${data.idx}-Readiness`
         })
     }
   );
@@ -1133,41 +1102,6 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
             )
         });
         break;
-
-      case tablesEnumConfig.operationsLength:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderMetalloworkingHeader(
-              data,
-              'Операции',
-              `${props.dataTestid}-HeadRow-Operation`,
-              'MetalloworkingTable-HeadRow-Operation',
-              false
-            ),
-          dataTestId: `${props.dataTestid}-HeadRow-Operation`,
-          dataTourId: 'MetalloworkingTable-HeadRow-Operation',
-          render: renderOperationsCell
-        });
-        break;
-
-      case tablesEnumConfig.readyInProcent:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderMetalloworkingHeader(
-              data,
-              'Готовность в %',
-              `${props.dataTestid}-HeadRow-Readness`,
-              'MetalloworkingTable-HeadRow-Readiness',
-              false
-            ),
-          dataTestId: `${props.dataTestid}-HeadRow-Readness`,
-          dataTourId: 'MetalloworkingTable-HeadRow-Readiness',
-          render: renderReadinessCell
-        });
-        break;
-
       case tablesEnumConfig.timeToProduction:
         items.push({
           key: item,
@@ -1580,6 +1514,7 @@ onMounted(() => {
 <style scoped>
 .metalloworking-table {
   width: 100%;
+  --table-name-cell-min-height: 76px;
 }
 th.metalloworking-table__th {
   --th-horizontal-padding: 3px;
@@ -1680,6 +1615,18 @@ th.metalloworking-table__th_selected {
   overflow-wrap: anywhere;
 }
 
+table.metalloworking-table td.metalloworking-table__td_name {
+  padding: 0;
+}
+
+table.metalloworking-table td.metalloworking-table__td_name :deep(.table-name-cell) {
+  position: absolute;
+  inset: 0;
+  --table-name-cell-padding-x: 8px;
+  --table-name-cell-padding-y: 4px;
+  --table-name-cell-footer-reserve: 28px;
+}
+
 .metalloworking-table__image {
   --width: 85px;
   --height: 76px;
@@ -1697,24 +1644,6 @@ th.metalloworking-table__th_selected {
   width: 85px;
 }
 
-.metalloworking-table__progress-wrapper {
-  width: calc(16px + 4.5ch);
-  display: flex;
-  justify-content: flex-start;
-}
-.metalloworking-table__progress-cell {
-  margin: 0 auto;
-}
-
-.metalloworking-table__name-wrapper {
-  display: flex;
-  justify-content: space-between;
-  gap: 5px;
-}
-
-.metalloworking-table__icons {
-  display: flex;
-}
 
 .metalloworking-table__icon_not-exist {
   color: var(--text-color);
