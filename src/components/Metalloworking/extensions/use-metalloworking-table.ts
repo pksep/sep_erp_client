@@ -456,6 +456,11 @@ const useMetalloworkinTable = (options?: {
   const fetchOrderPagination = async (): Promise<any | null> => {
     try {
       const func = async (): Promise<any | null> => {
+        // Первая страница и полная перезагрузка должны показывать skeleton таблицы.
+        if (state.page === 0 && !state.isPaginating) {
+          state.isLoading = true;
+        }
+
         let orderIds = [];
 
         if (state.typeEntity === OrderTypeEnum.buyer) {

@@ -14,7 +14,9 @@ export const useCreateProductionTaskState = (
   state: ICreateProductionTaskState;
 } => {
   const state = reactive<ICreateProductionTaskState>({
-    loader: true,
+    loader: false,
+    isLoading: true,
+    isPaginating: false,
     items: [],
     openOrderFilter: false,
     allCount: 0,

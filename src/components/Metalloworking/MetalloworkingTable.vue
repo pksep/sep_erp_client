@@ -61,59 +61,130 @@
     </template>
 
     <template #body>
-      <YTableRow
-        v-for="(item, idx) in state.items"
-        :key="item.id"
-        class="metalloworking-table__row"
-        :data-testid="`${props.dataTestid}-Row${idx}`"
-        @click="handleSelect(item, !item.isSelected)"
-      >
-        <!-- checkbox -->
-        <YTableTd
-          class="metalloworking-table__td"
-          :data-testid="`${props.dataTestid}-Row${idx}-Checkbox`"
+      <template v-if="props.isLoading">
+        <YTableRow
+          v-for="row in SKELETON_ROWS_COUNT"
+          :key="row"
+          class="metalloworking-table__row"
+          :data-testid="`${props.dataTestid}-SkeletonRow${row}`"
         >
-          <div
-            class="metalloworking-table__wrapper"
-            :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper`"
-          >
-            <YCheckbox
-              v-model="item.isSelected"
-              class="metalloworking-table__checkbox"
-              size="small"
-              :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper-Checkbox`"
-              @change="value => handleSelect(item, value)"
-              @click.stop
-            />
-          </div>
-        </YTableTd>
+          <YTableTd class="metalloworking-table__td center">
+            <YSkeleton class="metalloworking-table__skeleton" />
+          </YTableTd>
 
-        <!-- Заказы, операции и др. -->
-        <YTableTd
-          class="metalloworking-table__td"
-          :data-testid="`${props.dataTestid}-Row${idx}-Popover`"
-          @click.stop="togglePopover(item.id, $event)"
+          <YTableTd class="metalloworking-table__td center">
+            <YSkeleton class="metalloworking-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd
+            v-for="column in sortedColumnItemsBody"
+            :key="column.key"
+            class="metalloworking-table__td center"
+            :data-testid="`${props.dataTestid}-SkeletonRow${row}-Cell${column.key}`"
+          >
+            <TableZag
+              v-if="column.key === tablesEnumConfig.workpieceParameters"
+              is-loading
+              :characteristics="{}"
+            />
+
+            <YSkeleton
+              v-else
+              class="metalloworking-table__skeleton"
+              :class="getSkeletonClass(column.key)"
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
+
+      <template v-else>
+        <YTableRow
+          v-for="(item, idx) in state.items"
+          :key="item.id"
+          class="metalloworking-table__row"
+          :data-testid="`${props.dataTestid}-Row${idx}`"
+          @click="handleSelect(item, !item.isSelected)"
         >
-          <div
-            class="metalloworking-table__wrapper"
-            :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper`"
+          <!-- checkbox -->
+          <YTableTd
+            class="metalloworking-table__td"
+            :data-testid="`${props.dataTestid}-Row${idx}-Checkbox`"
           >
-            <YPopover
-              class="metalloworking-table__popover"
-              tooltip="Заказы и др."
-              :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
-              :is-show="statePopovers.popoverOpen[item.id]"
-              :options="item.popovers"
-              @click.stop="togglePopover(item.id, $event)"
-              @close="closePopover(item.id)"
-            />
-          </div>
-        </YTableTd>
+            <div
+              class="metalloworking-table__wrapper"
+              :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper`"
+            >
+              <YCheckbox
+                v-model="item.isSelected"
+                class="metalloworking-table__checkbox"
+                size="small"
+                :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper-Checkbox`"
+                @change="value => handleSelect(item, value)"
+                @click.stop
+              />
+            </div>
+          </YTableTd>
 
-        <template v-for="column in sortedColumnItemsBody" :key="column.key">
-          <component :is="column.render({ item, idx })" />
-        </template>
-      </YTableRow>
+          <!-- Заказы, операции и др. -->
+          <YTableTd
+            class="metalloworking-table__td"
+            :data-testid="`${props.dataTestid}-Row${idx}-Popover`"
+            @click.stop="togglePopover(item.id, $event)"
+          >
+            <div
+              class="metalloworking-table__wrapper"
+              :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper`"
+            >
+              <YPopover
+                class="metalloworking-table__popover"
+                tooltip="Заказы и др."
+                :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
+                :is-show="statePopovers.popoverOpen[item.id]"
+                :options="item.popovers"
+                @click.stop="togglePopover(item.id, $event)"
+                @close="closePopover(item.id)"
+              />
+            </div>
+          </YTableTd>
+
+          <template v-for="column in sortedColumnItemsBody" :key="column.key">
+            <component :is="column.render({ item, idx })" />
+          </template>
+        </YTableRow>
+
+        <YTableRow
+          v-if="props.isPaginating"
+          class="metalloworking-table__row"
+          :data-testid="`${props.dataTestid}-PaginationSkeletonRow`"
+        >
+          <YTableTd class="metalloworking-table__td center">
+            <YSkeleton class="metalloworking-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd class="metalloworking-table__td center">
+            <YSkeleton class="metalloworking-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd
+            v-for="column in sortedColumnItemsBody"
+            :key="column.key"
+            class="metalloworking-table__td center"
+            :data-testid="`${props.dataTestid}-PaginationSkeletonCell${column.key}`"
+          >
+            <TableZag
+              v-if="column.key === tablesEnumConfig.workpieceParameters"
+              is-loading
+              :characteristics="{}"
+            />
+
+            <YSkeleton
+              v-else
+              class="metalloworking-table__skeleton"
+              :class="getSkeletonClass(column.key)"
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
 
       <Teleport to="body">
         <ModalShipmentsToIzed
@@ -298,6 +369,8 @@ defineOptions({
   name: 'MetalloworkingTable'
 });
 
+const SKELETON_ROWS_COUNT = 15;
+
 const detalStore = useDetalStore();
 
 const tablesStore = useTablesStore();
@@ -479,6 +552,20 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.readyInProcent]: 'metalloworking-table__th_readness',
   [tablesEnumConfig.timeToProduction]: 'metalloworking-table__th_time',
   [tablesEnumConfig.waste]: 'metalloworking-table__th_waste'
+};
+
+/**
+ * Возвращает классы skeleton для колонок с особым размером.
+ * @param columnKey - Ключ колонки таблицы.
+ * @returns CSS-классы skeleton.
+ */
+const getSkeletonClass = (columnKey?: tablesEnumConfig): string[] => {
+  // Изображение должно занимать тот же размер, что и обычная картинка строки.
+  if (columnKey === tablesEnumConfig.image) {
+    return ['metalloworking-table__skeleton_image'];
+  }
+
+  return [];
 };
 
 /**
@@ -1599,6 +1686,22 @@ th.metalloworking-table__th_selected {
   border-radius: 5px;
 }
 
+.metalloworking-table__skeleton {
+  min-height: 20px;
+  width: 100%;
+}
+
+.metalloworking-table__skeleton_image {
+  height: 76px;
+  margin: 0 auto;
+  width: 85px;
+}
+
+.metalloworking-table__progress-wrapper {
+  width: calc(16px + 4.5ch);
+  display: flex;
+  justify-content: flex-start;
+}
 .metalloworking-table__progress-cell {
   margin: 0 auto;
 }

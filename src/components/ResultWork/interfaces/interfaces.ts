@@ -1,6 +1,10 @@
 import type { IDataTestidProp } from '@/utils/types/types';
 import type { ModelMarks, ModelOperation } from '@pksep/zod-shared';
-import { ITableEmit, ITableProps } from '@/UI/interfaces/interfaces';
+import {
+  ITableEmit,
+  ITableLoadProps,
+  ITableProps
+} from '@/UI/interfaces/interfaces';
 
 export interface IResultWorkModel {
   typeOperation?: ModelOperation;
@@ -9,7 +13,7 @@ export interface IResultWorkModel {
   searchValue?: string;
 }
 
-export interface IResultWorkTableProps extends ITableProps {
+export interface IResultWorkTableProps extends ITableProps, ITableLoadProps {
   items: ModelMarks[];
   totalTime: number | undefined;
 }

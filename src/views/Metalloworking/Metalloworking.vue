@@ -297,16 +297,6 @@ const {
   unmountChangeSortTh
 } = useMetalloworkinTable({
   decorators: {
-    fetch: calle => {
-      return async () => {
-        try {
-          state.loader = true;
-          return await calle();
-        } finally {
-          state.loader = false;
-        }
-      };
-    },
     archive: calle => {
       return async () => {
         try {
