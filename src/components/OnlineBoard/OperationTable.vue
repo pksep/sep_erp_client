@@ -1199,7 +1199,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thStartTime',
               false
             ),
-          width: 80,
+          width: 90,
           render: renderStartTimeCell
         });
         break;

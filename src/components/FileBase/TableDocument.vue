@@ -33,7 +33,7 @@
 
           <YTableTh
             class="table-document__th"
-            width="26"
+            width="36"
             :data-testid="`${props.dataTestid}-Thead-Checkbox`"
           >
             <div
@@ -359,11 +359,11 @@ watch(
 }
 
 th.table-document__th {
-  --th-vertical-padding: 5.5px;
+  height: 40px;
 }
 
 .table-document__td {
-  --td-vertical-padding: 10.5px;
+  height: 40px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }

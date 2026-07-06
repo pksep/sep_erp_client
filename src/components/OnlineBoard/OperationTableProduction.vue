@@ -1302,7 +1302,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 80,
+          width: 90,
           dataTestId: 'OperationTableProduction-th-date',
           dataTourId: 'OperationTableProduction-th-date',
           render: renderProductionTaskDueDateCell
@@ -1405,7 +1405,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 80,
+          width: 90,
           dataTestId: 'OperationTableProduction-startTime',
           dataTourId: 'OperationTableProduction-startTime',
           render: renderStartTimeCell

@@ -1,6 +1,7 @@
 <template>
   <BaseModal
     v-model="state.material"
+    class="modal-base-material"
     data-testid="ModalBaseMaterial"
     is-designation-possible-to-edit
     :get-one="props.getOneMaterial"
@@ -169,8 +170,8 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.base-modal {
-  width: min-content;
+.modal-base-material {
+  width: 1540px;
 }
 
 :deep(.switch) {
@@ -184,7 +185,7 @@ onMounted(async () => {
 }
 
 :deep(div.tables) {
-  gap: 15px;
+  gap: 10px;
 }
 
 :deep(div.switch) {
