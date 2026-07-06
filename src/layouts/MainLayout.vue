@@ -26,7 +26,7 @@
 <script setup lang="ts">
 import '@/assets/style/style.css';
 import HeadersNav from '@/UI/HeaderNav.vue';
-import MenuItem from '@/components/MenuLeft';
+import MenuItem from '@/components/MenuLeft.vue';
 import Authorization from '@/views/Authorization';
 import UserActionNotificationsVue from '@/UI/UserActionNotifications.vue';
 import PushNotification from '@/UI/PushNotification';

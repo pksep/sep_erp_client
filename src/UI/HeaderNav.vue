@@ -365,7 +365,7 @@ onUnmounted(() => {
   top: 0;
   box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
   z-index: 5;
-  background-color: var(--white);
+  background-color: var(--surface-input-primary);
 }
 
 .logo__text {
@@ -394,7 +394,7 @@ onUnmounted(() => {
 }
 
 .header__icon {
-  color: var(--text-light-color);
+  color: var(--text-disabled);
   &.notification {
     margin-right: 5px;
     position: relative;
@@ -421,7 +421,7 @@ onUnmounted(() => {
 
 .header__icon:hover,
 .header__icon--active {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .chat-button__container {

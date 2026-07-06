@@ -126,7 +126,7 @@ const state = reactive({
   position: fixed;
   top: 0;
   width: 230px;
-  background-color: var(--white);
+  background-color: var(--surface-input-primary);
   z-index: 11;
   box-shadow: 0 4px 9.8px 0 #0000000d;
   transition: all 0.3s;
