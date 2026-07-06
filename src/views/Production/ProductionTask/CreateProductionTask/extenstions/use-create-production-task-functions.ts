@@ -118,7 +118,10 @@ export const useCreateProductionTaskFunctions = (
     const range =
       filters.range?.end || filters.range?.start
         ? getTimeForRequest(filters.range)
-        : null;
+        : {
+            start: null,
+            end: null
+          };
 
     try {
       state.filterObject = {
