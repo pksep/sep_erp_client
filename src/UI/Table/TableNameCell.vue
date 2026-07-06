@@ -79,7 +79,6 @@ const nameClass = computed(() => [
 
 <style scoped>
 .table-name-cell {
-  
   display: flex;
   flex-direction: column;
   gap: 2px;

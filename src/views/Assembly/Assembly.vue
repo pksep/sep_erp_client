@@ -392,40 +392,6 @@
                 </TableThSort>
 
                 <YTableTh
-                  id="assembly-table-operations"
-                  class="assembly__table-th"
-                  data-tour-id="AssemblyTable-HeadRow-operations"
-                  :class="[
-                    'assembly__table-operations',
-                    {
-                      'assembly__table-checked':
-                        state.checkColumns.has('operations'),
-                      'no-print': !state.checkColumns.has('operations')
-                    }
-                  ]"
-                  :data-testid="`Assembly-TableHead-Operations`"
-                >
-                  {{ $tt(`assembleTable.operations`) }}
-                </YTableTh>
-
-                <YTableTh
-                  id="assembly-table-completionPercent"
-                  class="assembly__table-th"
-                  data-tour-id="AssemblyTable-HeadRow-completionPercent"
-                  :class="[
-                    'assembly__table-completionPercent',
-                    {
-                      'assembly__table-checked':
-                        state.checkColumns.has('completionPercent'),
-                      'no-print': !state.checkColumns.has('completionPercent')
-                    }
-                  ]"
-                  :data-testid="`Assembly-TableHead-Completionpercent`"
-                >
-                  {{ $tt(`assembleTable.completionPercent`) }}
-                </YTableTh>
-
-                <YTableTh
                   id="assembly-table-complectataionReadiness"
                   class="assembly__table-th"
                   data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"
@@ -649,9 +615,6 @@
                       :attention="assemble.attention"
                       :description="assemble.description"
                       :discontinued="assemble.discontinued"
-                      :is-ordered-by-stock-order="
-                        assemble.isOrderedByStockOrder
-                      "
                     >
                       <button
                         class="none link"
@@ -661,6 +624,18 @@
                       >
                         {{ assemble.name }}
                       </button>
+
+                      <template #footer>
+                        <TableNameFooterStatus
+                          :data-testid="`Assembly-TableBody-Name-Footer`"
+                          :is-ordered-by-stock-order="
+                            assemble.isOrderedByStockOrder
+                          "
+                          :operations="assemble.operations"
+                          :readness="assemble.completionPercent"
+                          @unmount-click-operation="openOperationPath(assemble)"
+                        />
+                      </template>
                     </TableNameCell>
                   </YTableTd>
 
@@ -873,48 +848,6 @@
                     {{ getTimeHoursFromMinutes(assemble.productionDelay) }}
                   </YTableTd>
 
-                  <YTableTd
-                    id="th9"
-                    class="center"
-                    :class="{
-                      'no-print': !state.checkColumns.has('operations')
-                    }"
-                    :data-testid="`Assembly-TableBody-TdOperation`"
-                    @click.stop="openOperationPath(assemble)"
-                    @mousedown.stop
-                  >
-                    <button
-                      class="none link"
-                      :data-testid="`Assembly-TableBodyTrTd9Paragraph`"
-                      @click="openOperationPath(assemble)"
-                      @keyup.enter="openOperationPath(assemble)"
-                    >
-                      {{ assemble.operations }}
-                    </button>
-                  </YTableTd>
-
-                  <!-- Готовность -->
-                  <YTableTd
-                    id="th10"
-                    class="center"
-                    :class="{
-                      'no-print': !state.checkColumns.has('completionPercent')
-                    }"
-                    :data-testid="`Assembly-TableBody-PrecentCreatedTd`"
-                  >
-                    <span
-                      class="assembly__circular-progress"
-                      :data-testid="`Assembly-TableBody-PrecentCreated`"
-                    >
-                      <YCircularProgress
-                        :data-testid="`Assembly-CircleProgress`"
-                        :percent="assemble.completionPercent"
-                      />
-                      {{ assemble.completionPercent }}%
-                    </span>
-                  </YTableTd>
-
-                  <!-- Готовность к комплектации -->
                   <YTableTd
                     class="center"
                     :class="{
@@ -1202,6 +1135,7 @@ import TableImage from '@/UI/TableImage.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 
 import {
   ActionEntityTypes,
@@ -1469,7 +1403,7 @@ const tableHeadersFiled = computed(() => {
   }));
 });
 
-const countColumn = computed(() => 19);
+const countColumn = computed(() => 17);
 
 const isDiabledFilter = computed(() => state.loader || state.isPaginating);
 
@@ -2426,14 +2360,6 @@ th.assembly__table-productionDelay {
   width: 100px;
 }
 
-th.assembly__table-operations {
-  width: 65px;
-}
-
-th.assembly__table-completionPercent {
-  width: 100px;
-}
-
 th.assembly__table-ordered,
 th.assembly__table-readinessToComplectation {
   width: 80px;
@@ -2475,6 +2401,15 @@ th.assembly__table-th {
 td.assembly__td-name {
   overflow: hidden;
   word-wrap: break-word;
+  padding: 0;
+  position: relative;
+}
+
+td.assembly__td-name :deep(.table-name-cell) {
+  inset: 0;
+  --table-name-cell-padding-x: 8px;
+  --table-name-cell-padding-y: 4px;
+  --table-name-cell-footer-reserve: 28px;
 }
 
 td.td-popover {
