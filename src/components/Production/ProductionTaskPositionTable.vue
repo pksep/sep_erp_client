@@ -64,7 +64,6 @@
           Доступно к планированию по ПЗ
         </YTableTh>
 
-
         <YTableTh
           class="production-task-position-table__th production-task-position-table__th_deficit"
         >
@@ -206,8 +205,6 @@
             <YTableTd class="production-task-position-table__td center">
               {{ entity.accessPlaned }}
             </YTableTd>
-
-
 
             <!-- Дефицит -->
             <YTableTd
@@ -579,7 +576,6 @@ th.production-task-position-table__th {
   width: 90px;
 }
 
-
 .production-task-position-table__th_ordered,
 .production-task-position-table__th_deficit {
   width: 80px;
@@ -601,7 +597,6 @@ th.production-task-position-table__th {
   width: 80px;
 }
 
-
 .production-task-position-table__th_time-to-production {
   width: 80px;
 }
@@ -620,7 +615,6 @@ th.production-task-position-table__th {
 .production-task-position-table__row {
 }
 
-
 .production-task-position-table__row > td.table-td {
   position: relative;
   height: auto;
@@ -638,7 +632,6 @@ th.production-task-position-table__th {
   align-items: center;
 }
 
-
 .production-task-position-table__popover {
 }
 
@@ -646,7 +639,6 @@ th.production-task-position-table__th {
   --width: 85px;
   --height: 76px;
 }
-
 
 td.production-task-position-table__td_name {
   overflow: hidden;

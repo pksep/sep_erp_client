@@ -144,7 +144,6 @@
         }"
         :data-testid="`${props.dataTestid}-Table-ColumnCountOnWarehouse`"
       />
-
     </template>
     <template #head>
       <YHeadTableRow

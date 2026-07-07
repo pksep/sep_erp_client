@@ -1370,7 +1370,6 @@ th.table-complect__th {
   width: 95px;
 }
 
-
 .table-complect__th_status,
 .table-complect__th_deficit,
 .table-complect__th_complited,

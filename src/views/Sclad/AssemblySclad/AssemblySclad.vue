@@ -267,7 +267,6 @@
                   'no-print': !state.checkColumns.has('countOfSclad')
                 }"
               />
-
             </template>
 
             <template #head>
@@ -670,7 +669,6 @@
                 >
                   {{ $tt(`assembleTable.countOfSclad`) }}
                 </YTableTh>
-
               </YHeadTableRow>
             </template>
 
@@ -827,7 +825,9 @@
                       <template #footer>
                         <TableNameFooterStatus
                           :data-testid="`${'AssemblySclad'}-TableBody-Name-Footer`"
-                          :is-ordered-by-stock-order="assemble.isOrderedByStockOrder"
+                          :is-ordered-by-stock-order="
+                            assemble.isOrderedByStockOrder
+                          "
                           :operations="assemble.operations"
                           :readness="assemble.completionPercent"
                           @unmount-click-operation="openOperationPath(assemble)"
@@ -2450,7 +2450,6 @@ td.assembly__td-type {
 .assembly__table-ordered {
   width: 100px;
 }
-
 
 .assembly__table-warehouseReadyDate {
   width: 100px;

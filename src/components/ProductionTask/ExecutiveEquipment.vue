@@ -1118,7 +1118,6 @@ const renderCalculatedTimeCell = (data: ExecutiveEquipmentRenderData) => {
   );
 };
 
-
 /**
  * Рендерит ячейку операции.
  * @param data - Данные строки таблицы.
@@ -1612,7 +1611,6 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             )
         });
         break;
-
 
       case tablesEnumConfig.prevOperation:
         items.push({

@@ -413,7 +413,6 @@
             {{ assemble.count }}
           </YTableTd>
 
-
           <YTableTd
             class="center table-operation__td-badges"
             :class="{

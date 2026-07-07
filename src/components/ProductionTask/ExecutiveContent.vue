@@ -713,7 +713,8 @@ function renderNameCell(data: {
                 isOrderedByStockOrder: data.position.isOrderedByStockOrder,
                 operations: data.position.operation,
                 readness: 0,
-                onUnmountClickOperation: () => handleClickOperation(data.position)
+                onUnmountClickOperation: () =>
+                  handleClickOperation(data.position)
               })
           }
         )

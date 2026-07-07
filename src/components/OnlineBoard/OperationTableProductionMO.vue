@@ -926,29 +926,6 @@ const renderStartTimeDelayCell = (
 };
 
 /**
- * Рендерит количество операций и открывает маршрут при клике.
- */
-const renderOperationsLengthCell = (
-  data: OperationTableRenderData
-): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: [
-        'center',
-        {
-          link: !!data.item.detalTechProcess?.operations?.length
-        }
-      ],
-      'data-testid': 'OperationTable-tdOperations-count',
-      onClick: () => openOperationPath(data.item)
-    },
-    {
-      default: () => data.item.detalTechProcess?.operations?.length || '-'
-    }
-  );
-
-/**
  * Рендерит набор ячеек операций с учетом максимальной длины списка операций.
  */
 const renderOperationListCell = (data: OperationTableRenderData): VNodeChild =>

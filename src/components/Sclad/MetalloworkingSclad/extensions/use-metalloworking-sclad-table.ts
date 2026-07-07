@@ -145,9 +145,7 @@ const useMetalloworkinScladTable = (options?: {
       {
         label: 'countOnWarehouse',
         field: 'countOnWarehouse'
-      },
-
-
+      }
     ],
     isCanWatch: true,
     usersOptions: [],

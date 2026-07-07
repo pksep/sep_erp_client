@@ -395,7 +395,6 @@
           Заготовка
         </YTableTh>
 
-
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_prev-operation"
           :class="{

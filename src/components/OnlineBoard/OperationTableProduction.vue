@@ -950,11 +950,13 @@ const renderNameCell = (data: OperationProductionRenderData): VNodeChild =>
             footer: () =>
               h(TableNameFooterStatus, {
                 dataTestid: `OperationTableProduction-Row${data.productionItem.id}-Name-Footer`,
-                isOrderedByStockOrder: data.productionItem?.isOrderedByStockOrder,
+                isOrderedByStockOrder:
+                  data.productionItem?.isOrderedByStockOrder,
                 isShowReadness: false,
                 operations: data.productionItem.operations?.length || 0,
                 readness: 0,
-                onUnmountClickOperation: () => openOperationPath(data.productionItem)
+                onUnmountClickOperation: () =>
+                  openOperationPath(data.productionItem)
               })
           }
         )
