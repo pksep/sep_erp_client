@@ -145,23 +145,6 @@
         :data-testid="`${props.dataTestid}-Table-ColumnCountOnWarehouse`"
       />
 
-      <!-- Операции -->
-      <col
-        style="width: 65px"
-        :class="{
-          'no-print': !props.selectedColumns.has('operations')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnOperations`"
-      />
-
-      <!-- Готовность в % -->
-      <col
-        style="width: 80px"
-        :class="{
-          'no-print': !props.selectedColumns.has('readness')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnReadness`"
-      />
     </template>
     <template #head>
       <YHeadTableRow
@@ -413,30 +396,6 @@
         >
           Кол-во
         </YTableTh>
-
-        <YTableTh
-          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_operations"
-          :class="{
-            'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('operations'),
-            'no-print': !props.selectedColumns.has('operations')
-          }"
-          :data-testid="`${props.dataTestid}-HeadRow-Operations`"
-        >
-          Операции
-        </YTableTh>
-
-        <YTableTh
-          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_readness"
-          :class="{
-            'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('readness'),
-            'no-print': !props.selectedColumns.has('readness')
-          }"
-          :data-testid="`${props.dataTestid}-HeadRow-Readness`"
-        >
-          Готовность в %
-        </YTableTh>
       </YHeadTableRow>
     </template>
 
@@ -459,7 +418,7 @@
           class="metalloworking-sclad-table__row"
         >
           <YTableTd
-            v-for="i in 18"
+            v-for="i in 16"
             :key="i"
             class="metalloworking-sclad-table__td"
           >
@@ -564,7 +523,7 @@
 
           <!-- Наименование -->
           <YTableTd
-            class="metalloworking-sclad-table__td link"
+            class="metalloworking-sclad-table__td metalloworking-sclad-table__td_name link"
             :class="{
               'metalloworking-sclad-table__td_selected':
                 props.selectedColumns.has('name'),
@@ -573,19 +532,24 @@
             :data-testid="`${props.dataTestid}-Row${idx}-Name`"
             @click.stop="handleClickName(item.entityId)"
           >
-            <div
-              class="metalloworking-sclad-table__name-wrapper"
+            <TableNameCell
+              :attention="item.attention"
               :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper`"
+              :description="item?.description"
+              :discontinued="item.discontinued"
             >
-              <TableNameCell
-                :attention="item.attention"
-                :description="item?.description"
-                :discontinued="item.discontinued"
-                :is-ordered-by-stock-order="item.isOrderedByStockOrder"
-              >
-                {{ item.name }}
-              </TableNameCell>
-            </div>
+              {{ item.name }}
+
+              <template #footer>
+                <TableNameFooterStatus
+                  :data-testid="`${props.dataTestid}-Row${idx}-Name-Footer`"
+                  :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+                  :operations="item.operations"
+                  :readness="item.readness"
+                  @unmount-click-operation="handleClickOperation(item)"
+                />
+              </template>
+            </TableNameCell>
           </YTableTd>
 
           <!-- Заказано по ПЗ -->
@@ -721,49 +685,6 @@
           >
             {{ item.countOnWarehouse }}
           </YTableTd>
-
-          <!-- Операции -->
-          <YTableTd
-            class="metalloworking-sclad-table__td center link"
-            :class="{
-              'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('operations'),
-              'no-print': !props.selectedColumns.has('operations')
-            }"
-            :data-testid="`${props.dataTestid}-Row${idx}-Operations`"
-            @click.stop="handleClickOperation(item)"
-          >
-            {{ item.operations }}
-          </YTableTd>
-
-          <!-- Готовность в % -->
-          <YTableTd
-            class="metalloworking-sclad-table__td"
-            :class="{
-              'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('readness'),
-              'no-print': !props.selectedColumns.has('readness')
-            }"
-            :data-testid="`${props.dataTestid}-Row${idx}-Readness`"
-          >
-            <div
-              class="metalloworking-sclad-table__wrapper"
-              :data-testid="`${props.dataTestid}-Row${idx}-Readness-Wrapper`"
-            >
-              <div
-                class="metalloworking-sclad-table__progress-wrapper"
-                :data-testid="`${props.dataTestid}-Row${idx}-Readness-Wrapper-Progress`"
-              >
-                <YCircularProgress
-                  class="metalloworking-sclad-table__progress"
-                  :data-testid="`${props.dataTestid}-Row${idx}-Readness-Wrapper-Progress-Progress`"
-                  :percent="item.readness"
-                />
-
-                {{ item.readness }}%
-              </div>
-            </div>
-          </YTableTd>
         </YTableRow>
       </template>
 
@@ -856,6 +777,7 @@ import {
 } from 'vue';
 import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
@@ -1249,6 +1171,19 @@ th.metalloworking-sclad-table__th_selected {
   --td-vertical-padding: 2px;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+td.metalloworking-sclad-table__td_name {
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+td.metalloworking-sclad-table__td_name :deep(.table-name-cell) {
+  min-height: 100%;
+  --table-name-cell-padding-x: 8px;
+  --table-name-cell-padding-y: 4px;
+  --table-name-cell-footer-reserve: 28px;
 }
 
 .metalloworking-sclad-table__image {

@@ -54,11 +54,6 @@
       <col style="width: 80px" />
 
       <!-- Опрации -->
-      <col style="width: 65px" />
-
-      <!-- Готовность в % -->
-      <col style="width: 80px" />
-
       <!-- Дефицит -->
       <col style="width: 80px" />
 
@@ -206,20 +201,6 @@
           >
             Доступно к планированию по ПЗ
           </YTooltip>
-        </YTableTh>
-
-        <YTableTh
-          class="common-table__th"
-          data-testid="CommonTable-Header-Operations"
-        >
-          Операции
-        </YTableTh>
-
-        <YTableTh
-          class="common-table__th"
-          data-testid="CommonTable-Header-Readiness"
-        >
-          Готовность в %
         </YTableTh>
 
         <YTableTh
@@ -475,7 +456,7 @@
 
               <!-- Наименование -->
               <YTableTd
-                class="link"
+                class="common-table__td-name"
                 data-testid="CommonTable-Row-Name"
                 @click.stop="openInformationModal(item)"
               >
@@ -483,9 +464,18 @@
                   :attention="item.entity?.attention"
                   :description="item.entity?.description"
                   :discontinued="item.entity?.discontinued"
-                  :is-ordered-by-stock-order="item?.isOrderedByStockOrder"
                 >
                   {{ item.entity?.name }}
+
+                  <template #footer>
+                    <TableNameFooterStatus
+                      :data-testid="`CommonTable-Row-Name-Footer`"
+                      :is-ordered-by-stock-order="item?.isOrderedByStockOrder"
+                      :operations="showOperationLength(item.entity)"
+                      :readness="item.precentCreated || 0"
+                      @unmount-click-operation="openOperationPath(item)"
+                    />
+                  </template>
                 </TableNameCell>
               </YTableTd>
 
@@ -536,30 +526,6 @@
               </YTableTd>
 
               <!-- Операции -->
-              <YTableTd
-                class="center link"
-                data-testid="CommonTable-Row-Operations"
-                @click.stop="openOperationPath(item)"
-              >
-                {{ showOperationLength(item.entity) }}
-              </YTableTd>
-
-              <!-- Готовность в % -->
-              <YTableTd class="center" data-testid="CommonTable-Row-Readiness">
-                <div
-                  class="center_block"
-                  data-testid="CommonTable-Row-Readiness-CircleProgress-Wrapper"
-                  style="gap: 10px"
-                >
-                  <YCircularProgress
-                    data-testid="CommonTable-Row-Readiness-CircleProgress"
-                    :percent="item.precentCreated || 0"
-                  />
-                  {{ item.precentCreated || 0 }}%
-                </div>
-              </YTableTd>
-
-              <!-- Дефицит-->
               <YTableTd
                 v-number-colored
                 class="center"
@@ -792,6 +758,7 @@ import Draggable from 'vuedraggable';
 import ResetButton from '@/UI/ResetButton.vue';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
@@ -883,7 +850,7 @@ const skeletonColumns = computed((): string[] => {
   if (props.typeWorking === StockOrderType.ass) columns.push('default');
 
   // Общие контентные колонки после изображения.
-  columns.push(...Array.from({ length: 15 }, () => 'default'));
+  columns.push(...Array.from({ length: 13 }, () => 'default'));
 
   if (props.typeWorking === StockOrderType.metall) {
     // Металлообработка добавляет требуемое время и два столбца дефицита по ПЗ.
@@ -1213,6 +1180,19 @@ th.common-table__th {
 .common-table__image {
   --width: 86px;
   --height: 86px;
+}
+
+td.common-table__td-name {
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+td.common-table__td-name :deep(.table-name-cell) {
+  min-height: 100%;
+  --table-name-cell-padding-x: 8px;
+  --table-name-cell-padding-y: 4px;
+  --table-name-cell-footer-reserve: 28px;
 }
 
 .common-table__skeleton {

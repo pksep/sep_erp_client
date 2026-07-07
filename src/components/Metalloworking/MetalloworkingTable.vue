@@ -1619,9 +1619,10 @@ table.metalloworking-table td.metalloworking-table__td_name {
   padding: 0;
 }
 
-table.metalloworking-table td.metalloworking-table__td_name :deep(.table-name-cell) {
-  position: absolute;
-  inset: 0;
+table.metalloworking-table
+  td.metalloworking-table__td_name
+  :deep(.table-name-cell) {
+  min-height: 100%;
   --table-name-cell-padding-x: 8px;
   --table-name-cell-padding-y: 4px;
   --table-name-cell-footer-reserve: 28px;
@@ -1643,7 +1644,6 @@ table.metalloworking-table td.metalloworking-table__td_name :deep(.table-name-ce
   margin: 0 auto;
   width: 85px;
 }
-
 
 .metalloworking-table__icon_not-exist {
   color: var(--text-color);
