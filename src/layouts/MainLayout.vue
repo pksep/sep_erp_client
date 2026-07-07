@@ -101,7 +101,8 @@ const unAuth = () => authStore.logout();
   left: 0;
   width: 100vw;
   height: 3px;
-  background-color: var(--white);
+  background-color: var(--surface-input-primary);
+  transition: background-color 0.3s ease;
   z-index: 9999;
 }
 
@@ -113,7 +114,7 @@ const unAuth = () => authStore.logout();
   width: 0%;
   height: 100%;
   opacity: 0;
-  background-color: var(--primary-color);
+  background-color: var(--text-brand);
 }
 
 .main-layout__page-loader.main-layout__page-loader_loading::after {
