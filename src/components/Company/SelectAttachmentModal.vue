@@ -124,7 +124,7 @@ const tableInstrumentRef = useTemplateRef('tableInstrument');
 const titles = ref({
   [RecourcesEntityEnum.material]: 'Фильтр по материалу',
   [RecourcesEntityEnum.equipment]: 'Фильтр по оборудованию',
-  [RecourcesEntityEnum.instrument]: 'Добавление инструмента',
+  [RecourcesEntityEnum.instrument]: 'Фильтр по инструменту и оснастке',
   [RecourcesEntityEnum.inventary]: 'Фильтр по технике и инвентарю'
 });
 
