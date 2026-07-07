@@ -341,7 +341,6 @@ import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter'
 import usePopover from '@/extensions/popover/use-popover';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
@@ -974,19 +973,16 @@ const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
           attention: data.item.attention,
           dataTestid: `${props.dataTestid}-Row${data.item.id}-Name-TableNameCell`,
           description: data.item?.description,
-          discontinued: data.item.discontinued
+          discontinued: data.item.discontinued,
+          footerDataTestid: `${props.dataTestid}-Row${data.item.id}-Name-Footer`,
+          isOrderedByStockOrder: data.item.isOrderedByStockOrder,
+          isShowReadness: false,
+          operations: data.item.operation,
+          onUnmountClickOperation: () => handleClickOperation(data.item),
+          readness: 0
         },
         {
-          default: () => data.item.name,
-          footer: () =>
-            h(TableNameFooterStatus, {
-              dataTestid: `${props.dataTestid}-Row${data.item.id}-Name-Footer`,
-              isOrderedByStockOrder: data.item.isOrderedByStockOrder,
-              isShowReadness: false,
-              operations: data.item.operation,
-              readness: 0,
-              onUnmountClickOperation: () => handleClickOperation(data.item)
-            })
+          default: () => data.item.name
         }
       )
   );

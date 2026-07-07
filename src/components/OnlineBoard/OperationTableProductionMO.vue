@@ -327,7 +327,6 @@ import { showMessage } from '@/utils';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
@@ -752,19 +751,16 @@ const renderNameCell = (data: OperationTableRenderData): VNodeChild =>
           {
             attention: data.item?.entity?.attention,
             description: data.item?.entity?.description,
-            discontinued: data.item.entity?.discontinued
+            discontinued: data.item.entity?.discontinued,
+            footerDataTestid: `OperationTableProductionMO-Row${data.item.detalId}-Name-Footer`,
+            isOrderedByStockOrder: data.item?.isOrderedByStockOrder,
+            isShowReadness: false,
+            operations: data.item.detalTechProcess?.operations?.length || 0,
+            onUnmountClickOperation: () => openOperationPath(data.item),
+            readness: 0
           },
           {
-            default: () => data.item.detalName,
-            footer: () =>
-              h(TableNameFooterStatus, {
-                dataTestid: `OperationTableProductionMO-Row${data.item.detalId}-Name-Footer`,
-                isOrderedByStockOrder: data.item?.isOrderedByStockOrder,
-                isShowReadness: false,
-                operations: data.item.detalTechProcess?.operations?.length || 0,
-                readness: 0,
-                onUnmountClickOperation: () => openOperationPath(data.item)
-              })
+            default: () => data.item.detalName
           }
         )
     }

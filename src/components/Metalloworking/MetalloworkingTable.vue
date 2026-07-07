@@ -287,7 +287,6 @@ import useTablesStore from '@/stores/tables';
 import Loader from '@/UI/Loader.vue';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
@@ -763,15 +762,6 @@ const renderImageCell = (data: MetalloworkingTableRenderData) =>
 /**
  * Рендерит кликабельную ячейку наименования.
  */
-const renderNameFooter = (data: MetalloworkingTableRenderData) =>
-  h(TableNameFooterStatus, {
-    dataTestid: `${props.dataTestid}-Row${data.idx}-Name-Footer`,
-    isOrderedByStockOrder: data.item.isOrderedByStockOrder,
-    operations: data.item.operations,
-    onUnmountClickOperation: () => handleClickOperation(data.item),
-    readness: data.item.readness
-  });
-
 const renderNameCell = (data: MetalloworkingTableRenderData) =>
   h(
     TableTd,
@@ -789,11 +779,15 @@ const renderNameCell = (data: MetalloworkingTableRenderData) =>
             attention: data.item.attention,
             dataTestid: `${props.dataTestid}-Row${data.idx}-Name-TableNameCell`,
             description: data.item.description,
-            discontinued: data.item.discontinued
+            discontinued: data.item.discontinued,
+            footerDataTestid: `${props.dataTestid}-Row${data.idx}-Name-Footer`,
+            isOrderedByStockOrder: data.item.isOrderedByStockOrder,
+            operations: data.item.operations,
+            onUnmountClickOperation: () => handleClickOperation(data.item),
+            readness: data.item.readness
           },
           {
-            default: () => data.item.name,
-            footer: () => renderNameFooter(data)
+            default: () => data.item.name
           }
         )
     }

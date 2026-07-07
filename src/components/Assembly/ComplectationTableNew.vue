@@ -169,19 +169,14 @@
             :data-testid="`${props.dataTestid}-Row${item.id}-Name-TableNameCell`"
             :description="item.description"
             :discontinued="item.discontinued"
+            :footer-data-testid="`${props.dataTestid}-Row${item.id}-NameFooter`"
+            :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+            :is-show-readness="false"
+            :operations="item.opeartionCount"
+            :readness="0"
+            @unmount-click-operation="handleClickOnOperation(item)"
           >
             {{ item.name }}
-
-            <template #footer>
-              <TableNameFooterStatus
-                :data-testid="`${props.dataTestid}-Row${item.id}-NameFooter`"
-                :is-ordered-by-stock-order="item.isOrderedByStockOrder"
-                :is-show-readness=false
-                :operations="item.opeartionCount"
-                :readness=0
-                @unmount-click-operation="handleClickOnOperation(item)"
-              />
-            </template>
           </TableNameCell>
         </YTableTd>
 
@@ -324,7 +319,6 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';

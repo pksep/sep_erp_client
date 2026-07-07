@@ -369,7 +369,6 @@ import { isClientError } from '@pksep/reqi';
 import Loader from '@/UI/Loader.vue';
 import useProductionTask from '@/api/production-task';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import {
@@ -943,21 +942,16 @@ const renderNameCell = (data: OperationProductionRenderData): VNodeChild =>
             attention: data.productionItem?.entity?.attention,
             description: data.productionItem?.entity?.description,
             discontinued: data.productionItem?.entity?.discontinued,
-            isOrderedByStockOrder: data.productionItem?.isOrderedByStockOrder
+            footerDataTestid: `OperationTableProduction-Row${data.productionItem.id}-Name-Footer`,
+            isOrderedByStockOrder: data.productionItem?.isOrderedByStockOrder,
+            isShowReadness: false,
+            operations: data.productionItem.operations?.length || 0,
+            onUnmountClickOperation: () =>
+              openOperationPath(data.productionItem),
+            readness: 0
           },
           {
-            default: () => data.productionItem.entity?.name,
-            footer: () =>
-              h(TableNameFooterStatus, {
-                dataTestid: `OperationTableProduction-Row${data.productionItem.id}-Name-Footer`,
-                isOrderedByStockOrder:
-                  data.productionItem?.isOrderedByStockOrder,
-                isShowReadness: false,
-                operations: data.productionItem.operations?.length || 0,
-                readness: 0,
-                onUnmountClickOperation: () =>
-                  openOperationPath(data.productionItem)
-              })
+            default: () => data.productionItem.entity?.name
           }
         )
     }

@@ -536,18 +536,13 @@
               :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper`"
               :description="item?.description"
               :discontinued="item.discontinued"
+              :footer-data-testid="`${props.dataTestid}-Row${idx}-Name-Footer`"
+              :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+              :operations="item.operations"
+              :readness="item.readness"
+              @unmount-click-operation="handleClickOperation(item)"
             >
               {{ item.name }}
-
-              <template #footer>
-                <TableNameFooterStatus
-                  :data-testid="`${props.dataTestid}-Row${idx}-Name-Footer`"
-                  :is-ordered-by-stock-order="item.isOrderedByStockOrder"
-                  :operations="item.operations"
-                  :readness="item.readness"
-                  @unmount-click-operation="handleClickOperation(item)"
-                />
-              </template>
             </TableNameCell>
           </YTableTd>
 
@@ -776,7 +771,6 @@ import {
 } from 'vue';
 import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';

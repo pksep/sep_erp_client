@@ -812,6 +812,13 @@
                       :attention="assemble.attention"
                       :description="assemble.description"
                       :discontinued="assemble.discontinued"
+                      :footer-data-testid="`${'AssemblySclad'}-TableBody-Name-Footer`"
+                      :is-ordered-by-stock-order="
+                        assemble.isOrderedByStockOrder
+                      "
+                      :operations="assemble.operations"
+                      :readness="assemble.completionPercent"
+                      @unmount-click-operation="openOperationPath(assemble)"
                     >
                       <button
                         class="none link"
@@ -821,18 +828,6 @@
                       >
                         {{ assemble.name }}
                       </button>
-
-                      <template #footer>
-                        <TableNameFooterStatus
-                          :data-testid="`${'AssemblySclad'}-TableBody-Name-Footer`"
-                          :is-ordered-by-stock-order="
-                            assemble.isOrderedByStockOrder
-                          "
-                          :operations="assemble.operations"
-                          :readness="assemble.completionPercent"
-                          @unmount-click-operation="openOperationPath(assemble)"
-                        />
-                      </template>
                     </TableNameCell>
                   </YTableTd>
 
@@ -1247,7 +1242,6 @@ import TableImage from '@/UI/TableImage.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import Chip from '@/UI/Chips/Chip.vue';
 
 import {

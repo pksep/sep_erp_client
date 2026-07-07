@@ -728,34 +728,19 @@
                         :attention="cbed?.attention"
                         :description="cbed?.description"
                         :discontinued="cbed?.discontinued"
+                        :footer-data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameFooter`"
+                        :is-ordered-by-stock-order="
+                          getCbedIsOrderedByStockOrder(cbed)
+                        "
+                        :operations="getCbedOperations(cbed)"
+                        :readness="getCbedReadiness(cbed)"
+                        @unmount-click-operation="
+                          openOperationPathAssembly(cbed)
+                        "
                       >
                         {{ cbed.name }}
-
-                        <template #footer>
-                          <TableNameFooterStatus
-                            :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameFooter`"
-                            :is-ordered-by-stock-order="
-                              getCbedIsOrderedByStockOrder(cbed)
-                            "
-                            :operations="getCbedOperations(cbed)"
-                            :readness="getCbedReadiness(cbed)"
-                            @unmount-click-operation="
-                              openOperationPathAssembly(cbed)
-                            "
-                          />
-                        </template>
                       </TableNameCell>
                     </YTableTd>
-
-                    <!-- Кол-во на ед. -->
-                    <YTableTd
-                      class="center"
-                      :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-QuantityPerUnitCell`"
-                    >
-                      {{ cbed.kolForIzd }}
-                    </YTableTd>
-
-                    <!-- Потребность -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NeedCell`"
@@ -1183,22 +1168,15 @@
                         :attention="det.attention"
                         :description="det.description"
                         :discontinued="det.discontinued"
+                        :footer-data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NameFooter`"
+                        :is-ordered-by-stock-order="
+                          getDetalIsOrderedByStockOrder(det)
+                        "
+                        :operations="getDetalOperations(det)"
+                        :readness="getDetalReadiness(det)"
+                        @unmount-click-operation="openOperationPathMetall(det)"
                       >
                         {{ det.name }}
-
-                        <template #footer>
-                          <TableNameFooterStatus
-                            :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NameFooter`"
-                            :is-ordered-by-stock-order="
-                              getDetalIsOrderedByStockOrder(det)
-                            "
-                            :operations="getDetalOperations(det)"
-                            :readness="getDetalReadiness(det)"
-                            @unmount-click-operation="
-                              openOperationPathMetall(det)
-                            "
-                          />
-                        </template>
                       </TableNameCell>
                     </YTableTd>
 
@@ -2349,7 +2327,6 @@ import { isClientError } from '@pksep/reqi';
 import useProduct from '@/api/product';
 import useCbed from '@/api/cbed';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalAddWaybillTour } from './modal-add-waybill.tour';
 

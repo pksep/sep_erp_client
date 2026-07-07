@@ -698,19 +698,14 @@
               class="complect-metalloworking-table__name"
               :attention="item.attention"
               :discontinued="item.discontinued"
+              :footer-data-testid="`${props.dataTestid}-TdNameFooter-${item.id}`"
+              :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+              :is-show-readness="false"
+              :operations="item.operations"
+              :readness="0"
+              @unmount-click-operation="handleClickOperation(item.id)"
             >
               {{ item.name }}
-
-              <template #footer>
-                <TableNameFooterStatus
-                  :data-testid="`${props.dataTestid}-TdNameFooter-${item.id}`"
-                  :is-ordered-by-stock-order="item.isOrderedByStockOrder"
-                  :is-show-readness="false"
-                  :operations="item.operations"
-                  :readness="0"
-                  @unmount-click-operation="handleClickOperation(item.id)"
-                />
-              </template>
             </TableNameCell>
           </YTableTd>
 
@@ -1109,7 +1104,6 @@ import { IShortOperationItem } from '@/components/ProductionTask/interface';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import {

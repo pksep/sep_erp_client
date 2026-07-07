@@ -385,7 +385,6 @@ import printJS from 'print-js';
 import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -700,22 +699,18 @@ function renderNameCell(data: {
           TableNameCell,
           {
             attention: data.position.attention,
+            dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdName-TableNameCell`,
             description: data.position.description,
             discontinued: data.position.discontinued,
-            dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdName-TableNameCell`
+            footerDataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdName-Footer`,
+            isShowReadness: false,
+            isOrderedByStockOrder: data.position.isOrderedByStockOrder,
+            operations: data.position.operation,
+            onUnmountClickOperation: () => handleClickOperation(data.position),
+            readness: 0
           },
           {
-            default: () => data.position.name,
-            footer: () =>
-              h(TableNameFooterStatus, {
-                dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdName-Footer`,
-                isShowReadness: false,
-                isOrderedByStockOrder: data.position.isOrderedByStockOrder,
-                operations: data.position.operation,
-                readness: 0,
-                onUnmountClickOperation: () =>
-                  handleClickOperation(data.position)
-              })
+            default: () => data.position.name
           }
         )
     }

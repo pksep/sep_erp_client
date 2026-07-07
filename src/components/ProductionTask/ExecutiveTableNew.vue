@@ -331,7 +331,6 @@ import {
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import useUsersFilter from '@/extensions/users/use-users-filter';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import { showMessage } from '@/utils';
@@ -1002,20 +1001,17 @@ const renderNameCell = (data: { position: IExecutiveTableItemNew }) => {
           {
             attention: data.position.attention,
             description: data.position.description,
-            discontinued: data.position.discontinued
+            discontinued: data.position.discontinued,
+            footerDataTestid: `${props.dataTestid}-Row${data.position.id}-Name-Footer`,
+            isOrderedByStockOrder: data.position.isOrderedByStockOrder,
+            isShowReadness: false,
+            operations: data.position.operations,
+            onUnmountClickOperation: () =>
+              handleClickOnOperation(data.position),
+            readness: 0
           },
           {
-            default: () => data.position.nameEntity,
-            footer: () =>
-              h(TableNameFooterStatus, {
-                dataTestid: `${props.dataTestid}-Row${data.position.id}-Name-Footer`,
-                isOrderedByStockOrder: data.position.isOrderedByStockOrder,
-                isShowReadness: false,
-                operations: data.position.operations,
-                readness: 0,
-                onUnmountClickOperation: () =>
-                  handleClickOnOperation(data.position)
-              })
+            default: () => data.position.nameEntity
           }
         )
     }

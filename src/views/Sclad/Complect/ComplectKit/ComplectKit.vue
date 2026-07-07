@@ -430,7 +430,7 @@
 
                       <!-- Наименование -->
                       <YTableTd
-                        class="link"
+                        class="complect-kit__name link"
                         data-testid="ComplectKit-TableCell-Name"
                         :rowspan="kitsLength(ass) + 1"
                         @click.stop="showInformIzdel(ass)"
@@ -1468,6 +1468,10 @@ th.complect-kit__th_warehouse-readiness-date {
 
 :deep(.filter-yui-kit__select-wrapper) {
   width: 237px !important;
+}
+
+.complect-kit__name {
+  position: relative;
 }
 
 .complect-kit__image {

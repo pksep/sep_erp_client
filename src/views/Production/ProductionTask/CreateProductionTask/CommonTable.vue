@@ -464,18 +464,13 @@
                   :attention="item.entity?.attention"
                   :description="item.entity?.description"
                   :discontinued="item.entity?.discontinued"
+                  :footer-data-testid="`CommonTable-Row-Name-Footer`"
+                  :is-ordered-by-stock-order="item?.isOrderedByStockOrder"
+                  :operations="showOperationLength(item.entity)"
+                  :readness="item.precentCreated || 0"
+                  @unmount-click-operation="openOperationPath(item)"
                 >
                   {{ item.entity?.name }}
-
-                  <template #footer>
-                    <TableNameFooterStatus
-                      :data-testid="`CommonTable-Row-Name-Footer`"
-                      :is-ordered-by-stock-order="item?.isOrderedByStockOrder"
-                      :operations="showOperationLength(item.entity)"
-                      :readness="item.precentCreated || 0"
-                      @unmount-click-operation="openOperationPath(item)"
-                    />
-                  </template>
                 </TableNameCell>
               </YTableTd>
 
@@ -758,7 +753,6 @@ import Draggable from 'vuedraggable';
 import ResetButton from '@/UI/ResetButton.vue';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';

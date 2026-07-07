@@ -915,6 +915,7 @@ div.deficit-detal-table__search {
 .deficit-detal-table__td {
   color: var(--black3);
   hyphens: auto;
+  position: relative;
 }
 
 .deficit-detal-table__td:nth-child(5) {

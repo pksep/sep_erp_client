@@ -476,19 +476,14 @@
                   :attention="item.attention"
                   :description="item?.description"
                   :discontinued="item.discontinued"
+                  :footer-data-testid="`${props.dataTestid}-TableRow${item.id}-Name-Footer`"
+                  :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+                  :is-show-readness="false"
+                  :operations="item.operations"
+                  :readness="0"
+                  @unmount-click-operation="handleClickOperation(item.id)"
                 >
                   {{ item.name }}
-
-                  <template #footer>
-                    <TableNameFooterStatus
-                      :data-testid="`${props.dataTestid}-TableRow${item.id}-Name-Footer`"
-                      :is-ordered-by-stock-order="item.isOrderedByStockOrder"
-                      :is-show-readness="false"
-                      :operations="item.operations"
-                      :readness="0"
-                      @unmount-click-operation="handleClickOperation(item.id)"
-                    />
-                  </template>
                 </TableNameCell>
               </YTableTd>
 
@@ -953,7 +948,6 @@ import {
 } from '@/UI/interfaces/interfaces';
 import { Table } from '@pksep/yui';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';

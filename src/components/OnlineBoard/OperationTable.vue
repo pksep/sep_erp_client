@@ -315,7 +315,6 @@ import Loader from '@/UI/Loader.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import {
   Badges,
   BadgesTypeEnum,
@@ -829,19 +828,16 @@ const renderNameCell = (data: OperationRenderData): VNodeChild =>
           {
             attention: data.item?.entity?.attention,
             description: data.item?.entity?.description,
-            discontinued: data.item.entity?.discontinued
+            discontinued: data.item.entity?.discontinued,
+            footerDataTestid: `OperationTable-Row${data.item.id}-Name-Footer`,
+            isOrderedByStockOrder: data.item?.isOrderedByStockOrder,
+            isShowReadness: false,
+            operations: data.item.operations?.length || 0,
+            onUnmountClickOperation: () => openOperationPath(data.item),
+            readness: 0
           },
           {
-            default: () => data.item.entity?.name,
-            footer: () =>
-              h(TableNameFooterStatus, {
-                dataTestid: `OperationTable-Row${data.item.id}-Name-Footer`,
-                isOrderedByStockOrder: data.item?.isOrderedByStockOrder,
-                isShowReadness: false,
-                operations: data.item.operations?.length || 0,
-                readness: 0,
-                onUnmountClickOperation: () => openOperationPath(data.item)
-              })
+            default: () => data.item.entity?.name
           }
         )
     }

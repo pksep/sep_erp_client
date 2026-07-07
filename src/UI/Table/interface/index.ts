@@ -1,3 +1,4 @@
+import { ITableItemState } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 
 export interface ITableProgressCellProps extends IDataTestidProp {
@@ -79,9 +80,23 @@ export interface ITableThSortProps extends IDataTestidProp {
   disabled?: boolean | undefined;
 }
 
+export interface ITableNameCellProps extends ITableItemState, IDataTestidProp {
+  operations?: number;
+  readness?: number;
+  isShowReadness?: boolean;
+  operationsTooltip?: string;
+  storageTooltip?: string;
+  readnessTooltip?: string;
+  footerDataTestid?: string;
+}
+
+export interface ITableNameCellEmit {
+  (e: 'unmount-click-operation'): void;
+}
+
 export interface ITableNameFooterStatusProps extends IDataTestidProp {
-  operations: number;
-  readness: number;
+  operations?: number;
+  readness?: number;
   isOrderedByStockOrder?: boolean;
   isShowReadness?: boolean;
   operationsTooltip?: string;

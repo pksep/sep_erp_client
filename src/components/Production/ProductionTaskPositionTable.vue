@@ -165,18 +165,13 @@
                   :attention="entity.attention"
                   :description="entity.description"
                   :discontinued="entity.discontinued"
+                  :footer-data-testid="`${dataTestid}-Row${entity.id}-NameFooter`"
+                  :is-ordered-by-stock-order="entity.isOrderedByStockOrder"
+                  :operations="entity.operations"
+                  :readness="entity.readness"
+                  @unmount-click-operation="handleOpenOperation(entity)"
                 >
                   {{ entity.name }}
-
-                  <template #footer>
-                    <TableNameFooterStatus
-                      :data-testid="`${dataTestid}-Row${entity.id}-NameFooter`"
-                      :is-ordered-by-stock-order="entity.isOrderedByStockOrder"
-                      :operations="entity.operations"
-                      :readness="entity.readness"
-                      @unmount-click-operation="handleOpenOperation(entity)"
-                    />
-                  </template>
                 </TableNameCell>
               </div>
             </YTableTd>
@@ -314,7 +309,6 @@ import {
 } from '@/components/Production/interface';
 import usePopover from '@/extensions/popover/use-popover';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import TableImage from '@/UI/TableImage.vue';
 import {
   EntityTypes,

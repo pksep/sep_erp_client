@@ -1,18 +1,9 @@
 <template>
   <div
     class="table-name-cell"
-    :class="{ 'table-name-cell_with-footer': $slots.footer }"
+    :class="{ 'table-name-cell_with-footer': isShowFooter }"
     :date-testid="`${dataTestid}`"
   >
-    <div
-      v-if="$slots['icons'] || isOrderedByStockOrder"
-      class="table-name-cell__states"
-    >
-      <slot name="icons"></slot>
-
-      <StorageIcon v-if="isOrderedByStockOrder" @click.stop />
-    </div>
-
     <div
       class="table-name-cell__wrapper"
       :date-testid="`${dataTestid}-Wrapper`"
@@ -45,11 +36,24 @@
     </div>
 
     <div
-      v-if="$slots.footer"
+      v-if="isShowFooter"
       class="table-name-cell__footer"
       :data-testid="`${dataTestid}-Footer`"
     >
-      <slot name="footer"></slot>
+      <slot v-if="$slots.footer" name="footer"></slot>
+
+      <TableNameFooterStatus
+        v-else
+        :data-testid="footerDataTestid || `${dataTestid}-FooterStatus`"
+        :is-ordered-by-stock-order="isOrderedByStockOrder"
+        :is-show-readness="isShowReadnessFooter"
+        :operations="operations"
+        :operations-tooltip="operationsTooltip"
+        :readness="readness ?? 0"
+        :readness-tooltip="readnessTooltip"
+        :storage-tooltip="storageTooltip"
+        @unmount-click-operation="emit('unmount-click-operation')"
+      />
     </div>
   </div>
 </template>
@@ -57,29 +61,57 @@
 <script setup lang="ts">
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import StorageIcon from '@/UI/Icons/StorageIcon.vue';
-import { ITableItemState } from '@/UI/interfaces/interfaces';
-import { IDataTestidProp } from '@/utils/types/types';
-import { computed } from 'vue';
+import { ITableNameCellEmit, ITableNameCellProps } from '@/UI/Table/interface';
+import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
+import { computed, useSlots } from 'vue';
 
 defineOptions({
   name: 'TableNameCell'
 });
-const props = withDefaults(defineProps<IDataTestidProp & ITableItemState>(), {
+
+const props = withDefaults(defineProps<ITableNameCellProps>(), {
   dataTestid: 'TableNameCell',
   isLink: true
 });
+
+const emit = defineEmits<ITableNameCellEmit>();
+const slots = useSlots();
 
 const nameClass = computed(() => [
   {
     link: props.isLink
   }
 ]);
+
+const isShowOperations = computed(
+  () => typeof props.operations === 'number' && !Number.isNaN(props.operations)
+);
+
+const isShowReadnessFooter = computed(() => {
+  const isValidReadness =
+    typeof props.readness === 'number' && !Number.isNaN(props.readness);
+
+  if (!isValidReadness) return false;
+
+  return props.isShowReadness ?? true;
+});
+
+const isShowFooterStatus = computed(
+  () =>
+    Boolean(props.isOrderedByStockOrder) ||
+    isShowOperations.value ||
+    isShowReadnessFooter.value
+);
+
+const isShowFooter = computed(
+  () => Boolean(slots.footer) || isShowFooterStatus.value
+);
 </script>
 
 <style scoped>
 .table-name-cell {
   display: flex;
+
   flex-direction: column;
   gap: 2px;
   height: 100%;
@@ -92,6 +124,7 @@ const nameClass = computed(() => [
     var(--td-vertical-padding, 0px) + 21px +
       max(0px, calc(5px - var(--td-vertical-padding, 0px)))
   );
+  position: relative;
 }
 
 .table-name-cell__wrapper {

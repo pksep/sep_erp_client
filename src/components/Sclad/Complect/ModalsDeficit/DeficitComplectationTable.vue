@@ -356,6 +356,11 @@
                 :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SubName-NameCell`"
                 :description="item?.parent?.description"
                 :discontinued="item?.parent?.discontinued"
+                :footer-data-testid="`${dataTestid}-TableRow${idx}${item.id}-Name-Footer`"
+                :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+                :operations="item.operations"
+                :readness="item.reandess"
+                @unmount-click-operation="handleClickOperation(item)"
               >
                 {{ item?.parent?.name }}
               </TableNameCell>
@@ -383,16 +388,6 @@
                 :discontinued="item.discontinued"
               >
                 {{ item.name }}
-
-                <template #footer>
-                  <TableNameFooterStatus
-                    :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Name-Footer`"
-                    :is-ordered-by-stock-order="item.isOrderedByStockOrder"
-                    :operations="item.operations"
-                    :readness="item.reandess"
-                    @unmount-click-operation="handleClickOperation(item)"
-                  />
-                </template>
               </TableNameCell>
             </YTableTd>
 
@@ -612,7 +607,6 @@ import {
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import { showMessage } from '@/utils';
 import {
   ActionEntityTypes,

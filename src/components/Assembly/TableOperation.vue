@@ -386,19 +386,14 @@
               :attention="assemble.attention"
               :description="assemble.description"
               :discontinued="assemble.discontinued"
+              :footer-data-testid="`${props.dataTestid}-TableBody-NameFooter-${assemble.id}`"
+              :is-ordered-by-stock-order="assemble.isOrderedByStockOrder"
+              :is-show-readness="false"
+              :operations="assemble.operations"
+              :readness="0"
+              @unmount-click-operation="openOperationPath(assemble)"
             >
               {{ assemble.name }}
-
-              <template #footer>
-                <TableNameFooterStatus
-                  :data-testid="`${props.dataTestid}-TableBody-NameFooter-${assemble.id}`"
-                  :is-ordered-by-stock-order="assemble.isOrderedByStockOrder"
-                  :is-show-readness="false"
-                  :operations="assemble.operations"
-                  :readness="0"
-                  @unmount-click-operation="openOperationPath(assemble)"
-                />
-              </template>
             </TableNameCell>
           </YTableTd>
 
@@ -648,7 +643,6 @@ import type {
   IAssemblyTableOperationBodyItem
 } from '@/components/Assembly/interfaces/interfaces';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 
 const ModalOpenFile = defineAsyncComponent(
   () => import('@/components/FileBase/ModalOpenFile.vue')
