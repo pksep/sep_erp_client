@@ -41,15 +41,6 @@
         >
           ЕИ
         </YTableTh>
-
-        <YTableTh
-          v-if="type === IzdType.cbed || type === IzdType.detal"
-          class="complectation-table__th complectation-table__th_operation"
-          :data-testid="`${dataTestid}-HeadRow-ThOperation`"
-        >
-          Операции
-        </YTableTh>
-
         <YTableTh
           v-if="type === IzdType.material"
           class="complectation-table__th complectation-table__th_calc-date-supply"
@@ -170,7 +161,7 @@
 
         <!-- Наименование -->
         <YTableTd
-          class="complectation-table__td link"
+          class="complectation-table__td complectation-table__td_name link"
           @click="handleClickOnName(item.id)"
         >
           <TableNameCell
@@ -178,9 +169,19 @@
             :data-testid="`${props.dataTestid}-Row${item.id}-Name-TableNameCell`"
             :description="item.description"
             :discontinued="item.discontinued"
-            :is-ordered-by-stock-order="item.isOrderedByStockOrder"
           >
             {{ item.name }}
+
+            <template #footer>
+              <TableNameFooterStatus
+                :data-testid="`${props.dataTestid}-Row${item.id}-NameFooter`"
+                :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+                :is-show-readness=false
+                :operations="item.opeartionCount"
+                :readness=0
+                @unmount-click-operation="handleClickOnOperation(item)"
+              />
+            </template>
           </TableNameCell>
         </YTableTd>
 
@@ -203,14 +204,6 @@
         </YTableTd>
 
         <!-- Операции -->
-        <YTableTd
-          v-if="type === IzdType.cbed || type === IzdType.detal"
-          class="complectation-table__td link center"
-          @click="handleClickOnOperation(item)"
-        >
-          {{ item.opeartionCount }}
-        </YTableTd>
-
         <!-- Планируемая дата прихода -->
         <YTableTd
           v-if="type === IzdType.material"
@@ -331,6 +324,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
@@ -531,10 +525,6 @@ th.complectation-table__th {
   width: 50px;
 }
 
-.complectation-table__th_operation {
-  width: 65px;
-}
-
 .complectation-table__th_total-deficit,
 .complectation-table__th_free-count,
 .complectation-table__th_demand-by-pt,
@@ -551,7 +541,20 @@ th.complectation-table__th {
 .complectation-table__row {
 }
 
+.complectation-table__row > td.table-td {
+  position: relative;
+  height: auto;
+  min-height: 125px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
 .complectation-table__td {
+}
+
+td.complectation-table__td_name {
+  overflow: hidden;
+  position: relative;
 }
 
 .complectation-table__wrapper {
