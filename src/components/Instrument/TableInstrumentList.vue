@@ -1,10 +1,10 @@
 <template>
   <Filter
-    v-if="!props.noFilter"
     disable-sort-by-own
     :initial-filter-params="state.filterParams"
     @unmount="unmountFilterParams"
   />
+
   <div class="switch">
     <YSwitch
       class="switch__block"
@@ -14,6 +14,7 @@
       @change="({ index }) => instansTools(index)"
     />
   </div>
+
   <div class="tables">
     <PaginationTable
       data-tour-id="BaseTools-TableType"

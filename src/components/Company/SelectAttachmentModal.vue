@@ -290,7 +290,6 @@ table.table-yui-kit td.table-yui-kit__td {
 }
 
 .base-modal__section__tables.instrument :deep(.switch) {
-  margin-top: 0;
 }
 
 :deep(ul.switch-yui-kit-list.switch__block) {
