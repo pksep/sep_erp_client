@@ -39,8 +39,6 @@
       <col style="width: 100px" />
       <!-- Заказано на складе -->
       <col style="width: 80px" />
-      <!-- Готовность в % -->
-      <col style="width: 80px" />
     </template>
 
     <template #head>
@@ -194,15 +192,6 @@
           :data-tour-id="`${props.dataTourPrefix}-ComplectationOrderOnProductionColumn`"
         >
           Заказано на складе
-        </YTableTh>
-
-        <YTableTh
-          class="deficit-complectation-table__th"
-          rowspan="2"
-          :data-testid="`${dataTestid}-HeadRow-Readness`"
-          :data-tour-id="`${props.dataTourPrefix}-ComplectationReadinessColumn`"
-        >
-          Процент готовности
         </YTableTh>
       </YHeadTableRow>
 
@@ -382,7 +371,7 @@
 
             <!-- Наименование -->
             <YTableTd
-              class="deficit-complectation-table__td link"
+              class="deficit-complectation-table__td deficit-complectation-table__td_name link"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Name`"
               @click="handleClickName(item)"
             >
@@ -394,6 +383,16 @@
                 :discontinued="item.discontinued"
               >
                 {{ item.name }}
+
+                <template #footer>
+                  <TableNameFooterStatus
+                    :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Name-Footer`"
+                    :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+                    :operations="item.operations"
+                    :readness="item.reandess"
+                    @unmount-click-operation="handleClickOperation(item)"
+                  />
+                </template>
               </TableNameCell>
             </YTableTd>
 
@@ -523,23 +522,6 @@
             >
               {{ item.orderedOnProduction }}
             </YTableTd>
-
-            <!-- Процент готовности -->
-            <YTableTd
-              class="deficit-complectation-table__td"
-              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Reandess`"
-            >
-              <div
-                class="deficit-complectation-table__wrapper"
-                :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Reandess-wrapper`"
-              >
-                <TableProgressCell
-                  class="deficit-complectation-table__progress"
-                  :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Reandess-progress`"
-                  :percent="item.reandess"
-                />
-              </div>
-            </YTableTd>
           </YTableRow>
         </template>
       </template>
@@ -630,7 +612,7 @@ import {
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
+import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import { showMessage } from '@/utils';
 import {
   ActionEntityTypes,
@@ -676,7 +658,7 @@ const isDisabledTotalCheckbox = computed(
 
 const columnCount = computed(() => {
   // минимальный размер
-  let count = 16;
+  let count = 15;
 
   // Добавляем колонку выбора
   if (props.isSelect) count += 1;
@@ -842,6 +824,35 @@ const handleClickOnCount = (
   openInNewTab(route.fullPath);
 };
 
+/*
+ * Обрабатывает клик по операциям
+ * Открывает модальное окно маршрута для сборки или металлообработки
+ */
+const handleClickOperation = (
+  item: IDeficitComplectationItemWithAction
+): void => {
+  if (item.type === SpetificationEntityKeys.listDetal) {
+    if (!item.metalloworkingId) {
+      showMessage('', 'Деталь не отправлена на сборку', 'i');
+      return;
+    }
+
+    state.selectedId = item.metalloworkingId;
+    state.isShowMetalloworkinOperationModal = true;
+    return;
+  }
+
+  if (item.type === SpetificationEntityKeys.listCbed) {
+    if (!item.assembleId) {
+      showMessage('', 'Сборка не отправлена на сборку', 'i');
+      return;
+    }
+
+    state.selectedId = item.assembleId;
+    state.isShowAssembleOperationModal = true;
+  }
+};
+
 /**
  * Обрабатывает событие выбора элемента
  * @param item
@@ -907,27 +918,7 @@ const getItemWithAction = (
     popover: [
       {
         value: 'Операции',
-        function: () => {
-          if (item.type === SpetificationEntityKeys.listDetal) {
-            if (!item.metalloworkingId) {
-              showMessage('', 'Деталь не отправлена на сборку', 'i');
-              return;
-            }
-
-            state.selectedId = item.metalloworkingId;
-            state.isShowMetalloworkinOperationModal = true;
-          }
-
-          if (item.type === SpetificationEntityKeys.listCbed) {
-            if (!item.assembleId) {
-              showMessage('', 'Сборка не отправлена на сборку', 'i');
-              return;
-            }
-
-            state.selectedId = item.assembleId;
-            state.isShowAssembleOperationModal = true;
-          }
-        }
+        function: () => handleClickOperation(item)
       }
     ]
   };
@@ -990,9 +981,19 @@ th.deficit-complectation-table__th_belongin {
 }
 
 .deficit-complectation-table__td {
-  height: 40px;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.deficit-complectation-table__row_item > td.table-td {
+  position: relative;
+  height: auto;
+  min-height: 125px;
+}
+
+td.deficit-complectation-table__td_name {
+  overflow: hidden;
+  position: relative;
 }
 
 .deficit-complectation-table__td_title {

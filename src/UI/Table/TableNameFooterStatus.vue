@@ -5,6 +5,7 @@
       :data-testid="`${dataTestid}-OperationsWrapper`"
     >
       <YTooltip
+        v-if="isShowOperations"
         class="table-name-footer-status__tooltip"
         position="top-center"
         :data-testid="`${dataTestid}-OperationsTooltip`"
@@ -89,6 +90,7 @@ import {
   ITableNameFooterStatusProps
 } from '@/UI/Table/interface';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
+import { computed } from 'vue';
 
 defineOptions({
   name: 'TableNameFooterStatus'
@@ -104,6 +106,10 @@ const props = withDefaults(defineProps<ITableNameFooterStatusProps>(), {
 });
 
 const emit = defineEmits<ITableNameFooterStatusEmit>();
+
+const isShowOperations = computed(
+  () => typeof props.operations === 'number' && !Number.isNaN(props.operations)
+);
 </script>
 
 <style scoped>

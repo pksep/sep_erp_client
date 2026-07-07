@@ -64,17 +64,6 @@
           Доступно к планированию по ПЗ
         </YTableTh>
 
-        <YTableTh
-          class="production-task-position-table__th production-task-position-table__th_operations"
-        >
-          Операции
-        </YTableTh>
-
-        <YTableTh
-          class="production-task-position-table__th production-task-position-table__th_readness"
-        >
-          Готовность в %
-        </YTableTh>
 
         <YTableTh
           class="production-task-position-table__th production-task-position-table__th_deficit"
@@ -169,7 +158,7 @@
 
             <!-- Наименование -->
             <YTableTd
-              class="production-task-position-table__td link"
+              class="production-task-position-table__td production-task-position-table__td_name link"
               @click="handleClickName(entity)"
             >
               <div class="production-task-position-table__name-wrapper">
@@ -179,6 +168,16 @@
                   :discontinued="entity.discontinued"
                 >
                   {{ entity.name }}
+
+                  <template #footer>
+                    <TableNameFooterStatus
+                      :data-testid="`${dataTestid}-Row${entity.id}-NameFooter`"
+                      :is-ordered-by-stock-order="entity.isOrderedByStockOrder"
+                      :operations="entity.operations"
+                      :readness="entity.readness"
+                      @unmount-click-operation="handleOpenOperation(entity)"
+                    />
+                  </template>
                 </TableNameCell>
               </div>
             </YTableTd>
@@ -208,29 +207,7 @@
               {{ entity.accessPlaned }}
             </YTableTd>
 
-            <!-- Операции -->
-            <YTableTd
-              class="production-task-position-table__td center link"
-              @click="handleOpenOperation(entity)"
-            >
-              {{ entity.operations }}
-            </YTableTd>
 
-            <!-- Готовность в % -->
-            <YTableTd class="production-task-position-table__td">
-              <div class="production-task-position-table__wrapper">
-                <div class="production-task-position-table__progress-wrapper">
-                  <YCircularProgress
-                    class="production-task-position-table__progress"
-                    :percent="entity.readness"
-                  />
-
-                  <div class="production-task-position-table__progress-value">
-                    {{ entity.readness }} %
-                  </div>
-                </div>
-              </div>
-            </YTableTd>
 
             <!-- Дефицит -->
             <YTableTd
@@ -340,6 +317,7 @@ import {
 } from '@/components/Production/interface';
 import usePopover from '@/extensions/popover/use-popover';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import TableImage from '@/UI/TableImage.vue';
 import {
   EntityTypes,
@@ -601,9 +579,6 @@ th.production-task-position-table__th {
   width: 90px;
 }
 
-.production-task-position-table__th_operations {
-  width: 65px;
-}
 
 .production-task-position-table__th_ordered,
 .production-task-position-table__th_deficit {
@@ -626,9 +601,6 @@ th.production-task-position-table__th {
   width: 80px;
 }
 
-.production-task-position-table__th_readness {
-  width: 80px;
-}
 
 .production-task-position-table__th_time-to-production {
   width: 80px;
@@ -648,6 +620,14 @@ th.production-task-position-table__th {
 .production-task-position-table__row {
 }
 
+
+.production-task-position-table__row > td.table-td {
+  position: relative;
+  height: auto;
+  min-height: 125px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
 .production-task-position-table__td_draggable {
   cursor: move;
 }
@@ -658,15 +638,6 @@ th.production-task-position-table__th {
   align-items: center;
 }
 
-.production-task-position-table__progress-wrapper {
-  display: flex;
-  justify-content: space-between;
-
-  width: 7.5ch;
-}
-
-.production-task-position-table__progress-value {
-}
 
 .production-task-position-table__popover {
 }
@@ -676,6 +647,15 @@ th.production-task-position-table__th {
   --height: 76px;
 }
 
+
+td.production-task-position-table__td_name {
+  overflow: hidden;
+  position: relative;
+}
+
+td.production-task-position-table__td_name :deep(.table-name-cell) {
+  min-height: 100%;
+}
 .production-task-position-table__input {
   width: 100%;
 }
@@ -684,6 +664,7 @@ th.production-task-position-table__th {
   display: flex;
   justify-content: space-between;
   gap: 5px;
+  height: 100%;
 }
 
 .production-task-position-table__name {

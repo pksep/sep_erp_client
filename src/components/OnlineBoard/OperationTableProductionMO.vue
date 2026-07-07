@@ -327,6 +327,7 @@ import { showMessage } from '@/utils';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
@@ -740,7 +741,7 @@ const renderNameCell = (data: OperationTableRenderData): VNodeChild =>
   h(
     TableTd,
     {
-      class: 'link',
+      class: 'operation-table__td operation-table__td_name link',
       'data-testid': 'OperationTable-tdName',
       onClick: () => openModal(data.item.detalId)
     },
@@ -751,11 +752,19 @@ const renderNameCell = (data: OperationTableRenderData): VNodeChild =>
           {
             attention: data.item?.entity?.attention,
             description: data.item?.entity?.description,
-            discontinued: data.item.entity?.discontinued,
-            isOrderedByStockOrder: data.item?.isOrderedByStockOrder
+            discontinued: data.item.entity?.discontinued
           },
           {
-            default: () => data.item.detalName
+            default: () => data.item.detalName,
+            footer: () =>
+              h(TableNameFooterStatus, {
+                dataTestid: `OperationTableProductionMO-Row${data.item.detalId}-Name-Footer`,
+                isOrderedByStockOrder: data.item?.isOrderedByStockOrder,
+                isShowReadness: false,
+                operations: data.item.detalTechProcess?.operations?.length || 0,
+                readness: 0,
+                onUnmountClickOperation: () => openOperationPath(data.item)
+              })
           }
         )
     }
@@ -2122,11 +2131,17 @@ const handlePaginate = (event: Event) => {
 
 td {
   overflow-wrap: anywhere;
-  height: 125px;
+  height: auto;
+  min-height: 125px;
 }
 
 .operation-table__row_result td {
   height: auto;
+}
+
+td.operation-table__td_name {
+  overflow: hidden;
+  position: relative;
 }
 
 .operation-table__th {

@@ -507,9 +507,6 @@
 
                   <!-- Заказано -->
                   <col style="width: 80px" />
-
-                  <!-- Готовность -->
-                  <col style="width: 80px" />
                 </template>
                 <template #head>
                   <YHeadTableRow
@@ -605,7 +602,7 @@
                       Статус <br />(со склада, деф. сборок)
                     </YTableTh>
                     <YTableTh
-                      colspan="2"
+                      colspan="1"
                       data-testid="ModalAddWaybill-CbedTable-AssemblyColumns"
                       data-tour-id="ModalAddWaybill-CbedAssemblyColumns"
                     >
@@ -650,20 +647,13 @@
                     >
                       Заказано
                     </YTableTh>
-                    <YTableTh
-                      class="th-color-blue"
-                      data-testid="ModalAddWaybill-CbedTable-CompletionPercentageColumn"
-                      data-tour-id="ModalAddWaybill-CbedCompletionPercentageColumn"
-                    >
-                      Готовность в %
-                    </YTableTh>
                   </YHeadTableRow>
                 </template>
                 <template #body>
                   <YTableRow
                     v-for="(cbed, inx) in state.cbed"
                     :key="cbed.id"
-                    class="td-row"
+                    class="td-row modal-add-waybill__table-row_stretch"
                     :data-testid="`ModalAddWaybill-CbedTable-TableRow-${cbed.id}`"
                     @dblclick="handleDoubleClickToWaybill(cbed)"
                   >
@@ -730,7 +720,7 @@
 
                     <!-- Наименование -->
                     <YTableTd
-                      class="link left modal-add-waybill__name"
+                      class="link left modal-add-waybill__name modal-add-waybill__td_name"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameCell`"
                       @click.stop="openCbed(cbed)"
                     >
@@ -740,6 +730,20 @@
                         :discontinued="cbed?.discontinued"
                       >
                         {{ cbed.name }}
+
+                        <template #footer>
+                          <TableNameFooterStatus
+                            :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameFooter`"
+                            :is-ordered-by-stock-order="
+                              getCbedIsOrderedByStockOrder(cbed)
+                            "
+                            :operations="getCbedOperations(cbed)"
+                            :readness="getCbedReadiness(cbed)"
+                            @unmount-click-operation="
+                              openOperationPathAssembly(cbed)
+                            "
+                          />
+                        </template>
                       </TableNameCell>
                     </YTableTd>
 
@@ -883,23 +887,6 @@
                     >
                       {{ cbed.production_ordered }}
                     </YTableTd>
-
-                    <!-- Готовность в % -->
-                    <YTableTd
-                      :class="'center'"
-                      :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-CompletionPercentageCell`"
-                    >
-                      <div
-                        class="td-flex"
-                        :data-testid="`${props.dataTestid}-CircleProgress-Wrapper`"
-                      >
-                        <YCircularProgress
-                          :data-testid="`${props.dataTestid}-CircleProgress`"
-                          :percent="cbed.assemble?.precentCreated || 0"
-                        />
-                        {{ cbed.assemble?.precentCreated || 0 }}%
-                      </div>
-                    </YTableTd>
                   </YTableRow>
                 </template>
               </YTable>
@@ -968,9 +955,6 @@
                   <col style="width: 100px" />
 
                   <!-- Заказано -->
-                  <col style="width: 80px" />
-
-                  <!-- Готовность в % -->
                   <col style="width: 80px" />
                 </template>
 
@@ -1075,7 +1059,7 @@
                       Статус <br />(со склада, деф. деталей)
                     </YTableTh>
                     <YTableTh
-                      colspan="2"
+                      colspan="1"
                       data-testid="ModalAddWaybill-DetailsTable-MetalworkColumns"
                       data-tour-id="ModalAddWaybill-DetailsMetalworkColumns"
                     >
@@ -1120,13 +1104,6 @@
                     >
                       Заказано
                     </YTableTh>
-                    <YTableTh
-                      class="th-color-blue"
-                      data-testid="ModalAddWaybill-DetailsTable-CompletionPercentageColumn"
-                      data-tour-id="ModalAddWaybill-DetailsCompletionPercentageColumn"
-                    >
-                      Готовность в %
-                    </YTableTh>
                   </YHeadTableRow>
                 </template>
 
@@ -1134,7 +1111,7 @@
                   <YTableRow
                     v-for="(det, inx) of state.detal"
                     :key="det"
-                    class="td-row"
+                    class="td-row modal-add-waybill__table-row_stretch"
                     :data-testid="`ModalAddWaybill-DetailsTable-TableRow-${det.id}`"
                   >
                     <!-- popover -->
@@ -1198,7 +1175,7 @@
 
                     <!-- Наименование -->
                     <YTableTd
-                      class="link left"
+                      class="link left modal-add-waybill__td_name"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NameCell`"
                       @click.stop="openDetal(det)"
                     >
@@ -1208,6 +1185,20 @@
                         :discontinued="det.discontinued"
                       >
                         {{ det.name }}
+
+                        <template #footer>
+                          <TableNameFooterStatus
+                            :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NameFooter`"
+                            :is-ordered-by-stock-order="
+                              getDetalIsOrderedByStockOrder(det)
+                            "
+                            :operations="getDetalOperations(det)"
+                            :readness="getDetalReadiness(det)"
+                            @unmount-click-operation="
+                              openOperationPathMetall(det)
+                            "
+                          />
+                        </template>
                       </TableNameCell>
                     </YTableTd>
 
@@ -1351,21 +1342,6 @@
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-OrderedCell`"
                     >
                       {{ det.production_ordered }}
-                    </YTableTd>
-
-                    <!-- Готовность в % -->
-                    <YTableTd
-                      :class="'tooltip center'"
-                      :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-CompletionPercentageCell`"
-                    >
-                      <div
-                        class="td-flex"
-                        :data-testid="`${props.dataTestid}-CircleProgress-Wrapper`"
-                      >
-                        <TableProgressCell
-                          :percent="det.metaloworking?.precentCreated || 0"
-                        />
-                      </div>
                     </YTableTd>
                   </YTableRow>
                 </template>
@@ -2373,9 +2349,9 @@ import { isClientError } from '@pksep/reqi';
 import useProduct from '@/api/product';
 import useCbed from '@/api/cbed';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalAddWaybillTour } from './modal-add-waybill.tour';
-import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
@@ -2784,6 +2760,51 @@ const openRevisionPage = (
 
 const falseStatus = () => {
   return 'Не заказано';
+};
+
+const getCbedAssemble = cbed => {
+  if (Array.isArray(cbed?.assemble)) return cbed.assemble[0] || null;
+
+  return cbed?.assemble || null;
+};
+
+const getCbedOperations = cbed => {
+  return (
+    getCbedAssemble(cbed)?.cbed?.techProcesses?.operations?.length ||
+    cbed?.techProcesses?.operations?.length ||
+    0
+  );
+};
+
+const getCbedReadiness = cbed => {
+  return Number(getCbedAssemble(cbed)?.precentCreated || 0);
+};
+
+const getCbedIsOrderedByStockOrder = cbed => {
+  return Boolean(getCbedAssemble(cbed)?.isOrderedByStockOrder);
+};
+
+const getDetalMetalworking = detal => {
+  if (Array.isArray(detal?.metaloworking))
+    return detal.metaloworking[0] || null;
+
+  return detal?.metaloworking || null;
+};
+
+const getDetalOperations = detal => {
+  return (
+    getDetalMetalworking(detal)?.detal?.techProcesses?.operations?.length ||
+    detal?.techProcesses?.operations?.length ||
+    0
+  );
+};
+
+const getDetalReadiness = detal => {
+  return Number(getDetalMetalworking(detal)?.precentCreated || 0);
+};
+
+const getDetalIsOrderedByStockOrder = detal => {
+  return Boolean(getDetalMetalworking(detal)?.isOrderedByStockOrder);
 };
 
 const openOperationPathAssembly = cbed => {
@@ -3590,6 +3611,17 @@ h3 {
 
 .modal-add-waybill__table td {
   height: 40px;
+}
+
+.modal-add-waybill__table-row_stretch > td.table-td {
+  position: relative;
+  height: auto;
+  min-height: 125px;
+}
+
+td.modal-add-waybill__td_name {
+  overflow: hidden;
+  position: relative;
 }
 
 .modal-add-waybill__wrapper {
