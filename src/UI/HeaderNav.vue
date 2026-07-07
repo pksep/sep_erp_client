@@ -32,6 +32,7 @@
         data-testid="Header-UserMenu-Block"
         v-bind="context"
         @click="(val: any) => transitions(val)"
+        @theme-change="themeChange"
         @language-switch="languageSwitch"
         @unmount-qr-auth="unmountQrAuth"
       />
@@ -81,6 +82,11 @@ import { MenuTypeEnum } from '@pksep/yui';
 import { DEFAULT_AVATAR } from '@/utils/path';
 import { showMessage } from '@/utils';
 import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
+import type {
+  IHeaderNavThemeClasses,
+  THeaderNavThemeClass,
+  THeaderNavThemeStorageValue
+} from '@/UI/interfaces/header-nav-theme';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -88,10 +94,106 @@ const notificationStore = useNotificationStore();
 const { getLoadFile } = useFile();
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;
+const THEME_STORAGE_KEY = 'erp-theme-color-scheme';
 const isNotificationPushVisible = ref(false);
 const pushNotifications = computed(
   () => notificationStore.getPushNotifications
 );
+const THEME_CLASSES: IHeaderNavThemeClasses = {
+  dark: 'theme-dark',
+  light: 'theme-light'
+};
+
+/**
+ * Проверяет, что значение из localStorage является поддерживаемым классом темы.
+ *
+ * @param value - Значение, прочитанное из localStorage.
+ */
+const isThemeStorageValue = (
+  value: string | null
+): value is THeaderNavThemeStorageValue => {
+  // Сравниваем значение только с поддерживаемыми классами темы.
+  return value === THEME_CLASSES.dark || value === THEME_CLASSES.light;
+};
+
+/**
+ * Возвращает класс темы по булевому состоянию темной схемы.
+ *
+ * @param isDarkTheme - Признак включения темной темы.
+ */
+const getThemeClassByState = (
+  isDarkTheme: boolean
+): THeaderNavThemeClass => {
+  // Выбираем класс темной или светлой темы по состоянию переключателя.
+  return isDarkTheme ? THEME_CLASSES.dark : THEME_CLASSES.light;
+};
+
+/**
+ * Возвращает булево состояние темной темы по классу цветовой схемы.
+ *
+ * @param themeClass - Класс сохраненной цветовой схемы.
+ */
+const getIsBlackThemeByClass = (
+  themeClass: THeaderNavThemeClass
+): boolean => {
+  // Темная тема активна только для класса theme-dark.
+  return themeClass === THEME_CLASSES.dark;
+};
+
+/**
+ * Читает сохраненную цветовую схему из localStorage.
+ */
+const getSavedThemeClass = (): THeaderNavThemeClass => {
+  try {
+    // Читаем сохраненный класс темы по ключу приложения.
+    const savedThemeClass = window.localStorage.getItem(THEME_STORAGE_KEY);
+
+    // Возвращаем сохраненную тему только если значение поддерживается.
+    if (isThemeStorageValue(savedThemeClass)) return savedThemeClass;
+  } catch (error) {
+    // Фиксируем ошибку чтения, чтобы не ломать загрузку интерфейса.
+    console.error('Ошибка чтения темы из localStorage:', error);
+  }
+
+  // По умолчанию используем светлую тему.
+  return THEME_CLASSES.light;
+};
+
+/**
+ * Сохраняет цветовую схему в localStorage.
+ *
+ * @param themeClass - Класс текущей цветовой схемы.
+ */
+const saveThemeClass = (themeClass: THeaderNavThemeClass): void => {
+  try {
+    // Записываем текущий класс темы для восстановления после перезагрузки.
+    window.localStorage.setItem(THEME_STORAGE_KEY, themeClass);
+  } catch (error) {
+    // Фиксируем ошибку сохранения без остановки переключения темы.
+    console.error('Ошибка сохранения темы в localStorage:', error);
+  }
+};
+
+/**
+ * Применяет класс цветовой схемы к корневому html-элементу.
+ *
+ * @param themeClass - Класс цветовой схемы для применения.
+ */
+const applyThemeClass = (themeClass: THeaderNavThemeClass): void => {
+  // Получаем корневой html-элемент, где UI-kit читает класс темы.
+  const rootElement = document.documentElement;
+
+  // Удаляем оба класса, чтобы на html не осталось конфликтующей темы.
+  rootElement.classList.remove(THEME_CLASSES.dark, THEME_CLASSES.light);
+
+  // Добавляем актуальный класс цветовой схемы.
+  rootElement.classList.add(themeClass);
+};
+
+const savedThemeClass = getSavedThemeClass();
+const isBlackTheme = ref(getIsBlackThemeByClass(savedThemeClass));
+
+applyThemeClass(savedThemeClass);
 
 const buildChatUrl = (token?: string): string => {
   if (!CHAT_URL) return '';
@@ -166,6 +268,7 @@ const context = computed(() => ({
     ],
     defaultValue: i18n.global.locale.value
   },
+  isBlackTheme: isBlackTheme.value,
   closeAfterClick: true
 }));
 
@@ -196,6 +299,25 @@ const transitions = (options: string): void => {
 const languageSwitch = (lang: typeof i18n.global.locale): void => {
   i18n.global.locale.value = lang.value;
   document.documentElement.lang = i18n.global.locale.value;
+};
+
+/**
+ * Переключает цветовую схему приложения на корневом html-элементе.
+ *
+ * @param isDarkTheme - Признак включения темной темы из YUserMenu.
+ */
+const themeChange = (isDarkTheme: boolean): void => {
+  // Определяем следующий класс темы по значению переключателя.
+  const nextThemeClass = getThemeClassByState(isDarkTheme);
+
+  // Обновляем флаг, который передается в YUserMenu как начальное состояние.
+  isBlackTheme.value = isDarkTheme;
+
+  // Применяем класс темы к корневому html-элементу.
+  applyThemeClass(nextThemeClass);
+
+  // Сохраняем выбранную схему для следующей загрузки страницы.
+  saveThemeClass(nextThemeClass);
 };
 
 /**
