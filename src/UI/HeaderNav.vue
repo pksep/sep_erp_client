@@ -32,8 +32,8 @@
         data-testid="Header-UserMenu-Block"
         v-bind="context"
         @click="(val: any) => transitions(val)"
-        @theme-change="themeChange"
         @language-switch="languageSwitch"
+        @theme-change="themeChange"
         @unmount-qr-auth="unmountQrAuth"
       />
     </div>
@@ -121,9 +121,7 @@ const isThemeStorageValue = (
  *
  * @param isDarkTheme - Признак включения темной темы.
  */
-const getThemeClassByState = (
-  isDarkTheme: boolean
-): THeaderNavThemeClass => {
+const getThemeClassByState = (isDarkTheme: boolean): THeaderNavThemeClass => {
   // Выбираем класс темной или светлой темы по состоянию переключателя.
   return isDarkTheme ? THEME_CLASSES.dark : THEME_CLASSES.light;
 };
@@ -133,9 +131,7 @@ const getThemeClassByState = (
  *
  * @param themeClass - Класс сохраненной цветовой схемы.
  */
-const getIsBlackThemeByClass = (
-  themeClass: THeaderNavThemeClass
-): boolean => {
+const getIsBlackThemeByClass = (themeClass: THeaderNavThemeClass): boolean => {
   // Темная тема активна только для класса theme-dark.
   return themeClass === THEME_CLASSES.dark;
 };
@@ -488,6 +484,7 @@ onUnmounted(() => {
   box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
   z-index: 5;
   background-color: var(--surface-input-primary);
+  transition: all 0.3s ease;
 }
 
 .logo__text {
