@@ -452,17 +452,15 @@ defineExpose({
 .file-window__table-wrapper {
   display: grid;
   justify-items: center;
-  min-width: calc(100vw - 939px);
   align-items: center;
   align-content: start;
   height: calc(100vh - 350px);
   border-radius: 15px;
 
   &.in-modal {
-    min-width: min-content;
     background-color: var(--background-light-color);
     & :deep(th.uni-table__th.uni-table__name) {
-      width: 395px;
+      width: 165px;
     }
   }
 }
@@ -471,37 +469,42 @@ defineExpose({
   max-height: calc(100vh - 380px);
   padding: 15px;
   padding-right: 6px;
-  --th-vertical-padding: 26px;
-  --th-horizontal-padding: 8px;
   & th.uni-table__th {
     line-height: 100%;
+    height: 66px;
   }
   & td.uni-table__td {
     overflow-wrap: anywhere;
+    height: 40px;
   }
+
+  & th.uni-table__th.uni-table__checkbox {
+    width: 26px;
+  }
+
   & th.uni-table__th.uni-table__number {
-    width: 68px;
+    width: 40px;
   }
   & td.uni-table__td.uni-table__number {
     text-align: center;
   }
   & th.uni-table__th.uni-table__type {
-    width: 104px;
+    width: 50px;
   }
   & td.uni-table__td.uni-table__type {
     text-align: center;
   }
   & th.uni-table__th.uni-table__name {
-    width: 475px;
+    width: 480px;
   }
   & th.uni-table__th.uni-table__date {
-    width: 104px;
+    width: 90px;
   }
   & td.uni-table__td.uni-table__date {
     text-align: center;
   }
   & th.uni-table__th.uni-table__description {
-    width: 198px;
+    width: 120px;
   }
   & tr.ban.active {
     background-color: var(--ban-active-color);

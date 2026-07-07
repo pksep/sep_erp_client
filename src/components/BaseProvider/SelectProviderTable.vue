@@ -7,7 +7,9 @@
       >
         <template #head>
           <YHeadTableRow>
-            <YTableTh class="select-provider-table__th">
+            <YTableTh
+              class="select-provider-table__th select-provider-table__th_checkbox"
+            >
               <div class="select-provider-table__wrapper">
                 <YCheckbox
                   size="small"
@@ -17,11 +19,15 @@
               </div>
             </YTableTh>
 
-            <YTableTh class="select-provider-table__th" width="181">
+            <YTableTh
+              class="select-provider-table__th select-provider-table__th_inn"
+            >
               ИНН
             </YTableTh>
 
-            <YTableTh class="select-provider-table__th" width="465">
+            <YTableTh
+              class="select-provider-table__th select-provider-table__th_name"
+            >
               Наименование поставщика
             </YTableTh>
           </YHeadTableRow>
@@ -44,6 +50,7 @@
             @click="checkProvider(provider, !isChecked(provider.id))"
           >
             <YTableTd
+              class="select-provider-table__td"
               @click.stop="checkProvider(provider, !isChecked(provider.id))"
             >
               <div class="select-provider-table__wrapper">
@@ -257,7 +264,23 @@ table.table-yui-kit thead.table-yui-kit__thead {
 }
 
 th.select-provider-table__th {
-  height: 44px;
+  height: 66px;
+}
+
+.select-provider-table__th_checkbox {
+  width: 26px;
+}
+
+.select-provider-table__th_inn {
+  width: 120px;
+}
+
+.select-provider-table__th_name {
+  width: 384px;
+}
+
+.select-provider-table__td {
+  height: 40px;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {

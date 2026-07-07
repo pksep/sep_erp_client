@@ -106,7 +106,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import BasePaginationTable from '@/UI/BasePaginationTable';
+import BasePaginationTable from '@/UI/BasePaginationTable.vue';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { isClientError } from '@pksep/reqi';
 import { useCbedStore } from '@/stores/cbed';
@@ -256,10 +256,11 @@ onMounted(async () => {
 
 <style scoped>
 .table-cbed__designation {
-  width: 181px;
+  width: 140px;
+  height: 66px;
 }
 .table-cbed__name {
-  width: 340px;
+  width: 320px;
 }
 
 .table-cbed__skeleton {
