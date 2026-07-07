@@ -1177,26 +1177,6 @@ const renderStartTimeDelayCell = (
 };
 
 /**
- * Рендерит количество операций и открывает маршрут при наличии операций.
- * @param data - Данные строки таблицы.
- * @returns VNode ячейки количества операций.
- */
-const renderOperationsLengthCell = (
-  data: OperationProductionRenderData
-): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: 'center link',
-      'data-testid': 'OperationTableProduction-OperationsCell',
-      onClick: () => openOperationPath(data.productionItem)
-    },
-    {
-      default: () => showOperationLength(data.productionItem)
-    }
-  );
-
-/**
  * Рендерит список операций с учетом максимального количества операций в таблице.
  * @param data - Данные строки таблицы.
  * @returns VNode с набором ячеек операций.
@@ -2395,16 +2375,6 @@ const closeOperationModal = () => {
  */
 const dbClick = (item: any): void => {
   emit('unmount-dbclick', item);
-};
-
-/**
- * Возвращает количество операций в строке.
- * @param entity - Строка таблицы.
- * @returns Количество операций или 0.
- */
-const showOperationLength = entity => {
-  // Для пустого маршрута отображается 0.
-  return entity?.operations?.length || 0;
 };
 
 /**
