@@ -341,6 +341,7 @@ import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter'
 import usePopover from '@/extensions/popover/use-popover';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
@@ -550,7 +551,6 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
     'executive-table__th_count-by-production-task',
   [tablesEnumConfig.remainingByProductionTask]: 'executive-table__th_remaining',
   [tablesEnumConfig.timeToProduction]: 'executive-table__th_time-to-prepare',
-  [tablesEnumConfig.operationsLength]: 'executive-table__th_operation',
   [tablesEnumConfig.prevOperation]: 'executive-table__th_prev-operation',
   [tablesEnumConfig.currentOperation]: 'executive-table__th_current-operation',
   [tablesEnumConfig.nextOperation]: 'executive-table__th_next-operation',
@@ -963,7 +963,7 @@ const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
   return h(
     TableTd,
     {
-      class: 'executive-table__td link',
+      class: 'executive-table__td executive-table__td_name link',
       'data-testid': `${props.dataTestid}-Row${data.item.id}-Name`,
       onClick: () => handleClickName(data.item)
     },
@@ -974,10 +974,20 @@ const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
           attention: data.item.attention,
           dataTestid: `${props.dataTestid}-Row${data.item.id}-Name-TableNameCell`,
           description: data.item?.description,
-          discontinued: data.item.discontinued,
-          isOrderedByStockOrder: data.item.isOrderedByStockOrder
+          discontinued: data.item.discontinued
         },
-        () => data.item.name
+        {
+          default: () => data.item.name,
+          footer: () =>
+            h(TableNameFooterStatus, {
+              dataTestid: `${props.dataTestid}-Row${data.item.id}-Name-Footer`,
+              isOrderedByStockOrder: data.item.isOrderedByStockOrder,
+              isShowReadness: false,
+              operations: data.item.operation,
+              readness: 0,
+              onUnmountClickOperation: () => handleClickOperation(data.item)
+            })
+        }
       )
   );
 };
@@ -1108,22 +1118,6 @@ const renderCalculatedTimeCell = (data: ExecutiveEquipmentRenderData) => {
   );
 };
 
-/**
- * Рендерит ячейку количества операций.
- * @param data - Данные строки таблицы.
- * @returns VNode ячейки операций.
- */
-const renderOperationsLengthCell = (data: ExecutiveEquipmentRenderData) => {
-  return h(
-    TableTd,
-    {
-      class: 'executive-table__td center link',
-      'data-testid': `${props.dataTestid}-Row${data.item.id}-Operation`,
-      onClick: () => handleClickOperation(data.item)
-    },
-    () => data.item.operation
-  );
-};
 
 /**
  * Рендерит ячейку операции.
@@ -1619,21 +1613,6 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
         });
         break;
 
-      case tablesEnumConfig.operationsLength:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderEquipmentHeader(
-              data,
-              'Операции',
-              'ExecutiveTable-Th-Operation',
-              false
-            ),
-          width: 65,
-          dataTestId: 'ExecutiveTable-Th-Operation',
-          render: renderOperationsLengthCell
-        });
-        break;
 
       case tablesEnumConfig.prevOperation:
         items.push({
@@ -2302,7 +2281,6 @@ th.executive-table__th {
 
 .executive-table__th_date-shipment,
 .executive-table__th_remaining,
-.executive-table__th_operation,
 .executive-table__th_count-complited,
 .executive-table__th_startTime {
   width: 100px;
@@ -2366,15 +2344,11 @@ th.executive-table__th {
   font-weight: 700;
 }
 
-.executive-table__name-wrapper {
-  display: flex;
-  justify-content: space-between;
-  gap: 5px;
+td.executive-table__td_name {
+  overflow: hidden;
+  position: relative;
 }
 
-.executive-table__icons {
-  display: flex;
-}
 .executive-table__table-image {
   --width: 85px;
   --height: 76px;

@@ -1183,16 +1183,8 @@ th.common-table__th {
 }
 
 td.common-table__td-name {
-  padding: 0;
   overflow: hidden;
   position: relative;
-}
-
-td.common-table__td-name :deep(.table-name-cell) {
-  min-height: 100%;
-  --table-name-cell-padding-x: 8px;
-  --table-name-cell-padding-y: 4px;
-  --table-name-cell-footer-reserve: 28px;
 }
 
 .common-table__skeleton {

@@ -2401,15 +2401,7 @@ th.assembly__table-th {
 td.assembly__td-name {
   overflow: hidden;
   word-wrap: break-word;
-  padding: 0;
   position: relative;
-}
-
-td.assembly__td-name :deep(.table-name-cell) {
-  inset: 0;
-  --table-name-cell-padding-x: 8px;
-  --table-name-cell-padding-y: 4px;
-  --table-name-cell-footer-reserve: 28px;
 }
 
 td.td-popover {

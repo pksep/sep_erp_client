@@ -1308,24 +1308,6 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
         });
         break;
 
-      case tablesEnumConfig.operationsLength:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderProductionMoHeader(
-              data,
-              'Операции',
-              'OperationTable-thOperations-count',
-              'OperationTableProductionMO-thOperations-count',
-              false
-            ),
-          width: 65,
-          dataTestId: 'OperationTable-thOperations-count',
-          dataTourId: 'OperationTableProductionMO-thOperations-count',
-          render: renderOperationsLengthCell
-        });
-        break;
-
       case tablesEnumConfig.operationList:
         items.push({
           key: item,

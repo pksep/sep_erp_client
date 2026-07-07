@@ -343,8 +343,6 @@ export const boardProductionMOColumnTourSelectors: Partial<
     '[data-tour-id="OperationTableProductionMO-thOrderedProductionTaskMO"]',
   [tablesEnumConfig.ordered]:
     '[data-tour-id="OperationTableProductionMO-thOrdered"]',
-  [tablesEnumConfig.operationsLength]:
-    '[data-tour-id="OperationTableProductionMO-thOperations-count"]',
   [tablesEnumConfig.operationList]:
     '[data-tour-id="OperationTableProductionMO-thOperations"]',
   [tablesEnumConfig.totalTimePerItem]:

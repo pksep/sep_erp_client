@@ -1174,16 +1174,8 @@ th.metalloworking-sclad-table__th_selected {
 }
 
 td.metalloworking-sclad-table__td_name {
-  padding: 0;
   overflow: hidden;
   position: relative;
-}
-
-td.metalloworking-sclad-table__td_name :deep(.table-name-cell) {
-  min-height: 100%;
-  --table-name-cell-padding-x: 8px;
-  --table-name-cell-padding-y: 4px;
-  --table-name-cell-footer-reserve: 28px;
 }
 
 .metalloworking-sclad-table__image {

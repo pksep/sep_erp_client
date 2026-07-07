@@ -315,6 +315,7 @@ import Loader from '@/UI/Loader.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import {
   Badges,
   BadgesTypeEnum,
@@ -817,7 +818,7 @@ const renderNameCell = (data: OperationRenderData): VNodeChild =>
   h(
     TableTd,
     {
-      class: 'link',
+      class: 'operation-table__td operation-table__td_name link',
       'data-testid': 'OperationTable-tdName',
       onClick: () => openModal(data.item)
     },
@@ -828,11 +829,19 @@ const renderNameCell = (data: OperationRenderData): VNodeChild =>
           {
             attention: data.item?.entity?.attention,
             description: data.item?.entity?.description,
-            discontinued: data.item.entity?.discontinued,
-            isOrderedByStockOrder: data.item?.isOrderedByStockOrder
+            discontinued: data.item.entity?.discontinued
           },
           {
-            default: () => data.item.entity?.name
+            default: () => data.item.entity?.name,
+            footer: () =>
+              h(TableNameFooterStatus, {
+                dataTestid: `OperationTable-Row${data.item.id}-Name-Footer`,
+                isOrderedByStockOrder: data.item?.isOrderedByStockOrder,
+                isShowReadness: false,
+                operations: data.item.operations?.length || 0,
+                readness: 0,
+                onUnmountClickOperation: () => openOperationPath(data.item)
+              })
           }
         )
     }
@@ -1023,29 +1032,6 @@ const renderStartTimeDelayCell = (data: OperationRenderData): VNodeChild => {
     isNumberDelay
   );
 };
-
-/**
- * Рендерит количество операций и открывает маршрут.
- * @param data - Данные строки таблицы.
- * @returns VNode ячейки количества операций.
- */
-const renderOperationsLengthCell = (data: OperationRenderData): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: [
-        'center',
-        {
-          link: !!data.item.operations?.length
-        }
-      ],
-      'data-testid': 'OperationTable-tdOperations-count',
-      onClick: () => openOperationPath(data.item)
-    },
-    {
-      default: () => data.item.operations.length
-    }
-  );
 
 /**
  * Рендерит список операций с добивкой до максимальной длины.
@@ -1378,22 +1364,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-rendessToComplectation',
               data.item?.quantityToComplect || 0
             )
-        });
-        break;
-
-      case tablesEnumConfig.operationsLength:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderOperationHeader(
-              data,
-              'Операции',
-              'OperationTable-thOperations-count',
-              'OperationTable-thOperations-count',
-              false
-            ),
-          width: 65,
-          render: renderOperationsLengthCell
         });
         break;
 
@@ -2211,7 +2181,8 @@ th.operation-table__th_time {
 
 td {
   word-break: break-word;
-  height: 125px;
+  height: auto;
+  min-height: 125px;
 }
 
 .operation-table__row_result td {
@@ -2235,6 +2206,11 @@ td {
 }
 
 .operation-table__td {
+  position: relative;
+}
+
+td.operation-table__td_name {
+  overflow: hidden;
   position: relative;
 }
 

@@ -548,7 +548,6 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.ordered]: 'metalloworking-table__th_orderd',
   [tablesEnumConfig.workpieceParameters]: 'metalloworking-table__th_workpieces',
   [tablesEnumConfig.material]: 'metalloworking-table__th_material',
-  [tablesEnumConfig.operationsLength]: 'metalloworking-table__th_operation',
   [tablesEnumConfig.readyInProcent]: 'metalloworking-table__th_readness',
   [tablesEnumConfig.timeToProduction]: 'metalloworking-table__th_time',
   [tablesEnumConfig.waste]: 'metalloworking-table__th_waste'
@@ -1610,22 +1609,8 @@ th.metalloworking-table__th_selected {
 
 .metalloworking-table__td {
   position: relative;
-  --td-vertical-padding: 4px;
   hyphens: auto;
   overflow-wrap: anywhere;
-}
-
-table.metalloworking-table td.metalloworking-table__td_name {
-  padding: 0;
-}
-
-table.metalloworking-table
-  td.metalloworking-table__td_name
-  :deep(.table-name-cell) {
-  min-height: 100%;
-  --table-name-cell-padding-x: 8px;
-  --table-name-cell-padding-y: 4px;
-  --table-name-cell-footer-reserve: 28px;
 }
 
 .metalloworking-table__image {

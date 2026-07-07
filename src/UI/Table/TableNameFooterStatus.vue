@@ -57,6 +57,7 @@
     </div>
 
     <div
+      v-if="props.isShowReadness"
       class="table-name-footer-status__section table-name-footer-status__section_end"
       :data-testid="`${dataTestid}-ReadinessWrapper`"
     >
@@ -96,6 +97,7 @@ defineOptions({
 const props = withDefaults(defineProps<ITableNameFooterStatusProps>(), {
   dataTestid: 'TableNameFooterStatus',
   isOrderedByStockOrder: false,
+  isShowReadness: true,
   operationsTooltip: 'Операции',
   storageTooltip: 'Заказано на склад',
   readnessTooltip: 'Готовность в %'
@@ -109,15 +111,14 @@ const emit = defineEmits<ITableNameFooterStatusEmit>();
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
   margin-top: auto;
-  padding-top: 6px;
   width: 100%;
 }
 
 .table-name-footer-status__section {
   display: flex;
   min-width: 0;
+  max-height: 16px;
 }
 
 .table-name-footer-status__section_start {

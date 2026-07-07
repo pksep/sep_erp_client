@@ -85,14 +85,12 @@ const nameClass = computed(() => [
   height: 100%;
   width: 100%;
   box-sizing: border-box;
-  padding: var(--table-name-cell-padding-y, 0px)
-    var(--table-name-cell-padding-x, 0px);
 }
 
 .table-name-cell_with-footer {
   padding-bottom: calc(
-    var(--table-name-cell-padding-y, 0px) +
-      var(--table-name-cell-footer-reserve, 0px)
+    var(--td-vertical-padding, 0px) + 21px +
+      max(0px, calc(5px - var(--td-vertical-padding, 0px)))
   );
 }
 
@@ -119,11 +117,11 @@ const nameClass = computed(() => [
 
 .table-name-cell__footer {
   position: absolute;
-  right: var(--table-name-cell-padding-x, 0px);
-  bottom: var(--table-name-cell-padding-y, 0px);
-  left: var(--table-name-cell-padding-x, 0px);
+  right: var(--td-horizontal-padding, 0px);
+  bottom: var(--td-vertical-padding, 0px);
+  left: var(--td-horizontal-padding, 0px);
   width: auto;
   flex-shrink: 0;
-  padding: 5px;
+  padding-bottom: max(0px, calc(5px - var(--td-vertical-padding, 0px)));
 }
 </style>

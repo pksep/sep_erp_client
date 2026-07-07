@@ -83,6 +83,7 @@ export interface ITableNameFooterStatusProps extends IDataTestidProp {
   operations: number;
   readness: number;
   isOrderedByStockOrder?: boolean;
+  isShowReadness?: boolean;
   operationsTooltip?: string;
   storageTooltip?: string;
   readnessTooltip?: string;

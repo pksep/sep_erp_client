@@ -369,6 +369,7 @@ import { isClientError } from '@pksep/reqi';
 import Loader from '@/UI/Loader.vue';
 import useProductionTask from '@/api/production-task';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableNameFooterStatus from '@/UI/Table/TableNameFooterStatus.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import {
@@ -929,7 +930,7 @@ const renderNameCell = (data: OperationProductionRenderData): VNodeChild =>
   h(
     TableTd,
     {
-      class: 'link',
+      class: 'operation-table__td operation-table__td_name link',
       'data-testid': 'OperationTableProduction-tdName',
       rowspan: data.rowspan,
       onClick: () => openModal(data.productionItem)
@@ -945,7 +946,16 @@ const renderNameCell = (data: OperationProductionRenderData): VNodeChild =>
             isOrderedByStockOrder: data.productionItem?.isOrderedByStockOrder
           },
           {
-            default: () => data.productionItem.entity?.name
+            default: () => data.productionItem.entity?.name,
+            footer: () =>
+              h(TableNameFooterStatus, {
+                dataTestid: `OperationTableProduction-Row${data.productionItem.id}-Name-Footer`,
+                isOrderedByStockOrder: data.productionItem?.isOrderedByStockOrder,
+                isShowReadness: false,
+                operations: data.productionItem.operations?.length || 0,
+                readness: 0,
+                onUnmountClickOperation: () => openOperationPath(data.productionItem)
+              })
           }
         )
     }
@@ -1639,25 +1649,6 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           dataTestId: 'OperationTableProduction-thChildrenCalculateNeedsTime',
           dataTourId: 'OperationTableProduction-thChildrenCalculateNeedsTime',
           render: renderChildrenCalculateNeedsTimeCell
-        });
-        break;
-
-      case tablesEnumConfig.operationsLength:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderProductionHeader(
-              data,
-              'Операции',
-              'OperationTableProduction-thOperations-count',
-              'OperationTableProduction-thOperations-count',
-
-              false
-            ),
-          width: 65,
-          dataTestId: 'OperationTableProduction-thOperations-count',
-          dataTourId: 'OperationTableProduction-thOperations-count',
-          render: renderOperationsLengthCell
         });
         break;
 
@@ -2526,7 +2517,8 @@ const handlePaginate = (event: Event) => {
 
 td {
   word-break: break-word;
-  height: 125px;
+  height: auto;
+  min-height: 125px;
 }
 
 .operation-table__row_result td {
@@ -2602,6 +2594,15 @@ td.operation-table__cell_left,
 
 .operation-table__row_result > td.operation-table__td {
   bottom: 0;
+}
+
+td.operation-table__td_name {
+  overflow: hidden;
+  position: relative;
+}
+
+td.operation-table__td_name :deep(.table-name-cell) {
+  min-height: 100%;
 }
 
 .operation-table__td_result {
