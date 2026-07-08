@@ -191,8 +191,7 @@ const skeletonColumnsCount = computed(() => {
   return Math.max(props.data.header?.length || 0, 1);
 });
 
-const getItemAliases = (item: T) =>
-  getAliases(item as { aliases?: unknown });
+const getItemAliases = (item: T) => getAliases(item as { aliases?: unknown });
 
 watch(
   () => props.data.searchString,

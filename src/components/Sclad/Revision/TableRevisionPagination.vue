@@ -137,9 +137,26 @@
               class="table__revision-table-td__name"
               data-testid="TableRevisionPagination-TableData-Name"
             >
-              {{ item.name }}
-              <AlertTriangle v-if="item?.attention" :text="item?.description" />
-              <DiscontinuedIcon v-if="item.discontinued" />
+              <div class="revision__name">
+                <span>{{ item.name }}</span>
+                <AlertTriangle
+                  v-if="item?.attention"
+                  :text="item?.description"
+                />
+                <DiscontinuedIcon v-if="item.discontinued" />
+              </div>
+              <div
+                v-if="getMaterialAliasesSnapshot(item).length"
+                class="revision__aliases"
+              >
+                <span
+                  v-for="materialAlias in getMaterialAliasesSnapshot(item)"
+                  :key="materialAlias.alias"
+                  class="revision__alias-badge"
+                >
+                  {{ materialAlias.alias }}
+                </span>
+              </div>
             </YTableTd>
 
             <YTableTd
@@ -203,7 +220,9 @@ import { showMessage, toPascalCase } from '@/utils';
 import { $tt, transformToClasses } from '@/utils/translate';
 import { revisionTableItems } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { RevisionEntityTypes } from '@pksep/zod-shared';
 import type {
+  IMaterialAliasSnapshotItem,
   ITableRevisionPaginationProps,
   IRevisionEmits
 } from '@/components/Sclad/Revision/interfaces/interfaces';
@@ -278,6 +297,22 @@ const setValue = (
 const clickInput = (item): void => {
   if (state.activeElements.has(item.id)) return;
   clickItem(item);
+};
+
+const getMaterialAliasesSnapshot = (
+  item: ITableRevisionPaginationProps['items'][number]
+): IMaterialAliasSnapshotItem[] => {
+  if (props.typeObject !== RevisionEntityTypes.material) return [];
+  if (!Array.isArray(item.aliases_snapshot)) return [];
+
+  const materialName = item.name.trim().toLowerCase();
+
+  return item.aliases_snapshot.filter(
+    materialAlias =>
+      typeof materialAlias?.alias === 'string' &&
+      materialAlias.alias.trim() !== '' &&
+      materialAlias.alias.trim().toLowerCase() !== materialName
+  );
 };
 
 const clearPaginationData = (): void => {
@@ -458,6 +493,32 @@ th.blue {
 .table__revision-table-td__name {
   overflow: hidden;
   overflow-wrap: break-word;
+}
+
+.revision__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.revision__aliases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.revision__alias-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #f0e2ff;
+  color: #8b3dff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .revision__table-pagination-current {
