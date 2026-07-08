@@ -323,7 +323,7 @@ button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
 
 .result-work__table-wrapper {
   padding: 15px 6px 15px 15px;
-  background-color: var(--white);
+  background-color: var(--table-surface);
   border-radius: 10px;
 }
 

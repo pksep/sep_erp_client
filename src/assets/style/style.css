@@ -26,6 +26,7 @@ body {
   background-color: var(--background, var(--surface-main));
   transition: background-color 0.3s ease;
   overflow-x: auto;
+  color: var(--text-primary);
 }
 
 @media (min-width: 1025px) {
@@ -222,7 +223,7 @@ input[type='range'] {
 
 .link {
   cursor: pointer;
-  color: var(--link-color) !important;
+  color: var(--text-link) !important;
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;
