@@ -297,14 +297,18 @@
                 :is-ordered-by-stock-order="item.isOrderedByStockOrder"
               >
                 <div class="deficit-material-table__name-content">
-                  <span class="link deficit-material-table__name">{{ item.name }}</span>
+                  <span class="link deficit-material-table__name">{{
+                    item.name
+                  }}</span>
 
                   <div
                     v-if="getMaterialAliasesForDisplay(item).length"
                     class="deficit-material-table__aliases"
                   >
                     <span
-                      v-for="materialAlias in getMaterialAliasesForDisplay(item)"
+                      v-for="materialAlias in getMaterialAliasesForDisplay(
+                        item
+                      )"
                       :key="`${item.id}-${materialAlias.alias}-${materialAlias.default}`"
                       class="deficit-material-table__alias-badge"
                     >

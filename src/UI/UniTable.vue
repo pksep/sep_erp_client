@@ -197,8 +197,8 @@ const getItemAliases = (item: T) => {
   const normalizedSearch = props.data.searchString.trim().toLowerCase();
   if (!normalizedSearch) return [];
 
-  return getAliases(item as { aliases?: unknown }).filter(
-    materialAlias => materialAlias.alias.toLowerCase().includes(normalizedSearch)
+  return getAliases(item as { aliases?: unknown }).filter(materialAlias =>
+    materialAlias.alias.toLowerCase().includes(normalizedSearch)
   );
 };
 

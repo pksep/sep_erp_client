@@ -122,7 +122,7 @@ const props = withDefaults(defineProps<IArchiveTableProps<T>>(), {
   dataTestid: `TableArchive`
 });
 
-const { state, openModal, closeModal, processTableData } = useArchiveTable({
+const { state, closeModal, processTableData } = useArchiveTable({
   filters: {
     searchString: props.searchValue
   }
