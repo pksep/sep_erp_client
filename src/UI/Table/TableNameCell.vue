@@ -124,7 +124,6 @@ const isShowFooter = computed(
     var(--td-vertical-padding, 0px) + 21px +
       max(0px, calc(5px - var(--td-vertical-padding, 0px)))
   );
-  position: relative;
 }
 
 .table-name-cell__wrapper {
