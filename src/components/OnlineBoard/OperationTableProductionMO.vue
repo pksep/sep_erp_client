@@ -2108,6 +2108,17 @@ td {
   min-height: 125px;
 }
 
+.operation-table__row:not(.operation-table__row_result)
+  > td.table-td-operation {
+  height: var(--table-td-operation-min-height, 125px);
+}
+
+.operation-table__row:not(.operation-table__row_result)
+  > td.table-td-operation
+  :deep(.table-td-operation__wrapper) {
+  min-height: 100%;
+}
+
 .operation-table__row_result td {
   height: auto;
 }

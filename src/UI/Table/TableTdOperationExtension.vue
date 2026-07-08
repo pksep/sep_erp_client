@@ -43,16 +43,17 @@
         </div>
       </div>
 
-      <template v-if="!isEmpty">
-        <div
-          class="table-td-operation__name link"
-          @click="handleClickOnOperation"
-        >
-          <slot></slot>
-        </div>
-      </template>
+      <div
+        class="table-td-operation__name"
+        :class="{ link: !isEmpty }"
+        @click="!isEmpty && handleClickOnOperation()"
+      >
+        <div class="table-td-operation__name-content">
+          <slot v-if="!isEmpty"></slot>
 
-      <template v-else> - </template>
+          <template v-else> - </template>
+        </div>
+      </div>
 
       <div class="table-td-operation__bottom">
         <div
@@ -213,22 +214,25 @@ const handleClickOnOperation = (): void => {
 </script>
 
 <style scoped>
-.table-td-operation {
+:deep(td.table-td.table-td-operation),
+:deep(td.table-yui-kit__td.table-td-operation) {
   text-align: center;
   position: relative;
+  vertical-align: top;
+  padding: 0;
+  min-height: var(--table-td-operation-min-height, 125px);
 }
 
 .table-td-operation__wrapper {
-  padding: 8px;
-  position: absolute;
-  top: 0;
-  left: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 5px;
+  width: 100%;
+  min-height: var(--table-td-operation-min-height, 125px);
   height: 100%;
-  min-width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  flex: 1;
+  box-sizing: border-box;
+  padding: max(0px, calc(5px - var(--td-vertical-padding, 0px))) max(0px, calc(5px - var(--td-horizontal-padding, 0px)));
+  margin: 0;
 }
 
 .table-td-operation__count {
@@ -256,6 +260,8 @@ const handleClickOnOperation = (): void => {
   justify-content: space-between;
   min-width: 0;
   gap: 5px;
+  align-self: stretch;
+  margin: 0;
 
   font-size: 12px;
   font-weight: 700;
@@ -328,7 +334,21 @@ const handleClickOnOperation = (): void => {
 }
 
 .table-td-operation__name {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  justify-self: stretch;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+}
+
+.table-td-operation__name-content {
   display: -webkit-box;
+  width: 100%;
+  min-height: 0;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
@@ -360,5 +380,8 @@ const handleClickOnOperation = (): void => {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  align-self: stretch;
+  margin: 0;
+  text-align: center;
 }
 </style>

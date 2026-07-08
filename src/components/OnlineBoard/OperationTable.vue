@@ -1044,6 +1044,7 @@ const renderOperationListCell = (data: OperationRenderData): VNodeChild =>
         {
           id: operation.id,
           key: `oper_${data.item.id}_${operInx}`,
+          class: 'operation-table__td operation-table__td_operation',
           count: operation.actualCount,
           dateExecute: operation.calculateNeedsTime,
           executionTime: operation.minutesToDo,
@@ -2179,6 +2180,17 @@ td {
   word-break: break-word;
   height: auto;
   min-height: 125px;
+}
+
+.operation-table__row:not(.operation-table__row_result)
+  > td.table-td-operation {
+  height: var(--table-td-operation-min-height, 125px);
+}
+
+.operation-table__row:not(.operation-table__row_result)
+  > td.table-td-operation
+  :deep(.table-td-operation__wrapper) {
+  min-height: 100%;
 }
 
 .operation-table__row_result td {

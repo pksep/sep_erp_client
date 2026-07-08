@@ -1187,6 +1187,7 @@ const renderOperationListCell = (
         {
           id: data.productionItem.operations?.[operInx]?.id,
           key: `oper_${data.productionItem.id}_${operInx}`,
+          class: 'operation-table-production__td operation-table__td_operation',
           count: data.productionItem.operations?.[operInx]?.actualCount,
           dateExecute:
             data.productionItem.operations?.[operInx]?.calculateNeedsTime,
@@ -2485,6 +2486,17 @@ td {
   word-break: break-word;
   height: auto;
   min-height: 125px;
+}
+
+.operation-table__row:not(.operation-table__row_result)
+  > td.table-td-operation {
+  height: var(--table-td-operation-min-height, 125px);
+}
+
+.operation-table__row:not(.operation-table__row_result)
+  > td.table-td-operation
+  :deep(.table-td-operation__wrapper) {
+  min-height: 100%;
 }
 
 .operation-table__row_result td {
