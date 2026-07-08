@@ -719,6 +719,10 @@ tbody tr.table-yui-kit__tr:first-child {
   max-height: calc(100vh - 370px);
 }
 
+.modal-history-action__table th {
+  height: 40px;
+}
+
 :deep(.modal-right__main_with-bottom) {
   --modal-right-vertical-padding: 0px;
 }

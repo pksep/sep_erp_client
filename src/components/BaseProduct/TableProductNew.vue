@@ -264,13 +264,14 @@ onMounted(async () => {
 
 <style scoped>
 .table-product__designation {
-  width: 112px;
+  width: 140px;
+  height: 66px;
 }
 .table-product__name {
-  width: 297px;
+  width: 180px;
 }
 .table-product__articl {
-  width: 112px;
+  width: 140px;
 }
 
 .table-product__skeleton {

@@ -260,10 +260,11 @@ onMounted(async () => {
 
 <style scoped>
 .table-detal__designation {
-  width: 181px;
+  width: 140px;
+  height: 66px;
 }
 .table-detal__name {
-  width: 340px;
+  width: 320px;
 }
 
 .table-detal__skeleton {
