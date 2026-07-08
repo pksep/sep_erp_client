@@ -461,9 +461,9 @@ input[type='checkbox'] {
   padding: 20px;
 
   border-radius: 15px;
-  border: 1px solid var(--primary-color);
+  border: 1px solid var(--border-hover);
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   gap: 20px;
 }
 .base-tour,
@@ -484,18 +484,18 @@ input[type='checkbox'] {
 .base-tour__title {
   font-size: 16px;
   font-weight: 700;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .base-tour__icon {
-  color: var(--text-color);
+  color: var(--text-primary);
   flex-shrink: 0;
   cursor: pointer;
 }
 
 .base-tour__text {
   font-size: 14px;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
 }
 
 .base-tour__buttons {
@@ -511,6 +511,6 @@ input[type='checkbox'] {
 
 .base-tour-step svg {
   stroke-width: 1px;
-  stroke: var(--primary-color);
+  stroke: var(--text-brand);
 }
 </style>
