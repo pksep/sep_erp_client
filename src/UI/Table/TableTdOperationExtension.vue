@@ -231,7 +231,8 @@ const handleClickOnOperation = (): void => {
   min-height: var(--table-td-operation-min-height, 125px);
   height: 100%;
   box-sizing: border-box;
-  padding: max(0px, calc(5px - var(--td-vertical-padding, 0px))) max(0px, calc(5px - var(--td-horizontal-padding, 0px)));
+  padding: max(0px, calc(5px - var(--td-vertical-padding, 0px)))
+    max(0px, calc(5px - var(--td-horizontal-padding, 0px)));
   margin: 0;
 }
 
