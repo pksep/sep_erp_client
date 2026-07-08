@@ -152,8 +152,19 @@ const isShowOperations = computed(
 }
 
 .table-name-footer-status__action_link {
+  position: relative;
   gap: 4px;
   width: fit-content;
+}
+
+.table-name-footer-status__action_link::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(80px, 100%);
+  height: 32px;
+  transform: translate(-50%, -50%);
 }
 
 .table-name-footer-status__action_readiness {
