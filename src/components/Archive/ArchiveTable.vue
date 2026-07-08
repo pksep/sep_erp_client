@@ -17,10 +17,10 @@
       translation-prefix="archiveTable"
       :data="{
         ...state,
+        searchString: props.searchValue || '',
         type: props?.data?.type,
         placeholder: props?.data?.placeholder
       }"
-      @unmount-click="openModal"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
     />

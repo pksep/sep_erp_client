@@ -305,13 +305,17 @@ const getMaterialAliasesSnapshot = (
   if (props.typeObject !== RevisionEntityTypes.material) return [];
   if (!Array.isArray(item.aliases_snapshot)) return [];
 
+  const normalizedSearch = state.searchString.trim().toLowerCase();
+  if (!normalizedSearch) return [];
+
   const materialName = item.name.trim().toLowerCase();
 
   return item.aliases_snapshot.filter(
     materialAlias =>
       typeof materialAlias?.alias === 'string' &&
       materialAlias.alias.trim() !== '' &&
-      materialAlias.alias.trim().toLowerCase() !== materialName
+      materialAlias.alias.trim().toLowerCase() !== materialName &&
+      materialAlias.alias.toLowerCase().includes(normalizedSearch)
   );
 };
 

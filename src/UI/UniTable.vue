@@ -191,7 +191,16 @@ const skeletonColumnsCount = computed(() => {
   return Math.max(props.data.header?.length || 0, 1);
 });
 
-const getItemAliases = (item: T) => getAliases(item as { aliases?: unknown });
+const getItemAliases = (item: T) => {
+  if (props.data.type !== ActionEntityTypes.material) return [];
+
+  const normalizedSearch = props.data.searchString.trim().toLowerCase();
+  if (!normalizedSearch) return [];
+
+  return getAliases(item as { aliases?: unknown }).filter(
+    materialAlias => materialAlias.alias.toLowerCase().includes(normalizedSearch)
+  );
+};
 
 watch(
   () => props.data.searchString,
