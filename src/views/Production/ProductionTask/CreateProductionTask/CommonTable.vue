@@ -466,6 +466,7 @@
                   :discontinued="item.entity?.discontinued"
                   :footer-data-testid="`CommonTable-Row-Name-Footer`"
                   :is-ordered-by-stock-order="item?.isOrderedByStockOrder"
+                  :is-show-readness="true"
                   :operations="showOperationLength(item.entity)"
                   :readness="item.precentCreated || 0"
                   @unmount-click-operation="openOperationPath(item)"

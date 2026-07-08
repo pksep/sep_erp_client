@@ -41,7 +41,6 @@
       :data-testid="`${dataTestid}-Footer`"
     >
       <slot v-if="$slots.footer" name="footer"></slot>
-
       <TableNameFooterStatus
         v-else
         :data-testid="footerDataTestid || `${dataTestid}-FooterStatus`"
@@ -49,7 +48,7 @@
         :is-show-readness="isShowReadnessFooter"
         :operations="operations"
         :operations-tooltip="operationsTooltip"
-        :readness="readness ?? 0"
+        :readness="normalizedReadness"
         :readness-tooltip="readnessTooltip"
         :storage-tooltip="storageTooltip"
         @unmount-click-operation="emit('unmount-click-operation')"
@@ -83,13 +82,14 @@ const nameClass = computed(() => [
   }
 ]);
 
+const normalizedReadness = computed(() => Number(props.readness || 0));
+
 const isShowOperations = computed(
   () => typeof props.operations === 'number' && !Number.isNaN(props.operations)
 );
 
 const isShowReadnessFooter = computed(() => {
-  const isValidReadness =
-    typeof props.readness === 'number' && !Number.isNaN(props.readness);
+  const isValidReadness = !Number.isNaN(normalizedReadness.value);
 
   if (!isValidReadness) return false;
 

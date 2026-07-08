@@ -76,7 +76,7 @@
           <TableProgressCell
             class="table-name-footer-status__progress"
             :dataTestid="`${dataTestid}-Readiness`"
-            :percent="props.readness"
+            :percent="normalizedReadness"
           />
         </div>
       </YTooltip>
@@ -106,6 +106,8 @@ const props = withDefaults(defineProps<ITableNameFooterStatusProps>(), {
 });
 
 const emit = defineEmits<ITableNameFooterStatusEmit>();
+
+const normalizedReadness = computed(() => Number(props.readness || 0));
 
 const isShowOperations = computed(
   () => typeof props.operations === 'number' && !Number.isNaN(props.operations)

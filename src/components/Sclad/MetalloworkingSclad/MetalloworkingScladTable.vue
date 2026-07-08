@@ -538,6 +538,7 @@
               :discontinued="item.discontinued"
               :footer-data-testid="`${props.dataTestid}-Row${idx}-Name-Footer`"
               :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+              :is-show-readness="true"
               :operations="item.operations"
               :readness="item.readness"
               @unmount-click-operation="handleClickOperation(item)"

@@ -781,6 +781,7 @@ const renderNameCell = (data: MetalloworkingTableRenderData) =>
             description: data.item.description,
             discontinued: data.item.discontinued,
             footerDataTestid: `${props.dataTestid}-Row${data.idx}-Name-Footer`,
+            isShowReadness: true,
             isOrderedByStockOrder: data.item.isOrderedByStockOrder,
             operations: data.item.operations,
             onUnmountClickOperation: () => handleClickOperation(data.item),

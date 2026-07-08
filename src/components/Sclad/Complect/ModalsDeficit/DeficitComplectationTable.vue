@@ -356,10 +356,6 @@
                 :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SubName-NameCell`"
                 :description="item?.parent?.description"
                 :discontinued="item?.parent?.discontinued"
-                :footer-data-testid="`${dataTestid}-TableRow${idx}${item.id}-Name-Footer`"
-                :is-ordered-by-stock-order="item.isOrderedByStockOrder"
-                :operations="item.operations"
-                :readness="item.reandess"
                 @unmount-click-operation="handleClickOperation(item)"
               >
                 {{ item?.parent?.name }}
@@ -386,6 +382,9 @@
                 :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Name-NameCell`"
                 :description="item.description"
                 :discontinued="item.discontinued"
+                :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+                :is-show-readness="true"
+                :readness="item.reandess"
               >
                 {{ item.name }}
               </TableNameCell>

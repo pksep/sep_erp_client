@@ -619,6 +619,7 @@
                       :is-ordered-by-stock-order="
                         assemble.isOrderedByStockOrder
                       "
+                      :is-show-readness="true"
                       :operations="assemble.operations"
                       :readness="assemble.completionPercent"
                       @unmount-click-operation="openOperationPath(assemble)"

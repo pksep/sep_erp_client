@@ -732,6 +732,7 @@
                         :is-ordered-by-stock-order="
                           getCbedIsOrderedByStockOrder(cbed)
                         "
+                        :is-show-readness="true"
                         :operations="getCbedOperations(cbed)"
                         :readness="getCbedReadiness(cbed)"
                         @unmount-click-operation="
@@ -741,6 +742,17 @@
                         {{ cbed.name }}
                       </TableNameCell>
                     </YTableTd>
+
+                    <!-- Кол-во на ед. -->
+                    <YTableTd
+                      class="center"
+                      :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-QuantityPerUnitCell`"
+                    >
+                      {{ cbed.kolForIzd }}
+                    </YTableTd>
+
+                    <!-- Потребность -->
+
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NeedCell`"
@@ -1172,6 +1184,7 @@
                         :is-ordered-by-stock-order="
                           getDetalIsOrderedByStockOrder(det)
                         "
+                        :is-show-readness="true"
                         :operations="getDetalOperations(det)"
                         :readness="getDetalReadiness(det)"
                         @unmount-click-operation="openOperationPathMetall(det)"
@@ -2758,7 +2771,7 @@ const getCbedReadiness = cbed => {
 };
 
 const getCbedIsOrderedByStockOrder = cbed => {
-  return Boolean(getCbedAssemble(cbed)?.isOrderedByStockOrder);
+  return Boolean(getCbedAssemble(cbed)?.cbed?.actual_shipment_id);
 };
 
 const getDetalMetalworking = detal => {
@@ -2781,7 +2794,7 @@ const getDetalReadiness = detal => {
 };
 
 const getDetalIsOrderedByStockOrder = detal => {
-  return Boolean(getDetalMetalworking(detal)?.isOrderedByStockOrder);
+  return Boolean(getDetalMetalworking(detal)?.detal?.actual_shipment_id);
 };
 
 const openOperationPathAssembly = cbed => {

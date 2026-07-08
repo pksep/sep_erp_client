@@ -167,6 +167,7 @@
                   :discontinued="entity.discontinued"
                   :footer-data-testid="`${dataTestid}-Row${entity.id}-NameFooter`"
                   :is-ordered-by-stock-order="entity.isOrderedByStockOrder"
+                  :is-show-readness="true"
                   :operations="entity.operations"
                   :readness="entity.readness"
                   @unmount-click-operation="handleOpenOperation(entity)"

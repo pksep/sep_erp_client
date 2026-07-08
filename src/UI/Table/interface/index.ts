@@ -82,7 +82,7 @@ export interface ITableThSortProps extends IDataTestidProp {
 
 export interface ITableNameCellProps extends ITableItemState, IDataTestidProp {
   operations?: number;
-  readness?: number;
+  readness?: number | string;
   isShowReadness?: boolean;
   operationsTooltip?: string;
   storageTooltip?: string;
@@ -96,7 +96,7 @@ export interface ITableNameCellEmit {
 
 export interface ITableNameFooterStatusProps extends IDataTestidProp {
   operations?: number;
-  readness?: number;
+  readness?: number | string;
   isOrderedByStockOrder?: boolean;
   isShowReadness?: boolean;
   operationsTooltip?: string;
