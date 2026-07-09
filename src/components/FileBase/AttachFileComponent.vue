@@ -143,6 +143,8 @@ onUnmounted(() => {
   display: grid;
   align-content: start;
   gap: 10px;
+
+  --background-attachment: var(--white);
 }
 
 .attach-file-component__functional {
