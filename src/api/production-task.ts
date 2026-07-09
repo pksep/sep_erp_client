@@ -23,7 +23,9 @@ import {
   WorkloadByEntityDtoZodType,
   IWorkloadByEntityResponse,
   OnlineBoardWorkingDtoZodType,
-  GetDeficitsDetalByProductionTaskDtoZodType
+  GetDeficitsDetalByProductionTaskDtoZodType,
+  OrdersSummaryByEntityResponseZodType,
+  OrdersSummaryByEntityRowZodType
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -34,6 +36,8 @@ import {
 } from '@/api/interface/interface';
 import { IRangeForDatePicker } from '@pksep/yui';
 import { UpdateProductionTaskREsponsibleDtoZodType } from '@pksep/zod-shared/dist/production-tasks/dto/update-responsible.dto';
+
+export type IOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType;
 
 const useProductionTask = () => {
   /**
@@ -362,6 +366,20 @@ const useProductionTask = () => {
     return response;
   };
 
+  const fetchOrdersSummaryByEntity = async (
+    entityType: IzdType,
+    entityId: number
+  ): Promise<OrdersSummaryByEntityResponseZodType> => {
+    const response = await serverApi.get(
+      `/production-task/orders-summary/${entityType}/${entityId}`,
+      {
+        parsed: true
+      }
+    );
+
+    return response;
+  };
+
   const fetchGetRelativeDateForEntity = async (
     id: number,
     type: IzdType
@@ -494,6 +512,7 @@ const useProductionTask = () => {
     fetchTaskByOperation,
     fetchSetResponsibleToProductionTaskItem,
     fetchAddingProductionTaskPosition,
+    fetchOrdersSummaryByEntity,
     fetchGetRelativeDateForEntity,
     fetchWorkloadByEntity,
     fetchUpdateProductionTaskPositions,

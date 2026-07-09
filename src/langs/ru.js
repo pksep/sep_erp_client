@@ -841,6 +841,28 @@ export default {
       productionTasks: 'Производственные задания',
       deliveries: 'Поставки'
     },
+    summary: {
+      title: 'Сводка по заказам',
+      loading: 'Загрузка...',
+      headers: {
+        productionTaskNumber: '№ ПЗ',
+        quantityByProductionTask: 'Кол-во по ПЗ',
+        firstPlanReadyDate: 'Дата требуемой готовности',
+        positionNumber: '№',
+        parentPTNumber: '№ ПЗ по родителю',
+        parentPTQuantity: 'Кол-во на заказ по ПЗ',
+        parentPTNeed: 'Потребность по ПЗ',
+        customerOrderNumber: '№ Заказа покупателя (ЗП)',
+        quantityByCustomerOrder: 'Кол-во на заказ по ЗП',
+        customerOrderNeed: 'Потребность по ЗП',
+        stockOrderNumber: '№ Заказа склада',
+        quantityByStockOrder: 'Кол-во на заказ по ЗС',
+        stockOrderNeed: 'Потребность по ЗС',
+        warehouseReadinessDate: 'Дата плановой готовности склада',
+        deficitWithPlannedIncoming: 'Дефицит с план. приходом',
+        deficit: 'Дефицит'
+      }
+    },
     totals: {
       total: 'Всего',
       totalByOrders: 'Всего по заказам',
