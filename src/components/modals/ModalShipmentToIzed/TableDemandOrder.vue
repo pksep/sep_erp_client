@@ -131,7 +131,15 @@
           :prefix="idx + 1"
         >
           <template
-            #default="{ handleToggle, hasChildren, item, lvl, prefix, isOpen }"
+            #default="{
+              handleToggle,
+              hasChildren,
+              item,
+              lvl,
+              prefix,
+              isOpen,
+              countOpenRowspanByChildren
+            }"
           >
             <!-- № -->
             <YTableTd
@@ -166,8 +174,12 @@
             <YTableTd
               class="table-demand-order__td"
               :data-testid="`${props.dataTestid}-Row${item.id}-Name`"
-              >{{ item.entityName }}</YTableTd
+              @click="handleClickOnName(item)"
             >
+              <TableNameCell>
+                {{ item.entityName }}
+              </TableNameCell>
+            </YTableTd>
 
             <!-- Фото -->
             <YTableTd
@@ -214,33 +226,41 @@
 
             <!-- Требуемое время готовности -->
             <YTableTd
+              v-if="lvl === 1"
               class="table-demand-order__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-RequiredTime`"
+              :rowspan="countOpenRowspanByChildren"
             >
               {{ getLocalDateAndTime(item.needDate, false) }}
             </YTableTd>
 
             <!-- Кол-во на заказ -->
             <YTableTd
+              v-if="lvl === 1"
               class="table-demand-order__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-CountOnOrder`"
+              :rowspan="countOpenRowspanByChildren"
             >
               {{ item.quantity }}
             </YTableTd>
 
             <!-- Потребность на заказ -->
             <YTableTd
+              v-if="lvl === 1"
               class="table-demand-order__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-Demand`"
+              :rowspan="countOpenRowspanByChildren"
             >
               {{ item.countToNeeds || 0 }}
             </YTableTd>
 
             <!-- Дефицит на заказ -->
             <YTableTd
+              v-if="lvl === 1"
               v-number-colored
               class="table-demand-order__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-DeficitOnOrder`"
+              :rowspan="countOpenRowspanByChildren"
             >
               {{ item.deficitQuantity }}
             </YTableTd>
@@ -248,9 +268,29 @@
         </TableParentRow>
 
         <Teleport to="body">
-          <ModalDetal />
-          <ModalProduct />
-          <ModalCbed />
+          <ModalProduct
+            :id="state.selectedId"
+            :open="state.isShowProductModal"
+            @unmount-close="unmountCloseModal"
+          />
+
+          <ModalDetal
+            :id="state.selectedId"
+            :open="state.isShowDetalModal"
+            @unmount-close="unmountCloseModal"
+          />
+
+          <ModalCbed
+            :id="state.selectedId"
+            :open="state.isShowCbedModal"
+            @unmount-close="unmountCloseModal"
+          />
+
+          <ModalMaterialInformation
+            :id="state.selectedId"
+            :open="state.isShowMaterialInformationModal"
+            @unmount-close="unmountCloseModal"
+          />
         </Teleport>
       </template>
     </template>
@@ -261,14 +301,17 @@
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import {
   ITableDemandOrderItem,
   ITableDemandOrderProps
 } from '@/components/modals/ModalShipmentToIzed/interface';
 import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { PlanningOrderDocumentType } from '@pksep/zod-shared';
+import { IzdType, PlanningOrderDocumentType } from '@pksep/zod-shared';
+import { reactive } from 'vue';
 
 defineOptions({
   name: 'TableDemandOrder'
@@ -284,6 +327,20 @@ const EMPTY_VALUE = '-';
 const SKELETON_COLUMNS_COUNT = 12;
 const IMAGE_SKELETON_COLUMN_INDEX = 4;
 
+const state = reactive<{
+  selectedId: number | null;
+  isShowProductModal: boolean;
+  isShowDetalModal: boolean;
+  isShowCbedModal: boolean;
+  isShowMaterialInformationModal: boolean;
+}>({
+  selectedId: null,
+  isShowProductModal: false,
+  isShowDetalModal: false,
+  isShowCbedModal: false,
+  isShowMaterialInformationModal: false
+});
+
 /**
  * Возвращает номер документа нужного типа из источника потребности.
  */
@@ -297,10 +354,55 @@ const getDocumentNumberByType = (
   // Показываем номер документа или прочерк, если API не прислал номер.
   return item.sourceDocument.numberOrder;
 };
+
+/**
+ * Закрывает модальное окно сущности и сбрасывает выбранную строку.
+ */
+const unmountCloseModal = (): void => {
+  // Скрываем модальное окно изделия.
+  state.isShowProductModal = false;
+
+  // Скрываем модальное окно детали.
+  state.isShowDetalModal = false;
+
+  // Скрываем модальное окно сборочной единицы.
+  state.isShowCbedModal = false;
+
+  // Скрываем модальное окно материала.
+  state.isShowMaterialInformationModal = false;
+
+  // Очищаем выбранный идентификатор сущности.
+  state.selectedId = null;
+};
+
+/**
+ * Открывает модальное окно сущности по клику на наименование строки.
+ */
+const handleClickOnName = (item: ITableDemandOrderItem): void => {
+  // Запоминаем идентификатор сущности из строки потребности.
+  state.selectedId = item.entityId;
+
+  // Выбираем модальное окно по типу сущности.
+  switch (item.entityType) {
+    case IzdType.cbed:
+      state.isShowCbedModal = true;
+      break;
+    case IzdType.detal:
+      state.isShowDetalModal = true;
+      break;
+    case IzdType.product:
+      state.isShowProductModal = true;
+      break;
+    case IzdType.material:
+      state.isShowMaterialInformationModal = true;
+      break;
+  }
+};
 </script>
 
 <style scoped>
 th.table-demand-order__th {
+  height: 66px;
   line-height: 100%;
 }
 
