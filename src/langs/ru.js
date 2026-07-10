@@ -842,7 +842,7 @@ export default {
       deliveries: 'Поставки'
     },
     summary: {
-      title: 'Сводка по заказам',
+      title: 'Сводная таблица по ПЗ',
       loading: 'Загрузка...',
       headers: {
         productionTaskNumber: '№ ПЗ',
