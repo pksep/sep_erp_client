@@ -1,5 +1,5 @@
 export type TTableParentRowItem<T> = T & {
-  id: number;
+  id: number | string;
 };
 
 export type TTableParentRowCompareItems<T> = (

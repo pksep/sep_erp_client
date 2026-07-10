@@ -4,7 +4,11 @@ import {
   IDiscontinuedState
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
-import { IzdType, Neo4jRelativesStairs } from '@pksep/zod-shared';
+import {
+  IzdType,
+  Neo4jRelativesStairs,
+  PlanningOrderAccordionNode
+} from '@pksep/zod-shared';
 
 export interface ITableStockOrderParentItem
   extends IAttentionState,
@@ -76,4 +80,16 @@ export interface ITableShipmentOrderParentProps extends IDataTestidProp {
 
 export interface ITableShipmentOrderParentEmit {
   (e: 'load-childrens', item: ITableShipmentOrderParentItem): void;
+}
+
+export interface ITableDemandOrderItem
+  extends Omit<PlanningOrderAccordionNode, 'children'> {
+  id: string;
+  children: ITableDemandOrderItem[];
+}
+
+export interface ITableDemandOrderProps extends IDataTestidProp {
+  items: ITableDemandOrderItem[];
+  isLoading?: boolean;
+  loadingRowsCount?: number;
 }
