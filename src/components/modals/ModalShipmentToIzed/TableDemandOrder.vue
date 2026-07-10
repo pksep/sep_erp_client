@@ -194,24 +194,27 @@
 
             <!-- № Заказа покупателя (ЗП) -->
             <YTableTd
-              class="table-demand-order__td center"
+              class="table-demand-order__td center link"
               :data-testid="`${props.dataTestid}-Row${item.id}-NumberCustomerOrder`"
+              @click="handleClickOnShipmentNumber(item)"
             >
               {{ getDocumentNumberByType(item, 'shipment') || '-' }}
             </YTableTd>
 
             <!-- № Заказа склада (ЗС) -->
             <YTableTd
-              class="table-demand-order__td center"
+              class="table-demand-order__td center link"
               :data-testid="`${props.dataTestid}-Row${item.id}-NumberStockOrder`"
+              @click="handleClickOnStockOrderNumber(item)"
             >
               {{ getStockOrderNumber(item) || '-' }}
             </YTableTd>
 
             <!-- № ПЗ -->
             <YTableTd
-              class="table-demand-order__td center"
+              class="table-demand-order__td center link"
               :data-testid="`${props.dataTestid}-Row${item.id}-NumberProductionTask`"
+              @click="handleClickOnProductionOrderNumber(item)"
             >
               {{ getProductionTaskNumber(item) || '-' }}
             </YTableTd>
@@ -291,6 +294,18 @@
             :open="state.isShowMaterialInformationModal"
             @unmount-close="unmountCloseModal"
           />
+
+          <ModalShipments
+            :id-shipments="state.selectedId"
+            :open="state.isShowShipmentsModal"
+            @unmount-close="unmountCloseModal"
+          />
+
+          <ModalOneProductionTaskNew
+            :id="state.selectedId"
+            :open="state.isShowProducionModal"
+            @unmount-close="unmountCloseModal"
+          />
         </Teleport>
       </template>
     </template>
@@ -301,11 +316,13 @@
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import {
   ITableDemandOrderItem,
   ITableDemandOrderProps
 } from '@/components/modals/ModalShipmentToIzed/interface';
+import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import { ITableOrderCountObject } from '@/UI/Table/interface';
 import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
@@ -333,12 +350,18 @@ const state = reactive<{
   isShowProductModal: boolean;
   isShowDetalModal: boolean;
   isShowCbedModal: boolean;
+  isShowShipmentsModal: boolean;
+  isShowStockOrderModal: boolean;
+  isShowProducionModal: boolean;
   isShowMaterialInformationModal: boolean;
 }>({
   selectedId: null,
   isShowProductModal: false,
   isShowDetalModal: false,
   isShowCbedModal: false,
+  isShowShipmentsModal: false,
+  isShowStockOrderModal: false,
+  isShowProducionModal: false,
   isShowMaterialInformationModal: false
 });
 
@@ -350,7 +373,7 @@ const getDocumentNumberByType = (
   documentType: PlanningOrderDocumentType
 ): string | null => {
   // Берем номер только если исходный документ совпадает с нужным типом.
-  if (item.sourceDocument?.documentType !== documentType) return null;
+  if (item?.sourceDocument?.documentType !== documentType) return null;
 
   // Показываем номер документа или прочерк, если API не прислал номер.
   return item.sourceDocument.numberOrder;
@@ -375,7 +398,7 @@ const getStockOrderNumber = (item: ITableDemandOrderItem): string => {
 const getProductionTaskNumber = (
   item: ITableDemandOrderItem
 ): string | number | null => {
-  if (item.sourceDocument.documentType === 'stock-order') {
+  if (item?.sourceDocument?.documentType === 'stock-order') {
     return item.sourceDocument.productionTaskDocuments?.[0]?.documentId;
   }
 
@@ -398,17 +421,15 @@ const getCounterObjectTable = (
     shipmentOrderCount: 0
   };
 
-  if (item.sourceDocument.documentType === 'shipment') {
+  if (item.sourceDocument?.documentType === 'shipment') {
     counter.shipmentOrderCount = item.sourceDocument.remainingQuantity || 0;
   }
 
-  if (item.sourceDocument.documentType === 'stock-order') {
+  if (item.sourceDocument?.documentType === 'stock-order') {
     counter.stockOrderCount = item.sourceDocument.remainingQuantity || 0;
   }
 
-  console.log('counter', counter);
-
-  if (!item.coverDocuments.length) return counter;
+  if (!item.coverDocuments?.length) return counter;
 
   for (const document of item.coverDocuments) {
     if (document.documentType === 'stock-order')
@@ -441,6 +462,15 @@ const unmountCloseModal = (): void => {
   // Скрываем модальное окно материала.
   state.isShowMaterialInformationModal = false;
 
+  // Скрываем модальное окно отгрузки.
+  state.isShowShipmentsModal = false;
+
+  // Скрываем модальное окно заказа на склад.
+  state.isShowStockOrderModal = false;
+
+  // Скрываем модальное окно заказа на производство.
+  state.isShowProducionModal = false;
+
   // Очищаем выбранный идентификатор сущности.
   state.selectedId = null;
 };
@@ -468,6 +498,51 @@ const handleClickOnName = (item: ITableDemandOrderItem): void => {
       break;
   }
 };
+
+const handleClickOnShipmentNumber = (item: ITableDemandOrderItem): void => {
+  if (item?.sourceDocument?.documentType !== 'shipment') return;
+
+  state.selectedId = item?.sourceDocument?.documentId;
+  state.isShowShipmentsModal = true;
+};
+
+const handleClickOnStockOrderNumber = (item: ITableDemandOrderItem): void => {
+  if (item?.sourceDocument?.documentType === 'stock-order') {
+    state.selectedId = item.sourceDocument.documentId;
+    state.isShowStockOrderModal = true;
+    return;
+  }
+
+  if (!item.coverDocuments?.length) return;
+
+  for (const document of item.coverDocuments) {
+    if (document.documentType === 'stock-order') {
+      state.selectedId = document.documentId;
+      state.isShowStockOrderModal = true;
+      return;
+    }
+  }
+};
+
+const handleClickOnProductionOrderNumber = (
+  item: ITableDemandOrderItem
+): void => {
+  if (item?.sourceDocument?.documentType === 'stock-order') {
+    state.selectedId =
+      item.sourceDocument.productionTaskDocuments?.[0]?.documentId;
+    if (item.sourceDocument.productionTaskDocuments?.[0]?.documentId)
+      state.isShowProducionModal = true;
+    return;
+  }
+  if (!item.coverDocuments?.length) return;
+
+  for (const document of item.coverDocuments) {
+    state.selectedId = document.productionTaskDocuments?.[0]?.documentId;
+    if (document.productionTaskDocuments?.[0]?.documentId)
+      state.isShowProducionModal = true;
+    return;
+  }
+};
 </script>
 
 <style scoped>
@@ -485,20 +560,23 @@ th.table-demand-order__th {
 }
 
 .table-demand-order__th_name {
-  width: 200px;
+  width: 300px;
 }
 
 .table-demand-order__th_image {
   width: 95px;
 }
 
-.table-demand-order__th_order-number,
+.table-demand-order__th_order-number {
+  width: 100px;
+}
+
 .table-demand-order__th_orders {
-  width: 110px;
+  width: 123px;
 }
 
 .table-demand-order__th_required-time {
-  width: 100px;
+  width: 90px;
 }
 
 .table-demand-order__th_count,

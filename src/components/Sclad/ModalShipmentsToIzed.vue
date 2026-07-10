@@ -3,7 +3,7 @@
     class="modal-shipments-to-ized"
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
     data-tour-id="ModalShipmentsToIzed-RightMenu-Modal"
-    width="1480px"
+    width="1580px"
     :loader="state.loader"
     :open="state.openModal"
     @close="destroyModalF"
