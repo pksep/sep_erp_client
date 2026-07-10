@@ -541,7 +541,7 @@ const handleOpenUserModal = (id?: number): void => {
 <style scoped>
 .result-work__table-tr2,
 .result-work__table-tr2:hover {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 td div.result-work-table__image-div {
@@ -639,7 +639,7 @@ col.result-work__table-tr2__col-fact-time {
   }
 
   & th.result-work__table-image {
-    border-left: 0.5px solid #e5e5e5;
+    border-left: 0.5px solid var(--border-table);
   }
 
   & th.result-work__table-description {
