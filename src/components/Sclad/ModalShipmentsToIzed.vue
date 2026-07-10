@@ -179,7 +179,9 @@
                     {{ $tt('orderList.summary.headers.productionTaskNumber') }}
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
-                    {{ $tt('orderList.summary.headers.quantityByProductionTask') }}
+                    {{
+                      $tt('orderList.summary.headers.quantityByProductionTask')
+                    }}
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
                     {{ $tt('orderList.summary.headers.firstPlanReadyDate') }}
@@ -203,7 +205,9 @@
                       {{ $tt('orderList.summary.headers.customerOrderNumber') }}
                     </YTableTh>
                     <YTableTh class="modal-shipments-to-ized__th">
-                      {{ $tt('orderList.summary.headers.quantityByCustomerOrder') }}
+                      {{
+                        $tt('orderList.summary.headers.quantityByCustomerOrder')
+                      }}
                     </YTableTh>
                     <YTableTh class="modal-shipments-to-ized__th">
                       {{ $tt('orderList.summary.headers.customerOrderNeed') }}
@@ -219,12 +223,18 @@
                     {{ $tt('orderList.summary.headers.stockOrderNeed') }}
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
-                    {{ $tt('orderList.summary.headers.warehouseReadinessDate') }}
+                    {{
+                      $tt('orderList.summary.headers.warehouseReadinessDate')
+                    }}
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
-                    {{ $tt('orderList.summary.headers.deficitWithPlannedIncoming') }}
+                    {{
+                      $tt(
+                        'orderList.summary.headers.deficitWithPlannedIncoming'
+                      )
+                    }}
                   </YTableTh>
-                   <YTableTh class="modal-shipments-to-ized__th">
+                  <YTableTh class="modal-shipments-to-ized__th">
                     {{ $tt('orderList.summary.headers.deficit') }}
                   </YTableTh>
                 </YHeadTableRow>
@@ -238,8 +248,8 @@
                 >
                   <YTableTd
                     v-if="row.isProductionTaskGroupStart"
-                    :rowspan="row.productionTaskRowspan"
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    :rowspan="row.productionTaskRowspan"
                   >
                     <span
                       v-if="row.productionTaskId"
@@ -254,16 +264,16 @@
 
                   <YTableTd
                     v-if="row.isProductionTaskGroupStart"
-                    :rowspan="row.productionTaskRowspan"
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    :rowspan="row.productionTaskRowspan"
                   >
                     {{ row.totalQuantityByProductionTask }}
                   </YTableTd>
 
                   <YTableTd
                     v-if="row.isProductionTaskGroupStart"
-                    :rowspan="row.productionTaskRowspan"
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    :rowspan="row.productionTaskRowspan"
                   >
                     {{ getLocalDateAndTime(row.planReadyDate, true) }}
                   </YTableTd>
@@ -277,8 +287,8 @@
                   <template v-if="showOrdersSummaryParentPTColumns">
                     <YTableTd
                       v-if="row.isShipmentGroupStart"
-                      :rowspan="row.shipmentRowspan"
                       class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                      :rowspan="row.shipmentRowspan"
                     >
                       <span
                         v-if="row.parentPTNumber"
@@ -293,16 +303,16 @@
 
                     <YTableTd
                       v-if="row.isShipmentGroupStart"
-                      :rowspan="row.shipmentRowspan"
                       class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                      :rowspan="row.shipmentRowspan"
                     >
                       {{ row.parentPTQuantity ?? '-' }}
                     </YTableTd>
 
                     <YTableTd
                       v-if="row.isShipmentGroupStart"
-                      :rowspan="row.shipmentRowspan"
                       class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                      :rowspan="row.shipmentRowspan"
                     >
                       {{ row.parentPTNeed ?? '-' }}
                     </YTableTd>
@@ -311,24 +321,24 @@
                   <template v-else>
                     <YTableTd
                       v-if="row.isShipmentGroupStart"
-                      :rowspan="row.shipmentRowspan"
                       class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                      :rowspan="row.shipmentRowspan"
                     >
                       {{ row.shipmentNumber || '-' }}
                     </YTableTd>
 
                     <YTableTd
                       v-if="row.isShipmentGroupStart"
-                      :rowspan="row.shipmentRowspan"
                       class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                      :rowspan="row.shipmentRowspan"
                     >
                       {{ row.totalQuantityByShipment || '-' }}
                     </YTableTd>
 
                     <YTableTd
                       v-if="row.isShipmentGroupStart"
-                      :rowspan="row.shipmentRowspan"
                       class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                      :rowspan="row.shipmentRowspan"
                     >
                       {{ row.totalShipmentNeed || '-' }}
                     </YTableTd>
@@ -1095,7 +1105,9 @@ import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersFor
 import { $tt } from '@/utils/translate';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import useShipments from '@/api/shipments';
-import useProductionTask, { IOrdersSummaryByEntityRow } from '@/api/production-task';
+import useProductionTask, {
+  IOrdersSummaryByEntityRow
+} from '@/api/production-task';
 import useStockOrder from '@/api/stock-order';
 import useNeo4j from '@/api/neo4j';
 import TableStockOrderParent from '@/components/modals/ModalShipmentToIzed/TableStockOrderParent.vue';
@@ -1307,11 +1319,11 @@ const getOrdersSummaryGroupQuantity = (
   );
 };
 
-const getOrdersSummaryGroupNeed = (
-  row: IOrdersSummaryByEntityRow
-): number => {
+const getOrdersSummaryGroupNeed = (row: IOrdersSummaryByEntityRow): number => {
   return Number(
-    (showOrdersSummaryParentPTColumns.value ? row.parentPTNeed : row.shipmentNeed) || 0
+    (showOrdersSummaryParentPTColumns.value
+      ? row.parentPTNeed
+      : row.shipmentNeed) || 0
   );
 };
 
@@ -1376,7 +1388,8 @@ const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
     if (!currentGroupId) {
       currentRow.shipmentRowspan = 1;
       currentRow.isShipmentGroupStart = true;
-      currentRow.totalQuantityByShipment = getOrdersSummaryGroupQuantity(currentRow);
+      currentRow.totalQuantityByShipment =
+        getOrdersSummaryGroupQuantity(currentRow);
       currentRow.totalShipmentNeed = getOrdersSummaryGroupNeed(currentRow);
       index += 1;
       continue;
