@@ -845,6 +845,7 @@ import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import TableImage from '@/UI/TableImage.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import usePlanning from '@/api/planning';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -855,6 +856,7 @@ const authStore = useAuthStore();
 const { fetchShipmentAndOrders } = useMaterials();
 const { fetchGetStockOrderItems } = useStockOrder();
 const { fetchGetRelativesStairs } = useNeo4j();
+const { fetchGetPlanningOrderDocuments } = usePlanning();
 
 const { fetchGetShipmentItemsByEntity } = useShipments();
 
@@ -1325,6 +1327,13 @@ const loadParentOrderItems = async (): Promise<void> => {
       props.type as IzdType,
       props.id
     );
+
+    const test = await fetchGetPlanningOrderDocuments({
+      itemId: props.id,
+      itemType: props.type as IzdType
+    });
+
+    console.log('test', test);
 
     // Создаем список задач для параллельной загрузки заказов.
     const promises = [];
