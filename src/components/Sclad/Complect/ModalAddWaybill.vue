@@ -2771,7 +2771,14 @@ const getCbedReadiness = cbed => {
 };
 
 const getCbedIsOrderedByStockOrder = cbed => {
-  return Boolean(getCbedAssemble(cbed)?.cbed?.actual_shipment_id);
+  const assemble = getCbedAssemble(cbed);
+
+  return Boolean(
+    cbed?.isOrderedByStockOrder ??
+      assemble?.isOrderedByStockOrder ??
+      assemble?.cbed?.isOrderedByStockOrder ??
+      assemble?.product?.isOrderedByStockOrder
+  );
 };
 
 const getDetalMetalworking = detal => {
@@ -2794,7 +2801,7 @@ const getDetalReadiness = detal => {
 };
 
 const getDetalIsOrderedByStockOrder = detal => {
-  return Boolean(getDetalMetalworking(detal)?.detal?.actual_shipment_id);
+  return Boolean(getDetalMetalworking(detal)?.detal?.isOrderedByStockOrder);
 };
 
 const openOperationPathAssembly = cbed => {
