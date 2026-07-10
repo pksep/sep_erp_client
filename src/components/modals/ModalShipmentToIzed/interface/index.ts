@@ -7,7 +7,8 @@ import { IDataTestidProp } from '@/utils/types/types';
 import {
   IzdType,
   Neo4jRelativesStairs,
-  PlanningOrderAccordionNode
+  PlanningOrderAccordionNode,
+  PlanningOrderDocument
 } from '@pksep/zod-shared';
 
 export interface ITableStockOrderParentItem
@@ -86,6 +87,14 @@ export interface ITableDemandOrderItem
   extends Omit<PlanningOrderAccordionNode, 'children'> {
   id: string;
   children: ITableDemandOrderItem[];
+}
+
+export interface ITableDemandOrderTransformItem
+  extends Omit<PlanningOrderAccordionNode, 'children'> {
+  id: string;
+  children: ITableDemandOrderTransformItem[];
+  sourceStockOrder: PlanningOrderDocument | null;
+  sourceShipmentOrder: PlanningOrderDocument | null;
 }
 
 export interface ITableDemandOrderProps extends IDataTestidProp {

@@ -123,7 +123,7 @@
 
       <template v-else>
         <TableParentRow
-          v-for="(item, idx) in props.items"
+          v-for="(item, idx) in state.items"
           :key="item.id"
           children-attribute="children"
           class="table-demand-order__row"
@@ -198,16 +198,38 @@
               :data-testid="`${props.dataTestid}-Row${item.id}-NumberCustomerOrder`"
               @click="handleClickOnShipmentNumber(item)"
             >
-              {{ getDocumentNumberByType(item, 'shipment') || '-' }}
+              {{ item.sourceShipmentOrder?.numberOrder || '-' }}
             </YTableTd>
 
             <!-- № Заказа склада (ЗС) -->
             <YTableTd
-              class="table-demand-order__td center link"
+              class="table-demand-order__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-NumberStockOrder`"
-              @click="handleClickOnStockOrderNumber(item)"
+              :style="{
+                height:
+                  (item.sourceStockOrder ? 1 : 0) +
+                  (item.coverDocuments?.length || 0) +
+                  'lh'
+              }"
             >
-              {{ getStockOrderNumber(item) || '-' }}
+              <div class="table-demand-order__stock-orders">
+                <div
+                  v-if="item.sourceStockOrder"
+                  class="table-demand-order__stock-order link"
+                >
+                  {{ item.sourceStockOrder?.numberOrder || '-' }}
+                </div>
+
+                <template v-if="item.coverDocuments?.length">
+                  <div
+                    v-for="(order, idl) in item.coverDocuments"
+                    :key="idl"
+                    class="table-demand-order__stock-order link"
+                  >
+                    {{ order.numberOrder || '-' }}
+                  </div>
+                </template>
+              </div>
             </YTableTd>
 
             <!-- № ПЗ -->
@@ -216,7 +238,35 @@
               :data-testid="`${props.dataTestid}-Row${item.id}-NumberProductionTask`"
               @click="handleClickOnProductionOrderNumber(item)"
             >
-              {{ getProductionTaskNumber(item) || '-' }}
+              <div class="table-demand-order__production-tasks">
+                <template
+                  v-if="item.sourceDocument?.productionTaskDocuments?.length"
+                >
+                  <div
+                    v-for="(task, idt) of item.sourceDocument
+                      ?.productionTaskDocuments"
+                    :key="idt"
+                    class="table-demand-order__production-task link"
+                  >
+                    {{ task.documentId || '-' }}
+                  </div>
+                </template>
+
+                <template v-if="item.coverDocuments?.length">
+                  <template
+                    v-for="(order, idl) of item.coverDocuments"
+                    :key="idl"
+                  >
+                    <div
+                      v-for="(task, idt) of order.productionTaskDocuments"
+                      :key="idt"
+                      class="table-demand-order__production-task link"
+                    >
+                      {{ task.documentId || '-' }}
+                    </div>
+                  </template>
+                </template>
+              </div>
             </YTableTd>
 
             <!-- Заказы -->
@@ -320,7 +370,8 @@ import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import {
   ITableDemandOrderItem,
-  ITableDemandOrderProps
+  ITableDemandOrderProps,
+  ITableDemandOrderTransformItem
 } from '@/components/modals/ModalShipmentToIzed/interface';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import { ITableOrderCountObject } from '@/UI/Table/interface';
@@ -329,8 +380,8 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableOrderCount from '@/UI/Table/TableOrderCount.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { IzdType, PlanningOrderDocumentType } from '@pksep/zod-shared';
-import { reactive } from 'vue';
+import { IzdType } from '@pksep/zod-shared';
+import { reactive, watch } from 'vue';
 
 defineOptions({
   name: 'TableDemandOrder'
@@ -354,6 +405,7 @@ const state = reactive<{
   isShowStockOrderModal: boolean;
   isShowProducionModal: boolean;
   isShowMaterialInformationModal: boolean;
+  items: ITableDemandOrderTransformItem[];
 }>({
   selectedId: null,
   isShowProductModal: false,
@@ -362,38 +414,9 @@ const state = reactive<{
   isShowShipmentsModal: false,
   isShowStockOrderModal: false,
   isShowProducionModal: false,
-  isShowMaterialInformationModal: false
+  isShowMaterialInformationModal: false,
+  items: []
 });
-
-/**
- * Возвращает номер документа нужного типа из источника потребности.
- */
-const getDocumentNumberByType = (
-  item: ITableDemandOrderItem,
-  documentType: PlanningOrderDocumentType
-): string | null => {
-  // Берем номер только если исходный документ совпадает с нужным типом.
-  if (item?.sourceDocument?.documentType !== documentType) return null;
-
-  // Показываем номер документа или прочерк, если API не прислал номер.
-  return item.sourceDocument.numberOrder;
-};
-
-const getStockOrderNumber = (item: ITableDemandOrderItem): string => {
-  const documentNumber = getDocumentNumberByType(item, 'stock-order');
-
-  if (documentNumber) return documentNumber;
-
-  if (!item.coverDocuments.length) return null;
-
-  for (const document of item.coverDocuments) {
-    if (document.documentType !== 'stock-order') continue;
-
-    return document.numberOrder;
-  }
-
-  return null;
-};
 
 const getProductionTaskNumber = (
   item: ITableDemandOrderItem
@@ -543,6 +566,37 @@ const handleClickOnProductionOrderNumber = (
     return;
   }
 };
+
+const setItems = (items: ITableDemandOrderItem[]): void => {
+  state.items = items.map(getTransformItem);
+};
+
+const getTransformItem = (
+  item: ITableDemandOrderItem
+): ITableDemandOrderTransformItem => {
+  return {
+    ...item,
+    children: item.children.map(getTransformItem),
+    sourceStockOrder:
+      item?.sourceDocument?.documentType === 'stock-order'
+        ? item.sourceDocument
+        : null,
+    sourceShipmentOrder:
+      item?.sourceDocument?.documentType === 'shipment'
+        ? item.sourceDocument
+        : null
+  };
+};
+
+watch(
+  () => props.items,
+  () => {
+    setItems(props.items);
+  },
+  {
+    immediate: true
+  }
+);
 </script>
 
 <style scoped>
@@ -624,5 +678,39 @@ th.table-demand-order__th {
   width: 86px;
   height: 75px;
   margin: 0 auto;
+}
+
+.table-demand-order__td {
+  position: relative;
+}
+
+.table-demand-order__production-tasks,
+.table-demand-order__stock-orders {
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.table-demand-order__production-task,
+.table-demand-order__stock-order {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-bottom: 0.5px solid var(--border-color);
+}
+
+.table-demand-order__production-task:last-child,
+.table-demand-order__stock-order:last-child {
+  border-bottom: 0.5px solid transparent;
 }
 </style>
