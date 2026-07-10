@@ -1550,12 +1550,6 @@ const getOrdersSummaryGroupNeed = (row: IOrdersSummaryByEntityRow): number => {
   );
 };
 
-const isStandaloneOrdersSummaryStockRow = (
-  row: IOrdersSummaryByEntityRow
-): boolean => {
-  return !row.productionTaskId && !row.parentPTNumber && !row.shipmentId;
-};
-
 const isZeroDeficitOrdersSummaryRow = (
   row: IOrdersSummaryByEntityRow
 ): boolean => {
@@ -1565,7 +1559,9 @@ const isZeroDeficitOrdersSummaryRow = (
 const isZeroDeficitOrdersSummaryGroup = (
   rows: IOrdersSummaryByEntityRow[]
 ): boolean => {
-  return rows.length > 0 && rows.every(item => isZeroDeficitOrdersSummaryRow(item));
+  return (
+    rows.length > 0 && rows.every(item => isZeroDeficitOrdersSummaryRow(item))
+  );
 };
 
 const getOrdersSummaryDisplayValue = (
