@@ -197,7 +197,7 @@
               class="table-demand-order__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-NumberCustomerOrder`"
             >
-              {{ getDocumentNumberByType(item, 'shipment') }}
+              {{ getDocumentNumberByType(item, 'shipment') || '-' }}
             </YTableTd>
 
             <!-- № Заказа склада (ЗС) -->
@@ -205,7 +205,7 @@
               class="table-demand-order__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-NumberStockOrder`"
             >
-              {{ getDocumentNumberByType(item, 'stock-order') }}
+              {{ getStockOrderNumber(item) || '-' }}
             </YTableTd>
 
             <!-- № ПЗ -->
@@ -213,7 +213,7 @@
               class="table-demand-order__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-NumberProductionTask`"
             >
-              {{ getDocumentNumberByType(item, 'production-task') }}
+              {{ getProductionTaskNumber(item) || '-' }}
             </YTableTd>
 
             <!-- Заказы -->
@@ -221,7 +221,7 @@
               class="table-demand-order__td"
               :data-testid="`${props.dataTestid}-Row${item.id}-Orders`"
             >
-              -
+              <TableOrderCount :counter="getCounterObjectTable(item)" />
             </YTableTd>
 
             <!-- Требуемое время готовности -->
@@ -231,7 +231,7 @@
               :data-testid="`${props.dataTestid}-Row${item.id}-RequiredTime`"
               :rowspan="countOpenRowspanByChildren"
             >
-              {{ getLocalDateAndTime(item.needDate, false) }}
+              {{ getLocalDateAndTime(item.needDate, true) }}
             </YTableTd>
 
             <!-- Кол-во на заказ -->
@@ -241,7 +241,7 @@
               :data-testid="`${props.dataTestid}-Row${item.id}-CountOnOrder`"
               :rowspan="countOpenRowspanByChildren"
             >
-              {{ item.quantity }}
+              {{ item.countToNeeds || 0 }}
             </YTableTd>
 
             <!-- Потребность на заказ -->
@@ -306,8 +306,10 @@ import {
   ITableDemandOrderItem,
   ITableDemandOrderProps
 } from '@/components/modals/ModalShipmentToIzed/interface';
+import { ITableOrderCountObject } from '@/UI/Table/interface';
 import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableOrderCount from '@/UI/Table/TableOrderCount.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { IzdType, PlanningOrderDocumentType } from '@pksep/zod-shared';
@@ -323,7 +325,6 @@ const props = withDefaults(defineProps<ITableDemandOrderProps>(), {
   loadingRowsCount: 1
 });
 
-const EMPTY_VALUE = '-';
 const SKELETON_COLUMNS_COUNT = 12;
 const IMAGE_SKELETON_COLUMN_INDEX = 4;
 
@@ -347,12 +348,81 @@ const state = reactive<{
 const getDocumentNumberByType = (
   item: ITableDemandOrderItem,
   documentType: PlanningOrderDocumentType
-): string => {
+): string | null => {
   // Берем номер только если исходный документ совпадает с нужным типом.
-  if (item.sourceDocument?.documentType !== documentType) return EMPTY_VALUE;
+  if (item.sourceDocument?.documentType !== documentType) return null;
 
   // Показываем номер документа или прочерк, если API не прислал номер.
   return item.sourceDocument.numberOrder;
+};
+
+const getStockOrderNumber = (item: ITableDemandOrderItem): string => {
+  const documentNumber = getDocumentNumberByType(item, 'stock-order');
+
+  if (documentNumber) return documentNumber;
+
+  if (!item.coverDocuments.length) return null;
+
+  for (const document of item.coverDocuments) {
+    if (document.documentType !== 'stock-order') continue;
+
+    return document.numberOrder;
+  }
+
+  return null;
+};
+
+const getProductionTaskNumber = (
+  item: ITableDemandOrderItem
+): string | number | null => {
+  if (item.sourceDocument.documentType === 'stock-order') {
+    return item.sourceDocument.productionTaskDocuments?.[0]?.documentId;
+  }
+
+  if (!item.coverDocuments.length) return null;
+  for (const document of item.coverDocuments) {
+    if (document.documentType !== 'stock-order') continue;
+
+    return document.productionTaskDocuments?.[0]?.documentId;
+  }
+
+  return null;
+};
+
+const getCounterObjectTable = (
+  item: ITableDemandOrderItem
+): ITableOrderCountObject => {
+  const counter: ITableOrderCountObject = {
+    stockOrderCount: 0,
+    productionTaskOrderCount: 0,
+    shipmentOrderCount: 0
+  };
+
+  if (item.sourceDocument.documentType === 'shipment') {
+    counter.shipmentOrderCount = item.sourceDocument.remainingQuantity || 0;
+  }
+
+  if (item.sourceDocument.documentType === 'stock-order') {
+    counter.stockOrderCount = item.sourceDocument.remainingQuantity || 0;
+  }
+
+  console.log('counter', counter);
+
+  if (!item.coverDocuments.length) return counter;
+
+  for (const document of item.coverDocuments) {
+    if (document.documentType === 'stock-order')
+      counter.stockOrderCount += document.remainingQuantity || 0;
+
+    if (document.documentType === 'shipment')
+      counter.shipmentOrderCount += document.remainingQuantity || 0;
+
+    for (const productionTask of document.productionTaskDocuments) {
+      counter.productionTaskOrderCount += productionTask.remainingQuantity || 0;
+    }
+  }
+
+  return counter;
 };
 
 /**
