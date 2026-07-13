@@ -383,10 +383,14 @@
                 :description="item.description"
                 :discontinued="item.discontinued"
                 :is-ordered-by-stock-order="
-                  isShowTableNameFooter(item) ? item.isOrderedByStockOrder : false
+                  isShowTableNameFooter(item)
+                    ? item.isOrderedByStockOrder
+                    : false
                 "
                 :is-show-readness="isShowTableNameFooter(item)"
-                :readness="isShowTableNameFooter(item) ? item.reandess : undefined"
+                :readness="
+                  isShowTableNameFooter(item) ? item.reandess : undefined
+                "
               >
                 {{ item.name }}
               </TableNameCell>

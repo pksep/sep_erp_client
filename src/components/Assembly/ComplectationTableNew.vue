@@ -571,4 +571,3 @@ td.complectation-table__td_name {
   --height: 75px;
 }
 </style>
-
