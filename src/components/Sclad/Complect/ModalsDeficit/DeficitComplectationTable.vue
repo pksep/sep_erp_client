@@ -382,9 +382,11 @@
                 :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Name-NameCell`"
                 :description="item.description"
                 :discontinued="item.discontinued"
-                :is-ordered-by-stock-order="item.isOrderedByStockOrder"
-                :is-show-readness="true"
-                :readness="item.reandess"
+                :is-ordered-by-stock-order="
+                  isShowTableNameFooter(item) ? item.isOrderedByStockOrder : false
+                "
+                :is-show-readness="isShowTableNameFooter(item)"
+                :readness="isShowTableNameFooter(item) ? item.reandess : undefined"
               >
                 {{ item.name }}
               </TableNameCell>
@@ -704,6 +706,12 @@ const unmountCloseModal = (): void => {
   state.selectedId = null;
   state.selectedType = null;
 };
+
+const isShowTableNameFooter = (
+  item: IDeficitComplectationItemWithAction
+): boolean =>
+  item.type === SpetificationEntityKeys.listCbed ||
+  item.type === SpetificationEntityKeys.listDetal;
 
 watch(
   () => props.items,

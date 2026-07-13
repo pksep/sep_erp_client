@@ -100,7 +100,7 @@
                           state.product?.discontinued
                         "
                         :is-link="false"
-                        :is-ordered-by-stock-order="isStorageOrder"
+                        :is-ordered-by-stock-order="mainIsOrderedByStockOrder"
                       >
                         {{ state.ass?.cbed?.name || state.product.name || '-' }}
                       </TableNameCell>
@@ -2427,13 +2427,12 @@ const state = reactive({
   documents: []
 });
 
-const isStorageOrder = computed(() => {
-  let isStorageOrder = false;
-  if (state.ass && !state.ass.shipment_id) {
-    isStorageOrder = true;
-  }
-
-  return isStorageOrder;
+const mainIsOrderedByStockOrder = computed(() => {
+  return Boolean(
+    state.ass?.cbed?.isOrderedByStockOrder ??
+      state.ass?.product?.isOrderedByStockOrder ??
+      state.product?.isOrderedByStockOrder
+  );
 });
 
 const maxMeKol = computed(() => {
