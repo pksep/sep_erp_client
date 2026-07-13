@@ -179,8 +179,18 @@
               :data-testid="`${props.dataTestid}-Row${item.id}-Name`"
               @click="handleClickOnName(item)"
             >
-              <TableNameCell>
-                {{ item.entityName }}
+              <TableNameCell
+                :attention="item.entityAttention"
+                :description="item.entityDescription"
+                :discontinued="item.entityDiscontinued"
+              >
+                <template #default>
+                  {{ item.entityName }}
+                </template>
+
+                <template v-if="item.isRelative" #icons>
+                  <ParentIcon @click.stop />
+                </template>
               </TableNameCell>
             </YTableTd>
 
@@ -361,6 +371,7 @@ import {
   ITableDemandOrderTransformItem
 } from '@/components/modals/ModalShipmentToIzed/interface';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import ParentIcon from '@/UI/Icons/ParentIcon.vue';
 import { ITableOrderCountObject } from '@/UI/Table/interface';
 import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
