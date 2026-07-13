@@ -228,7 +228,7 @@
                   </div>
                 </template>
 
-                <template v-else> '-' </template>
+                <template v-else> - </template>
               </div>
             </YTableTd>
 
