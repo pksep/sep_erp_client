@@ -33,6 +33,9 @@
       <!-- Начало работ -->
       <col style="width: 90px" />
 
+      <!-- Готовность к комплектации -->
+      <col style="width: 110px" />
+
       <!-- Требуемое время готовности -->
       <col style="width: 100px" />
 
@@ -42,17 +45,14 @@
       <!-- Дата плановой отгрузки -->
       <col style="width: 100px" />
 
-      <!-- Готовность к комплектации -->
-      <col style="width: 110px" />
+      <!-- Готово к комплектации -->
+      <col style="width: 80px" />
 
       <!-- Просрочка начала работ,ч -->
       <col style="width: 100px" />
 
       <!-- Операции -->
       <col style="width: 65px" />
-
-      <!-- Готово к комплектации -->
-      <col style="width: 80px" />
 
       <!-- Статус -->
       <col style="width: 80px" />
@@ -171,6 +171,14 @@
           Начало работ
         </YTableTh>
 
+        <YTableTh
+          class="table-complect__th table-complect__th_readiness-to-complectation"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-ReadinessToComplectation`"
+        >
+          Готовность к комплектации
+        </YTableTh>
+
         <TableThSort
           v-model="
             state.sortColumns[ProductionPlanSortField.calculatedCreateTime]
@@ -212,11 +220,11 @@
         </YTableTh>
 
         <YTableTh
-          class="table-complect__th table-complect__th_readiness-to-complectation"
+          class="table-complect__th table-complect__th_readness"
           rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-ReadinessToComplectation`"
+          :data-testid="`${props.dataTestid}-Thead-Readness`"
         >
-          Готовность к комплектации
+          Готово к комплектации
         </YTableTh>
 
         <TableThSort
@@ -240,14 +248,6 @@
           :data-testid="`${props.dataTestid}-Thead-Operation`"
         >
           Операции
-        </YTableTh>
-
-        <YTableTh
-          class="table-complect__th table-complect__th_readness"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-Readness`"
-        >
-          Готово к комплектации
         </YTableTh>
 
         <YTableTh
@@ -545,6 +545,15 @@
                 />
               </YTableTd>
 
+              <!-- Готовность к комплектации -->
+              <YTableTd
+                class="table-complect__td center"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-ReadinessToComplectation`"
+                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              >
+                {{ getLocalDateAndTime(item.readinessToComplectDate, true) }}
+              </YTableTd>
+
               <!-- Требуемое время готовности -->
               <YTableTd
                 class="table-complect__td center"
@@ -604,13 +613,13 @@
                 {{ item.dataShipment }}
               </YTableTd>
 
-              <!-- Готовность к комплектации -->
+              <!-- Готово к комплектации -->
               <YTableTd
                 class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-ReadinessToComplectation`"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
-                {{ getLocalDateAndTime(item.readinessToComplectDate, true) }}
+                {{ item?.quantityToComplect }}
               </YTableTd>
 
               <!-- Просрочка начала работ,ч -->
@@ -632,15 +641,6 @@
                 @dblclick.stop
               >
                 {{ item.operations }}
-              </YTableTd>
-
-              <!-- Готово к комплектации -->
-              <YTableTd
-                class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
-                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-              >
-                {{ item?.quantityToComplect }}
               </YTableTd>
 
               <!-- Статус -->
