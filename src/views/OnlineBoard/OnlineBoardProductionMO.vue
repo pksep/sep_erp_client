@@ -184,18 +184,18 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 6
   },
   {
+    label: 'Готовность к комплектации',
+    field: tablesEnumConfig.childrenCalculateNeedsTime,
+    position: 7
+  },
+  {
     label: 'Требуемое время готовности',
     field: tablesEnumConfig.calculatedCreateTime,
-    position: 7
+    position: 8
   },
   {
     label: 'Расчетная дата изготовления',
     field: tablesEnumConfig.calculateNeedsTime,
-    position: 8
-  },
-  {
-    label: 'Готовность к комплектации',
-    field: tablesEnumConfig.childrenCalculateNeedsTime,
     position: 9
   },
   {

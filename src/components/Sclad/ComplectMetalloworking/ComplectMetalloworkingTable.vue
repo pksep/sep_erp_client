@@ -80,6 +80,15 @@
         :data-testid="`${props.dataTestid}-Table-ColumnOrderedByProduction`"
       />
 
+      <!-- Готовность к комплектации -->
+      <col
+        style="width: 110px"
+        :class="{
+          'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnChildrenCalculateNeedsTime`"
+      />
+
       <!-- Требуемое время готовности -->
       <col
         style="width: 100px"
@@ -150,15 +159,6 @@
           'no-print': !selectedColumns.has('remaining')
         }"
         :data-testid="`${props.dataTestid}-Table-ColumnRemaining`"
-      />
-
-      <!-- Готовность к комплектации -->
-      <col
-        style="width: 110px"
-        :class="{
-          'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnChildrenCalculateNeedsTime`"
       />
 
       <!-- Просрочка начала работ,ч -->
@@ -330,6 +330,19 @@
           Заказано по ПЗ
         </TableThSort>
 
+        <YTableTh
+          class="complect-metalloworking-table__th complect-metalloworking-table__th_current-plan-ready-date"
+          :class="{
+            'complect-metalloworking-table__th_selected': selectedColumns.has(
+              'childrenCalculateNeedsTime'
+            ),
+            'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
+          }"
+          :data-testid="`${props.dataTestid}-ThChildrenCalculateNeedsTime-Element-Modifier`"
+        >
+          Готовность к комплектации
+        </YTableTh>
+
         <TableThSort
           v-model="
             state.sortThColumns[ProductionPlanSortField.calculatedCreateTime]
@@ -441,19 +454,6 @@
           :data-testid="`${props.dataTestid}-ThRemaining-Element-Modifier`"
         >
           Осталось, шт
-        </YTableTh>
-
-        <YTableTh
-          class="complect-metalloworking-table__th complect-metalloworking-table__th_current-plan-ready-date"
-          :class="{
-            'complect-metalloworking-table__th_selected': selectedColumns.has(
-              'childrenCalculateNeedsTime'
-            ),
-            'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
-          }"
-          :data-testid="`${props.dataTestid}-ThChildrenCalculateNeedsTime-Element-Modifier`"
-        >
-          Готовность к комплектации
         </YTableTh>
 
         <TableThSort
@@ -731,6 +731,19 @@
             {{ item.orderedByProduction }}
           </YTableTd>
 
+          <!-- Готовность к комплектации -->
+          <YTableTd
+            class="complect-metalloworking-table__td center"
+            :class="{
+              'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
+            }"
+            :data-testid="`${props.dataTestid}-TdChildrenCalculateNeedsTime${item.id}`"
+          >
+            {{
+              getLocalDateAndTime(item.childrenCalculateNeedsTime, true) || '-'
+            }}
+          </YTableTd>
+
           <!-- Требуемое время готовности -->
           <YTableTd
             class="complect-metalloworking-table__td center"
@@ -889,19 +902,6 @@
             :data-testid="`${props.dataTestid}-TdRemaining-${item.id}`"
           >
             {{ item.remaining }}
-          </YTableTd>
-
-          <!-- Готовность к комплектации -->
-          <YTableTd
-            class="complect-metalloworking-table__td center"
-            :class="{
-              'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
-            }"
-            :data-testid="`${props.dataTestid}-TdChildrenCalculateNeedsTime${item.id}`"
-          >
-            {{
-              getLocalDateAndTime(item.childrenCalculateNeedsTime, true) || '-'
-            }}
           </YTableTd>
 
           <!-- Просрочка начала работ,ч -->

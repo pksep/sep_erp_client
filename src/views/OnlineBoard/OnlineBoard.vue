@@ -229,14 +229,14 @@ const createDefaultExportColumns = (
     },
 
     {
-      label: 'Расчетная дата изготовления',
-      field: tablesEnumConfig.calculateNeedsTime,
+      label: 'Готовность к комплектации',
+      field: tablesEnumConfig.childrenCalculateNeedsTime,
       position: 7
     },
 
     {
-      label: 'Готовность к комплектации',
-      field: tablesEnumConfig.childrenCalculateNeedsTime,
+      label: 'Расчетная дата изготовления',
+      field: tablesEnumConfig.calculateNeedsTime,
       position: 8
     },
 

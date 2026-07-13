@@ -74,9 +74,19 @@ const unmountCloseConfirm = (): void => {
 
 const updateProduct = async (): Promise<void> => {
   state.loader = true;
-  productStore.updateProduct(state.formData).then(() => {
-    window.location.reload();
-  });
+  try {
+    await productStore.updateProduct(state.formData);
+    await init();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
+
+  showMessage('', 'Изделие обновлено', 's');
 
   state.loader = false;
 };
@@ -246,16 +256,20 @@ const getProduct = async (id: number): Promise<void> => {
   await updateForEdit();
 };
 
+const init = async (id: number = Number(route.params?.id)): Promise<void> => {
+  state.loader = true;
+  await getProduct(Number(id));
+  state.loader = false;
+};
+
 onMounted(async () => {
   if (!route.params?.id) return router.back();
   if (route.params.copy == 'false') state.id = Number(route.params?.id);
 
-  state.loader = true;
-  await getProduct(Number(route.params?.id));
-  state.loader = false;
+  init();
 });
 
 onBeforeRouteUpdate(async to => {
-  await getProduct(Number(to.params.id));
+  await init(Number(to?.params?.id));
 });
 </script>
