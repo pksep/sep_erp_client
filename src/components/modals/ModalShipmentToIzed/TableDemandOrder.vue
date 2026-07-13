@@ -127,6 +127,9 @@
           :key="item.id"
           children-attribute="children"
           class="table-demand-order__row"
+          :class="{
+            'table-demand-order__row_finished': item.deficitQuantity === 0
+          }"
           :item="item"
           :prefix="idx + 1"
         >
@@ -667,6 +670,10 @@ th.table-demand-order__th {
 
 .table-demand-order__td {
   position: relative;
+}
+
+.table-demand-order__row_finished .table-demand-order__td {
+  background-color: var(--button-neutral-color);
 }
 
 .table-demand-order__production-tasks,
