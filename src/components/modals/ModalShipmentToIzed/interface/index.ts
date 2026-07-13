@@ -95,6 +95,8 @@ export interface ITableDemandOrderTransformItem
   children: ITableDemandOrderTransformItem[];
   sourceStockOrder: PlanningOrderDocument | null;
   sourceShipmentOrder: PlanningOrderDocument | null;
+  stockOrders: PlanningOrderDocument[];
+  productionTasks: PlanningOrderDocument[];
 }
 
 export interface ITableDemandOrderProps extends IDataTestidProp {

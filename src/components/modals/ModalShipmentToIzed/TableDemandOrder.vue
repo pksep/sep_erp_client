@@ -183,10 +183,11 @@
 
             <!-- Фото -->
             <YTableTd
-              class="table-demand-order__td"
+              class="table-demand-order__td table-demand-order__td_image"
               :data-testid="`${props.dataTestid}-Row${item.id}-Image`"
             >
               <TableImage
+                class="table-demand-order__image"
                 :ava-alt="item.entityName || ''"
                 :ava-path="item.entityAvatar || ''"
               />
@@ -194,7 +195,10 @@
 
             <!-- № Заказа покупателя (ЗП) -->
             <YTableTd
-              class="table-demand-order__td center link"
+              class="table-demand-order__td center"
+              :class="{
+                link: item.sourceShipmentOrder?.numberOrder
+              }"
               :data-testid="`${props.dataTestid}-Row${item.id}-NumberCustomerOrder`"
               @click="handleClickOnShipmentNumber(item)"
             >
@@ -213,59 +217,39 @@
               }"
             >
               <div class="table-demand-order__stock-orders">
-                <div
-                  v-if="item.sourceStockOrder"
-                  class="table-demand-order__stock-order link"
-                >
-                  {{ item.sourceStockOrder?.numberOrder || '-' }}
-                </div>
-
-                <template v-if="item.coverDocuments?.length">
+                <template v-if="item.stockOrders?.length">
                   <div
-                    v-for="(order, idl) in item.coverDocuments"
+                    v-for="(order, idl) in item.stockOrders"
                     :key="idl"
-                    class="table-demand-order__stock-order link"
+                    class="table-demand-order__stock-order"
+                    @click="handleClickOnStockOrderNumber(order)"
                   >
                     {{ order.numberOrder || '-' }}
                   </div>
                 </template>
+
+                <template v-else> '-' </template>
               </div>
             </YTableTd>
 
             <!-- № ПЗ -->
             <YTableTd
-              class="table-demand-order__td center link"
+              class="table-demand-order__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-NumberProductionTask`"
-              @click="handleClickOnProductionOrderNumber(item)"
             >
               <div class="table-demand-order__production-tasks">
-                <template
-                  v-if="item.sourceDocument?.productionTaskDocuments?.length"
-                >
+                <template v-if="item.productionTasks.length">
                   <div
-                    v-for="(task, idt) of item.sourceDocument
-                      ?.productionTaskDocuments"
+                    v-for="(task, idt) of item.productionTasks"
                     :key="idt"
                     class="table-demand-order__production-task link"
+                    @click="handleClickOnProductionOrderNumber(task)"
                   >
                     {{ task.documentId || '-' }}
                   </div>
                 </template>
 
-                <template v-if="item.coverDocuments?.length">
-                  <template
-                    v-for="(order, idl) of item.coverDocuments"
-                    :key="idl"
-                  >
-                    <div
-                      v-for="(task, idt) of order.productionTaskDocuments"
-                      :key="idt"
-                      class="table-demand-order__production-task link"
-                    >
-                      {{ task.documentId || '-' }}
-                    </div>
-                  </template>
-                </template>
+                <template v-else> - </template>
               </div>
             </YTableTd>
 
@@ -380,7 +364,7 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableOrderCount from '@/UI/Table/TableOrderCount.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { IzdType } from '@pksep/zod-shared';
+import { IzdType, PlanningOrderDocument } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
 
 defineOptions({
@@ -418,23 +402,6 @@ const state = reactive<{
   items: []
 });
 
-const getProductionTaskNumber = (
-  item: ITableDemandOrderItem
-): string | number | null => {
-  if (item?.sourceDocument?.documentType === 'stock-order') {
-    return item.sourceDocument.productionTaskDocuments?.[0]?.documentId;
-  }
-
-  if (!item.coverDocuments.length) return null;
-  for (const document of item.coverDocuments) {
-    if (document.documentType !== 'stock-order') continue;
-
-    return document.productionTaskDocuments?.[0]?.documentId;
-  }
-
-  return null;
-};
-
 const getCounterObjectTable = (
   item: ITableDemandOrderItem
 ): ITableOrderCountObject => {
@@ -461,9 +428,11 @@ const getCounterObjectTable = (
     if (document.documentType === 'shipment')
       counter.shipmentOrderCount += document.remainingQuantity || 0;
 
-    for (const productionTask of document.productionTaskDocuments) {
-      counter.productionTaskOrderCount += productionTask.remainingQuantity || 0;
-    }
+    if (document.productionTaskDocuments)
+      for (const productionTask of document.productionTaskDocuments) {
+        counter.productionTaskOrderCount +=
+          productionTask.remainingQuantity || 0;
+      }
   }
 
   return counter;
@@ -529,42 +498,16 @@ const handleClickOnShipmentNumber = (item: ITableDemandOrderItem): void => {
   state.isShowShipmentsModal = true;
 };
 
-const handleClickOnStockOrderNumber = (item: ITableDemandOrderItem): void => {
-  if (item?.sourceDocument?.documentType === 'stock-order') {
-    state.selectedId = item.sourceDocument.documentId;
-    state.isShowStockOrderModal = true;
-    return;
-  }
-
-  if (!item.coverDocuments?.length) return;
-
-  for (const document of item.coverDocuments) {
-    if (document.documentType === 'stock-order') {
-      state.selectedId = document.documentId;
-      state.isShowStockOrderModal = true;
-      return;
-    }
-  }
+const handleClickOnStockOrderNumber = (item: PlanningOrderDocument): void => {
+  state.selectedId = item.documentId;
+  state.isShowStockOrderModal = true;
 };
 
 const handleClickOnProductionOrderNumber = (
-  item: ITableDemandOrderItem
+  productionTask: PlanningOrderDocument
 ): void => {
-  if (item?.sourceDocument?.documentType === 'stock-order') {
-    state.selectedId =
-      item.sourceDocument.productionTaskDocuments?.[0]?.documentId;
-    if (item.sourceDocument.productionTaskDocuments?.[0]?.documentId)
-      state.isShowProducionModal = true;
-    return;
-  }
-  if (!item.coverDocuments?.length) return;
-
-  for (const document of item.coverDocuments) {
-    state.selectedId = document.productionTaskDocuments?.[0]?.documentId;
-    if (document.productionTaskDocuments?.[0]?.documentId)
-      state.isShowProducionModal = true;
-    return;
-  }
+  state.selectedId = productionTask.documentId;
+  state.isShowProducionModal = true;
 };
 
 const setItems = (items: ITableDemandOrderItem[]): void => {
@@ -574,6 +517,41 @@ const setItems = (items: ITableDemandOrderItem[]): void => {
 const getTransformItem = (
   item: ITableDemandOrderItem
 ): ITableDemandOrderTransformItem => {
+  const stockOrdersMap: Map<number, PlanningOrderDocument> = new Map();
+  const productionTasksMap: Map<number, PlanningOrderDocument> = new Map();
+
+  // Добавляем заказы на склад в массив
+  if (item?.sourceDocument?.documentType === 'stock-order') {
+    stockOrdersMap.set(item.sourceDocument.documentId, item.sourceDocument);
+  }
+
+  // Проверяемя дополнительные прикрепления
+  if (item.coverDocuments?.length) {
+    for (const element of item.coverDocuments) {
+      // Если в дополнителем прикрепления есть производственные задания,
+      // то добавляем в массив
+      if (element.productionTaskDocuments?.length) {
+        for (const productionTask of element.productionTaskDocuments) {
+          productionTasksMap.set(productionTask.documentId, productionTask);
+        }
+      }
+
+      if (element.documentType !== 'stock-order') continue;
+      // Добавляем заказ на склад в массив
+      stockOrdersMap.set(element.documentId, element);
+    }
+  }
+
+  // Добавляем из основного документа производственные задания
+  if (
+    item.sourceDocument &&
+    item.sourceDocument.productionTaskDocuments?.length
+  ) {
+    for (const element of item.sourceDocument.productionTaskDocuments) {
+      productionTasksMap.set(element.documentId, element);
+    }
+  }
+
   return {
     ...item,
     children: item.children.map(getTransformItem),
@@ -584,7 +562,9 @@ const getTransformItem = (
     sourceShipmentOrder:
       item?.sourceDocument?.documentType === 'shipment'
         ? item.sourceDocument
-        : null
+        : null,
+    stockOrders: Array.from(stockOrdersMap.values()),
+    productionTasks: Array.from(productionTasksMap.values())
   };
 };
 
@@ -674,10 +654,15 @@ th.table-demand-order__th {
   height: 20px;
 }
 
+.table-demand-order__image,
 .table-demand-order__skeleton_image {
   width: 86px;
   height: 75px;
   margin: 0 auto;
+}
+
+.table-demand-order__td_image {
+  height: 96px;
 }
 
 .table-demand-order__td {

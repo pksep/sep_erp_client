@@ -136,11 +136,22 @@
             class="modal-shipments-to-ized__block"
             data-testid="ModalShipmentsToIzed-Demand"
           >
-            <template v-if="newState.demandItems.length">
+            <template
+              v-if="newState.demandItems.length || state.isDemandItemsLoading"
+            >
               <TableDemandOrder
                 :is-loading="state.isDemandItemsLoading"
                 :items="newState.demandItems"
               />
+
+              <p
+                v-if="!state.isDemandItemsLoading"
+                class="modal-shipments-to-ized__count"
+                data-testid="ModalShipmentsToIzed-TotalLabel"
+                data-tour-id="ModalShipmentsToIzed-TotalLabel"
+              >
+                Всего: {{ countDemandItems }}
+              </p>
             </template>
 
             <span
@@ -902,6 +913,13 @@ const newState = reactive<{
   stockOrderParentItems: [],
   neo4jItems: [],
   demandItems: []
+});
+
+const countDemandItems = computed(() => {
+  return newState.demandItems.reduce(
+    (acc, item) => acc + item.countToNeeds || 0,
+    0
+  );
 });
 
 // const countShipment = computed(() => {
