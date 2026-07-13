@@ -169,10 +169,18 @@
             :data-testid="`${props.dataTestid}-Row${item.id}-Name-TableNameCell`"
             :description="item.description"
             :discontinued="item.discontinued"
-            :footer-data-testid="`${props.dataTestid}-Row${item.id}-NameFooter`"
-            :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+            :footer-data-testid="
+              isShowTableNameFooter(item)
+                ? `${props.dataTestid}-Row${item.id}-NameFooter`
+                : undefined
+            "
+            :is-ordered-by-stock-order="
+              isShowTableNameFooter(item) ? item.isOrderedByStockOrder : false
+            "
             :is-show-readness="false"
-            :operations="item.opeartionCount"
+            :operations="
+              isShowTableNameFooter(item) ? item.opeartionCount : undefined
+            "
             :readness="0"
             @unmount-click-operation="handleClickOnOperation(item)"
           >
@@ -433,6 +441,9 @@ const handleClickOnName = (id: number): void => {
   }
 };
 
+const isShowTableNameFooter = (item: IComplectationTableItem): boolean =>
+  item.type === IzdType.cbed || item.type === IzdType.detal;
+
 const handleClickOnOperation = async (
   item: IComplectationTableItem
 ): Promise<void> => {
@@ -560,3 +571,4 @@ td.complectation-table__td_name {
   --height: 75px;
 }
 </style>
+
