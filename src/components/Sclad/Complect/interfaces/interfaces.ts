@@ -10,6 +10,7 @@ import {
   ITableEmit,
   ITableLoadProps,
   ITableProps,
+  ITableRefreshEmit,
   ITableSortEmit,
   IYModal
 } from '@/UI/interfaces/interfaces';
@@ -112,10 +113,12 @@ export interface ITableComplectNewProps
     ITableProps {
   items: ITableComplectItem[];
   type: IzdType.product | IzdType.cbed;
+  isErrorFetch?: boolean;
 }
 
 export interface ITableComplectEmit
   extends ITableEmit,
+    ITableRefreshEmit,
     ITableSortEmit<
       Exclude<
         ProductionPlanSortField,

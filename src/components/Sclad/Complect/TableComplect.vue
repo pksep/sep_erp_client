@@ -3,6 +3,8 @@
     ref="table"
     class="table-complect"
     :data-testid="`${props.dataTestid}`"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="unmountScroll"
   >
     <template #colspan>
@@ -1016,8 +1018,18 @@ const {
   togglePopover: toggleKitPopover
 } = usePopover();
 
-const props = defineProps<ITableComplectNewProps>();
+const props = withDefaults(defineProps<ITableComplectNewProps>(), {
+  isErrorFetch: false
+});
 const emit = defineEmits<ITableComplectEmit>();
+
+/**
+ * Запрашивает повторную загрузку списка комплектации у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими фильтрами и страницей.
+  emit('unmount-refresh');
+};
 
 const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)

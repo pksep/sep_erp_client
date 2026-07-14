@@ -66,6 +66,7 @@ const useAssembleComplectTable = (
     byParents: IFiltersByParents;
     isFetch: boolean;
     isPaginating: boolean;
+    isErrorFetch: boolean;
     loader: boolean;
     sortThColumns: ITableSortThItem<
       Exclude<
@@ -79,6 +80,7 @@ const useAssembleComplectTable = (
     totalItemsCount: 0,
     isScrolling: false,
     isPaginating: false,
+    isErrorFetch: false,
     loader: false,
     page: 0,
     searchString: options?.filters?.q || '',
@@ -166,9 +168,17 @@ const useAssembleComplectTable = (
   );
 
   const fetchComplects = async (): Promise<void> => {
+    // Сбрасываем прошлую ошибку перед новым запросом комплектации.
+    state.isErrorFetch = false;
+
     const func = async (): Promise<void> => {
+      // Создаем signal текущего запроса до try для проверки отмены в catch.
+      const currentSignal = createUpdateDataSignal();
+
+      // Сохраняем signal для отмены при запуске следующего запроса.
+      signal.value = currentSignal;
+
       try {
-        signal.value = createUpdateDataSignal();
         let orderIds = [];
 
         if (state.typeEntity === OrderTypeEnum.buyer) {
@@ -197,16 +207,23 @@ const useAssembleComplectTable = (
               column => column.sortDesc !== undefined
             )
           },
-          signal.value
+          currentSignal
         );
 
-        if (signal.value?.aborted) return;
+        // Не применяем результат отмененного запроса.
+        if (currentSignal.aborted) return;
 
         state.items = state.items.concat(res.rows.map(getTableComplectItem));
         state.totalItemsCount = res.count;
-        state.loader = false;
       } catch {
-        if (signal.value?.aborted) return;
+        // Отмененный предыдущим запуском запрос не считается ошибкой загрузки.
+        if (currentSignal.aborted) return;
+
+        // Переключаем таблицу в состояние ошибки и сохраняем текущие строки.
+        state.isErrorFetch = true;
+      } finally {
+        // Снимаем общий skeleton после завершения запроса.
+        state.loader = false;
       }
     };
 
