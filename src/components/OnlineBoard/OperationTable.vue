@@ -651,8 +651,7 @@ const renderOperationHeader = (
   > = {
     [tablesEnumConfig.totalTimePerItem]:
       'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-color);',
-    [tablesEnumConfig.totalTime]:
-      'color: var(--primary-color); height: 50px; padding-inline: 22px !important;',
+    [tablesEnumConfig.totalTime]: 'color: var(--primary-color); height: 50px;',
     [tablesEnumConfig.totalRemainingTime]:
       'color: var(--primary-color); height: 50px;'
   };

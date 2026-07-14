@@ -187,7 +187,7 @@
                         style="width: 74px"
                         is-integer
                         :max="maxMeKol"
-                        :min="1"
+                        :min="0"
                       />
                     </YTableTd>
                     <YTableTd class="center" style="height: 45px">

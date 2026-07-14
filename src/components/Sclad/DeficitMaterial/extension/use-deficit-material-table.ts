@@ -451,6 +451,9 @@ const useDeficitMaterialTable = (
     return {
       id: material.id,
       name: material.name,
+      aliases_snapshot: Array.isArray(material.aliases_snapshot)
+        ? material.aliases_snapshot
+        : [],
       attention: material.attention,
       plannedDeliveryDate: getLocalDate(material.plannedDeliveryDate, '-'),
       dateShipment: getLocalDate(material?.shipment?.date_shipments, '-'),

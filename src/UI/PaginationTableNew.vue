@@ -354,7 +354,7 @@ defineExpose({
 }
 
 .table-yui-kit__td {
-  height: 40px;
+  min-height: 40px;
 }
 .base-pagination-table__cell {
   display: grid;
