@@ -37,9 +37,9 @@
             @change="filterTypeWorkers"
           />
           <OperationTableProduction
-            :key="state.keyOperationTable"
             data-testid="OnlineBoard-operationTable"
             data-tour-id="OnlineBoard-operationTable"
+            :is-error-fetch="state.isErrorFetch"
             :is-loading="state.isLoading"
             :is-paginating="state.isPaginating"
             :items="getOnlineBoardItems"
@@ -55,6 +55,7 @@
             @unmount-change-operations="unmountChangeOperations"
             @unmount-dbclick="dbClickRows"
             @unmount-pagination="handlePaginate"
+            @unmount-refresh="unmountRefresh"
             @unmount-search="handleSearch"
             @unmount-sort="unmountChangeSortTh"
           />
@@ -415,8 +416,9 @@ const state = reactive({
   totalTimePerItem: 0,
   totalRemainingTime: 0,
   items: [],
-  isLoading: false,
+  isLoading: true,
   isPaginating: false,
+  isErrorFetch: false,
   itemsTotalCount: 0,
   selectedColumns: new Set() as Set<tablesEnumConfig>,
   exportColumns: cloneDefaultExportColumns(
@@ -778,7 +780,7 @@ const getOnlineBoardItems = computed(() => {
   state.items?.forEach((item, inx) => {
     tableData.push({
       productionCount: item?.production?.length || 1,
-      dueData: item.due_data,
+      dueData: item?.due_data,
       id: item.id,
       number: inx + 1
     });
@@ -874,6 +876,11 @@ const dbClickRows = (item: any): void => {
   state.isShowProductionModal = true;
 };
 
+const unmountRefresh = async (): Promise<void> => {
+  state.isLoading = true;
+  state.items = state.items.concat(await unmountRefreshFilter());
+};
+
 /**
  * Загружает данные онлайн-доски ПЗ по текущим фильтрам и пагинации.
  * @param filters - Новые фильтры, если загрузка вызвана изменением фильтра.
@@ -882,9 +889,12 @@ const dbClickRows = (item: any): void => {
 const unmountRefreshFilter = async (
   filters?: IFilterObject
 ): Promise<any[]> => {
-  try {
-    const currentSignal = createUpdateDataSignal();
+  const oldCount = state.itemsTotalCount;
+  const oldItemReadyToComplectationIds = state.itemReadyToComplectationIds;
 
+  try {
+    state.isErrorFetch = false;
+    const currentSignal = createUpdateDataSignal();
     // Сохраняем signal, чтобы следующий запрос мог отменить текущий.
     signal.value = currentSignal;
 
@@ -979,6 +989,11 @@ const unmountRefreshFilter = async (
     }
 
     return res?.rows || [];
+  } catch {
+    state.isErrorFetch = true;
+    state.itemReadyToComplectationIds = oldItemReadyToComplectationIds;
+    state.itemsTotalCount = oldCount;
+    return [];
   } finally {
     state.isLoading = false;
     state.isPaginating = false;

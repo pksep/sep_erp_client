@@ -17,6 +17,7 @@ import { ComputedRef } from 'vue';
 import {
   ITableLoadProps,
   ITableProps,
+  ITableRefreshEmit,
   ITableSelectProps,
   ITableSortEmit,
   ITableSortProps
@@ -93,10 +94,12 @@ export interface IOperationTableProduction
   searchString?: string;
   page: number;
   typeOperationIds?: number[] | null;
+  isErrorFetch?: boolean;
 }
 
 export interface IOperationTableProductionEmit
-  extends ITableSortEmit<ProductionPlanSortField> {
+  extends ITableSortEmit<ProductionPlanSortField>,
+    ITableRefreshEmit {
   (e: 'unmount-dbclick', item: any): void;
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-pagination', event: Event): void;

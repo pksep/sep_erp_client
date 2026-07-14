@@ -37,6 +37,7 @@ export interface IYModalEmit {
 
 export interface ITableProps {
   searchValue?: string;
+  isErrorFetch?: boolean;
 }
 
 export interface ITableSelectProps<T extends string | number = string> {
@@ -75,6 +76,10 @@ export interface ITableEmit {
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-paginate', isCanPaginate: boolean): void;
+}
+
+export interface ITableRefreshEmit {
+  (e: 'unmount-refresh'): void;
 }
 
 export interface ITableSortEmit<
