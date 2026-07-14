@@ -38,6 +38,7 @@
           :key="state.keyOperationTable"
           data-testid="OnlineBoard-operationTable"
           data-tour-id="OnlineBoard-Table"
+          :is-error-fetch="state.isErrorFetch"
           :is-loading="state.isLoading"
           :is-paginating="state.isPaginating"
           :items="state.items"
@@ -52,6 +53,7 @@
           :working-type="state.workingType"
           @unmount-change-operations="unmountChangeOperations"
           @unmount-pagination="handlePaginate"
+          @unmount-refresh="unmountRefresh"
           @unmount-search="handleSearch"
           @unmount-sort="unmountChangeSortTh"
         />
@@ -384,6 +386,7 @@ const state = reactive<{
   openOrderFilter: boolean;
   totalTimePerItem: number;
   totalTime: number;
+  isErrorFetch: boolean;
   isLoading: boolean;
   items: any[];
   isPaginating: boolean;
@@ -407,6 +410,7 @@ const state = reactive<{
     : StockOrderType.metall,
   totalTimePerItem: 0,
   totalTime: 0,
+  isErrorFetch: false,
   isLoading: false,
   isPaginating: false,
   totalRemainingTime: 0,
@@ -744,6 +748,7 @@ const unmountRefreshFilter = async (
   filters?: IFilterObject
 ): Promise<any[]> => {
   try {
+    state.isErrorFetch = false;
     signal.value = createUpdateDataSignal();
     if (filters) {
       state.filters = filters;
@@ -830,10 +835,30 @@ const unmountRefreshFilter = async (
     }
 
     return [];
+  } catch {
+    state.isErrorFetch = true;
+    return [];
   } finally {
     state.isLoading = false;
     state.isPaginating = false;
   }
+};
+
+/**
+ * Повторно загружает страницу данных, на которой произошла ошибка запроса.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton на время повторного запроса.
+  state.isLoading = true;
+
+  // Повторяем запрос с сохраненными фильтрами, поиском, сортировкой и страницей.
+  const rows = await unmountRefreshFilter();
+
+  // Не изменяем текущие строки, если повторный запрос снова завершился ошибкой.
+  if (state.isErrorFetch) return;
+
+  // Первая страница заменяет таблицу, а следующая дополняет текущий список.
+  state.items = state.page === 0 ? rows : state.items.concat(rows);
 };
 
 const clearPagination = (): void => {
