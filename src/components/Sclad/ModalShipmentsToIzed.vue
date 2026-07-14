@@ -142,16 +142,8 @@
               <TableDemandOrder
                 :is-loading="state.isDemandItemsLoading"
                 :items="newState.demandItems"
+                :target-entity-type="props.type as IzdType"
               />
-
-              <p
-                v-if="!state.isDemandItemsLoading"
-                class="modal-shipments-to-ized__count"
-                data-testid="ModalShipmentsToIzed-TotalLabel"
-                data-tour-id="ModalShipmentsToIzed-TotalLabel"
-              >
-                Всего: {{ countDemandItems }}
-              </p>
             </template>
 
             <span

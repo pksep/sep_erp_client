@@ -100,6 +100,7 @@ export interface ITableDemandOrderTransformItem
 }
 
 export interface ITableDemandOrderProps extends IDataTestidProp {
+  targetEntityType: IzdType;
   items: ITableDemandOrderItem[];
   isLoading?: boolean;
   loadingRowsCount?: number;

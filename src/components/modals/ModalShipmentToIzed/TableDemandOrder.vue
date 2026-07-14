@@ -151,6 +151,7 @@
               @click="handleToggle"
             >
               <div
+                v-if="props.targetEntityType !== IzdType.product"
                 class="table-demand-order__number"
                 :style="`padding-left:${(lvl - 1) * 8}px`"
               >
@@ -162,6 +163,10 @@
                     'table-demand-order__icon_hidden': !hasChildren
                   }"
                 />
+                {{ prefix }}
+              </div>
+
+              <div v-else class="center">
                 {{ prefix }}
               </div>
             </YTableTd>
