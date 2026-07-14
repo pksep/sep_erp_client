@@ -222,7 +222,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 25" :key="l" class="deficit-detal-table__row">
-          <YTableTd v-for="i in 19" :key="i" class="deficit-detal-table__td">
+          <YTableTd v-for="i in 18" :key="i" class="deficit-detal-table__td">
             <YSkeleton class="deficit-detal-table__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -445,7 +445,7 @@
       </template>
 
       <YTableRow v-if="isPaginating" class="deficit-detal-table__row">
-        <YTableTd v-for="i in 19" :key="i" class="deficit-detal-table__td">
+        <YTableTd v-for="i in 18" :key="i" class="deficit-detal-table__td">
           <YSkeleton class="deficit-detal-table__skeleton" />
         </YTableTd>
       </YTableRow>
@@ -958,7 +958,7 @@ fieldset.deficit-detal-table__input.input-yui-kit {
   min-height: 1lh;
 }
 
-.deficit-detal-table__td:nth-child(16) .deficit-detal-table__skeleton {
+.deficit-detal-table__td:nth-child(15) .deficit-detal-table__skeleton {
   min-height: 30px;
 }
 </style>
