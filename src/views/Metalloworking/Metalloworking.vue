@@ -79,11 +79,13 @@
             <MetalloworkingTable
               class="metalloworking__table"
               data-testid="Metalloworking-Content-WithFilters-Table-Table"
+              :is-error-fetch="stateMetalloworkinTable.isErrorFetch"
               :is-loading="stateMetalloworkinTable.isLoading"
               :is-paginating="stateMetalloworkinTable.isPaginating"
               :items="stateMetalloworkinTable.items"
               :selected-columns="stateMetalloworkinTable.selectColumns"
               :sort-arr="visibleColumns"
+              @unmount-refresh="unmountRefresh"
               @unmount-scroll="unmountScroll"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectMetalloworking"
@@ -375,6 +377,17 @@ const unmountSelectMetalloworking = (ids: number[]): void => {
   state.selectedMetalloworkingIds = ids;
 };
 
+/**
+ * Повторно загружает текущую страницу металлообработки после ошибки запроса.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateMetalloworkinTable.isLoading = true;
+
+  // Composable повторяет запрос с сохраненными фильтрами, сортировкой и страницей.
+  await fetchOrderPagination();
+};
+
 // Получение id выбранных заказов в фильтре заказа
 const unmountSelectOrderFilter = (ids: number[]): void => {
   switch (stateMetalloworkinTable.typeEntity) {
@@ -564,7 +577,7 @@ onBeforeUnmount(async () => {
 }
 
 .metalloworking__table {
-  max-height: calc(100vh - 360px);
+  height: calc(100vh - 360px);
 }
 
 .metalloworking__buttons {

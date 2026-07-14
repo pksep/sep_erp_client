@@ -173,6 +173,7 @@ const useMetalloworkinTable = (options?: {
     isCanWatch: boolean;
     usersOptions: IOptionWithHint[];
     isLoading: boolean;
+    isErrorFetch: boolean;
     isPaginating: boolean;
     usersId: string[];
     byParents: IFiltersByParents;
@@ -180,6 +181,7 @@ const useMetalloworkinTable = (options?: {
   }>({
     isScrolling: false,
     isLoading: false,
+    isErrorFetch: false,
     isPaginating: false,
     items: [],
     page: 0,
@@ -455,6 +457,7 @@ const useMetalloworkinTable = (options?: {
 
   const fetchOrderPagination = async (): Promise<any | null> => {
     try {
+      state.isErrorFetch = false;
       const func = async (): Promise<any | null> => {
         // Первая страница и полная перезагрузка должны показывать skeleton таблицы.
         if (state.page === 0 && !state.isPaginating) {
@@ -507,12 +510,13 @@ const useMetalloworkinTable = (options?: {
 
       return await func();
     } catch (error) {
+      state.isErrorFetch = true;
+
       if (isClientError(error)) {
         showMessage('', error.message, 'e');
-        return;
       }
 
-      throw error;
+      return null;
     } finally {
       state.isLoading = false;
       state.isPaginating = false;
