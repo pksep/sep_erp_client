@@ -6,6 +6,8 @@
           id="tableshipments"
           class="shipments-table"
           :data-testid="`${props.dataTestid}-Table`"
+          :is-error="state.isErrorFetch"
+          @error-handler="unmountRefresh"
           @unmount-scroll="e => nextTick(() => callPagination(e))"
         >
           <template #head>
@@ -933,6 +935,7 @@ const state = reactive({
 
   loader: false,
   isPaginating: false,
+  isErrorFetch: false,
 
   showModalShipments: false,
   showShipmentComplectModal: false,
@@ -1303,8 +1306,16 @@ const clearAllFilters = async () => {
   await updateData();
 };
 
-const updateData = async () => {
-  signal.value = createUpdateDataSignal();
+/**
+ * Загружает задачи на отгрузку с текущими фильтрами и сортировкой.
+ */
+const updateData = async (): Promise<void> => {
+  // Создаем отдельный signal, чтобы корректно проверить именно этот запрос.
+  const currentSignal = createUpdateDataSignal();
+  signal.value = currentSignal;
+
+  // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+  state.isErrorFetch = false;
 
   try {
     if (state.currentPage === 0) {
@@ -1324,10 +1335,10 @@ const updateData = async () => {
           column => column.sortDesc !== undefined
         )
       },
-      signal.value
+      currentSignal
     );
 
-    if (signal.value?.aborted) return;
+    if (currentSignal.aborted) return;
     concatShipmentsPagination(res);
 
     if (Array.isArray(props.shipments)) {
@@ -1341,17 +1352,30 @@ const updateData = async () => {
     state.totalAssemblyTime = getTimeFromMinute(assembleTime);
     state.totalMetalloworkingTime = getTimeFromMinute(metaloworkingTime);
   } catch (error) {
-    if (signal.value?.aborted) return;
+    // Отмененный запрос не является ошибкой загрузки данных.
+    if (currentSignal.aborted) return;
+
+    // Оставляем текущие строки и показываем встроенное состояние ошибки.
+    state.isErrorFetch = true;
 
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
       return;
     }
-
-    throw error;
   } finally {
     state.loader = false;
   }
+};
+
+/**
+ * Повторно загружает текущую страницу задач на отгрузку после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  state.loader = true;
+
+  // Повторяем запрос с текущими фильтрами, сортировкой и страницей.
+  await updateData();
 };
 
 const concatShipmentsPagination = (

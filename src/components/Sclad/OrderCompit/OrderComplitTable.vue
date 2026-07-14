@@ -2,6 +2,8 @@
   <YTableNew
     class="order-complit-table"
     :data-testid
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
@@ -322,10 +324,19 @@ const {
 } = usePopover();
 
 const props = withDefaults(defineProps<IOrderComplitTableProps>(), {
-  dataTestid: 'OrderComplitTable'
+  dataTestid: 'OrderComplitTable',
+  isErrorFetch: false
 });
 
 const emit = defineEmits<IOrderComplitTableEmit>();
+
+/**
+ * Запрашивает повторную загрузку отгрузок у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими фильтрами и страницей.
+  emit('unmount-refresh');
+};
 
 const state = reactive<{
   shComplits: ITableOrderComplit[];
