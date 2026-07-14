@@ -26,6 +26,7 @@
       :data-testid="`${props.dataTestid}-Table-Type`"
       :filter-params="state.filterParams"
       :instans="state.instansLet"
+      :is-error-fetch="state.tableLoaders.type.isErrorFetch"
       :is-loading="state.tableLoaders.type.isLoading"
       :is-paginating="state.tableLoaders.type.isPaginating"
       :item-id="state.selectEntities.materialId"
@@ -49,6 +50,7 @@
       :data-testid="`${props.dataTestid}-Table-SubType`"
       :filter-params="state.filterParams"
       :instans="state.instansLet"
+      :is-error-fetch="state.tableLoaders.subType.isErrorFetch"
       :is-loading="state.tableLoaders.subType.isLoading"
       :is-paginating="state.tableLoaders.subType.isPaginating"
       :item-id="state.selectEntities.materialId"
@@ -73,6 +75,7 @@
       :data-testid="`${props.dataTestid}-Table-Item`"
       :filter-params="state.filterParams"
       :instans="state.instansLet"
+      :is-error-fetch="state.tableLoaders.material.isErrorFetch"
       :is-loading="state.tableLoaders.material.isLoading"
       :is-paginating="state.tableLoaders.material.isPaginating"
       :item-id="state.selectEntities.materialId"
@@ -182,15 +185,18 @@ const state = reactive({
   tableLoaders: {
     type: {
       isLoading: false,
-      isPaginating: false
+      isPaginating: false,
+      isErrorFetch: false
     },
     subType: {
       isLoading: false,
-      isPaginating: false
+      isPaginating: false,
+      isErrorFetch: false
     },
     material: {
       isLoading: false,
-      isPaginating: false
+      isPaginating: false,
+      isErrorFetch: false
     }
   },
   selectEntities: {
@@ -354,9 +360,18 @@ const updateTableData = async (
   // Включаем нужный skeleton и запоминаем, был ли запрос пагинационным.
   const isPaginating = startTableLoading(key, data);
 
+  // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+  state.tableLoaders[key].isErrorFetch = false;
+
   try {
     // Выполняем существующую загрузку с учетом chip-фильтров.
     await updateDataFetch(data, fn);
+  } catch (error) {
+    // Отмененный запрос не должен отображаться как ошибка таблицы.
+    if ((error as Error)?.name !== 'AbortError') {
+      // Показываем ошибку нужной таблицы, сохраняя текущие строки.
+      state.tableLoaders[key].isErrorFetch = true;
+    }
   } finally {
     // Снимаем skeleton независимо от результата запроса.
     stopTableLoading(key, isPaginating);
