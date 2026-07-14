@@ -140,7 +140,6 @@
             type="outline"
             disabled
             :data-testid="`${props.dataTestid}-Buttons-Icon`"
-            @click="open3dGNodes"
           >
             <YIcon name="external-link" />
           </YButton>
@@ -319,7 +318,7 @@
  * Кликнул на "Выбрать" выбрал изделие и далее дважды кликнул на ячейку с типом "Д" в столбце "Наименование СБ или детали"
  */
 
-import { isEmpty, random } from 'lodash';
+import { isEmpty } from 'lodash';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
@@ -355,23 +354,14 @@ const state = reactive({
   inputs: '',
   itemFiles: null,
   showProviders: false,
-  keyProvidersModal: random(1, 999),
-  keyWhenModalGenerateFileOpen: random(1, 999),
   mat_zag: null,
   getAccessoryFields: null,
   generateTime: null,
 
-  show_node_modal: false,
-  key_node_modal: random(1, 999),
-
   techProcessIsShow: false,
   techProcess: null,
   loader: false,
-  materialList: [],
-  listDetal: [],
-  listCbed: [],
 
-  d3_key: null,
   getOneSelectDetal: null,
   getCharacteristics: computed(
     () => detalStore.getOneSelectDetal?.workpiece_characterization || null
@@ -434,10 +424,6 @@ const createTechProcess = () => {
   state.techProcessIsShow = true;
 };
 
-const open3dGNodes = () => {
-  state.d3_key = random(1, 999);
-};
-
 const setDetal = async _id => {
   const getDetal = await detalStore.getOneDetal({
     id: _id,
@@ -490,11 +476,19 @@ const updateDetalForModal = async (): Promise<void> => {
   state.loader = false;
 };
 
+const resetState = (): void => {
+  state.getOneSelectDetal = null;
+  state.loader = false;
+  state.mat_zag = null;
+};
+
 watch(
   () => props.open,
   async () => {
     if (props.open) {
       await updateDetalForModal();
+    } else {
+      resetState();
     }
   }
 );

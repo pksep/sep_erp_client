@@ -88,7 +88,7 @@
 import { computed, defineAsyncComponent, reactive, watch } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
-import Filter from '@/UI/Filter';
+import Filter from '@/UI/Filter.vue';
 import PaginationTable from '@/UI/PaginationTableNew.vue';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import {
