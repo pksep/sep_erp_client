@@ -64,11 +64,13 @@
 
         <div class="result-work__table-wrapper" data-tour-id="ResultWork-Table">
           <TableResultWorkers
+            :is-error-fetch="stateTable.isErrorFetch"
             :is-loading="stateTable.loader"
             :is-paginating="stateTable.isPaginating"
             :items="stateTable.items"
             :search-value="stateTable.searchString"
             :total-time="stateTable.resultTime"
+            @unmount-refresh="unmountRefresh"
             @unmount-scroll="callPagination"
             @unmount-search="handleSearch"
           />
@@ -260,6 +262,17 @@ const clearResponsibleUser = (): void => {
   nextTick(() => {
     fetchMarks();
   });
+};
+
+/**
+ * Повторно загружает текущую страницу результатов работ после ошибки запроса.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateTable.loader = true;
+
+  // Composable повторяет запрос с сохраненными фильтрами и текущей страницей.
+  await fetchMarks();
 };
 
 const onboardingStore = useOnboardingStore();
