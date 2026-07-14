@@ -438,6 +438,12 @@ const getCounterObjectTable = (
     counter.stockOrderCount = item.sourceDocument.remainingQuantity || 0;
   }
 
+  if (item.sourceDocument?.productionTaskDocuments?.length) {
+    for (const productionTask of item.sourceDocument.productionTaskDocuments) {
+      counter.productionTaskOrderCount += productionTask.remainingQuantity || 0;
+    }
+  }
+
   if (!item.coverDocuments?.length) return counter;
 
   for (const document of item.coverDocuments) {

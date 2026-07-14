@@ -907,13 +907,6 @@ const newState = reactive<{
   demandItems: []
 });
 
-const countDemandItems = computed(() => {
-  return newState.demandItems.reduce(
-    (acc, item) => acc + item.countToNeeds || 0,
-    0
-  );
-});
-
 // const countShipment = computed(() => {
 //   return newState.shipmentItems.reduce(
 //     (acc, item) => acc + item.countOnOrder,
