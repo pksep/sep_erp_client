@@ -33,6 +33,21 @@
             />
           </template>
         </div>
+
+        <ModalConfirm
+          cancel-label="Отмена"
+          confirm-label="Сохранить"
+          :open="state.showDisableRolesWarning"
+          @unmount-close="closeDisableRolesWarning"
+          @unmount-confirm="confirmDisableRolesWarning"
+        >
+          <template #title>Предупреждение</template>
+
+          <template #default>
+            После сохранения роль потеряет доступ к управлению настроек и больше
+            не сможет включить его обратно. Продолжить?
+          </template>
+        </ModalConfirm>
       </div>
 
       <Loader v-if="state.loader" />
@@ -44,6 +59,7 @@
 import { showMessage } from '@/utils';
 import {
   computed,
+  defineAsyncComponent,
   watchEffect,
   reactive,
   toRaw,
@@ -61,6 +77,10 @@ import {
   TDefaultAccess
 } from '@/stores/interfaces/roles/interface';
 import { TRoleCategory } from '@/views/Settings/interface';
+
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
 
 const authStore = useAuthStore();
 const rolesStore = useRolesStore();
@@ -81,6 +101,8 @@ const state = reactive<{
   roles: { key: string; value: string }[];
   categories: TRoleCategory;
   currentAccesses: TAccess | undefined;
+  showDisableRolesWarning: boolean;
+  pendingAccesses: TDefaultAccess | null;
 }>({
   selectModel: null,
   selectRole: null,
@@ -161,7 +183,9 @@ const state = reactive<{
   },
   currentAccesses: undefined,
   instance: getCurrentInstance(),
-  roles: []
+  roles: [],
+  showDisableRolesWarning: false,
+  pendingAccesses: null
 });
 
 const fetchRoles = async (): Promise<void> => {
@@ -329,24 +353,80 @@ const handleChange = (key: string, value: IAccess): void => {
   state.currentAccesses[key] = value;
 };
 
-const update = async (): Promise<void> => {
-  if (!state.selectRole) return;
+const closeDisableRolesWarning = (): void => {
+  state.showDisableRolesWarning = false;
+  state.pendingAccesses = null;
+};
 
-  const accesses = getRequestAccessess();
+const shouldShowDisableRolesWarning = (
+  currentAccesses: TAccess,
+  nextAccesses: TAccess
+): boolean => {
+  const currentSettings = currentAccesses.settings;
+  const nextSettings = nextAccesses.settings;
+
+  const currentRolesAccess =
+    currentSettings?.childrens?.roles || currentAccesses.roles;
+  const nextRolesAccess = nextSettings?.childrens?.roles || nextAccesses.roles;
+
+  const isSettingsReadDisabled =
+    !!currentSettings?.read && nextSettings?.read === false;
+  const isRolesReadDisabled =
+    !!currentRolesAccess?.read && nextRolesAccess?.read === false;
+  const isRolesChangeEverythingDisabled =
+    !!currentRolesAccess?.changeEverything &&
+    nextRolesAccess?.changeEverything === false;
+
+  return (
+    isSettingsReadDisabled ||
+    isRolesReadDisabled ||
+    isRolesChangeEverythingDisabled
+  );
+};
+
+const saveAccesses = async (accesses: TDefaultAccess): Promise<void> => {
+  if (!state.selectRole) return;
 
   const payload = {
     id: state.selectRole.id,
-    accesses: accesses
+    accesses
   };
   const result = await rolesStore.fetchUpdateAccessesRole(payload);
 
-  if (!result) {
-    return showMessage('', 'Неудалось обновить доступы для роли.', 'e');
+  if (!result.success) {
+    return showMessage(
+      '',
+      result.message || 'Неудалось обновить доступы для роли.',
+      'e'
+    );
   }
 
   await authStore.loadRoleAccesses();
 
   showMessage('', 'Роль успешно обновлена.', 's');
+};
+
+const confirmDisableRolesWarning = async (): Promise<void> => {
+  const accesses = state.pendingAccesses;
+  closeDisableRolesWarning();
+
+  if (!accesses) return;
+
+  await saveAccesses(accesses);
+};
+
+const update = async (): Promise<void> => {
+  if (!state.selectRole) return;
+
+  const accesses = getRequestAccessess();
+
+  if (shouldShowDisableRolesWarning(state.selectRole.accesses, accesses)) {
+    state.pendingAccesses = accesses;
+    state.showDisableRolesWarning = true;
+    return;
+  }
+
+  await saveAccesses(accesses);
 };
 
 watchEffect(async () => {
