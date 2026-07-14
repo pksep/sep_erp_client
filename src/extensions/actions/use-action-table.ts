@@ -18,31 +18,48 @@ const useActionTable = () => {
     page: number;
     actions: ActionWithParsedTextType[];
     count: number;
+    isErrorFetch: boolean;
   }>({
     isScrolling: false,
     isLoading: false,
     isPaginating: false,
     page: 0,
     actions: [],
-    count: 0
+    count: 0,
+    isErrorFetch: false
   });
 
   const fetchActions = async (
-    data: ActionsByParamDtoZodType
-  ): Promise<void> => {
-    const res = await fetchActionsByObject({
-      typeObject: data.typeObject,
-      offset: state.page,
-      idObject: data.idObject,
-      operationId: data.operationId,
-      relativeActionType: data.relativeActionType,
-      responsibleId: data.responsibleId,
-      searchString: data.searchString || searchString.value,
-      rangeDate: getTimeForRequest(data.rangeDate as IRangeForDatePicker)
-    });
+    data: ActionsByParamDtoZodType,
+    replaceActions = false
+  ): Promise<boolean> => {
+    // Скрываем предыдущую ошибку перед каждой новой попыткой загрузки.
+    state.isErrorFetch = false;
 
-    state.actions = [...state.actions, ...res.rows];
-    state.count = res.count;
+    try {
+      // Запрашиваем страницу истории с текущими параметрами фильтрации.
+      const res = await fetchActionsByObject({
+        typeObject: data.typeObject,
+        offset: state.page,
+        idObject: data.idObject,
+        operationId: data.operationId,
+        relativeActionType: data.relativeActionType,
+        responsibleId: data.responsibleId,
+        searchString: data.searchString || searchString.value,
+        rangeDate: getTimeForRequest(data.rangeDate as IRangeForDatePicker)
+      });
+
+      // Первую страницу заменяем только после успешного ответа.
+      state.actions = replaceActions
+        ? [...res.rows]
+        : [...state.actions, ...res.rows];
+      state.count = res.count;
+      return true;
+    } catch {
+      // Показываем ошибку таблицы, сохраняя ранее загруженную историю.
+      state.isErrorFetch = true;
+      return false;
+    }
   };
 
   /**
@@ -57,7 +74,7 @@ const useActionTable = () => {
 
     try {
       // Выполняем текущий запрос истории изменений.
-      await fetchActions(data);
+      await fetchActions(data, true);
     } finally {
       // Снимаем skeleton независимо от результата запроса.
       state.isLoading = false;
@@ -70,9 +87,15 @@ const useActionTable = () => {
    */
   const paginationFetch = async (
     data: ActionsByParamDtoZodType
-  ): Promise<void> => {
+  ): Promise<boolean> => {
+    // Переходим к следующей странице перед запросом пагинации.
     state.page += 1;
-    await fetchActions(data);
+    const isLoaded = await fetchActions(data);
+
+    // Возвращаем страницу назад, если запрос завершился ошибкой.
+    if (!isLoaded) state.page = Math.max(0, state.page - 1);
+
+    return isLoaded;
   };
 
   /**

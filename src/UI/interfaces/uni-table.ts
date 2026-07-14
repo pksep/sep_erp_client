@@ -4,11 +4,16 @@ import {
   TableHeaderItem
 } from '@/utils/types/types';
 import { ActionEntityTypes } from '@pksep/zod-shared';
-import type { ITableLoadProps } from '@/UI/interfaces/interfaces';
+import type {
+  ITableLoadProps,
+  ITableProps,
+  ITableRefreshEmit
+} from '@/UI/interfaces/interfaces';
 
 export interface IUniTableProps<T extends { styleClass?: ClassValue }>
   extends IDataTestidProp,
-    ITableLoadProps {
+    ITableLoadProps,
+    ITableProps {
   data: {
     type: ActionEntityTypes;
     header: TableHeaderItem[];
@@ -20,7 +25,7 @@ export interface IUniTableProps<T extends { styleClass?: ClassValue }>
   dataTourId?: string;
 }
 
-export interface IUniTableEmits<T> {
+export interface IUniTableEmits<T> extends ITableRefreshEmit {
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', str: string): void;
   (e: 'unmount-click', item: T): void;

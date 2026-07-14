@@ -31,10 +31,12 @@
       :class="['file-window__table-wrapper', { 'in-modal': props.inModal }]"
       :data="state.data"
       :data-testid="`${props.dataTestid}-Table`"
+      :is-error-fetch="state.isErrorFetch"
       :is-loading="state.isLoading"
       :is-paginating="state.isPaginating"
       @unmount-click="getFilesToClick"
       @unmount-dbl-click="dbPushFile"
+      @unmount-refresh="unmountRefresh"
       @unmount-scroll="callPagination"
       @unmount-search="keySearch"
       @unmount-select="setChecked"
@@ -165,6 +167,7 @@ const state = reactive({
   currentParam: '',
   isLoading: false,
   isPaginating: false,
+  isErrorFetch: false,
   isScrolling: false,
   currentPage: 0,
   filesByParamsCount: 0,
@@ -235,7 +238,10 @@ const ensureModalCheckboxHeader = (): void => {
 const fetchFiles = async (filterOptions: {
   typeFile: FileType | null;
   category: FileCategory | null;
-}): Promise<void> => {
+}): Promise<boolean> => {
+  // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+  state.isErrorFetch = false;
+
   try {
     const res = await fetchFilesByParams({
       searchString: state.searchData,
@@ -243,15 +249,24 @@ const fetchFiles = async (filterOptions: {
       filterOptions
     });
 
-    state.filesByParams = state.filesByParams.concat(res.rows);
+    // Первую страницу заменяем только после успешного ответа, сохраняя старые строки при ошибке.
+    state.filesByParams =
+      state.currentPage === 0
+        ? [...res.rows]
+        : state.filesByParams.concat(res.rows);
     state.filesByParamsCount = res.count;
 
     updateFilesParams();
+    return true;
   } catch (error) {
+    // Показываем встроенное состояние ошибки и не очищаем текущие файлы.
+    state.isErrorFetch = true;
+
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
-      return;
     }
+
+    return false;
   }
 };
 
@@ -307,7 +322,6 @@ const changeParams = async (
 
   state.checkedDocuments.clear();
   state.currentPage = 0;
-  clearPagination();
 
   // Показываем полный skeleton, пока первая страница загружается с новыми фильтрами.
   state.isLoading = true;
@@ -322,7 +336,6 @@ const changeParams = async (
 
 const keySearch = async (str: string): Promise<void> => {
   if (str === state.searchData) return;
-  clearPagination();
   state.searchData = str;
   if (props.saveFiltersToQuery) {
     setQueries({
@@ -357,10 +370,29 @@ const paginationFetch = async (): Promise<void> => {
 
   try {
     // Добавляем следующую страницу к уже загруженным файлам.
-    await fetchFiles(state.filterOptions);
+    const isLoaded = await fetchFiles(state.filterOptions);
+
+    // Возвращаем страницу назад, если пагинация завершилась ошибкой.
+    if (!isLoaded) state.currentPage = Math.max(0, state.currentPage - 1);
   } finally {
     // Снимаем skeleton пагинации после завершения запроса.
     state.isPaginating = false;
+  }
+};
+
+/**
+ * Повторно загружает текущую страницу файлов после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  state.isLoading = true;
+
+  try {
+    // Повторяем запрос с текущим поиском, фильтрами и страницей.
+    await fetchFiles(state.filterOptions);
+  } finally {
+    // Снимаем skeleton независимо от результата повторного запроса.
+    state.isLoading = false;
   }
 };
 

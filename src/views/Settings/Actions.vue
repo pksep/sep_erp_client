@@ -44,8 +44,10 @@
           <TableAction
             class="actions__table"
             :actions="stataActions.actions"
+            :is-error-fetch="stataActions.isErrorFetch"
             :is-loading="stataActions.isLoading"
             :is-paginating="stataActions.isPaginating"
+            @unmount-refresh="unmountRefresh"
             @unmount-scroll="formatedCallPagination"
           />
         </div>
@@ -141,7 +143,6 @@ const {
 } = useActionTable();
 
 const changeFilters = async (): Promise<void> => {
-  clearActions();
   const type =
     (state.choosenCategory as string) === '' ? null : state.choosenCategory;
   const usersIds = state.choosenUser.length
@@ -153,6 +154,14 @@ const changeFilters = async (): Promise<void> => {
     responsibleId: usersIds,
     rangeDate: range.value
   });
+};
+
+/**
+ * Повторно загружает историю действий с активными фильтрами после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Повторяем штатную загрузку с текущими фильтрами без очистки старых строк.
+  await changeFilters();
 };
 
 const unmountChooseUser = (value: TCroppedUser[]): void => {

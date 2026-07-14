@@ -9,6 +9,8 @@
       ref="tableRef"
       :class="`uni-table__table ${props.data.type}`"
       :data-testid="`${props.dataTestid}-Table`"
+      :is-error="props.isErrorFetch"
+      @error-handler="unmountRefresh"
       @unmount-scroll="unmountScroll"
     >
       <template #head>
@@ -165,6 +167,7 @@ import { computed } from 'vue';
 
 const props = withDefaults(defineProps<IUniTableProps<T>>(), {
   dataTestid: `UniTable`,
+  isErrorFetch: false,
   isLoading: false,
   isPaginating: false
 });
@@ -230,6 +233,14 @@ const unmountDblClick = (item: T): void => {
 
 const unmountScroll = (event: Event): void => {
   emits('unmount-scroll', event);
+};
+
+/**
+ * Запрашивает повторную загрузку данных у компонента-владельца запроса.
+ */
+const unmountRefresh = (): void => {
+  // Внешний компонент повторяет запрос с текущими параметрами таблицы.
+  emits('unmount-refresh');
 };
 
 const unmountSearch = (str: string): void => {

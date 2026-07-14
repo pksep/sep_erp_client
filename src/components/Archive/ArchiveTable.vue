@@ -21,6 +21,9 @@
         type: props?.data?.type,
         placeholder: props?.data?.placeholder
       }"
+      :is-error-fetch="props.isErrorFetch"
+      :is-loading="props.isLoading"
+      @unmount-refresh="unmountRefreshTable"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
     />
@@ -119,7 +122,9 @@ const ModalOpenFile = defineAsyncComponent(
 );
 
 const props = withDefaults(defineProps<IArchiveTableProps<T>>(), {
-  dataTestid: `TableArchive`
+  dataTestid: `TableArchive`,
+  isErrorFetch: false,
+  isLoading: false
 });
 
 const { state, closeModal, processTableData } = useArchiveTable({
@@ -142,6 +147,14 @@ const unmountScroll = (event: Event): void => {
 
 const unmountSearch = (str: string): void => {
   emits('unmount-search', str);
+};
+
+/**
+ * Запрашивает повторную загрузку архива у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос для выбранной категории и текущего поиска.
+  emits('unmount-refresh');
 };
 
 watch(

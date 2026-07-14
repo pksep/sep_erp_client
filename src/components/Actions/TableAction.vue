@@ -4,6 +4,8 @@
       class="table-action__table"
       is-show-vertical-scroll
       :data-testid="`TableAction-${state.id}`"
+      :is-error="props.isErrorFetch"
+      @error-handler="unmountRefreshTable"
       @unmount-scroll="unmountScroll"
     >
       <template #head>
@@ -338,6 +340,7 @@ defineOptions({
 });
 const props = withDefaults(defineProps<ITableActionProps>(), {
   actions: () => [],
+  isErrorFetch: false,
   isLoading: false,
   isPaginating: false
 });
@@ -440,6 +443,14 @@ const closeChainModal = () => {
 
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
+};
+
+/**
+ * Запрашивает повторную загрузку истории действий у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими фильтрами таблицы.
+  emit('unmount-refresh');
 };
 
 const handleClickOnUser = (id: number | undefined): void => {
