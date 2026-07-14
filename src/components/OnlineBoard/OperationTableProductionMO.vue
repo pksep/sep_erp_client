@@ -1328,7 +1328,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center operation-table__cell_per-item',
               'OperationTable-tdItemTime',
-              getTimeFromMinute(data.item.totalTimePerItem)
+              getTimeFromMinute(data.item.productionTime)
             )
         });
         break;
@@ -1354,7 +1354,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center operation-table__cell_total',
               'OperationTable-tdAllTime',
-              getTimeFromMinute(data.item.totalTime)
+              getTimeFromMinute(data.item.productionTimeCurrent)
             )
         });
         break;
@@ -1379,7 +1379,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center operation-table__cell_left',
               'OperationTable-tdLeftTime',
-              getTimeFromMinute(data.item.totalRemainingTime)
+              getTimeFromMinute(data.item.productionTimeRemaining)
             )
         });
         break;
