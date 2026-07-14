@@ -161,6 +161,7 @@ export interface IMetalloworkinTableOperationProps
 
 export interface IMetalloworkinTableOperationEmit
   extends ITableEmit,
+    ITableRefreshEmit,
     ITableSelectEmit,
     ITableSortEmit<TMetalloworkingTableOperationSortField> {}
 

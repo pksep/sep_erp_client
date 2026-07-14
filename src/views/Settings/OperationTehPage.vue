@@ -12,7 +12,9 @@
         <YTable
           class="operation-teh-page__table"
           data-testid="OperationTeh-Content-Table"
+          :is-error="state.isErrorFetch"
           :is-show-vertical-scroll="true"
+          @error-handler="unmountRefresh"
         >
           <template #colspan>
             <col
@@ -510,6 +512,7 @@ const state = reactive({
   span: null,
   loader: false,
   isTableLoading: false,
+  isErrorFetch: false,
 
   optionsUsers: [] as IUser[],
 
@@ -707,6 +710,8 @@ const setTypeOperation = async (): Promise<void> => {
 const loadInitialData = async (): Promise<void> => {
   // Включаем skeleton на время первой загрузки таблицы.
   state.isTableLoading = true;
+  // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+  state.isErrorFetch = false;
 
   try {
     // Загружаем пользователей и операции параллельно, чтобы таблица открылась после готовности бейджей.
@@ -714,10 +719,21 @@ const loadInitialData = async (): Promise<void> => {
       usersStore.getAllUsers({ light: true, checkedCache: false }),
       setTypeOperation()
     ]);
+  } catch {
+    // Сохраняем текущие строки и показываем встроенную ошибку таблицы.
+    state.isErrorFetch = true;
   } finally {
     // Снимаем skeleton даже при ошибке запроса, чтобы страница не зависла в состоянии загрузки.
     state.isTableLoading = false;
   }
+};
+
+/**
+ * Повторно загружает типы операций и пользователей после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Повторяем штатную загрузку данных страницы с полным skeleton.
+  await loadInitialData();
 };
 
 onMounted(loadInitialData);

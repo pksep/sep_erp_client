@@ -46,11 +46,13 @@
           class="order-filter__table"
           data-testid="TableOperationBody-TableOperation-TableOperation"
           is-assembly
+          :is-error-fetch="state.isErrorFetch"
           :search-value="state.searchString"
           :selected="state.checkColumns"
           :table-body="state.assemblyOperationBodyItems"
           :table-header="operationTableHead"
           @unmount-pagination="callPagination"
+          @unmount-refresh="unmountRefresh"
           @unmount-search="handleSearch"
         />
       </div>
@@ -208,6 +210,7 @@ const initialOrdersIds = parseInitialOrdersIds();
 
 const state = reactive({
   loader: true,
+  isErrorFetch: false,
 
   currentPage: 0,
   isScrolling: false,
@@ -324,8 +327,13 @@ const unmountPrint = (): void => {
   });
 };
 
-const updateAssembleTypeOperation = async (): Promise<void> => {
+/**
+ * Загружает текущую страницу сборочных операций.
+ */
+const updateAssembleTypeOperation = async (): Promise<boolean> => {
+  // Показываем загрузку и скрываем предыдущую ошибку перед запросом.
   state.loader = true;
+  state.isErrorFetch = false;
   let orderIds = [];
 
   if (state.filteringType === OrderTypeEnum.buyer) {
@@ -342,18 +350,42 @@ const updateAssembleTypeOperation = async (): Promise<void> => {
     };
   }
 
-  await assembleStore.fetchAllAssembleTypeOperationPagination({
-    page: state.currentPage,
-    byParents: state.byParents,
-    byOrder,
-    searchString: state.searchString,
-    operationId: Number(props.operationId),
-    status: state.selectStatusOperation
-  });
+  try {
+    // Запрашиваем текущую страницу сборочных операций.
+    const result = await assembleStore.fetchAllAssembleTypeOperationPagination({
+      page: state.currentPage,
+      byParents: state.byParents,
+      byOrder,
+      searchString: state.searchString,
+      operationId: Number(props.operationId),
+      status: state.selectStatusOperation
+    });
 
-  state.assemblyOperationBodyItems = updateAssemblyItems();
+    if (!result) {
+      // Пустой ответ также считаем ошибкой загрузки данных.
+      state.isErrorFetch = true;
+      return false;
+    }
 
-  state.loader = false;
+    // Обновляем строки только после успешного ответа API.
+    state.assemblyOperationBodyItems = updateAssemblyItems();
+    return true;
+  } catch {
+    // Сохраняем текущие строки и показываем встроенную ошибку таблицы.
+    state.isErrorFetch = true;
+    return false;
+  } finally {
+    // Снимаем loader независимо от результата запроса.
+    state.loader = false;
+  }
+};
+
+/**
+ * Повторно загружает сборочные операции после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Повторяем запрос с текущими фильтрами и страницей.
+  await updateAssembleTypeOperation();
 };
 
 const unmountChooseColumns = (columns: Set<string | number>): void => {
@@ -606,10 +638,12 @@ const typeOrderFiltering = (filter: OrderTypeEnum): void => {
   setPath();
 };
 
-const clearPaginationData = () => {
+/**
+ * Сбрасывает пагинацию, сохраняя отображаемые строки до успешного ответа.
+ */
+const clearPaginationData = (): void => {
   assembleStore.clearAssemble();
   state.currentPage = 0;
-  state.assemblyOperationBodyItems = [];
 };
 
 const setPath = (): void => {
@@ -652,9 +686,12 @@ const setPath = (): void => {
   setQueries(query);
 };
 
-const paginationFetch = async () => {
+const paginationFetch = async (): Promise<void> => {
   state.currentPage += 1;
-  await updateAssembleTypeOperation();
+  const isLoaded = await updateAssembleTypeOperation();
+
+  // Возвращаем страницу назад, если пагинация завершилась ошибкой.
+  if (!isLoaded) state.currentPage = Math.max(0, state.currentPage - 1);
 };
 
 onBeforeMount(async () => {

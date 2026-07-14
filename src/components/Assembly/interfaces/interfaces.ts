@@ -14,6 +14,8 @@ import {
   IAttentionState,
   IDiscontinuedState,
   ITableItemState,
+  ITableProps,
+  ITableRefreshEmit,
   IYModal,
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
@@ -66,7 +68,7 @@ export interface IModalOperationPathEmit extends IYModalEmit {
   (e: 'unmount-change-options', operations: ModelOperation[]): void;
 }
 
-export interface ITableOperationProps extends IDataTestidProp {
+export interface ITableOperationProps extends IDataTestidProp, ITableProps {
   tableHeader: TableHeaderConfig;
   tableBody: IAssemblyTableOperationBodyItem[];
   selected?: Set<number | string>;
@@ -89,7 +91,7 @@ export interface IAssemblyKitByParent extends IDataTestidProp, IYModal {
   entityId: number | null | undefined;
   entityType: ActionEntityTypes | null | undefined;
 }
-export interface ITableOperationEmits {
+export interface ITableOperationEmits extends ITableRefreshEmit {
   (e: 'unmount-search', str: string): void;
   (e: 'unmount-pagination', event: Event): void;
 }

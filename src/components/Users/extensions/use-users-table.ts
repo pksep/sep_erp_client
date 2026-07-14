@@ -21,11 +21,13 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
     isArchiveUsers: boolean;
     isLoading: boolean;
     isPaginating: boolean;
+    isErrorFetch: boolean;
   }>({
     isScrolling: false,
     isArchiveUsers: false,
     isLoading: false,
-    isPaginating: false
+    isPaginating: false,
+    isErrorFetch: false
   });
   const roleId = ref<number>(null);
 
@@ -51,27 +53,38 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
     }
   );
 
-  const fetchUsersWithPagination = async (): Promise<
-    IPaginationReturnData<ModelUser>
-  > => {
-    const res = await usersStore.getAllUsersPagination({
-      light: false,
-      searchSring: searchStr.value,
-      ban: state.value.isArchiveUsers,
-      page: currentPage.value,
-      ids: [],
-      roleId: roleId.value
-    });
+  /**
+   * Загружает текущую страницу сотрудников с активными фильтрами.
+   */
+  const fetchUsersWithPagination =
+    async (): Promise<IPaginationReturnData<ModelUser> | null> => {
+      // Скрываем предыдущую ошибку перед каждой новой попыткой загрузки.
+      state.value.isErrorFetch = false;
 
-    totalCount.value = res.count;
+      try {
+        // Запрашиваем страницу сотрудников с текущими фильтрами.
+        const res = await usersStore.getAllUsersPagination({
+          light: false,
+          searchSring: searchStr.value,
+          ban: state.value.isArchiveUsers,
+          page: currentPage.value,
+          ids: [],
+          roleId: roleId.value
+        });
 
-    if (isArrayFullUser(getUsersPaginate.value)) {
-      users.value = getUsersPaginate.value;
-    } else {
-      users.value = [];
-    }
-    return res;
-  };
+        totalCount.value = res.count;
+
+        if (isArrayFullUser(getUsersPaginate.value)) {
+          // Заменяем отображаемый список только после успешного ответа.
+          users.value = getUsersPaginate.value;
+        }
+        return res;
+      } catch {
+        // Показываем ошибку таблицы, сохраняя ранее загруженных сотрудников.
+        state.value.isErrorFetch = true;
+        return null;
+      }
+    };
 
   /**
    * Загружает первую страницу сотрудников с полным skeleton.
@@ -94,7 +107,10 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
    */
   const paginationFetch = async (): Promise<void> => {
     currentPage.value++;
-    await fetchUsersWithPagination();
+    const result = await fetchUsersWithPagination();
+
+    // Возвращаем страницу назад, если пагинация завершилась ошибкой.
+    if (!result) currentPage.value = Math.max(1, currentPage.value - 1);
   };
 
   /**

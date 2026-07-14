@@ -2,6 +2,8 @@
   <YTable
     class="assembly-table-operation"
     :data-testid="props.dataTestid"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="handlePagination"
   >
     <template #colspan>
@@ -704,7 +706,8 @@ const assembleStore = useAssembleStore();
 
 const emits = defineEmits<ITableOperationEmits>();
 const props = withDefaults(defineProps<ITableOperationProps>(), {
-  dataTestid: 'TableOperation-BodyContainer'
+  dataTestid: 'TableOperation-BodyContainer',
+  isErrorFetch: false
 });
 
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
@@ -783,6 +786,14 @@ const handlePagination = (event: Event): void => {
   if (isVerticalScroll(event)) {
     emits('unmount-pagination', event);
   }
+};
+
+/**
+ * Запрашивает повторную загрузку сборочных операций у родительского компонента.
+ */
+const unmountRefreshTable = (): void => {
+  // Компонент-владелец повторяет запрос с текущими фильтрами и страницей.
+  emits('unmount-refresh');
 };
 
 const handleCheckAll = (val: boolean | null): void => {

@@ -3,6 +3,8 @@
     class="table-operation-new"
     :column-count="22"
     :data-testid="`${props.dataTestid}-Element-Modifier`"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="unmountScroll"
   >
     <template #colspan>
@@ -1098,6 +1100,7 @@ const router = useRouter();
 const { closePopover, state: statePopover, togglePopover } = usePopover();
 
 const props = withDefaults(defineProps<IMetalloworkinTableOperationProps>(), {
+  isErrorFetch: false,
   selectedColumns: () => new Set()
 });
 const emit = defineEmits<IMetalloworkinTableOperationEmit>();
@@ -1182,6 +1185,14 @@ const state = reactive<{
 const unmountSelect = (): void => emit('unmount-select', selectedIds.value);
 
 const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
+
+/**
+ * Запрашивает повторную загрузку операций металлообработки у родителя.
+ */
+const unmountRefreshTable = (): void => {
+  // Компонент-владелец повторяет запрос с текущими фильтрами и страницей.
+  emit('unmount-refresh');
+};
 
 const unmounSerach = (value: string): void => emit('unmount-search', value);
 

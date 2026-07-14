@@ -22,12 +22,14 @@
             <UserTableListNew
               ref="table"
               class="users-page__table"
+              :is-error-fetch="stateTable.isErrorFetch"
               :is-loading="stateTable.isLoading"
               :is-paginating="stateTable.isPaginating"
               :searchStr
               :select-id="state.selectUser?.id"
               :users
               @unmount-choose="unmountsChoose"
+              @unmount-refresh="unmountRefresh"
               @unmount-scroll="unmontsScrollTable"
               @unmount-search="unmountsSearchTable"
             />
@@ -226,6 +228,14 @@ const unmontsScrollTable = (e: Event): void => callPagination(e);
 
 const unmountsSearchTable = (value: string): void => {
   searchStr.value = value;
+};
+
+/**
+ * Повторно загружает сотрудников с текущими поиском и ролью после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Повторяем загрузку текущей страницы списка с полным skeleton.
+  await fetchUsersWithSkeleton();
 };
 
 const unmountsChoose = async (id: number | null): Promise<void> => {

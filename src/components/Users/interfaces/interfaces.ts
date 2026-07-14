@@ -2,7 +2,12 @@ import { IModalHistoryActionName } from '@/components/Editor/interfaces/interfac
 import { TUserFormErrorClass } from '@/extensions/interface/interface';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 import { IFullUser, IUserData } from '@/stores/interfaces/users';
-import { ITableLoadProps, IYModal } from '@/UI/interfaces/interfaces';
+import {
+  ITableLoadProps,
+  ITableProps,
+  ITableRefreshEmit,
+  IYModal
+} from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
   ActionEntityTypes,
@@ -26,14 +31,15 @@ export interface IUserTableListProps extends IDataTestidProp {
 
 export interface IUserTableListNewProps
   extends IDataTestidProp,
-    ITableLoadProps {
+    ITableLoadProps,
+    ITableProps {
   isLight?: boolean;
   users: IFullUser[];
   searchStr: string;
   selectId?: number | null;
 }
 
-export interface IUserTableListEmit {
+export interface IUserTableListEmit extends ITableRefreshEmit {
   (e: 'unmount-choose', id: number | null): void;
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', value: string): void;
