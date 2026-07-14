@@ -231,7 +231,8 @@ export interface IPaginationProps extends IDataTestidProp {
 
 export interface IPaginationTableProps
   extends IDataTestidProp,
-    ITableLoadProps {
+    ITableLoadProps,
+    ITableProps {
   searchString?: string;
   showSearch?: boolean;
   items?: any[];
