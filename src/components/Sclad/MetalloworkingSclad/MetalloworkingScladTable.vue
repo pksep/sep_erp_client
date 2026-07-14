@@ -2,6 +2,8 @@
   <YTable
     class="metalloworking-sclad-table"
     :data-testid="`${props.dataTestid}`"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="unmountScroll"
   >
     <template #colspan>
@@ -883,10 +885,19 @@ defineOptions({
 
 const props = withDefaults(defineProps<IMetalloworkingScladTableProps>(), {
   selectedColumns: () => new Set(),
-  dataTestid: 'MetalloworkingScladTable'
+  dataTestid: 'MetalloworkingScladTable',
+  isErrorFetch: false
 });
 
 const emit = defineEmits<IMetalloworkingScladTableEmit>();
+
+/**
+ * Запрашивает повторную загрузку заказов склада на металлообработку.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими фильтрами и страницей.
+  emit('unmount-refresh');
+};
 
 const authStore = useAuthStore();
 const { closePopover, togglePopover, state: statePopovers } = usePopover();

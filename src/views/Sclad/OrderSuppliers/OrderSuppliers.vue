@@ -50,11 +50,13 @@
             class="order-suppliers__table"
             data-testid="OrderSuppliers-Main-Content-TableWrapper-Table"
             is-show-vertical-scroll
+            :is-error-fetch="stateOrderSuppliersTable.isErrorFetch"
             :is-loading="stateOrderSuppliersTable.loader"
             :is-paginating="stateOrderSuppliersTable.isPagination"
             :items="stateOrderSuppliersTable.items"
             :search-value="stateOrderSuppliersTable.searchString"
             @unmount-delete-stock-order="unmountArchiveStockOrder"
+            @unmount-refresh="unmountRefresh"
             @unmount-scroll="callPaginationOrderSuppliers"
             @unmount-search="unmountSearch"
           />
@@ -220,6 +222,17 @@ const handleOpenModalCreate = (): void => {
 
 const handleSwitch = (choosed: ISwitchEmitItem<number>): void => {
   unmountSwitch(choosed);
+};
+
+/**
+ * Повторно загружает текущую страницу заказов поставщиков после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateOrderSuppliersTable.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами и текущей страницей.
+  await fetchOrderSuppliers();
 };
 
 onMounted(async () => {

@@ -2,6 +2,8 @@
   <YTable
     class="order-suppliers-table"
     :data-testid="`${props.dataTestid}`"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
@@ -231,6 +233,7 @@ const props = withDefaults(
   defineProps<
     {
       items: IOrderSuppliersItem[];
+      isErrorFetch?: boolean;
     } & IDataTestidProp &
       ITableLoadProps &
       ITableProps
@@ -239,11 +242,20 @@ const props = withDefaults(
     dataTestid: 'OrderSuppliersTable',
     searchValue: '',
     isLoading: false,
-    isPaginating: false
+    isPaginating: false,
+    isErrorFetch: false
   }
 );
 
 const emit = defineEmits<IOrderSuppliersTableEmit>();
+
+/**
+ * Запрашивает повторную загрузку заказов поставщика у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими фильтрами и страницей.
+  emit('unmount-refresh');
+};
 
 const state = reactive<{
   selectedId: number | null;

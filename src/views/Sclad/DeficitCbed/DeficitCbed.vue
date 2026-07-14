@@ -54,6 +54,7 @@
             class="deficit-cbed__table"
             data-testid="DeficitCbed-Section-Table"
             data-tour-id="DeficitCbed-Section-Table"
+            :is-error-fetch="stateTable.isErrorFetch"
             :is-loading="stateTable.loader"
             :is-paginating="stateTable.isPaginating"
             :items="stateTable.items"
@@ -62,6 +63,7 @@
             @unmount-delete-stock-order="unmountDeleteStockOrder"
             @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
             @unmount-paginate="unmountPaginate"
+            @unmount-refresh="unmountRefresh"
             @unmount-scroll="callPagination"
             @unmount-search="unmountSearch"
             @unmount-select="unmountSelectCbeds"
@@ -198,6 +200,17 @@ const unmountCloseModal = (): void => {
 
 const unmountSelectCbeds = (cbeds: IDeficitCbedTableItem[]): void => {
   state.selectedCbeds = cbeds;
+};
+
+/**
+ * Повторно загружает текущую страницу дефицита сборочных единиц после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateTable.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами, сортировкой и страницей.
+  await fetchCbedDeficit();
 };
 
 const clearData = (): void => {

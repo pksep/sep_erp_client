@@ -2,6 +2,8 @@
   <YTableNew
     class="deficit-detal-table"
     :data-testid
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
@@ -565,9 +567,18 @@ const hasAcess = computed(() =>
 );
 
 const props = withDefaults(defineProps<IDeficitDetalTableProps>(), {
-  dataTestid: 'DeficitDetalTable'
+  dataTestid: 'DeficitDetalTable',
+  isErrorFetch: false
 });
 const emit = defineEmits<IDeficitDetalTableEmit>();
+
+/**
+ * Запрашивает повторную загрузку дефицита деталей у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими параметрами таблицы.
+  emit('unmount-refresh');
+};
 
 const { $tt } = useTransate();
 

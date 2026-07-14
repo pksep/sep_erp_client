@@ -74,6 +74,7 @@ const useMetalloworkinScladTable = (options?: {
     selectColumns: Set<keyof IMetalloworkingScladTableItem>;
     byParents: IFiltersByParents;
     loader: boolean;
+    isErrorFetch: boolean;
     isPaginating: boolean;
     sortedThColumns: ITableSortThItem<ProductionPlanSortField>[];
     isDiscontinued: boolean;
@@ -166,6 +167,7 @@ const useMetalloworkinScladTable = (options?: {
       detalIds: []
     },
     loader: false,
+    isErrorFetch: false,
     isPaginating: false,
     isDiscontinued: options?.filters?.isDiscontinued
       ? getQueryBoolean(options.filters.isDiscontinued)
@@ -285,9 +287,17 @@ const useMetalloworkinScladTable = (options?: {
   };
 
   const fetchOrderPagination = async (): Promise<any | null> => {
+    // Сбрасываем прошлую ошибку перед новым запросом складской металлообработки.
+    state.isErrorFetch = false;
+
     const func = async (): Promise<any | null> => {
+      // Создаем signal текущего запроса до try для проверки отмены в catch.
+      const currentSignal = createUpdateDataSignal();
+
+      // Сохраняем signal для отмены при запуске следующего запроса.
+      signal.value = currentSignal;
+
       try {
-        signal.value = createUpdateDataSignal();
         let orderIds = [];
 
         if (state.typeEntity === OrderTypeEnum.buyer) {
@@ -320,10 +330,11 @@ const useMetalloworkinScladTable = (options?: {
             ),
             isDiscontinued: state.isDiscontinued
           },
-          signal.value
+          currentSignal
         );
 
-        if (signal.value?.aborted) return null;
+        // Не применяем результат отмененного запроса.
+        if (currentSignal.aborted) return null;
 
         state.items = state.items.concat(
           getMetalloworkingScladExtensionTableItems(res.rows)
@@ -331,6 +342,18 @@ const useMetalloworkinScladTable = (options?: {
         state.itemsCount = res.count;
 
         return res;
+      } catch (error) {
+        // Отмененный предыдущим запуском запрос не считается ошибкой загрузки.
+        if (currentSignal.aborted) return null;
+
+        // Переключаем таблицу в состояние ошибки и сохраняем текущие строки.
+        state.isErrorFetch = true;
+
+        if (isClientError(error)) {
+          showMessage('', error.message, 'e');
+        }
+
+        return null;
       } finally {
         state.loader = false;
       }

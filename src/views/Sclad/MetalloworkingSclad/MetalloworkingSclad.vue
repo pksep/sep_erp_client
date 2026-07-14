@@ -83,11 +83,13 @@
               id="metalloworking-sclad-table"
               class="metalloworking-sclad__table"
               data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-Table"
+              :is-error-fetch="stateMetalloworkinTable.isErrorFetch"
               :is-loading="stateMetalloworkinTable.loader"
               :is-paginating="stateMetalloworkinTable.isPaginating"
               :items="stateMetalloworkinTable.items"
               :selected-columns="stateMetalloworkinTable.selectColumns"
               @unmount-delete-all="unmountDeleteMetalloworking"
+              @unmount-refresh="unmountRefresh"
               @unmount-scroll="unmountScroll"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectMetalloworking"
@@ -338,6 +340,17 @@ const unmountCloseModal = (): void => {
 
 const unmountSelectMetalloworking = (ids: number[]): void => {
   state.selectedMetalloworkingIds = ids;
+};
+
+/**
+ * Повторно загружает текущую страницу заказов склада на металлообработку.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateMetalloworkinTable.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами, сортировкой и страницей.
+  await fetchOrderPagination();
 };
 
 const unmountDeleteMetalloworking = (metalloworkingId: number): void => {

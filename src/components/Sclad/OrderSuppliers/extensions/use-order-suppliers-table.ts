@@ -106,10 +106,12 @@ const useOrderSuppliersTable = (
     status?: EnumStatusOrder[];
     optionStatus: ITagOption<EnumStatusOrder>[];
     isPagination?: boolean;
+    isErrorFetch: boolean;
     loader?: boolean;
   }>({
     isScrolling: false,
     isPagination: false,
+    isErrorFetch: false,
     loader: false,
     page: 0,
     searchString: options?.filters?.q || '',
@@ -137,6 +139,9 @@ const useOrderSuppliersTable = (
    * @returns
    */
   const fetchOrderSuppliers = async (): Promise<void> => {
+    // Сбрасываем прошлую ошибку перед новым запросом заказов поставщиков.
+    state.isErrorFetch = false;
+
     const isArchive = state.type === 5;
     const func = async (): Promise<void> => {
       const date = getTimeForRequest(range.value);
@@ -176,14 +181,20 @@ const useOrderSuppliersTable = (
       state.items.push(...newOrders);
     };
 
-    // если есть декоратор, то оборачиваем основную функцию в него
-    if (options?.decorators?.fetch) {
-      const res = await options.decorators.fetch(func)();
+    try {
+      // Если есть декоратор, оборачиваем основную функцию в него.
+      if (options?.decorators?.fetch) {
+        const res = await options.decorators.fetch(func)();
 
-      return res;
+        return res;
+      }
+
+      return await func();
+    } catch {
+      // Переключаем таблицу в состояние ошибки и сохраняем текущие строки.
+      state.isErrorFetch = true;
+      state.loader = false;
     }
-
-    return await func();
   };
 
   /**

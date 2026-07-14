@@ -50,9 +50,11 @@
             <ComingToScladTable
               class="coming-to-sclad__table"
               data-testid="ComingToSclad-Main-Content-TableWrapper-Table"
+              :is-error-fetch="stateTable.isErrorFetch"
               :is-loading="stateTable.loader"
               :is-paginating="stateTable.isPaginating"
               :waybills="stateTable.waybills"
+              @unmount-refresh="unmountRefresh"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
             />
@@ -217,8 +219,30 @@ const handleComing = (): void => {
   state.isShowComingModal = true;
 };
 
+/**
+ * Повторно загружает текущую страницу приходов на склад после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateTable.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами и текущей страницей.
+  const rows = await fetchWaybill();
+
+  // Не изменяем текущие строки, если повторный запрос снова завершился ошибкой.
+  if (stateTable.isErrorFetch || !rows) return;
+
+  // Первая страница заменяет список, а следующая дополняет текущие данные.
+  stateTable.waybills =
+    stateTable.page === 0 ? rows : stateTable.waybills.concat(rows);
+};
+
 onMounted(async () => {
-  stateTable.waybills = await fetchWaybill();
+  // Загружаем первую страницу приходов при открытии экрана.
+  const rows = await fetchWaybill();
+
+  // Не заменяем массив данных, если запрос завершился ошибкой.
+  if (rows) stateTable.waybills = rows;
 });
 </script>
 

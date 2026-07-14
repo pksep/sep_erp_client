@@ -2,6 +2,8 @@
   <YTable
     class="order-to-way-table"
     :data-testid="dataTestid"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
@@ -246,8 +248,18 @@ defineOptions({
   name: 'OrderToWayTable'
 });
 
-const props = defineProps<IOrderToWayTableProps>();
+const props = withDefaults(defineProps<IOrderToWayTableProps>(), {
+  isErrorFetch: false
+});
 const emit = defineEmits<IOrderToWayTableEmit>();
+
+/**
+ * Запрашивает повторную загрузку заказов в пути у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими фильтрами и страницей.
+  emit('unmount-refresh');
+};
 
 const selectedIds = computed(() =>
   state.orders.filter(order => order.isSelected).map(order => order.id)

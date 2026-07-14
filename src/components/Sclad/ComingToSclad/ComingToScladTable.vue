@@ -2,6 +2,8 @@
   <YTable
     class="coming-to-sclad-table"
     :data-testid="dataTestid"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
@@ -279,9 +281,18 @@ const { $tt } = useTransate();
 const { getWaybills } = useComingToSclad();
 const { state: statePopover, togglePopover, closePopover } = usePopover();
 const props = withDefaults(defineProps<IComingToScladTable>(), {
-  dataTestid: 'ComingToScladTable'
+  dataTestid: 'ComingToScladTable',
+  isErrorFetch: false
 });
 const emit = defineEmits<IComingToScladTableEmit>();
+
+/**
+ * Запрашивает повторную загрузку приходов на склад у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими фильтрами и страницей.
+  emit('unmount-refresh');
+};
 
 const state = reactive<{
   waybills: IComingToScladWaybillWithActions[];

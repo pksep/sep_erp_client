@@ -42,10 +42,12 @@
               ref="table"
               class="order-to-way__table"
               data-testid="OrderToWay-Main-Content-TableWrapper-Table"
+              :is-error-fetch="stateTable.isErrorFetch"
               :is-loading="stateTable.loader"
               :is-paginating="stateTable.isPagination"
               :items="stateTable.items"
               :search-value="stateTable.searchString"
+              @unmount-refresh="unmountRefresh"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelect"
@@ -182,6 +184,17 @@ const handlePrint = (): void => {
 };
 
 const updateData = async () => {
+  await fetchOrderToWay();
+};
+
+/**
+ * Повторно загружает текущую страницу заказов в пути после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateTable.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами и текущей страницей.
   await fetchOrderToWay();
 };
 

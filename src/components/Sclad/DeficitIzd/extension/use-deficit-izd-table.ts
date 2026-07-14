@@ -53,6 +53,7 @@ export const useDeficitIzdTable = (
     searchString: string;
     page: number;
     isPaginating: boolean;
+    isErrorFetch: boolean;
     loader: boolean;
     typeEntity: OrderTypeEnum;
     isDiscontinued?: boolean;
@@ -70,6 +71,7 @@ export const useDeficitIzdTable = (
     isScrolling: false,
     isCanFetch: true,
     isPaginating: false,
+    isErrorFetch: false,
     loader: false,
     isDiscontinued: options?.filters?.isDiscontinued
       ? getQueryBoolean(options?.filters?.isDiscontinued)
@@ -137,7 +139,13 @@ export const useDeficitIzdTable = (
 
   const fetchProductDeficit =
     async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
+      // Храним signal текущего API-запроса для корректной обработки отмены.
+      let currentSignal: AbortSignal | null = null;
+
       try {
+        // Сбрасываем прошлую ошибку перед новым запросом дефицита изделий.
+        state.isErrorFetch = false;
+
         let productIds = [];
         let shipmentsIds = null;
 
@@ -220,7 +228,9 @@ export const useDeficitIzdTable = (
         // функция запроса данных
         const func =
           async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
-            signal.value = createUpdateDataSignal();
+            // Создаем signal текущего запроса и сохраняем его для последующей отмены.
+            currentSignal = createUpdateDataSignal();
+            signal.value = currentSignal;
 
             const res = await fetchDeficit(
               {
@@ -234,10 +244,11 @@ export const useDeficitIzdTable = (
                 ),
                 isDiscontinued: state.isDiscontinued
               },
-              signal.value
+              currentSignal
             );
 
-            if (signal.value.aborted) return;
+            // Не применяем результат отмененного запроса.
+            if (currentSignal.aborted) return;
 
             const rows = JSON.parse(JSON.stringify(res.rows));
 
@@ -260,13 +271,19 @@ export const useDeficitIzdTable = (
 
         return res;
       } catch (error) {
+        // Отмененный предыдущим запросом вызов не считается ошибкой загрузки.
+        if (currentSignal?.aborted) return null;
+
+        // Переключаем таблицу в состояние ошибки с возможностью обновления.
+        state.isErrorFetch = true;
+
         if (isClientError(error)) {
           showMessage('', error.message, 'e');
-          state.loader = false;
-          return;
         }
 
-        throw error;
+        // Снимаем skeleton и сохраняем текущие строки для повторного запроса.
+        state.loader = false;
+        return null;
       }
     };
 

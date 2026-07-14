@@ -2,6 +2,8 @@
   <YTable
     class="deficit-material-table"
     :data-testid
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-paginate="
       (isCanPaginate: boolean) => $emit('unmount-paginate', isCanPaginate)
     "
@@ -566,10 +568,19 @@ defineOptions({
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 const props = withDefaults(defineProps<IDeficitMaterialTableProps>(), {
-  dataTestid: 'DeficitMaterialTable'
+  dataTestid: 'DeficitMaterialTable',
+  isErrorFetch: false
 });
 
 const emits = defineEmits<IDeficitMaterialTableEmit>();
+
+/**
+ * Запрашивает повторную загрузку дефицита материалов у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими параметрами таблицы.
+  emits('unmount-refresh');
+};
 
 const state = reactive<{
   items: IDeficitMaterialItemWithActions[];

@@ -100,6 +100,8 @@
             class="assembly-table"
             search-id="table-search"
             :data-testid="`${'AssemblySclad'}-ScrollTable`"
+            :is-error="state.isErrorFetch"
+            @error-handler="unmountRefresh"
             @unmount-scroll="callPagination"
           >
             <template #colspan>
@@ -1474,6 +1476,7 @@ const state = reactive({
   openBuildOperation: false,
 
   loader: false,
+  isErrorFetch: false,
   isPaginating: false,
 
   sortTypes: [
@@ -2122,7 +2125,10 @@ const updateAssemblyItems = (): AssembleTableBodyItem[] => {
 /**
  * Загружает страницу складской сборки и отменяет предыдущий незавершенный запрос.
  */
-const updateData = async () => {
+const updateData = async (): Promise<void> => {
+  // Сбрасываем прошлую ошибку перед новым запросом складской сборки.
+  state.isErrorFetch = false;
+
   // Каждый новый запуск отменяет прошлую загрузку таблицы.
   const currentSignal = createUpdateDataSignal();
   signal.value = currentSignal;
@@ -2170,21 +2176,35 @@ const updateData = async () => {
 
     // Пересчитываем строки таблицы после обновления локального списка.
     state.assemblyBodyItems = updateAssemblyItems();
-
-    state.loader = false;
   } catch (error) {
     // Отмененный запрос не считается ошибкой для пользователя.
     if (currentSignal.aborted) return;
 
+    // Переключаем таблицу в состояние ошибки и сохраняем текущие строки.
+    state.isErrorFetch = true;
+
     if (isClientError(error)) {
-      // Показываем серверную ошибку и снимаем loader.
+      // Показываем серверную ошибку.
       showMessage('', error.message, 'e');
-      state.loader = false;
-      return;
     }
 
-    throw error;
+    // Ошибку не пробрасываем, чтобы пользователь мог повторить запрос.
+    return;
+  } finally {
+    // Снимаем общий skeleton после завершения запроса.
+    state.loader = false;
   }
+};
+
+/**
+ * Повторно загружает текущую страницу заказов склада на сборку.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  state.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами, сортировкой и страницей.
+  await updateData();
 };
 
 /**

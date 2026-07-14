@@ -2,6 +2,8 @@
   <YTableNew
     class="deficit-izd-table"
     :data-testid
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
@@ -475,9 +477,18 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IDeficitIzdTableProps>(), {
-  dataTestid: 'DeficitIzdTable'
+  dataTestid: 'DeficitIzdTable',
+  isErrorFetch: false
 });
 const emit = defineEmits<IDeficitIzdTableEmit>();
+
+/**
+ * Запрашивает повторную загрузку дефицита изделий у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими фильтрами и страницей.
+  emit('unmount-refresh');
+};
 
 const { $tt } = useTransate();
 
