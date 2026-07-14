@@ -23,8 +23,6 @@
           @unmount-search="handleSearch"
         />
       </section>
-
-      <Loader v-if="state.loader" data-testid="Archive-Loader" />
     </template>
   </BasePage>
 </template>
@@ -33,7 +31,6 @@
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ArchiveTable from '@/components/Archive/ArchiveTable.vue';
 import { computed, onMounted, reactive, watch } from 'vue';
-import Loader from '@/UI/Loader.vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
 import { useEquipmentStore } from '@/stores/equipment';

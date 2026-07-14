@@ -201,7 +201,7 @@ onMounted(() => {
   display: grid;
   align-content: start;
   justify-items: center;
-  height: calc(100vh - 209px);
+  height: calc(100vh - 269px);
   gap: 15px;
   color: var(--text-black);
   background-color: var(--white);
