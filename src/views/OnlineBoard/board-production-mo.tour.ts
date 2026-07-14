@@ -245,16 +245,6 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProductionMO-thOperations-count"]'
-    },
-    content: {
-      title: 'Кол-во операций',
-      description:
-        'Количество операций с возможностью просмотра маршрутной карты.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="OperationTableProductionMO-thOperations"]'
     },
     content: {
@@ -343,10 +333,6 @@ export const boardProductionMOColumnTourSelectors: Partial<
     '[data-tour-id="OperationTableProductionMO-thOrderedProductionTaskMO"]',
   [tablesEnumConfig.ordered]:
     '[data-tour-id="OperationTableProductionMO-thOrdered"]',
-  [tablesEnumConfig.operationsLength]:
-    '[data-tour-id="OperationTableProductionMO-thOperations-count"]',
-  [tablesEnumConfig.operationList]:
-    '[data-tour-id="OperationTableProductionMO-thOperations"]',
   [tablesEnumConfig.totalTimePerItem]:
     '[data-tour-id="OperationTableProductionMO-thItemTime"]',
   [tablesEnumConfig.totalTime]:

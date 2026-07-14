@@ -51,8 +51,8 @@
       <!-- Просрочка начала работ,ч -->
       <col style="width: 100px" />
 
-      <!-- Операции -->
-      <col style="width: 65px" />
+      <!-- Готово к комплектации -->
+      <col style="width: 80px" />
 
       <!-- Статус -->
       <col style="width: 80px" />
@@ -243,11 +243,11 @@
         </TableThSort>
 
         <YTableTh
-          class="table-complect__th table-complect__th_operation"
+          class="table-complect__th table-complect__th_readness"
           rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-Operation`"
+          :data-testid="`${props.dataTestid}-Thead-Readness`"
         >
-          Операции
+          Готово к комплектации
         </YTableTh>
 
         <YTableTh
@@ -477,7 +477,7 @@
 
               <!-- Наименование -->
               <YTableTd
-                class="table-complect__td link"
+                class="table-complect__td table-complect__td_name link"
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Name`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
                 @click.stop="handleClickName(item.entityId)"
@@ -487,7 +487,12 @@
                   :attention="item.attention"
                   :description="item?.description"
                   :discontinued="item.discontinued"
+                  :footer-data-testid="`${props.dataTestid}-TableRow${item.id}-Name-Footer`"
                   :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+                  :is-show-readness="false"
+                  :operations="item.operations"
+                  :readness="0"
+                  @unmount-click-operation="handleClickOperation(item.id)"
                 >
                   {{ item.name }}
                 </TableNameCell>
@@ -632,15 +637,13 @@
                 {{ getTimeHoursFromMinutes(item.startTimeDelay) }}
               </YTableTd>
 
-              <!-- Операции -->
+              <!-- Готово к комплектации -->
               <YTableTd
-                class="table-complect__td center link"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-Operations`"
+                class="table-complect__td center"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-                @click="handleClickOperation(item.id)"
-                @dblclick.stop
               >
-                {{ item.operations }}
+                {{ item?.quantityToComplect }}
               </YTableTd>
 
               <!-- Статус -->
@@ -1381,10 +1384,6 @@ th.table-complect__th {
   width: 95px;
 }
 
-.table-complect__th_operation {
-  width: 65px;
-}
-
 .table-complect__th_status,
 .table-complect__th_deficit,
 .table-complect__th_complited,
@@ -1459,6 +1458,11 @@ th.table-complect__th_date-shipment {
   position: relative;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+td.table-complect__td_name {
+  overflow: hidden;
+  position: relative;
 }
 
 .table-complect__name-wrapper {

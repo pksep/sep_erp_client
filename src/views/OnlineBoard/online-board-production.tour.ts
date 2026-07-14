@@ -266,15 +266,6 @@ export const onlineBoardProductionTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProduction-thOperations-count"]'
-    },
-    content: {
-      title: 'Количество операций',
-      description: 'Количество операций в технологический процесс.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="OperationTableProduction-thOperations"]'
     },
     content: {
@@ -364,10 +355,6 @@ export const onlineBoardProductionColumnTourSelectors: Partial<
     '[data-tour-id="OperationTableProduction-thOrderedTotal"]',
   [tablesEnumConfig.readyToComplect]:
     '[data-tour-id="OperationTableProduction-thRendessToComplectation"]',
-  [tablesEnumConfig.operationsLength]:
-    '[data-tour-id="OperationTableProduction-thOperations-count"]',
-  [tablesEnumConfig.operationList]:
-    '[data-tour-id="OperationTableProduction-thOperations"]',
   [tablesEnumConfig.totalTimePerItem]:
     '[data-tour-id="OperationTableProduction-thItemTime"]',
   [tablesEnumConfig.totalTime]:

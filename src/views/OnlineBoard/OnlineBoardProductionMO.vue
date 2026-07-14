@@ -224,11 +224,6 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 14
   },
   {
-    label: 'Операции (кол-во)',
-    field: tablesEnumConfig.operationsLength,
-    position: 15
-  },
-  {
     label: 'Операции',
     field: tablesEnumConfig.operationList,
     position: 16

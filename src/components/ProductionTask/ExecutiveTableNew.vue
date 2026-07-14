@@ -991,7 +991,7 @@ const renderNameCell = (data: { position: IExecutiveTableItemNew }) => {
   return h(
     TableTd,
     {
-      class: 'executive-table__td link',
+      class: 'executive-table__td executive-table__td_name link',
       onClick: () => handleClickOnName(data.position)
     },
     {
@@ -1002,9 +1002,17 @@ const renderNameCell = (data: { position: IExecutiveTableItemNew }) => {
             attention: data.position.attention,
             description: data.position.description,
             discontinued: data.position.discontinued,
-            isOrderedByStockOrder: data.position.isOrderedByStockOrder
+            footerDataTestid: `${props.dataTestid}-Row${data.position.id}-Name-Footer`,
+            isOrderedByStockOrder: data.position.isOrderedByStockOrder,
+            isShowReadness: false,
+            operations: data.position.operations,
+            onUnmountClickOperation: () =>
+              handleClickOnOperation(data.position),
+            readness: 0
           },
-          { default: () => data.position.nameEntity }
+          {
+            default: () => data.position.nameEntity
+          }
         )
     }
   );
@@ -1624,30 +1632,6 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td center' }, () =>
               getTimeFromMinute(+data.position.timeToPrepare)
-            )
-        });
-        break;
-
-      case tablesEnumConfig.operationsLength:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderExecutiveHeader(
-              data,
-              'Операции',
-              'ExecutiveTable-Th-Operation',
-              false
-            ),
-          width: 65,
-          dataTestId: 'ExecutiveTable-Th-Operation',
-          render: (data: { position: IExecutiveTableItemNew }) =>
-            h(
-              TableTd,
-              {
-                class: 'executive-table__td center link',
-                onClick: () => handleClickOnOperation(data.position)
-              },
-              () => data.position.operations
             )
         });
         break;
@@ -2317,7 +2301,7 @@ th.executive-table__th {
   --width: 85px;
   --height: 76px;
 
-  height: var(--td-min-height);
+  min-height: var(--td-min-height);
 }
 
 .executive-table__td:is(.executive-table__td_drag, .executive-table__td_mark) {
@@ -2430,6 +2414,11 @@ th.executive-table__th {
   position: absolute;
   left: 8px;
   bottom: 8px;
+}
+
+td.executive-table__td_name {
+  overflow: hidden;
+  position: relative;
 }
 
 .executive-table__search {
