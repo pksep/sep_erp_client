@@ -25,6 +25,8 @@ import { ActionEntityTypes, ModuleInclude } from '@pksep/zod-shared';
 import Creator from '@/layouts/Creator.vue';
 import { useMaterialStore } from '@/stores/material';
 import Loader from '@/UI/Loader.vue';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
 const state = reactive({
   loader: false,
@@ -95,37 +97,46 @@ const saveDetal = async (
   formData: FormData,
   done: () => void
 ): Promise<void> => {
-  const detalFormData = formData;
-  if (route.params.copy === 'false') {
-    const res = await detalStore.fetchUpdateDetal(detalFormData);
-    if (res) {
-      done();
+  try {
+    const detalFormData = formData;
+    if (route.params.copy === 'false') {
+      const res = await detalStore.fetchUpdateDetal(detalFormData);
+      if (res) {
+        done();
+      } else {
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      }
     } else {
-      setTimeout(() => {
-        window.location.reload();
-      }, 1000);
-    }
-  } else {
-    const res = await detalStore.createNewDetal(formData);
+      const res = await detalStore.createNewDetal(formData);
 
-    if (res) {
-      done();
-      setTimeout(() => {
-        router
-          .push({
-            name: 'detal-edit',
-            params: {
-              copy: 'false',
-              id: res.id
-            }
-          })
-          .then(() => window.location.reload());
-      }, 1000);
-    } else {
-      setTimeout(() => {
-        window.location.reload();
-      }, 1000);
+      if (res) {
+        done();
+        setTimeout(() => {
+          router
+            .push({
+              name: 'detal-edit',
+              params: {
+                copy: 'false',
+                id: res.id
+              }
+            })
+            .then(() => window.location.reload());
+        }, 1000);
+      } else {
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      }
     }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
 };
 
