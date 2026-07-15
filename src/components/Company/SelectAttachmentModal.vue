@@ -124,7 +124,7 @@ const tableInstrumentRef = useTemplateRef('tableInstrument');
 const titles = ref({
   [RecourcesEntityEnum.material]: 'Фильтр по материалу',
   [RecourcesEntityEnum.equipment]: 'Фильтр по оборудованию',
-  [RecourcesEntityEnum.instrument]: 'Добавление инструмента',
+  [RecourcesEntityEnum.instrument]: 'Фильтр по инструменту и оснастке',
   [RecourcesEntityEnum.inventary]: 'Фильтр по технике и инвентарю'
 });
 
@@ -290,7 +290,6 @@ table.table-yui-kit td.table-yui-kit__td {
 }
 
 .base-modal__section__tables.instrument :deep(.switch) {
-  margin-top: 0;
 }
 
 :deep(ul.switch-yui-kit-list.switch__block) {

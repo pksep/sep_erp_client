@@ -262,4 +262,8 @@ h3 {
   display: flex;
   gap: 10px;
 }
+
+.base-equipment__chip {
+  font-size: 14px;
+}
 </style>

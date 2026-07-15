@@ -73,15 +73,6 @@
         :data-testid="`${props.dataTestid}-Table-ColumnCount`"
       />
 
-      <!-- operation -->
-      <col
-        style="width: 80px"
-        :class="{
-          'no-print': !props.selected.has('operation')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnOperation`"
-      />
-
       <!-- status -->
       <col
         style="width: 100px"
@@ -240,7 +231,7 @@
       <YHeadTableRow :data-testid="`${props.dataTestid}-Search-Row`">
         <YTableTh
           class="search"
-          colspan="19"
+          colspan="18"
           :data-testid="`${props.dataTestid}-SearchRow-Search`"
         >
           <YSearch
@@ -382,7 +373,7 @@
           </YTableTd>
 
           <YTableTd
-            class="assembly__td--long-names"
+            class="assembly__td--long-names table-operation__td_name link"
             :class="{
               'no-print': !props.selected.has('name')
             }"
@@ -395,7 +386,12 @@
               :attention="assemble.attention"
               :description="assemble.description"
               :discontinued="assemble.discontinued"
+              :footer-data-testid="`${props.dataTestid}-TableBody-NameFooter-${assemble.id}`"
               :is-ordered-by-stock-order="assemble.isOrderedByStockOrder"
+              :is-show-readness="false"
+              :operations="assemble.operations"
+              :readness="0"
+              @unmount-click-operation="openOperationPath(assemble)"
             >
               {{ assemble.name }}
             </TableNameCell>
@@ -410,29 +406,6 @@
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
           >
             {{ assemble.count }}
-          </YTableTd>
-
-          <YTableTd
-            class="center"
-            :class="{
-              'no-print': !props.selected.has('operation')
-            }"
-            :data-testid="`${props.dataTestid}-TableBody-Operations`"
-            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
-            @click.stop="assemble.operations > 0 && openOperationPath(assemble)"
-            @mousedown.stop
-          >
-            <button
-              v-if="assemble.operations > 0"
-              class="none link"
-              @click="openOperationPath(assemble)"
-            >
-              {{ assemble.operations }}
-            </button>
-
-            <template v-else>
-              {{ assemble.operations }}
-            </template>
           </YTableTd>
 
           <YTableTd
@@ -924,7 +897,6 @@ onBeforeMount(async () => {
     width: 120px;
   }
   & th.table-operation__th-dateByUrgency,
-  th.table-operation__th-operation,
   th.table-operation__th-maked,
   th.table-operation__th-remainder {
     width: 100px;
@@ -1028,6 +1000,19 @@ td.assembly__td--long-names {
   & button {
     max-width: 100%;
   }
+}
+
+:deep(td.table-td[rowspan]) {
+  position: relative;
+  height: auto;
+  min-height: 125px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+td.table-operation__td_name {
+  overflow: hidden;
+  position: relative;
 }
 
 td.assembly__td--time {

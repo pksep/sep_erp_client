@@ -82,7 +82,8 @@ const useTableProductionTaskModal = () => {
         productionOperationPos?.countByProductionTask || 0,
       attention: entity?.attention || false,
       discontinued: entity?.discontinued || false,
-      initialMyQuantity: item.myQuantity
+      initialMyQuantity: item.myQuantity,
+      isOrderedByStockOrder: Boolean(entity?.isOrderedByStockOrder)
     };
   };
 

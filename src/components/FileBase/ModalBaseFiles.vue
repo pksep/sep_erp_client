@@ -275,7 +275,6 @@ table.table-yui-kit {
 
   & td.table-yui-kit__td {
     padding: 2px 5px;
-    text-align: left;
 
     & button.button-yui-kit {
       padding: 2px;
