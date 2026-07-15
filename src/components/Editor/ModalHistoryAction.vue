@@ -76,9 +76,11 @@
         </div>
 
         <YTable
-          v-if="stateActions.actions.length"
+          v-if="stateActions.actions.length || stateActions.isErrorFetch"
           class="modal-history-action__table table-action__table"
           :data-testid="`${props.dataTestid}-Table`"
+          :is-error="stateActions.isErrorFetch"
+          @error-handler="retryFetchActions"
           @unmount-scroll="formatedCallPagination"
         >
           <template #head>
@@ -318,6 +320,7 @@ const {
 const {
   state: stateActions,
   fetchActions: fetchActionsTable,
+  retryLastFetch,
   clearActions,
   callPagination
 } = useActionTable();
@@ -415,42 +418,71 @@ const unmountCloseModal = (): void => {
 };
 
 watch([() => state.responsibleId, () => state.choosenCategory, range], () => {
+  // Возвращаемся к первой странице, сохраняя текущие строки до успешного ответа.
   state.offset = 0;
-  clearActions();
+  stateActions.page = 0;
 
+  // Загружаем историю с актуальными фильтрами.
   fetchActions();
 });
 
-const fetchActions = async () => {
-  try {
-    state.loader = true;
+/**
+ * Загружает историю действий с текущими фильтрами или повторяет неудачный запрос.
+ */
+const fetchActions = async (): Promise<void> => {
+  // Показываем локальный loader на время первоначальной и повторной загрузки.
+  state.loader = true;
 
+  try {
+    // Подготавливаем выбранных ответственных для параметров запроса.
     const usersIds = state.responsibleId.length
       ? state.responsibleId.map(Number)
       : undefined;
 
+    // Нормализуем пустое значение фильтра типа действия.
     const type =
       (state.choosenCategory as string) === '' ? null : state.choosenCategory;
 
-    await fetchActionsTable({
-      typeObject: props.type,
-      idObject: props.entityId,
-      offset: state.offset,
-      responsibleId: usersIds,
-      rangeDate: isExtensionType.value ? range.value : null,
-      relativeActionType: type
-    });
+    // Первую страницу заменяем, последующие страницы добавляем к текущим строкам.
+    const isLoaded = await fetchActionsTable(
+      {
+        typeObject: props.type,
+        idObject: props.entityId,
+        offset: state.offset,
+        responsibleId: usersIds,
+        rangeDate: isExtensionType.value ? range.value : null,
+        relativeActionType: type
+      },
+      stateActions.page === 0
+    );
 
+    // Не обновляем обработчики ссылок, если запрос завершился ошибкой.
+    if (!isLoaded) return;
+
+    // Переподключаем обработчики к новым текстовым ссылкам таблицы.
     setEventOnMarks();
-
+  } finally {
+    // Гарантированно скрываем loader после завершения запроса.
     state.loader = false;
-  } catch (err) {
-    if (isClientError(err)) {
-      showMessage('', err.message, 'w');
-      return;
-    }
+  }
+};
 
-    throw err;
+/**
+ * Повторяет точный запрос истории, который завершился ошибкой.
+ */
+const retryFetchActions = async (): Promise<void> => {
+  // Показываем loader на время повторной загрузки страницы.
+  state.loader = true;
+
+  try {
+    // Повторяем запрос с сохраненными страницей и фильтрами.
+    const isLoaded = await retryLastFetch();
+
+    // После успешного refresh подключаем ссылки в обновленных строках.
+    if (isLoaded) setEventOnMarks();
+  } finally {
+    // Гарантированно скрываем loader после завершения refresh.
+    state.loader = false;
   }
 };
 

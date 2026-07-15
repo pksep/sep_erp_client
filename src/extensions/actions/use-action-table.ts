@@ -7,10 +7,17 @@ import {
 } from '@pksep/zod-shared';
 import useActions from '@/api/actions';
 import { IRangeForDatePicker } from '@pksep/yui';
+import { isClientError } from '@pksep/reqi';
+import { isAbortError, showMessage } from '@/utils';
+import { TActionTableRetryFetch } from '@/extensions/actions/interface';
 
+/**
+ * Управляет загрузкой, ошибками и пагинацией таблицы истории действий.
+ */
 const useActionTable = () => {
   const { fetchActionsByObject } = useActions();
   const searchString = ref<string>('');
+  let retryFetch: TActionTableRetryFetch | null = null;
   const state = reactive<{
     isScrolling: boolean;
     isLoading: boolean;
@@ -29,6 +36,11 @@ const useActionTable = () => {
     isErrorFetch: false
   });
 
+  /**
+   * Загружает текущую страницу истории действий.
+   * @param data Параметры фильтрации истории.
+   * @param replaceActions Нужно ли заменить текущие строки результатом запроса.
+   */
   const fetchActions = async (
     data: ActionsByParamDtoZodType,
     replaceActions = false
@@ -54,12 +66,44 @@ const useActionTable = () => {
         ? [...res.rows]
         : [...state.actions, ...res.rows];
       state.count = res.count;
+
+      // Очищаем сохраненный retry после успешной загрузки страницы.
+      retryFetch = null;
       return true;
-    } catch {
+    } catch (error) {
+      // Отмененный запрос не должен отображаться как ошибка таблицы.
+      if (isAbortError(error)) return false;
+
+      // Сохраняем точный запрос и режим обновления для кнопки refresh.
+      retryFetch = fetchActions.bind(null, data, replaceActions);
+
       // Показываем ошибку таблицы, сохраняя ранее загруженную историю.
       state.isErrorFetch = true;
+
+      // Используем сообщение API, если оно доступно в клиентской ошибке.
+      if (isClientError(error)) {
+        showMessage('', error.message, 'e');
+        return false;
+      }
+
+      // Показываем единое сообщение для неизвестной ошибки загрузки.
+      showMessage('', 'Сообщение об ошибке', 'e');
       return false;
     }
+  };
+
+  /**
+   * Повторяет последний запрос, завершившийся ошибкой.
+   */
+  const retryLastFetch = async (): Promise<boolean> => {
+    // Если ошибок загрузки не было, повторять запрос не требуется.
+    if (!retryFetch) return false;
+
+    // Запоминаем обработчик до запроса, так как успешная загрузка очистит его.
+    const retry = retryFetch;
+
+    // Повторяем запрос с той же страницей, фильтрами и режимом замены строк.
+    return retry();
   };
 
   /**
@@ -92,8 +136,7 @@ const useActionTable = () => {
     state.page += 1;
     const isLoaded = await fetchActions(data);
 
-    // Возвращаем страницу назад, если запрос завершился ошибкой.
-    if (!isLoaded) state.page = Math.max(0, state.page - 1);
+    // При ошибке сохраняем номер страницы, чтобы refresh повторил этот запрос.
 
     return isLoaded;
   };
@@ -137,10 +180,22 @@ const useActionTable = () => {
     });
   };
 
+  /**
+   * Полностью очищает строки и состояние пагинации истории действий.
+   */
   const clearActions = (): void => {
+    // Возвращаем пагинацию к первой странице.
     state.page = 0;
+
+    // Очищаем строки и общее количество записей.
     state.actions = [];
     state.count = 0;
+
+    // Сбрасываем ошибку при полном закрытии или очистке таблицы.
+    state.isErrorFetch = false;
+
+    // Удаляем сохраненный запрос, относящийся к очищенным данным.
+    retryFetch = null;
   };
 
   return {
@@ -148,6 +203,7 @@ const useActionTable = () => {
     fetchActions,
     fetchActionsWithSkeleton,
     paginationFetch,
+    retryLastFetch,
     clearActions,
     searchString,
     callPagination

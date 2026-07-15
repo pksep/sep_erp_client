@@ -138,6 +138,7 @@ const state = reactive<{
 const {
   clearActions,
   fetchActionsWithSkeleton,
+  retryLastFetch,
   callPagination,
   state: stataActions
 } = useActionTable();
@@ -160,8 +161,8 @@ const changeFilters = async (): Promise<void> => {
  * Повторно загружает историю действий с активными фильтрами после ошибки.
  */
 const unmountRefresh = async (): Promise<void> => {
-  // Повторяем штатную загрузку с текущими фильтрами без очистки старых строк.
-  await changeFilters();
+  // Повторяем точный запрос с сохраненными страницей и фильтрами.
+  await retryLastFetch();
 };
 
 const unmountChooseUser = (value: TCroppedUser[]): void => {
