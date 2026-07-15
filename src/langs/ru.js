@@ -857,7 +857,7 @@ export default {
         customerOrderNeed: 'Потребность по ЗП',
         stockOrderNumber: '№ Заказа склада',
         quantityByStockOrder: 'Кол-во на заказ по ЗС',
-        stockOrderNeed: 'Потребность по ЗС',
+        stockOrderNeed: 'Потребность',
         warehouseReadinessDate: 'Дата плановой готовности склада',
         deficitWithPlannedIncoming: 'Дефицит с план. приходом',
         deficit: 'Дефицит'

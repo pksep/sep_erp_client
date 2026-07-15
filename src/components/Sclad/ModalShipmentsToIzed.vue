@@ -385,7 +385,7 @@
                         ]"
                         :rowspan="row.shipmentRowspan"
                       >
-                        {{ getOrdersSummaryDisplayValue(row.parentPTNeed) }}
+                        {{ getOrdersSummaryDisplayValue(row.totalShipmentNeed) }}
                       </YTableTd>
                     </template>
 
@@ -1327,6 +1327,7 @@ import { $tt } from '@/utils/translate';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import useShipments from '@/api/shipments';
 import useProductionTask, {
+  IOrdersSummaryByEntityResponse,
   IOrdersSummaryByEntityRow
 } from '@/api/production-task';
 import useStockOrder from '@/api/stock-order';
@@ -1412,6 +1413,7 @@ const state = reactive({
   isShowBelongin: false,
   productionTasks: [],
   ordersSummaryByProductionTask: [] as IOrdersSummaryByEntityRow[],
+  ordersSummaryTotals: getEmptyOrdersSummaryTotals(),
   selectProductionTaskId: null,
   workersFotIzd: {
     id: null,
@@ -1463,6 +1465,21 @@ type IOrdersSummaryTableRow = IOrdersSummaryByEntityRow & {
   totalShipmentNeed: number;
 };
 
+type IOrdersSummaryTotals = Omit<
+  IOrdersSummaryByEntityResponse,
+  'rows'
+>;
+
+function getEmptyOrdersSummaryTotals(): IOrdersSummaryTotals {
+  return {
+    totalOrderNeed: 0,
+    totalQuantityByStockOrder: 0,
+    totalStockOrderNeed: 0,
+    totalDeficitWithPlannedIncoming: 0,
+    totalDeficit: 0
+  };
+}
+
 const normalizeOrdersSummaryRows = (
   rows: IOrdersSummaryByEntityRow[]
 ): IOrdersSummaryByEntityRow[] => {
@@ -1470,7 +1487,11 @@ const normalizeOrdersSummaryRows = (
     ...item,
     planReadyDate: item.planReadyDate || item.plan_ready_time || null,
     warehouseReadinessDate:
-      item.warehouseReadinessDate || item.warehouse_readiness_date || null
+      item.warehouseReadinessDate || item.warehouse_readiness_date || null,
+    shipmentWarehouseReadinessDate:
+      item.shipmentWarehouseReadinessDate ||
+      item.shipment_warehouse_readiness_date ||
+      null
   }));
 };
 
@@ -1695,33 +1716,13 @@ const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
     index = nextIndex;
   }
 
-  return result;
+  return result.map((row, index) => ({
+    ...row,
+    positionNumber: index + 1
+  }));
 });
 
-const ordersSummaryTotals = computed(() => {
-  return ordersSummaryTableRows.value.reduce(
-    (acc, row) => {
-      acc.totalOrderNeed += row.isShipmentGroupStart
-        ? Number(row.totalShipmentNeed || 0)
-        : 0;
-      acc.totalQuantityByStockOrder += Number(row.quantityByStockOrder || 0);
-      acc.totalStockOrderNeed += Number(row.stockOrderNeed || 0);
-      acc.totalDeficitWithPlannedIncoming += Number(
-        row.deficitWithPlannedIncoming || 0
-      );
-      acc.totalDeficit += Number(row.deficit || 0);
-
-      return acc;
-    },
-    {
-      totalOrderNeed: 0,
-      totalQuantityByStockOrder: 0,
-      totalStockOrderNeed: 0,
-      totalDeficitWithPlannedIncoming: 0,
-      totalDeficit: 0
-    }
-  );
-});
+const ordersSummaryTotals = computed(() => state.ordersSummaryTotals);
 
 const destroyModalF = (): void => {
   state.openModal = false;
@@ -2286,6 +2287,7 @@ const computedShipments = async (): Promise<void> => {
     if (props.type !== EntityTypes.material) {
       state.isOrdersSummaryLoading = true;
       state.ordersSummaryByProductionTask = [];
+      state.ordersSummaryTotals = getEmptyOrdersSummaryTotals();
 
       loadOrdersSummaryPromise = fetchOrdersSummaryByEntity(
         props.type as IzdType,
@@ -2293,8 +2295,19 @@ const computedShipments = async (): Promise<void> => {
       )
         .then(result => {
           state.ordersSummaryByProductionTask = normalizeOrdersSummaryRows(
-            result || []
+            result?.rows || []
           );
+          state.ordersSummaryTotals = {
+            totalOrderNeed: Number(result?.totalOrderNeed || 0),
+            totalQuantityByStockOrder: Number(
+              result?.totalQuantityByStockOrder || 0
+            ),
+            totalStockOrderNeed: Number(result?.totalStockOrderNeed || 0),
+            totalDeficitWithPlannedIncoming: Number(
+              result?.totalDeficitWithPlannedIncoming || 0
+            ),
+            totalDeficit: Number(result?.totalDeficit || 0)
+          };
         })
         .finally(() => {
           state.isOrdersSummaryLoading = false;
@@ -2338,6 +2351,7 @@ const reset = (): void => {
   state.productionTasks = [];
 
   state.ordersSummaryByProductionTask = [];
+  state.ordersSummaryTotals = getEmptyOrdersSummaryTotals();
   state.isOrdersSummaryLoading = false;
 
   // Очищаем список складских заказов.
@@ -2547,3 +2561,5 @@ th.modal-shipments-to-ized__th {
   height: 20px;
 }
 </style>
+
+

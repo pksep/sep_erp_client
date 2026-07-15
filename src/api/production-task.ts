@@ -37,7 +37,18 @@ import {
 import { IRangeForDatePicker } from '@pksep/yui';
 import { UpdateProductionTaskREsponsibleDtoZodType } from '@pksep/zod-shared/dist/production-tasks/dto/update-responsible.dto';
 
-export type IOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType;
+export type IOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType & {
+  shipmentWarehouseReadinessDate?: string | Date | null;
+  shipment_warehouse_readiness_date?: string | Date | null;
+};
+export type IOrdersSummaryByEntityResponse = {
+  rows: IOrdersSummaryByEntityRow[];
+  totalOrderNeed: number;
+  totalQuantityByStockOrder: number;
+  totalStockOrderNeed: number;
+  totalDeficitWithPlannedIncoming: number;
+  totalDeficit: number;
+};
 
 const useProductionTask = () => {
   /**
@@ -523,3 +534,4 @@ const useProductionTask = () => {
 };
 
 export default useProductionTask;
+
