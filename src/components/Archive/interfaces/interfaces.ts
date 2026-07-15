@@ -1,9 +1,10 @@
 import { ITableProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp, TableHeaderItem } from '@/utils/types/types';
+import type { AliasItem } from '@/utils/helpers/alias.utils';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 
 export interface TableBodyItem {
-  [key: string]: string | number;
+  [key: string]: string | number | AliasItem[] | null | undefined;
 }
 
 export interface ITable {

@@ -240,20 +240,20 @@ const createDefaultExportColumns = (
     },
 
     {
+      label: 'Готовность к комплектации',
+      field: tablesEnumConfig.childrenCalculateNeedsTime,
+      position: 8
+    },
+
+    {
       label: 'Требуемое время готовности',
       field: tablesEnumConfig.calculatedCreateTime,
-      position: 8
+      position: 9
     },
 
     {
       label: 'Расчетная дата изготовления',
       field: tablesEnumConfig.calculateNeedsTime,
-      position: 9
-    },
-
-    {
-      label: 'Готовность к комплектации',
-      field: tablesEnumConfig.childrenCalculateNeedsTime,
       position: 10
     },
 
@@ -291,12 +291,6 @@ const createDefaultExportColumns = (
       label: 'Просрочка начала работ, ч',
       field: tablesEnumConfig.startTimeDelay,
       position: 16
-    },
-
-    {
-      label: 'Операции (кол-во)',
-      field: tablesEnumConfig.operationsLength,
-      position: 17
     },
 
     {

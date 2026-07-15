@@ -299,8 +299,6 @@ export const onlineBoardColumnTourSelectors: Partial<
   [tablesEnumConfig.ordered]: '[data-tour-id="OperationTable-thOrdered"]',
   [tablesEnumConfig.readyToComplect]:
     '[data-tour-id="OperationTable-thRendessToComplectation"]',
-  [tablesEnumConfig.operationsLength]:
-    '[data-tour-id="OperationTable-thOperations-count"]',
   [tablesEnumConfig.operationList]:
     '[data-tour-id="OperationTable-thOperations"]',
   [tablesEnumConfig.totalTimePerItem]:

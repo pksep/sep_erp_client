@@ -71,9 +71,6 @@ export const useOperationTable = () => {
         label: 'count'
       },
       {
-        label: 'operation'
-      },
-      {
         label: 'status'
       },
       {

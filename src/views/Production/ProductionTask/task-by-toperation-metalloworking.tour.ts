@@ -260,14 +260,6 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Operation"]' },
-    content: {
-      title: 'Операции',
-      description:
-        'Количество операций в технологическом процессе. При клике открывается модальное окно производственный путь.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-PrevOperation"]' },
     content: {
       title: 'Предыдущая операция',
@@ -372,8 +364,6 @@ export const taskByTOperationMetalloworkingColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-Remaining"]',
   [tablesEnumConfig.timeToProduction]:
     '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]',
-  [tablesEnumConfig.operationsLength]:
-    '[data-tour-id="ExecutiveTable-Th-Operation"]',
   [tablesEnumConfig.prevOperation]:
     '[data-tour-id="ExecutiveTable-Th-PrevOperation"]',
   [tablesEnumConfig.currentOperation]:

@@ -17,10 +17,10 @@
       translation-prefix="archiveTable"
       :data="{
         ...state,
+        searchString: props.searchValue || '',
         type: props?.data?.type,
         placeholder: props?.data?.placeholder
       }"
-      @unmount-click="openModal"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
     />
@@ -122,7 +122,7 @@ const props = withDefaults(defineProps<IArchiveTableProps<T>>(), {
   dataTestid: `TableArchive`
 });
 
-const { state, openModal, closeModal, processTableData } = useArchiveTable({
+const { state, closeModal, processTableData } = useArchiveTable({
   filters: {
     searchString: props.searchValue
   }
