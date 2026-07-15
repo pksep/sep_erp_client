@@ -1,5 +1,10 @@
 <template>
-  <YTable class="complectation-table" :data-testid>
+  <YTable
+    class="complectation-table"
+    :data-testid
+    :is-error="props.isFetchError"
+    @error-handler="emit('unmount-refresh')"
+  >
     <template #head>
       <YHeadTableRow
         class="complectation-table__head-row"
@@ -323,6 +328,7 @@
 import useAssemble from '@/api/assemble';
 import useMetalloworking from '@/api/metalloworking';
 import {
+  IComplectationTableNewEmit,
   IComplectationTableItem,
   ICOmplectationTableNewProps
 } from '@/components/Assembly/interfaces/interfaces';
@@ -349,8 +355,10 @@ const { fetchAssembleByIzdIdLight } = useAssemble();
 const { fetchMetalloworkingByDetalIdLight } = useMetalloworking();
 
 const props = withDefaults(defineProps<ICOmplectationTableNewProps>(), {
-  dataTestid: 'ComplectationTableNew'
+  dataTestid: 'ComplectationTableNew',
+  isFetchError: false
 });
+const emit = defineEmits<IComplectationTableNewEmit>();
 
 const state = reactive<{
   isShowModalCbed: boolean;

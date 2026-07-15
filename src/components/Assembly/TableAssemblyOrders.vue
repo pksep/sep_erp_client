@@ -1,5 +1,10 @@
 <template>
-  <YTable class="table-assembly-orders" :data-testid>
+  <YTable
+    class="table-assembly-orders"
+    :data-testid
+    :is-error="props.isFetchError"
+    @error-handler="emit('unmount-refresh')"
+  >
     <template #head>
       <YHeadTableRow
         class="table-assembly-orders__head-row"
@@ -197,7 +202,10 @@
 </template>
 
 <script setup lang="ts">
-import { ITableAssemblyOrdersProps } from '@/components/Assembly/interfaces/interfaces';
+import {
+  ITableAssemblyOrdersEmit,
+  ITableAssemblyOrdersProps
+} from '@/components/Assembly/interfaces/interfaces';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import { reactive } from 'vue';
@@ -208,8 +216,10 @@ defineOptions({
 
 const props = withDefaults(defineProps<ITableAssemblyOrdersProps>(), {
   dataTestid: 'TableAssemblyOrders',
-  dataTourPrefix: 'TableAssemblyOrders'
+  dataTourPrefix: 'TableAssemblyOrders',
+  isFetchError: false
 });
+const emit = defineEmits<ITableAssemblyOrdersEmit>();
 
 const state = reactive<{
   isShowShipmentModal: boolean;

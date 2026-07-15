@@ -57,7 +57,10 @@ export interface IComplectationTableItem
 export interface ICOmplectationTableNewProps extends IDataTestidProp {
   type: IzdType;
   items: IComplectationTableItem[];
+  isFetchError?: boolean;
 }
+
+export interface IComplectationTableNewEmit extends ITableRefreshEmit {}
 
 export interface IModalOperationPathProps extends IDataTestidProp, IYModal {
   assembleId?: number | null;
@@ -171,4 +174,7 @@ export interface ITableAssemblyOrdersProps extends IDataTestidProp {
   totalShipmentCount: number;
   totalStorageCount: number;
   dataTourPrefix?: string;
+  isFetchError?: boolean;
 }
+
+export interface ITableAssemblyOrdersEmit extends ITableRefreshEmit {}

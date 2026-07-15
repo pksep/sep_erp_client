@@ -27,9 +27,13 @@
         data-testid="ModalOperationPathMetaloworking-OperationTable-Wrapper"
       >
         <OperationPathInfo
-          v-if="state.fetchedMetaloworkingProcess && state.fetchedMetaloworking"
+          v-if="
+            (state.fetchedMetaloworkingProcess && state.fetchedMetaloworking) ||
+            state.isEntityFetchError
+          "
           ref="operationTable"
           data-testid="ModalOperationPathMetaloworking-OperationTable"
+          :is-fetch-error="state.isEntityFetchError"
           :izdeles="state.fetchedMetaloworking"
           :metaloworking-id="props.metaloworkingId"
           :tp="state.fetchedMetaloworkingProcess"
@@ -37,9 +41,10 @@
           @unmount-change-operations="unmountChangeOperations"
           @unmount-mark="unmountSelectMark"
           @unmount-operation="unmountSelectOperation"
+          @unmount-refresh="initialize"
         />
         <h3
-          v-else
+          v-else-if="!state.isEntityFetchError"
           data-testid="ModalOperationPathMetaloworking-OperationTable-NotFound"
         >
           У данной детали нет активного тех процесса
@@ -48,8 +53,12 @@
 
       <Accordion title="Расходные материалы" open>
         <ComplectationTableNew
+          :is-fetch-error="
+            state.isEntityFetchError || stateComplectTable.isFetchError
+          "
           :items="stateComplectTable.materials"
           :type="IzdType.material"
+          @unmount-refresh="refreshComplectation"
         />
       </Accordion>
     </div>
@@ -122,6 +131,8 @@ import {
 import useComplectationTable from '@/components/Assembly/extenstions/use-complectation-table';
 import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 
 const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits<IModalOperationPathMetaloworkingEmit>();
@@ -148,6 +159,7 @@ const state = reactive({
   selectedOperation: null,
 
   loader: false,
+  isEntityFetchError: false,
   characteristic: computed(() => {
     if (!state.fetchedMetaloworking?.detal?.workpiece_characterization)
       return '';
@@ -213,53 +225,115 @@ const printPage = (): void => {
   style.remove();
 };
 
-const initialize = async () => {
+/**
+ * Загружает металлообработку и связанные таблицы производственного пути.
+ */
+const initialize = async (): Promise<void> => {
+  // Сохраняем текущие данные до новой попытки загрузки.
+  const snapshot = {
+    fetchedMetaloworkingProcess: state.fetchedMetaloworkingProcess,
+    fetchedMetaloworking: state.fetchedMetaloworking,
+    massDetal: state.mass_detal,
+    komplect: state.komplect
+  };
+
+  // Сбрасываем ошибку только запроса основной сущности.
+  state.isEntityFetchError = false;
   state.loader = true;
 
-  if (!props.detal) {
-    const work = await metalworkingStore.fetchMetaloworkingById(
-      props.metaloworkingId
-    );
+  try {
+    // Загружаем металлообработку, если готовая деталь не передана через props.
+    if (!props.detal) {
+      const work = await metalworkingStore.fetchMetaloworkingById(
+        props.metaloworkingId
+      );
 
-    if (work) {
+      // Пустой ответ считаем ошибкой, сохраняя предыдущую сущность.
+      if (!work) {
+        showMessage('', 'Сообщение об ошибке', 'e');
+        state.isEntityFetchError = true;
+        return;
+      }
+
+      // Нормализуем номер заказа после успешной загрузки.
       if (work.number_order.split('_').length > 1)
         work.number_order = work.number_order.split('_')[0];
 
       state.fetchedMetaloworkingProcess = work?.detal?.techProcesses || null;
       state.fetchedMetaloworking = work;
-
-      if (work.number_order.split('_').length > 1)
-        work.number_order = work.number_order.split('_')[0];
+    } else {
+      // Используем переданную деталь без дополнительного запроса сущности.
+      state.fetchedMetaloworkingProcess = props.detal?.techProcesses || null;
+      state.fetchedMetaloworking = { detal: props.detal };
     }
-  } else {
-    state.fetchedMetaloworkingProcess = props.detal?.techProcesses || null;
-    state.fetchedMetaloworking = { detal: props.detal };
-  }
 
-  await initComplectationTable(IzdType.detal, state.fetchedMetaloworking.detal);
+    // Загружаем таблицу комплектации отдельной цепочкой запросов.
+    await initComplectationTable(
+      IzdType.detal,
+      state.fetchedMetaloworking.detal
+    );
 
-  try {
+    // Подготавливаем дополнительные данные переданной детали локально.
     if (props.detal) {
       const izd = props.detal;
-      state.mass_detal = izd.characteristic[0].znach;
+      const komplect = [];
+      const massDetal = izd.characteristic?.[0]?.znach || 0;
 
       if (izd.materialList) {
         const mat = izd.materialList;
         for (const m of mat) {
-          state.komplect.push({
+          komplect.push({
             type: 'РМ',
             designation: m.designation,
             name: m.name,
-            quantity: m.quanity,
-            units: m.units
+            quantity: m.quantity,
+            units: m.measureId
           });
         }
       }
+
+      // Заменяем дополнительные данные только после успешной подготовки.
+      state.mass_detal = massDetal;
+      state.komplect = komplect;
     }
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    // Возвращаем данные основной сущности после неудачного запроса.
+    state.fetchedMetaloworkingProcess = snapshot.fetchedMetaloworkingProcess;
+    state.fetchedMetaloworking = snapshot.fetchedMetaloworking;
+    state.mass_detal = snapshot.massDetal;
+    state.komplect = snapshot.komplect;
+
+    // Отмененный запрос не должен отображаться как ошибка таблиц.
+    if (isAbortError(error)) return;
+
+    // Устанавливаем ошибку только основной сущности модального окна.
+    state.isEntityFetchError = true;
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    showMessage('', 'Сообщение об ошибке', 'e');
+  } finally {
+    // Гарантированно скрываем loader после завершения загрузки.
+    state.loader = false;
   }
-  state.loader = false;
+};
+
+/**
+ * Повторяет запрос основной сущности или только таблицы комплектации.
+ */
+const refreshComplectation = async (): Promise<void> => {
+  // Ошибка основной сущности требует повторить полную инициализацию.
+  if (state.isEntityFetchError) {
+    await initialize();
+    return;
+  }
+
+  // Повторяем только запросы комплектации для текущей детали.
+  if (!state.fetchedMetaloworking?.detal) return;
+  await initComplectationTable(IzdType.detal, state.fetchedMetaloworking.detal);
 };
 
 const closeModal = (): void => {
@@ -273,7 +347,13 @@ watch(
       if (!props.metaloworkingId) return closeModal();
       await initialize();
     } else {
+      // Полностью очищаем данные и ошибки после закрытия окна.
       resetComplectationTable();
+      state.fetchedMetaloworking = null;
+      state.fetchedMetaloworkingProcess = null;
+      state.komplect = [];
+      state.mass_detal = 0;
+      state.isEntityFetchError = false;
     }
   },
   {

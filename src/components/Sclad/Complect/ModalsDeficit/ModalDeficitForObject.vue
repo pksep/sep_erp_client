@@ -34,7 +34,9 @@
           data-tour-prefix="ModalDeficitForObject"
           is-full
           :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
+          :is-fetch-error="state.isAssemblyFetchError"
           :item="state.izd"
+          @unmount-refresh="init"
         />
 
         <Accordion
@@ -47,7 +49,11 @@
           <DeficitComplectationTable
             data-tour-prefix="ModalDeficitForObject"
             :data-testid="`${props.dataTestid}-Content-AccordionComplectation-DeficitComplectationTable`"
+            :is-fetch-error="
+              state.isAssemblyFetchError || state.isComplectationFetchError
+            "
             :items="stateComplectation.complectations"
+            @unmount-refresh="refreshComplectations"
           />
         </Accordion>
       </div>
@@ -112,13 +118,14 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useTour } from '@/extensions/use-tour';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
 import printJS from 'print-js';
 import { reactive, useTemplateRef, watch } from 'vue';
 import { modalDeficitForObjectTour } from './modal-deficit-for-object.tour';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import { isClientError } from '@pksep/reqi';
 
 defineOptions({
   name: 'ModalDeficitForObject'
@@ -145,11 +152,15 @@ const state = reactive<{
   assembly: ModelAssemble | null;
   izd: IDeficitObjectItem | null;
   isShowDeepDeficitModal: boolean;
+  isAssemblyFetchError: boolean;
+  isComplectationFetchError: boolean;
 }>({
   loader: false,
   assembly: null,
   izd: null,
-  isShowDeepDeficitModal: false
+  isShowDeepDeficitModal: false,
+  isAssemblyFetchError: false,
+  isComplectationFetchError: false
 });
 const contentRef = useTemplateRef('content');
 
@@ -243,39 +254,153 @@ const setIzd = (): void => {
 };
 
 const handleRefresh = async (): Promise<void> => {
-  reset();
-  init();
+  // Повторяем загрузку без предварительной очистки текущих таблиц.
+  await init();
 };
 
 /**
- * Инициализация
+ * Загружает основную сборку для таблицы объекта дефицита.
  */
-const init = async (): Promise<void> => {
-  if (!props.assembleId) return;
-  state.loader = true;
+const loadAssembly = async (): Promise<boolean> => {
+  // Сохраняем текущую сборку и строку объекта до повторного запроса.
+  const snapshot = {
+    assembly: state.assembly,
+    izd: state.izd
+  };
 
-  // Получаем Комплектацию
-  const assembly = await assebleStore.fetchAssembleById(props.assembleId);
+  // Сбрасываем ошибку только запроса основной сборки.
+  state.isAssemblyFetchError = false;
 
-  // Проверяем существуют ли
-  if (!assembly) {
-    showMessage('', 'Сборка не найдена', 'i');
-    return unmountClose();
+  try {
+    // Получаем комплектацию по текущему идентификатору модального окна.
+    const assembly = await assebleStore.fetchAssembleById(props.assembleId);
+
+    // Пустой ответ считаем ошибкой и сохраняем предыдущие данные.
+    if (!assembly) {
+      showMessage('', 'Сообщение об ошибке', 'e');
+      state.isAssemblyFetchError = true;
+      return false;
+    }
+
+    // Обновляем сборку и производную строку только после успешного ответа.
+    state.assembly = assembly;
+    setIzd();
+    return true;
+  } catch (error) {
+    // Возвращаем данные к состоянию до неудачного запроса.
+    state.assembly = snapshot.assembly;
+    state.izd = snapshot.izd;
+
+    // Отмененный запрос не должен отображаться как ошибка таблицы.
+    if (isAbortError(error)) return false;
+
+    // Устанавливаем ошибку только основной сборки.
+    state.isAssemblyFetchError = true;
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return false;
+    }
+
+    showMessage('', 'Сообщение об ошибке', 'e');
+    return false;
+  }
+};
+
+/**
+ * Загружает отдельную таблицу дефицита комплектации.
+ */
+const loadComplectations = async (): Promise<boolean> => {
+  // Не выполняем запросы комплектации без загруженной сборки.
+  if (!state.assembly) return false;
+
+  // Сохраняем текущее состояние таблицы для восстановления при ошибке.
+  const snapshot = {
+    assembly: stateComplectation.assembly,
+    complectations: stateComplectation.complectations,
+    leftToDo: stateComplectation.leftToDo
+  };
+
+  // Сбрасываем ошибку только таблицы комплектации.
+  state.isComplectationFetchError = false;
+
+  try {
+    // Очищаем рабочий массив, пока общий loader скрывает таблицу.
+    resetComplectations();
+
+    // Повторяем исходную цепочку запросов с текущей сборкой.
+    await setComplectations(state.assembly);
+    return true;
+  } catch (error) {
+    // Восстанавливаем предыдущие строки после частичной ошибки.
+    stateComplectation.assembly = snapshot.assembly;
+    stateComplectation.complectations = snapshot.complectations;
+    stateComplectation.leftToDo = snapshot.leftToDo;
+
+    // Отмененный запрос не должен отображаться как ошибка таблицы.
+    if (isAbortError(error)) return false;
+
+    // Устанавливаем ошибку только таблицы комплектации.
+    state.isComplectationFetchError = true;
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return false;
+    }
+
+    showMessage('', 'Сообщение об ошибке', 'e');
+    return false;
+  }
+};
+
+/**
+ * Повторяет только запросы таблицы комплектации после ошибки.
+ */
+const refreshComplectations = async (): Promise<void> => {
+  // Ошибка основной сборки требует повторить полную инициализацию.
+  if (state.isAssemblyFetchError) {
+    await init();
+    return;
   }
 
-  // Устанавливаем сборку в state
-  state.assembly = assembly;
-  // Устанавливаем изделие из сборки
-  setIzd();
+  // Показываем loader на время повторной загрузки комплектации.
+  state.loader = true;
 
-  await setComplectations(assembly);
+  try {
+    await loadComplectations();
+  } finally {
+    // Гарантированно скрываем loader после завершения refresh.
+    state.loader = false;
+  }
+};
 
-  state.loader = false;
+/**
+ * Инициализирует таблицу объекта и таблицу комплектации.
+ */
+const init = async (): Promise<void> => {
+  // Не запускаем загрузку без идентификатора сборки.
+  if (!props.assembleId) return;
+
+  // Показываем общий loader на время первоначальной загрузки.
+  state.loader = true;
+
+  try {
+    // Загружаем основную сборку и прекращаем цепочку при ошибке.
+    if (!(await loadAssembly())) return;
+
+    // Независимо загружаем таблицу комплектации.
+    await loadComplectations();
+  } finally {
+    // Гарантированно скрываем loader после завершения инициализации.
+    state.loader = false;
+  }
 };
 
 const reset = (): void => {
   state.assembly = null;
   state.izd = null;
+  state.isAssemblyFetchError = false;
+  state.isComplectationFetchError = false;
   resetComplectations();
 };
 

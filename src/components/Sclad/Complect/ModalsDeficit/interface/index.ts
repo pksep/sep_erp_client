@@ -1,5 +1,6 @@
 import { DeficitComplectationEnum } from '@/components/Sclad/Complect/ModalsDeficit/enum';
 import {
+  ITableRefreshEmit,
   ITableItemPopover,
   ITableItemSelected,
   ITableItemState,
@@ -31,7 +32,10 @@ export interface IDeficitObjectTableProps extends IDataTestidProp {
   item?: IDeficitObjectItem;
   isFull?: boolean;
   dataTourPrefix?: string;
+  isFetchError?: boolean;
 }
+
+export interface IDeficitObjectTableEmit extends ITableRefreshEmit {}
 
 export interface IModalDeficitForObjectProps extends IYModal {
   assembleId?: number;
@@ -89,9 +93,10 @@ export interface IDeficitCompectationTableProps extends IDataTestidProp {
   isFull?: boolean;
   isSelect?: boolean;
   dataTourPrefix?: string;
+  isFetchError?: boolean;
 }
 
-export interface IDeficitComplectationTableEmit {
+export interface IDeficitComplectationTableEmit extends ITableRefreshEmit {
   (e: 'unmount-select', items: IDeficitComplectationArrItems<number>[]): void;
 }
 
