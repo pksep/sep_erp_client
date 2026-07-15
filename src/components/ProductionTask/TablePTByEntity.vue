@@ -1,5 +1,10 @@
 <template>
-  <YTable class="table-pt-by-entity" :data-testid>
+  <YTable
+    class="table-pt-by-entity"
+    :data-testid
+    :is-error="props.isErrorFetch"
+    @error-handler="emit('unmount-refresh')"
+  >
     <template #head>
       <YHeadTableRow
         class="table-pt-by-entity__head-row"
@@ -230,6 +235,7 @@
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import {
+  ITablePTByEntityEmit,
   ITablePTByEntityItem,
   ITablePTByEntityProps,
   ITablePTByEntityTask
@@ -244,9 +250,11 @@ defineOptions({
   name: 'TablePTByEntity'
 });
 
-withDefaults(defineProps<ITablePTByEntityProps>(), {
-  dataTestid: 'TablePTByEntity'
+const props = withDefaults(defineProps<ITablePTByEntityProps>(), {
+  dataTestid: 'TablePTByEntity',
+  isErrorFetch: false
 });
+const emit = defineEmits<ITablePTByEntityEmit>();
 
 const router = useRouter();
 
@@ -321,7 +329,7 @@ th.table-pt-by-entity__th {
 }
 
 .table-pt-by-entity__th_type {
-  width: 50px;
+  width: 55px;
 }
 
 .table-pt-by-entity__th_pt-number {

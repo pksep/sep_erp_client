@@ -291,6 +291,8 @@ export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
   tasks: ITablePTByEntityTask[];
 }
 
+export interface ITablePTByEntityEmit extends ITableRefreshEmit {}
+
 export interface IExecutiveEquipmentEmit extends ITableEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
   (
