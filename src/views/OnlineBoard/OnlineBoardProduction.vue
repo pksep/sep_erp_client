@@ -104,7 +104,6 @@
 
 <script setup lang="ts">
 import print from 'print-js';
-import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import {
   ModelOperation,
