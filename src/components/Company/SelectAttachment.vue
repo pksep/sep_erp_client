@@ -66,7 +66,25 @@
 
               <!-- Наименование -->
               <YTableTd class="select-attachment__td">
-                {{ attachment.name }}
+                <div class="select-attachment__cell-content">
+                  <div class="select-attachment__name">
+                    <span>{{ attachment.name }}</span>
+                  </div>
+                  <div
+                    v-if="getMaterialAliasesForDisplay(attachment).length"
+                    class="select-attachment__aliases"
+                  >
+                    <span
+                      v-for="materialAlias in getMaterialAliasesForDisplay(
+                        attachment
+                      )"
+                      :key="materialAlias.id"
+                      class="select-attachment__alias-badge"
+                    >
+                      {{ materialAlias.alias }}
+                    </span>
+                  </div>
+                </div>
               </YTableTd>
             </YTableRow>
           </template>
@@ -211,6 +229,21 @@ const providedPostions = computed(() => {
   });
 });
 
+const getMaterialAliasesForDisplay = (item: ModelMaterial) => {
+  if (state.is !== RecourcesEntityEnum.material) return [];
+
+  const normalizedSearch = state.searchData.trim().toLowerCase();
+  if (!normalizedSearch) return [];
+
+  const materialName = item.name.trim().toLowerCase();
+
+  return getAliases(item).filter(
+    materialAlias =>
+      materialAlias.alias.trim().toLowerCase() !== materialName &&
+      materialAlias.alias.toLowerCase().includes(normalizedSearch)
+  );
+};
+
 const entity = defineModel<IAttachmentList>();
 
 onMounted(async () => {
@@ -346,23 +379,22 @@ p {
     max-height: 516px;
     --background: var(--white);
 
-    & tr.table-yui-kit__tr {
-      height: 40px;
+    :deep(tr.table-yui-kit__tr) {
       &:hover {
         background-color: var(--white);
         cursor: default;
       }
+    }
 
-      & th.table-yui-kit__th {
-        height: 66px;
-      }
+    :deep(th.table-yui-kit__th) {
+      height: 66px;
+    }
 
-      & td.table-yui-kit__td {
-        padding: 5px 8px;
+    :deep(td.table-yui-kit__td.select-attachment__td) {
+      padding: 5px 8px;
 
-        &.left {
-          text-align: left;
-        }
+      &.left {
+        text-align: left;
       }
     }
   }
@@ -370,6 +402,39 @@ p {
   .switch-yui-kit-list {
     width: max-content;
   }
+}
+
+.select-attachment__cell-content {
+  min-height: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.select-attachment__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.select-attachment__aliases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.select-attachment__alias-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #f0e2ff;
+  color: #8b3dff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .selsect-attachment__wrapper {

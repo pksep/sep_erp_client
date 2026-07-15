@@ -2,7 +2,7 @@
   <ModalRight
     class="modal-tech-process"
     width="954px"
-    :data-tesid="props.dataTestid"
+    :data-testid="props.dataTestid"
     :loader="state.loader"
     :open="props.open"
     @unmount-close="closeModal"

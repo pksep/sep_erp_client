@@ -3,46 +3,55 @@
     <p v-if="props.label" :data-testid="`${props.dataTestid}-Label`">
       {{ props.label }}
     </p>
-    <button
+    <Chip
       data-tour-id="Filter-Attention"
+      name="by-name"
       :class="[`filters__btn`, { active: state.isSortedByAttention }]"
       :data-testid="`${props.dataTestid}-SortByAttention`"
+      :value="true"
       @click="toggleFilter('isSortedByAttention')"
     >
       Фильтровать по отметке
-    </button>
-    <button
+    </Chip>
+    <Chip
       data-tour-id="Filter-Date"
+      name="sort-date"
       :class="[`filters__btn`, { active: state.isSortedByDate }]"
       :data-testid="`${props.dataTestid}-SortByDate`"
+      :value="true"
       @click="toggleFilter('isSortedByDate')"
     >
       Сортировать по дате создания
-    </button>
-    <button
+    </Chip>
+    <Chip
       data-tour-id="Filter-Own"
+      name="by-person"
       :class="[`filters__btn`, { active: state.isSortedByOwn }]"
       :data-testid="`${props.dataTestid}-SortByOwn`"
       :disabled="props.disableSortByOwn"
+      :value="true"
       @click="toggleFilter('isSortedByOwn')"
     >
       Показать мои
-    </button>
-    <button
+    </Chip>
+    <Chip
       v-if="props.addFilterByDiscontinued"
       data-tour-id="Filter-Discontinued"
+      name="discontinued"
       :class="[`filters__btn`, { active: state.isDiscontinued }]"
       :data-testid="`${props.dataTestid}-DominatedProduction`"
+      :value="true"
       @click="toggleFilter('isDiscontinued')"
     >
       Снято с производства
-    </button>
+    </Chip>
   </div>
 </template>
 
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
 import { IFilterProps } from '@/UI/interfaces/interfaces';
+import Chip from '@/UI/Chips/Chip.vue';
 
 const emits = defineEmits(['unmount']);
 

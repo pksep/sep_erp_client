@@ -186,25 +186,6 @@ export const metalloworkingColumnTourByField: Partial<
       description: 'Материал детали.'
     }
   },
-  [tablesEnumConfig.operationsLength]: {
-    attachTo: {
-      element: '[data-tour-id="MetalloworkingTable-HeadRow-Operation"]'
-    },
-    content: {
-      title: 'Операции',
-      description:
-        'Информация о предыдущей, текущей и следующей операции технологического процесса.'
-    }
-  },
-  [tablesEnumConfig.readyInProcent]: {
-    attachTo: {
-      element: '[data-tour-id="MetalloworkingTable-HeadRow-Readiness"]'
-    },
-    content: {
-      title: 'Готовность',
-      description: 'Процент выполнения задания.'
-    }
-  },
   [tablesEnumConfig.timeToProduction]: {
     attachTo: { element: '[data-tour-id="MetalloworkingTable-HeadRow-Time"]' },
     content: {

@@ -280,6 +280,26 @@
                   {{ $tt(`assembleTable.startTime`) }}
                 </YTableTh>
 
+                <YTableTh
+                  id="assembly-table-complectataionReadiness"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"
+                  :class="[
+                    'assembly__table-complectataionReadiness',
+                    {
+                      'assembly__table-checked': state.checkColumns.has(
+                        'complectataionReadiness'
+                      ),
+                      'no-print': !state.checkColumns.has(
+                        'complectataionReadiness'
+                      )
+                    }
+                  ]"
+                  :data-testid="`Assembly-TableHead-complectataionReadiness`"
+                >
+                  Готовность к комплектации
+                </YTableTh>
+
                 <TableThSort
                   id="assembly-table-calculateNeedsTime"
                   v-model="
@@ -390,40 +410,6 @@
                 >
                   Просрочка изготовления, ч
                 </TableThSort>
-
-                <YTableTh
-                  id="assembly-table-operations"
-                  class="assembly__table-th"
-                  data-tour-id="AssemblyTable-HeadRow-operations"
-                  :class="[
-                    'assembly__table-operations',
-                    {
-                      'assembly__table-checked':
-                        state.checkColumns.has('operations'),
-                      'no-print': !state.checkColumns.has('operations')
-                    }
-                  ]"
-                  :data-testid="`Assembly-TableHead-Operations`"
-                >
-                  {{ $tt(`assembleTable.operations`) }}
-                </YTableTh>
-
-                <YTableTh
-                  id="assembly-table-completionPercent"
-                  class="assembly__table-th"
-                  data-tour-id="AssemblyTable-HeadRow-completionPercent"
-                  :class="[
-                    'assembly__table-completionPercent',
-                    {
-                      'assembly__table-checked':
-                        state.checkColumns.has('completionPercent'),
-                      'no-print': !state.checkColumns.has('completionPercent')
-                    }
-                  ]"
-                  :data-testid="`Assembly-TableHead-Completionpercent`"
-                >
-                  {{ $tt(`assembleTable.completionPercent`) }}
-                </YTableTh>
 
                 <YTableTh
                   id="assembly-table-complectataionReadiness"
@@ -649,9 +635,14 @@
                       :attention="assemble.attention"
                       :description="assemble.description"
                       :discontinued="assemble.discontinued"
+                      :footer-data-testid="`Assembly-TableBody-Name-Footer`"
                       :is-ordered-by-stock-order="
                         assemble.isOrderedByStockOrder
                       "
+                      :is-show-readness="true"
+                      :operations="assemble.operations"
+                      :readness="assemble.completionPercent"
+                      @unmount-click-operation="openOperationPath(assemble)"
                     >
                       <button
                         class="none link"
@@ -727,6 +718,24 @@
                         ])
                       "
                     />
+                  </YTableTd>
+
+                  <!-- Готовность к комплектации -->
+                  <YTableTd
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has(
+                        'complectataionReadiness'
+                      )
+                    }"
+                    :data-testid="`Assembly-TableBody-TdComplectataionReadiness`"
+                  >
+                    {{
+                      getLocalDateAndTime(
+                        assemble.complectataionReadiness,
+                        true
+                      )
+                    }}
                   </YTableTd>
 
                   <!-- Требуемая дата изготовления -->
@@ -873,48 +882,6 @@
                     {{ getTimeHoursFromMinutes(assemble.productionDelay) }}
                   </YTableTd>
 
-                  <YTableTd
-                    id="th9"
-                    class="center"
-                    :class="{
-                      'no-print': !state.checkColumns.has('operations')
-                    }"
-                    :data-testid="`Assembly-TableBody-TdOperation`"
-                    @click.stop="openOperationPath(assemble)"
-                    @mousedown.stop
-                  >
-                    <button
-                      class="none link"
-                      :data-testid="`Assembly-TableBodyTrTd9Paragraph`"
-                      @click="openOperationPath(assemble)"
-                      @keyup.enter="openOperationPath(assemble)"
-                    >
-                      {{ assemble.operations }}
-                    </button>
-                  </YTableTd>
-
-                  <!-- Готовность -->
-                  <YTableTd
-                    id="th10"
-                    class="center"
-                    :class="{
-                      'no-print': !state.checkColumns.has('completionPercent')
-                    }"
-                    :data-testid="`Assembly-TableBody-PrecentCreatedTd`"
-                  >
-                    <span
-                      class="assembly__circular-progress"
-                      :data-testid="`Assembly-TableBody-PrecentCreated`"
-                    >
-                      <YCircularProgress
-                        :data-testid="`Assembly-CircleProgress`"
-                        :percent="assemble.completionPercent"
-                      />
-                      {{ assemble.completionPercent }}%
-                    </span>
-                  </YTableTd>
-
-                  <!-- Готовность к комплектации -->
                   <YTableTd
                     class="center"
                     :class="{
@@ -1469,7 +1436,7 @@ const tableHeadersFiled = computed(() => {
   }));
 });
 
-const countColumn = computed(() => 19);
+const countColumn = computed(() => 17);
 
 const isDiabledFilter = computed(() => state.loader || state.isPaginating);
 
@@ -2426,14 +2393,6 @@ th.assembly__table-productionDelay {
   width: 100px;
 }
 
-th.assembly__table-operations {
-  width: 65px;
-}
-
-th.assembly__table-completionPercent {
-  width: 100px;
-}
-
 th.assembly__table-ordered,
 th.assembly__table-readinessToComplectation {
   width: 80px;
@@ -2475,6 +2434,7 @@ th.assembly__table-th {
 td.assembly__td-name {
   overflow: hidden;
   word-wrap: break-word;
+  position: relative;
 }
 
 td.td-popover {

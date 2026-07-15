@@ -127,17 +127,6 @@ const useMetalloworkinTable = (options?: {
     },
 
     {
-      label: 'Операции',
-      field: tablesEnumConfig.operationsLength,
-      position: 11
-    },
-    {
-      label: 'Готовность в %',
-      field: tablesEnumConfig.readyInProcent,
-      position: 12
-    },
-
-    {
       label: 'Время на изготовление, ч/мин',
       field: tablesEnumConfig.timeToProduction,
       position: 13

@@ -48,8 +48,6 @@ export const useAssembleTable = (): {
     { label: 'complectataionReadiness' },
     { label: 'startTimeDelay' },
     { label: 'productionDelay' },
-    { label: 'operations' },
-    { label: 'completionPercent' },
     { label: 'readinessToComplectation' },
     {
       label: 'completionToBuild',

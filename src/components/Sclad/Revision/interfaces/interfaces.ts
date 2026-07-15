@@ -6,6 +6,11 @@ import {
 import type { IDataTestidProp } from '@/utils/types/types';
 import { ITableEmit, ITableLoadProps } from '@/UI/interfaces/interfaces';
 
+export interface IMaterialAliasSnapshotItem {
+  alias: string;
+  default: boolean;
+}
+
 export interface ITableRevisionProps extends IDataTestidProp {
   typeObject?: RevisionEntityTypes;
   entityId?: number;
@@ -24,6 +29,7 @@ export interface ITableRevisionPaginationProps
     articl: string;
     attention: boolean;
     modalQuantity: number;
+    aliases_snapshot?: IMaterialAliasSnapshotItem[];
   })[];
   title: string;
   searchStringPlaceholder: string;

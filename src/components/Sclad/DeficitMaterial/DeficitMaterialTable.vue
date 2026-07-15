@@ -282,7 +282,7 @@
 
             <!-- Наименование -->
             <YTableTd
-              class="deficit-material-table__td link"
+              class="deficit-material-table__td deficit-material-table__td_name"
               :data-testid="`${dataTestid}-Table-Row${item.id}-TdName`"
               :rowspan="item.unitItems?.length + 1"
               @click.stop="handleClickOnName(item)"
@@ -293,9 +293,29 @@
                 :data-testid="`${dataTestid}-Table-Row${item.id}-TdName-NameCell`"
                 :description="item.description"
                 :discontinued="item.discontinued"
+                :is-link="false"
                 :is-ordered-by-stock-order="item.isOrderedByStockOrder"
               >
-                {{ item.name }}
+                <div class="deficit-material-table__name-content">
+                  <span class="link deficit-material-table__name">{{
+                    item.name
+                  }}</span>
+
+                  <div
+                    v-if="getMaterialAliasesForDisplay(item).length"
+                    class="deficit-material-table__aliases"
+                  >
+                    <span
+                      v-for="materialAlias in getMaterialAliasesForDisplay(
+                        item
+                      )"
+                      :key="`${item.id}-${materialAlias.alias}-${materialAlias.default}`"
+                      class="deficit-material-table__alias-badge"
+                    >
+                      {{ materialAlias.alias }}
+                    </span>
+                  </div>
+                </div>
               </TableNameCell>
             </YTableTd>
 
@@ -612,6 +632,25 @@ const unmountSearch = (value: string): void => {
   emits('unmount-search', value);
 };
 
+const getMaterialAliasesForDisplay = (
+  item: IDeficitMaterialItemWithActions
+) => {
+  const normalizedSearch = state.searchValue.trim().toLowerCase();
+
+  if (!normalizedSearch) return [];
+  if (!Array.isArray(item.aliases_snapshot)) return [];
+
+  const materialName = item.name.trim().toLowerCase();
+
+  return item.aliases_snapshot.filter(
+    materialAlias =>
+      typeof materialAlias?.alias === 'string' &&
+      materialAlias.alias.trim() !== '' &&
+      materialAlias.alias.trim().toLowerCase() !== materialName &&
+      materialAlias.alias.toLowerCase().includes(normalizedSearch)
+  );
+};
+
 /**
  * Передает выбранные правила сортировки родительскому компоненту.
  */
@@ -843,6 +882,41 @@ th.deficit-material-table__th {
 }
 
 .deficit-material-table__td {
+}
+
+.deficit-material-table__td_name {
+  cursor: pointer;
+}
+
+.deficit-material-table__name-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.deficit-material-table__name {
+  width: fit-content;
+}
+
+.deficit-material-table__aliases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  text-decoration: none;
+}
+
+.deficit-material-table__alias-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #f0e2ff;
+  color: #8b3dff !important;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
 }
 
 .deficit-material-table__td_deficit {
