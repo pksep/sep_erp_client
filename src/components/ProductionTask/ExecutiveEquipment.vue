@@ -546,6 +546,8 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.designation]: 'executive-table__th_designation',
   [tablesEnumConfig.name]: 'executive-table__th_name',
   [tablesEnumConfig.material]: 'executive-table__th_material',
+  [tablesEnumConfig.entityCalculatedCreateTimeColumn]:
+    'executive-table__th_entity-calculated-create-time',
   [tablesEnumConfig.workpieceParameters]:
     'executive-table__th_workpiece-parameters',
   [tablesEnumConfig.startTime]: 'executive-table__th_startTime',
@@ -1447,6 +1449,32 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
                 onClick: () => handleClickOnMaterial(data.item)
               },
               () => data.item.material?.name || '-'
+            )
+        });
+        break;
+
+      case tablesEnumConfig.entityCalculatedCreateTimeColumn:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderEquipmentHeader(
+              data,
+              'Требуемое время готовности',
+              'ExecutiveTable-Th-EntityCalculatedCreateTime',
+              false
+            ),
+          width: 95,
+          dataTestId: 'ExecutiveTable-Th-EntityCalculatedCreateTime',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            renderSimpleCell(
+              'executive-table__td center',
+              `${props.dataTestid}-Row${data.item.id}-EntityCalculatedCreateTime`,
+              data.item.entityCalculatedCreateTime
+                ? getLocalDateAndTime(
+                    data.item.entityCalculatedCreateTime,
+                    true
+                  )
+                : '-'
             )
         });
         break;
