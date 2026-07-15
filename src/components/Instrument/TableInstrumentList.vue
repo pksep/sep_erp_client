@@ -91,6 +91,7 @@
 import { computed, defineAsyncComponent, reactive, watch } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 import Filter from '@/UI/Filter';
 import PaginationTable from '@/UI/PaginationTableNew.vue';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -361,7 +362,7 @@ const updateTableData = async (
     await updateDataFetch(data, fn);
   } catch (error) {
     // Отмененный запрос не должен отображаться как ошибка таблицы.
-    if ((error as Error)?.name !== 'AbortError') {
+    if (!isAbortError(error)) {
       // Показываем ошибку нужной таблицы, сохраняя текущие строки.
       state.tableLoaders[key].isErrorFetch = true;
     }

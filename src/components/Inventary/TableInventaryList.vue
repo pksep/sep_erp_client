@@ -83,6 +83,7 @@ import {
 import PaginationTable from '@/UI/PaginationTableNew.vue';
 import { useInventaryStore } from '@/stores/inventary';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import Filter from '@/UI/Filter.vue';
 import { ParametrsType } from '@/UI/types/pagination-table';
@@ -285,7 +286,7 @@ const updateTableData = async (
     await updateDataFetch(data, fn);
   } catch (error) {
     // Отмененный запрос не должен отображаться как ошибка таблицы.
-    if ((error as Error)?.name !== 'AbortError') {
+    if (!isAbortError(error)) {
       // Показываем ошибку нужной таблицы, сохраняя текущие строки.
       state.tableLoaders[key].isErrorFetch = true;
     }

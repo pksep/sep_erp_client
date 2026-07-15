@@ -12,6 +12,7 @@ import {
 } from '@pksep/zod-shared';
 import { computed, onUnmounted, reactive, watch } from 'vue';
 import { showMessage } from '@/utils/helpers/show-message';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 
 const useTaskTable = (
   options?: IExtenstionOptions & {
@@ -136,7 +137,7 @@ const useTaskTable = (
         return;
       } catch (error) {
         // Отмененный запрос не должен отображаться как ошибка таблицы.
-        if ((error as Error)?.name === 'AbortError') return;
+        if (isAbortError(error)) return;
 
         // При сетевой ошибке сохраняем строки и показываем кнопку обновления.
         state.isErrorFetch = true;

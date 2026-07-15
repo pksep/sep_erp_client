@@ -180,6 +180,7 @@ import {
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils/helpers/show-message';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 import {
   EnumSubdivision,
   GetTOperationsListDtoZodType,
@@ -602,7 +603,7 @@ const fetchUsersTableData = async (): Promise<void> => {
     setExecuters();
   } catch (error) {
     // Отмененный запрос не должен отображаться как ошибка таблицы.
-    if ((error as Error)?.name === 'AbortError') return;
+    if (isAbortError(error)) return;
 
     // Показываем штатное уведомление и сохраняем данные остальных таблиц.
     showMessage('', 'Не удалось загрузить исполнителей', 'e');

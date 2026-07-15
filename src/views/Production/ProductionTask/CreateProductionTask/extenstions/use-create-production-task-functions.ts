@@ -8,6 +8,7 @@ import {
 import { ICreateProductionTask } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { showMessage } from '@/utils/helpers/show-message';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 import {
   StockOrderType,
   copyObject,
@@ -197,7 +198,7 @@ export const useCreateProductionTaskFunctions = (
       }
     } catch (error) {
       // Отмененный запрос не должен отображаться как ошибка таблицы.
-      if ((error as Error)?.name !== 'AbortError') {
+      if (!isAbortError(error)) {
         // Сохраняем текущие строки и показываем возможность повторной загрузки.
         state.isErrorFetch = true;
       }

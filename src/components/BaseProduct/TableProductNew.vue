@@ -132,6 +132,7 @@ import type { ITableProductNewProps } from '@/components/BaseProduct/interfaces/
 import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 
 const productStore = useProductStore();
 
@@ -196,7 +197,7 @@ watch(
  */
 const setFetchError = (error: unknown): void => {
   // Отмененный запрос не должен переводить таблицу в состояние ошибки.
-  if ((error as Error)?.name === 'AbortError') return;
+  if (isAbortError(error)) return;
 
   // Показываем встроенный блок ошибки с возможностью повторной загрузки.
   state.isErrorFetch = true;

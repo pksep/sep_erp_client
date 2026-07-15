@@ -118,6 +118,7 @@ import { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import { useActiveElements } from '@/extensions/use-active-elements';
 import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 
 const cbedStore = useCbedStore();
 
@@ -183,7 +184,7 @@ watch(
  */
 const setFetchError = (error: unknown): void => {
   // Отмененный запрос не должен отображаться как ошибка загрузки.
-  if ((error as Error)?.name === 'AbortError') return;
+  if (isAbortError(error)) return;
 
   // Показываем встроенный блок ошибки с возможностью повторной загрузки.
   state.isErrorFetch = true;

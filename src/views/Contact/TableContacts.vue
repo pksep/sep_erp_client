@@ -250,6 +250,7 @@ import { TableNew } from '@pksep/yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { showMessage } from '@/utils/helpers/show-message';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 
 const ModalContact = defineAsyncComponent(
   () => import('@/components/Contact/ModalContact.vue')
@@ -387,7 +388,7 @@ const updateData = async (): Promise<boolean> => {
  */
 const setFetchError = (error: unknown): void => {
   // Отмена запроса не должна отображаться как ошибка таблицы.
-  if ((error as Error)?.name === 'AbortError') return;
+  if (isAbortError(error)) return;
 
   // Показываем встроенный блок ошибки с возможностью повторной загрузки.
   state.isErrorFetch = true;

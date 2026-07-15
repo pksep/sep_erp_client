@@ -75,6 +75,7 @@ import { computed, defineAsyncComponent, reactive, watch } from 'vue';
 import PaginationTable from '@/UI/PaginationTableNew.vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import {
   IBasePaginationTableNewEmits,
@@ -306,7 +307,7 @@ const updateTableData = async (
     await updateDataFetch(data, fn);
   } catch (error) {
     // Отмененный запрос не должен отображаться как ошибка таблицы.
-    if ((error as Error)?.name !== 'AbortError') {
+    if (!isAbortError(error)) {
       // Показываем ошибку нужной таблицы, сохраняя текущие строки.
       state.tableLoaders[key].isErrorFetch = true;
     }
