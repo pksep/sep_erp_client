@@ -17,6 +17,7 @@ export const useCreateProductionTaskState = (
     loader: false,
     isLoading: true,
     isPaginating: false,
+    isErrorFetch: false,
     items: [],
     openOrderFilter: false,
     allCount: 0,

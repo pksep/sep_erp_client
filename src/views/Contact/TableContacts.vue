@@ -1,5 +1,11 @@
 <template>
-  <YTable ref="table" class="table-contacts" @unmount-scroll="callPagination">
+  <YTable
+    ref="table"
+    class="table-contacts"
+    :is-error="state.isErrorFetch"
+    @error-handler="unmountRefresh"
+    @unmount-scroll="callPagination"
+  >
     <template #colspan>
       <col class="table-contacts__th_checkbox" />
       <col class="table-contacts__initials" />
@@ -271,6 +277,7 @@ const state = reactive({
   searchString: props.searchString,
   isLoading: false,
   isPaginating: false,
+  isErrorFetch: false,
   isSortedByAttention: false,
   isSortedByDate: false,
   isScrolling: false,
@@ -346,12 +353,34 @@ const keySearch = async (key: string): Promise<void> => {
   await reloadFirstPageWithSkeleton();
 };
 
+/**
+ * Загружает текущую страницу контактов с сохраненными поиском и фильтрами.
+ */
 const updateData = async (): Promise<void> => {
-  await contactStore.fetchAllContactsPagination({
+  // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+  state.isErrorFetch = false;
+
+  // Выполняем запрос текущей страницы без предварительного удаления строк.
+  const isLoaded = await contactStore.fetchAllContactsPagination({
     page: state.currentPage,
     searchString: state.searchString,
     ...state.params
   });
+
+  // Пустой ответ API обрабатываем как ошибку загрузки таблицы.
+  if (!isLoaded) throw new Error('Не удалось загрузить контакты');
+};
+
+/**
+ * Устанавливает состояние ошибки, кроме штатной отмены запроса.
+ * @param error Ошибка загрузки контактов.
+ */
+const setFetchError = (error: unknown): void => {
+  // Отмена запроса не должна отображаться как ошибка таблицы.
+  if ((error as Error)?.name === 'AbortError') return;
+
+  // Показываем встроенный блок ошибки с возможностью повторной загрузки.
+  state.isErrorFetch = true;
 };
 
 /**
@@ -372,6 +401,9 @@ const paginationWithLoad = async (): Promise<void> => {
   try {
     // Добавляем следующую страницу к текущему списку контактов.
     await paginationFetch();
+  } catch (error) {
+    // Сохраняем текущие строки и разрешаем повторить ошибочную страницу.
+    setFetchError(error);
   } finally {
     // Снимаем skeleton пагинации после завершения запроса.
     state.isPaginating = false;
@@ -385,19 +417,54 @@ const reloadFirstPageWithSkeleton = async (): Promise<void> => {
   // Полный skeleton показываем только на время запроса первой страницы.
   state.isLoading = true;
 
+  let isLoaded = false;
+
   try {
     // Загружаем первую страницу с текущими поиском и фильтрами.
     await updateData();
+    // Разрешаем проверку высоты только после успешной загрузки.
+    isLoaded = true;
+  } catch (error) {
+    // При ошибке сохраняем отображаемые строки и показываем кнопку обновления.
+    setFetchError(error);
   } finally {
     // Снимаем skeleton до проверки высоты, чтобы в DOM появились реальные строки.
     state.isLoading = false;
   }
+
+  // Не запускаем автоматическую пагинацию после неуспешной загрузки.
+  if (!isLoaded) return;
 
   // Ждем отрисовку строк после выключения skeleton.
   await nextTick();
 
   // Дозагружаем данные, если первая страница не заполнила высоту таблицы.
   await checkFirstOpenTable();
+};
+
+/**
+ * Повторяет ошибочный запрос с текущей страницей, поиском и фильтрами.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Для первой страницы используем полный skeleton и стандартную проверку высоты.
+  if (state.currentPage === 0) {
+    await reloadFirstPageWithSkeleton();
+    return;
+  }
+
+  // Для повторной загрузки следующей страницы показываем нижний skeleton.
+  state.isPaginating = true;
+
+  try {
+    // Повторяем текущую страницу без увеличения номера пагинации.
+    await updateData();
+  } catch (error) {
+    // Повторная ошибка оставляет доступной кнопку обновления.
+    setFetchError(error);
+  } finally {
+    // Снимаем skeleton после завершения повторного запроса.
+    state.isPaginating = false;
+  }
 };
 
 /**

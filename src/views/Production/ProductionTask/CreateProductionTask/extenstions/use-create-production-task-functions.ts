@@ -106,6 +106,9 @@ export const useCreateProductionTaskFunctions = (
     },
     newPage = 0
   ): Promise<void> => {
+    // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+    state.isErrorFetch = false;
+
     clearAllState();
 
     if (newPage === 0) {
@@ -160,6 +163,9 @@ export const useCreateProductionTaskFunctions = (
         state.filterObject
       );
 
+      // Пустой ответ API обрабатываем как ошибку загрузки таблицы.
+      if (!res) throw new Error('Не удалось загрузить позиции для ПЗ');
+
       state.countReadinessToComplectation = res.complect?.length || 0;
       state.readinesstoComplectationIds = res.complect;
 
@@ -182,6 +188,12 @@ export const useCreateProductionTaskFunctions = (
           }));
           state.allCount = getProductionTaskCount.value;
         }
+      }
+    } catch (error) {
+      // Отмененный запрос не должен отображаться как ошибка таблицы.
+      if ((error as Error)?.name !== 'AbortError') {
+        // Сохраняем текущие строки и показываем возможность повторной загрузки.
+        state.isErrorFetch = true;
       }
     } finally {
       state.isLoading = false;
@@ -358,8 +370,6 @@ export const useCreateProductionTaskFunctions = (
   ): Promise<void> => {
     const value = switchAction(item);
     state.deficitFilter = value;
-    state.allCount = 0;
-    state.items = [];
 
     await unmountRefreshFilter(state.filterObject);
   };
