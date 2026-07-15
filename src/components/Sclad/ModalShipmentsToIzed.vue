@@ -140,13 +140,17 @@
           <div class="modal-shipments-to-ized__block">
             <template
               v-if="
-                state.isShipmentItemsLoading || newState.shipmentItems.length
+                state.isShipmentItemsLoading ||
+                newState.shipmentItems.length ||
+                state.isShipmentItemsFetchError
               "
             >
               <TableShipmentOrderParent
+                :is-fetch-error="state.isShipmentItemsFetchError"
                 :is-loading="state.isShipmentItemsLoading"
                 :items="newState.shipmentItems"
                 :loading-children-ids="state.loadingShipmentChildrenIds"
+                @error-handler="loadShipmentParentOrderItems"
                 @load-childrens="handleLoadShipmentsChildren"
               />
 
@@ -184,13 +188,16 @@
             <template
               v-if="
                 state.isStockOrderParentItemsLoading ||
-                newState.stockOrderParentItems.length
+                newState.stockOrderParentItems.length ||
+                state.isStockOrderParentItemsFetchError
               "
             >
               <TableStockOrderParent
+                :is-fetch-error="state.isStockOrderParentItemsFetchError"
                 :is-loading="state.isStockOrderParentItemsLoading"
                 :items="newState.stockOrderParentItems"
                 :loading-children-ids="state.loadingStockOrderChildrenIds"
+                @error-handler="loadStockOrderParentItems"
                 @load-childrens="handleLoadStockOrderChildren"
                 @unmount-change-stock-order-item="
                   unnmountChangeStockOrderItemParent
@@ -247,8 +254,14 @@
             class="modal-shipments-to-ized__block"
             data-testid="ModalShipmentsToIzed-ScladOrders"
           >
-            <template v-if="state.stockOrders.length">
-              <YTable data-testid="ModalShipmentsToIzed-Table-Sclad">
+            <template
+              v-if="state.stockOrders.length || state.isStockOrdersFetchError"
+            >
+              <YTable
+                data-testid="ModalShipmentsToIzed-Table-Sclad"
+                :is-error="state.isStockOrdersFetchError"
+                @error-handler="loadStockOrders"
+              >
                 <template #colspan>
                   <!-- № Заказа -->
                   <col style="width: clamp(300px, 680px, 100%)" />
@@ -452,8 +465,13 @@
             data-testid="ModalShipmentsToIzed-ProductionTask"
           >
             <YTable
-              v-if="state.productionTasks.length"
+              v-if="
+                state.productionTasks.length ||
+                state.isProductionTasksFetchError
+              "
               data-testid="ModalShipmentsToIzed-ProductionTask-Table"
+              :is-error="state.isProductionTasksFetchError"
+              @error-handler="loadProductionTasks"
             >
               <template #colspan>
                 <col style="width: clamp(100px, 635px, 100%)" />
@@ -574,8 +592,14 @@
             class="modal-shipments-to-ized__block"
             data-testid="ModalShipmentsToIzed-DeliveryList"
           >
-            <template v-if="state.deliveriesList.length">
-              <YTable data-testid="ModalShipmentsToIzed-DeliveryList-Table">
+            <template
+              v-if="state.deliveriesList.length || state.isDeliveriesFetchError"
+            >
+              <YTable
+                data-testid="ModalShipmentsToIzed-DeliveryList-Table"
+                :is-error="state.isDeliveriesFetchError"
+                @error-handler="loadDeliveries"
+              >
                 <template #colspan>
                   <!-- № Заказа -->
                   <col style="width: clamp(100px, 430px, 100%)" />
@@ -822,7 +846,7 @@ import { useAuthStore } from '@/stores/auth';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import useMaterials from '@/api/materials';
 import { isClientError } from '@pksep/reqi';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
@@ -868,11 +892,9 @@ const productionTaskStore = useProductionTaskStore();
 const newState = reactive<{
   shipmentItems: ITableShipmentOrderParentItem[];
   stockOrderParentItems: ITableStockOrderParentItem[];
-  neo4jItems: Neo4jRelativesStairs[];
 }>({
   shipmentItems: [],
-  stockOrderParentItems: [],
-  neo4jItems: []
+  stockOrderParentItems: []
 });
 
 // const countShipment = computed(() => {
@@ -907,9 +929,14 @@ const state = reactive({
   isShowWorkersForIzd: false,
   loader: true,
   isShipmentItemsLoading: false,
+  isShipmentItemsFetchError: false,
   loadingShipmentChildrenIds: [] as Array<string | number>,
   isStockOrderParentItemsLoading: false,
+  isStockOrderParentItemsFetchError: false,
   loadingStockOrderChildrenIds: [] as Array<string | number>,
+  isStockOrdersFetchError: false,
+  isProductionTasksFetchError: false,
+  isDeliveriesFetchError: false,
 
   izdels: null,
   isShowBelongin: false,
@@ -1232,111 +1259,179 @@ const removeLoadingStockOrderChildrenId = (id: number | string): void => {
 };
 
 /**
- * Загружает базовую информацию сущности и возвращает связанные складские заказы.
+ * Показывает сообщение об ошибке запроса и исключает штатную отмену запроса.
+ * @param error Ошибка, полученная при загрузке данных.
  */
-const loadEntityInfo = async (): Promise<any[]> => {
-  // Создаем список складских заказов, который нужен для нижней таблицы заказов.
-  let stockOrdersItems = [];
+const handleFetchError = (error: unknown): boolean => {
+  // Не показываем ошибку и не меняем статус таблицы для отмененного запроса.
+  if (isAbortError(error)) return false;
 
-  // Выбираем API загрузки базовой сущности по ее типу.
-  switch (props.type) {
-    case EntityTypes.detal:
-      {
-        // Загружаем базовую информацию детали для шапки модального окна.
-        state.izdels = await detalStore.getOneDetal({
-          id: props.id,
-          modelsInclude: []
-        });
-
-        // Загружаем связанные отгрузки и складские заказы для детали.
-        const result = await fetchGetStockOrderItems(IzdType.detal, props.id);
-
-        // Сохраняем складские заказы для пересчета нижней таблицы.
-        stockOrdersItems = result || [];
-      }
-      break;
-
-    case EntityTypes.cbed:
-      {
-        // Загружаем базовую информацию сборочной единицы для шапки модального окна.
-        state.izdels = await cbedStore.getOneCbEdById({
-          id: props.id,
-          modelsInclude: [],
-          isExtension: false
-        });
-
-        // Загружаем связанные отгрузки и складские заказы для сборочной единицы.
-        const result = await fetchGetStockOrderItems(IzdType.cbed, props.id);
-
-        // Сохраняем складские заказы для пересчета нижней таблицы.
-        stockOrdersItems = result || [];
-      }
-      break;
-
-    case EntityTypes.product:
-      {
-        // Загружаем изделие вместе с отгрузками и складскими заказами.
-        state.izdels = await productStore.getAllProductById({
-          id: props.id,
-          modelsInclude: [ModuleInclude.shipments, ModuleInclude.stock_order]
-        });
-
-        // Сохраняем складские заказы для пересчета нижней таблицы.
-        stockOrdersItems = state.izdels?.stock_orders_items || [];
-      }
-      break;
-
-    case EntityTypes.material:
-      {
-        // Загружаем материал вместе с поставками и заказами.
-        const material: ModelMaterialShipmentsResponse =
-          await fetchShipmentAndOrders(props.id);
-
-        // Сохраняем материал как базовую сущность модального окна.
-        state.izdels = material;
-
-        // Преобразуем поставки материала в список для отображения.
-        state.deliveriesList = getDeliveriesList(
-          material.deliveries || [],
-          material.id,
-          EnumEntityDeliveryItem.material
-        );
-      }
-      break;
+  // Показываем текст клиентской ошибки, если сервер вернул его в ответе.
+  if (isClientError(error)) {
+    showMessage('', error.message, 'e');
+    return true;
   }
 
-  // Возвращаем связанные складские заказы для пересчета таблицы.
-  return stockOrdersItems;
+  // Показываем единое сообщение для неизвестной ошибки загрузки.
+  showMessage('', 'Сообщение об ошибке', 'e');
+  return true;
 };
 
 /**
- * Загружает родительские заказы покупателя и склада для текущей сущности.
+ * Загружает базовую информацию детали или сборочной единицы для шапки окна.
  */
-const loadParentOrderItems = async (): Promise<void> => {
-  // Показываем skeleton в таблице заказов покупателя на время запроса.
-  state.isShipmentItemsLoading = true;
+const loadEntityInfo = async (): Promise<void> => {
+  try {
+    // Выбираем отдельный запрос базовой сущности по текущему типу.
+    if (props.type === EntityTypes.detal) {
+      // Сохраняем деталь только после успешного завершения запроса.
+      state.izdels = await detalStore.getOneDetal({
+        id: props.id,
+        modelsInclude: []
+      });
+    } else if (props.type === EntityTypes.cbed) {
+      // Сохраняем сборочную единицу только после успешного завершения запроса.
+      state.izdels = await cbedStore.getOneCbEdById({
+        id: props.id,
+        modelsInclude: [],
+        isExtension: false
+      });
+    }
+  } catch (error) {
+    // Обрабатываем ошибку базовой информации независимо от запросов таблиц.
+    handleFetchError(error);
+  }
+};
 
-  // Показываем skeleton в таблице родительских заказов склада на время запроса.
-  state.isStockOrderParentItemsLoading = true;
+/**
+ * Загружает складские заказы для отдельной таблицы.
+ */
+const loadStockOrders = async (): Promise<void> => {
+  // Сбрасываем ошибку только таблицы складских заказов перед повтором запроса.
+  state.isStockOrdersFetchError = false;
 
   try {
-    // Загружаем дерево родственных сущностей для поиска заказов.
-    newState.neo4jItems = await fetchGetRelativesStairs(
+    // Получаем данные запроса в локальную переменную, сохраняя старые строки.
+    let stockOrdersItems = [];
+
+    // Для изделия складские заказы приходят вместе с базовой сущностью.
+    if (props.type === EntityTypes.product) {
+      const product = await productStore.getAllProductById({
+        id: props.id,
+        modelsInclude: [ModuleInclude.shipments, ModuleInclude.stock_order]
+      });
+
+      // Пустой ответ считаем ошибкой загрузки таблицы.
+      if (!product) {
+        showMessage('', 'Сообщение об ошибке', 'e');
+        state.isStockOrdersFetchError = true;
+        return;
+      }
+
+      // Обновляем шапку и строки только после успешного ответа.
+      state.izdels = product;
+      stockOrdersItems = product.stock_orders_items || [];
+    } else if (
+      props.type === EntityTypes.detal ||
+      props.type === EntityTypes.cbed
+    ) {
+      // Для детали и сборочной единицы используем отдельный запрос заказов.
+      const result = await fetchGetStockOrderItems(
+        props.type === EntityTypes.detal ? IzdType.detal : IzdType.cbed,
+        props.id
+      );
+
+      // Пустой ответ считаем ошибкой загрузки таблицы.
+      if (!result) {
+        showMessage('', 'Сообщение об ошибке', 'e');
+        state.isStockOrdersFetchError = true;
+        return;
+      }
+
+      // Сохраняем полученные заказы для пересчета таблицы.
+      stockOrdersItems = result;
+    } else {
+      // Для материала таблица складских заказов не требует отдельного запроса.
+      return;
+    }
+
+    // Пересчитываем строки только после успешной загрузки новых данных.
+    sortedShipmentsAndWorkings(
+      { izd: state.izdels, type: props.type },
+      stockOrdersItems
+    );
+  } catch (error) {
+    // Устанавливаем ошибку только для таблицы складских заказов.
+    state.isStockOrdersFetchError = handleFetchError(error);
+  }
+};
+
+/**
+ * Загружает активные поставки материала для отдельной таблицы.
+ */
+const loadDeliveries = async (): Promise<void> => {
+  // Сбрасываем ошибку только таблицы поставок перед повтором запроса.
+  state.isDeliveriesFetchError = false;
+
+  try {
+    // Загружаем материал и связанные поставки одним исходным запросом.
+    const material: ModelMaterialShipmentsResponse =
+      await fetchShipmentAndOrders(props.id);
+
+    // Пустой ответ считаем ошибкой загрузки таблицы.
+    if (!material) {
+      showMessage('', 'Сообщение об ошибке', 'e');
+      state.isDeliveriesFetchError = true;
+      return;
+    }
+
+    // Обновляем шапку только после успешной загрузки материала.
+    state.izdels = material;
+
+    // Заменяем строки поставок только после успешной подготовки данных.
+    state.deliveriesList = getDeliveriesList(
+      material.deliveries || [],
+      material.id,
+      EnumEntityDeliveryItem.material
+    );
+  } catch (error) {
+    // Устанавливаем ошибку только для таблицы поставок.
+    state.isDeliveriesFetchError = handleFetchError(error);
+  }
+};
+
+/**
+ * Загружает родительские заказы покупателя для отдельной таблицы.
+ */
+const loadShipmentParentOrderItems = async (): Promise<void> => {
+  // Сбрасываем ошибку и показываем skeleton только для текущей таблицы.
+  state.isShipmentItemsFetchError = false;
+  state.isShipmentItemsLoading = true;
+
+  try {
+    // Загружаем дерево связей, необходимое запросам заказов покупателя.
+    const relatives = await fetchGetRelativesStairs(
       props.type as IzdType,
       props.id
     );
 
-    // Создаем список задач для параллельной загрузки заказов.
+    // Пустой ответ дерева считаем ошибкой загрузки текущей таблицы.
+    if (!relatives) {
+      showMessage('', 'Сообщение об ошибке', 'e');
+      state.isShipmentItemsFetchError = true;
+      return;
+    }
+
+    // Подготавливаем новые строки отдельно, чтобы сохранить старые при ошибке.
+    const shipmentItems: ITableShipmentOrderParentItem[] = [];
     const promises = [];
-
-    // Ограничиваем количество параллельных запросов.
     const pool = new PromisePoolService(5);
+    let hasInvalidResponse = false;
 
-    // Формируем задачи загрузки для каждого родственного элемента.
-
-    for (const shipmentItem of newState.neo4jItems.shipments) {
+    // Создаем отдельную задачу запроса для каждого родственного элемента.
+    for (const shipmentItem of relatives.shipments) {
       const shipmentFunc = async () => {
-        // Загружаем заказы покупателя для текущего родственного элемента.
+        // Загружаем заказы покупателя для текущего элемента дерева.
         const result = await fetchGetShipmentItemsByEntity({
           entityType: asignType[shipmentItem.itemType],
           entityId: shipmentItem.itemId,
@@ -1344,58 +1439,156 @@ const loadParentOrderItems = async (): Promise<void> => {
           childType: props.type as IzdType
         });
 
-        // Преобразуем каждый заказ покупателя в строку таблицы.
+        // Фиксируем пустой ответ конкретного запроса без очистки старых строк.
+        if (!result) {
+          hasInvalidResponse = true;
+          return;
+        }
+
+        // Добавляем преобразованные строки во временный список.
         for (const shipment of result) {
-          const transformShipment = getShipmentParentItem(
-            shipment,
-
-            shipmentItem.isRelative,
-            shipmentItem.childrens
+          shipmentItems.push(
+            getShipmentParentItem(
+              shipment,
+              shipmentItem.isRelative,
+              shipmentItem.childrens
+            )
           );
-
-          // Добавляем строку заказа покупателя в таблицу.
-          newState.shipmentItems.push(transformShipment);
         }
       };
 
-      // Добавляем задачу загрузки заказов покупателя.
+      // Добавляем запрос в пул ограниченной параллельности.
       promises.push(shipmentFunc);
     }
 
-    if (props.type !== IzdType.product)
-      for (const stockOrderElement of newState.neo4jItems.stockOrders) {
-        const storageFunc = async () => {
-          // Загружаем заказы склада для текущего родственного элемента.
-          const result = await fetchGetStockOrderItems(
-            asignType[stockOrderElement.itemType],
-            stockOrderElement.itemId
-          );
+    // Выполняем все запросы таблицы и заменяем строки только после успеха.
+    await pool.runTasks(promises);
 
-          // Преобразуем каждый заказ склада в строку таблицы.
-          for (const order of result) {
-            const transformOrder = getStockOrderParentItem(
+    // Не заменяем текущие строки, если один из запросов вернул пустой ответ.
+    if (hasInvalidResponse) {
+      showMessage('', 'Сообщение об ошибке', 'e');
+      state.isShipmentItemsFetchError = true;
+      return;
+    }
+
+    newState.shipmentItems = shipmentItems;
+  } catch (error) {
+    // Устанавливаем ошибку только для таблицы заказов покупателя.
+    state.isShipmentItemsFetchError = handleFetchError(error);
+  } finally {
+    // Гарантированно скрываем skeleton текущей таблицы.
+    state.isShipmentItemsLoading = false;
+  }
+};
+
+/**
+ * Загружает родительские складские заказы для отдельной таблицы.
+ */
+const loadStockOrderParentItems = async (): Promise<void> => {
+  // Сбрасываем ошибку и показываем skeleton только для текущей таблицы.
+  state.isStockOrderParentItemsFetchError = false;
+  state.isStockOrderParentItemsLoading = true;
+
+  try {
+    // Загружаем дерево связей, необходимое запросам складских заказов.
+    const relatives = await fetchGetRelativesStairs(
+      props.type as IzdType,
+      props.id
+    );
+
+    // Пустой ответ дерева считаем ошибкой загрузки текущей таблицы.
+    if (!relatives) {
+      showMessage('', 'Сообщение об ошибке', 'e');
+      state.isStockOrderParentItemsFetchError = true;
+      return;
+    }
+
+    // Подготавливаем новые строки отдельно, чтобы сохранить старые при ошибке.
+    const stockOrderItems: ITableStockOrderParentItem[] = [];
+    const promises = [];
+    const pool = new PromisePoolService(5);
+    let hasInvalidResponse = false;
+
+    // Создаем отдельную задачу запроса для каждого родственного элемента.
+    for (const stockOrderElement of relatives.stockOrders) {
+      const storageFunc = async () => {
+        // Загружаем складские заказы для текущего элемента дерева.
+        const result = await fetchGetStockOrderItems(
+          asignType[stockOrderElement.itemType],
+          stockOrderElement.itemId
+        );
+
+        // Фиксируем пустой ответ конкретного запроса без очистки старых строк.
+        if (!result) {
+          hasInvalidResponse = true;
+          return;
+        }
+
+        // Добавляем преобразованные строки во временный список.
+        for (const order of result) {
+          stockOrderItems.push(
+            getStockOrderParentItem(
               order,
               stockOrderElement.isRelative,
               stockOrderElement.childrens
-            );
+            )
+          );
+        }
+      };
 
-            // Добавляем строку заказа склада в таблицу.
-            newState.stockOrderParentItems.push(transformOrder);
-          }
-        };
+      // Добавляем запрос в пул ограниченной параллельности.
+      promises.push(storageFunc);
+    }
 
-        // Добавляем задачу загрузки заказов склада.
-        promises.push(storageFunc);
-      }
-
-    // Запускаем все задачи загрузки с ограничением параллельности.
+    // Выполняем все запросы таблицы и заменяем строки только после успеха.
     await pool.runTasks(promises);
-  } finally {
-    // Скрываем skeleton таблицы заказов покупателя после завершения запроса.
-    state.isShipmentItemsLoading = false;
 
-    // Скрываем skeleton таблицы родительских заказов склада после завершения запроса.
+    // Не заменяем текущие строки, если один из запросов вернул пустой ответ.
+    if (hasInvalidResponse) {
+      showMessage('', 'Сообщение об ошибке', 'e');
+      state.isStockOrderParentItemsFetchError = true;
+      return;
+    }
+
+    newState.stockOrderParentItems = stockOrderItems;
+  } catch (error) {
+    // Устанавливаем ошибку только для таблицы родительских заказов склада.
+    state.isStockOrderParentItemsFetchError = handleFetchError(error);
+  } finally {
+    // Гарантированно скрываем skeleton текущей таблицы.
     state.isStockOrderParentItemsLoading = false;
+  }
+};
+
+/**
+ * Загружает производственные задания для отдельной таблицы.
+ */
+const loadProductionTasks = async (): Promise<void> => {
+  // Сбрасываем ошибку только таблицы производственных заданий.
+  state.isProductionTasksFetchError = false;
+
+  // Для материала таблица производственных заданий не загружается.
+  if (props.type === EntityTypes.material) return;
+
+  try {
+    // Повторяем исходный запрос с текущими параметрами модального окна.
+    const result = await productionTaskStore.fetchByEntity({
+      entityId: props.id,
+      entityType: props.type as EntityTypes
+    });
+
+    // Пустой ответ считаем ошибкой загрузки таблицы.
+    if (!result) {
+      showMessage('', 'Сообщение об ошибке', 'e');
+      state.isProductionTasksFetchError = true;
+      return;
+    }
+
+    // Заменяем строки только после успешного ответа.
+    state.productionTasks = result;
+  } catch (error) {
+    // Устанавливаем ошибку только для таблицы производственных заданий.
+    state.isProductionTasksFetchError = handleFetchError(error);
   }
 };
 
@@ -1405,6 +1598,9 @@ const loadParentOrderItems = async (): Promise<void> => {
 const handleLoadShipmentsChildren = async (
   item: ITableShipmentOrderParentItem
 ): Promise<void> => {
+  // Сбрасываем ошибку таблицы перед отдельной загрузкой дочерних строк.
+  state.isShipmentItemsFetchError = false;
+
   // Показываем skeleton дочерних строк для раскрытого элемента.
   addLoadingShipmentChildrenId(item.loadedId);
 
@@ -1447,6 +1643,9 @@ const handleLoadShipmentsChildren = async (
 
     // Запускаем загрузку дочерних строк с ограничением параллельности.
     await pool.runTasks(promises);
+  } catch (error) {
+    // Ошибка дочернего запроса относится только к таблице заказов покупателя.
+    state.isShipmentItemsFetchError = handleFetchError(error);
   } finally {
     // Скрываем skeleton дочерних строк после завершения загрузки.
     removeLoadingShipmentChildrenId(item.loadedId);
@@ -1459,6 +1658,9 @@ const handleLoadShipmentsChildren = async (
 const handleLoadStockOrderChildren = async (
   item: ITableStockOrderParentItem
 ): Promise<void> => {
+  // Сбрасываем ошибку таблицы перед отдельной загрузкой дочерних строк.
+  state.isStockOrderParentItemsFetchError = false;
+
   // Показываем skeleton дочерних строк склада для раскрытого элемента.
   addLoadingStockOrderChildrenId(item.loadedId);
 
@@ -1498,6 +1700,9 @@ const handleLoadStockOrderChildren = async (
 
     // Запускаем загрузку дочерних строк с ограничением параллельности.
     await pool.runTasks(promises);
+  } catch (error) {
+    // Ошибка дочернего запроса относится только к таблице складских заказов.
+    state.isStockOrderParentItemsFetchError = handleFetchError(error);
   } finally {
     // Скрываем skeleton дочерних складских строк после завершения загрузки.
     removeLoadingStockOrderChildrenId(item.loadedId);
@@ -1512,55 +1717,32 @@ const computedShipments = async (): Promise<void> => {
   state.loader = true;
 
   try {
-    // Загружаем базовую сущность и связанные складские заказы.
-    const stockOrdersItems = await loadEntityInfo();
+    // Для детали и сборочной единицы отдельно загружаем данные шапки.
+    if (props.type === EntityTypes.detal || props.type === EntityTypes.cbed) {
+      await loadEntityInfo();
+    }
 
-    // Пересчитываем нижнюю таблицу складских заказов по загруженным данным.
-    sortedShipmentsAndWorkings(
-      { izd: state.izdels, type: props.type },
-      stockOrdersItems
-    );
+    // Загружаем основную таблицу, которая также наполняет шапку для своего типа.
+    if (props.type === EntityTypes.material) {
+      await loadDeliveries();
+    } else {
+      await loadStockOrders();
+    }
 
     // Скрываем общий loader и оставляем локальные skeleton в таблицах.
     state.loader = false;
 
-    // Запускаем загрузку родительских заказов для таблиц.
-    const loadParentOrdersPromise = loadParentOrderItems();
-
-    // Создаем задачу загрузки производственных заданий, если они нужны.
-    const loadProductionTasksPromise =
-      props.type !== EntityTypes.material
-        ? productionTaskStore
-            .fetchByEntity({
-              entityId: props.id,
-              entityType: props.type as EntityTypes
-            })
-            .then(resultProductionTask => {
-              // Сохраняем производственные задания, если API вернул данные.
-              if (resultProductionTask) {
-                state.productionTasks = resultProductionTask;
-              }
-            })
-        : Promise.resolve();
-
-    // Дожидаемся окончания загрузки родительских заказов и производственных заданий.
-    await Promise.all([loadParentOrdersPromise, loadProductionTasksPromise]);
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    console.error(error);
+    // Запускаем независимые запросы оставшихся таблиц параллельно.
+    await Promise.all([
+      loadShipmentParentOrderItems(),
+      props.type !== EntityTypes.product
+        ? loadStockOrderParentItems()
+        : Promise.resolve(),
+      loadProductionTasks()
+    ]);
   } finally {
     // Гарантированно скрываем общий loader после завершения процесса.
     state.loader = false;
-
-    // Гарантированно скрываем skeleton таблицы заказов покупателя.
-    state.isShipmentItemsLoading = false;
-
-    // Гарантированно скрываем skeleton таблицы родительских заказов склада.
-    state.isStockOrderParentItemsLoading = false;
   }
 };
 
@@ -1591,11 +1773,17 @@ const reset = (): void => {
   // Сбрасываем loader строк заказов покупателя.
   state.isShipmentItemsLoading = false;
 
+  // Сбрасываем ошибку таблицы заказов покупателя.
+  state.isShipmentItemsFetchError = false;
+
   // Очищаем список строк, для которых грузятся дочерние заказы покупателя.
   state.loadingShipmentChildrenIds = [];
 
   // Сбрасываем loader родительских заказов склада.
   state.isStockOrderParentItemsLoading = false;
+
+  // Сбрасываем ошибку таблицы родительских заказов склада.
+  state.isStockOrderParentItemsFetchError = false;
 
   // Очищаем список строк, для которых грузятся дочерние заказы склада.
   state.loadingStockOrderChildrenIds = [];
@@ -1606,8 +1794,15 @@ const reset = (): void => {
   // Очищаем родительские заказы склада.
   newState.stockOrderParentItems = [];
 
-  // Очищаем дерево родственных сущностей.
-  newState.neo4jItems = [];
+  // Сбрасываем ошибку таблицы складских заказов.
+  state.isStockOrdersFetchError = false;
+
+  // Сбрасываем ошибку таблицы производственных заданий.
+  state.isProductionTasksFetchError = false;
+
+  // Сбрасываем ошибку и строки таблицы поставок.
+  state.isDeliveriesFetchError = false;
+  state.deliveriesList = [];
 };
 
 watch(

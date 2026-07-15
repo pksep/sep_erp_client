@@ -33,6 +33,7 @@ export interface ITableStockOrderParentItem
 export interface ITableStockOrderParentProps extends IDataTestidProp {
   items: ITableStockOrderParentItem[];
   isLoading?: boolean;
+  isFetchError?: boolean;
   loadingChildrenIds?: Array<string | number>;
   loadingRowsCount?: number;
   childrenLoadingRowsCount?: number;
@@ -40,6 +41,7 @@ export interface ITableStockOrderParentProps extends IDataTestidProp {
 
 export interface ITableStockOrderParentEmit extends IModalStockOrderSubEmit {
   (e: 'load-childrens', item: ITableStockOrderParentItem): void;
+  (e: 'error-handler'): void;
   (e: 'unmount-updated'): void;
 }
 
@@ -69,6 +71,7 @@ export interface ITableShipmentOrderParentItem
 export interface ITableShipmentOrderParentProps extends IDataTestidProp {
   items: ITableShipmentOrderParentItem[];
   isLoading?: boolean;
+  isFetchError?: boolean;
   loadingChildrenIds?: Array<string | number>;
   loadingRowsCount?: number;
   childrenLoadingRowsCount?: number;
@@ -76,4 +79,5 @@ export interface ITableShipmentOrderParentProps extends IDataTestidProp {
 
 export interface ITableShipmentOrderParentEmit {
   (e: 'load-childrens', item: ITableShipmentOrderParentItem): void;
+  (e: 'error-handler'): void;
 }
