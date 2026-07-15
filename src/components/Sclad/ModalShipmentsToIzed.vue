@@ -385,7 +385,9 @@
                         ]"
                         :rowspan="row.shipmentRowspan"
                       >
-                        {{ getOrdersSummaryDisplayValue(row.totalShipmentNeed) }}
+                        {{
+                          getOrdersSummaryDisplayValue(row.totalShipmentNeed)
+                        }}
                       </YTableTd>
                     </template>
 
@@ -1465,10 +1467,7 @@ type IOrdersSummaryTableRow = IOrdersSummaryByEntityRow & {
   totalShipmentNeed: number;
 };
 
-type IOrdersSummaryTotals = Omit<
-  IOrdersSummaryByEntityResponse,
-  'rows'
->;
+type IOrdersSummaryTotals = Omit<IOrdersSummaryByEntityResponse, 'rows'>;
 
 function getEmptyOrdersSummaryTotals(): IOrdersSummaryTotals {
   return {
@@ -2561,5 +2560,3 @@ th.modal-shipments-to-ized__th {
   height: 20px;
 }
 </style>
-
-
