@@ -35,7 +35,6 @@
           @change="filterTypeWorkers"
         />
         <OperationTable
-          :key="state.keyOperationTable"
           data-testid="OnlineBoard-operationTable"
           data-tour-id="OnlineBoard-Table"
           :is-error-fetch="state.isErrorFetch"
@@ -378,7 +377,6 @@ const state = reactive<{
   page: number;
   searchString: string;
   filters: IFilterObject | null;
-  keyOperationTable: string;
   itemReadyToComplectationIds: number[];
   workingType: StockOrderType;
   switchDefaulValue: string;
@@ -399,7 +397,6 @@ const state = reactive<{
   page: 0,
   searchString: props.q || '',
   filters: null,
-  keyOperationTable: uuidv4(),
   itemReadyToComplectationIds: [],
   workingType: props.orderType || StockOrderType.metall,
   historySearch: null,
@@ -752,7 +749,6 @@ const unmountRefreshFilter = async (
     signal.value = createUpdateDataSignal();
     if (filters) {
       state.filters = filters;
-      state.keyOperationTable = uuidv4();
       state.page = 0;
     }
     state.historySearch = null;
@@ -1131,7 +1127,6 @@ const filterTypeWorkers = async (
   // Если дефолтная сортируемая колонка скрыта, не отправляем ее в запрос.
   resetHiddenColumnsSort(getSortableColumnPairs());
 
-  state.keyOperationTable = uuidv4();
   state.page = 0;
   state.isLoading = true;
   syncQueries();

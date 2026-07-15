@@ -26,7 +26,6 @@
         :class="{ 'content-block-small': state.openOrderFilter }"
       >
         <OperationTableProductionMO
-          :key="state.keyOperationTable"
           data-testid="OnlineBoard-operationTable"
           :is-error-fetch="state.isErrorFetch"
           :is-loading="state.loader"
@@ -270,7 +269,6 @@ const state = reactive<{
   page: number;
   searchString: string;
   filters: IFilterObject | null;
-  keyOperationTable: string;
   items: any[];
   itemReadyToComplectationIds: number[];
   itemsTotalCount: number;
@@ -290,7 +288,6 @@ const state = reactive<{
   page: 0,
   searchString: props.q || '',
   filters: null,
-  keyOperationTable: uuidv4(),
   items: [],
   itemReadyToComplectationIds: [],
   historySearch: null,
@@ -616,7 +613,6 @@ const unmountRefreshFilter = async (
 
     if (filters) {
       state.filters = filters;
-      state.keyOperationTable = uuidv4();
       state.page = 0;
     }
 

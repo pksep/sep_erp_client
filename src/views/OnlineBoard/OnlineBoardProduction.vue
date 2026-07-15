@@ -403,7 +403,6 @@ const createDefaultSortThColumns =
 const state = reactive({
   page: 0,
   searchString: props.q || '',
-  keyOperationTable: uuidv4(),
   workingType: props.orderType || StockOrderType.metall,
   defaultWorkingLabel: 'Металлообработка',
   historySearch: null,
@@ -900,7 +899,6 @@ const unmountRefreshFilter = async (
 
     if (filters) {
       state.filters = filters;
-      state.keyOperationTable = uuidv4();
       state.page = 0;
     }
 
@@ -1244,7 +1242,6 @@ const handleOpenSelectedVisible = (): void => {
 };
 
 const handleSearch = async (q: string): Promise<void> => {
-  state.keyOperationTable = uuidv4();
   state.searchString = q.trim();
   state.page = 0;
   state.isLoading = true;
@@ -1308,7 +1305,6 @@ const filterTypeWorkers = async (
   // Если дефолтная сортируемая колонка скрыта, не отправляем ее в запрос.
   resetHiddenColumnsSort(getSortableColumnPairs());
 
-  state.keyOperationTable = uuidv4();
   state.page = 0;
   state.isLoading = true;
   syncQueries();
