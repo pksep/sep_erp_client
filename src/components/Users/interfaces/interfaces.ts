@@ -116,10 +116,12 @@ export interface IModalBaseFilesEmit {
 
 export interface IUsersWorkTableProps extends IDataTestidProp, ITableLoadProps {
   results: IMarkResult[];
+  isFetchError?: boolean;
 }
 
 export interface IUsersWorkTableEmit {
   (e: 'unmount-scroll', event: Event): void;
+  (e: 'unmount-refresh'): void;
 }
 
 export interface IUserRowInfoProps {

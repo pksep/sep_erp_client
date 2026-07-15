@@ -199,9 +199,11 @@
 
       <UsersWorkTable
         data-testid="UsersBlock-Block-5-WorkTable"
+        :is-fetch-error="markTable.state.isFetchError"
         :is-loading="markTable.state.isLoading"
         :is-paginating="markTable.state.isPaginating"
         :results="sortedMarkByDate"
+        @unmount-refresh="unmountRefreshWorks"
         @unmount-scroll="unmountsScrollWorks"
       />
     </div>
@@ -470,6 +472,14 @@ const unmountsScrollWorks = async (e: Event): Promise<void> => {
   await markTable.callPagination(e, computedMarkResultFetch.value);
 };
 
+/**
+ * Повторяет ошибочный запрос таблицы выполненных работ текущего сотрудника.
+ */
+const unmountRefreshWorks = async (): Promise<void> => {
+  // Используем сохраненную страницу и актуальный диапазон дат.
+  await markTable.unmountRefresh(computedMarkResultFetch.value);
+};
+
 const unmountsInputName = (value: string): void => {
   checkName();
 
@@ -599,7 +609,8 @@ watch(dateWorkUp, () => {
 });
 
 const loadMarks = debounce(async () => {
-  markTable.clearMarkResults();
+  // Возвращаемся к первой странице, сохраняя строки до успешного ответа.
+  markTable.page.value = 0;
   await markTable.updateDataWithSkeleton(computedMarkResultFetch.value);
 }, 100);
 
