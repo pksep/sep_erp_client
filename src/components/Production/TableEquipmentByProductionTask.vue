@@ -1,5 +1,11 @@
 <template>
-  <YTable ref="table" class="table-equipment-by-production-task" :data-testid>
+  <YTable
+    ref="table"
+    class="table-equipment-by-production-task"
+    :data-testid
+    :is-error="props.isFetchError"
+    @error-handler="unmountRefresh"
+  >
     <template #colspan>
       <col width="28px" />
       <col width="240px" />
@@ -282,7 +288,8 @@ const router = useRouter();
 const props = withDefaults(
   defineProps<ITableEquipmentByProductionTaskProps>(),
   {
-    dataTestid: 'TableEquipmentByProductionTask'
+    dataTestid: 'TableEquipmentByProductionTask',
+    isFetchError: false
   }
 );
 const emit = defineEmits<ITableEquipmentByProductionTaskEmit>();
@@ -296,6 +303,14 @@ const table = useTemplateRef<InstanceType<typeof Table>>('table');
 
 const unmountSelectEquipment = (id: number): void =>
   emit('unmount-select-equipment', id);
+
+/**
+ * Передает запрос повторной загрузки таблицы оборудования.
+ */
+const unmountRefresh = (): void => {
+  // Родитель повторяет запрос с текущим фильтром операции.
+  emit('unmount-refresh');
+};
 
 watch(
   () => props.items,

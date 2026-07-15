@@ -33,8 +33,10 @@
         v-else
         class="body-production-result-work__table"
         :data-testid="`${dataTestid}-TableWrapper-Table`"
+        :is-fetch-error="stateTable.isFetchError"
         :items="stateTable.items"
         :range
+        @unmount-refresh="fetchResultWorks"
       />
     </div>
 
@@ -80,7 +82,8 @@ const {
   range,
   handleChange,
   handlePrint,
-  state: stateTable
+  state: stateTable,
+  fetchTasks: fetchResultWorks
 } = useTableProductionResultWork({
   decorators: {
     fetch: calle => {

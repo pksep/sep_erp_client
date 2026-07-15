@@ -24,8 +24,10 @@
         v-else
         class="body-user-by-production-task__table"
         :data-testid="`${dataTestid}-TableWrapper-Table`"
+        :is-fetch-error="stateTable.isFetchError"
         :items="stateTable.items"
         :order-type="stateTable.orderType"
+        @unmount-refresh="fetchUsersByProductionTask"
         @unmount-select-user="unmountSelectUser"
       />
     </div>
@@ -55,7 +57,7 @@
       :data-testid="`${dataTestid}-Block`"
     >
       <div
-        v-if="stateTasks.items.length"
+        v-if="stateTasks.items.length || stateTasks.isFetchError"
         class="body-user-by-production-task__title"
         :data-testid="`${dataTestid}-Block-Title`"
       >
@@ -70,10 +72,12 @@
       </div>
 
       <TableTaskByEntity
-        v-else-if="stateTasks.items.length"
+        v-else-if="stateTasks.items.length || stateTasks.isFetchError"
         class="body-user-by-production-task__table"
         :data-testid="`${dataTestid}-Block-Table`"
+        :is-fetch-error="stateTasks.isFetchError"
         :items="stateTasks.items"
+        @unmount-refresh="fetchTasksByUser"
       />
     </div>
   </div>
@@ -101,7 +105,8 @@ const {
   unmountSwitch,
   switchTypes,
   state: stateTable,
-  handlePrint
+  handlePrint,
+  fetchTasks: fetchUsersByProductionTask
 } = useTableUserByProductionTask({
   decorators: {
     fetch: calle => {
