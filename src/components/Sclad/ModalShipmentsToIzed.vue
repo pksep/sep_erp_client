@@ -3,7 +3,7 @@
     class="modal-shipments-to-ized"
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
     data-tour-id="ModalShipmentsToIzed-RightMenu-Modal"
-    width="1400px"
+    width="1495px"
     :loader="state.loader"
     :open="state.openModal"
     @close="destroyModalF"
@@ -1145,6 +1145,7 @@ const getShipmentParentItem = (
     image: item.avatar,
     name: item.name,
     numberCustomerOrder: item.shipmentNumber,
+    entityCalculatedCreateTime: item.entityCalculatedCreateTime,
     plannedShipmentDate: item.plannedShipmentDate,
     warehouseReadinessDate: item.warehouseReadinessDate,
     description: item.description,
