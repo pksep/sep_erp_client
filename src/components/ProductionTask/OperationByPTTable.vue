@@ -1,5 +1,10 @@
 <template>
-  <YTable class="operation-by-pt-table" :data-testid>
+  <YTable
+    class="operation-by-pt-table"
+    :data-testid
+    :is-error="props.isFetchError"
+    @error-handler="unmountRefresh"
+  >
     <template #head>
       <YHeadTableRow
         class="operation-by-pt-table__head-row"
@@ -457,10 +462,19 @@ import { RouteLocationResolved, useRouter } from 'vue-router';
 const router = useRouter();
 
 const props = withDefaults(defineProps<IOperationByPtTableProps>(), {
-  dataTestid: 'OperationByPTTable'
+  dataTestid: 'OperationByPTTable',
+  isFetchError: false
 });
 
 const emit = defineEmits<IOperationByPtTableEmit>();
+
+/**
+ * Передает запрос повторной загрузки владельцу данных таблицы операций.
+ */
+const unmountRefresh = (): void => {
+  // Модальное окно повторяет общий запрос обеих таблиц с текущими props.
+  emit('unmount-refresh');
+};
 
 const {
   loadEquipmentForFilter,

@@ -220,6 +220,8 @@
           <YTable
             class="modal-operation-by-pt__table modal-operation-by-pt__table_operation"
             :data-testid="`${dataTestid}-Operation-Table`"
+            :is-error="stateOperationByPt.isFetchError"
+            @error-handler="init"
           >
             <template #head>
               <YHeadTableRow
@@ -428,9 +430,11 @@
           <OperationByPTTable
             class="modal-operation-by-pt__table"
             :data-testid="`${dataTestid}-OperationByPT-Table`"
+            :is-fetch-error="stateOperationByPt.isFetchError"
             :items="stateOperationByPt.items"
             :type="entityType"
             @unmount-change-executer="unmountChangeExecuter"
+            @unmount-refresh="init"
             @unmount-reset-executer="unmountResetExecuter"
           />
         </Accordion>
@@ -496,7 +500,8 @@ import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import RowLabel from '@/UI/Labels/RowLabel.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
-import { showMessage } from '@/utils';
+import { showMessage } from '@/utils/helpers/show-message';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
@@ -944,6 +949,8 @@ const handleCloseModal = (): void => {
  * Сбрасывает состояние модального окна
  */
 const reset = (): void => {
+  // Сбрасываем ошибку обеих таблиц при полном закрытии модального окна.
+  stateOperationByPt.isFetchError = false;
   state.name = '';
   state.ordered = 0;
   state.totalOrdereByPT = 0;
@@ -984,6 +991,9 @@ const init = async (): Promise<void> => {
       props.operationId,
       props.productionTaskId
     );
+
+    // Composable уже показал ошибку и сохранил текущие строки.
+    if (!res) return;
 
     state.name = res.mainEntity.name;
     state.ordered = res.mainEntity.ordered;
@@ -1028,11 +1038,16 @@ const init = async (): Promise<void> => {
       state.executerType = ExecutiveTypeEnum.user;
     }
   } catch (error) {
+    // Отмененный запрос не должен отображаться как ошибка таблиц.
+    if (isAbortError(error)) return;
+
+    // Любая ошибка подготовки ответа относится к обеим таблицам модального окна.
+    stateOperationByPt.isFetchError = true;
+
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
       return;
     }
-    throw error;
   }
 };
 watch(

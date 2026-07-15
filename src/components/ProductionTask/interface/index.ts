@@ -342,6 +342,9 @@ export type TOperationByPtSortField = 'orderedByPt' | 'requiredTime';
 export interface IOperationByPtTableProps extends IDataTestidProp {
   type: StockOrderType;
   items: IOperationByPtTableItem[];
+  isFetchError?: boolean;
 }
 
-export interface IOperationByPtTableEmit extends IExecuterEmit {}
+export interface IOperationByPtTableEmit
+  extends IExecuterEmit,
+    ITableRefreshEmit {}
