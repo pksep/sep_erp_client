@@ -4,7 +4,9 @@
     ref="table"
     class="order-filter-table"
     :data-testid="`${props.dataTestid}-OrderFilterTable`"
+    :is-error="props.isFetchError"
     :is-show-vertical-scroll
+    @error-handler="emit('unmount-refresh')"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
@@ -162,6 +164,7 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IOrderFilterTableProps>(), {
+  isFetchError: false,
   isShowVerticalScroll: false,
   typeEntity: OrderTypeEnum.buyer
 });
