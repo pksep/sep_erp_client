@@ -124,13 +124,17 @@
             <YTableTd
               class="center no-print"
               data-testid="OperationTable-Popover"
-              @click="openPopover(item.detalId)"
+              @click="openPopover(`${item.detalId}-${item.productionTaskId}`)"
               @click.stop
             >
               <div class="center_block">
                 <YPopover
                   tooltip="Заказы и др."
-                  :is-show="state.openPopover[item.detalId]"
+                  :is-show="
+                    state.openPopover[
+                      `${item.detalId}-${item.productionTaskId}`
+                    ]
+                  "
                   :options="[
                     {
                       value: 'Заказы',
@@ -156,7 +160,12 @@
                       }
                     }
                   ]"
-                  @close="() => (state.openPopover[item.detalId] = false)"
+                  @close="
+                    () =>
+                      (state.openPopover[
+                        `${item.detalId}-${item.productionTaskId}`
+                      ] = false)
+                  "
                 />
               </div>
             </YTableTd>
@@ -1328,7 +1337,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center operation-table__cell_per-item',
               'OperationTable-tdItemTime',
-              getTimeFromMinute(data.item.totalTimePerItem)
+              getTimeFromMinute(data.item.productionTime)
             )
         });
         break;
@@ -1354,7 +1363,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center operation-table__cell_total',
               'OperationTable-tdAllTime',
-              getTimeFromMinute(data.item.totalTime)
+              getTimeFromMinute(data.item.productionTimeCurrent)
             )
         });
         break;
@@ -1379,7 +1388,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center operation-table__cell_left',
               'OperationTable-tdLeftTime',
-              getTimeFromMinute(data.item.totalRemainingTime)
+              getTimeFromMinute(data.item.productionTimeRemaining)
             )
         });
         break;
@@ -1904,7 +1913,7 @@ const openShipments = (item: IGetDeficitsDetalByProductionTask): void => {
 /**
  * Переключает popover действий для строки.
  */
-const openPopover = (id: number): void => {
+const openPopover = (id: number | string): void => {
   if (!state.openPopover[id]) {
     // При открытии нового popover закрываем предыдущие.
     state.openPopover = {};
