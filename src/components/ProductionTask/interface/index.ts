@@ -5,6 +5,7 @@ import {
   IDiscontinuedState,
   ITableEmit,
   ITableLoadProps,
+  ITableRefreshEmit,
   ITableItemState,
   ITableProps,
   ITableSelectProps,
@@ -241,7 +242,7 @@ export interface IExecutiveContentProps<
   positions: IExecutiveContentItem[];
 }
 
-export interface ITaskTableEmit extends ITableEmit {
+export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
   (e: 'unmount-click', item: ModelProductionTask): void;
   (
     e: 'change-ban',

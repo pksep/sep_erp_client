@@ -7,7 +7,7 @@ import {
 } from '../interfaces/production-task-extenstions';
 import { ICreateProductionTask } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { showMessage } from '@/utils/';
+import { showMessage } from '@/utils/helpers/show-message';
 import {
   StockOrderType,
   copyObject,
@@ -163,8 +163,14 @@ export const useCreateProductionTaskFunctions = (
         state.filterObject
       );
 
-      // Пустой ответ API обрабатываем как ошибку загрузки таблицы.
-      if (!res) throw new Error('Не удалось загрузить позиции для ПЗ');
+      if (!res) {
+        // Показываем штатное уведомление вместо создания искусственной ошибки.
+        showMessage('', 'Не удалось загрузить позиции для ПЗ', 'e');
+
+        // Сохраняем текущие строки и включаем возможность повторного запроса.
+        state.isErrorFetch = true;
+        return;
+      }
 
       state.countReadinessToComplectation = res.complect?.length || 0;
       state.readinesstoComplectationIds = res.complect;

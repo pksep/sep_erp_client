@@ -249,6 +249,7 @@ import { IContactWithCompany } from '@/stores/interfaces/contacts';
 import { TableNew } from '@pksep/yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { showMessage } from '@/utils/helpers/show-message';
 
 const ModalContact = defineAsyncComponent(
   () => import('@/components/Contact/ModalContact.vue')
@@ -356,7 +357,7 @@ const keySearch = async (key: string): Promise<void> => {
 /**
  * Загружает текущую страницу контактов с сохраненными поиском и фильтрами.
  */
-const updateData = async (): Promise<void> => {
+const updateData = async (): Promise<boolean> => {
   // Скрываем предыдущую ошибку перед новой попыткой загрузки.
   state.isErrorFetch = false;
 
@@ -367,8 +368,17 @@ const updateData = async (): Promise<void> => {
     ...state.params
   });
 
-  // Пустой ответ API обрабатываем как ошибку загрузки таблицы.
-  if (!isLoaded) throw new Error('Не удалось загрузить контакты');
+  if (!isLoaded) {
+    // Показываем штатное уведомление вместо создания искусственной ошибки.
+    showMessage('', 'Не удалось загрузить контакты', 'e');
+
+    // Оставляем текущие строки и включаем возможность повторного запроса.
+    state.isErrorFetch = true;
+    return false;
+  }
+
+  // Сообщаем вызывающей функции об успешной загрузке страницы.
+  return true;
 };
 
 /**
@@ -421,9 +431,8 @@ const reloadFirstPageWithSkeleton = async (): Promise<void> => {
 
   try {
     // Загружаем первую страницу с текущими поиском и фильтрами.
-    await updateData();
     // Разрешаем проверку высоты только после успешной загрузки.
-    isLoaded = true;
+    isLoaded = await updateData();
   } catch (error) {
     // При ошибке сохраняем отображаемые строки и показываем кнопку обновления.
     setFetchError(error);

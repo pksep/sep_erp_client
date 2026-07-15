@@ -28,11 +28,13 @@
         data-testid="ModalProductionTask-TaskTable"
         in-modal
         is-search
+        :is-error-fetch="stateTaskTable.isErrorFetch"
         :production-operation-type="stateTaskTable.productionOperationType"
         :production-task-count="stateTaskTable.count"
         :production-tasks="stateTaskTable.items"
         :show-status="true"
         @unmount-click="selectRows"
+        @unmount-refresh="unmountRefresh"
         @unmount-scroll="callPagination"
         @unmount-search="unmountSearchValue"
       />
@@ -76,12 +78,12 @@ import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 
 const {
   callPagination,
-  clearPagination,
   fetchProductionTask,
   paginationFetch,
   state: stateTaskTable,
   unmountSearchValue,
   unmountChangeStatus,
+  unmountRefresh,
   reset
 } = useTaskTable({
   decorators: {
@@ -90,6 +92,9 @@ const {
         try {
           state.loader = true;
           const res = await calle();
+          // Не запускаем автопагинацию после ошибки текущего запроса.
+          if (stateTaskTable.isErrorFetch) return res;
+
           if (stateTaskTable.items.length <= 20 && stateTaskTable.page < 5) {
             return await paginationFetch();
           }
@@ -142,7 +147,8 @@ const selectProductionTask = (): void => {
 const unmountNavOrder = async (
   data: ISwitchEmitItem<number>
 ): Promise<void> => {
-  clearPagination();
+  // Сохраняем текущие строки до успешной загрузки нового типа ПЗ.
+  stateTaskTable.page = 0;
   await nextTick();
   if (data.index === 1)
     stateTaskTable.productionOperationType = StockOrderType.ass;
@@ -157,7 +163,8 @@ const unmountNavOrder = async (
  * Очищает пагинацию и загружает первую страницу производственных заданий
  */
 const init = async (): Promise<void> => {
-  clearPagination();
+  // Первая страница заменит текущие строки только после успешного ответа.
+  stateTaskTable.page = 0;
   await fetchProductionTask();
 };
 
