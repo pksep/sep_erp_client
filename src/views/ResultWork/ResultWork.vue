@@ -325,6 +325,7 @@ button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   padding: 15px 6px 15px 15px;
   background-color: var(--table-surface);
   border-radius: 10px;
+  transition: all 0.2s ease;
 }
 
 .result-work__table-wrapper:not(:has(.scroll-wrapper__track_vertical)) {
