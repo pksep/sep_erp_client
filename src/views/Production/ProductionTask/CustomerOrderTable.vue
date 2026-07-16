@@ -124,5 +124,6 @@ th.customer-order-table__th {
 }
 
 .customer-order-table__td {
+  height: 40px;
 }
 </style>
