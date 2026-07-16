@@ -437,6 +437,7 @@ type OperationListItem = Partial<ModelOperation> & {
   full_name?: string;
   isCorrectDate?: boolean;
   markCreated?: number;
+  countCreated?: number;
   minutesToDo?: number;
 };
 
@@ -953,7 +954,7 @@ const renderOperationListCell = (data: OperationTableRenderData): VNodeChild =>
           count: operationItem.actualCount,
           dateExecute: operationItem.calculateNeedsTime,
           executionTime: operationItem.minutesToDo,
-          finishedCount: operationItem.markCreated,
+          finishedCount: operationItem.countCreated,
           isCorrectDate: operationItem.isCorrectDate,
           isHasMaterial: data.item.isHasMaterial,
           isShowMaterialInfo: operInx === 0,
