@@ -1191,7 +1191,8 @@ const renderOperationListCell = (
           dateExecute:
             data.productionItem.operations?.[operInx]?.calculateNeedsTime,
           executionTime: data.productionItem.operations?.[operInx]?.minutesToDo,
-          finishedCount: data.productionItem.operations?.[operInx]?.markCreated,
+          finishedCount:
+            data.productionItem.operations?.[operInx]?.countCreated,
           isCorrectDate:
             data.productionItem.operations?.[operInx]?.isCorrectDate,
           isHasMaterial: data.productionItem?.isHasMaterial,

@@ -954,7 +954,7 @@ const renderOperationListCell = (data: OperationTableRenderData): VNodeChild =>
           count: operationItem.actualCount,
           dateExecute: operationItem.calculateNeedsTime,
           executionTime: operationItem.minutesToDo,
-          finishedCount: operationItem.countCreated,
+          finishedCount: operationItem.markCreated,
           isCorrectDate: operationItem.isCorrectDate,
           isHasMaterial: data.item.isHasMaterial,
           isShowMaterialInfo: operInx === 0,
