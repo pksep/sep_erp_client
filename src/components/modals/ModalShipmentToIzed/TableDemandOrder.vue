@@ -127,6 +127,9 @@
           :key="item.id"
           children-attribute="children"
           class="table-demand-order__row"
+          :children-row-class="[
+            item.deficitQuantity === 0 ? 'table-demand-order__row_finished' : ''
+          ]"
           :class="{
             'table-demand-order__row_finished': item.deficitQuantity === 0
           }"
