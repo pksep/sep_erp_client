@@ -847,7 +847,7 @@ export default {
       headers: {
         productionTaskNumber: '№ ПЗ',
         quantityByProductionTask: 'Кол-во по ПЗ',
-        firstPlanReadyDate: 'Дата требуемой готовности',
+        firstPlanReadyDate: 'Дата требуемой готовности по ПЗ',
         positionNumber: '№',
         parentPTNumber: '№ ПЗ по родителю',
         parentPTQuantity: 'Кол-во на заказ по ПЗ',
