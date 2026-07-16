@@ -449,7 +449,11 @@ const getLegacyWorkpieceMassPreview = (): number | null => {
     getTypeCharacteristicMode('areaCrossSectional') ===
     TypeMaterialCharZnachEnum.variable;
 
-  const density = getLegacyResolvedCharacteristicValue(payload, 'density', true);
+  const density = getLegacyResolvedCharacteristicValue(
+    payload,
+    'density',
+    true
+  );
   const width =
     getLegacyResolvedCharacteristicValue(payload, 'width', isWidthVariable) /
     1000;
