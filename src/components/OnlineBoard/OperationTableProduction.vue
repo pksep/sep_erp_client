@@ -1187,8 +1187,7 @@ const renderOperationListCell = (
           id: data.productionItem.operations?.[operInx]?.id,
           key: `oper_${data.productionItem.id}_${operInx}`,
           class: 'operation-table-production__td operation-table__td_operation',
-          count:
-            data.productionItem.operations?.[operInx]?.actualCountByProduction,
+          count: data.productionItem.actualCountByProduction,
           dateExecute:
             data.productionItem.operations?.[operInx]?.calculateNeedsTime,
           executionTime: data.productionItem.operations?.[operInx]?.minutesToDo,
