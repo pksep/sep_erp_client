@@ -2,9 +2,11 @@
   <div class="filters">
     <p v-if="props.label">{{ props.label }}</p>
 
-    <button
+    <Chip
       data-tour-id="BaseCompany-Filter-Features-Date"
+      name="by-date-create"
       :class="[`filters__btn`, { active: state.isSortedByDate }]"
+      :value="true"
       @click="
         () => {
           state.isSortedByDate = !state.isSortedByDate;
@@ -13,10 +15,12 @@
       "
     >
       Сортировать по дате создания
-    </button>
-    <button
+    </Chip>
+    <Chip
       data-tour-id="BaseCompany-Filter-Features-Attention"
+      name="attention"
       :class="[`filters__btn`, { active: state.isSortedByAttention }]"
+      :value="true"
       @click="
         () => {
           state.isSortedByAttention = !state.isSortedByAttention;
@@ -25,12 +29,14 @@
       "
     >
       Фильтр по отметке
-    </button>
+    </Chip>
 
-    <button
+    <Chip
       data-tour-id="BaseCompany-Filter-Features-Own"
+      name="personal"
       :class="[`filters__btn`, { active: state.isSortedByOwn }]"
       :disabled="props.disableSortByOwn"
+      :value="true"
       @click="
         () => {
           state.isSortedByOwn = !state.isSortedByOwn;
@@ -39,13 +45,14 @@
       "
     >
       Показать мои
-    </button>
+    </Chip>
   </div>
 </template>
 
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
 import { IFilterProps } from '@/UI/interfaces/interfaces';
+import Chip from '@/UI/Chips/Chip.vue';
 
 const emits = defineEmits(['unmount']);
 
