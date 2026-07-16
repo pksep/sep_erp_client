@@ -205,21 +205,21 @@
                 }"
               />
 
-              <!-- Требуемое время готовности -->
-              <col
-                class="assembly__table-calculatedCreateTime"
-                style="width: 100px"
-                :class="{
-                  'no-print': !state.checkColumns.has('calculatedCreateTime')
-                }"
-              />
-
               <!-- Готовность к комплектации -->
               <col
                 class="assembly__table-calculatedCreateTime"
                 style="width: 110px"
                 :class="{
                   'no-print': !state.checkColumns.has('complectataionReadiness')
+                }"
+              />
+
+              <!-- Требуемое время готовности -->
+              <col
+                class="assembly__table-calculatedCreateTime"
+                style="width: 100px"
+                :class="{
+                  'no-print': !state.checkColumns.has('calculatedCreateTime')
                 }"
               />
 
@@ -265,24 +265,6 @@
                 style="width: 70px"
                 :class="{
                   'no-print': !state.checkColumns.has('countOfSclad')
-                }"
-              />
-
-              <!-- Операции -->
-              <col
-                class="assembly__table-operations"
-                style="width: 65px"
-                :class="{
-                  'no-print': !state.checkColumns.has('operations')
-                }"
-              />
-
-              <!-- Готовность в % -->
-              <col
-                class="assembly__table-completionPercent"
-                style="width: 80px"
-                :class="{
-                  'no-print': !state.checkColumns.has('completionPercent')
                 }"
               />
             </template>
@@ -526,6 +508,26 @@
                   </YTooltip>
                 </TableThSort>
 
+                <YTableTh
+                  id="assembly-table-complectataionReadiness"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"
+                  :class="[
+                    'assembly__table-complectataionReadiness',
+                    {
+                      'assembly__table-checked': state.checkColumns.has(
+                        'complectataionReadiness'
+                      ),
+                      'no-print': !state.checkColumns.has(
+                        'complectataionReadiness'
+                      )
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-complectataionReadiness`"
+                >
+                  Готовность к комплектации
+                </YTableTh>
+
                 <TableThSort
                   id="assembly-table-calculateNeedsTime"
                   v-model="
@@ -556,26 +558,6 @@
                 >
                   Требуемое время готовности
                 </TableThSort>
-
-                <YTableTh
-                  id="assembly-table-complectataionReadiness"
-                  class="assembly__table-th"
-                  data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"
-                  :class="[
-                    'assembly__table-complectataionReadiness',
-                    {
-                      'assembly__table-checked': state.checkColumns.has(
-                        'complectataionReadiness'
-                      ),
-                      'no-print': !state.checkColumns.has(
-                        'complectataionReadiness'
-                      )
-                    }
-                  ]"
-                  :data-testid="`${'AssemblySclad'}-TableHead-complectataionReadiness`"
-                >
-                  Готовность к комплектации
-                </YTableTh>
 
                 <TableThSort
                   id="assembly-table-startTimeDelay"
@@ -686,40 +668,6 @@
                   :data-testid="`${'AssemblySclad'}-TableHead-Countofsclad`"
                 >
                   {{ $tt(`assembleTable.countOfSclad`) }}
-                </YTableTh>
-
-                <YTableTh
-                  id="assembly-table-operations"
-                  class="assembly__table-th"
-                  data-tour-id="AssemblyTable-HeadRow-operations"
-                  :class="[
-                    'assembly__table-operations',
-                    {
-                      'assembly__table-checked':
-                        state.checkColumns.has('operations'),
-                      'no-print': !state.checkColumns.has('operations')
-                    }
-                  ]"
-                  :data-testid="`${'AssemblySclad'}-TableHead-Operations`"
-                >
-                  {{ $tt(`assembleTable.operations`) }}
-                </YTableTh>
-
-                <YTableTh
-                  id="assembly-table-completionPercent"
-                  class="assembly__table-th"
-                  data-tour-id="AssemblyTable-HeadRow-completionPercent"
-                  :class="[
-                    'assembly__table-completionPercent',
-                    {
-                      'assembly__table-checked':
-                        state.checkColumns.has('completionPercent'),
-                      'no-print': !state.checkColumns.has('completionPercent')
-                    }
-                  ]"
-                  :data-testid="`${'AssemblySclad'}-TableHead-Completionpercent`"
-                >
-                  {{ $tt(`assembleTable.completionPercent`) }}
                 </YTableTh>
               </YHeadTableRow>
             </template>
@@ -864,9 +812,14 @@
                       :attention="assemble.attention"
                       :description="assemble.description"
                       :discontinued="assemble.discontinued"
+                      :footer-data-testid="`${'AssemblySclad'}-TableBody-Name-Footer`"
                       :is-ordered-by-stock-order="
                         assemble.isOrderedByStockOrder
                       "
+                      :is-show-readness="true"
+                      :operations="assemble.operations"
+                      :readness="assemble.completionPercent"
+                      @unmount-click-operation="openOperationPath(assemble)"
                     >
                       <button
                         class="none link"
@@ -972,21 +925,6 @@
                     }}
                   </YTableTd>
 
-                  <!-- Требуемое время готовности -->
-                  <YTableTd
-                    class="center"
-                    data-testid="OperationTable-tdcalculatedCreateTime"
-                    :class="{
-                      'no-print': !state.checkColumns.has(
-                        'calculatedCreateTime'
-                      )
-                    }"
-                  >
-                    {{
-                      getLocalDateAndTime(assemble.calculatedCreateTime, true)
-                    }}
-                  </YTableTd>
-
                   <!-- Готовность к комплектации -->
                   <YTableTd
                     class="center"
@@ -1002,6 +940,21 @@
                         assemble.complectataionReadiness,
                         true
                       )
+                    }}
+                  </YTableTd>
+
+                  <!-- Требуемое время готовности -->
+                  <YTableTd
+                    class="center"
+                    data-testid="OperationTable-tdcalculatedCreateTime"
+                    :class="{
+                      'no-print': !state.checkColumns.has(
+                        'calculatedCreateTime'
+                      )
+                    }"
+                  >
+                    {{
+                      getLocalDateAndTime(assemble.calculatedCreateTime, true)
                     }}
                   </YTableTd>
 
@@ -1084,46 +1037,6 @@
                   </YTableTd>
 
                   <!-- Операции -->
-                  <YTableTd
-                    id="th9"
-                    class="center"
-                    :class="{
-                      'no-print': !state.checkColumns.has('operations')
-                    }"
-                    :data-testid="`${'AssemblySclad'}-TableBody-TdOperation`"
-                    @click.stop="openOperationPath(assemble)"
-                    @mousedown.stop
-                  >
-                    <button
-                      class="none link"
-                      :data-testid="`${'AssemblySclad'}-TableBodyTrTd9Paragraph`"
-                      @click="openOperationPath(assemble)"
-                      @keyup.enter="openOperationPath(assemble)"
-                    >
-                      {{ assemble.operations }}
-                    </button>
-                  </YTableTd>
-
-                  <!-- Готовность -->
-                  <YTableTd
-                    id="th10"
-                    class="center"
-                    :class="{
-                      'no-print': !state.checkColumns.has('completionPercent')
-                    }"
-                    :data-testid="`${'AssemblySclad'}-TableBody-PrecentCreatedTd`"
-                  >
-                    <span
-                      class="assembly__circular-progress"
-                      :data-testid="`${'AssemblySclad'}-TableBody-PrecentCreated`"
-                    >
-                      <YCircularProgress
-                        :data-testid="`${'AssemblySclad'}-CircleProgress`"
-                        :percent="assemble.completionPercent"
-                      />
-                      {{ assemble.completionPercent }}%
-                    </span>
-                  </YTableTd>
                 </YTableRow>
               </template>
 
@@ -1596,7 +1509,7 @@ const tableHeadersFiled = computed(() => {
   }));
 });
 
-const countColumn = computed(() => 21);
+const countColumn = computed(() => 19);
 
 const unmountUser = (user: TCroppedUser): void => {
   state.userInitials = [
@@ -2533,14 +2446,6 @@ td.assembly__td-type {
   width: 100px;
 }
 
-.assembly__table-operations {
-  width: 95px;
-}
-
-.assembly__table-completionPercent {
-  width: 100px;
-}
-
 .assembly__table-warehouseReadyDate {
   width: 100px;
 }
@@ -2583,6 +2488,7 @@ th.assembly__table-th {
 td.assembly__td-name {
   overflow: hidden;
   word-wrap: break-word;
+  position: relative;
 }
 
 .assembly-sclad__td_start-time {

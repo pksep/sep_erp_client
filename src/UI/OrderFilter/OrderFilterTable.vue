@@ -421,4 +421,10 @@ button.order-filter-table__button {
 .order-filter-table__skeleton {
   min-height: 1lh;
 }
+
+.order-filter-table td.order-filter-table__td-selected {
+  padding: 0;
+  border: none;
+  border-top: none;
+}
 </style>

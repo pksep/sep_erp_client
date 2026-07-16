@@ -104,6 +104,28 @@
                     @click.stop
                   />
                 </div>
+                <template
+                  v-else-if="
+                    entity.label === 'name' &&
+                    props.data.type === ActionEntityTypes.material
+                  "
+                >
+                  <div class="uni-table__name-cell">
+                    <span>{{ item[entity.label] }}</span>
+                    <div
+                      v-if="getItemAliases(item).length"
+                      class="uni-table__aliases"
+                    >
+                      <span
+                        v-for="materialAlias in getItemAliases(item)"
+                        :key="materialAlias.id"
+                        class="uni-table__alias-badge"
+                      >
+                        {{ materialAlias.alias }}
+                      </span>
+                    </div>
+                  </div>
+                </template>
                 <template v-else>
                   {{ item[entity.label] }}
                 </template>
@@ -134,6 +156,8 @@
 <script setup lang="ts" generic="T extends { styleClass?: ClassValue }">
 import { reactive, watch } from 'vue';
 import { toPascalCase } from '@/utils';
+import { ActionEntityTypes } from '@pksep/zod-shared';
+import { getAliases } from '@/utils/helpers/alias.utils';
 
 import type { IUniTableProps, IUniTableEmits } from './interfaces/uni-table.ts';
 import { ClassValue } from '@/utils/types/types';
@@ -166,6 +190,17 @@ const skeletonColumnsCount = computed(() => {
   // Количество skeleton-колонок должно совпадать с количеством заголовков.
   return Math.max(props.data.header?.length || 0, 1);
 });
+
+const getItemAliases = (item: T) => {
+  if (props.data.type !== ActionEntityTypes.material) return [];
+
+  const normalizedSearch = props.data.searchString.trim().toLowerCase();
+  if (!normalizedSearch) return [];
+
+  return getAliases(item as { aliases?: unknown }).filter(materialAlias =>
+    materialAlias.alias.toLowerCase().includes(normalizedSearch)
+  );
+};
 
 watch(
   () => props.data.searchString,
@@ -243,5 +278,31 @@ const handleSelect = (id: number): void => {
 }
 .uni-table__td {
   height: 40px;
+}
+
+.uni-table__name-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.uni-table__aliases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.uni-table__alias-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #f0e2ff;
+  color: #8b3dff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
 }
 </style>

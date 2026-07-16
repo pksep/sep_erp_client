@@ -45,9 +45,7 @@ export const useAssembleScladTable = (): {
       labelTooltip: 'orderDemandTooltip'
     },
     { label: 'deficit' },
-    { label: 'countOfSclad' },
-    { label: 'operations' },
-    { label: 'completionPercent' }
+    { label: 'countOfSclad' }
   ];
 
   /**

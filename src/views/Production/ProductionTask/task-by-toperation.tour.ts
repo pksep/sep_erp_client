@@ -334,8 +334,6 @@ export const taskByTOperationColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-Remaining"]',
   [tablesEnumConfig.timeToProduction]:
     '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]',
-  [tablesEnumConfig.operationsLength]:
-    '[data-tour-id="ExecutiveTable-Th-Operation"]',
   [tablesEnumConfig.prevOperation]:
     '[data-tour-id="ExecutiveTable-Th-PrevOperation"]',
   [tablesEnumConfig.currentOperation]:

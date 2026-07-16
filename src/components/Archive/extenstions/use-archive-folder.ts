@@ -71,6 +71,10 @@ export const useArchiveTable = <T>(options?: {
         }
       });
 
+      if (Array.isArray(item['aliases'])) {
+        bodyItem['aliases'] = item['aliases'];
+      }
+
       bodyItem['number'] = inx + 1;
 
       return bodyItem;

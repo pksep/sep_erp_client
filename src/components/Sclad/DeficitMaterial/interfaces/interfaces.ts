@@ -27,6 +27,11 @@ export interface ITableMaterialProps extends IDataTestidProp {
   sortByWorkings: string;
 }
 
+export interface IMaterialAliasSnapshotItem {
+  alias: string;
+  default: boolean;
+}
+
 export interface IDeficitMaterialUnitItem {
   myQuantity: number;
   deficitWithProduction: number;
@@ -47,6 +52,7 @@ export interface IDeficitMaterialUnitItem {
 export interface IDeficitMaterialItem extends ITableItemState {
   id: number;
   name: string;
+  aliases_snapshot: IMaterialAliasSnapshotItem[];
   plannedDeliveryDate: string;
   dateShipment: string;
   inKit: number;

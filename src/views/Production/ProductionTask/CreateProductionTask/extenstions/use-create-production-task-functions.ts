@@ -115,6 +115,14 @@ export const useCreateProductionTaskFunctions = (
     state.isLoading = newPage === 0;
     state.isPaginating = newPage > 0;
 
+    const range =
+      filters.range?.end || filters.range?.start
+        ? getTimeForRequest(filters.range)
+        : {
+            start: null,
+            end: null
+          };
+
     try {
       state.filterObject = {
         byParents: filters?.byParents,
@@ -125,7 +133,7 @@ export const useCreateProductionTaskFunctions = (
         childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
         searchStr: state.searchStr,
 
-        range: getTimeForRequest(filters.range),
+        range,
         sortReadiness: filters.sortReadiness,
         typeOperationIds: filters.typeOperationIds,
         excludeIds: props.excludeIds,
