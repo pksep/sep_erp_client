@@ -446,7 +446,6 @@
 
                     <YTableTd
                       v-if="row.isStockOrderGroupStart"
-                      :rowspan="row.stockOrderRowspan"
                       :class="[
                         'modal-shipments-to-ized__td',
                         'modal-shipments-to-ized__td_center',
@@ -457,6 +456,7 @@
                             isZeroDeficitOrdersSummaryRow(row)
                         }
                       ]"
+                      :rowspan="row.stockOrderRowspan"
                     >
                       <span
                         v-if="row.stockOrderId"
@@ -471,7 +471,6 @@
 
                     <YTableTd
                       v-if="row.isStockOrderGroupStart"
-                      :rowspan="row.stockOrderRowspan"
                       :class="[
                         'modal-shipments-to-ized__td',
                         'modal-shipments-to-ized__td_center',
@@ -480,6 +479,7 @@
                             isZeroDeficitOrdersSummaryRow(row)
                         }
                       ]"
+                      :rowspan="row.stockOrderRowspan"
                     >
                       {{
                         getOrdersSummaryDisplayValue(
@@ -490,7 +490,6 @@
 
                     <YTableTd
                       v-if="row.isStockOrderGroupStart"
-                      :rowspan="row.stockOrderRowspan"
                       :class="[
                         'modal-shipments-to-ized__td',
                         'modal-shipments-to-ized__td_center',
@@ -499,13 +498,15 @@
                             isZeroDeficitOrdersSummaryRow(row)
                         }
                       ]"
+                      :rowspan="row.stockOrderRowspan"
                     >
-                      {{ getOrdersSummaryDisplayValue(row.totalStockOrderNeed) }}
+                      {{
+                        getOrdersSummaryDisplayValue(row.totalStockOrderNeed)
+                      }}
                     </YTableTd>
 
                     <YTableTd
                       v-if="row.isStockOrderGroupStart"
-                      :rowspan="row.stockOrderRowspan"
                       :class="[
                         'modal-shipments-to-ized__td',
                         'modal-shipments-to-ized__td_center',
@@ -514,6 +515,7 @@
                             isZeroDeficitOrdersSummaryRow(row)
                         }
                       ]"
+                      :rowspan="row.stockOrderRowspan"
                     >
                       {{ getLocalDate(row.warehouseReadinessDate, '-') }}
                     </YTableTd>
@@ -521,7 +523,6 @@
                     <YTableTd
                       v-if="row.isDeficitGroupStart"
                       v-number-colored
-                      :rowspan="row.deficitRowspan"
                       :class="[
                         'modal-shipments-to-ized__td',
                         'modal-shipments-to-ized__td_center',
@@ -530,6 +531,7 @@
                             isZeroDeficitOrdersSummaryRow(row)
                         }
                       ]"
+                      :rowspan="row.deficitRowspan"
                     >
                       {{ row.totalDeficitWithPlannedIncoming }}
                     </YTableTd>
@@ -537,7 +539,6 @@
                     <YTableTd
                       v-if="row.isDeficitGroupStart"
                       v-number-colored
-                      :rowspan="row.deficitRowspan"
                       :class="[
                         'modal-shipments-to-ized__td',
                         'modal-shipments-to-ized__td_center',
@@ -546,6 +547,7 @@
                             isZeroDeficitOrdersSummaryRow(row)
                         }
                       ]"
+                      :rowspan="row.deficitRowspan"
                     >
                       {{ row.totalDeficit }}
                     </YTableTd>
@@ -1660,8 +1662,7 @@ const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
         totalStockOrderNeed: currentRow.stockOrderNeed,
         deficitRowspan: 1,
         isDeficitGroupStart: true,
-        totalDeficitWithPlannedIncoming:
-          currentRow.deficitWithPlannedIncoming,
+        totalDeficitWithPlannedIncoming: currentRow.deficitWithPlannedIncoming,
         totalDeficit: currentRow.deficit
       });
       index += 1;
