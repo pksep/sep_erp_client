@@ -3,6 +3,7 @@
     <h3 class="accessory__headings" :data-testid="`${props.dataTestid}-Title`">
       Принадлежность
     </h3>
+
     <template
       v-for="(accessory, inx) of state.infoAccessories"
       :key="accessory.name"
@@ -18,95 +19,90 @@
           class="accessory__tables"
           :data-testid="`${props.dataTestid}-Accordion${inx}-TableWrapper`"
         >
-          <div
-            class="table-yui-kit__border"
-            :data-testid="`${props.dataTestid}-Accordion${inx}-TableBorder`"
+          <YTable
+            class="table-yui-kit"
+            :data-testid="`${props.dataTestid}-Accordion${inx}-Table`"
           >
-            <table
-              class="table-yui-kit"
-              :data-testid="`${props.dataTestid}-Accordion${inx}-Table`"
-            >
-              <thead :data-testid="`${props.dataTestid}-Table-Thead`">
-                <tr
-                  class="table-yui-kit__tr"
-                  :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            <template #head>
+              <YHeadTableRow
+                class="table-yui-kit__tr"
+                :data-testid="`${props.dataTestid}-Thead-TableRow`"
+              >
+                <YTableTh
+                  class="table-yui-kit__th table-yui-kit__th-number"
+                  :data-testid="`${props.dataTestid}-Thead-Number`"
                 >
-                  <th
-                    class="table-yui-kit__th table-yui-kit__th-number"
-                    :data-testid="`${props.dataTestid}-Thead-Number`"
-                  >
-                    №
-                  </th>
-                  <template
-                    v-for="(column, inx) of accessory.tableColumns"
-                    :key="column.title"
-                  >
-                    <th
-                      v-if="column.title !== '№'"
-                      class="table-yui-kit__th"
-                      :data-testid="`${props.dataTestid}-Thead-Cell${inx}`"
-                    >
-                      {{ column.title }}
-                    </th>
-                  </template>
-                </tr>
-              </thead>
-              <tbody :data-testid="`${props.dataTestid}-Tbody`">
-                <tr
-                  v-for="(product, index) in accessory.entries"
-                  :key="product.id"
-                  class="table-yui-kit__tr"
-                  :data-testid="`${props.dataTestid}-Tbody-TableRow`"
-                  @click="
-                    e =>
-                      accessory.hasOwnProperty('clickFn')
-                        ? accessory.clickFn(e, product)
-                        : null
-                  "
+                  №
+                </YTableTh>
+                <template
+                  v-for="(column, inx) of accessory.tableColumns"
+                  :key="column.title"
                 >
-                  <td
+                  <YTableTh
+                    v-if="column.title !== '№'"
+                    class="table-yui-kit__th"
+                    :data-testid="`${props.dataTestid}-Thead-Cell${inx}`"
+                  >
+                    {{ column.title }}
+                  </YTableTh>
+                </template>
+              </YHeadTableRow>
+            </template>
+
+            <template #body>
+              <YTableRow
+                v-for="(product, index) in accessory.entries"
+                :key="product.id"
+                class="table-yui-kit__tr"
+                :data-testid="`${props.dataTestid}-Tbody-TableRow`"
+                @click="
+                  e =>
+                    accessory.hasOwnProperty('clickFn')
+                      ? accessory.clickFn(e, product)
+                      : null
+                "
+              >
+                <YTableTd
+                  class="table-yui-kit__td center"
+                  :data-testid="`${props.dataTestid}-Tbody-Number`"
+                >
+                  {{ +index + 1 }}
+                </YTableTd>
+                <template
+                  v-for="(column, i) in accessory.tableColumns"
+                  :key="column.title"
+                >
+                  <YTableTd
+                    v-if="column.data != 'date_shipments'"
                     class="table-yui-kit__td"
-                    :data-testid="`${props.dataTestid}-Tbody-Number`"
+                    :data-testid="`${props.dataTestid}-Tbody-Cell${index}`"
                   >
-                    {{ index + 1 }}
-                  </td>
-                  <template
-                    v-for="(column, i) in accessory.tableColumns"
-                    :key="column.title"
-                  >
-                    <td
-                      v-if="column.data != 'date_shipments'"
-                      class="table-yui-kit__td"
-                      :data-testid="`${props.dataTestid}-Tbody-Cell${index}`"
+                    <TableNameCell
+                      :attention="
+                        i === accessory.tableColumns.length - 1 &&
+                        product?.attention
+                      "
+                      :description="product?.description"
+                      :discontinued="
+                        i === accessory.tableColumns.length - 1 &&
+                        product.discontinued
+                      "
+                      :is-link="false"
                     >
                       {{ product[column.data] }}
-                      <AlertTriangle
-                        v-if="
-                          i === accessory.tableColumns.length - 1 &&
-                          product?.attention
-                        "
-                        :text="product?.description"
-                      />
-
-                      <DiscontinuedIcon
-                        v-if="
-                          i === accessory.tableColumns.length - 1 &&
-                          product.discontinued
-                        "
-                      />
-                    </td>
-                    <td
-                      v-else
-                      class="table-yui-kit__td"
-                      :data-testid="`${props.dataTestid}-Tbody-Cell${index}`"
-                    >
-                      {{ getLocalDate(product[column.data], '-') }}
-                    </td>
-                  </template>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                    </TableNameCell>
+                  </YTableTd>
+                  <YTableTd
+                    v-else
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Tbody-Cell${index}`"
+                  >
+                    {{ getLocalDate(product[column.data], '-') }}
+                  </YTableTd>
+                </template>
+              </YTableRow>
+            </template>
+          </YTable>
         </div>
       </YAccordion>
     </template>
@@ -177,10 +173,9 @@ import {
 } from '@pksep/zod-shared';
 import { useSpecificationStore } from '@/stores/specification';
 import { useAccessories } from '@/extensions/items/use-info-accessories';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import type { IAccessoryProps } from './interface/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -374,18 +369,23 @@ onMounted(async () => {
   margin-top: 5px;
   margin-left: 0;
   margin-bottom: 0;
+  padding: 0 15px;
   & th {
-    width: 200em;
+    width: 100%;
+    height: 40px;
+  }
+
+  & td {
+    height: 40px;
   }
   & .table-yui-kit__th-number {
-    width: 15%;
+    width: 50px;
   }
 }
 
 .accessory__headings {
   font-size: 20px;
-  margin-top: 0px;
-  margin-bottom: 5px;
+  color: var(--text-primary);
 }
 
 table.table-yui-kit {
@@ -395,13 +395,6 @@ table.table-yui-kit {
   table-layout: fixed;
   font-size: 14px;
 }
-
-div.table-yui-kit__border {
-  margin-bottom: 0;
-  margin-left: 15px;
-  margin-right: 15px;
-}
-
 td.table-yui-kit__td:not(:first-child) {
   text-align: left;
 }

@@ -312,11 +312,6 @@ div.base-file-page__btns {
   }
 }
 
-:deep(.dnd-yui-kit__label) {
-  margin: 0;
-  --background: #ffffff;
-}
-
 @media screen and (width <= 1300px) {
   section.base-file-page {
     grid-template-columns: 1fr;

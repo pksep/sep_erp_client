@@ -16,7 +16,7 @@
           :data-testid="`${props.dataTestid}-Thead`"
         >
           <YTableTh
-            class="table-yui-kit__th base-pagination-table__th"
+            class="base-pagination-table__th"
             :data-testid="`${props.dataTestid}-Thead-Title`"
             :data-tour-id="
               props.dataTourId ? `${props.dataTourId}-Title` : 'Table-Title'
@@ -319,10 +319,9 @@ defineExpose({
 .base-pagination-table {
   display: grid;
   justify-items: center;
-  background: var(--background, var(--white));
+  background: var(--background, var(--surface-overlay));
   border-radius: 10px;
   align-content: start;
-  color: #1d2433;
 
   --th-vertical-padding: 19px;
 }
@@ -330,7 +329,7 @@ defineExpose({
 .base-pagination-table__heading {
   display: grid;
   justify-items: center;
-  background: var(--background, var(--white));
+  background: var(--background, var(--surface-overlay));
   width: 100%;
   z-index: 1;
 }
@@ -342,11 +341,6 @@ defineExpose({
 .base-pagination-table__row {
   transition: all 0.2s ease;
   cursor: pointer;
-}
-
-.base-pagination-table__row:hover,
-.base-pagination-table__row.active {
-  background-color: var(--primary-hover-light-color);
 }
 
 .base-pagination-table__row.passive {

@@ -260,8 +260,8 @@ const handleSelect = (id: number): void => {
 
 <style scoped>
 .uni-table__wrapper {
-  color: var(--text-black);
-  background-color: var(--white);
+  color: var(--text-primary);
+  background-color: var(--surface-overlay);
 }
 
 .uni-table__checkbox {

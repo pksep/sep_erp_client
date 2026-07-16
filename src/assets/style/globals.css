@@ -20,5 +20,5 @@ td.td-popover {
 }
 
 .table-row.active {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-pressed);
 }
