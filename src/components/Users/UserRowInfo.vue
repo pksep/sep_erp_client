@@ -130,7 +130,7 @@ defineExpose({
 }
 
 .user-row-info__del_can {
-  color: var(--error-color);
+  color: var(--status-error);
 }
 .user-row-info__icon {
   fill: none;

@@ -169,7 +169,7 @@ onMounted(async () => {
 }
 
 .modal-list-provider__icon_error {
-  color: var(--color, var(--error-color));
+  color: var(--color, var(--status-error));
 }
 
 .base-modal__footer {

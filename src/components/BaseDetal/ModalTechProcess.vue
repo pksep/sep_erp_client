@@ -964,7 +964,7 @@ table.table-yui-kit .table-yui-kit__td_no-eclipse {
 }
 
 .modal-tech-process__attention {
-  color: var(--error-color);
+  color: var(--status-error);
   font-size: 14px;
 }
 

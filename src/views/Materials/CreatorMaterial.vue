@@ -1607,7 +1607,7 @@ defineExpose({
           }
 
           & .icon-yui-kit {
-            color: var(--color, var(--error-color));
+            color: var(--color, var(--status-error));
           }
         }
       }

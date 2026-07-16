@@ -62,7 +62,7 @@
                   <YIcon
                     v-if="isMenuItemHighlighted(group, item)"
                     class="sclad-page__submenu-item-warning"
-                    color="var(--error-color)"
+                    color="var(--status-error)"
                     height="20"
                     name="warning"
                     width="20"
@@ -195,7 +195,7 @@ const isMenuGroupHighlighted = (group: IScladMenuGroup): boolean => {
 /** Возвращает цвет иконки верхнего меню. */
 const getMenuGroupIconColor = (group: IScladMenuGroup): string => {
   if (isMenuGroupHighlighted(group)) {
-    return 'var(--error-color)';
+    return 'var(--status-error)';
   }
 
   return 'var(--primary-color)';
@@ -345,12 +345,12 @@ onMounted(async () => {
 
 .sclad-page__menu-item_alert {
   background: var(--ban-color);
-  border-color: var(--error-color);
+  border-color: var(--status-error);
   color: var(--color-text);
 
   &:hover {
     background: var(--ban-color);
-    border-color: var(--error-color);
+    border-color: var(--status-error);
   }
 }
 
@@ -410,11 +410,11 @@ onMounted(async () => {
 
 .sclad-page__submenu-item_alert {
   background: var(--ban-color);
-  border: 0.5px solid var(--error-color);
+  border: 0.5px solid var(--status-error);
 
   &:hover {
     background: var(--ban-color);
-    border-color: var(--error-color);
+    border-color: var(--status-error);
   }
 }
 

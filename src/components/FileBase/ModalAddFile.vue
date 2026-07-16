@@ -611,7 +611,7 @@ onMounted(mountAddFile);
     &:hover {
       background-color: transparent;
       & .icon-yui-kit {
-        color: var(--error-color);
+        color: var(--status-error);
       }
     }
   }

@@ -47,7 +47,7 @@
           <YTooltip v-else hint="Отменить" position="top-right">
             <YIcon
               class="cursor"
-              color="var(--error-color)"
+              color="var(--status-error)"
               height="20"
               name="exit-circle"
               width="20"

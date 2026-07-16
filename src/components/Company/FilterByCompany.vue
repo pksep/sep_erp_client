@@ -291,7 +291,7 @@ watch(
 }
 
 .parent-filter__description .red {
-  color: var(--error-color);
+  color: var(--status-error);
 }
 
 .parent-filter__table {
@@ -326,6 +326,6 @@ watch(
 }
 
 .remove-button :deep(.icon-yui-kit) {
-  color: var(--color, var(--error-color));
+  color: var(--color, var(--status-error));
 }
 </style>

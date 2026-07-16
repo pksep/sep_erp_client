@@ -203,7 +203,7 @@ defineExpose({
 </script>
 <style scoped>
 .data-items {
-  --primary: var(--white);
+  --primary: var(--surface-overlay);
   background: var(--primary);
   display: flex;
   gap: 30px;
@@ -213,12 +213,12 @@ defineExpose({
   margin-top: 15px;
 
   & .data-items__count {
-    color: black;
+    color: var(--text-primary);
     margin-left: 3px;
   }
 
   & span {
-    color: var(--text-neutral-color);
+    color: var(--text-secondary);
     font-size: 16px;
   }
 }
@@ -226,7 +226,7 @@ defineExpose({
 .base-pagination-table {
   display: grid;
   justify-items: center;
-  background: var(--background, var(--white));
+  background: var(--background, var(--surface-overlay));
   border-radius: 10px;
   align-content: start;
 }
@@ -234,12 +234,13 @@ defineExpose({
 .base-pagination-table__heading {
   display: grid;
   justify-items: center;
-  background: var(--background, var(--white));
+  background: var(--background, var(--surface-overlay));
   width: 100%;
   z-index: 1;
+  border-radius: 10px;
 
   & h3 {
-    color: var(--primary-color);
+    color: var(--text-brand);
     font-weight: bold;
     font-size: 16px;
     margin: 15px;

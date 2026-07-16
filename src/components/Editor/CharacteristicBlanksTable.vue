@@ -507,7 +507,7 @@ table.table-yui-kit td.table-yui-kit__td {
   & button.button-yui-kit {
     padding: 2px;
     & .icon-yui-kit {
-      color: var(--color, var(--error-color));
+      color: var(--color, var(--status-error));
     }
   }
   & .disabled-yui-kit {

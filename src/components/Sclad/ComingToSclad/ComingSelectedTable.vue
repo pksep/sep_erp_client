@@ -282,7 +282,7 @@ th.coming-selected-table__th {
 }
 
 .coming-selected-table__icon {
-  color: var(--error-color);
+  color: var(--status-error);
 }
 
 .coming-selected-table__input {

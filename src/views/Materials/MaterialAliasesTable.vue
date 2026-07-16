@@ -266,7 +266,7 @@ const handleConfirmDeleteModal = () => {
 }
 
 .editor_aliases__delete_active {
-  --color: var(--error-color);
+  --color: var(--status-error);
 }
 
 .editor_aliases__input {

@@ -46,10 +46,10 @@ const model = defineModel();
   align-items: center;
 
   border-radius: 15px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-table);
 
-  background-color: var(--white);
-  color: var(--text-color);
+  background-color: var(--surface-overlay);
+  color: var(--text-primary);
 
   transition: all 0.2s ease;
 
@@ -57,15 +57,15 @@ const model = defineModel();
 }
 
 .chip:hover {
-  border: 1px solid var(--border-primary-color);
+  border: 1px solid var(--border-hover);
 }
 
 .chip_danger {
-  border: 1px solid var(--error-color);
+  border: 1px solid var(--status-error);
 }
 .chip_danger:hover {
-  color: var(--error-color);
-  border: 1px solid var(--error-color);
+  color: var(--status-errorDark);
+  border: 1px solid var(--status-error);
 }
 
 .chip__input {
@@ -81,19 +81,19 @@ const model = defineModel();
 }
 
 .chip:has(.chip__input:checked) {
-  border: 1px solid var(--primary-color);
-  color: var(--primary-color);
+  border: 1px solid var(--text-brand);
+  color: var(--text-brand);
 }
 
 .chip_danger:has(.chip__input:checked) {
-  border: 1px solid var(--error-color);
-  background-color: var(--ban-color);
-  color: var(--error-color);
+  border: 1px solid var(--status-error);
+  background-color: var(--table-surface-ban);
+  color: var(--status-errorDark);
 }
 
 .chip_disabled {
   pointer-events: none;
-  background-color: var(--button-neutral-color);
-  color: var(--text-light-color);
+  background-color: var(--action-disabled-bg);
+  color: var(--text-disabled);
 }
 </style>

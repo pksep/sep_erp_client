@@ -254,7 +254,7 @@ th.coming-provider-selected-table__th {
 }
 
 .coming-provider-selected-table__icon {
-  color: var(--error-color);
+  color: var(--status-error);
 }
 
 .coming-provider-selected-table__input,

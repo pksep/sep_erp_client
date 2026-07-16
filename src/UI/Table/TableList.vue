@@ -76,6 +76,6 @@ td.table-list__td {
 }
 
 .table-list__icon {
-  color: var(--error-color);
+  color: var(--status-error);
 }
 </style>

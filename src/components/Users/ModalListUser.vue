@@ -278,7 +278,7 @@ table.table-yui-kit td.modal-list-user__table__td {
     padding: 2px;
     min-height: 22px;
     & .icon-yui-kit {
-      color: var(--color, var(--error-color));
+      color: var(--color, var(--status-error));
     }
   }
   & .disabled-yui-kit {

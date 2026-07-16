@@ -280,7 +280,7 @@ table.table-yui-kit {
       padding: 2px;
 
       & .icon-yui-kit {
-        color: var(--color, var(--error-color));
+        color: var(--color, var(--status-error));
       }
     }
   }

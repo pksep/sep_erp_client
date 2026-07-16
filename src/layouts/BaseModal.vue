@@ -620,7 +620,7 @@ table.table-yui-kit td.table-yui-kit__td {
     margin-left: -2px;
     min-height: 34px;
     & .icon-yui-kit {
-      color: var(--color, var(--error-color));
+      color: var(--color, var(--status-error));
     }
   }
   & .disabled-yui-kit {

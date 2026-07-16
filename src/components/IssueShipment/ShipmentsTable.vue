@@ -994,7 +994,7 @@ defineExpose({
   }
 
   & .icon-yui-kit.red5 {
-    color: var(--color, var(--error-color));
+    color: var(--color, var(--status-error));
   }
 }
 
