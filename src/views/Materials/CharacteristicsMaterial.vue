@@ -9,10 +9,7 @@
     </thead>
     <tbody class="table-yui-kit__tbody">
       <template v-for="key in Object.keys(characteristics)" :key="key">
-        <tr
-          v-if="shouldShowCharacteristic(key)"
-          class="table-yui-kit__tr"
-        >
+        <tr v-if="shouldShowCharacteristic(key)" class="table-yui-kit__tr">
           <td class="table-yui-kit__td">
             {{ characteristicLabels[key]?.name || '-' }}
           </td>

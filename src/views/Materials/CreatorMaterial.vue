@@ -157,8 +157,8 @@
 
               <CharacteristicsMaterial
                 v-model="state.characteristics"
-                :always-show-density="props.action === ActionsEnum.update"
                 data-testid="CreatorMaterial-Layout-Left-Additional-Characteristics-Characteristics"
+                :always-show-density="props.action === ActionsEnum.update"
               />
             </div>
 

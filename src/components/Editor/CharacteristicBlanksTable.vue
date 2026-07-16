@@ -407,14 +407,38 @@ const getPayloadValue = (
   return Number(payload?.[key]) || 0;
 };
 
+const getLegacyResolvedCharacteristicValue = (
+  payload: Record<string, number>,
+  key: string,
+  preferPayloadValue: boolean = false
+): number => {
+  const materialValue = getMaterialCharacteristicValue(key);
+  const payloadValue = getPayloadValue(payload, key);
+  const values = preferPayloadValue
+    ? [payloadValue, materialValue]
+    : [materialValue, payloadValue];
+
+  for (const value of values) {
+    if (!Number.isNaN(value) && value > 0) {
+      return value;
+    }
+  }
+
+  for (const value of values) {
+    if (!Number.isNaN(value)) {
+      return value;
+    }
+  }
+
+  return 0;
+};
+
 const getLegacyWorkpieceMassPreview = (): number | null => {
   if (!state.selectedMaterial?.typeMaterial?.characteristics) {
     return null;
   }
 
   const payload = getWorkpieceCharacteristicPayload();
-  const density = getMaterialCharacteristicValue('density');
-
   const isLengthVariable =
     getTypeCharacteristicMode('length') === TypeMaterialCharZnachEnum.variable;
   const isWidthVariable =
@@ -425,29 +449,25 @@ const getLegacyWorkpieceMassPreview = (): number | null => {
     getTypeCharacteristicMode('areaCrossSectional') ===
     TypeMaterialCharZnachEnum.variable;
 
+  const density = getLegacyResolvedCharacteristicValue(payload, 'density', true);
+  const width =
+    getLegacyResolvedCharacteristicValue(payload, 'width', isWidthVariable) /
+    1000;
+  const length =
+    getLegacyResolvedCharacteristicValue(payload, 'length', isLengthVariable) /
+    1000;
   const height =
-    (isHeightVariable
-      ? getPayloadValue(payload, 'height')
-      : getMaterialCharacteristicValue('height')) / 1000;
+    getLegacyResolvedCharacteristicValue(payload, 'height', isHeightVariable) /
+    1000;
+  const areaCrossSectional = getLegacyResolvedCharacteristicValue(
+    payload,
+    'areaCrossSectional',
+    isAreaSectionalVariable
+  );
 
-  if (isLengthVariable && isWidthVariable) {
-    const width = getPayloadValue(payload, 'width') / 1000;
-    const length = getPayloadValue(payload, 'length') / 1000;
-
-    if (width <= 0 || length <= 0 || height <= 0 || density <= 0) {
-      return null;
-    }
-
+  if (width > 0 && length > 0 && height > 0 && density > 0) {
     return width * length * height * density;
   }
-
-  const length =
-    (isLengthVariable
-      ? getPayloadValue(payload, 'length')
-      : getMaterialCharacteristicValue('length')) / 1000;
-  const areaCrossSectional = isAreaSectionalVariable
-    ? getPayloadValue(payload, 'areaCrossSectional')
-    : getMaterialCharacteristicValue('areaCrossSectional');
 
   if (length <= 0 || areaCrossSectional <= 0 || density <= 0) {
     return null;
