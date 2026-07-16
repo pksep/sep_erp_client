@@ -625,8 +625,7 @@ const parseActionsHtml = (actions?: string[] | null): string => {
 .table-action {
   padding: 15px 6px 15px 15px;
   border-radius: 5px;
-  color: #181818;
-  background-color: white;
+  background-color: var(--surface-overlay);
   align-self: flex-start;
 }
 
@@ -635,8 +634,7 @@ const parseActionsHtml = (actions?: string[] | null): string => {
 }
 
 .table-action__th {
-  --th-vertical-padding: 25.5px;
-  --th-horizontal-padding: 0px;
+  height: 66px;
 }
 :deep(.table-action__th.table-th) {
   line-height: 100%;

@@ -165,18 +165,18 @@ onMounted(() => {
 <style scoped>
 .archive-table__data-items {
   display: flex;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   margin-bottom: 10px;
   border-radius: 5px;
   padding: 10px 15px;
   gap: 10px;
 
   & .data-items__count {
-    color: black;
+    color: var(--text-primary);
   }
 
   & span {
-    color: var(--text-neutral-color);
+    color: var(--text-secondary);
     font-size: 16px;
   }
 }
@@ -188,22 +188,14 @@ onMounted(() => {
   display: grid;
   align-content: start;
   justify-items: center;
-  height: calc(100vh - 209px);
+  height: calc(100vh - 268px);
   gap: 15px;
   color: var(--text-black);
-  background-color: var(--white);
-}
-
-h3.archive-table__title {
-  font-size: 16px;
-  color: var(--primary-color);
-  font-weight: bold;
-  margin: 0;
+  background-color: var(--surface-overlays);
 }
 
 :deep(.uni-table__th.table-th) {
   line-height: 100%;
-  --th-vertical-padding: 26px;
-  --th-horizontal-padding: 8px;
+  height: 66px;
 }
 </style>
