@@ -2,7 +2,10 @@
   <YTable class="table-order-count">
     <template #body>
       <!-- source document -> remainingQuantity |  -->
-      <YTableRow class="table-order-count__row">
+      <YTableRow
+        v-if="props.type === IzdType.product"
+        class="table-order-count__row"
+      >
         <YTableTh class="table-order-count__th"> ЗП </YTableTh>
 
         <YTableTd class="table-order-count__td center">
@@ -33,10 +36,12 @@
 
 <script setup lang="ts">
 import { ITableOrderCountObject } from '@/UI/Table/interface';
+import { IzdType } from '@pksep/zod-shared';
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     counter: ITableOrderCountObject;
+    type: IzdType;
   }>(),
   {
     counter: () => ({

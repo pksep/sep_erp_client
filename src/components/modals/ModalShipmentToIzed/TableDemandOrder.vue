@@ -279,7 +279,10 @@
               class="table-demand-order__td"
               :data-testid="`${props.dataTestid}-Row${item.id}-Orders`"
             >
-              <TableOrderCount :counter="getCounterObjectTable(item)" />
+              <TableOrderCount
+                :counter="getCounterObjectTable(item)"
+                :type="item.entityType"
+              />
             </YTableTd>
 
             <!-- Требуемое время готовности -->
