@@ -337,6 +337,33 @@ const roundPreviewValue = (value: number): number => {
   return Number(Number(value || 0).toFixed(7));
 };
 
+const normalizeMaterialForWorkpiecePreview = (
+  material: ModelMaterial | null | undefined
+): ModelMaterial | null => {
+  if (!material?.characteristics) {
+    return material || null;
+  }
+
+  const normalizedCharacteristics = Object.entries(
+    material.characteristics
+  ).reduce((acc, [key, value]) => {
+    acc[key] = {
+      ...value,
+      znach:
+        typeof value?.znach === 'string'
+          ? Number(value.znach) || 0
+          : value?.znach
+    };
+
+    return acc;
+  }, {});
+
+  return {
+    ...material,
+    characteristics: normalizedCharacteristics
+  } as ModelMaterial;
+};
+
 const getWorkpieceCharacteristicPayload = (): Record<string, number> => {
   return state.workpieceCharacterization.reduce((acc, item) => {
     if (!item?.key) return acc;
@@ -436,11 +463,21 @@ const syncWorkpieceMassPreview = (): void => {
     return;
   }
 
+  const normalizedMaterial = normalizeMaterialForWorkpiecePreview(
+    state.selectedMaterial
+  );
+
+  if (!normalizedMaterial) {
+    setWorkpieceCalculatedValue('mass', 0);
+    setWorkpieceCalculatedValue('trash', 0);
+    return;
+  }
+
   try {
-    const preview = state.selectedMaterial.typeMaterial?.workpieceMassFormulaKey
+    const preview = normalizedMaterial.typeMaterial?.workpieceMassFormulaKey
       ? calculateWorkpieceMassPreview({
-          typeMaterial: state.selectedMaterial.typeMaterial,
-          material: state.selectedMaterial,
+          typeMaterial: normalizedMaterial.typeMaterial,
+          material: normalizedMaterial,
           workpieceCharacterization: getWorkpieceCharacteristicPayload()
         })
       : null;
