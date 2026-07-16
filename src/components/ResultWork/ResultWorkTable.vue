@@ -137,12 +137,14 @@
             @click="togglePopover(mark.id, $event)"
             @click.stop
           >
-            <YPopover
-              tooltip="Примечание"
-              :is-show="statePopover.popoverOpen[mark.id]"
-              :options="mark.popover"
-              @close="closePopover(mark.id)"
-            />
+            <div class="result-work__wrapper">
+              <YPopover
+                tooltip="Примечание"
+                :is-show="statePopover.popoverOpen[mark.id]"
+                :options="mark.popover"
+                @close="closePopover(mark.id)"
+              />
+            </div>
           </YTableTd>
 
           <!-- № -->
@@ -562,10 +564,6 @@ td div.result-work-table__image-div {
   user-select: none;
 }
 
-.tooltip-yui-kit {
-  width: 100% !important;
-}
-
 .tooltip-yui-kit__hint {
   z-index: 10 !important;
 }
@@ -717,5 +715,10 @@ col.result-work__table-tr2__col-fact-time {
   height: 76px;
   min-height: 76px;
   margin: 0 auto;
+}
+
+.result-work__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>
