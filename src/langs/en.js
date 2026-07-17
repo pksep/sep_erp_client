@@ -162,6 +162,7 @@ export default {
     products: 'NPO Products',
     results: 'Work results',
     projects: 'Projects',
+    calendar: 'Calendar',
     tasks: 'Tasks',
     unitDatabase: 'Assembly unit base',
     partsDatabase: 'Parts base',

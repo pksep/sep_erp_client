@@ -236,6 +236,7 @@ export default {
     products: 'продукция НПО Автомотив',
     results: 'Результаты работы',
     projects: 'Проекты',
+    calendar: 'Календарь',
     tasks: 'Задачи',
     unitDatabase: 'База сборочных единиц',
     partsDatabase: 'База продукции',

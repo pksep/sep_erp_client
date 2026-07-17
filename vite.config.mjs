@@ -15,6 +15,12 @@ export default defineConfig({
         rewrite: path => path.replace(/^\/board-api/, '/api'),
         headers: { 'Accept-Encoding': 'identity', 'compress': 'no-compress' }
       },
+      '/calendar-api': {
+        target: 'http://localhost:3002',
+        changeOrigin: true,
+        rewrite: path => path.replace(/^\/calendar-api/, '/api'),
+        headers: { 'Accept-Encoding': 'identity', 'compress': 'no-compress' }
+      },
       '/socket.io': {
         target: 'http://localhost:3000',
         changeOrigin: true,
