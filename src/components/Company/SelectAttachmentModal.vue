@@ -215,10 +215,10 @@ watch(
     --width: inherit;
   }
   & :deep(.base-pagination-table) {
-    --background: var(--background-light-color);
+    /* --background: var(--background-light-color); */
   }
   & :deep(.table-yui-kit__tr) {
-    --background: var(--surface-overlay);
+    /* --background: var(--surface-overlay); */
   }
 
   & :deep(table.table-yui-kit > tbody) {

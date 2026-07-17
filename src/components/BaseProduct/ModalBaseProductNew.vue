@@ -377,8 +377,8 @@ onMounted(() => {
 
 :deep(.base-pagination-table),
 :deep(.data-items) {
-  --background: var(--background-light-color);
-  --primary: var(--background);
+  /* --background: var(--background-light-color); */
+  /* --primary: var(--background); */
 }
 
 table.simple-table-yui-kit.base-product__filter-table {

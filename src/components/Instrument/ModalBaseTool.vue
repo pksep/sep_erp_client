@@ -73,6 +73,6 @@ watch(
   display: grid;
 }
 :deep(.switch-yui-kit-list) {
-  background-color: var(--background-light-color);
+  /* background-color: var(--background-light-color); */
 }
 </style>

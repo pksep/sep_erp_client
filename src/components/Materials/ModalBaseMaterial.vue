@@ -175,7 +175,7 @@ onMounted(async () => {
 }
 
 :deep(.switch) {
-  --surface-overlay: var(--background-light-color);
+  /* --surface-overlay: var(--background-light-color); */
   margin-top: 0;
 }
 
