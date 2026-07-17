@@ -237,7 +237,6 @@ th.workload-executer-table__th {
   background-color: var(--table-surface-ban);
 }
 
-
 .workload-executer-table__td {
   height: 40px;
   transition: all 0.2s ease;

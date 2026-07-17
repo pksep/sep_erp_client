@@ -773,7 +773,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-
 th.deficit-material-table__th {
   line-height: 100%;
   height: 66px;
@@ -852,8 +851,6 @@ th.deficit-material-table__th {
   width: 80px;
 }
 
-
-
 .deficit-material-table__row_item:first-child:has(
     + .deficit-material-table__row_unit
   )
@@ -872,7 +869,6 @@ th.deficit-material-table__th {
   .deficit-material-table__td {
   border-bottom: 0.5px var(--border-table) solid;
 }
-
 
 .deficit-material-table__td_name {
   cursor: pointer;
@@ -917,8 +913,6 @@ th.deficit-material-table__th {
   display: flex;
   justify-content: center;
 }
-
-
 
 .deficit-material-table__input {
   width: 100%;

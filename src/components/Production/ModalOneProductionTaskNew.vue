@@ -1092,7 +1092,6 @@ onUnmounted(() => {
   font-size: 18px;
 }
 
-
 .modal-one-product-task
   :deep(.modal-one-product-task__description textarea.input-yui-kit__input) {
   height: 111px;

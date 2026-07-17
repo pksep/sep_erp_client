@@ -135,5 +135,4 @@ const state = reactive<{
 .body-production-result-work__button {
   align-self: flex-end;
 }
-
 </style>

@@ -176,7 +176,7 @@ const isShowOperations = computed(
 }
 
 .table-name-footer-status__icon {
-  color: var(--link-color);
+  color: var(--text-link);
 }
 
 .table-name-footer-status__value {
@@ -188,7 +188,7 @@ const isShowOperations = computed(
 }
 
 .table-name-footer-status__storage-icon {
-  color: var(--link-color);
+  color: var(--text-link);
 }
 
 .table-name-footer-status__progress {

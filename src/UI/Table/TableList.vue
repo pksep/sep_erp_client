@@ -46,7 +46,6 @@ defineEmits<ITableListEmit>();
 </script>
 
 <style scoped>
-
 th.table-list__th {
   line-height: 100%;
   height: 40px;
@@ -55,7 +54,6 @@ th.table-list__th {
 .table-list__th_delete {
   width: 50px;
 }
-
 
 td.table-list__td {
   --td-vertical-padding: 7px;

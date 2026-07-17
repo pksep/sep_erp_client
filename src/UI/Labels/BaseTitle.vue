@@ -57,6 +57,6 @@ defineEmits<IBaseTitleEmit>();
 
 .base-title__icon:hover,
 .base-title__icon:active {
-  color: var(--link-color);
+  color: var(--text-link);
 }
 </style>

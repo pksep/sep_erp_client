@@ -189,11 +189,9 @@ const unmountCloseModal = (): void => {
   max-width: var(--max-width-name, auto);
 }
 
-
 .resources-tables__th {
   height: 60px;
 }
-
 
 .resources-tables__table_type td,
 .resources-tables__table_subtype td {

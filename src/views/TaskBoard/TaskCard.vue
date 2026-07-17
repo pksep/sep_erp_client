@@ -158,7 +158,7 @@ const getInitials = (name: string): string => {
   height: 15px;
   border-radius: 2.5px;
   background: var(--primary-hover-light-color, #eef4ff);
-  color: var(--link-color, #4880ff);
+  color: var(--text-link, #4880ff);
   font-size: 7px;
   font-weight: 700;
   display: flex;

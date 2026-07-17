@@ -1017,7 +1017,7 @@ span {
 
       & .current {
         background-color: var(--background-primary-color);
-        color: var(--link-color);
+        color: var(--text-link);
         padding: 3px 8px;
         border-radius: 6px;
       }

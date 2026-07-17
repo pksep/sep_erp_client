@@ -100,7 +100,6 @@ const unmountsCreate = (): void => {
   border-left: none;
 }
 
-
 .user-contact-info__button {
   padding: 10.5px 74.5px;
 }

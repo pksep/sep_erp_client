@@ -1,5 +1,5 @@
 <template>
-  <YTableNew
+  <YTable
     class="deficit-izd-table"
     :data-testid
     @unmount-scroll="unmountScroll"
@@ -445,7 +445,7 @@
         </YTableTd>
       </YTableRow>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -777,10 +777,6 @@ div.deficit-izd-table__search {
   height: 40px !important;
 }
 
-.deficit-izd-table__row:hover {
-  background-color: var(--primary-pressed-light-color);
-}
-
 .deficit-izd-table__td {
   hyphens: auto;
   position: relative;
@@ -799,7 +795,7 @@ div.deficit-izd-table__search {
 }
 
 .deficit-izd-table__link {
-  color: var(--link-color);
+  color: var(--text-link);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
@@ -816,7 +812,6 @@ div.deficit-izd-table__search {
 
 fieldset.deficit-izd-table__input.input-yui-kit {
   width: 100%;
-  background-color: var(--primary-hover-light-color);
 }
 
 :deep(.popover-yui-kit__options__item) {

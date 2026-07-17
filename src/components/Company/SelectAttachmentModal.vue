@@ -289,7 +289,6 @@ table.table-yui-kit td.table-yui-kit__td {
   }
 }
 
-
 :deep(ul.switch-yui-kit-list.switch__block) {
   background-color: var(--background-light-color);
 }

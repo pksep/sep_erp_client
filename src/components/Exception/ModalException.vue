@@ -473,13 +473,9 @@ onMounted(() => {
   gap: 10px;
 }
 
-
-
-
 .exception-modal__buttons {
   display: flex;
   justify-content: center;
   gap: 20px;
 }
-
 </style>

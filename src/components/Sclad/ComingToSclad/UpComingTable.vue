@@ -381,7 +381,6 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
   gap: 5px;
 }
 
-
 .up-coming-table__wrapper {
   display: flex;
   justify-content: center;

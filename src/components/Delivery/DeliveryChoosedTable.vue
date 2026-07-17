@@ -407,7 +407,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-
 th.delivery-choosed-table__th {
   height: 66px;
 }
@@ -442,7 +441,6 @@ th.delivery-choosed-table__th {
 .delivery-choosed-table__th_delete {
   width: 50px;
 }
-
 
 .delivery-choosed-table__td {
   --td-vertical-padding: 4px;

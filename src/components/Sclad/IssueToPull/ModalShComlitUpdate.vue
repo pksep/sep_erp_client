@@ -508,7 +508,6 @@ watch(
   color: var(--text-neutral-color);
 }
 
-
 .modal-sh-complit-list__delimitr {
   height: 1px;
   width: 100%;
@@ -519,7 +518,6 @@ watch(
   display: none;
 }
 
-
 .modal-sh-complit-list__block {
   gap: 10px;
 }
@@ -528,7 +526,6 @@ watch(
   color: var(--text-primary);
   font-size: 18px;
 }
-
 
 .modal-sh-complit-list__row {
   display: flex;
@@ -559,7 +556,6 @@ watch(
 .modal-sh-complit-list__attachment :deep(.slider-yui-kit__wrapper) {
   gap: 38px;
 }
-
 
 .modal-sh-complit-list__bottom,
 .modal-sh-complit-list__buttons {

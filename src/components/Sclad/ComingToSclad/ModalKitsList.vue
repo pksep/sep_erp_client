@@ -194,7 +194,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-
 .modal-kits-list__buttons {
   display: flex;
   justify-content: center;

@@ -220,8 +220,6 @@ const unmountScroll = (event: Event): void => {
 </script>
 
 <style scoped>
-
-
 th.exception-table__th {
   height: 40px;
 }
@@ -237,7 +235,6 @@ th.exception-table__th {
 .exception-table__th_exception {
   width: 250px;
 }
-
 
 .exception-table__skeleton {
   min-height: 1lh;

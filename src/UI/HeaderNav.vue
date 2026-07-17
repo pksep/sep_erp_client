@@ -524,7 +524,7 @@ onUnmounted(() => {
   position: absolute;
   top: -4px;
   right: -4px;
-  background-color: var(--link-color);
+  background-color: var(--text-link);
   color: white;
   font-size: 10px;
   font-weight: bold;

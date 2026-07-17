@@ -1070,10 +1070,6 @@ watch(
   color: var(--text-primary);
 }
 
-
-
-
-
 .modal-operation-by-pt__table {
   max-width: 1050px;
 }
@@ -1082,9 +1078,6 @@ watch(
   display: flex;
   justify-content: center;
 }
-
-
-
 
 .modal-operation-by-pt__table_operation {
   width: 100%;
@@ -1124,7 +1117,6 @@ th.modal-operation-by-pt__th {
 .modal-operation-by-pt__th_plan-time-before {
   width: 100px;
 }
-
 
 .modal-operation-by-pt__td {
   position: relative;

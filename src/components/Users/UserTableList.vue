@@ -337,7 +337,6 @@ table.table-yui-kit {
   }
 }
 
-
 table.table-yui-kit td.table-yui-kit__td.user-table-list__td {
   padding: 0;
 }

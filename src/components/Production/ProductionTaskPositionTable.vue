@@ -605,7 +605,6 @@ th.production-task-position-table__th {
   overflow: hidden;
 }
 
-
 .production-task-position-table__row > td.table-td {
   position: relative;
   height: auto;
@@ -622,7 +621,6 @@ th.production-task-position-table__th {
   justify-content: center;
   align-items: center;
 }
-
 
 .production-task-position-table__image {
   --width: 85px;
@@ -648,9 +646,7 @@ td.production-task-position-table__td_name :deep(.table-name-cell) {
   height: 100%;
 }
 
-
 .production-task-position-table__state {
   display: flex;
 }
-
 </style>

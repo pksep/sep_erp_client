@@ -310,11 +310,9 @@ th.workers-for-izd-table__th {
   justify-content: center;
 }
 
-
 .workers-for-izd-table__input {
   width: 100%;
 }
-
 
 :deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
   padding: 0;

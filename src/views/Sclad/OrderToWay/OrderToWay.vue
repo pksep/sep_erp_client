@@ -196,7 +196,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-
 .order-to-way__content,
 .order-to-way__main,
 .order-to-way__table-wrapper {

@@ -306,7 +306,6 @@ const handleClickOnStartTime = (item: ITablePTByEntityTask): void => {
 </script>
 
 <style scoped>
-
 th.table-pt-by-entity__th {
   line-height: 100%;
   hyphens: auto;

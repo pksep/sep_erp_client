@@ -433,13 +433,9 @@ watch(
   width: min-content;
 }
 
-
 .modal-deep-deficit-for-object__complectation-info {
   font-size: 14px;
 }
-
-
-
 
 .modal-deep-deficit-for-object__object-table {
   width: 100%;
@@ -454,6 +450,4 @@ watch(
   justify-content: flex-end;
   gap: 15px;
 }
-
-
 </style>

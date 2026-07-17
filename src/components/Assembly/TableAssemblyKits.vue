@@ -282,6 +282,4 @@ th.table-assembly-kits__th {
   display: flex;
   justify-content: center;
 }
-
-
 </style>

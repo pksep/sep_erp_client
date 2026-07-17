@@ -370,7 +370,6 @@ watch(
   align-items: center;
 }
 
-
 .modal-add-provider-order-supply__input {
   width: 100%;
 }
@@ -386,7 +385,6 @@ watch(
   min-height: auto;
   padding: 0;
 }
-
 
 .modal-add-provider-order-supply__block {
   gap: 10px;
@@ -428,7 +426,6 @@ watch(
     margin-right 0s linear,
     background-color 0.3s ease-in-out;
 }
-
 
 :deep(.switch-yui-kit-list) {
   gap: 6px;

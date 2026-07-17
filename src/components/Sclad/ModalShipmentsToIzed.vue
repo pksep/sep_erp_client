@@ -1701,7 +1701,7 @@ p {
 }
 
 .modal-shipments-to-ized__info-value_link {
-  color: var(--link-color);
+  color: var(--text-link);
 
   text-decoration: underline;
   text-underline-offset: 3px;

@@ -715,11 +715,9 @@ onMounted(() => {
   max-width: 655px;
 }
 
-
 .consumption-sclad-table__row:nth-child(2) .consumption-sclad-table__td {
   border-top: 0.5px solid transparent;
 }
-
 
 .consumption-sclad-table__row_waybill .consumption-sclad-table__td:last-child {
   border-right: 0.5px solid var(--border-table);
@@ -732,8 +730,6 @@ onMounted(() => {
   border-bottom: 0.5px solid var(--border-table);
 }
 
-
-
 .consumption-sclad-table__td {
   hyphens: auto;
   overflow-wrap: anywhere;
@@ -743,7 +739,6 @@ onMounted(() => {
   display: flex;
   justify-content: center;
 }
-
 
 .consumtion-sclad-table__name-wrapper {
   display: flex;

@@ -536,7 +536,6 @@ onBeforeUnmount(async () => {
   width: var(--width);
 }
 
-
 .metalloworking__executor {
   --width: max-width;
   --filter-padding: 10.5px 10px;

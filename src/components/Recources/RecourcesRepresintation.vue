@@ -262,5 +262,4 @@ onMounted(async () => {
 .recources-represintation .recources-represintation__switch {
   width: max-content;
 }
-
 </style>

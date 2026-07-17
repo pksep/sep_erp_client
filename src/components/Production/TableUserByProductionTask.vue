@@ -465,7 +465,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-
 .table-user-by-production-task__head-row .table-user-by-production-task__th {
   height: 30px;
 }
@@ -528,7 +527,6 @@ th.table-user-by-production-task__th_operations {
   /* width: 60px; */
 }
 
-
 .table-user-by-production-task__row_operation
   .table-user-by-production-task__td:first-child {
   border-left: 0.5px solid var(--border-table);
@@ -554,7 +552,6 @@ th.table-user-by-production-task__th_operations {
   display: flex;
   justify-content: center;
 }
-
 
 div.table-user-by-production-task__tooltip {
   width: 100%;

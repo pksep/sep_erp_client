@@ -2391,8 +2391,6 @@ th.executive-table__th {
   text-align: center;
 }
 
-
-
 .executive-table__button {
   min-height: auto;
   display: flex;

@@ -1550,8 +1550,6 @@ td.table-operation-new__td_name {
   background-color: var(--positive-color);
 }
 
-
-
 .table-operation-new__td_parametrs {
   --td-vertical-padding: 8px;
 }

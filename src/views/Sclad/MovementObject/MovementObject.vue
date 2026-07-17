@@ -709,7 +709,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-
 .movement-object__content {
   width: 100%;
   display: grid;

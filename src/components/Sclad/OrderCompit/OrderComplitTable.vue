@@ -538,7 +538,7 @@ th.order-complit-table__th {
 }
 
 .order-complit-table__td_link {
-  color: var(--link-color);
+  color: var(--text-link);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;

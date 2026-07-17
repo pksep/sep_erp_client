@@ -392,5 +392,4 @@ th.table-equipment-by-production-task__th_operations {
   display: flex;
   justify-content: center;
 }
-
 </style>

@@ -191,7 +191,6 @@ withDefaults(defineProps<ITableTaskByEntityProps>(), {
 </script>
 
 <style scoped>
-
 th.table-task-by-entity__th {
   line-height: 100%;
   height: 80px;
@@ -216,7 +215,6 @@ th.table-task-by-entity__th {
   width: 296px;
 }
 
-
 .table-task-by-entity__td {
   height: 40px;
   hyphens: auto;
@@ -228,12 +226,9 @@ th.table-task-by-entity__th {
   justify-content: center;
 }
 
-
 .table-task-by-entity__percent-wrapper {
   display: flex;
   justify-content: space-between;
   width: 7.5ch;
 }
-
-
 </style>

@@ -322,7 +322,6 @@ onMounted(async () => {
   gap: 10px;
 }
 
-
 :deep(.parent-filter) {
   --width: 400px;
 }

@@ -868,7 +868,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-
 th.operation-by-pt-table__th {
   line-height: 100%;
   height: 66px;
@@ -922,7 +921,6 @@ th.operation-by-pt-table__th {
   width: 90px;
 }
 
-
 .operation-by-pt-table__row_active {
   background-color: var(--background-primary-color);
 }
@@ -947,9 +945,6 @@ th.operation-by-pt-table__th {
   align-items: center;
   gap: 5px;
 }
-
-
-
 
 .operation-by-pt-table__executer-empty {
   display: flex;
