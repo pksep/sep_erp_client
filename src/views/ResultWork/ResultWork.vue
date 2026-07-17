@@ -295,16 +295,16 @@ onMounted(async () => {
 button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   border-radius: 10px;
   padding: 10px 13px;
-  border-color: var(--border-color);
+  border-color: var(--border-table);
   color: var(--text-neutral-color);
-  background: var(--white);
+  background: var(--surface-overlay);
   font-size: 14px;
   &:hover {
     border-color: var(--border-primary-color);
   }
   &:focus-visible,
   &:focus {
-    border-color: var(--border-color);
+    border-color: var(--border-table);
   }
   &.active {
     cursor: pointer;

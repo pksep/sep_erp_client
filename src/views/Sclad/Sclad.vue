@@ -305,7 +305,7 @@ onMounted(async () => {
   width: 100%;
   height: 102px;
   padding: 20px;
-  background: var(--white);
+  background: var(--surface-overlay);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -317,12 +317,12 @@ onMounted(async () => {
   text-align: center;
   cursor: pointer;
   border-radius: 0;
-  border: 0.5px solid var(--border-color);
+  border: 0.5px solid var(--border-table);
   color: var(--text-neutral-color);
 
   &:hover {
     background: var(--primary-hoverLight, #f2f7ff);
-    color: var(--text-color);
+    color: var(--text-primary);
     border: 0.5px solid var(--border-primary-color);
   }
 }
@@ -339,7 +339,7 @@ onMounted(async () => {
 
 .sclad-page__menu-item_active {
   background: var(--primary-hoverLight, #f2f7ff);
-  color: var(--text-color);
+  color: var(--text-primary);
   border: 0.5px solid var(--border-primary-color);
 }
 
@@ -361,8 +361,8 @@ onMounted(async () => {
   gap: 20px;
   padding: 20px;
   border-radius: 18px;
-  background: var(--white);
-  box-shadow: inset 0 0 0 1px var(--border-color, #e7ebf3);
+  background: var(--surface-overlay);
+  box-shadow: inset 0 0 0 1px var(--border-table, #e7ebf3);
 }
 
 .sclad-page__submenu_start {
@@ -386,7 +386,7 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: var(--text-color) !important;
+  color: var(--text-primary) !important;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.25;

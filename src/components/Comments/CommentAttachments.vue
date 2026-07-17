@@ -172,7 +172,7 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   height: 24px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--white);
+  background: var(--surface-overlay);
   color: var(--primary-color);
 }
 
@@ -183,7 +183,7 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
 .comment-attachments__file-name,
 .comment-attachments__file-size {
   margin: 0;
-  color: var(--white);
+  color: var(--surface-overlay);
 }
 
 .comment-attachments__file-name {

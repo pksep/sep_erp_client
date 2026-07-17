@@ -294,7 +294,7 @@ onMounted(async () => {
 
 table.table-yui-kit {
   border-radius: 15px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {

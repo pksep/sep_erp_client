@@ -328,7 +328,7 @@ onMounted(async () => {
   font-size: 16px;
 
   &:hover {
-    background-color: var(--white);
+    background-color: var(--surface-overlay);
   }
 }
 
@@ -343,7 +343,7 @@ table.table-yui-kit {
   font-size: 14px;
   width: 100%;
   table-layout: fixed;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 table.table-yui-kit th.table-yui-kit__th.colored {
@@ -363,7 +363,7 @@ td.table-yui-kit__td_text-start {
 
 table.table-yui-kit tbody {
   tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
-    border-bottom: 0.5px solid var(--border-color);
+    border-bottom: 0.5px solid var(--border-table);
   }
 }
 

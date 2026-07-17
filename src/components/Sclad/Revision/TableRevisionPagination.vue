@@ -449,7 +449,7 @@ defineExpose({
   display: grid;
   justify-items: center;
   align-content: start;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding: 12px;
   gap: 10px;
 
@@ -481,7 +481,7 @@ th.blue {
 }
 
 .table-input {
-  --white: var(--primary-hover-light-color);
+  --surface-overlay: var(--primary-hover-light-color);
   width: 100%;
 
   & :deep(.input-yui-kit__input) {
@@ -526,7 +526,7 @@ th.blue {
 }
 
 .revision__table-pagination-current {
-  border-left: 0.5px solid var(--border-color) !important;
+  border-left: 0.5px solid var(--border-table) !important;
 }
 
 .revision__skeleton {

@@ -477,7 +477,7 @@ watch(
 
 <style scoped>
 .modal-sh-complit-list {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-sh-complit-list__content,
@@ -514,7 +514,7 @@ watch(
 .modal-sh-complit-list__delimitr {
   height: 1px;
   width: 100%;
-  background-color: var(--border-color);
+  background-color: var(--border-table);
 }
 
 :deep(.modal-sh-complit-list__calendar button button) {
@@ -529,7 +529,7 @@ watch(
 }
 
 .modal-sh-complit-list__block-title {
-  color: var(--text-color);
+  color: var(--text-primary);
   font-size: 18px;
 }
 
@@ -551,7 +551,7 @@ watch(
 }
 
 .modal-sh-complit-list__attachment {
-  --background-attachment: var(--white);
+  --background-attachment: var(--surface-overlay);
 }
 
 .modal-sh-complit-list__attachment:has(> *:nth-child(2)) > *:first-child {

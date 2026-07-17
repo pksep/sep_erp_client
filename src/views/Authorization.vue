@@ -342,7 +342,7 @@ section.authorization__block {
   border-radius: 25px;
   padding: 45px 50px 60px 50px;
   min-height: calc(100dvh - 2 * var(--max-padding));
-  background: var(--white);
+  background: var(--surface-overlay);
   overflow: hidden;
 
   display: flex;
@@ -393,7 +393,7 @@ section.authorization__block:has(article.authorization__block-sessions) {
   font-size: 24px;
   margin-top: -6px;
   text-align: center;
-  color: var(--white);
+  color: var(--surface-overlay);
 }
 
 .authorization__account,
@@ -450,7 +450,7 @@ section.authorization__block:has(article.authorization__block-sessions) {
 }
 
 .authorization__sessions-subheading {
-  color: var(--white);
+  color: var(--surface-overlay);
   font-size: 40px;
   display: flex;
   align-items: center;
@@ -482,7 +482,7 @@ figure.authorization__logo-figure {
 .authorization__account-create-icon {
   display: grid;
   place-items: center;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   height: 60px;
   width: 60px;
   color: var(--text-neutral-color);
@@ -575,7 +575,7 @@ figure.authorization__logo-figure {
 
 .authorization__nav-button-text {
   font-size: 20px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .authorization__nav-button--back {
@@ -628,7 +628,7 @@ figure.authorization__logo-figure {
   main.authorization:has(.authorization__toolbar) {
     --padding-block: 0;
     padding-inline: 0;
-    background-color: var(--white);
+    background-color: var(--surface-overlay);
     .authorization-logo__session-figure {
       display: block;
     }

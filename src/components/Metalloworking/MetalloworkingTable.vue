@@ -1626,7 +1626,7 @@ th.metalloworking-table__th_selected {
 }
 
 .metalloworking-table__icon_not-exist {
-  color: var(--text-color);
+  color: var(--text-primary);
   position: absolute;
   right: 8px;
   bottom: 8px;

@@ -2082,7 +2082,7 @@ defineExpose({
   display: flex;
   flex-direction: column;
   gap: 15px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
   max-height: calc(100vh - 310px);
 }
@@ -2123,7 +2123,7 @@ defineExpose({
 }
 
 .executive-table__head-row:nth-child(2) .executive-table__th:first-child {
-  border-left: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-table);
 }
 
 th.executive-table__th {
@@ -2179,8 +2179,8 @@ button.executive-table__button {
     }
 
     & > div {
-      border-right: 0.5px solid var(--border-color);
-      border-bottom: 0.5px solid var(--border-color);
+      border-right: 0.5px solid var(--border-table);
+      border-bottom: 0.5px solid var(--border-table);
       &:last-child {
         border-right: 0.5px solid transparent;
       }
@@ -2233,7 +2233,7 @@ button.executive-table__button {
   position: sticky;
   z-index: 1;
   bottom: 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .operation {
@@ -2255,7 +2255,7 @@ button.executive-table__button {
 }
 
 .drag-handle {
-  color: var(--border-color);
+  color: var(--border-table);
 }
 
 .drag-handle_active {

@@ -358,7 +358,7 @@ onMounted(async () => {
 
 table.table-yui-kit {
   overflow: visible;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   & td.table-yui-kit__td {
     padding: 3px 8px;
@@ -380,7 +380,7 @@ table.table-yui-kit {
 .base-modal__footer {
   position: fixed;
   bottom: 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding-bottom: 30px;
 }
 
@@ -388,7 +388,7 @@ table.table-yui-kit {
   display: grid;
   place-content: center;
   grid-auto-flow: column;
-  background: var(--white);
+  background: var(--surface-overlay);
   box-shadow: 0 0 22px 0 #00000012;
   transform: translateX(-12px);
   padding: 15px;

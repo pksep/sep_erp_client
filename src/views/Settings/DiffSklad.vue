@@ -166,7 +166,7 @@ onMounted(async () => {
 
 .diff-sclad__main {
   padding: 20px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   display: flex;
   gap: 25px;
   border-radius: 5px;

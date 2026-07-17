@@ -72,7 +72,7 @@ const deleteNode = () => {
   gap: 10px;
   padding: 10px 14px;
   background: var(--background-light-color, #f8f9fd);
-  border: 1px solid var(--border-color, #e7e7e7);
+  border: 1px solid var(--border-table, #e7e7e7);
   border-radius: 8px;
   transition: background 0.15s;
   max-width: 400px;

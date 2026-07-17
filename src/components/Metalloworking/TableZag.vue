@@ -356,9 +356,9 @@ table.table-yui-kit td.table-yui-kit__td {
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
-  --background: var(--white);
+  --background: var(--surface-overlay);
   &:hover {
-    --background: var(--white);
+    --background: var(--surface-overlay);
     --cursor: normal;
   }
 }

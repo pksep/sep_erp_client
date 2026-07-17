@@ -35,7 +35,7 @@ withDefaults(
 
 <style scoped>
 .table-time-attention-icon {
-  color: var(--text-color);
+  color: var(--text-primary);
   display: flex;
 }
 

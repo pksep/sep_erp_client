@@ -920,7 +920,7 @@ onBeforeMount(async () => {
     color: var(--primary-color);
   }
   & th.table-th.table-operation__th_2-preTime {
-    border-left: 0.5px solid var(--border-color);
+    border-left: 0.5px solid var(--border-table);
   }
   & td.table-operation__td-checkbox {
     input.checkbox-yui-kit {
@@ -948,7 +948,7 @@ onBeforeMount(async () => {
     }
   }
   & td.table-operation__td-main-time {
-    border-right: 0.5px solid var(--border-color);
+    border-right: 0.5px solid var(--border-table);
   }
 }
 
@@ -960,7 +960,7 @@ button.table-operation__create-mark.ghost-yui-kit {
 }
 
 th.table-th.search {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .assembly__table-image {
@@ -976,11 +976,11 @@ th.table-th.search {
 }
 
 tr.table-row:last-child > * {
-  border-bottom-color: var(--border-color);
+  border-bottom-color: var(--border-table);
 }
 
 tr.table-row:nth-last-child(2) > * {
-  border-bottom-color: var(--border-color);
+  border-bottom-color: var(--border-table);
 }
 
 td.assembly__td-type {

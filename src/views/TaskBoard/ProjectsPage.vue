@@ -327,7 +327,7 @@ const handleDeleteProject = async (id: number) => {
 
 /* Белый блок-контейнер */
 .projects-section__body {
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 15px;
   border-radius: 10px;
 }
@@ -449,7 +449,7 @@ const handleDeleteProject = async (id: number) => {
   font-size: 12px;
   font-weight: 700;
   color: #757d8a;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border: 1px solid #e7e7e7;
   border-radius: 5px;
   padding: 2px 6px;

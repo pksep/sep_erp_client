@@ -871,14 +871,14 @@ th.deficit-material-table__th {
 }
 
 .deficit-material-table__row_unit .deficit-material-table__td {
-  border-left: 0.5px var(--border-color) solid;
+  border-left: 0.5px var(--border-table) solid;
 }
 
 .deficit-material-table__row_item:has(
     + .deficit-material-table__row_unit:last-child
   )
   .deficit-material-table__td {
-  border-bottom: 0.5px var(--border-color) solid;
+  border-bottom: 0.5px var(--border-table) solid;
 }
 
 .deficit-material-table__td {

@@ -96,7 +96,7 @@ const model = defineModel<ModelNormHours | null>({
 
 .price-hors-table__row {
   min-height: 40px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .price-hors-table__td {

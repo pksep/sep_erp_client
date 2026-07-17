@@ -554,7 +554,7 @@ onBeforeUnmount(async () => {
   overflow: auto;
   height: calc(100vh - 330px);
   padding: 10px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
   scrollbar-width: none;
 }

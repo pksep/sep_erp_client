@@ -535,7 +535,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   padding: 0 4px;
-  border: 1.5px solid var(--white);
+  border: 1.5px solid var(--surface-overlay);
 }
 
 .header__icon:hover,

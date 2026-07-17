@@ -519,10 +519,10 @@ onMounted(async () => {});
     --background: var(--background-light-color);
   }
   & :deep(.table-yui-kit__tr) {
-    --background: var(--white);
+    --background: var(--surface-overlay);
   }
   & :deep(table.table-yui-kit) {
-    background: var(--white);
+    background: var(--surface-overlay);
   }
 }
 
@@ -530,7 +530,7 @@ table {
   th.table-th {
     border: none;
     border-top: 0;
-    border-right: 0.5px solid var(--border-color);
+    border-right: 0.5px solid var(--border-table);
     line-height: 100%;
     height: 40px;
   }
@@ -568,7 +568,7 @@ table {
   display: grid;
   place-content: center;
   grid-auto-flow: column;
-  background: var(--white);
+  background: var(--surface-overlay);
   box-shadow: 0px 0px 22px 0px #00000012;
   padding: 15px;
   gap: 20px;

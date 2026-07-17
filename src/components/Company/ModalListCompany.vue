@@ -200,7 +200,7 @@ onMounted(async () => {
 .base-modal__footer {
   position: fixed;
   bottom: 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   margin-bottom: 30px;
 }
 

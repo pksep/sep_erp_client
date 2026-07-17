@@ -142,7 +142,7 @@ const updateAllInGroup = (event: NotificationEvent, value: boolean): void => {
   flex-direction: column;
   border-radius: 10px;
   overflow: hidden;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding: 40px 45px;
   padding-bottom: 10px;
 }
@@ -151,7 +151,7 @@ const updateAllInGroup = (event: NotificationEvent, value: boolean): void => {
   display: flex;
   gap: 50px;
   cursor: pointer;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding-bottom: 25px;
 }
 
@@ -168,7 +168,7 @@ const updateAllInGroup = (event: NotificationEvent, value: boolean): void => {
 .notification-accordion__title {
   font-size: 20px;
   font-weight: 700;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .notification-accordion__master-toggles {
@@ -196,7 +196,7 @@ const updateAllInGroup = (event: NotificationEvent, value: boolean): void => {
 .notification-accordion__content-inner {
   padding-top: 25px;
   padding-left: 105px;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid var(--border-table);
 }
 
 .notification-accordion__grid {
@@ -209,7 +209,7 @@ const updateAllInGroup = (event: NotificationEvent, value: boolean): void => {
   :deep(.toggle-yui-kit-input:disabled + label.toggle-yui-kit-label),
 .notification-accordion
   :deep(.toggle-yui-kit-input:checked:disabled + label.toggle-yui-kit-label) {
-  background: var(--border-color);
+  background: var(--border-table);
   box-shadow:
     1px 1.5px 4px 0px #0000001a inset,
     1px 1.5px 4px 0px #00000014 inset,

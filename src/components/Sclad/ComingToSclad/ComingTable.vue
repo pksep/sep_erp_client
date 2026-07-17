@@ -581,11 +581,11 @@ onMounted(() => {
 
 <style scoped>
 :deep(.scroll-wrapper__slot) {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .coming-table {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 th.coming-table__th {

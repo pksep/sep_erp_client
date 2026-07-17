@@ -216,7 +216,7 @@ onBeforeRouteUpdate(to => {
   align-content: center;
   padding: 15px;
   height: 80px;
-  background: var(--white);
+  background: var(--surface-overlay);
   box-shadow: 0 0 22px 0 #00000012;
   position: fixed;
   bottom: 20px;

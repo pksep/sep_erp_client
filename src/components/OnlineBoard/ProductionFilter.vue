@@ -155,9 +155,9 @@ onMounted(async () => {
   z-index: 9;
   width: 410px;
   padding: 9px 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-table);
   transition: all 0.2s ease;
 }
 
@@ -201,7 +201,7 @@ onMounted(async () => {
 .production-filter__delimitr {
   margin: 0 10px;
   height: 1px;
-  background-color: var(--border-color);
+  background-color: var(--border-table);
 }
 
 .production-filter__settings {
@@ -228,7 +228,7 @@ onMounted(async () => {
 
   p {
     font-size: 12px;
-    color: var(--text-color);
+    color: var(--text-primary);
     margin: 7px 0 0;
     & > span {
       color: var(--error-dark-color);

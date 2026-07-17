@@ -97,7 +97,7 @@ defineExpose({
 <style scoped>
 .user-row-info {
   height: 40px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .user-row-info td {
@@ -125,7 +125,7 @@ defineExpose({
 }
 
 .user-row-info__del {
-  color: var(--border-color);
+  color: var(--border-table);
   width: 10.3%;
 }
 

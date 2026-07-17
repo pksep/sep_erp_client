@@ -276,7 +276,7 @@ const handleValueClick = (event: MouseEvent): void => {
   text-align: left;
   font-size: 14px;
   vertical-align: middle;
-  border: 0.5px var(--border-color) solid;
+  border: 0.5px var(--border-table) solid;
   max-width: 300px;
 }
 
@@ -286,11 +286,11 @@ const handleValueClick = (event: MouseEvent): void => {
 }
 
 .notification-value__table-cell:first-child {
-  border-left: 0.5px var(--border-color) solid;
+  border-left: 0.5px var(--border-table) solid;
 }
 
 .notification-value__table-row:last-child .notification-value__table-cell {
-  border-bottom: 0.5px var(--border-color) solid;
+  border-bottom: 0.5px var(--border-table) solid;
 }
 
 .notification-value__table-cell:nth-last-child(1),
@@ -313,7 +313,7 @@ const handleValueClick = (event: MouseEvent): void => {
   max-width: 100%;
   line-height: inherit;
   vertical-align: top;
-  color: var(--text-color) !important;
+  color: var(--text-primary) !important;
   text-decoration: none;
   border-bottom: 1px solid currentColor;
   padding-bottom: 1px;

@@ -730,14 +730,14 @@ onMounted(() => {
 }
 
 .consumption-sclad-table__row_waybill .consumption-sclad-table__td:last-child {
-  border-right: 0.5px solid var(--border-color);
+  border-right: 0.5px solid var(--border-table);
 }
 
 .consumption-sclad-table__row_waybill:not(
     :has(~ .consumption-sclad-table__row_waybill)
   )
   .consumption-sclad-table__td {
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .consumption-sclad-table__row_waybill {

@@ -1029,7 +1029,7 @@ onMounted(async () => {
 }
 .task-by-operation__list {
   overflow: auto;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding: 15px;
   border-radius: 10px;
   height: calc(100vh - 310px);

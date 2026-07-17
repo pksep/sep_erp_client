@@ -940,7 +940,7 @@ th.operation-by-pt-table__th {
 }
 
 .operation-by-pt-table__row_operation .operation-by-pt-table__td {
-  border-left: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-table);
 }
 
 .operation-by-pt-table__td {
@@ -969,7 +969,7 @@ th.operation-by-pt-table__th {
 }
 
 .operation-by-pt-table__icon_not-exist {
-  color: var(--text-color);
+  color: var(--text-primary);
   position: absolute;
   right: 5px;
   bottom: 2px;

@@ -738,7 +738,7 @@ onMounted(loadInitialData);
 .operation-teh-page__head-row:nth-child(1) .operation-teh-page__th:nth-child(1),
 .operation-teh-page__head-row:nth-child(1)
   .operation-teh-page__th:nth-child(2) {
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-table);
 }
 
 .operation-teh-page__head-row:nth-child(1) .operation-teh-page__th {
@@ -753,7 +753,7 @@ onMounted(loadInitialData);
 }
 
 .operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:first-child {
-  border-left: 1px solid var(--border-color);
+  border-left: 1px solid var(--border-table);
 }
 .operation-teh-page__row {
   cursor: pointer;

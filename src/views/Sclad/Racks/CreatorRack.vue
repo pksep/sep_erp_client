@@ -411,7 +411,7 @@ table.racks-creator-table {
 .racks-creator__table-wrapper {
   padding: 12px;
   border-radius: 10px;
-  background: var(--white);
+  background: var(--surface-overlay);
 }
 
 .racks-creator__table-wrapper.fit-content {
@@ -426,7 +426,7 @@ table.racks-creator-table {
   gap: 20px;
   border-radius: 10px;
   max-width: max-content;
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 20px;
   margin-top: -10px;
 }
@@ -439,7 +439,7 @@ td.racks-creator__td {
     --td-horizontal-padding: 8px;
     text-align: left;
 
-    border-left: 0.5px solid var(--border-color);
+    border-left: 0.5px solid var(--border-table);
   }
 }
 
@@ -453,7 +453,7 @@ label.racks-creator__inputs-label {
   width: 100%;
   font-size: 14px;
   margin-left: 0;
-  --white: var(--primary-hover-light-color);
+  --surface-overlay: var(--primary-hover-light-color);
 }
 
 fieldset.racks-creator__inputs-input {

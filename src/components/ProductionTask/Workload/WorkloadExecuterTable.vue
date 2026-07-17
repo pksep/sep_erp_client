@@ -224,7 +224,7 @@ th.workload-executer-table__th {
   position: sticky;
   left: 50px;
   width: 160px;
-  border-right: 0.5px solid var(--border-color);
+  border-right: 0.5px solid var(--border-table);
 }
 
 .workload-executer-table__th_debt {
@@ -250,14 +250,14 @@ th.workload-executer-table__th {
 .workload-executer-table__td:first-child {
   position: sticky;
   left: 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .workload-executer-table__td:nth-child(2) {
   position: sticky;
   left: 50px;
-  border-right: 0.5px solid var(--border-color);
-  background-color: var(--white);
+  border-right: 0.5px solid var(--border-table);
+  background-color: var(--surface-overlay);
 }
 
 .workload-executer-table__row:hover

@@ -289,14 +289,14 @@ table.table-yui-kit {
 .base-modal__footer {
   position: sticky;
   bottom: 30px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .base-modal__section-button-return {
   display: grid;
   place-content: center;
   grid-auto-flow: column;
-  background: var(--white);
+  background: var(--surface-overlay);
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;
@@ -332,12 +332,12 @@ table {
 }
 
 :deep(.switch-yui-kit-list) {
-  --white: var(--background-light-color);
+  --surface-overlay: var(--background-light-color);
   padding: 0 6px !important;
 }
 
 :deep(.select-list-yui-kit__current) {
-  --white: var(--background-light-color);
+  --surface-overlay: var(--background-light-color);
 }
 
 :deep(.file-window__dropdown) {

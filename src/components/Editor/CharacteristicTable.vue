@@ -311,7 +311,7 @@ table.table-yui-kit td.table-yui-kit__td {
 }
 
 table.table-yui-kit tr.table-yui-kit__tr:hover {
-  --background: var(--white);
+  --background: var(--surface-overlay);
   cursor: default;
 }
 
@@ -320,7 +320,7 @@ table.table-yui-kit thead tr.table-yui-kit__tr {
 }
 
 tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
-  --background: var(--white);
+  --background: var(--surface-overlay);
 }
 
 .table-yui-kit__td_buttons {

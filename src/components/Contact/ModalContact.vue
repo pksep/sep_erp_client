@@ -449,7 +449,7 @@ const cancelEdit = (): void => {
       bottom: 30px;
       box-shadow: 0 0 22px 0 #00000012;
       padding: 15px;
-      background-color: var(--white);
+      background-color: var(--surface-overlay);
       border-radius: 10px;
       display: flex;
       justify-content: center;

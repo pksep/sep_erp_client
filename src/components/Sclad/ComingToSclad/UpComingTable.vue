@@ -314,7 +314,7 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
 
 <style scoped>
 .up-coming-table {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .up-coming-table__th {
@@ -324,7 +324,7 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
 .up-coming-table__row_total {
   position: sticky;
   bottom: 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 .up-coming-table__th,
 .up-coming-table__td {

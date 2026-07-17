@@ -808,7 +808,7 @@ h4 {
 
     & .company-modal__buttons {
       box-shadow: 0 0 22px 0 #00000012;
-      background-color: var(--white);
+      background-color: var(--surface-overlay);
       padding: 15px;
       border-radius: 10px;
       display: flex;

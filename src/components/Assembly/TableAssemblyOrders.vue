@@ -252,7 +252,7 @@ const handleClickWorker = (id: number): void => {
 
 <style scoped>
 .table-assembly-orders {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 th.table-assembly-orders__th {
@@ -279,7 +279,7 @@ th.table-assembly-orders__th {
     tr.table-assembly-orders__row_title,
     tr.table-assembly-orders__row_total
   ):hover {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   cursor: auto;
 }
 

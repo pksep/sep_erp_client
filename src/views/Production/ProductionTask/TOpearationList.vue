@@ -64,7 +64,7 @@ const state = reactive({
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 10px 15px;
   padding: 0;
-  background: var(--white);
+  background: var(--surface-overlay);
 }
 
 .type-operation {
@@ -76,7 +76,7 @@ const state = reactive({
   font-size: 14px;
   line-height: 18px;
   text-align: center;
-  color: var(--text-color);
+  color: var(--text-primary);
   height: 75px;
   max-width: 300px;
   width: 100%;

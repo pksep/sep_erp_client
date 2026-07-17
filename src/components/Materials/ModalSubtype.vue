@@ -292,11 +292,11 @@ const setData = () => {
   gap: 10px;
 }
 .modal-subtype__row {
-  --text-color: #1d2433;
+  --text-primary: #1d2433;
 }
 
 .modal-subtype__row_disabled {
-  --text-color: var(--text-neutral-color);
+  --text-primary: var(--text-neutral-color);
 }
 
 .modal-subtype__row_disabled .modal-subtype__td {
@@ -315,7 +315,7 @@ const setData = () => {
 }
 
 .modal-subtype__td {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-subtype__wrapper-checkbox {
@@ -358,7 +358,7 @@ const setData = () => {
 }
 .modal-subtype__characters-title {
   font-size: 18px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-subtype__span {

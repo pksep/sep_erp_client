@@ -93,7 +93,7 @@ const handleClickRow = (id: number): void => {
 
 <style scoped>
 .customer-order-table {
-  color: var(--text-color);
+  color: var(--text-primary);
   max-height: 236px;
 }
 

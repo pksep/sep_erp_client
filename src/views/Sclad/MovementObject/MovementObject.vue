@@ -752,7 +752,7 @@ onUnmounted(() => {
 .movement-object__section {
   width: 100%;
   padding: 10px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
 }
 

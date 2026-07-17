@@ -190,7 +190,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   padding: 7px 10px;
   border: 1px solid #e7e7e7;
   border-radius: 10px;
-  background: var(--white, #fff);
+  background: var(--surface-overlay, #fff);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -249,7 +249,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   top: calc(100% + 5px);
   right: 0;
   z-index: 9999;
-  background: var(--white, #fff);
+  background: var(--surface-overlay, #fff);
   border-radius: 10px;
   box-shadow: 0 4px 9.8px 0 rgba(0, 0, 0, 0.08);
   padding: 8px;

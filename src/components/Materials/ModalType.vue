@@ -363,11 +363,11 @@ onUnmounted(() => {
 }
 
 .modal-type__row {
-  --text-color: #1d2433;
+  --text-primary: #1d2433;
 }
 
 .modal-type__row_disabled {
-  --text-color: var(--text-neutral-color);
+  --text-primary: var(--text-neutral-color);
 }
 
 .modal-type__row_disabled .modal-type__td {
@@ -381,7 +381,7 @@ onUnmounted(() => {
   cursor: default;
 }
 .modal-type__td {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 .modal-type__th {
   --th-vertical-padding: 18px;
@@ -395,7 +395,7 @@ onUnmounted(() => {
 
 .modal-type__characters-title {
   font-size: 18px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-type__wrapper-checkbox {

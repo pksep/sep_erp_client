@@ -925,7 +925,7 @@ watch(
 
 .task-modal__attr-value {
   background: none;
-  border: 1px solid var(--border-color, #e8e8e8);
+  border: 1px solid var(--border-table, #e8e8e8);
   border-radius: 5px;
   padding: 4px 12px;
   font-size: 13px;
@@ -1329,7 +1329,7 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--white, #fff);
+  border: 1.5px solid var(--surface-overlay, #fff);
   margin-left: -4px;
 }
 
@@ -1348,7 +1348,7 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--white, #fff);
+  border: 1.5px solid var(--surface-overlay, #fff);
   margin-left: -4px;
 }
 

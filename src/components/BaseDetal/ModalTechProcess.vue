@@ -969,7 +969,7 @@ table.table-yui-kit .table-yui-kit__td_no-eclipse {
 }
 
 .drag-handle {
-  color: var(--border-color);
+  color: var(--border-table);
   cursor: default;
   padding: 0 !important;
   position: relative;

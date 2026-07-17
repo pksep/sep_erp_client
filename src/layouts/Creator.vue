@@ -926,7 +926,7 @@ onBeforeRouteUpdate(async () => {
 }
 
 .editor__characteristic {
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 15px;
   display: grid;
   align-content: start;
@@ -1011,7 +1011,7 @@ onBeforeRouteUpdate(async () => {
       align-content: start;
       padding: 15px;
       gap: 10px;
-      background: var(--white);
+      background: var(--surface-overlay);
       min-height: 60vh;
     }
   }
@@ -1022,7 +1022,7 @@ onBeforeRouteUpdate(async () => {
   display: grid;
   row-gap: 15px;
   padding: 20px;
-  background: var(--white);
+  background: var(--surface-overlay);
 }
 
 .editor__information-top {

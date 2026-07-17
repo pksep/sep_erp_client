@@ -283,7 +283,7 @@ onBeforeUnmount(() => {
 
 .deficit-cbed__section {
   padding: 15px;
-  background: var(--white);
+  background: var(--surface-overlay);
   border-radius: 10px;
   overflow-x: hidden;
   grid-area: table;
@@ -298,8 +298,8 @@ onBeforeUnmount(() => {
 }
 
 .deficit-cbed__table {
-  --table-background: var(--white);
-  color: var(--text-color);
+  --table-background: var(--surface-overlay);
+  color: var(--text-primary);
   width: 100%;
   height: calc(100vh - 305px);
   background: var(--table-background);

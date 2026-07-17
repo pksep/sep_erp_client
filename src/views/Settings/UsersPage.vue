@@ -523,7 +523,7 @@ onUnmounted(() => {
   gap: 15px;
 
   border-radius: 5px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .users-page__list-title {

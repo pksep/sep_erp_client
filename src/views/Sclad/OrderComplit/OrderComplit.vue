@@ -115,7 +115,7 @@ onUnmounted(() => {
 .order-complect__table-wrapper {
   padding: 12px;
   border-radius: 10px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .order-complect__table-wrapper:has(.scroll-wrapper__track_vertical) {

@@ -549,7 +549,7 @@ dialog.assign {
 }
 
 button.assign__section-button {
-  background: var(--white);
+  background: var(--surface-overlay);
   font-size: 16px;
   padding: 1.3125em 1.875em;
   border: 0.5px solid;

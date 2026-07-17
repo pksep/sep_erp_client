@@ -227,7 +227,7 @@ const handleScrollEvent = (event: Event) => {
 
 table.table-yui-kit {
   overflow: visible;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   & td.table-yui-kit__td {
     padding: 3px 8px;

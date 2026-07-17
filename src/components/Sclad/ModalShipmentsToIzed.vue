@@ -1697,7 +1697,7 @@ p {
 }
 
 .modal-shipments-to-ized__info-value {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-shipments-to-ized__info-value_link {

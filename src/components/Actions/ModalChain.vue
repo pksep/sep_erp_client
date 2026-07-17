@@ -194,7 +194,7 @@ onMounted(async () => {
 @import url('https://cdn.jsdelivr.net/npm/@vue-flow/node-resizer@latest/dist/style.css');
 
 .short-information__characteristic_har:not(:last-child) {
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .interaction-flow {

@@ -781,7 +781,7 @@ section.file-modal__content {
   }
 
   :deep(.secondary-yui-kit) {
-    background-color: var(--white);
+    background-color: var(--surface-overlay);
   }
 }
 
@@ -898,7 +898,7 @@ section.file-modal__content {
 }
 
 .editor__information-accessory {
-  --background: var(--white);
+  --background: var(--surface-overlay);
 
   &:deep(.dialog-yui-kit__dialog-content) {
     display: block !important;

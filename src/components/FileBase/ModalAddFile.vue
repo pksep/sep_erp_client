@@ -710,7 +710,7 @@ onMounted(mountAddFile);
   place-content: center;
   align-self: end;
   grid-auto-flow: column;
-  background: var(--white);
+  background: var(--surface-overlay);
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 15px;

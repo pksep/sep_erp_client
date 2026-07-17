@@ -306,7 +306,7 @@ watch(
 
 <style scoped>
 .modal-workers-for-izd {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-workers-for-izd__content,

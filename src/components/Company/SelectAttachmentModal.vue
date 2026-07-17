@@ -218,7 +218,7 @@ watch(
     --background: var(--background-light-color);
   }
   & :deep(.table-yui-kit__tr) {
-    --background: var(--white);
+    --background: var(--surface-overlay);
   }
 
   & :deep(table.table-yui-kit > tbody) {
@@ -226,7 +226,7 @@ watch(
   }
 
   & :deep(table.table-yui-kit) {
-    background-color: var(--white);
+    background-color: var(--surface-overlay);
   }
 }
 
@@ -238,7 +238,7 @@ watch(
   display: grid;
   place-content: center;
   grid-auto-flow: column;
-  background: var(--white);
+  background: var(--surface-overlay);
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;

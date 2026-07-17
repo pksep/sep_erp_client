@@ -421,7 +421,7 @@ onMounted(async () => {
 }
 
 .editor__additional {
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 15px;
   min-height: calc(60vh + 54px);
 
@@ -470,7 +470,7 @@ onMounted(async () => {
     margin: 0;
   }
 
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 15px;
   min-height: calc(60vh + 54px);
 
@@ -533,7 +533,7 @@ onMounted(async () => {
       display: grid;
       align-content: start;
       padding: 15px;
-      background: var(--white);
+      background: var(--surface-overlay);
       min-height: 60vh;
     }
   }
@@ -544,7 +544,7 @@ onMounted(async () => {
   display: grid;
   row-gap: 15px;
   padding: 20px;
-  background: var(--white);
+  background: var(--surface-overlay);
 }
 
 .editor__information-top {

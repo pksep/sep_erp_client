@@ -85,7 +85,7 @@ const state = reactive<{
 }
 
 .uthet-work-time-table__row {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .uthet-work-time-table__td_center {

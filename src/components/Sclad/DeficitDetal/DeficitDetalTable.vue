@@ -814,7 +814,7 @@ onUnmounted(() => {
 <style scoped>
 .deficit-detal-table {
   width: 100%;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .deficit-detal-table__th_checkbox {

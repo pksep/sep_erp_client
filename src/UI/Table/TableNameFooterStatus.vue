@@ -171,7 +171,7 @@ const isShowOperations = computed(
 
 .table-name-footer-status__action_readiness {
   cursor: default;
-  color: var(--text-color);
+  color: var(--text-primary);
   text-decoration: none !important;
 }
 

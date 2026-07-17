@@ -257,7 +257,7 @@ onMounted(() => {
 
   padding: 15px;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 5px;
 }
 
@@ -265,8 +265,7 @@ onMounted(() => {
   height: 75px;
   width: 250px;
 
-  background-color: var(--background-light-color);
-  color: var(--text-color);
+  background-color: var(--surface-input-secondary);
   box-shadow: none;
   text-align: center;
 }

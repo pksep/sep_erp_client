@@ -375,13 +375,13 @@ h3 {
 
 .table-label {
   height: 50px;
-  background-color: var(--white) !important;
+  background-color: var(--surface-overlay) !important;
   color: var(--primary-color);
   font-size: 16px !important;
 }
 
 :deep(.accordion__summary h3) {
-  color: var(--text-color) !important;
+  color: var(--text-primary) !important;
   font-weight: 400 !important;
 }
 
@@ -399,7 +399,7 @@ h3 {
 .th-blue {
   height: 40px;
   color: var(--primary-color);
-  background-color: var(--white) !important;
+  background-color: var(--surface-overlay) !important;
 }
 
 .table-td {

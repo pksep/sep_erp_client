@@ -170,7 +170,7 @@ const deleteProvider = (index: number): void => {
         &.disabled-yui-kit {
           &:hover .icon-yui-kit,
           & .icon-yui-kit {
-            color: var(--border-color);
+            color: var(--border-table);
           }
         }
       }

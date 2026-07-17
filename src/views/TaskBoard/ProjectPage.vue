@@ -1417,7 +1417,7 @@ const confirmDeleteTask = async () => {
   min-height: 0;
   position: relative;
   z-index: 1;
-  background: var(--white);
+  background: var(--surface-overlay);
   border-radius: 5px;
   transition: width 0.25s ease;
 }
@@ -1430,7 +1430,7 @@ const confirmDeleteTask = async () => {
   width: 100%;
   flex-shrink: 0;
   box-sizing: border-box;
-  background: var(--white);
+  background: var(--surface-overlay);
   border-radius: 5px;
   padding: 10px;
   display: flex;
@@ -1471,7 +1471,7 @@ const confirmDeleteTask = async () => {
   height: 20px;
   box-shadow: 0 0 22px 0 #00000012;
   border-radius: 50%;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   cursor: pointer;
   border: none;
   display: flex;
@@ -1651,7 +1651,7 @@ const confirmDeleteTask = async () => {
 .board-item__date {
   font-size: 12px;
   color: var(--text-black);
-  background: var(--white);
+  background: var(--surface-overlay);
   border-radius: 5px;
   padding: 2px 4px;
 }
@@ -1700,7 +1700,7 @@ const confirmDeleteTask = async () => {
   gap: 8px;
   flex-shrink: 0;
   height: 50px;
-  background: var(--white);
+  background: var(--surface-overlay);
   border-radius: 5px;
   padding: 0 10px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
@@ -1873,7 +1873,7 @@ const confirmDeleteTask = async () => {
 }
 
 .board-column__add-btn:hover {
-  background: var(--white);
+  background: var(--surface-overlay);
   border-color: #9cbeff;
   color: #9cbeff;
 }
@@ -1889,7 +1889,7 @@ const confirmDeleteTask = async () => {
   height: 50px;
   border-radius: 5px;
   border: 1px solid #9cbeff;
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 13px 15px;
   font-size: 14px;
   font-weight: 700;
@@ -1908,7 +1908,7 @@ const confirmDeleteTask = async () => {
 .column-popover {
   position: relative;
   z-index: 100;
-  background: var(--white);
+  background: var(--surface-overlay);
   border: none;
   border-radius: 8px;
   padding: 12px;
@@ -1953,7 +1953,7 @@ const confirmDeleteTask = async () => {
 
 .column-popover__divider {
   border: none;
-  border-top: 1px solid var(--border-color, #e8e8e8);
+  border-top: 1px solid var(--border-table, #e8e8e8);
   margin: 0 0 10px;
 }
 </style>

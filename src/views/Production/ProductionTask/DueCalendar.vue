@@ -95,7 +95,7 @@ const change = async (): Promise<void> => {
 </script>
 <style scoped>
 .dialog-change-urgency {
-  background: var(--white) !important;
+  background: var(--surface-overlay) !important;
 
   & .dialog-change-urgency__buttons {
     display: grid;
@@ -136,7 +136,7 @@ const change = async (): Promise<void> => {
 }
 
 :deep(.date-picker-yui-kit__header-btn_table-view) {
-  --background: var(--white);
+  --background: var(--surface-overlay);
 }
 
 :deep(.vc-popover-content-wrapper) {

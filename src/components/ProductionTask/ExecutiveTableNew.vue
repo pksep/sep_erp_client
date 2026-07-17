@@ -2326,7 +2326,7 @@ th.executive-table__th {
   position: sticky;
   z-index: 1;
   bottom: 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .executive-table:has(.executive-table__row_result)

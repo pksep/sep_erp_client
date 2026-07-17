@@ -321,7 +321,7 @@ defineExpose({
 .base-pagination-table {
   display: grid;
   justify-items: center;
-  background: var(--background, var(--white));
+  background: var(--background, var(--surface-overlay));
   border-radius: 10px;
   align-content: start;
 }
@@ -329,7 +329,7 @@ defineExpose({
 .base-pagination-table__heading {
   display: grid;
   justify-items: center;
-  background: var(--background, var(--white));
+  background: var(--background, var(--surface-overlay));
   width: 100%;
   z-index: 1;
 }
@@ -340,7 +340,7 @@ div.table-yui-kit__border {
 
 table.table-yui-kit tr.table-yui-kit__tr {
   & td.table-yui-kit__td-search {
-    border-bottom: 0.5px solid var(--border-color);
+    border-bottom: 0.5px solid var(--border-table);
   }
 }
 

@@ -115,7 +115,7 @@ watch(props, () => setChoosedRole(), {
 }
 
 .table-dolzn__row {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   transition: background-color 0.2s esas;
   cursor: pointer;
@@ -131,7 +131,7 @@ watch(props, () => setChoosedRole(), {
 }
 
 .table-dolzn__row_skeleton:hover {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .table-dolzn__td {

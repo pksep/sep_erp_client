@@ -187,6 +187,6 @@ onUnmounted(() => {
 }
 
 :deep(.table-yui-kit__tr) {
-  --background: var(--white);
+  --background: var(--surface-overlay);
 }
 </style>

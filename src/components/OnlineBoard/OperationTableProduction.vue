@@ -744,7 +744,7 @@ const renderProductionHeader = (
     Record<tablesEnumConfig, string | Record<string, string>>
   > = {
     [tablesEnumConfig.totalTimePerItem]:
-      'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-color);',
+      'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-table);',
     [tablesEnumConfig.totalTime]: 'color: var(--primary-color); height: 50px;',
     [tablesEnumConfig.totalRemainingTime]:
       'color: var(--primary-color); height: 50px;'
@@ -1664,7 +1664,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           dataTourId: 'OperationTableProduction-thItemTime',
           timeClass: 'operation-table__cell_per-item',
           timeHeaderStyle:
-            'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-color);',
+            'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-table);',
           render: (data: OperationProductionRenderData) =>
             renderTextCell(
               'center operation-table__cell_per-item',
@@ -2450,11 +2450,11 @@ const handlePaginate = (event: Event) => {
 <style scoped>
 .operation-table {
   height: calc(100vh - 415px);
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .founded-operation {
-  border: 1.5px solid var(--text-color) !important;
+  border: 1.5px solid var(--text-primary) !important;
 }
 
 .table-th {
@@ -2478,7 +2478,7 @@ const handlePaginate = (event: Event) => {
   }
 }
 .border-left {
-  border-left: 0.5px solid var(--border-color) !important;
+  border-left: 0.5px solid var(--border-table) !important;
 }
 
 td {
@@ -2530,7 +2530,7 @@ td.operation-table__cell_total,
 td.operation-table__cell_per-item,
 td.operation-table__cell_left,
 .operation-table__row_result > * {
-  background: var(--white);
+  background: var(--surface-overlay);
   transition: all 0.2s ease;
 }
 
@@ -2597,7 +2597,7 @@ td.operation-table__td_name :deep(.table-name-cell) {
 }
 
 .operation-table-production__icon {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .operation-table-production__icon_time {

@@ -82,7 +82,7 @@ const handleChangeLast = (comment: ModelComment) => {
   font-weight: 700;
   font-size: 16px;
   line-height: 100%;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .comment-item-time {

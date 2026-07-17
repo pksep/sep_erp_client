@@ -120,7 +120,7 @@ const getInitials = (name: string): string => {
 .task-card {
   width: 100%;
   min-height: 102px;
-  background: var(--white, #fff);
+  background: var(--surface-overlay, #fff);
   padding: 10px;
   border-radius: 5px;
   display: flex;

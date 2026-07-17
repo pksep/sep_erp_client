@@ -191,14 +191,10 @@ withDefaults(defineProps<ITableTaskByEntityProps>(), {
 </script>
 
 <style scoped>
-.table-task-by-entity {
-  color: var(--text-color);
-}
 .table-task-by-entity__head-row {
 }
 
 th.table-task-by-entity__th {
-  --th-horizontal-padding: 4px;
   line-height: 100%;
   height: 80px;
 }

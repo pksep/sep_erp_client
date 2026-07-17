@@ -405,7 +405,7 @@ const endResult = async (res): Promise<void> => {
 }
 
 .modal-start-production__info span {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-start-production__block {
@@ -417,13 +417,13 @@ const endResult = async (res): Promise<void> => {
 }
 
 .modal-start-production__block-title {
-  color: var(--text-color);
+  color: var(--text-primary);
   margin: 0;
   font-size: 18px;
 }
 
 .modal-start-production__table {
-  color: var(--text-color);
+  color: var(--text-primary);
   max-height: calc(100vh - 472px);
 }
 

@@ -306,7 +306,7 @@ tr.attach-contact-component__row_add {
 }
 
 tr.attach-contact-component__row_add:hover {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .attach-contact-component__button_add {

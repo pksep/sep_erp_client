@@ -3492,7 +3492,7 @@ th {
   font-size: 14px;
   line-height: 17px !important;
   height: 66px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 h3 {
@@ -3522,7 +3522,7 @@ h3 {
 .action-buttons {
   display: flex;
   justify-content: center;
-  background: var(--white);
+  background: var(--surface-overlay);
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 15px;
@@ -3556,7 +3556,7 @@ h3 {
 .th-blue {
   height: 40px;
   color: var(--primary-color);
-  background-color: var(--white) !important;
+  background-color: var(--surface-overlay) !important;
 }
 
 .th-color-blue {
@@ -3578,12 +3578,12 @@ h3 {
   }
 }
 .border-left {
-  border-left: 0.5px solid var(--border-color) !important;
+  border-left: 0.5px solid var(--border-table) !important;
 }
 
 .td-row {
   & td {
-    border-top: 0.5px solid var(--border-color) !important;
+    border-top: 0.5px solid var(--border-table) !important;
   }
 }
 

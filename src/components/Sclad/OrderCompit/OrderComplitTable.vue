@@ -453,7 +453,7 @@ onMounted(() => {
 
 <style scoped>
 .order-complit-table {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .order-complit-table__wrapper {
@@ -510,11 +510,11 @@ th.order-complit-table__th {
 
 .order-complit-table__row .order-complit-table__td {
   border-top: 0.5px solid transparent;
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .order-complit-table__row .order-complit-table__td:first-child {
-  border-left: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-table);
 }
 .order-complit-table__row_complit .order-complit-table__td:first-child {
   border-left: none;
@@ -523,7 +523,7 @@ th.order-complit-table__th {
 .order-complit-table__row_complit:has(+ .order-complit-table__row)
   > .order-complit-table__td {
   border-top: 0.5px solid transparent;
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .order-complit-table__td {

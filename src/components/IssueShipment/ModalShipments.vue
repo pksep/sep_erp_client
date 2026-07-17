@@ -705,7 +705,7 @@ watch(
             font-size: 12px;
             line-height: 0;
             color: var(--text-neutral-color);
-            background-color: var(--border-color);
+            background-color: var(--border-table);
             width: 24px;
             height: 22px;
             border-radius: 5px;
@@ -777,7 +777,7 @@ watch(
   }
 
   :deep(.description-section .input-yui-kit) {
-    --white: var(--background-light-color);
+    --surface-overlay: var(--background-light-color);
   }
 }
 
@@ -785,7 +785,7 @@ watch(
   display: grid;
   place-content: center;
   grid-auto-flow: column;
-  background: var(--white);
+  background: var(--surface-overlay);
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;

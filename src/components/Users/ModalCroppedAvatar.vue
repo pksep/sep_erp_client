@@ -190,7 +190,7 @@ onMounted(() => {
   padding: 30px;
   gap: 30px;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   border-radius: 15px;
 }

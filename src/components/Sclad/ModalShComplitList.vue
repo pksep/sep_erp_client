@@ -278,11 +278,11 @@ watch(
 }
 
 .border-left {
-  border-left: 0.5px solid var(--border-color) !important;
+  border-left: 0.5px solid var(--border-table) !important;
 }
 
 .border-top {
-  border-top: 0.5px solid var(--border-color) !important;
+  border-top: 0.5px solid var(--border-table) !important;
 }
 
 .modal-sh-complit-list__table td {

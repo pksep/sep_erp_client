@@ -224,7 +224,7 @@ const handleClickName = (item: ITableAssemblyKitItem): void => {
 
 <style scoped>
 .table-assembly-kits {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 .table-assembly-kits__head-row {
 }
@@ -273,7 +273,7 @@ th.table-assembly-kits__th {
   border-bottom: 0.5px solid transparent;
 }
 .table-assembly-kits__row_kits .table-assembly-kits__td:first-child {
-  border-left: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-table);
 }
 
 .table-assembly-kits__td {

@@ -185,7 +185,7 @@ onMounted(async () => {
     & .divider {
       width: 100%;
       height: 1px;
-      background-color: var(--border-color);
+      background-color: var(--border-table);
       margin: 15px 0 20px;
     }
 

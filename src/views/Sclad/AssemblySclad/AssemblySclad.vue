@@ -2368,7 +2368,7 @@ td.assembly__td-type {
   gap: 10px;
 
   padding: 10px;
-  background: var(--white);
+  background: var(--surface-overlay);
   overflow-x: hidden;
   max-width: calc(100vw - 265px - var(--offset));
   height: calc(100vh - 330px);

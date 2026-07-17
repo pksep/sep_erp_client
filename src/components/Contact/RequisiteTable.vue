@@ -246,7 +246,7 @@ onMounted(async () => {
 
           &:hover .icon-yui-kit,
           & .icon-yui-kit {
-            color: var(--border-color);
+            color: var(--border-table);
           }
         }
       }
@@ -305,7 +305,7 @@ table.table-yui-kit
     table.table-yui-kit tr.table-yui-kit__tr.active
   ) {
   background-color: transparent;
-  --background: var(--white);
+  --background: var(--surface-overlay);
 }
 
 :deep(tr.table-yui-kit__tr .dropdown-yui-kit) {

@@ -620,7 +620,7 @@ onBeforeUnmount(() => {
   padding: 12px 14px;
   border-radius: 10px;
   background: var(--background-light-color, #f8f9fd);
-  border: 1px solid var(--border-color, #e7e7e7);
+  border: 1px solid var(--border-table, #e7e7e7);
   overflow-x: auto;
 }
 
@@ -651,7 +651,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 2px;
   padding: 4px 6px;
-  background: var(--white, #fff);
+  background: var(--surface-overlay, #fff);
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
@@ -692,7 +692,7 @@ onBeforeUnmount(() => {
 .tiptap-editor__bubble-divider {
   width: 1px;
   height: 16px;
-  background: var(--border-color, #e8e8e8);
+  background: var(--border-table, #e8e8e8);
   margin: 0 4px;
 }
 
@@ -702,8 +702,8 @@ onBeforeUnmount(() => {
   z-index: 60;
   min-width: 220px;
   max-width: 280px;
-  background: var(--white, #fff);
-  border: 1px solid var(--border-color, #e7e7e7);
+  background: var(--surface-overlay, #fff);
+  border: 1px solid var(--border-table, #e7e7e7);
   border-radius: 8px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   padding: 4px;

@@ -728,7 +728,7 @@ onMounted(async () => {
 
   padding: 30px;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .users-block__block {
@@ -791,7 +791,7 @@ onMounted(async () => {
   justify-content: center;
   gap: 20px;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   border-radius: 10px;
 
@@ -918,7 +918,7 @@ onMounted(async () => {
   ) {
   width: 24px;
   height: 24px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 :deep(.users-block__calendar_results .button-yui-kit) {
   padding: 0;

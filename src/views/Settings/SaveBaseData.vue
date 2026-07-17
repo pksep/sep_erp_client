@@ -195,7 +195,7 @@ onMounted(async () => {
 
 .save-base-data__column {
   padding: 15px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 15px;
   gap: 15px;
 }

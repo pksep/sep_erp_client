@@ -1521,7 +1521,7 @@ defineExpose({
 }
 
 .editor__additional {
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 15px;
   min-height: calc(100vh - 409px);
 
@@ -1641,7 +1641,7 @@ defineExpose({
     margin: 0;
   }
 
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 15px;
   min-height: calc(100vh - 460px);
 
@@ -1717,7 +1717,7 @@ defineExpose({
       align-content: start;
       padding: 15px;
       gap: 10px;
-      background: var(--white);
+      background: var(--surface-overlay);
       min-height: calc(100vh - 460px);
     }
   }
@@ -1728,7 +1728,7 @@ defineExpose({
   display: grid;
   row-gap: 15px;
   padding: 20px;
-  background: var(--white);
+  background: var(--surface-overlay);
 }
 
 .editor__information-top {
@@ -1777,7 +1777,7 @@ defineExpose({
 }
 
 .editor__information-accessory {
-  --background: var(--white);
+  --background: var(--surface-overlay);
 
   &:deep(.dialog-yui-kit__dialog-content) {
     display: block !important;

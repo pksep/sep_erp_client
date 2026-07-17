@@ -523,14 +523,14 @@ table.table-yui-kit td.table-yui-kit__td {
   font-size: 14px;
   height: 32px !important;
   margin-left: 0;
-  --white: var(--background-light-color);
+  --surface-overlay: var(--background-light-color);
 
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
   }
 
   &.input-number {
-    --white: var(--primary-hover-light-color);
+    --surface-overlay: var(--primary-hover-light-color);
 
     & :deep(.input-yui-kit__input) {
       padding: 3px 6px !important;
@@ -552,7 +552,7 @@ table.table-yui-kit td.table-yui-kit__td {
 }
 
 table.table-yui-kit tr.table-yui-kit__tr:hover {
-  --background: var(--white);
+  --background: var(--surface-overlay);
   cursor: default;
 }
 
@@ -561,7 +561,7 @@ table.table-yui-kit thead tr.table-yui-kit__tr {
 }
 
 tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
-  --background: var(--white);
+  --background: var(--surface-overlay);
 }
 
 .table-yui-kit__td_buttons {

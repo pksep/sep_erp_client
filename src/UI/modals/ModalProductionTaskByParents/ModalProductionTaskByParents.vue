@@ -323,7 +323,7 @@ watch(
 <style scoped>
 .modal-production-task-by-parents {
   max-width: 970px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 .modal-production-task-by-parents__content,
 .modal-production-task-by-parents__block {
@@ -361,7 +361,7 @@ watch(
 
 .modal-production-task-by-parents__table-title {
   font-size: 18px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-production-task-by-parents__buttons {

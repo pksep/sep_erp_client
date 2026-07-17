@@ -1067,7 +1067,7 @@ watch(
 
 .modal-operation-by-pt__block-title {
   font-size: 18px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-operation-by-pt__label-wrapper {

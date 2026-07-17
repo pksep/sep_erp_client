@@ -307,7 +307,7 @@ button.button-yui-kit.authorization__button--login {
   &:focus,
   &:focus-visible,
   &:hover {
-    color: var(--white);
+    color: var(--surface-overlay);
     background: #548cf6;
   }
   &.disabled-yui-kit {

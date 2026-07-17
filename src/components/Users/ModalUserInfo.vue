@@ -151,7 +151,7 @@ onUnmounted(() => {
     font-size: 20px;
     height: 22px;
     font-size: 18px;
-    color: var(--text-color);
+    color: var(--text-primary);
 
     & > span {
       color: var(--primary-color);

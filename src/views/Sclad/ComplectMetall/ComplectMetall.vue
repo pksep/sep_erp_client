@@ -296,7 +296,7 @@ onMounted(async () => {
   height: calc(100vh - 280px);
   padding: 10px;
   border-radius: 5px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   grid-area: table;
   scrollbar-width: none;
 }

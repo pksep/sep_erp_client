@@ -1325,7 +1325,7 @@ onMounted(async () => {
       }
 
       & tr {
-        background: var(--white);
+        background: var(--surface-overlay);
 
         td {
           &.small-padding {
@@ -1357,7 +1357,7 @@ onMounted(async () => {
           & :deep(.table-yui-kit__tr),
           & :deep(.table-yui-kit__tr),
           & :deep(.table-yui-kit__tr td) {
-            background-color: var(--white);
+            background-color: var(--surface-overlay);
           }
         }
       }

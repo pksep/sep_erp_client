@@ -44,7 +44,7 @@ const valueRef = useTemplateRef<HTMLElement | null>('value');
   gap: 10px;
 
   font-size: 18px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 .row-label__label {
   color: var(--primary-color);

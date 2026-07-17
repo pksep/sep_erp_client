@@ -157,7 +157,7 @@ const handleAddPositionsWithEmit = (): void => {
 .create-production-task {
   --height: calc(100vh - 170px);
   padding: 15px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
   height: var(--height);
 

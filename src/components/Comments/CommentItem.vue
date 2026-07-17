@@ -233,9 +233,9 @@ const handleUpdateComment = async (content: string): Promise<void> => {
 
 .comment-item-content {
   padding: 16px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
-  border: 0.5px solid var(--border-color);
+  border: 0.5px solid var(--border-table);
   min-width: 0;
   overflow-x: hidden;
 }
@@ -252,7 +252,7 @@ const handleUpdateComment = async (content: string): Promise<void> => {
   font-weight: 700;
   font-size: 16px;
   line-height: 100%;
-  color: var(--text-color);
+  color: var(--text-primary);
   min-width: 0;
   overflow-wrap: anywhere;
 }

@@ -203,7 +203,7 @@ const handleConfirmDeleteModal = () => {
   align-content: start;
   gap: 10px;
   padding: 20px;
-  background: var(--white);
+  background: var(--surface-overlay);
 }
 
 .table-yui-kit__th:nth-child(1) {
@@ -260,7 +260,7 @@ const handleConfirmDeleteModal = () => {
   &.disabled-yui-kit {
     &:hover .icon-yui-kit,
     & .icon-yui-kit {
-      color: var(--border-color);
+      color: var(--border-table);
     }
   }
 }

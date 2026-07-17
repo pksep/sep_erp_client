@@ -655,7 +655,7 @@ onMounted(async () => {
 }
 
 .task-container {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 5px;
   padding: 15px;
   overflow: hidden;
@@ -668,7 +668,7 @@ onMounted(async () => {
 }
 
 .accordion {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 5px;
   margin-bottom: 15px;
 
@@ -679,7 +679,7 @@ onMounted(async () => {
 
 :deep(.accordion__summary h3) {
   font-weight: 400;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 :deep(.accordion__summary__button) {

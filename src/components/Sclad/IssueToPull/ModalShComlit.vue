@@ -890,7 +890,7 @@ const printModal = (): void => {
   margin-bottom: 20px;
   & > p {
     font-size: 14px;
-    color: var(--text-color);
+    color: var(--text-primary);
     margin-block: 10px;
     & > span {
       color: var(--error-dark-color);
@@ -904,10 +904,10 @@ const printModal = (): void => {
 
 .row1 {
   align-items: end;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-table);
 
   & span {
-    color: var(--text-color);
+    color: var(--text-primary);
     margin-bottom: 15px;
     display: inline-block;
 
@@ -961,7 +961,7 @@ const printModal = (): void => {
 }
 
 .shCompit-title {
-  color: var(--text-color);
+  color: var(--text-primary);
   font-weight: 400;
   font-size: 18px;
   margin: 0;
@@ -1032,7 +1032,7 @@ table {
   z-index: 9;
   width: 100%;
   bottom: 30px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   .print-button {
     position: absolute;
@@ -1074,6 +1074,6 @@ table {
 }
 
 .attachment :deep(.drag-and-drop) {
-  --background: var(--white) !important;
+  --background: var(--surface-overlay) !important;
 }
 </style>

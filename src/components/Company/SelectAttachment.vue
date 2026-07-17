@@ -368,7 +368,7 @@ p {
   & .divider {
     width: 100%;
     height: 1px;
-    background-color: var(--border-color);
+    background-color: var(--border-table);
     margin-block: 20px;
   }
 
@@ -377,11 +377,11 @@ p {
     overflow: hidden;
     width: 100%;
     max-height: 516px;
-    --background: var(--white);
+    --background: var(--surface-overlay);
 
     :deep(tr.table-yui-kit__tr) {
       &:hover {
-        background-color: var(--white);
+        background-color: var(--surface-overlay);
         cursor: default;
       }
     }

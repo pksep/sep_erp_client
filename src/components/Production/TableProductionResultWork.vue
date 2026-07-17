@@ -211,10 +211,10 @@ th.table-production-result-work__th {
 .result-row {
   position: sticky;
   bottom: 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   & .result-row-title {
-    color: var(--text-color);
+    color: var(--text-primary);
     font-weight: 700;
   }
 }

@@ -277,7 +277,7 @@ onMounted(async () => {
 }
 
 :deep(.production-filter) {
-  --white: var(--background-light-color);
+  --surface-overlay: var(--background-light-color);
   border-color: transparent;
   border-radius: 5px;
 }

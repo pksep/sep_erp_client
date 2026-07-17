@@ -1343,7 +1343,7 @@ onMounted(() => {
 }
 
 .content-block {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding: 15px;
   border-radius: 5px;
   /* height: calc(100vh - 340px); */

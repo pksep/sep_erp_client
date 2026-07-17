@@ -24,7 +24,6 @@
         class="accordion__content"
         :data-testid="`${props.dataTestid}-Content`"
       >
-        <hr :data-testid="`${props.dataTestid}-Accordion-Hr`" />
         <slot />
       </div>
     </transition>
@@ -87,8 +86,8 @@ onMounted(() => {
 <style scoped>
 .accordion {
   --size-accordion-button: 45px;
-  --accordion-button-background-color: var(--white);
-  background-color: var(--background-light-color);
+  --accordion-button-background-color: var(--action-secondary-bg);
+  background-color: var(--surface-overlay);
   padding: var(--accordion-padding, 15px);
   border-radius: 5px;
 }
@@ -100,7 +99,7 @@ onMounted(() => {
   cursor: pointer;
 
   & h3 {
-    color: var(--primary-color);
+    color: var(--text-primary);
     margin: 0;
     font-size: 18px;
     font-weight: var(--accordion-title-font-weight, 700);
@@ -108,15 +107,14 @@ onMounted(() => {
 }
 
 .accordion_white {
-  background-color: var(--white);
-  --accordion-button-background-color: var(--background-light-color);
-  --accordion-delimetr-color: var(--border-color);
+  background-color: var(--surface-overlay);
+  --accordion-button-background-color: var(--action-secondary-bg);
 }
 
 .accordion_minor {
   --size-accordion-button: 25px;
-  background-color: var(--background-light-color);
-  --accordion-button-background-color: var(--white);
+  background-color: var(--surface-overlay);
+  --accordion-button-background-color: var(--action-secondary-bg);
 }
 
 .accordion_minor hr {
@@ -124,20 +122,12 @@ onMounted(() => {
 }
 
 .accordion_white h3 {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .accordion_minor h3 {
-  color: var(--text-color);
+  color: var(--text-primary);
   font-weight: 400;
-}
-
-.accordion__content hr {
-  height: 1px;
-  width: 100%;
-  margin: 0;
-  background-color: var(--accordion-delimetr-color, var(--border-color));
-  border: none;
 }
 
 .accordion__content {

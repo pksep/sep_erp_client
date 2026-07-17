@@ -295,6 +295,6 @@ const unmountsChangeSubdivision = (subdivision: string): void => {
   ) {
   width: 24px;
   height: 24px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 </style>

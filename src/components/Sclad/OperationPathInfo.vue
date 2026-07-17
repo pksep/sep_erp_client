@@ -754,7 +754,7 @@ defineExpose({
 .table-td {
   overflow-wrap: anywhere;
   hyphens: auto;
-  border: 0.5px solid var(--border-color);
+  border: 0.5px solid var(--border-table);
 }
 
 :is(

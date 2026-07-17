@@ -111,10 +111,10 @@ watch(
 
   padding: 10px 0;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   border-radius: 10px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-table);
 
   transition: all 0.2s ease;
 }
@@ -164,7 +164,7 @@ watch(
 .order-filter__delimitr {
   margin: 0 10px;
   height: 1px;
-  background-color: var(--border-color);
+  background-color: var(--border-table);
 }
 
 .order-filter__settings {

@@ -1416,7 +1416,7 @@ onMounted(() => {
 
 <style scoped>
 .table-operation-new {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 th.table-operation-new__th {
@@ -1607,7 +1607,7 @@ button.table-operation-new__button {
   right: 8px;
   bottom: 8px;
 
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .table-operation-new__icon_time {

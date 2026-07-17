@@ -1542,7 +1542,7 @@ onMounted(() => {
 
 <style scoped>
 .complect-metalloworking-table {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 th.complect-metalloworking-table__th {
@@ -1730,7 +1730,7 @@ button.complect-metalloworking-table__button {
   right: 8px;
   bottom: 8px;
 
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .complect-metalloworking-table__icon_time {

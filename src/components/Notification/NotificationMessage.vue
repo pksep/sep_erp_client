@@ -570,13 +570,13 @@ watch(
   flex-direction: column;
   padding: 15px;
   width: 527px;
-  background: var(--white);
+  background: var(--surface-overlay);
   border-radius: 10px;
   flex: none;
   order: 1;
   flex-grow: 0;
   cursor: pointer;
-  border: 0.5px solid var(--border-color);
+  border: 0.5px solid var(--border-table);
   overflow: hidden;
   overflow-wrap: anywhere;
   gap: 10px;
@@ -652,7 +652,7 @@ watch(
 .modal-notification-author-name {
   display: block;
   font-weight: 600;
-  color: var(--text-color);
+  color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -825,7 +825,7 @@ watch(
   vertical-align: top;
   padding: 2px 5px 4px;
   border-radius: 5px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-notification-diff-preview__value--before {
@@ -877,7 +877,7 @@ watch(
 
 .modal-notification-action-button:hover {
   background: var(--primary-color);
-  color: var(--white);
+  color: var(--surface-overlay);
 }
 
 .modal-notification-chevron-overlay {
@@ -894,7 +894,7 @@ watch(
   height: 22px;
   padding: 3px;
   border-radius: 6px;
-  color: var(--text-color);
+  color: var(--text-primary);
   background: #f5f5f5;
   cursor: pointer;
   z-index: 4;

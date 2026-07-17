@@ -1088,7 +1088,7 @@ onUnmounted(() => {
 }
 
 .modal-one-product-task__block-title {
-  color: var(--text-color);
+  color: var(--text-primary);
   font-size: 18px;
 }
 

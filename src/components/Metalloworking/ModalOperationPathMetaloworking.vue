@@ -367,7 +367,7 @@ table th {
   justify-content: end;
   align-items: center;
   gap: 15px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .modal-operation-path-metalloworking__main {

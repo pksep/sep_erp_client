@@ -683,7 +683,7 @@ onMounted(() => {
 
 <style scoped>
 .deficit-izd-table {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .deficit-izd-table__th_checkbox {

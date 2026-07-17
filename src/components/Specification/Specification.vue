@@ -544,7 +544,7 @@ onMounted(async () => {
   display: grid;
   place-content: start;
   border-radius: 5px;
-  background: var(--white);
+  background: var(--surface-overlay);
   justify-content: var(--justify, start);
   padding: var(--padding, 0 15px);
   gap: 15px;

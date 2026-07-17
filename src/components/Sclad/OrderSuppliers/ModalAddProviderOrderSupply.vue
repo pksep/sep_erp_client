@@ -397,7 +397,7 @@ watch(
 }
 
 .modal-add-provider-order-supply__block-title {
-  color: var(--text-color);
+  color: var(--text-primary);
   font-size: 18px;
 }
 .modal-add-provider-order-supply__base-entity {
