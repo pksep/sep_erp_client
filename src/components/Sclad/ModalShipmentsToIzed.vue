@@ -453,7 +453,7 @@
                           'modal-shipments-to-ized__td_group-left-border':
                             !row.isShipmentGroupStart,
                           'modal-shipments-to-ized__td_not-deficit':
-                            isZeroDeficitOrdersSummaryRow(row)
+                            row.isStockOrderZeroDeficitGroup
                         }
                       ]"
                       :rowspan="row.stockOrderRowspan"
@@ -476,7 +476,7 @@
                         'modal-shipments-to-ized__td_center',
                         {
                           'modal-shipments-to-ized__td_not-deficit':
-                            isZeroDeficitOrdersSummaryRow(row)
+                            row.isStockOrderZeroDeficitGroup
                         }
                       ]"
                       :rowspan="row.stockOrderRowspan"
@@ -495,7 +495,7 @@
                         'modal-shipments-to-ized__td_center',
                         {
                           'modal-shipments-to-ized__td_not-deficit':
-                            isZeroDeficitOrdersSummaryRow(row)
+                            row.isStockOrderZeroDeficitGroup
                         }
                       ]"
                       :rowspan="row.stockOrderRowspan"
@@ -512,7 +512,7 @@
                         'modal-shipments-to-ized__td_center',
                         {
                           'modal-shipments-to-ized__td_not-deficit':
-                            isZeroDeficitOrdersSummaryRow(row)
+                            row.isStockOrderZeroDeficitGroup
                         }
                       ]"
                       :rowspan="row.stockOrderRowspan"
@@ -528,7 +528,7 @@
                         'modal-shipments-to-ized__td_center',
                         {
                           'modal-shipments-to-ized__td_not-deficit':
-                            isZeroDeficitOrdersSummaryRow(row)
+                            row.isDeficitZeroDeficitGroup
                         }
                       ]"
                       :rowspan="row.deficitRowspan"
@@ -544,7 +544,7 @@
                         'modal-shipments-to-ized__td_center',
                         {
                           'modal-shipments-to-ized__td_not-deficit':
-                            isZeroDeficitOrdersSummaryRow(row)
+                            row.isDeficitZeroDeficitGroup
                         }
                       ]"
                       :rowspan="row.deficitRowspan"
@@ -1325,6 +1325,8 @@ import {
   ModuleInclude,
   moreMinusNum,
   Neo4jRelativesStairs,
+  type OrdersSummaryByEntityResponseZodType as TOrdersSummaryByEntityResponse,
+  type OrdersSummaryByEntityRowZodType as TOrdersSummaryByEntityRow,
   PromisePoolService
 } from '@pksep/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
@@ -1344,10 +1346,7 @@ import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersFor
 import { $tt } from '@/utils/translate';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import useShipments from '@/api/shipments';
-import useProductionTask, {
-  IOrdersSummaryByEntityResponse,
-  IOrdersSummaryByEntityRow
-} from '@/api/production-task';
+import useProductionTask from '@/api/production-task';
 import useStockOrder from '@/api/stock-order';
 import useNeo4j from '@/api/neo4j';
 import TableStockOrderParent from '@/components/modals/ModalShipmentToIzed/TableStockOrderParent.vue';
@@ -1430,7 +1429,7 @@ const state = reactive({
   izdels: null,
   isShowBelongin: false,
   productionTasks: [],
-  ordersSummaryByProductionTask: [] as IOrdersSummaryByEntityRow[],
+  ordersSummaryByProductionTask: [] as TOrdersSummaryByEntityRow[],
   ordersSummaryTotals: getEmptyOrdersSummaryTotals(),
   selectProductionTaskId: null,
   workersFotIzd: {
@@ -1471,7 +1470,7 @@ const deliveriesRemainingCount = computed(() => {
 });
 
 type TSortableItem = Record<string, unknown>;
-type IOrdersSummaryTableRow = IOrdersSummaryByEntityRow & {
+type TOrdersSummaryTableRowMeta = {
   productionTaskRowspan: number;
   isProductionTaskGroupStart: boolean;
   isProductionTaskZeroDeficitGroup: boolean;
@@ -1483,17 +1482,20 @@ type IOrdersSummaryTableRow = IOrdersSummaryByEntityRow & {
   totalShipmentNeed: number;
   stockOrderRowspan: number;
   isStockOrderGroupStart: boolean;
+  isStockOrderZeroDeficitGroup: boolean;
   totalQuantityByStockOrder: number;
   totalStockOrderNeed: number;
   deficitRowspan: number;
   isDeficitGroupStart: boolean;
+  isDeficitZeroDeficitGroup: boolean;
   totalDeficitWithPlannedIncoming: number;
   totalDeficit: number;
 };
 
-type IOrdersSummaryTotals = Omit<IOrdersSummaryByEntityResponse, 'rows'>;
-
-function getEmptyOrdersSummaryTotals(): IOrdersSummaryTotals {
+type TOrdersSummaryTableRow =
+  TOrdersSummaryByEntityRow & TOrdersSummaryTableRowMeta;
+type TOrdersSummaryTotals = Omit<TOrdersSummaryByEntityResponse, 'rows'>;
+function getEmptyOrdersSummaryTotals(): TOrdersSummaryTotals {
   return {
     totalOrderNeed: 0,
     totalQuantityByStockOrder: 0,
@@ -1504,17 +1506,13 @@ function getEmptyOrdersSummaryTotals(): IOrdersSummaryTotals {
 }
 
 const normalizeOrdersSummaryRows = (
-  rows: IOrdersSummaryByEntityRow[]
-): IOrdersSummaryByEntityRow[] => {
+  rows: TOrdersSummaryByEntityRow[]
+): TOrdersSummaryByEntityRow[] => {
   return rows.map(item => ({
     ...item,
-    planReadyDate: item.planReadyDate || item.plan_ready_time || null,
-    warehouseReadinessDate:
-      item.warehouseReadinessDate || item.warehouse_readiness_date || null,
-    shipmentWarehouseReadinessDate:
-      item.shipmentWarehouseReadinessDate ||
-      item.shipment_warehouse_readiness_date ||
-      null
+    planReadyDate: item.planReadyDate || null,
+    warehouseReadinessDate: item.warehouseReadinessDate || null,
+    shipmentWarehouseReadinessDate: item.shipmentWarehouseReadinessDate || null
   }));
 };
 
@@ -1569,7 +1567,7 @@ const showOrdersSummaryParentPTColumns = computed(() =>
 );
 
 const getOrdersSummaryGroupId = (
-  row: IOrdersSummaryByEntityRow
+  row: TOrdersSummaryByEntityRow
 ): number | null => {
   return showOrdersSummaryParentPTColumns.value
     ? row.parentPTNumber
@@ -1577,7 +1575,7 @@ const getOrdersSummaryGroupId = (
 };
 
 const getOrdersSummaryGroupQuantity = (
-  row: IOrdersSummaryByEntityRow
+  row: TOrdersSummaryByEntityRow
 ): number => {
   return Number(
     (showOrdersSummaryParentPTColumns.value
@@ -1586,7 +1584,7 @@ const getOrdersSummaryGroupQuantity = (
   );
 };
 
-const getOrdersSummaryGroupNeed = (row: IOrdersSummaryByEntityRow): number => {
+const getOrdersSummaryGroupNeed = (row: TOrdersSummaryByEntityRow): number => {
   return Number(
     (showOrdersSummaryParentPTColumns.value
       ? row.parentPTNeed
@@ -1595,7 +1593,7 @@ const getOrdersSummaryGroupNeed = (row: IOrdersSummaryByEntityRow): number => {
 };
 
 const getOrdersSummaryDeficitGroupId = (
-  row: IOrdersSummaryTableRow
+  row: TOrdersSummaryTableRow
 ): string | null => {
   if (row.stockOrderId) return `stock-order-${row.stockOrderId}`;
 
@@ -1607,11 +1605,9 @@ const getOrdersSummaryDeficitGroupId = (
 };
 
 const isZeroDeficitOrdersSummaryRow = (
-  row: IOrdersSummaryByEntityRow
+  row: TOrdersSummaryByEntityRow
 ): boolean => {
-  void row;
-
-  return false;
+  return Number(row.deficit || 0) === 0;
 };
 
 const getOrdersSummaryDisplayValue = (
@@ -1637,8 +1633,8 @@ const getOrdersSummaryDisplayDate = (
   return withTime ? getLocalDateAndTime(value, true) : getLocalDate(value, '-');
 };
 
-const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
-  const result: IOrdersSummaryTableRow[] = [];
+const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
+  const result: TOrdersSummaryTableRow[] = [];
   const rows = state.ordersSummaryByProductionTask || [];
 
   for (let index = 0; index < rows.length; ) {
@@ -1649,19 +1645,23 @@ const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
         ...currentRow,
         productionTaskRowspan: 1,
         isProductionTaskGroupStart: true,
-        isProductionTaskZeroDeficitGroup: false,
+        isProductionTaskZeroDeficitGroup:
+          isZeroDeficitOrdersSummaryRow(currentRow),
         totalQuantityByProductionTask: currentRow.quantityByProductionTask,
         shipmentRowspan: 1,
         isShipmentGroupStart: true,
-        isShipmentZeroDeficitGroup: false,
+        isShipmentZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
         totalQuantityByShipment: getOrdersSummaryGroupQuantity(currentRow),
         totalShipmentNeed: getOrdersSummaryGroupNeed(currentRow),
         stockOrderRowspan: 1,
         isStockOrderGroupStart: true,
+        isStockOrderZeroDeficitGroup:
+          isZeroDeficitOrdersSummaryRow(currentRow),
         totalQuantityByStockOrder: currentRow.quantityByStockOrder,
         totalStockOrderNeed: currentRow.stockOrderNeed,
         deficitRowspan: 1,
         isDeficitGroupStart: true,
+        isDeficitZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
         totalDeficitWithPlannedIncoming: currentRow.deficitWithPlannedIncoming,
         totalDeficit: currentRow.deficit
       });
@@ -1669,7 +1669,7 @@ const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
       continue;
     }
 
-    const groupRows: IOrdersSummaryByEntityRow[] = [currentRow];
+    const groupRows: TOrdersSummaryByEntityRow[] = [currentRow];
     let nextIndex = index + 1;
 
     while (
@@ -1690,19 +1690,23 @@ const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
         ...row,
         productionTaskRowspan: groupIndex === 0 ? groupRows.length : 0,
         isProductionTaskGroupStart: groupIndex === 0,
-        isProductionTaskZeroDeficitGroup: false,
+        isProductionTaskZeroDeficitGroup: groupRows.every(
+          isZeroDeficitOrdersSummaryRow
+        ),
         totalQuantityByProductionTask,
         shipmentRowspan: 1,
         isShipmentGroupStart: true,
-        isShipmentZeroDeficitGroup: false,
+        isShipmentZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
         totalQuantityByShipment: getOrdersSummaryGroupQuantity(row),
         totalShipmentNeed: getOrdersSummaryGroupNeed(row),
         stockOrderRowspan: 1,
         isStockOrderGroupStart: true,
+        isStockOrderZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
         totalQuantityByStockOrder: row.quantityByStockOrder,
         totalStockOrderNeed: row.stockOrderNeed,
         deficitRowspan: 1,
         isDeficitGroupStart: true,
+        isDeficitZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
         totalDeficitWithPlannedIncoming: row.deficitWithPlannedIncoming,
         totalDeficit: row.deficit
       });
@@ -1718,7 +1722,8 @@ const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
     if (!currentGroupId) {
       currentRow.shipmentRowspan = 1;
       currentRow.isShipmentGroupStart = true;
-      currentRow.isShipmentZeroDeficitGroup = false;
+      currentRow.isShipmentZeroDeficitGroup =
+        isZeroDeficitOrdersSummaryRow(currentRow);
       currentRow.totalQuantityByShipment =
         getOrdersSummaryGroupQuantity(currentRow);
       currentRow.totalShipmentNeed = getOrdersSummaryGroupNeed(currentRow);
@@ -1726,7 +1731,7 @@ const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
       continue;
     }
 
-    const shipmentRows: IOrdersSummaryTableRow[] = [currentRow];
+    const shipmentRows: TOrdersSummaryTableRow[] = [currentRow];
     let nextIndex = index + 1;
 
     while (
@@ -1749,7 +1754,9 @@ const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
     shipmentRows.forEach((row, groupIndex) => {
       row.shipmentRowspan = groupIndex === 0 ? shipmentRows.length : 0;
       row.isShipmentGroupStart = groupIndex === 0;
-      row.isShipmentZeroDeficitGroup = false;
+      row.isShipmentZeroDeficitGroup = shipmentRows.every(
+        isZeroDeficitOrdersSummaryRow
+      );
       row.totalQuantityByShipment = totalQuantityByShipment;
       row.totalShipmentNeed = totalShipmentNeed;
     });
@@ -1763,13 +1770,15 @@ const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
     if (!currentRow.stockOrderId) {
       currentRow.stockOrderRowspan = 1;
       currentRow.isStockOrderGroupStart = true;
+      currentRow.isStockOrderZeroDeficitGroup =
+        isZeroDeficitOrdersSummaryRow(currentRow);
       currentRow.totalQuantityByStockOrder = currentRow.quantityByStockOrder;
       currentRow.totalStockOrderNeed = currentRow.stockOrderNeed;
       index += 1;
       continue;
     }
 
-    const stockOrderRows: IOrdersSummaryTableRow[] = [currentRow];
+    const stockOrderRows: TOrdersSummaryTableRow[] = [currentRow];
     let nextIndex = index + 1;
 
     while (
@@ -1788,6 +1797,9 @@ const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
     stockOrderRows.forEach((row, groupIndex) => {
       row.stockOrderRowspan = groupIndex === 0 ? stockOrderRows.length : 0;
       row.isStockOrderGroupStart = groupIndex === 0;
+      row.isStockOrderZeroDeficitGroup = stockOrderRows.every(
+        isZeroDeficitOrdersSummaryRow
+      );
       row.totalQuantityByStockOrder = currentRow.quantityByStockOrder;
       row.totalStockOrderNeed = totalStockOrderNeed;
     });
@@ -1802,6 +1814,8 @@ const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
     if (!currentDeficitGroupId) {
       currentRow.deficitRowspan = 1;
       currentRow.isDeficitGroupStart = true;
+      currentRow.isDeficitZeroDeficitGroup =
+        isZeroDeficitOrdersSummaryRow(currentRow);
       currentRow.totalDeficitWithPlannedIncoming =
         currentRow.deficitWithPlannedIncoming;
       currentRow.totalDeficit = currentRow.deficit;
@@ -1809,7 +1823,7 @@ const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
       continue;
     }
 
-    const deficitRows: IOrdersSummaryTableRow[] = [currentRow];
+    const deficitRows: TOrdersSummaryTableRow[] = [currentRow];
     let nextIndex = index + 1;
 
     while (
@@ -1833,6 +1847,9 @@ const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
     deficitRows.forEach((row, groupIndex) => {
       row.deficitRowspan = groupIndex === 0 ? deficitRows.length : 0;
       row.isDeficitGroupStart = groupIndex === 0;
+      row.isDeficitZeroDeficitGroup = deficitRows.every(
+        isZeroDeficitOrdersSummaryRow
+      );
       row.totalDeficitWithPlannedIncoming = totalDeficitWithPlannedIncoming;
       row.totalDeficit = totalDeficit;
     });
@@ -1840,6 +1857,36 @@ const ordersSummaryTableRows = computed<IOrdersSummaryTableRow[]>(() => {
     index = nextIndex;
   }
 
+  // Срощенная ячейка подсвечивается только по своему вертикальному диапазону:
+  // если каждая строка внутри rowspan без дефицита, значит прилегающие
+  // строки слева/справа тоже визуально серые и сам merged-блок можно красить.
+  const isZeroDeficitOrdersSummaryRowRange = (
+    startIndex: number,
+    rowspan: number
+  ): boolean => {
+    if (rowspan <= 1) return isZeroDeficitOrdersSummaryRow(result[startIndex]);
+
+    return result
+      .slice(startIndex, startIndex + rowspan)
+      .every(isZeroDeficitOrdersSummaryRow);
+  };
+
+  result.forEach((row, index) => {
+    row.isProductionTaskZeroDeficitGroup =
+      isZeroDeficitOrdersSummaryRowRange(index, row.productionTaskRowspan);
+    row.isShipmentZeroDeficitGroup = isZeroDeficitOrdersSummaryRowRange(
+      index,
+      row.shipmentRowspan
+    );
+    row.isStockOrderZeroDeficitGroup = isZeroDeficitOrdersSummaryRowRange(
+      index,
+      row.stockOrderRowspan
+    );
+    row.isDeficitZeroDeficitGroup = isZeroDeficitOrdersSummaryRowRange(
+      index,
+      row.deficitRowspan
+    );
+  });
   return result.map((row, index) => ({
     ...row,
     positionNumber: index + 1
@@ -2666,9 +2713,6 @@ th.modal-shipments-to-ized__th {
   background-color: var(--button-neutral-color);
 }
 
-.modal-shipments-to-ized__row_not-deficit {
-  background-color: var(--button-neutral-color);
-}
 
 .modal-shipments-to-ized__bottom {
   display: flex;
