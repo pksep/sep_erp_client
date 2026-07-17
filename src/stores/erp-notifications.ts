@@ -366,6 +366,13 @@ export const useNotificationStore = defineStore('notification', () => {
    * Источником истины выступает notification-service, который уже применяет актуальные настройки роли.
    */
   const rebuildPushNotificationPool = async (): Promise<void> => {
+    // При выключенном сервисе очищаем локальный popup-пул и не выполняем HTTP-запросы.
+    if (!IS_NOTIFICATION_SERVICE_ENABLED) {
+      clearPushNotifications();
+      unreadCount.value = 0;
+      return;
+    }
+
     if (rebuildPushNotificationPoolPromise) {
       return rebuildPushNotificationPoolPromise;
     }
@@ -700,6 +707,12 @@ export const useNotificationStore = defineStore('notification', () => {
    * Настройка WebSocket соединения для получения уведомлений в реальном времени.
    */
   const setupWebSockets = (): void => {
+    // При выключенном сервисе гарантируем отсутствие активного WebSocket-соединения.
+    if (!IS_NOTIFICATION_SERVICE_ENABLED) {
+      cleanupWebSockets();
+      return;
+    }
+
     const authStore = useAuthStore();
     const token = authStore.getAuth?.token;
 
