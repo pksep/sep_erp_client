@@ -158,11 +158,9 @@
                   />
                 </svg>
               </YButton>
-              <YBaseFilter
-                v-model="selectedViewModeKey"
+              <YDropdown
                 class="calendar-toolbar__select calendar-toolbar__select--view"
-                title=""
-                default-option="Неделя"
+                :default-option="selectedViewModeLabel"
                 :options="viewModeOptions"
                 @change="onViewModeChange"
               />
@@ -391,6 +389,13 @@ const viewModeOptions = [
 const selectedProjectKey = ref('');
 const selectedViewModeKey = ref<CalendarViewMode>('week');
 
+const selectedViewModeLabel = computed(() => {
+  return (
+    viewModeOptions.find(option => option.key === selectedViewModeKey.value)
+      ?.value || viewModeOptions[1].value
+  );
+});
+
 const state = reactive({
   createMenuOpen: false,
   meetingModalOpen: false,
@@ -581,7 +586,8 @@ function shiftPeriod(direction: -1 | 1) {
   reloadEvents();
 }
 
-function onViewModeChange() {
+function onViewModeChange(mode: string) {
+  selectedViewModeKey.value = mode as CalendarViewMode;
   reloadEvents();
 }
 
@@ -995,7 +1001,8 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-toolbar__select--view {
-  width: 100px;
+  --width: 111px;
+  width: 111px;
 }
 
 .calendar-toolbar__select--view :deep(.filter__header) {
@@ -1008,6 +1015,96 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-toolbar__select--view :deep(.filter__header-tooltip) {
   margin: 0 auto;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__current) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 111px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 14px;
+  gap: 5px;
+  color: #181818;
+  background: #ffffff;
+  border: 1px solid #9cbeff;
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__current:hover),
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__current.active-yui-kit) {
+  border-color: #9cbeff;
+}
+
+.calendar-toolbar__select--view :deep(.dropdown-yui-kit__text) {
+  flex: none;
+  width: 35px;
+  height: 17px;
+  padding: 0;
+  color: #181818;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__current svg) {
+  width: 16px;
+  height: 16px;
+  color: #181818;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__list) {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 111px;
+  max-height: none;
+  margin-top: 5px;
+  padding: 10px 5px;
+  gap: 5px;
+  background: #ffffff;
+  border: 1px solid #9cbeff;
+  border-radius: 5px;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__item) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 30px;
+  margin: 0;
+  padding: 3px 10px;
+  color: #181818;
+  background: transparent;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__item:first-child) {
+  margin-top: 0;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__item:hover),
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__item.active),
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__item.active-yui-kit) {
+  background: #edf3ff;
+}
+
+.calendar-toolbar__select--view :deep(.options__item) {
+  width: 100%;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
 }
 
 .calendar-toolbar__select--project {
