@@ -352,6 +352,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       material: getMaterial(item),
       operationPosId: item.operationPostionsId || 0,
       idxByCurrentEquipment: item.detalIdx,
+      entityCalculatedCreateTime: item.entityCalculatedCreateTime?.toString(),
       executerType: ExecutiveTypeEnum.equipment,
       executerEntity: {
         id: equipment.id,
