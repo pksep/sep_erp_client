@@ -4,67 +4,6 @@
 
     <template #default>
       <div class="calendar-page">
-        <aside class="calendar-sidebar">
-          <div class="calendar-sidebar__section">
-            <div class="calendar-sidebar__date">
-              <span>{{ formattedMonth }}</span>
-              <strong>{{ selectedDayLabel }}</strong>
-            </div>
-            <YCalendar
-              :set-date="calendarStore.selectedDate"
-              is-small
-              @change="onDatePicked"
-            />
-          </div>
-
-          <div class="calendar-sidebar__section">
-            <div class="calendar-sidebar__section-title">События дня</div>
-            <div v-if="selectedDayEvents.length" class="calendar-agenda">
-              <button
-                v-for="event in selectedDayEvents"
-                :key="event.id"
-                class="calendar-agenda__item"
-                :class="`calendar-agenda__item--${event.type}`"
-                @click="openEvent(event)"
-              >
-                <span>{{ formatEventTime(event) }}</span>
-                <strong>{{ event.title }}</strong>
-              </button>
-            </div>
-            <div v-else class="calendar-empty">На этот день ничего нет</div>
-          </div>
-
-          <div v-if="selectedEvent" class="calendar-sidebar__section">
-            <div class="calendar-sidebar__section-title">Выбрано</div>
-            <div class="calendar-details">
-              <div class="calendar-details__type">
-                {{ selectedEvent.type === 'meeting' ? 'Встреча' : 'Задача' }}
-              </div>
-              <h3>{{ selectedEvent.title }}</h3>
-              <p>{{ formatEventRange(selectedEvent) }}</p>
-              <p v-if="selectedEvent.description">
-                {{ selectedEvent.description }}
-              </p>
-              <a
-                v-if="selectedEvent.callUrl"
-                :href="selectedEvent.callUrl"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Открыть ссылку
-              </a>
-              <YButton
-                v-if="selectedEvent.type === 'meeting'"
-                :size="SizesEnum.little"
-                :type="ButtonTypeEnum.outline"
-                @click="openMeetingModal(selectedEvent)"
-              >
-                Редактировать
-              </YButton>
-            </div>
-          </div>
-        </aside>
-
         <section class="calendar-workspace">
           <header class="calendar-toolbar">
             <div class="calendar-toolbar__period">{{ periodLabel }}</div>
@@ -357,7 +296,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { storeToRefs } from 'pinia';
 import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { ICalendarEvent } from '@/api/calendar';
@@ -376,7 +314,6 @@ const router = useRouter();
 const calendarStore = useCalendarStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const notificationsStore = useNotificationsStore();
-const { selectedEvent } = storeToRefs(calendarStore);
 const calendarSocket = useCalendarSocket();
 
 const viewModeOptions = [
@@ -492,24 +429,6 @@ const periodLabel = computed(() => {
   return `${formatShortDate(start)} - ${formatShortDate(end)}`;
 });
 
-const formattedMonth = computed(() =>
-  calendarStore.selectedDate.toLocaleDateString('ru-RU', {
-    month: 'long',
-    year: 'numeric'
-  })
-);
-
-const selectedDayLabel = computed(() =>
-  calendarStore.selectedDate.toLocaleDateString('ru-RU', {
-    day: 'numeric',
-    weekday: 'long'
-  })
-);
-
-const selectedDayEvents = computed(() =>
-  eventsForDay(calendarStore.selectedDate)
-);
-
 const currentTimeStyle = computed(() => {
   const now = new Date();
   return {
@@ -554,12 +473,6 @@ async function reloadEvents() {
     to: viewRange.value.to.toISOString()
   });
   if (!result.ok) notify('Ошибка', result.message, 'e');
-}
-
-function onDatePicked(date: Date | null) {
-  if (!date) return;
-  calendarStore.setSelectedDate(date);
-  reloadEvents();
 }
 
 function onFormDatePicked(date: Date | null) {
@@ -787,10 +700,6 @@ function formatEventTime(event: ICalendarEvent): string {
   return `${formatTime(event.startAt)}-${formatTime(event.endAt)}`;
 }
 
-function formatEventRange(event: ICalendarEvent): string {
-  return `${new Date(event.startAt).toLocaleDateString('ru-RU')} ${formatEventTime(event)}`;
-}
-
 function formatTime(value: string): string {
   return new Date(value).toLocaleTimeString('ru-RU', {
     hour: '2-digit',
@@ -820,134 +729,16 @@ function isSameDay(left: Date, right: Date): boolean {
 
 <style scoped>
 .calendar-page {
-  display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 16px;
   min-height: calc(100vh - 120px);
-}
-
-.calendar-sidebar,
-.calendar-workspace {
-  background: var(--white);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-}
-
-.calendar-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 14px;
-}
-
-.calendar-sidebar__section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.calendar-sidebar__date {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  color: var(--text-neutral-color);
-  font-size: 13px;
-}
-
-.calendar-sidebar__date strong {
-  color: var(--text-black);
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.calendar-sidebar__section-title {
-  color: var(--text-neutral-color);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.calendar-agenda {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.calendar-agenda__item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 9px 10px;
-  text-align: left;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: #f8f9fd;
-  cursor: pointer;
-}
-
-.calendar-agenda__item span {
-  color: var(--text-neutral-color);
-  font-size: 12px;
-}
-
-.calendar-agenda__item strong {
-  color: var(--text-black);
-  font-size: 13px;
-  line-height: 18px;
-}
-
-.calendar-agenda__item--meeting {
-  border-left: 3px solid #5a8df7;
-}
-
-.calendar-agenda__item--board_task {
-  border-left: 3px solid #8f65d8;
-}
-
-.calendar-empty {
-  padding: 12px;
-  color: var(--text-light-color);
-  background: #f8f9fd;
-  border-radius: 6px;
-  font-size: 13px;
-}
-
-.calendar-details {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  background: #f8f9fd;
-  border-radius: 6px;
-}
-
-.calendar-details__type {
-  color: var(--primary-color);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.calendar-details h3,
-.calendar-details p {
-  margin: 0;
-}
-
-.calendar-details h3 {
-  color: var(--text-black);
-  font-size: 15px;
-  line-height: 20px;
-}
-
-.calendar-details p,
-.calendar-details a {
-  color: var(--text-neutral-color);
-  font-size: 13px;
-  line-height: 18px;
 }
 
 .calendar-workspace {
   position: relative;
   min-width: 0;
   overflow: hidden;
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
 }
 
 .calendar-toolbar {
@@ -1615,26 +1406,11 @@ function isSameDay(left: Date, right: Date): boolean {
   justify-content: flex-end;
 }
 
-@media (max-width: 1180px) {
-  .calendar-page {
-    grid-template-columns: 1fr;
-  }
-
-  .calendar-sidebar {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 820px) {
   .calendar-toolbar__actions {
     justify-content: flex-start;
     flex-wrap: wrap;
     margin-left: 0;
-  }
-
-  .calendar-sidebar {
-    grid-template-columns: 1fr;
   }
 }
 </style>
