@@ -34,7 +34,6 @@
         :data-testid="`${props.dataTestid}-DragAndDrop-Wrapper`"
       >
         <FileLoader
-          title="Прикрепить документ"
           :data-testid="`${props.dataTestid}-DragAndDrop`"
           @unmount="fileUnmount"
         />
@@ -144,6 +143,8 @@ onUnmounted(() => {
   display: grid;
   align-content: start;
   gap: 10px;
+
+  --background-attachment: var(--white);
 }
 
 .attach-file-component__functional {
