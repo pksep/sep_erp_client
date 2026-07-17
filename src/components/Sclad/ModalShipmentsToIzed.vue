@@ -131,31 +131,6 @@
           </div>
         </div>
 
-        <Accordion title="Потребность" open :type="AccordionTypeEnum.minor">
-          <div
-            class="modal-shipments-to-ized__block"
-            data-testid="ModalShipmentsToIzed-Demand"
-          >
-            <template
-              v-if="newState.demandItems.length || state.isDemandItemsLoading"
-            >
-              <TableDemandOrder
-                :is-loading="state.isDemandItemsLoading"
-                :items="newState.demandItems"
-                :target-entity-type="props.type as IzdType"
-              />
-            </template>
-
-            <span
-              v-else
-              class="modal-shipments-to-ized__empty"
-              data-testid="ModalShipmentsToIzed-noDemand"
-            >
-              {{ $tt('orderList.empty.order') }}
-            </span>
-          </div>
-        </Accordion>
-
         <Accordion
           v-if="hasOrdersSummaryTable"
           open
@@ -661,6 +636,31 @@
               v-else
               class="modal-shipments-to-ized__empty"
               data-testid="ModalShipmentsToIzed-OrdersSummary-Empty"
+            >
+              {{ $tt('orderList.empty.order') }}
+            </span>
+          </div>
+        </Accordion>
+
+        <Accordion title="Потребность" open :type="AccordionTypeEnum.minor">
+          <div
+            class="modal-shipments-to-ized__block"
+            data-testid="ModalShipmentsToIzed-Demand"
+          >
+            <template
+              v-if="newState.demandItems.length || state.isDemandItemsLoading"
+            >
+              <TableDemandOrder
+                :is-loading="state.isDemandItemsLoading"
+                :items="newState.demandItems"
+                :target-entity-type="props.type as IzdType"
+              />
+            </template>
+
+            <span
+              v-else
+              class="modal-shipments-to-ized__empty"
+              data-testid="ModalShipmentsToIzed-noDemand"
             >
               {{ $tt('orderList.empty.order') }}
             </span>
@@ -1525,8 +1525,8 @@ type TOrdersSummaryTableRowMeta = {
   totalDeficit: number;
 };
 
-type TOrdersSummaryTableRow =
-  TOrdersSummaryByEntityRow & TOrdersSummaryTableRowMeta;
+type TOrdersSummaryTableRow = TOrdersSummaryByEntityRow &
+  TOrdersSummaryTableRowMeta;
 type TOrdersSummaryTotals = Omit<TOrdersSummaryByEntityResponse, 'rows'>;
 function getEmptyOrdersSummaryTotals(): TOrdersSummaryTotals {
   return {
@@ -1688,8 +1688,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         totalShipmentNeed: getOrdersSummaryGroupNeed(currentRow),
         stockOrderRowspan: 1,
         isStockOrderGroupStart: true,
-        isStockOrderZeroDeficitGroup:
-          isZeroDeficitOrdersSummaryRow(currentRow),
+        isStockOrderZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
         totalQuantityByStockOrder: currentRow.quantityByStockOrder,
         totalStockOrderNeed: currentRow.stockOrderNeed,
         deficitRowspan: 1,
@@ -1905,8 +1904,10 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
   };
 
   result.forEach((row, index) => {
-    row.isProductionTaskZeroDeficitGroup =
-      isZeroDeficitOrdersSummaryRowRange(index, row.productionTaskRowspan);
+    row.isProductionTaskZeroDeficitGroup = isZeroDeficitOrdersSummaryRowRange(
+      index,
+      row.productionTaskRowspan
+    );
     row.isShipmentZeroDeficitGroup = isZeroDeficitOrdersSummaryRowRange(
       index,
       row.shipmentRowspan
@@ -2793,7 +2794,6 @@ th.modal-shipments-to-ized__th {
 .modal-shipments-to-ized__td_not-deficit {
   background-color: var(--button-neutral-color);
 }
-
 
 .modal-shipments-to-ized__bottom {
   display: flex;
