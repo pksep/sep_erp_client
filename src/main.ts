@@ -13,7 +13,7 @@ import Multiselect from '@vueform/multiselect';
 import MiniNavigation from '@/UI/MiniNavigation.vue';
 import { createPinia } from 'pinia';
 import Unicon from '@/utils/unicons';
-import Ylibrary from '@/utils/yui-plugin';
+import Ylibrary from '@pksep/yui';
 import '@pksep/yui/styles';
 import '@fontsource-variable/inter';
 import { isServerError } from '@pksep/reqi';
