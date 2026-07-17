@@ -78,7 +78,7 @@
                   @click="state.createMenuOpen = !state.createMenuOpen"
                 >
                   <template #left-icon>
-                    <YIcon name="plus" :width="20" :height="20" />
+                    <YIcon name="plus" :width="16" :height="16" />
                   </template>
                   Создать
                 </YButton>
@@ -975,27 +975,27 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-toolbar__select {
   --filter-padding: 0 12px;
-  height: 50px;
+  height: 40px;
 }
 
 .calendar-toolbar__select :deep(.filter__header) {
   display: flex;
   align-items: center;
-  min-height: 50px;
-  height: 50px;
+  min-height: 40px;
+  height: 40px;
   width: 100%;
   max-width: none;
   background: var(--white);
-  border: 1px solid #6690ff;
+  border: 1px solid #9cbeff;
   border-radius: 5px;
   color: #181818;
-  gap: 10px;
+  gap: 6px;
   box-shadow: 0 1px 2px #1018280a;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .calendar-toolbar__select--view {
-  width: 144px;
+  width: 100px;
 }
 
 .calendar-toolbar__select--view :deep(.filter__header) {
@@ -1016,14 +1016,14 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-toolbar__select :deep(.filter__header:hover) {
-  border-color: #5485f5;
+  border-color: #9cbeff;
 }
 
 .calendar-toolbar__select :deep(.filter__header-title) {
   color: #181818;
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 22px;
+  line-height: 17px;
 }
 
 .calendar-toolbar__select :deep(.filter__header-title__active) {
@@ -1037,9 +1037,9 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-toolbar__select :deep(.badges-text) {
   color: #181818;
-  font-size: 16px;
+  font-size: 12px;
   font-weight: 700;
-  line-height: 20px;
+  line-height: 15px;
 }
 
 .calendar-toolbar__select :deep(.base-yui-kit) {
@@ -1051,15 +1051,17 @@ function isSameDay(left: Date, right: Date): boolean {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
-  padding: 7px 12px;
+  min-height: 26px;
+  padding: 5px 9px;
   color: #181818;
   background: #f2f4f7;
   border-radius: 5px;
 }
 
 .calendar-toolbar__select--view :deep(.base-yui-kit span) {
-  min-width: 88px;
+  min-width: 70px;
+  min-height: 30px;
+  padding: 7px 12px;
 }
 
 .calendar-toolbar__select :deep(.blue-yui-kit span) {
@@ -1155,25 +1157,25 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-toolbar__today {
-  width: 110px;
-  height: 50px;
-  min-height: 50px;
+  width: 80px;
+  height: 40px;
+  min-height: 40px;
   justify-content: center;
   padding: 0;
   color: #181818;
   background: var(--white);
-  border: 1px solid #6690ff;
+  border: 1px solid #9cbeff;
   border-radius: 5px;
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 22px;
+  line-height: 17px;
   box-shadow: none;
 }
 
 .calendar-toolbar__today:hover {
   color: #181818;
   background: var(--white);
-  border-color: #5485f5;
+  border-color: #9cbeff;
 }
 
 .calendar-create {
@@ -1181,19 +1183,19 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-create__button {
-  width: 144px;
-  height: 50px;
-  min-height: 50px;
+  width: 110px;
+  height: 40px;
+  min-height: 40px;
   justify-content: center;
   padding: 0;
   background: #6690ff;
   border: none;
   border-radius: 5px;
   color: var(--white);
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 22px;
-  gap: 10px;
+  line-height: 17px;
+  gap: 8px;
   box-shadow: none;
 }
 
@@ -1208,8 +1210,8 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-create__button :deep(.icon-yui-kit) {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   color: var(--white);
 }
 
