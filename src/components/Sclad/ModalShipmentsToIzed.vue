@@ -3,7 +3,7 @@
     class="modal-shipments-to-ized"
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
     data-tour-id="ModalShipmentsToIzed-RightMenu-Modal"
-    width="1495px"
+    width="1580px"
     :loader="state.loader"
     :open="state.openModal"
     @close="destroyModalF"
@@ -130,6 +130,31 @@
             </div>
           </div>
         </div>
+
+        <Accordion title="Потребность" open :type="AccordionTypeEnum.minor">
+          <div
+            class="modal-shipments-to-ized__block"
+            data-testid="ModalShipmentsToIzed-Demand"
+          >
+            <template
+              v-if="newState.demandItems.length || state.isDemandItemsLoading"
+            >
+              <TableDemandOrder
+                :is-loading="state.isDemandItemsLoading"
+                :items="newState.demandItems"
+                :target-entity-type="props.type as IzdType"
+              />
+            </template>
+
+            <span
+              v-else
+              class="modal-shipments-to-ized__empty"
+              data-testid="ModalShipmentsToIzed-noDemand"
+            >
+              {{ $tt('orderList.empty.order') }}
+            </span>
+          </div>
+        </Accordion>
 
         <Accordion
           data-tour-id="ModalShipmentsToIzed-Title-Block"
@@ -814,6 +839,7 @@ import {
   ModuleInclude,
   moreMinusNum,
   Neo4jRelativesStairs,
+  PlanningOrderAccordionNode,
   PromisePoolService
 } from '@pksep/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
@@ -837,7 +863,9 @@ import useStockOrder from '@/api/stock-order';
 import useNeo4j from '@/api/neo4j';
 import TableStockOrderParent from '@/components/modals/ModalShipmentToIzed/TableStockOrderParent.vue';
 import TableShipmentOrderParent from '@/components/modals/ModalShipmentToIzed/TableShipmentOrderParent.vue';
+import TableDemandOrder from '@/components/modals/ModalShipmentToIzed/TableDemandOrder.vue';
 import {
+  ITableDemandOrderItem,
   ITableShipmentOrderParentItem,
   ITableStockOrderParentItem
 } from '@/components/modals/ModalShipmentToIzed/interface';
@@ -845,6 +873,7 @@ import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import TableImage from '@/UI/TableImage.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import usePlanning from '@/api/planning';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -855,6 +884,7 @@ const authStore = useAuthStore();
 const { fetchShipmentAndOrders } = useMaterials();
 const { fetchGetStockOrderItems } = useStockOrder();
 const { fetchGetRelativesStairs } = useNeo4j();
+const { fetchGetPlanningOrderDocuments } = usePlanning();
 
 const { fetchGetShipmentItemsByEntity } = useShipments();
 
@@ -869,10 +899,12 @@ const newState = reactive<{
   shipmentItems: ITableShipmentOrderParentItem[];
   stockOrderParentItems: ITableStockOrderParentItem[];
   neo4jItems: Neo4jRelativesStairs[];
+  demandItems: ITableDemandOrderItem[];
 }>({
   shipmentItems: [],
   stockOrderParentItems: [],
-  neo4jItems: []
+  neo4jItems: [],
+  demandItems: []
 });
 
 // const countShipment = computed(() => {
@@ -907,6 +939,7 @@ const state = reactive({
   isShowWorkersForIzd: false,
   loader: true,
   isShipmentItemsLoading: false,
+  isDemandItemsLoading: false,
   loadingShipmentChildrenIds: [] as Array<string | number>,
   isStockOrderParentItemsLoading: false,
   loadingStockOrderChildrenIds: [] as Array<string | number>,
@@ -1192,6 +1225,27 @@ const getStockOrderParentItem = (
 };
 
 /**
+ * Преобразует узел планирования в клиентскую строку таблицы потребности.
+ */
+const getDemandOrderItem = (
+  item: PlanningOrderAccordionNode,
+  parentLoadedId?: string,
+  idx = 0
+): ITableDemandOrderItem => {
+  // Формируем стабильный id строки из типа, сущности и родительского пути.
+  const id = `${parentLoadedId ? `${parentLoadedId}-` : ''}${item.entityType}-${item.entityId}-${idx}`;
+
+  // Возвращаем исходные данные планирования с клиентским id и типизированными дочерними строками.
+  return {
+    ...item,
+    id,
+    children: item.children.map((child, childIdx) =>
+      getDemandOrderItem(child, id, childIdx)
+    )
+  };
+};
+
+/**
  * Добавляет идентификатор строки в список загружаемых дочерних заказов покупателя.
  */
 const addLoadingShipmentChildrenId = (id: string | number): void => {
@@ -1320,12 +1374,27 @@ const loadParentOrderItems = async (): Promise<void> => {
   // Показываем skeleton в таблице родительских заказов склада на время запроса.
   state.isStockOrderParentItemsLoading = true;
 
+  // Показываем skeleton в таблице потребности на время запроса.
+  state.isDemandItemsLoading = true;
+
   try {
     // Загружаем дерево родственных сущностей для поиска заказов.
     newState.neo4jItems = await fetchGetRelativesStairs(
       props.type as IzdType,
       props.id
     );
+
+    const demandItems = await fetchGetPlanningOrderDocuments({
+      itemId: props.id,
+      itemType: props.type as IzdType
+    });
+
+    // Приводим серверные узлы планирования к клиентскому типу таблицы с обязательным id.
+    newState.demandItems = demandItems.map((item, idx) =>
+      getDemandOrderItem(item, undefined, idx)
+    );
+
+    console.log('newState.demandItems', newState.demandItems);
 
     // Создаем список задач для параллельной загрузки заказов.
     const promises = [];
@@ -1397,6 +1466,9 @@ const loadParentOrderItems = async (): Promise<void> => {
 
     // Скрываем skeleton таблицы родительских заказов склада после завершения запроса.
     state.isStockOrderParentItemsLoading = false;
+
+    // Скрываем skeleton таблицы потребности после завершения запроса.
+    state.isDemandItemsLoading = false;
   }
 };
 
@@ -1562,6 +1634,9 @@ const computedShipments = async (): Promise<void> => {
 
     // Гарантированно скрываем skeleton таблицы родительских заказов склада.
     state.isStockOrderParentItemsLoading = false;
+
+    // Гарантированно скрываем skeleton таблицы потребности.
+    state.isDemandItemsLoading = false;
   }
 };
 
@@ -1598,6 +1673,9 @@ const reset = (): void => {
   // Сбрасываем loader родительских заказов склада.
   state.isStockOrderParentItemsLoading = false;
 
+  // Сбрасываем loader потребности.
+  state.isDemandItemsLoading = false;
+
   // Очищаем список строк, для которых грузятся дочерние заказы склада.
   state.loadingStockOrderChildrenIds = [];
 
@@ -1609,6 +1687,9 @@ const reset = (): void => {
 
   // Очищаем дерево родственных сущностей.
   newState.neo4jItems = [];
+
+  // Очищаем данные таблицы потребности.
+  newState.demandItems = [];
 };
 
 watch(

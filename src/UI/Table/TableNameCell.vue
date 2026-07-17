@@ -4,6 +4,10 @@
     :class="{ 'table-name-cell_with-footer': isShowFooter }"
     :date-testid="`${dataTestid}`"
   >
+    <div v-if="$slots['icons']" class="table-name-cell__states">
+      <slot name="icons"></slot>
+    </div>
+
     <div
       class="table-name-cell__wrapper"
       :date-testid="`${dataTestid}-Wrapper`"

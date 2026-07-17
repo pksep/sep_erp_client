@@ -29,9 +29,11 @@
       ref="childrenRows"
       class="table-parent-row__chilren-row"
       :children-attribute="props.childrenAttribute"
-      :class="{
-        'table-parent-row__chilren-row_color': (props.lvl + 1) % 2 === 0
-      }"
+      :children-row-class="childrenRowClasses"
+      :class="[
+        { 'table-parent-row__chilren-row_color': (props.lvl + 1) % 2 === 0 },
+        childrenRowClasses
+      ]"
       :compare-items="props.compareItems"
       :idx="idx"
       :item="childrenItem"
@@ -94,6 +96,12 @@ defineSlots<{
 const isOpen = ref(false);
 
 const childrenRows = ref(null);
+const childrenRowClasses = computed(() => {
+  if (typeof props.childrenRowClass === 'string')
+    return [props.childrenRowClass];
+
+  return props.childrenRowClass;
+});
 
 const countOpenRowspanByChildren = computed((): number => {
   let count = props.lvl === 1 ? 1 : 0;
