@@ -7,8 +7,17 @@ let rolesLoaded = false;
 let authStore = null;
 
 /**
- * Возвращает пользователя на предыдущую страницу без повторного перехода
- * на тот же маршрут.
+ * Флаг проверки ролевого доступа.
+ *
+ * В production проверка включена всегда. Отключение разрешено только
+ * в локальном dev-режиме явным значением `false`.
+ */
+const IS_ROLE_ACCESS_CONTROL_ENABLED =
+  !import.meta.env.DEV ||
+  import.meta.env.VITE_ROLE_ACCESS_CONTROL_ENABLED !== 'false';
+
+/**
+ * Возвращает пользователя на безопасную страницу без abort или redirect-loop.
  *
  * @param to Целевой маршрут.
  * @param from Предыдущий маршрут.
@@ -19,14 +28,17 @@ const rejectNavigation = (
   from: RouteLocationNormalized,
   next: NavigationGuardNext
 ): void => {
-  // Возвращаемся назад только из уже разрешенного именованного маршрута.
-  if (from.name && from.fullPath !== to.fullPath) {
-    next(from.fullPath);
+  // После успешной навигации возвращаем пользователя на предыдущий маршрут.
+  const fallbackPath = from.name ? from.fullPath : '/';
+
+  // Корневой маршрут должен завершить начальную навигацию без rejected Promise.
+  if (fallbackPath === to.fullPath) {
+    next();
     return;
   }
 
-  // На первой загрузке или self-navigation отменяем переход без redirect-loop.
-  next(false);
+  // На первой загрузке закрытого маршрута возвращаем пользователя на главную.
+  next(fallbackPath);
 };
 
 /**
@@ -41,6 +53,12 @@ const routesAcesses = async (
   from: RouteLocationNormalized,
   next: NavigationGuardNext
 ): Promise<void> => {
+  // В локальном dev-режиме разрешаем работать без сервиса ролевых прав.
+  if (!IS_ROLE_ACCESS_CONTROL_ENABLED) {
+    next();
+    return;
+  }
+
   if (!authStore) authStore = useAuthStore();
 
   if (!rolesLoaded) {
