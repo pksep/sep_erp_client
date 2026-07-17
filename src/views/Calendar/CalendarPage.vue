@@ -11,13 +11,13 @@
             <div class="calendar-toolbar__actions">
               <div class="calendar-create">
                 <YButton
+                  class="calendar-create__button"
                   :size="SizesEnum.small"
                   :type="ButtonTypeEnum.primary"
-                  class="calendar-create__button"
                   @click="state.createMenuOpen = !state.createMenuOpen"
                 >
                   <template #left-icon>
-                    <YIcon name="plus" :width="16" :height="16" />
+                    <YIcon name="plus" :height="16" :width="16" />
                   </template>
                   Создать
                 </YButton>
@@ -34,25 +34,25 @@
               </div>
 
               <YButton
+                class="calendar-toolbar__today"
                 :size="SizesEnum.little"
                 :type="ButtonTypeEnum.secondary"
-                class="calendar-toolbar__today"
                 @click="goToday"
               >
                 Сегодня
               </YButton>
               <YButton
+                class="calendar-icon-button"
                 :size="SizesEnum.little"
                 :type="ButtonTypeEnum.minor"
-                class="calendar-icon-button"
                 @click="shiftPeriod(-1)"
               >
                 <svg
                   class="calendar-icon-button__svg"
-                  width="16"
+                  fill="none"
                   height="16"
                   viewBox="0 0 16 16"
-                  fill="none"
+                  width="16"
                   xmlns="http://www.w3.org/2000/svg"
                 >
                   <path
@@ -70,17 +70,17 @@
                 </svg>
               </YButton>
               <YButton
+                class="calendar-icon-button"
                 :size="SizesEnum.little"
                 :type="ButtonTypeEnum.minor"
-                class="calendar-icon-button"
                 @click="shiftPeriod(1)"
               >
                 <svg
                   class="calendar-icon-button__svg"
-                  width="16"
+                  fill="none"
                   height="16"
                   viewBox="0 0 16 16"
-                  fill="none"
+                  width="16"
                   xmlns="http://www.w3.org/2000/svg"
                 >
                   <path
@@ -106,11 +106,11 @@
               <YBaseFilter
                 v-model="selectedProjectKey"
                 class="calendar-toolbar__select calendar-toolbar__select--project"
-                title="Проект:"
                 default-option="Все"
-                :options="projectOptions"
-                is-search
+                title="Проект:"
                 is-posible-to-clear
+                is-search
+                :options="projectOptions"
                 @change="reloadWithFilters"
               />
             </div>
@@ -202,15 +202,17 @@
       </div>
 
       <YDialog
-        :open="state.meetingModalOpen"
-        width="560px"
         class="calendar-dialog"
+        width="560px"
+        :open="state.meetingModalOpen"
         @close="closeMeetingModal"
       >
         <form class="calendar-form" @submit.prevent="saveMeeting">
           <header class="calendar-form__header">
             <div>
-              <span>{{ state.editingEventId ? 'Редактирование' : 'Новая встреча' }}</span>
+              <span>{{
+                state.editingEventId ? 'Редактирование' : 'Новая встреча'
+              }}</span>
               <h3>Встреча в календаре</h3>
             </div>
             <YButton
@@ -234,8 +236,8 @@
             <div class="calendar-form__date">
               <span>Дата</span>
               <YCalendar
-                :set-date="state.form.date"
                 is-small
+                :set-date="state.form.date"
                 @change="onFormDatePicked"
               />
             </div>
@@ -251,12 +253,12 @@
 
           <YBaseFilter
             v-model="state.form.participantKeys"
-            title="Участники"
             default-option="Участники"
-            :options="calendarStore.userOptions"
-            is-search
+            title="Участники"
             is-posible-to-clear
+            is-search
             is-show-mini-options
+            :options="calendarStore.userOptions"
           />
 
           <YInput
@@ -280,9 +282,9 @@
               Отмена
             </YButton>
             <YButton
+              :disabled="!state.form.title.trim()"
               :size="SizesEnum.little"
               :type="ButtonTypeEnum.primary"
-              :disabled="!state.form.title.trim()"
             >
               Сохранить
             </YButton>
@@ -603,7 +605,9 @@ function openMonth(month: Date) {
 }
 
 function eventsForDay(day: Date): ICalendarEvent[] {
-  return calendarStore.events.filter(event => isSameDay(new Date(event.startAt), day));
+  return calendarStore.events.filter(event =>
+    isSameDay(new Date(event.startAt), day)
+  );
 }
 
 function eventsForMonth(month: Date): ICalendarEvent[] {
@@ -788,7 +792,9 @@ function isSameDay(left: Date, right: Date): boolean {
   color: #181818;
   gap: 6px;
   box-shadow: 0 1px 2px #1018280a;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .calendar-toolbar__select--view {
@@ -826,7 +832,8 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-toolbar__select--view :deep(.select-list-yui-kit__current:hover),
-.calendar-toolbar__select--view :deep(.select-list-yui-kit__current.active-yui-kit) {
+.calendar-toolbar__select--view
+  :deep(.select-list-yui-kit__current.active-yui-kit) {
   border-color: #9cbeff;
 }
 
@@ -886,7 +893,8 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-toolbar__select--view :deep(.select-list-yui-kit__item:hover),
 .calendar-toolbar__select--view :deep(.select-list-yui-kit__item.active),
-.calendar-toolbar__select--view :deep(.select-list-yui-kit__item.active-yui-kit) {
+.calendar-toolbar__select--view
+  :deep(.select-list-yui-kit__item.active-yui-kit) {
   background: #edf3ff;
 }
 

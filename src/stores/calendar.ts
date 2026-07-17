@@ -60,7 +60,9 @@ export const useCalendarStore = defineStore('calendar', {
   getters: {
     selectedEvent(state): ICalendarEvent | null {
       if (!state.selectedEventId) return null;
-      return state.events.find(event => event.id === state.selectedEventId) || null;
+      return (
+        state.events.find(event => event.id === state.selectedEventId) || null
+      );
     },
 
     weekStart(state): Date {
@@ -140,7 +142,9 @@ export const useCalendarStore = defineStore('calendar', {
       };
     },
 
-    async loadPreferences(): Promise<ICalendarActionResult<ICalendarPreference>> {
+    async loadPreferences(): Promise<
+      ICalendarActionResult<ICalendarPreference>
+    > {
       const result = await calendarApi.fetchMyPreferences();
 
       if (!result.ok) {
