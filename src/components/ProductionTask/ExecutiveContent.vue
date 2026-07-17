@@ -1037,6 +1037,37 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
         });
         break;
 
+      case tablesEnumConfig.entityCalculatedCreateTimeColumn:
+        visibleItems.push({
+          key: item,
+          headerLabel: data =>
+            renderExecutiveContentHeader(
+              data,
+              'Требуемое время готовности',
+              'ExecutiveTable-Th-EntityCalculatedCreateTime',
+              false
+            ),
+          width: 95,
+          dataTestId: 'ExecutiveTable-Th-EntityCalculatedCreateTime',
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(
+              TableTd,
+              {
+                class: 'executive-table__td center'
+              },
+              {
+                default: () =>
+                  data.position.entityCalculatedCreateTime
+                    ? getLocalDateAndTime(
+                        data.position.entityCalculatedCreateTime,
+                        true
+                      )
+                    : '-'
+              }
+            )
+        });
+        break;
+
       case tablesEnumConfig.startTime:
         visibleItems.push({
           key: item,

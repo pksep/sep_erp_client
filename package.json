@@ -17,7 +17,7 @@
     "@fontsource-variable/inter": "^5.2.8",
     "@pksep/reqi": "^0.0.26",
     "@pksep/yui": "0.1.282",
-    "@pksep/zod-shared": "^0.0.553",
+    "@pksep/zod-shared": "^0.0.554",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.16.1",
     "@tiptap/core": "^3.27.1",
