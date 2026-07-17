@@ -1187,11 +1187,12 @@ const renderOperationListCell = (
           id: data.productionItem.operations?.[operInx]?.id,
           key: `oper_${data.productionItem.id}_${operInx}`,
           class: 'operation-table-production__td operation-table__td_operation',
-          count: data.productionItem.operations?.[operInx]?.actualCount,
+          count: data.productionItem.actualCountByProduction,
           dateExecute:
             data.productionItem.operations?.[operInx]?.calculateNeedsTime,
           executionTime: data.productionItem.operations?.[operInx]?.minutesToDo,
-          finishedCount: data.productionItem.operations?.[operInx]?.markCreated,
+          finishedCount:
+            data.productionItem.operations?.[operInx]?.countCreated,
           isCorrectDate:
             data.productionItem.operations?.[operInx]?.isCorrectDate,
           isHasMaterial: data.productionItem?.isHasMaterial,
@@ -1696,7 +1697,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
             renderTextCell(
               'center operation-table__cell_total',
               'OperationTableProduction-tdAllTime',
-              getTimeFromMinute(data.productionItem.productionTimeTotal)
+              getTimeFromMinute(data.productionItem.productionTimeCurrent)
             )
         });
         break;
@@ -1722,7 +1723,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
             renderTextCell(
               'center operation-table__cell_left',
               'OperationTableProduction-tdLeftTime',
-              getTimeFromMinute(data.productionItem.productionTimeCurrent)
+              getTimeFromMinute(data.productionItem.productionTimeRemaining)
             )
         });
         break;
