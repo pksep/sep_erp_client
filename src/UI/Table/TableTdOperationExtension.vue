@@ -241,19 +241,19 @@ const handleClickOnOperation = (): void => {
 }
 
 .table-td-operation_finished {
-  background-color: var(--green1);
+  background-color: var(--table-surface-card-green);
 }
 
 .table-td-operation_started {
-  background-color: var(--blue10);
+  background-color: var(--table-surface-card-blue);
 }
 
 .table-td-operation_queue {
-  background-color: var(--orange11);
+  background-color: var(--table-surface-card-orange);
 }
 
 .table-td-operation_empty {
-  background-color: var(--grey1);
+  background-color: var(--table-surface);
 }
 
 .table-td-operation__info {
