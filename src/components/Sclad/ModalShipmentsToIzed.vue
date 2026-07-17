@@ -1394,8 +1394,6 @@ const loadParentOrderItems = async (): Promise<void> => {
       getDemandOrderItem(item, undefined, idx)
     );
 
-    console.log('newState.demandItems', newState.demandItems);
-
     // Создаем список задач для параллельной загрузки заказов.
     const promises = [];
 
