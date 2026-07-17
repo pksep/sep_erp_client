@@ -313,18 +313,18 @@ onMounted(async () => {
   gap: 13px;
   font-size: 16px;
   font-weight: 600;
-  line-height: 1.2;
+  transition: all 0.2s ease;
   text-align: center;
   cursor: pointer;
   border-radius: 0;
   border: 0.5px solid var(--border-table);
   color: var(--text-neutral-color);
+}
 
-  &:hover {
-    background: var(--primary-hoverLight, #f2f7ff);
-    color: var(--text-primary);
-    border: 0.5px solid var(--border-primary-color);
-  }
+.sclad-page__menu-item:hover {
+  background: var(--action-secondary-hover-bg, #f2f7ff);
+  color: var(--text-primary);
+  border: 0.5px solid var(--border-primary-color);
 }
 
 .sclad-page__menu-group:first-child .sclad-page__menu-item {
@@ -338,20 +338,20 @@ onMounted(async () => {
 }
 
 .sclad-page__menu-item_active {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--action-secondary-hover-bg, #f2f7ff);
   color: var(--text-primary);
   border: 0.5px solid var(--border-primary-color);
 }
 
 .sclad-page__menu-item_alert {
-  background: var(--ban-color);
+  background: var(--table-surface-ban);
   border-color: var(--status-error);
-  color: var(--color-text);
+  color: var(--text-primary);
+}
 
-  &:hover {
-    background: var(--ban-color);
-    border-color: var(--status-error);
-  }
+.sclad-page__menu-item_alert:hover {
+  background: var(--table-surface-ban);
+  border-color: var(--status-error);
 }
 
 .sclad-page__submenu {
@@ -377,24 +377,26 @@ onMounted(async () => {
   align-self: flex-end;
 }
 
-.sclad-page__submenu-item {
+.sclad-page .sclad-page__submenu-item {
   height: 75px;
   padding: 18px 20px;
   border-radius: 14px;
-  background: var(--background-light-color);
+  border: 0.5px solid transparent;
+  background: var(--surface-input-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: var(--text-primary) !important;
+  color: var(--text-primary);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.25;
+  transition: all 0.2s ease;
+}
 
-  &:hover {
-    background: var(--primary-hoverLight, #f2f7ff);
-    border: 0.5px solid var(--border-primary-color);
-  }
+.sclad-page .sclad-page__submenu-item:hover {
+  background: var(--action-secondary-hover-bg);
+  border: 0.5px solid var(--border-primary-color);
 }
 
 .sclad-page__submenu-item-label {
@@ -408,14 +410,21 @@ onMounted(async () => {
   flex-shrink: 0;
 }
 
-.sclad-page__submenu-item_alert {
-  background: var(--ban-color);
+.sclad-page .sclad-page__submenu-item.sclad-page__submenu-item_alert {
+  background: var(--table-surface-ban);
   border: 0.5px solid var(--status-error);
+}
 
-  &:hover {
-    background: var(--ban-color);
-    border-color: var(--status-error);
-  }
+.sclad-page .sclad-page__submenu-item_alert:hover {
+  background: var(--table-surface-ban);
+  border-color: var(--status-error);
+}
+
+:is([data-theme='dark'], .theme-dark) .sclad-page__submenu-item_alert,
+:is([data-theme='dark'], .theme-dark) .sclad-page__menu-item:hover,
+:is([data-theme='dark'], .theme-dark) .sclad-page__menu-item_alert,
+:is([data-theme='dark'], .theme-dark) .sclad-page__menu-item_active {
+  color: var(--text-on-brand);
 }
 
 @media (max-width: 1280px) {

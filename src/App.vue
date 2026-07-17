@@ -324,53 +324,12 @@ onUnmounted(() => {
   --v-onboarding-step-arrow-size: 0px;
 }
 
-.btn-sub-group {
-  display: flex;
-  gap: 10px;
-}
-
-h3 {
-  font-weight: unset;
-  font-size: 21px;
-}
-
-.operation-block {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-table {
-  border: 1px solid #d3d3d3;
-  border-collapse: collapse;
-  font-size: 16px;
-}
-
-th {
-  border: 1px solid #d3d3d3;
-  padding: 6px;
-}
-
-td {
-  border: 1px solid #d3d3d3;
-  padding: 5px;
-  white-space: pre-wrap;
-}
-
 option {
   white-space: pre-wrap;
 }
 
-button {
-  cursor: pointer;
-  height: 25px;
-  padding: 5px;
-  border-radius: 5px;
-  border: 1px solid #d3d3d3;
-}
-
 a {
   text-decoration: none;
-  color: #000 !important;
 }
 
 .container {

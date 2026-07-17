@@ -236,7 +236,7 @@ th.workload-executer-table__th {
 }
 
 .workload-executer-table__th_past {
-  background-color: var(--ban-color);
+  background-color: var(--table-surface-ban);
 }
 
 .workload-executer-table__row {

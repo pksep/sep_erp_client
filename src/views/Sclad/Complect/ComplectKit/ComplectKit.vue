@@ -1337,7 +1337,7 @@ onUnmounted(() => {
 </script>
 <style scoped>
 .red_back {
-  background-color: var(--ban-color);
+  background-color: var(--table-surface-ban);
 }
 
 #operation > p {

@@ -782,7 +782,7 @@ defineExpose({
 }
 
 .operation-path-info__row_ban {
-  background-color: var(--ban-color);
+  background-color: var(--table-surface-ban);
 }
 
 .operation-path-info__table td {

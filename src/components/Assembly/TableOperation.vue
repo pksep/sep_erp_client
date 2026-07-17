@@ -1022,9 +1022,9 @@ td.assembly__td--time {
 }
 
 tr.table-row.table-operation__brak {
-  --ban-color: var(--ban-color);
+  --table-surface-ban: var(--table-surface-ban);
   --ban-active-color: var(--ban-active-color);
-  background-color: var(--ban-color);
+  background-color: var(--table-surface-ban);
   &:hover,
   &.active {
     background-color: var(--ban-active-color);
