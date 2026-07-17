@@ -672,8 +672,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.consumption-sclad-table {
-}
 .consumption-sclad-table__head-row {
   --th-vertical-padding: 1px;
 }
@@ -683,8 +681,6 @@ onMounted(() => {
   --th-vertical-padding: 10.5px;
 }
 
-.consumption-sclad-table__th {
-}
 .consumption-sclad-table__col_number {
   width: 45px;
 }
@@ -719,15 +715,11 @@ onMounted(() => {
   max-width: 655px;
 }
 
-.consumption-sclad-table__row {
-}
 
 .consumption-sclad-table__row:nth-child(2) .consumption-sclad-table__td {
   border-top: 0.5px solid transparent;
 }
 
-.consumption-sclad-table__row:nth-last-child(2) .consumption-sclad-table__td {
-}
 
 .consumption-sclad-table__row_waybill .consumption-sclad-table__td:last-child {
   border-right: 0.5px solid var(--border-table);
@@ -740,11 +732,7 @@ onMounted(() => {
   border-bottom: 0.5px solid var(--border-table);
 }
 
-.consumption-sclad-table__row_waybill {
-}
 
-.consumption-sclad-table__row_order {
-}
 
 .consumption-sclad-table__td {
   hyphens: auto;
@@ -756,8 +744,6 @@ onMounted(() => {
   justify-content: center;
 }
 
-.consumption-sclad-table__popover {
-}
 
 .consumtion-sclad-table__name-wrapper {
   display: flex;

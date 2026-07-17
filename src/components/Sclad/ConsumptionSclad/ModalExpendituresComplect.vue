@@ -280,13 +280,7 @@ watch(
 </script>
 
 <style scoped>
-.modal-expenditures-complect {
-}
-.modal-expenditures-complect__accordion {
-}
 
-.modal-expenditures-complect__table {
-}
 
 .modal-expenditures-complect__empty {
   color: var(--text-primary);

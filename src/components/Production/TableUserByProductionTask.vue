@@ -465,10 +465,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.table-user-by-production-task {
-}
-.table-user-by-production-task__head-row {
-}
 
 .table-user-by-production-task__head-row .table-user-by-production-task__th {
   height: 30px;
@@ -532,8 +528,6 @@ th.table-user-by-production-task__th_operations {
   /* width: 60px; */
 }
 
-.table-user-by-production-task__row {
-}
 
 .table-user-by-production-task__row_operation
   .table-user-by-production-task__td:first-child {
@@ -561,8 +555,6 @@ th.table-user-by-production-task__th_operations {
   justify-content: center;
 }
 
-.table-user-by-production-task__popover {
-}
 
 div.table-user-by-production-task__tooltip {
   width: 100%;

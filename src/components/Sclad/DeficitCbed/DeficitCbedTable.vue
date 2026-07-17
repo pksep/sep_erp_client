@@ -768,11 +768,7 @@ defineExpose({
 </script>
 
 <style scoped>
-.deficit-cbed-table {
-}
 
-.deficit-cbed-table__head-row {
-}
 
 th.deficit-cbed-table__th {
   line-height: 100%;
@@ -849,8 +845,6 @@ th.deficit-cbed-table__th {
   overflow: hidden;
 }
 
-.deficit-cbed-table__row {
-}
 
 .deficit-cbed-table__td {
   position: relative;

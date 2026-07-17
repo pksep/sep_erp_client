@@ -868,10 +868,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.operation-by-pt-table {
-}
-.operation-by-pt-table__head-row {
-}
 
 th.operation-by-pt-table__th {
   line-height: 100%;
@@ -926,8 +922,6 @@ th.operation-by-pt-table__th {
   width: 90px;
 }
 
-.operation-by-pt-table__row {
-}
 
 .operation-by-pt-table__row_active {
   background-color: var(--background-primary-color);
@@ -954,14 +948,8 @@ th.operation-by-pt-table__th {
   gap: 5px;
 }
 
-.operation-by-pt-table__executer {
-}
 
-.operation-by-pt-table__executer-button {
-}
 
-.operation-by-pt-table__executer-icon {
-}
 
 .operation-by-pt-table__executer-empty {
   display: flex;

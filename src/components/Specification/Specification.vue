@@ -582,8 +582,6 @@ onMounted(async () => {
   gap: 20px;
 }
 
-.specification-dialog {
-}
 
 .specification-dialog__card {
   width: 162px;

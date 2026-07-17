@@ -1672,11 +1672,7 @@ td.complect-metalloworking-table__td_name {
   background-color: var(--positive-color);
 }
 
-.complect-metalloworking-table__td_prev-operation {
-}
 
-.complect-metalloworking-table__td_next-operation {
-}
 
 .complect-metalloworking-table__td_parametrs {
   --td-vertical-padding: 8px;

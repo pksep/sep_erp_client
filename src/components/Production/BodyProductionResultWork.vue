@@ -136,6 +136,4 @@ const state = reactive<{
   align-self: flex-end;
 }
 
-.body-production-result-work__icon {
-}
 </style>

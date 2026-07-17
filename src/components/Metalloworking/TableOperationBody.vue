@@ -306,8 +306,6 @@ watch(
   gap: 10px;
 }
 
-.table-operation-body__button {
-}
 
 :deep(.parent-filter) {
   --width: 400px;

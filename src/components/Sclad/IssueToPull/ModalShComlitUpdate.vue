@@ -508,8 +508,6 @@ watch(
   color: var(--text-neutral-color);
 }
 
-.modal-sh-complit-list__number {
-}
 
 .modal-sh-complit-list__delimitr {
   height: 1px;
@@ -521,8 +519,6 @@ watch(
   display: none;
 }
 
-.modal-sh-complit-list__button {
-}
 
 .modal-sh-complit-list__block {
   gap: 10px;
@@ -533,8 +529,6 @@ watch(
   font-size: 18px;
 }
 
-.modal-sh-complit-list__table {
-}
 
 .modal-sh-complit-list__row {
   display: flex;
@@ -566,8 +560,6 @@ watch(
   gap: 38px;
 }
 
-.modal-sh-complit-list__textarea {
-}
 
 .modal-sh-complit-list__bottom,
 .modal-sh-complit-list__buttons {

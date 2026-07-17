@@ -370,8 +370,6 @@ watch(
   align-items: center;
 }
 
-.modal-add-provider-order-supply__label-title {
-}
 
 .modal-add-provider-order-supply__input {
   width: 100%;
@@ -389,8 +387,6 @@ watch(
   padding: 0;
 }
 
-.modal-add-provider-order-supply__filter {
-}
 
 .modal-add-provider-order-supply__block {
   gap: 10px;
@@ -433,8 +429,6 @@ watch(
     background-color 0.3s ease-in-out;
 }
 
-.modal-add-provider-order-supply__choosed-table {
-}
 
 :deep(.switch-yui-kit-list) {
   gap: 6px;

@@ -536,8 +536,6 @@ onBeforeUnmount(async () => {
   width: var(--width);
 }
 
-.metalloworking__type {
-}
 
 .metalloworking__executor {
   --width: max-width;

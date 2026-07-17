@@ -407,10 +407,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.coming-to-sclad-table {
-}
-.coming-to-sclad-table__head-row {
-}
 
 .coming-to-sclad-table__th {
   height: 66px;
@@ -421,8 +417,6 @@ onMounted(() => {
   justify-content: center;
 }
 
-.coming-to-sclad-table__row {
-}
 
 .coming-to-sclad-table__search {
   max-width: 655px;

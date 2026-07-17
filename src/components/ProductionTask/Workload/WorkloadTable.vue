@@ -318,10 +318,6 @@ const handleClickOnExecuter = (id: number): void => {
 </script>
 
 <style scoped>
-.workload-table {
-}
-.workload-table__head-row {
-}
 
 th.workload-table__th {
   height: 66px;
@@ -366,11 +362,7 @@ th.workload-table__th {
   color: var(--tooltip-neutral-bg);
 }
 
-.workload-table__row {
-}
 
-.workload-table__row_operation {
-}
 
 .workload-table__row_operation .workload-table__td:first-child {
   position: sticky;

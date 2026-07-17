@@ -393,6 +393,4 @@ th.table-equipment-by-production-task__th_operations {
   justify-content: center;
 }
 
-.table-equipment-by-production-task__popover {
-}
 </style>

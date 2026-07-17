@@ -205,8 +205,6 @@ const handleClickOnExecuter = (id: number): void => {
 .workload-executer-table {
   --td-vertical-padding: 5.5px;
 }
-.workload-executer-table__head-row {
-}
 
 th.workload-executer-table__th {
   height: 66px;
@@ -239,8 +237,6 @@ th.workload-executer-table__th {
   background-color: var(--table-surface-ban);
 }
 
-.workload-executer-table__row {
-}
 
 .workload-executer-table__td {
   height: 40px;

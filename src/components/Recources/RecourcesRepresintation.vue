@@ -263,6 +263,4 @@ onMounted(async () => {
   width: max-content;
 }
 
-.recources-represintation__table {
-}
 </style>

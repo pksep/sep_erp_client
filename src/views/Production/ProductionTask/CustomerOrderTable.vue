@@ -97,8 +97,6 @@ const handleClickRow = (id: number): void => {
   max-height: 236px;
 }
 
-.customer-order-table__head-row {
-}
 
 th.customer-order-table__th {
   line-height: 100%;
@@ -120,9 +118,5 @@ th.customer-order-table__th {
   width: 120px;
 }
 
-.customer-order-table__row {
-}
 
-.customer-order-table__td {
-}
 </style>

@@ -54,14 +54,10 @@ defineOptions({
   gap: 5px;
 }
 
-.table-user-cell__label {
-}
 
 .table-user-cell__button.table-user-cell__button_reset {
   display: flex;
   padding: 0 4px;
 }
 
-.table-user-cell__reset {
-}
 </style>

@@ -371,6 +371,4 @@ onUnmounted(() => {
   flex-wrap: wrap;
 }
 
-.exception-body__button {
-}
 </style>

@@ -773,10 +773,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.deficit-material-table {
-}
-.deficit-material-table__head-row {
-}
 
 th.deficit-material-table__th {
   line-height: 100%;
@@ -856,11 +852,7 @@ th.deficit-material-table__th {
   width: 80px;
 }
 
-.deficit-material-table__checkbox {
-}
 
-.deficit-material-table__row {
-}
 
 .deficit-material-table__row_item:first-child:has(
     + .deficit-material-table__row_unit
@@ -881,8 +873,6 @@ th.deficit-material-table__th {
   border-bottom: 0.5px var(--border-table) solid;
 }
 
-.deficit-material-table__td {
-}
 
 .deficit-material-table__td_name {
   cursor: pointer;
@@ -928,11 +918,7 @@ th.deficit-material-table__th {
   justify-content: center;
 }
 
-.deficit-material-table__popover {
-}
 
-.deficit-material-table__badges {
-}
 
 .deficit-material-table__input {
   width: 100%;

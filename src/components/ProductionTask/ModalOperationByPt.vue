@@ -1070,17 +1070,9 @@ watch(
   color: var(--text-primary);
 }
 
-.modal-operation-by-pt__label-wrapper {
-}
 
-.modal-operation-by-pt__label {
-}
 
-.modal-operation-by-pt__value {
-}
 
-.modal-operation-by-pt__copy {
-}
 
 .modal-operation-by-pt__table {
   max-width: 1050px;
@@ -1091,14 +1083,8 @@ watch(
   justify-content: center;
 }
 
-.modal-operation-by-pt__button {
-}
 
-.modal-operation-by-pt {
-}
 
-.modal-operation-by-pt__head-row {
-}
 
 .modal-operation-by-pt__table_operation {
   width: 100%;
@@ -1139,8 +1125,6 @@ th.modal-operation-by-pt__th {
   width: 100px;
 }
 
-.modal-operation-by-pt__row {
-}
 
 .modal-operation-by-pt__td {
   position: relative;

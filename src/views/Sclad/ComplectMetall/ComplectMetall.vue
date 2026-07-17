@@ -322,8 +322,6 @@ onMounted(async () => {
   gap: 10px;
 }
 
-.complect-metalloworking__button {
-}
 
 :deep(.parent-filter) {
   --width: 400px;

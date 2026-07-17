@@ -566,8 +566,6 @@ const handleClickOnName = (item: ITableShipmentOrderParentItem): void => {
 </script>
 
 <style scoped>
-.table-shipment-order-parent {
-}
 
 th.table-shipment-order-parent__th {
   line-height: 100%;

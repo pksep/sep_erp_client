@@ -338,8 +338,6 @@ onMounted(async () => {
   width: auto;
 }
 
-.actions__select_type {
-}
 
 .actions .actions__select_user :deep(.filter__options) {
   display: none;

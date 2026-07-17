@@ -473,11 +473,6 @@ const handleClickOnOperation = async (
 </script>
 
 <style scoped>
-.complectation-table {
-}
-.complectation-table__head-row {
-}
-
 th.complectation-table__th {
   line-height: 100%;
   height: 66px;
@@ -543,18 +538,12 @@ th.complectation-table__th {
   width: 70px;
 }
 
-.complectation-table__row {
-}
-
 .complectation-table__row > td.table-td {
   position: relative;
   height: auto;
   min-height: 125px;
   hyphens: auto;
   overflow-wrap: anywhere;
-}
-
-.complectation-table__td {
 }
 
 td.complectation-table__td_name {

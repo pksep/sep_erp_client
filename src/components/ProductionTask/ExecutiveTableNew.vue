@@ -2391,11 +2391,7 @@ th.executive-table__th {
   text-align: center;
 }
 
-.executive-table__executer-button {
-}
 
-.executive-table__executer-icon {
-}
 
 .executive-table__button {
   min-height: auto;

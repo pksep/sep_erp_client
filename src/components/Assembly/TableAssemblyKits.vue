@@ -226,8 +226,6 @@ const handleClickName = (item: ITableAssemblyKitItem): void => {
 .table-assembly-kits {
   color: var(--text-primary);
 }
-.table-assembly-kits__head-row {
-}
 
 th.table-assembly-kits__th {
   line-height: 100%;
@@ -285,9 +283,5 @@ th.table-assembly-kits__th {
   justify-content: center;
 }
 
-.table-assembly-kits__badges {
-}
 
-.center {
-}
 </style>

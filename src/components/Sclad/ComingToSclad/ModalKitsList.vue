@@ -194,10 +194,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.modal-kits-list {
-}
-.modal-kits-list__table {
-}
 
 .modal-kits-list__buttons {
   display: flex;

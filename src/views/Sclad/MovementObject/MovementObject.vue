@@ -709,8 +709,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.movement-object {
-}
 
 .movement-object__content {
   width: 100%;

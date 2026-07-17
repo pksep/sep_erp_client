@@ -407,8 +407,6 @@ watch(
 </script>
 
 <style scoped>
-.modal-deep-deficit-for-object {
-}
 .modal-deep-deficit-for-object__content,
 .modal-deep-deficit-for-object__complectation-content,
 .modal-deep-deficit-for-object__complectation-info {
@@ -435,21 +433,13 @@ watch(
   width: min-content;
 }
 
-.modal-deep-deficit-for-object__complectation-content {
-}
 
 .modal-deep-deficit-for-object__complectation-info {
   font-size: 14px;
 }
 
-.modal-deep-deficit-for-object__label {
-}
 
-.modal-deep-deficit-for-object__accordion {
-}
 
-.modal-deep-deficit-for-object__table {
-}
 
 .modal-deep-deficit-for-object__object-table {
   width: 100%;
@@ -465,9 +455,5 @@ watch(
   gap: 15px;
 }
 
-.modal-deep-deficit-for-object__button {
-}
 
-.modal-deep-deficit-for-object__icon {
-}
 </style>

@@ -293,10 +293,6 @@ const showUserChoseModal = (): void => {
 </script>
 
 <style scoped>
-.shipped-goods-table {
-}
-.shipped-goods-table__head-row {
-}
 
 th.shipped-goods-table__th {
   height: 66px;
@@ -314,11 +310,7 @@ th.shipped-goods-table__th {
   overflow: hidden;
 }
 
-.shipped-goods-table__row {
-}
 
-.shipped-goods-table__td {
-}
 .shipped-goods-table__user {
   justify-content: center;
 }
