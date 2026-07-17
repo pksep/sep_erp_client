@@ -1138,7 +1138,7 @@ function isSameDay(left: Date, right: Date): boolean {
   justify-content: center;
   color: #181818;
   background: var(--white);
-  border: 1px solid #e7e7e7;
+  border: 1px solid #9cbeff;
   border-radius: 5px;
   box-shadow: none;
   gap: 0;
@@ -1146,7 +1146,7 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-icon-button:hover {
   background: var(--white);
-  border-color: #e7e7e7;
+  border-color: #9cbeff;
 }
 
 .calendar-icon-button__svg {
