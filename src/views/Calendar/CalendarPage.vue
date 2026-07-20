@@ -193,8 +193,8 @@
 
       <YDialog
         class="calendar-create-dialog"
-        width="540px"
         height="260px"
+        width="540px"
         :open="state.createModalOpen"
         @close="closeCreateModal"
       >
@@ -209,35 +209,35 @@
           >
             <template #left>
               <svg
+                aria-hidden="true"
                 class="calendar-create-option__icon"
-                width="40"
+                fill="none"
+                focusable="false"
                 height="40"
                 viewBox="0 0 40 40"
-                fill="none"
+                width="40"
                 xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-                focusable="false"
               >
                 <path
                   d="M30.3704 6.66675H9.62963C7.99324 6.66675 6.66667 7.99331 6.66667 9.62971V30.3705C6.66667 32.0069 7.99324 33.3334 9.62963 33.3334H30.3704C32.0068 33.3334 33.3333 32.0069 33.3333 30.3705V9.62971C33.3333 7.99331 32.0068 6.66675 30.3704 6.66675Z"
                   stroke="#77A6FF"
-                  stroke-width="1.70833"
                   stroke-linecap="round"
                   stroke-linejoin="round"
+                  stroke-width="1.70833"
                 />
                 <path
                   d="M18.3333 13.3333H11.6667V28.3333H18.3333V13.3333Z"
                   stroke="#77A6FF"
-                  stroke-width="1.70833"
                   stroke-linecap="round"
                   stroke-linejoin="round"
+                  stroke-width="1.70833"
                 />
                 <path
                   d="M28.3333 13.3333H21.6667V21.6666H28.3333V13.3333Z"
                   stroke="#77A6FF"
-                  stroke-width="1.70833"
                   stroke-linecap="round"
                   stroke-linejoin="round"
+                  stroke-width="1.70833"
                 />
               </svg>
             </template>
@@ -256,21 +256,21 @@
           >
             <template #left>
               <svg
+                aria-hidden="true"
                 class="calendar-create-option__icon"
-                width="40"
+                fill="none"
+                focusable="false"
                 height="40"
                 viewBox="0 0 40 40"
-                fill="none"
+                width="40"
                 xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-                focusable="false"
               >
                 <path
                   d="M32.9477 18.662C33.0174 19.7413 33.0174 20.8589 32.9477 21.9382C32.5913 27.4532 28.2597 31.8463 22.8218 32.2077C20.9666 32.3311 19.0296 32.3308 17.1782 32.2077C16.5407 32.1654 15.8457 32.0132 15.2472 31.7667C14.5813 31.4925 14.2483 31.3553 14.0791 31.3761C13.9098 31.3969 13.6643 31.578 13.1733 31.9401C12.3075 32.5785 11.2168 33.0371 9.59925 32.9977C8.78134 32.9778 8.37238 32.9678 8.1893 32.6557C8.00621 32.3435 8.23423 31.9114 8.69028 31.0472C9.32277 29.8486 9.72351 28.4765 9.11628 27.377C8.07046 25.8066 7.18212 23.9468 7.05231 21.9382C6.98256 20.8589 6.98256 19.7413 7.05231 18.662C7.40873 13.1469 11.7403 8.75392 17.1782 8.39245C18.7414 8.28854 19.0656 8.27218 20.65 8.34383"
                   stroke="#77A6FF"
-                  stroke-width="1.95"
                   stroke-linecap="round"
                   stroke-linejoin="round"
+                  stroke-width="1.95"
                 />
                 <path
                   d="M33 11.55C33 14.0629 30.9629 16.1 28.45 16.1C25.9371 16.1 23.9 14.0629 23.9 11.55C23.9 9.0371 25.9371 7 28.45 7C30.9629 7 33 9.0371 33 11.55Z"
@@ -295,12 +295,14 @@
         <form class="calendar-meeting-form" @submit.prevent="saveMeeting">
           <header class="calendar-modal-header calendar-meeting-form__header">
             <h3>
-              {{ state.editingEventId ? 'Изменить встречу' : 'Создать встречу' }}
+              {{
+                state.editingEventId ? 'Изменить встречу' : 'Создать встречу'
+              }}
             </h3>
             <button
+              aria-label="Закрыть"
               class="calendar-modal-close"
               type="button"
-              aria-label="Закрыть"
               @click="closeMeetingModal"
             >
               <YIcon name="cross-large" :height="16" :width="16" />
@@ -318,7 +320,9 @@
             </div>
 
             <div class="calendar-meeting-form__row">
-              <div class="calendar-meeting-form__field calendar-meeting-form__date">
+              <div
+                class="calendar-meeting-form__field calendar-meeting-form__date"
+              >
                 <span>Дата</span>
                 <YCalendar
                   is-small
@@ -326,11 +330,15 @@
                   @change="onFormDatePicked"
                 />
               </div>
-              <div class="calendar-meeting-form__field calendar-meeting-form__time">
+              <div
+                class="calendar-meeting-form__field calendar-meeting-form__time"
+              >
                 <span>Начало</span>
                 <YTimePicker v-model="state.form.startAt" hide-clear-button />
               </div>
-              <div class="calendar-meeting-form__field calendar-meeting-form__time">
+              <div
+                class="calendar-meeting-form__field calendar-meeting-form__time"
+              >
                 <span>Окончание</span>
                 <YTimePicker v-model="state.form.endAt" hide-clear-button />
               </div>

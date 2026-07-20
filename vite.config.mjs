@@ -1,49 +1,91 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { resolve } from 'path';
 
-export default defineConfig({
-  build: {
-    outDir: 'build'
-  },
-  server: {
-    port: 8080,
-    proxy: {
-      '/board-api': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-        rewrite: path => path.replace(/^\/board-api/, '/api'),
-        headers: { 'Accept-Encoding': 'identity', 'compress': 'no-compress' }
-      },
-      '/calendar-api': {
-        target: 'http://localhost:3002',
-        changeOrigin: true,
-        rewrite: path => path.replace(/^\/calendar-api/, '/api'),
-        headers: { 'Accept-Encoding': 'identity', 'compress': 'no-compress' }
-      },
-      '/socket.io': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-        ws: true
-      }
-    }
-  },
-  plugins: [
-    vue({
-      template: {
-        compilerOptions: {
-          isCustomElement: tag => tag.startsWith('chat-')
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const boardProxyTarget = env.BOARD_PROXY_TARGET || 'http://localhost:3000';
+  const rewriteBoardApiToLocal = env.BOARD_PROXY_REWRITE_TO_API !== 'false';
+  const devErpTarget = env.BOARD_DEV_ERP_TARGET || 'https://dev.pksep.ru';
+  const devAuthBody = JSON.stringify({
+    tabel: env.BOARD_DEV_AUTH_TABEL,
+    password: env.BOARD_DEV_AUTH_PASSWORD,
+    saveSession: true
+  });
+
+  return {
+    build: {
+      outDir: 'build'
+    },
+    server: {
+      port: 8080,
+      proxy: {
+        '/board-api': {
+          target: boardProxyTarget,
+          changeOrigin: true,
+          rewrite: path =>
+            rewriteBoardApiToLocal
+              ? path.replace(/^\/board-api/, '/api')
+              : path,
+          headers: { 'Accept-Encoding': 'identity', compress: 'no-compress' }
+        },
+        '/dev-erp-api': {
+          target: devErpTarget,
+          changeOrigin: true,
+          rewrite: path => path.replace(/^\/dev-erp-api/, '/api'),
+          configure(proxy) {
+            proxy.on('proxyReq', (proxyRequest, request) => {
+              const isDevLogin =
+                request.method === 'POST' &&
+                request.url?.endsWith('/auth/login');
+
+              if (
+                !isDevLogin ||
+                !env.BOARD_DEV_AUTH_TABEL ||
+                !env.BOARD_DEV_AUTH_PASSWORD
+              ) {
+                return;
+              }
+
+              proxyRequest.setHeader('Content-Type', 'application/json');
+              proxyRequest.setHeader(
+                'Content-Length',
+                Buffer.byteLength(devAuthBody)
+              );
+              proxyRequest.write(devAuthBody);
+            });
+          }
+        },
+        '/calendar-api': {
+          target: 'http://localhost:3002',
+          changeOrigin: true,
+          rewrite: path => path.replace(/^\/calendar-api/, '/api'),
+          headers: { 'Accept-Encoding': 'identity', compress: 'no-compress' }
+        },
+        '/socket.io': {
+          target: 'http://localhost:3000',
+          changeOrigin: true,
+          ws: true
         }
       }
-    })
-  ],
-  resolve: {
-    extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
-    alias: [
-      {
-        find: '@',
-        replacement: resolve(__dirname, './src')
-      }
-    ]
-  }
+    },
+    plugins: [
+      vue({
+        template: {
+          compilerOptions: {
+            isCustomElement: tag => tag.startsWith('chat-')
+          }
+        }
+      })
+    ],
+    resolve: {
+      extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
+      alias: [
+        {
+          find: '@',
+          replacement: resolve(__dirname, './src')
+        }
+      ]
+    }
+  };
 });
