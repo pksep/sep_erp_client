@@ -7,6 +7,8 @@ export interface ICharacteristicTableProps {
   outsideDiameter: CharacteristicItem;
   thickness: CharacteristicItem;
   areaCrossSectional: CharacteristicItem;
+  acrossFlats: CharacteristicItem;
+  massPerMeter: CharacteristicItem;
 }
 
 type CharacteristicItem = {
