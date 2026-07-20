@@ -647,7 +647,10 @@ export const useTaskBoardStore = defineStore('task_board', {
       }
     },
 
-    async createTask(columnId: number, payload: ITaskFormPayload) {
+    async createTask(
+      columnId: number,
+      payload: ITaskFormPayload
+    ): Promise<IBoardActionResult<ITaskBoardTask>> {
       try {
         const requestBody = buildTaskPayload(payload);
         const limitResult = ensureBoardPayloadWithinLimit(
@@ -655,7 +658,11 @@ export const useTaskBoardStore = defineStore('task_board', {
           'задачу'
         );
         if (!limitResult.ok) {
-          return limitResult;
+          return {
+            ok: false,
+            message: limitResult.message,
+            warnings: limitResult.warnings
+          };
         }
 
         const result = await boardApi.createTask(columnId, requestBody);
@@ -669,11 +676,21 @@ export const useTaskBoardStore = defineStore('task_board', {
           };
         }
 
+        const createdTask = result.data?.id ? mapTask(result.data) : undefined;
+
         if (this.selectedBoardId) {
           await this.loadBoardData(this.selectedBoardId);
         }
 
-        return { ok: true, message: '' };
+        const refreshedTask = createdTask
+          ? this.tasks.find(task => task.id === createdTask.id)
+          : undefined;
+
+        return {
+          ok: true,
+          message: '',
+          data: refreshedTask || createdTask
+        };
       } catch {
         return { ok: false, message: 'Не удалось сохранить задачу' };
       }

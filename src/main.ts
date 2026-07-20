@@ -1,5 +1,5 @@
 import App from '@/App.vue';
-import router from '@/router';
+import router from '@/router/index';
 import { createApp } from 'vue';
 import Loader from '@/UI/Loader.vue';
 import Search from '@/UI/Search.vue';

@@ -72,6 +72,13 @@ export const routes: RouteRecordRaw[] = [
       },
 
       {
+        path: '/calendar',
+        name: 'calendar',
+        component: () => import('@/views/Calendar/CalendarPage.vue'),
+        meta: { title: 'Календарь' }
+      },
+
+      {
         path: '/testImg',
         name: 'testImg',
         component: () => import('@/views/TestPages/TestImg.vue'),

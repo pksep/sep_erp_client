@@ -1,0 +1,2731 @@
+<template>
+  <BasePage data-testid="CalendarPage">
+    <template #title>{{ $tt('leftMenu.calendar') }}</template>
+
+    <template #default>
+      <div class="calendar-page">
+        <section
+          class="calendar-workspace"
+          :class="`calendar-workspace--${currentViewMode}`"
+        >
+          <header class="calendar-toolbar">
+            <div
+              v-if="currentViewMode === 'month'"
+              class="calendar-toolbar__period calendar-toolbar__period--month"
+            >
+              <strong>{{ selectedMonthName }}</strong>
+              <span>{{ selectedMonthYear }}</span>
+            </div>
+            <div v-else class="calendar-toolbar__period">{{ periodLabel }}</div>
+
+            <div class="calendar-toolbar__actions">
+              <div class="calendar-create">
+                <YButton
+                  class="calendar-create__button"
+                  :size="SizesEnum.small"
+                  :type="ButtonTypeEnum.primary"
+                  @click="state.createModalOpen = true"
+                >
+                  <template #left-icon>
+                    <YIcon name="plus" :height="16" :width="16" />
+                  </template>
+                  Создать
+                </YButton>
+              </div>
+
+              <YButton
+                class="calendar-toolbar__today"
+                :size="SizesEnum.little"
+                :type="ButtonTypeEnum.secondary"
+                @click="goToday"
+              >
+                Сегодня
+              </YButton>
+              <YButton
+                class="calendar-icon-button"
+                :size="SizesEnum.little"
+                :type="ButtonTypeEnum.minor"
+                @click="shiftPeriod(-1)"
+              >
+                <svg
+                  class="calendar-icon-button__svg"
+                  fill="none"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  width="16"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M12.6666 8H3.33331"
+                    stroke="#181818"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M7.99998 12.6667L3.33331 8.00001L7.99998 3.33334"
+                    stroke="#181818"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </YButton>
+              <YButton
+                class="calendar-icon-button"
+                :size="SizesEnum.little"
+                :type="ButtonTypeEnum.minor"
+                @click="shiftPeriod(1)"
+              >
+                <svg
+                  class="calendar-icon-button__svg"
+                  fill="none"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  width="16"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M3.3334 8H12.6667"
+                    stroke="#181818"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M8.00002 12.6667L12.6667 8.00001L8.00002 3.33334"
+                    stroke="#181818"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </YButton>
+              <YDropdown
+                class="calendar-toolbar__select calendar-toolbar__select--view"
+                :default-option="selectedViewModeLabel"
+                :options="viewModeOptions"
+                @change="onViewModeChange"
+              />
+              <YBaseFilter
+                v-model="selectedProjectKey"
+                class="calendar-toolbar__select calendar-toolbar__select--project"
+                default-option="Все"
+                title="Проект:"
+                is-posible-to-clear
+                is-search
+                :options="projectOptions"
+                @change="reloadWithFilters"
+              />
+            </div>
+          </header>
+
+          <div
+            v-if="currentViewMode === 'day' || currentViewMode === 'week'"
+            class="calendar-grid"
+            :style="calendarGridStyle"
+          >
+            <div class="calendar-grid__corner" />
+            <div
+              v-for="day in visibleDays"
+              :key="day.toISOString()"
+              class="calendar-grid__day-head"
+              :class="{ today: isToday(day) }"
+            >
+              <span>{{ weekdayLabel(day) }}</span>
+              <strong>{{ day.getDate() }}</strong>
+            </div>
+
+            <div class="calendar-grid__times">
+              <div
+                v-for="slot in timeSlots"
+                :key="slot"
+                class="calendar-grid__time"
+              >
+                {{ slot }}
+              </div>
+            </div>
+
+            <div
+              v-for="day in visibleDays"
+              :key="`body-${day.toISOString()}`"
+              class="calendar-grid__day"
+              :class="{ today: isToday(day) }"
+            >
+              <div
+                v-for="slot in timeSlots"
+                :key="slot"
+                class="calendar-grid__line"
+              />
+              <div
+                v-if="isToday(day)"
+                class="calendar-grid__now"
+                :style="currentTimeStyle"
+              />
+              <button
+                v-for="item in eventLayoutsForDay(day)"
+                :key="item.event.id"
+                class="calendar-event"
+                :class="[
+                  `calendar-event--${item.event.type}`,
+                  { 'calendar-event--stacked': item.stacked }
+                ]"
+                :style="item.style"
+                @click="openEvent(item.event)"
+              >
+                <span>{{ formatEventTime(item.event) }}</span>
+                <strong>{{ item.event.title }}</strong>
+                <small>{{ participantLabel(item.event) }}</small>
+              </button>
+            </div>
+          </div>
+
+          <div v-else-if="currentViewMode === 'month'" class="calendar-month">
+            <div class="calendar-month__inner">
+              <div class="calendar-month__weekdays">
+                <div
+                  v-for="(weekday, index) in monthWeekdays"
+                  :key="weekday"
+                  class="calendar-month__weekday"
+                  :class="{ weekend: index > 4 }"
+                >
+                  {{ weekday }}
+                </div>
+              </div>
+
+              <div class="calendar-month__grid">
+                <div
+                  v-for="day in visibleMonthDays"
+                  :key="day.toISOString()"
+                  class="calendar-month__day"
+                  :class="{
+                    weekend: isWeekend(day),
+                    outside: isOutsideSelectedMonth(day)
+                  }"
+                >
+                  <div
+                    class="calendar-month__date"
+                    :class="{ today: isToday(day) }"
+                  >
+                    {{ day.getDate() }}
+                  </div>
+
+                  <div class="calendar-month__events">
+                    <button
+                      v-for="event in monthEventsForDay(day)"
+                      :key="event.id"
+                      class="calendar-month__event"
+                      type="button"
+                      :class="`calendar-month__event--${event.type}`"
+                      @click="openEvent(event)"
+                    >
+                      <span>{{ formatEventTime(event) }}</span>
+                      <strong>{{ event.title }}</strong>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div v-else class="calendar-year">
+            <button
+              v-for="month in visibleMonths"
+              :key="month.toISOString()"
+              class="calendar-year__month"
+              @click="openMonth(month)"
+            >
+              <strong>{{ monthLabel(month) }}</strong>
+              <span>{{ eventsForMonth(month).length }} событий</span>
+              <div class="calendar-year__events">
+                <div
+                  v-for="event in eventsForMonth(month).slice(0, 3)"
+                  :key="event.id"
+                  class="calendar-year__event"
+                  :class="`calendar-year__event--${event.type}`"
+                >
+                  {{ event.title }}
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <div v-if="calendarStore.loading" class="calendar-loading">
+            Загрузка календаря...
+          </div>
+        </section>
+      </div>
+
+      <YDialog
+        class="calendar-create-dialog"
+        height="260px"
+        width="540px"
+        :open="state.createModalOpen"
+        @close="closeCreateModal"
+      >
+        <div class="calendar-create-options">
+          <YCard
+            v-if="isBoardTaskCreationEnabled"
+            class="calendar-create-option"
+            role="button"
+            tabindex="0"
+            @click="openProjectsForTask"
+            @keydown.enter="openProjectsForTask"
+            @keydown.space.prevent="openProjectsForTask"
+          >
+            <template #left>
+              <svg
+                aria-hidden="true"
+                class="calendar-create-option__icon"
+                fill="none"
+                focusable="false"
+                height="40"
+                viewBox="0 0 40 40"
+                width="40"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M30.3704 6.66675H9.62963C7.99324 6.66675 6.66667 7.99331 6.66667 9.62971V30.3705C6.66667 32.0069 7.99324 33.3334 9.62963 33.3334H30.3704C32.0068 33.3334 33.3333 32.0069 33.3333 30.3705V9.62971C33.3333 7.99331 32.0068 6.66675 30.3704 6.66675Z"
+                  stroke="#77A6FF"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.70833"
+                />
+                <path
+                  d="M18.3333 13.3333H11.6667V28.3333H18.3333V13.3333Z"
+                  stroke="#77A6FF"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.70833"
+                />
+                <path
+                  d="M28.3333 13.3333H21.6667V21.6666H28.3333V13.3333Z"
+                  stroke="#77A6FF"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.70833"
+                />
+              </svg>
+            </template>
+            <span class="calendar-create-option__content">
+              Задача<br />в SEP:Проекты
+            </span>
+          </YCard>
+
+          <YCard
+            class="calendar-create-option"
+            role="button"
+            tabindex="0"
+            @click="startCreateMeeting"
+            @keydown.enter="startCreateMeeting"
+            @keydown.space.prevent="startCreateMeeting"
+          >
+            <template #left>
+              <svg
+                aria-hidden="true"
+                class="calendar-create-option__icon"
+                fill="none"
+                focusable="false"
+                height="40"
+                viewBox="0 0 40 40"
+                width="40"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M32.9477 18.662C33.0174 19.7413 33.0174 20.8589 32.9477 21.9382C32.5913 27.4532 28.2597 31.8463 22.8218 32.2077C20.9666 32.3311 19.0296 32.3308 17.1782 32.2077C16.5407 32.1654 15.8457 32.0132 15.2472 31.7667C14.5813 31.4925 14.2483 31.3553 14.0791 31.3761C13.9098 31.3969 13.6643 31.578 13.1733 31.9401C12.3075 32.5785 11.2168 33.0371 9.59925 32.9977C8.78134 32.9778 8.37238 32.9678 8.1893 32.6557C8.00621 32.3435 8.23423 31.9114 8.69028 31.0472C9.32277 29.8486 9.72351 28.4765 9.11628 27.377C8.07046 25.8066 7.18212 23.9468 7.05231 21.9382C6.98256 20.8589 6.98256 19.7413 7.05231 18.662C7.40873 13.1469 11.7403 8.75392 17.1782 8.39245C18.7414 8.28854 19.0656 8.27218 20.65 8.34383"
+                  stroke="#77A6FF"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.95"
+                />
+                <path
+                  d="M33 11.55C33 14.0629 30.9629 16.1 28.45 16.1C25.9371 16.1 23.9 14.0629 23.9 11.55C23.9 9.0371 25.9371 7 28.45 7C30.9629 7 33 9.0371 33 11.55Z"
+                  stroke="#77A6FF"
+                  stroke-width="1.95"
+                />
+              </svg>
+            </template>
+            <span class="calendar-create-option__content">
+              Встреча<br />в SEP:ЧАТ
+            </span>
+          </YCard>
+        </div>
+      </YDialog>
+
+      <ModalRight
+        class="calendar-meeting-modal"
+        :class="{
+          'calendar-meeting-modal--date-empty': !state.form.date,
+          'calendar-meeting-modal--time-empty':
+            !state.form.startAt && !state.form.endAt,
+          'calendar-meeting-modal--participants-empty':
+            !state.form.participantKeys.length
+        }"
+        data-testid="CalendarPage-MeetingModal"
+        :open="state.meetingModalOpen"
+        @unmount-close="closeMeetingModal"
+      >
+        <form
+          id="calendar-meeting-form"
+          class="calendar-meeting-form"
+          novalidate
+          @submit.prevent
+        >
+          <input
+            v-model="state.form.title"
+            class="calendar-meeting-form__title"
+            data-testid="CalendarPage-MeetingModal-Title"
+            placeholder="Наименование встречи"
+          />
+
+          <div class="calendar-meeting-form__attributes">
+            <div class="calendar-meeting-form__attribute">
+              <div class="calendar-meeting-form__label">
+                <YIcon
+                  color="#757D8A"
+                  name="calendar"
+                  :height="16"
+                  :width="16"
+                />
+                <span>Дата</span>
+              </div>
+              <YCalendar
+                class="calendar-meeting-form__date"
+                data-testid="CalendarPage-MeetingModal-Date-Calendar"
+                is-small
+                :set-date="state.form.date"
+                @change="onFormDatePicked"
+              />
+            </div>
+
+            <div class="calendar-meeting-form__attribute">
+              <div class="calendar-meeting-form__label">
+                <YIcon color="#757D8A" name="time" :height="16" :width="16" />
+                <span>Время</span>
+              </div>
+              <div
+                class="calendar-meeting-form__time-range"
+                :class="{
+                  'calendar-meeting-form__time-range--filled':
+                    state.form.startAt || state.form.endAt
+                }"
+              >
+                <YTimePicker
+                  :key="`meeting-start-${state.timePickerResetKey}`"
+                  hide-clear-button
+                  :model-value="state.form.startAt"
+                  @update:model-value="
+                    value => onFormTimePicked('startAt', value)
+                  "
+                />
+                <span class="calendar-meeting-form__time-dash">-</span>
+                <YTimePicker
+                  :key="`meeting-end-${state.timePickerResetKey}`"
+                  hide-clear-button
+                  :model-value="state.form.endAt"
+                  @update:model-value="
+                    value => onFormTimePicked('endAt', value)
+                  "
+                />
+                <button
+                  v-if="state.form.startAt || state.form.endAt"
+                  aria-label="Очистить время"
+                  class="calendar-meeting-form__time-clear"
+                  type="button"
+                  @click="clearMeetingTime"
+                >
+                  <YIcon name="cross-large" :height="16" :width="16" />
+                </button>
+              </div>
+            </div>
+
+            <div class="calendar-meeting-form__attribute">
+              <div class="calendar-meeting-form__label">
+                <YIcon
+                  color="#757D8A"
+                  name="task-assignees"
+                  :height="16"
+                  :width="16"
+                />
+                <span>Участники</span>
+              </div>
+              <YBaseFilter
+                v-model="state.form.participantKeys"
+                class="calendar-meeting-form__participants"
+                default-option="Не выбран"
+                is-posible-to-clear
+                is-search
+                is-show-mini-options
+                :options="calendarStore.userOptions"
+              />
+            </div>
+          </div>
+
+          <div
+            class="calendar-meeting-form__section calendar-meeting-form__call"
+          >
+            <label for="calendar-meeting-call-url">Ссылка на звонок:</label>
+            <YInput
+              id="calendar-meeting-call-url"
+              v-model="state.form.callUrl"
+              class="calendar-meeting-form__call-input minor"
+              data-testid="CalendarPage-MeetingModal-CallUrl"
+              placeholder="Вставьте ссылку"
+            />
+          </div>
+
+          <div
+            class="calendar-meeting-form__section calendar-meeting-form__description"
+          >
+            <YTextarea
+              v-model="state.form.description"
+              data-testid="CalendarPage-MeetingModal-Description"
+              placeholder="Описание встречи"
+              type="minor"
+            />
+          </div>
+        </form>
+
+        <template #bottom>
+          <div class="calendar-meeting-form__actions">
+            <YButton
+              v-if="state.editingEventId"
+              :size="SizesEnum.medium"
+              :type="ButtonTypeEnum.reject"
+              @click="deleteMeeting"
+            >
+              Удалить
+            </YButton>
+            <div class="calendar-meeting-form__actions-main">
+              <YButton
+                class="calendar-meeting-form__cancel-button"
+                :size="SizesEnum.medium"
+                :type="ButtonTypeEnum.outline"
+                @click="closeMeetingModal"
+              >
+                Отменить
+              </YButton>
+              <YButton
+                class="calendar-meeting-form__submit-button"
+                :disabled="!isMeetingFormValid"
+                :size="SizesEnum.medium"
+                :type="ButtonTypeEnum.primary"
+                @click="saveMeeting"
+              >
+                {{ state.editingEventId ? 'Сохранить' : 'Создать' }}
+              </YButton>
+            </div>
+          </div>
+        </template>
+      </ModalRight>
+
+      <ModalTask
+        data-testid="ProjectPage-CreateTaskModal"
+        draft-kind="task"
+        :all-tasks="taskBoardStore.tasks"
+        :column-id="state.taskColumnId"
+        :open="state.taskModalOpen"
+        :prefix="taskBoardStore.projectPrefix"
+        :project-id="state.taskProjectId"
+        :tag-options="taskBoardStore.projectTags"
+        :users="taskBoardStore.usersOptions"
+        @unmount-close="closeTaskModal"
+        @unmount-save="handleCreateBoardTask"
+      />
+    </template>
+  </BasePage>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref } from 'vue';
+import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import ModalRight from '@/UI/ModalRight.vue';
+import { ICalendarEvent } from '@/api/calendar';
+import { useCalendarStore } from '@/stores/calendar';
+import { useTaskBoardStore } from '@/stores/task-board';
+import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
+import { useCalendarSocket } from '@/views/Calendar/composables/useCalendarSocket';
+import { useNotificationsStore } from '@/stores/notifications';
+import ModalTask, {
+  type ITaskSavePayload
+} from '@/views/TaskBoard/ModalTask.vue';
+import { deleteTaskDraft } from '@/views/TaskBoard/composables/useTaskDrafts';
+
+const DAY_START_HOUR = 8;
+const DAY_END_HOUR = 20;
+const SLOT_HEIGHT = 72;
+const isBoardTaskCreationEnabled =
+  import.meta.env.VITE_CALENDAR_BOARD_TASK_CREATION_ENABLED === 'true';
+
+type CalendarViewMode = 'day' | 'week' | 'month' | 'year';
+
+interface ICalendarEventLayout {
+  event: ICalendarEvent;
+  stacked: boolean;
+  style: Record<string, string>;
+}
+
+const calendarStore = useCalendarStore();
+const taskBoardStore = useTaskBoardStore();
+const taskBoardProjectsStore = useTaskBoardProjectsStore();
+const notificationsStore = useNotificationsStore();
+const calendarSocket = useCalendarSocket();
+
+const viewModeOptions = [
+  { key: 'day', value: 'День' },
+  { key: 'week', value: 'Неделя' },
+  { key: 'month', value: 'Месяц' },
+  { key: 'year', value: 'Год' }
+];
+const monthWeekdays = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'];
+
+const selectedProjectKey = ref('');
+const selectedViewModeKey = ref<CalendarViewMode>('week');
+
+const selectedViewModeLabel = computed(() => {
+  return (
+    viewModeOptions.find(option => option.key === selectedViewModeKey.value)
+      ?.value || viewModeOptions[1].value
+  );
+});
+
+const state = reactive({
+  createModalOpen: false,
+  meetingModalOpen: false,
+  taskModalOpen: false,
+  taskProjectId: null as number | null,
+  taskColumnId: null as number | null,
+  editingEventId: null as string | null,
+  timePickerResetKey: 0,
+  form: {
+    title: '',
+    description: '',
+    callUrl: '',
+    date: null as Date | null,
+    startAt: '',
+    endAt: '',
+    participantKeys: [] as string[]
+  }
+});
+
+const isMeetingFormValid = computed(
+  () =>
+    Boolean(state.form.title.trim()) &&
+    Boolean(state.form.date) &&
+    Boolean(state.form.startAt) &&
+    Boolean(state.form.endAt) &&
+    isMeetingTimeRangeValid(state.form.startAt, state.form.endAt) &&
+    state.form.participantKeys.length > 0 &&
+    Boolean(state.form.callUrl.trim())
+);
+
+const timeSlots = computed(() =>
+  Array.from({ length: DAY_END_HOUR - DAY_START_HOUR }, (_, index) => {
+    return `${String(DAY_START_HOUR + index).padStart(2, '0')}:00`;
+  })
+);
+
+const currentViewMode = computed<CalendarViewMode>(
+  () => selectedViewModeKey.value || 'week'
+);
+
+const projectOptions = computed(() =>
+  taskBoardProjectsStore.projects.map(project => ({
+    key: String(project.id),
+    value: project.title
+  }))
+);
+
+const visibleDays = computed(() => {
+  if (currentViewMode.value === 'day') {
+    return [startOfDay(calendarStore.selectedDate)];
+  }
+
+  return calendarStore.weekDays;
+});
+
+const visibleMonthDays = computed(() => {
+  const start = startOfMonthGrid(calendarStore.selectedDate);
+  return Array.from({ length: 42 }, (_, index) => {
+    const day = new Date(start);
+    day.setDate(day.getDate() + index);
+    return day;
+  });
+});
+
+const selectedMonthName = computed(() => {
+  const month = calendarStore.selectedDate.toLocaleDateString('ru-RU', {
+    month: 'long'
+  });
+  return `${month.charAt(0).toUpperCase()}${month.slice(1)}`;
+});
+
+const selectedMonthYear = computed(() =>
+  String(calendarStore.selectedDate.getFullYear())
+);
+
+const visibleMonths = computed(() =>
+  Array.from({ length: 12 }, (_, index) => {
+    const month = new Date(calendarStore.selectedDate);
+    month.setMonth(index, 1);
+    month.setHours(0, 0, 0, 0);
+    return month;
+  })
+);
+
+const calendarGridStyle = computed(() => ({
+  gridTemplateColumns: `64px repeat(${visibleDays.value.length}, minmax(120px, 1fr))`
+}));
+
+const viewRange = computed(() => getViewRange(calendarStore.selectedDate));
+
+const periodLabel = computed(() => {
+  const start = viewRange.value.from;
+  const end = new Date(viewRange.value.to);
+  end.setDate(end.getDate() - 1);
+
+  if (currentViewMode.value === 'day') {
+    return start.toLocaleDateString('ru-RU', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+
+  if (currentViewMode.value === 'month') {
+    return `${selectedMonthName.value} ${selectedMonthYear.value}`;
+  }
+
+  if (currentViewMode.value === 'year') {
+    return String(start.getFullYear());
+  }
+
+  return `${formatShortDate(start)} - ${formatShortDate(end)}`;
+});
+
+const currentTimeStyle = computed(() => {
+  const now = new Date();
+  return {
+    top: `${getMinutesOffset(now) * (SLOT_HEIGHT / 60)}px`
+  };
+});
+
+onMounted(async () => {
+  await Promise.all([
+    calendarStore.loadInitialData(),
+    taskBoardProjectsStore.fetchProjects()
+  ]);
+  calendarSocket.connect();
+  calendarSocket.onEventCreated(calendarStore.applyEvent);
+  calendarSocket.onEventUpdated(calendarStore.applyEvent);
+  calendarSocket.onEventDeleted(data => calendarStore.removeEvent(data.id));
+});
+
+function notify(title: string, message: string, type: 's' | 'e' = 's') {
+  notificationsStore.addUserActionNotified({
+    id: Date.now(),
+    title,
+    message,
+    type
+  });
+}
+
+async function reloadWithFilters() {
+  calendarStore.setProjectIds(
+    selectedProjectKey.value ? [Number(selectedProjectKey.value)] : []
+  );
+  const result = await calendarStore.loadEvents({
+    from: viewRange.value.from.toISOString(),
+    to: viewRange.value.to.toISOString()
+  });
+  if (!result.ok) notify('Ошибка', result.message, 'e');
+}
+
+async function reloadEvents() {
+  const result = await calendarStore.loadEvents({
+    from: viewRange.value.from.toISOString(),
+    to: viewRange.value.to.toISOString()
+  });
+  if (!result.ok) notify('Ошибка', result.message, 'e');
+}
+
+function onFormDatePicked(date: Date | null) {
+  if (!date) {
+    state.form.date = null;
+    return;
+  }
+
+  state.form.date = date;
+  if (state.form.startAt) {
+    state.form.startAt = mergeDateAndTime(date, state.form.startAt);
+  }
+  if (state.form.endAt) {
+    state.form.endAt = mergeDateAndTime(date, state.form.endAt);
+  }
+}
+
+function onFormTimePicked(field: 'startAt' | 'endAt', value: string | null) {
+  if (!value) {
+    state.form[field] = '';
+    return;
+  }
+
+  const nextValue = state.form.date
+    ? mergeDateAndTime(state.form.date, value)
+    : value;
+  const startAt = field === 'startAt' ? nextValue : state.form.startAt;
+  const endAt = field === 'endAt' ? nextValue : state.form.endAt;
+
+  if (startAt && endAt && !isMeetingTimeRangeValid(startAt, endAt)) {
+    clearMeetingTime();
+    notify(
+      'Недопустимое время',
+      'Начало встречи не может быть позже окончания',
+      'e'
+    );
+    return;
+  }
+
+  state.form[field] = nextValue;
+}
+
+function clearMeetingTime() {
+  state.form.startAt = '';
+  state.form.endAt = '';
+  state.timePickerResetKey += 1;
+}
+
+function shiftPeriod(direction: -1 | 1) {
+  const date = new Date(calendarStore.selectedDate);
+
+  if (currentViewMode.value === 'day') {
+    date.setDate(date.getDate() + direction);
+  } else if (currentViewMode.value === 'month') {
+    date.setMonth(date.getMonth() + direction);
+  } else if (currentViewMode.value === 'year') {
+    date.setFullYear(date.getFullYear() + direction);
+  } else {
+    date.setDate(date.getDate() + direction * 7);
+  }
+
+  calendarStore.setSelectedDate(date);
+  reloadEvents();
+}
+
+function onViewModeChange(mode: string) {
+  selectedViewModeKey.value = mode as CalendarViewMode;
+  reloadEvents();
+}
+
+function goToday() {
+  calendarStore.setSelectedDate(new Date());
+  reloadEvents();
+}
+
+function startCreateMeeting() {
+  state.createModalOpen = false;
+
+  state.editingEventId = null;
+  state.form = {
+    title: '',
+    description: '',
+    callUrl: '',
+    date: null,
+    startAt: '',
+    endAt: '',
+    participantKeys: []
+  };
+  state.meetingModalOpen = true;
+}
+
+/** Возвращает выбранный проект или единственный доступный проект. */
+function resolveTaskProjectId(): number | null {
+  const selectedProjectId = Number(selectedProjectKey.value);
+  if (Number.isInteger(selectedProjectId) && selectedProjectId > 0) {
+    return selectedProjectId;
+  }
+
+  return taskBoardProjectsStore.projects.length === 1
+    ? taskBoardProjectsStore.projects[0].id
+    : null;
+}
+
+/** Открывает существующий ProjectPage task modal для целевой доски. */
+async function openProjectsForTask() {
+  state.createModalOpen = false;
+
+  const projectId = resolveTaskProjectId();
+  if (!projectId) {
+    notify(
+      'Не выбран проект',
+      'Выберите проект в фильтре календаря перед созданием задачи',
+      'e'
+    );
+    return;
+  }
+
+  state.taskModalOpen = false;
+  state.taskProjectId = projectId;
+  state.taskColumnId = null;
+
+  const [infoResult, tagsResult, usersResult] = await Promise.all([
+    taskBoardStore.loadProjectInfo(projectId),
+    taskBoardStore.loadProjectTags(projectId),
+    taskBoardStore.loadUsers()
+  ]);
+  const failedResult = [infoResult, tagsResult, usersResult].find(
+    result => !result.ok
+  );
+
+  if (failedResult) {
+    notify('Ошибка', failedResult.message, 'e');
+    return;
+  }
+
+  const boardsResult = await taskBoardStore.loadBoards(projectId);
+  if (!boardsResult.ok) {
+    notify('Ошибка', boardsResult.message, 'e');
+    return;
+  }
+
+  const targetColumn = taskBoardStore.boardColumns[0];
+  if (!targetColumn) {
+    notify(
+      'Невозможно создать задачу',
+      'В выбранном проекте нет доски с колонками',
+      'e'
+    );
+    return;
+  }
+
+  state.taskColumnId = targetColumn.id;
+  state.taskModalOpen = true;
+}
+
+function closeCreateModal() {
+  state.createModalOpen = false;
+}
+
+/** Закрывает task modal и очищает выбранный контекст доски. */
+function closeTaskModal() {
+  state.taskModalOpen = false;
+  state.taskProjectId = null;
+  state.taskColumnId = null;
+}
+
+/** Сопоставляет локальные Board user ID с ERP user ID по логину. */
+function getCalendarAssigneeIds(boardAssigneeIds: string[]): number[] {
+  const calendarUserIdsByLogin = new Map(
+    calendarStore.users.map(user => [user.login.trim().toLowerCase(), user.id])
+  );
+  const boardUsersById = new Map(
+    taskBoardStore.usersOptions.map(user => [user.key, user.hint || user.value])
+  );
+
+  return Array.from(
+    new Set(
+      boardAssigneeIds
+        .map(userId => boardUsersById.get(userId)?.trim().toLowerCase())
+        .map(login => (login ? calendarUserIdsByLogin.get(login) : undefined))
+        .filter((userId): userId is number => userId !== undefined)
+    )
+  );
+}
+
+/** Создаёт Board-задачу и сразу публикует её в календарях исполнителей. */
+async function handleCreateBoardTask(payload: ITaskSavePayload) {
+  const projectId = state.taskProjectId;
+  const columnId = state.taskColumnId;
+
+  if (!projectId || !columnId) {
+    notify('Ошибка', 'Не удалось определить проект и колонку задачи', 'e');
+    return;
+  }
+
+  if (!payload.dueDate) {
+    notify(
+      'Не указана дата',
+      'Укажите дату выполнения, чтобы задача появилась в календаре',
+      'e'
+    );
+    return;
+  }
+
+  const calendarAssigneeIds = getCalendarAssigneeIds(payload.assigneeIds);
+  if (
+    payload.assigneeIds.length > 0 &&
+    calendarAssigneeIds.length !== new Set(payload.assigneeIds).size
+  ) {
+    notify(
+      'Ошибка пользователей',
+      'Не удалось сопоставить исполнителей задачи с пользователями ERP',
+      'e'
+    );
+    return;
+  }
+
+  const taskResult = await taskBoardStore.createTask(columnId, {
+    title: payload.title,
+    description: payload.description,
+    priority: payload.priority,
+    approvalStatus: payload.approvalStatus,
+    dueDate: payload.dueDate,
+    assigneeIds: payload.assigneeIds,
+    tags: payload.tags
+  });
+
+  if (!taskResult.ok || !taskResult.data) {
+    notify('Ошибка', taskResult.message || 'Не удалось создать задачу', 'e');
+    return;
+  }
+
+  const task = taskResult.data;
+  const calendarResult = await calendarStore.upsertTaskRef({
+    taskId: task.id,
+    taskNumber: task.taskNumber,
+    projectId,
+    boardId: taskBoardStore.selectedBoardId || undefined,
+    columnId,
+    title: payload.title.trim(),
+    description: payload.description.trim() || undefined,
+    dueDate: payload.dueDate.toISOString(),
+    hasExplicitTime: false,
+    assigneeIds: calendarAssigneeIds,
+    priority: payload.priority || undefined,
+    tagIds: payload.tags.map(Number).filter(Number.isInteger),
+    approvalStatus: payload.approvalStatus || undefined
+  });
+
+  await deleteTaskDraft({
+    projectId,
+    columnId,
+    taskId: null,
+    parentTaskId: null,
+    modalKind: 'task'
+  });
+  closeTaskModal();
+
+  if (!calendarResult.ok) {
+    notify(
+      'Задача создана',
+      `Задача сохранена в доске, но не добавлена в календарь: ${calendarResult.message}`,
+      'e'
+    );
+    return;
+  }
+
+  notify('Успешно', 'Задача создана и добавлена в календарь');
+}
+
+function openEvent(event: ICalendarEvent) {
+  calendarStore.setSelectedEvent(event.id);
+  if (event.type === 'meeting') {
+    openMeetingModal(event);
+  }
+}
+
+function openMeetingModal(event: ICalendarEvent) {
+  state.editingEventId = event.id;
+  state.form = {
+    title: event.title,
+    description: event.description || '',
+    callUrl: event.callUrl || '',
+    date: new Date(event.startAt),
+    startAt: new Date(event.startAt).toISOString(),
+    endAt: new Date(event.endAt).toISOString(),
+    participantKeys: event.participants
+      .filter(participant => !participant.isOrganizer)
+      .map(participant => String(participant.userId))
+  };
+  state.meetingModalOpen = true;
+}
+
+function closeMeetingModal() {
+  state.meetingModalOpen = false;
+  state.editingEventId = null;
+}
+
+async function saveMeeting() {
+  if (!isMeetingFormValid.value) return;
+
+  const payload = {
+    title: state.form.title.trim(),
+    description: state.form.description.trim() || undefined,
+    startAt: state.form.startAt,
+    endAt: state.form.endAt,
+    callUrl: state.form.callUrl.trim() || undefined,
+    participantUserIds: state.form.participantKeys.map(Number).filter(Boolean)
+  };
+
+  const result = state.editingEventId
+    ? await calendarStore.updateMeeting(state.editingEventId, payload)
+    : await calendarStore.createMeeting(payload);
+
+  if (!result.ok) {
+    notify('Ошибка', result.message, 'e');
+    return;
+  }
+
+  notify('Успешно', result.message);
+  closeMeetingModal();
+}
+
+async function deleteMeeting() {
+  if (!state.editingEventId) return;
+  const result = await calendarStore.deleteMeeting(state.editingEventId);
+  if (!result.ok) {
+    notify('Ошибка', result.message, 'e');
+    return;
+  }
+  notify('Успешно', result.message);
+  closeMeetingModal();
+}
+
+function openMonth(month: Date) {
+  calendarStore.setSelectedDate(month);
+  selectedViewModeKey.value = 'month';
+  reloadEvents();
+}
+
+function eventsForDay(day: Date): ICalendarEvent[] {
+  return calendarStore.events.filter(event =>
+    isSameDay(new Date(event.startAt), day)
+  );
+}
+
+function compareEventsByTime(
+  left: ICalendarEvent,
+  right: ICalendarEvent
+): number {
+  const startDifference =
+    new Date(left.startAt).getTime() - new Date(right.startAt).getTime();
+  if (startDifference !== 0) return startDifference;
+
+  const endDifference =
+    new Date(left.endAt).getTime() - new Date(right.endAt).getTime();
+  return endDifference || left.id.localeCompare(right.id);
+}
+
+function monthEventsForDay(day: Date): ICalendarEvent[] {
+  return [...eventsForDay(day)].sort(compareEventsByTime);
+}
+
+function eventsForMonth(month: Date): ICalendarEvent[] {
+  return calendarStore.events.filter(event => {
+    const start = new Date(event.startAt);
+    return (
+      start.getFullYear() === month.getFullYear() &&
+      start.getMonth() === month.getMonth()
+    );
+  });
+}
+
+function eventStyle(event: ICalendarEvent) {
+  const start = new Date(event.startAt);
+  const end = new Date(event.endAt);
+  const duration = Math.max(30, (end.getTime() - start.getTime()) / 60000);
+  return {
+    top: `${getMinutesOffset(start) * (SLOT_HEIGHT / 60)}px`,
+    height: `${Math.max(34, duration * (SLOT_HEIGHT / 60) - 4)}px`
+  };
+}
+
+function eventLayoutsForDay(day: Date): ICalendarEventLayout[] {
+  const events = [...eventsForDay(day)].sort(compareEventsByTime);
+  const layouts: ICalendarEventLayout[] = [];
+  let overlapGroup: ICalendarEvent[] = [];
+  let overlapGroupEnd = Number.NEGATIVE_INFINITY;
+  let occupiedUntil = 0;
+
+  const appendOverlapGroup = () => {
+    if (!overlapGroup.length) return;
+
+    if (overlapGroup.length === 1) {
+      const [event] = overlapGroup;
+      const style = eventStyle(event);
+      const naturalTop = Number.parseFloat(style.top);
+      const height = Number.parseFloat(style.height);
+      const top = Math.max(naturalTop, occupiedUntil);
+      layouts.push({
+        event,
+        stacked: false,
+        style: { ...style, top: `${top}px` }
+      });
+      occupiedUntil = top + height + 4;
+    } else {
+      const naturalGroupTop =
+        getMinutesOffset(new Date(overlapGroup[0].startAt)) *
+        (SLOT_HEIGHT / 60);
+      const groupTop = Math.max(naturalGroupTop, occupiedUntil);
+
+      overlapGroup.forEach((event, index) => {
+        layouts.push({
+          event,
+          stacked: true,
+          style: {
+            top: `${groupTop + index * 20}px`,
+            height: '19px'
+          }
+        });
+      });
+      occupiedUntil = groupTop + overlapGroup.length * 20;
+    }
+
+    overlapGroup = [];
+    overlapGroupEnd = Number.NEGATIVE_INFINITY;
+  };
+
+  events.forEach(event => {
+    const eventStart = new Date(event.startAt).getTime();
+    const eventEnd = new Date(event.endAt).getTime();
+
+    if (overlapGroup.length && eventStart >= overlapGroupEnd) {
+      appendOverlapGroup();
+    }
+
+    overlapGroup.push(event);
+    overlapGroupEnd = Math.max(overlapGroupEnd, eventEnd);
+  });
+
+  appendOverlapGroup();
+  return layouts;
+}
+
+function getMinutesOffset(date: Date): number {
+  const minutes = (date.getHours() - DAY_START_HOUR) * 60 + date.getMinutes();
+  return Math.max(0, Math.min(minutes, (DAY_END_HOUR - DAY_START_HOUR) * 60));
+}
+
+function mergeDateAndTime(date: Date, iso: string): string {
+  const time = iso ? new Date(iso) : new Date();
+  const next = new Date(date);
+  next.setHours(time.getHours(), time.getMinutes(), 0, 0);
+  return next.toISOString();
+}
+
+function isMeetingTimeRangeValid(startAt: string, endAt: string): boolean {
+  const start = new Date(startAt);
+  const end = new Date(endAt);
+
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return false;
+  }
+
+  const startMinutes = start.getHours() * 60 + start.getMinutes();
+  const endMinutes = end.getHours() * 60 + end.getMinutes();
+  return startMinutes <= endMinutes;
+}
+
+function formatShortDate(date: Date): string {
+  return date.toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'short'
+  });
+}
+
+function monthLabel(date: Date): string {
+  return date.toLocaleDateString('ru-RU', {
+    month: 'long'
+  });
+}
+
+function getViewRange(date: Date): { from: Date; to: Date } {
+  if (currentViewMode.value === 'day') {
+    const from = startOfDay(date);
+    const to = new Date(from);
+    to.setDate(to.getDate() + 1);
+    return { from, to };
+  }
+
+  if (currentViewMode.value === 'month') {
+    const from = startOfMonthGrid(date);
+    const to = new Date(from);
+    to.setDate(to.getDate() + 42);
+    return {
+      from,
+      to
+    };
+  }
+
+  if (currentViewMode.value === 'year') {
+    const from = new Date(date.getFullYear(), 0, 1);
+    const to = new Date(date.getFullYear() + 1, 0, 1);
+    return { from, to };
+  }
+
+  return {
+    from: calendarStore.weekStart,
+    to: calendarStore.weekEnd
+  };
+}
+
+function startOfDay(date: Date): Date {
+  const start = new Date(date);
+  start.setHours(0, 0, 0, 0);
+  return start;
+}
+
+function startOfMonth(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
+function startOfMonthGrid(date: Date): Date {
+  const start = startOfMonth(date);
+  const mondayOffset = (start.getDay() + 6) % 7;
+  start.setDate(start.getDate() - mondayOffset);
+  return start;
+}
+
+function weekdayLabel(date: Date): string {
+  return date.toLocaleDateString('ru-RU', { weekday: 'short' });
+}
+
+function formatEventTime(event: ICalendarEvent): string {
+  return `${formatTime(event.startAt)}-${formatTime(event.endAt)}`;
+}
+
+function formatTime(value: string): string {
+  return new Date(value).toLocaleTimeString('ru-RU', {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+function participantLabel(event: ICalendarEvent): string {
+  if (event.type === 'board_task') return 'SEP:Проекты';
+  const count = event.participants.length;
+  if (!count) return 'Без участников';
+  return `${count} участн.`;
+}
+
+function isToday(date: Date): boolean {
+  return isSameDay(date, new Date());
+}
+
+function isWeekend(date: Date): boolean {
+  return date.getDay() === 0 || date.getDay() === 6;
+}
+
+function isOutsideSelectedMonth(date: Date): boolean {
+  const selectedDate = calendarStore.selectedDate;
+  return (
+    date.getFullYear() !== selectedDate.getFullYear() ||
+    date.getMonth() !== selectedDate.getMonth()
+  );
+}
+
+function isSameDay(left: Date, right: Date): boolean {
+  return (
+    left.getFullYear() === right.getFullYear() &&
+    left.getMonth() === right.getMonth() &&
+    left.getDate() === right.getDate()
+  );
+}
+</script>
+
+<style scoped>
+.calendar-page {
+  min-height: calc(100vh - 120px);
+}
+
+.calendar-workspace {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  padding: 12px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.calendar-toolbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.calendar-toolbar__period {
+  color: var(--text-black);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+  margin-left: 2px;
+  white-space: nowrap;
+}
+
+.calendar-toolbar__period--month {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.calendar-toolbar__period--month strong {
+  color: #181818;
+  font-weight: 700;
+}
+
+.calendar-toolbar__period--month span {
+  color: #757d8a;
+  font-weight: 400;
+}
+
+.calendar-workspace--month .calendar-toolbar {
+  padding-right: 18px;
+  padding-left: 18px;
+  border-bottom: none;
+}
+
+.calendar-workspace--month .calendar-toolbar__period {
+  margin-left: 0;
+}
+
+.calendar-toolbar__select {
+  --filter-padding: 0 12px;
+  height: 40px;
+}
+
+.calendar-toolbar__select :deep(.filter__header) {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  height: 40px;
+  width: 100%;
+  max-width: none;
+  background: var(--white);
+  border: 1px solid #9cbeff;
+  border-radius: 5px;
+  color: #181818;
+  gap: 6px;
+  box-shadow: 0 1px 2px #1018280a;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.calendar-toolbar__select--view {
+  --width: 111px;
+  width: 111px;
+}
+
+.calendar-toolbar__select--view :deep(.filter__header) {
+  justify-content: center;
+}
+
+.calendar-toolbar__select--view :deep(.filter__header-title:empty) {
+  display: none;
+}
+
+.calendar-toolbar__select--view :deep(.filter__header-tooltip) {
+  margin: 0 auto;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__current) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 111px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 14px;
+  gap: 5px;
+  color: #181818;
+  background: #ffffff;
+  border: 1px solid #9cbeff;
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__current:hover),
+.calendar-toolbar__select--view
+  :deep(.select-list-yui-kit__current.active-yui-kit) {
+  border-color: #9cbeff;
+}
+
+.calendar-toolbar__select--view :deep(.dropdown-yui-kit__text) {
+  flex: none;
+  width: 35px;
+  height: 17px;
+  padding: 0;
+  color: #181818;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__current svg) {
+  width: 16px;
+  height: 16px;
+  color: #181818;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__list) {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 111px;
+  max-height: none;
+  margin-top: 5px;
+  padding: 10px 5px;
+  gap: 5px;
+  background: #ffffff;
+  border: 1px solid #9cbeff;
+  border-radius: 5px;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__item) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 30px;
+  margin: 0;
+  padding: 3px 10px;
+  color: #181818;
+  background: transparent;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__item:first-child) {
+  margin-top: 0;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__item:hover),
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__item.active),
+.calendar-toolbar__select--view
+  :deep(.select-list-yui-kit__item.active-yui-kit) {
+  background: #edf3ff;
+}
+
+.calendar-toolbar__select--view :deep(.options__item) {
+  width: 100%;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-toolbar__select--project {
+  width: 112px;
+  height: 40px;
+}
+
+.calendar-toolbar__select :deep(.filter__header:hover) {
+  border-color: #9cbeff;
+}
+
+.calendar-toolbar__select :deep(.filter__header-title) {
+  color: #181818;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+.calendar-toolbar__select :deep(.filter__header-title__active) {
+  color: #181818;
+}
+
+.calendar-toolbar__select :deep(.filter__header-tooltip) {
+  display: flex;
+  align-items: center;
+}
+
+.calendar-toolbar__select :deep(.badges-text) {
+  color: #181818;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 15px;
+}
+
+.calendar-toolbar__select :deep(.base-yui-kit) {
+  max-width: none;
+  border-radius: 5px;
+}
+
+.calendar-toolbar__select :deep(.base-yui-kit span) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 5px 9px;
+  color: #181818;
+  background: #f2f4f7;
+  border-radius: 5px;
+}
+
+.calendar-toolbar__select--view :deep(.base-yui-kit span) {
+  min-width: 70px;
+  min-height: 30px;
+  padding: 7px 12px;
+}
+
+.calendar-toolbar__select :deep(.blue-yui-kit span) {
+  background: #f2f4f7;
+}
+
+.calendar-toolbar__select :deep(.blue-yui-kit span),
+.calendar-toolbar__select :deep(.blue-yui-kit .badges-text) {
+  color: #181818;
+}
+
+.calendar-toolbar__select--project :deep(.filter__header) {
+  box-sizing: border-box;
+  justify-content: flex-start;
+  min-height: 40px;
+  height: 40px;
+  padding: 12px 10px;
+  gap: 5px;
+  background: #ffffff;
+  border: 1px solid #e7e7e7;
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+.calendar-toolbar__select--project :deep(.filter__header:hover) {
+  border-color: #e7e7e7;
+}
+
+.calendar-toolbar__select--project :deep(.filter__header-title),
+.calendar-toolbar__select--project :deep(.filter__header-title__active) {
+  width: 54px;
+  height: 17px;
+  color: #757d8a;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-toolbar__select--project :deep(.filter__header-tooltip) {
+  flex: none;
+}
+
+.calendar-toolbar__select--project :deep(.base-yui-kit) {
+  flex: none;
+}
+
+.calendar-toolbar__select--project :deep(.base-yui-kit span),
+.calendar-toolbar__select--project :deep(.blue-yui-kit span) {
+  width: 33px;
+  min-width: 33px;
+  height: 20px;
+  min-height: 20px;
+  padding: 2px 5px;
+  gap: 10px;
+  background: #e7e7e7;
+  border-radius: 5px;
+}
+
+.calendar-toolbar__select--project :deep(.badges-text),
+.calendar-toolbar__select--project :deep(.blue-yui-kit .badges-text) {
+  width: 23px;
+  height: 15px;
+  color: #757d8a;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 15px;
+}
+
+.calendar-icon-button {
+  width: 42px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  justify-content: center;
+  color: #181818;
+  background: var(--white);
+  border: 1px solid #9cbeff;
+  border-radius: 5px;
+  box-shadow: none;
+  gap: 0;
+}
+
+.calendar-icon-button:hover {
+  background: var(--white);
+  border-color: #9cbeff;
+}
+
+.calendar-icon-button__svg {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.calendar-toolbar__today {
+  width: 80px;
+  height: 40px;
+  min-height: 40px;
+  justify-content: center;
+  padding: 0;
+  color: #181818;
+  background: var(--white);
+  border: 1px solid #9cbeff;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 17px;
+  box-shadow: none;
+}
+
+.calendar-toolbar__today:hover {
+  color: #181818;
+  background: var(--white);
+  border-color: #9cbeff;
+}
+
+.calendar-create {
+  position: relative;
+}
+
+.calendar-create__button {
+  width: 110px;
+  height: 40px;
+  min-height: 40px;
+  justify-content: center;
+  padding: 0;
+  background: #6690ff;
+  border: none;
+  border-radius: 5px;
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 17px;
+  gap: 8px;
+  box-shadow: none;
+}
+
+.calendar-create__button:hover {
+  background: #5485f5;
+}
+
+.calendar-create__button :deep(span) {
+  display: flex;
+  align-items: center;
+  color: var(--white);
+}
+
+.calendar-create__button :deep(.icon-yui-kit) {
+  width: 16px;
+  height: 16px;
+  color: var(--white);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-rows: 62px auto;
+  overflow-x: auto;
+}
+
+.calendar-grid__corner,
+.calendar-grid__day-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--white);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.calendar-grid__corner {
+  left: 0;
+  z-index: 5;
+  border-right: 1px solid var(--border-color);
+}
+
+.calendar-grid__day-head {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 10px;
+  border-right: 1px solid var(--border-color);
+}
+
+.calendar-grid__day-head span {
+  color: var(--text-neutral-color);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.calendar-grid__day-head strong {
+  color: var(--text-black);
+  font-size: 20px;
+}
+
+.calendar-grid__day-head.today strong {
+  color: var(--primary-color);
+}
+
+.calendar-grid__times {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border-right: 1px solid var(--border-color);
+}
+
+.calendar-grid__time {
+  height: 72px;
+  padding: 8px 8px 0 0;
+  color: var(--text-light-color);
+  font-size: 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.calendar-grid__day {
+  position: relative;
+  min-width: 120px;
+  height: 864px;
+  border-right: 1px solid var(--border-color);
+  background: var(--white);
+}
+
+.calendar-grid__day.today {
+  background: #fbfdff;
+}
+
+.calendar-grid__line {
+  height: 72px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.calendar-grid__now {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 2px;
+  background: #ff4d4f;
+}
+
+.calendar-event {
+  position: absolute;
+  right: 6px;
+  left: 6px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px #0000000d;
+}
+
+.calendar-event span,
+.calendar-event small {
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.calendar-event strong {
+  overflow: hidden;
+  color: var(--text-black);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+}
+
+.calendar-event--meeting {
+  background: #eaf2ff;
+  border-color: #bcd3ff;
+}
+
+.calendar-event--board_task {
+  background: #f0eafd;
+  border-color: #d9c8fb;
+}
+
+.calendar-event--stacked {
+  right: 0;
+  left: 0;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 19px;
+  padding: 2px 5px;
+  background: #d6e4ff;
+  border: none;
+  border-radius: 0 10px 10px 0;
+  box-shadow: none;
+}
+
+.calendar-event--stacked span {
+  flex: none;
+  color: #407bff;
+  font-size: 12px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.calendar-event--stacked strong {
+  flex: 1;
+  min-width: 0;
+  color: #181818;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-event--stacked small {
+  display: none;
+}
+
+.calendar-month {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 18px 18px;
+  overflow-x: auto;
+  background: #ffffff;
+}
+
+.calendar-month__inner {
+  min-width: 896px;
+}
+
+.calendar-month__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(128px, 1fr));
+  height: 34px;
+}
+
+.calendar-month__weekday {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #181818;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.calendar-month__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(128px, 1fr));
+  grid-template-rows: repeat(6, 102px);
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
+}
+
+.calendar-month__day {
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.calendar-month__day:not(:nth-child(7n)) {
+  border-right: 1px solid #e7e7e7;
+}
+
+.calendar-month__day:not(:nth-last-child(-n + 7)) {
+  border-bottom: 1px solid #e7e7e7;
+}
+
+.calendar-month__day.weekend {
+  background: #f8f9fd;
+}
+
+.calendar-month__date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 auto;
+  color: #181818;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.calendar-month__day.outside .calendar-month__date {
+  color: #b8b8b8;
+  font-weight: 400;
+}
+
+.calendar-month__date.today {
+  color: #ffffff;
+  background: #77a6ff;
+  font-weight: 400;
+}
+
+.calendar-month__events {
+  display: flex;
+  height: 80px;
+  flex-direction: column;
+  gap: 1px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.calendar-month__events::-webkit-scrollbar {
+  width: 6px;
+}
+
+.calendar-month__events::-webkit-scrollbar-button {
+  width: 0;
+  height: 0;
+}
+
+.calendar-month__events::-webkit-scrollbar-track {
+  background: linear-gradient(
+    to right,
+    transparent 0,
+    transparent 3px,
+    #f5f5f5 3px,
+    #f5f5f5 6px
+  );
+  border-radius: 3px;
+}
+
+.calendar-month__events::-webkit-scrollbar-thumb {
+  min-height: 22px;
+  background: #77a6ff;
+  background-clip: padding-box;
+  border-left: 3px solid transparent;
+  border-radius: 3px;
+}
+
+.calendar-month__event {
+  display: flex;
+  flex: 0 0 19px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 19px;
+  min-height: 19px;
+  gap: 8px;
+  padding: 2px 5px;
+  overflow: hidden;
+  text-align: left;
+  background: #d6e4ff;
+  border: none;
+  border-radius: 0 10px 10px 0;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0;
+}
+
+.calendar-month__event--meeting {
+  padding-left: 3px;
+  background: #d6e4ff;
+  border-left: 2px solid #407bff;
+}
+
+.calendar-month__event span {
+  flex: 0 0 69px;
+  width: 69px;
+  overflow: hidden;
+  color: #407bff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.calendar-month__event strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #181818;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-month__event--board_task {
+  background: #f0eafd;
+}
+
+.calendar-month__event--board_task span {
+  color: #793aff;
+}
+
+.calendar-month__event:hover {
+  filter: brightness(0.98);
+}
+
+.calendar-year {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  padding: 12px;
+  background: #f8f9fd;
+}
+
+.calendar-year__month {
+  display: flex;
+  min-height: 148px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  text-align: left;
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.calendar-year__month:hover {
+  border-color: var(--border-primary-color);
+}
+
+.calendar-year__month strong {
+  color: var(--text-black);
+  font-size: 15px;
+  text-transform: capitalize;
+}
+
+.calendar-year__month span {
+  color: var(--text-neutral-color);
+  font-size: 12px;
+}
+
+.calendar-year__events {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.calendar-year__event {
+  overflow: hidden;
+  padding: 5px 7px;
+  color: var(--text-black);
+  border-radius: 5px;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-year__event--meeting {
+  background: #eaf2ff;
+}
+
+.calendar-year__event--board_task {
+  background: #f0eafd;
+}
+
+.calendar-loading {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 8px 12px;
+  color: var(--text-neutral-color);
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px #0000000d;
+  font-size: 13px;
+}
+
+.calendar-meeting-modal {
+  --calendar-meeting-date-width: 156px;
+  --calendar-meeting-time-width: 164px;
+  --calendar-meeting-participants-width: 150px;
+}
+
+.calendar-meeting-modal--date-empty {
+  --calendar-meeting-date-width: 99px;
+}
+
+.calendar-meeting-modal--time-empty {
+  --calendar-meeting-time-width: 119px;
+}
+
+.calendar-meeting-modal--participants-empty {
+  --calendar-meeting-participants-width: 95px;
+}
+
+.calendar-meeting-modal :deep(.modal-yui-kit__modal-content) {
+  width: min(587px, 100vw) !important;
+  min-width: min(587px, 100vw);
+}
+
+.calendar-meeting-modal :deep(.modal-right__content) {
+  min-height: 100%;
+  padding: 30px;
+}
+
+.calendar-meeting-modal :deep(.modal-right__main) {
+  gap: 0;
+}
+
+.calendar-create-options {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  height: 100%;
+}
+
+.calendar-create-option {
+  width: 220px;
+  height: 140px;
+  color: #181818;
+  text-align: left;
+  --font-size: 14px;
+}
+
+.calendar-create-option__icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.calendar-create-option__content {
+  display: block;
+  color: #181818;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-meeting-form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 683px;
+  color: #181818;
+  background: #ffffff;
+}
+
+.calendar-meeting-form__title {
+  width: 100%;
+  margin: 0 0 17px;
+  padding: 4px 0 0;
+  color: #181818;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.calendar-meeting-form__title::placeholder {
+  color: #b8b8b8;
+  opacity: 1;
+}
+
+.calendar-meeting-form__attributes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e7e7e7;
+}
+
+.calendar-meeting-form__attribute {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 34px;
+}
+
+.calendar-meeting-form__label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: #757d8a;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.calendar-meeting-form__date {
+  width: var(--calendar-meeting-date-width);
+  margin-left: auto;
+}
+
+.calendar-meeting-form__date :deep(.date-picker-yui-kit__header-btn) {
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+  align-items: center;
+  width: var(--calendar-meeting-date-width);
+  height: 34px;
+  min-height: 34px;
+  max-height: 34px;
+  padding: 4px;
+  gap: 5px;
+}
+
+.calendar-meeting-form__date :deep(.date-picker-yui-kit__header-btn > span) {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 17px;
+  white-space: nowrap;
+}
+
+.calendar-meeting-form__date :deep(.date-picker-close-yui-kit) {
+  box-sizing: border-box;
+  flex: 0 0 24px;
+  width: 24px;
+  min-width: 24px;
+  max-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  max-height: 24px;
+  padding: 4px;
+  border: 0;
+}
+
+.calendar-meeting-form__date :deep(.date-picker-close-yui-kit .icon-yui-kit) {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.calendar-meeting-form__date :deep(.date-picker-yui-kit__wrapper) {
+  position: relative;
+  z-index: 100;
+}
+
+.calendar-meeting-modal :deep(.popover-content:has(.date-picker-yui-kit)) {
+  z-index: 9999;
+  max-width: calc(100vw - 60px);
+  max-height: calc(100vh - 20px);
+  overflow: auto;
+  translate: calc(var(--calendar-meeting-date-width) - 100%) 0;
+}
+
+.calendar-meeting-form__time-range {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: var(--calendar-meeting-time-width);
+  height: 34px;
+  margin-left: auto;
+  padding: 0 6px;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
+}
+
+.calendar-meeting-form__time-range :deep(.time-picker-select) {
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+}
+
+.calendar-meeting-form__time-range :deep(.time-picker-select-content) {
+  min-width: 0;
+  padding: 4px 0;
+  justify-content: center;
+  gap: 0;
+}
+
+.calendar-meeting-form__time-range
+  :deep(.time-picker-select-content > .icon-yui-kit) {
+  display: none;
+}
+
+.calendar-meeting-form__time-range
+  :deep(.time-picker-select:first-child .time-picker-select-content) {
+  gap: 7px;
+}
+
+.calendar-meeting-form__time-range
+  :deep(
+    .time-picker-select:first-child .time-picker-select-content > .icon-yui-kit
+  ) {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.calendar-meeting-form__time-dash {
+  margin: 0 5px 0 6px;
+  color: #757d8a;
+  font-size: 14px;
+  line-height: 17px;
+}
+
+.calendar-meeting-form__time-range :deep(.time-picker-select-content > span) {
+  flex: none;
+  color: #757d8a;
+  white-space: nowrap;
+}
+
+.calendar-meeting-form__time-clear {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 2px;
+  color: #757d8a;
+  background: #ffffff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.calendar-meeting-form__time-clear:hover {
+  background: #f8f9fd;
+}
+
+.calendar-meeting-form__time-range--filled {
+  padding: 4px;
+}
+
+.calendar-meeting-form__time-range--filled
+  :deep(.time-picker-select:first-child) {
+  flex: 0 0 68px;
+  width: 68px;
+}
+
+.calendar-meeting-form__time-range--filled
+  :deep(.time-picker-select:not(:first-child)) {
+  flex: 0 0 39px;
+  width: 39px;
+}
+
+.calendar-meeting-form__time-range--filled :deep(.time-picker-select),
+.calendar-meeting-form__time-range--filled :deep(.time-picker-select-content) {
+  box-sizing: border-box;
+  height: 24px;
+}
+
+.calendar-meeting-form__time-range--filled :deep(.time-picker-select-content) {
+  width: 100%;
+  padding: 0;
+}
+
+.calendar-meeting-form__time-range--filled
+  :deep(.time-picker-select:first-child .time-picker-select-content) {
+  gap: 5px;
+}
+
+.calendar-meeting-form__time-range--filled
+  :deep(.time-picker-select-content > span) {
+  flex: 0 0 39px;
+  width: 39px;
+  overflow: hidden;
+  line-height: 17px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.calendar-meeting-form__time-range--filled
+  :deep(
+    .time-picker-select:first-child .time-picker-select-content > .icon-yui-kit
+  ) {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+}
+
+.calendar-meeting-form__time-range--filled .calendar-meeting-form__time-dash {
+  flex: 0 0 10px;
+  width: 10px;
+  margin: 0 5px;
+  text-align: center;
+}
+
+.calendar-meeting-form__time-range--filled .calendar-meeting-form__time-clear {
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: 4px;
+  color: #181818;
+}
+
+.calendar-meeting-form__participants {
+  --filter-padding: 7px 10px;
+  width: var(--calendar-meeting-participants-width);
+  margin-left: auto;
+}
+
+.calendar-meeting-form__participants :deep(.select-list-yui-kit) {
+  --width: fit-content;
+}
+
+.calendar-meeting-form__participants :deep(.filter__header) {
+  box-sizing: border-box;
+  width: var(--calendar-meeting-participants-width);
+  height: 34px;
+  padding: 6px 9px;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
+}
+
+.calendar-meeting-form__participants
+  :deep(.filter__header .base-yui-kit.default-yui-kit span) {
+  box-sizing: border-box;
+  justify-content: center;
+  width: 75px;
+  height: 20px;
+  padding: 2px 5px;
+  background: #e7e7e7;
+}
+
+.calendar-meeting-form__participants
+  :deep(.filter__header .base-yui-kit.blue-yui-kit span) {
+  box-sizing: border-box;
+  justify-content: center;
+  width: 82px;
+  height: 20px;
+  padding: 2px 5px;
+  color: #407bff;
+  background: #d6e4ff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 15px;
+}
+
+.calendar-meeting-form__participants :deep(.filter__count) {
+  color: #757d8a;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.calendar-meeting-form__participants :deep(.filter__cross) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: #757d8a;
+  background: #ffffff;
+  border-radius: 5px;
+}
+
+.calendar-meeting-form__participants :deep(.filter__header-title:empty) {
+  display: none;
+}
+
+.calendar-meeting-form__participants :deep(.filter__header:hover) {
+  background: #f2f7ff;
+  border-color: transparent;
+}
+
+.calendar-meeting-form__participants :deep(.filter__values),
+.calendar-meeting-form__participants :deep(.filter__options) {
+  right: 0;
+  left: auto;
+}
+
+.calendar-meeting-form__participants :deep(.filter__options) {
+  right: 30px !important;
+  left: auto !important;
+  width: min(334px, calc(100vw - 60px));
+  max-width: calc(100vw - 60px);
+  max-height: min(390px, calc(100vh - 210px));
+  transform: none !important;
+}
+
+.calendar-meeting-form__section {
+  border-bottom: 1px solid #e7e7e7;
+}
+
+.calendar-meeting-form__call {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 0 14px;
+}
+
+.calendar-meeting-form__call label {
+  color: #757d8a;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 17px;
+}
+
+.calendar-meeting-form__call-input {
+  width: 100%;
+}
+
+.calendar-meeting-form__call
+  :deep(.calendar-meeting-form__call-input.input-yui-kit) {
+  height: 44px;
+  background: #f8f9fd;
+  border-radius: 5px;
+}
+
+.calendar-meeting-form__call
+  :deep(.calendar-meeting-form__call-input.input-yui-kit::before) {
+  border-color: transparent;
+}
+
+.calendar-meeting-form__call-input :deep(.input-yui-kit__input) {
+  color: #181818;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-meeting-form__description {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  height: 364px;
+  min-height: 364px;
+  padding: 0;
+  border-bottom: none;
+}
+
+.calendar-meeting-form__description::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  height: 1px;
+  background: #e7e7e7;
+  content: '';
+  pointer-events: none;
+}
+
+.calendar-meeting-form__description :deep(.input-yui-kit) {
+  height: 100%;
+  min-height: 364px;
+  display: block;
+  background: #ffffff;
+}
+
+.calendar-meeting-form__description :deep(.input-yui-kit::before) {
+  border-color: transparent !important;
+}
+
+.calendar-meeting-form__description :deep(.input-yui-kit__input) {
+  width: 100%;
+  height: 100%;
+  min-height: 364px;
+  padding: 20px 15px;
+  color: #181818;
+  background: #ffffff;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-meeting-form__description :deep(.input-yui-kit__input::placeholder) {
+  color: #b8b8b8;
+  opacity: 1;
+}
+
+.calendar-meeting-form__actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.calendar-meeting-form__actions-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.calendar-meeting-form__actions-main :deep(.button-yui-kit) {
+  box-sizing: border-box;
+  justify-content: center;
+  height: 50px;
+  min-height: 50px;
+  max-height: 50px;
+  padding: 16px 13px;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+  letter-spacing: 0;
+}
+
+.calendar-meeting-form__actions-main
+  :deep(.calendar-meeting-form__cancel-button) {
+  width: 94px;
+  min-width: 94px;
+  max-width: 94px;
+  color: #181818;
+  background: #ffffff;
+  border: 1px solid #9cbeff;
+}
+
+.calendar-meeting-form__actions-main
+  :deep(.calendar-meeting-form__submit-button) {
+  width: 100px;
+  min-width: 100px;
+  max-width: 100px;
+  color: #ffffff;
+  background: #77a6ff;
+  border: none;
+}
+
+.calendar-meeting-form__actions-main
+  :deep(.calendar-meeting-form__submit-button:disabled) {
+  color: #757d8a;
+  background: #f5f5f5;
+  border: none;
+}
+
+@media (max-width: 820px) {
+  .calendar-toolbar__actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+
+  .calendar-meeting-modal :deep(.modal-right__content) {
+    padding: 20px;
+  }
+
+  .calendar-meeting-modal :deep(.popover-content:has(.date-picker-yui-kit)) {
+    max-width: calc(100vw - 40px);
+  }
+
+  .calendar-meeting-form__participants :deep(.filter__options) {
+    right: 20px !important;
+    width: min(334px, calc(100vw - 40px));
+    max-width: calc(100vw - 40px);
+  }
+
+  .calendar-meeting-form__attribute {
+    gap: 10px;
+  }
+}
+</style>
