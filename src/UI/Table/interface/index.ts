@@ -80,6 +80,12 @@ export interface ITableThSortProps extends IDataTestidProp {
   disabled?: boolean | undefined;
 }
 
+export interface ITableOrderCountObject {
+  stockOrderCount: number;
+  productionTaskOrderCount: number;
+  shipmentOrderCount: number;
+}
+
 export interface ITableNameCellProps extends ITableItemState, IDataTestidProp {
   operations?: number;
   readness?: number | string;

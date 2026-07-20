@@ -1462,6 +1462,30 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
         });
         break;
 
+      case tablesEnumConfig.entityCalculatedCreateTimeColumn:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Требуемое время готовности',
+              'ExecutiveTable-Th-EntityCalculatedCreateTime',
+              false
+            ),
+          width: 95,
+          dataTestId: 'ExecutiveTable-Th-EntityCalculatedCreateTime',
+          render: (data: { position: IExecutiveTableItemNew }) =>
+            h(TableTd, { class: 'executive-table__td center' }, () =>
+              data.position.entityCalculatedCreateTime
+                ? getLocalDateAndTime(
+                    data.position.entityCalculatedCreateTime,
+                    true
+                  )
+                : '-'
+            )
+        });
+        break;
+
       case tablesEnumConfig.workpieceParameters:
         items.push({
           key: item,

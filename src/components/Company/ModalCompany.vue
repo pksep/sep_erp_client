@@ -758,6 +758,7 @@ h4 {
           & .company-modal-content__info__left__textarea {
             margin-top: 7px;
             margin-bottom: 20px;
+            height: 136px;
             --background: var(--background-light-color);
           }
         }
@@ -831,12 +832,13 @@ h4 {
   margin-top: 44px;
   grid-auto-flow: row;
   justify-content: normal;
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--background-light-color);
   border-radius: 8px;
   padding: 15px 20px;
   gap: 5px;
   width: 100%;
   min-height: 118px;
+  line-height: 32px;
 
   & > div {
     display: flex;

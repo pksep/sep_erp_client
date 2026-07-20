@@ -649,9 +649,9 @@ const unmountRefreshFilter = async (
     if (res) {
       state.itemsTotalCount = res.count;
       state.itemReadyToComplectationIds = res.complect;
-      state.totalTimePerItem = res.time?.totalTimePerItem;
-      state.totalTime = res.time?.totalTime;
-      state.totalRemainingTime = res.time?.totalRemainingTime;
+      state.totalTimePerItem = res.time?.productionTime;
+      state.totalTime = res.time?.productionTimeCurrent;
+      state.totalRemainingTime = res.time?.productionTimeRemaining;
     }
 
     return res?.rows || [];

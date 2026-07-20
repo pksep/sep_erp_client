@@ -1,16 +1,22 @@
-<template>
+﻿<template>
   <ModalRight
     class="modal-type"
     data-testid="ModalType"
+    data-tour-id="ModalType-Main"
     width="639px"
     :open
     @unmount-close="handleCancel"
+    @unmount-support="startThisTour"
   >
     <template #title> <slot name="title" /> </template>
 
     <template #default>
       <div class="modal-type__content" data-testid="ModalType-Content">
-        <div class="modal-type__label" data-testid="ModalType-Content-Label">
+        <div
+          class="modal-type__label"
+          data-testid="ModalType-Content-Label"
+          data-tour-id="ModalType-NameField"
+        >
           <div
             class="modal-type__label-text"
             data-testid="ModalType-Content-LabelText"
@@ -27,9 +33,28 @@
         </div>
 
         <div
+          v-if="state.workpieceMassFormulaOptions.length"
+          class="modal-type__formula"
+          data-testid="ModalType-Content-Formula"
+          data-tour-id="ModalType-Formula"
+        >
+          <YBaseFilter
+            v-model="state.selectedWorkpieceMassFormulaKey"
+            class="modal-type__formula-filter"
+            data-testid="ModalType-Content-Formula-Filter"
+            default-option="Не выбрана"
+            title="Формула расчета массы заготовки:"
+            is-posible-to-clear
+            is-search
+            :options="state.workpieceMassFormulaOptions"
+          />
+        </div>
+
+        <div
           v-if="instance === 1"
           class="modal-type__characters"
           data-testid="ModalType-Content-Characters"
+          data-tour-id="ModalType-Characteristics"
         >
           <div
             class="modal-type__characters-title"
@@ -65,23 +90,27 @@
                 <YTableTh
                   class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-1"
+                  data-tour-id="ModalType-Table-Checkbox"
                 />
 
                 <YTableTh
                   class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-2"
+                  data-tour-id="ModalType-Table-Name"
                   >Наименование</YTableTh
                 >
 
                 <YTableTh
                   class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-3"
+                  data-tour-id="ModalType-Table-MeasurementUnit"
                   >ЕИ</YTableTh
                 >
 
                 <YTableTh
                   class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-4"
+                  data-tour-id="ModalType-Table-Value"
                   >Значение</YTableTh
                 >
               </YHeadTableRow>
@@ -121,10 +150,10 @@
                 </YTableTd>
 
                 <YTableTd
-                  class="modal-type__td modal-type__col"
+                  class="modal-type__td modal-type__col modal-type__col-center"
                   :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-3`"
                 >
-                  {{ row.measure }}
+                  {{ getWorkpieceUnitLabel(row.measure) }}
                 </YTableTd>
 
                 <YTableTd
@@ -191,6 +220,7 @@
       >
         <YButton
           data-testid="ModalType-Content-Buttons-Button-1"
+          data-tour-id="ModalType-ButtonCancel"
           type="outline"
           autofocus
           @click="handleCancel"
@@ -198,6 +228,7 @@
         >
         <YButton
           data-testid="ModalType-Content-Buttons-Button-2"
+          data-tour-id="ModalType-ButtonSave"
           @click="create"
           >Сохранить</YButton
         >
@@ -214,12 +245,17 @@
  * Кликнул на "Создать тип" или "Редактировать"
  */
 
-import { computed, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 
 import ModalRight from '@/UI/ModalRight.vue';
+import { useTour } from '@/extensions/use-tour';
+import { modalTypeTour } from './modal-type.tour';
+import { getWorkpieceUnitLabel } from '@/components/Materials/constants/workpiece-unit-labels';
+
+import type { IOption } from '@/components/interface';
 
 import { MaterialCharacterTypeEnum } from '@/components/Materials/enums/enums';
 import type {
@@ -230,12 +266,20 @@ import type {
   TItemCharacteristics
 } from '@/components/Materials/interfaces/interfaces';
 import { TypeSubTypeEntities } from '@pksep/zod-shared';
+import useMaterials, {
+  type IWorkpieceMassFormula,
+  type IWorkpieceMassFormulasResponse
+} from '@/api/materials';
 import { useMaterialStore } from '@/stores/material';
-import { onUnmounted } from 'vue';
-import { defaultCharacteristic } from './default-values/default-values';
 
 const authStore = useAuthStore();
 const materialStore = useMaterialStore();
+const { fetchWorkpieceMassSettings } = useMaterials();
+let shouldSkipFormulaSync = false;
+
+defineOptions({
+  name: 'ModalType'
+});
 
 const props = defineProps<IModalTypeProps>();
 const emit = defineEmits<IModalTypeEmit>();
@@ -243,26 +287,112 @@ const emit = defineEmits<IModalTypeEmit>();
 const hasAcess = computed(() =>
   authStore.hasRoleAccess('baseMaterial', 'changeEverything')
 );
+const { startThisTour } = useTour('modal-type', modalTypeTour);
+
+const getEmptyCharacters = (): Record<TCharacter, IMaterialCharacter> =>
+  ({}) as Record<TCharacter, IMaterialCharacter>;
+
+const copyCharacters = (
+  characters: Record<TCharacter, IMaterialCharacter>
+): Record<TCharacter, IMaterialCharacter> =>
+  JSON.parse(JSON.stringify(characters));
 
 const state = reactive<{
   nameType: string;
   density: any;
   hashObjet: any;
-  characters: Record<TCharacter, IMaterialCharacter> | null;
+  characters: Record<TCharacter, IMaterialCharacter>;
+  defaultCharacteristics: Record<TCharacter, IMaterialCharacter>;
+  defaultFormulas: IWorkpieceMassFormula[];
+  workpieceMassFormulas: IWorkpieceMassFormula[];
+  workpieceMassFormulaOptions: IOption<string>[];
+  selectedWorkpieceMassFormulaKey: string | null;
 }>({
   hashObjet: {},
   nameType: '',
   density: null,
-  characters: JSON.parse(JSON.stringify(defaultCharacteristic))
+  characters: getEmptyCharacters(),
+  defaultCharacteristics: getEmptyCharacters(),
+  defaultFormulas: [],
+  workpieceMassFormulas: [],
+  workpieceMassFormulaOptions: [],
+  selectedWorkpieceMassFormulaKey: null
+});
+
+const syncCharactersWithState = (
+  characters: Record<TCharacter, IMaterialCharacter>
+): void => {
+  const nextCharacters = copyCharacters(characters);
+
+  for (const key of Object.keys(state.characters) as TCharacter[]) {
+    if (!(key in nextCharacters)) {
+      delete state.characters[key];
+    }
+  }
+
+  for (const [key, value] of Object.entries(nextCharacters)) {
+    const characterKey = key as TCharacter;
+
+    if (!state.characters[characterKey]) {
+      state.characters[characterKey] = value;
+      continue;
+    }
+
+    Object.assign(state.characters[characterKey], value);
+  }
+};
+
+const resetToDefaults = (): void => {
+  state.nameType = '';
+  syncCharactersWithState(state.defaultCharacteristics);
+  state.selectedWorkpieceMassFormulaKey = null;
+};
+
+const syncCharactersByFormula = (formulaKey: string | null): void => {
+  syncCharactersWithState(state.defaultCharacteristics);
+
+  if (!formulaKey) return;
+
+  const formula = state.defaultFormulas.find(item => item.key === formulaKey);
+  if (!formula) return;
+
+  for (const variable of formula.variables) {
+    if (!(variable.key in state.characters)) continue;
+
+    const characterKey = variable.key as TCharacter;
+    state.characters[characterKey].isActive = true;
+  }
+};
+
+onMounted(async () => {
+  await fetchWorkpieceMassFormulaSettings();
+  resetToDefaults();
+
+  if (props.open) setCharacters();
 });
 
 watch(
   () => props.open,
   () => {
-    setCharacters();
+    if (props.open) {
+      setCharacters();
+      return;
+    }
 
-    if (!props.open)
-      state.characters = JSON.parse(JSON.stringify(defaultCharacteristic));
+    shouldSkipFormulaSync = false;
+    resetToDefaults();
+  }
+);
+
+watch(
+  () => state.selectedWorkpieceMassFormulaKey,
+  formulaKey => {
+    if (shouldSkipFormulaSync) {
+      shouldSkipFormulaSync = false;
+      return;
+    }
+
+    syncCharactersByFormula(formulaKey);
   }
 );
 
@@ -272,10 +402,21 @@ const handleCancel = () => {
 
 const setCharacters = () => {
   state.hashObjet = {};
+
   if (props.typeMaterial) {
     state.nameType = props.typeMaterial.name;
+    syncCharactersWithState(state.defaultCharacteristics);
 
-    if (props.instance === 1) {
+    const initialFormulaKey =
+      props.typeMaterial.workpieceMassFormulaKey || null;
+    shouldSkipFormulaSync = initialFormulaKey !== null;
+    state.selectedWorkpieceMassFormulaKey = initialFormulaKey;
+
+    if (state.selectedWorkpieceMassFormulaKey) {
+      syncCharactersByFormula(state.selectedWorkpieceMassFormulaKey);
+    }
+
+    if (props.instance === 1 && props.typeMaterial.characteristics) {
       for (const [key, value] of Object.entries(
         props.typeMaterial.characteristics
       )) {
@@ -288,9 +429,33 @@ const setCharacters = () => {
         };
       }
     }
-  } else {
-    state.nameType = '';
+
+    return;
   }
+
+  shouldSkipFormulaSync = false;
+  resetToDefaults();
+};
+
+const fetchWorkpieceMassFormulaSettings = async (): Promise<void> => {
+  const result: IWorkpieceMassFormulasResponse =
+    await fetchWorkpieceMassSettings();
+
+  state.defaultCharacteristics = Object.fromEntries(
+    Object.entries(result.defaultCharacteristics).map(([key, value]) => [
+      key,
+      {
+        ...value,
+        isActive: false,
+        type: MaterialCharacterTypeEnum.permanent
+      }
+    ])
+  ) as Record<TCharacter, IMaterialCharacter>;
+  state.defaultFormulas = result.defaultFormulas;
+  state.workpieceMassFormulaOptions = state.defaultFormulas.map(formula => ({
+    key: formula.key,
+    value: `${formula.name}: ${formula.description}`
+  }));
 };
 
 const checkNameExistingHandle = async (): Promise<boolean> => {
@@ -334,24 +499,26 @@ const create = async (): Promise<void> => {
       name: state.nameType,
       density: state.density,
       characteristics: getCharacteries(),
+      workpieceMassFormulaKey: state.selectedWorkpieceMassFormulaKey || null,
       typeMaterial: props.typeMaterial
     });
 
     emit('unmount-close');
   }
 };
-
-onUnmounted(() => {
-  state.characters = null;
-});
 </script>
 
 <style scoped>
 .modal-type__content,
 .modal-type__label,
-.modal-type__radios {
+.modal-type__radios,
+.modal-type__formula {
   display: flex;
   flex-direction: column;
+}
+
+.modal-type:deep(.modal-right__main_with-bottom) {
+  padding-bottom: 0;
 }
 
 .modal-type__content {
@@ -360,6 +527,20 @@ onUnmounted(() => {
 
 .modal-type__label {
   gap: 10px;
+}
+
+.modal-type__formula {
+  gap: 10px;
+}
+
+.modal-type__formula-filter:deep(.filter__header) {
+  width: fit-content;
+  max-width: 580px;
+}
+
+.modal-type__formula-filter:deep(.select-list-yui-kit__list) {
+  display: grid;
+  width: max-content !important;
 }
 
 .modal-type__row {
@@ -401,6 +582,10 @@ onUnmounted(() => {
 .modal-type__wrapper-checkbox {
   display: flex;
   justify-content: center;
+}
+
+.modal-type__col {
+  height: 67px;
 }
 
 .modal-type__col:first-child {
@@ -448,5 +633,8 @@ onUnmounted(() => {
   display: flex;
   justify-content: center;
   gap: 20px;
+}
+.modal-type__col-center {
+  text-align: center;
 }
 </style>

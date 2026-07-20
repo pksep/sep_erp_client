@@ -158,6 +158,7 @@
               <CharacteristicsMaterial
                 v-model="state.characteristics"
                 data-testid="CreatorMaterial-Layout-Left-Additional-Characteristics-Characteristics"
+                :always-show-density="props.action === ActionsEnum.update"
               />
             </div>
 
@@ -693,59 +694,73 @@ const {
   fetchMeasurementCoefficientRestrictionsInfo
 } = useMaterials();
 
+const createDefaultMaterialCharacteristics = () => ({
+  density: {
+    used: true,
+    edizmId: 9,
+    znach: 0,
+    shortName: 'kg/m3'
+  },
+  length: {
+    used: false,
+    edizmId: 6,
+    znach: 0,
+    shortName: 'mm'
+  },
+  width: {
+    used: false,
+    edizmId: 6,
+    znach: 0,
+    shortName: 'mm'
+  },
+  height: {
+    used: false,
+    edizmId: 6,
+    znach: 0,
+    shortName: 'mm'
+  },
+  wallThickness: {
+    used: false,
+    edizmId: 6,
+    znach: 0,
+    shortName: 'mm'
+  },
+  outsideDiameter: {
+    used: false,
+    edizmId: 6,
+    znach: 0,
+    shortName: 'mm'
+  },
+  thickness: {
+    used: false,
+    edizmId: 6,
+    znach: 0,
+    shortName: 'mm'
+  },
+  areaCrossSectional: {
+    used: false,
+    edizmId: 8,
+    znach: 0,
+    shortName: 'm2'
+  },
+  acrossFlats: {
+    used: false,
+    edizmId: 6,
+    znach: 0,
+    shortName: 'mm'
+  },
+  massPerMeter: {
+    used: false,
+    edizmId: 0,
+    znach: 0,
+    shortName: 'kg/m'
+  }
+});
+
 const state = reactive({
   formData: null,
   entity: null,
-  characteristics: {
-    density: {
-      used: true,
-      edizmId: 9,
-      znach: 0,
-      shortName: 'kg/m3'
-    },
-    length: {
-      used: false,
-      edizmId: 6,
-      znach: 0,
-      shortName: 'mm'
-    },
-    width: {
-      used: false,
-      edizmId: 6,
-      znach: 0,
-      shortName: 'mm'
-    },
-    height: {
-      used: false,
-      edizmId: 6,
-      znach: 0,
-      shortName: 'mm'
-    },
-    wallThickness: {
-      used: false,
-      edizmId: 6,
-      znach: 0,
-      shortName: 'mm'
-    },
-    outsideDiameter: {
-      used: false,
-      edizmId: 6,
-      znach: 0,
-      shortName: 'mm'
-    },
-    thickness: {
-      used: false,
-      edizmId: 6,
-      znach: 0,
-      shortName: 'mm'
-    },
-    areaCrossSectional: {
-      used: false,
-      edizmId: 8,
-      znach: 0,
-      shortName: 'm2'
-    }
-  },
+  characteristics: createDefaultMaterialCharacteristics(),
   showCharacteristics: false,
   hashObjet: {},
   idWithThisName: -1,
@@ -1082,14 +1097,7 @@ const clickMaterialType = (type: ModelTypeMaterial): void => {
     state.entity.rootParentId === type.id ? 0 : type.id;
   state.entity.parentId = 0;
 
-  Object.entries(state.characteristics).forEach(([key]) => {
-    if (key !== 'density') state.characteristics[key].used = false;
-  });
-
-  Object.entries(type.characteristics).forEach(([key]) => {
-    if (type.characteristics[key]?.znach === 'permanent')
-      state.characteristics[key].used = true;
-  });
+  syncMaterialCharacteristicsByType(type.characteristics);
 };
 
 const clickMaterialSubtype = (
@@ -1126,6 +1134,22 @@ const handleChangeParent = () => {
 
   state.editedParent = !state.editedParent;
   state.showCharacteristics = state.entity.typeMaterial?.instance_type === 1;
+};
+
+const syncMaterialCharacteristicsByType = (
+  typeCharacteristics?: Record<string, { znach?: string | null }>
+) => {
+  Object.entries(state.characteristics).forEach(([key]) => {
+    if (key === 'density') return;
+
+    const isPermanent = typeCharacteristics?.[key]?.znach === 'permanent';
+
+    state.characteristics[key].used = isPermanent;
+
+    if (!isPermanent) {
+      state.characteristics[key].znach = 0;
+    }
+  });
 };
 
 const checkNameUniq = async () => {
@@ -1242,9 +1266,14 @@ const save = async (): Promise<void> => {
   state.formData.append('attention', state.entity.attention);
   state.formData.append('subtypeMaterialId', state.entity.parentId);
   state.formData.append('rootParentId', state.entity.rootParentId);
+  const normalizedCharacteristics = {
+    ...createDefaultMaterialCharacteristics(),
+    ...state.characteristics
+  };
+
   state.formData.append(
     'characteristics',
-    JSON.stringify(state.characteristics)
+    JSON.stringify(normalizedCharacteristics)
   );
 
   const units = getUnitsForRequest();
@@ -1361,16 +1390,15 @@ const getUnitsForRequest = (): IUnitsMeasurement[] => {
 
 const setDefaultCharacteristics = () => {
   if (entity.value['characteristics']) {
-    state.characteristics = entity.value['characteristics'];
+    state.characteristics = {
+      ...createDefaultMaterialCharacteristics(),
+      ...state.characteristics,
+      ...entity.value['characteristics']
+    };
   }
   if (state.entity.typeMaterial?.characteristics) {
-    Object.entries(state.entity.typeMaterial.characteristics).forEach(
-      ([key]) => {
-        if (
-          state.entity.typeMaterial.characteristics[key]?.znach === 'permanent'
-        )
-          state.characteristics[key].used = true;
-      }
+    syncMaterialCharacteristicsByType(
+      state.entity.typeMaterial.characteristics
     );
 
     if (state.entity.typeMaterial?.instance_type === 1) {
@@ -1380,7 +1408,7 @@ const setDefaultCharacteristics = () => {
 };
 
 /**
- * Устанавливает базувую единицу измерения
+ * Устанавливает базовую единицу измерения
  */
 const setDefaultUnitsMeasurement = (): void => {
   // Если нет единиц измерения, то выходим

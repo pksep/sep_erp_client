@@ -116,4 +116,8 @@ th.customer-order-table__th {
 .customer-order-table__th_data-shipment {
   width: 120px;
 }
+
+.customer-order-table__td {
+  height: 40px;
+}
 </style>

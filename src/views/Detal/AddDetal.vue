@@ -18,6 +18,8 @@ import { ActionEntityTypes } from '@pksep/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import { useRouter } from 'vue-router';
 import Creator from '@/layouts/Creator.vue';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
 const detalStore = useDetalStore();
 const router = useRouter();
@@ -58,22 +60,31 @@ const saveDetal = async (
   formData: FormData,
   done: () => void
 ): Promise<void> => {
-  const res = await detalStore.createNewDetal(formData);
-  if (res) {
-    done();
-    setTimeout(() => {
-      router.push({
-        name: 'detal-edit',
-        params: {
-          copy: 'false',
-          id: res.id
-        }
-      });
-    }, 1000);
-  } else {
-    setTimeout(() => {
-      window.location.reload();
-    }, 1000);
+  try {
+    const res = await detalStore.createNewDetal(formData);
+    if (res) {
+      done();
+      setTimeout(() => {
+        router.push({
+          name: 'detal-edit',
+          params: {
+            copy: 'false',
+            id: res.id
+          }
+        });
+      }, 1000);
+    } else {
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
 };
 

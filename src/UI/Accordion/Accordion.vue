@@ -85,7 +85,7 @@ onMounted(() => {
 
 <style scoped>
 .accordion {
-  --size-accordion-button: 45px;
+  --size-accordion-button: 25px;
   --accordion-button-background-color: var(--action-secondary-bg);
   background-color: var(--surface-overlay);
   padding: var(--accordion-padding, 15px);
@@ -112,13 +112,8 @@ onMounted(() => {
 }
 
 .accordion_minor {
-  --size-accordion-button: 25px;
   background-color: var(--surface-overlay);
   --accordion-button-background-color: var(--action-secondary-bg);
-}
-
-.accordion_minor hr {
-  display: none;
 }
 
 .accordion_white h3 {
