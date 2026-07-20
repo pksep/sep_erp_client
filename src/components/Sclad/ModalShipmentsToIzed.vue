@@ -1178,6 +1178,7 @@ const getShipmentParentItem = (
     image: item.avatar,
     name: item.name,
     numberCustomerOrder: item.shipmentNumber,
+    entityCalculatedCreateTime: item.entityCalculatedCreateTime,
     plannedShipmentDate: item.plannedShipmentDate,
     warehouseReadinessDate: item.warehouseReadinessDate,
     description: item.description,
@@ -1392,8 +1393,6 @@ const loadParentOrderItems = async (): Promise<void> => {
     newState.demandItems = demandItems.map((item, idx) =>
       getDemandOrderItem(item, undefined, idx)
     );
-
-    console.log('newState.demandItems', newState.demandItems);
 
     // Создаем список задач для параллельной загрузки заказов.
     const promises = [];

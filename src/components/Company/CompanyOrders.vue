@@ -90,6 +90,7 @@
       <template #search>
         <YSearch
           v-model="state.searchString"
+          class="company-orders__search"
           placeholder="Поиск по номеру счета и заказа"
           show-history
         />
@@ -398,35 +399,19 @@ h4 {
   line-height: 21.78px;
 }
 
-table.table-yui-kit {
-  & thead.table-yui-kit__thead {
-    & th.table-yui-kit__th {
-      font-weight: 700;
-      font-size: 14px;
-      line-height: 16.94px;
-      text-align: center;
-      padding: 0;
-    }
-  }
-
-  & tbody.table-yui-kit__tbody {
-    &.table-file-body {
-      display: table-row-group;
-      height: auto;
-    }
-
-    & td.table-yui-kit__td {
-      padding: 8px 10px;
-      vertical-align: middle;
-    }
-  }
+.table-yui-kit__th {
+  height: 66px;
 }
 
-:deep(tr.company_orders__row_selected td.table-yui-kit__td) {
-  background: var(--button-neutral-color);
+.table-yui-kit__td {
+  height: 40px;
 }
 
 .table__td-center {
   justify-items: center;
+}
+
+.company-orders__search {
+  max-width: 470px;
 }
 </style>

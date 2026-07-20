@@ -478,7 +478,9 @@ export default {
     [ActionEntityTypes.type_operation]: 'Тип операции',
     [ActionEntityTypes.contact]: 'Контакт',
     [ActionEntityTypes.company]: 'Компания',
-    [ActionEntityTypes.revision]: 'Ревизия'
+    [ActionEntityTypes.revision]: 'Ревизия',
+    [ActionEntityTypes.type_material]: 'Тип материала',
+    [ActionEntityTypes.subtype_material]: 'Подтип материала'
   },
   operation: {
     number: '№',

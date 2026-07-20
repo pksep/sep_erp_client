@@ -74,6 +74,25 @@ const props = withDefaults(defineProps<ITableParentRowProps<T>>(), {
   loaderAttribureId: 'id'
 });
 
+defineSlots<{
+  'default'(props: {
+    item: TTableParentRowItem<T>;
+    handleToggle: () => void;
+    lvl: number;
+    prefix: string | number;
+    isOpen: boolean;
+    idx: number;
+    hasChildren: boolean;
+    countOpenRowspanByChildren: number;
+  }): any;
+  'children-loading'(props: {
+    idx: number;
+    item: TTableParentRowItem<T>;
+    lvl: number;
+    prefix: string | number;
+  }): any;
+}>();
+
 const isOpen = ref(false);
 
 const childrenRows = ref(null);

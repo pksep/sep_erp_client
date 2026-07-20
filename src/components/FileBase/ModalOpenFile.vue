@@ -796,7 +796,7 @@ section.file-modal__content {
   gap: 10px;
   padding: 10px 25px 25px 25px;
   border-radius: 15px;
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--background-light-color);
 
   & .file-modal__info__editing {
     justify-self: end;
