@@ -1489,9 +1489,15 @@ td.table-complect__td_name {
 }
 
 .table-complect__row_danger > td {
-  background-color: var(--ban-active-color);
+  background-color: var(--table-surface-ban);
   border-left: 0.5px solid var(--border-table);
   border-top: 0.5px solid var(--border-table);
+  color: var(--tooltip-neutral-bg);
+  transition: all 0.2s ease;
+}
+
+.table-complect__row_danger:hover > td {
+  background-color: var(--table-surface-banActive);
 }
 
 .table-complect__row.table-complect__row_danger:last-child > * {

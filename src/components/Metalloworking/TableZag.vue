@@ -7,7 +7,7 @@
           :key="row.key"
           class="table-yui-kit__tr"
         >
-          <th class="table-yui-kit__th colored left">{{ row.label }}</th>
+          <th class="table-yui-kit__th left">{{ row.label }}</th>
 
           <td class="table-yui-kit__td">
             <div class="table-zag__value-wrapper">
@@ -42,7 +42,7 @@
 
         <template v-if="isLoading">
           <tr v-for="i in loadingCountRow" :key="i" class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored left">
+            <th class="table-yui-kit__th left">
               <YSkeleton class="table-zag__skeleton" />
             </th>
 
@@ -342,7 +342,10 @@ div.table-yui-kit__border {
 }
 
 table.table-yui-kit th.table-yui-kit__th {
+  background-color: var(--table-surface-header);
+  color: var(--text-primary);
   width: 40px;
+  transition: all 0.2s ease;
 }
 
 table.table-yui-kit th.table-yui-kit__th,

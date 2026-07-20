@@ -1,11 +1,11 @@
 <template>
-  <YTableNew
+  <YTable
     class="order-complit-table"
     :data-testid
     @unmount-scroll="unmountScroll"
   >
     <template #head>
-      <YHeadTableRowNew
+      <YHeadTableRow
         class="order-complit-table__head-row"
         :data-testid="`${dataTestid}-HeadRow`"
       >
@@ -67,7 +67,7 @@
         >
           {{ $t('orderComplit.table.headers.name') }}
         </YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #search>
@@ -267,7 +267,7 @@
         />
       </teleport>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -505,7 +505,7 @@ th.order-complit-table__th {
 }
 
 .order-complit-table__row:hover {
-  background-color: var(--primary-hover-light-color);
+  /* background-color: var(--primary-hover-light-color); */
 }
 
 .order-complit-table__row .order-complit-table__td {

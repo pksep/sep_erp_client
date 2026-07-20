@@ -1660,20 +1660,7 @@ td.complect-metalloworking-table__td_name {
   text-align: center;
 }
 
-.complect-metalloworking-table__td-operation {
-  background-color: var(--orange-light-color);
-}
-
-.complect-metalloworking-table__td-operation_in-work {
-  background-color: var(--primary-pressed-light-color);
-}
-
-.complect-metalloworking-table__td-operation_complited {
-  background-color: var(--positive-color);
-}
-
 .complect-metalloworking-table__td_parametrs {
-  --td-vertical-padding: 8px;
 }
 
 .complect-metalloworking-table__row
