@@ -425,6 +425,7 @@
             </YButton>
             <div class="calendar-meeting-form__actions-main">
               <YButton
+                class="calendar-meeting-form__cancel-button"
                 :size="SizesEnum.medium"
                 :type="ButtonTypeEnum.outline"
                 @click="closeMeetingModal"
@@ -432,6 +433,7 @@
                 Отменить
               </YButton>
               <YButton
+                class="calendar-meeting-form__submit-button"
                 :disabled="!isMeetingFormValid"
                 :size="SizesEnum.medium"
                 :type="ButtonTypeEnum.primary"
@@ -2123,11 +2125,49 @@ function isSameDay(left: Date, right: Date): boolean {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 20px;
 }
 
 .calendar-meeting-form__actions-main :deep(.button-yui-kit) {
-  min-width: 104px;
+  box-sizing: border-box;
+  justify-content: center;
+  height: 50px;
+  min-height: 50px;
+  max-height: 50px;
+  padding: 16px 13px;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+  letter-spacing: 0;
+}
+
+.calendar-meeting-form__actions-main
+  :deep(.calendar-meeting-form__cancel-button) {
+  width: 94px;
+  min-width: 94px;
+  max-width: 94px;
+  color: #181818;
+  background: #ffffff;
+  border: 1px solid #9cbeff;
+}
+
+.calendar-meeting-form__actions-main
+  :deep(.calendar-meeting-form__submit-button) {
+  width: 100px;
+  min-width: 100px;
+  max-width: 100px;
+  color: #ffffff;
+  background: #77a6ff;
+  border: none;
+}
+
+.calendar-meeting-form__actions-main
+  :deep(.calendar-meeting-form__submit-button:disabled) {
+  color: #757d8a;
+  background: #f5f5f5;
+  border: none;
 }
 
 @media (max-width: 820px) {
