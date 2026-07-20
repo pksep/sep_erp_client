@@ -289,6 +289,13 @@
 
       <ModalRight
         class="calendar-meeting-modal"
+        :class="{
+          'calendar-meeting-modal--date-empty': !state.form.date,
+          'calendar-meeting-modal--time-empty':
+            !state.form.startAt && !state.form.endAt,
+          'calendar-meeting-modal--participants-empty':
+            !state.form.participantKeys.length
+        }"
         data-testid="CalendarPage-MeetingModal"
         :open="state.meetingModalOpen"
         @unmount-close="closeMeetingModal"
@@ -296,6 +303,7 @@
         <form
           id="calendar-meeting-form"
           class="calendar-meeting-form"
+          novalidate
           @submit.prevent="saveMeeting"
         >
           <input
@@ -303,7 +311,6 @@
             class="calendar-meeting-form__title"
             data-testid="CalendarPage-MeetingModal-Title"
             placeholder="Наименование встречи"
-            required
           />
 
           <div class="calendar-meeting-form__attributes">
@@ -331,9 +338,30 @@
                 <span>Время</span>
               </div>
               <div class="calendar-meeting-form__time-range">
-                <YTimePicker v-model="state.form.startAt" hide-clear-button />
-                <span class="calendar-meeting-form__time-dash">–</span>
-                <YTimePicker v-model="state.form.endAt" hide-clear-button />
+                <YTimePicker
+                  hide-clear-button
+                  :model-value="state.form.startAt"
+                  @update:model-value="
+                    value => onFormTimePicked('startAt', value)
+                  "
+                />
+                <span class="calendar-meeting-form__time-dash">-</span>
+                <YTimePicker
+                  hide-clear-button
+                  :model-value="state.form.endAt"
+                  @update:model-value="
+                    value => onFormTimePicked('endAt', value)
+                  "
+                />
+                <button
+                  v-if="state.form.startAt || state.form.endAt"
+                  aria-label="Очистить время"
+                  class="calendar-meeting-form__time-clear"
+                  type="button"
+                  @click="clearMeetingTime"
+                >
+                  <YIcon name="cross-large" :height="16" :width="16" />
+                </button>
               </div>
             </div>
 
@@ -403,7 +431,7 @@
                 Отменить
               </YButton>
               <YButton
-                :disabled="!state.form.title.trim()"
+                :disabled="!isMeetingFormValid"
                 :size="SizesEnum.medium"
                 :type="ButtonTypeEnum.primary"
                 @click="saveMeeting"
@@ -490,12 +518,20 @@ const state = reactive({
     title: '',
     description: '',
     callUrl: '',
-    date: new Date(),
+    date: null as Date | null,
     startAt: '',
     endAt: '',
     participantKeys: [] as string[]
   }
 });
+
+const isMeetingFormValid = computed(
+  () =>
+    Boolean(state.form.title.trim()) &&
+    Boolean(state.form.date) &&
+    Boolean(state.form.startAt) &&
+    Boolean(state.form.endAt)
+);
 
 const timeSlots = computed(() =>
   Array.from({ length: DAY_END_HOUR - DAY_START_HOUR }, (_, index) => {
@@ -625,10 +661,34 @@ async function reloadEvents() {
 }
 
 function onFormDatePicked(date: Date | null) {
-  if (!date) return;
+  if (!date) {
+    state.form.date = null;
+    return;
+  }
+
   state.form.date = date;
-  state.form.startAt = mergeDateAndTime(date, state.form.startAt);
-  state.form.endAt = mergeDateAndTime(date, state.form.endAt);
+  if (state.form.startAt) {
+    state.form.startAt = mergeDateAndTime(date, state.form.startAt);
+  }
+  if (state.form.endAt) {
+    state.form.endAt = mergeDateAndTime(date, state.form.endAt);
+  }
+}
+
+function onFormTimePicked(field: 'startAt' | 'endAt', value: string | null) {
+  if (!value) {
+    state.form[field] = '';
+    return;
+  }
+
+  state.form[field] = state.form.date
+    ? mergeDateAndTime(state.form.date, value)
+    : value;
+}
+
+function clearMeetingTime() {
+  state.form.startAt = '';
+  state.form.endAt = '';
 }
 
 function shiftPeriod(direction: -1 | 1) {
@@ -660,19 +720,15 @@ function goToday() {
 
 function startCreateMeeting() {
   state.createModalOpen = false;
-  const start = new Date(calendarStore.selectedDate);
-  start.setHours(10, 0, 0, 0);
-  const end = new Date(start);
-  end.setHours(11, 0, 0, 0);
 
   state.editingEventId = null;
   state.form = {
     title: '',
     description: '',
     callUrl: '',
-    date: new Date(start),
-    startAt: start.toISOString(),
-    endAt: end.toISOString(),
+    date: null,
+    startAt: '',
+    endAt: '',
     participantKeys: []
   };
   state.meetingModalOpen = true;
@@ -886,6 +942,8 @@ function closeMeetingModal() {
 }
 
 async function saveMeeting() {
+  if (!isMeetingFormValid.value) return;
+
   const payload = {
     title: state.form.title.trim(),
     description: state.form.description.trim() || undefined,
@@ -1637,6 +1695,24 @@ function isSameDay(left: Date, right: Date): boolean {
   font-size: 13px;
 }
 
+.calendar-meeting-modal {
+  --calendar-meeting-date-width: 156px;
+  --calendar-meeting-time-width: 164px;
+  --calendar-meeting-participants-width: 150px;
+}
+
+.calendar-meeting-modal--date-empty {
+  --calendar-meeting-date-width: 99px;
+}
+
+.calendar-meeting-modal--time-empty {
+  --calendar-meeting-time-width: 119px;
+}
+
+.calendar-meeting-modal--participants-empty {
+  --calendar-meeting-participants-width: 95px;
+}
+
 .calendar-meeting-modal :deep(.modal-yui-kit__modal-content) {
   width: min(587px, 100vw) !important;
   min-width: min(587px, 100vw);
@@ -1686,15 +1762,15 @@ function isSameDay(left: Date, right: Date): boolean {
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-height: 690px;
+  min-height: 683px;
   color: #181818;
   background: #ffffff;
 }
 
 .calendar-meeting-form__title {
   width: 100%;
-  margin: 0 0 26px;
-  padding: 0;
+  margin: 0 0 17px;
+  padding: 4px 0 0;
   color: #181818;
   background: transparent;
   border: none;
@@ -1713,8 +1789,8 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-meeting-form__attributes {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding-bottom: 24px;
+  gap: 5px;
+  padding-bottom: 10px;
   border-bottom: 1px solid #e7e7e7;
 }
 
@@ -1738,25 +1814,54 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__date {
-  width: fit-content;
+  width: var(--calendar-meeting-date-width);
   margin-left: auto;
 }
 
 .calendar-meeting-form__date :deep(.date-picker-yui-kit__header-btn) {
-  --header-padding: 7px 10px;
+  --header-padding: 6px 7px;
   --border: #e7e7e7;
   box-sizing: border-box;
+  width: var(--calendar-meeting-date-width);
   height: 34px;
-  padding-left: 10px;
+  padding: 6px 7px;
+  gap: 7px;
+  border-radius: 10px;
 }
 
 .calendar-meeting-form__date
-  :deep(.date-picker-yui-kit__header-btn > .icon-yui-kit:first-child) {
-  display: none;
+  :deep(.date-picker-yui-kit__header-btn.date-active-yui-kit) {
+  --active-border: #e7e7e7;
+  --background: #ffffff;
+  --color: #757d8a;
+}
+
+.calendar-meeting-form__date :deep(.date-picker-yui-kit__header-btn > span) {
+  flex: none;
+  white-space: nowrap;
+}
+
+.calendar-meeting-form__date
+  :deep(.date-picker-yui-kit__header-btn .icon-yui-kit) {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.calendar-meeting-form__date :deep(.date-picker-close-yui-kit .icon-yui-kit) {
+  width: 16px;
+  height: 16px;
+  color: #181818;
+  font-size: 16px;
 }
 
 .calendar-meeting-form__date :deep(.date-picker-yui-kit__header-btn:hover) {
   background: #f2f7ff;
+}
+
+.calendar-meeting-form__date
+  :deep(.date-picker-yui-kit__header-btn.date-active-yui-kit:hover) {
+  background: #ffffff;
 }
 
 .calendar-meeting-form__date :deep(.date-picker-yui-kit__wrapper) {
@@ -1764,18 +1869,22 @@ function isSameDay(left: Date, right: Date): boolean {
   z-index: 100;
 }
 
-.calendar-meeting-form__date :deep(.popover-content) {
-  right: 0 !important;
-  left: auto !important;
+.calendar-meeting-modal :deep(.popover-content:has(.date-picker-yui-kit)) {
   z-index: 9999;
+  max-width: calc(100vw - 60px);
+  max-height: calc(100vh - 20px);
+  overflow: auto;
+  translate: calc(var(--calendar-meeting-date-width) - 100%) 0;
 }
 
 .calendar-meeting-form__time-range {
   display: flex;
   align-items: center;
+  box-sizing: border-box;
+  width: var(--calendar-meeting-time-width);
   height: 34px;
   margin-left: auto;
-  padding: 0 10px;
+  padding: 0 6px;
   border: 1px solid #e7e7e7;
   border-radius: 10px;
 }
@@ -1788,9 +1897,10 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__time-range :deep(.time-picker-select-content) {
-  min-width: 38px;
+  min-width: 0;
   padding: 4px 0;
   justify-content: center;
+  gap: 0;
 }
 
 .calendar-meeting-form__time-range
@@ -1798,16 +1908,58 @@ function isSameDay(left: Date, right: Date): boolean {
   display: none;
 }
 
+.calendar-meeting-form__time-range
+  :deep(.time-picker-select:first-child .time-picker-select-content) {
+  gap: 7px;
+}
+
+.calendar-meeting-form__time-range
+  :deep(
+    .time-picker-select:first-child .time-picker-select-content > .icon-yui-kit
+  ) {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
 .calendar-meeting-form__time-dash {
-  margin: 0 7px;
+  margin: 0 5px 0 6px;
   color: #757d8a;
   font-size: 14px;
   line-height: 17px;
 }
 
+.calendar-meeting-form__time-range :deep(.time-picker-select-content > span) {
+  flex: none;
+  color: #757d8a;
+  white-space: nowrap;
+}
+
+.calendar-meeting-form__time-clear {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 2px;
+  color: #757d8a;
+  background: #ffffff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.calendar-meeting-form__time-clear:hover {
+  background: #f8f9fd;
+}
+
 .calendar-meeting-form__participants {
   --filter-padding: 7px 10px;
-  width: fit-content;
+  width: var(--calendar-meeting-participants-width);
   margin-left: auto;
 }
 
@@ -1816,9 +1968,52 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__participants :deep(.filter__header) {
+  box-sizing: border-box;
+  width: var(--calendar-meeting-participants-width);
   height: 34px;
+  padding: 6px 9px;
   border: 1px solid #e7e7e7;
   border-radius: 10px;
+}
+
+.calendar-meeting-form__participants
+  :deep(.filter__header .base-yui-kit.default-yui-kit span) {
+  box-sizing: border-box;
+  justify-content: center;
+  width: 75px;
+  height: 20px;
+  padding: 2px 5px;
+  background: #e7e7e7;
+}
+
+.calendar-meeting-form__participants
+  :deep(.filter__header .base-yui-kit.blue-yui-kit span) {
+  box-sizing: border-box;
+  justify-content: center;
+  width: 82px;
+  height: 20px;
+  padding: 2px 5px;
+  color: #407bff;
+  background: #d6e4ff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 15px;
+}
+
+.calendar-meeting-form__participants :deep(.filter__count) {
+  color: #757d8a;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.calendar-meeting-form__participants :deep(.filter__cross) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: #757d8a;
+  background: #ffffff;
+  border-radius: 5px;
 }
 
 .calendar-meeting-form__participants :deep(.filter__header-title:empty) {
@@ -1837,7 +2032,12 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__participants :deep(.filter__options) {
-  max-width: 260px;
+  right: 30px !important;
+  left: auto !important;
+  width: min(334px, calc(100vw - 60px));
+  max-width: calc(100vw - 60px);
+  max-height: min(390px, calc(100vh - 210px));
+  transform: none !important;
 }
 
 .calendar-meeting-form__section {
@@ -1847,8 +2047,8 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-meeting-form__call {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 24px 0;
+  gap: 10px;
+  padding: 10px 0 14px;
 }
 
 .calendar-meeting-form__call label {
@@ -1882,15 +2082,18 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__description {
-  flex: 1;
-  min-height: 310px;
-  padding: 24px 0;
-  border-bottom: none;
+  flex: none;
+  box-sizing: border-box;
+  height: 364px;
+  min-height: 364px;
+  padding: 0;
+  border-bottom: 1px solid #e7e7e7;
 }
 
 .calendar-meeting-form__description :deep(.input-yui-kit) {
   height: 100%;
-  min-height: 260px;
+  min-height: 364px;
+  display: block;
   background: #ffffff;
 }
 
@@ -1901,8 +2104,8 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-meeting-form__description :deep(.input-yui-kit__input) {
   width: 100%;
   height: 100%;
-  min-height: 260px;
-  padding: 0;
+  min-height: 364px;
+  padding: 20px 15px;
   color: #181818;
   background: #ffffff;
   font-size: 14px;
@@ -1943,6 +2146,16 @@ function isSameDay(left: Date, right: Date): boolean {
 
   .calendar-meeting-modal :deep(.modal-right__content) {
     padding: 20px;
+  }
+
+  .calendar-meeting-modal :deep(.popover-content:has(.date-picker-yui-kit)) {
+    max-width: calc(100vw - 40px);
+  }
+
+  .calendar-meeting-form__participants :deep(.filter__options) {
+    right: 20px !important;
+    width: min(334px, calc(100vw - 40px));
+    max-width: calc(100vw - 40px);
   }
 
   .calendar-meeting-form__attribute {
