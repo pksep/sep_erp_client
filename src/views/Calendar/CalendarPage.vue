@@ -16,7 +16,12 @@
               <strong>{{ selectedMonthName }}</strong>
               <span>{{ selectedMonthYear }}</span>
             </div>
-            <div v-else class="calendar-toolbar__period">{{ periodLabel }}</div>
+            <div
+              v-else
+              class="calendar-toolbar__period calendar-toolbar__period--year"
+            >
+              {{ selectedMonthYear }}
+            </div>
 
             <div class="calendar-toolbar__actions">
               <div class="calendar-create">
@@ -225,25 +230,91 @@
           </div>
 
           <div v-else class="calendar-year">
-            <button
-              v-for="month in visibleMonths"
-              :key="month.toISOString()"
+            <section
+              v-for="month in yearCalendarMonths"
+              :key="month.key"
               class="calendar-year__month"
-              @click="openMonth(month)"
+              :class="{ 'calendar-year__month--current': month.isCurrent }"
             >
-              <strong>{{ monthLabel(month) }}</strong>
-              <span>{{ eventsForMonth(month).length }} событий</span>
-              <div class="calendar-year__events">
-                <div
-                  v-for="event in eventsForMonth(month).slice(0, 3)"
-                  :key="event.id"
-                  class="calendar-year__event"
-                  :class="`calendar-year__event--${event.type}`"
+              <h2>{{ month.label }}</h2>
+
+              <div aria-hidden="true" class="calendar-year__weekdays">
+                <span
+                  v-for="(weekday, weekdayIndex) in yearWeekdays"
+                  :key="`${weekday}-${weekdayIndex}`"
                 >
-                  {{ event.title }}
-                </div>
+                  {{ weekday }}
+                </span>
               </div>
-            </button>
+
+              <div class="calendar-year__days">
+                <template v-for="day in month.days" :key="day.key">
+                  <YPopover
+                    v-if="day.events.length"
+                    class="calendar-year__day-popover"
+                    :data-testid="`CalendarPage-Year-DayPopover-${day.key}`"
+                  >
+                    <template #trigger>
+                      <button
+                        class="calendar-year__day"
+                        type="button"
+                        :aria-label="yearDayAriaLabel(day)"
+                        :class="{
+                          'calendar-year__day--outside': day.isOutside,
+                          'calendar-year__day--today': day.isToday
+                        }"
+                      >
+                        <span class="calendar-year__day-value">
+                          {{ day.date.getDate() }}
+                        </span>
+                        <span class="calendar-year__day-markers">
+                          <span
+                            v-for="eventType in day.eventTypes"
+                            :key="eventType"
+                            class="calendar-year__day-marker"
+                            :class="`calendar-year__day-marker--${eventType}`"
+                          />
+                        </span>
+                      </button>
+                    </template>
+
+                    <div class="calendar-year-popover">
+                      <strong class="calendar-year-popover__title">
+                        {{ yearDayPopoverTitle(day.date) }}
+                      </strong>
+                      <div class="calendar-year-popover__events">
+                        <button
+                          v-for="event in day.events"
+                          :key="event.id"
+                          class="calendar-year-popover__event"
+                          type="button"
+                          :class="`calendar-year-popover__event--${event.type}`"
+                          @click="openEvent(event)"
+                        >
+                          <span>{{ formatEventTime(event) }}</span>
+                          <strong>{{ event.title }}</strong>
+                        </button>
+                      </div>
+                    </div>
+                  </YPopover>
+
+                  <button
+                    v-else
+                    class="calendar-year__day"
+                    type="button"
+                    :aria-label="yearDayAriaLabel(day)"
+                    :class="{
+                      'calendar-year__day--outside': day.isOutside,
+                      'calendar-year__day--today': day.isToday
+                    }"
+                  >
+                    <span class="calendar-year__day-value">
+                      {{ day.date.getDate() }}
+                    </span>
+                  </button>
+                </template>
+              </div>
+            </section>
           </div>
 
           <div v-if="calendarStore.loading" class="calendar-loading">
@@ -562,6 +633,23 @@ interface ICalendarEventLayout {
   style: Record<string, string>;
 }
 
+interface IYearCalendarDay {
+  date: Date;
+  key: string;
+  isOutside: boolean;
+  isToday: boolean;
+  events: ICalendarEvent[];
+  eventTypes: ICalendarEvent['type'][];
+}
+
+interface IYearCalendarMonth {
+  date: Date;
+  key: string;
+  label: string;
+  isCurrent: boolean;
+  days: IYearCalendarDay[];
+}
+
 const calendarStore = useCalendarStore();
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
@@ -575,6 +663,7 @@ const viewModeOptions = [
   { key: 'year', value: 'Год' }
 ];
 const monthWeekdays = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'];
+const yearWeekdays = ['П', 'В', 'С', 'Ч', 'П', 'С', 'В'];
 
 const selectedProjectKey = ref('');
 const selectedViewModeKey = ref<CalendarViewMode>('week');
@@ -654,7 +743,7 @@ const selectedMonthName = computed(() => {
   const month = calendarStore.selectedDate.toLocaleDateString('ru-RU', {
     month: 'long'
   });
-  return `${month.charAt(0).toUpperCase()}${month.slice(1)}`;
+  return capitalizeFirstLetter(month);
 });
 
 const selectedMonthYear = computed(() =>
@@ -670,35 +759,25 @@ const visibleMonths = computed(() =>
   })
 );
 
+const yearCalendarMonths = computed<IYearCalendarMonth[]>(() => {
+  const today = new Date();
+
+  return visibleMonths.value.map(month => ({
+    date: month,
+    key: `${month.getFullYear()}-${month.getMonth()}`,
+    label: capitalizeFirstLetter(monthLabel(month)),
+    isCurrent:
+      month.getFullYear() === today.getFullYear() &&
+      month.getMonth() === today.getMonth(),
+    days: yearDaysForMonth(month)
+  }));
+});
+
 const calendarGridStyle = computed(() => ({
   gridTemplateColumns: `64px repeat(${visibleDays.value.length}, minmax(120px, 1fr))`
 }));
 
 const viewRange = computed(() => getViewRange(calendarStore.selectedDate));
-
-const periodLabel = computed(() => {
-  const start = viewRange.value.from;
-  const end = new Date(viewRange.value.to);
-  end.setDate(end.getDate() - 1);
-
-  if (currentViewMode.value === 'day') {
-    return start.toLocaleDateString('ru-RU', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    });
-  }
-
-  if (currentViewMode.value === 'month') {
-    return `${selectedMonthName.value} ${selectedMonthYear.value}`;
-  }
-
-  if (currentViewMode.value === 'year') {
-    return String(start.getFullYear());
-  }
-
-  return `${formatShortDate(start)} - ${formatShortDate(end)}`;
-});
 
 const currentTimeStyle = computed(() => {
   const now = new Date();
@@ -1078,12 +1157,6 @@ async function deleteMeeting() {
   closeMeetingModal();
 }
 
-function openMonth(month: Date) {
-  calendarStore.setSelectedDate(month);
-  selectedViewModeKey.value = 'month';
-  reloadEvents();
-}
-
 function eventsForDay(day: Date): ICalendarEvent[] {
   return calendarStore.events.filter(event =>
     isSameDay(new Date(event.startAt), day)
@@ -1107,13 +1180,42 @@ function monthEventsForDay(day: Date): ICalendarEvent[] {
   return [...eventsForDay(day)].sort(compareEventsByTime);
 }
 
-function eventsForMonth(month: Date): ICalendarEvent[] {
-  return calendarStore.events.filter(event => {
-    const start = new Date(event.startAt);
-    return (
-      start.getFullYear() === month.getFullYear() &&
-      start.getMonth() === month.getMonth()
-    );
+function yearDaysForMonth(month: Date): IYearCalendarDay[] {
+  const firstDay = new Date(month.getFullYear(), month.getMonth(), 1);
+  const mondayOffset = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(
+    month.getFullYear(),
+    month.getMonth() + 1,
+    0
+  ).getDate();
+  const cellsCount = Math.ceil((mondayOffset + daysInMonth) / 7) * 7;
+  const gridStart = new Date(firstDay);
+  gridStart.setDate(gridStart.getDate() - mondayOffset);
+
+  return Array.from({ length: cellsCount }, (_, index) => {
+    const date = new Date(gridStart);
+    date.setDate(gridStart.getDate() + index);
+    const isOutside = date.getMonth() !== month.getMonth();
+    const events = isOutside
+      ? []
+      : [...eventsForDay(date)].sort(compareEventsByTime);
+    const eventTypes: ICalendarEvent['type'][] = [];
+
+    if (events.some(event => event.type === 'meeting')) {
+      eventTypes.push('meeting');
+    }
+    if (events.some(event => event.type === 'board_task')) {
+      eventTypes.push('board_task');
+    }
+
+    return {
+      date,
+      key: localDateKey(date),
+      isOutside,
+      isToday: isToday(date),
+      events,
+      eventTypes
+    };
   });
 }
 
@@ -1213,11 +1315,38 @@ function isMeetingTimeRangeValid(startAt: string, endAt: string): boolean {
   return startMinutes <= endMinutes;
 }
 
-function formatShortDate(date: Date): string {
-  return date.toLocaleDateString('ru-RU', {
+function localDateKey(date: Date): string {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0')
+  ].join('-');
+}
+
+function capitalizeFirstLetter(value: string): string {
+  return `${value.charAt(0).toUpperCase()}${value.slice(1)}`;
+}
+
+function yearDayPopoverTitle(date: Date): string {
+  const dateLabel = date.toLocaleDateString('ru-RU', {
     day: 'numeric',
-    month: 'short'
+    month: 'long'
   });
+  const weekday = date
+    .toLocaleDateString('ru-RU', { weekday: 'short' })
+    .replace('.', '')
+    .toUpperCase();
+  return `${dateLabel} ${weekday}`;
+}
+
+function yearDayAriaLabel(day: IYearCalendarDay): string {
+  const dateLabel = day.date.toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+  if (!day.events.length) return dateLabel;
+  return `${dateLabel}, событий: ${day.events.length}`;
 }
 
 function monthLabel(date: Date): string {
@@ -1383,6 +1512,16 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-toolbar__period--month span {
   color: #b8b8b8;
   font-weight: 700;
+}
+
+.calendar-toolbar__period--year {
+  height: 29px;
+  color: #b8b8b8;
+  font-family: 'Inter', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 29px;
+  letter-spacing: 0;
 }
 
 .calendar-workspace--month .calendar-toolbar {
@@ -2089,62 +2228,248 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-year {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
-  padding: 12px;
-  background: #f8f9fd;
+  grid-template-columns: repeat(4, minmax(260px, 1fr));
+  gap: 20px 40px;
+  min-width: 1160px;
+  padding: 0 18px 18px;
+  overflow-x: auto;
+  background: #ffffff;
 }
 
 .calendar-year__month {
   display: flex;
-  min-height: 148px;
+  box-sizing: border-box;
+  height: 300px;
+  min-width: 0;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  text-align: left;
-  background: var(--white);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
+  padding: 14px 10px 18px;
+  background: #f8f9fd;
+  border-radius: 10px;
+}
+
+.calendar-year__month h2 {
+  height: 19px;
+  margin: 0;
+  color: #181818;
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 19px;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.calendar-year__month--current h2 {
+  color: #77a6ff;
+}
+
+.calendar-year__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  height: 17px;
+  margin-top: 20px;
+}
+
+.calendar-year__weekdays span {
+  color: #77a6ff;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.calendar-year__days {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: 24px;
+  align-content: space-between;
+  margin-top: 12px;
+}
+
+.calendar-year__day,
+.calendar-year__day-popover {
+  width: 100%;
+  height: 24px;
+  min-width: 0;
+}
+
+.calendar-year__day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #181818;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  cursor: default;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+  letter-spacing: 0;
+}
+
+.calendar-year__day-popover .calendar-year__day {
   cursor: pointer;
 }
 
-.calendar-year__month:hover {
-  border-color: var(--border-primary-color);
+.calendar-year__day--outside {
+  color: #b8b8b8;
 }
 
-.calendar-year__month strong {
-  color: var(--text-black);
-  font-size: 15px;
-  text-transform: capitalize;
+.calendar-year__day--today {
+  color: #77a6ff;
+  font-weight: 700;
 }
 
-.calendar-year__month span {
-  color: var(--text-neutral-color);
-  font-size: 12px;
+.calendar-year__day-value {
+  position: relative;
+  z-index: 1;
 }
 
-.calendar-year__events {
+.calendar-year__day-markers {
+  position: absolute;
+  top: 21px;
+  left: 50%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
+  transform: translateX(-50%);
 }
 
-.calendar-year__event {
-  overflow: hidden;
-  padding: 5px 7px;
-  color: var(--text-black);
+.calendar-year__day-marker {
+  display: block;
+  width: 16px;
+  height: 3px;
+  border-radius: 3px;
+}
+
+.calendar-year__day-marker--meeting {
+  background: #77a6ff;
+}
+
+.calendar-year__day-marker--board_task {
+  background: #793aff;
+}
+
+.calendar-year__day-popover :deep(.tooltip-yui-kit),
+.calendar-year__day-popover :deep(.popover-yui-kit),
+.calendar-year__day-popover :deep(.popover-yui-kit__wrapper) {
+  width: 100%;
+  height: 24px;
+}
+
+.calendar-year__day-popover :deep(.popover-yui-kit__wrapper) {
+  color: inherit;
+}
+
+.calendar-year-popover {
+  display: flex;
+  box-sizing: border-box;
+  width: 223px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  background: #ffffff;
+  border: 1px solid #e7e7e7;
   border-radius: 5px;
+}
+
+.calendar-year-popover__title {
+  color: #181818;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 17px;
+  letter-spacing: 0;
+}
+
+.calendar-year-popover__events {
+  display: flex;
+  max-height: 199px;
+  flex-direction: column;
+  gap: 1px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.calendar-year-popover__events::-webkit-scrollbar {
+  width: 6px;
+}
+
+.calendar-year-popover__events::-webkit-scrollbar-track {
+  background: linear-gradient(
+    to right,
+    transparent 0,
+    transparent 3px,
+    #f5f5f5 3px,
+    #f5f5f5 6px
+  );
+  border-radius: 3px;
+}
+
+.calendar-year-popover__events::-webkit-scrollbar-thumb {
+  min-height: 22px;
+  background: #77a6ff;
+  background-clip: padding-box;
+  border-left: 3px solid transparent;
+  border-radius: 3px;
+}
+
+.calendar-year-popover__event {
+  display: flex;
+  flex: 0 0 19px;
+  align-items: center;
+  width: 100%;
+  height: 19px;
+  min-height: 19px;
+  gap: 8px;
+  padding: 2px 5px 2px 3px;
+  overflow: hidden;
+  text-align: left;
+  background: #d6e4ff;
+  border: none;
+  border-left: 2px solid #407bff;
+  border-radius: 0 10px 10px 0;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0;
+}
+
+.calendar-year-popover__event span {
+  flex: 0 0 69px;
+  overflow: hidden;
+  color: #407bff;
   font-size: 12px;
+  font-weight: 400;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.calendar-year-popover__event strong {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: #181818;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.calendar-year__event--meeting {
-  background: #eaf2ff;
+.calendar-year-popover__event--board_task {
+  background: #f0eafd;
+  border-left-color: #793aff;
 }
 
-.calendar-year__event--board_task {
-  background: #f0eafd;
+.calendar-year-popover__event--board_task span {
+  color: #793aff;
 }
 
 .calendar-loading {
