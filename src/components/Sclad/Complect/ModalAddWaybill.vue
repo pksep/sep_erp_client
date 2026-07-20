@@ -447,7 +447,12 @@
             }}
           </h3>
 
-          <Accordion class="accordion" title="Сборки" open>
+          <Accordion
+            class="accordion"
+            title="Сборки"
+            open
+            :type="AccordionTypeEnum.minor"
+          >
             <div
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
@@ -890,7 +895,12 @@
             </div>
           </Accordion>
 
-          <Accordion class="accordion" title="Детали" open>
+          <Accordion
+            class="accordion"
+            title="Детали"
+            open
+            :type="AccordionTypeEnum.minor"
+          >
             <div
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
@@ -1340,7 +1350,12 @@
             </div>
           </Accordion>
 
-          <Accordion class="accordion" title="Покупные детали" open>
+          <Accordion
+            class="accordion"
+            title="Покупные детали"
+            open
+            :type="AccordionTypeEnum.minor"
+          >
             <div
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
@@ -1725,7 +1740,12 @@
             </div>
           </Accordion>
 
-          <Accordion class="accordion" title="Материалы" open>
+          <Accordion
+            class="accordion"
+            title="Материалы"
+            open
+            :type="AccordionTypeEnum.minor"
+          >
             <div
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
@@ -2342,6 +2362,7 @@ import useCbed from '@/api/cbed';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalAddWaybillTour } from './modal-add-waybill.tour';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();

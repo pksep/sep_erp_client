@@ -46,7 +46,11 @@
         </h3>
       </div>
 
-      <Accordion title="Расходные материалы" open>
+      <Accordion
+        title="Расходные материалы"
+        open
+        :type="AccordionTypeEnum.minor"
+      >
         <ComplectationTableNew
           :items="stateComplectTable.materials"
           :type="IzdType.material"
@@ -122,6 +126,7 @@ import {
 import useComplectationTable from '@/components/Assembly/extenstions/use-complectation-table';
 import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits<IModalOperationPathMetaloworkingEmit>();
