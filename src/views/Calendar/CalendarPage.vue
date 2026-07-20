@@ -1104,7 +1104,7 @@ function compareEventsByTime(
 }
 
 function monthEventsForDay(day: Date): ICalendarEvent[] {
-  return [...eventsForDay(day)].sort(compareEventsByTime).slice(0, 4);
+  return [...eventsForDay(day)].sort(compareEventsByTime);
 }
 
 function eventsForMonth(month: Date): ICalendarEvent[] {
@@ -1981,9 +1981,39 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-month__events {
   display: flex;
+  height: 80px;
   flex-direction: column;
   gap: 1px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.calendar-month__events::-webkit-scrollbar {
+  width: 6px;
+}
+
+.calendar-month__events::-webkit-scrollbar-button {
+  width: 0;
+  height: 0;
+}
+
+.calendar-month__events::-webkit-scrollbar-track {
+  background: linear-gradient(
+    to right,
+    transparent 0,
+    transparent 3px,
+    #f5f5f5 3px,
+    #f5f5f5 6px
+  );
+  border-radius: 3px;
+}
+
+.calendar-month__events::-webkit-scrollbar-thumb {
+  min-height: 22px;
+  background: #77a6ff;
+  background-clip: padding-box;
+  border-left: 3px solid transparent;
+  border-radius: 3px;
 }
 
 .calendar-month__event {
