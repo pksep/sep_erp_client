@@ -324,12 +324,21 @@
                 />
                 <span>Дата</span>
               </div>
-              <YCalendar
-                class="calendar-meeting-form__date"
-                is-small
-                :set-date="state.form.date"
-                @change="onFormDatePicked"
-              />
+              <div class="calendar-meeting-form__date">
+                <YIcon
+                  class="calendar-meeting-form__date-icon"
+                  color="#757D8A"
+                  name="calendar"
+                  :height="20"
+                  :width="20"
+                />
+                <YCalendar
+                  class="calendar-meeting-form__date-picker"
+                  is-small
+                  :set-date="state.form.date"
+                  @change="onFormDatePicked"
+                />
+              </div>
             </div>
 
             <div class="calendar-meeting-form__attribute">
@@ -1814,8 +1823,23 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__date {
+  position: relative;
   width: var(--calendar-meeting-date-width);
   margin-left: auto;
+}
+
+.calendar-meeting-form__date-icon {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+
+.calendar-meeting-form__date-picker {
+  width: 100%;
 }
 
 .calendar-meeting-form__date :deep(.date-picker-yui-kit__header-btn) {
@@ -1824,7 +1848,7 @@ function isSameDay(left: Date, right: Date): boolean {
   box-sizing: border-box;
   width: var(--calendar-meeting-date-width);
   height: 34px;
-  padding: 6px 7px;
+  padding: 6px 7px 6px 34px;
   gap: 7px;
   border-radius: 10px;
 }
@@ -1842,10 +1866,8 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__date
-  :deep(.date-picker-yui-kit__header-btn .icon-yui-kit) {
-  width: 20px;
-  height: 20px;
-  font-size: 20px;
+  :deep(.date-picker-yui-kit__header-btn > .icon-yui-kit:first-child) {
+  display: none;
 }
 
 .calendar-meeting-form__date :deep(.date-picker-close-yui-kit .icon-yui-kit) {
