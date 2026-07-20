@@ -14,23 +14,13 @@
                   class="calendar-create__button"
                   :size="SizesEnum.small"
                   :type="ButtonTypeEnum.primary"
-                  @click="state.createMenuOpen = !state.createMenuOpen"
+                  @click="state.createModalOpen = true"
                 >
                   <template #left-icon>
                     <YIcon name="plus" :height="16" :width="16" />
                   </template>
                   Создать
                 </YButton>
-                <div v-if="state.createMenuOpen" class="calendar-create__menu">
-                  <button @click="startCreateMeeting">
-                    <strong>Встреча в SEP:CHAT</strong>
-                    <span>Событие хранится в сервисе календаря</span>
-                  </button>
-                  <button @click="openProjectsForTask">
-                    <strong>Задача в SEP:Проекты</strong>
-                    <span>Создание через доску проекта</span>
-                  </button>
-                </div>
               </div>
 
               <YButton
@@ -202,19 +192,178 @@
       </div>
 
       <YDialog
-        class="calendar-dialog"
-        width="560px"
+        class="calendar-create-dialog"
+        width="540px"
+        height="260px"
+        :open="state.createModalOpen"
+        @close="closeCreateModal"
+      >
+        <div class="calendar-create-options">
+          <YCard
+            class="calendar-create-option"
+            role="button"
+            tabindex="0"
+            @click="openProjectsForTask"
+            @keydown.enter="openProjectsForTask"
+            @keydown.space.prevent="openProjectsForTask"
+          >
+            <template #left>
+              <svg
+                class="calendar-create-option__icon"
+                width="40"
+                height="40"
+                viewBox="0 0 40 40"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M30.3704 6.66675H9.62963C7.99324 6.66675 6.66667 7.99331 6.66667 9.62971V30.3705C6.66667 32.0069 7.99324 33.3334 9.62963 33.3334H30.3704C32.0068 33.3334 33.3333 32.0069 33.3333 30.3705V9.62971C33.3333 7.99331 32.0068 6.66675 30.3704 6.66675Z"
+                  stroke="#77A6FF"
+                  stroke-width="1.70833"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M18.3333 13.3333H11.6667V28.3333H18.3333V13.3333Z"
+                  stroke="#77A6FF"
+                  stroke-width="1.70833"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M28.3333 13.3333H21.6667V21.6666H28.3333V13.3333Z"
+                  stroke="#77A6FF"
+                  stroke-width="1.70833"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </template>
+            <span class="calendar-create-option__content">
+              Задача<br />в SEP:Проекты
+            </span>
+          </YCard>
+
+          <YCard
+            class="calendar-create-option"
+            role="button"
+            tabindex="0"
+            @click="startCreateMeeting"
+            @keydown.enter="startCreateMeeting"
+            @keydown.space.prevent="startCreateMeeting"
+          >
+            <template #left>
+              <svg
+                class="calendar-create-option__icon"
+                width="40"
+                height="40"
+                viewBox="0 0 40 40"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M32.9477 18.662C33.0174 19.7413 33.0174 20.8589 32.9477 21.9382C32.5913 27.4532 28.2597 31.8463 22.8218 32.2077C20.9666 32.3311 19.0296 32.3308 17.1782 32.2077C16.5407 32.1654 15.8457 32.0132 15.2472 31.7667C14.5813 31.4925 14.2483 31.3553 14.0791 31.3761C13.9098 31.3969 13.6643 31.578 13.1733 31.9401C12.3075 32.5785 11.2168 33.0371 9.59925 32.9977C8.78134 32.9778 8.37238 32.9678 8.1893 32.6557C8.00621 32.3435 8.23423 31.9114 8.69028 31.0472C9.32277 29.8486 9.72351 28.4765 9.11628 27.377C8.07046 25.8066 7.18212 23.9468 7.05231 21.9382C6.98256 20.8589 6.98256 19.7413 7.05231 18.662C7.40873 13.1469 11.7403 8.75392 17.1782 8.39245C18.7414 8.28854 19.0656 8.27218 20.65 8.34383"
+                  stroke="#77A6FF"
+                  stroke-width="1.95"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M33 11.55C33 14.0629 30.9629 16.1 28.45 16.1C25.9371 16.1 23.9 14.0629 23.9 11.55C23.9 9.0371 25.9371 7 28.45 7C30.9629 7 33 9.0371 33 11.55Z"
+                  stroke="#77A6FF"
+                  stroke-width="1.95"
+                />
+              </svg>
+            </template>
+            <span class="calendar-create-option__content">
+              Встреча<br />в SEP:ЧАТ
+            </span>
+          </YCard>
+        </div>
+      </YDialog>
+
+      <YDialog
+        class="calendar-meeting-dialog"
+        width="720px"
         :open="state.meetingModalOpen"
         @close="closeMeetingModal"
       >
-        <form class="calendar-form" @submit.prevent="saveMeeting">
-          <header class="calendar-form__header">
-            <div>
-              <span>{{
-                state.editingEventId ? 'Редактирование' : 'Новая встреча'
-              }}</span>
-              <h3>Встреча в календаре</h3>
+        <form class="calendar-meeting-form" @submit.prevent="saveMeeting">
+          <header class="calendar-modal-header calendar-meeting-form__header">
+            <h3>
+              {{ state.editingEventId ? 'Изменить встречу' : 'Создать встречу' }}
+            </h3>
+            <button
+              class="calendar-modal-close"
+              type="button"
+              aria-label="Закрыть"
+              @click="closeMeetingModal"
+            >
+              <YIcon name="cross-large" :height="16" :width="16" />
+            </button>
+          </header>
+
+          <div class="calendar-meeting-form__body">
+            <div class="calendar-meeting-form__field">
+              <span>Название</span>
+              <YInput
+                v-model="state.form.title"
+                placeholder="Название встречи"
+                required
+              />
             </div>
+
+            <div class="calendar-meeting-form__row">
+              <div class="calendar-meeting-form__field calendar-meeting-form__date">
+                <span>Дата</span>
+                <YCalendar
+                  is-small
+                  :set-date="state.form.date"
+                  @change="onFormDatePicked"
+                />
+              </div>
+              <div class="calendar-meeting-form__field calendar-meeting-form__time">
+                <span>Начало</span>
+                <YTimePicker v-model="state.form.startAt" hide-clear-button />
+              </div>
+              <div class="calendar-meeting-form__field calendar-meeting-form__time">
+                <span>Окончание</span>
+                <YTimePicker v-model="state.form.endAt" hide-clear-button />
+              </div>
+            </div>
+
+            <div class="calendar-meeting-form__field">
+              <span>Участники</span>
+              <YBaseFilter
+                v-model="state.form.participantKeys"
+                default-option="Все"
+                title="Участники:"
+                is-posible-to-clear
+                is-search
+                is-show-mini-options
+                :options="calendarStore.userOptions"
+              />
+            </div>
+
+            <div class="calendar-meeting-form__field">
+              <span>Ссылка</span>
+              <YInput v-model="state.form.callUrl" placeholder="https://..." />
+            </div>
+
+            <div class="calendar-meeting-form__field">
+              <span>Описание</span>
+              <YTextarea
+                v-model="state.form.description"
+                placeholder="Описание встречи"
+              />
+            </div>
+          </div>
+
+          <footer class="calendar-meeting-form__actions">
             <YButton
               v-if="state.editingEventId"
               :size="SizesEnum.little"
@@ -223,71 +372,22 @@
             >
               Удалить
             </YButton>
-          </header>
-
-          <YInput
-            v-model="state.form.title"
-            input-message="Название"
-            placeholder="Например, синхронизация по проекту"
-            required
-          />
-
-          <div class="calendar-form__row">
-            <div class="calendar-form__date">
-              <span>Дата</span>
-              <YCalendar
-                is-small
-                :set-date="state.form.date"
-                @change="onFormDatePicked"
-              />
+            <div class="calendar-meeting-form__actions-main">
+              <YButton
+                :size="SizesEnum.little"
+                :type="ButtonTypeEnum.ghost"
+                @click.prevent="closeMeetingModal"
+              >
+                Отмена
+              </YButton>
+              <YButton
+                :disabled="!state.form.title.trim()"
+                :size="SizesEnum.little"
+                :type="ButtonTypeEnum.primary"
+              >
+                {{ state.editingEventId ? 'Сохранить' : 'Создать' }}
+              </YButton>
             </div>
-            <div class="calendar-form__time">
-              <span>Начало</span>
-              <YTimePicker v-model="state.form.startAt" hide-clear-button />
-            </div>
-            <div class="calendar-form__time">
-              <span>Окончание</span>
-              <YTimePicker v-model="state.form.endAt" hide-clear-button />
-            </div>
-          </div>
-
-          <YBaseFilter
-            v-model="state.form.participantKeys"
-            default-option="Участники"
-            title="Участники"
-            is-posible-to-clear
-            is-search
-            is-show-mini-options
-            :options="calendarStore.userOptions"
-          />
-
-          <YInput
-            v-model="state.form.callUrl"
-            input-message="Ссылка"
-            placeholder="https://..."
-          />
-
-          <YTextarea
-            v-model="state.form.description"
-            input-message="Описание"
-            placeholder="Короткая повестка встречи"
-          />
-
-          <footer class="calendar-form__actions">
-            <YButton
-              :size="SizesEnum.little"
-              :type="ButtonTypeEnum.ghost"
-              @click.prevent="closeMeetingModal"
-            >
-              Отмена
-            </YButton>
-            <YButton
-              :disabled="!state.form.title.trim()"
-              :size="SizesEnum.little"
-              :type="ButtonTypeEnum.primary"
-            >
-              Сохранить
-            </YButton>
           </footer>
         </form>
       </YDialog>
@@ -336,7 +436,7 @@ const selectedViewModeLabel = computed(() => {
 });
 
 const state = reactive({
-  createMenuOpen: false,
+  createModalOpen: false,
   meetingModalOpen: false,
   editingEventId: null as string | null,
   form: {
@@ -512,7 +612,7 @@ function goToday() {
 }
 
 function startCreateMeeting() {
-  state.createMenuOpen = false;
+  state.createModalOpen = false;
   const start = new Date(calendarStore.selectedDate);
   start.setHours(10, 0, 0, 0);
   const end = new Date(start);
@@ -532,8 +632,12 @@ function startCreateMeeting() {
 }
 
 function openProjectsForTask() {
-  state.createMenuOpen = false;
+  state.createModalOpen = false;
   router.push({ name: 'projects' });
+}
+
+function closeCreateModal() {
+  state.createModalOpen = false;
 }
 
 function openEvent(event: ICalendarEvent) {
@@ -1111,47 +1215,6 @@ function isSameDay(left: Date, right: Date): boolean {
   color: var(--white);
 }
 
-.calendar-create__menu {
-  position: absolute;
-  z-index: 12;
-  right: 0;
-  top: calc(100% + 8px);
-  display: flex;
-  flex-direction: column;
-  width: 280px;
-  padding: 8px;
-  background: var(--white);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px #00000014;
-}
-
-.calendar-create__menu button {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 10px;
-  text-align: left;
-  background: transparent;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.calendar-create__menu button:hover {
-  background: var(--background-light-color);
-}
-
-.calendar-create__menu strong {
-  color: var(--text-black);
-  font-size: 14px;
-}
-
-.calendar-create__menu span {
-  color: var(--text-neutral-color);
-  font-size: 12px;
-}
-
 .calendar-grid {
   display: grid;
   grid-template-rows: 62px auto;
@@ -1357,61 +1420,151 @@ function isSameDay(left: Date, right: Date): boolean {
   font-size: 13px;
 }
 
-.calendar-dialog :deep(.dialog-yui-kit__dialog-content) {
+.calendar-meeting-dialog :deep(.dialog-yui-kit__dialog-content) {
   align-items: stretch;
   justify-content: stretch;
 }
 
-.calendar-form {
+.calendar-meeting-form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  color: #181818;
+  background: #ffffff;
+}
+
+.calendar-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid #e7e7e7;
+}
+
+.calendar-modal-header h3 {
+  margin: 0;
+  color: #181818;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.calendar-modal-close {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: #757d8a;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.calendar-modal-close:hover {
+  background: #f4f7fb;
+}
+
+.calendar-create-options {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  height: 100%;
+}
+
+.calendar-create-option {
+  width: 220px;
+  height: 140px;
+  color: #181818;
+  text-align: left;
+  --font-size: 14px;
+}
+
+.calendar-create-option__icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.calendar-create-option__content {
+  display: block;
+  color: #181818;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-meeting-form {
+  gap: 0;
+}
+
+.calendar-meeting-form__body {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  width: 100%;
+  padding: 16px 0;
 }
 
-.calendar-form__header,
-.calendar-form__actions,
-.calendar-form__row {
-  display: flex;
-  align-items: center;
+.calendar-meeting-form__row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 120px 120px;
   gap: 10px;
+  align-items: end;
 }
 
-.calendar-form__header {
-  justify-content: space-between;
-}
-
-.calendar-form__header span {
-  color: var(--text-neutral-color);
-  font-size: 12px;
-}
-
-.calendar-form__header h3 {
-  margin: 2px 0 0;
-  color: var(--text-black);
-  font-size: 18px;
-}
-
-.calendar-form__row {
-  align-items: flex-end;
-  flex-wrap: wrap;
-}
-
-.calendar-form__date,
-.calendar-form__time {
+.calendar-meeting-form__field {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.calendar-form__date > span,
-.calendar-form__time > span {
-  color: var(--text-neutral-color);
-  font-size: 12px;
+.calendar-meeting-form__field > span {
+  color: #757d8a;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
 }
 
-.calendar-form__actions {
+.calendar-meeting-form__field :deep(input),
+.calendar-meeting-form__field :deep(textarea) {
+  color: #181818;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-meeting-form__field :deep(.filter__header) {
+  min-height: 40px;
+  height: 40px;
+  border: 1px solid #e7e7e7;
+  border-radius: 5px;
+}
+
+.calendar-meeting-form__date :deep(.date-picker-yui-kit) {
+  width: 100%;
+}
+
+.calendar-meeting-form__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0 0;
+  border-top: 1px solid #e7e7e7;
+}
+
+.calendar-meeting-form__actions-main {
+  display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 10px;
+  margin-left: auto;
 }
 
 @media (max-width: 820px) {
@@ -1419,6 +1572,19 @@ function isSameDay(left: Date, right: Date): boolean {
     justify-content: flex-start;
     flex-wrap: wrap;
     margin-left: 0;
+  }
+
+  .calendar-meeting-form__row {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-meeting-form__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .calendar-meeting-form__actions-main {
+    width: 100%;
   }
 }
 </style>
