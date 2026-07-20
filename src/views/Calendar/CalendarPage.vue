@@ -338,8 +338,15 @@
                 <YIcon color="#757D8A" name="time" :height="16" :width="16" />
                 <span>Время</span>
               </div>
-              <div class="calendar-meeting-form__time-range">
+              <div
+                class="calendar-meeting-form__time-range"
+                :class="{
+                  'calendar-meeting-form__time-range--filled':
+                    state.form.startAt || state.form.endAt
+                }"
+              >
                 <YTimePicker
+                  :key="`meeting-start-${state.timePickerResetKey}`"
                   hide-clear-button
                   :model-value="state.form.startAt"
                   @update:model-value="
@@ -348,6 +355,7 @@
                 />
                 <span class="calendar-meeting-form__time-dash">-</span>
                 <YTimePicker
+                  :key="`meeting-end-${state.timePickerResetKey}`"
                   hide-clear-button
                   :model-value="state.form.endAt"
                   @update:model-value="
@@ -517,6 +525,7 @@ const state = reactive({
   taskProjectId: null as number | null,
   taskColumnId: null as number | null,
   editingEventId: null as string | null,
+  timePickerResetKey: 0,
   form: {
     title: '',
     description: '',
@@ -534,6 +543,7 @@ const isMeetingFormValid = computed(
     Boolean(state.form.date) &&
     Boolean(state.form.startAt) &&
     Boolean(state.form.endAt) &&
+    isMeetingTimeRangeValid(state.form.startAt, state.form.endAt) &&
     state.form.participantKeys.length > 0 &&
     Boolean(state.form.callUrl.trim())
 );
@@ -686,14 +696,29 @@ function onFormTimePicked(field: 'startAt' | 'endAt', value: string | null) {
     return;
   }
 
-  state.form[field] = state.form.date
+  const nextValue = state.form.date
     ? mergeDateAndTime(state.form.date, value)
     : value;
+  const startAt = field === 'startAt' ? nextValue : state.form.startAt;
+  const endAt = field === 'endAt' ? nextValue : state.form.endAt;
+
+  if (startAt && endAt && !isMeetingTimeRangeValid(startAt, endAt)) {
+    clearMeetingTime();
+    notify(
+      'Недопустимое время',
+      'Начало встречи не может быть позже окончания',
+      'e'
+    );
+    return;
+  }
+
+  state.form[field] = nextValue;
 }
 
 function clearMeetingTime() {
   state.form.startAt = '';
   state.form.endAt = '';
+  state.timePickerResetKey += 1;
 }
 
 function shiftPeriod(direction: -1 | 1) {
@@ -1024,6 +1049,19 @@ function mergeDateAndTime(date: Date, iso: string): string {
   const next = new Date(date);
   next.setHours(time.getHours(), time.getMinutes(), 0, 0);
   return next.toISOString();
+}
+
+function isMeetingTimeRangeValid(startAt: string, endAt: string): boolean {
+  const start = new Date(startAt);
+  const end = new Date(endAt);
+
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return false;
+  }
+
+  const startMinutes = start.getHours() * 60 + start.getMinutes();
+  const endMinutes = end.getHours() * 60 + end.getMinutes();
+  return startMinutes <= endMinutes;
 }
 
 function formatShortDate(date: Date): string {
@@ -1952,6 +1990,73 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-meeting-form__time-clear:hover {
   background: #f8f9fd;
+}
+
+.calendar-meeting-form__time-range--filled {
+  padding: 4px;
+}
+
+.calendar-meeting-form__time-range--filled
+  :deep(.time-picker-select:first-child) {
+  flex: 0 0 68px;
+  width: 68px;
+}
+
+.calendar-meeting-form__time-range--filled
+  :deep(.time-picker-select:not(:first-child)) {
+  flex: 0 0 39px;
+  width: 39px;
+}
+
+.calendar-meeting-form__time-range--filled :deep(.time-picker-select),
+.calendar-meeting-form__time-range--filled :deep(.time-picker-select-content) {
+  box-sizing: border-box;
+  height: 24px;
+}
+
+.calendar-meeting-form__time-range--filled :deep(.time-picker-select-content) {
+  width: 100%;
+  padding: 0;
+}
+
+.calendar-meeting-form__time-range--filled
+  :deep(.time-picker-select:first-child .time-picker-select-content) {
+  gap: 5px;
+}
+
+.calendar-meeting-form__time-range--filled
+  :deep(.time-picker-select-content > span) {
+  flex: 0 0 39px;
+  width: 39px;
+  overflow: hidden;
+  line-height: 17px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.calendar-meeting-form__time-range--filled
+  :deep(
+    .time-picker-select:first-child .time-picker-select-content > .icon-yui-kit
+  ) {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+}
+
+.calendar-meeting-form__time-range--filled .calendar-meeting-form__time-dash {
+  flex: 0 0 10px;
+  width: 10px;
+  margin: 0 5px;
+  text-align: center;
+}
+
+.calendar-meeting-form__time-range--filled .calendar-meeting-form__time-clear {
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: 4px;
+  color: #181818;
 }
 
 .calendar-meeting-form__participants {
