@@ -149,16 +149,19 @@
                 :style="currentTimeStyle"
               />
               <button
-                v-for="event in eventsForDay(day)"
-                :key="event.id"
+                v-for="item in eventLayoutsForDay(day)"
+                :key="item.event.id"
                 class="calendar-event"
-                :class="`calendar-event--${event.type}`"
-                :style="eventStyle(event)"
-                @click="openEvent(event)"
+                :class="[
+                  `calendar-event--${item.event.type}`,
+                  { 'calendar-event--stacked': item.stacked }
+                ]"
+                :style="item.style"
+                @click="openEvent(item.event)"
               >
-                <span>{{ formatEventTime(event) }}</span>
-                <strong>{{ event.title }}</strong>
-                <small>{{ participantLabel(event) }}</small>
+                <span>{{ formatEventTime(item.event) }}</span>
+                <strong>{{ item.event.title }}</strong>
+                <small>{{ participantLabel(item.event) }}</small>
               </button>
             </div>
           </div>
@@ -494,6 +497,12 @@ const isBoardTaskCreationEnabled =
   import.meta.env.VITE_CALENDAR_BOARD_TASK_CREATION_ENABLED === 'true';
 
 type CalendarViewMode = 'day' | 'week' | 'month' | 'year';
+
+interface ICalendarEventLayout {
+  event: ICalendarEvent;
+  stacked: boolean;
+  style: Record<string, string>;
+}
 
 const calendarStore = useCalendarStore();
 const taskBoardStore = useTaskBoardStore();
@@ -1037,6 +1046,75 @@ function eventStyle(event: ICalendarEvent) {
     top: `${getMinutesOffset(start) * (SLOT_HEIGHT / 60)}px`,
     height: `${Math.max(34, duration * (SLOT_HEIGHT / 60) - 4)}px`
   };
+}
+
+function eventLayoutsForDay(day: Date): ICalendarEventLayout[] {
+  const events = [...eventsForDay(day)].sort((left, right) => {
+    const startDifference =
+      new Date(left.startAt).getTime() - new Date(right.startAt).getTime();
+    if (startDifference !== 0) return startDifference;
+
+    const endDifference =
+      new Date(left.endAt).getTime() - new Date(right.endAt).getTime();
+    return endDifference || left.id.localeCompare(right.id);
+  });
+  const layouts: ICalendarEventLayout[] = [];
+  let overlapGroup: ICalendarEvent[] = [];
+  let overlapGroupEnd = Number.NEGATIVE_INFINITY;
+  let occupiedUntil = 0;
+
+  const appendOverlapGroup = () => {
+    if (!overlapGroup.length) return;
+
+    if (overlapGroup.length === 1) {
+      const [event] = overlapGroup;
+      const style = eventStyle(event);
+      const naturalTop = Number.parseFloat(style.top);
+      const height = Number.parseFloat(style.height);
+      const top = Math.max(naturalTop, occupiedUntil);
+      layouts.push({
+        event,
+        stacked: false,
+        style: { ...style, top: `${top}px` }
+      });
+      occupiedUntil = top + height + 4;
+    } else {
+      const naturalGroupTop =
+        getMinutesOffset(new Date(overlapGroup[0].startAt)) *
+        (SLOT_HEIGHT / 60);
+      const groupTop = Math.max(naturalGroupTop, occupiedUntil);
+
+      overlapGroup.forEach((event, index) => {
+        layouts.push({
+          event,
+          stacked: true,
+          style: {
+            top: `${groupTop + index * 20}px`,
+            height: '19px'
+          }
+        });
+      });
+      occupiedUntil = groupTop + overlapGroup.length * 20;
+    }
+
+    overlapGroup = [];
+    overlapGroupEnd = Number.NEGATIVE_INFINITY;
+  };
+
+  events.forEach(event => {
+    const eventStart = new Date(event.startAt).getTime();
+    const eventEnd = new Date(event.endAt).getTime();
+
+    if (overlapGroup.length && eventStart >= overlapGroupEnd) {
+      appendOverlapGroup();
+    }
+
+    overlapGroup.push(event);
+    overlapGroupEnd = Math.max(overlapGroupEnd, eventEnd);
+  });
+
+  appendOverlapGroup();
+  return layouts;
 }
 
 function getMinutesOffset(date: Date): number {
@@ -1663,6 +1741,44 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-event--board_task {
   background: #f0eafd;
   border-color: #d9c8fb;
+}
+
+.calendar-event--stacked {
+  right: 0;
+  left: 0;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 19px;
+  padding: 2px 5px;
+  background: #d6e4ff;
+  border: none;
+  border-radius: 0 10px 10px 0;
+  box-shadow: none;
+}
+
+.calendar-event--stacked span {
+  flex: none;
+  color: #407bff;
+  font-size: 12px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.calendar-event--stacked strong {
+  flex: 1;
+  min-width: 0;
+  color: #181818;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-event--stacked small {
+  display: none;
 }
 
 .calendar-year {
