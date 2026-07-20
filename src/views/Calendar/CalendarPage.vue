@@ -324,21 +324,13 @@
                 />
                 <span>Дата</span>
               </div>
-              <div class="calendar-meeting-form__date">
-                <YIcon
-                  class="calendar-meeting-form__date-icon"
-                  color="#757D8A"
-                  name="calendar"
-                  :height="20"
-                  :width="20"
-                />
-                <YCalendar
-                  class="calendar-meeting-form__date-picker"
-                  is-small
-                  :set-date="state.form.date"
-                  @change="onFormDatePicked"
-                />
-              </div>
+              <YCalendar
+                class="calendar-meeting-form__date"
+                data-testid="CalendarPage-MeetingModal-Date-Calendar"
+                is-small
+                :set-date="state.form.date"
+                @change="onFormDatePicked"
+              />
             </div>
 
             <div class="calendar-meeting-form__attribute">
@@ -1823,67 +1815,46 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__date {
-  position: relative;
   width: var(--calendar-meeting-date-width);
   margin-left: auto;
 }
 
-.calendar-meeting-form__date-icon {
-  position: absolute;
-  top: 7px;
-  left: 7px;
-  z-index: 2;
-  width: 20px;
-  height: 20px;
-  pointer-events: none;
-}
-
-.calendar-meeting-form__date-picker {
-  width: 100%;
-}
-
 .calendar-meeting-form__date :deep(.date-picker-yui-kit__header-btn) {
-  --header-padding: 6px 7px;
-  --border: #e7e7e7;
   box-sizing: border-box;
+  flex-wrap: nowrap;
+  align-items: center;
   width: var(--calendar-meeting-date-width);
   height: 34px;
-  padding: 6px 7px 6px 34px;
-  gap: 7px;
-  border-radius: 10px;
-}
-
-.calendar-meeting-form__date
-  :deep(.date-picker-yui-kit__header-btn.date-active-yui-kit) {
-  --active-border: #e7e7e7;
-  --background: #ffffff;
-  --color: #757d8a;
+  min-height: 34px;
+  max-height: 34px;
+  padding: 4px;
+  gap: 5px;
 }
 
 .calendar-meeting-form__date :deep(.date-picker-yui-kit__header-btn > span) {
-  flex: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 17px;
   white-space: nowrap;
 }
 
-.calendar-meeting-form__date
-  :deep(.date-picker-yui-kit__header-btn > .icon-yui-kit:first-child) {
-  display: none;
+.calendar-meeting-form__date :deep(.date-picker-close-yui-kit) {
+  box-sizing: border-box;
+  flex: 0 0 24px;
+  width: 24px;
+  min-width: 24px;
+  max-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  max-height: 24px;
+  padding: 4px;
+  border: 0;
 }
 
 .calendar-meeting-form__date :deep(.date-picker-close-yui-kit .icon-yui-kit) {
   width: 16px;
   height: 16px;
-  color: #181818;
   font-size: 16px;
-}
-
-.calendar-meeting-form__date :deep(.date-picker-yui-kit__header-btn:hover) {
-  background: #f2f7ff;
-}
-
-.calendar-meeting-form__date
-  :deep(.date-picker-yui-kit__header-btn.date-active-yui-kit:hover) {
-  background: #ffffff;
 }
 
 .calendar-meeting-form__date :deep(.date-picker-yui-kit__wrapper) {
