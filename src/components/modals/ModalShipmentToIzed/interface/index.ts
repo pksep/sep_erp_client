@@ -63,6 +63,7 @@ export interface ITableShipmentOrderParentItem
   plannedShipmentDate: string;
   warehouseReadinessDate: string;
   calculatedCreateTime: string;
+  entityCalculatedCreateTime: string;
   countOnOrder: number;
   demand: number;
   deficitOnOrder: number;
