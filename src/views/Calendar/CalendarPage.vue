@@ -1443,7 +1443,7 @@ function isSameDay(left: Date, right: Date): boolean {
   width: 111px;
   height: 40px;
   min-height: 40px;
-  padding: 0 14px;
+  padding: 0 14px 0 10px;
   gap: 5px;
   color: #181818;
   background: #ffffff;
@@ -1459,14 +1459,18 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-toolbar__select--view :deep(.dropdown-yui-kit__text) {
-  flex: none;
-  width: 35px;
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
   height: 17px;
   padding: 0;
   color: #181818;
+  font-family: 'Inter', sans-serif;
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
+  letter-spacing: 0;
+  white-space: nowrap;
 }
 
 .calendar-toolbar__select--view :deep(.select-list-yui-kit__current svg) {
@@ -1522,9 +1526,11 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-toolbar__select--view :deep(.options__item) {
   width: 100%;
   color: inherit;
+  font-family: 'Inter', sans-serif;
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
+  letter-spacing: 0;
 }
 
 .calendar-toolbar__select--project {
