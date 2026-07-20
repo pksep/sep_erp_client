@@ -10,7 +10,7 @@
         >
           <header class="calendar-toolbar">
             <div
-              v-if="currentViewMode === 'month'"
+              v-if="currentViewMode !== 'year'"
               class="calendar-toolbar__period calendar-toolbar__period--month"
             >
               <strong>{{ selectedMonthName }}</strong>
@@ -350,6 +350,7 @@
 
       <ModalRight
         class="calendar-meeting-modal"
+        data-testid="CalendarPage-MeetingModal"
         :class="{
           'calendar-meeting-modal--date-empty': !state.form.date,
           'calendar-meeting-modal--time-empty':
@@ -357,7 +358,6 @@
           'calendar-meeting-modal--participants-empty':
             !state.form.participantKeys.length
         }"
-        data-testid="CalendarPage-MeetingModal"
         :open="state.meetingModalOpen"
         @unmount-close="closeMeetingModal"
       >
@@ -1365,10 +1365,14 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-toolbar__period--month {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  height: 29px;
   gap: 5px;
-  font-size: 20px;
-  line-height: 24px;
+  font-family: 'Inter', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 29px;
+  letter-spacing: 0;
 }
 
 .calendar-toolbar__period--month strong {
@@ -1377,8 +1381,8 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-toolbar__period--month span {
-  color: #757d8a;
-  font-weight: 400;
+  color: #b8b8b8;
+  font-weight: 700;
 }
 
 .calendar-workspace--month .calendar-toolbar {

@@ -6,8 +6,7 @@
  */
 
 const BOARD_BASE = (
-  import.meta.env.VITE_BOARD_SERVICE_URL ||
-  'https://dev.pksep.ru/board-api'
+  import.meta.env.VITE_BOARD_SERVICE_URL || 'https://dev.pksep.ru/board-api'
 ).replace(/\/+$/, '');
 
 const DEV_AUTH_URL = '/dev-erp-api/auth/login';
