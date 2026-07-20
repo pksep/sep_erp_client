@@ -548,6 +548,7 @@ onMounted(async () => {
   justify-content: var(--justify, start);
   padding: var(--padding, 0 15px);
   gap: 15px;
+  transition: all 0.2s ease;
 }
 
 .specification__heading {

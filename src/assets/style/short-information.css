@@ -38,7 +38,7 @@
   }
 
   & .short-information__information-title {
-    color: var(--primary-color);
+    color: var(--text-brand);
   }
 
   & input {
@@ -83,11 +83,11 @@
 
   & .short-information__characteristic-title {
     padding: 11.5px 8px;
-    background: var(--primary-hover-light-color);
+    background: var(--table-surface-header);
     font-size: 14px;
     border-right: 0.5px solid var(--border-table);
+
     font-weight: bold;
-    color: #1d2433;
   }
 
   & .short-information__characteristic-items {

@@ -1,6 +1,6 @@
 <template>
   <div
-    class="table-yui-kit__border"
+    class="table-specification table-yui-kit__border"
     data-testid="Specification-TableSpecification"
   >
     <table class="table-yui-kit" :data-testid="props.dataTestid">
@@ -28,36 +28,40 @@
           class="table-yui-kit__tr"
           data-testid="TableSpecification-Thead-TableRow"
         >
-          <th
-            class="table-yui-kit__th colored"
+          <YTableTh
+            class="table-specification__th"
             data-testid="TableSpecification-Thead-Number"
           >
             №
-          </th>
-          <th
-            class="table-yui-kit__th colored"
+          </YTableTh>
+
+          <YTableTh
+            class="table-specification__th"
             data-testid="TableSpecification-Thead-Designation"
           >
             Обозначение
-          </th>
-          <th
-            class="table-yui-kit__th colored"
+          </YTableTh>
+
+          <YTableTh
+            class="table-specification__th"
             data-testid="TableSpecification-Thead-Name"
           >
             Наименование
-          </th>
-          <th
-            class="table-yui-kit__th colored"
+          </YTableTh>
+
+          <YTableTh
+            class="table-specification__th"
             data-testid="TableSpecification-Thead-Ez"
           >
             ЕИ
-          </th>
-          <th
-            class="table-yui-kit__th colored"
+          </YTableTh>
+
+          <YTableTh
+            class="table-specification__th"
             data-testid="TableSpecification-Thead-Quantity"
           >
             Кол-во
-          </th>
+          </YTableTh>
         </tr>
       </thead>
 
@@ -74,19 +78,19 @@
               class="table-yui-kit__tr"
               :data-testid="`TableSpecification-Tbody-TableRowHead${idy}`"
             >
-              <td
-                class="table-yui-kit__td table-specification__colored-th"
+              <YTableTd
+                class="table-specification__td table-specification__-th"
                 colspan="5"
                 :data-testid="`TableSpecification-TableRowHead-Title${idy}`"
               >
                 {{ specification.title }}
-              </td>
+              </YTableTd>
             </tr>
             <tr
               class="draggable-table__tr"
               :data-testid="`TableSpecification-DraggableTableRow${idy}`"
             >
-              <td
+              <YTableTd
                 class="draggable-table__td"
                 colspan="5"
                 :data-testid="`TableSpecification-DraggableTableRow-TableCell${idy}`"
@@ -107,28 +111,28 @@
                   >
                     <template #item="{ element: entity, index: index }">
                       <template v-if="entity">
-                        <tr
+                        <YTableRow
                           :key="entity.id"
                           class="table-yui-kit__tr table-yui-kit__draggable"
                           :data-testid="`TableSpecification-TableRowEntity${entity.id}`"
                           @click="clickFn(specification.type, entity.id)"
                         >
-                          <td
-                            class="table-yui-kit__td"
+                          <YTableTd
+                            class="table-specification__td"
                             width="10%"
                             :data-testid="`TableSpecification-TableEntity-TableDataIndex${entity.id}`"
                           >
                             {{ index + 1 }}
-                          </td>
-                          <td
-                            class="table-yui-kit__td"
+                          </YTableTd>
+                          <YTableTd
+                            class="table-specification__td"
                             width="25%"
                             :data-testid="`TableSpecification-TableEntity-TableDataDesignation${entity.id}`"
                           >
                             {{ entity.designation }}
-                          </td>
-                          <td
-                            class="table-yui-kit__td table-yui-kit__td_text-start"
+                          </YTableTd>
+                          <YTableTd
+                            class="table-specification__td table-specification__td_text-start"
                             width="40%"
                             :data-testid="`TableSpecification-TableEntity-TableDataName${entity.id}`"
                           >
@@ -138,9 +142,9 @@
                               :text="entity?.description"
                             />
                             <DiscontinuedIcon v-if="entity.discontinued" />
-                          </td>
-                          <td
-                            class="table-yui-kit__td"
+                          </YTableTd>
+                          <YTableTd
+                            class="table-specification__td"
                             width="10%"
                             :data-testid="`TableSpecification-TableEntity-TableDataUnit${entity.id}`"
                           >
@@ -149,20 +153,20 @@
                             >
                               {{ getUnitShortName(entity.measureId) }}
                             </span>
-                          </td>
-                          <td
-                            class="table-yui-kit__td table-yui-kit__td-center"
+                          </YTableTd>
+                          <YTableTd
+                            class="table-specification__td table-specification__td-center"
                             width="15%"
                             :data-testid="`TableSpecification-TableEntity-TableDataQuantity${entity.id}`"
                           >
                             {{ entity.quantity }}
-                          </td>
-                        </tr>
+                          </YTableTd>
+                        </YTableRow>
                       </template>
                     </template>
                   </Draggable>
                 </table>
-              </td>
+              </YTableTd>
             </tr>
           </template>
         </template>
@@ -321,15 +325,27 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.table-specification__colored-th {
-  color: var(--primary-color);
+.table-specification__-th {
   font-weight: bold;
   padding: 14.5px 0 !important;
   font-size: 16px;
 
+  color: var(--text-brand);
+  transition: all 0.2s ease;
+
   &:hover {
     background-color: var(--surface-overlay);
   }
+}
+
+.table-specification__th {
+  height: 66px;
+}
+
+.table-specification__td {
+  height: 40px;
+  --td-vertical-padding: 5px;
+  --td-horizontal-padding: 2px;
 }
 
 div.table-yui-kit__border {
@@ -346,25 +362,27 @@ table.table-yui-kit {
   background-color: var(--surface-overlay);
 }
 
-table.table-yui-kit th.table-yui-kit__th.colored {
-  --font-color: #1d2433;
-  height: 66px;
-  font-size: 14px;
-  color: var(--font-color);
+table.table-yui-kit td {
+  transition: all 0.2s ease;
+  border: none;
+  border-left: 0.5px solid var(--border-table);
+  border-top: 0.5px solid var(--border-table);
 }
 
-table.table-yui-kit th.table-yui-kit__th.colored {
-  padding: 13px 0;
+.table-specification table.table-yui-kit td:first-child {
+  border-left: none;
 }
 
-td.table-yui-kit__td_text-start {
+.draggable-table tr:first-child td {
+  border-top: none;
+}
+
+.draggable-table tr:last-child td {
+  border-bottom: none;
+}
+
+td.table-specification__td_text-start {
   text-align: start;
-}
-
-table.table-yui-kit tbody {
-  tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
-    border-bottom: 0.5px solid var(--border-table);
-  }
 }
 
 table.draggable-table {
