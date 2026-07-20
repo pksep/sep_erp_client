@@ -619,7 +619,7 @@ onMounted(mountAddFile);
 
 .basefile__modal-file {
   display: grid;
-  background: var(--primary-hover-light-color);
+  background: var(--background-light-color);
   align-self: start;
   padding: 25px;
   border-radius: 15px;

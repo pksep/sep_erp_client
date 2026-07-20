@@ -261,7 +261,7 @@ onMounted(async () => {
 }
 
 th.attach-contact-component__th {
-  --th-vertical-padding: 5.5px;
+  height: 40px;
 }
 
 .attach-contact-component__th_number {
@@ -291,14 +291,7 @@ th.attach-contact-component__th {
 }
 
 .attach-contact-component__td {
-  --td-vertical-padding: 10.5px;
-}
-
-.attach-contact-component__td_add {
-  --td-vertical-padding: 5px;
-}
-.attach-contact-component__td_delete {
-  --td-vertical-padding: 7px;
+  height: 40px;
 }
 
 tr.attach-contact-component__row_add {
