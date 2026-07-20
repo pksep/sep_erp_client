@@ -2002,12 +2002,20 @@ function isSameDay(left: Date, right: Date): boolean {
   border: none;
   border-radius: 0 10px 10px 0;
   cursor: pointer;
-  font-family: inherit;
+  font-family: 'Inter', sans-serif;
   letter-spacing: 0;
 }
 
+.calendar-month__event--meeting {
+  padding-left: 3px;
+  background: #d6e4ff;
+  border-left: 2px solid #407bff;
+}
+
 .calendar-month__event span {
-  flex: none;
+  flex: 0 0 69px;
+  width: 69px;
+  overflow: hidden;
   color: #407bff;
   font-size: 12px;
   font-weight: 400;
@@ -2528,9 +2536,10 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__call label {
-  color: #181818;
+  color: #757d8a;
+  font-family: 'Inter', sans-serif;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 17px;
 }
 
