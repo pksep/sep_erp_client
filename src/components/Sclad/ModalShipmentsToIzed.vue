@@ -1666,9 +1666,52 @@ const getOrdersSummaryDisplayDate = (
   return withTime ? getLocalDateAndTime(value, true) : getLocalDate(value, '-');
 };
 
+const isOrdersSummaryStockOnlyRow = (
+  row: TOrdersSummaryByEntityRow
+): boolean => {
+  return (
+    Boolean(row.stockOrderId) &&
+    !row.productionTaskId &&
+    !getOrdersSummaryGroupId(row)
+  );
+};
+
+const mergeOrdersSummaryStockOnlyDisplayRows = (
+  rows: TOrdersSummaryByEntityRow[]
+): TOrdersSummaryByEntityRow[] => {
+  const result: TOrdersSummaryByEntityRow[] = [];
+
+  rows.forEach(row => {
+    const previousRow = result[result.length - 1];
+
+    // Хвост ЗС без ПЗ и без ЗП/родительского ПЗ не должен создавать пустую строку.
+    // Переносим его количество и дефицит в предыдущую видимую строку того же ЗС.
+    if (
+      isOrdersSummaryStockOnlyRow(row) &&
+      previousRow?.stockOrderId === row.stockOrderId
+    ) {
+      previousRow.stockOrderNeed =
+        Number(previousRow.stockOrderNeed || 0) +
+        Number(row.stockOrderNeed || 0);
+      previousRow.deficitWithPlannedIncoming =
+        Number(previousRow.deficitWithPlannedIncoming || 0) +
+        Number(row.deficitWithPlannedIncoming || 0);
+      previousRow.deficit =
+        Number(previousRow.deficit || 0) + Number(row.deficit || 0);
+      return;
+    }
+
+    result.push({ ...row });
+  });
+
+  return result;
+};
+
 const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
   const result: TOrdersSummaryTableRow[] = [];
-  const rows = state.ordersSummaryByProductionTask || [];
+  const rows = mergeOrdersSummaryStockOnlyDisplayRows(
+    state.ordersSummaryByProductionTask || []
+  );
 
   for (let index = 0; index < rows.length; ) {
     const currentRow = rows[index];
