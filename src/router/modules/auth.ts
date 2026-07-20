@@ -29,5 +29,6 @@ export async function isAuth(
     // next();
   } catch (err) {
     console.error(err);
+    next(false);
   }
 }

@@ -18,8 +18,10 @@ export interface IMaterialTableListProps extends IDataTestidProp {
 export type TTypeMaterial = 'TYPE' | 'SUBTYPE';
 export type TCharacter =
   | 'areaCrossSectional'
+  | 'acrossFlats'
   | 'height'
   | 'length'
+  | 'massPerMeter'
   | 'outsideDiameter'
   | 'thickness'
   | 'wallThickness'
@@ -38,6 +40,7 @@ export interface ITypeMaterial {
   id: number;
   ban: boolean;
   characteristics: TItemCharacteristics | null;
+  workpieceMassFormulaKey?: string | null;
 }
 
 export interface ISubtypeMaterial {
@@ -62,6 +65,7 @@ export interface IModalTypeEmit {
       name: string;
       density: number;
       characteristics: Partial<TItemCharacteristics>;
+      workpieceMassFormulaKey: string | null;
       typeMaterial: ITypeMaterial;
     }
   );

@@ -24,7 +24,6 @@
         class="accordion__content"
         :data-testid="`${props.dataTestid}-Content`"
       >
-        <hr :data-testid="`${props.dataTestid}-Accordion-Hr`" />
         <slot />
       </div>
     </transition>
@@ -86,7 +85,7 @@ onMounted(() => {
 
 <style scoped>
 .accordion {
-  --size-accordion-button: 45px;
+  --size-accordion-button: 25px;
   --accordion-button-background-color: var(--white);
   background-color: var(--background-light-color);
   padding: var(--accordion-padding, 15px);
@@ -114,13 +113,8 @@ onMounted(() => {
 }
 
 .accordion_minor {
-  --size-accordion-button: 25px;
   background-color: var(--background-light-color);
   --accordion-button-background-color: var(--white);
-}
-
-.accordion_minor hr {
-  display: none;
 }
 
 .accordion_white h3 {
@@ -130,14 +124,6 @@ onMounted(() => {
 .accordion_minor h3 {
   color: var(--text-color);
   font-weight: 400;
-}
-
-.accordion__content hr {
-  height: 1px;
-  width: 100%;
-  margin: 0;
-  background-color: var(--accordion-delimetr-color, var(--border-color));
-  border: none;
 }
 
 .accordion__content {

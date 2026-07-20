@@ -32,7 +32,8 @@ const ModalAddFile = defineAsyncComponent(
 );
 
 const props = withDefaults(defineProps<IFileLoaderProps>(), {
-  dropTitle: 'Загрузить файл'
+  dropTitle: 'Загрузить файл',
+  title: 'Кликните или перенесите файлы'
 });
 const emits = defineEmits(['unmount']);
 

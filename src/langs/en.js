@@ -162,6 +162,7 @@ export default {
     products: 'NPO Products',
     results: 'Work results',
     projects: 'Projects',
+    calendar: 'Calendar',
     tasks: 'Tasks',
     unitDatabase: 'Assembly unit base',
     partsDatabase: 'Parts base',
@@ -275,7 +276,9 @@ export default {
     [ActionEntityTypes.type_operation]: 'Operation type',
     [ActionEntityTypes.contact]: 'Contact',
     [ActionEntityTypes.company]: 'Company',
-    [ActionEntityTypes.revision]: 'Revision'
+    [ActionEntityTypes.revision]: 'Revision',
+    [ActionEntityTypes.type_material]: 'Material type',
+    [ActionEntityTypes.subtype_material]: 'Material subtype'
   },
   operation: {
     number: '№',

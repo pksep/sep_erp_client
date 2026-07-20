@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div
     class="editor__specification-characteristic__table"
     :data-testid="props.dataTestid"
@@ -198,7 +198,7 @@
                   size="small"
                   :data-testid="`${props.dataTestid}-Tbody-InputNumber${inx}`"
                   :min="0"
-                  @update:model-value="updateCharacteristic()"
+                  @update:model-value="syncWorkpieceCharacterization()"
                 />
               </template>
             </td>
@@ -250,7 +250,7 @@
     @unmount-close="state.openBanDialog = false"
     @unmount-confirm="clearMaterial"
   >
-    <template #title>Cбросить материал</template>
+    <template #title>Сбросить материал</template>
 
     <template #default>
       Вы уверены, что хотите сбросить материал “{{
@@ -262,7 +262,13 @@
 
 <script setup lang="ts">
 import { reactive, watch, computed, onMounted } from 'vue';
-import { type ModelMaterial, moreMinusNum, UnitsEnum } from '@pksep/zod-shared';
+import {
+  calculateWorkpieceMassPreview,
+  type ModelMaterial,
+  moreMinusNum,
+  TypeMaterialCharZnachEnum,
+  UnitsEnum
+} from '@pksep/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
 
@@ -327,57 +333,200 @@ const checkedValuesEmit = (value): void => {
   emits('check-variables-records', !isAllVariableRecord(value));
 };
 
-const updateCharacteristic = (): void => {
-  if (!state.workpieceCharacterization?.length) return;
+const roundPreviewValue = (value: number): number => {
+  return Number(Number(value || 0).toFixed(7));
+};
 
-  const densityZnach =
-    state.workpieceCharacterization.find(ch => ch.key === 'density')?.znach ||
-    1;
+const normalizeMaterialForWorkpiecePreview = (
+  material: ModelMaterial | null | undefined
+): ModelMaterial | null => {
+  if (!material?.characteristics) {
+    return material || null;
+  }
 
-  const areaCrossSectionalZnach =
-    +state.workpieceCharacterization.find(ch => ch.key === 'areaCrossSectional')
-      ?.znach || 1;
+  const normalizedCharacteristics = Object.entries(
+    material.characteristics
+  ).reduce((acc, [key, value]) => {
+    acc[key] = {
+      ...value,
+      znach:
+        typeof value?.znach === 'string'
+          ? Number(value.znach) || 0
+          : value?.znach
+    };
 
-  const lengthObj = state.workpieceCharacterization.find(
-    ch => ch.key === 'length'
+    return acc;
+  }, {});
+
+  return {
+    ...material,
+    characteristics: normalizedCharacteristics
+  } as ModelMaterial;
+};
+
+const getWorkpieceCharacteristicPayload = (): Record<string, number> => {
+  return state.workpieceCharacterization.reduce((acc, item) => {
+    if (!item?.key) return acc;
+
+    const value = Number(item.znach);
+
+    if (Number.isNaN(value)) return acc;
+
+    acc[item.key] = value;
+
+    return acc;
+  }, {});
+};
+
+const setWorkpieceCalculatedValue = (
+  key: 'mass' | 'trash',
+  value: number
+): void => {
+  const item = state.workpieceCharacterization.find(
+    characteristic => characteristic.key === key
   );
 
-  const lengthZnach =
-    state.workpieceCharacterization.find(ch => ch.key === 'length')?.znach || 0;
+  if (!item) return;
 
-  const widthObj = state.workpieceCharacterization.find(
-    ch => ch.key === 'width'
+  item.znach = roundPreviewValue(value);
+};
+const getTypeCharacteristicMode = (key: string): string | null => {
+  return (
+    state.selectedMaterial?.typeMaterial?.characteristics?.[key]?.znach || null
+  );
+};
+
+const getMaterialCharacteristicValue = (key: string): number => {
+  return Number(state.selectedMaterial?.characteristics?.[key]?.znach) || 0;
+};
+
+const getPayloadValue = (
+  payload: Record<string, number>,
+  key: string
+): number => {
+  return Number(payload?.[key]) || 0;
+};
+
+const getLegacyResolvedCharacteristicValue = (
+  payload: Record<string, number>,
+  key: string,
+  preferPayloadValue: boolean = false
+): number => {
+  const materialValue = getMaterialCharacteristicValue(key);
+  const payloadValue = getPayloadValue(payload, key);
+  const values = preferPayloadValue
+    ? [payloadValue, materialValue]
+    : [materialValue, payloadValue];
+
+  for (const value of values) {
+    if (!Number.isNaN(value) && value > 0) {
+      return value;
+    }
+  }
+
+  for (const value of values) {
+    if (!Number.isNaN(value)) {
+      return value;
+    }
+  }
+
+  return 0;
+};
+
+const getLegacyWorkpieceMassPreview = (): number | null => {
+  if (!state.selectedMaterial?.typeMaterial?.characteristics) {
+    return null;
+  }
+
+  const payload = getWorkpieceCharacteristicPayload();
+  const isLengthVariable =
+    getTypeCharacteristicMode('length') === TypeMaterialCharZnachEnum.variable;
+  const isWidthVariable =
+    getTypeCharacteristicMode('width') === TypeMaterialCharZnachEnum.variable;
+  const isHeightVariable =
+    getTypeCharacteristicMode('height') === TypeMaterialCharZnachEnum.variable;
+  const isAreaSectionalVariable =
+    getTypeCharacteristicMode('areaCrossSectional') ===
+    TypeMaterialCharZnachEnum.variable;
+
+  const density = getLegacyResolvedCharacteristicValue(
+    payload,
+    'density',
+    true
+  );
+  const width =
+    getLegacyResolvedCharacteristicValue(payload, 'width', isWidthVariable) /
+    1000;
+  const length =
+    getLegacyResolvedCharacteristicValue(payload, 'length', isLengthVariable) /
+    1000;
+  const height =
+    getLegacyResolvedCharacteristicValue(payload, 'height', isHeightVariable) /
+    1000;
+  const areaCrossSectional = getLegacyResolvedCharacteristicValue(
+    payload,
+    'areaCrossSectional',
+    isAreaSectionalVariable
   );
 
-  const heightObj = state.workpieceCharacterization.find(
-    ch => ch.key === 'height'
+  if (width > 0 && length > 0 && height > 0 && density > 0) {
+    return width * length * height * density;
+  }
+
+  if (length <= 0 || areaCrossSectional <= 0 || density <= 0) {
+    return null;
+  }
+
+  return length * areaCrossSectional * density;
+};
+
+const syncWorkpieceMassPreview = (): void => {
+  if (!state.selectedMaterial) {
+    setWorkpieceCalculatedValue('mass', 0);
+    setWorkpieceCalculatedValue('trash', 0);
+    return;
+  }
+
+  const normalizedMaterial = normalizeMaterialForWorkpiecePreview(
+    state.selectedMaterial
   );
 
-  state.workpieceCharacterization.find(ch => ch.key === 'mass').znach =
-    lengthObj?.editable && widthObj?.editable
-      ? Number(
-          (
-            (Number(lengthObj?.znach) / 1000) *
-            (Number(widthObj?.znach) / 1000) *
-            (Number(heightObj?.znach) / 1000) *
-            densityZnach
-          ).toFixed(3)
-        )
-      : Number(
-          (
-            densityZnach *
-            (Number(areaCrossSectionalZnach) * Number(lengthZnach / 1000))
-          ).toFixed(3)
-        ) || 0;
+  if (!normalizedMaterial) {
+    setWorkpieceCalculatedValue('mass', 0);
+    setWorkpieceCalculatedValue('trash', 0);
+    return;
+  }
 
-  const massZnach = state.workpieceCharacterization.find(
-    ch => ch.key === 'mass'
-  ).znach;
+  try {
+    const preview = normalizedMaterial.typeMaterial?.workpieceMassFormulaKey
+      ? calculateWorkpieceMassPreview({
+          typeMaterial: normalizedMaterial.typeMaterial,
+          material: normalizedMaterial,
+          workpieceCharacterization: getWorkpieceCharacteristicPayload()
+        })
+      : null;
 
-  state.workpieceCharacterization.find(ch => ch.key === 'trash').znach = Number(
-    moreMinusNum(massZnach - props.massDetal).toFixed(3)
-  );
+    const previewMass = preview?.mass ?? getLegacyWorkpieceMassPreview();
 
+    if (previewMass === null || Number.isNaN(previewMass)) {
+      setWorkpieceCalculatedValue('mass', 0);
+      setWorkpieceCalculatedValue('trash', 0);
+      return;
+    }
+
+    const mass = roundPreviewValue(previewMass);
+    const trash = roundPreviewValue(moreMinusNum(mass - props.massDetal));
+
+    setWorkpieceCalculatedValue('mass', mass);
+    setWorkpieceCalculatedValue('trash', trash);
+  } catch (_error) {
+    setWorkpieceCalculatedValue('mass', 0);
+    setWorkpieceCalculatedValue('trash', 0);
+  }
+};
+
+const syncWorkpieceCharacterization = (): void => {
+  syncWorkpieceMassPreview();
   model.value = state.workpieceCharacterization;
   emits('change', state.workpieceCharacterization);
   checkedValuesEmit(state.workpieceCharacterization);
@@ -392,7 +541,7 @@ watch(
       state.selectedMaterial,
       state.getOneSelectalDetal?.workpiece_characterization
     );
-    updateCharacteristic();
+    syncWorkpieceCharacterization();
   },
   { immediate: true }
 );
@@ -401,13 +550,6 @@ watch(
   () => props.matZagZam,
   () => {
     state.selectedZamMaterial = props.matZagZam;
-  }
-);
-
-watch(
-  () => props.massDetal,
-  () => {
-    updateCharacteristic();
   }
 );
 
@@ -424,7 +566,7 @@ const unmountMaterial = (materials: ModelMaterial[] | null): void => {
       state.selectedMaterial,
       null
     );
-    emits('change', state.workpieceCharacterization);
+    syncWorkpieceCharacterization();
   }
   state.showMaterialListModal = false;
 };
@@ -457,6 +599,7 @@ const clearMaterial = (): void => {
       state.getOneSelectalDetal?.workpiece_characterization
     );
     emits('change-mat-zag', null);
+    syncWorkpieceCharacterization();
     state.showMaterialListModal = true;
   } else if (state.resetMaterial === 'zam') {
     state.selectedZamMaterial = null;
@@ -475,7 +618,7 @@ onMounted(async () => {
     state.selectedMaterial,
     state.getOneSelectalDetal?.workpiece_characterization
   );
-  updateCharacteristic();
+  syncWorkpieceCharacterization();
 });
 </script>
 

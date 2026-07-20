@@ -37,28 +37,36 @@
         </h3>
       </div>
 
-      <Accordion title="Сборки" open>
+      <Accordion title="Сборки" open :type="AccordionTypeEnum.minor">
         <ComplectationTableNew
           :items="stateComplectTable.cbeds"
           :type="IzdType.cbed"
         />
       </Accordion>
 
-      <Accordion title="Детали" open>
+      <Accordion title="Детали" open :type="AccordionTypeEnum.minor">
         <ComplectationTableNew
           :items="stateComplectTable.detals"
           :type="IzdType.detal"
         />
       </Accordion>
 
-      <Accordion title="Стандартные или покупные детали" open>
+      <Accordion
+        title="Стандартные или покупные детали"
+        open
+        :type="AccordionTypeEnum.minor"
+      >
         <ComplectationTableNew
           :items="stateComplectTable.pokMaterials"
           :type="IzdType.material"
         />
       </Accordion>
 
-      <Accordion title="Расходные материалы" open>
+      <Accordion
+        title="Расходные материалы"
+        open
+        :type="AccordionTypeEnum.minor"
+      >
         <ComplectationTableNew
           :items="stateComplectTable.materials"
           :type="IzdType.material"
@@ -135,6 +143,7 @@ import { ActionEntityTypes, IzdType, ModelOperation } from '@pksep/zod-shared';
 import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.vue';
 import useComplectationTable from '@/components/Assembly/extenstions/use-complectation-table';
 import Accordion from '@/UI/Accordion/Accordion.vue';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const assembleStore = useAssembleStore();
 const {
