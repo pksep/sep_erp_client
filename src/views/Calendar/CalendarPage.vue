@@ -200,6 +200,7 @@
       >
         <div class="calendar-create-options">
           <YCard
+            v-if="isBoardTaskCreationEnabled"
             class="calendar-create-option"
             role="button"
             tabindex="0"
@@ -286,142 +287,177 @@
         </div>
       </YDialog>
 
-      <YDialog
-        class="calendar-meeting-dialog"
-        width="720px"
+      <ModalRight
+        class="calendar-meeting-modal"
+        data-testid="CalendarPage-MeetingModal"
         :open="state.meetingModalOpen"
-        @close="closeMeetingModal"
+        @unmount-close="closeMeetingModal"
       >
-        <form class="calendar-meeting-form" @submit.prevent="saveMeeting">
-          <header class="calendar-modal-header calendar-meeting-form__header">
-            <h3>
-              {{
-                state.editingEventId ? 'Изменить встречу' : 'Создать встречу'
-              }}
-            </h3>
-            <button
-              aria-label="Закрыть"
-              class="calendar-modal-close"
-              type="button"
-              @click="closeMeetingModal"
-            >
-              <YIcon name="cross-large" :height="16" :width="16" />
-            </button>
-          </header>
+        <form
+          id="calendar-meeting-form"
+          class="calendar-meeting-form"
+          @submit.prevent="saveMeeting"
+        >
+          <input
+            v-model="state.form.title"
+            class="calendar-meeting-form__title"
+            data-testid="CalendarPage-MeetingModal-Title"
+            placeholder="Наименование встречи"
+            required
+          />
 
-          <div class="calendar-meeting-form__body">
-            <div class="calendar-meeting-form__field">
-              <span>Название</span>
-              <YInput
-                v-model="state.form.title"
-                placeholder="Название встречи"
-                required
+          <div class="calendar-meeting-form__attributes">
+            <div class="calendar-meeting-form__attribute">
+              <div class="calendar-meeting-form__label">
+                <YIcon
+                  color="#757D8A"
+                  name="calendar"
+                  :height="16"
+                  :width="16"
+                />
+                <span>Дата</span>
+              </div>
+              <YCalendar
+                class="calendar-meeting-form__date"
+                is-small
+                :set-date="state.form.date"
+                @change="onFormDatePicked"
               />
             </div>
 
-            <div class="calendar-meeting-form__row">
-              <div
-                class="calendar-meeting-form__field calendar-meeting-form__date"
-              >
-                <span>Дата</span>
-                <YCalendar
-                  is-small
-                  :set-date="state.form.date"
-                  @change="onFormDatePicked"
-                />
+            <div class="calendar-meeting-form__attribute">
+              <div class="calendar-meeting-form__label">
+                <YIcon color="#757D8A" name="time" :height="16" :width="16" />
+                <span>Время</span>
               </div>
-              <div
-                class="calendar-meeting-form__field calendar-meeting-form__time"
-              >
-                <span>Начало</span>
+              <div class="calendar-meeting-form__time-range">
                 <YTimePicker v-model="state.form.startAt" hide-clear-button />
-              </div>
-              <div
-                class="calendar-meeting-form__field calendar-meeting-form__time"
-              >
-                <span>Окончание</span>
+                <span class="calendar-meeting-form__time-dash">–</span>
                 <YTimePicker v-model="state.form.endAt" hide-clear-button />
               </div>
             </div>
 
-            <div class="calendar-meeting-form__field">
-              <span>Участники</span>
+            <div class="calendar-meeting-form__attribute">
+              <div class="calendar-meeting-form__label">
+                <YIcon
+                  color="#757D8A"
+                  name="task-assignees"
+                  :height="16"
+                  :width="16"
+                />
+                <span>Участники</span>
+              </div>
               <YBaseFilter
                 v-model="state.form.participantKeys"
-                default-option="Все"
-                title="Участники:"
+                class="calendar-meeting-form__participants"
+                default-option="Не выбран"
                 is-posible-to-clear
                 is-search
                 is-show-mini-options
                 :options="calendarStore.userOptions"
               />
             </div>
-
-            <div class="calendar-meeting-form__field">
-              <span>Ссылка</span>
-              <YInput v-model="state.form.callUrl" placeholder="https://..." />
-            </div>
-
-            <div class="calendar-meeting-form__field">
-              <span>Описание</span>
-              <YTextarea
-                v-model="state.form.description"
-                placeholder="Описание встречи"
-              />
-            </div>
           </div>
 
-          <footer class="calendar-meeting-form__actions">
+          <div
+            class="calendar-meeting-form__section calendar-meeting-form__call"
+          >
+            <label for="calendar-meeting-call-url">Ссылка на звонок:</label>
+            <YInput
+              id="calendar-meeting-call-url"
+              v-model="state.form.callUrl"
+              class="calendar-meeting-form__call-input minor"
+              data-testid="CalendarPage-MeetingModal-CallUrl"
+              placeholder="Вставьте ссылку"
+            />
+          </div>
+
+          <div
+            class="calendar-meeting-form__section calendar-meeting-form__description"
+          >
+            <YTextarea
+              v-model="state.form.description"
+              data-testid="CalendarPage-MeetingModal-Description"
+              placeholder="Описание встречи"
+              type="minor"
+            />
+          </div>
+        </form>
+
+        <template #bottom>
+          <div class="calendar-meeting-form__actions">
             <YButton
               v-if="state.editingEventId"
-              :size="SizesEnum.little"
+              :size="SizesEnum.medium"
               :type="ButtonTypeEnum.reject"
-              @click.prevent="deleteMeeting"
+              @click="deleteMeeting"
             >
               Удалить
             </YButton>
             <div class="calendar-meeting-form__actions-main">
               <YButton
-                :size="SizesEnum.little"
-                :type="ButtonTypeEnum.ghost"
-                @click.prevent="closeMeetingModal"
+                :size="SizesEnum.medium"
+                :type="ButtonTypeEnum.outline"
+                @click="closeMeetingModal"
               >
-                Отмена
+                Отменить
               </YButton>
               <YButton
                 :disabled="!state.form.title.trim()"
-                :size="SizesEnum.little"
+                :size="SizesEnum.medium"
                 :type="ButtonTypeEnum.primary"
+                @click="saveMeeting"
               >
                 {{ state.editingEventId ? 'Сохранить' : 'Создать' }}
               </YButton>
             </div>
-          </footer>
-        </form>
-      </YDialog>
+          </div>
+        </template>
+      </ModalRight>
+
+      <ModalTask
+        data-testid="ProjectPage-CreateTaskModal"
+        draft-kind="task"
+        :all-tasks="taskBoardStore.tasks"
+        :column-id="state.taskColumnId"
+        :open="state.taskModalOpen"
+        :prefix="taskBoardStore.projectPrefix"
+        :project-id="state.taskProjectId"
+        :tag-options="taskBoardStore.projectTags"
+        :users="taskBoardStore.usersOptions"
+        @unmount-close="closeTaskModal"
+        @unmount-save="handleCreateBoardTask"
+      />
     </template>
   </BasePage>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
 import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 import { ICalendarEvent } from '@/api/calendar';
 import { useCalendarStore } from '@/stores/calendar';
+import { useTaskBoardStore } from '@/stores/task-board';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import { useCalendarSocket } from '@/views/Calendar/composables/useCalendarSocket';
 import { useNotificationsStore } from '@/stores/notifications';
+import ModalTask, {
+  type ITaskSavePayload
+} from '@/views/TaskBoard/ModalTask.vue';
+import { deleteTaskDraft } from '@/views/TaskBoard/composables/useTaskDrafts';
 
 const DAY_START_HOUR = 8;
 const DAY_END_HOUR = 20;
 const SLOT_HEIGHT = 72;
+const isBoardTaskCreationEnabled =
+  import.meta.env.VITE_CALENDAR_BOARD_TASK_CREATION_ENABLED === 'true';
 
 type CalendarViewMode = 'day' | 'week' | 'month' | 'year';
 
-const router = useRouter();
 const calendarStore = useCalendarStore();
+const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const notificationsStore = useNotificationsStore();
 const calendarSocket = useCalendarSocket();
@@ -446,6 +482,9 @@ const selectedViewModeLabel = computed(() => {
 const state = reactive({
   createModalOpen: false,
   meetingModalOpen: false,
+  taskModalOpen: false,
+  taskProjectId: null as number | null,
+  taskColumnId: null as number | null,
   editingEventId: null as string | null,
   form: {
     title: '',
@@ -639,13 +678,183 @@ function startCreateMeeting() {
   state.meetingModalOpen = true;
 }
 
-function openProjectsForTask() {
+/** Возвращает выбранный проект или единственный доступный проект. */
+function resolveTaskProjectId(): number | null {
+  const selectedProjectId = Number(selectedProjectKey.value);
+  if (Number.isInteger(selectedProjectId) && selectedProjectId > 0) {
+    return selectedProjectId;
+  }
+
+  return taskBoardProjectsStore.projects.length === 1
+    ? taskBoardProjectsStore.projects[0].id
+    : null;
+}
+
+/** Открывает существующий ProjectPage task modal для целевой доски. */
+async function openProjectsForTask() {
   state.createModalOpen = false;
-  router.push({ name: 'projects' });
+
+  const projectId = resolveTaskProjectId();
+  if (!projectId) {
+    notify(
+      'Не выбран проект',
+      'Выберите проект в фильтре календаря перед созданием задачи',
+      'e'
+    );
+    return;
+  }
+
+  state.taskModalOpen = false;
+  state.taskProjectId = projectId;
+  state.taskColumnId = null;
+
+  const [infoResult, tagsResult, usersResult] = await Promise.all([
+    taskBoardStore.loadProjectInfo(projectId),
+    taskBoardStore.loadProjectTags(projectId),
+    taskBoardStore.loadUsers()
+  ]);
+  const failedResult = [infoResult, tagsResult, usersResult].find(
+    result => !result.ok
+  );
+
+  if (failedResult) {
+    notify('Ошибка', failedResult.message, 'e');
+    return;
+  }
+
+  const boardsResult = await taskBoardStore.loadBoards(projectId);
+  if (!boardsResult.ok) {
+    notify('Ошибка', boardsResult.message, 'e');
+    return;
+  }
+
+  const targetColumn = taskBoardStore.boardColumns[0];
+  if (!targetColumn) {
+    notify(
+      'Невозможно создать задачу',
+      'В выбранном проекте нет доски с колонками',
+      'e'
+    );
+    return;
+  }
+
+  state.taskColumnId = targetColumn.id;
+  state.taskModalOpen = true;
 }
 
 function closeCreateModal() {
   state.createModalOpen = false;
+}
+
+/** Закрывает task modal и очищает выбранный контекст доски. */
+function closeTaskModal() {
+  state.taskModalOpen = false;
+  state.taskProjectId = null;
+  state.taskColumnId = null;
+}
+
+/** Сопоставляет локальные Board user ID с ERP user ID по логину. */
+function getCalendarAssigneeIds(boardAssigneeIds: string[]): number[] {
+  const calendarUserIdsByLogin = new Map(
+    calendarStore.users.map(user => [user.login.trim().toLowerCase(), user.id])
+  );
+  const boardUsersById = new Map(
+    taskBoardStore.usersOptions.map(user => [user.key, user.hint || user.value])
+  );
+
+  return Array.from(
+    new Set(
+      boardAssigneeIds
+        .map(userId => boardUsersById.get(userId)?.trim().toLowerCase())
+        .map(login => (login ? calendarUserIdsByLogin.get(login) : undefined))
+        .filter((userId): userId is number => userId !== undefined)
+    )
+  );
+}
+
+/** Создаёт Board-задачу и сразу публикует её в календарях исполнителей. */
+async function handleCreateBoardTask(payload: ITaskSavePayload) {
+  const projectId = state.taskProjectId;
+  const columnId = state.taskColumnId;
+
+  if (!projectId || !columnId) {
+    notify('Ошибка', 'Не удалось определить проект и колонку задачи', 'e');
+    return;
+  }
+
+  if (!payload.dueDate) {
+    notify(
+      'Не указана дата',
+      'Укажите дату выполнения, чтобы задача появилась в календаре',
+      'e'
+    );
+    return;
+  }
+
+  const calendarAssigneeIds = getCalendarAssigneeIds(payload.assigneeIds);
+  if (
+    payload.assigneeIds.length > 0 &&
+    calendarAssigneeIds.length !== new Set(payload.assigneeIds).size
+  ) {
+    notify(
+      'Ошибка пользователей',
+      'Не удалось сопоставить исполнителей задачи с пользователями ERP',
+      'e'
+    );
+    return;
+  }
+
+  const taskResult = await taskBoardStore.createTask(columnId, {
+    title: payload.title,
+    description: payload.description,
+    priority: payload.priority,
+    approvalStatus: payload.approvalStatus,
+    dueDate: payload.dueDate,
+    assigneeIds: payload.assigneeIds,
+    tags: payload.tags
+  });
+
+  if (!taskResult.ok || !taskResult.data) {
+    notify('Ошибка', taskResult.message || 'Не удалось создать задачу', 'e');
+    return;
+  }
+
+  const task = taskResult.data;
+  const calendarResult = await calendarStore.upsertTaskRef({
+    taskId: task.id,
+    taskNumber: task.taskNumber,
+    projectId,
+    boardId: taskBoardStore.selectedBoardId || undefined,
+    columnId,
+    title: payload.title.trim(),
+    description: payload.description.trim() || undefined,
+    dueDate: payload.dueDate.toISOString(),
+    hasExplicitTime: false,
+    assigneeIds: calendarAssigneeIds,
+    priority: payload.priority || undefined,
+    tagIds: payload.tags.map(Number).filter(Number.isInteger),
+    approvalStatus: payload.approvalStatus || undefined
+  });
+
+  await deleteTaskDraft({
+    projectId,
+    columnId,
+    taskId: null,
+    parentTaskId: null,
+    modalKind: 'task'
+  });
+  closeTaskModal();
+
+  if (!calendarResult.ok) {
+    notify(
+      'Задача создана',
+      `Задача сохранена в доске, но не добавлена в календарь: ${calendarResult.message}`,
+      'e'
+    );
+    return;
+  }
+
+  notify('Успешно', 'Задача создана и добавлена в календарь');
 }
 
 function openEvent(event: ICalendarEvent) {
@@ -1428,53 +1637,18 @@ function isSameDay(left: Date, right: Date): boolean {
   font-size: 13px;
 }
 
-.calendar-meeting-dialog :deep(.dialog-yui-kit__dialog-content) {
-  align-items: stretch;
-  justify-content: stretch;
+.calendar-meeting-modal :deep(.modal-yui-kit__modal-content) {
+  width: min(587px, 100vw) !important;
+  min-width: min(587px, 100vw);
 }
 
-.calendar-meeting-form {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  color: #181818;
-  background: #ffffff;
+.calendar-meeting-modal :deep(.modal-right__content) {
+  min-height: 100%;
+  padding: 30px;
 }
 
-.calendar-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 0 16px;
-  border-bottom: 1px solid #e7e7e7;
-}
-
-.calendar-modal-header h3 {
-  margin: 0;
-  color: #181818;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 24px;
-}
-
-.calendar-modal-close {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  color: #757d8a;
-  background: transparent;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-}
-
-.calendar-modal-close:hover {
-  background: #f4f7fb;
+.calendar-meeting-modal :deep(.modal-right__main) {
+  gap: 0;
 }
 
 .calendar-create-options {
@@ -1509,70 +1683,255 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form {
-  gap: 0;
-}
-
-.calendar-meeting-form__body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px 0;
+  width: 100%;
+  min-height: 690px;
+  color: #181818;
+  background: #ffffff;
 }
 
-.calendar-meeting-form__row {
-  display: grid;
-  grid-template-columns: minmax(180px, 1fr) 120px 120px;
+.calendar-meeting-form__title {
+  width: 100%;
+  margin: 0 0 26px;
+  padding: 0;
+  color: #181818;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.calendar-meeting-form__title::placeholder {
+  color: #b8b8b8;
+  opacity: 1;
+}
+
+.calendar-meeting-form__attributes {
+  display: flex;
+  flex-direction: column;
   gap: 10px;
-  align-items: end;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #e7e7e7;
 }
 
-.calendar-meeting-form__field {
+.calendar-meeting-form__attribute {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 34px;
 }
 
-.calendar-meeting-form__field > span {
+.calendar-meeting-form__label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
   color: #757d8a;
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 700;
   line-height: 17px;
 }
 
-.calendar-meeting-form__field :deep(input),
-.calendar-meeting-form__field :deep(textarea) {
+.calendar-meeting-form__date {
+  width: fit-content;
+  margin-left: auto;
+}
+
+.calendar-meeting-form__date :deep(.date-picker-yui-kit__header-btn) {
+  --header-padding: 7px 10px;
+  --border: #e7e7e7;
+  box-sizing: border-box;
+  height: 34px;
+  padding-left: 10px;
+}
+
+.calendar-meeting-form__date
+  :deep(.date-picker-yui-kit__header-btn > .icon-yui-kit:first-child) {
+  display: none;
+}
+
+.calendar-meeting-form__date :deep(.date-picker-yui-kit__header-btn:hover) {
+  background: #f2f7ff;
+}
+
+.calendar-meeting-form__date :deep(.date-picker-yui-kit__wrapper) {
+  position: relative;
+  z-index: 100;
+}
+
+.calendar-meeting-form__date :deep(.popover-content) {
+  right: 0 !important;
+  left: auto !important;
+  z-index: 9999;
+}
+
+.calendar-meeting-form__time-range {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
+}
+
+.calendar-meeting-form__time-range :deep(.time-picker-select) {
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+}
+
+.calendar-meeting-form__time-range :deep(.time-picker-select-content) {
+  min-width: 38px;
+  padding: 4px 0;
+  justify-content: center;
+}
+
+.calendar-meeting-form__time-range
+  :deep(.time-picker-select-content > .icon-yui-kit) {
+  display: none;
+}
+
+.calendar-meeting-form__time-dash {
+  margin: 0 7px;
+  color: #757d8a;
+  font-size: 14px;
+  line-height: 17px;
+}
+
+.calendar-meeting-form__participants {
+  --filter-padding: 7px 10px;
+  width: fit-content;
+  margin-left: auto;
+}
+
+.calendar-meeting-form__participants :deep(.select-list-yui-kit) {
+  --width: fit-content;
+}
+
+.calendar-meeting-form__participants :deep(.filter__header) {
+  height: 34px;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
+}
+
+.calendar-meeting-form__participants :deep(.filter__header-title:empty) {
+  display: none;
+}
+
+.calendar-meeting-form__participants :deep(.filter__header:hover) {
+  background: #f2f7ff;
+  border-color: transparent;
+}
+
+.calendar-meeting-form__participants :deep(.filter__values),
+.calendar-meeting-form__participants :deep(.filter__options) {
+  right: 0;
+  left: auto;
+}
+
+.calendar-meeting-form__participants :deep(.filter__options) {
+  max-width: 260px;
+}
+
+.calendar-meeting-form__section {
+  border-bottom: 1px solid #e7e7e7;
+}
+
+.calendar-meeting-form__call {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 0;
+}
+
+.calendar-meeting-form__call label {
+  color: #181818;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.calendar-meeting-form__call-input {
+  width: 100%;
+}
+
+.calendar-meeting-form__call
+  :deep(.calendar-meeting-form__call-input.input-yui-kit) {
+  height: 44px;
+  background: #f8f9fd;
+  border-radius: 5px;
+}
+
+.calendar-meeting-form__call
+  :deep(.calendar-meeting-form__call-input.input-yui-kit::before) {
+  border-color: transparent;
+}
+
+.calendar-meeting-form__call-input :deep(.input-yui-kit__input) {
   color: #181818;
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
 }
 
-.calendar-meeting-form__field :deep(.filter__header) {
-  min-height: 40px;
-  height: 40px;
-  border: 1px solid #e7e7e7;
-  border-radius: 5px;
+.calendar-meeting-form__description {
+  flex: 1;
+  min-height: 310px;
+  padding: 24px 0;
+  border-bottom: none;
 }
 
-.calendar-meeting-form__date :deep(.date-picker-yui-kit) {
+.calendar-meeting-form__description :deep(.input-yui-kit) {
+  height: 100%;
+  min-height: 260px;
+  background: #ffffff;
+}
+
+.calendar-meeting-form__description :deep(.input-yui-kit::before) {
+  border-color: transparent !important;
+}
+
+.calendar-meeting-form__description :deep(.input-yui-kit__input) {
   width: 100%;
+  height: 100%;
+  min-height: 260px;
+  padding: 0;
+  color: #181818;
+  background: #ffffff;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-meeting-form__description :deep(.input-yui-kit__input::placeholder) {
+  color: #b8b8b8;
+  opacity: 1;
 }
 
 .calendar-meeting-form__actions {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
-  padding: 16px 0 0;
-  border-top: 1px solid #e7e7e7;
 }
 
 .calendar-meeting-form__actions-main {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-left: auto;
+  justify-content: center;
+  gap: 12px;
+}
+
+.calendar-meeting-form__actions-main :deep(.button-yui-kit) {
+  min-width: 104px;
 }
 
 @media (max-width: 820px) {
@@ -1582,17 +1941,12 @@ function isSameDay(left: Date, right: Date): boolean {
     margin-left: 0;
   }
 
-  .calendar-meeting-form__row {
-    grid-template-columns: 1fr;
+  .calendar-meeting-modal :deep(.modal-right__content) {
+    padding: 20px;
   }
 
-  .calendar-meeting-form__actions {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .calendar-meeting-form__actions-main {
-    width: 100%;
+  .calendar-meeting-form__attribute {
+    gap: 10px;
   }
 }
 </style>

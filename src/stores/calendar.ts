@@ -7,6 +7,7 @@ import useCalendarApi, {
   ICalendarPreference,
   ICalendarUser,
   ICreateMeetingPayload,
+  IUpsertTaskRefPayload,
   extractCalendarApiError
 } from '@/api/calendar';
 
@@ -216,6 +217,29 @@ export const useCalendarStore = defineStore('calendar', {
 
       this.applyEvent(result.data);
       return { ok: true, message: 'Встреча создана', data: result.data };
+    },
+
+    async upsertTaskRef(
+      body: IUpsertTaskRefPayload
+    ): Promise<ICalendarActionResult<ICalendarEvent>> {
+      const result = await calendarApi.upsertTaskRef(body);
+
+      if (!result.ok) {
+        return {
+          ok: false,
+          message: extractCalendarApiError(
+            result.data,
+            'Не удалось добавить задачу в календарь'
+          )
+        };
+      }
+
+      this.applyEvent(result.data);
+      return {
+        ok: true,
+        message: 'Задача добавлена в календарь',
+        data: result.data
+      };
     },
 
     async updateMeeting(
