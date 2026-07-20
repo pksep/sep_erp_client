@@ -304,7 +304,7 @@
           id="calendar-meeting-form"
           class="calendar-meeting-form"
           novalidate
-          @submit.prevent="saveMeeting"
+          @submit.prevent
         >
           <input
             v-model="state.form.title"
@@ -533,7 +533,9 @@ const isMeetingFormValid = computed(
     Boolean(state.form.title.trim()) &&
     Boolean(state.form.date) &&
     Boolean(state.form.startAt) &&
-    Boolean(state.form.endAt)
+    Boolean(state.form.endAt) &&
+    state.form.participantKeys.length > 0 &&
+    Boolean(state.form.callUrl.trim())
 );
 
 const timeSlots = computed(() =>
@@ -2077,12 +2079,25 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__description {
+  position: relative;
   flex: none;
   box-sizing: border-box;
   height: 364px;
   min-height: 364px;
   padding: 0;
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: none;
+}
+
+.calendar-meeting-form__description::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  height: 1px;
+  background: #e7e7e7;
+  content: '';
+  pointer-events: none;
 }
 
 .calendar-meeting-form__description :deep(.input-yui-kit) {
