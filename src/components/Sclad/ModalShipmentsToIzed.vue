@@ -131,6 +131,517 @@
           </div>
         </div>
 
+        <Accordion
+          v-if="hasOrdersSummaryTable"
+          open
+          :title="$tt('orderList.summary.title')"
+          :type="AccordionTypeEnum.minor"
+        >
+          <div class="modal-shipments-to-ized__block">
+            <YTable
+              v-if="
+                state.isOrdersSummaryLoading || ordersSummaryTableRows.length
+              "
+              data-testid="ModalShipmentsToIzed-OrdersSummary-Table"
+            >
+              <template #colspan>
+                <col style="width: 100px" />
+                <col style="width: 80px" />
+                <col style="width: 90px" />
+                <col style="width: 50px" />
+                <template v-if="showOrdersSummaryParentPTColumns">
+                  <col style="width: 100px" />
+                  <col style="width: 80px" />
+                  <col style="width: 80px" />
+                </template>
+                <template v-else>
+                  <col style="width: 100px" />
+                  <col style="width: 80px" />
+                  <col style="width: 80px" />
+                </template>
+                <col style="width: 100px" />
+                <col style="width: 80px" />
+                <col style="width: 80px" />
+                <col style="width: 90px" />
+                <col style="width: 80px" />
+                <col style="width: 80px" />
+              </template>
+
+              <template #head>
+                <YHeadTableRow>
+                  <YTableTh class="modal-shipments-to-ized__th">
+                    {{ $tt('orderList.summary.headers.productionTaskNumber') }}
+                  </YTableTh>
+                  <YTableTh class="modal-shipments-to-ized__th">
+                    {{
+                      $tt('orderList.summary.headers.quantityByProductionTask')
+                    }}
+                  </YTableTh>
+                  <YTableTh class="modal-shipments-to-ized__th">
+                    {{ $tt('orderList.summary.headers.firstPlanReadyDate') }}
+                  </YTableTh>
+                  <YTableTh class="modal-shipments-to-ized__th">
+                    {{ $tt('orderList.summary.headers.positionNumber') }}
+                  </YTableTh>
+                  <template v-if="showOrdersSummaryParentPTColumns">
+                    <YTableTh class="modal-shipments-to-ized__th">
+                      {{ $tt('orderList.summary.headers.parentPTNumber') }}
+                    </YTableTh>
+                    <YTableTh class="modal-shipments-to-ized__th">
+                      {{ $tt('orderList.summary.headers.parentPTQuantity') }}
+                    </YTableTh>
+                    <YTableTh class="modal-shipments-to-ized__th">
+                      {{ $tt('orderList.summary.headers.parentPTNeed') }}
+                    </YTableTh>
+                  </template>
+                  <template v-else>
+                    <YTableTh class="modal-shipments-to-ized__th">
+                      {{ $tt('orderList.summary.headers.customerOrderNumber') }}
+                    </YTableTh>
+                    <YTableTh class="modal-shipments-to-ized__th">
+                      {{
+                        $tt('orderList.summary.headers.quantityByCustomerOrder')
+                      }}
+                    </YTableTh>
+                    <YTableTh class="modal-shipments-to-ized__th">
+                      {{ $tt('orderList.summary.headers.customerOrderNeed') }}
+                    </YTableTh>
+                  </template>
+                  <YTableTh class="modal-shipments-to-ized__th">
+                    {{ $tt('orderList.summary.headers.stockOrderNumber') }}
+                  </YTableTh>
+                  <YTableTh class="modal-shipments-to-ized__th">
+                    {{ $tt('orderList.summary.headers.quantityByStockOrder') }}
+                  </YTableTh>
+                  <YTableTh class="modal-shipments-to-ized__th">
+                    {{ $tt('orderList.summary.headers.stockOrderNeed') }}
+                  </YTableTh>
+                  <YTableTh class="modal-shipments-to-ized__th">
+                    {{
+                      $tt('orderList.summary.headers.warehouseReadinessDate')
+                    }}
+                  </YTableTh>
+                  <YTableTh class="modal-shipments-to-ized__th">
+                    {{
+                      $tt(
+                        'orderList.summary.headers.deficitWithPlannedIncoming'
+                      )
+                    }}
+                  </YTableTh>
+                  <YTableTh class="modal-shipments-to-ized__th">
+                    {{ $tt('orderList.summary.headers.deficit') }}
+                  </YTableTh>
+                </YHeadTableRow>
+              </template>
+
+              <template #body>
+                <template v-if="state.isOrdersSummaryLoading">
+                  <YTableRow
+                    v-for="rowIndex in 8"
+                    :key="`orders-summary-skeleton-row-${rowIndex}`"
+                    class="modal-shipments-to-ized__row"
+                    data-testid="ModalShipmentsToIzed-OrdersSummary-SkeletonRow"
+                  >
+                    <YTableTd
+                      v-for="columnIndex in 13"
+                      :key="columnIndex"
+                      class="modal-shipments-to-ized__td"
+                    >
+                      <YSkeleton class="modal-shipments-to-ized__skeleton" />
+                    </YTableTd>
+                  </YTableRow>
+                </template>
+
+                <template v-else>
+                  <YTableRow
+                    v-for="row of ordersSummaryTableRows"
+                    :key="`${row.positionNumber}-${row.productionTaskId || 'no-pt'}-${row.stockOrderId || 'no-zs'}`"
+                    class="modal-shipments-to-ized__row"
+                  >
+                    <YTableTd
+                      v-if="row.isProductionTaskGroupStart"
+                      :class="[
+                        'modal-shipments-to-ized__td',
+                        'modal-shipments-to-ized__td_center',
+                        {
+                          'modal-shipments-to-ized__td_not-deficit':
+                            row.isProductionTaskZeroDeficitGroup
+                        }
+                      ]"
+                      :rowspan="row.productionTaskRowspan"
+                    >
+                      <span
+                        v-if="row.productionTaskId"
+                        class="link"
+                        @click="openProductionTask(row.productionTaskId)"
+                      >
+                        {{ row.productionTaskId }}
+                      </span>
+
+                      <span v-else>-</span>
+                    </YTableTd>
+
+                    <YTableTd
+                      v-if="row.isProductionTaskGroupStart"
+                      :class="[
+                        'modal-shipments-to-ized__td',
+                        'modal-shipments-to-ized__td_center',
+                        {
+                          'modal-shipments-to-ized__td_not-deficit':
+                            row.isProductionTaskZeroDeficitGroup
+                        }
+                      ]"
+                      :rowspan="row.productionTaskRowspan"
+                    >
+                      {{
+                        getOrdersSummaryDisplayValue(
+                          row.totalQuantityByProductionTask
+                        )
+                      }}
+                    </YTableTd>
+
+                    <YTableTd
+                      v-if="row.isProductionTaskGroupStart"
+                      :class="[
+                        'modal-shipments-to-ized__td',
+                        'modal-shipments-to-ized__td_center',
+                        {
+                          'modal-shipments-to-ized__td_not-deficit':
+                            row.isProductionTaskZeroDeficitGroup
+                        }
+                      ]"
+                      :rowspan="row.productionTaskRowspan"
+                    >
+                      {{ getOrdersSummaryDisplayDate(row.planReadyDate, true) }}
+                    </YTableTd>
+
+                    <YTableTd
+                      :class="[
+                        'modal-shipments-to-ized__td',
+                        'modal-shipments-to-ized__td_center',
+                        {
+                          'modal-shipments-to-ized__td_group-left-border':
+                            !row.isProductionTaskGroupStart,
+                          'modal-shipments-to-ized__td_not-deficit':
+                            isZeroDeficitOrdersSummaryRow(row)
+                        }
+                      ]"
+                    >
+                      {{
+                        getOrdersSummaryDisplayValue(row.positionNumber, {
+                          zeroAsDash: false
+                        })
+                      }}
+                    </YTableTd>
+
+                    <template v-if="showOrdersSummaryParentPTColumns">
+                      <YTableTd
+                        v-if="row.isShipmentGroupStart"
+                        :class="[
+                          'modal-shipments-to-ized__td',
+                          'modal-shipments-to-ized__td_center',
+                          {
+                            'modal-shipments-to-ized__td_not-deficit':
+                              row.isShipmentZeroDeficitGroup
+                          }
+                        ]"
+                        :rowspan="row.shipmentRowspan"
+                      >
+                        <span
+                          v-if="row.parentPTNumber"
+                          class="link"
+                          @click="openProductionTask(row.parentPTNumber)"
+                        >
+                          {{ row.parentPTNumber }}
+                        </span>
+
+                        <span v-else>-</span>
+                      </YTableTd>
+
+                      <YTableTd
+                        v-if="row.isShipmentGroupStart"
+                        :class="[
+                          'modal-shipments-to-ized__td',
+                          'modal-shipments-to-ized__td_center',
+                          {
+                            'modal-shipments-to-ized__td_not-deficit':
+                              row.isShipmentZeroDeficitGroup
+                          }
+                        ]"
+                        :rowspan="row.shipmentRowspan"
+                      >
+                        {{ getOrdersSummaryDisplayValue(row.parentPTQuantity) }}
+                      </YTableTd>
+
+                      <YTableTd
+                        v-if="row.isShipmentGroupStart"
+                        :class="[
+                          'modal-shipments-to-ized__td',
+                          'modal-shipments-to-ized__td_center',
+                          {
+                            'modal-shipments-to-ized__td_not-deficit':
+                              row.isShipmentZeroDeficitGroup
+                          }
+                        ]"
+                        :rowspan="row.shipmentRowspan"
+                      >
+                        {{
+                          getOrdersSummaryDisplayValue(row.totalShipmentNeed)
+                        }}
+                      </YTableTd>
+                    </template>
+
+                    <template v-else>
+                      <YTableTd
+                        v-if="row.isShipmentGroupStart"
+                        :class="[
+                          'modal-shipments-to-ized__td',
+                          'modal-shipments-to-ized__td_center',
+                          {
+                            'modal-shipments-to-ized__td_not-deficit':
+                              row.isShipmentZeroDeficitGroup
+                          }
+                        ]"
+                        :rowspan="row.shipmentRowspan"
+                      >
+                        {{ row.shipmentNumber || '-' }}
+                      </YTableTd>
+
+                      <YTableTd
+                        v-if="row.isShipmentGroupStart"
+                        :class="[
+                          'modal-shipments-to-ized__td',
+                          'modal-shipments-to-ized__td_center',
+                          {
+                            'modal-shipments-to-ized__td_not-deficit':
+                              row.isShipmentZeroDeficitGroup
+                          }
+                        ]"
+                        :rowspan="row.shipmentRowspan"
+                      >
+                        {{
+                          getOrdersSummaryDisplayValue(
+                            row.totalQuantityByShipment
+                          )
+                        }}
+                      </YTableTd>
+
+                      <YTableTd
+                        v-if="row.isShipmentGroupStart"
+                        :class="[
+                          'modal-shipments-to-ized__td',
+                          'modal-shipments-to-ized__td_center',
+                          {
+                            'modal-shipments-to-ized__td_not-deficit':
+                              row.isShipmentZeroDeficitGroup
+                          }
+                        ]"
+                        :rowspan="row.shipmentRowspan"
+                      >
+                        {{
+                          getOrdersSummaryDisplayValue(row.totalShipmentNeed)
+                        }}
+                      </YTableTd>
+                    </template>
+
+                    <YTableTd
+                      v-if="row.isStockOrderGroupStart"
+                      :class="[
+                        'modal-shipments-to-ized__td',
+                        'modal-shipments-to-ized__td_center',
+                        {
+                          'modal-shipments-to-ized__td_group-left-border':
+                            !row.isShipmentGroupStart,
+                          'modal-shipments-to-ized__td_not-deficit':
+                            row.isStockOrderZeroDeficitGroup
+                        }
+                      ]"
+                      :rowspan="row.stockOrderRowspan"
+                    >
+                      <span
+                        v-if="row.stockOrderId"
+                        class="link"
+                        @click="openScladOrderById(row.stockOrderId)"
+                      >
+                        {{ row.stockOrderNumber }}
+                      </span>
+
+                      <span v-else>-</span>
+                    </YTableTd>
+
+                    <YTableTd
+                      v-if="row.isStockOrderGroupStart"
+                      :class="[
+                        'modal-shipments-to-ized__td',
+                        'modal-shipments-to-ized__td_center',
+                        {
+                          'modal-shipments-to-ized__td_not-deficit':
+                            row.isStockOrderZeroDeficitGroup
+                        }
+                      ]"
+                      :rowspan="row.stockOrderRowspan"
+                    >
+                      {{
+                        getOrdersSummaryDisplayValue(
+                          row.totalQuantityByStockOrder
+                        )
+                      }}
+                    </YTableTd>
+
+                    <YTableTd
+                      v-if="row.isStockOrderGroupStart"
+                      :class="[
+                        'modal-shipments-to-ized__td',
+                        'modal-shipments-to-ized__td_center',
+                        {
+                          'modal-shipments-to-ized__td_not-deficit':
+                            row.isStockOrderZeroDeficitGroup
+                        }
+                      ]"
+                      :rowspan="row.stockOrderRowspan"
+                    >
+                      {{
+                        getOrdersSummaryDisplayValue(row.totalStockOrderNeed)
+                      }}
+                    </YTableTd>
+
+                    <YTableTd
+                      v-if="row.isStockOrderGroupStart"
+                      :class="[
+                        'modal-shipments-to-ized__td',
+                        'modal-shipments-to-ized__td_center',
+                        {
+                          'modal-shipments-to-ized__td_not-deficit':
+                            row.isStockOrderZeroDeficitGroup
+                        }
+                      ]"
+                      :rowspan="row.stockOrderRowspan"
+                    >
+                      {{ getLocalDate(row.warehouseReadinessDate, '-') }}
+                    </YTableTd>
+
+                    <YTableTd
+                      v-if="row.isDeficitGroupStart"
+                      v-number-colored
+                      :class="[
+                        'modal-shipments-to-ized__td',
+                        'modal-shipments-to-ized__td_center',
+                        {
+                          'modal-shipments-to-ized__td_not-deficit':
+                            row.isDeficitZeroDeficitGroup
+                        }
+                      ]"
+                      :rowspan="row.deficitRowspan"
+                    >
+                      {{ row.totalDeficitWithPlannedIncoming }}
+                    </YTableTd>
+
+                    <YTableTd
+                      v-if="row.isDeficitGroupStart"
+                      v-number-colored
+                      :class="[
+                        'modal-shipments-to-ized__td',
+                        'modal-shipments-to-ized__td_center',
+                        {
+                          'modal-shipments-to-ized__td_not-deficit':
+                            row.isDeficitZeroDeficitGroup
+                        }
+                      ]"
+                      :rowspan="row.deficitRowspan"
+                    >
+                      {{ row.totalDeficit }}
+                    </YTableTd>
+                  </YTableRow>
+
+                  <YTableRow
+                    class="modal-shipments-to-ized__row modal-shipments-to-ized__row_total"
+                  >
+                    <YTableTd
+                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total modal-shipments-to-ized__td_total-caption"
+                      colspan="6"
+                    >
+                      Итого:
+                    </YTableTd>
+
+                    <YTableTd
+                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
+                    >
+                      {{
+                        getOrdersSummaryDisplayValue(
+                          ordersSummaryTotals.totalOrderNeed,
+                          { zeroAsDash: false }
+                        )
+                      }}
+                    </YTableTd>
+
+                    <YTableTd
+                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
+                    />
+
+                    <YTableTd
+                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
+                    >
+                      {{
+                        getOrdersSummaryDisplayValue(
+                          ordersSummaryTotals.totalQuantityByStockOrder,
+                          { zeroAsDash: false }
+                        )
+                      }}
+                    </YTableTd>
+
+                    <YTableTd
+                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
+                    >
+                      {{
+                        getOrdersSummaryDisplayValue(
+                          ordersSummaryTotals.totalStockOrderNeed,
+                          { zeroAsDash: false }
+                        )
+                      }}
+                    </YTableTd>
+
+                    <YTableTd
+                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
+                    />
+
+                    <YTableTd
+                      v-number-colored
+                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
+                    >
+                      {{
+                        getOrdersSummaryDisplayValue(
+                          ordersSummaryTotals.totalDeficitWithPlannedIncoming,
+                          { zeroAsDash: false }
+                        )
+                      }}
+                    </YTableTd>
+
+                    <YTableTd
+                      v-number-colored
+                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
+                    >
+                      {{
+                        getOrdersSummaryDisplayValue(
+                          ordersSummaryTotals.totalDeficit,
+                          { zeroAsDash: false }
+                        )
+                      }}
+                    </YTableTd>
+                  </YTableRow>
+                </template>
+              </template>
+            </YTable>
+
+            <span
+              v-else
+              class="modal-shipments-to-ized__empty"
+              data-testid="ModalShipmentsToIzed-OrdersSummary-Empty"
+            >
+              {{ $tt('orderList.empty.order') }}
+            </span>
+          </div>
+        </Accordion>
+
         <Accordion title="Потребность" open :type="AccordionTypeEnum.minor">
           <div
             class="modal-shipments-to-ized__block"
@@ -839,6 +1350,8 @@ import {
   ModuleInclude,
   moreMinusNum,
   Neo4jRelativesStairs,
+  type OrdersSummaryByEntityResponseZodType as TOrdersSummaryByEntityResponse,
+  type OrdersSummaryByEntityRowZodType as TOrdersSummaryByEntityRow,
   PlanningOrderAccordionNode,
   PromisePoolService
 } from '@pksep/zod-shared';
@@ -859,6 +1372,7 @@ import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersFor
 import { $tt } from '@/utils/translate';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import useShipments from '@/api/shipments';
+import useProductionTask from '@/api/production-task';
 import useStockOrder from '@/api/stock-order';
 import useNeo4j from '@/api/neo4j';
 import TableStockOrderParent from '@/components/modals/ModalShipmentToIzed/TableStockOrderParent.vue';
@@ -887,6 +1401,7 @@ const { fetchGetRelativesStairs } = useNeo4j();
 const { fetchGetPlanningOrderDocuments } = usePlanning();
 
 const { fetchGetShipmentItemsByEntity } = useShipments();
+const { fetchOrdersSummaryByEntity } = useProductionTask();
 
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {
   open: undefined
@@ -947,6 +1462,8 @@ const state = reactive({
   izdels: null,
   isShowBelongin: false,
   productionTasks: [],
+  ordersSummaryByProductionTask: [] as TOrdersSummaryByEntityRow[],
+  ordersSummaryTotals: getEmptyOrdersSummaryTotals(),
   selectProductionTaskId: null,
   workersFotIzd: {
     id: null,
@@ -955,7 +1472,8 @@ const state = reactive({
     designation: ''
   },
   deliveriesList: [] as IDeliverieToIzed[],
-  sortDescStock: false
+  sortDescStock: false,
+  isOrdersSummaryLoading: false
 });
 
 const { sortedShipmentsAndWorkings } = useShipmentsForIzd(state);
@@ -985,6 +1503,51 @@ const deliveriesRemainingCount = computed(() => {
 });
 
 type TSortableItem = Record<string, unknown>;
+type TOrdersSummaryTableRowMeta = {
+  productionTaskRowspan: number;
+  isProductionTaskGroupStart: boolean;
+  isProductionTaskZeroDeficitGroup: boolean;
+  totalQuantityByProductionTask: number;
+  shipmentRowspan: number;
+  isShipmentGroupStart: boolean;
+  isShipmentZeroDeficitGroup: boolean;
+  totalQuantityByShipment: number;
+  totalShipmentNeed: number;
+  stockOrderRowspan: number;
+  isStockOrderGroupStart: boolean;
+  isStockOrderZeroDeficitGroup: boolean;
+  totalQuantityByStockOrder: number;
+  totalStockOrderNeed: number;
+  deficitRowspan: number;
+  isDeficitGroupStart: boolean;
+  isDeficitZeroDeficitGroup: boolean;
+  totalDeficitWithPlannedIncoming: number;
+  totalDeficit: number;
+};
+
+type TOrdersSummaryTableRow = TOrdersSummaryByEntityRow &
+  TOrdersSummaryTableRowMeta;
+type TOrdersSummaryTotals = Omit<TOrdersSummaryByEntityResponse, 'rows'>;
+function getEmptyOrdersSummaryTotals(): TOrdersSummaryTotals {
+  return {
+    totalOrderNeed: 0,
+    totalQuantityByStockOrder: 0,
+    totalStockOrderNeed: 0,
+    totalDeficitWithPlannedIncoming: 0,
+    totalDeficit: 0
+  };
+}
+
+const normalizeOrdersSummaryRows = (
+  rows: TOrdersSummaryByEntityRow[]
+): TOrdersSummaryByEntityRow[] => {
+  return rows.map(item => ({
+    ...item,
+    planReadyDate: item.planReadyDate || null,
+    warehouseReadinessDate: item.warehouseReadinessDate || null,
+    shipmentWarehouseReadinessDate: item.shipmentWarehouseReadinessDate || null
+  }));
+};
 
 const sortByDate = <T extends TSortableItem>(
   items: T[],
@@ -1025,6 +1588,346 @@ const sortedStockOrders = computed(() =>
     item => item.warehouse_readiness_date
   )
 );
+
+const hasOrdersSummaryTable = computed(() =>
+  [EntityTypes.product, EntityTypes.cbed, EntityTypes.detal].includes(
+    props.type as EntityTypes
+  )
+);
+
+const showOrdersSummaryParentPTColumns = computed(() =>
+  [EntityTypes.cbed, EntityTypes.detal].includes(props.type as EntityTypes)
+);
+
+const getOrdersSummaryGroupId = (
+  row: TOrdersSummaryByEntityRow
+): number | null => {
+  return showOrdersSummaryParentPTColumns.value
+    ? row.parentPTNumber
+    : row.shipmentId;
+};
+
+const getOrdersSummaryGroupQuantity = (
+  row: TOrdersSummaryByEntityRow
+): number => {
+  return Number(
+    (showOrdersSummaryParentPTColumns.value
+      ? row.parentPTQuantity
+      : row.quantityByShipment) || 0
+  );
+};
+
+const getOrdersSummaryGroupNeed = (row: TOrdersSummaryByEntityRow): number => {
+  return Number(
+    (showOrdersSummaryParentPTColumns.value
+      ? row.parentPTNeed
+      : row.shipmentNeed) || 0
+  );
+};
+
+const getOrdersSummaryDeficitGroupId = (
+  row: TOrdersSummaryTableRow
+): string | null => {
+  if (row.stockOrderId) return `stock-order-${row.stockOrderId}`;
+
+  const orderGroupId = getOrdersSummaryGroupId(row);
+
+  if (orderGroupId) return `order-${orderGroupId}`;
+
+  return null;
+};
+
+const isZeroDeficitOrdersSummaryRow = (
+  row: TOrdersSummaryByEntityRow
+): boolean => {
+  return Number(row.deficit || 0) === 0;
+};
+
+const getOrdersSummaryDisplayValue = (
+  value: string | number | null | undefined,
+  options?: {
+    zeroAsDash?: boolean;
+  }
+): string | number => {
+  const zeroAsDash = options?.zeroAsDash !== false;
+
+  if (value === null || value === undefined || value === '') return '-';
+  if (zeroAsDash && Number(value) === 0) return '-';
+
+  return value;
+};
+
+const getOrdersSummaryDisplayDate = (
+  value: string | Date | null | undefined,
+  withTime = false
+): string => {
+  if (!value) return '-';
+
+  return withTime ? getLocalDateAndTime(value, true) : getLocalDate(value, '-');
+};
+
+const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
+  const result: TOrdersSummaryTableRow[] = [];
+  const rows = state.ordersSummaryByProductionTask || [];
+
+  for (let index = 0; index < rows.length; ) {
+    const currentRow = rows[index];
+
+    if (!currentRow.productionTaskId) {
+      result.push({
+        ...currentRow,
+        productionTaskRowspan: 1,
+        isProductionTaskGroupStart: true,
+        isProductionTaskZeroDeficitGroup:
+          isZeroDeficitOrdersSummaryRow(currentRow),
+        totalQuantityByProductionTask: currentRow.quantityByProductionTask,
+        shipmentRowspan: 1,
+        isShipmentGroupStart: true,
+        isShipmentZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
+        totalQuantityByShipment: getOrdersSummaryGroupQuantity(currentRow),
+        totalShipmentNeed: getOrdersSummaryGroupNeed(currentRow),
+        stockOrderRowspan: 1,
+        isStockOrderGroupStart: true,
+        isStockOrderZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
+        totalQuantityByStockOrder: currentRow.quantityByStockOrder,
+        totalStockOrderNeed: currentRow.stockOrderNeed,
+        deficitRowspan: 1,
+        isDeficitGroupStart: true,
+        isDeficitZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
+        totalDeficitWithPlannedIncoming: currentRow.deficitWithPlannedIncoming,
+        totalDeficit: currentRow.deficit
+      });
+      index += 1;
+      continue;
+    }
+
+    const groupRows: TOrdersSummaryByEntityRow[] = [currentRow];
+    let nextIndex = index + 1;
+
+    while (
+      nextIndex < rows.length &&
+      rows[nextIndex].productionTaskId === currentRow.productionTaskId
+    ) {
+      groupRows.push(rows[nextIndex]);
+      nextIndex += 1;
+    }
+
+    const totalQuantityByProductionTask = groupRows.reduce(
+      (sum, row) => sum + Number(row.quantityByProductionTask || 0),
+      0
+    );
+
+    groupRows.forEach((row, groupIndex) => {
+      result.push({
+        ...row,
+        productionTaskRowspan: groupIndex === 0 ? groupRows.length : 0,
+        isProductionTaskGroupStart: groupIndex === 0,
+        isProductionTaskZeroDeficitGroup: groupRows.every(
+          isZeroDeficitOrdersSummaryRow
+        ),
+        totalQuantityByProductionTask,
+        shipmentRowspan: 1,
+        isShipmentGroupStart: true,
+        isShipmentZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
+        totalQuantityByShipment: getOrdersSummaryGroupQuantity(row),
+        totalShipmentNeed: getOrdersSummaryGroupNeed(row),
+        stockOrderRowspan: 1,
+        isStockOrderGroupStart: true,
+        isStockOrderZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
+        totalQuantityByStockOrder: row.quantityByStockOrder,
+        totalStockOrderNeed: row.stockOrderNeed,
+        deficitRowspan: 1,
+        isDeficitGroupStart: true,
+        isDeficitZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
+        totalDeficitWithPlannedIncoming: row.deficitWithPlannedIncoming,
+        totalDeficit: row.deficit
+      });
+    });
+
+    index = nextIndex;
+  }
+
+  for (let index = 0; index < result.length; ) {
+    const currentRow = result[index];
+    const currentGroupId = getOrdersSummaryGroupId(currentRow);
+
+    if (!currentGroupId) {
+      currentRow.shipmentRowspan = 1;
+      currentRow.isShipmentGroupStart = true;
+      currentRow.isShipmentZeroDeficitGroup =
+        isZeroDeficitOrdersSummaryRow(currentRow);
+      currentRow.totalQuantityByShipment =
+        getOrdersSummaryGroupQuantity(currentRow);
+      currentRow.totalShipmentNeed = getOrdersSummaryGroupNeed(currentRow);
+      index += 1;
+      continue;
+    }
+
+    const shipmentRows: TOrdersSummaryTableRow[] = [currentRow];
+    let nextIndex = index + 1;
+
+    while (
+      nextIndex < result.length &&
+      getOrdersSummaryGroupId(result[nextIndex]) === currentGroupId
+    ) {
+      shipmentRows.push(result[nextIndex]);
+      nextIndex += 1;
+    }
+
+    const totalQuantityByShipment = shipmentRows.reduce(
+      (sum, row) => sum + getOrdersSummaryGroupQuantity(row),
+      0
+    );
+    const totalShipmentNeed = shipmentRows.reduce(
+      (sum, row) => sum + getOrdersSummaryGroupNeed(row),
+      0
+    );
+
+    shipmentRows.forEach((row, groupIndex) => {
+      row.shipmentRowspan = groupIndex === 0 ? shipmentRows.length : 0;
+      row.isShipmentGroupStart = groupIndex === 0;
+      row.isShipmentZeroDeficitGroup = shipmentRows.every(
+        isZeroDeficitOrdersSummaryRow
+      );
+      row.totalQuantityByShipment = totalQuantityByShipment;
+      row.totalShipmentNeed = totalShipmentNeed;
+    });
+
+    index = nextIndex;
+  }
+
+  for (let index = 0; index < result.length; ) {
+    const currentRow = result[index];
+
+    if (!currentRow.stockOrderId) {
+      currentRow.stockOrderRowspan = 1;
+      currentRow.isStockOrderGroupStart = true;
+      currentRow.isStockOrderZeroDeficitGroup =
+        isZeroDeficitOrdersSummaryRow(currentRow);
+      currentRow.totalQuantityByStockOrder = currentRow.quantityByStockOrder;
+      currentRow.totalStockOrderNeed = currentRow.stockOrderNeed;
+      index += 1;
+      continue;
+    }
+
+    const stockOrderRows: TOrdersSummaryTableRow[] = [currentRow];
+    let nextIndex = index + 1;
+
+    while (
+      nextIndex < result.length &&
+      result[nextIndex].stockOrderId === currentRow.stockOrderId
+    ) {
+      stockOrderRows.push(result[nextIndex]);
+      nextIndex += 1;
+    }
+
+    const totalStockOrderNeed = stockOrderRows.reduce(
+      (sum, row) => sum + Number(row.stockOrderNeed || 0),
+      0
+    );
+
+    stockOrderRows.forEach((row, groupIndex) => {
+      row.stockOrderRowspan = groupIndex === 0 ? stockOrderRows.length : 0;
+      row.isStockOrderGroupStart = groupIndex === 0;
+      row.isStockOrderZeroDeficitGroup = stockOrderRows.every(
+        isZeroDeficitOrdersSummaryRow
+      );
+      row.totalQuantityByStockOrder = currentRow.quantityByStockOrder;
+      row.totalStockOrderNeed = totalStockOrderNeed;
+    });
+
+    index = nextIndex;
+  }
+
+  for (let index = 0; index < result.length; ) {
+    const currentRow = result[index];
+    const currentDeficitGroupId = getOrdersSummaryDeficitGroupId(currentRow);
+
+    if (!currentDeficitGroupId) {
+      currentRow.deficitRowspan = 1;
+      currentRow.isDeficitGroupStart = true;
+      currentRow.isDeficitZeroDeficitGroup =
+        isZeroDeficitOrdersSummaryRow(currentRow);
+      currentRow.totalDeficitWithPlannedIncoming =
+        currentRow.deficitWithPlannedIncoming;
+      currentRow.totalDeficit = currentRow.deficit;
+      index += 1;
+      continue;
+    }
+
+    const deficitRows: TOrdersSummaryTableRow[] = [currentRow];
+    let nextIndex = index + 1;
+
+    while (
+      nextIndex < result.length &&
+      getOrdersSummaryDeficitGroupId(result[nextIndex]) ===
+        currentDeficitGroupId
+    ) {
+      deficitRows.push(result[nextIndex]);
+      nextIndex += 1;
+    }
+
+    const totalDeficitWithPlannedIncoming = deficitRows.reduce(
+      (sum, row) => sum + Number(row.deficitWithPlannedIncoming || 0),
+      0
+    );
+    const totalDeficit = deficitRows.reduce(
+      (sum, row) => sum + Number(row.deficit || 0),
+      0
+    );
+
+    deficitRows.forEach((row, groupIndex) => {
+      row.deficitRowspan = groupIndex === 0 ? deficitRows.length : 0;
+      row.isDeficitGroupStart = groupIndex === 0;
+      row.isDeficitZeroDeficitGroup = deficitRows.every(
+        isZeroDeficitOrdersSummaryRow
+      );
+      row.totalDeficitWithPlannedIncoming = totalDeficitWithPlannedIncoming;
+      row.totalDeficit = totalDeficit;
+    });
+
+    index = nextIndex;
+  }
+
+  // Срощенная ячейка подсвечивается только по своему вертикальному диапазону:
+  // если каждая строка внутри rowspan без дефицита, значит прилегающие
+  // строки слева/справа тоже визуально серые и сам merged-блок можно красить.
+  const isZeroDeficitOrdersSummaryRowRange = (
+    startIndex: number,
+    rowspan: number
+  ): boolean => {
+    if (rowspan <= 1) return isZeroDeficitOrdersSummaryRow(result[startIndex]);
+
+    return result
+      .slice(startIndex, startIndex + rowspan)
+      .every(isZeroDeficitOrdersSummaryRow);
+  };
+
+  result.forEach((row, index) => {
+    row.isProductionTaskZeroDeficitGroup = isZeroDeficitOrdersSummaryRowRange(
+      index,
+      row.productionTaskRowspan
+    );
+    row.isShipmentZeroDeficitGroup = isZeroDeficitOrdersSummaryRowRange(
+      index,
+      row.shipmentRowspan
+    );
+    row.isStockOrderZeroDeficitGroup = isZeroDeficitOrdersSummaryRowRange(
+      index,
+      row.stockOrderRowspan
+    );
+    row.isDeficitZeroDeficitGroup = isZeroDeficitOrdersSummaryRowRange(
+      index,
+      row.deficitRowspan
+    );
+  });
+  return result.map((row, index) => ({
+    ...row,
+    positionNumber: index + 1
+  }));
+});
+
+const ordersSummaryTotals = computed(() => state.ordersSummaryTotals);
 
 const destroyModalF = (): void => {
   state.openModal = false;
@@ -1120,10 +2023,17 @@ const openNeedsShipmentsToSclad = (): void => {
   state.isShowBelongin = true;
 };
 
+const openScladOrderById = (stockOrderId: number | null): void => {
+  if (!stockOrderId) return;
+
+  state.selectScladOrderId = stockOrderId;
+  state.isShowModalScladOrder = true;
+};
+
 const openScladShipments = (work: any): void => {
   if (!work?.stock_order?.id) return;
-  state.selectScladOrderId = work.stock_order.id;
-  state.isShowModalScladOrder = true;
+
+  openScladOrderById(work.stock_order.id);
 };
 
 const getDeliveriesList = (
@@ -1615,7 +2525,43 @@ const computedShipments = async (): Promise<void> => {
         : Promise.resolve();
 
     // Дожидаемся окончания загрузки родительских заказов и производственных заданий.
-    await Promise.all([loadParentOrdersPromise, loadProductionTasksPromise]);
+    let loadOrdersSummaryPromise = Promise.resolve();
+
+    if (props.type !== EntityTypes.material) {
+      state.isOrdersSummaryLoading = true;
+      state.ordersSummaryByProductionTask = [];
+      state.ordersSummaryTotals = getEmptyOrdersSummaryTotals();
+
+      loadOrdersSummaryPromise = fetchOrdersSummaryByEntity(
+        props.type as IzdType,
+        props.id
+      )
+        .then(result => {
+          state.ordersSummaryByProductionTask = normalizeOrdersSummaryRows(
+            result?.rows || []
+          );
+          state.ordersSummaryTotals = {
+            totalOrderNeed: Number(result?.totalOrderNeed || 0),
+            totalQuantityByStockOrder: Number(
+              result?.totalQuantityByStockOrder || 0
+            ),
+            totalStockOrderNeed: Number(result?.totalStockOrderNeed || 0),
+            totalDeficitWithPlannedIncoming: Number(
+              result?.totalDeficitWithPlannedIncoming || 0
+            ),
+            totalDeficit: Number(result?.totalDeficit || 0)
+          };
+        })
+        .finally(() => {
+          state.isOrdersSummaryLoading = false;
+        });
+    }
+
+    await Promise.all([
+      loadParentOrdersPromise,
+      loadProductionTasksPromise,
+      loadOrdersSummaryPromise
+    ]);
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -1649,6 +2595,10 @@ const openProductionTask = (taskId: number): void => {
 const reset = (): void => {
   // Очищаем список производственных заданий.
   state.productionTasks = [];
+
+  state.ordersSummaryByProductionTask = [];
+  state.ordersSummaryTotals = getEmptyOrdersSummaryTotals();
+  state.isOrdersSummaryLoading = false;
 
   // Очищаем список складских заказов.
   state.stockOrders = [];
@@ -1836,12 +2786,26 @@ th.modal-shipments-to-ized__th {
   text-align: center;
 }
 
-.modal-shipments-to-ized__row_not-deficit {
+.modal-shipments-to-ized__td_group-left-border {
+  border-left: 0.5px solid var(--border-color);
+}
+
+.modal-shipments-to-ized__td_not-deficit {
   background-color: var(--button-neutral-color);
 }
 
 .modal-shipments-to-ized__bottom {
   display: flex;
   justify-content: center;
+}
+
+.modal-shipments-to-ized__td_total-caption {
+  text-align: left;
+  font-weight: 600;
+}
+
+.modal-shipments-to-ized__skeleton {
+  width: 100%;
+  height: 20px;
 }
 </style>
