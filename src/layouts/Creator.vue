@@ -1078,7 +1078,7 @@ onBeforeRouteUpdate(async () => {
 
 .editor__information-attention__label {
   font-size: 16px;
-  color: var(--text-black);
+  color: var(--text-primary);
   margin: 0;
   font-weight: normal;
 }

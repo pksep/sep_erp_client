@@ -19,32 +19,35 @@
             class="table-yui-kit__tr"
             :data-testid="`${props.dataTestid}-Thead-TableRow`"
           >
-            <th
-              class="table-yui-kit__th colored"
+            <YTableTh
+              class="table-yui-kit__th"
               width="45%"
               :data-testid="`${props.dataTestid}-Thead-Name`"
             >
               Наименование
-            </th>
-            <th
-              class="table-yui-kit__th colored"
+            </YTableTh>
+
+            <YTableTh
+              class="table-yui-kit__th"
               width="20%"
               :data-testid="`${props.dataTestid}-Thead-Ez`"
             >
               ЕИ
-            </th>
-            <th
-              class="table-yui-kit__th colored"
+            </YTableTh>
+
+            <YTableTh
+              class="table-yui-kit__th"
               width="25%"
               :data-testid="`${props.dataTestid}-Thead-Znach`"
             >
               Значение
-            </th>
-            <th
-              class="table-yui-kit__th colored"
+            </YTableTh>
+
+            <YTableTh
+              class="table-yui-kit__th"
               width="10%"
               :data-testid="`${props.dataTestid}-Thead-Recycle`"
-            ></th>
+            />
           </tr>
         </thead>
         <tbody :data-testid="`${props.dataTestid}-Tbody`">
@@ -656,7 +659,7 @@ table.table-yui-kit td.table-yui-kit__td {
   & .disabled-yui-kit {
     background-color: transparent;
     & .icon-yui-kit {
-      --color: var(--text-light-color);
+      --color: var(--text-disabled);
     }
   }
 }
@@ -737,7 +740,7 @@ span.characteristic__table-span {
   padding: 4px !important;
   min-height: 30px !important;
   & .icon-yui-kit {
-    --color: var(--primary-color);
+    --color: var(--text-brand);
   }
   &.disabled-yui-kit {
     background-color: var(--button-neutral-color) !important;

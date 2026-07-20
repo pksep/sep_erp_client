@@ -771,7 +771,6 @@ onMounted(async () => {
 
 :deep(fieldset.users-block__textarea textarea.input-yui-kit__input) {
   height: 127px;
-  color: #181818;
 }
 
 :deep(
@@ -809,13 +808,13 @@ onMounted(async () => {
 }
 
 .users-block__name {
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-size: 20px;
   font-weight: 700;
 }
 
 .users-block__online {
-  color: var(--text-neutral-color);
+  color: var(--text-disabled);
 }
 
 .users-block__input {

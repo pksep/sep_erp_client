@@ -1477,7 +1477,7 @@ details.accordion-yui-kit summary.accordion-yui-kit__summary {
 }
 
 table.table-yui-kit th.table-yui-kit__th {
-  color: #1d2433;
+  color: var(--text-primary);
   font-size: 14px;
   text-overflow: ellipsis;
   overflow: hidden;

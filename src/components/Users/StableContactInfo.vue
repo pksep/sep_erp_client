@@ -226,7 +226,6 @@ const unmountsChangeSubdivision = (subdivision: string): void => {
 
 <style scoped>
 .stable-contact-info {
-  color: #181818;
 }
 :deep(fieldset.input-yui-kit.stable-contact-info__row-input) {
   height: auto;
@@ -235,7 +234,6 @@ const unmountsChangeSubdivision = (subdivision: string): void => {
 .stable-contact-info__row-dropdown {
   position: relative;
   --width: 13.90750499vw;
-  color: #000000;
 }
 
 .stable-contact-info__row-dropdown :deep(.icon-yui-kit) {

@@ -53,7 +53,7 @@
               class="table-yui-kit__thead"
               :data-testid="`${props.dataTestid}-Thead`"
             >
-              <tr
+              <YHeadTableRow
                 class="table-yui-kit__tr"
                 :data-testid="`${props.dataTestid}-Thead-TableRow`"
               >
@@ -69,16 +69,16 @@
                     {{ $tt(`baseModal.boxTable.${item.label}`) }}
                   </YTableTh>
                 </template>
-              </tr>
+              </YHeadTableRow>
             </thead>
             <tbody class="table-yui-kit__tbody">
-              <tr
+              <YTableRow
                 v-for="item of state.list"
                 :key="item.id"
                 class="table-yui-kit__tr"
                 :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
               >
-                <td
+                <YTableTd
                   v-if="boxFileds('designation')"
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-Designation`"
@@ -95,8 +95,9 @@
                     type="text"
                     :data-testid="`${props.dataTestid}-Designation-Input`"
                   />
-                </td>
-                <td
+                </YTableTd>
+
+                <YTableTd
                   v-if="boxFileds('name')"
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-Name`"
@@ -107,8 +108,9 @@
                     :text="item?.description"
                   />
                   <DiscontinuedIcon v-if="item.discontinued" />
-                </td>
-                <td
+                </YTableTd>
+
+                <YTableTd
                   v-if="boxFileds('ez')"
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-Unit`"
@@ -123,8 +125,9 @@
                   />
 
                   <span v-else>{{ getUnitShorName(item.measureId || 1) }}</span>
-                </td>
-                <td
+                </YTableTd>
+
+                <YTableTd
                   v-if="boxFileds('number')"
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-Number`"
@@ -138,8 +141,9 @@
                     :model-value="item.quantity"
                     @update:model-value="value => changeKolvo(value, item)"
                   />
-                </td>
-                <td
+                </YTableTd>
+
+                <YTableTd
                   v-if="boxFileds('remove')"
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-Remove`"
@@ -152,8 +156,8 @@
                   >
                     <YIcon name="delete-small" />
                   </YButton>
-                </td>
-              </tr>
+                </YTableTd>
+              </YTableRow>
             </tbody>
           </table>
         </div>

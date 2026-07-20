@@ -126,7 +126,7 @@
                   :data-testid="`${props.dataTestid}-Tbody-DragAndDrop${operation.id}`"
                 >
                   <div class="drag-handle__content">
-                    <YIcon color="var(--text-light-color)" name="move" />
+                    <YIcon color="var(--text-disabled)" name="move" />
                   </div>
                 </YTableTd>
                 <YTableTd
@@ -876,10 +876,6 @@ th.modal-tech-process__th_time {
   & .button-yui-kit {
     justify-self: start;
   }
-
-  & fieldset.input-yui-kit {
-    --background: var(--background-light-color);
-  }
 }
 
 .modal-tech-process__heading {
@@ -947,7 +943,7 @@ th.modal-tech-process__th_time {
   & > p {
     margin: 0;
     cursor: pointer;
-    color: var(--primary-color);
+    color: var(--text-link);
     text-decoration: underline;
     overflow: hidden;
     white-space: nowrap;

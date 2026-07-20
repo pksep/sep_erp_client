@@ -29,67 +29,73 @@
             class="table-yui-kit__thead"
             :data-testid="`${props.dataTestid}-Table-Thead`"
           >
-            <tr
+            <YHeadTableRow
               class="table-yui-kit__tr"
               :data-testid="`${props.dataTestid}-Thead-TableRow`"
             >
-              <th
-                class="table-yui-kit__th colored"
+              <YTableTh
+                class="table-yui-kit__th"
                 width="40px"
                 :data-testid="`${props.dataTestid}-Thead-Number`"
               >
                 №
-              </th>
-              <th
-                class="table-yui-kit__th colored"
+              </YTableTh>
+
+              <YTableTh
+                class="table-yui-kit__th"
                 width="50px"
                 :data-testid="`${props.dataTestid}-Thead-Type`"
               >
                 Тип
-              </th>
-              <th
-                class="table-yui-kit__th colored"
+              </YTableTh>
+
+              <YTableTh
+                class="table-yui-kit__th"
                 width="380px"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
               >
                 Выбранное
-              </th>
-              <th
-                class="table-yui-kit__th colored"
+              </YTableTh>
+
+              <YTableTh
+                class="table-yui-kit__th"
                 width="34px"
                 :data-testid="`${props.dataTestid}-Thead-Remove`"
-              ></th>
-            </tr>
+              />
+            </YHeadTableRow>
           </thead>
           <tbody
             class="table-yui-kit__tbody"
             :data-testid="`${props.dataTestid}-Tbody`"
           >
-            <tr
+            <YTableRow
               v-for="(file, i) of state.modalArrFiles"
               :key="file.id"
               class="table-yui-kit__tr"
               :data-testid="`${props.dataTestid}-Tbody-TableRow${file.id}`"
             >
-              <td
+              <YTableTd
                 class="table-yui-kit__td"
                 :data-testid="`${props.dataTestid}-Tbody-Number${file.id}`"
               >
                 {{ i + 1 }}
-              </td>
-              <td
+              </YTableTd>
+
+              <YTableTd
                 class="table-yui-kit__td"
                 :data-testid="`${props.dataTestid}-Tbody-Type${file.id}`"
               >
                 {{ file.type }}
-              </td>
-              <td
+              </YTableTd>
+
+              <YTableTd
                 class="table-yui-kit__td"
                 :data-testid="`${props.dataTestid}-Tbody-Name${file.id}`"
               >
                 {{ file.name }}
-              </td>
-              <td
+              </YTableTd>
+
+              <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_button"
                 :data-testid="`${props.dataTestid}-Tbody-Remove${file.id}`"
               >
@@ -106,8 +112,8 @@
                     />
                   </YButton>
                 </div>
-              </td>
-            </tr>
+              </YTableTd>
+            </YTableRow>
           </tbody>
         </YTableSimple>
       </div>
@@ -250,7 +256,7 @@ onMounted(async () => {
 
 .modal-files {
   overflow-y: scroll;
-  width: 590px;
+  width: 600px;
   height: 100%;
 
   & .modal-files-content {
@@ -329,15 +335,6 @@ table {
 
 :deep(.file-window__filters) {
   justify-content: start;
-}
-
-:deep(.switch-yui-kit-list) {
-  --surface-overlay: var(--background-light-color);
-  padding: 0 6px !important;
-}
-
-:deep(.select-list-yui-kit__current) {
-  --surface-overlay: var(--background-light-color);
 }
 
 :deep(.file-window__dropdown) {

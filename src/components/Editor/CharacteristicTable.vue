@@ -19,8 +19,8 @@
             class="table-yui-kit__tr"
             :data-testid="`${props.dataTestid}-Thead-TableRow`"
           >
-            <th
-              class="table-yui-kit__th colored"
+            <YTableTh
+              class="table-yui-kit__th"
               :data-testid="`${props.dataTestid}-Thead-Name`"
               :width="
                 (props.style?.thWidth?.name &&
@@ -29,9 +29,10 @@
               "
             >
               Наименование
-            </th>
-            <th
-              class="table-yui-kit__th colored"
+            </YTableTh>
+
+            <YTableTh
+              class="table-yui-kit__th"
               :data-testid="`${props.dataTestid}-Thead-Ez`"
               :width="
                 (props.style?.thWidth?.ez && `${props.style?.thWidth?.ez}%`) ||
@@ -39,9 +40,10 @@
               "
             >
               ЕИ
-            </th>
-            <th
-              class="table-yui-kit__th colored"
+            </YTableTh>
+
+            <YTableTh
+              class="table-yui-kit__th"
               :data-testid="`${props.dataTestid}-Thead-Znach`"
               :width="
                 (props.style?.thWidth?.znach &&
@@ -50,17 +52,18 @@
               "
             >
               Значение
-            </th>
-            <th
+            </YTableTh>
+
+            <YTableTh
               v-if="!props.noDeletedBtn"
-              class="table-yui-kit__th colored"
+              class="table-yui-kit__th"
               :data-testid="`${props.dataTestid}-Thead-DeleteBtn`"
               :width="
                 (props.style?.thWidth?.deleteBtn &&
                   `${props.style?.thWidth?.deleteBtn}%`) ||
                 '10%'
               "
-            ></th>
+            />
           </tr>
         </thead>
 
@@ -370,7 +373,7 @@ tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
   }
 
   &:disabled {
-    background-color: red;
+    background-color: var(--status-error);
   }
 }
 

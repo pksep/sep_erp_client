@@ -315,9 +315,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.requisits-contact-info {
-  color: #181818;
-}
 :deep(fieldset.input-yui-kit.requisits-contact-info__row-input) {
   height: auto;
 }
@@ -325,7 +322,6 @@ onMounted(() => {
 .requisits-contact-info__row-dropdown {
   position: relative;
   --width: 13.90750499vw;
-  color: #000000;
 }
 
 .requisits-contact-info__row-dropdown :deep(.icon-yui-kit) {
