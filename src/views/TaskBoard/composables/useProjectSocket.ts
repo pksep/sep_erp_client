@@ -1,7 +1,8 @@
 import { ref, onUnmounted } from 'vue';
 import { io, Socket } from 'socket.io-client';
 
-const PROJECT_WS_URL = 'http://localhost:3000/board';
+const PROJECT_WS_URL =
+  import.meta.env.VITE_BOARD_SOCKET_URL || 'http://localhost:3000/board';
 
 /**
  * Composable для подписки на события проекта через WebSocket.
