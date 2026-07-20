@@ -99,15 +99,84 @@ export interface ICalendarActionResult<T = void> {
   data?: T;
 }
 
+export function localizeCalendarError(
+  message: unknown,
+  fallback = 'Не удалось выполнить действие'
+): string {
+  const normalizedMessage = Array.isArray(message)
+    ? message.filter(item => typeof item === 'string').join(', ')
+    : typeof message === 'string'
+      ? message
+      : '';
+
+  if (!normalizedMessage.trim()) return fallback;
+  if (/[А-Яа-яЁё]/.test(normalizedMessage)) return normalizedMessage;
+
+  const normalizedLowerCase = normalizedMessage.toLowerCase();
+
+  if (
+    normalizedLowerCase.includes('failed to fetch') ||
+    normalizedLowerCase.includes('network error') ||
+    normalizedLowerCase.includes('load failed')
+  ) {
+    return 'Не удалось подключиться к серверу';
+  }
+
+  if (
+    normalizedLowerCase.includes('econnrefused') ||
+    normalizedLowerCase.includes('connection refused') ||
+    normalizedLowerCase.includes('failed to connect')
+  ) {
+    return 'Сервер временно недоступен';
+  }
+
+  if (
+    normalizedLowerCase.includes('timeout') ||
+    normalizedLowerCase.includes('timed out')
+  ) {
+    return 'Сервер не ответил вовремя';
+  }
+
+  if (
+    normalizedLowerCase.includes('unauthorized') ||
+    /(^|\D)401(\D|$)/.test(normalizedMessage)
+  ) {
+    return 'Необходимо войти в систему';
+  }
+
+  if (
+    normalizedLowerCase.includes('forbidden') ||
+    /(^|\D)403(\D|$)/.test(normalizedMessage)
+  ) {
+    return 'Недостаточно прав для выполнения действия';
+  }
+
+  if (
+    normalizedLowerCase.includes('not found') ||
+    /(^|\D)404(\D|$)/.test(normalizedMessage)
+  ) {
+    return 'Запрашиваемые данные не найдены';
+  }
+
+  if (
+    normalizedLowerCase.includes('internal server error') ||
+    /(^|\D)50[0234](\D|$)/.test(normalizedMessage)
+  ) {
+    return 'Внутренняя ошибка сервера';
+  }
+
+  return fallback;
+}
+
 export function extractCalendarApiError(body: any, fallback: string): string {
   if (!body) return fallback;
 
   const msg = body.message;
-  if (typeof msg === 'string') return msg;
-  if (Array.isArray(msg)) return msg.join(', ');
+  if (typeof msg === 'string' || Array.isArray(msg)) {
+    return localizeCalendarError(msg, fallback);
+  }
   if (msg && typeof msg === 'object') {
-    if (Array.isArray(msg.message)) return msg.message.join(', ');
-    if (typeof msg.message === 'string') return msg.message;
+    return localizeCalendarError(msg.message, fallback);
   }
 
   return fallback;

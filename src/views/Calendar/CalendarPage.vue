@@ -253,6 +253,8 @@
                     v-if="day.events.length"
                     class="calendar-year__day-popover"
                     :data-testid="`CalendarPage-Year-DayPopover-${day.key}`"
+                    :is-show="state.yearPopoverDateKey === day.key"
+                    @close="closeYearDayPopover(day.key)"
                   >
                     <template #trigger>
                       <button
@@ -263,6 +265,7 @@
                           'calendar-year__day--outside': day.isOutside,
                           'calendar-year__day--today': day.isToday
                         }"
+                        @click="toggleYearDayPopover(day.key)"
                       >
                         <span class="calendar-year__day-value">
                           {{ day.date.getDate() }}
@@ -279,9 +282,19 @@
                     </template>
 
                     <div class="calendar-year-popover">
-                      <strong class="calendar-year-popover__title">
-                        {{ yearDayPopoverTitle(day.date) }}
-                      </strong>
+                      <div class="calendar-year-popover__header">
+                        <strong class="calendar-year-popover__title">
+                          {{ yearDayPopoverTitle(day.date) }}
+                        </strong>
+                        <YButton
+                          class="calendar-year-popover__close"
+                          :size="SizesEnum.little"
+                          :type="ButtonTypeEnum.ghost"
+                          @click.stop="closeYearDayPopover"
+                        >
+                          <YIcon name="cross-small" :height="16" :width="16" />
+                        </YButton>
+                      </div>
                       <div class="calendar-year-popover__events">
                         <button
                           v-for="event in day.events"
@@ -289,7 +302,7 @@
                           class="calendar-year-popover__event"
                           type="button"
                           :class="`calendar-year-popover__event--${event.type}`"
-                          @click="openEvent(event)"
+                          @click="openYearPopoverEvent(event)"
                         >
                           <span>{{ formatEventTime(event) }}</span>
                           <strong>{{ event.title }}</strong>
@@ -608,7 +621,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import { ICalendarEvent } from '@/api/calendar';
+import { ICalendarEvent, localizeCalendarError } from '@/api/calendar';
 import { useCalendarStore } from '@/stores/calendar';
 import { useTaskBoardStore } from '@/stores/task-board';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
@@ -682,6 +695,7 @@ const state = reactive({
   taskProjectId: null as number | null,
   taskColumnId: null as number | null,
   editingEventId: null as string | null,
+  yearPopoverDateKey: null as string | null,
   timePickerResetKey: 0,
   form: {
     title: '',
@@ -806,6 +820,10 @@ function notify(title: string, message: string, type: 's' | 'e' = 's') {
   });
 }
 
+function notifyError(message: unknown, fallback: string) {
+  notify('Ошибка', localizeCalendarError(message, fallback), 'e');
+}
+
 async function reloadWithFilters() {
   calendarStore.setProjectIds(
     selectedProjectKey.value ? [Number(selectedProjectKey.value)] : []
@@ -814,7 +832,9 @@ async function reloadWithFilters() {
     from: viewRange.value.from.toISOString(),
     to: viewRange.value.to.toISOString()
   });
-  if (!result.ok) notify('Ошибка', result.message, 'e');
+  if (!result.ok) {
+    notifyError(result.message, 'Не удалось обновить события календаря');
+  }
 }
 
 async function reloadEvents() {
@@ -822,7 +842,9 @@ async function reloadEvents() {
     from: viewRange.value.from.toISOString(),
     to: viewRange.value.to.toISOString()
   });
-  if (!result.ok) notify('Ошибка', result.message, 'e');
+  if (!result.ok) {
+    notifyError(result.message, 'Не удалось загрузить события календаря');
+  }
 }
 
 function onFormDatePicked(date: Date | null) {
@@ -872,6 +894,7 @@ function clearMeetingTime() {
 }
 
 function shiftPeriod(direction: -1 | 1) {
+  closeYearDayPopover();
   const date = new Date(calendarStore.selectedDate);
 
   if (currentViewMode.value === 'day') {
@@ -889,11 +912,13 @@ function shiftPeriod(direction: -1 | 1) {
 }
 
 function onViewModeChange(mode: string) {
+  closeYearDayPopover();
   selectedViewModeKey.value = mode as CalendarViewMode;
   reloadEvents();
 }
 
 function goToday() {
+  closeYearDayPopover();
   calendarStore.setSelectedDate(new Date());
   reloadEvents();
 }
@@ -954,13 +979,13 @@ async function openProjectsForTask() {
   );
 
   if (failedResult) {
-    notify('Ошибка', failedResult.message, 'e');
+    notifyError(failedResult.message, 'Не удалось загрузить данные проекта');
     return;
   }
 
   const boardsResult = await taskBoardStore.loadBoards(projectId);
   if (!boardsResult.ok) {
-    notify('Ошибка', boardsResult.message, 'e');
+    notifyError(boardsResult.message, 'Не удалось загрузить доски проекта');
     return;
   }
 
@@ -1051,7 +1076,7 @@ async function handleCreateBoardTask(payload: ITaskSavePayload) {
   });
 
   if (!taskResult.ok || !taskResult.data) {
-    notify('Ошибка', taskResult.message || 'Не удалось создать задачу', 'e');
+    notifyError(taskResult.message, 'Не удалось создать задачу');
     return;
   }
 
@@ -1082,9 +1107,13 @@ async function handleCreateBoardTask(payload: ITaskSavePayload) {
   closeTaskModal();
 
   if (!calendarResult.ok) {
+    const calendarError = localizeCalendarError(
+      calendarResult.message,
+      'не удалось связаться с сервисом календаря'
+    );
     notify(
       'Задача создана',
-      `Задача сохранена в доске, но не добавлена в календарь: ${calendarResult.message}`,
+      `Задача сохранена в доске, но не добавлена в календарь: ${calendarError}`,
       'e'
     );
     return;
@@ -1098,6 +1127,21 @@ function openEvent(event: ICalendarEvent) {
   if (event.type === 'meeting') {
     openMeetingModal(event);
   }
+}
+
+function toggleYearDayPopover(dateKey: string) {
+  state.yearPopoverDateKey =
+    state.yearPopoverDateKey === dateKey ? null : dateKey;
+}
+
+function closeYearDayPopover(dateKey?: string) {
+  if (dateKey && state.yearPopoverDateKey !== dateKey) return;
+  state.yearPopoverDateKey = null;
+}
+
+function openYearPopoverEvent(event: ICalendarEvent) {
+  closeYearDayPopover();
+  openEvent(event);
 }
 
 function openMeetingModal(event: ICalendarEvent) {
@@ -1138,7 +1182,7 @@ async function saveMeeting() {
     : await calendarStore.createMeeting(payload);
 
   if (!result.ok) {
-    notify('Ошибка', result.message, 'e');
+    notifyError(result.message, 'Не удалось сохранить встречу');
     return;
   }
 
@@ -1150,7 +1194,7 @@ async function deleteMeeting() {
   if (!state.editingEventId) return;
   const result = await calendarStore.deleteMeeting(state.editingEventId);
   if (!result.ok) {
-    notify('Ошибка', result.message, 'e');
+    notifyError(result.message, 'Не удалось удалить встречу');
     return;
   }
   notify('Успешно', result.message);
@@ -1451,28 +1495,35 @@ function isSameDay(left: Date, right: Date): boolean {
 
 <style scoped>
 .calendar-page {
+  width: 100%;
   min-height: calc(100vh - 120px);
 }
 
 .calendar-workspace {
   position: relative;
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
+  padding: 0 30px 30px;
   overflow: hidden;
   background: var(--white);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border: none;
+  border-radius: 0;
 }
 
 .calendar-toolbar {
   display: flex;
+  box-sizing: border-box;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   justify-content: space-between;
-  min-height: 72px;
-  padding: 12px;
+  width: 100%;
+  height: 80px;
+  min-height: 80px;
+  padding: 20px 0;
   background: var(--white);
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: none;
 }
 
 .calendar-toolbar__actions {
@@ -1488,7 +1539,7 @@ function isSameDay(left: Date, right: Date): boolean {
   font-size: 13px;
   font-weight: 700;
   line-height: 16px;
-  margin-left: 2px;
+  margin-left: 0;
   white-space: nowrap;
 }
 
@@ -1525,8 +1576,8 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-workspace--month .calendar-toolbar {
-  padding-right: 18px;
-  padding-left: 18px;
+  padding-right: 0;
+  padding-left: 0;
   border-bottom: none;
 }
 
@@ -1879,6 +1930,7 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-grid {
   display: grid;
+  width: 100%;
   grid-template-rows: 62px auto;
   overflow-x: auto;
 }
@@ -2050,7 +2102,7 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-month {
   box-sizing: border-box;
   width: 100%;
-  padding: 0 18px 18px;
+  padding: 0;
   overflow-x: auto;
   background: #ffffff;
 }
@@ -2228,10 +2280,15 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-year {
   display: grid;
-  grid-template-columns: repeat(4, minmax(260px, 1fr));
-  gap: 20px 40px;
+  box-sizing: border-box;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(20px, 2.083vw, 40px);
+  row-gap: clamp(12px, 1.042vw, 20px);
+  width: 100%;
+  max-width: 1596px;
   min-width: 1160px;
-  padding: 0 18px 18px;
+  margin: 0 auto;
+  padding: 0;
   overflow-x: auto;
   background: #ffffff;
 }
@@ -2239,10 +2296,13 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-year__month {
   display: flex;
   box-sizing: border-box;
-  height: 300px;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
   min-width: 0;
+  aspect-ratio: 6 / 5;
   flex-direction: column;
-  padding: 14px 10px 18px;
+  padding: 10px 10px 12px;
   background: #f8f9fd;
   border-radius: 10px;
 }
@@ -2267,7 +2327,7 @@ function isSameDay(left: Date, right: Date): boolean {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   height: 17px;
-  margin-top: 20px;
+  margin-top: 8px;
 }
 
 .calendar-year__weekdays span {
@@ -2284,15 +2344,15 @@ function isSameDay(left: Date, right: Date): boolean {
   display: grid;
   flex: 1;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-auto-rows: 24px;
+  grid-auto-rows: 17px;
   align-content: space-between;
-  margin-top: 12px;
+  margin-top: 6px;
 }
 
 .calendar-year__day,
 .calendar-year__day-popover {
   width: 100%;
-  height: 24px;
+  height: 17px;
   min-width: 0;
 }
 
@@ -2334,7 +2394,7 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-year__day-markers {
   position: absolute;
-  top: 21px;
+  top: 18px;
   left: 50%;
   display: flex;
   flex-direction: column;
@@ -2361,45 +2421,93 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-year__day-popover :deep(.popover-yui-kit),
 .calendar-year__day-popover :deep(.popover-yui-kit__wrapper) {
   width: 100%;
-  height: 24px;
+  height: 17px;
 }
 
 .calendar-year__day-popover :deep(.popover-yui-kit__wrapper) {
   color: inherit;
 }
 
+:global(.popover-yui-kit__content:has(.calendar-year-popover)) {
+  overflow: visible;
+  background: transparent;
+  border-radius: 15px;
+  box-shadow: none;
+}
+
 .calendar-year-popover {
   display: flex;
   box-sizing: border-box;
-  width: 223px;
+  width: 253px;
   flex-direction: column;
   gap: 10px;
-  padding: 10px;
+  padding: 15px;
   background: #ffffff;
-  border: 1px solid #e7e7e7;
-  border-radius: 5px;
+  border: 1px solid #9cbeff;
+  border-radius: 15px;
+  box-shadow: 0 4px 9.8px #0000000d;
+}
+
+.calendar-year-popover__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 223px;
+  height: 19px;
 }
 
 .calendar-year-popover__title {
   color: #181818;
   font-family: 'Inter', sans-serif;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
-  line-height: 17px;
+  line-height: 19px;
   letter-spacing: 0;
+}
+
+.calendar-year-popover__close {
+  width: 16px;
+  min-width: 16px;
+  max-width: 16px;
+  height: 16px;
+  min-height: 16px;
+  max-height: 16px;
+  padding: 0;
+  color: #181818;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.calendar-year-popover__close:hover {
+  color: #181818;
+  background: transparent;
+}
+
+.calendar-year-popover__close :deep(.icon-yui-kit) {
+  width: 16px;
+  height: 16px;
+  color: #181818;
 }
 
 .calendar-year-popover__events {
   display: flex;
-  max-height: 199px;
+  width: 233px;
+  max-height: 280px;
   flex-direction: column;
-  gap: 1px;
+  gap: 10px;
+  margin-right: -10px;
   overflow-x: hidden;
   overflow-y: auto;
 }
 
 .calendar-year-popover__events::-webkit-scrollbar {
   width: 6px;
+}
+
+.calendar-year-popover__events::-webkit-scrollbar-button {
+  width: 0;
+  height: 0;
 }
 
 .calendar-year-popover__events::-webkit-scrollbar-track {
@@ -2423,9 +2531,10 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-year-popover__event {
   display: flex;
+  box-sizing: border-box;
   flex: 0 0 19px;
   align-items: center;
-  width: 100%;
+  width: 223px;
   height: 19px;
   min-height: 19px;
   gap: 8px;
@@ -3039,6 +3148,14 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 @media (max-width: 820px) {
+  .calendar-workspace {
+    padding: 0 20px 20px;
+  }
+
+  .calendar-toolbar {
+    height: auto;
+  }
+
   .calendar-toolbar__actions {
     justify-content: flex-start;
     flex-wrap: wrap;
