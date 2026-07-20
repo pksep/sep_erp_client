@@ -216,10 +216,6 @@ const useComplectMetalloworkingTable = (
         field: 'workpiece'
       },
       {
-        label: 'Операции',
-        field: 'operations'
-      },
-      {
         label: 'Предыдущая операция',
         field: 'prevOperation'
       },

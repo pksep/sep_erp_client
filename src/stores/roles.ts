@@ -1,5 +1,6 @@
+import useRolesApi from '@/api/roles';
 import { IRole } from '@/stores/interfaces/roles/interface';
-import Req, { Reqi } from '@/utils/req';
+import Req from '@/utils/req';
 import {
   CreateRoleDtoZodType,
   ModelRole,
@@ -7,6 +8,8 @@ import {
   UpdateRoleDtoZodType
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
+
+const { fetchUpdateAccessesRole: fetchUpdateAccessesRoleApi } = useRolesApi();
 
 export const useRolesStore = defineStore('roles', {
   state: () => ({
@@ -95,20 +98,16 @@ export const useRolesStore = defineStore('roles', {
 
       return res;
     },
-    async fetchUpdateAccessesRole(data: UpdateAssetsDtoZodType) {
-      const res = await Reqi(`api/roles/accesses`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+    async fetchUpdateAccessesRole(
+      data: UpdateAssetsDtoZodType
+    ): Promise<{ success: boolean; message?: string }> {
+      const result = await fetchUpdateAccessesRoleApi(data);
 
-      if (!res) return false;
+      if (result.success) {
+        await this.fetchRoles();
+      }
 
-      this.fetchRoles();
-      return true;
+      return result;
     },
     changeRole(role: IRole): void {
       this._roles = this._roles.map(currentRole =>

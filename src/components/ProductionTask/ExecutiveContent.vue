@@ -458,7 +458,6 @@ const props = withDefaults(defineProps<IExecutiveContentProps>(), {
     tablesEnumConfig.orderedByProduction,
     tablesEnumConfig.remainingByProductionTask,
     tablesEnumConfig.timeToProduction,
-    tablesEnumConfig.operationsLength,
     tablesEnumConfig.prevOperation,
     tablesEnumConfig.currentOperation,
     tablesEnumConfig.nextOperation,
@@ -691,6 +690,7 @@ function renderNameCell(data: {
   return h(
     TableTd,
     {
+      class: 'executive-table__td executive-table__td_name link',
       onClick: handleClick
     },
     {
@@ -699,10 +699,15 @@ function renderNameCell(data: {
           TableNameCell,
           {
             attention: data.position.attention,
+            dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdName-TableNameCell`,
             description: data.position.description,
             discontinued: data.position.discontinued,
+            footerDataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdName-Footer`,
+            isShowReadness: false,
             isOrderedByStockOrder: data.position.isOrderedByStockOrder,
-            dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdName-TableNameCell`
+            operations: data.position.operation,
+            onUnmountClickOperation: () => handleClickOperation(data.position),
+            readness: 0
           },
           {
             default: () => data.position.name
@@ -712,11 +717,6 @@ function renderNameCell(data: {
   );
 }
 
-/**
- * Возвращает css-класс для ячейки отметки.
- * @param key - Ключ колонки отметки.
- * @returns Css-класс ячейки.
- */
 const getMarkCellClass = (key: tablesEnumConfig): string => {
   // Дата исполнения имеет собственную фиксированную ширину.
   if (key === tablesEnumConfig.totalTimePerItem) {
@@ -1037,6 +1037,37 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
         });
         break;
 
+      case tablesEnumConfig.entityCalculatedCreateTimeColumn:
+        visibleItems.push({
+          key: item,
+          headerLabel: data =>
+            renderExecutiveContentHeader(
+              data,
+              'Требуемое время готовности',
+              'ExecutiveTable-Th-EntityCalculatedCreateTime',
+              false
+            ),
+          width: 95,
+          dataTestId: 'ExecutiveTable-Th-EntityCalculatedCreateTime',
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(
+              TableTd,
+              {
+                class: 'executive-table__td center'
+              },
+              {
+                default: () =>
+                  data.position.entityCalculatedCreateTime
+                    ? getLocalDateAndTime(
+                        data.position.entityCalculatedCreateTime,
+                        true
+                      )
+                    : '-'
+              }
+            )
+        });
+        break;
+
       case tablesEnumConfig.startTime:
         visibleItems.push({
           key: item,
@@ -1265,30 +1296,6 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                 class: 'center'
               },
               { default: () => getTimeFromMinute(data.position.createTimeMax) }
-            )
-        });
-        break;
-
-      case tablesEnumConfig.operationsLength:
-        visibleItems.push({
-          key: item,
-          headerLabel: data =>
-            renderExecutiveContentHeader(
-              data,
-              'Операции',
-              'ExecutiveTable-Th-Operation',
-              false
-            ),
-          width: 65,
-          dataTestId: 'ExecutiveTable-Th-Operation',
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(
-              TableTd,
-              {
-                class: 'center link',
-                onClick: () => handleClickOperation(data.position)
-              },
-              { default: () => data.position.operation }
             )
         });
         break;
@@ -2127,7 +2134,7 @@ defineExpose({
 }
 
 .executive-table__td-operation {
-  height: 126px;
+  min-height: 126px;
 }
 
 .center_block {
@@ -2300,6 +2307,15 @@ button.executive-table__button {
 .executive-table__executer-wrapper {
   display: flex;
   gap: 10px;
+}
+
+td.executive-table__td_name {
+  overflow: hidden;
+  position: relative;
+}
+
+td.executive-table__td_name :deep(.table-name-cell) {
+  min-height: 100%;
 }
 
 .executive-table__search {

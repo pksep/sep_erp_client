@@ -1,5 +1,5 @@
 export type TTableParentRowItem<T> = T & {
-  id: number;
+  id: number | string;
 };
 
 export type TTableParentRowCompareItems<T> = (
@@ -13,7 +13,7 @@ export interface ITableParentRowProps<T> {
   item: TTableParentRowItem<T>;
   childrenAttribute?: string;
   prefix?: string | number;
-  childrenRowClass?: string;
+  childrenRowClass?: string | string[];
   compareItems?: TTableParentRowCompareItems<T>;
   loadingChildrenIds?: Array<string | number>;
   // Атрибут, по которому выполняется проверка loader.

@@ -124,13 +124,17 @@
             <YTableTd
               class="center no-print"
               data-testid="OperationTable-Popover"
-              @click="openPopover(item.detalId)"
+              @click="openPopover(`${item.detalId}-${item.productionTaskId}`)"
               @click.stop
             >
               <div class="center_block">
                 <YPopover
                   tooltip="Заказы и др."
-                  :is-show="state.openPopover[item.detalId]"
+                  :is-show="
+                    state.openPopover[
+                      `${item.detalId}-${item.productionTaskId}`
+                    ]
+                  "
                   :options="[
                     {
                       value: 'Заказы',
@@ -156,7 +160,12 @@
                       }
                     }
                   ]"
-                  @close="() => (state.openPopover[item.detalId] = false)"
+                  @close="
+                    () =>
+                      (state.openPopover[
+                        `${item.detalId}-${item.productionTaskId}`
+                      ] = false)
+                  "
                 />
               </div>
             </YTableTd>
@@ -428,6 +437,7 @@ type OperationListItem = Partial<ModelOperation> & {
   full_name?: string;
   isCorrectDate?: boolean;
   markCreated?: number;
+  countCreated?: number;
   minutesToDo?: number;
 };
 
@@ -563,8 +573,7 @@ const renderProductionMoHeader = (
   > = {
     [tablesEnumConfig.totalTimePerItem]:
       'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-color);',
-    [tablesEnumConfig.totalTime]:
-      'color: var(--primary-color); height: 50px; padding-inline: 22px !important;',
+    [tablesEnumConfig.totalTime]: 'color: var(--primary-color); height: 50px;',
     [tablesEnumConfig.totalRemainingTime]:
       'color: var(--primary-color); height: 50px;'
   };
@@ -740,7 +749,7 @@ const renderNameCell = (data: OperationTableRenderData): VNodeChild =>
   h(
     TableTd,
     {
-      class: 'link',
+      class: 'operation-table__td operation-table__td_name link',
       'data-testid': 'OperationTable-tdName',
       onClick: () => openModal(data.item.detalId)
     },
@@ -752,7 +761,12 @@ const renderNameCell = (data: OperationTableRenderData): VNodeChild =>
             attention: data.item?.entity?.attention,
             description: data.item?.entity?.description,
             discontinued: data.item.entity?.discontinued,
-            isOrderedByStockOrder: data.item?.isOrderedByStockOrder
+            footerDataTestid: `OperationTableProductionMO-Row${data.item.detalId}-Name-Footer`,
+            isOrderedByStockOrder: data.item?.isOrderedByStockOrder,
+            isShowReadness: false,
+            operations: data.item.detalTechProcess?.operations?.length || 0,
+            onUnmountClickOperation: () => openOperationPath(data.item),
+            readness: 0
           },
           {
             default: () => data.item.detalName
@@ -915,29 +929,6 @@ const renderStartTimeDelayCell = (
     true
   );
 };
-
-/**
- * Рендерит количество операций и открывает маршрут при клике.
- */
-const renderOperationsLengthCell = (
-  data: OperationTableRenderData
-): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: [
-        'center',
-        {
-          link: !!data.item.detalTechProcess?.operations?.length
-        }
-      ],
-      'data-testid': 'OperationTable-tdOperations-count',
-      onClick: () => openOperationPath(data.item)
-    },
-    {
-      default: () => data.item.detalTechProcess?.operations?.length || '-'
-    }
-  );
 
 /**
  * Рендерит набор ячеек операций с учетом максимальной длины списка операций.
@@ -1308,24 +1299,6 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
         });
         break;
 
-      case tablesEnumConfig.operationsLength:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderProductionMoHeader(
-              data,
-              'Операции',
-              'OperationTable-thOperations-count',
-              'OperationTableProductionMO-thOperations-count',
-              false
-            ),
-          width: 65,
-          dataTestId: 'OperationTable-thOperations-count',
-          dataTourId: 'OperationTableProductionMO-thOperations-count',
-          render: renderOperationsLengthCell
-        });
-        break;
-
       case tablesEnumConfig.operationList:
         items.push({
           key: item,
@@ -1365,7 +1338,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center operation-table__cell_per-item',
               'OperationTable-tdItemTime',
-              getTimeFromMinute(data.item.totalTimePerItem)
+              getTimeFromMinute(data.item.productionTime)
             )
         });
         break;
@@ -1391,7 +1364,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center operation-table__cell_total',
               'OperationTable-tdAllTime',
-              getTimeFromMinute(data.item.totalTime)
+              getTimeFromMinute(data.item.productionTimeCurrent)
             )
         });
         break;
@@ -1416,7 +1389,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center operation-table__cell_left',
               'OperationTable-tdLeftTime',
-              getTimeFromMinute(data.item.totalRemainingTime)
+              getTimeFromMinute(data.item.productionTimeRemaining)
             )
         });
         break;
@@ -1941,7 +1914,7 @@ const openShipments = (item: IGetDeficitsDetalByProductionTask): void => {
 /**
  * Переключает popover действий для строки.
  */
-const openPopover = (id: number): void => {
+const openPopover = (id: number | string): void => {
   if (!state.openPopover[id]) {
     // При открытии нового popover закрываем предыдущие.
     state.openPopover = {};
@@ -2140,11 +2113,28 @@ const handlePaginate = (event: Event) => {
 
 td {
   overflow-wrap: anywhere;
-  height: 125px;
+  height: auto;
+  min-height: 125px;
+}
+
+.operation-table__row:not(.operation-table__row_result)
+  > td.table-td-operation {
+  height: var(--table-td-operation-min-height, 125px);
+}
+
+.operation-table__row:not(.operation-table__row_result)
+  > td.table-td-operation
+  :deep(.table-td-operation__wrapper) {
+  min-height: 100%;
 }
 
 .operation-table__row_result td {
   height: auto;
+}
+
+td.operation-table__td_name {
+  overflow: hidden;
+  position: relative;
 }
 
 .operation-table__th {

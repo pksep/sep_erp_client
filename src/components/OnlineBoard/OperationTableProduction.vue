@@ -745,10 +745,9 @@ const renderProductionHeader = (
   > = {
     [tablesEnumConfig.totalTimePerItem]:
       'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-color);',
-    [tablesEnumConfig.totalTime]:
-      'color: var(--primary-color); height: 50px; padding-inline: 22px !important;',
+    [tablesEnumConfig.totalTime]: 'color: var(--primary-color); height: 50px;',
     [tablesEnumConfig.totalRemainingTime]:
-      'color: var(--primary-color); height: 50px; padding-inline: 15px !important;'
+      'color: var(--primary-color); height: 50px;'
   };
   const currentTimeClass = timeClassByKey[data.key];
   const currentTimeHeaderStyle = timeHeaderStyleByKey[data.key];
@@ -929,7 +928,7 @@ const renderNameCell = (data: OperationProductionRenderData): VNodeChild =>
   h(
     TableTd,
     {
-      class: 'link',
+      class: 'operation-table__td operation-table__td_name link',
       'data-testid': 'OperationTableProduction-tdName',
       rowspan: data.rowspan,
       onClick: () => openModal(data.productionItem)
@@ -942,7 +941,13 @@ const renderNameCell = (data: OperationProductionRenderData): VNodeChild =>
             attention: data.productionItem?.entity?.attention,
             description: data.productionItem?.entity?.description,
             discontinued: data.productionItem?.entity?.discontinued,
-            isOrderedByStockOrder: data.productionItem?.isOrderedByStockOrder
+            footerDataTestid: `OperationTableProduction-Row${data.productionItem.id}-Name-Footer`,
+            isOrderedByStockOrder: data.productionItem?.isOrderedByStockOrder,
+            isShowReadness: false,
+            operations: data.productionItem.operations?.length || 0,
+            onUnmountClickOperation: () =>
+              openOperationPath(data.productionItem),
+            readness: 0
           },
           {
             default: () => data.productionItem.entity?.name
@@ -1165,26 +1170,6 @@ const renderStartTimeDelayCell = (
 };
 
 /**
- * Рендерит количество операций и открывает маршрут при наличии операций.
- * @param data - Данные строки таблицы.
- * @returns VNode ячейки количества операций.
- */
-const renderOperationsLengthCell = (
-  data: OperationProductionRenderData
-): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: 'center link',
-      'data-testid': 'OperationTableProduction-OperationsCell',
-      onClick: () => openOperationPath(data.productionItem)
-    },
-    {
-      default: () => showOperationLength(data.productionItem)
-    }
-  );
-
-/**
  * Рендерит список операций с учетом максимального количества операций в таблице.
  * @param data - Данные строки таблицы.
  * @returns VNode с набором ячеек операций.
@@ -1201,11 +1186,13 @@ const renderOperationListCell = (
         {
           id: data.productionItem.operations?.[operInx]?.id,
           key: `oper_${data.productionItem.id}_${operInx}`,
-          count: data.productionItem.operations?.[operInx]?.actualCount,
+          class: 'operation-table-production__td operation-table__td_operation',
+          count: data.productionItem.actualCountByProduction,
           dateExecute:
             data.productionItem.operations?.[operInx]?.calculateNeedsTime,
           executionTime: data.productionItem.operations?.[operInx]?.minutesToDo,
-          finishedCount: data.productionItem.operations?.[operInx]?.markCreated,
+          finishedCount:
+            data.productionItem.operations?.[operInx]?.countCreated,
           isCorrectDate:
             data.productionItem.operations?.[operInx]?.isCorrectDate,
           isHasMaterial: data.productionItem?.isHasMaterial,
@@ -1302,7 +1289,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 80,
+          width: 90,
           dataTestId: 'OperationTableProduction-th-date',
           dataTourId: 'OperationTableProduction-th-date',
           render: renderProductionTaskDueDateCell
@@ -1405,7 +1392,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 80,
+          width: 90,
           dataTestId: 'OperationTableProduction-startTime',
           dataTourId: 'OperationTableProduction-startTime',
           render: renderStartTimeCell
@@ -1642,25 +1629,6 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
         });
         break;
 
-      case tablesEnumConfig.operationsLength:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderProductionHeader(
-              data,
-              'Операции',
-              'OperationTableProduction-thOperations-count',
-              'OperationTableProduction-thOperations-count',
-
-              false
-            ),
-          width: 65,
-          dataTestId: 'OperationTableProduction-thOperations-count',
-          dataTourId: 'OperationTableProduction-thOperations-count',
-          render: renderOperationsLengthCell
-        });
-        break;
-
       case tablesEnumConfig.operationList:
         items.push({
           key: item,
@@ -1729,7 +1697,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
             renderTextCell(
               'center operation-table__cell_total',
               'OperationTableProduction-tdAllTime',
-              getTimeFromMinute(data.productionItem.productionTimeTotal)
+              getTimeFromMinute(data.productionItem.productionTimeCurrent)
             )
         });
         break;
@@ -1755,7 +1723,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
             renderTextCell(
               'center operation-table__cell_left',
               'OperationTableProduction-tdLeftTime',
-              getTimeFromMinute(data.productionItem.productionTimeCurrent)
+              getTimeFromMinute(data.productionItem.productionTimeRemaining)
             )
         });
         break;
@@ -2405,16 +2373,6 @@ const dbClick = (item: any): void => {
 };
 
 /**
- * Возвращает количество операций в строке.
- * @param entity - Строка таблицы.
- * @returns Количество операций или 0.
- */
-const showOperationLength = entity => {
-  // Для пустого маршрута отображается 0.
-  return entity?.operations?.length || 0;
-};
-
-/**
  * Открывает маршрут операций для сборки или МО.
  * @param entity - Строка таблицы.
  * @returns Сообщение, если операций нет.
@@ -2526,7 +2484,19 @@ const handlePaginate = (event: Event) => {
 
 td {
   word-break: break-word;
-  height: 125px;
+  height: auto;
+  min-height: 125px;
+}
+
+.operation-table__row:not(.operation-table__row_result)
+  > td.table-td-operation {
+  height: var(--table-td-operation-min-height, 125px);
+}
+
+.operation-table__row:not(.operation-table__row_result)
+  > td.table-td-operation
+  :deep(.table-td-operation__wrapper) {
+  min-height: 100%;
 }
 
 .operation-table__row_result td {
@@ -2602,6 +2572,15 @@ td.operation-table__cell_left,
 
 .operation-table__row_result > td.operation-table__td {
   bottom: 0;
+}
+
+td.operation-table__td_name {
+  overflow: hidden;
+  position: relative;
+}
+
+td.operation-table__td_name :deep(.table-name-cell) {
+  min-height: 100%;
 }
 
 .operation-table__td_result {

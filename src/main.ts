@@ -40,7 +40,11 @@ app.config.warnHandler = (msg, instance, trace) => {
 app.config.errorHandler = (err, instance, trace) => {
   // Если это ошибка с сервера 500 кода, то показываем сообщение
   if (isServerError(err)) {
-    showMessage('', 'Произошла непредвиденная ошибка на сервере', 'e');
+    showMessage(
+      '',
+      err?.message || 'Произошла непредвиденная ошибка на сервере',
+      'e'
+    );
   }
 
   // Отладочный лог
