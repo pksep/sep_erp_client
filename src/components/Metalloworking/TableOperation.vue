@@ -1,7 +1,7 @@
 <template>
   <YTable
     class="table-operation-new"
-    :column-count="22"
+    :column-count="21"
     :data-testid="`${props.dataTestid}-Element-Modifier`"
     @unmount-scroll="unmountScroll"
   >
@@ -1538,22 +1538,6 @@ td.table-operation-new__td_name {
   text-align: center;
 }
 
-.table-operation-new__td-operation {
-  background-color: var(--orange-light-color);
-}
-
-.table-operation-new__td-operation_in-work {
-  background-color: var(--primary-pressed-light-color);
-}
-
-.table-operation-new__td-operation_complited {
-  background-color: var(--positive-color);
-}
-
-.table-operation-new__td_parametrs {
-  --td-vertical-padding: 8px;
-}
-
 .table-operation-new__row .table-operation-new__td:nth-child(2) {
   border-left: 0.5px solid transparent;
 }
@@ -1593,7 +1577,7 @@ button.table-operation-new__button {
 }
 
 .table-operation-new__icon {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .table-operation-new__icon_not-exist {
