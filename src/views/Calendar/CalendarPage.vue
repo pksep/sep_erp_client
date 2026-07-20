@@ -123,6 +123,7 @@
 
           <div
             v-if="currentViewMode === 'day' || currentViewMode === 'week'"
+            ref="calendarGridRef"
             class="calendar-grid"
             :style="calendarGridStyle"
           >
@@ -617,7 +618,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -632,8 +633,9 @@ import ModalTask, {
 } from '@/views/TaskBoard/ModalTask.vue';
 import { deleteTaskDraft } from '@/views/TaskBoard/composables/useTaskDrafts';
 
-const DAY_START_HOUR = 8;
-const DAY_END_HOUR = 20;
+const DAY_START_HOUR = 0;
+const DAY_END_HOUR = 24;
+const DEFAULT_VISIBLE_HOUR = 8;
 const SLOT_HEIGHT = 72;
 const isBoardTaskCreationEnabled =
   import.meta.env.VITE_CALENDAR_BOARD_TASK_CREATION_ENABLED === 'true';
@@ -679,6 +681,7 @@ const monthWeekdays = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'];
 const yearWeekdays = ['П', 'В', 'С', 'Ч', 'П', 'С', 'В'];
 
 const selectedProjectKey = ref('');
+const calendarGridRef = ref<HTMLElement | null>(null);
 const selectedViewModeKey = ref<CalendarViewMode>('week');
 
 const selectedViewModeLabel = computed(() => {
@@ -788,7 +791,9 @@ const yearCalendarMonths = computed<IYearCalendarMonth[]>(() => {
 });
 
 const calendarGridStyle = computed(() => ({
-  gridTemplateColumns: `64px repeat(${visibleDays.value.length}, minmax(120px, 1fr))`
+  gridTemplateColumns: `64px repeat(${visibleDays.value.length}, minmax(120px, 1fr))`,
+  '--calendar-grid-day-height': `${timeSlots.value.length * SLOT_HEIGHT}px`,
+  '--calendar-grid-slot-height': `${SLOT_HEIGHT}px`
 }));
 
 const viewRange = computed(() => getViewRange(calendarStore.selectedDate));
@@ -801,6 +806,7 @@ const currentTimeStyle = computed(() => {
 });
 
 onMounted(async () => {
+  scrollCalendarToWorkday();
   await Promise.all([
     calendarStore.loadInitialData(),
     taskBoardProjectsStore.fetchProjects()
@@ -810,6 +816,12 @@ onMounted(async () => {
   calendarSocket.onEventUpdated(calendarStore.applyEvent);
   calendarSocket.onEventDeleted(data => calendarStore.removeEvent(data.id));
 });
+
+function scrollCalendarToWorkday() {
+  if (!calendarGridRef.value) return;
+  calendarGridRef.value.scrollTop =
+    (DEFAULT_VISIBLE_HOUR - DAY_START_HOUR) * SLOT_HEIGHT;
+}
 
 function notify(title: string, message: string, type: 's' | 'e' = 's') {
   notificationsStore.addUserActionNotified({
@@ -911,10 +923,12 @@ function shiftPeriod(direction: -1 | 1) {
   reloadEvents();
 }
 
-function onViewModeChange(mode: string) {
+async function onViewModeChange(mode: string) {
   closeYearDayPopover();
   selectedViewModeKey.value = mode as CalendarViewMode;
   reloadEvents();
+  await nextTick();
+  scrollCalendarToWorkday();
 }
 
 function goToday() {
@@ -1930,9 +1944,14 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-grid {
   display: grid;
+  box-sizing: border-box;
   width: 100%;
+  height: calc(100vh - 230px);
+  height: calc(100dvh - 230px);
+  min-height: 360px;
   grid-template-rows: 62px auto;
-  overflow-x: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .calendar-grid__corner,
@@ -1986,7 +2005,9 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-grid__time {
-  height: 72px;
+  box-sizing: border-box;
+  height: var(--calendar-grid-slot-height);
+  flex: 0 0 var(--calendar-grid-slot-height);
   padding: 8px 8px 0 0;
   color: var(--text-light-color);
   font-size: 12px;
@@ -1997,7 +2018,7 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-grid__day {
   position: relative;
   min-width: 120px;
-  height: 864px;
+  height: var(--calendar-grid-day-height);
   border-right: 1px solid var(--border-color);
   background: var(--white);
 }
@@ -2007,7 +2028,8 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-grid__line {
-  height: 72px;
+  box-sizing: border-box;
+  height: var(--calendar-grid-slot-height);
   border-bottom: 1px solid var(--border-color);
 }
 
