@@ -4,9 +4,19 @@
 
     <template #default>
       <div class="calendar-page">
-        <section class="calendar-workspace">
+        <section
+          class="calendar-workspace"
+          :class="`calendar-workspace--${currentViewMode}`"
+        >
           <header class="calendar-toolbar">
-            <div class="calendar-toolbar__period">{{ periodLabel }}</div>
+            <div
+              v-if="currentViewMode === 'month'"
+              class="calendar-toolbar__period calendar-toolbar__period--month"
+            >
+              <strong>{{ selectedMonthName }}</strong>
+              <span>{{ selectedMonthYear }}</span>
+            </div>
+            <div v-else class="calendar-toolbar__period">{{ periodLabel }}</div>
 
             <div class="calendar-toolbar__actions">
               <div class="calendar-create">
@@ -107,7 +117,7 @@
           </header>
 
           <div
-            v-if="currentViewMode !== 'year'"
+            v-if="currentViewMode === 'day' || currentViewMode === 'week'"
             class="calendar-grid"
             :style="calendarGridStyle"
           >
@@ -163,6 +173,54 @@
                 <strong>{{ item.event.title }}</strong>
                 <small>{{ participantLabel(item.event) }}</small>
               </button>
+            </div>
+          </div>
+
+          <div v-else-if="currentViewMode === 'month'" class="calendar-month">
+            <div class="calendar-month__inner">
+              <div class="calendar-month__weekdays">
+                <div
+                  v-for="(weekday, index) in monthWeekdays"
+                  :key="weekday"
+                  class="calendar-month__weekday"
+                  :class="{ weekend: index > 4 }"
+                >
+                  {{ weekday }}
+                </div>
+              </div>
+
+              <div class="calendar-month__grid">
+                <div
+                  v-for="day in visibleMonthDays"
+                  :key="day.toISOString()"
+                  class="calendar-month__day"
+                  :class="{
+                    weekend: isWeekend(day),
+                    outside: isOutsideSelectedMonth(day)
+                  }"
+                >
+                  <div
+                    class="calendar-month__date"
+                    :class="{ today: isToday(day) }"
+                  >
+                    {{ day.getDate() }}
+                  </div>
+
+                  <div class="calendar-month__events">
+                    <button
+                      v-for="event in monthEventsForDay(day)"
+                      :key="event.id"
+                      class="calendar-month__event"
+                      type="button"
+                      :class="`calendar-month__event--${event.type}`"
+                      @click="openEvent(event)"
+                    >
+                      <span>{{ formatEventTime(event) }}</span>
+                      <strong>{{ event.title }}</strong>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -516,6 +574,7 @@ const viewModeOptions = [
   { key: 'month', value: 'Месяц' },
   { key: 'year', value: 'Год' }
 ];
+const monthWeekdays = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'];
 
 const selectedProjectKey = ref('');
 const selectedViewModeKey = ref<CalendarViewMode>('week');
@@ -579,22 +638,28 @@ const visibleDays = computed(() => {
     return [startOfDay(calendarStore.selectedDate)];
   }
 
-  if (currentViewMode.value === 'month') {
-    const start = startOfMonth(calendarStore.selectedDate);
-    const end = endOfMonth(calendarStore.selectedDate);
-    const days: Date[] = [];
-    const cursor = new Date(start);
-
-    while (cursor < end) {
-      days.push(new Date(cursor));
-      cursor.setDate(cursor.getDate() + 1);
-    }
-
-    return days;
-  }
-
   return calendarStore.weekDays;
 });
+
+const visibleMonthDays = computed(() => {
+  const start = startOfMonthGrid(calendarStore.selectedDate);
+  return Array.from({ length: 42 }, (_, index) => {
+    const day = new Date(start);
+    day.setDate(day.getDate() + index);
+    return day;
+  });
+});
+
+const selectedMonthName = computed(() => {
+  const month = calendarStore.selectedDate.toLocaleDateString('ru-RU', {
+    month: 'long'
+  });
+  return `${month.charAt(0).toUpperCase()}${month.slice(1)}`;
+});
+
+const selectedMonthYear = computed(() =>
+  String(calendarStore.selectedDate.getFullYear())
+);
 
 const visibleMonths = computed(() =>
   Array.from({ length: 12 }, (_, index) => {
@@ -625,10 +690,7 @@ const periodLabel = computed(() => {
   }
 
   if (currentViewMode.value === 'month') {
-    return start.toLocaleDateString('ru-RU', {
-      month: 'long',
-      year: 'numeric'
-    });
+    return `${selectedMonthName.value} ${selectedMonthYear.value}`;
   }
 
   if (currentViewMode.value === 'year') {
@@ -1028,6 +1090,23 @@ function eventsForDay(day: Date): ICalendarEvent[] {
   );
 }
 
+function compareEventsByTime(
+  left: ICalendarEvent,
+  right: ICalendarEvent
+): number {
+  const startDifference =
+    new Date(left.startAt).getTime() - new Date(right.startAt).getTime();
+  if (startDifference !== 0) return startDifference;
+
+  const endDifference =
+    new Date(left.endAt).getTime() - new Date(right.endAt).getTime();
+  return endDifference || left.id.localeCompare(right.id);
+}
+
+function monthEventsForDay(day: Date): ICalendarEvent[] {
+  return [...eventsForDay(day)].sort(compareEventsByTime).slice(0, 4);
+}
+
 function eventsForMonth(month: Date): ICalendarEvent[] {
   return calendarStore.events.filter(event => {
     const start = new Date(event.startAt);
@@ -1049,15 +1128,7 @@ function eventStyle(event: ICalendarEvent) {
 }
 
 function eventLayoutsForDay(day: Date): ICalendarEventLayout[] {
-  const events = [...eventsForDay(day)].sort((left, right) => {
-    const startDifference =
-      new Date(left.startAt).getTime() - new Date(right.startAt).getTime();
-    if (startDifference !== 0) return startDifference;
-
-    const endDifference =
-      new Date(left.endAt).getTime() - new Date(right.endAt).getTime();
-    return endDifference || left.id.localeCompare(right.id);
-  });
+  const events = [...eventsForDay(day)].sort(compareEventsByTime);
   const layouts: ICalendarEventLayout[] = [];
   let overlapGroup: ICalendarEvent[] = [];
   let overlapGroupEnd = Number.NEGATIVE_INFINITY;
@@ -1164,9 +1235,12 @@ function getViewRange(date: Date): { from: Date; to: Date } {
   }
 
   if (currentViewMode.value === 'month') {
+    const from = startOfMonthGrid(date);
+    const to = new Date(from);
+    to.setDate(to.getDate() + 42);
     return {
-      from: startOfMonth(date),
-      to: endOfMonth(date)
+      from,
+      to
     };
   }
 
@@ -1192,8 +1266,11 @@ function startOfMonth(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), 1);
 }
 
-function endOfMonth(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth() + 1, 1);
+function startOfMonthGrid(date: Date): Date {
+  const start = startOfMonth(date);
+  const mondayOffset = (start.getDay() + 6) % 7;
+  start.setDate(start.getDate() - mondayOffset);
+  return start;
 }
 
 function weekdayLabel(date: Date): string {
@@ -1220,6 +1297,18 @@ function participantLabel(event: ICalendarEvent): string {
 
 function isToday(date: Date): boolean {
   return isSameDay(date, new Date());
+}
+
+function isWeekend(date: Date): boolean {
+  return date.getDay() === 0 || date.getDay() === 6;
+}
+
+function isOutsideSelectedMonth(date: Date): boolean {
+  const selectedDate = calendarStore.selectedDate;
+  return (
+    date.getFullYear() !== selectedDate.getFullYear() ||
+    date.getMonth() !== selectedDate.getMonth()
+  );
 }
 
 function isSameDay(left: Date, right: Date): boolean {
@@ -1272,6 +1361,34 @@ function isSameDay(left: Date, right: Date): boolean {
   line-height: 16px;
   margin-left: 2px;
   white-space: nowrap;
+}
+
+.calendar-toolbar__period--month {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.calendar-toolbar__period--month strong {
+  color: #181818;
+  font-weight: 700;
+}
+
+.calendar-toolbar__period--month span {
+  color: #757d8a;
+  font-weight: 400;
+}
+
+.calendar-workspace--month .calendar-toolbar {
+  padding-right: 18px;
+  padding-left: 18px;
+  border-bottom: none;
+}
+
+.calendar-workspace--month .calendar-toolbar__period {
+  margin-left: 0;
 }
 
 .calendar-toolbar__select {
@@ -1779,6 +1896,147 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-event--stacked small {
   display: none;
+}
+
+.calendar-month {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 18px 18px;
+  overflow-x: auto;
+  background: #ffffff;
+}
+
+.calendar-month__inner {
+  min-width: 896px;
+}
+
+.calendar-month__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(128px, 1fr));
+  height: 34px;
+}
+
+.calendar-month__weekday {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #181818;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.calendar-month__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(128px, 1fr));
+  grid-template-rows: repeat(6, 102px);
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
+}
+
+.calendar-month__day {
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.calendar-month__day:not(:nth-child(7n)) {
+  border-right: 1px solid #e7e7e7;
+}
+
+.calendar-month__day:not(:nth-last-child(-n + 7)) {
+  border-bottom: 1px solid #e7e7e7;
+}
+
+.calendar-month__day.weekend {
+  background: #f8f9fd;
+}
+
+.calendar-month__date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 auto;
+  color: #181818;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.calendar-month__day.outside .calendar-month__date {
+  color: #b8b8b8;
+  font-weight: 400;
+}
+
+.calendar-month__date.today {
+  color: #ffffff;
+  background: #77a6ff;
+  font-weight: 400;
+}
+
+.calendar-month__events {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: hidden;
+}
+
+.calendar-month__event {
+  display: flex;
+  flex: 0 0 19px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 19px;
+  min-height: 19px;
+  gap: 8px;
+  padding: 2px 5px;
+  overflow: hidden;
+  text-align: left;
+  background: #d6e4ff;
+  border: none;
+  border-radius: 0 10px 10px 0;
+  cursor: pointer;
+  font-family: inherit;
+  letter-spacing: 0;
+}
+
+.calendar-month__event span {
+  flex: none;
+  color: #407bff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.calendar-month__event strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #181818;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-month__event--board_task {
+  background: #f0eafd;
+}
+
+.calendar-month__event--board_task span {
+  color: #793aff;
+}
+
+.calendar-month__event:hover {
+  filter: brightness(0.98);
 }
 
 .calendar-year {
