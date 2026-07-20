@@ -344,8 +344,8 @@ onMounted(async () => {
 
 .table-specification__td {
   height: 40px;
-  --td-vertical-padding: 5px;
-  --td-horizontal-padding: 2px;
+  --td-vertical-padding: 2px;
+  --td-horizontal-padding: 5px;
 }
 
 div.table-yui-kit__border {
