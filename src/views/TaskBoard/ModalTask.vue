@@ -966,6 +966,7 @@ watch(
 
 .task-modal__compact-filter :deep(.select-list-yui-kit) {
   --width: fit-content;
+  position: relative;
 }
 
 .task-modal__compact-filter :deep(.filter__header) {
@@ -989,9 +990,12 @@ watch(
 }
 
 .task-modal__compact-filter :deep(.filter__options) {
-  right: 0;
-  left: auto;
-  max-width: 220px;
+  position: absolute;
+  inset-block-start: calc(100% + 5px);
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  width: min(334px, calc(100dvw - 20px));
+  max-width: min(334px, calc(100dvw - 20px));
 }
 
 /* === Фильтр утверждения (YFilterTag компактный) === */
@@ -1083,12 +1087,6 @@ watch(
 .task-modal__due-date :deep(.date-picker-yui-kit__wrapper) {
   position: relative;
   z-index: 100;
-}
-
-.task-modal__due-date :deep(.popover-content) {
-  right: 0 !important;
-  left: auto !important;
-  z-index: 9999;
 }
 
 .task-modal__due-date :deep(.date-picker-close-yui-kit) {
@@ -1360,6 +1358,13 @@ watch(
 
 <!-- Unscoped: разрешаем overflow для дропдаунов подзадач внутри модала -->
 <style>
+/* YCalendar переносит popover прямо в dialog и рассчитывает координаты окна. */
+.task-modal > .popover-content {
+  position: fixed !important;
+  max-inline-size: calc(100dvw - 20px);
+  z-index: 9999 !important;
+}
+
 /* Подзадача с открытым дропдауном — поднять z-index */
 .task-modal__subtask-row {
   position: relative;
