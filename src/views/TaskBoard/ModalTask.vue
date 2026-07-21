@@ -1381,6 +1381,14 @@ watch(
   z-index: 9999 !important;
 }
 
+/* В коротком режиме календарь выравнивается по правому краю поля и viewport. */
+.task-modal:not(.task-modal--expanded) > .popover-content {
+  inset-inline-start: auto !important;
+  inset-inline-end: calc(
+    var(--modal-right-horizontal-padding, 30px) + 16px
+  ) !important;
+}
+
 /* Подзадача с открытым дропдауном — поднять z-index */
 .task-modal__subtask-row {
   position: relative;
