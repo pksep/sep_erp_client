@@ -835,7 +835,10 @@ const yearCalendarMonths = computed<IYearCalendarMonth[]>(() => {
 });
 
 const calendarGridStyle = computed(() => ({
-  gridTemplateColumns: `${GRID_TIME_COLUMN_WIDTH}px repeat(${visibleDays.value.length}, minmax(${GRID_DAY_MIN_WIDTH}px, 1fr))`,
+  gridTemplateColumns:
+    currentViewMode.value === 'day'
+      ? `${GRID_TIME_COLUMN_WIDTH}px minmax(0, 1fr)`
+      : `${GRID_TIME_COLUMN_WIDTH}px repeat(${visibleDays.value.length}, minmax(${GRID_DAY_MIN_WIDTH}px, 1fr))`,
   '--calendar-grid-day-height': `${timeSlots.value.length * SLOT_HEIGHT}px`,
   '--calendar-grid-slot-height': `${SLOT_HEIGHT}px`
 }));
@@ -2123,6 +2126,13 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-grid__day-head.today strong {
   color: #407bff;
   background: #d6e4ff;
+}
+
+.calendar-workspace--day .calendar-grid__day-head {
+  box-sizing: border-box;
+  justify-content: flex-start;
+  width: auto;
+  padding: 5px 0 5px 26px;
 }
 
 .calendar-grid__times {
