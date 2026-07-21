@@ -310,14 +310,15 @@
                         <strong class="calendar-year-popover__title">
                           {{ yearDayPopoverTitle(day.date) }}
                         </strong>
-                        <YButton
+                        <button
+                          aria-label="Закрыть"
                           class="calendar-year-popover__close"
-                          :size="SizesEnum.little"
-                          :type="ButtonTypeEnum.ghost"
-                          @click.stop="closeYearDayPopover"
+                          data-testid="CalendarPage-Year-DayPopover-Close"
+                          type="button"
+                          @click.stop.prevent="closeYearDayPopoverByButton"
                         >
                           <YIcon name="cross-small" :height="16" :width="16" />
-                        </YButton>
+                        </button>
                       </div>
                       <div class="calendar-year-popover__events">
                         <YTooltip
@@ -1288,6 +1289,20 @@ function toggleYearDayPopover(dateKey: string) {
 function closeYearDayPopover(dateKey?: string) {
   if (dateKey && state.yearPopoverDateKey !== dateKey) return;
   state.yearPopoverDateKey = null;
+}
+
+function closeYearDayPopoverByButton() {
+  closeYearDayPopover();
+
+  requestAnimationFrame(() => {
+    document.documentElement.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        view: window
+      })
+    );
+  });
 }
 
 function openYearPopoverEvent(event: ICalendarEvent) {
