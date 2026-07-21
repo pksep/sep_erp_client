@@ -3,7 +3,11 @@
     <template #title>{{ projectTitle }}</template>
 
     <template #default>
-      <div class="project-page" data-testid="ProjectPage-Main">
+      <Loader
+        v-if="state.isInitialLoading"
+        data-testid="ProjectPage-InitialLoader"
+      />
+      <div v-else class="project-page" data-testid="ProjectPage-Main">
         <!-- Правая панель (позже будет канбан) -->
         <div
           class="project-page__content-wrap"
@@ -424,6 +428,7 @@ import ModalTask, {
   type ITaskSavePayload
 } from '@/views/TaskBoard/ModalTask.vue';
 import TaskCard from '@/views/TaskBoard/TaskCard.vue';
+import Loader from '@/UI/Loader.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import DeleteButton from '@/components/UI/DeleteButton.vue';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
@@ -521,6 +526,7 @@ const addColumnInput = ref<HTMLInputElement | null>(null);
 const editColumnInput = ref<HTMLInputElement | null>(null);
 
 const state = reactive({
+  isInitialLoading: true,
   isCreateModalOpen: false,
   isEditModalOpen: false,
   isAddingColumn: false,
@@ -1014,46 +1020,52 @@ function setupWsHandlers() {
 onMounted(async () => {
   document.addEventListener('click', closeColumnMenu);
 
-  // Некорректный id не должен запускать запросы и оставлять пустой экран проекта.
-  if (!Number.isInteger(projectId) || projectId <= 0) {
-    await leaveUnavailableProject('Не удалось открыть проект: неверный адрес.');
-    return;
+  try {
+    // Некорректный id не должен запускать запросы и оставлять пустой экран проекта.
+    if (!Number.isInteger(projectId) || projectId <= 0) {
+      await leaveUnavailableProject(
+        'Не удалось открыть проект: неверный адрес.'
+      );
+      return;
+    }
+
+    const infoResult = await taskBoardStore.loadProjectInfo(projectId);
+    if (!infoResult.ok) {
+      // Информация о проекте обязательна, дальнейшая загрузка бессмысленна.
+      await leaveUnavailableProject(infoResult.message);
+      return;
+    }
+
+    const tagsResult = await taskBoardStore.loadProjectTags(projectId);
+    if (!tagsResult.ok) {
+      showError(tagsResult.message);
+    }
+
+    const usersResult = await taskBoardStore.loadUsers();
+    if (!usersResult.ok) {
+      // Список пользователей не блокирует просмотр, но ошибка должна быть заметна.
+      showError(usersResult.message);
+    }
+
+    const boardsResult = await taskBoardStore.loadBoards(projectId);
+    if (!boardsResult.ok) {
+      // Без досок раздел неработоспособен — возвращаемся на безопасную страницу.
+      await leaveUnavailableProject(boardsResult.message);
+      return;
+    }
+
+    // WebSocket нужен только после успешной проверки и загрузки проекта.
+    boardSocket.connect();
+    setupWsHandlers();
+
+    if (selectedBoardId.value) {
+      boardSocket.joinBoard(selectedBoardId.value);
+    }
+
+    await openTaskFromRoute(getRouteTaskId());
+  } finally {
+    state.isInitialLoading = false;
   }
-
-  const infoResult = await taskBoardStore.loadProjectInfo(projectId);
-  if (!infoResult.ok) {
-    // Информация о проекте обязательна, поэтому дальнейшая загрузка бессмысленна.
-    await leaveUnavailableProject(infoResult.message);
-    return;
-  }
-
-  const tagsResult = await taskBoardStore.loadProjectTags(projectId);
-  if (!tagsResult.ok) {
-    showError(tagsResult.message);
-  }
-
-  const usersResult = await taskBoardStore.loadUsers();
-  if (!usersResult.ok) {
-    // Список пользователей не блокирует просмотр, но ошибка должна быть заметна.
-    showError(usersResult.message);
-  }
-
-  const boardsResult = await taskBoardStore.loadBoards(projectId);
-  if (!boardsResult.ok) {
-    // Без досок раздел неработоспособен — возвращаемся на безопасную страницу.
-    await leaveUnavailableProject(boardsResult.message);
-    return;
-  }
-
-  // WebSocket нужен только после успешной проверки и загрузки проекта.
-  boardSocket.connect();
-  setupWsHandlers();
-
-  if (selectedBoardId.value) {
-    boardSocket.joinBoard(selectedBoardId.value);
-  }
-
-  await openTaskFromRoute(getRouteTaskId());
 });
 onUnmounted(() => document.removeEventListener('click', closeColumnMenu));
 
