@@ -164,21 +164,33 @@
                 class="calendar-grid__now"
                 :style="currentTimeStyle"
               />
-              <button
+              <YTooltip
                 v-for="item in eventLayoutsForDay(day)"
                 :key="item.event.id"
-                class="calendar-event"
-                :class="[
-                  `calendar-event--${item.event.type}`,
-                  { 'calendar-event--stacked': item.stacked }
-                ]"
+                class="calendar-event-tooltip calendar-event-tooltip--grid"
+                hint-class="calendar-event-tooltip__hint"
+                position="top-center"
+                size="small"
+                type="black"
+                :class="{ 'calendar-event-tooltip--stacked': item.stacked }"
+                :data-testid="`CalendarPage-EventTooltip-${item.event.id}`"
+                :hint="item.event.title"
+                :hint-gap="0"
                 :style="item.style"
-                @click="openEvent(item.event)"
               >
-                <span>{{ formatEventTime(item.event) }}</span>
-                <strong>{{ item.event.title }}</strong>
-                <small>{{ participantLabel(item.event) }}</small>
-              </button>
+                <button
+                  class="calendar-event"
+                  :class="[
+                    `calendar-event--${item.event.type}`,
+                    { 'calendar-event--stacked': item.stacked }
+                  ]"
+                  @click="openEvent(item.event)"
+                >
+                  <span>{{ formatEventTime(item.event) }}</span>
+                  <strong>{{ item.event.title }}</strong>
+                  <small>{{ participantLabel(item.event) }}</small>
+                </button>
+              </YTooltip>
             </div>
           </div>
 
@@ -213,17 +225,28 @@
                   </div>
 
                   <div class="calendar-month__events">
-                    <button
+                    <YTooltip
                       v-for="event in monthEventsForDay(day)"
                       :key="event.id"
-                      class="calendar-month__event"
-                      type="button"
-                      :class="`calendar-month__event--${event.type}`"
-                      @click="openEvent(event)"
+                      class="calendar-event-tooltip calendar-event-tooltip--month"
+                      hint-class="calendar-event-tooltip__hint"
+                      position="top-center"
+                      size="small"
+                      type="black"
+                      :data-testid="`CalendarPage-Month-EventTooltip-${event.id}`"
+                      :hint="event.title"
+                      :hint-gap="0"
                     >
-                      <span>{{ formatEventTime(event) }}</span>
-                      <strong>{{ event.title }}</strong>
-                    </button>
+                      <button
+                        class="calendar-month__event"
+                        type="button"
+                        :class="`calendar-month__event--${event.type}`"
+                        @click="openEvent(event)"
+                      >
+                        <span>{{ formatEventTime(event) }}</span>
+                        <strong>{{ event.title }}</strong>
+                      </button>
+                    </YTooltip>
                   </div>
                 </div>
               </div>
@@ -297,17 +320,28 @@
                         </YButton>
                       </div>
                       <div class="calendar-year-popover__events">
-                        <button
+                        <YTooltip
                           v-for="event in day.events"
                           :key="event.id"
-                          class="calendar-year-popover__event"
-                          type="button"
-                          :class="`calendar-year-popover__event--${event.type}`"
-                          @click="openYearPopoverEvent(event)"
+                          class="calendar-event-tooltip calendar-event-tooltip--year"
+                          hint-class="calendar-event-tooltip__hint"
+                          position="top-center"
+                          size="small"
+                          type="black"
+                          :data-testid="`CalendarPage-Year-EventTooltip-${event.id}`"
+                          :hint="event.title"
+                          :hint-gap="0"
                         >
-                          <span>{{ formatEventTime(event) }}</span>
-                          <strong>{{ event.title }}</strong>
-                        </button>
+                          <button
+                            class="calendar-year-popover__event"
+                            type="button"
+                            :class="`calendar-year-popover__event--${event.type}`"
+                            @click="openYearPopoverEvent(event)"
+                          >
+                            <span>{{ formatEventTime(event) }}</span>
+                            <strong>{{ event.title }}</strong>
+                          </button>
+                        </YTooltip>
                       </div>
                     </div>
                   </YPopover>
@@ -455,6 +489,9 @@
             class="calendar-meeting-form__title"
             data-testid="CalendarPage-MeetingModal-Title"
             placeholder="Наименование встречи"
+            :maxlength="MEETING_TITLE_MAX_LENGTH"
+            @beforeinput="onMeetingTitleBeforeInput"
+            @input="onMeetingTitleInput"
           />
 
           <div class="calendar-meeting-form__attributes">
@@ -632,11 +669,14 @@ import ModalTask, {
   type ITaskSavePayload
 } from '@/views/TaskBoard/ModalTask.vue';
 import { deleteTaskDraft } from '@/views/TaskBoard/composables/useTaskDrafts';
+import { showMessage } from '@/utils';
 
 const DAY_START_HOUR = 0;
 const DAY_END_HOUR = 24;
 const DEFAULT_VISIBLE_HOUR = 8;
 const SLOT_HEIGHT = 72;
+const MEETING_TITLE_MAX_LENGTH = 300;
+const MEETING_TITLE_LIMIT_WARNING_DELAY_MS = 1500;
 const isBoardTaskCreationEnabled =
   import.meta.env.VITE_CALENDAR_BOARD_TASK_CREATION_ENABLED === 'true';
 
@@ -683,6 +723,7 @@ const yearWeekdays = ['П', 'В', 'С', 'Ч', 'П', 'С', 'В'];
 const selectedProjectKey = ref('');
 const calendarGridRef = ref<HTMLElement | null>(null);
 const selectedViewModeKey = ref<CalendarViewMode>('week');
+let lastMeetingTitleLimitWarningAt = 0;
 
 const selectedViewModeLabel = computed(() => {
   return (
@@ -714,6 +755,7 @@ const state = reactive({
 const isMeetingFormValid = computed(
   () =>
     Boolean(state.form.title.trim()) &&
+    state.form.title.trim().length <= MEETING_TITLE_MAX_LENGTH &&
     Boolean(state.form.date) &&
     Boolean(state.form.startAt) &&
     Boolean(state.form.endAt) &&
@@ -856,6 +898,73 @@ async function reloadEvents() {
   });
   if (!result.ok) {
     notifyError(result.message, 'Не удалось загрузить события календаря');
+  }
+}
+
+function limitMeetingTitle(title: string) {
+  return title.slice(0, MEETING_TITLE_MAX_LENGTH);
+}
+
+function notifyMeetingTitleLimitExceeded() {
+  const now = Date.now();
+  if (
+    now - lastMeetingTitleLimitWarningAt <
+    MEETING_TITLE_LIMIT_WARNING_DELAY_MS
+  ) {
+    return;
+  }
+
+  lastMeetingTitleLimitWarningAt = now;
+  showMessage(
+    '',
+    `Название встречи не может быть длиннее ${MEETING_TITLE_MAX_LENGTH} символов`,
+    'w'
+  );
+}
+
+function onMeetingTitleBeforeInput(event: InputEvent) {
+  if (
+    event.isComposing ||
+    event.inputType.startsWith('delete') ||
+    event.inputType.startsWith('history')
+  ) {
+    return;
+  }
+
+  const input = event.target as HTMLInputElement;
+  const insertText = event.data ?? event.dataTransfer?.getData('text') ?? '';
+  const selectionStart = input.selectionStart ?? input.value.length;
+  const selectionEnd = input.selectionEnd ?? selectionStart;
+  const selectedLength = Math.max(0, selectionEnd - selectionStart);
+
+  if (!insertText && input.value.length < MEETING_TITLE_MAX_LENGTH) {
+    return;
+  }
+
+  const nextLength = input.value.length - selectedLength + insertText.length;
+  if (nextLength > MEETING_TITLE_MAX_LENGTH) {
+    notifyMeetingTitleLimitExceeded();
+  }
+}
+
+function onMeetingTitleInput(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const limitedTitle = limitMeetingTitle(input.value);
+
+  if (input.value !== limitedTitle) {
+    notifyMeetingTitleLimitExceeded();
+    input.value = limitedTitle;
+  }
+
+  state.form.title = limitedTitle;
+}
+
+function isValidMeetingCallUrl(callUrl: string) {
+  try {
+    const url = new URL(callUrl);
+    return ['http:', 'https:'].includes(url.protocol) && Boolean(url.hostname);
+  } catch {
+    return false;
   }
 }
 
@@ -1161,7 +1270,7 @@ function openYearPopoverEvent(event: ICalendarEvent) {
 function openMeetingModal(event: ICalendarEvent) {
   state.editingEventId = event.id;
   state.form = {
-    title: event.title,
+    title: limitMeetingTitle(event.title),
     description: event.description || '',
     callUrl: event.callUrl || '',
     date: new Date(event.startAt),
@@ -1182,12 +1291,23 @@ function closeMeetingModal() {
 async function saveMeeting() {
   if (!isMeetingFormValid.value) return;
 
+  const title = limitMeetingTitle(state.form.title.trim());
+  const callUrl = state.form.callUrl.trim();
+  if (!isValidMeetingCallUrl(callUrl)) {
+    showMessage(
+      '',
+      'Укажите корректную ссылку на звонок. Ссылка должна начинаться с http:// или https://',
+      'w'
+    );
+    return;
+  }
+
   const payload = {
-    title: state.form.title.trim(),
+    title,
     description: state.form.description.trim() || undefined,
     startAt: state.form.startAt,
     endAt: state.form.endAt,
-    callUrl: state.form.callUrl.trim() || undefined,
+    callUrl,
     participantUserIds: state.form.participantKeys.map(Number).filter(Boolean)
   };
 
@@ -2042,6 +2162,56 @@ function isSameDay(left: Date, right: Date): boolean {
   background: #ff4d4f;
 }
 
+.calendar-event-tooltip--grid {
+  position: absolute;
+  right: 6px;
+  left: 6px;
+  z-index: 4;
+  display: block;
+  box-sizing: border-box;
+  width: auto;
+}
+
+.calendar-event-tooltip--grid.calendar-event-tooltip--stacked {
+  right: 0;
+  left: 0;
+}
+
+.calendar-event-tooltip--grid .calendar-event {
+  position: static;
+  right: auto;
+  left: auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+:global(.calendar-event-tooltip__hint.tooltip-yui-kit__hint) {
+  box-sizing: border-box;
+  z-index: 1000;
+  width: min(326px, calc(100vw - 16px));
+  max-width: min(326px, calc(100vw - 16px));
+  height: 33px;
+  padding: 8px 16px;
+  overflow: hidden;
+  color: #ffffff;
+  background: #262a38;
+  border-radius: 8px;
+  filter: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:global(.calendar-event-tooltip__hint.tooltip-yui-kit__hint::before) {
+  width: 18px;
+  height: 11px;
+}
+
 .calendar-event {
   position: absolute;
   right: 6px;
@@ -2237,6 +2407,18 @@ function isSameDay(left: Date, right: Date): boolean {
   background-clip: padding-box;
   border-left: 3px solid transparent;
   border-radius: 3px;
+}
+
+.calendar-event-tooltip--month {
+  display: block;
+  flex: 0 0 19px;
+  width: 100%;
+  height: 19px;
+}
+
+.calendar-event-tooltip--month .calendar-month__event {
+  width: 100%;
+  height: 19px;
 }
 
 .calendar-month__event {
@@ -2549,6 +2731,18 @@ function isSameDay(left: Date, right: Date): boolean {
   background-clip: padding-box;
   border-left: 3px solid transparent;
   border-radius: 3px;
+}
+
+.calendar-event-tooltip--year {
+  display: block;
+  flex: 0 0 19px;
+  width: 223px;
+  height: 19px;
+}
+
+.calendar-event-tooltip--year .calendar-year-popover__event {
+  width: 223px;
+  height: 19px;
 }
 
 .calendar-year-popover__event {
