@@ -3,19 +3,7 @@
     <!-- Верхняя строка: номер + аватарки -->
     <div class="task-card__top">
       <span class="task-card__number">{{ prefix }}-{{ task.taskNumber }}</span>
-      <div v-if="assignees.length" class="task-card__avatars">
-        <BoardUserAvatar
-          v-for="user in assignees.slice(0, 3)"
-          :key="user.key"
-          class="task-card__avatar"
-          :image="user.image"
-          :name="user.value"
-          :size="18"
-        />
-        <span v-if="assignees.length > 3" class="task-card__avatar-count">
-          +{{ assignees.length - 3 }}
-        </span>
-      </div>
+      <BoardUserAvatarGroup v-if="assignees.length" :users="assignees" />
     </div>
 
     <!-- Заголовок -->
@@ -61,7 +49,7 @@
 import { computed } from 'vue';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
-import BoardUserAvatar from '@/views/TaskBoard/BoardUserAvatar.vue';
+import BoardUserAvatarGroup from '@/views/TaskBoard/BoardUserAvatarGroup.vue';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 
 export interface ITask {
@@ -148,24 +136,6 @@ const assignees = computed(() =>
 .task-card__number {
   font-size: 12px;
   color: #757d8a;
-}
-
-.task-card__avatars {
-  display: flex;
-  align-items: center;
-  padding-left: 4px;
-}
-
-.task-card__avatar {
-  margin-left: -4px;
-  border: 1.5px solid var(--white, #fff);
-}
-
-.task-card__avatar-count {
-  font-size: 8px;
-  font-weight: 600;
-  color: #757d8a;
-  margin-left: 1px;
 }
 
 /* === Title === */
