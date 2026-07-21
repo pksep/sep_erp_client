@@ -134,9 +134,11 @@ function mapBoardTag(tag: any): IBoardTagItem {
 
 function mapBoardUser(user: any): IBoardUserOption {
   const login = user.login || user.initial || `User ${user.id}`;
+  const fullName = user.initial || login;
   const serviceNumber = user.serviceNumber || user.tabel || '';
 
   return {
+    fullName,
     hint: login,
     image: typeof user.image === 'string' && user.image ? user.image : null,
     key: String(user.id),

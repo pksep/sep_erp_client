@@ -20,7 +20,7 @@
       <li class="board-user-filter__search">
         <YSearch
           v-model="state.search"
-          placeholder="Поиск по логину или табельному номеру"
+          placeholder="Поиск по ФИО, логину или табельному номеру"
           :data-testid="`${props.dataTestid}-Search`"
           :show-history="false"
         />
@@ -89,14 +89,14 @@ const state = reactive({
 });
 
 /**
- * Нормализует логин, табельный номер и поисковую строку для сравнения.
+ * Нормализует ФИО, логин, табельный номер и поисковую строку для сравнения.
  * @param value Исходная строка пользователя или поискового запроса.
  */
 const normalizeSearchValue = (value: string): string =>
   value.toLocaleLowerCase('ru-RU').replace(/\s+/g, ' ').trim();
 
 /**
- * Фильтрует пользователей по логину и табельному номеру без учета регистра.
+ * Фильтрует пользователей по ФИО, логину и табельному номеру без учета регистра.
  */
 const filteredUsers = computed(() => {
   const search = normalizeSearchValue(state.search);
@@ -107,7 +107,7 @@ const filteredUsers = computed(() => {
 
   return props.options.filter(user => {
     const searchIndex = normalizeSearchValue(
-      `${user.value} ${user.serviceNumber}`
+      `${user.fullName} ${user.value} ${user.serviceNumber}`
     );
     return searchIndex.includes(search);
   });

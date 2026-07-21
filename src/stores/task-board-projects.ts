@@ -16,6 +16,7 @@ export interface IBoardUserOption {
   key: string;
   value: string;
   hint: string;
+  fullName: string;
   serviceNumber: string;
   image: string | null;
 }
@@ -70,9 +71,11 @@ function mapProject(project: any): IBoardProjectItem {
 
 function mapBoardUser(user: any): IBoardUserOption {
   const login = user.login || user.initial || `User ${user.id}`;
+  const fullName = user.initial || login;
   const serviceNumber = user.serviceNumber || user.tabel || '';
 
   return {
+    fullName,
     hint: login,
     image: typeof user.image === 'string' && user.image ? user.image : null,
     key: String(user.id),
