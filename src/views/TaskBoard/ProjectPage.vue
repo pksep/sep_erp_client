@@ -121,6 +121,21 @@
 
         <!-- Ареа колонок -->
         <div class="project-page__columns" data-testid="ProjectPage-Columns">
+          <div
+            v-if="boards.length === 0"
+            class="project-page__empty"
+            data-testid="ProjectPage-Empty"
+            role="status"
+          >
+            <span aria-hidden="true" class="project-page__empty-icon">
+              <YIcon color="#407BFF" height="32" name="project" width="32" />
+            </span>
+            <h2 class="project-page__empty-title">Проект пустой</h2>
+            <p class="project-page__empty-description">
+              Создайте первую доску через кнопку «Добавить доску».
+            </p>
+          </div>
+
           <!-- Колонка -->
           <div
             v-for="col in boardColumns"
@@ -1718,10 +1733,48 @@ const confirmDeleteTask = async () => {
 
 /* Пустое состояние */
 .project-page__empty {
-  padding: 40px 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 32px;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px dashed var(--primary-background-color, #d6e4ff);
+  border-radius: 10px;
+  background: var(--primary-hover-light-color, #f2f7ff);
   text-align: center;
+}
+
+.project-page__empty-icon {
+  display: inline-flex;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 4px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--white, #fff);
+  box-shadow: 0 4px 16px rgba(64, 123, 255, 0.12);
+}
+
+.project-page__empty-title {
+  margin: 0;
+  color: var(--text-black, #181818);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.project-page__empty-description {
+  max-width: 360px;
+  margin: 0;
+  color: var(--text-neutral-color, #757d8a);
   font-size: 14px;
-  color: var(--text-neutral-color);
+  line-height: 20px;
 }
 
 /* === Колонки === */
