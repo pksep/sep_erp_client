@@ -177,12 +177,10 @@
                     />
                     <span>Исполнители</span>
                   </div>
-                  <YBaseFilter
+                  <BoardUserFilter
                     v-model="state.form.assigneeIds"
                     class="task-modal__compact-filter"
                     default-option="Не выбран"
-                    is-posible-to-clear
-                    is-search
                     :data-testid="`${props.dataTestid}-AssigneesFilter`"
                     :options="usersOptions"
                   />
@@ -378,8 +376,10 @@ import TiptapEditor from '@/components/TiptapEditor/TiptapEditor.vue';
 import TaskComments from '@/views/TaskBoard/TaskComments.vue';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
+import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import type { TagOption } from '@/views/TaskBoard/TaskTagsSelect.vue';
 import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
+import type { IBoardUserOption } from '@/stores/task-board-projects';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
 import {
   deleteTaskDraft,
@@ -398,7 +398,7 @@ export interface IModalTaskProps {
   draftKind?: 'task' | 'subtask';
   draftParentTaskId?: number | null;
   tagOptions?: TagOption[];
-  users?: { key: string; value: string }[];
+  users?: IBoardUserOption[];
   /** Все задачи проекта — для поиска подзадач */
   allTasks?: ITask[];
   task?: {
@@ -959,43 +959,9 @@ watch(
 
 /* === Общий компактный фильтр для атрибутов === */
 .task-modal__compact-filter {
-  --filter-padding: 7px 10px;
+  --board-user-filter-name-width: 120px;
+  --board-user-filter-width: fit-content;
   margin-left: auto;
-  width: fit-content;
-}
-
-.task-modal__compact-filter :deep(.select-list-yui-kit) {
-  --width: fit-content;
-  position: relative;
-}
-
-.task-modal__compact-filter :deep(.filter__header) {
-  height: 34px;
-  border: 1px solid #e7e7e7;
-  border-radius: 10px;
-}
-
-.task-modal__compact-filter :deep(.filter__header-title:empty) {
-  display: none;
-}
-
-.task-modal__compact-filter :deep(.filter__header:hover) {
-  background: var(--primary-hoverLight, #f2f7ff);
-  border-color: transparent;
-}
-
-.task-modal__compact-filter :deep(.filter__values) {
-  right: 0;
-  left: auto;
-}
-
-.task-modal__compact-filter :deep(.filter__options) {
-  position: absolute;
-  inset-block-start: calc(100% + 5px);
-  inset-inline-start: auto;
-  inset-inline-end: 0;
-  width: min(334px, calc(100dvw - 20px));
-  max-width: min(334px, calc(100dvw - 20px));
 }
 
 /* === Фильтр утверждения (YFilterTag компактный) === */

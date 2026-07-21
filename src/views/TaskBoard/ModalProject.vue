@@ -61,13 +61,11 @@
 
         <!-- Участники -->
         <div class="short-information__category">
-          <YBaseFilter
+          <BoardUserFilter
             v-model="state.form.membersIds"
             class="project-modal__filter"
             default-option="Не выбран"
             title="Участники:"
-            is-posible-to-clear
-            is-search
             :data-testid="`${props.dataTestid}-MembersFilter`"
             :options="usersOptions"
           />
@@ -184,8 +182,10 @@ import { computed, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ModalTag from './ModalTag.vue';
+import BoardUserFilter from './BoardUserFilter.vue';
 import type { ITagForm } from './ModalTag.vue';
 import { useAuthStore } from '@/stores/auth';
+import type { IBoardUserOption } from '@/stores/task-board-projects';
 
 export interface TagItem {
   value: string;
@@ -198,7 +198,7 @@ export interface TagItem {
 export interface IProjectModalProps {
   open: boolean;
   dataTestid?: string;
-  usersOptions?: { hint: string; key: string; value: string }[];
+  usersOptions?: IBoardUserOption[];
   project?: {
     id: number;
     title: string;
@@ -236,7 +236,7 @@ const isEditMode = computed(() => !!props.project);
 const authStore = useAuthStore();
 
 const adminName = computed(() => {
-  const user = authStore.auth;
+  const user = authStore.getAuth;
   if (user?.login) return `${user.login} (Вы)`;
   return 'Вы';
 });
@@ -259,7 +259,7 @@ const state = reactive({
     name: '',
     prefix: '',
     description: '',
-    membersIds: [String(authStore.auth?.id || '1')] as string[],
+    membersIds: [String(authStore.getAuth?.id || '1')] as string[],
     tags: [] as TagItem[]
   }
 });

@@ -16,6 +16,7 @@ export interface IBoardUserOption {
   key: string;
   value: string;
   hint: string;
+  image: string | null;
 }
 
 export interface IBoardProjectItem {
@@ -72,6 +73,7 @@ function mapBoardUser(user: any): IBoardUserOption {
 
   return {
     hint: login,
+    image: typeof user.image === 'string' && user.image ? user.image : null,
     key: String(user.id),
     value: initial
   };
