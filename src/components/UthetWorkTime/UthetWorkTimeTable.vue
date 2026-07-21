@@ -66,9 +66,8 @@ const state = reactive<{
 </script>
 
 <style scoped>
-.uthet-work-time-table {
-  background-color: transparent;
-  color: #181818;
+.uthet-work-time-table__cell {
+  height: 40px;
 }
 
 .uthet-work-time-table__cell:first-child {

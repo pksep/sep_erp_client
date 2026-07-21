@@ -70,6 +70,7 @@
             class="modal-one-product-task__accordion modal-one-product-task__accordion_operations"
             title="Операции"
             open
+            :type="AccordionTypeEnum.minor"
           >
             <div class="modal-one-product-task__cards">
               <router-link
@@ -99,6 +100,7 @@
             class="modal-one-product-task__accordion modal-one-product-task__accordion_workers"
             title="Сотрудники"
             open
+            :type="AccordionTypeEnum.minor"
           >
             <TaskByUsersTable
               v-if="state.task"
@@ -208,6 +210,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { useShipmentStore } from '@/stores/shipments';
 import { useUsersStore } from '@/stores/users';
 import Accordion from '@/UI/Accordion/Accordion.vue';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import TemplateRightModal from '@/UI/Modal/TemplateRightModal.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';

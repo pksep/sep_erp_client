@@ -1565,7 +1565,7 @@ onMounted(async () => {
 }
 
 .modal-complect-table :deep(.head-table-row) {
-  background: var(--white);
+  background: var(--surface-overlay);
 }
 
 .modal-complect-table th {

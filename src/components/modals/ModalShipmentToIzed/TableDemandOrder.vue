@@ -700,8 +700,8 @@ th.table-demand-order__th {
   position: relative;
 }
 
-.table-demand-order__row_finished .table-demand-order__td {
-  background-color: var(--button-neutral-color);
+.table-demand-order .table-demand-order__row_finished .table-demand-order__td {
+  background-color: var(--action-disabled-bg);
 }
 
 .table-demand-order__production-tasks,
@@ -726,7 +726,7 @@ th.table-demand-order__th {
   align-items: center;
   justify-content: center;
 
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .table-demand-order__production-task:last-child,

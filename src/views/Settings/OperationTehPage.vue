@@ -742,13 +742,12 @@ onMounted(loadInitialData);
 }
 
 .operation-teh-page__head-row:nth-child(1) .operation-teh-page__th {
-  --th-vertical-padding: 11px;
+  height: 40px;
 }
 
 .operation-teh-page__head-row:nth-child(2) .operation-teh-page__th {
-  color: var(--primary-color);
-  --th-horizontal-padding: 7px;
-  --th-vertical-padding: 10px;
+  color: var(--text-brand);
+  height: 36px;
   line-height: 100%;
 }
 
@@ -798,9 +797,8 @@ onMounted(loadInitialData);
   width: 140px;
 }
 
-.operation-teh-page__row:hover,
 .operation-teh-page__row_active {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .operation-teh-page__td {

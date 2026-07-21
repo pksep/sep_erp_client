@@ -1,12 +1,12 @@
 <template>
-  <YTableNew
+  <YTable
     class="user-table-list-new"
     is-show-vertical-scroll
     :class="$attrs.class"
     @unmount-scroll="unmountsScroll"
   >
     <template #head>
-      <YHeadTableRowNew class="user-table-list-new__head-row">
+      <YHeadTableRow class="user-table-list-new__head-row">
         <YTableTh class="user-table-list-new__th user-table-list-new__cell">
           {{ $t('staff.table.headers.tabel') }}
         </YTableTh>
@@ -18,7 +18,7 @@
         <YTableTh class="user-table-list-new__th user-table-list-new__cell">
           {{ $t('staff.table.headers.fullName') }}
         </YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #search>
@@ -33,7 +33,7 @@
 
     <template #body>
       <template v-if="props.isLoading">
-        <YTableRowNew
+        <YTableRow
           v-for="row in SKELETON_ROWS_COUNT"
           :key="row"
           class="user-table-list-new__row"
@@ -47,11 +47,11 @@
           >
             <YSkeleton class="user-table-list-new__skeleton" />
           </YTableTd>
-        </YTableRowNew>
+        </YTableRow>
       </template>
 
       <template v-else>
-        <YTableRowNew
+        <YTableRow
           v-for="user in props.users"
           :key="user.id"
           class="user-table-list-new__row"
@@ -71,10 +71,10 @@
           <YTableTd class="user-table-list-new__td user-table-list-new__cell">
             {{ user.initial }}
           </YTableTd>
-        </YTableRowNew>
+        </YTableRow>
       </template>
 
-      <YTableRowNew
+      <YTableRow
         v-if="props.isPaginating && !props.isLoading"
         class="user-table-list-new__row"
         :data-testid="`${props.dataTestid}-PaginationSkeletonRow`"
@@ -87,9 +87,9 @@
         >
           <YSkeleton class="user-table-list-new__skeleton" />
         </YTableTd>
-      </YTableRowNew>
+      </YTableRow>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -155,10 +155,6 @@ watchEffect(() => (state.searchStr = props.searchStr));
 </script>
 
 <style scoped>
-.user-table-list-new {
-  color: #181818;
-}
-
 .user-table-list-new .user-table-list-new__th {
   line-height: 100%;
   word-wrap: break-word;

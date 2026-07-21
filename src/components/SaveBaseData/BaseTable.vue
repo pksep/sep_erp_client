@@ -77,7 +77,6 @@ const unmountsChoose = (attr: IAttrFile): void => {
 <style scoped>
 .base-table {
   width: 701px;
-  color: #1d2433;
 }
 
 .base-table :deep(.table__body) {

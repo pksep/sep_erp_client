@@ -109,9 +109,8 @@ watch(props, () => setChoosedRole(), {
 }
 
 .table-dolzn__th {
-  --th-vertical-padding: 12px;
   line-height: 100%;
-  color: #1d2433;
+  height: 40px;
 }
 
 .table-dolzn__row {
@@ -123,7 +122,7 @@ watch(props, () => setChoosedRole(), {
 
 .table-dolzn__row:hover,
 .table-dolzn__row_active {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .table-dolzn__row_skeleton {
@@ -136,7 +135,6 @@ watch(props, () => setChoosedRole(), {
 
 .table-dolzn__td {
   height: 40px;
-  color: #181818;
 }
 
 .table-dolzn__td:first-child {

@@ -202,7 +202,7 @@ defineExpose({ isOpen, handleToggle, countOpenRowspanByChildren });
 </script>
 
 <style scoped>
-.table-parent-row__chilren-row_color {
+.table-parent-row__chilren-row_color td {
   background-color: var(--background-light-color);
 }
 </style>

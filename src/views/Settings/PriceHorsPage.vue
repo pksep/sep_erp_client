@@ -98,16 +98,10 @@ onMounted(async () => {
   gap: 10px;
 }
 
-.price-hors-page__attr-title {
-  color: #181818;
-}
-
 .price-hors-page__input {
   min-width: 300px;
   width: 100%;
   font-size: 16px;
-
-  background-color: var(--background-light-color);
 }
 
 .price-hors-page__button {

@@ -248,7 +248,7 @@
 
               <YInputNumber
                 v-model="state.form.preTimeMinute"
-                class="modal-operation-teh__checkbox"
+                class="modal-operation-teh__input-number"
                 data-testid="ModalOperationTeh-Content-Block-UseSection-box-Label-2-input"
                 style="width: 100px"
               />
@@ -267,6 +267,7 @@
 
               <YInputNumber
                 v-model="state.form.helperTimeMinute"
+                class="modal-operation-teh__input-number"
                 data-testid="ModalOperationTeh-Content-Block-UseSection-box-Label-3-input"
                 style="width: 100px"
               />
@@ -549,7 +550,7 @@ const setForm = (): void => {
 
 .modal-operation-teh__box {
   padding: 20px;
-  background-color: var(--background-light-color);
+  background-color: var(--surface-input-secondary);
   border-radius: 10px;
 
   gap: 15px;
@@ -593,5 +594,13 @@ const setForm = (): void => {
 
 .modal-operation-teh__equipment-button {
   align-self: flex-start;
+}
+
+.modal-operation-teh__input {
+  background-color: var(--surface-input-secondary);
+}
+
+.modal-operation-teh__input-number {
+  background-color: var(--table-surface);
 }
 </style>

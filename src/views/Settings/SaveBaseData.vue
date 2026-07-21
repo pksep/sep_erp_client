@@ -207,11 +207,10 @@ onMounted(async () => {
 .save-base-data__title {
   font-size: 16px;
   font-weight: 700;
-  color: #181818;
 }
 
 .save-base-data__title_color {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .save-base-data__content {
@@ -252,15 +251,10 @@ onMounted(async () => {
 }
 
 fieldset.save-base-data__input.input-yui-kit.minor {
-  background-color: var(--primary-hover-light-color);
   width: 320px;
 }
 
 :deep(fieldset.save-base-data__input.input-yui-kit .input-yui-kit__input) {
   font-size: 16px;
-}
-
-.save-base-data__button_color {
-  color: #282828;
 }
 </style>
