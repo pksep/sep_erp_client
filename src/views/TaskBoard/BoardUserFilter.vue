@@ -32,7 +32,7 @@
       @click.stop="toggleTaskCardFilter"
       @focus="showSummary"
       @keydown.esc.stop.prevent="closeTaskCardOverlays(true)"
-      @mouseenter="showSummary"
+      @mouseenter="scheduleSummaryOpen"
       @mouseleave="scheduleSummaryClose"
     >
       <BoardUserAvatar
@@ -202,6 +202,10 @@ const overlayStyle = computed(() => ({
   left: `${state.overlayLeft}px`
 }));
 
+const SUMMARY_OPEN_DELAY_MS = 2000;
+const SUMMARY_CLOSE_DELAY_MS = 120;
+
+let summaryOpenTimer: ReturnType<typeof setTimeout> | null = null;
 let summaryCloseTimer: ReturnType<typeof setTimeout> | null = null;
 let hasGlobalListeners = false;
 
@@ -229,6 +233,13 @@ const toggleUser = (userId: string): void => {
   model.value = isSelected(userId)
     ? model.value.filter(id => id !== userId)
     : [...model.value, userId];
+};
+
+const cancelSummaryOpen = (): void => {
+  if (summaryOpenTimer) {
+    clearTimeout(summaryOpenTimer);
+    summaryOpenTimer = null;
+  }
 };
 
 const cancelSummaryClose = (): void => {
@@ -265,6 +276,7 @@ const updateOverlayPosition = (overlay: HTMLElement | null): void => {
 };
 
 const showSummary = (): void => {
+  cancelSummaryOpen();
   cancelSummaryClose();
 
   if (!state.isOpened && selectedUsers.value.length) {
@@ -273,14 +285,27 @@ const showSummary = (): void => {
   }
 };
 
+const scheduleSummaryOpen = (): void => {
+  cancelSummaryClose();
+
+  if (state.isOpened || state.isSummaryOpened || !selectedUsers.value.length) {
+    return;
+  }
+
+  cancelSummaryOpen();
+  summaryOpenTimer = setTimeout(showSummary, SUMMARY_OPEN_DELAY_MS);
+};
+
 const hideSummary = (): void => {
+  cancelSummaryOpen();
   cancelSummaryClose();
   state.isSummaryOpened = false;
 };
 
 const scheduleSummaryClose = (): void => {
+  cancelSummaryOpen();
   cancelSummaryClose();
-  summaryCloseTimer = setTimeout(hideSummary, 120);
+  summaryCloseTimer = setTimeout(hideSummary, SUMMARY_CLOSE_DELAY_MS);
 };
 
 const handleDocumentClick = (event: MouseEvent): void => {
@@ -366,6 +391,7 @@ watch(
 );
 
 onUnmounted(() => {
+  cancelSummaryOpen();
   cancelSummaryClose();
   removeGlobalListeners();
 });
@@ -431,6 +457,7 @@ onUnmounted(() => {
   border-radius: 5px;
   background: var(--white, #fff);
   box-shadow: 0 4px 9.8px 0 #0000000d;
+  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
   list-style: none;
 }
 
@@ -497,12 +524,16 @@ onUnmounted(() => {
 }
 
 .board-user-filter__option-name {
+  color: var(--text-color, #181818);
+  font-size: 14px;
+  font-weight: 400;
   line-height: 18px;
 }
 
 .board-user-filter__option-hint {
   color: var(--text-grey, #757d8a);
   font-size: 12px;
+  font-weight: 400;
   line-height: 16px;
 }
 
@@ -548,6 +579,7 @@ onUnmounted(() => {
   border-radius: 5px;
   background: var(--white, #fff);
   box-shadow: 0 4px 9.8px #0000001c;
+  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
 }
 
 .board-user-filter__summary-option {
