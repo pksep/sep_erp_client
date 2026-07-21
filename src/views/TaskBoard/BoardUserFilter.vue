@@ -51,7 +51,7 @@
       <li class="board-user-filter__search" @click.stop>
         <YSearch
           v-model="state.search"
-          placeholder="Найти пользователя"
+          placeholder="Поиск по ФИО или логину"
           :data-testid="`${props.dataTestid}-Search`"
           :show-history="false"
         />
@@ -66,9 +66,6 @@
           class="board-user-filter__option-button"
           type="button"
           :aria-pressed="isSelected(user.key)"
-          :class="{
-            'board-user-filter__option-button--selected': isSelected(user.key)
-          }"
           @click.stop="toggleUser(user.key)"
         >
           <BoardUserAvatar :image="user.image" :name="user.value" :size="28" />
@@ -81,19 +78,13 @@
               {{ user.hint }}
             </span>
           </span>
-          <span
-            aria-hidden="true"
-            class="board-user-filter__checkbox"
-            :class="{
-              'board-user-filter__checkbox--selected': isSelected(user.key)
-            }"
-          >
+          <span aria-hidden="true" class="board-user-filter__option-check">
             <YIcon
               v-if="isSelected(user.key)"
-              color="#ffffff"
-              height="12"
+              color="#407BFF"
+              height="18"
               name="check"
-              width="12"
+              width="18"
             />
           </span>
         </button>
@@ -140,21 +131,31 @@ const selectedUsers = computed(() =>
 const firstSelectedUser = computed(() => selectedUsers.value[0] || null);
 
 /**
- * Фильтрует пользователей по ФИО и дополнительной подписи без учета регистра.
+ * Нормализует ФИО, логин и поисковую строку для стабильного сравнения.
+ * @param value Исходная строка пользователя или поискового запроса.
+ */
+const normalizeSearchValue = (value: string): string => {
+  // Регистр и повторяющиеся пробелы не должны влиять на результаты поиска.
+  return value.toLocaleLowerCase('ru-RU').replace(/\s+/g, ' ').trim();
+};
+
+/**
+ * Фильтрует пользователей одновременно по ФИО и логину без учета регистра.
  */
 const filteredUsers = computed(() => {
   // Нормализуем запрос один раз для всех строк списка.
-  const search = state.search.trim().toLocaleLowerCase('ru-RU');
+  const search = normalizeSearchValue(state.search);
 
   // Пустой запрос должен показывать полный список.
   if (!search) {
     return props.options;
   }
 
-  // Проверяем оба отображаемых поля пользователя.
-  return props.options.filter(user =>
-    `${user.value} ${user.hint}`.toLocaleLowerCase('ru-RU').includes(search)
-  );
+  // value содержит ФИО, hint — логин; оба поля входят в поисковый индекс.
+  return props.options.filter(user => {
+    const searchIndex = normalizeSearchValue(`${user.value} ${user.hint}`);
+    return searchIndex.includes(search);
+  });
 });
 
 /**
@@ -212,9 +213,9 @@ watch(
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 34px;
-  padding: 5px 8px;
-  gap: 7px;
+  min-height: 40px;
+  padding: 6px 10px;
+  gap: 8px;
   border: 1px solid var(--border-color, #e7e7e7);
   border-radius: 10px;
   background: var(--white, #fff);
@@ -231,8 +232,8 @@ watch(
   z-index: 300;
   width: min(334px, calc(100dvw - 20px));
   max-height: var(--options-max-height, 280px);
-  margin: 5px 0 0;
-  padding: 6px;
+  margin: 6px 0 0;
+  padding: 8px;
   overflow-y: auto;
   border: 1px solid var(--border-color, #e7e7e7);
   border-radius: 10px;
@@ -243,6 +244,7 @@ watch(
 
 .board-user-filter__title {
   flex: 0 0 auto;
+  margin-right: 2px;
   color: var(--text-neutral-color, #757d8a);
   font-size: 14px;
   font-weight: 700;
@@ -250,9 +252,10 @@ watch(
 
 .board-user-filter__selection {
   display: flex;
+  flex: 1 1 auto;
   min-width: 0;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   color: var(--text-color, #181818);
 }
 
@@ -286,11 +289,21 @@ watch(
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  padding: 2px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
   border: 0;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-neutral-color, #757d8a);
   cursor: pointer;
+}
+
+.board-user-filter__clear:hover,
+.board-user-filter__clear:focus-visible {
+  outline: none;
+  background: var(--background-primary-color, #d6e4ff);
+  color: var(--link-color, #407bff);
 }
 
 .board-user-filter__chevron {
@@ -300,11 +313,15 @@ watch(
 }
 
 .board-user-filter__search {
-  padding: 2px 2px 6px;
+  padding: 0 0 8px;
 }
 
 .board-user-filter__search :deep(.search-yui-kit) {
   width: 100%;
+}
+
+.board-user-filter__search :deep(fieldset.input-yui-kit) {
+  height: 38px;
 }
 
 .board-user-filter__option {
@@ -312,12 +329,17 @@ watch(
   padding: 0;
 }
 
+.board-user-filter__option + .board-user-filter__option {
+  margin-top: 2px;
+}
+
 .board-user-filter__option-button {
   display: flex;
   align-items: center;
   width: 100%;
-  padding: 7px 8px;
-  gap: 9px;
+  min-height: 46px;
+  padding: 8px 10px;
+  gap: 10px;
   border: 0;
   border-radius: 7px;
   background: transparent;
@@ -327,10 +349,13 @@ watch(
 }
 
 .board-user-filter__option-button:hover,
-.board-user-filter__option-button:focus-visible,
-.board-user-filter__option-button--selected {
-  outline: none;
+.board-user-filter__option-button:focus-visible {
   background: var(--primary-hover-light-color, #f2f7ff);
+}
+
+.board-user-filter__option-button:focus-visible {
+  outline: 2px solid var(--border-primary-color, #9cbeff);
+  outline-offset: -2px;
 }
 
 .board-user-filter__option-text {
@@ -350,27 +375,23 @@ watch(
 .board-user-filter__option-name {
   font-size: 13px;
   font-weight: 600;
+  line-height: 18px;
 }
 
 .board-user-filter__option-hint {
+  margin-top: 1px;
   color: var(--text-neutral-color, #757d8a);
   font-size: 11px;
+  line-height: 16px;
 }
 
-.board-user-filter__checkbox {
+.board-user-filter__option-check {
   display: inline-flex;
-  flex: 0 0 18px;
+  flex: 0 0 20px;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
-  border: 1px solid var(--border-color, #e7e7e7);
-  border-radius: 5px;
-}
-
-.board-user-filter__checkbox--selected {
-  border-color: var(--primary-color, #77a6ff);
-  background: var(--primary-color, #77a6ff);
+  width: 20px;
+  height: 20px;
 }
 
 .board-user-filter__empty {
