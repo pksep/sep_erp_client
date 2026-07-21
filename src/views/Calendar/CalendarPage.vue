@@ -1281,9 +1281,9 @@ function openMeetingModal(event: ICalendarEvent) {
     date: new Date(event.startAt),
     startAt: new Date(event.startAt).toISOString(),
     endAt: new Date(event.endAt).toISOString(),
-    participantKeys: event.participants
-      .filter(participant => !participant.isOrganizer)
-      .map(participant => String(participant.userId))
+    participantKeys: event.participants.map(participant =>
+      String(participant.userId)
+    )
   };
   state.meetingModalOpen = true;
 }
@@ -2123,9 +2123,13 @@ function isSameDay(left: Date, right: Date): boolean {
   text-align: center;
 }
 
+.calendar-grid__day-head.today {
+  background: #ecf3ff;
+}
+
 .calendar-grid__day-head.today strong {
-  color: #407bff;
-  background: #d6e4ff;
+  color: #ffffff;
+  background: #77a6ff;
 }
 
 .calendar-workspace--day .calendar-grid__day-head {

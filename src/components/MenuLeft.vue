@@ -102,7 +102,10 @@
               <span class="menu__list-label">
                 <span>{{ $tt(item.label) }}</span>
                 <YBadges
-                  v-if="item.name === 'projects' && !state.isCollapsed"
+                  v-if="
+                    ['projects', 'calendar'].includes(item.name) &&
+                    !state.isCollapsed
+                  "
                   class="menu__beta-badge"
                   text="BETA"
                   type="blue"
