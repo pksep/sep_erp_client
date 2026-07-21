@@ -312,11 +312,9 @@
                     </div>
                   </YPopover>
 
-                  <button
+                  <div
                     v-else
                     class="calendar-year__day"
-                    type="button"
-                    :aria-label="yearDayAriaLabel(day)"
                     :class="{
                       'calendar-year__day--outside': day.isOutside,
                       'calendar-year__day--today': day.isToday
@@ -325,7 +323,7 @@
                     <span class="calendar-year__day-value">
                       {{ day.date.getDate() }}
                     </span>
-                  </button>
+                  </div>
                 </template>
               </div>
             </section>
@@ -508,15 +506,17 @@
                     value => onFormTimePicked('endAt', value)
                   "
                 />
-                <button
+                <YButton
                   v-if="state.form.startAt || state.form.endAt"
                   aria-label="Очистить время"
                   class="calendar-meeting-form__time-clear"
-                  type="button"
+                  data-testid="CalendarPage-MeetingModal-Time-Clear"
+                  :size="SizesEnum.little"
+                  :type="ButtonTypeEnum.ghost"
                   @click="clearMeetingTime"
                 >
                   <YIcon name="cross-large" :height="16" :width="16" />
-                </button>
+                </YButton>
               </div>
             </div>
 
@@ -812,8 +812,8 @@ onMounted(async () => {
     taskBoardProjectsStore.fetchProjects()
   ]);
   calendarSocket.connect();
-  calendarSocket.onEventCreated(calendarStore.applyEvent);
-  calendarSocket.onEventUpdated(calendarStore.applyEvent);
+  calendarSocket.onEventCreated(calendarStore.applyEventForCurrentUser);
+  calendarSocket.onEventUpdated(calendarStore.applyEventForCurrentUser);
   calendarSocket.onEventDeleted(data => calendarStore.removeEvent(data.id));
 });
 
@@ -2856,7 +2856,11 @@ function isSameDay(left: Date, right: Date): boolean {
   align-items: center;
   justify-content: center;
   width: 20px;
+  min-width: 20px;
+  max-width: 20px;
   height: 20px;
+  min-height: 20px;
+  max-height: 20px;
   margin-left: auto;
   padding: 2px;
   color: #757d8a;

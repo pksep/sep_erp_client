@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { useAuthStore } from '@/stores/auth';
 import useCalendarApi, {
   CalendarEventType,
   ICalendarActionResult,
@@ -215,7 +216,7 @@ export const useCalendarStore = defineStore('calendar', {
         };
       }
 
-      this.applyEvent(result.data);
+      this.applyEventForCurrentUser(result.data);
       return { ok: true, message: 'Встреча создана', data: result.data };
     },
 
@@ -234,7 +235,7 @@ export const useCalendarStore = defineStore('calendar', {
         };
       }
 
-      this.applyEvent(result.data);
+      this.applyEventForCurrentUser(result.data);
       return {
         ok: true,
         message: 'Задача добавлена в календарь',
@@ -258,7 +259,7 @@ export const useCalendarStore = defineStore('calendar', {
         };
       }
 
-      this.applyEvent(result.data);
+      this.applyEventForCurrentUser(result.data);
       return { ok: true, message: 'Встреча обновлена', data: result.data };
     },
 
@@ -290,6 +291,20 @@ export const useCalendarStore = defineStore('calendar', {
       }
 
       this.events[eventIndex] = event;
+    },
+
+    applyEventForCurrentUser(event: ICalendarEvent) {
+      const currentUserId = Number(useAuthStore().getAuth?.id);
+      const isParticipant = event.participants.some(
+        participant => participant.userId === currentUserId
+      );
+
+      if (!isParticipant) {
+        this.removeEvent(event.id);
+        return;
+      }
+
+      this.applyEvent(event);
     },
 
     removeEvent(id: string) {
