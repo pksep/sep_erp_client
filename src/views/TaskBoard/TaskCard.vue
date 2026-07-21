@@ -3,7 +3,13 @@
     <!-- Верхняя строка: номер + аватарки -->
     <div class="task-card__top">
       <span class="task-card__number">{{ prefix }}-{{ task.taskNumber }}</span>
-      <BoardUserAvatarGroup v-if="assignees.length" :users="assignees" />
+      <BoardUserFilter
+        v-if="assignees.length"
+        v-model="assigneeIdsModel"
+        data-testid="TaskCard-Assignees"
+        variant="task-card"
+        :options="users"
+      />
     </div>
 
     <!-- Заголовок -->
@@ -49,7 +55,7 @@
 import { computed } from 'vue';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
-import BoardUserAvatarGroup from '@/views/TaskBoard/BoardUserAvatarGroup.vue';
+import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 
 export interface ITask {
@@ -89,11 +95,17 @@ const props = withDefaults(defineProps<IProps>(), {
   dataTestid: 'TaskCard'
 });
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'update:priority', value: string): void;
   (e: 'update:tags', value: string[]): void;
   (e: 'update:dueDate', value: Date | null): void;
+  (e: 'update:assigneeIds', value: string[]): void;
 }>();
+
+const assigneeIdsModel = computed({
+  get: () => props.task.assigneeIds,
+  set: (value: string[]) => emit('update:assigneeIds', value)
+});
 
 /**
  * Сопоставляет идентификаторы исполнителей с данными пользователей и аватарами.

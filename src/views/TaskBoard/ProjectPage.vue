@@ -283,6 +283,9 @@
                   @click="openEditTask(task)"
                   @dragend="onTaskDragEnd"
                   @dragstart.stop="onTaskDragStart(task, $event)"
+                  @update:assignee-ids="
+                    val => handleTaskFieldUpdate(task.id, 'assigneeIds', val)
+                  "
                   @update:due-date="
                     val => handleTaskFieldUpdate(task.id, 'dueDate', val)
                   "

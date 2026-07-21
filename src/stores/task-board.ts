@@ -792,7 +792,9 @@ export const useTaskBoardStore = defineStore('task_board', {
         const payload =
           field === 'tags'
             ? { tagIds: ((value as string[]) || []).map(Number) }
-            : { [field]: value };
+            : field === 'assigneeIds'
+              ? { assigneeIds: ((value as string[]) || []).map(Number) }
+              : { [field]: value };
 
         const result = await boardApi.updateTask(taskId, payload);
         if (!result.ok) {

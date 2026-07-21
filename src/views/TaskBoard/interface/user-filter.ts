@@ -4,6 +4,7 @@ export interface IBoardUserAvatarProps {
   image?: string | null;
   name: string;
   size?: number;
+  borderRadius?: string;
 }
 
 export interface IBoardUserFilterProps {
@@ -11,4 +12,5 @@ export interface IBoardUserFilterProps {
   defaultOption?: string;
   options?: IBoardUserOption[];
   title?: string;
+  variant?: 'default' | 'task-card';
 }

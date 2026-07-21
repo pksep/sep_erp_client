@@ -27,7 +27,8 @@ defineOptions({ name: 'BoardUserAvatar' });
 
 const props = withDefaults(defineProps<IBoardUserAvatarProps>(), {
   image: null,
-  size: 24
+  size: 24,
+  borderRadius: '50%'
 });
 
 const state = reactive({
@@ -75,7 +76,8 @@ const imageUrl = computed((): string => {
  * Передает размер компонента в CSS-переменную.
  */
 const avatarStyle = computed(() => ({
-  '--board-user-avatar-size': `${props.size}px`
+  '--board-user-avatar-size': `${props.size}px`,
+  '--board-user-avatar-radius': props.borderRadius
 }));
 
 /**
@@ -104,7 +106,7 @@ watch(
   width: var(--board-user-avatar-size);
   height: var(--board-user-avatar-size);
   overflow: hidden;
-  border-radius: 50%;
+  border-radius: var(--board-user-avatar-radius);
   background: var(--background-primary-color, #d6e4ff);
   color: var(--link-color, #407bff);
   font-size: calc(var(--board-user-avatar-size) * 0.38);
