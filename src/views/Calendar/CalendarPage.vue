@@ -582,7 +582,28 @@
           <div
             class="calendar-meeting-form__section calendar-meeting-form__call"
           >
-            <label for="calendar-meeting-call-url">Ссылка на звонок:</label>
+            <div class="calendar-meeting-form__call-header">
+              <label for="calendar-meeting-call-url">Ссылка на звонок:</label>
+              <YTooltip
+                class="calendar-meeting-form__call-copy-tooltip"
+                hint="Копировать"
+                position="top-right"
+                :is-can-show="Boolean(state.form.callUrl.trim())"
+              >
+                <YIcon
+                  class="calendar-meeting-form__call-copy"
+                  data-testid="CalendarPage-MeetingModal-CallUrl-Copy"
+                  name="copy"
+                  :class="{
+                    'calendar-meeting-form__call-copy--disabled':
+                      !state.form.callUrl.trim()
+                  }"
+                  :height="24"
+                  :width="24"
+                  @click="copyMeetingCallUrl"
+                />
+              </YTooltip>
+            </div>
             <YInput
               id="calendar-meeting-call-url"
               v-model="state.form.callUrl"
@@ -608,8 +629,9 @@
           <div class="calendar-meeting-form__actions">
             <YButton
               v-if="state.editingEventId"
+              class="calendar-meeting-form__delete-button"
               :size="SizesEnum.medium"
-              :type="ButtonTypeEnum.reject"
+              :type="ButtonTypeEnum.outline"
               @click="deleteMeeting"
             >
               Удалить
@@ -670,6 +692,7 @@ import ModalTask, {
 } from '@/views/TaskBoard/ModalTask.vue';
 import { deleteTaskDraft } from '@/views/TaskBoard/composables/useTaskDrafts';
 import { showMessage } from '@/utils';
+import { copyToClipboard } from '@/utils/copy-to-clipboard';
 
 const DAY_START_HOUR = 0;
 const DAY_END_HOUR = 24;
@@ -1291,6 +1314,16 @@ function openMeetingModal(event: ICalendarEvent) {
 function closeMeetingModal() {
   state.meetingModalOpen = false;
   state.editingEventId = null;
+}
+
+function copyMeetingCallUrl() {
+  const callUrl = state.form.callUrl.trim();
+  if (!callUrl) {
+    showMessage('', 'Ссылка на звонок не заполнена', 'w');
+    return;
+  }
+
+  copyToClipboard(callUrl, 'Ссылка', 'скопирована');
 }
 
 async function saveMeeting() {
@@ -3288,8 +3321,16 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-meeting-form__call {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 5px;
   padding: 10px 0 14px;
+}
+
+.calendar-meeting-form__call-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  height: 24px;
 }
 
 .calendar-meeting-form__call label {
@@ -3321,6 +3362,32 @@ function isSameDay(left: Date, right: Date): boolean {
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
+}
+
+.calendar-meeting-form__call-copy-tooltip {
+  display: flex;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.calendar-meeting-form__call-copy {
+  flex: none;
+  color: #757d8a;
+  cursor: pointer;
+}
+
+.calendar-meeting-form__call-copy:hover {
+  color: #407bff;
+}
+
+.calendar-meeting-form__call-copy--disabled {
+  color: #b8b8b8;
+  cursor: default;
+}
+
+.calendar-meeting-form__call-copy--disabled:hover {
+  color: #b8b8b8;
 }
 
 .calendar-meeting-form__description {
@@ -3388,7 +3455,7 @@ function isSameDay(left: Date, right: Date): boolean {
   gap: 20px;
 }
 
-.calendar-meeting-form__actions-main :deep(.button-yui-kit) {
+.calendar-meeting-form__actions :deep(.button-yui-kit) {
   box-sizing: border-box;
   justify-content: center;
   height: 50px;
@@ -3403,6 +3470,7 @@ function isSameDay(left: Date, right: Date): boolean {
   letter-spacing: 0;
 }
 
+.calendar-meeting-form__actions :deep(.calendar-meeting-form__delete-button),
 .calendar-meeting-form__actions-main
   :deep(.calendar-meeting-form__cancel-button) {
   width: 94px;
