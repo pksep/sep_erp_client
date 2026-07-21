@@ -134,13 +134,13 @@ function mapBoardTag(tag: any): IBoardTagItem {
 
 function mapBoardUser(user: any): IBoardUserOption {
   const login = user.login || user.initial || `User ${user.id}`;
-  const initial = user.initial || login;
+  const serviceNumber = user.serviceNumber || user.tabel || '';
 
   return {
-    hint: login,
+    hint: serviceNumber,
     image: typeof user.image === 'string' && user.image ? user.image : null,
     key: String(user.id),
-    value: initial
+    value: login
   };
 }
 

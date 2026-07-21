@@ -20,7 +20,7 @@
       <li class="board-user-filter__search">
         <YSearch
           v-model="state.search"
-          placeholder="Поиск по ФИО или логину"
+          placeholder="Поиск по логину или табельному номеру"
           :data-testid="`${props.dataTestid}-Search`"
           :show-history="false"
         />
@@ -48,13 +48,14 @@
             </span>
           </span>
           <span aria-hidden="true" class="board-user-filter__option-check">
-            <YIcon
+            <svg
               v-if="isSelected(user.key)"
-              color="#407BFF"
               height="18"
-              name="check"
+              viewBox="0 0 18 18"
               width="18"
-            />
+            >
+              <path d="M3.75 9.25 7.25 12.75 14.25 5.75" />
+            </svg>
           </span>
         </button>
       </li>
@@ -88,14 +89,14 @@ const state = reactive({
 });
 
 /**
- * Нормализует ФИО, логин и поисковую строку для стабильного сравнения.
+ * Нормализует логин, табельный номер и поисковую строку для сравнения.
  * @param value Исходная строка пользователя или поискового запроса.
  */
 const normalizeSearchValue = (value: string): string =>
   value.toLocaleLowerCase('ru-RU').replace(/\s+/g, ' ').trim();
 
 /**
- * Фильтрует пользователей одновременно по ФИО и логину без учета регистра.
+ * Фильтрует пользователей по логину и табельному номеру без учета регистра.
  */
 const filteredUsers = computed(() => {
   const search = normalizeSearchValue(state.search);
@@ -246,6 +247,18 @@ watch(
   flex: 0 0 18px;
   align-items: center;
   justify-content: center;
+}
+
+.board-user-filter__option-check svg {
+  color: var(--text-blue, #407bff);
+}
+
+.board-user-filter__option-check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
 }
 
 .board-user-filter__empty {
