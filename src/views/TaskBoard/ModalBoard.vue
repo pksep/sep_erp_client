@@ -18,7 +18,7 @@
         <div class="short-information__category">
           <h4 class="short-information__category-title">Наименование:</h4>
           <YInput
-            v-model="state.form.name"
+            v-model="boardName"
             class="minor"
             hide-clear-button
             :data-testid="`${props.dataTestid}-NameInput`"
@@ -114,6 +114,7 @@ const emit = defineEmits<{
 }>();
 
 const isEditMode = computed(() => !!props.board);
+const BOARD_TITLE_MAX_LENGTH = 255;
 
 const state = reactive({
   isConfirmOpen: false,
@@ -122,6 +123,13 @@ const state = reactive({
     name: '',
     startDate: null as Date | null,
     endDate: null as Date | null
+  }
+});
+
+const boardName = computed({
+  get: (): string => state.form.name,
+  set: (value: string): void => {
+    state.form.name = value.slice(0, BOARD_TITLE_MAX_LENGTH);
   }
 });
 
@@ -162,7 +170,10 @@ const handleCancel = (): void => {
 
 const handleSave = (): void => {
   if (!state.form.name.trim()) return;
-  emit('unmount-save', { ...state.form });
+  emit('unmount-save', {
+    ...state.form,
+    name: state.form.name.slice(0, BOARD_TITLE_MAX_LENGTH)
+  });
 };
 
 const handleDelete = (): void => {

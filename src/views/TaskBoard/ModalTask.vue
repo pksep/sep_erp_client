@@ -116,6 +116,7 @@
               <input
                 v-model="state.form.title"
                 class="task-modal__title-input"
+                maxlength="255"
                 placeholder="Наименование задачи"
                 :data-testid="`${props.dataTestid}-TitleInput`"
               />
