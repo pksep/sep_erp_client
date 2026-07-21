@@ -55,7 +55,43 @@
               :hint="$tt(item.label)"
               :is-can-show="state.isCollapsed"
             >
+              <svg
+                v-if="item.name === 'calendar'"
+                class="menu__list-icon menu__list-calendar-icon icon-yui-kit"
+                data-testid="LeftMenu-List-ItemIcon"
+                fill="none"
+                height="24"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M19 5H5C3.89543 5 3 5.79594 3 6.77778V19.2222C3 20.2041 3.89543 21 5 21H19C20.1046 21 21 20.2041 21 19.2222V6.77778C21 5.79594 20.1046 5 19 5Z"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M16 3V7"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M8 3V7"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M3 11H21"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
               <YIcon
+                v-else
                 data-testid="LeftMenu-List-ItemIcon"
                 :class="['menu__list-icon']"
                 :name="item.icon"
