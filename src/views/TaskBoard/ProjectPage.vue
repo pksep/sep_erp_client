@@ -120,7 +120,12 @@
         </div>
 
         <!-- Ареа колонок -->
-        <div class="project-page__columns" data-testid="ProjectPage-Columns">
+        <div
+          ref="columnsRef"
+          class="project-page__columns"
+          data-testid="ProjectPage-Columns"
+          @wheel.capture="handleColumnsWheel"
+        >
           <div
             v-if="boards.length === 0"
             class="project-page__empty"
@@ -542,6 +547,7 @@ const COLUMN_COLORS: { var: string; dark: boolean }[] = [
 
 const addColumnInput = ref<HTMLInputElement | null>(null);
 const editColumnInput = ref<HTMLInputElement | null>(null);
+const columnsRef = ref<HTMLElement | null>(null);
 
 const state = reactive({
   isInitialLoading: true,
@@ -592,6 +598,45 @@ const state = reactive({
 
 const toggleBoardsPanel = () => {
   state.isBoardsPanelCollapsed = !state.isBoardsPanelCollapsed;
+};
+
+/**
+ * Преобразует Shift + колесо в горизонтальную прокрутку всей доски, даже если
+ * курсор находится над вложенным вертикальным scroll-контейнером колонки.
+ */
+const handleColumnsWheel = (event: WheelEvent): void => {
+  const columns = columnsRef.value;
+  if (!event.shiftKey || !columns) {
+    return;
+  }
+
+  const rawDelta =
+    Math.abs(event.deltaX) > Math.abs(event.deltaY)
+      ? event.deltaX
+      : event.deltaY;
+  if (!rawDelta) {
+    return;
+  }
+
+  const deltaMultiplier =
+    event.deltaMode === WheelEvent.DOM_DELTA_LINE
+      ? 16
+      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+        ? columns.clientWidth
+        : 1;
+  const delta = rawDelta * deltaMultiplier;
+  const maxScrollLeft = Math.max(0, columns.scrollWidth - columns.clientWidth);
+  const nextScrollLeft = Math.min(
+    maxScrollLeft,
+    Math.max(0, columns.scrollLeft + delta)
+  );
+
+  if (nextScrollLeft === columns.scrollLeft) {
+    return;
+  }
+
+  event.preventDefault();
+  columns.scrollLeft = nextScrollLeft;
 };
 
 watch(
