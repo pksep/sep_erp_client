@@ -1,7 +1,7 @@
 <template>
   <Transition>
     <div
-      v-if="props.open && props.notifications.length"
+      v-if="props.open && visibleNotifications.length"
       class="notification-push-message"
       data-testid="NotificationPushMessage"
     >
@@ -69,6 +69,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import NotificationMessage from '@/components/Notification/NotificationMessage.vue';
+import { useAuthStore } from '@/stores/auth';
 import type {
   INotification,
   NotificationEntityModalType
@@ -82,6 +83,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'read', notificationUuid: string): void;
 }>();
+const authStore = useAuthStore();
 
 const state = reactive({
   selectedEntityId: null as number | null,
@@ -97,7 +99,11 @@ const state = reactive({
  * Ограничивает количество одновременно видимых push-уведомлений.
  */
 const visibleNotifications = computed<INotification[]>(() => {
-  return props.notifications.slice(0, 3);
+  const currentUserId = authStore.getAuth?.id;
+
+  return props.notifications
+    .filter(notification => notification.userInfo?.id !== currentUserId)
+    .slice(0, 3);
 });
 
 /**
