@@ -220,6 +220,7 @@
                     :data-testid="`${props.dataTestid}-DueDate`"
                     :set-date="state.form.dueDate"
                     @change="val => (state.form.dueDate = val)"
+                    @click="handleCalendarOpen"
                   />
                 </div>
               </div>
@@ -319,6 +320,7 @@
                         @change="
                           val => emit('update-subtask', sub.id, 'dueDate', val)
                         "
+                        @click="handleCalendarOpen"
                       />
                     </div>
                   </div>
@@ -371,7 +373,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch, computed } from 'vue';
+import { computed, nextTick, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ModalRight from '@/UI/ModalRight.vue';
 import TiptapEditor from '@/components/TiptapEditor/TiptapEditor.vue';
@@ -453,6 +455,45 @@ const emit = defineEmits<{
   (e: 'update-subtask', taskId: number, field: string, value: unknown): void;
   (e: 'unmount-save', payload: ITaskSavePayload): void;
 }>();
+
+/**
+ * Ограничивает телепортированный popover календаря границами viewport.
+ * YCalendar открывает popover после клика, поэтому позиция уточняется после
+ * обновления Vue и выполнения браузером layout.
+ */
+const handleCalendarOpen = (event: MouseEvent): void => {
+  const trigger = event.currentTarget as HTMLElement | null;
+  if (!trigger) {
+    return;
+  }
+
+  nextTick(() => {
+    window.requestAnimationFrame(() => {
+      const dialog = trigger.closest<HTMLDialogElement>('dialog.task-modal');
+      const popovers = dialog?.querySelectorAll<HTMLElement>(
+        ':scope > .popover-content.popover-show'
+      );
+      const popover = popovers?.[popovers.length - 1];
+
+      if (!popover) {
+        return;
+      }
+
+      const viewportGap = 10;
+      const triggerRect = trigger.getBoundingClientRect();
+      const popoverRect = popover.getBoundingClientRect();
+      const preferredLeft = triggerRect.right - popoverRect.width;
+      const maxLeft = Math.max(
+        viewportGap,
+        window.innerWidth - popoverRect.width - viewportGap
+      );
+      const left = Math.min(Math.max(viewportGap, preferredLeft), maxLeft);
+
+      popover.style.setProperty('--task-calendar-left', `${left}px`);
+      popover.classList.add('task-modal__calendar-popover');
+    });
+  });
+};
 
 const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
 
@@ -1381,12 +1422,10 @@ watch(
   z-index: 9999 !important;
 }
 
-/* В коротком режиме календарь выравнивается по правому краю поля и viewport. */
-.task-modal:not(.task-modal--expanded) > .popover-content {
-  inset-inline-start: auto !important;
-  inset-inline-end: calc(
-    var(--modal-right-horizontal-padding, 30px) + 16px
-  ) !important;
+/* Уточненная после открытия позиция календаря перекрывает расчет YCalendar. */
+.task-modal > .popover-content.task-modal__calendar-popover {
+  inset-inline-start: var(--task-calendar-left) !important;
+  inset-inline-end: auto !important;
 }
 
 /* Подзадача с открытым дропдауном — поднять z-index */
