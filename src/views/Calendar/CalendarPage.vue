@@ -350,6 +350,7 @@
 
       <ModalRight
         class="calendar-meeting-modal"
+        data-testid="CalendarPage-MeetingModal"
         :class="{
           'calendar-meeting-modal--date-empty': !state.form.date,
           'calendar-meeting-modal--time-empty':
@@ -357,7 +358,6 @@
           'calendar-meeting-modal--participants-empty':
             !state.form.participantKeys.length
         }"
-        data-testid="CalendarPage-MeetingModal"
         :open="state.meetingModalOpen"
         @unmount-close="closeMeetingModal"
       >
