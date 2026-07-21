@@ -455,6 +455,35 @@ const router = useRouter();
 const projectTitle = (route.query.title as string) || 'Проект';
 const projectId = Number(route.params.id);
 
+/**
+ * Показывает ошибку открытия проекта и возвращает пользователя на безопасный
+ * предыдущий маршрут без сброса ERP-авторизации.
+ * @param message Сообщение о причине невозможности открыть проект.
+ */
+const leaveUnavailableProject = async (message: string): Promise<void> => {
+  // Очищаем частично загруженные данные, чтобы они не попали в следующий проект.
+  taskBoardStore.resetProjectState();
+  // Уведомление хранится глобально и останется видимым после смены маршрута.
+  showError(message);
+
+  // Vue Router хранит предыдущий внутренний URL в состоянии браузерной истории.
+  const previousRoute = router.options.history.state.back;
+  const canReturnToPreviousRoute =
+    typeof previousRoute === 'string' &&
+    previousRoute.length > 0 &&
+    previousRoute !== route.fullPath;
+
+  try {
+    // Заменяем нерабочий маршрут, чтобы кнопка «Назад» не открыла его повторно.
+    await router.replace(
+      canReturnToPreviousRoute ? previousRoute : { name: 'main' }
+    );
+  } catch {
+    // При поврежденной истории остается гарантированный маршрут главной страницы.
+    await router.replace({ name: 'main' });
+  }
+};
+
 const getRouteTaskId = () => {
   const rawTaskId = Array.isArray(route.query.task)
     ? route.query.task[0]
@@ -985,13 +1014,17 @@ function setupWsHandlers() {
 onMounted(async () => {
   document.addEventListener('click', closeColumnMenu);
 
-  // Подключаем WS
-  boardSocket.connect();
-  setupWsHandlers();
+  // Некорректный id не должен запускать запросы и оставлять пустой экран проекта.
+  if (!Number.isInteger(projectId) || projectId <= 0) {
+    await leaveUnavailableProject('Не удалось открыть проект: неверный адрес.');
+    return;
+  }
 
   const infoResult = await taskBoardStore.loadProjectInfo(projectId);
   if (!infoResult.ok) {
-    showError(infoResult.message);
+    // Информация о проекте обязательна, поэтому дальнейшая загрузка бессмысленна.
+    await leaveUnavailableProject(infoResult.message);
+    return;
   }
 
   const tagsResult = await taskBoardStore.loadProjectTags(projectId);
@@ -999,12 +1032,22 @@ onMounted(async () => {
     showError(tagsResult.message);
   }
 
-  await taskBoardStore.loadUsers();
+  const usersResult = await taskBoardStore.loadUsers();
+  if (!usersResult.ok) {
+    // Список пользователей не блокирует просмотр, но ошибка должна быть заметна.
+    showError(usersResult.message);
+  }
 
   const boardsResult = await taskBoardStore.loadBoards(projectId);
   if (!boardsResult.ok) {
-    showError(boardsResult.message);
+    // Без досок раздел неработоспособен — возвращаемся на безопасную страницу.
+    await leaveUnavailableProject(boardsResult.message);
+    return;
   }
+
+  // WebSocket нужен только после успешной проверки и загрузки проекта.
+  boardSocket.connect();
+  setupWsHandlers();
 
   if (selectedBoardId.value) {
     boardSocket.joinBoard(selectedBoardId.value);

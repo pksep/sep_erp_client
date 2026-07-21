@@ -2,7 +2,8 @@
  * Обёртка над fetch для Board API.
  * - credentials: 'include' — отправляет httpOnly cookie access_token
  * - Базовый URL через Vite proxy: /board-api → localhost:3000/api
- * - Обработка 401 → redirect на логин
+ * - Ошибки авторизации доски возвращаются вызывающему коду и не сбрасывают
+ *   независимую ERP-сессию пользователя
  */
 
 const BOARD_BASE = '/board-api';
@@ -38,14 +39,6 @@ async function boardApiFetch<T = unknown>(
           'Произошла ошибка при выполнении запроса. Проверьте соединение с сервером.'
       } as T
     };
-  }
-
-  if (res.status === 401) {
-    const { useAuthStore } = await import('@/stores/auth');
-    const authStore = useAuthStore();
-    authStore.unAuth();
-    window.location.replace('/');
-    return { ok: false, status: 401, data: null as T };
   }
 
   const data = await res.json().catch(() => null);
