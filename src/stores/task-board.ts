@@ -137,9 +137,10 @@ function mapBoardUser(user: any): IBoardUserOption {
   const serviceNumber = user.serviceNumber || user.tabel || '';
 
   return {
-    hint: serviceNumber,
+    hint: login,
     image: typeof user.image === 'string' && user.image ? user.image : null,
     key: String(user.id),
+    serviceNumber,
     value: login
   };
 }

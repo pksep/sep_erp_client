@@ -41,10 +41,10 @@
           <span class="board-user-filter__option-text">
             <span class="board-user-filter__option-name">{{ user.value }}</span>
             <span
-              v-if="user.hint && user.hint !== user.value"
+              v-if="user.serviceNumber"
               class="board-user-filter__option-hint"
             >
-              {{ user.hint }}
+              {{ user.serviceNumber }}
             </span>
           </span>
           <span aria-hidden="true" class="board-user-filter__option-check">
@@ -106,7 +106,9 @@ const filteredUsers = computed(() => {
   }
 
   return props.options.filter(user => {
-    const searchIndex = normalizeSearchValue(`${user.value} ${user.hint}`);
+    const searchIndex = normalizeSearchValue(
+      `${user.value} ${user.serviceNumber}`
+    );
     return searchIndex.includes(search);
   });
 });
