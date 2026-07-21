@@ -791,7 +791,7 @@ div.deficit-izd-table__search {
 }
 
 .deficit-izd-table__td_deficit {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .deficit-izd-table__link {

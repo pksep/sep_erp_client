@@ -231,7 +231,7 @@ onMounted(async () => {
     color: var(--text-primary);
     margin: 7px 0 0;
     & > span {
-      color: var(--error-dark-color);
+      color: var(--status-errorDark);
     }
   }
 }

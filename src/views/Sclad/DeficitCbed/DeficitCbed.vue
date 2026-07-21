@@ -349,7 +349,7 @@ onBeforeUnmount(() => {
 }
 
 .deficit-cbed__table td.deficit-cbed__td-deficit {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
   text-align: center;
 }
 

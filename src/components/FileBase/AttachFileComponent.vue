@@ -144,7 +144,7 @@ onUnmounted(() => {
   align-content: start;
   gap: 10px;
 
-  --background-attachment: var(--white);
+  --background-attachment: var(--surface-input-primary);
 }
 
 .attach-file-component__functional {

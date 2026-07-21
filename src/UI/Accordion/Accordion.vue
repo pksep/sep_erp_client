@@ -112,8 +112,8 @@ onMounted(() => {
 }
 
 .accordion_minor {
-  background-color: var(--surface-overlay);
-  --accordion-button-background-color: var(--action-secondary-bg);
+  background-color: var(--surface-input-secondary);
+  --accordion-button-background-color: var(--surface-overlay);
 }
 
 .accordion_white h3 {

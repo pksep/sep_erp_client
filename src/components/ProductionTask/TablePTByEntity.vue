@@ -368,7 +368,7 @@ th.table-pt-by-entity__th {
 }
 
 .table-pt-by-entity__td_deficit {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .table-pt-by-entity__wrapper {

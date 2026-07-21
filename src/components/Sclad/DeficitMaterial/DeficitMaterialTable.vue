@@ -906,7 +906,7 @@ th.deficit-material-table__th {
 }
 
 .deficit-material-table__td_deficit {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .deficit-material-table__wrapper {

@@ -2249,7 +2249,7 @@ button.executive-table__button {
 }
 
 .executive-table__td_danger {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .executive-table__head-row-1 {

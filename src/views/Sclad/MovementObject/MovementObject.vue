@@ -843,7 +843,7 @@ span.movement-object__table__td-coming {
 }
 
 span.movement-object__table__td-consumption {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
   display: inline-flex;
   align-items: center;
   place-content: center;

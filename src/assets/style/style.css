@@ -1291,7 +1291,7 @@ div.content-modal-right-menu {
 }
 
 .color_red {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .color_green {

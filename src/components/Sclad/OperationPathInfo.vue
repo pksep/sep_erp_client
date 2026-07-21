@@ -353,7 +353,7 @@
                             {
                               value: 'Перенести в архив',
                               function: () => (state.confirmBunId = mark.id),
-                              style: 'color: var(--error-dark-color)'
+                              style: 'color: var(--status-errorDark)'
                             }
                           ]
                         : [])

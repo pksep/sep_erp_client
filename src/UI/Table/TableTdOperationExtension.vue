@@ -374,7 +374,7 @@ const handleClickOnOperation = (): void => {
 
 .table-td-operation__icon_cross,
 .table-td-operation__date_red {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .table-td-operation__bottom {

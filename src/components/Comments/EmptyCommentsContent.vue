@@ -23,7 +23,7 @@ const state = reactive({
   font-size: 14px;
   line-height: 100%;
   letter-spacing: 0;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   height: 100%;
   padding-bottom: 100px;
   align-items: start;

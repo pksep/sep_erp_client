@@ -1070,7 +1070,7 @@ h5 {
   margin: 0;
 
   & span {
-    color: var(--error-dark-color);
+    color: var(--status-errorDark);
     font-size: 12px;
   }
 }

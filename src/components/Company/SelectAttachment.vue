@@ -6,27 +6,11 @@
       </div>
     </template>
 
-    <div class="select_attachment__accordion">
-      <div class="accordion_summary">
-        <YButton
-          class="accordion_summary_button"
-          type="ghost"
-          @click.prevent="state.openedAccordion = !state.openedAccordion"
-        >
-          <YIcon
-            height="24"
-            width="24"
-            :name="state.openedAccordion ? 'chevron-down' : 'chevron-right'"
-          />
-        </YButton>
-        <span>Поставляемые позиции</span>
-      </div>
-
-      <div v-if="state.openedAccordion" class="selsect-attachment__wrapper">
-        <div class="divider" />
-
+    <Accordion title="Поставляемые позиции" :type="AccordionTypeEnum.minor">
+      <div class="selsect-attachment__wrapper">
         <YSwitch
           class="switch__block"
+          theme="contrast"
           :defaultValue="
             state.attachmentDialogElements.find(a => a.is === state.is).title
           "
@@ -102,7 +86,7 @@
           Добавить из базы
         </YButton>
       </div>
-    </div>
+    </Accordion>
 
     <YDialog
       class="attachment-dialog"
@@ -156,6 +140,8 @@ import {
 import { IAttachmentList } from '@/components/Company/interfaces/interface';
 import { ISelectAttachmentComponent } from '@/components/Contact/interfaces/interface';
 import { RecourcesEntityEnum } from '@/utils/enums';
+import Accordion from '@/UI/Accordion/Accordion.vue';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const emits = defineEmits(['unmount']);
 
@@ -302,42 +288,6 @@ p {
 }
 
 .select_attachment {
-  & .select_attachment__accordion {
-    --padding: 0;
-    padding: 15px;
-    margin-top: 30px;
-    --background: var(--background-light-color);
-    background: var(--background-light-color);
-
-    & :deep(summary.accordion-yui-kit__summary):hover {
-      background: var(--background-light-color);
-      opacity: 1;
-    }
-
-    & .accordion_summary {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-
-      & .accordion_summary_button {
-        width: 45px;
-        height: 45px;
-        border-radius: 50%;
-        background-color: white;
-        padding: 0;
-        justify-content: center;
-
-        &:hover {
-          background-color: var(--primary-pressed-light-color);
-        }
-      }
-    }
-
-    & .attach-contact-component__btn {
-      margin-left: auto;
-    }
-  }
-
   & .attachment-dialog {
     padding: 0;
     .attachment-dialog__wrapper {
@@ -441,10 +391,6 @@ p {
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.select-attachment__table {
-  color: #1d2433;
 }
 
 th.select-attachment__th {

@@ -289,10 +289,6 @@ table.table-yui-kit td.table-yui-kit__td {
   }
 }
 
-:deep(ul.switch-yui-kit-list.switch__block) {
-  background-color: var(--background-light-color);
-}
-
 :deep(.modal-yui-kit__modal-content) {
   display: flex;
   justify-content: space-between;

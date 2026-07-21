@@ -2343,7 +2343,7 @@ th.executive-table__th {
 }
 
 .executive-table__td_danger {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .executive-table__row_result {

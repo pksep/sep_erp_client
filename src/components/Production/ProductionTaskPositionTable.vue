@@ -517,7 +517,7 @@ const getItemWithAction = (
           emit('unmount-delete', item.id);
         },
         style: {
-          color: 'var(--error-dark-color)'
+          color: 'var(--status-errorDark)'
         }
       }
     ]

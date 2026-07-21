@@ -889,10 +889,6 @@ section.file-modal__content {
   padding: 20px;
 }
 
-:deep(fieldset.input-yui-kit:disabled .input-yui-kit__input) {
-  background-color: white !important;
-}
-
 :deep(.file-modal__info__block__parameters__responsible .filter__options) {
   max-height: 176px;
 }

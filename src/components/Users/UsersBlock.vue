@@ -958,6 +958,6 @@ onMounted(async () => {
 
 .users-block__row-dropdown.select-list-yui-kit.error
   :deep(.select-list-yui-kit__current) {
-  border: 1px solid var(--error-dark-color);
+  border: 1px solid var(--status-errorDark);
 }
 </style>

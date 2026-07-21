@@ -5,19 +5,13 @@
     :open="state.openModal"
     @close="closeModal"
   >
+    <template #title> Полная спецификация </template>
     <div :data-testid="`${props.dataTestid}-Content`">
       <div
         :id="`modal-complect-${props.id}`"
-        class="modal-complect"
+        class="modal-complect__content"
         :data-testid="`${props.dataTestid}-ModalComplect`"
       >
-        <h3
-          class="modal-complect__title"
-          :data-testid="`${props.dataTestid}-${props.dataTestid}-Title`"
-        >
-          Полная спецификация
-        </h3>
-
         <div class="head_block" :data-testid="`${props.dataTestid}-HeadBlock`">
           <BaseImage
             class="modal-complect__image"
@@ -1421,6 +1415,12 @@ onMounted(async () => {
   font-size: 20px;
   font-weight: bold;
   margin: 0;
+}
+
+.modal-complect__content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .head_block {

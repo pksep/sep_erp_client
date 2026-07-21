@@ -127,7 +127,7 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   border: none;
   padding: 0;
   margin: 0;
-  background: var(--background-light-color);
+  background: var(--surface-input-secondary);
   border-radius: 16px;
   overflow: hidden;
   cursor: pointer;
@@ -139,7 +139,7 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  background: var(--background-light-color);
+  background: var(--surface-input-secondary);
 }
 
 .comment-attachments__files {
@@ -173,7 +173,7 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   flex-shrink: 0;
   border-radius: 50%;
   background: var(--surface-overlay);
-  color: var(--primary-color);
+  color: var(--text-primary);
 }
 
 .comment-attachments__file-body {

@@ -222,7 +222,7 @@ const handleUpdateComment = async (content: string): Promise<void> => {
 /* Сохраняем все оригинальные стили */
 .comment-item {
   border-radius: 10px;
-  background-color: var(--background-light-color);
+  background-color: var(--surface-input-secondary);
   position: relative;
   min-width: 0;
 
@@ -260,14 +260,14 @@ const handleUpdateComment = async (content: string): Promise<void> => {
 .comment-item-time {
   font-weight: 400;
   margin-right: auto;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   min-width: 0;
 }
 
 .comment-item-pin {
   display: flex;
   align-items: center;
-  color: var(--text-light-color);
+  color: var(--text-disabled);
 }
 
 .comment-item-html {
@@ -316,7 +316,7 @@ const handleUpdateComment = async (content: string): Promise<void> => {
   font-weight: 400;
   font-size: 14px;
   line-height: 100%;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
 }
 
 .comment-item-reply:hover {

@@ -185,7 +185,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
     background-color: transparent;
 
     & .icon-yui-kit {
-      color: var(--error-dark-color);
+      color: var(--status-errorDark);
     }
 
     &.disabled-yui-kit {

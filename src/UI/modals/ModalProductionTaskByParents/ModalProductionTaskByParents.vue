@@ -356,7 +356,7 @@ watch(
 }
 
 .modal-production-task-by-parents__label-value_deficit {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .modal-production-task-by-parents__table-title {

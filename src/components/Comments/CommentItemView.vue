@@ -64,7 +64,7 @@ const handleChangeLast = (comment: ModelComment) => {
 <style scoped>
 .comment-item-content {
   padding: 16px;
-  background-color: var(--background-light-color);
+  background-color: var(--surface-input-secondary);
   border-radius: 10px;
 }
 
@@ -87,7 +87,7 @@ const handleChangeLast = (comment: ModelComment) => {
 
 .comment-item-time {
   font-weight: 400;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
 }
 
 .comment-item-html {

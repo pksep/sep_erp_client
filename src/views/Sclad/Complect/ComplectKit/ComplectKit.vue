@@ -553,7 +553,7 @@
                                     {
                                       value: 'Перенести в архив',
                                       function: () => (state.banId = kit.id),
-                                      style: 'color: var(--error-dark-color)'
+                                      style: 'color: var(--status-errorDark)'
                                     }
                                   ]
                                 : [])

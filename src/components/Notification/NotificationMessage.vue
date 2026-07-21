@@ -744,7 +744,7 @@ watch(
 .modal-notification-title-text--ban,
 .modal-notification-title-text--ban:deep(mark.link),
 .modal-notification-icon--ban {
-  color: var(--error-dark-color) !important;
+  color: var(--status-errorDark) !important;
   background-color: var(----background-primary-color);
 }
 .modal-notification-title-text--info,

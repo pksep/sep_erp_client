@@ -1,8 +1,8 @@
 <template>
   <div class="attach-company-component">
-    <YTableSimple
+    <YTable
       v-if="state.entity.companies?.length"
-      class="attach-company-component"
+      class="attach-company-component__table"
     >
       <template #head>
         <YHeadTableRow class="attach-company-component__head-row">
@@ -54,7 +54,7 @@
           </YTableTd>
         </YTableRow>
       </template>
-    </YTableSimple>
+    </YTable>
 
     <YButton
       v-if="state.isEdit"
@@ -149,7 +149,6 @@ const closeModal = () => {
 
     & tr {
       --cursor: default;
-      color: #1d2433;
 
       & .table-yui-kit__td {
         height: 40px;
@@ -162,11 +161,11 @@ const closeModal = () => {
         background-color: transparent;
 
         & .icon-yui-kit {
-          color: var(--text-light-color);
+          color: var(--text-disabled);
         }
 
         & .icon-yui-kit {
-          color: var(--error-dark-color);
+          color: var(--status-errorDark);
         }
 
         &.disabled-yui-kit {
@@ -230,7 +229,6 @@ const closeModal = () => {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--background-light-color);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {
@@ -254,7 +252,7 @@ th.attach-company-component__th__number {
   width: 68px;
 }
 
-th.attach-company-component__th__name {
-  /* width: 500px; */
+.attach-company-component__td {
+  height: 40px;
 }
 </style>
