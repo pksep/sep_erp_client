@@ -215,13 +215,13 @@
                     />
                     <span>Дата выполнения</span>
                   </div>
-                  <YCalendar
-                    class="task-modal__due-date"
-                    :data-testid="`${props.dataTestid}-DueDate`"
-                    :set-date="state.form.dueDate"
-                    @change="val => (state.form.dueDate = val)"
-                    @click="handleCalendarOpen"
-                  />
+                  <div class="task-modal__due-date" @click="handleCalendarOpen">
+                    <YCalendar
+                      :data-testid="`${props.dataTestid}-DueDate`"
+                      :set-date="state.form.dueDate"
+                      @change="val => (state.form.dueDate = val)"
+                    />
+                  </div>
                 </div>
               </div>
             </section>
@@ -313,14 +313,17 @@
                     </div>
 
                     <!-- Дата -->
-                    <div v-if="sub.dueDate" class="task-modal__subtask-ctrl">
+                    <div
+                      v-if="sub.dueDate"
+                      class="task-modal__subtask-ctrl"
+                      @click="handleCalendarOpen"
+                    >
                       <YCalendar
                         is-small
                         :set-date="sub.dueDate"
                         @change="
                           val => emit('update-subtask', sub.id, 'dueDate', val)
                         "
-                        @click="handleCalendarOpen"
                       />
                     </div>
                   </div>
@@ -489,7 +492,8 @@ const handleCalendarOpen = (event: MouseEvent): void => {
       );
       const left = Math.min(Math.max(viewportGap, preferredLeft), maxLeft);
 
-      popover.style.setProperty('--task-calendar-left', `${left}px`);
+      popover.style.setProperty('--task-calendar-x', `${left}px`);
+      popover.style.setProperty('--task-calendar-y', `${popoverRect.top}px`);
       popover.classList.add('task-modal__calendar-popover');
     });
   });
@@ -1424,8 +1428,13 @@ watch(
 
 /* Уточненная после открытия позиция календаря перекрывает расчет YCalendar. */
 .task-modal > .popover-content.task-modal__calendar-popover {
-  inset-inline-start: var(--task-calendar-left) !important;
+  inset-block-start: 0 !important;
+  inset-inline-start: 0 !important;
   inset-inline-end: auto !important;
+  transform: translate(
+    var(--task-calendar-x),
+    var(--task-calendar-y)
+  ) !important;
 }
 
 /* Подзадача с открытым дропдауном — поднять z-index */
