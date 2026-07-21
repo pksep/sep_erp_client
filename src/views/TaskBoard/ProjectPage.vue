@@ -128,7 +128,7 @@
             role="status"
           >
             <span aria-hidden="true" class="project-page__empty-icon">
-              <YIcon color="#407BFF" height="32" name="project" width="32" />
+              <YIcon height="40" name="project" width="40" />
             </span>
             <h2 class="project-page__empty-title">Проект пустой</h2>
             <p class="project-page__empty-description">
@@ -1742,31 +1742,31 @@ const confirmDeleteTask = async () => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  border: 1px dashed var(--primary-background-color, #d6e4ff);
-  border-radius: 10px;
-  background: var(--primary-hover-light-color, #f2f7ff);
+  gap: 8px;
   text-align: center;
 }
 
 .project-page__empty-icon {
   display: inline-flex;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  background: var(--white, #fff);
-  box-shadow: 0 4px 16px rgba(64, 123, 255, 0.12);
+  color: var(--text-neutral-color, #757d8a);
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9));
+  opacity: 0.28;
 }
 
 .project-page__empty-title {
   margin: 0;
-  color: var(--text-black, #181818);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 26px;
+  color: var(--text-neutral-color, #757d8a);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  opacity: 0.56;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95),
+    0 -1px 0 rgba(24, 24, 24, 0.06);
+  text-wrap: balance;
 }
 
 .project-page__empty-description {
@@ -1775,6 +1775,8 @@ const confirmDeleteTask = async () => {
   color: var(--text-neutral-color, #757d8a);
   font-size: 14px;
   line-height: 20px;
+  opacity: 0.62;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 /* === Колонки === */
