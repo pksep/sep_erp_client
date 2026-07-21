@@ -85,14 +85,19 @@ import {
   useVOnboarding
 } from 'v-onboarding';
 import { useOnboardingStore } from '@/stores/onboarding';
+import { useThemeStore } from '@/stores/theme';
 import 'v-onboarding/dist/style.css';
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { restoreShowMessages } from '@/utils';
 
 const onboardingStore = useOnboardingStore();
+const themeStore = useThemeStore();
 const wrapper = ref(null);
 const tourDialog = ref<HTMLDialogElement | null>(null);
 const { start, finish, goToStep } = useVOnboarding(wrapper);
+
+// Инициализируем тему на уровне приложения, чтобы восстановить ее до загрузки вложенных компонентов.
+themeStore.initTheme();
 
 const findVisibleTourStepIndex = (startIndex: number, direction: 1 | -1) => {
   for (
