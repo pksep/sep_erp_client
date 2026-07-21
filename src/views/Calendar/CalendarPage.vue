@@ -674,7 +674,9 @@ import { showMessage } from '@/utils';
 const DAY_START_HOUR = 0;
 const DAY_END_HOUR = 24;
 const DEFAULT_VISIBLE_HOUR = 8;
-const SLOT_HEIGHT = 72;
+const GRID_TIME_COLUMN_WIDTH = 73;
+const GRID_DAY_MIN_WIDTH = 206;
+const SLOT_HEIGHT = 64;
 const MEETING_TITLE_MAX_LENGTH = 300;
 const MEETING_TITLE_LIMIT_WARNING_DELAY_MS = 1500;
 const isBoardTaskCreationEnabled =
@@ -833,7 +835,7 @@ const yearCalendarMonths = computed<IYearCalendarMonth[]>(() => {
 });
 
 const calendarGridStyle = computed(() => ({
-  gridTemplateColumns: `64px repeat(${visibleDays.value.length}, minmax(120px, 1fr))`,
+  gridTemplateColumns: `${GRID_TIME_COLUMN_WIDTH}px repeat(${visibleDays.value.length}, minmax(${GRID_DAY_MIN_WIDTH}px, 1fr))`,
   '--calendar-grid-day-height': `${timeSlots.value.length * SLOT_HEIGHT}px`,
   '--calendar-grid-slot-height': `${SLOT_HEIGHT}px`
 }));
@@ -1412,41 +1414,24 @@ function eventLayoutsForDay(day: Date): ICalendarEventLayout[] {
   const layouts: ICalendarEventLayout[] = [];
   let overlapGroup: ICalendarEvent[] = [];
   let overlapGroupEnd = Number.NEGATIVE_INFINITY;
-  let occupiedUntil = 0;
 
   const appendOverlapGroup = () => {
     if (!overlapGroup.length) return;
 
-    if (overlapGroup.length === 1) {
-      const [event] = overlapGroup;
+    const columnWidth = 100 / overlapGroup.length;
+
+    overlapGroup.forEach((event, index) => {
       const style = eventStyle(event);
-      const naturalTop = Number.parseFloat(style.top);
-      const height = Number.parseFloat(style.height);
-      const top = Math.max(naturalTop, occupiedUntil);
       layouts.push({
         event,
         stacked: false,
-        style: { ...style, top: `${top}px` }
+        style: {
+          ...style,
+          left: `${index * columnWidth}%`,
+          width: `${columnWidth}%`
+        }
       });
-      occupiedUntil = top + height + 4;
-    } else {
-      const naturalGroupTop =
-        getMinutesOffset(new Date(overlapGroup[0].startAt)) *
-        (SLOT_HEIGHT / 60);
-      const groupTop = Math.max(naturalGroupTop, occupiedUntil);
-
-      overlapGroup.forEach((event, index) => {
-        layouts.push({
-          event,
-          stacked: true,
-          style: {
-            top: `${groupTop + index * 20}px`,
-            height: '19px'
-          }
-        });
-      });
-      occupiedUntil = groupTop + overlapGroup.length * 20;
-    }
+    });
 
     overlapGroup = [];
     overlapGroupEnd = Number.NEGATIVE_INFINITY;
@@ -2069,9 +2054,10 @@ function isSameDay(left: Date, right: Date): boolean {
   height: calc(100vh - 230px);
   height: calc(100dvh - 230px);
   min-height: 360px;
-  grid-template-rows: 62px auto;
+  grid-template-rows: 40px auto;
   overflow: auto;
   overscroll-behavior: contain;
+  background: #ffffff;
 }
 
 .calendar-grid__corner,
@@ -2079,38 +2065,64 @@ function isSameDay(left: Date, right: Date): boolean {
   position: sticky;
   top: 0;
   z-index: 4;
-  background: var(--white);
-  border-bottom: 1px solid var(--border-color);
+  background: #ffffff;
+  border-bottom: 1px solid #e7e7e7;
 }
 
 .calendar-grid__corner {
   left: 0;
   z-index: 5;
-  border-right: 1px solid var(--border-color);
+  border-right: 1px solid #e7e7e7;
 }
 
 .calendar-grid__day-head {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 8px 10px;
-  border-right: 1px solid var(--border-color);
+  gap: 5px;
+  width: 206px;
+  height: 40px;
+  padding: 5px 0;
+  border-right: 1px solid #e7e7e7;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0;
 }
 
 .calendar-grid__day-head span {
-  color: var(--text-neutral-color);
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 17px;
+  color: #181818;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
   text-transform: uppercase;
 }
 
 .calendar-grid__day-head strong {
-  color: var(--text-black);
-  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 26px;
+  min-width: 26px;
+  height: 23px;
+  padding: 2px;
+  color: #181818;
+  border-radius: 100px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 19px;
+  text-align: center;
 }
 
 .calendar-grid__day-head.today strong {
-  color: var(--primary-color);
+  color: #407bff;
+  background: #d6e4ff;
 }
 
 .calendar-grid__times {
@@ -2120,37 +2132,43 @@ function isSameDay(left: Date, right: Date): boolean {
   grid-column: 1;
   display: flex;
   flex-direction: column;
-  background: var(--white);
-  border-right: 1px solid var(--border-color);
+  background: #ffffff;
+  border-right: 1px solid #e7e7e7;
 }
 
 .calendar-grid__time {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
   height: var(--calendar-grid-slot-height);
   flex: 0 0 var(--calendar-grid-slot-height);
-  padding: 8px 8px 0 0;
-  color: var(--text-light-color);
-  font-size: 12px;
-  text-align: right;
-  border-bottom: 1px solid var(--border-color);
+  padding: 0;
+  color: #181818;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+  text-align: center;
+  border-bottom: 1px solid #e7e7e7;
 }
 
 .calendar-grid__day {
   position: relative;
-  min-width: 120px;
+  min-width: 206px;
   height: var(--calendar-grid-day-height);
-  border-right: 1px solid var(--border-color);
-  background: var(--white);
+  border-right: 1px solid #e7e7e7;
+  background: #ffffff;
 }
 
 .calendar-grid__day.today {
-  background: #fbfdff;
+  background: #ffffff;
 }
 
 .calendar-grid__line {
   box-sizing: border-box;
   height: var(--calendar-grid-slot-height);
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #e7e7e7;
 }
 
 .calendar-grid__now {
@@ -2164,12 +2182,12 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-event-tooltip--grid {
   position: absolute;
-  right: 6px;
-  left: 6px;
+  right: auto;
+  left: 0;
   z-index: 4;
   display: block;
   box-sizing: border-box;
-  width: auto;
+  width: 100%;
 }
 
 .calendar-event-tooltip--grid.calendar-event-tooltip--stacked {
@@ -2214,43 +2232,73 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-event {
   position: absolute;
-  right: 6px;
-  left: 6px;
+  right: 0;
+  left: 0;
   z-index: 3;
   display: flex;
+  box-sizing: border-box;
   flex-direction: column;
-  gap: 2px;
-  padding: 6px 8px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 5px;
+  min-height: 60px;
+  padding: 12px 10px 0 6px;
   overflow: hidden;
   text-align: left;
-  border: 1px solid transparent;
-  border-radius: 6px;
+  background: #d6e4ff;
+  border: none;
+  border-left: 4px solid #407bff;
+  border-radius: 0 10px 10px 0;
   cursor: pointer;
-  box-shadow: 0 4px 10px #0000000d;
+  box-shadow: none;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0;
 }
 
-.calendar-event span,
-.calendar-event small {
-  font-size: 11px;
-  line-height: 14px;
+.calendar-event span {
+  order: 2;
+  width: 100%;
+  height: 17px;
+  flex: none;
+  overflow: hidden;
+  color: #407bff;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .calendar-event strong {
+  order: 1;
+  width: 100%;
+  min-width: 0;
+  flex: none;
   overflow: hidden;
-  color: var(--text-black);
-  font-size: 12px;
-  line-height: 16px;
+  color: #181818;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-event small {
+  display: none;
 }
 
 .calendar-event--meeting {
-  background: #eaf2ff;
-  border-color: #bcd3ff;
+  background: #d6e4ff;
+  border-left-color: #407bff;
 }
 
 .calendar-event--board_task {
   background: #f0eafd;
-  border-color: #d9c8fb;
+  border-left-color: #793aff;
+}
+
+.calendar-event--board_task span {
+  color: #793aff;
 }
 
 .calendar-event--stacked {
@@ -2264,6 +2312,7 @@ function isSameDay(left: Date, right: Date): boolean {
   padding: 2px 5px;
   background: #d6e4ff;
   border: none;
+  border-left: 4px solid #407bff;
   border-radius: 0 10px 10px 0;
   box-shadow: none;
 }
