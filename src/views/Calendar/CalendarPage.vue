@@ -2067,14 +2067,14 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-grid__day-head {
   position: sticky;
   top: 0;
-  z-index: 4;
+  z-index: 20;
   background: #ffffff;
   border-bottom: 1px solid #e7e7e7;
 }
 
 .calendar-grid__corner {
   left: 0;
-  z-index: 5;
+  z-index: 21;
   border-right: 1px solid #e7e7e7;
 }
 
@@ -2138,7 +2138,7 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-grid__times {
   position: sticky;
   left: 0;
-  z-index: 3;
+  z-index: 10;
   grid-column: 1;
   display: flex;
   flex-direction: column;
