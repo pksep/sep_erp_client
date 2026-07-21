@@ -4,6 +4,7 @@
     :class="{ 'task-modal--expanded': state.isExpanded }"
     :data-testid="props.dataTestid"
     :open="props.open"
+    @keydown.capture="handleSaveShortcut"
     @unmount-close="handleCancel"
   >
     <template #default>
@@ -682,6 +683,27 @@ const handleSave = () => {
     approvalStatus: state.form.approvalStatus,
     taskNumber: state.taskNumber
   });
+};
+
+const handleSaveShortcut = (event: KeyboardEvent): void => {
+  const isSaveShortcut =
+    (event.ctrlKey || event.metaKey) &&
+    !event.altKey &&
+    !event.shiftKey &&
+    event.code === 'KeyS';
+
+  if (!props.open || !isSaveShortcut) {
+    return;
+  }
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  if (event.repeat || event.isComposing) {
+    return;
+  }
+
+  handleSave();
 };
 
 const handleAddSubtask = () => {
