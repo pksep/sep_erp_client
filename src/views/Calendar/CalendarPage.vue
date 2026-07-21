@@ -2113,11 +2113,13 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-grid__day-head {
   display: flex;
+  box-sizing: border-box;
   flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  width: 206px;
+  width: 100%;
+  min-width: 0;
   height: 40px;
   padding: 5px 0;
   border-right: 1px solid #e7e7e7;
@@ -2166,9 +2168,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-workspace--day .calendar-grid__day-head {
-  box-sizing: border-box;
   justify-content: flex-start;
-  width: auto;
   padding: 5px 0 5px 26px;
 }
 
