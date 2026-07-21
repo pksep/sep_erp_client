@@ -959,9 +959,36 @@ watch(
 
 /* === Общий компактный фильтр для атрибутов === */
 .task-modal__compact-filter {
-  --board-user-filter-name-width: 120px;
-  --board-user-filter-width: fit-content;
+  --filter-padding: 7px 10px;
+  --board-user-filter-options-left: auto;
+  --board-user-filter-options-right: 0;
   margin-left: auto;
+  width: fit-content;
+}
+
+.task-modal__compact-filter :deep(.select-list-yui-kit) {
+  --width: fit-content;
+  position: relative;
+}
+
+.task-modal__compact-filter :deep(.filter__header) {
+  height: 34px;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
+}
+
+.task-modal__compact-filter :deep(.filter__header-title:empty) {
+  display: none;
+}
+
+.task-modal__compact-filter :deep(.filter__header:hover) {
+  border-color: transparent;
+  background: var(--primary-hoverLight, #f2f7ff);
+}
+
+.task-modal__compact-filter :deep(.filter__values) {
+  right: 0;
+  left: auto;
 }
 
 /* === Фильтр утверждения (YFilterTag компактный) === */
