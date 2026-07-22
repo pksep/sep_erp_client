@@ -156,12 +156,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, useId } from 'vue';
+import { computed, onMounted, reactive, useId, watch } from 'vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import type {
   ITaskBoardFilterDefinition,
   ITaskBoardFiltersProps,
   ITaskBoardSelectOption,
+  ITaskBoardStoredFilterValues,
   TTaskBoardOptionalFilter
 } from '@/views/TaskBoard/interface/task-filters';
 
@@ -202,9 +203,12 @@ const priorityOptions: ITaskBoardSelectOption[] = [
   { key: 'high', value: 'Высокий' },
   { key: 'urgent', value: 'Наивысший' }
 ];
+const TASK_BOARD_FILTERS_STORAGE_PREFIX = 'task-board-filters:';
+const priorityKeys = new Set(priorityOptions.map(option => option.key));
 
 const state = reactive({
   isAddFilterOpened: false,
+  isStorageReady: false,
   activeFilters: [] as TTaskBoardOptionalFilter[]
 });
 
@@ -220,6 +224,99 @@ const tagOptions = computed<ITaskBoardSelectOption[]>(() =>
     value: tag.label
   }))
 );
+
+/** Возвращает ключ локального хранилища для фильтров конкретного проекта. */
+const getFiltersStorageKey = (projectId: string): string =>
+  `${TASK_BOARD_FILTERS_STORAGE_PREFIX}${projectId}`;
+
+/** Проверяет, является ли значение поддерживаемым опциональным фильтром. */
+const isOptionalFilter = (value: unknown): value is TTaskBoardOptionalFilter =>
+  optionalFilters.some(filter => filter.key === value);
+
+/** Нормализует неизвестное значение в массив уникальных строк. */
+const normalizeStoredStringArray = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? Array.from(
+        new Set(
+          value.filter(
+            (item): item is string =>
+              typeof item === 'string' && item.length > 0
+          )
+        )
+      )
+    : [];
+
+/** Возвращает пустое состояние локальных фильтров. */
+const createEmptyStoredFilters = (): ITaskBoardStoredFilterValues => ({
+  search: '',
+  activeFilters: [],
+  assigneeIds: [],
+  priorities: [],
+  tagIds: []
+});
+
+/** Читает и проверяет сохранённые фильтры проекта из браузера. */
+const readStoredFilters = (projectId: string): ITaskBoardStoredFilterValues => {
+  if (typeof window === 'undefined') return createEmptyStoredFilters();
+
+  try {
+    const rawValue = window.localStorage.getItem(
+      getFiltersStorageKey(projectId)
+    );
+    if (!rawValue) return createEmptyStoredFilters();
+
+    const parsed = JSON.parse(
+      rawValue
+    ) as Partial<ITaskBoardStoredFilterValues>;
+    const activeFilters = Array.isArray(parsed.activeFilters)
+      ? Array.from(new Set(parsed.activeFilters.filter(isOptionalFilter)))
+      : [];
+
+    return {
+      search: typeof parsed.search === 'string' ? parsed.search : '',
+      activeFilters,
+      assigneeIds: normalizeStoredStringArray(parsed.assigneeIds),
+      priorities: normalizeStoredStringArray(parsed.priorities).filter(value =>
+        priorityKeys.has(value)
+      ),
+      tagIds: normalizeStoredStringArray(parsed.tagIds)
+    };
+  } catch {
+    return createEmptyStoredFilters();
+  }
+};
+
+/** Восстанавливает фильтры текущего проекта из локального хранилища. */
+const restoreStoredFilters = (projectId: string): void => {
+  const storedFilters = readStoredFilters(projectId);
+  searchModel.value = storedFilters.search;
+  state.activeFilters = storedFilters.activeFilters;
+  assigneeIdsModel.value = storedFilters.assigneeIds;
+  prioritiesModel.value = storedFilters.priorities;
+  tagIdsModel.value = storedFilters.tagIds;
+};
+
+/** Сохраняет выбранные фильтры текущего проекта только в браузере. */
+const saveStoredFilters = (): void => {
+  if (!state.isStorageReady || typeof window === 'undefined') return;
+
+  const storedFilters: ITaskBoardStoredFilterValues = {
+    search: searchModel.value,
+    activeFilters: state.activeFilters,
+    assigneeIds: assigneeIdsModel.value,
+    priorities: prioritiesModel.value,
+    tagIds: tagIdsModel.value
+  };
+
+  try {
+    window.localStorage.setItem(
+      getFiltersStorageKey(projectIdModel.value),
+      JSON.stringify(storedFilters)
+    );
+  } catch {
+    // Ошибка localStorage не должна ломать работу самих фильтров.
+  }
+};
 
 /** Синхронизирует открытое состояние списка доступных фильтров. */
 const handleAddFilterOpenChange = (isOpened: boolean): void => {
@@ -257,6 +354,24 @@ const handleProjectChange = (value: string | string[]): void => {
     emit('project-change', nextProjectId);
   }
 };
+
+watch(
+  [
+    searchModel,
+    assigneeIdsModel,
+    prioritiesModel,
+    tagIdsModel,
+    () => state.activeFilters
+  ],
+  saveStoredFilters,
+  { deep: true }
+);
+
+onMounted(() => {
+  restoreStoredFilters(projectIdModel.value);
+  state.isStorageReady = true;
+  saveStoredFilters();
+});
 </script>
 
 <style scoped>

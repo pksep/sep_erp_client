@@ -31,3 +31,11 @@ export interface ITaskBoardFilterValues {
   priorities: string[];
   tagIds: string[];
 }
+
+export interface ITaskBoardStoredFilterValues {
+  search: string;
+  activeFilters: TTaskBoardOptionalFilter[];
+  assigneeIds: string[];
+  priorities: string[];
+  tagIds: string[];
+}

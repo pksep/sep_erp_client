@@ -1047,10 +1047,7 @@ const changeProject = async (nextProjectId: string): Promise<void> => {
   }
   if (normalizedProjectId === projectId.value) return;
 
-  // Параметры остальных фильтров относятся к прежнему проекту.
-  filterState.assigneeIds = [];
-  filterState.priorities = [];
-  filterState.tagIds = [];
+  // После навигации компонент восстановит локальные фильтры нового проекта.
   closeProjectSettings();
 
   const targetProject = projects.value.find(
