@@ -1670,6 +1670,8 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-workspace {
+  --calendar-year-content-width: 1575px;
+  --calendar-month-content-width: 896px;
   position: relative;
   box-sizing: border-box;
   width: 100%;
@@ -1746,13 +1748,45 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-workspace--month .calendar-toolbar {
+  width: 100%;
+  min-width: var(--calendar-month-content-width);
   padding-right: 0;
   padding-left: 0;
   border-bottom: none;
 }
 
+.calendar-workspace--month {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 .calendar-workspace--month .calendar-toolbar__period {
   margin-left: 0;
+}
+
+.calendar-workspace--year {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.calendar-workspace--year .calendar-toolbar {
+  width: 100%;
+  max-width: var(--calendar-year-content-width);
+  min-width: 1160px;
+  height: 40px;
+  min-height: 40px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.calendar-workspace--year .calendar-toolbar__actions {
+  height: 40px;
+  gap: 10px;
+}
+
+.calendar-workspace--year .calendar-toolbar__period--year {
+  height: 40px;
+  line-height: 40px;
 }
 
 .calendar-toolbar__select {
@@ -2405,13 +2439,14 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-month {
   box-sizing: border-box;
   width: 100%;
+  min-width: var(--calendar-month-content-width);
   padding: 0;
-  overflow-x: auto;
+  overflow-x: visible;
   background: #ffffff;
 }
 
 .calendar-month__inner {
-  min-width: 896px;
+  min-width: var(--calendar-month-content-width);
 }
 
 .calendar-month__weekdays {
@@ -2600,11 +2635,11 @@ function isSameDay(left: Date, right: Date): boolean {
   column-gap: clamp(20px, 2.083vw, 40px);
   row-gap: clamp(12px, 1.042vw, 20px);
   width: 100%;
-  max-width: 1596px;
+  max-width: var(--calendar-year-content-width);
   min-width: 1160px;
   margin: 0 auto;
   padding: 0;
-  overflow-x: auto;
+  overflow-x: visible;
   background: #ffffff;
 }
 
