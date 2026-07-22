@@ -2278,8 +2278,31 @@ function isSameDay(left: Date, right: Date): boolean {
   right: 0;
   left: 0;
   z-index: 2;
-  height: 2px;
-  background: #ff4d4f;
+  height: 12px;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+
+.calendar-grid__now::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  background: #ff6868;
+  border-radius: 50%;
+  content: '';
+}
+
+.calendar-grid__now::after {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  left: 6px;
+  height: 4px;
+  background: #ff6868;
+  border-radius: 2px;
+  content: '';
 }
 
 .calendar-event-tooltip--grid {
