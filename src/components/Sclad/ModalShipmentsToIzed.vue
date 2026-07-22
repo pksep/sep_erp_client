@@ -153,11 +153,13 @@
                   <col style="width: 100px" />
                   <col style="width: 80px" />
                   <col style="width: 80px" />
+                  <col style="width: 90px" />
                 </template>
                 <template v-else>
                   <col style="width: 100px" />
                   <col style="width: 80px" />
                   <col style="width: 80px" />
+                  <col style="width: 90px" />
                 </template>
                 <col style="width: 100px" />
                 <col style="width: 80px" />
@@ -193,6 +195,11 @@
                     <YTableTh class="modal-shipments-to-ized__th">
                       {{ $tt('orderList.summary.headers.parentPTNeed') }}
                     </YTableTh>
+                    <YTableTh class="modal-shipments-to-ized__th">
+                      {{
+                        $tt('orderList.summary.headers.parentProductionTaskRequiredReadyDate')
+                      }}
+                    </YTableTh>
                   </template>
                   <template v-else>
                     <YTableTh class="modal-shipments-to-ized__th">
@@ -205,6 +212,11 @@
                     </YTableTh>
                     <YTableTh class="modal-shipments-to-ized__th">
                       {{ $tt('orderList.summary.headers.customerOrderNeed') }}
+                    </YTableTh>
+                    <YTableTh class="modal-shipments-to-ized__th">
+                      {{
+                        $tt('orderList.summary.headers.customerOrderRequiredReadyDate')
+                      }}
                     </YTableTh>
                   </template>
                   <YTableTh class="modal-shipments-to-ized__th">
@@ -243,7 +255,7 @@
                     data-testid="ModalShipmentsToIzed-OrdersSummary-SkeletonRow"
                   >
                     <YTableTd
-                      v-for="columnIndex in 13"
+                      v-for="columnIndex in 14"
                       :key="columnIndex"
                       class="modal-shipments-to-ized__td"
                     >
@@ -312,7 +324,12 @@
                       ]"
                       :rowspan="row.productionTaskRowspan"
                     >
-                      {{ getOrdersSummaryDisplayDate(row.planReadyDate, true) }}
+                      {{
+                        getOrdersSummaryDisplayDate(
+                          getOrdersSummaryEarliestRequiredReadyDate(row),
+                          true
+                        )
+                      }}
                     </YTableTd>
 
                     <YTableTd
@@ -389,6 +406,27 @@
                           getOrdersSummaryDisplayValue(row.totalShipmentNeed)
                         }}
                       </YTableTd>
+
+                      <YTableTd
+                        v-if="row.isShipmentGroupStart"
+                        :class="[
+                          'modal-shipments-to-ized__td',
+                          'modal-shipments-to-ized__td_center',
+                          {
+                            'modal-shipments-to-ized__td_not-deficit':
+                              row.isShipmentZeroDeficitGroup
+                          }
+                        ]"
+                        :rowspan="row.shipmentRowspan"
+                      >
+                        {{
+                          getOrdersSummaryDisplayDate(
+                            getOrdersSummaryDemandRequiredReadyDate(row),
+                            true
+                          )
+                        }}
+                      </YTableTd>
+
                     </template>
 
                     <template v-else>
@@ -440,6 +478,25 @@
                       >
                         {{
                           getOrdersSummaryDisplayValue(row.totalShipmentNeed)
+                        }}
+                      </YTableTd>
+                      <YTableTd
+                        v-if="row.isShipmentGroupStart"
+                        :class="[
+                          'modal-shipments-to-ized__td',
+                          'modal-shipments-to-ized__td_center',
+                          {
+                            'modal-shipments-to-ized__td_not-deficit':
+                              row.isShipmentZeroDeficitGroup
+                          }
+                        ]"
+                        :rowspan="row.shipmentRowspan"
+                      >
+                        {{
+                          getOrdersSummaryDisplayDate(
+                            getOrdersSummaryDemandRequiredReadyDate(row),
+                            true
+                          )
                         }}
                       </YTableTd>
                     </template>
@@ -505,6 +562,7 @@
                       }}
                     </YTableTd>
 
+
                     <YTableTd
                       v-if="row.isStockOrderGroupStart"
                       :class="[
@@ -517,7 +575,12 @@
                       ]"
                       :rowspan="row.stockOrderRowspan"
                     >
-                      {{ getLocalDate(row.warehouseReadinessDate, '-') }}
+                      {{
+                        getOrdersSummaryDisplayDate(
+                          getOrdersSummaryEarliestRequiredReadyDate(row),
+                          true
+                        )
+                      }}
                     </YTableTd>
 
                     <YTableTd
@@ -573,6 +636,10 @@
                         )
                       }}
                     </YTableTd>
+
+                    <YTableTd
+                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
+                    />
 
                     <YTableTd
                       class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
@@ -1503,6 +1570,7 @@ const deliveriesRemainingCount = computed(() => {
 });
 
 type TSortableItem = Record<string, unknown>;
+
 type TOrdersSummaryTableRowMeta = {
   productionTaskRowspan: number;
   isProductionTaskGroupStart: boolean;
@@ -1666,6 +1734,29 @@ const getOrdersSummaryDisplayDate = (
   return withTime ? getLocalDateAndTime(value, true) : getLocalDate(value, '-');
 };
 
+const getOrdersSummaryDemandRequiredReadyDate = (
+  row: TOrdersSummaryByEntityRow
+): string | Date | null => {
+  return showOrdersSummaryParentPTColumns.value
+    ? row.parentReadinessDate || null
+    : row.shipmentReadinessDate || null;
+};
+
+const getOrdersSummaryEarliestRequiredReadyDate = (
+  row: TOrdersSummaryByEntityRow
+): string | Date | null => {
+  const demandReadyDate = getOrdersSummaryDemandRequiredReadyDate(row);
+  const stockOrderReadyDate = row.warehouseReadinessDate || null;
+
+  if (!demandReadyDate) return stockOrderReadyDate;
+  if (!stockOrderReadyDate) return demandReadyDate;
+
+  return new Date(demandReadyDate).getTime() <=
+    new Date(stockOrderReadyDate).getTime()
+    ? demandReadyDate
+    : stockOrderReadyDate;
+};
+
 const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
   const result: TOrdersSummaryTableRow[] = [];
   const rows = state.ordersSummaryByProductionTask || [];
@@ -1701,7 +1792,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       continue;
     }
 
-    const groupRows: TOrdersSummaryByEntityRow[] = [currentRow];
+    const groupRows: TOrdersSummaryTableRow[] = [currentRow];
     let nextIndex = index + 1;
 
     while (

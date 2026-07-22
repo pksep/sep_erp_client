@@ -845,7 +845,7 @@ export default {
       deliveries: 'Поставки'
     },
     summary: {
-      title: 'Сводная таблица по ПЗ',
+      title: 'Сводная таблица',
       loading: 'Загрузка...',
       headers: {
         productionTaskNumber: '№ ПЗ',
@@ -861,7 +861,9 @@ export default {
         stockOrderNumber: '№ Заказа склада',
         quantityByStockOrder: 'Кол-во на заказ по ЗС',
         stockOrderNeed: 'Потребность',
-        warehouseReadinessDate: 'Дата плановой готовности склада',
+        parentProductionTaskRequiredReadyDate: 'Требуемое время готовности по ПЗ',
+        customerOrderRequiredReadyDate: 'Требуемое время готовности по ЗП',
+        warehouseReadinessDate: 'Дата требуемой готовности',
         deficitWithPlannedIncoming: 'Дефицит с план. приходом',
         deficit: 'Дефицит'
       }
