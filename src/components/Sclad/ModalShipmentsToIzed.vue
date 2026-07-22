@@ -642,7 +642,11 @@
           </div>
         </Accordion>
 
-        <Accordion title="Потребность" open :type="AccordionTypeEnum.minor">
+        <Accordion
+          title="Потребность"
+          :type="AccordionTypeEnum.minor"
+          @unmount-toggle="handleDemandToggle"
+        >
           <div
             class="modal-shipments-to-ized__block"
             data-testid="ModalShipmentsToIzed-Demand"
@@ -1089,7 +1093,7 @@
 
               <template #body>
                 <YTableRow
-                  v-for="task of state.parentProductionTasks"
+                  v-for="(task, taskIndex) of state.parentProductionTasks"
                   :key="task.id"
                   class="modal-shipments-to-ized__row"
                   :data-testid="`ModalShipmentsToIzed-TbodyParentProductionTask-ProductionTask${task.id}`"
@@ -1099,7 +1103,7 @@
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Number"
                   >
-                    {{ task.id }}
+                    {{ taskIndex + 1 }}
                   </YTableTd>
 
                   <YTableTd
@@ -1713,6 +1717,7 @@ const state = reactive({
   isProductionTasksLoading: false,
   isDeliveriesLoading: false,
   isShipmentItemsLoaded: false,
+  isDemandItemsLoaded: false,
   isStockOrderParentItemsLoaded: false,
   isStockOrdersLoaded: false,
   isParentProductionTasksLoaded: false,
@@ -2622,7 +2627,10 @@ const loadParentOrderItems = async (
       state.isStockOrderParentItemsLoading = false;
       if (isLoaded) state.isStockOrderParentItemsLoaded = true;
     }
-    if (table === 'demand') state.isDemandItemsLoading = false;
+    if (table === 'demand') {
+      state.isDemandItemsLoading = false;
+      if (isLoaded) state.isDemandItemsLoaded = true;
+    }
   }
 };
 
@@ -2878,6 +2886,21 @@ const handleCustomerOrdersToggle = async (isOpen: boolean): Promise<void> => {
   }
 };
 
+/** Запускает загрузку потребности только при первом открытии таблицы. */
+const handleDemandToggle = async (isOpen: boolean): Promise<void> => {
+  // Повторно не запрашиваем уже загруженные или загружаемые данные.
+  if (!isOpen || state.isDemandItemsLoaded || state.isDemandItemsLoading)
+    return;
+
+  try {
+    // Загружаем потребность после явного раскрытия аккордеона пользователем.
+    await loadParentOrderItems('demand');
+  } catch (error) {
+    // Показываем унифицированную ошибку ленивой загрузки таблицы.
+    showLazyTableLoadError(error);
+  }
+};
+
 /** Запускает загрузку родительских складских заказов только при первом открытии. */
 const handleParentStockOrdersToggle = async (
   isOpen: boolean
@@ -2967,9 +2990,6 @@ const computedShipments = async (): Promise<void> => {
     // Скрываем общий loader и оставляем локальные skeleton в таблицах.
     state.loader = false;
 
-    // Потребность остается открытой и загружается сразу.
-    const loadDemandPromise = loadParentOrderItems('demand');
-
     // Сводная таблица по ПЗ также остается открытой и загружается сразу.
     let loadOrdersSummaryPromise = Promise.resolve();
 
@@ -3003,7 +3023,7 @@ const computedShipments = async (): Promise<void> => {
         });
     }
 
-    await Promise.all([loadDemandPromise, loadOrdersSummaryPromise]);
+    await loadOrdersSummaryPromise;
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -3082,6 +3102,7 @@ const reset = (): void => {
   state.isProductionTasksLoading = false;
   state.isDeliveriesLoading = false;
   state.isShipmentItemsLoaded = false;
+  state.isDemandItemsLoaded = false;
   state.isStockOrderParentItemsLoaded = false;
   state.isStockOrdersLoaded = false;
   state.isParentProductionTasksLoaded = false;
