@@ -25,6 +25,7 @@ import {
   ProductionPlanSortField
 } from '@pksep/zod-shared';
 import {
+  computed,
   nextTick,
   onMounted,
   onUnmounted,
@@ -118,10 +119,16 @@ const useAssembleComplectTable = (
     ]
   });
 
-  const staticSelectOrderIds =
+  /**
+   * Возвращает выбранные заказы для активного типа фильтра.
+   * @returns Идентификаторы заказов покупателей или складских заказов.
+   */
+  const staticSelectOrderIds = computed<number[]>(() =>
+    // Реактивное значение исключает передачу ID прошлого типа после переключения.
     state.typeEntity === OrderTypeEnum.buyer
       ? state.shipmentsIds || []
-      : state.stockIds || [];
+      : state.stockIds || []
+  );
 
   watch(
     [

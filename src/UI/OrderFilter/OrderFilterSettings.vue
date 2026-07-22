@@ -293,8 +293,8 @@ const loadDate = async (): Promise<void> => {
  * Загружает выбранные заказы, отсутствующие в текущей странице таблицы.
  */
 const fetchMissingSelectedItems = async (): Promise<void> => {
-  // Получаем выбранные идентификаторы из входных параметров фильтра.
-  const selectedIds = props.selectedIds || [];
+  // Используем локальный выбор: при смене типа он очищается раньше обновления props.
+  const selectedIds = state.selectedIds;
 
   if (selectedIds.length === 0) {
     // При отсутствии выбранных строк очищаем ошибки дополнительных запросов.
