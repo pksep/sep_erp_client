@@ -23,7 +23,7 @@
               class="task-modal__expand-btn"
               type="button"
               :data-testid="`${props.dataTestid}-ExpandBtn`"
-              @click="state.isExpanded = !state.isExpanded"
+              @click="toggleExpanded"
             >
               <YIcon color="#b8b8b8" name="sidebar" :height="24" :width="24" />
             </button>
@@ -397,6 +397,34 @@ import {
 
 defineOptions({ name: 'ModalTask' });
 
+const TASK_MODAL_EXPANDED_STORAGE_KEY = 'task-board-task-modal-expanded';
+
+const readExpandedPreference = (): boolean => {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+
+  try {
+    return (
+      window.localStorage.getItem(TASK_MODAL_EXPANDED_STORAGE_KEY) === 'true'
+    );
+  } catch {
+    return false;
+  }
+};
+
+const writeExpandedPreference = (value: boolean): void => {
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(TASK_MODAL_EXPANDED_STORAGE_KEY, String(value));
+  } catch {
+    // Режим продолжает работать в текущей сессии, даже если storage недоступен.
+  }
+};
+
 export interface IModalTaskProps {
   open: boolean;
   prefix?: string;
@@ -528,7 +556,7 @@ let draftSaveTimer: ReturnType<typeof setTimeout> | null = null;
 let isHydratingDraft = false;
 
 const state = reactive({
-  isExpanded: false,
+  isExpanded: readExpandedPreference(),
   taskNumber: generateTaskNumber(),
   form: {
     title: '',
@@ -540,6 +568,11 @@ const state = reactive({
     tags: [] as string[]
   }
 });
+
+const toggleExpanded = (): void => {
+  state.isExpanded = !state.isExpanded;
+  writeExpandedPreference(state.isExpanded);
+};
 
 // Подзадачи текущей задачи
 const subtasks = computed(() => {
@@ -665,7 +698,6 @@ watch(
     } catch {
       // ignore draft restore errors
     } finally {
-      state.isExpanded = false;
       isHydratingDraft = false;
     }
   },
