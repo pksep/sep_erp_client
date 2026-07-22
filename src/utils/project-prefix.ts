@@ -1,5 +1,5 @@
 const PROJECT_PREFIX_FALLBACK = 'PRJ';
-const PROJECT_PREFIX_MAX_LENGTH = 10;
+const PROJECT_PREFIX_MAX_LENGTH = 6;
 const PROJECT_PREFIX_SEGMENT_LENGTH = 3;
 
 const CYRILLIC_TO_LATIN: Record<string, string> = {
@@ -45,7 +45,7 @@ const transliterateProjectWord = (word: string): string =>
     .join('')
     .replace(/[^a-z]/g, '');
 
-/** Генерирует читаемый ключ проекта длиной от 3 до 10 латинских букв. */
+/** Генерирует читаемый ключ проекта длиной от 3 до 6 латинских букв. */
 export const generateProjectPrefix = (title: string): string => {
   const words = title
     .trim()
