@@ -45,24 +45,20 @@ export const useAuthStore = defineStore('auth', {
      * @returns
      */
     async loginAuth(data: ILoginAuthData): Promise<void> {
-      try {
-        const res = await serverApi.post(`/auth/login`, data, {
-          parsed: true
-        });
+      const res = await serverApi.post(`/auth/login`, data, {
+        parsed: true
+      });
 
-        const auth = res;
+      const auth = res;
 
-        if (auth.id) {
-          this.updateAuth({ auth }, data.saveSession);
-          const tableStore = useTablesStore();
-          tableStore.clearConfigTables();
-          tableStore.getConfigTables();
-        }
-
-        return res;
-      } catch (error) {
-        throw error;
+      if (auth.id) {
+        this.updateAuth({ auth }, data.saveSession);
+        const tableStore = useTablesStore();
+        tableStore.clearConfigTables();
+        tableStore.getConfigTables();
       }
+
+      return res;
     },
     async loadRoleAccesses(): Promise<void> {
       if (this._auth && this._auth.role && this._auth.role.id) {
