@@ -557,6 +557,7 @@ export default {
       customerOrder: 'Customer order',
       storageOrder: 'Storage order',
       parentStorageOrder: 'Parent storage orders',
+      parentProductionTasks: 'Parent production tasks',
       productionTasks: 'Production tasks',
       deliveries: 'Deliveries'
     },

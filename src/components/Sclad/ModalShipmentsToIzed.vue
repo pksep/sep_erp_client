@@ -669,9 +669,9 @@
 
         <Accordion
           data-tour-id="ModalShipmentsToIzed-Title-Block"
-          open
           :title="$tt('orderList.blockTitle.customerOrder')"
           :type="AccordionTypeEnum.minor"
+          @unmount-toggle="handleCustomerOrdersToggle"
         >
           <div class="modal-shipments-to-ized__block">
             <template
@@ -709,9 +709,9 @@
         <Accordion
           v-if="props.type !== IzdType.product"
           data-tour-id="ModalShipmentsToIzed-TitleParentSclad-Orders"
-          open
           :title="$t('orderList.blockTitle.parentStorageOrder')"
           :type="AccordionTypeEnum.minor"
+          @unmount-toggle="handleParentStockOrdersToggle"
         >
           <div
             class="modal-shipments-to-ized__block"
@@ -775,15 +775,19 @@
 
         <Accordion
           data-tour-id="ModalShipmentsToIzed-TitleSclad-Orders"
-          open
           :title="$tt('orderList.blockTitle.storageOrder')"
           :type="AccordionTypeEnum.minor"
+          @unmount-toggle="handleStockOrdersToggle"
         >
           <div
             class="modal-shipments-to-ized__block"
             data-testid="ModalShipmentsToIzed-ScladOrders"
           >
-            <template v-if="state.stockOrders.length">
+            <span v-if="state.isStockOrdersLoading">
+              {{ $tt('orderList.summary.loading') }}
+            </span>
+
+            <template v-else-if="state.stockOrders.length">
               <YTable data-testid="ModalShipmentsToIzed-Table-Sclad">
                 <template #colspan>
                   <!-- № Заказа -->
@@ -978,17 +982,180 @@
         </Accordion>
 
         <Accordion
+          v-if="isParentProductionTasksAvailable"
+          data-tour-id="ModalShipmentsToIzed-ParentProductionTask-Title"
+          :title="$tt('orderList.blockTitle.parentProductionTasks')"
+          :type="AccordionTypeEnum.minor"
+          @unmount-toggle="handleParentProductionTasksToggle"
+        >
+          <div
+            class="modal-shipments-to-ized__block"
+            data-testid="ModalShipmentsToIzed-ParentProductionTask"
+          >
+            <span v-if="state.isParentProductionTasksLoading">
+              {{ $tt('orderList.summary.loading') }}
+            </span>
+
+            <YTable
+              v-else-if="state.parentProductionTasks.length"
+              data-testid="ModalShipmentsToIzed-ParentProductionTask-Table"
+            >
+              <template #colspan>
+                <col style="width: 100px" />
+                <col style="width: 180px" />
+                <col style="width: clamp(180px, 355px, 100%)" />
+                <col style="width: 150px" />
+                <col style="width: 150px" />
+                <col style="width: 150px" />
+                <col style="width: 150px" />
+              </template>
+
+              <template #head>
+                <YHeadTableRow
+                  data-testid="ModalShipmentsToIzed-ParentProductionTask-Row"
+                >
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Number"
+                  >
+                    {{ $tt('orderList.table.headers.number') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Designation"
+                  >
+                    {{ $tt('orderList.table.headers.parentDesignation') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Name"
+                  >
+                    {{ $tt('orderList.table.headers.parentName') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Date"
+                  >
+                    {{ $tt('orderList.table.headers.dateCreate') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task-calculated-create-time"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-RequiredTime"
+                  >
+                    Требуемое время готовности
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Colvo"
+                  >
+                    {{ $tt('orderList.table.headers.countTask') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Capitalized"
+                  >
+                    {{ $tt('orderList.table.headers.pz') }}
+                  </YTableTh>
+                </YHeadTableRow>
+              </template>
+
+              <template #body>
+                <YTableRow
+                  v-for="task of state.parentProductionTasks"
+                  :key="task.id"
+                  class="modal-shipments-to-ized__row"
+                  :data-testid="`ModalShipmentsToIzed-TbodyParentProductionTask-ProductionTask${task.id}`"
+                  @click="openProductionTask(task.id)"
+                >
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Number"
+                  >
+                    {{ task.id }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Designation"
+                  >
+                    {{ task.parentDesignation || '-' }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td"
+                    data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Name"
+                    @click.stop="openParentInformation(task)"
+                  >
+                    <TableNameCell
+                      :is-link="task.parentEntityId !== undefined"
+                    >
+                      {{ task.parentName || '-' }}
+                    </TableNameCell>
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-DateOrder"
+                  >
+                    {{ getLocalDate(task.due_data) }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-RequiredTime"
+                  >
+                    {{ getLocalDateAndTime(task.plan_ready_time, true) }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-CountShipments"
+                  >
+                    {{ task.quantity }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-CountCreate"
+                  >
+                    {{ 0 }}
+                  </YTableTd>
+                </YTableRow>
+              </template>
+            </YTable>
+
+            <span
+              v-else
+              class="modal-shipments-to-ized__empty"
+              data-testid="ModalShipmentsToIzed-ParentProductionTask-NoOrders"
+            >
+              {{ $tt('orderList.empty.tasks') }}
+            </span>
+          </div>
+        </Accordion>
+
+        <Accordion
           data-tour-id="ModalShipmentsToIzed-ProductionTask-Title"
-          open
           :title="$tt('orderList.blockTitle.productionTasks')"
           :type="AccordionTypeEnum.minor"
+          @unmount-toggle="handleProductionTasksToggle"
         >
           <div
             class="modal-shipments-to-ized__block"
             data-testid="ModalShipmentsToIzed-ProductionTask"
           >
+            <span v-if="state.isProductionTasksLoading">
+              {{ $tt('orderList.summary.loading') }}
+            </span>
+
             <YTable
-              v-if="state.productionTasks.length"
+              v-else-if="state.productionTasks.length"
               data-testid="ModalShipmentsToIzed-ProductionTask-Table"
             >
               <template #colspan>
@@ -1102,15 +1269,19 @@
 
         <Accordion
           v-if="!props.onlyByerOrder && type === EntityTypes.material"
-          open
           :title="$tt('orderList.blockTitle.deliveries')"
           :type="AccordionTypeEnum.minor"
+          @unmount-toggle="handleDeliveriesToggle"
         >
           <div
             class="modal-shipments-to-ized__block"
             data-testid="ModalShipmentsToIzed-DeliveryList"
           >
-            <template v-if="state.deliveriesList.length">
+            <span v-if="state.isDeliveriesLoading">
+              {{ $tt('orderList.summary.loading') }}
+            </span>
+
+            <template v-else-if="state.deliveriesList.length">
               <YTable data-testid="ModalShipmentsToIzed-DeliveryList-Table">
                 <template #colspan>
                   <!-- № Заказа -->
@@ -1279,6 +1450,26 @@
         @unmount-close="unmountCloseModal"
       />
 
+      <Teleport to="body">
+        <ModalProduct
+          :id="state.selectedParentId"
+          :open="state.isShowParentProductModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalDetal
+          :id="state.selectedParentId"
+          :open="state.isShowParentDetalModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalCbed
+          :id="state.selectedParentId"
+          :open="state.isShowParentCbedModal"
+          @unmount-close="unmountCloseModal"
+        />
+      </Teleport>
+
       <ModalWorker
         data-testid="ModalShipmentsToIzed-ModalWorker"
         :acess="props.acess"
@@ -1332,6 +1523,9 @@ import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import {
   IDeliverieToIzed,
@@ -1339,6 +1533,8 @@ import {
   IModalShipmentsToIzedEmit,
   IModalShipmentsToIzedProps
 } from '@/components/Sclad/interfaces/interfaces';
+import type { IProductionTaskByEntity } from '@/stores/interfaces/production-task/production-task-by-entity.interface';
+import type { TModalShipmentsToIzedLazyTable } from '@/components/Sclad/interfaces/modal-shipments-to-ized-lazy-table.type';
 import {
   EntityTypes,
   EnumEntityDeliveryItem,
@@ -1347,9 +1543,9 @@ import {
   ModelMaterialShipmentsResponse,
   ModelStockOrder,
   ModelStockOrderItem,
-  ModuleInclude,
   moreMinusNum,
   Neo4jRelativesStairs,
+  Neo4jRelativesStairsResponse,
   type OrdersSummaryByEntityResponseZodType as TOrdersSummaryByEntityResponse,
   type OrdersSummaryByEntityRowZodType as TOrdersSummaryByEntityRow,
   PlanningOrderAccordionNode,
@@ -1385,6 +1581,7 @@ import {
 } from '@/components/modals/ModalShipmentToIzed/interface';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import TableImage from '@/UI/TableImage.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import usePlanning from '@/api/planning';
@@ -1395,7 +1592,7 @@ const detalStore = useDetalStore();
 const onboardingStore = useOnboardingStore();
 
 const authStore = useAuthStore();
-const { fetchShipmentAndOrders } = useMaterials();
+const { fetchMaterialById, fetchShipmentAndOrders } = useMaterials();
 const { fetchGetStockOrderItems } = useStockOrder();
 const { fetchGetRelativesStairs } = useNeo4j();
 const { fetchGetPlanningOrderDocuments } = usePlanning();
@@ -1413,12 +1610,12 @@ const productionTaskStore = useProductionTaskStore();
 const newState = reactive<{
   shipmentItems: ITableShipmentOrderParentItem[];
   stockOrderParentItems: ITableStockOrderParentItem[];
-  neo4jItems: Neo4jRelativesStairs[];
+  neo4jItems: Neo4jRelativesStairsResponse;
   demandItems: ITableDemandOrderItem[];
 }>({
   shipmentItems: [],
   stockOrderParentItems: [],
-  neo4jItems: [],
+  neo4jItems: { shipments: [], stockOrders: [] },
   demandItems: []
 });
 
@@ -1452,16 +1649,32 @@ const state = reactive({
   isShowProductionModal: false,
   isShowCompanyModal: false,
   isShowWorkersForIzd: false,
+  selectedParentId: null as number | null,
+  isShowParentProductModal: false,
+  isShowParentDetalModal: false,
+  isShowParentCbedModal: false,
   loader: true,
   isShipmentItemsLoading: false,
   isDemandItemsLoading: false,
+  isStockOrdersLoading: false,
+  isParentProductionTasksLoading: false,
+  isProductionTasksLoading: false,
+  isDeliveriesLoading: false,
+  isShipmentItemsLoaded: false,
+  isStockOrderParentItemsLoaded: false,
+  isStockOrdersLoaded: false,
+  isParentProductionTasksLoaded: false,
+  isProductionTasksLoaded: false,
+  isDeliveriesLoaded: false,
+  isRelativesStairsLoaded: false,
   loadingShipmentChildrenIds: [] as Array<string | number>,
   isStockOrderParentItemsLoading: false,
   loadingStockOrderChildrenIds: [] as Array<string | number>,
 
   izdels: null,
   isShowBelongin: false,
-  productionTasks: [],
+  parentProductionTasks: [] as IProductionTaskByEntity[],
+  productionTasks: [] as IProductionTaskByEntity[],
   ordersSummaryByProductionTask: [] as TOrdersSummaryByEntityRow[],
   ordersSummaryTotals: getEmptyOrdersSummaryTotals(),
   selectProductionTaskId: null,
@@ -1476,11 +1689,42 @@ const state = reactive({
   isOrdersSummaryLoading: false
 });
 
+let relativesStairsPromise: Promise<Neo4jRelativesStairsResponse> | null = null;
+
 const { sortedShipmentsAndWorkings } = useShipmentsForIzd(state);
 
 const hasAcess = computed(() =>
   authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
 );
+
+const isParentProductionTasksAvailable = computed(() =>
+  [EntityTypes.cbed, EntityTypes.detal, EntityTypes.material].includes(
+    props.type as EntityTypes
+  )
+);
+
+/**
+ * Загружает и кеширует дерево родителей для ленивых таблиц заказов.
+ */
+const getRelativesStairs = async (): Promise<Neo4jRelativesStairsResponse> => {
+  if (!relativesStairsPromise) {
+    relativesStairsPromise = fetchGetRelativesStairs(
+      props.type as IzdType,
+      props.id
+    )
+      .then(result => {
+        newState.neo4jItems = result;
+        state.isRelativesStairsLoaded = true;
+        return result;
+      })
+      .catch(error => {
+        relativesStairsPromise = null;
+        throw error;
+      });
+  }
+
+  return relativesStairsPromise;
+};
 
 useTour('modal-shipments-to-ized', modalShipmentsToIzedTour);
 
@@ -1978,11 +2222,15 @@ const unnmountChangeStockOrderItemParent = (
 
 const unmountCloseModal = (): void => {
   state.selectCompanyId = null;
+  state.selectedParentId = null;
   state.isShowBelongin = false;
   state.isShowProductionModal = false;
   state.isShowCompanyModal = false;
   state.isShowWorkersForIzd = false;
   state.isShowModalScladOrder = false;
+  state.isShowParentProductModal = false;
+  state.isShowParentDetalModal = false;
+  state.isShowParentCbedModal = false;
 };
 
 const unmountEditWorkersForIzd = async (): Promise<void> => {
@@ -2199,10 +2447,7 @@ const removeLoadingStockOrderChildrenId = (id: number | string): void => {
 /**
  * Загружает базовую информацию сущности и возвращает связанные складские заказы.
  */
-const loadEntityInfo = async (): Promise<any[]> => {
-  // Создаем список складских заказов, который нужен для нижней таблицы заказов.
-  let stockOrdersItems = [];
-
+const loadEntityInfo = async (): Promise<void> => {
   // Выбираем API загрузки базовой сущности по ее типу.
   switch (props.type) {
     case EntityTypes.detal:
@@ -2212,12 +2457,6 @@ const loadEntityInfo = async (): Promise<any[]> => {
           id: props.id,
           modelsInclude: []
         });
-
-        // Загружаем связанные отгрузки и складские заказы для детали.
-        const result = await fetchGetStockOrderItems(IzdType.detal, props.id);
-
-        // Сохраняем складские заказы для пересчета нижней таблицы.
-        stockOrdersItems = result || [];
       }
       break;
 
@@ -2229,80 +2468,57 @@ const loadEntityInfo = async (): Promise<any[]> => {
           modelsInclude: [],
           isExtension: false
         });
-
-        // Загружаем связанные отгрузки и складские заказы для сборочной единицы.
-        const result = await fetchGetStockOrderItems(IzdType.cbed, props.id);
-
-        // Сохраняем складские заказы для пересчета нижней таблицы.
-        stockOrdersItems = result || [];
       }
       break;
 
     case EntityTypes.product:
       {
-        // Загружаем изделие вместе с отгрузками и складскими заказами.
+        // Загружаем только базовую информацию изделия для шапки окна.
         state.izdels = await productStore.getAllProductById({
           id: props.id,
-          modelsInclude: [ModuleInclude.shipments, ModuleInclude.stock_order]
+          modelsInclude: []
         });
-
-        // Сохраняем складские заказы для пересчета нижней таблицы.
-        stockOrdersItems = state.izdels?.stock_orders_items || [];
       }
       break;
 
     case EntityTypes.material:
       {
-        // Загружаем материал вместе с поставками и заказами.
-        const material: ModelMaterialShipmentsResponse =
-          await fetchShipmentAndOrders(props.id);
-
-        // Сохраняем материал как базовую сущность модального окна.
-        state.izdels = material;
-
-        // Преобразуем поставки материала в список для отображения.
-        state.deliveriesList = getDeliveriesList(
-          material.deliveries || [],
-          material.id,
-          EnumEntityDeliveryItem.material
-        );
+        // Поставки будут запрошены отдельно после открытия их таблицы.
+        state.izdels = await fetchMaterialById(props.id);
       }
       break;
   }
-
-  // Возвращаем связанные складские заказы для пересчета таблицы.
-  return stockOrdersItems;
 };
 
 /**
  * Загружает родительские заказы покупателя и склада для текущей сущности.
  */
-const loadParentOrderItems = async (): Promise<void> => {
-  // Показываем skeleton в таблице заказов покупателя на время запроса.
-  state.isShipmentItemsLoading = true;
+const loadParentOrderItems = async (
+  table: TModalShipmentsToIzedLazyTable
+): Promise<void> => {
+  if (table === 'shipments') state.isShipmentItemsLoading = true;
+  if (table === 'stockOrders') state.isStockOrderParentItemsLoading = true;
+  if (table === 'demand') state.isDemandItemsLoading = true;
 
-  // Показываем skeleton в таблице родительских заказов склада на время запроса.
-  state.isStockOrderParentItemsLoading = true;
-
-  // Показываем skeleton в таблице потребности на время запроса.
-  state.isDemandItemsLoading = true;
+  let isLoaded = false;
 
   try {
-    // Загружаем дерево родственных сущностей для поиска заказов.
-    newState.neo4jItems = await fetchGetRelativesStairs(
-      props.type as IzdType,
-      props.id
-    );
+    if (table !== 'demand' && !state.isRelativesStairsLoaded) {
+      // Дерево родителей запрашивается только при первом открытии одной из таблиц заказов.
+      await getRelativesStairs();
+    }
 
-    const demandItems = await fetchGetPlanningOrderDocuments({
-      itemId: props.id,
-      itemType: props.type as IzdType
-    });
+    if (table === 'demand') {
+      const demandItems = await fetchGetPlanningOrderDocuments({
+        itemId: props.id,
+        itemType: props.type as IzdType
+      });
 
-    // Приводим серверные узлы планирования к клиентскому типу таблицы с обязательным id.
-    newState.demandItems = demandItems.map((item, idx) =>
-      getDemandOrderItem(item, undefined, idx)
-    );
+      // Приводим серверные узлы планирования к строкам таблицы потребности.
+      newState.demandItems = demandItems.map((item, idx) =>
+        getDemandOrderItem(item, undefined, idx)
+      );
+    }
 
     // Создаем список задач для параллельной загрузки заказов.
     const promises = [];
@@ -2312,7 +2528,9 @@ const loadParentOrderItems = async (): Promise<void> => {
 
     // Формируем задачи загрузки для каждого родственного элемента.
 
-    for (const shipmentItem of newState.neo4jItems.shipments) {
+    for (const shipmentItem of table === 'shipments'
+      ? newState.neo4jItems.shipments
+      : []) {
       const shipmentFunc = async () => {
         // Загружаем заказы покупателя для текущего родственного элемента.
         const result = await fetchGetShipmentItemsByEntity({
@@ -2340,7 +2558,7 @@ const loadParentOrderItems = async (): Promise<void> => {
       promises.push(shipmentFunc);
     }
 
-    if (props.type !== IzdType.product)
+    if (table === 'stockOrders' && props.type !== IzdType.product)
       for (const stockOrderElement of newState.neo4jItems.stockOrders) {
         const storageFunc = async () => {
           // Загружаем заказы склада для текущего родственного элемента.
@@ -2368,15 +2586,17 @@ const loadParentOrderItems = async (): Promise<void> => {
 
     // Запускаем все задачи загрузки с ограничением параллельности.
     await pool.runTasks(promises);
+    isLoaded = true;
   } finally {
-    // Скрываем skeleton таблицы заказов покупателя после завершения запроса.
-    state.isShipmentItemsLoading = false;
-
-    // Скрываем skeleton таблицы родительских заказов склада после завершения запроса.
-    state.isStockOrderParentItemsLoading = false;
-
-    // Скрываем skeleton таблицы потребности после завершения запроса.
-    state.isDemandItemsLoading = false;
+    if (table === 'shipments') {
+      state.isShipmentItemsLoading = false;
+      if (isLoaded) state.isShipmentItemsLoaded = true;
+    }
+    if (table === 'stockOrders') {
+      state.isStockOrderParentItemsLoading = false;
+      if (isLoaded) state.isStockOrderParentItemsLoaded = true;
+    }
+    if (table === 'demand') state.isDemandItemsLoading = false;
   }
 };
 
@@ -2486,6 +2706,178 @@ const handleLoadStockOrderChildren = async (
 };
 
 /**
+ * Показывает ошибку ленивой загрузки таблицы тем же способом, что и начальная загрузка окна.
+ */
+const showLazyTableLoadError = (error: unknown): void => {
+  if (isClientError(error)) {
+    showMessage('', error.message, 'e');
+    return;
+  }
+
+  console.error(error);
+};
+
+/** Загружает складские заказы текущей сущности при первом открытии таблицы. */
+const loadStockOrders = async (): Promise<void> => {
+  state.isStockOrdersLoading = true;
+
+  try {
+    const stockOrdersItems =
+      props.type === EntityTypes.material
+        ? []
+        : await fetchGetStockOrderItems(props.type as IzdType, props.id);
+
+    sortedShipmentsAndWorkings(
+      { izd: state.izdels, type: props.type },
+      stockOrdersItems || []
+    );
+    state.isStockOrdersLoaded = true;
+  } finally {
+    state.isStockOrdersLoading = false;
+  }
+};
+
+/** Загружает ПЗ непосредственных родителей при первом открытии таблицы. */
+const loadParentProductionTasks = async (): Promise<void> => {
+  state.isParentProductionTasksLoading = true;
+
+  try {
+    state.parentProductionTasks =
+      (await productionTaskStore.fetchByFirstLevelParents({
+        entityId: props.id,
+        entityType: props.type as EntityTypes
+      })) || [];
+    state.isParentProductionTasksLoaded = true;
+  } finally {
+    state.isParentProductionTasksLoading = false;
+  }
+};
+
+/** Загружает ПЗ текущей сущности при первом открытии таблицы. */
+const loadProductionTasks = async (): Promise<void> => {
+  state.isProductionTasksLoading = true;
+
+  try {
+    state.productionTasks =
+      props.type === EntityTypes.material
+        ? []
+        : (await productionTaskStore.fetchByEntity({
+            entityId: props.id,
+            entityType: props.type as EntityTypes
+          })) || [];
+    state.isProductionTasksLoaded = true;
+  } finally {
+    state.isProductionTasksLoading = false;
+  }
+};
+
+/** Загружает поставки материала при первом открытии таблицы. */
+const loadDeliveries = async (): Promise<void> => {
+  state.isDeliveriesLoading = true;
+
+  try {
+    const material: ModelMaterialShipmentsResponse =
+      await fetchShipmentAndOrders(props.id);
+
+    state.deliveriesList = getDeliveriesList(
+      material.deliveries || [],
+      material.id,
+      EnumEntityDeliveryItem.material
+    );
+    state.isDeliveriesLoaded = true;
+  } finally {
+    state.isDeliveriesLoading = false;
+  }
+};
+
+/** Запускает загрузку заказов покупателей только при первом открытии. */
+const handleCustomerOrdersToggle = async (isOpen: boolean): Promise<void> => {
+  if (!isOpen || state.isShipmentItemsLoaded || state.isShipmentItemsLoading)
+    return;
+
+  try {
+    await loadParentOrderItems('shipments');
+  } catch (error) {
+    showLazyTableLoadError(error);
+  }
+};
+
+/** Запускает загрузку родительских складских заказов только при первом открытии. */
+const handleParentStockOrdersToggle = async (
+  isOpen: boolean
+): Promise<void> => {
+  if (
+    !isOpen ||
+    state.isStockOrderParentItemsLoaded ||
+    state.isStockOrderParentItemsLoading
+  )
+    return;
+
+  try {
+    await loadParentOrderItems('stockOrders');
+  } catch (error) {
+    showLazyTableLoadError(error);
+  }
+};
+
+/** Запускает загрузку складских заказов только при первом открытии. */
+const handleStockOrdersToggle = async (isOpen: boolean): Promise<void> => {
+  if (!isOpen || state.isStockOrdersLoaded || state.isStockOrdersLoading)
+    return;
+
+  try {
+    await loadStockOrders();
+  } catch (error) {
+    showLazyTableLoadError(error);
+  }
+};
+
+/** Запускает загрузку родительских ПЗ только при первом открытии. */
+const handleParentProductionTasksToggle = async (
+  isOpen: boolean
+): Promise<void> => {
+  if (
+    !isOpen ||
+    state.isParentProductionTasksLoaded ||
+    state.isParentProductionTasksLoading
+  )
+    return;
+
+  try {
+    await loadParentProductionTasks();
+  } catch (error) {
+    showLazyTableLoadError(error);
+  }
+};
+
+/** Запускает загрузку ПЗ текущей сущности только при первом открытии. */
+const handleProductionTasksToggle = async (isOpen: boolean): Promise<void> => {
+  if (
+    !isOpen ||
+    state.isProductionTasksLoaded ||
+    state.isProductionTasksLoading
+  )
+    return;
+
+  try {
+    await loadProductionTasks();
+  } catch (error) {
+    showLazyTableLoadError(error);
+  }
+};
+
+/** Запускает загрузку поставок только при первом открытии. */
+const handleDeliveriesToggle = async (isOpen: boolean): Promise<void> => {
+  if (!isOpen || state.isDeliveriesLoaded || state.isDeliveriesLoading) return;
+
+  try {
+    await loadDeliveries();
+  } catch (error) {
+    showLazyTableLoadError(error);
+  }
+};
+
+/**
  * Загружает данные модального окна и управляет общим и табличным loader-состоянием.
  */
 const computedShipments = async (): Promise<void> => {
@@ -2493,38 +2885,16 @@ const computedShipments = async (): Promise<void> => {
   state.loader = true;
 
   try {
-    // Загружаем базовую сущность и связанные складские заказы.
-    const stockOrdersItems = await loadEntityInfo();
-
-    // Пересчитываем нижнюю таблицу складских заказов по загруженным данным.
-    sortedShipmentsAndWorkings(
-      { izd: state.izdels, type: props.type },
-      stockOrdersItems
-    );
+    // Загружаем только базовую сущность, необходимую для шапки окна.
+    await loadEntityInfo();
 
     // Скрываем общий loader и оставляем локальные skeleton в таблицах.
     state.loader = false;
 
-    // Запускаем загрузку родительских заказов для таблиц.
-    const loadParentOrdersPromise = loadParentOrderItems();
+    // Потребность остается открытой и загружается сразу.
+    const loadDemandPromise = loadParentOrderItems('demand');
 
-    // Создаем задачу загрузки производственных заданий, если они нужны.
-    const loadProductionTasksPromise =
-      props.type !== EntityTypes.material
-        ? productionTaskStore
-            .fetchByEntity({
-              entityId: props.id,
-              entityType: props.type as EntityTypes
-            })
-            .then(resultProductionTask => {
-              // Сохраняем производственные задания, если API вернул данные.
-              if (resultProductionTask) {
-                state.productionTasks = resultProductionTask;
-              }
-            })
-        : Promise.resolve();
-
-    // Дожидаемся окончания загрузки родительских заказов и производственных заданий.
+    // Сводная таблица по ПЗ также остается открытой и загружается сразу.
     let loadOrdersSummaryPromise = Promise.resolve();
 
     if (props.type !== EntityTypes.material) {
@@ -2557,11 +2927,7 @@ const computedShipments = async (): Promise<void> => {
         });
     }
 
-    await Promise.all([
-      loadParentOrdersPromise,
-      loadProductionTasksPromise,
-      loadOrdersSummaryPromise
-    ]);
+    await Promise.all([loadDemandPromise, loadOrdersSummaryPromise]);
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -2590,18 +2956,67 @@ const openProductionTask = (taskId: number): void => {
 };
 
 /**
+ * Открывает краткую информацию непосредственного родителя выбранного ПЗ.
+ */
+const openParentInformation = (task: IProductionTaskByEntity): void => {
+  // Без идентификатора и типа родителя невозможно выбрать карточку сущности.
+  if (
+    task.parentEntityId === undefined ||
+    task.parentEntityType === undefined
+  ) {
+    return;
+  }
+
+  // Сохраняем родителя, выбранного в таблице производственных заданий.
+  state.selectedParentId = task.parentEntityId;
+
+  // Открываем ту же краткую карточку, что используется в таблице потребности.
+  switch (task.parentEntityType) {
+    case EntityTypes.product:
+      state.isShowParentProductModal = true;
+      break;
+    case EntityTypes.detal:
+      state.isShowParentDetalModal = true;
+      break;
+    case EntityTypes.cbed:
+      state.isShowParentCbedModal = true;
+      break;
+  }
+};
+
+/**
  * Сбрасывает данные модального окна при закрытии.
  */
 const reset = (): void => {
+  // Очищаем список ПЗ непосредственных производственных родителей.
+  state.parentProductionTasks = [];
+  state.selectedParentId = null;
+  state.isShowParentProductModal = false;
+  state.isShowParentDetalModal = false;
+  state.isShowParentCbedModal = false;
+
   // Очищаем список производственных заданий.
   state.productionTasks = [];
 
   state.ordersSummaryByProductionTask = [];
   state.ordersSummaryTotals = getEmptyOrdersSummaryTotals();
   state.isOrdersSummaryLoading = false;
+  state.isStockOrdersLoading = false;
+  state.isParentProductionTasksLoading = false;
+  state.isProductionTasksLoading = false;
+  state.isDeliveriesLoading = false;
+  state.isShipmentItemsLoaded = false;
+  state.isStockOrderParentItemsLoaded = false;
+  state.isStockOrdersLoaded = false;
+  state.isParentProductionTasksLoaded = false;
+  state.isProductionTasksLoaded = false;
+  state.isDeliveriesLoaded = false;
+  state.isRelativesStairsLoaded = false;
+  relativesStairsPromise = null;
 
   // Очищаем список складских заказов.
   state.stockOrders = [];
+  state.deliveriesList = [];
 
   // Сбрасываем суммарное количество по родительским складским заказам.
   state.allKolvoParentSclad = 0;
@@ -2634,7 +3049,7 @@ const reset = (): void => {
   newState.stockOrderParentItems = [];
 
   // Очищаем дерево родственных сущностей.
-  newState.neo4jItems = [];
+  newState.neo4jItems = { shipments: [], stockOrders: [] };
 
   // Очищаем данные таблицы потребности.
   newState.demandItems = [];

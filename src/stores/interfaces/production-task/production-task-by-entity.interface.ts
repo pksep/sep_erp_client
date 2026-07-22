@@ -1,0 +1,10 @@
+import type { EntityTypes, ModelProductionTask } from '@pksep/zod-shared';
+
+export interface IProductionTaskByEntity extends ModelProductionTask {
+  parentEntityId?: number;
+  parentEntityType?: EntityTypes;
+  parentDesignation?: string | null;
+  parentName?: string | null;
+  quantity: number;
+  plan_ready_time: Date | string | null;
+}
