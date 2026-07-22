@@ -701,6 +701,7 @@ const DEFAULT_VISIBLE_HOUR = 8;
 const GRID_TIME_COLUMN_WIDTH = 73;
 const GRID_DAY_MIN_WIDTH = 206;
 const SLOT_HEIGHT = 64;
+const YEAR_CALENDAR_CELLS = 42;
 const MEETING_TITLE_MAX_LENGTH = 300;
 const MEETING_TITLE_LIMIT_WARNING_DELAY_MS = 1500;
 const isBoardTaskCreationEnabled =
@@ -1411,15 +1412,13 @@ function monthEventsForDay(day: Date): ICalendarEvent[] {
   return [...eventsForDay(day)].sort(compareEventsByTime);
 }
 
+/** Формирует фиксированную шестинедельную сетку месяца для годового режима. */
 function yearDaysForMonth(month: Date): IYearCalendarDay[] {
+  // Определяем смещение первого дня месяца относительно понедельника.
   const firstDay = new Date(month.getFullYear(), month.getMonth(), 1);
   const mondayOffset = (firstDay.getDay() + 6) % 7;
-  const daysInMonth = new Date(
-    month.getFullYear(),
-    month.getMonth() + 1,
-    0
-  ).getDate();
-  const cellsCount = Math.ceil((mondayOffset + daysInMonth) / 7) * 7;
+  // Всегда отображаем шесть недель, включая даты соседних месяцев.
+  const cellsCount = YEAR_CALENDAR_CELLS;
   const gridStart = new Date(firstDay);
   gridStart.setDate(gridStart.getDate() - mondayOffset);
 
@@ -2640,7 +2639,7 @@ function isSameDay(left: Date, right: Date): boolean {
   box-sizing: border-box;
   grid-template-columns: repeat(4, 358px);
   justify-content: space-between;
-  align-items: start;
+  align-items: stretch;
   column-gap: 0;
   row-gap: 20px;
   width: var(--calendar-year-content-width);
@@ -2655,7 +2654,7 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-year__month {
   display: flex;
   box-sizing: border-box;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   width: 358px;
   max-width: 358px;
