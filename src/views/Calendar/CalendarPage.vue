@@ -1,5 +1,5 @@
 <template>
-  <BasePage data-testid="CalendarPage">
+  <BasePage class="calendar-base-page" data-testid="CalendarPage">
     <template #title>{{ $tt('leftMenu.calendar') }}</template>
 
     <template #default>
@@ -1664,6 +1664,12 @@ function isSameDay(left: Date, right: Date): boolean {
 </script>
 
 <style scoped>
+.calendar-base-page :deep(.base-page__title) {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 20px 0 15px;
+}
+
 .calendar-page {
   width: 100%;
   min-height: calc(100vh - 120px);
@@ -1691,10 +1697,10 @@ function isSameDay(left: Date, right: Date): boolean {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  height: 40px;
-  min-height: 40px;
-  margin-bottom: 15px;
-  padding: 0;
+  height: 85px;
+  min-height: 85px;
+  margin-bottom: 0;
+  padding: 30px 0 15px;
   background: var(--white);
   border-bottom: none;
 }
@@ -1774,10 +1780,10 @@ function isSameDay(left: Date, right: Date): boolean {
   width: 100%;
   max-width: var(--calendar-year-content-width);
   min-width: 1160px;
-  height: 40px;
-  min-height: 40px;
-  margin: 0 auto 15px;
-  padding: 0;
+  height: 85px;
+  min-height: 85px;
+  margin: 0 auto;
+  padding: 30px 0 15px;
 }
 
 .calendar-workspace--year .calendar-toolbar__actions {
@@ -2137,8 +2143,8 @@ function isSameDay(left: Date, right: Date): boolean {
   display: grid;
   box-sizing: border-box;
   width: 100%;
-  height: calc(100vh - 230px);
-  height: calc(100dvh - 230px);
+  height: calc(100vh - 270px);
+  height: calc(100dvh - 270px);
   min-height: 360px;
   grid-template-rows: 40px auto;
   overflow: auto;
