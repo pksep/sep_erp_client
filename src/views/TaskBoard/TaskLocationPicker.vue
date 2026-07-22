@@ -85,8 +85,11 @@ const emit = defineEmits<{
 }
 
 .task-location-picker__segment {
+  --width: max-content;
   flex: 0 1 auto;
   min-width: 0;
+  width: max-content;
+  max-width: 100%;
 }
 
 .task-location-picker__segment :deep(.filter__header) {
