@@ -7,7 +7,7 @@
   >
     <YBaseFilter
       v-model="projectId"
-      class="task-location-picker__segment task-location-picker__segment--project"
+      class="task-location-picker__segment"
       default-option="Проект"
       title=""
       is-search
@@ -73,11 +73,12 @@ const emit = defineEmits<{
 .task-location-picker {
   display: flex;
   align-items: center;
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
-  width: auto;
+  width: fit-content;
+  max-width: 100%;
   height: 34px;
-  margin-left: auto;
+  margin-left: 0;
   border: 1px solid #e7e7e7;
   border-radius: 10px;
   background: var(--white, #fff);
@@ -86,28 +87,17 @@ const emit = defineEmits<{
 .task-location-picker__segment {
   flex: 0 1 auto;
   min-width: 0;
-  max-width: 35%;
-}
-
-.task-location-picker__segment--project {
-  flex: 1 1 0;
-  max-width: none;
 }
 
 .task-location-picker__segment :deep(.filter__header) {
   width: max-content;
   max-width: 100%;
-  max-width: none;
   height: 32px;
   box-sizing: border-box;
   padding: 6px 8px;
   border: 0;
   border-radius: 9px;
   overflow: hidden;
-}
-
-.task-location-picker__segment--project :deep(.filter__header) {
-  width: 100%;
 }
 
 .task-location-picker__segment :deep(.filter__header:hover) {
