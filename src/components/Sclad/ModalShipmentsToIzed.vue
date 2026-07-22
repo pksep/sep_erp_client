@@ -1092,9 +1092,7 @@
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Name"
                     @click.stop="openParentInformation(task)"
                   >
-                    <TableNameCell
-                      :is-link="task.parentEntityId !== undefined"
-                    >
+                    <TableNameCell :is-link="task.parentEntityId !== undefined">
                       {{ task.parentName || '-' }}
                     </TableNameCell>
                   </YTableTd>
@@ -1534,7 +1532,13 @@ import {
   IModalShipmentsToIzedProps
 } from '@/components/Sclad/interfaces/interfaces';
 import type { IProductionTaskByEntity } from '@/stores/interfaces/production-task/production-task-by-entity.interface';
-import type { TModalShipmentsToIzedLazyTable } from '@/components/Sclad/interfaces/modal-shipments-to-ized-lazy-table.type';
+import type {
+  TModalShipmentsToIzedLazyTable,
+  TOrdersSummaryByEntityRow,
+  TOrdersSummaryTableRow,
+  TOrdersSummaryTotals,
+  TSortableItem
+} from '@/components/Sclad/interfaces/modal-shipments-to-ized.types';
 import {
   EntityTypes,
   EnumEntityDeliveryItem,
@@ -1546,8 +1550,6 @@ import {
   moreMinusNum,
   Neo4jRelativesStairs,
   Neo4jRelativesStairsResponse,
-  type OrdersSummaryByEntityResponseZodType as TOrdersSummaryByEntityResponse,
-  type OrdersSummaryByEntityRowZodType as TOrdersSummaryByEntityRow,
   PlanningOrderAccordionNode,
   PromisePoolService
 } from '@pksep/zod-shared';
@@ -1746,32 +1748,6 @@ const deliveriesRemainingCount = computed(() => {
   }, 0);
 });
 
-type TSortableItem = Record<string, unknown>;
-type TOrdersSummaryTableRowMeta = {
-  productionTaskRowspan: number;
-  isProductionTaskGroupStart: boolean;
-  isProductionTaskZeroDeficitGroup: boolean;
-  totalQuantityByProductionTask: number;
-  shipmentRowspan: number;
-  isShipmentGroupStart: boolean;
-  isShipmentZeroDeficitGroup: boolean;
-  totalQuantityByShipment: number;
-  totalShipmentNeed: number;
-  stockOrderRowspan: number;
-  isStockOrderGroupStart: boolean;
-  isStockOrderZeroDeficitGroup: boolean;
-  totalQuantityByStockOrder: number;
-  totalStockOrderNeed: number;
-  deficitRowspan: number;
-  isDeficitGroupStart: boolean;
-  isDeficitZeroDeficitGroup: boolean;
-  totalDeficitWithPlannedIncoming: number;
-  totalDeficit: number;
-};
-
-type TOrdersSummaryTableRow = TOrdersSummaryByEntityRow &
-  TOrdersSummaryTableRowMeta;
-type TOrdersSummaryTotals = Omit<TOrdersSummaryByEntityResponse, 'rows'>;
 function getEmptyOrdersSummaryTotals(): TOrdersSummaryTotals {
   return {
     totalOrderNeed: 0,

@@ -1,8 +1,6 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import {
-  IGetOperarationListResponse
-} from '@/stores/interfaces/production-task';
+import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import type { IProductionTaskByEntity } from '@/stores/interfaces/production-task/production-task-by-entity.interface';
 import {
   ChangeDueDateDto,
