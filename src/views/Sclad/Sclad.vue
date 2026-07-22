@@ -300,6 +300,8 @@ onMounted(async () => {
   height: 102px;
   padding: 20px;
   background: var(--white);
+  position: relative;
+  z-index: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -311,14 +313,30 @@ onMounted(async () => {
   text-align: center;
   cursor: pointer;
   border-radius: 0;
-  border: 0.5px solid var(--border-color);
+  border-top: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-color);
+  border-right: none;
   color: var(--text-neutral-color);
 
   &:hover {
     background: var(--primary-hoverLight, #f2f7ff);
     color: var(--text-color);
-    border: 0.5px solid var(--border-primary-color);
+    z-index: 1;
   }
+}
+
+.sclad-page__menu-item::after {
+  content: '';
+  position: absolute;
+  inset: -0.5px;
+  border: 0.5px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.sclad-page__menu-item:hover::after {
+  border-color: var(--border-primary-color);
 }
 
 .sclad-page__menu-group:not(:first-child) .sclad-page__menu-icon,
@@ -332,30 +350,41 @@ onMounted(async () => {
 }
 
 .sclad-page__menu-group:last-child .sclad-page__menu-item {
+  border-right: 0.5px solid var(--border-color);
   border-top-right-radius: 15px;
   border-bottom-right-radius: 15px;
 }
 
 .sclad-page__menu-item_alert {
   background: var(--ban-color);
-  border-color: var(--border-color);
   color: var(--color-text);
 
   &:hover {
     background: var(--ban-color);
-    border-color: var(--error-color);
   }
+}
+
+.sclad-page__menu-item_alert:hover::after {
+  border-color: var(--error-color);
 }
 
 .sclad-page__menu-item_alert.sclad-page__menu-item_active {
   background: var(--ban-color);
+  z-index: 3;
+}
+
+.sclad-page__menu-item_alert.sclad-page__menu-item_active::after {
   border-color: var(--error-color);
 }
 
 .sclad-page__menu-item_active {
   color: var(--text-color);
-  border: 0.5px solid var(--primary-color);
   background: var(--primary-hoverLight, #f2f7ff);
+  z-index: 2;
+}
+
+.sclad-page__menu-item_active::after {
+  border-color: var(--primary-color);
 }
 
 .sclad-page__submenu {
