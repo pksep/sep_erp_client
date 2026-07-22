@@ -3,11 +3,7 @@
     <header class="login-form__header" data-testid="LoginForm-Header">
       <slot name="header" />
 
-      <AuthorizationFigure
-        class="authorization-figure__logo--login authorization-figure__logo--desktop"
-        data-testid="LoginForm-Figure"
-        variant="login"
-      />
+      <BrandIcon class="authorization-figure__logo" />
     </header>
 
     <div class="authorization__block--login" data-testid="LoginForm-Block">
@@ -112,11 +108,11 @@
 
 <script setup lang="ts">
 import { reactive, watch, onMounted, ref } from 'vue';
-import Password from '@/components/Authorization/Password';
-import AuthorizationFigure from '@/components/Authorization/AuthorizationFigure.vue';
+import Password from '@/components/Authorization/Password.vue';
 import { showMessage } from '@/utils/';
 import { IDataTestidProp } from '@/utils/types/types';
 import { ILoginData } from '@/components/Authorization/interfaces/interfaces';
+import BrandIcon from '@/UI/Icons/BrandIcon.vue';
 
 interface State {
   data: ILoginData;
@@ -321,7 +317,7 @@ button.button-yui-kit.authorization__button--login {
 }
 
 .authorization__label.authorization__label--darken {
-  color: #666666;
+  color: var(--text-secondary);
 }
 
 label.authorization__label.authorization__label--checkbox {
@@ -350,6 +346,18 @@ label.authorization__label.authorization__label--checkbox {
   border-color: var(--text-light-color);
 }
 
+.login-form .authorization__combobox :deep(fieldset.input-yui-kit) {
+  --input-border-color: var(--border-table);
+
+  &::before {
+    border-radius: 12px;
+  }
+}
+
+:deep(fieldset.input-yui-kit .input-yui-kit__input) {
+  font-size: 16px;
+}
+
 .authorization__combobox {
   --width: 460px;
   & :deep(input.combobox__input) {
@@ -360,11 +368,12 @@ label.authorization__label.authorization__label--checkbox {
     border-radius: var(--radius);
   }
   & :deep(.filter__header) {
+    height: 56px;
     --radius: 12px;
     width: var(--width);
     color: var(--text-light-color);
     padding: 0;
-    border-color: #66666659;
+    border: none;
     max-width: var(--width);
     & input.combobox__input::placeholder {
       color: var(--text-light-color);
@@ -396,15 +405,6 @@ header.authorization__header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.login-form__header:has(.authorization-figure__logo--login:first-child) {
-  justify-content: flex-end;
-}
-
-header.login-form__header :deep(.authorization-figure__logo--login) {
-  margin: 0;
-  justify-self: end;
 }
 
 @media (width <= 640px) {

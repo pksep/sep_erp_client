@@ -1,10 +1,7 @@
 <template>
   <main class="authorization" data-testid="Authorization">
-    <AuthorizationFigure
-      class="authorization-logo__mobile"
-      data-testid="Authorization-Figure"
-      variant="login"
-    />
+    <BrandIcon class="authorization-logo__mobile" />
+
     <section
       class="authorization__block authorization__block--relative"
       data-testid="Authorization-Section"
@@ -15,11 +12,8 @@
         class="authorization__block-sessions"
         data-testid="Authorization-Section-Sessions"
       >
-        <AuthorizationFigure
-          class="authorization-logo__session-figure"
-          data-testid="Authorization-Figure"
-          variant="session"
-        />
+        <BrandIcon class="authorization-figure__logo" />
+
         <h1
           class="authorization__sessions-heading"
           data-testid="Authorization-Sessions-Title"
@@ -51,12 +45,12 @@
               width="32"
             />
           </div>
-          <h3
+          <div
             class="authorization__account-title"
             data-testid="Authorization-SessionsAccount-Title"
           >
             Добавить аккаунт
-          </h3>
+          </div>
         </div>
         <div
           class="authorization__account-scroll"
@@ -75,12 +69,12 @@
                   data-testid="sessions__account__picture__image"
                   :src="session.image"
                 />
-                <h3
+                <div
                   class="authorization__account-title"
                   data-testid="Authorization-SelectList-Title"
                 >
                   {{ session.login }}
-                </h3>
+                </div>
                 <p
                   class="authorization__block-sessions__account__description"
                   data-testid="Authorization-SelectList-Description"
@@ -145,6 +139,7 @@
             >
               <template #left-icon>
                 <YIcon
+                  class="authorization__back-icon"
                   data-testid="Authorization-ButtonExit-Icon"
                   name="chevron-left"
                 />
@@ -196,6 +191,7 @@ import Password from '@/components/Authorization/Password.vue';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import NewYearLights from '@/UI/Holidays/NewYearLights.vue';
 import { ILoginData } from '@/components/Authorization/interfaces/interfaces';
+import BrandIcon from '@/UI/Icons/BrandIcon.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -328,7 +324,7 @@ main.authorization {
   display: grid;
   height: 100vh;
   grid-template-rows: 1fr;
-  background-color: #d8e7fd;
+  background-color: var(--surface-brand);
   transition:
     padding 0.3s ease-in,
     transform 0.3s ease-in;
@@ -342,7 +338,7 @@ section.authorization__block {
   border-radius: 25px;
   padding: 45px 50px 60px 50px;
   min-height: calc(100dvh - 2 * var(--max-padding));
-  background: var(--surface-overlay);
+  background: var(--surface-main);
   overflow: hidden;
 
   display: flex;
@@ -362,7 +358,7 @@ section.authorization__block {
 
 article.authorization__block-sessions {
   --radius: 20px;
-  --background: rgba(255, 255, 255, 0.5);
+  --background: var(--surface-authorization);
   max-width: 725px;
   width: 100%;
   height: calc(100% - 25px);
@@ -375,6 +371,10 @@ article.authorization__block-sessions {
   padding: 40px;
   background: var(--gradient4);
   border-radius: 25px;
+}
+
+:is([data-theme='dark'], .theme-dark) article.authorization__block-sessions {
+  background: var(--tooltip-background-color);
 }
 
 section.authorization__block:has(article.authorization__block-sessions) {
@@ -445,7 +445,7 @@ section.authorization__block:has(article.authorization__block-sessions) {
 }
 
 .authorization__account--create :deep(.authorization__account-title) {
-  color: var(--grey5);
+  color: var(--text-secondary);
   font-size: 16px;
 }
 
@@ -465,7 +465,7 @@ section.authorization__block:has(article.authorization__block-sessions) {
 }
 
 .authorization__block-sessions__account__description {
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   margin: 0;
   grid-area: c;
   align-self: start;
@@ -482,10 +482,10 @@ figure.authorization__logo-figure {
 .authorization__account-create-icon {
   display: grid;
   place-items: center;
-  background-color: var(--surface-overlay);
+  background-color: var(--action-disabled-bg);
   height: 60px;
   width: 60px;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   border-radius: 50%;
 }
 
@@ -564,9 +564,8 @@ figure.authorization__logo-figure {
 }
 
 .authorization__nav-button {
-  display: inline-grid;
-  justify-self: start;
-  align-items: center;
+  display: flex;
+  gap: 10px;
 }
 
 .authorization__nav-button :deep(span:first-child) {
@@ -576,12 +575,6 @@ figure.authorization__logo-figure {
 .authorization__nav-button-text {
   font-size: 20px;
   color: var(--text-primary);
-}
-
-.authorization__nav-button--back {
-  color: var(--tooltip-background-color);
-  /* padding: 11.5px 13px; */
-  gap: 10px;
 }
 
 .authorization-logo__mobile {
