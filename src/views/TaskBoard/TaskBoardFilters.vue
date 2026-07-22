@@ -32,124 +32,125 @@
       />
     </div>
 
-    <YSelectList
-      class="task-board-filters__add-filter"
-      is-use-anchor
-      :data-testid="`${props.dataTestid}-AddFilter`"
-      :is-opened="state.isAddFilterOpened"
-      @change="handleAddFilterOpenChange"
-    >
-      <template #body="{ closeOpenList }">
-        <button
-          class="task-board-filters__add-filter-button"
-          type="button"
-          :aria-controls="addFilterOptionsId"
-          :aria-expanded="state.isAddFilterOpened"
-          @click="closeOpenList"
-        >
-          <YIcon height="16" name="plus" width="16" />
-          <span>Добавить фильтр</span>
-        </button>
-      </template>
-
-      <template #options>
-        <div :id="addFilterOptionsId" class="task-board-filters__add-options">
+    <div class="task-board-filters__filter-group">
+      <YSelectList
+        class="task-board-filters__add-filter"
+        is-use-anchor
+        :data-testid="`${props.dataTestid}-AddFilter`"
+        :is-opened="state.isAddFilterOpened"
+        @change="handleAddFilterOpenChange"
+      >
+        <template #body="{ closeOpenList }">
           <button
-            v-for="filter in availableFilters"
-            :key="filter.key"
-            class="task-board-filters__add-option"
+            class="task-board-filters__add-filter-button"
             type="button"
-            @click.stop="addFilter(filter.key)"
+            :aria-controls="addFilterOptionsId"
+            :aria-expanded="state.isAddFilterOpened"
+            @click="closeOpenList"
           >
-            {{ filter.label }}
+            <YIcon height="16" name="plus" width="16" />
+            <span>Добавить фильтр</span>
           </button>
-          <span
-            v-if="!availableFilters.length"
-            class="task-board-filters__add-empty"
+        </template>
+
+        <template #options>
+          <div :id="addFilterOptionsId" class="task-board-filters__add-options">
+            <button
+              v-for="filter in availableFilters"
+              :key="filter.key"
+              class="task-board-filters__add-option"
+              type="button"
+              @click.stop="addFilter(filter.key)"
+            >
+              {{ filter.label }}
+            </button>
+            <span
+              v-if="!availableFilters.length"
+              class="task-board-filters__add-empty"
+            >
+              Все фильтры добавлены
+            </span>
+          </div>
+        </template>
+      </YSelectList>
+
+      <YBaseFilter
+        v-model="projectIdModel"
+        class="task-board-filters__filter task-board-filters__filter--project"
+        default-option="Не выбран"
+        title="Проект:"
+        is-search
+        :data-testid="`${props.dataTestid}-Project`"
+        :options="props.projectOptions"
+        @change="handleProjectChange"
+      />
+
+      <template v-for="activeFilter in state.activeFilters" :key="activeFilter">
+        <div
+          v-if="activeFilter === 'assignee'"
+          class="task-board-filters__optional-filter"
+        >
+          <BoardUserFilter
+            v-model="assigneeIdsModel"
+            class="task-board-filters__filter"
+            default-option="Не выбран"
+            title="Исполнители:"
+            :data-testid="`${props.dataTestid}-Assignee`"
+            :is-posible-to-clear="false"
+            :options="props.users"
+          />
+          <button
+            aria-label="Убрать фильтр «Исполнители»"
+            class="task-board-filters__remove-filter"
+            type="button"
+            @click="removeFilter('assignee')"
           >
-            Все фильтры добавлены
-          </span>
+            <YIcon height="16" name="cross-large" width="16" />
+          </button>
+        </div>
+
+        <div
+          v-else-if="activeFilter === 'priority'"
+          class="task-board-filters__optional-filter"
+        >
+          <YBaseFilter
+            v-model="prioritiesModel"
+            class="task-board-filters__filter"
+            default-option="Не выбран"
+            title="Приоритет:"
+            :data-testid="`${props.dataTestid}-Priority`"
+            :options="priorityOptions"
+          />
+          <button
+            aria-label="Убрать фильтр «Приоритет»"
+            class="task-board-filters__remove-filter"
+            type="button"
+            @click="removeFilter('priority')"
+          >
+            <YIcon height="16" name="cross-large" width="16" />
+          </button>
+        </div>
+
+        <div v-else class="task-board-filters__optional-filter">
+          <YBaseFilter
+            v-model="tagIdsModel"
+            class="task-board-filters__filter"
+            default-option="Не выбран"
+            title="Тег:"
+            is-search
+            :data-testid="`${props.dataTestid}-Tag`"
+            :options="tagOptions"
+          />
+          <button
+            aria-label="Убрать фильтр «Тег»"
+            class="task-board-filters__remove-filter"
+            type="button"
+            @click="removeFilter('tag')"
+          >
+            <YIcon height="16" name="cross-large" width="16" />
+          </button>
         </div>
       </template>
-    </YSelectList>
-
-    <YBaseFilter
-      v-model="projectIdModel"
-      class="task-board-filters__filter task-board-filters__filter--project"
-      default-option="Не выбран"
-      title="Проект:"
-      is-search
-      :data-testid="`${props.dataTestid}-Project`"
-      :options="props.projectOptions"
-      @change="handleProjectChange"
-    />
-
-    <div
-      v-if="isFilterActive('assignee')"
-      class="task-board-filters__optional-filter"
-    >
-      <BoardUserFilter
-        v-model="assigneeIdsModel"
-        class="task-board-filters__filter"
-        default-option="Не выбран"
-        title="Исполнители:"
-        :data-testid="`${props.dataTestid}-Assignee`"
-        :is-posible-to-clear="false"
-        :options="props.users"
-      />
-      <button
-        aria-label="Убрать фильтр «Исполнители»"
-        class="task-board-filters__remove-filter"
-        type="button"
-        @click="removeFilter('assignee')"
-      >
-        <YIcon height="16" name="cross-large" width="16" />
-      </button>
-    </div>
-
-    <div
-      v-if="isFilterActive('priority')"
-      class="task-board-filters__optional-filter"
-    >
-      <YBaseFilter
-        v-model="prioritiesModel"
-        class="task-board-filters__filter"
-        default-option="Не выбран"
-        title="Приоритет:"
-        :data-testid="`${props.dataTestid}-Priority`"
-        :options="priorityOptions"
-      />
-      <button
-        aria-label="Убрать фильтр «Приоритет»"
-        class="task-board-filters__remove-filter"
-        type="button"
-        @click="removeFilter('priority')"
-      >
-        <YIcon height="16" name="cross-large" width="16" />
-      </button>
-    </div>
-
-    <div
-      v-if="isFilterActive('tag')"
-      class="task-board-filters__optional-filter"
-    >
-      <YBaseFilter
-        v-model="tagIdsModel"
-        class="task-board-filters__filter"
-        default-option="Не выбран"
-        title="Тег:"
-        is-search
-        :data-testid="`${props.dataTestid}-Tag`"
-        :options="tagOptions"
-      />
-      <button
-        aria-label="Убрать фильтр «Тег»"
-        class="task-board-filters__remove-filter"
-        type="button"
-        @click="removeFilter('tag')"
-      >
-        <YIcon height="16" name="cross-large" width="16" />
-      </button>
     </div>
   </section>
 </template>
@@ -230,16 +231,12 @@ const handleAddFilterOpenChange = (isOpened: boolean): void => {
 const addFilter = (filter: TTaskBoardOptionalFilter): void => {
   // Защищаемся от повторного добавления одного фильтра.
   if (!state.activeFilters.includes(filter)) {
-    state.activeFilters.push(filter);
+    state.activeFilters.unshift(filter);
   }
 
   // После выбора меню больше не требуется.
   state.isAddFilterOpened = false;
 };
-
-/** Проверяет, добавлен ли опциональный фильтр в панель. */
-const isFilterActive = (filter: TTaskBoardOptionalFilter): boolean =>
-  state.activeFilters.includes(filter);
 
 /** Удаляет фильтр из панели и сбрасывает связанное значение. */
 const removeFilter = (filter: TTaskBoardOptionalFilter): void => {
@@ -274,13 +271,11 @@ const handleProjectChange = (value: string | string[]): void => {
 }
 
 .task-board-filters__control,
-.task-board-filters__add-filter,
-.task-board-filters__filter--project,
-.task-board-filters__optional-filter {
+.task-board-filters__filter-group {
   height: 50px;
   padding: 5px;
   box-sizing: border-box;
-  border-radius: 10px;
+  border-radius: 5px;
   background: var(--white, #fff);
 }
 
@@ -296,6 +291,14 @@ const handleProjectChange = (value: string | string[]): void => {
   width: 230px;
 }
 
+.task-board-filters__filter-group {
+  display: flex;
+  width: fit-content;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+}
+
 .task-board-filters__settings.button-yui-kit {
   width: 40px;
   min-width: 40px;
@@ -303,7 +306,7 @@ const handleProjectChange = (value: string | string[]): void => {
   min-height: 40px;
   padding: 8px;
   justify-content: center;
-  border: 1px solid var(--border-color, #e7e7e7);
+  border: 0;
   color: var(--text-neutral-color, #757d8a);
 }
 
@@ -328,6 +331,7 @@ const handleProjectChange = (value: string | string[]): void => {
 .task-board-filters__add-filter {
   --width: auto;
   flex: 0 0 auto;
+  margin-inline-end: 5px;
 }
 
 .task-board-filters__add-filter-button {
@@ -338,7 +342,7 @@ const handleProjectChange = (value: string | string[]): void => {
   justify-content: center;
   gap: 8px;
   border: 1px solid var(--border-color, #e7e7e7);
-  border-radius: 5px;
+  border-radius: 10px;
   background: transparent;
   color: var(--text-neutral-color, #757d8a);
   font: inherit;
@@ -397,8 +401,10 @@ const handleProjectChange = (value: string | string[]): void => {
 }
 
 .task-board-filters__filter :deep(.filter__header) {
+  height: 40px;
   min-height: 40px;
   box-sizing: border-box;
+  border-radius: 10px;
 }
 
 .task-board-filters__optional-filter {
