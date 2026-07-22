@@ -400,6 +400,11 @@ const handleProjectChange = (value: string | string[]): void => {
   flex: 0 0 auto;
 }
 
+.task-board-filters__filter {
+  --width: max-content;
+  width: max-content;
+}
+
 .task-board-filters__filter :deep(.filter__header) {
   height: 40px;
   min-height: 40px;
