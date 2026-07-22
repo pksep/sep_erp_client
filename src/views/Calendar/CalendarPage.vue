@@ -1691,9 +1691,10 @@ function isSameDay(left: Date, right: Date): boolean {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  height: 80px;
-  min-height: 80px;
-  padding: 20px 0;
+  height: 40px;
+  min-height: 40px;
+  margin-bottom: 15px;
+  padding: 0;
   background: var(--white);
   border-bottom: none;
 }
@@ -1775,7 +1776,7 @@ function isSameDay(left: Date, right: Date): boolean {
   min-width: 1160px;
   height: 40px;
   min-height: 40px;
-  margin: 0 auto;
+  margin: 0 auto 15px;
   padding: 0;
 }
 
