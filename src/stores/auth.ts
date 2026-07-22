@@ -9,11 +9,6 @@ interface ILoginAuthData {
   saveSession?: boolean;
 }
 
-interface IMessageType {
-  status: number;
-  message: string;
-}
-
 interface ISessionType {
   id: number;
   tabel: string;
@@ -49,52 +44,24 @@ export const useAuthStore = defineStore('auth', {
      * @param data
      * @returns
      */
-    async loginAuth(data: ILoginAuthData): Promise<IMessageType> {
+    async loginAuth(data: ILoginAuthData): Promise<void> {
       try {
         const res = await serverApi.post(`/auth/login`, data, {
           parsed: true
         });
 
-        if (!res.id && res.status !== 201) {
-          return {
-            status: 401,
-            message:
-              res.message ||
-              'Введены неверные данные или удаленное подключение отсутствует'
-          };
-        }
-
         const auth = res;
-
-        if (auth && !auth.id) {
-          return {
-            status: res.status,
-            message: auth.message
-          };
-        }
 
         if (auth.id) {
           this.updateAuth({ auth }, data.saveSession);
           const tableStore = useTablesStore();
           tableStore.clearConfigTables();
           tableStore.getConfigTables();
-          return {
-            status: 201,
-            message: 'Пользователь авторизован'
-          };
         }
 
-        return {
-          status: res.status,
-          message: 'Произошла ошибка при авторизации'
-        };
+        return res;
       } catch (error) {
-        const prefixRegex = new RegExp(`^('Error:')\\s*`, 'i');
-        const message = error.message.replace(prefixRegex, '');
-        return {
-          status: 500,
-          message: message
-        };
+        throw error;
       }
     },
     async loadRoleAccesses(): Promise<void> {

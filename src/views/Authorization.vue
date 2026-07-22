@@ -190,6 +190,7 @@ import Avatar from '@/UI/Avatar/Avatar.vue';
 import NewYearLights from '@/UI/Holidays/NewYearLights.vue';
 import { ILoginData } from '@/components/Authorization/interfaces/interfaces';
 import BrandIcon from '@/UI/Icons/BrandIcon.vue';
+import { isClientError } from '@pksep/reqi';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -231,45 +232,52 @@ const login = async (data: {
   password: string;
   saveSession: boolean;
 }): Promise<void | NavigationFailure> => {
-  const res = await authStore.loginAuth(data);
-  showMessage('', res.message, res.status !== 201 ? 'e' : 's');
+  try {
+    await authStore.loginAuth(data);
 
-  if (res.status !== 201) return;
+    const token = authStore.getAuth?.token;
+    const params = new URLSearchParams(window.location.search);
+    const redirect = params.get('redirect');
 
-  const token = authStore.getAuth?.token;
-  const params = new URLSearchParams(window.location.search);
-  const redirect = params.get('redirect');
-
-  if (redirect && token) {
-    try {
-      const url = new URL(redirect, window.location.origin);
-      url.searchParams.set('token', token);
-      window.location.href = url.toString(); // редирект на redirect с токеном
-      return;
-    } catch (e) {
-      console.error('Invalid redirect URL', redirect);
+    if (redirect && token) {
+      try {
+        const url = new URL(redirect, window.location.origin);
+        url.searchParams.set('token', token);
+        window.location.href = url.toString(); // редирект на redirect с токеном
+        return;
+      } catch (e) {
+        console.error('Invalid redirect URL', redirect);
+      }
     }
+
+    const redirectUrl = sessionStorage.getItem('redirectUrl');
+
+    if (redirectUrl) {
+      sessionStorage.removeItem('redirectUrl');
+      await router.replace(redirectUrl);
+      return;
+    } else {
+      router.replace('/');
+    }
+
+    if (!getAuth.value?.id) {
+      unAuth();
+      emits('exit');
+      return window.location.reload();
+    }
+
+    setTimeout(() => {
+      router.push('/');
+    }, 1000);
+  } catch (error) {
+    if (isClientError(error)) {
+      state.loginData.password = '';
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
-
-  const redirectUrl = sessionStorage.getItem('redirectUrl');
-
-  if (redirectUrl) {
-    sessionStorage.removeItem('redirectUrl');
-    await router.replace(redirectUrl);
-    return;
-  } else {
-    router.replace('/');
-  }
-
-  if (!getAuth.value?.id) {
-    unAuth();
-    emits('exit');
-    return window.location.reload();
-  }
-
-  setTimeout(() => {
-    router.push('/');
-  }, 1000);
 };
 
 onBeforeMount(async () => {
@@ -334,7 +342,7 @@ main.authorization:has(.authorization__toolbar) {
 
 section.authorization__block {
   border-radius: 25px;
-  padding: 45px 50px 60px 50px;
+  padding: 45px 50px 50px 50px;
   min-height: calc(100dvh - 2 * var(--max-padding));
   background: var(--surface-main-modal);
   overflow: hidden;
@@ -456,9 +464,12 @@ section.authorization__block:has(article.authorization__block-sessions) {
 .authorization__sessions-subheading {
   color: var(--text-white);
 
+  width: 100%;
   font-size: 40px;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  hyphens: auto;
   gap: 14px;
   margin: 0;
   margin-bottom: 15px;
@@ -560,7 +571,7 @@ figure.authorization__logo-figure {
   border-radius: 50%;
   width: 11px;
   height: 11px;
-  background: var(--grey1);
+  background: var(--border-table);
 }
 
 .authorization__toolbar-circle--active {
@@ -600,7 +611,20 @@ figure.authorization__logo-figure {
   }
 }
 
-@media screen and (width <= 480px) {
+@media (max-width: 700px) {
+  .authorization__sessions-subheading {
+    font-size: 22px;
+
+    justify-content: center;
+  }
+
+  .authorization :is(.authorization__account, .authorization__account-section),
+  :deep(.select-list-yui-kit__current.authorization__account-header) {
+    --width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
   main.authorization {
     --max-padding: 15px;
     --toolbar-height: 6px;
@@ -720,7 +744,7 @@ figure.authorization__logo-figure {
   }
 }
 
-@media (width <= 384px) {
+@media (max-width: 384px) {
   main.authorization {
     --max-padding: 0px;
   }
