@@ -197,7 +197,9 @@
                     </YTableTh>
                     <YTableTh class="modal-shipments-to-ized__th">
                       {{
-                        $tt('orderList.summary.headers.parentProductionTaskRequiredReadyDate')
+                        $tt(
+                          'orderList.summary.headers.parentProductionTaskRequiredReadyDate'
+                        )
                       }}
                     </YTableTh>
                   </template>
@@ -215,7 +217,9 @@
                     </YTableTh>
                     <YTableTh class="modal-shipments-to-ized__th">
                       {{
-                        $tt('orderList.summary.headers.customerOrderRequiredReadyDate')
+                        $tt(
+                          'orderList.summary.headers.customerOrderRequiredReadyDate'
+                        )
                       }}
                     </YTableTh>
                   </template>
@@ -326,7 +330,7 @@
                     >
                       {{
                         getOrdersSummaryDisplayDate(
-                          getOrdersSummaryEarliestRequiredReadyDate(row),
+                          getOrdersSummaryStockReadinessDate(row),
                           true
                         )
                       }}
@@ -426,7 +430,6 @@
                           )
                         }}
                       </YTableTd>
-
                     </template>
 
                     <template v-else>
@@ -562,7 +565,6 @@
                       }}
                     </YTableTd>
 
-
                     <YTableTd
                       v-if="row.isStockOrderGroupStart"
                       :class="[
@@ -577,7 +579,7 @@
                     >
                       {{
                         getOrdersSummaryDisplayDate(
-                          getOrdersSummaryEarliestRequiredReadyDate(row),
+                          getOrdersSummaryStockReadinessDate(row),
                           true
                         )
                       }}
@@ -1613,6 +1615,7 @@ const normalizeOrdersSummaryRows = (
     ...item,
     planReadyDate: item.planReadyDate || null,
     warehouseReadinessDate: item.warehouseReadinessDate || null,
+    stockReadinessDate: item.stockReadinessDate || null,
     shipmentWarehouseReadinessDate: item.shipmentWarehouseReadinessDate || null
   }));
 };
@@ -1742,20 +1745,9 @@ const getOrdersSummaryDemandRequiredReadyDate = (
     : row.shipmentReadinessDate || null;
 };
 
-const getOrdersSummaryEarliestRequiredReadyDate = (
+const getOrdersSummaryStockReadinessDate = (
   row: TOrdersSummaryByEntityRow
-): string | Date | null => {
-  const demandReadyDate = getOrdersSummaryDemandRequiredReadyDate(row);
-  const stockOrderReadyDate = row.warehouseReadinessDate || null;
-
-  if (!demandReadyDate) return stockOrderReadyDate;
-  if (!stockOrderReadyDate) return demandReadyDate;
-
-  return new Date(demandReadyDate).getTime() <=
-    new Date(stockOrderReadyDate).getTime()
-    ? demandReadyDate
-    : stockOrderReadyDate;
-};
+): string | Date | null => row.stockReadinessDate || null;
 
 const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
   const result: TOrdersSummaryTableRow[] = [];
