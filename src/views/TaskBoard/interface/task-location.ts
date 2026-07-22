@@ -7,6 +7,7 @@ export interface ITaskLocation {
 export interface ITaskLocationOption {
   key: string;
   value: string;
+  hint?: string;
 }
 
 export interface ITaskLocationPickerProps {

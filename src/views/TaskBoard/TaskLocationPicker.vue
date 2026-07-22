@@ -73,7 +73,9 @@ const emit = defineEmits<{
 .task-location-picker {
   display: flex;
   align-items: center;
-  width: min(100%, 420px);
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
   height: 34px;
   margin-left: auto;
   border: 1px solid #e7e7e7;
@@ -82,16 +84,19 @@ const emit = defineEmits<{
 }
 
 .task-location-picker__segment {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
+  max-width: 35%;
 }
 
 .task-location-picker__segment--project {
-  flex-grow: 1.25;
+  flex: 1 1 0;
+  max-width: none;
 }
 
 .task-location-picker__segment :deep(.filter__header) {
-  width: 100%;
+  width: max-content;
+  max-width: 100%;
   max-width: none;
   height: 32px;
   box-sizing: border-box;
@@ -99,6 +104,10 @@ const emit = defineEmits<{
   border: 0;
   border-radius: 9px;
   overflow: hidden;
+}
+
+.task-location-picker__segment--project :deep(.filter__header) {
+  width: 100%;
 }
 
 .task-location-picker__segment :deep(.filter__header:hover) {

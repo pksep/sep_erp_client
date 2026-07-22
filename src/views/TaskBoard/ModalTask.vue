@@ -703,7 +703,8 @@ const hydrateLocation = async (): Promise<void> => {
     locationState.projects = Array.isArray(result.data)
       ? result.data.map((project: any) => ({
           key: String(project.id),
-          value: `${project.title} · ${project.prefix}`
+          value: String(project.title),
+          hint: `${project.title} · ${project.prefix}`
         }))
       : [];
 
