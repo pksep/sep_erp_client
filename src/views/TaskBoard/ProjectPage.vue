@@ -143,10 +143,15 @@
           ref="columnsRef"
           class="project-page__columns"
           data-testid="ProjectPage-Columns"
+          :aria-busy="state.isBoardLoading"
           @wheel.capture="handleColumnsWheel"
         >
+          <Loader
+            v-if="state.isBoardLoading"
+            data-testid="ProjectPage-BoardLoader"
+          />
           <div
-            v-if="boards.length === 0"
+            v-if="!state.isBoardLoading && boards.length === 0"
             class="project-page__empty"
             data-testid="ProjectPage-Empty"
             role="status"
@@ -163,6 +168,7 @@
           <!-- Колонка -->
           <div
             v-for="col in boardColumns"
+            v-show="!state.isBoardLoading"
             :key="col.id"
             class="board-column"
             data-testid="ProjectPage-Column"
@@ -325,7 +331,10 @@
           </div>
 
           <!-- Плашка добавления колонки -->
-          <div v-if="selectedBoardId" class="board-column board-column--add">
+          <div
+            v-if="!state.isBoardLoading && selectedBoardId"
+            class="board-column board-column--add"
+          >
             <!-- Режим ввода названия -->
             <input
               v-if="state.isAddingColumn"
@@ -635,6 +644,7 @@ const columnsRef = ref<HTMLElement | null>(null);
 
 const state = reactive({
   isInitialLoading: true,
+  isBoardLoading: false,
   isProjectSettingsOpen: false,
   isProjectSaving: false,
   isCreateModalOpen: false,
@@ -824,18 +834,31 @@ const replaceTaskQuery = async (taskId: number | null) => {
   await router.replace({ query: nextQuery });
 };
 
-const selectBoard = async (id: number) => {
-  const result = await taskBoardStore.selectBoard(id);
-  if (!result.ok) {
-    showError(result.message);
-    return false;
+/** Переключает доску и сохраняет лоадер до завершения последнего запроса. */
+const selectBoard = async (id: number): Promise<boolean> => {
+  // Повторный клик по активной доске не запускает лишнюю загрузку.
+  if (selectedBoardId.value === id) return true;
+
+  const requestId = ++boardSwitchRequestId;
+  state.isBoardLoading = true;
+
+  try {
+    const result = await taskBoardStore.selectBoard(id);
+    // Только последний выбор управляет ошибкой и WebSocket-комнатой.
+    if (requestId !== boardSwitchRequestId) return true;
+    if (!result.ok) {
+      showError(result.message);
+      return false;
+    }
+
+    boardSocket.joinBoard(id);
+    return true;
+  } finally {
+    // Устаревший ответ не должен скрывать лоадер более новой доски.
+    if (requestId === boardSwitchRequestId) {
+      state.isBoardLoading = false;
+    }
   }
-
-  // Пока шёл запрос, пользователь мог выбрать другую доску.
-  if (selectedBoardId.value !== id) return true;
-
-  boardSocket.joinBoard(id);
-  return true;
 };
 
 const openTaskModal = async (
@@ -1298,6 +1321,7 @@ const closeColumnMenu = () => {
 // === WebSocket ===
 const boardSocket = useBoardSocket();
 let projectLoadRequestId = 0;
+let boardSwitchRequestId = 0;
 
 /** Регистрирует обработчики изменений текущей доски. */
 function setupWsHandlers() {
@@ -1343,6 +1367,9 @@ function setupWsHandlers() {
 /** Загружает проект при первом открытии и после выбора в фильтре проектов. */
 const loadProjectPage = async (targetProjectId: number): Promise<void> => {
   const requestId = ++projectLoadRequestId;
+  // Смена проекта отменяет визуальное состояние переключения его досок.
+  boardSwitchRequestId += 1;
+  state.isBoardLoading = false;
   state.isInitialLoading = true;
   filterState.projectId = String(targetProjectId);
   boardSocket.leaveBoard();
