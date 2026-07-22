@@ -335,7 +335,7 @@
               data-testid="ProjectPage-AddColumnInput"
               placeholder="Название колонки"
               @blur="cancelAddColumn"
-              @keydown.enter="confirmAddColumn"
+              @keydown.enter.prevent="confirmAddColumn"
               @keydown.esc="cancelAddColumn"
             />
             <!-- Режим кнопки -->
@@ -1190,14 +1190,19 @@ const openAddColumn = async () => {
 
 const confirmAddColumn = async () => {
   const title = state.newColumnTitle.trim();
-  if (title) {
-    const result = await taskBoardStore.createColumn(title);
-    if (!result.ok) {
-      showError(result.message);
-    }
+  if (!title) {
+    cancelAddColumn();
+    return;
   }
+
+  // Убираем input до обновления колонок, чтобы текст и каретка не переехали.
   state.isAddingColumn = false;
   state.newColumnTitle = '';
+
+  const result = await taskBoardStore.createColumn(title);
+  if (!result.ok) {
+    showError(result.message);
+  }
 };
 
 const cancelAddColumn = () => {
