@@ -539,7 +539,9 @@ export default {
         provider: 'Provider',
         measurementUnit: 'Units of measurement',
         parentName: 'Name',
-        parentDesignation: 'Designation'
+        parentDesignation: 'Designation',
+        parentProductionTaskNeed: 'Demand',
+        parentProductionTaskDeficit: 'Deficit'
       }
     },
     info: {

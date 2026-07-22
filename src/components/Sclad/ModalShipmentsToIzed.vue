@@ -1006,6 +1006,8 @@
                 <col style="width: clamp(180px, 355px, 100%)" />
                 <col style="width: 150px" />
                 <col style="width: 150px" />
+                <col style="width: 120px" />
+                <col style="width: 120px" />
                 <col style="width: 150px" />
                 <col style="width: 150px" />
               </template>
@@ -1054,6 +1056,24 @@
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Colvo"
                   >
                     {{ $tt('orderList.table.headers.countTask') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Need"
+                  >
+                    {{ $tt('orderList.table.headers.parentProductionTaskNeed') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Deficit"
+                  >
+                    {{
+                      $tt(
+                        'orderList.table.headers.parentProductionTaskDeficit'
+                      )
+                    }}
                   </YTableTh>
 
                   <YTableTh
@@ -1116,6 +1136,21 @@
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-CountShipments"
                   >
                     {{ task.quantity }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Need"
+                  >
+                    {{ task.needsByProductionTask ?? 0 }}
+                  </YTableTd>
+
+                  <YTableTd
+                    v-number-colored
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Deficit"
+                  >
+                    {{ task.deficitByTask ?? 0 }}
                   </YTableTd>
 
                   <YTableTd
@@ -1521,6 +1556,8 @@ import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
+import useCbed from '@/api/cbed';
+import useDetal from '@/api/detal';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
@@ -1532,6 +1569,7 @@ import {
   IModalShipmentsToIzedProps
 } from '@/components/Sclad/interfaces/interfaces';
 import type { IProductionTaskByEntity } from '@/stores/interfaces/production-task/production-task-by-entity.interface';
+import type { IRelativesProductionTaskResponse } from '@/api/interface/relatives-production-task.interface';
 import type {
   TModalShipmentsToIzedLazyTable,
   TOrdersSummaryByEntityRow,
@@ -1594,7 +1632,18 @@ const detalStore = useDetalStore();
 const onboardingStore = useOnboardingStore();
 
 const authStore = useAuthStore();
-const { fetchMaterialById, fetchShipmentAndOrders } = useMaterials();
+const {
+  fetchMaterialById,
+  fetchShipmentAndOrders,
+  fetchGetRelativesProductionTask:
+    fetchMaterialRelativesProductionTasks
+} = useMaterials();
+const {
+  fetchGetRelativesProductionTask: fetchCbedRelativesProductionTasks
+} = useCbed();
+const {
+  fetchGetRelativesProductionTask: fetchDetalRelativesProductionTasks
+} = useDetal();
 const { fetchGetStockOrderItems } = useStockOrder();
 const { fetchGetRelativesStairs } = useNeo4j();
 const { fetchGetPlanningOrderDocuments } = usePlanning();
@@ -2713,16 +2762,63 @@ const loadStockOrders = async (): Promise<void> => {
   }
 };
 
+/**
+ * Загружает рассчитанные потребность и дефицит родительских ПЗ для сущности.
+ */
+const fetchRelativesProductionTasks = async (): Promise<
+  IRelativesProductionTaskResponse
+> => {
+  switch (props.type) {
+    case EntityTypes.cbed:
+      return fetchCbedRelativesProductionTasks(props.id);
+    case EntityTypes.detal:
+      return fetchDetalRelativesProductionTasks(props.id);
+    case EntityTypes.material:
+      return fetchMaterialRelativesProductionTasks(props.id);
+    default:
+      return {
+        relativeEntity: {
+          totalNeedsByRelatives: 0,
+          totalDeficitByRelatives: 0
+        },
+        productionOperationPoses: []
+      };
+  }
+};
+
 /** Загружает ПЗ непосредственных родителей при первом открытии таблицы. */
 const loadParentProductionTasks = async (): Promise<void> => {
   state.isParentProductionTasksLoading = true;
 
   try {
-    state.parentProductionTasks =
-      (await productionTaskStore.fetchByFirstLevelParents({
-        entityId: props.id,
-        entityType: props.type as EntityTypes
-      })) || [];
+    // Оба запроса выполняются только при первом раскрытии таблицы.
+    const [parentProductionTasks, relativesProductionTasks] =
+      await Promise.all([
+        productionTaskStore.fetchByFirstLevelParents({
+          entityId: props.id,
+          entityType: props.type as EntityTypes
+        }),
+        fetchRelativesProductionTasks()
+      ]);
+    const distributionByProductionTaskAndParent = new Map(
+      relativesProductionTasks.productionOperationPoses.map(item => [
+        `${item.productionTaskId}:${item.relativeType}:${item.relativeId}`,
+        item
+      ] as const)
+    );
+
+    // Берем значения после последовательного расходования свободного остатка.
+    state.parentProductionTasks = (parentProductionTasks || []).map(task => {
+      const distribution = distributionByProductionTaskAndParent.get(
+        `${task.id}:${task.parentEntityType}:${task.parentEntityId}`
+      );
+
+      return {
+        ...task,
+        deficitByTask: distribution?.deficitByTask ?? 0,
+        needsByProductionTask: distribution?.needsByProductionTask ?? 0
+      };
+    });
     state.isParentProductionTasksLoaded = true;
   } finally {
     state.isParentProductionTasksLoading = false;

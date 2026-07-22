@@ -823,7 +823,9 @@ export default {
         provider: 'Поставщик',
         measurementUnit: 'ЕИ',
         parentName: 'Наименование',
-        parentDesignation: 'Обозначение'
+        parentDesignation: 'Обозначение',
+        parentProductionTaskNeed: 'Потребность',
+        parentProductionTaskDeficit: 'Дефицит'
       }
     },
     info: {

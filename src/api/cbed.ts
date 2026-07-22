@@ -1,4 +1,5 @@
 import { GetIncludeCbedDto } from '@/stores/dto/cbed.dto';
+import type { IRelativesProductionTaskResponse } from '@/api/interface/relatives-production-task.interface';
 import serverApi from '@/utils/api/server-api';
 import {
   CbedPaginationDtoZodType,
@@ -34,7 +35,9 @@ const useCbed = () => {
    * @param id
    * @returns
    */
-  const fetchGetRelativesProductionTask = async (id: number) => {
+  const fetchGetRelativesProductionTask = async (
+    id: number
+  ): Promise<IRelativesProductionTaskResponse<ModelCbed>> => {
     const res = await serverApi.get(`/cbed/relatives/production/task/${id}`, {
       parsed: true
     });
