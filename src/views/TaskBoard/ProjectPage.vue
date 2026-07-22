@@ -282,10 +282,7 @@
               class="board-column__body"
               :class="{
                 'board-column__body--drag-over':
-                  state.taskDragOverColumnId === col.id,
-                'board-column__body--drop-at-end':
-                  state.taskDragOverColumnId === col.id &&
-                  state.taskDropTarget === null
+                  state.taskDragOverColumnId === col.id
               }"
               @dragleave="onTaskDragLeave(col.id, $event)"
               @dragover.prevent="onTaskDragOverBody(col.id, $event)"
@@ -296,8 +293,6 @@
                 :key="task.id"
                 class="task-card-wrapper"
                 :class="{
-                  'task-card-wrapper--dragging':
-                    state.draggedTask?.id === task.id,
                   'task-card-wrapper--drop-before':
                     state.taskDropTarget?.columnId === col.id &&
                     state.taskDropTarget?.taskId === task.id &&
@@ -312,16 +307,14 @@
                 "
               >
                 <TaskCard
+                  draggable="true"
                   :prefix="projectPrefix"
                   :tag-options="tagOptions"
                   :task="task"
                   :users="usersOptions"
                   @click="openEditTask(task)"
                   @dragend="onTaskDragEnd"
-                  @dragstart="onTaskDragStart(task, $event)"
-                  @move-keyboard="
-                    direction => onTaskKeyboardMove(task, direction)
-                  "
+                  @dragstart.stop="onTaskDragStart(task, $event)"
                   @update:assignee-ids="
                     val => handleTaskFieldUpdate(task.id, 'assigneeIds', val)
                   "
@@ -338,14 +331,6 @@
               </div>
             </div>
           </div>
-
-          <p
-            aria-atomic="true"
-            aria-live="polite"
-            class="task-move-announcement"
-          >
-            {{ state.taskMoveAnnouncement }}
-          </p>
 
           <!-- Плашка добавления колонки -->
           <div
@@ -698,7 +683,6 @@ const state = reactive({
     taskId: number;
     position: 'before' | 'after';
   } | null,
-  taskMoveAnnouncement: '',
   editingBoard: null as null | {
     id: number;
     title: string;
@@ -1519,12 +1503,6 @@ const onTaskDragStart = (task: ITaskBoardTask, event: DragEvent) => {
   if (event.dataTransfer) {
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData('text/plain', String(task.id));
-    const card = (event.currentTarget as HTMLElement | null)?.closest(
-      '.task-card'
-    );
-    if (card instanceof HTMLElement) {
-      event.dataTransfer.setDragImage(card, 24, 16);
-    }
   }
 };
 
@@ -1610,70 +1588,6 @@ const onTaskDrop = async (columnId: number) => {
   if (!result.ok) {
     showError(result.message);
   }
-};
-
-type TaskMoveDirection = 'up' | 'down' | 'left' | 'right';
-
-const focusTaskDragHandle = async (taskId: number) => {
-  await nextTick();
-  const handle = document.querySelector<HTMLElement>(
-    `[data-task-drag-handle="${taskId}"]`
-  );
-  handle?.focus();
-};
-
-const onTaskKeyboardMove = async (
-  task: ITaskBoardTask,
-  direction: TaskMoveDirection
-) => {
-  if (task.columnId === null) return;
-
-  const sourceColumnIndex = boardColumns.value.findIndex(
-    column => column.id === task.columnId
-  );
-  const sourceTasks = getColumnTasks(task.columnId);
-  const sourceTaskIndex = sourceTasks.findIndex(item => item.id === task.id);
-  if (sourceColumnIndex < 0 || sourceTaskIndex < 0) return;
-
-  let targetColumnId = task.columnId;
-  let targetOrder = sourceTaskIndex;
-
-  if (direction === 'up') {
-    targetOrder = Math.max(0, sourceTaskIndex - 1);
-  } else if (direction === 'down') {
-    targetOrder = Math.min(sourceTasks.length - 1, sourceTaskIndex + 1);
-  } else {
-    const columnOffset = direction === 'left' ? -1 : 1;
-    const targetColumn = boardColumns.value[sourceColumnIndex + columnOffset];
-    if (!targetColumn) return;
-
-    targetColumnId = targetColumn.id;
-    targetOrder = Math.min(
-      sourceTaskIndex,
-      getColumnTasks(targetColumnId).length
-    );
-  }
-
-  if (targetColumnId === task.columnId && targetOrder === sourceTaskIndex) {
-    return;
-  }
-
-  const result = await taskBoardStore.moveTaskOptimistic(
-    task.id,
-    targetColumnId,
-    targetOrder
-  );
-  if (!result.ok) {
-    showError(result.message);
-    await focusTaskDragHandle(task.id);
-    return;
-  }
-
-  const targetColumn = boardColumns.value.find(
-    column => column.id === targetColumnId
-  );
-  state.taskMoveAnnouncement = `Задача ${projectPrefix.value}-${task.taskNumber} перемещена в колонку ${targetColumn?.title || ''}, позиция ${targetOrder + 1}`;
-  await focusTaskDragHandle(task.id);
 };
 
 const handleTaskFieldUpdate = async (
@@ -2361,11 +2275,6 @@ const confirmDeleteTask = async () => {
 /* Обёртка карточки для DnD */
 .task-card-wrapper {
   position: relative;
-  transition: opacity 0.15s;
-}
-
-.task-card-wrapper--dragging {
-  opacity: 0.45;
 }
 
 .task-card-wrapper--drop-before::before {
@@ -2390,27 +2299,6 @@ const confirmDeleteTask = async () => {
   background: #9cbeff;
   border-radius: 2px;
   z-index: 5;
-}
-
-.board-column__body--drop-at-end::after {
-  content: '';
-  width: 100%;
-  height: 3px;
-  border-radius: 2px;
-  flex: 0 0 3px;
-  background: #9cbeff;
-}
-
-.task-move-announcement {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .board-column__drag {

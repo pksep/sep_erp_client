@@ -2,25 +2,7 @@
   <div class="task-card" :data-testid="dataTestid">
     <!-- Верхняя строка: номер + аватарки -->
     <div class="task-card__top">
-      <div class="task-card__identity">
-        <button
-          aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
-          class="task-card__drag-handle"
-          draggable="true"
-          type="button"
-          :aria-label="`Переместить задачу ${prefix}-${task.taskNumber}`"
-          :data-task-drag-handle="task.id"
-          @click.stop
-          @dragend.stop="emit('dragend')"
-          @dragstart.stop="emit('dragstart', $event)"
-          @keydown="onDragHandleKeydown"
-        >
-          <YIcon name="move" :height="18" :width="18" />
-        </button>
-        <span class="task-card__number"
-          >{{ prefix }}-{{ task.taskNumber }}</span
-        >
-      </div>
+      <span class="task-card__number">{{ prefix }}-{{ task.taskNumber }}</span>
       <BoardUserFilter
         v-if="assignees.length"
         v-model="assigneeIdsModel"
@@ -118,25 +100,7 @@ const emit = defineEmits<{
   (e: 'update:tags', value: string[]): void;
   (e: 'update:dueDate', value: Date | null): void;
   (e: 'update:assigneeIds', value: string[]): void;
-  (e: 'dragstart', value: DragEvent): void;
-  (e: 'dragend'): void;
-  (e: 'move-keyboard', value: 'up' | 'down' | 'left' | 'right'): void;
 }>();
-
-const onDragHandleKeydown = (event: KeyboardEvent) => {
-  const directionByKey = {
-    ArrowUp: 'up',
-    ArrowDown: 'down',
-    ArrowLeft: 'left',
-    ArrowRight: 'right'
-  } as const;
-  const direction = directionByKey[event.key as keyof typeof directionByKey];
-  if (!direction) return;
-
-  event.preventDefault();
-  event.stopPropagation();
-  emit('move-keyboard', direction);
-};
 
 const assigneeIdsModel = computed({
   get: () => props.task.assigneeIds,
@@ -179,44 +143,6 @@ const assignees = computed(() =>
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-.task-card__identity {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 4px;
-}
-
-.task-card__drag-handle {
-  display: inline-flex;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  background: transparent;
-  color: var(--text-neutral-color, #757d8a);
-  cursor: grab;
-  opacity: 0.65;
-}
-
-.task-card__drag-handle:hover {
-  background: var(--primary-backgroundLight, #f8f9fd);
-  opacity: 1;
-}
-
-.task-card__drag-handle:active {
-  cursor: grabbing;
-}
-
-.task-card__drag-handle:focus-visible {
-  outline: 2px solid var(--primary-active, #548cf6);
-  outline-offset: 2px;
-  opacity: 1;
 }
 
 .task-card__number {
