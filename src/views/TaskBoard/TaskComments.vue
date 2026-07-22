@@ -10,6 +10,7 @@
 
   <CommentsPanel
     v-else
+    class="task-comments__panel"
     :data-testid="dataTestid"
     :entity-id="taskId"
     :entity-type="ActionEntityTypes.tasks"
@@ -47,5 +48,10 @@ withDefaults(
   text-align: center;
   padding: 16px;
   background: var(--background-light-color, #f8f8f8);
+}
+
+/* В задаче пустая область комментариев не требует отдельной подписи. */
+.task-comments__panel :deep(.center_block > span) {
+  display: none;
 }
 </style>

@@ -370,13 +370,7 @@
           :disabled="props.isSaving || !state.form.title.trim()"
           @click="handleSave"
         >
-          {{
-            props.isSaving
-              ? 'Сохранение...'
-              : props.task
-                ? 'Сохранить'
-                : 'Создать'
-          }}
+          {{ props.task ? 'Сохранить' : 'Создать' }}
         </YButton>
       </div>
     </template>
