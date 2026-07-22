@@ -113,7 +113,7 @@ import {
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction.vue';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import { useTour } from '@/extensions/use-tour';
 import {
   onlineBoardProductionColumnTourSelectors,
@@ -986,7 +986,9 @@ const unmountRefreshFilter = async (
     }
 
     return res?.rows || [];
-  } catch {
+  } catch (error) {
+    if (isAbortError(error)) return;
+
     state.isErrorFetch = true;
     state.itemReadyToComplectationIds = oldItemReadyToComplectationIds;
     state.itemsTotalCount = oldCount;

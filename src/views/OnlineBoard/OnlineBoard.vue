@@ -143,6 +143,7 @@ import { useTour } from '@/extensions/use-tour';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import useProductionTask from '@/api/production-task';
 import useSignal from '@/extensions/use-signal';
+import { isAbortError } from '@/utils';
 
 const { fetchOnlineBoard } = useProductionTask();
 const tableStore = useTablesStore();
@@ -830,7 +831,8 @@ const unmountRefreshFilter = async (
     }
 
     return [];
-  } catch {
+  } catch (error) {
+    if (isAbortError(error)) return;
     state.isErrorFetch = true;
     return [];
   } finally {

@@ -259,7 +259,6 @@ const showShipmentModal = (): void => {
 
 watch(orderType, async () => {
   state.selectedIds = [];
-  emit('unmount-select', []);
 
   resetShipmentFilter();
   resetStorageFilter();

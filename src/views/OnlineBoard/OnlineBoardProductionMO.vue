@@ -122,6 +122,7 @@ import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { TCalculatedCreatedAndNeedTimeProductionDelaySortField } from '@/utils/interface/sorting';
 import useProductionTask from '@/api/production-task';
 import useSignal from '@/extensions/use-signal';
+import { isAbortError } from '@/utils';
 
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const tableStore = useTablesStore();
@@ -660,7 +661,8 @@ const unmountRefreshFilter = async (
     }
 
     return res?.rows || [];
-  } catch {
+  } catch (error) {
+    if (isAbortError(error)) return;
     state.isErrorFetch = true;
     return [];
   } finally {
