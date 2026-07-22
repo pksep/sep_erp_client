@@ -266,7 +266,7 @@ const handleUnmountPositions = () => {
 
   & .create-production-task__content {
     padding: 10px;
-    background-color: var(--background-light-color);
+    background-color: var(--surface-overlay);
     border-radius: 10px;
     height: calc(var(--height) - 226px);
 
@@ -351,7 +351,6 @@ const handleUnmountPositions = () => {
   font-weight: 400;
   line-height: 100%;
   letter-spacing: 0;
-  color: #181818;
 }
 
 .step-3 span {
@@ -381,7 +380,7 @@ const handleUnmountPositions = () => {
     margin-top: 0 !important;
 
     & > div {
-      background-color: var(--background-light-color);
+      background-color: var(--surface-overlay);
     }
   }
 }

@@ -34,8 +34,9 @@
         @change="handleSwitch"
       />
 
-      <div class="create-production-task__table">
+      <div class="create-production-task__table-wrapper">
         <CommonTable
+          class="create-production-task__table"
           :data-testid="`CreateProductionTask-CommonTable-${state.productionOperationType}`"
           :is-loading="state.isLoading"
           :is-paginating="state.isPaginating"
@@ -163,7 +164,7 @@ const handleAddPositionsWithEmit = (): void => {
 
   & .create-production-task__content {
     padding: 10px;
-    background-color: var(--blue15);
+    background-color: var(--surface-input-secondary);
     border-radius: 10px;
     height: calc(var(--height) - 226px);
 
@@ -196,7 +197,6 @@ const handleAddPositionsWithEmit = (): void => {
   font-weight: 400;
   line-height: 100%;
   letter-spacing: 0;
-  color: #181818;
 }
 
 .header-block {
@@ -214,11 +214,15 @@ const handleAddPositionsWithEmit = (): void => {
   }
 }
 
-:deep(.create-production-task__table .scroll-wrapper) {
+:deep(.create-production-task__table-wrapper .scroll-wrapper) {
   max-height: calc(var(--height) - 295px);
 }
 
-:deep(.create-production-task__table .table-th) {
+.create-production-task__table {
+  --table-background-color: var(--surface-input-secondary);
+}
+
+:deep(.create-production-task__table-wrapper .table-th) {
   line-height: 18px;
   height: 66px;
 }

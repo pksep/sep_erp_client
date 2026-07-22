@@ -163,7 +163,7 @@ onMounted(async () => {
 
 .production-filter:hover,
 .production-filter_open {
-  border: 1px solid var(--border-primary-color);
+  border: 1px solid var(--border-hover);
 }
 
 .production-filter__header {
@@ -172,14 +172,14 @@ onMounted(async () => {
   display: flex;
   gap: 5px;
   align-items: center;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.2s ease;
   user-select: none;
   font-size: 14px;
 }
 .production-filter_open .production-filter__header {
-  color: var(--primary-color);
+  color: var(--text-primary);
 }
 
 .production-filter__label {
@@ -190,7 +190,7 @@ onMounted(async () => {
 }
 
 .production-filter__arrow {
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   stroke-width: 1.5px;
 }
 
