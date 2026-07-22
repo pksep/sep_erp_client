@@ -1816,7 +1816,7 @@ const confirmDeleteTask = async () => {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  height: calc(100vh - 218px);
+  height: calc(100vh - 214px);
   margin-top: 5px;
   overflow: hidden;
 }

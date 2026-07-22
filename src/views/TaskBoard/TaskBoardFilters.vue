@@ -4,25 +4,33 @@
     class="task-board-filters"
     :data-testid="props.dataTestid"
   >
-    <YButton
+    <div
       v-if="props.canEditProject"
-      aria-label="Открыть настройки проекта"
-      class="task-board-filters__settings"
-      type="ghost"
-      :data-testid="`${props.dataTestid}-Settings`"
-      @click="emit('open-project-settings')"
+      class="task-board-filters__control task-board-filters__control--settings"
     >
-      <YIcon height="24" name="settings" width="24" />
-    </YButton>
+      <YButton
+        aria-label="Открыть настройки проекта"
+        class="task-board-filters__settings"
+        type="ghost"
+        :data-testid="`${props.dataTestid}-Settings`"
+        @click="emit('open-project-settings')"
+      >
+        <YIcon height="24" name="settings" width="24" />
+      </YButton>
+    </div>
 
-    <YSearch
-      v-model="searchModel"
-      class="task-board-filters__search"
-      height="44px"
-      placeholder="Поиск"
-      :data-testid="`${props.dataTestid}-Search`"
-      :show-history="false"
-    />
+    <div
+      class="task-board-filters__control task-board-filters__control--search"
+    >
+      <YSearch
+        v-model="searchModel"
+        class="task-board-filters__search"
+        height="40px"
+        placeholder="Поиск"
+        :data-testid="`${props.dataTestid}-Search`"
+        :show-history="false"
+      />
+    </div>
 
     <YSelectList
       class="task-board-filters__add-filter"
@@ -258,24 +266,42 @@ const handleProjectChange = (value: string | string[]): void => {
 .task-board-filters {
   display: flex;
   width: 100%;
-  height: 54px;
-  padding: 5px;
+  height: 50px;
   align-items: center;
   gap: 5px;
-  overflow-x: auto;
-  overflow-y: hidden;
   box-sizing: border-box;
-  border-radius: 5px;
+  background: transparent;
+}
+
+.task-board-filters__control,
+.task-board-filters__add-filter,
+.task-board-filters__filter--project,
+.task-board-filters__optional-filter {
+  height: 50px;
+  padding: 5px;
+  box-sizing: border-box;
+  border-radius: 10px;
   background: var(--white, #fff);
-  scrollbar-width: thin;
+}
+
+.task-board-filters__control {
+  flex: 0 0 auto;
+}
+
+.task-board-filters__control--settings {
+  width: 50px;
+}
+
+.task-board-filters__control--search {
+  width: 230px;
 }
 
 .task-board-filters__settings.button-yui-kit {
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
-  min-height: 44px;
-  padding: 10px;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 8px;
   justify-content: center;
   border: 1px solid var(--border-color, #e7e7e7);
   color: var(--text-neutral-color, #757d8a);
@@ -290,8 +316,8 @@ const handleProjectChange = (value: string | string[]): void => {
 }
 
 .task-board-filters__search {
-  width: 230px;
-  min-width: 230px;
+  width: 100%;
+  min-width: 0;
 }
 
 .task-board-filters__search :deep(.search-yui-kit__dropdown) {
@@ -306,14 +332,14 @@ const handleProjectChange = (value: string | string[]): void => {
 
 .task-board-filters__add-filter-button {
   display: flex;
-  height: 44px;
+  height: 40px;
   padding: 0 12px;
   align-items: center;
   justify-content: center;
   gap: 8px;
   border: 1px solid var(--border-color, #e7e7e7);
   border-radius: 5px;
-  background: var(--white, #fff);
+  background: transparent;
   color: var(--text-neutral-color, #757d8a);
   font: inherit;
   font-size: 14px;
@@ -371,7 +397,7 @@ const handleProjectChange = (value: string | string[]): void => {
 }
 
 .task-board-filters__filter :deep(.filter__header) {
-  min-height: 44px;
+  min-height: 40px;
   box-sizing: border-box;
 }
 
