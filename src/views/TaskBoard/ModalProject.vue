@@ -52,10 +52,9 @@
           <YInput
             v-model="state.form.prefix"
             class="minor"
+            disabled
             hide-clear-button
             :data-testid="`${props.dataTestid}-PrefixInput`"
-            :disabled="isEditMode"
-            :placeholder="isEditMode ? '' : 'PRJ'"
           />
         </div>
 
@@ -186,6 +185,7 @@ import BoardUserFilter from './BoardUserFilter.vue';
 import type { ITagForm } from './ModalTag.vue';
 import { useAuthStore } from '@/stores/auth';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
+import { generateProjectPrefix } from '@/utils/project-prefix';
 
 export interface TagItem {
   value: string;
@@ -276,11 +276,20 @@ watch(
         state.form.tags = props.project.tags ? [...props.project.tags] : [];
       } else {
         state.form.name = '';
-        state.form.prefix = '';
+        state.form.prefix = generateProjectPrefix('');
         state.form.description = '';
         state.form.membersIds = ['1'];
         state.form.tags = [];
       }
+    }
+  }
+);
+
+watch(
+  () => state.form.name,
+  name => {
+    if (!isEditMode.value) {
+      state.form.prefix = generateProjectPrefix(name);
     }
   }
 );

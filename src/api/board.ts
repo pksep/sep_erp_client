@@ -52,6 +52,10 @@ const useBoardApi = () => {
 
   const createProject = (body: Record<string, unknown>) =>
     boardApi.post<any>('/projects', body);
+  const checkProjectPrefix = (prefix: string) =>
+    boardApi.get<{ available: boolean }>(
+      `/projects/check-prefix/${encodeURIComponent(prefix)}`
+    );
   const updateProject = (projectId: number, body: Record<string, unknown>) =>
     boardApi.put<any>(`/projects/${projectId}`, body);
   const deleteProject = (projectId: number) =>
@@ -109,6 +113,7 @@ const useBoardApi = () => {
     fetchUsers,
     toggleFavorite,
     createProject,
+    checkProjectPrefix,
     updateProject,
     deleteProject,
     fetchProjectTags,

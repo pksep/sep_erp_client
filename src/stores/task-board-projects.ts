@@ -3,6 +3,11 @@ import useBoardApi, {
   extractBoardApiError,
   IBoardActionResult
 } from '@/api/board';
+import {
+  generateProjectPrefix,
+  getProjectPrefixCandidate,
+  PROJECT_PREFIX_MAX_ATTEMPTS
+} from '@/utils/project-prefix';
 
 export interface IBoardTagItem {
   value: string;
@@ -43,6 +48,51 @@ export interface IBoardProjectForm {
 }
 
 const boardApi = useBoardApi();
+
+/** Создаёт проект с автоматически подобранным свободным ключом. */
+async function createProjectWithUniquePrefix(
+  payload: Record<string, unknown>,
+  title: string
+): Promise<Awaited<ReturnType<typeof boardApi.createProject>>> {
+  const basePrefix = generateProjectPrefix(title);
+
+  for (let attempt = 0; attempt <= PROJECT_PREFIX_MAX_ATTEMPTS; attempt += 1) {
+    const prefix = getProjectPrefixCandidate(basePrefix, attempt);
+    const availabilityResult = await boardApi.checkProjectPrefix(prefix);
+
+    if (!availabilityResult.ok) {
+      return availabilityResult;
+    }
+    if (typeof availabilityResult.data?.available !== 'boolean') {
+      return {
+        ok: false,
+        status: 502,
+        data: { message: 'Сервер не подтвердил уникальность ключа проекта' }
+      };
+    }
+    if (!availabilityResult.data.available) {
+      continue;
+    }
+
+    const createResult = await boardApi.createProject({
+      ...payload,
+      prefix
+    });
+
+    // При конкурентном создании повторно подбираем следующий ключ.
+    if (!createResult.ok && createResult.status === 409) {
+      continue;
+    }
+
+    return createResult;
+  }
+
+  return {
+    ok: false,
+    status: 409,
+    data: { message: 'Не удалось подобрать свободный ключ проекта' }
+  };
+}
 
 function mapProjectTag(tag: any): IBoardTagItem {
   return {
@@ -167,10 +217,7 @@ export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
 
         const result = projectId
           ? await boardApi.updateProject(projectId, payload)
-          : await boardApi.createProject({
-              ...payload,
-              prefix: form.prefix
-            });
+          : await createProjectWithUniquePrefix(payload, form.name);
 
         if (!result.ok) {
           return {
