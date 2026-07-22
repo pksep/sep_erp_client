@@ -13,4 +13,5 @@ export interface IBoardUserFilterProps {
   options?: IBoardUserOption[];
   title?: string;
   variant?: 'default' | 'task-card';
+  isPosibleToClear?: boolean;
 }

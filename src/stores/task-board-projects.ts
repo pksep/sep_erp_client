@@ -25,6 +25,7 @@ export interface IBoardProjectItem {
   id: number;
   title: string;
   prefix: string;
+  createdById: number;
   membersCount: number;
   membersIds: string[];
   createdAt: string;
@@ -58,6 +59,7 @@ function mapProject(project: any): IBoardProjectItem {
     id: project.id,
     title: project.title,
     prefix: project.prefix,
+    createdById: Number(project.createdById),
     membersCount: project.members?.length || 0,
     membersIds: (project.members || []).map((member: any) =>
       String(member.userId)

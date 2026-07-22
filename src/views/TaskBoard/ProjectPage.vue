@@ -7,7 +7,26 @@
         v-if="state.isInitialLoading"
         data-testid="ProjectPage-InitialLoader"
       />
-      <div v-else class="project-page" data-testid="ProjectPage-Main">
+      <TaskBoardFilters
+        v-else
+        v-model:assignee-ids="filterState.assigneeIds"
+        v-model:priorities="filterState.priorities"
+        v-model:project-id="filterState.projectId"
+        v-model:search="filterState.search"
+        v-model:tag-ids="filterState.tagIds"
+        :can-edit-project="canEditCurrentProject"
+        :project-options="projectOptions"
+        :tags="projectTags"
+        :users="usersOptions"
+        @open-project-settings="openProjectSettings"
+        @project-change="changeProject"
+      />
+
+      <div
+        v-if="!state.isInitialLoading"
+        class="project-page"
+        data-testid="ProjectPage-Main"
+      >
         <!-- Правая панель (позже будет канбан) -->
         <div
           class="project-page__content-wrap"
@@ -198,7 +217,7 @@
               <!-- Кнопки справа -->
               <div class="board-column__actions">
                 <span class="board-column__tasks-count">
-                  {{ getColumnTasks(col.id).length }}
+                  {{ getVisibleColumnTasks(col.id).length }}
                 </span>
                 <button
                   class="board-column__action-btn"
@@ -264,7 +283,7 @@
               @drop.prevent="onTaskDrop(col.id)"
             >
               <div
-                v-for="(task, idx) in getColumnTasks(col.id)"
+                v-for="(task, idx) in getVisibleColumnTasks(col.id)"
                 :key="task.id"
                 class="task-card-wrapper"
                 :class="{
@@ -378,6 +397,16 @@
     @unmount-save="handleCreateBoard"
   />
 
+  <ModalProject
+    data-testid="ProjectPage-ProjectSettingsModal"
+    :open="state.isProjectSettingsOpen"
+    :project="currentProject"
+    :users-options="usersOptions"
+    @unmount-close="closeProjectSettings"
+    @unmount-delete="handleDeleteProject"
+    @unmount-save="handleSaveProject"
+  />
+
   <!-- Модал редактирования доски -->
   <ModalBoard
     data-testid="ProjectPage-EditBoardModal"
@@ -453,10 +482,12 @@ import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalBoard from '@/views/TaskBoard/ModalBoard.vue';
+import ModalProject from '@/views/TaskBoard/ModalProject.vue';
 import ModalTask, {
   type ITaskSavePayload
 } from '@/views/TaskBoard/ModalTask.vue';
 import TaskCard from '@/views/TaskBoard/TaskCard.vue';
+import TaskBoardFilters from '@/views/TaskBoard/TaskBoardFilters.vue';
 import Loader from '@/UI/Loader.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import DeleteButton from '@/components/UI/DeleteButton.vue';
@@ -471,8 +502,16 @@ import {
   ITaskBoardTask,
   useTaskBoardStore
 } from '@/stores/task-board';
+import {
+  type IBoardProjectForm,
+  useTaskBoardProjectsStore
+} from '@/stores/task-board-projects';
+import { useAuthStore } from '@/stores/auth';
+import type { ITaskBoardFilterValues } from '@/views/TaskBoard/interface/task-filters';
 
 const taskBoardStore = useTaskBoardStore();
+const taskBoardProjectsStore = useTaskBoardProjectsStore();
+const authStore = useAuthStore();
 const {
   boards,
   selectedBoardId,
@@ -481,13 +520,49 @@ const {
   projectTags,
   usersOptions
 } = storeToRefs(taskBoardStore);
-const { showError, showWarning } = useBoardNotifications();
+const { projects } = storeToRefs(taskBoardProjectsStore);
+const { showError, showSuccess, showWarning, showWarnings } =
+  useBoardNotifications();
 
 const route = useRoute();
 const router = useRouter();
 
-const projectTitle = (route.query.title as string) || 'Проект';
-const projectId = Number(route.params.id);
+const projectId = computed(() => Number(route.params.id));
+const currentProject = computed(() =>
+  projects.value.find(project => project.id === projectId.value)
+);
+const projectTitle = computed(
+  () => currentProject.value?.title || (route.query.title as string) || 'Проект'
+);
+const projectOptions = computed(() => {
+  const options = projects.value.map(project => ({
+    key: String(project.id),
+    value: project.title
+  }));
+
+  // Даже при временной ошибке списка текущий проект остаётся выбранным.
+  const currentKey = String(projectId.value);
+  if (!options.some(option => option.key === currentKey)) {
+    options.unshift({
+      key: currentKey,
+      value: (route.query.title as string) || 'Проект'
+    });
+  }
+
+  return options;
+});
+const canEditCurrentProject = computed(
+  () =>
+    Number(authStore.getAuth?.id) === Number(currentProject.value?.createdById)
+);
+
+const filterState = reactive<ITaskBoardFilterValues>({
+  search: '',
+  projectId: String(projectId.value),
+  assigneeIds: [],
+  priorities: [],
+  tagIds: []
+});
 
 /**
  * Показывает ошибку открытия проекта и возвращает пользователя на безопасный
@@ -557,6 +632,7 @@ const columnsRef = ref<HTMLElement | null>(null);
 
 const state = reactive({
   isInitialLoading: true,
+  isProjectSettingsOpen: false,
   isCreateModalOpen: false,
   isEditModalOpen: false,
   isAddingColumn: false,
@@ -678,6 +754,52 @@ const tagOptions = computed(() => projectTags.value);
 
 const getColumnTasks = (columnId: number) =>
   taskBoardStore.getColumnTasks(columnId);
+
+/** Нормализует текст для регистронезависимого поиска по задачам. */
+const normalizeTaskSearch = (value: string): string =>
+  value.toLocaleLowerCase('ru-RU').replace(/\s+/g, ' ').trim();
+
+/** Проверяет задачу по поиску и всем активным группам фильтров. */
+const matchesTaskFilters = (task: ITaskBoardTask): boolean => {
+  // Поиск охватывает номер, заголовок и описание задачи.
+  const search = normalizeTaskSearch(filterState.search);
+  if (search) {
+    const searchIndex = normalizeTaskSearch(
+      `${projectPrefix.value}-${task.taskNumber} ${task.title} ${task.description}`
+    );
+    if (!searchIndex.includes(search)) return false;
+  }
+
+  // Внутри группы исполнителей достаточно совпадения хотя бы с одним id.
+  if (
+    filterState.assigneeIds.length &&
+    !filterState.assigneeIds.some(id => task.assigneeIds.includes(id))
+  ) {
+    return false;
+  }
+
+  // Приоритет задачи одиночный, а фильтр допускает несколько значений.
+  if (
+    filterState.priorities.length &&
+    !filterState.priorities.includes(task.priority)
+  ) {
+    return false;
+  }
+
+  // Внутри группы тегов также применяется логика OR.
+  if (
+    filterState.tagIds.length &&
+    !filterState.tagIds.some(id => task.tags.includes(id))
+  ) {
+    return false;
+  }
+
+  return true;
+};
+
+/** Возвращает отфильтрованные задачи выбранной колонки. */
+const getVisibleColumnTasks = (columnId: number): ITaskBoardTask[] =>
+  getColumnTasks(columnId).filter(matchesTaskFilters);
 
 const boardColumns = computed(() => taskBoardStore.boardColumns);
 
@@ -870,7 +992,7 @@ const getBoardPeriod = (board: ITaskBoardBoard): string => {
 };
 
 const getTaskDraftContext = (): ITaskDraftContext => ({
-  projectId,
+  projectId: projectId.value,
   columnId: state.taskColumnId,
   taskId: state.editingTask?.id ?? null,
   parentTaskId:
@@ -879,7 +1001,7 @@ const getTaskDraftContext = (): ITaskDraftContext => ({
 });
 
 const getSubtaskDraftContext = (): ITaskDraftContext => ({
-  projectId,
+  projectId: projectId.value,
   columnId: state.subtaskColumnId,
   taskId: state.subtaskEditingTask?.id ?? null,
   parentTaskId:
@@ -901,6 +1023,98 @@ const getInitials = (title: string): string => {
     return (words[0][0] + words[1][0]).toUpperCase();
   }
   return title.charAt(0).toUpperCase();
+};
+
+/** Открывает существующее окно редактирования проекта только его создателю. */
+const openProjectSettings = (): void => {
+  // Повторяем проверку в обработчике, даже если кнопка уже скрыта в шаблоне.
+  if (!canEditCurrentProject.value || !currentProject.value) return;
+  state.isProjectSettingsOpen = true;
+};
+
+/** Закрывает окно редактирования текущего проекта. */
+const closeProjectSettings = (): void => {
+  state.isProjectSettingsOpen = false;
+};
+
+/** Переключает страницу на проект, выбранный в обязательном фильтре. */
+const changeProject = async (nextProjectId: string): Promise<void> => {
+  // Не выполняем навигацию для повреждённого или текущего значения.
+  const normalizedProjectId = Number(nextProjectId);
+  if (!Number.isInteger(normalizedProjectId) || normalizedProjectId <= 0) {
+    filterState.projectId = String(projectId.value);
+    return;
+  }
+  if (normalizedProjectId === projectId.value) return;
+
+  // Параметры остальных фильтров относятся к прежнему проекту.
+  filterState.assigneeIds = [];
+  filterState.priorities = [];
+  filterState.tagIds = [];
+  closeProjectSettings();
+
+  const targetProject = projects.value.find(
+    project => project.id === normalizedProjectId
+  );
+  await router.push({
+    name: 'project',
+    params: { id: normalizedProjectId },
+    query: targetProject ? { title: targetProject.title } : undefined
+  });
+};
+
+/** Сохраняет настройки проекта через тот же store, что и страница проектов. */
+const handleSaveProject = async (form: IBoardProjectForm): Promise<void> => {
+  // Клиент не отправляет изменение от пользователя, который не создал проект.
+  if (!canEditCurrentProject.value) {
+    showError('Редактировать проект может только его создатель');
+    closeProjectSettings();
+    return;
+  }
+
+  const result = await taskBoardProjectsStore.saveProject(
+    form,
+    projectId.value
+  );
+  if (!result.ok) {
+    showError(result.message);
+    return;
+  }
+
+  // Обновляем данные, которые используются карточками и фильтрами текущей доски.
+  await taskBoardStore.loadProjectInfo(projectId.value);
+  await taskBoardStore.loadProjectTags(projectId.value);
+  filterState.tagIds = filterState.tagIds.filter(id =>
+    projectTags.value.some(tag => tag.value === id)
+  );
+
+  // Заголовок в URL остаётся синхронизирован с новым названием.
+  await router.replace({
+    query: { ...route.query, title: form.name }
+  });
+  showWarnings(result.warnings);
+  showSuccess(result.message);
+  closeProjectSettings();
+};
+
+/** Архивирует текущий проект и возвращает пользователя к списку проектов. */
+const handleDeleteProject = async (id: number): Promise<void> => {
+  // Не разрешаем вызвать действие через скрытое модальное окно.
+  if (!canEditCurrentProject.value || id !== projectId.value) {
+    showError('Архивировать проект может только его создатель');
+    closeProjectSettings();
+    return;
+  }
+
+  const result = await taskBoardProjectsStore.deleteProject(id);
+  if (!result.ok) {
+    showError(result.message);
+    return;
+  }
+
+  showSuccess(result.message);
+  closeProjectSettings();
+  await router.replace({ name: 'projects' });
 };
 
 const openCreateBoard = () => {
@@ -1051,7 +1265,9 @@ const closeColumnMenu = () => {
 
 // === WebSocket ===
 const boardSocket = useBoardSocket();
+let projectLoadRequestId = 0;
 
+/** Регистрирует обработчики изменений текущей доски. */
 function setupWsHandlers() {
   // Задачи
   boardSocket.onTaskCreated((task: any) => {
@@ -1092,26 +1308,39 @@ function setupWsHandlers() {
   });
 }
 
-onMounted(async () => {
-  document.addEventListener('click', closeColumnMenu);
+/** Загружает проект при первом открытии и после выбора в фильтре проектов. */
+const loadProjectPage = async (targetProjectId: number): Promise<void> => {
+  const requestId = ++projectLoadRequestId;
+  state.isInitialLoading = true;
+  filterState.projectId = String(targetProjectId);
+  boardSocket.leaveBoard();
+  taskBoardStore.resetProjectState();
 
   try {
     // Некорректный id не должен запускать запросы и оставлять пустой экран проекта.
-    if (!Number.isInteger(projectId) || projectId <= 0) {
+    if (!Number.isInteger(targetProjectId) || targetProjectId <= 0) {
       await leaveUnavailableProject(
         'Не удалось открыть проект: неверный адрес.'
       );
       return;
     }
 
-    const infoResult = await taskBoardStore.loadProjectInfo(projectId);
+    // Список проектов нужен обязательному фильтру и проверке создателя.
+    const projectsResult = await taskBoardProjectsStore.fetchProjects();
+    if (!projectsResult.ok) {
+      showError(projectsResult.message);
+    }
+    if (requestId !== projectLoadRequestId) return;
+
+    const infoResult = await taskBoardStore.loadProjectInfo(targetProjectId);
     if (!infoResult.ok) {
       // Информация о проекте обязательна, дальнейшая загрузка бессмысленна.
       await leaveUnavailableProject(infoResult.message);
       return;
     }
+    if (requestId !== projectLoadRequestId) return;
 
-    const tagsResult = await taskBoardStore.loadProjectTags(projectId);
+    const tagsResult = await taskBoardStore.loadProjectTags(targetProjectId);
     if (!tagsResult.ok) {
       showError(tagsResult.message);
     }
@@ -1122,31 +1351,50 @@ onMounted(async () => {
       showError(usersResult.message);
     }
 
-    const boardsResult = await taskBoardStore.loadBoards(projectId);
+    const boardsResult = await taskBoardStore.loadBoards(targetProjectId);
     if (!boardsResult.ok) {
       // Без досок раздел неработоспособен — возвращаемся на безопасную страницу.
       await leaveUnavailableProject(boardsResult.message);
       return;
     }
+    if (requestId !== projectLoadRequestId) return;
 
-    // WebSocket нужен только после успешной проверки и загрузки проекта.
-    boardSocket.connect();
-    setupWsHandlers();
-
+    // После загрузки переключаем WebSocket на выбранную доску нового проекта.
     if (selectedBoardId.value) {
       boardSocket.joinBoard(selectedBoardId.value);
     }
 
     await openTaskFromRoute(getRouteTaskId());
   } finally {
-    state.isInitialLoading = false;
+    // Устаревший запрос не должен скрывать loader более нового проекта.
+    if (requestId === projectLoadRequestId) {
+      state.isInitialLoading = false;
+    }
   }
+};
+
+onMounted(async () => {
+  document.addEventListener('click', closeColumnMenu);
+  // WebSocket создаётся один раз, а при смене проекта меняется только комната.
+  boardSocket.connect();
+  setupWsHandlers();
+  await loadProjectPage(projectId.value);
 });
 onUnmounted(() => document.removeEventListener('click', closeColumnMenu));
 
 watch(
+  () => route.params.id,
+  async value => {
+    // Vue Router переиспользует компонент для другого id, поэтому перезагружаем данные.
+    await loadProjectPage(Number(value));
+  }
+);
+
+watch(
   () => route.query.task,
   async () => {
+    // Во время смены проекта задача будет открыта самим loadProjectPage.
+    if (state.isInitialLoading) return;
     await openTaskFromRoute(getRouteTaskId());
   }
 );
@@ -1315,7 +1563,7 @@ const handleCreateTask = async (payload: ITaskSavePayload): Promise<void> => {
   const columnId = payload.columnId as number;
   const targetLocation = payload.location;
   const targetColumnId = targetLocation.columnId || columnId;
-  const isCrossProject = targetLocation.projectId !== projectId;
+  const isCrossProject = targetLocation.projectId !== projectId.value;
   const taskPayload = {
     title: payload.title,
     description: payload.description,
@@ -1568,7 +1816,8 @@ const confirmDeleteTask = async () => {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  height: calc(100vh - 159px);
+  height: calc(100vh - 218px);
+  margin-top: 5px;
   overflow: hidden;
 }
 

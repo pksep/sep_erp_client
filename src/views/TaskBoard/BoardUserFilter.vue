@@ -10,9 +10,9 @@
       v-if="!isTaskCardVariant"
       v-model="model"
       class="board-user-filter__base"
-      is-posible-to-clear
       :data-testid="props.dataTestid"
       :default-option="props.defaultOption"
+      :is-posible-to-clear="props.isPosibleToClear"
       :options="props.options"
       :title="props.title"
       @unmount-open="handleOpenChange"
@@ -166,7 +166,8 @@ const props = withDefaults(defineProps<IBoardUserFilterProps>(), {
   defaultOption: 'Не выбран',
   options: () => [],
   title: '',
-  variant: 'default'
+  variant: 'default',
+  isPosibleToClear: true
 });
 
 const model = defineModel<string[]>({ required: true });
