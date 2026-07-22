@@ -674,9 +674,7 @@ export const useTaskBoardStore = defineStore('task_board', {
           };
         }
 
-        if (this.selectedBoardId) {
-          await this.loadBoardData(this.selectedBoardId);
-        }
+        this.applyTaskCreated(result.data);
 
         return { ok: true, message: '' };
       } catch {
@@ -706,9 +704,7 @@ export const useTaskBoardStore = defineStore('task_board', {
           };
         }
 
-        if (this.selectedBoardId) {
-          await this.loadBoardData(this.selectedBoardId);
-        }
+        this.applyTaskCreated(result.data);
 
         return { ok: true, message: '' };
       } catch {
@@ -738,9 +734,7 @@ export const useTaskBoardStore = defineStore('task_board', {
           };
         }
 
-        if (this.selectedBoardId) {
-          await this.loadBoardData(this.selectedBoardId);
-        }
+        this.applyTaskUpdated(result.data);
 
         return { ok: true, message: '' };
       } catch {

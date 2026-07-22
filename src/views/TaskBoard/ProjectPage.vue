@@ -395,6 +395,7 @@
     :all-tasks="tasks"
     :column-id="state.taskColumnId"
     :draft-parent-task-id="state.pendingParentTaskId"
+    :is-saving="state.isTaskSaving"
     :open="state.isTaskModalOpen"
     :prefix="projectPrefix"
     :tag-options="projectTags"
@@ -417,6 +418,7 @@
     :all-tasks="tasks"
     :column-id="state.subtaskColumnId"
     :draft-parent-task-id="state.pendingParentTaskId"
+    :is-saving="state.isSubtaskSaving"
     :open="state.isSubtaskModalOpen"
     :prefix="projectPrefix"
     :tag-options="projectTags"
@@ -564,11 +566,13 @@ const state = reactive({
   deletingColumnId: null as number | null,
   deletingColumnTitle: '',
   isTaskModalOpen: false,
+  isTaskSaving: false,
   taskColumnId: null as number | null,
   editingTask: null as ITaskBoardTask | null,
   pendingParentTaskId: null as number | null,
   // Стек подзадач — второй модал поверх родительского
   isSubtaskModalOpen: false,
+  isSubtaskSaving: false,
   subtaskColumnId: null as number | null,
   subtaskEditingTask: null as ITaskBoardTask | null,
   isDeleteTaskConfirmOpen: false,
@@ -1293,7 +1297,13 @@ const closeTaskModal = () => {
   void closeTaskLinkModal('task');
 };
 
-const handleCreateTask = async (payload: ITaskSavePayload) => {
+/** Сохраняет задачу и блокирует повторную отправку до ответа API. */
+const handleCreateTask = async (payload: ITaskSavePayload): Promise<void> => {
+  if (state.isTaskSaving) {
+    return;
+  }
+
+  state.isTaskSaving = true;
   const columnId = payload.columnId as number;
   const taskPayload = {
     title: payload.title,
@@ -1305,23 +1315,29 @@ const handleCreateTask = async (payload: ITaskSavePayload) => {
     tags: payload.tags || []
   };
 
-  const result = state.editingTask
-    ? await taskBoardStore.updateTask(state.editingTask.id, taskPayload)
-    : state.pendingParentTaskId || payload.parentTaskId
-      ? await taskBoardStore.createSubtask(
-          Number(state.pendingParentTaskId || payload.parentTaskId),
-          taskPayload
-        )
-      : await taskBoardStore.createTask(columnId, taskPayload);
+  const draftContext = getTaskDraftContext();
 
-  if (!result.ok) {
-    showError(result.message);
-    return;
+  try {
+    const result = state.editingTask
+      ? await taskBoardStore.updateTask(state.editingTask.id, taskPayload)
+      : state.pendingParentTaskId || payload.parentTaskId
+        ? await taskBoardStore.createSubtask(
+            Number(state.pendingParentTaskId || payload.parentTaskId),
+            taskPayload
+          )
+        : await taskBoardStore.createTask(columnId, taskPayload);
+
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+
+    state.pendingParentTaskId = null;
+    closeTaskModal();
+    void clearDraftSilently(draftContext);
+  } finally {
+    state.isTaskSaving = false;
   }
-
-  await clearDraftSilently(getTaskDraftContext());
-  state.pendingParentTaskId = null;
-  closeTaskModal();
 };
 
 const openSubtask = (taskId: number) => {
@@ -1382,7 +1398,13 @@ const openParentTask = (parentId: number) => {
   void replaceTaskQuery(parentId);
 };
 
-const handleSaveSubtask = async (payload: ITaskSavePayload) => {
+/** Сохраняет подзадачу и блокирует повторную отправку до ответа API. */
+const handleSaveSubtask = async (payload: ITaskSavePayload): Promise<void> => {
+  if (state.isSubtaskSaving) {
+    return;
+  }
+
+  state.isSubtaskSaving = true;
   const subtaskPayload = {
     title: payload.title,
     description: payload.description,
@@ -1393,24 +1415,30 @@ const handleSaveSubtask = async (payload: ITaskSavePayload) => {
     tags: payload.tags || []
   };
 
-  const result = state.subtaskEditingTask
-    ? await taskBoardStore.updateTask(
-        state.subtaskEditingTask.id,
-        subtaskPayload
-      )
-    : await taskBoardStore.createSubtask(
-        Number(state.pendingParentTaskId || payload.parentTaskId),
-        subtaskPayload
-      );
+  const draftContext = getSubtaskDraftContext();
 
-  if (!result.ok) {
-    showError(result.message);
-    return;
+  try {
+    const result = state.subtaskEditingTask
+      ? await taskBoardStore.updateTask(
+          state.subtaskEditingTask.id,
+          subtaskPayload
+        )
+      : await taskBoardStore.createSubtask(
+          Number(state.pendingParentTaskId || payload.parentTaskId),
+          subtaskPayload
+        );
+
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+
+    state.pendingParentTaskId = null;
+    closeSubtaskModal();
+    void clearDraftSilently(draftContext);
+  } finally {
+    state.isSubtaskSaving = false;
   }
-
-  await clearDraftSilently(getSubtaskDraftContext());
-  state.pendingParentTaskId = null;
-  closeSubtaskModal();
 };
 
 const updateSubtaskField = async (

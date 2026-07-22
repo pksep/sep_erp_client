@@ -359,16 +359,24 @@
         <YButton
           type="outline"
           :data-testid="`${props.dataTestid}-CancelBtn`"
+          :disabled="props.isSaving"
           @click="handleCancel"
         >
           Отменить
         </YButton>
         <YButton
+          :aria-busy="props.isSaving"
           :data-testid="`${props.dataTestid}-SaveBtn`"
-          :disabled="!state.form.title.trim()"
+          :disabled="props.isSaving || !state.form.title.trim()"
           @click="handleSave"
         >
-          {{ props.task ? 'Сохранить' : 'Создать' }}
+          {{
+            props.isSaving
+              ? 'Сохранение...'
+              : props.task
+                ? 'Сохранить'
+                : 'Создать'
+          }}
         </YButton>
       </div>
     </template>
@@ -427,6 +435,7 @@ const writeExpandedPreference = (value: boolean): void => {
 
 export interface IModalTaskProps {
   open: boolean;
+  isSaving?: boolean;
   prefix?: string;
   dataTestid?: string;
   columnId?: number | null;
@@ -453,6 +462,7 @@ export interface IModalTaskProps {
 
 const props = withDefaults(defineProps<IModalTaskProps>(), {
   dataTestid: 'ModalTask',
+  isSaving: false,
   columnId: null,
   draftKind: 'task',
   draftParentTaskId: null,
@@ -705,6 +715,10 @@ watch(
 );
 
 const handleCancel = async () => {
+  if (props.isSaving) {
+    return;
+  }
+
   if (draftSaveTimer) {
     clearTimeout(draftSaveTimer);
     draftSaveTimer = null;
@@ -746,8 +760,15 @@ const copyTaskLink = async () => {
   }
 };
 
-const handleSave = () => {
-  if (!state.form.title.trim()) return;
+/** Передаёт форму родителю только один раз за цикл сохранения. */
+const handleSave = (): void => {
+  if (props.isSaving || !state.form.title.trim()) return;
+
+  if (draftSaveTimer) {
+    clearTimeout(draftSaveTimer);
+    draftSaveTimer = null;
+  }
+
   emit('unmount-save', {
     title: state.form.title,
     description: state.form.description,
@@ -985,6 +1006,23 @@ watch(
   z-index: 1;
   min-width: 0;
   overflow-x: hidden;
+}
+
+/* В обычном режиме список растёт по контенту и прокручивается вместе с левой колонкой. */
+.task-modal__comments-section :deep(.comments-container) {
+  height: auto;
+}
+
+.task-modal__comments-section :deep(.center_block),
+.task-modal__right :deep(.center_block) {
+  height: auto;
+  padding-bottom: 0;
+}
+
+/* В широком режиме комментарии занимают доступную высоту правой колонки. */
+.task-modal__right :deep(.comments-container) {
+  height: 100%;
+  min-height: 0;
 }
 
 /* === Title input === */
