@@ -102,7 +102,6 @@
                   class="authorization__login-button"
                   data-testid="Authorization-SelectList-Login"
                   size="small"
-                  type="submit"
                   :disabled="state.isDisabledLogin"
                   @click="
                     login({
@@ -185,7 +184,6 @@ import { type NavigationFailure, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 
-import AuthorizationFigure from '@/components/Authorization/AuthorizationFigure.vue';
 import LoginForm from '@/components/Authorization/LoginForm.vue';
 import Password from '@/components/Authorization/Password.vue';
 import Avatar from '@/UI/Avatar/Avatar.vue';
@@ -338,7 +336,7 @@ section.authorization__block {
   border-radius: 25px;
   padding: 45px 50px 60px 50px;
   min-height: calc(100dvh - 2 * var(--max-padding));
-  background: var(--surface-main);
+  background: var(--surface-main-modal);
   overflow: hidden;
 
   display: flex;
@@ -393,7 +391,7 @@ section.authorization__block:has(article.authorization__block-sessions) {
   font-size: 24px;
   margin-top: -6px;
   text-align: center;
-  color: var(--surface-overlay);
+  color: var(--text-white);
 }
 
 .authorization__account,
@@ -408,6 +406,12 @@ section.authorization__block:has(article.authorization__block-sessions) {
   row-gap: 10px;
   column-gap: 15px;
   width: var(--width);
+  transition: background-color 0.3s ease;
+  border: none;
+
+  &:hover {
+    border: none;
+  }
 }
 
 :deep(
@@ -450,7 +454,8 @@ section.authorization__block:has(article.authorization__block-sessions) {
 }
 
 .authorization__sessions-subheading {
-  color: var(--surface-overlay);
+  color: var(--text-white);
+
   font-size: 40px;
   display: flex;
   align-items: center;
@@ -513,7 +518,7 @@ figure.authorization__logo-figure {
 }
 
 .authorization__account-login .authorization__account-overline {
-  border: 1px solid var(--blue1);
+  border: 1px solid var(--action-primary-bg);
   border-radius: 68px;
 }
 
@@ -537,7 +542,6 @@ figure.authorization__logo-figure {
 :deep(.select-list-yui-kit__list.authorization__account-login)
   button.button-yui-kit.authorization__login-button {
   padding: 16px;
-  background: var(--blue1);
   justify-content: center;
   font-size: 20px;
 }
@@ -560,7 +564,7 @@ figure.authorization__logo-figure {
 }
 
 .authorization__toolbar-circle--active {
-  background: var(--blue1);
+  background: var(--action-primary-bg);
 }
 
 .authorization__nav-button {

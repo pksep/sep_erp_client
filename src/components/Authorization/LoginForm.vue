@@ -277,6 +277,9 @@ onMounted(async () => {
 <style scoped>
 .login-form {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .authorization__title {
@@ -402,6 +405,7 @@ header.authorization__header {
 }
 
 .login-form__header {
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;

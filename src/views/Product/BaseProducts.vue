@@ -444,7 +444,7 @@ onMounted(() => {
 }
 
 :deep(tr.table-yui-kit__tr.passive) {
-  background: #f8f8f9;
+  background: var(--table-surface-pressed);
 }
 
 .productsdb__title {
