@@ -52,7 +52,7 @@
 
           <YButton
             :data-testid="`${props.dataTestid}-SaveBtn`"
-            :disabled="!state.form.name.trim()"
+            :disabled="props.isSaving || !state.form.name.trim()"
             @click="handleSave"
           >
             {{ isEditMode ? 'Сохранить' : 'Создать' }}
@@ -63,6 +63,7 @@
           v-if="isEditMode"
           type="outline"
           :data-testid="`${props.dataTestid}-DeleteBtn`"
+          :disabled="props.isSaving"
           @click="state.isConfirmOpen = true"
         >
           Удалить
@@ -89,6 +90,7 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 export interface IBoardModalProps {
   open: boolean;
+  isSaving?: boolean;
   dataTestid?: string;
   board?: {
     id: number;
@@ -101,6 +103,7 @@ export interface IBoardModalProps {
 
 const props = withDefaults(defineProps<IBoardModalProps>(), {
   dataTestid: 'BoardModal',
+  isSaving: false,
   board: null
 });
 
@@ -165,11 +168,12 @@ const handleRangeChange = (val: { start: Date | null; end: Date | null }) => {
 };
 
 const handleCancel = (): void => {
+  if (props.isSaving) return;
   emit('unmount-close');
 };
 
 const handleSave = (): void => {
-  if (!state.form.name.trim()) return;
+  if (props.isSaving || !state.form.name.trim()) return;
   emit('unmount-save', {
     ...state.form,
     name: state.form.name.slice(0, BOARD_TITLE_MAX_LENGTH)
@@ -177,6 +181,7 @@ const handleSave = (): void => {
 };
 
 const handleDelete = (): void => {
+  if (props.isSaving) return;
   state.isConfirmOpen = false;
   if (props.board) {
     emit('unmount-delete', props.board.id);

@@ -169,6 +169,7 @@
       <!-- Модальное окно создания / редактирования -->
       <ModalProject
         data-testid="ProjectsPage-ModalProject"
+        :is-saving="state.isProjectSaving"
         :open="state.isModalOpen"
         :project="state.editingProject"
         :users-options="usersOptions"
@@ -204,6 +205,7 @@ const router = useRouter();
 
 const state = reactive({
   isModalOpen: false,
+  isProjectSaving: false,
   isUsersLoading: true,
   usersLoadError: '',
   editingProject: null as null | {
@@ -295,19 +297,26 @@ const handleSaveProject = async (form: {
   membersIds: string[];
   tags: TagItem[];
 }) => {
-  const result = await taskBoardProjectsStore.saveProject(
-    form,
-    state.editingProject?.id
-  );
+  if (state.isProjectSaving) return;
 
-  if (!result.ok) {
-    showError(result.message);
-    return;
+  state.isProjectSaving = true;
+  try {
+    const result = await taskBoardProjectsStore.saveProject(
+      form,
+      state.editingProject?.id
+    );
+
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+
+    showWarnings(result.warnings);
+    showSuccess(result.message);
+    closeModal();
+  } finally {
+    state.isProjectSaving = false;
   }
-
-  showWarnings(result.warnings);
-  showSuccess(result.message);
-  closeModal();
 };
 
 const handleDeleteProject = async (id: number) => {

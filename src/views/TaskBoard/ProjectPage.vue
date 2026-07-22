@@ -392,6 +392,7 @@
   </ModalConfirm>
   <ModalBoard
     data-testid="ProjectPage-CreateBoardModal"
+    :is-saving="state.isBoardSaving"
     :open="state.isCreateModalOpen"
     @unmount-close="state.isCreateModalOpen = false"
     @unmount-save="handleCreateBoard"
@@ -399,6 +400,7 @@
 
   <ModalProject
     data-testid="ProjectPage-ProjectSettingsModal"
+    :is-saving="state.isProjectSaving"
     :open="state.isProjectSettingsOpen"
     :project="currentProject"
     :users-options="usersOptions"
@@ -411,6 +413,7 @@
   <ModalBoard
     data-testid="ProjectPage-EditBoardModal"
     :board="state.editingBoard"
+    :is-saving="state.isBoardSaving"
     :open="state.isEditModalOpen"
     @unmount-close="closeEditModal"
     @unmount-delete="handleDeleteBoard"
@@ -633,8 +636,10 @@ const columnsRef = ref<HTMLElement | null>(null);
 const state = reactive({
   isInitialLoading: true,
   isProjectSettingsOpen: false,
+  isProjectSaving: false,
   isCreateModalOpen: false,
   isEditModalOpen: false,
+  isBoardSaving: false,
   isAddingColumn: false,
   newColumnTitle: '',
   canDrag: false,
@@ -825,6 +830,9 @@ const selectBoard = async (id: number) => {
     showError(result.message);
     return false;
   }
+
+  // Пока шёл запрос, пользователь мог выбрать другую доску.
+  if (selectedBoardId.value !== id) return true;
 
   boardSocket.joinBoard(id);
   return true;
@@ -1062,6 +1070,8 @@ const changeProject = async (nextProjectId: string): Promise<void> => {
 
 /** Сохраняет настройки проекта через тот же store, что и страница проектов. */
 const handleSaveProject = async (form: IBoardProjectForm): Promise<void> => {
+  if (state.isProjectSaving) return;
+
   // Клиент не отправляет изменение от пользователя, который не создал проект.
   if (!canEditCurrentProject.value) {
     showError('Редактировать проект может только его создатель');
@@ -1069,29 +1079,34 @@ const handleSaveProject = async (form: IBoardProjectForm): Promise<void> => {
     return;
   }
 
-  const result = await taskBoardProjectsStore.saveProject(
-    form,
-    projectId.value
-  );
-  if (!result.ok) {
-    showError(result.message);
-    return;
+  state.isProjectSaving = true;
+  try {
+    const result = await taskBoardProjectsStore.saveProject(
+      form,
+      projectId.value
+    );
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+
+    // Обновляем данные, которые используются карточками и фильтрами текущей доски.
+    await taskBoardStore.loadProjectInfo(projectId.value);
+    await taskBoardStore.loadProjectTags(projectId.value);
+    filterState.tagIds = filterState.tagIds.filter(id =>
+      projectTags.value.some(tag => tag.value === id)
+    );
+
+    // Заголовок в URL остаётся синхронизирован с новым названием.
+    await router.replace({
+      query: { ...route.query, title: form.name }
+    });
+    showWarnings(result.warnings);
+    showSuccess(result.message);
+    closeProjectSettings();
+  } finally {
+    state.isProjectSaving = false;
   }
-
-  // Обновляем данные, которые используются карточками и фильтрами текущей доски.
-  await taskBoardStore.loadProjectInfo(projectId.value);
-  await taskBoardStore.loadProjectTags(projectId.value);
-  filterState.tagIds = filterState.tagIds.filter(id =>
-    projectTags.value.some(tag => tag.value === id)
-  );
-
-  // Заголовок в URL остаётся синхронизирован с новым названием.
-  await router.replace({
-    query: { ...route.query, title: form.name }
-  });
-  showWarnings(result.warnings);
-  showSuccess(result.message);
-  closeProjectSettings();
 };
 
 /** Архивирует текущий проект и возвращает пользователя к списку проектов. */
@@ -1139,16 +1154,23 @@ const handleCreateBoard = async (form: {
   startDate: Date | null;
   endDate: Date | null;
 }) => {
-  const result = await taskBoardStore.createBoard(form);
-  if (!result.ok) {
-    showError(result.message);
-    return;
-  }
+  if (state.isBoardSaving) return;
 
-  if (selectedBoardId.value) {
-    boardSocket.joinBoard(selectedBoardId.value);
+  state.isBoardSaving = true;
+  try {
+    const result = await taskBoardStore.createBoard(form);
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+
+    if (selectedBoardId.value) {
+      boardSocket.joinBoard(selectedBoardId.value);
+    }
+    state.isCreateModalOpen = false;
+  } finally {
+    state.isBoardSaving = false;
   }
-  state.isCreateModalOpen = false;
 };
 
 const handleUpdateBoard = async (form: {
@@ -1156,15 +1178,23 @@ const handleUpdateBoard = async (form: {
   startDate: Date | null;
   endDate: Date | null;
 }) => {
-  if (!state.editingBoard) return;
+  if (!state.editingBoard || state.isBoardSaving) return;
 
-  const result = await taskBoardStore.updateBoard(state.editingBoard.id, form);
-  if (!result.ok) {
-    showError(result.message);
-    return;
+  state.isBoardSaving = true;
+  try {
+    const result = await taskBoardStore.updateBoard(
+      state.editingBoard.id,
+      form
+    );
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+
+    closeEditModal();
+  } finally {
+    state.isBoardSaving = false;
   }
-
-  closeEditModal();
 };
 
 const handleDeleteBoard = async (id: number) => {

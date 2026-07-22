@@ -126,6 +126,7 @@
 
           <YButton
             :data-testid="`${props.dataTestid}-SaveBtn`"
+            :disabled="props.isSaving"
             @click="handleSave"
           >
             {{ isEditMode ? 'Сохранить' : 'Создать' }}
@@ -137,6 +138,7 @@
           class="project-modal__buttons-archive"
           type="outline"
           :data-testid="`${props.dataTestid}-ArchiveBtn`"
+          :disabled="props.isSaving"
           @click="state.isConfirmOpen = true"
         >
           В Архив
@@ -197,6 +199,7 @@ export interface TagItem {
 
 export interface IProjectModalProps {
   open: boolean;
+  isSaving?: boolean;
   dataTestid?: string;
   usersOptions?: IBoardUserOption[];
   project?: {
@@ -212,6 +215,7 @@ export interface IProjectModalProps {
 
 const props = withDefaults(defineProps<IProjectModalProps>(), {
   dataTestid: 'ProjectModal',
+  isSaving: false,
   project: null,
   usersOptions: () => []
 });
@@ -295,14 +299,17 @@ watch(
 );
 
 const handleCancel = (): void => {
+  if (props.isSaving) return;
   emit('unmount-close');
 };
 
 const handleSave = (): void => {
+  if (props.isSaving) return;
   emit('unmount-save', { ...state.form });
 };
 
 const handleArchive = (): void => {
+  if (props.isSaving) return;
   state.isConfirmOpen = false;
   if (props.project) {
     emit('unmount-delete', props.project.id);

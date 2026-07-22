@@ -262,7 +262,8 @@ export const useTaskBoardStore = defineStore('task_board', {
     tasks: [] as ITaskBoardTask[],
     projectPrefix: '',
     projectTags: [] as IBoardTagItem[],
-    usersOptions: [] as IBoardUserOption[]
+    usersOptions: [] as IBoardUserOption[],
+    boardLoadRequestId: 0
   }),
   getters: {
     getColumnTasks: state => (columnId: number) =>
@@ -274,6 +275,8 @@ export const useTaskBoardStore = defineStore('task_board', {
   },
   actions: {
     resetProjectState() {
+      // Инвалидируем незавершённую загрузку предыдущей доски.
+      this.boardLoadRequestId += 1;
       this.selectedBoardId = null;
       this.boards = [];
       this.columns = [];
@@ -420,11 +423,21 @@ export const useTaskBoardStore = defineStore('task_board', {
     async loadBoardData(
       boardId: number
     ): Promise<IBoardActionResult<ITaskBoardTask[]>> {
+      const requestId = ++this.boardLoadRequestId;
+
       try {
         const [boardResult, tasksResult] = await Promise.all([
           boardApi.fetchBoard(boardId),
           boardApi.fetchBoardTasks(boardId)
         ]);
+
+        // Более поздний выбор доски не должен быть перезаписан старым ответом.
+        if (
+          requestId !== this.boardLoadRequestId ||
+          this.selectedBoardId !== boardId
+        ) {
+          return { ok: true, message: '', data: this.tasks };
+        }
 
         if (!boardResult.ok) {
           return {
@@ -452,6 +465,14 @@ export const useTaskBoardStore = defineStore('task_board', {
 
         return { ok: true, message: '', data: this.tasks };
       } catch {
+        // Ошибка устаревшего запроса не относится к уже выбранной доске.
+        if (
+          requestId !== this.boardLoadRequestId ||
+          this.selectedBoardId !== boardId
+        ) {
+          return { ok: true, message: '', data: this.tasks };
+        }
+
         return { ok: false, message: 'Произошла ошибка при загрузке доски' };
       }
     },
