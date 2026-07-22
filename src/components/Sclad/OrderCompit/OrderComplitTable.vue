@@ -1,5 +1,5 @@
 <template>
-  <YTableNew
+  <YTable
     class="order-complit-table"
     :data-testid
     :is-error="props.isErrorFetch"
@@ -269,7 +269,7 @@
         />
       </teleport>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">

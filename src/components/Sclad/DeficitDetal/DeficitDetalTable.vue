@@ -1,5 +1,5 @@
 <template>
-  <YTableNew
+  <YTable
     class="deficit-detal-table"
     :data-testid
     :is-error="props.isErrorFetch"
@@ -499,7 +499,7 @@
         />
       </Teleport>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
