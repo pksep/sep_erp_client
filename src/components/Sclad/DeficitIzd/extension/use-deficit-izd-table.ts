@@ -10,7 +10,7 @@ import useSignal from '@/extensions/use-signal';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { isClientError } from '@pksep/reqi';
@@ -272,7 +272,7 @@ export const useDeficitIzdTable = (
         return res;
       } catch (error) {
         // Отмененный предыдущим запросом вызов не считается ошибкой загрузки.
-        if (currentSignal?.aborted) return null;
+        if (isAbortError(error)) return null;
 
         // Переключаем таблицу в состояние ошибки с возможностью обновления.
         state.isErrorFetch = true;
