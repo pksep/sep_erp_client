@@ -905,12 +905,29 @@ export const useTaskBoardStore = defineStore('task_board', {
       return result;
     },
 
+    /** Применяет realtime-событие создания задачи без дублей и потери порядка. */
     applyTaskCreated(task: any) {
       const mapped = mapTask(task);
-      if (!this.tasks.find(item => item.id === mapped.id)) {
-        this.tasks.push(mapped);
-        this.syncSelectedBoardTasksCount();
+      if (this.tasks.some(item => item.id === mapped.id)) {
+        return;
       }
+
+      if (!mapped.parentTaskId && mapped.columnId !== null) {
+        // Событие содержит только новую задачу, поэтому синхронизируем order
+        // уже загруженных задач так же, как это делает серверная транзакция.
+        this.tasks.forEach(item => {
+          if (
+            item.columnId === mapped.columnId &&
+            !item.parentTaskId &&
+            item.order >= mapped.order
+          ) {
+            item.order += 1;
+          }
+        });
+      }
+
+      this.tasks.push(mapped);
+      this.syncSelectedBoardTasksCount();
     },
 
     applyTaskUpdated(task: any) {
