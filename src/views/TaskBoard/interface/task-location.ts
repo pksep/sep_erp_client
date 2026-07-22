@@ -9,6 +9,17 @@ export interface ITaskLocationOption {
   value: string;
 }
 
+export interface ITaskLocationPickerProps {
+  projectOptions: ITaskLocationOption[];
+  boardOptions: ITaskLocationOption[];
+  columnOptions: ITaskLocationOption[];
+  disabled?: boolean;
+  isProjectsLoading?: boolean;
+  isBoardsLoading?: boolean;
+  isColumnsLoading?: boolean;
+  dataTestid?: string;
+}
+
 export interface ITaskRelocatedEvent {
   task: unknown;
   taskIds: number[];

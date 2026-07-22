@@ -134,71 +134,20 @@
                     />
                     <span>Проект</span>
                   </div>
-                  <YBaseFilter
-                    v-model="locationState.projectId"
-                    class="task-modal__compact-filter task-modal__location-filter"
-                    default-option="Не выбран"
-                    title=""
-                    is-search
-                    :data-testid="`${props.dataTestid}-ProjectFilter`"
-                    :disabled="
-                      !canChangeLocation || locationState.isProjectsLoading
-                    "
-                    :options="locationState.projects"
-                    @change="handleLocationProjectChange"
-                  />
-                </div>
-
-                <div class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="#757D8A"
-                      name="sidebar"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Доска</span>
-                  </div>
-                  <YBaseFilter
-                    v-model="locationState.boardId"
-                    class="task-modal__compact-filter task-modal__location-filter"
-                    default-option="Не выбран"
-                    title=""
-                    is-search
-                    :data-testid="`${props.dataTestid}-BoardFilter`"
-                    :disabled="
-                      !canChangeLocation ||
-                      !locationState.projectId ||
-                      locationState.isBoardsLoading
-                    "
-                    :options="locationState.boards"
-                    @change="handleLocationBoardChange"
-                  />
-                </div>
-
-                <div class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="#757D8A"
-                      name="task-status"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Колонка</span>
-                  </div>
-                  <YBaseFilter
-                    v-model="locationState.columnId"
-                    class="task-modal__compact-filter task-modal__location-filter"
-                    default-option="Не выбран"
-                    title=""
-                    is-search
-                    :data-testid="`${props.dataTestid}-ColumnFilter`"
-                    :disabled="
-                      !canChangeLocation ||
-                      !locationState.boardId ||
-                      locationState.isColumnsLoading
-                    "
-                    :options="locationState.columns"
+                  <TaskLocationPicker
+                    v-model:board-id="locationState.boardId"
+                    v-model:column-id="locationState.columnId"
+                    v-model:project-id="locationState.projectId"
+                    :board-options="locationState.boards"
+                    :column-options="locationState.columns"
+                    :data-testid="`${props.dataTestid}-LocationPicker`"
+                    :disabled="!canChangeLocation"
+                    :is-boards-loading="locationState.isBoardsLoading"
+                    :is-columns-loading="locationState.isColumnsLoading"
+                    :is-projects-loading="locationState.isProjectsLoading"
+                    :project-options="locationState.projects"
+                    @select-board="handleLocationBoardChange"
+                    @select-project="handleLocationProjectChange"
                   />
                 </div>
 
@@ -464,6 +413,7 @@ import TaskComments from '@/views/TaskBoard/TaskComments.vue';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
+import TaskLocationPicker from '@/views/TaskBoard/TaskLocationPicker.vue';
 import type { TagOption } from '@/views/TaskBoard/TaskTagsSelect.vue';
 import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
@@ -1407,16 +1357,6 @@ watch(
 .task-modal__compact-filter :deep(.filter__values) {
   right: 0;
   left: auto;
-}
-
-.task-modal__location-filter :deep(.filter__header) {
-  max-width: 260px;
-}
-
-.task-modal__location-filter :deep(.filter__options) {
-  right: 0;
-  left: auto;
-  width: min(320px, calc(100vw - 32px));
 }
 
 /* === Фильтр утверждения (YFilterTag компактный) === */
