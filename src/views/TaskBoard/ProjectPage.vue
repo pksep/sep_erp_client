@@ -481,7 +481,7 @@ const {
   projectTags,
   usersOptions
 } = storeToRefs(taskBoardStore);
-const { showError } = useBoardNotifications();
+const { showError, showWarning } = useBoardNotifications();
 
 const route = useRoute();
 const router = useRouter();
@@ -1353,6 +1353,12 @@ const handleCreateTask = async (payload: ITaskSavePayload): Promise<void> => {
         showError(moveResult.message);
         return;
       }
+    }
+
+    if (payload.locationFallbackUsed) {
+      showWarning(
+        'Выбрана не вся цепочка расположения. Расположение задачи не изменилось.'
+      );
     }
 
     state.pendingParentTaskId = null;

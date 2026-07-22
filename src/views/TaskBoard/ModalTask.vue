@@ -516,6 +516,7 @@ export interface ITaskSavePayload {
   approvalStatus: string;
   taskNumber: number;
   location: ITaskLocation;
+  locationFallbackUsed: boolean;
 }
 
 const emit = defineEmits<{
@@ -769,27 +770,36 @@ const handleLocationBoardChange = async (
   }
 };
 
-const resolveLocation = (): ITaskLocation => {
+const resolveLocation = (): {
+  location: ITaskLocation;
+  isIncompleteChange: boolean;
+} => {
   const initial = getInitialLocation();
   const selected = {
     projectId: Number(locationState.projectId),
     boardId: Number(locationState.boardId),
     columnId: Number(locationState.columnId)
   };
+  const isComplete = Boolean(
+    selected.projectId && selected.boardId && selected.columnId
+  );
+  const hasLocationChange =
+    selected.projectId !== initial.projectId ||
+    selected.boardId !== initial.boardId ||
+    selected.columnId !== initial.columnId;
 
-  if (
-    canChangeLocation.value &&
-    selected.projectId &&
-    selected.boardId &&
-    selected.columnId
-  ) {
-    return selected;
+  if (canChangeLocation.value && isComplete) {
+    return { location: selected, isIncompleteChange: false };
   }
 
   locationState.projectId = initial.projectId ? String(initial.projectId) : '';
   locationState.boardId = initial.boardId ? String(initial.boardId) : '';
   locationState.columnId = initial.columnId ? String(initial.columnId) : '';
-  return initial;
+  return {
+    location: initial,
+    isIncompleteChange:
+      canChangeLocation.value && hasLocationChange && !isComplete
+  };
 };
 
 const toggleExpanded = (): void => {
@@ -990,7 +1000,7 @@ const handleSave = (): void => {
     draftSaveTimer = null;
   }
 
-  const location = resolveLocation();
+  const { location, isIncompleteChange } = resolveLocation();
 
   emit('unmount-save', {
     title: state.form.title,
@@ -1003,7 +1013,8 @@ const handleSave = (): void => {
     dueDate: state.form.dueDate,
     approvalStatus: state.form.approvalStatus,
     taskNumber: state.taskNumber,
-    location
+    location,
+    locationFallbackUsed: isIncompleteChange
   });
 };
 

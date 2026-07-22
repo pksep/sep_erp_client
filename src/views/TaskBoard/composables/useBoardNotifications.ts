@@ -21,6 +21,15 @@ export function useBoardNotifications() {
     });
   }
 
+  function showWarning(message: string) {
+    notificationsStore.addUserActionNotified({
+      id: Date.now(),
+      title: 'Внимание',
+      message,
+      type: 'w'
+    });
+  }
+
   function showWarnings(messages?: string[]) {
     messages?.forEach(showError);
   }
@@ -28,6 +37,7 @@ export function useBoardNotifications() {
   return {
     showError,
     showSuccess,
+    showWarning,
     showWarnings
   };
 }
