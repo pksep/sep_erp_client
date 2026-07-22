@@ -1779,7 +1779,7 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-workspace--year .calendar-toolbar {
   width: 100%;
   max-width: var(--calendar-year-content-width);
-  min-width: 1160px;
+  min-width: var(--calendar-year-content-width);
   height: 85px;
   min-height: 85px;
   margin: 0 auto;
@@ -2638,12 +2638,14 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-year {
   display: grid;
   box-sizing: border-box;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: clamp(20px, 2.083vw, 40px);
-  row-gap: clamp(12px, 1.042vw, 20px);
-  width: 100%;
+  grid-template-columns: repeat(4, 358px);
+  justify-content: space-between;
+  align-items: start;
+  column-gap: 0;
+  row-gap: 20px;
+  width: var(--calendar-year-content-width);
   max-width: var(--calendar-year-content-width);
-  min-width: 1160px;
+  min-width: var(--calendar-year-content-width);
   margin: 0 auto;
   padding: 0;
   overflow-x: visible;
@@ -2653,22 +2655,26 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-year__month {
   display: flex;
   box-sizing: border-box;
-  width: 100%;
-  max-width: 360px;
+  justify-content: center;
+  align-items: center;
+  width: 358px;
+  max-width: 358px;
   height: auto;
-  min-width: 0;
-  aspect-ratio: 6 / 5;
+  min-width: 358px;
   flex-direction: column;
-  padding: 10px 10px 12px;
+  padding: 15px;
   background: #f8f9fd;
   border-radius: 10px;
 }
 
 .calendar-year__month h2 {
+  flex: 0 0 19px;
+  width: 100%;
   height: 19px;
   margin: 0;
   color: #181818;
   font-family: 'Inter', sans-serif;
+  font-style: normal;
   font-size: 16px;
   font-weight: 700;
   line-height: 19px;
@@ -2682,14 +2688,23 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-year__weekdays {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  height: 17px;
-  margin-top: 8px;
+  flex: 0 0 40px;
+  grid-template-columns: repeat(7, 40px);
+  column-gap: 8px;
+  width: 328px;
+  height: 40px;
+  margin-top: 10px;
 }
 
 .calendar-year__weekdays span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
   color: #77a6ff;
   font-family: 'Inter', sans-serif;
+  font-style: normal;
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
@@ -2699,32 +2714,39 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-year__days {
   display: grid;
-  flex: 1;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-auto-rows: 17px;
-  align-content: space-between;
-  margin-top: 6px;
+  flex: none;
+  grid-template-columns: repeat(7, 40px);
+  grid-auto-rows: 40px;
+  column-gap: 8px;
+  row-gap: 0;
+  align-content: start;
+  width: 328px;
+  margin-top: 0;
 }
 
 .calendar-year__day,
 .calendar-year__day-popover {
-  width: 100%;
-  height: 17px;
-  min-width: 0;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
 }
 
 .calendar-year__day {
   position: relative;
   display: flex;
+  box-sizing: border-box;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
   color: #181818;
-  background: transparent;
+  background: #f8f9fd;
   border: none;
   border-radius: 0;
   cursor: default;
   font-family: 'Inter', sans-serif;
+  font-style: normal;
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
@@ -2747,11 +2769,16 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-year__day-value {
   position: relative;
   z-index: 1;
+  display: block;
+  min-width: 18px;
+  height: 17px;
+  line-height: 17px;
+  text-align: center;
 }
 
 .calendar-year__day-markers {
   position: absolute;
-  top: 18px;
+  top: 30px;
   left: 50%;
   display: flex;
   flex-direction: column;
@@ -2761,13 +2788,13 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-year__day-marker {
   display: block;
-  width: 16px;
+  width: 18px;
   height: 3px;
-  border-radius: 3px;
+  border-radius: 2px;
 }
 
 .calendar-year__day-marker--meeting {
-  background: #77a6ff;
+  background: #407bff;
 }
 
 .calendar-year__day-marker--board_task {
@@ -2778,7 +2805,7 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-year__day-popover :deep(.popover-yui-kit),
 .calendar-year__day-popover :deep(.popover-yui-kit__wrapper) {
   width: 100%;
-  height: 17px;
+  height: 40px;
 }
 
 .calendar-year__day-popover :deep(.popover-yui-kit__wrapper) {
