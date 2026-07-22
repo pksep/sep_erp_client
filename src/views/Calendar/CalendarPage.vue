@@ -385,10 +385,10 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { localizeCalendarError } from '@/api/calendar';
 import type { ICalendarEvent } from '@/api/calendar';
-import CalendarMonthGrid from '@/views/Calendar/components/CalendarMonthGrid.vue';
-import CalendarTimeGrid from '@/views/Calendar/components/CalendarTimeGrid.vue';
-import CalendarToolbar from '@/views/Calendar/components/CalendarToolbar.vue';
-import CalendarYearGrid from '@/views/Calendar/components/CalendarYearGrid.vue';
+import CalendarMonthGrid from '@/components/Calendar/CalendarMonthGrid.vue';
+import CalendarTimeGrid from '@/components/Calendar/CalendarTimeGrid.vue';
+import CalendarToolbar from '@/components/Calendar/CalendarToolbar.vue';
+import CalendarYearGrid from '@/components/Calendar/CalendarYearGrid.vue';
 import type {
   CalendarViewMode,
   ICalendarEventLayout,
