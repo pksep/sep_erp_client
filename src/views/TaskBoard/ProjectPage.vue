@@ -1516,8 +1516,22 @@ const onTaskDragOverBody = (columnId: number, event: DragEvent) => {
   if (!state.draggedTask) return;
   event.preventDefault();
   state.taskDragOverColumnId = columnId;
-  // Свободная область колонки всегда означает вставку в конец.
-  state.taskDropTarget = null;
+
+  const columnBody = event.currentTarget as HTMLElement;
+  const wrappers = Array.from(
+    columnBody.querySelectorAll<HTMLElement>('.task-card-wrapper')
+  );
+  const visibleTasks = getVisibleColumnTasks(columnId);
+  const nextTaskIndex = wrappers.findIndex(
+    wrapper => event.clientY < wrapper.getBoundingClientRect().top
+  );
+  const nextTask = visibleTasks[nextTaskIndex];
+
+  // Над первой карточкой и в промежутках вставляем перед следующей карточкой.
+  // Свободная область после последней карточки по-прежнему означает конец.
+  state.taskDropTarget = nextTask
+    ? { columnId, taskId: nextTask.id, position: 'before' }
+    : null;
 };
 
 const onTaskDragOverCard = (
@@ -1532,7 +1546,21 @@ const onTaskDragOverCard = (
   const el = event.currentTarget as HTMLElement;
   const rect = el.getBoundingClientRect();
   const midY = rect.top + rect.height / 2;
-  const position = event.clientY < midY ? 'before' : 'after';
+  let position: 'before' | 'after' = event.clientY < midY ? 'before' : 'after';
+
+  if (state.draggedTask.columnId === columnId) {
+    const columnTasks = getColumnTasks(columnId);
+    const draggedIndex = columnTasks.findIndex(
+      task => task.id === state.draggedTask?.id
+    );
+    const targetIndex = columnTasks.findIndex(task => task.id === taskId);
+
+    // Для сортировки внутри колонки не требуем попадания в половину карточки:
+    // движение вверх ставит перед целью, движение вниз — после неё.
+    if (draggedIndex >= 0 && targetIndex >= 0) {
+      position = draggedIndex > targetIndex ? 'before' : 'after';
+    }
+  }
 
   state.taskDropTarget = { columnId, taskId, position };
 };
