@@ -128,6 +128,84 @@
                   <div class="task-modal__attr-label">
                     <YIcon
                       color="#757D8A"
+                      name="project"
+                      :height="16"
+                      :width="16"
+                    />
+                    <span>Проект</span>
+                  </div>
+                  <YBaseFilter
+                    v-model="locationState.projectId"
+                    class="task-modal__compact-filter task-modal__location-filter"
+                    default-option="Не выбран"
+                    title=""
+                    is-search
+                    :data-testid="`${props.dataTestid}-ProjectFilter`"
+                    :disabled="
+                      !canChangeLocation || locationState.isProjectsLoading
+                    "
+                    :options="locationState.projects"
+                    @change="handleLocationProjectChange"
+                  />
+                </div>
+
+                <div class="task-modal__attr-row">
+                  <div class="task-modal__attr-label">
+                    <YIcon
+                      color="#757D8A"
+                      name="sidebar"
+                      :height="16"
+                      :width="16"
+                    />
+                    <span>Доска</span>
+                  </div>
+                  <YBaseFilter
+                    v-model="locationState.boardId"
+                    class="task-modal__compact-filter task-modal__location-filter"
+                    default-option="Не выбран"
+                    title=""
+                    is-search
+                    :data-testid="`${props.dataTestid}-BoardFilter`"
+                    :disabled="
+                      !canChangeLocation ||
+                      !locationState.projectId ||
+                      locationState.isBoardsLoading
+                    "
+                    :options="locationState.boards"
+                    @change="handleLocationBoardChange"
+                  />
+                </div>
+
+                <div class="task-modal__attr-row">
+                  <div class="task-modal__attr-label">
+                    <YIcon
+                      color="#757D8A"
+                      name="task-status"
+                      :height="16"
+                      :width="16"
+                    />
+                    <span>Колонка</span>
+                  </div>
+                  <YBaseFilter
+                    v-model="locationState.columnId"
+                    class="task-modal__compact-filter task-modal__location-filter"
+                    default-option="Не выбран"
+                    title=""
+                    is-search
+                    :data-testid="`${props.dataTestid}-ColumnFilter`"
+                    :disabled="
+                      !canChangeLocation ||
+                      !locationState.boardId ||
+                      locationState.isColumnsLoading
+                    "
+                    :options="locationState.columns"
+                  />
+                </div>
+
+                <div class="task-modal__attr-row">
+                  <div class="task-modal__attr-label">
+                    <YIcon
+                      color="#757D8A"
                       name="task-status"
                       :height="16"
                       :width="16"
@@ -390,6 +468,11 @@ import type { TagOption } from '@/views/TaskBoard/TaskTagsSelect.vue';
 import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
+import useBoardApi from '@/api/board';
+import type {
+  ITaskLocation,
+  ITaskLocationOption
+} from '@/views/TaskBoard/interface/task-location';
 import {
   deleteTaskDraft,
   ITaskDraftContext,
@@ -433,6 +516,8 @@ export interface IModalTaskProps {
   prefix?: string;
   dataTestid?: string;
   columnId?: number | null;
+  projectId?: number | null;
+  boardId?: number | null;
   draftKind?: 'task' | 'subtask';
   draftParentTaskId?: number | null;
   tagOptions?: TagOption[];
@@ -458,6 +543,8 @@ const props = withDefaults(defineProps<IModalTaskProps>(), {
   dataTestid: 'ModalTask',
   isSaving: false,
   columnId: null,
+  projectId: null,
+  boardId: null,
   draftKind: 'task',
   draftParentTaskId: null,
   prefix: '',
@@ -478,6 +565,7 @@ export interface ITaskSavePayload {
   dueDate: Date | null;
   approvalStatus: string;
   taskNumber: number;
+  location: ITaskLocation;
 }
 
 const emit = defineEmits<{
@@ -534,7 +622,11 @@ const handleCalendarOpen = (event: MouseEvent): void => {
 const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
 
 const usersOptions = computed(() => props.users);
+const boardApi = useBoardApi();
 const hasPersistedTask = computed(() => Boolean(props.task?.id));
+const canChangeLocation = computed(
+  () => props.draftKind === 'task' && !props.task?.parentTaskId
+);
 const canCreateSubtasks = computed(
   () => Boolean(props.task?.id) && !props.task?.parentTaskId
 );
@@ -572,6 +664,183 @@ const state = reactive({
     tags: [] as string[]
   }
 });
+
+const locationState = reactive({
+  projectId: '',
+  boardId: '',
+  columnId: '',
+  projects: [] as ITaskLocationOption[],
+  boards: [] as ITaskLocationOption[],
+  columns: [] as ITaskLocationOption[],
+  isProjectsLoading: false,
+  isBoardsLoading: false,
+  isColumnsLoading: false
+});
+
+let locationRequestId = 0;
+
+const getInitialLocation = (): ITaskLocation => ({
+  projectId: Number(props.projectId || route.params.id),
+  boardId: Number(props.boardId),
+  columnId: Number(props.task?.columnId ?? props.columnId)
+});
+
+const mapLocationOptions = (items: any[]): ITaskLocationOption[] =>
+  items.map(item => ({
+    key: String(item.id),
+    value: String(item.title || item.name || `#${item.id}`)
+  }));
+
+const loadLocationColumns = async (
+  boardId: number,
+  requestId: number
+): Promise<void> => {
+  locationState.isColumnsLoading = true;
+  try {
+    const result = await boardApi.fetchBoard(boardId);
+    if (requestId !== locationRequestId) return;
+    if (!result.ok) {
+      throw new Error('fetch board failed');
+    }
+    locationState.columns = Array.isArray(result.data?.columns)
+      ? mapLocationOptions(result.data.columns)
+      : [];
+  } finally {
+    if (requestId === locationRequestId) {
+      locationState.isColumnsLoading = false;
+    }
+  }
+};
+
+const loadLocationBoards = async (
+  projectId: number,
+  requestId: number
+): Promise<void> => {
+  locationState.isBoardsLoading = true;
+  try {
+    const result = await boardApi.fetchProjectBoards(projectId);
+    if (requestId !== locationRequestId) return;
+    if (!result.ok) {
+      throw new Error('fetch boards failed');
+    }
+    locationState.boards = Array.isArray(result.data)
+      ? mapLocationOptions(result.data)
+      : [];
+  } finally {
+    if (requestId === locationRequestId) {
+      locationState.isBoardsLoading = false;
+    }
+  }
+};
+
+const hydrateLocation = async (): Promise<void> => {
+  const requestId = ++locationRequestId;
+  const initial = getInitialLocation();
+  locationState.projectId = initial.projectId ? String(initial.projectId) : '';
+  locationState.boardId = initial.boardId ? String(initial.boardId) : '';
+  locationState.columnId = initial.columnId ? String(initial.columnId) : '';
+  locationState.projects = [];
+  locationState.boards = [];
+  locationState.columns = [];
+  locationState.isProjectsLoading = true;
+
+  try {
+    const result = await boardApi.fetchProjects();
+    if (requestId !== locationRequestId) return;
+    if (!result.ok) {
+      throw new Error('fetch projects failed');
+    }
+    locationState.projects = Array.isArray(result.data)
+      ? result.data.map((project: any) => ({
+          key: String(project.id),
+          value: `${project.title} · ${project.prefix}`
+        }))
+      : [];
+
+    if (initial.projectId) {
+      await loadLocationBoards(initial.projectId, requestId);
+    }
+    if (initial.boardId && requestId === locationRequestId) {
+      await loadLocationColumns(initial.boardId, requestId);
+    }
+  } catch {
+    if (requestId === locationRequestId) {
+      showError('Не удалось загрузить расположение задачи');
+    }
+  } finally {
+    if (requestId === locationRequestId) {
+      locationState.isProjectsLoading = false;
+    }
+  }
+};
+
+const handleLocationProjectChange = async (
+  value: string | string[]
+): Promise<void> => {
+  const selectedValue = Array.isArray(value) ? value[0] || '' : value;
+  const requestId = ++locationRequestId;
+  locationState.projectId = selectedValue;
+  locationState.boardId = '';
+  locationState.columnId = '';
+  locationState.boards = [];
+  locationState.columns = [];
+  locationState.isBoardsLoading = false;
+  locationState.isColumnsLoading = false;
+
+  if (selectedValue) {
+    try {
+      await loadLocationBoards(Number(selectedValue), requestId);
+    } catch {
+      if (requestId === locationRequestId) {
+        showError('Не удалось загрузить доски проекта');
+      }
+    }
+  }
+};
+
+const handleLocationBoardChange = async (
+  value: string | string[]
+): Promise<void> => {
+  const selectedValue = Array.isArray(value) ? value[0] || '' : value;
+  const requestId = ++locationRequestId;
+  locationState.boardId = selectedValue;
+  locationState.columnId = '';
+  locationState.columns = [];
+  locationState.isColumnsLoading = false;
+
+  if (selectedValue) {
+    try {
+      await loadLocationColumns(Number(selectedValue), requestId);
+    } catch {
+      if (requestId === locationRequestId) {
+        showError('Не удалось загрузить колонки доски');
+      }
+    }
+  }
+};
+
+const resolveLocation = (): ITaskLocation => {
+  const initial = getInitialLocation();
+  const selected = {
+    projectId: Number(locationState.projectId),
+    boardId: Number(locationState.boardId),
+    columnId: Number(locationState.columnId)
+  };
+
+  if (
+    canChangeLocation.value &&
+    selected.projectId &&
+    selected.boardId &&
+    selected.columnId
+  ) {
+    return selected;
+  }
+
+  locationState.projectId = initial.projectId ? String(initial.projectId) : '';
+  locationState.boardId = initial.boardId ? String(initial.boardId) : '';
+  locationState.columnId = initial.columnId ? String(initial.columnId) : '';
+  return initial;
+};
 
 const toggleExpanded = (): void => {
   state.isExpanded = !state.isExpanded;
@@ -678,7 +947,14 @@ watch(
 );
 
 watch(
-  () => [props.open, props.task?.id, props.columnId, props.draftParentTaskId],
+  () => [
+    props.open,
+    props.task?.id,
+    props.projectId,
+    props.boardId,
+    props.columnId,
+    props.draftParentTaskId
+  ],
   async ([isOpen]) => {
     if (!isOpen) {
       return;
@@ -686,6 +962,7 @@ watch(
 
     isHydratingDraft = true;
     applyBaseFormState();
+    void hydrateLocation();
 
     try {
       const draft = await loadTaskDraft(getDraftContext());
@@ -763,6 +1040,8 @@ const handleSave = (): void => {
     draftSaveTimer = null;
   }
 
+  const location = resolveLocation();
+
   emit('unmount-save', {
     title: state.form.title,
     description: state.form.description,
@@ -773,7 +1052,8 @@ const handleSave = (): void => {
     tags: state.form.tags,
     dueDate: state.form.dueDate,
     approvalStatus: state.form.approvalStatus,
-    taskNumber: state.taskNumber
+    taskNumber: state.taskNumber,
+    location
   });
 };
 
@@ -1127,6 +1407,16 @@ watch(
 .task-modal__compact-filter :deep(.filter__values) {
   right: 0;
   left: auto;
+}
+
+.task-modal__location-filter :deep(.filter__header) {
+  max-width: 260px;
+}
+
+.task-modal__location-filter :deep(.filter__options) {
+  right: 0;
+  left: auto;
+  width: min(320px, calc(100vw - 32px));
 }
 
 /* === Фильтр утверждения (YFilterTag компактный) === */

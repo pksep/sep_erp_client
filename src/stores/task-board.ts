@@ -5,6 +5,7 @@ import useBoardApi, {
   IBoardActionResult
 } from '@/api/board';
 import { IBoardTagItem, IBoardUserOption } from '@/stores/task-board-projects';
+import type { ITaskRelocatedEvent } from '@/views/TaskBoard/interface/task-location';
 
 export interface ITaskBoardBoard {
   id: number;
@@ -120,6 +121,24 @@ function mapTaskList(tasks: any[]): ITaskBoardTask[] {
     mapTask(task),
     ...((task.subtasks || []) as any[]).map(mapTask)
   ]);
+}
+
+function getTaskHierarchyIds(
+  tasks: ITaskBoardTask[],
+  rootTaskId: number
+): number[] {
+  const ids = new Set<number>([rootTaskId]);
+  let parents = [rootTaskId];
+
+  while (parents.length) {
+    const children = tasks.filter(
+      task => task.parentTaskId !== null && parents.includes(task.parentTaskId)
+    );
+    parents = children.map(task => task.id).filter(id => !ids.has(id));
+    parents.forEach(id => ids.add(id));
+  }
+
+  return [...ids];
 }
 
 function mapBoardTag(tag: any): IBoardTagItem {
@@ -674,9 +693,11 @@ export const useTaskBoardStore = defineStore('task_board', {
           };
         }
 
-        this.applyTaskCreated(result.data);
+        if (this.columns.some(column => column.id === columnId)) {
+          this.applyTaskCreated(result.data);
+        }
 
-        return { ok: true, message: '' };
+        return { ok: true, message: '', data: mapTask(result.data) };
       } catch {
         return { ok: false, message: 'Не удалось сохранить задачу' };
       }
@@ -846,10 +867,16 @@ export const useTaskBoardStore = defineStore('task_board', {
       try {
         const result = await boardApi.moveTask(taskId, { columnId, order });
         if (!result.ok) {
-          return { ok: false, message: 'Не удалось переместить задачу' };
+          return {
+            ok: false,
+            message: extractBoardApiError(
+              result.data,
+              'Не удалось переместить задачу'
+            )
+          };
         }
 
-        return { ok: true, message: '' };
+        return { ok: true, message: '', data: result.data };
       } catch {
         return { ok: false, message: 'Не удалось переместить задачу' };
       }
@@ -895,6 +922,24 @@ export const useTaskBoardStore = defineStore('task_board', {
       if (!result.ok) {
         this.tasks = previousTasks;
       }
+
+      return result;
+    },
+
+    async relocateTask(
+      taskId: number,
+      columnId: number,
+      targetBoardId: number
+    ) {
+      const hierarchyIds = getTaskHierarchyIds(this.tasks, taskId);
+      const result = await this.moveTask(taskId, columnId, 0);
+      if (!result.ok) return result;
+
+      this.tasks = this.tasks.filter(task => !hierarchyIds.includes(task.id));
+      if (this.selectedBoardId === targetBoardId && result.data) {
+        this.tasks.push(...mapTaskList([result.data]));
+      }
+      this.syncSelectedBoardTasksCount();
 
       return result;
     },
@@ -948,7 +993,24 @@ export const useTaskBoardStore = defineStore('task_board', {
       if (task) {
         task.columnId = data.toColumnId;
         task.order = data.order;
+
+        const hierarchyIds = getTaskHierarchyIds(this.tasks, task.id);
+        this.tasks.forEach(item => {
+          if (hierarchyIds.includes(item.id)) {
+            item.columnId = data.toColumnId;
+          }
+        });
       }
+    },
+
+    applyTaskRelocated(data: ITaskRelocatedEvent) {
+      this.tasks = this.tasks.filter(task => !data.taskIds.includes(task.id));
+
+      if (this.selectedBoardId === data.toBoardId && data.task) {
+        this.tasks.push(...mapTaskList([data.task]));
+      }
+
+      this.syncSelectedBoardTasksCount();
     },
 
     applyColumnCreated(column: any) {

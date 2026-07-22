@@ -393,11 +393,13 @@
     data-testid="ProjectPage-CreateTaskModal"
     draft-kind="task"
     :all-tasks="tasks"
+    :board-id="selectedBoardId"
     :column-id="state.taskColumnId"
     :draft-parent-task-id="state.pendingParentTaskId"
     :is-saving="state.isTaskSaving"
     :open="state.isTaskModalOpen"
     :prefix="projectPrefix"
+    :project-id="projectId"
     :tag-options="projectTags"
     :task="state.editingTask"
     :users="usersOptions"
@@ -416,11 +418,13 @@
     data-testid="ProjectPage-SubtaskModal"
     draft-kind="subtask"
     :all-tasks="tasks"
+    :board-id="selectedBoardId"
     :column-id="state.subtaskColumnId"
     :draft-parent-task-id="state.pendingParentTaskId"
     :is-saving="state.isSubtaskSaving"
     :open="state.isSubtaskModalOpen"
     :prefix="projectPrefix"
+    :project-id="projectId"
     :tag-options="projectTags"
     :task="state.subtaskEditingTask"
     :users="usersOptions"
@@ -1066,6 +1070,10 @@ function setupWsHandlers() {
     taskBoardStore.applyTaskMoved(data);
   });
 
+  boardSocket.onTaskRelocated(data => {
+    taskBoardStore.applyTaskRelocated(data);
+  });
+
   // Колонки
   boardSocket.onColumnCreated((col: any) => {
     taskBoardStore.applyColumnCreated(col);
@@ -1305,6 +1313,9 @@ const handleCreateTask = async (payload: ITaskSavePayload): Promise<void> => {
 
   state.isTaskSaving = true;
   const columnId = payload.columnId as number;
+  const targetLocation = payload.location;
+  const targetColumnId = targetLocation.columnId || columnId;
+  const isCrossProject = targetLocation.projectId !== projectId;
   const taskPayload = {
     title: payload.title,
     description: payload.description,
@@ -1312,7 +1323,7 @@ const handleCreateTask = async (payload: ITaskSavePayload): Promise<void> => {
     approvalStatus: payload.approvalStatus,
     dueDate: payload.dueDate,
     assigneeIds: payload.assigneeIds || [],
-    tags: payload.tags || []
+    tags: isCrossProject ? [] : payload.tags || []
   };
 
   const draftContext = getTaskDraftContext();
@@ -1325,11 +1336,23 @@ const handleCreateTask = async (payload: ITaskSavePayload): Promise<void> => {
             Number(state.pendingParentTaskId || payload.parentTaskId),
             taskPayload
           )
-        : await taskBoardStore.createTask(columnId, taskPayload);
+        : await taskBoardStore.createTask(targetColumnId, taskPayload);
 
     if (!result.ok) {
       showError(result.message);
       return;
+    }
+
+    if (state.editingTask && state.editingTask.columnId !== targetColumnId) {
+      const moveResult = await taskBoardStore.relocateTask(
+        state.editingTask.id,
+        targetColumnId,
+        targetLocation.boardId
+      );
+      if (!moveResult.ok) {
+        showError(moveResult.message);
+        return;
+      }
     }
 
     state.pendingParentTaskId = null;

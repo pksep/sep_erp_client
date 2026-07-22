@@ -1,5 +1,6 @@
 import { ref, onUnmounted } from 'vue';
 import { io, Socket } from 'socket.io-client';
+import type { ITaskRelocatedEvent } from '@/views/TaskBoard/interface/task-location';
 
 const BOARD_WS_URL = '/board';
 
@@ -78,6 +79,10 @@ export function useBoardSocket() {
     socket.value?.on('task:moved', cb);
   }
 
+  function onTaskRelocated(cb: (data: ITaskRelocatedEvent) => void) {
+    socket.value?.on('task:relocated', cb);
+  }
+
   /** Подписка на события колонок */
   function onColumnCreated(cb: (column: any) => void) {
     socket.value?.on('column:created', cb);
@@ -116,6 +121,7 @@ export function useBoardSocket() {
     onTaskUpdated,
     onTaskDeleted,
     onTaskMoved,
+    onTaskRelocated,
     onColumnCreated,
     onColumnUpdated,
     onColumnDeleted,
