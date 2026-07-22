@@ -827,6 +827,12 @@ watch(
   width: clamp(900px, 70vw, 1200px);
 }
 
+/* Нижняя панель всегда перекрывает текст и выделение редактора. */
+.task-modal :deep(.modal-right__bottom) {
+  z-index: 400;
+  background-color: var(--white, #fff);
+}
+
 /* === Body === */
 .task-modal__body {
   display: flex;
