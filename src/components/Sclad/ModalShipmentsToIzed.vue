@@ -774,6 +774,7 @@
         </Accordion>
 
         <Accordion
+          class="modal-shipments-to-ized__accordion_storage-orders"
           data-tour-id="ModalShipmentsToIzed-TitleSclad-Orders"
           :title="$tt('orderList.blockTitle.storageOrder')"
           :type="AccordionTypeEnum.minor"
@@ -983,6 +984,7 @@
 
         <Accordion
           v-if="isParentProductionTasksAvailable"
+          class="modal-shipments-to-ized__accordion_parent-production-tasks"
           data-tour-id="ModalShipmentsToIzed-ParentProductionTask-Title"
           :title="$tt('orderList.blockTitle.parentProductionTasks')"
           :type="AccordionTypeEnum.minor"
@@ -1062,7 +1064,9 @@
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Need"
                   >
-                    {{ $tt('orderList.table.headers.parentProductionTaskNeed') }}
+                    {{
+                      $tt('orderList.table.headers.parentProductionTaskNeed')
+                    }}
                   </YTableTh>
 
                   <YTableTh
@@ -1070,9 +1074,7 @@
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Deficit"
                   >
                     {{
-                      $tt(
-                        'orderList.table.headers.parentProductionTaskDeficit'
-                      )
+                      $tt('orderList.table.headers.parentProductionTaskDeficit')
                     }}
                   </YTableTh>
 
@@ -1174,6 +1176,7 @@
         </Accordion>
 
         <Accordion
+          class="modal-shipments-to-ized__accordion_production-tasks"
           data-tour-id="ModalShipmentsToIzed-ProductionTask-Title"
           :title="$tt('orderList.blockTitle.productionTasks')"
           :type="AccordionTypeEnum.minor"
@@ -1302,6 +1305,7 @@
 
         <Accordion
           v-if="!props.onlyByerOrder && type === EntityTypes.material"
+          class="modal-shipments-to-ized__accordion_deliveries"
           :title="$tt('orderList.blockTitle.deliveries')"
           :type="AccordionTypeEnum.minor"
           @unmount-toggle="handleDeliveriesToggle"
@@ -1635,15 +1639,12 @@ const authStore = useAuthStore();
 const {
   fetchMaterialById,
   fetchShipmentAndOrders,
-  fetchGetRelativesProductionTask:
-    fetchMaterialRelativesProductionTasks
+  fetchGetRelativesProductionTask: fetchMaterialRelativesProductionTasks
 } = useMaterials();
-const {
-  fetchGetRelativesProductionTask: fetchCbedRelativesProductionTasks
-} = useCbed();
-const {
-  fetchGetRelativesProductionTask: fetchDetalRelativesProductionTasks
-} = useDetal();
+const { fetchGetRelativesProductionTask: fetchCbedRelativesProductionTasks } =
+  useCbed();
+const { fetchGetRelativesProductionTask: fetchDetalRelativesProductionTasks } =
+  useDetal();
 const { fetchGetStockOrderItems } = useStockOrder();
 const { fetchGetRelativesStairs } = useNeo4j();
 const { fetchGetPlanningOrderDocuments } = usePlanning();
@@ -2765,26 +2766,25 @@ const loadStockOrders = async (): Promise<void> => {
 /**
  * Загружает рассчитанные потребность и дефицит родительских ПЗ для сущности.
  */
-const fetchRelativesProductionTasks = async (): Promise<
-  IRelativesProductionTaskResponse
-> => {
-  switch (props.type) {
-    case EntityTypes.cbed:
-      return fetchCbedRelativesProductionTasks(props.id);
-    case EntityTypes.detal:
-      return fetchDetalRelativesProductionTasks(props.id);
-    case EntityTypes.material:
-      return fetchMaterialRelativesProductionTasks(props.id);
-    default:
-      return {
-        relativeEntity: {
-          totalNeedsByRelatives: 0,
-          totalDeficitByRelatives: 0
-        },
-        productionOperationPoses: []
-      };
-  }
-};
+const fetchRelativesProductionTasks =
+  async (): Promise<IRelativesProductionTaskResponse> => {
+    switch (props.type) {
+      case EntityTypes.cbed:
+        return fetchCbedRelativesProductionTasks(props.id);
+      case EntityTypes.detal:
+        return fetchDetalRelativesProductionTasks(props.id);
+      case EntityTypes.material:
+        return fetchMaterialRelativesProductionTasks(props.id);
+      default:
+        return {
+          relativeEntity: {
+            totalNeedsByRelatives: 0,
+            totalDeficitByRelatives: 0
+          },
+          productionOperationPoses: []
+        };
+    }
+  };
 
 /** Загружает ПЗ непосредственных родителей при первом открытии таблицы. */
 const loadParentProductionTasks = async (): Promise<void> => {
@@ -2792,19 +2792,23 @@ const loadParentProductionTasks = async (): Promise<void> => {
 
   try {
     // Оба запроса выполняются только при первом раскрытии таблицы.
-    const [parentProductionTasks, relativesProductionTasks] =
-      await Promise.all([
+    const [parentProductionTasks, relativesProductionTasks] = await Promise.all(
+      [
         productionTaskStore.fetchByFirstLevelParents({
           entityId: props.id,
           entityType: props.type as EntityTypes
         }),
         fetchRelativesProductionTasks()
-      ]);
+      ]
+    );
     const distributionByProductionTaskAndParent = new Map(
-      relativesProductionTasks.productionOperationPoses.map(item => [
-        `${item.productionTaskId}:${item.relativeType}:${item.relativeId}`,
-        item
-      ] as const)
+      relativesProductionTasks.productionOperationPoses.map(
+        item =>
+          [
+            `${item.productionTaskId}:${item.relativeType}:${item.relativeId}`,
+            item
+          ] as const
+      )
     );
 
     // Берем значения после последовательного расходования свободного остатка.
@@ -3184,6 +3188,22 @@ p {
 
 .modal-shipments-to-ized__section {
   gap: 20px;
+}
+
+.modal-shipments-to-ized__accordion_parent-production-tasks {
+  order: 1;
+}
+
+.modal-shipments-to-ized__accordion_storage-orders {
+  order: 2;
+}
+
+.modal-shipments-to-ized__accordion_production-tasks {
+  order: 3;
+}
+
+.modal-shipments-to-ized__accordion_deliveries {
+  order: 4;
 }
 
 .modal-shipments-to-ized__block {
