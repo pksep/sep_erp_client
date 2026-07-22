@@ -1,5 +1,5 @@
 <template>
-  <YTableNew
+  <YTable
     class="user-table-list-new"
     is-show-vertical-scroll
     :class="$attrs.class"
@@ -91,7 +91,7 @@
         </YTableTd>
       </YTableRowNew>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
