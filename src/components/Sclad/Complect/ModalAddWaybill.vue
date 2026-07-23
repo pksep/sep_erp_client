@@ -217,7 +217,9 @@
             <YTable
               class="modal-add-waybill__table"
               data-testid="ModalAddWaybill-ShipmentDetailsTable-Table"
-              :is-error="state.isStockOrdersFetchError"
+              :is-error="
+                state.isStockOrdersFetchError || state.isMainDataFetchError
+              "
               @error-handler="refreshStockOrders"
             >
               <template #colspan>
@@ -3707,7 +3709,7 @@ const refreshStockOrders = async (): Promise<void> => {
 
   try {
     // Повторяем запрос и пересчитываем итоги только после успешного ответа.
-    if (await loadStockOrders()) updateCalculatedState();
+    initFetch();
   } finally {
     // Гарантированно скрываем loader после завершения refresh.
     state.loader = false;
