@@ -5,14 +5,9 @@
     :open="open"
     @unmount-close="emit('close')"
   >
-    <form
-      class="calendar-mark-form"
-      novalidate
-      :class="{ 'calendar-mark-form--edit': event }"
-      @submit.prevent="submitForm"
-    >
+    <form class="calendar-mark-form" novalidate @submit.prevent="submitForm">
       <div class="calendar-mark-form__header">
-        <span>{{ event ? 'Редактирование отметки' : 'Создание отметки' }}</span>
+        <span v-if="!event">Создание отметки</span>
         <div v-if="event" class="calendar-mark-form__toolbar">
           <button
             aria-label="Копировать ссылку на отметку"
@@ -149,156 +144,6 @@
         maxlength="5000"
         placeholder="Примечание"
       />
-
-      <div v-if="event" class="calendar-mark-activity">
-        <div class="calendar-mark-activity__tabs" role="tablist">
-          <button
-            class="calendar-mark-activity__tab"
-            type="button"
-            :class="{ active: activeTab === 'comments' }"
-            @click="activeTab = 'comments'"
-          >
-            Комментарии
-            <span v-if="comments.length">{{ comments.length }}</span>
-          </button>
-          <button
-            class="calendar-mark-activity__tab"
-            type="button"
-            :class="{ active: activeTab === 'history' }"
-            @click="activeTab = 'history'"
-          >
-            История
-          </button>
-        </div>
-
-        <div v-if="activeTab === 'comments'" class="calendar-mark-comments">
-          <div v-if="comments.length" class="calendar-mark-comments__list">
-            <article v-for="comment in comments" :key="comment.id">
-              <div>
-                <strong>{{ userLabel(comment.authorUserId) }}</strong>
-                <time>{{ formatActivityDate(comment.createdAt) }}</time>
-              </div>
-              <p>{{ comment.text }}</p>
-              <div
-                v-if="comment.attachments.length"
-                class="calendar-mark-comments__attachments"
-              >
-                <span
-                  v-for="attachment in comment.attachments"
-                  :key="attachment.name"
-                >
-                  {{ attachment.original_name || attachment.name }}
-                </span>
-              </div>
-            </article>
-          </div>
-          <p v-else-if="event" class="calendar-mark-activity__empty">
-            Комментариев пока нет
-          </p>
-
-          <div class="calendar-mark-comment-composer">
-            <input
-              ref="attachmentInputRef"
-              class="calendar-mark-comment-composer__file-input"
-              type="file"
-              multiple
-              @change="uploadAttachments"
-            />
-            <textarea
-              v-model="form.comment"
-              placeholder="Написать комментарий"
-              @keydown.ctrl.enter.prevent="submitComment"
-            />
-            <div
-              v-if="form.attachments.length"
-              class="calendar-mark-comment-composer__files"
-            >
-              <span
-                v-for="attachment in form.attachments"
-                :key="attachment.name"
-              >
-                {{ attachment.original_name || attachment.name }}
-              </span>
-            </div>
-            <div class="calendar-mark-comment-composer__actions">
-              <div>
-                <button
-                  aria-label="Прикрепить файл"
-                  type="button"
-                  :disabled="attachmentUploading"
-                  @click="attachmentInputRef?.click()"
-                >
-                  <svg fill="none" height="18" viewBox="0 0 18 18" width="18">
-                    <path
-                      d="m6.2 9.7 4.95-4.95a2.12 2.12 0 1 1 3 3l-6.37 6.36a3.54 3.54 0 0 1-5-5l6.36-6.36"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-width="1.4"
-                    />
-                  </svg>
-                </button>
-                <button
-                  aria-label="Добавить эмодзи"
-                  type="button"
-                  @click="addEmoji"
-                >
-                  <svg fill="none" height="18" viewBox="0 0 18 18" width="18">
-                    <circle
-                      cx="9"
-                      cy="9"
-                      r="7"
-                      stroke="currentColor"
-                      stroke-width="1.4"
-                    />
-                    <path
-                      d="M6.5 10.5s.8 2 2.5 2 2.5-2 2.5-2M6.5 7h.01M11.5 7h.01"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-width="1.4"
-                    />
-                  </svg>
-                </button>
-              </div>
-              <button
-                aria-label="Отправить комментарий"
-                class="calendar-mark-comment-composer__send"
-                type="button"
-                :disabled="!form.comment.trim() && !form.attachments.length"
-                @click="submitComment"
-              >
-                <svg fill="none" height="18" viewBox="0 0 18 18" width="18">
-                  <path
-                    d="m2.5 3 13 6-13 6 2-6-2-6Z"
-                    stroke="currentColor"
-                    stroke-linejoin="round"
-                    stroke-width="1.4"
-                  />
-                  <path
-                    d="M4.5 9h7"
-                    stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-width="1.4"
-                  />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div v-else class="calendar-mark-history">
-          <article v-for="item in history" :key="item.id">
-            <span class="calendar-mark-history__dot" />
-            <div>
-              <strong>{{ userLabel(item.actorUserId) }}</strong>
-              <p>{{ historyActionLabel(item.action) }}</p>
-              <time>{{ formatActivityDate(item.createdAt) }}</time>
-            </div>
-          </article>
-          <p v-if="!history.length" class="calendar-mark-activity__empty">
-            История пока пуста
-          </p>
-        </div>
-      </div>
     </form>
 
     <template #bottom>
@@ -326,25 +171,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import ModalRight from '@/UI/ModalRight.vue';
-import type { CalendarHistoryAction } from '@/api/calendar';
 import { CALENDAR_MARK_FILTER_OPTIONS } from '@/components/Calendar/constants/calendar-marks';
 import type {
   ICalendarMarkForm,
   ICalendarMarkModalEmits,
   ICalendarMarkModalProps
 } from '@/components/Calendar/interfaces/calendar-mark';
-import { useCommentEntityStore } from '@/stores/comment-entity';
 
 const props = defineProps<ICalendarMarkModalProps>();
 const emit = defineEmits<ICalendarMarkModalEmits>();
-const commentEntityStore = useCommentEntityStore();
 const markFilterOptions = CALENDAR_MARK_FILTER_OPTIONS;
-const attachmentInputRef = ref<HTMLInputElement | null>(null);
-const attachmentUploading = ref(false);
-const activeTab = ref<'comments' | 'history'>('comments');
 const form = reactive<ICalendarMarkForm>(createEmptyForm());
 
 const selectedMarkTypes = computed(() =>
@@ -373,9 +212,7 @@ function createEmptyForm(): ICalendarMarkForm {
     participantKeys: [],
     startDate: null,
     endDate: null,
-    description: '',
-    comment: '',
-    attachments: []
+    description: ''
   };
 }
 
@@ -403,7 +240,6 @@ function resetForm(): void {
     });
   }
   Object.assign(form, next);
-  activeTab.value = 'comments';
 }
 
 /** Синхронизирует одиночный выбор YFilterTag с типом отметки в форме. */
@@ -450,65 +286,14 @@ function submitForm(): void {
     return;
   }
   emit('save', {
-    mark: {
-      title: form.title.trim() || undefined,
-      markType: form.markType,
-      participantUserIds: form.participantKeys.map(Number).filter(Boolean),
-      startAt: startOfLocalDay(form.startDate).toISOString(),
-      endAt: exclusiveEndIso(form.endDate),
-      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-      description: form.description.trim() || undefined
-    },
-    initialComment:
-      !props.event && (form.comment.trim() || form.attachments.length)
-        ? {
-            text: form.comment.trim() || undefined,
-            attachments: form.attachments
-          }
-        : undefined
+    title: form.title.trim() || undefined,
+    markType: form.markType,
+    participantUserIds: form.participantKeys.map(Number).filter(Boolean),
+    startAt: startOfLocalDay(form.startDate).toISOString(),
+    endAt: exclusiveEndIso(form.endDate),
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+    description: form.description.trim() || undefined
   });
-}
-
-/** Добавляет комментарий существующей отметки либо оставляет его в черновике. */
-function submitComment(): void {
-  const text = form.comment.trim();
-  if ((!text && !form.attachments.length) || !props.event) return;
-  emit('comment', {
-    text: text || undefined,
-    attachments: form.attachments
-  });
-  form.comment = '';
-  form.attachments = [];
-}
-
-/** Загружает выбранные вложения в существующее файловое хранилище ERP. */
-async function uploadAttachments(event: Event): Promise<void> {
-  const input = event.target as HTMLInputElement;
-  const files = Array.from(input.files || []);
-  if (!files.length) return;
-
-  attachmentUploading.value = true;
-  try {
-    const documents = await commentEntityStore.uploadCommentDocuments(files);
-    form.attachments.push(
-      ...documents.map(document => ({
-        name: document.name,
-        original_name: document.original_name || document.name,
-        type: document.type,
-        width: document.width,
-        height: document.height,
-        size: document.size
-      }))
-    );
-  } finally {
-    attachmentUploading.value = false;
-    input.value = '';
-  }
-}
-
-/** Вставляет нейтральный эмодзи в комментарий. */
-function addEmoji(): void {
-  form.comment = `${form.comment}🙂`;
 }
 
 /** Копирует глубокую ссылку на выбранную отметку. */
@@ -517,33 +302,6 @@ async function copyMarkLink(): Promise<void> {
   const url = new URL(window.location.href);
   url.searchParams.set('calendarEvent', props.event.id);
   await navigator.clipboard?.writeText(url.toString());
-}
-
-/** Возвращает отображаемое имя сотрудника. */
-function userLabel(userId: number): string {
-  const user = props.users.find(item => item.id === userId);
-  return user?.initial || user?.login || `Пользователь ${userId}`;
-}
-
-/** Форматирует дату активности по макету. */
-function formatActivityDate(value: string): string {
-  return new Date(value).toLocaleString('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
-
-/** Локализует системное действие истории. */
-function historyActionLabel(action: CalendarHistoryAction): string {
-  const labels: Record<CalendarHistoryAction, string> = {
-    created: 'создал(а) отметку',
-    updated: 'изменил(а) отметку',
-    comment_added: 'добавил(а) комментарий'
-  };
-  return labels[action];
 }
 
 watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
@@ -599,6 +357,7 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
 .calendar-mark-form__toolbar {
   display: flex;
   align-items: center;
+  margin-left: auto;
   margin-right: 11px;
   gap: 27px;
 }
@@ -1004,199 +763,6 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   font:
     400 16px/20px 'Inter',
     sans-serif;
-}
-
-.calendar-mark-form--edit .calendar-mark-form__description {
-  height: 210px;
-  min-height: 210px;
-}
-
-.calendar-mark-activity {
-  display: flex;
-  flex-direction: column;
-  min-height: 190px;
-  margin-top: 20px;
-}
-
-.calendar-mark-activity__tabs {
-  display: flex;
-  height: 38px;
-  gap: 20px;
-  border-bottom: 1px solid #e7e7e7;
-}
-
-.calendar-mark-activity__tab {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  height: 38px;
-  padding: 0 0 12px;
-  gap: 6px;
-  color: #757d8a;
-  background: transparent;
-  border: 0;
-  font:
-    500 14px/17px 'Inter',
-    sans-serif;
-}
-
-.calendar-mark-activity__tab.active {
-  color: #181818;
-}
-.calendar-mark-activity__tab.active::after {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  background: #77a6ff;
-  content: '';
-}
-
-.calendar-mark-activity__tab span {
-  padding: 1px 5px;
-  color: #757d8a;
-  background: #f2f4f7;
-  border-radius: 8px;
-  font-size: 11px;
-  line-height: 14px;
-}
-
-.calendar-mark-comments,
-.calendar-mark-history {
-  padding-top: 15px;
-}
-
-.calendar-mark-comments__list {
-  display: flex;
-  max-height: 180px;
-  flex-direction: column;
-  margin-bottom: 12px;
-  gap: 12px;
-  overflow-y: auto;
-}
-
-.calendar-mark-comments__list article > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.calendar-mark-comments__list strong,
-.calendar-mark-history strong {
-  color: #181818;
-  font-size: 13px;
-  line-height: 16px;
-}
-.calendar-mark-comments__list time,
-.calendar-mark-history time {
-  color: #b8b8b8;
-  font-size: 11px;
-  line-height: 14px;
-}
-.calendar-mark-comments__list p,
-.calendar-mark-history p {
-  margin: 4px 0 0;
-  color: #181818;
-  font-size: 13px;
-  line-height: 18px;
-}
-
-.calendar-mark-comments__attachments,
-.calendar-mark-comment-composer__files {
-  display: flex;
-  flex-wrap: wrap;
-  margin-top: 6px;
-  gap: 5px;
-}
-
-.calendar-mark-comments__attachments span,
-.calendar-mark-comment-composer__files span {
-  max-width: 180px;
-  padding: 3px 7px;
-  overflow: hidden;
-  color: #407bff;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  background: #edf3ff;
-  border-radius: 5px;
-  font-size: 11px;
-  line-height: 15px;
-}
-
-.calendar-mark-activity__empty {
-  margin: 15px 0;
-  color: #b8b8b8;
-  font-size: 13px;
-  line-height: 18px;
-  text-align: center;
-}
-
-.calendar-mark-comment-composer {
-  padding: 10px 12px;
-  background: #fff;
-  border: 1px solid #e7e7e7;
-  border-radius: 10px;
-}
-
-.calendar-mark-comment-composer__file-input {
-  display: none;
-}
-
-.calendar-mark-comment-composer textarea {
-  width: 100%;
-  min-height: 42px;
-  padding: 0;
-  resize: none;
-  border: 0;
-  outline: 0;
-  font:
-    400 14px/20px 'Inter',
-    sans-serif;
-}
-
-.calendar-mark-comment-composer__actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.calendar-mark-comment-composer__actions > div {
-  display: flex;
-  gap: 12px;
-}
-.calendar-mark-comment-composer__actions button {
-  width: 20px;
-  height: 20px;
-  padding: 1px;
-  color: #757d8a;
-  background: transparent;
-  border: 0;
-}
-
-.calendar-mark-comment-composer__send:not(:disabled) {
-  color: #6690ff;
-}
-.calendar-mark-comment-composer__send:disabled {
-  color: #b8b8b8;
-}
-
-.calendar-mark-history {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.calendar-mark-history article {
-  display: flex;
-  gap: 10px;
-}
-.calendar-mark-history__dot {
-  width: 8px;
-  height: 8px;
-  margin-top: 4px;
-  background: #77a6ff;
-  border-radius: 50%;
 }
 
 .calendar-mark-form__footer {

@@ -457,13 +457,10 @@
       </ModalRight>
 
       <CalendarMarkModal
-        :comments="selectedMarkComments"
         :event="editingMarkEvent"
-        :history="selectedMarkHistory"
         :open="state.markModalOpen"
         :users="calendarStore.users"
         @close="closeMarkModal"
-        @comment="createMarkComment"
         @delete="deleteMark"
         @save="saveMark"
       />
@@ -491,10 +488,7 @@ import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { localizeCalendarError } from '@/api/calendar';
-import type {
-  ICalendarEvent,
-  ICreateCalendarCommentPayload
-} from '@/api/calendar';
+import type { ICalendarEvent } from '@/api/calendar';
 import CalendarMonthGrid from '@/components/Calendar/CalendarMonthGrid.vue';
 import CalendarTimeGrid from '@/components/Calendar/CalendarTimeGrid.vue';
 import CalendarToolbar from '@/components/Calendar/CalendarToolbar.vue';
@@ -587,16 +581,6 @@ const editingMarkEvent = computed(
   () =>
     calendarStore.events.find(event => event.id === state.editingMarkEventId) ||
     null
-);
-const selectedMarkComments = computed(() =>
-  state.editingMarkEventId
-    ? calendarStore.commentsByEvent[state.editingMarkEventId] || []
-    : []
-);
-const selectedMarkHistory = computed(() =>
-  state.editingMarkEventId
-    ? calendarStore.historyByEvent[state.editingMarkEventId] || []
-    : []
 );
 
 const isMeetingFormValid = computed(
@@ -1132,20 +1116,10 @@ function openEvent(event: ICalendarEvent) {
   }
 }
 
-/** Открывает отметку и параллельно загружает её активность. */
-async function openMarkModal(event: ICalendarEvent): Promise<void> {
+/** Открывает выбранную отметку для редактирования. */
+function openMarkModal(event: ICalendarEvent): void {
   state.editingMarkEventId = event.id;
   state.markModalOpen = true;
-  const [commentsResult, historyResult] = await Promise.all([
-    calendarStore.loadComments(event.id),
-    calendarStore.loadHistory(event.id)
-  ]);
-  if (!commentsResult.ok) {
-    notifyError(commentsResult.message, 'Не удалось загрузить комментарии');
-  }
-  if (!historyResult.ok) {
-    notifyError(historyResult.message, 'Не удалось загрузить историю');
-  }
 }
 
 /** Закрывает форму отметки и очищает выбранное событие. */
@@ -1155,25 +1129,15 @@ function closeMarkModal(): void {
   calendarStore.setSelectedEvent(null);
 }
 
-/** Создаёт или обновляет отметку, затем сохраняет стартовый комментарий. */
+/** Создаёт или обновляет отметку. */
 async function saveMark(payload: ICalendarMarkSubmitPayload): Promise<void> {
   const result = state.editingMarkEventId
-    ? await calendarStore.updateMark(state.editingMarkEventId, payload.mark)
-    : await calendarStore.createMark(payload.mark);
+    ? await calendarStore.updateMark(state.editingMarkEventId, payload)
+    : await calendarStore.createMark(payload);
 
-  if (!result.ok || !result.data) {
+  if (!result.ok) {
     notifyError(result.message, 'Не удалось сохранить отметку');
     return;
-  }
-
-  if (payload.initialComment) {
-    const commentResult = await calendarStore.createComment(
-      result.data.id,
-      payload.initialComment
-    );
-    if (!commentResult.ok) {
-      notifyError(commentResult.message, 'Отметка создана без комментария');
-    }
   }
 
   notify('Успешно', result.message);
@@ -1189,20 +1153,6 @@ async function deleteMark(eventId: string): Promise<void> {
   }
   notify('Успешно', result.message);
   closeMarkModal();
-}
-
-/** Добавляет комментарий к открытой отметке. */
-async function createMarkComment(
-  payload: ICreateCalendarCommentPayload
-): Promise<void> {
-  if (!state.editingMarkEventId) return;
-  const result = await calendarStore.createComment(
-    state.editingMarkEventId,
-    payload
-  );
-  if (!result.ok) {
-    notifyError(result.message, 'Не удалось добавить комментарий');
-  }
 }
 
 function toggleYearDayPopover(dateKey: string) {
