@@ -2716,17 +2716,82 @@ const computedShipments = async (): Promise<void> => {
     // Скрываем общий loader и оставляем локальные skeleton в таблицах.
     state.loader = false;
 
-    // Запускаем независимые запросы оставшихся таблиц параллельно.
+    // Запускаем загрузку родительских заказов для таблиц.
+    const loadParentOrdersPromise = loadParentOrderItems();
+
+    // Создаем задачу загрузки производственных заданий, если они нужны.
+    const loadProductionTasksPromise =
+      props.type !== EntityTypes.material
+        ? productionTaskStore
+            .fetchByEntity({
+              entityId: props.id,
+              entityType: props.type as EntityTypes
+            })
+            .then(resultProductionTask => {
+              // Сохраняем производственные задания, если API вернул данные.
+              if (resultProductionTask) {
+                state.productionTasks = resultProductionTask;
+              }
+            })
+        : Promise.resolve();
+
+    // Дожидаемся окончания загрузки родительских заказов и производственных заданий.
+    let loadOrdersSummaryPromise = Promise.resolve();
+
+    if (props.type !== EntityTypes.material) {
+      state.isOrdersSummaryLoading = true;
+      state.ordersSummaryByProductionTask = [];
+      state.ordersSummaryTotals = getEmptyOrdersSummaryTotals();
+
+      loadOrdersSummaryPromise = fetchOrdersSummaryByEntity(
+        props.type as IzdType,
+        props.id
+      )
+        .then(result => {
+          state.ordersSummaryByProductionTask = normalizeOrdersSummaryRows(
+            result?.rows || []
+          );
+          state.ordersSummaryTotals = {
+            totalOrderNeed: Number(result?.totalOrderNeed || 0),
+            totalQuantityByStockOrder: Number(
+              result?.totalQuantityByStockOrder || 0
+            ),
+            totalStockOrderNeed: Number(result?.totalStockOrderNeed || 0),
+            totalDeficitWithPlannedIncoming: Number(
+              result?.totalDeficitWithPlannedIncoming || 0
+            ),
+            totalDeficit: Number(result?.totalDeficit || 0)
+          };
+        })
+        .finally(() => {
+          state.isOrdersSummaryLoading = false;
+        });
+    }
+
     await Promise.all([
-      loadShipmentParentOrderItems(),
-      props.type !== EntityTypes.product
-        ? loadStockOrderParentItems()
-        : Promise.resolve(),
-      loadProductionTasks()
+      loadParentOrdersPromise,
+      loadProductionTasksPromise,
+      loadOrdersSummaryPromise
     ]);
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    console.error(error);
   } finally {
     // Гарантированно скрываем общий loader после завершения процесса.
     state.loader = false;
+
+    // Гарантированно скрываем skeleton таблицы заказов покупателя.
+    state.isShipmentItemsLoading = false;
+
+    // Гарантированно скрываем skeleton таблицы родительских заказов склада.
+    state.isStockOrderParentItemsLoading = false;
+
+    // Гарантированно скрываем skeleton таблицы потребности.
+    state.isDemandItemsLoading = false;
   }
 };
 
