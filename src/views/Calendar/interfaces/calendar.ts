@@ -20,7 +20,6 @@ export interface IYearCalendarDay {
   isOutside: boolean;
   isToday: boolean;
   events: ICalendarEvent[];
-  eventTypes: ICalendarEvent['type'][];
 }
 
 export interface IYearCalendarMonth {

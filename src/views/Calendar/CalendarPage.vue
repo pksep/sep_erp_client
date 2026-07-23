@@ -1357,25 +1357,13 @@ function yearDaysForMonth(month: Date): IYearCalendarDay[] {
     const events = isOutside
       ? []
       : [...eventsForDay(date)].sort(compareEventsByTime);
-    const eventTypes: ICalendarEvent['type'][] = [];
-
-    if (events.some(event => event.type === 'meeting')) {
-      eventTypes.push('meeting');
-    }
-    if (events.some(event => event.type === 'board_task')) {
-      eventTypes.push('board_task');
-    }
-    if (events.some(event => event.type === 'mark')) {
-      eventTypes.push('mark');
-    }
 
     return {
       date,
       key: localDateKey(date),
       isOutside,
       isToday: isToday(date),
-      events,
-      eventTypes
+      events
     };
   });
 }

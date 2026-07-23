@@ -40,14 +40,10 @@
                 <span class="calendar-year__day-value">
                   {{ day.date.getDate() }}
                 </span>
-                <span class="calendar-year__day-markers">
-                  <span
-                    v-for="eventType in day.eventTypes"
-                    :key="eventType"
-                    class="calendar-year__day-marker"
-                    :class="`calendar-year__day-marker--${eventType}`"
-                  />
-                </span>
+                <span
+                  aria-hidden="true"
+                  class="calendar-year__day-event-indicator"
+                />
               </button>
             </template>
 
@@ -269,33 +265,16 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   text-align: center;
 }
 
-.calendar-year__day-markers {
+.calendar-year__day-event-indicator {
   position: absolute;
   top: 30px;
   left: 50%;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  transform: translateX(-50%);
-}
-
-.calendar-year__day-marker {
   display: block;
   width: 18px;
   height: 3px;
-  border-radius: 2px;
-}
-
-.calendar-year__day-marker--meeting {
   background: #407bff;
-}
-
-.calendar-year__day-marker--board_task {
-  background: #793aff;
-}
-
-.calendar-year__day-marker--mark {
-  background: #65c466;
+  border-radius: 2px;
+  transform: translateX(-50%);
 }
 
 .calendar-year__day-popover :deep(.tooltip-yui-kit),
