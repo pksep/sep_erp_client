@@ -3338,8 +3338,8 @@ th.modal-shipments-to-ized__th {
 }
 
 .modal-shipments-to-ized__parent-photo {
-  --width: 86px;
-  --height: 75px;
+  width: 86px;
+  height: 75px;
   margin: 0 auto;
 }
 
