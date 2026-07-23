@@ -1,5 +1,10 @@
 <template>
-  <YTable class="table-demand-order" :data-testid="`${props.dataTestid}-Table`">
+  <YTable
+    class="table-demand-order"
+    :data-testid="`${props.dataTestid}-Table`"
+    :is-error="props.isFetchError"
+    @error-handler="emit('error-handler')"
+  >
     <template #head>
       <YHeadTableRow
         class="table-demand-order__head-row"
@@ -377,6 +382,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import {
+  ITableDemandOrderEmit,
   ITableDemandOrderItem,
   ITableDemandOrderProps,
   ITableDemandOrderTransformItem
@@ -399,8 +405,11 @@ defineOptions({
 const props = withDefaults(defineProps<ITableDemandOrderProps>(), {
   dataTestid: 'TableDemandOrder',
   isLoading: false,
+  isFetchError: false,
   loadingRowsCount: 1
 });
+
+const emit = defineEmits<ITableDemandOrderEmit>();
 
 const SKELETON_COLUMNS_COUNT = 12;
 const IMAGE_SKELETON_COLUMN_INDEX = 4;

@@ -108,5 +108,10 @@ export interface ITableDemandOrderProps extends IDataTestidProp {
   targetEntityType: IzdType;
   items: ITableDemandOrderItem[];
   isLoading?: boolean;
+  isFetchError?: boolean;
   loadingRowsCount?: number;
+}
+
+export interface ITableDemandOrderEmit {
+  (e: 'error-handler'): void;
 }
