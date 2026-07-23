@@ -134,7 +134,6 @@
             is-posible-to-clear
             is-search
             is-show-mini-options
-            :disabled="!isAdmin"
             :options="userOptions"
             @change="normalizeEmployeeSelection"
           />
@@ -392,7 +391,7 @@ function createEmptyForm(): ICalendarMarkForm {
   return {
     title: '',
     markType: null,
-    employeeKeys: props.currentUserId ? [String(props.currentUserId)] : [],
+    employeeKeys: [],
     startDate: null,
     endDate: null,
     description: '',
@@ -650,7 +649,6 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
   color: #181818;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid #e7e7e7;
   outline: 0;
   font:
     400 16px/20px 'Inter',
@@ -781,12 +779,20 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
 }
 
 .calendar-mark-select__placeholder {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  width: 75px;
+  height: 20px;
   min-height: 20px;
-  padding: 3px 6px;
-  color: #b8b8b8;
-  background: #f1f1f1;
-  border-radius: 4px;
-  font-weight: 600;
+  padding: 0;
+  color: #757d8a;
+  background: #e7e7e7;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 15px;
 }
 
 .calendar-mark-select__menu {
@@ -835,18 +841,60 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
 
 .calendar-mark-form__employee :deep(.filter__header) {
   box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
   width: 95px;
   min-height: 34px;
   height: 34px;
-  padding: 0 8px;
+  padding: 0 9px;
+  gap: 0;
+  background: #fff;
   border: 1px solid #e7e7e7;
   border-radius: 10px;
+  opacity: 1;
+}
+
+.calendar-mark-form__employee :deep(.base-yui-kit) {
+  box-sizing: border-box;
+  width: 75px;
+  min-width: 75px;
+  max-width: 75px;
+  height: 20px;
+  min-height: 20px;
+  border-radius: 5px;
+}
+
+.calendar-mark-form__employee :deep(.base-yui-kit span) {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  width: 75px;
+  min-width: 75px;
+  max-width: 75px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0 5px;
+  color: #757d8a !important;
+  background: #e7e7e7 !important;
+  border-radius: 5px;
+}
+
+.calendar-mark-form__employee :deep(.badges-text) {
+  width: auto;
+  max-width: 65px;
+  overflow: visible;
+  color: #757d8a !important;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 15px;
+  text-overflow: clip;
 }
 
 .calendar-mark-form__date-range {
   display: grid;
   box-sizing: border-box;
-  grid-template-columns: 103px 16px 103px;
+  grid-template-columns: 113px 16px 93px;
   align-items: center;
   width: 238px;
   height: 34px;
@@ -862,7 +910,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
 }
 
 .calendar-mark-form__date {
-  width: 103px;
+  width: 100%;
   min-width: 0;
 }
 .calendar-mark-form__date :deep(.calendar-yui-kit__header) {
@@ -872,6 +920,20 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
   min-height: 32px;
   padding: 0;
   border: 0;
+}
+
+.calendar-mark-form__date :deep(.date-picker-yui-kit__header-btn) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 5px;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .calendar-mark-form__description {

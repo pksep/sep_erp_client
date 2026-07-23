@@ -20,8 +20,6 @@ export interface ICalendarMarkModalProps {
   users: ICalendarUser[];
   comments: ICalendarComment[];
   history: ICalendarHistoryItem[];
-  currentUserId: number;
-  isAdmin: boolean;
 }
 
 export interface ICalendarMarkSubmitPayload {

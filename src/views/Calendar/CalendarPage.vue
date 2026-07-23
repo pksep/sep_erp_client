@@ -459,10 +459,8 @@
 
       <CalendarMarkModal
         :comments="selectedMarkComments"
-        :current-user-id="currentUserId"
         :event="editingMarkEvent"
         :history="selectedMarkHistory"
-        :is-admin="isAdmin"
         :open="state.markModalOpen"
         :users="calendarStore.users"
         @close="closeMarkModal"
@@ -522,7 +520,6 @@ import ModalTask, {
 import { deleteTaskDraft } from '@/views/TaskBoard/composables/useTaskDrafts';
 import { showMessage } from '@/utils';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
-import { useAuthStore } from '@/stores/auth';
 
 const DAY_START_HOUR = 0;
 const DAY_END_HOUR = 24;
@@ -537,7 +534,6 @@ const isBoardTaskCreationEnabled =
   import.meta.env.VITE_CALENDAR_BOARD_TASK_CREATION_ENABLED === 'true';
 
 const calendarStore = useCalendarStore();
-const authStore = useAuthStore();
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const notificationsStore = useNotificationsStore();
@@ -586,10 +582,6 @@ const state = reactive({
   }
 });
 
-const currentUserId = computed(() => Number(authStore.getAuth?.id) || 0);
-const isAdmin = computed(
-  () => Number(authStore.getAuth?.role?.id || authStore.getAuth?.rolesId) === 1
-);
 const editingMarkEvent = computed(
   () =>
     calendarStore.events.find(event => event.id === state.editingMarkEventId) ||
