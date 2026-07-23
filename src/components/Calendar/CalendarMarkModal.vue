@@ -676,6 +676,10 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
   gap: 10px;
 }
 
+.calendar-mark-field--dates {
+  grid-template-columns: minmax(0, 1fr) 238px;
+}
+
 .calendar-mark-field__label {
   display: flex;
   align-items: center;
@@ -902,6 +906,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
   gap: 0;
   border: 1px solid #e7e7e7;
   border-radius: 10px;
+  white-space: nowrap;
 }
 
 .calendar-mark-form__date-range > span {
@@ -914,7 +919,10 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
   min-width: 0;
 }
 .calendar-mark-form__date :deep(.calendar-yui-kit__header) {
+  display: flex;
   box-sizing: border-box;
+  flex-wrap: nowrap;
+  align-items: center;
   min-width: 0;
   height: 32px;
   min-height: 32px;
@@ -923,7 +931,10 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
 }
 
 .calendar-mark-form__date :deep(.date-picker-yui-kit__header-btn) {
+  display: flex;
   box-sizing: border-box;
+  flex-wrap: nowrap;
+  align-items: center;
   width: 100%;
   min-width: 0;
   height: 32px;
@@ -934,6 +945,15 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
   border: 0;
   border-radius: 0;
   box-shadow: none;
+}
+
+.calendar-mark-form__date :deep(.date-picker-yui-kit__header-btn > span) {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 17px;
+  text-overflow: clip;
+  white-space: nowrap;
 }
 
 .calendar-mark-form__description {
