@@ -249,7 +249,34 @@
     </template>
 
     <template #body>
-      <template v-for="assemble of props.tableBody" :key="assemble.number">
+      <template v-if="props.isLoading">
+        <YTableRow
+          v-for="rowIdx in SKELETON_ROWS_COUNT"
+          :key="rowIdx"
+          class="table-operation__skeleton-row"
+          :data-testid="`${props.dataTestid}-SkeletonRow-${rowIdx}`"
+        >
+          <YTableTd
+            v-for="cellIdx in SKELETON_COLUMNS_COUNT"
+            :key="cellIdx"
+            class="table-operation__skeleton-cell"
+            :data-testid="`${props.dataTestid}-SkeletonRow-${rowIdx}-Cell-${cellIdx}`"
+          >
+            <YSkeleton
+              class="table-operation__skeleton"
+              :class="{
+                'table-operation__skeleton_image':
+                  cellIdx === IMAGE_SKELETON_COLUMN_INDEX
+              }"
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
+
+      <template
+        v-for="assemble of props.isLoading ? [] : props.tableBody"
+        :key="assemble.number"
+      >
         <YTableRow
           :data-testid="`${props.dataTestid}-TableBody-TableRow${assemble.id}`"
           @mousedown="handleCheck(assemble)"
@@ -552,6 +579,27 @@
           />
         </YTableRow>
       </template>
+
+      <YTableRow
+        v-if="props.isPaginating && !props.isLoading"
+        class="table-operation__skeleton-row"
+        :data-testid="`${props.dataTestid}-PaginationSkeletonRow`"
+      >
+        <YTableTd
+          v-for="cellIdx in SKELETON_COLUMNS_COUNT"
+          :key="cellIdx"
+          class="table-operation__skeleton-cell"
+          :data-testid="`${props.dataTestid}-PaginationSkeletonCell-${cellIdx}`"
+        >
+          <YSkeleton
+            class="table-operation__skeleton"
+            :class="{
+              'table-operation__skeleton_image':
+                cellIdx === IMAGE_SKELETON_COLUMN_INDEX
+            }"
+          />
+        </YTableTd>
+      </YTableRow>
     </template>
   </YTable>
 
@@ -680,8 +728,14 @@ const assembleStore = useAssembleStore();
 const emits = defineEmits<ITableOperationEmits>();
 const props = withDefaults(defineProps<ITableOperationProps>(), {
   dataTestid: 'TableOperation-BodyContainer',
-  isErrorFetch: false
+  isErrorFetch: false,
+  isLoading: false,
+  isPaginating: false
 });
+
+const SKELETON_ROWS_COUNT = 10;
+const SKELETON_COLUMNS_COUNT = 18;
+const IMAGE_SKELETON_COLUMN_INDEX = 4;
 
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
 const { togglePopover: toggleMarkPopover, state: stateMarkPopovers } =
@@ -980,6 +1034,17 @@ th.table-th.search {
   & :deep(img) {
     border-radius: 5px;
   }
+}
+
+.table-operation__skeleton {
+  width: 100%;
+  height: 20px;
+}
+
+.table-operation__skeleton_image {
+  width: 85px;
+  height: 76px;
+  margin: 0 auto;
 }
 
 .table-operation__row-marks:nth-child(2) > * {

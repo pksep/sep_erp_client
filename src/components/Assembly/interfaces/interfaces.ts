@@ -14,6 +14,7 @@ import {
   IAttentionState,
   IDiscontinuedState,
   ITableItemState,
+  ITableLoadProps,
   ITableProps,
   ITableRefreshEmit,
   IYModal,
@@ -71,7 +72,10 @@ export interface IModalOperationPathEmit extends IYModalEmit {
   (e: 'unmount-change-options', operations: ModelOperation[]): void;
 }
 
-export interface ITableOperationProps extends IDataTestidProp, ITableProps {
+export interface ITableOperationProps
+  extends IDataTestidProp,
+    ITableProps,
+    ITableLoadProps {
   tableHeader: TableHeaderConfig;
   tableBody: IAssemblyTableOperationBodyItem[];
   selected?: Set<number | string>;
