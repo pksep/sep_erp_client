@@ -8,10 +8,17 @@ import type {
   ICreateCalendarCommentPayload,
   ICreateMarkPayload
 } from '@/api/calendar';
+import type { BadgesTypeEnum } from '@pksep/yui';
 
 export interface ICalendarMarkOption {
   key: CalendarMarkType;
   value: string;
+}
+
+export interface ICalendarMarkFilterOption {
+  value: CalendarMarkType;
+  label: string;
+  type: BadgesTypeEnum;
 }
 
 export interface ICalendarMarkModalProps {

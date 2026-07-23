@@ -71,15 +71,16 @@
             />
             <span>Тип</span>
           </div>
-          <YBaseFilter
-            v-model="markTypeModel"
+          <YFilterTag
             class="calendar-mark-form__type"
-            default-option="Не выбран"
-            is-posible-to-clear
-            :class="
-              form.markType && `calendar-mark-form__type--${form.markType}`
-            "
-            :options="markOptions"
+            data-testid="CalendarMarkModal-Type"
+            show-clear-button
+            :class="{ 'calendar-mark-form__type--empty': !form.markType }"
+            :max-show-count="1"
+            :multiply="false"
+            :options="markFilterOptions"
+            :selected-values="selectedMarkTypes"
+            @change="selectMarkType"
           />
         </div>
 
@@ -326,7 +327,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import ModalRight from '@/UI/ModalRight.vue';
 import type { CalendarHistoryAction } from '@/api/calendar';
-import { CALENDAR_MARK_OPTIONS } from '@/components/Calendar/constants/calendar-marks';
+import { CALENDAR_MARK_FILTER_OPTIONS } from '@/components/Calendar/constants/calendar-marks';
 import type {
   ICalendarMarkForm,
   ICalendarMarkModalEmits,
@@ -337,19 +338,15 @@ import { useCommentEntityStore } from '@/stores/comment-entity';
 const props = defineProps<ICalendarMarkModalProps>();
 const emit = defineEmits<ICalendarMarkModalEmits>();
 const commentEntityStore = useCommentEntityStore();
-const markOptions = CALENDAR_MARK_OPTIONS;
+const markFilterOptions = CALENDAR_MARK_FILTER_OPTIONS;
 const attachmentInputRef = ref<HTMLInputElement | null>(null);
 const attachmentUploading = ref(false);
 const activeTab = ref<'comments' | 'history'>('comments');
 const form = reactive<ICalendarMarkForm>(createEmptyForm());
 
-const markTypeModel = computed<string>({
-  get: () => form.markType || '',
-  set: value => {
-    form.markType =
-      markOptions.find(option => option.key === value)?.key || null;
-  }
-});
+const selectedMarkTypes = computed(() =>
+  form.markType ? [form.markType] : []
+);
 
 const userOptions = computed(() =>
   props.users.map(user => ({
@@ -403,6 +400,14 @@ function normalizeEmployeeSelection(): void {
   if (form.employeeKeys.length > 1) {
     form.employeeKeys = [form.employeeKeys.at(-1) as string];
   }
+}
+
+/** Синхронизирует одиночный выбор YFilterTag с типом отметки в форме. */
+function selectMarkType(values: string[]): void {
+  const selectedType = values.at(-1);
+  form.markType =
+    markFilterOptions.find(option => option.value === selectedType)?.value ||
+    null;
 }
 
 /** Обновляет начало диапазона и выравнивает некорректный конец. */
@@ -686,7 +691,90 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   transform: translate(-50%, -50%) rotate(90deg);
 }
 
-.calendar-mark-form__type,
+.calendar-mark-form__type {
+  position: relative;
+  width: max-content;
+  min-width: 95px;
+  min-height: 34px;
+}
+
+.calendar-mark-form__type :deep(.filter-yui-kit__wrapper) {
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 95px;
+  height: 34px;
+  padding: 6px 9px;
+  gap: 5px;
+  background: #fff;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
+}
+
+.calendar-mark-form__type :deep(.filter-yui-kit__wrapper > .icon-yui-kit) {
+  display: none;
+}
+
+.calendar-mark-form__type :deep(.base-yui-kit span) {
+  box-sizing: border-box;
+  height: 20px;
+  padding: 2px 6px 3px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 15px;
+}
+
+.calendar-mark-form__type--empty :deep(.default-yui-kit .badges-text) {
+  justify-content: center;
+  width: 75px;
+  min-width: 75px;
+  padding: 0;
+  font-size: 0;
+}
+
+.calendar-mark-form__type--empty :deep(.default-yui-kit .badges-text::after) {
+  content: 'Не выбран';
+  font-size: 12px;
+  line-height: 15px;
+}
+
+.calendar-mark-form__type :deep(.filter-yui-kit__close) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: #757d8a;
+  background: #fff;
+}
+
+.calendar-mark-form__type :deep(.filter-yui-kit__select-wrapper) {
+  right: 0;
+  left: auto;
+  box-sizing: border-box;
+  width: max-content;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.calendar-mark-form__type :deep(.filter-yui-kit__select-list) {
+  justify-items: end;
+}
+
+.calendar-mark-form__type :deep(.filter-yui-kit__select-item) {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.calendar-mark-form__type
+  :deep(.filter-yui-kit__select-item:has(.default-yui-kit)) {
+  display: none;
+}
+
+.calendar-mark-form__type--empty
+  :deep(.filter-yui-kit__select-list.selected-yui-kit),
+.calendar-mark-form__type--empty :deep(.filter-yui-kit__select__divider) {
+  display: none;
+}
+
 .calendar-mark-form__employee {
   --filter-padding: 6px 9px;
   width: max-content;
@@ -694,12 +782,10 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   min-height: 34px;
 }
 
-.calendar-mark-form__type :deep(.select-list-yui-kit),
 .calendar-mark-form__employee :deep(.select-list-yui-kit) {
   --width: fit-content;
 }
 
-.calendar-mark-form__type :deep(.filter__header),
 .calendar-mark-form__employee :deep(.filter__header) {
   box-sizing: border-box;
   align-items: center;
@@ -716,13 +802,10 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   opacity: 1;
 }
 
-.calendar-mark-form__type :deep(.filter__header-title:empty),
 .calendar-mark-form__employee :deep(.filter__header-title:empty) {
   display: none;
 }
 
-.calendar-mark-form__type
-  :deep(.filter__header .base-yui-kit.default-yui-kit span),
 .calendar-mark-form__employee
   :deep(.filter__header .base-yui-kit.default-yui-kit span) {
   box-sizing: border-box;
@@ -733,8 +816,6 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   padding: 2px 5px;
 }
 
-.calendar-mark-form__type
-  :deep(.filter__header .base-yui-kit.blue-yui-kit span),
 .calendar-mark-form__employee
   :deep(.filter__header .base-yui-kit.blue-yui-kit span) {
   box-sizing: border-box;
@@ -745,34 +826,12 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   line-height: 15px;
 }
 
-.calendar-mark-form__type :deep(.filter__cross),
 .calendar-mark-form__employee :deep(.filter__cross) {
   flex: none;
   width: 20px;
   height: 20px;
   color: #757d8a;
   background: #fff;
-}
-
-.calendar-mark-form__type--vacation :deep(.base-yui-kit.blue-yui-kit span) {
-  color: var(--tag-green-text);
-  background: var(--tag-green-bg);
-}
-
-.calendar-mark-form__type--holiday :deep(.base-yui-kit.blue-yui-kit span) {
-  color: var(--tag-red-text);
-  background: var(--tag-red-bg);
-}
-
-.calendar-mark-form__type--sick_leave :deep(.base-yui-kit.blue-yui-kit span) {
-  color: var(--tag-orange-text);
-  background: var(--tag-orange-bg);
-}
-
-.calendar-mark-form__type--shortened_day
-  :deep(.base-yui-kit.blue-yui-kit span) {
-  color: var(--tag-pink-text);
-  background: var(--tag-pink-bg);
 }
 
 .calendar-mark-form__employee :deep(.badges-text) {
