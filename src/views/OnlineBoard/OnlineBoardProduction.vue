@@ -118,13 +118,16 @@ import { useTour } from '@/extensions/use-tour';
 import {
   onlineBoardProductionColumnTourSelectors,
   onlineBoardProductionFooterTourSelectors,
-  onlineBoardProductionHeaderServiceTourSelectors,
+  onlineBoardProductionHeaderServiceTourSelector,
   onlineBoardProductionSearchTourSelector,
-  onlineBoardProductionTaskColumnKeys,
   onlineBoardProductionTour
 } from './online-board-production.tour';
 import { OnlineBoardEnum } from '@/utils/enums';
-import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
+import {
+  IFilterObject,
+  IOnlineBoardProductionItem,
+  IOnlineBoardProductionTask
+} from '@/components/OnlineBoard/interfaces/interface';
 import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useSwitch from '@/extensions/use-switch';
@@ -579,10 +582,6 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
   });
 });
 
-const onlineBoardProductionTaskColumnSet = new Set(
-  onlineBoardProductionTaskColumnKeys
-);
-
 /**
  * Возвращает селекторы тура для колонки онлайн-табло по ПЗ.
  * @param column - Колонка таблицы.
@@ -609,29 +608,11 @@ const orderedOnlineBoardProductionTableTourSelectors = computed<string[]>(
     // Поиск должен показываться перед всеми элементами заголовка таблицы.
     const tableSelectors: string[] = [
       onlineBoardProductionSearchTourSelector,
-      onlineBoardProductionHeaderServiceTourSelectors.productionPopover
+      onlineBoardProductionHeaderServiceTourSelector
     ];
 
     visibleColumns.value.forEach(column => {
-      // В начале таблицы идут колонки производственного задания.
-      if (!onlineBoardProductionTaskColumnSet.has(column)) return;
-
-      // Сохраняем пользовательский порядок видимых колонок ПЗ.
-      tableSelectors.push(
-        ...getOnlineBoardProductionColumnTourSelectors(column)
-      );
-    });
-
-    // После колонок ПЗ в заголовке расположен popover действий по сущности.
-    tableSelectors.push(
-      onlineBoardProductionHeaderServiceTourSelectors.detailPopover
-    );
-
-    visibleColumns.value.forEach(column => {
-      // Колонки ПЗ уже добавлены перед вторым popover.
-      if (onlineBoardProductionTaskColumnSet.has(column)) return;
-
-      // Остальные колонки идут после второго popover.
+      // Все колонки идут после единого меню действий в пользовательском порядке.
       tableSelectors.push(
         ...getOnlineBoardProductionColumnTourSelectors(column)
       );
@@ -766,36 +747,33 @@ watch(
 
 const isDisabledFilter = computed(() => state.isLoading || state.isPaginating);
 
-const getOnlineBoardItems = computed(() => {
-  const tableData = [];
-
-  state.items?.forEach((item, inx) => {
-    tableData.push({
-      productionCount: item?.production?.length || 1,
-      dueData: item.due_data,
-      id: item.id,
-      number: inx + 1
-    });
-    item.production
-      .sort((a, b) => a.idx - b.idx)
-      .forEach(prod => {
-        tableData.push({
-          ...prod,
-          calculateNeedsTime: item.calculateNeedsTime,
-          calculatedCreateTime: item.calculatedCreateTime,
-          childrenCalculateNeedsTime: item.childrenCalculateNeedsTime,
-          workingType: item.working_type,
-          isHasMaterial: item.isHasMaterial,
-          isHasIncorrectDate: item.isHasIncorrectDate,
-          productionTaskId: item.id,
-          productionDelay: item.productionDelay,
-          startTimeDelay: item.startTimeDelay
-        });
-      });
-  });
-
-  return tableData;
-});
+/**
+ * Формирует плоский список строк, сразу дополняя изделие данными его ПЗ.
+ * @returns Строки таблицы без промежуточных строк производственного задания.
+ */
+const getOnlineBoardItems = computed<IOnlineBoardProductionItem[]>(() =>
+  // Каждое изделие становится единственной самостоятельной строкой таблицы.
+  (state.items as IOnlineBoardProductionTask[]).flatMap((item, itemIndex) =>
+    // Копия массива сохраняет исходный порядок данных в состоянии страницы.
+    [...item.production]
+      .sort((firstItem, secondItem) => firstItem.idx - secondItem.idx)
+      .map(productionItem => ({
+        // Данные изделия передаются в строку без отдельного объекта-заглушки ПЗ.
+        ...productionItem,
+        calculateNeedsTime: item.calculateNeedsTime,
+        calculatedCreateTime: item.calculatedCreateTime,
+        childrenCalculateNeedsTime: item.childrenCalculateNeedsTime,
+        dueData: item.due_data,
+        isHasIncorrectDate: item.isHasIncorrectDate,
+        isHasMaterial: item.isHasMaterial,
+        number: itemIndex + 1,
+        productionDelay: item.productionDelay,
+        productionTaskId: item.id,
+        startTimeDelay: item.startTimeDelay,
+        workingType: item.working_type
+      }))
+  )
+);
 
 /**
  * Обновляет операции производственной позиции после изменения отметок.
@@ -861,10 +839,15 @@ const unmountCloseModal = (): void => {
   state.isShowProductionModal = false;
 };
 
-const dbClickRows = (item: any): void => {
-  const { id: _id } = item;
-  if (!_id) return showMessage('', 'Произошла ошибка', 'w');
-  state.selectProductionTaskId = _id;
+/**
+ * Открывает производственное задание, связанное со строкой изделия.
+ * @param item - Плоская строка онлайн-доски.
+ */
+const dbClickRows = (item: IOnlineBoardProductionItem): void => {
+  // В плоской строке id ПЗ хранится отдельно от id производственной позиции.
+  if (!item.productionTaskId) return showMessage('', 'Произошла ошибка', 'w');
+
+  state.selectProductionTaskId = item.productionTaskId;
   state.isShowProductionModal = true;
 };
 

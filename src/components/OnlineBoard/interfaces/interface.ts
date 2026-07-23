@@ -1,6 +1,7 @@
 import { OnlineBoardEnum } from '@/utils/enums';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import {
+  ActionEntityTypes,
   IFiltersByUserProductionTask,
   ITotalTimeForOnlineBoard,
   ModelMarks,
@@ -22,6 +23,82 @@ import {
   ITableSortProps
 } from '@/UI/interfaces/interfaces';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
+
+export interface IOnlineBoardProductionEntity {
+  attention?: boolean;
+  ava_path?: string | null;
+  description?: string | null;
+  designation?: string | null;
+  discontinued?: boolean;
+  id: number;
+  name?: string | null;
+  warehouseReadinessDate?: string | Date | null;
+}
+
+export interface IOnlineBoardProductionOperation extends ModelOperation {
+  calculateNeedsTime?: string | Date | null;
+  countCreated?: number;
+  isCorrectDate?: boolean;
+  minutesToDo?: number;
+}
+
+export interface IOnlineBoardProductionItem {
+  actualCount?: number;
+  actualCountByProduction?: number;
+  actualCountByProductionTotal?: number;
+  calculateNeedsTime?: string | Date | null;
+  calculatedCreateTime?: string | Date | null;
+  childrenCalculateNeedsTime?: string | Date | null;
+  dueData: string | Date;
+  entity: IOnlineBoardProductionEntity;
+  firstPlanReadyDate?: string | Date | null;
+  id: number;
+  idx: number;
+  isHasIncorrectDate?: boolean;
+  isHasMaterial?: boolean;
+  isOrderedByStockOrder?: boolean;
+  number: number;
+  operations?: IOnlineBoardProductionOperation[];
+  productionDelay?: number | null;
+  productionTaskId: number;
+  productionTime?: number;
+  productionTimeCurrent?: number;
+  productionTimeRemaining?: number;
+  quantityToComplect?: number;
+  startTime?: string | Date | null;
+  startTimeDelay?: number | null;
+  type_izd?: ActionEntityTypes;
+  workingType: StockOrderType;
+}
+
+export interface IOnlineBoardProductionTask {
+  calculateNeedsTime?: string | Date | null;
+  calculatedCreateTime?: string | Date | null;
+  childrenCalculateNeedsTime?: string | Date | null;
+  due_data: string | Date;
+  id: number;
+  isHasIncorrectDate?: boolean;
+  isHasMaterial?: boolean;
+  production: IOnlineBoardProductionSourceItem[];
+  productionDelay?: number | null;
+  startTimeDelay?: number | null;
+  working_type: StockOrderType;
+}
+
+export type IOnlineBoardProductionSourceItem = Omit<
+  IOnlineBoardProductionItem,
+  | 'calculateNeedsTime'
+  | 'calculatedCreateTime'
+  | 'childrenCalculateNeedsTime'
+  | 'dueData'
+  | 'isHasIncorrectDate'
+  | 'isHasMaterial'
+  | 'number'
+  | 'productionDelay'
+  | 'productionTaskId'
+  | 'startTimeDelay'
+  | 'workingType'
+>;
 
 export interface IOperationTabelProps<
   T extends tablesEnumConfig = tablesEnumConfig
@@ -88,7 +165,7 @@ export interface IOperationTableProduction
     ITableSelectProps<tablesEnumConfig>,
     ITableSortProps<tablesEnumConfig>,
     ITableLoadProps {
-  items?: any[];
+  items?: IOnlineBoardProductionItem[];
   workingType: StockOrderType;
   searchString?: string;
   page: number;
@@ -97,7 +174,7 @@ export interface IOperationTableProduction
 
 export interface IOperationTableProductionEmit
   extends ITableSortEmit<ProductionPlanSortField> {
-  (e: 'unmount-dbclick', item: any): void;
+  (e: 'unmount-dbclick', item: IOnlineBoardProductionItem): void;
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-pagination', event: Event): void;
   (e: 'unmount-ban-mark', mark: ModelMarks, taskId: number): void;
