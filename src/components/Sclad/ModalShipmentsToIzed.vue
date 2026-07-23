@@ -1010,6 +1010,7 @@
                 <col style="width: 100px" />
                 <col style="width: 180px" />
                 <col style="width: clamp(180px, 355px, 100%)" />
+                <col style="width: 100px" />
                 <col style="width: 150px" />
                 <col style="width: 150px" />
                 <col style="width: 120px" />
@@ -1026,7 +1027,7 @@
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Number"
                   >
-                    {{ $tt('orderList.table.headers.number') }}
+                    {{ $tt('orderList.table.headers.parentNumber') }}
                   </YTableTh>
 
                   <YTableTh
@@ -1041,6 +1042,13 @@
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Name"
                   >
                     {{ $tt('orderList.table.headers.parentName') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Photo"
+                  >
+                    {{ $tt('orderList.table.headers.parentPhoto') }}
                   </YTableTh>
 
                   <YTableTh
@@ -1066,6 +1074,13 @@
 
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Capitalized"
+                  >
+                    {{ $tt('orderList.table.headers.pz') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Need"
                   >
                     {{
@@ -1080,13 +1095,6 @@
                     {{
                       $tt('orderList.table.headers.parentProductionTaskDeficit')
                     }}
-                  </YTableTh>
-
-                  <YTableTh
-                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
-                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Capitalized"
-                  >
-                    {{ $tt('orderList.table.headers.pz') }}
                   </YTableTh>
                 </YHeadTableRow>
               </template>
@@ -1124,6 +1132,17 @@
                   </YTableTd>
 
                   <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_parent-photo"
+                    data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Photo"
+                  >
+                    <TableImage
+                      class="modal-shipments-to-ized__parent-photo"
+                      :ava-alt="task.parentName || ''"
+                      :ava-path="task.parentAvatar || ''"
+                    />
+                  </YTableTd>
+
+                  <YTableTd
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-DateOrder"
                   >
@@ -1146,6 +1165,13 @@
 
                   <YTableTd
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-CountCreate"
+                  >
+                    {{ 0 }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Need"
                   >
                     {{ task.needsByProductionTask ?? 0 }}
@@ -1157,13 +1183,6 @@
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Deficit"
                   >
                     {{ task.deficitByTask ?? 0 }}
-                  </YTableTd>
-
-                  <YTableTd
-                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
-                    data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-CountCreate"
-                  >
-                    {{ 0 }}
                   </YTableTd>
                 </YTableRow>
               </template>
@@ -3312,6 +3331,16 @@ th.modal-shipments-to-ized__th {
 
 .modal-shipments-to-ized__td_center {
   text-align: center;
+}
+
+.modal-shipments-to-ized__td_parent-photo {
+  padding: 5px;
+}
+
+.modal-shipments-to-ized__parent-photo {
+  --width: 86px;
+  --height: 75px;
+  margin: 0 auto;
 }
 
 .modal-shipments-to-ized__td_group-left-border {

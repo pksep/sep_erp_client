@@ -7,6 +7,7 @@ export interface IProductionTaskByEntity extends ModelProductionTask {
   parentEntityType?: EntityTypes;
   parentDesignation?: string | null;
   parentName?: string | null;
+  parentAvatar?: string | null;
   quantity: number;
   plan_ready_time: Date | string | null;
 }

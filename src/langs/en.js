@@ -538,8 +538,10 @@ export default {
         shippedDelivery: 'Arrived as per order',
         provider: 'Provider',
         measurementUnit: 'Units of measurement',
+        parentNumber: '№',
         parentName: 'Name',
         parentDesignation: 'Designation',
+        parentPhoto: 'Photo',
         parentProductionTaskNeed: 'Demand',
         parentProductionTaskDeficit: 'Deficit'
       }

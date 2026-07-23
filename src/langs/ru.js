@@ -822,8 +822,10 @@ export default {
         shippedDelivery: 'Оприходавано по заказу',
         provider: 'Поставщик',
         measurementUnit: 'ЕИ',
+        parentNumber: '№',
         parentName: 'Наименование',
         parentDesignation: 'Обозначение',
+        parentPhoto: 'Фото',
         parentProductionTaskNeed: 'Потребность',
         parentProductionTaskDeficit: 'Дефицит'
       }
