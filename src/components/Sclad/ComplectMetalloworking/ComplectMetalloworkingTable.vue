@@ -127,15 +127,6 @@
         :data-testid="`${props.dataTestid}-Table-Columnmaterial`"
       />
 
-      <!-- Операции -->
-      <col
-        style="width: 65px"
-        :class="{
-          'no-print': !selectedColumns.has('operations')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnOperations`"
-      />
-
       <!-- Предыдущая операция -->
       <col
         style="width: 134px"
@@ -420,18 +411,6 @@
         </YTableTh>
 
         <YTableTh
-          class="complect-metalloworking-table__th complect-metalloworking-table__th_operations"
-          :class="{
-            'complect-metalloworking-table__th_selected':
-              selectedColumns.has('operations'),
-            'no-print': !selectedColumns.has('operations')
-          }"
-          :data-testid="`${props.dataTestid}-ThOperations-Element-Modifier`"
-        >
-          Операции
-        </YTableTh>
-
-        <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_prev-operation"
           :class="{
             'complect-metalloworking-table__th_selected':
@@ -710,7 +689,7 @@
 
           <!-- Наименование -->
           <YTableTd
-            class="complect-metalloworking-table__td link"
+            class="complect-metalloworking-table__td complect-metalloworking-table__td_name link"
             :class="{
               'no-print': !selectedColumns.has('name')
             }"
@@ -721,7 +700,12 @@
               class="complect-metalloworking-table__name"
               :attention="item.attention"
               :discontinued="item.discontinued"
+              :footer-data-testid="`${props.dataTestid}-TdNameFooter-${item.id}`"
               :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+              :is-show-readness="false"
+              :operations="item.operations"
+              :readness="0"
+              @unmount-click-operation="handleClickOperation(item.id)"
             >
               {{ item.name }}
             </TableNameCell>
@@ -845,16 +829,6 @@
           </YTableTd>
 
           <!-- Операции -->
-          <YTableTd
-            class="complect-metalloworking-table__td center link"
-            :class="{
-              'no-print': !selectedColumns.has('operations')
-            }"
-            :data-testid="`${props.dataTestid}-TdOperations-${item.id}`"
-            @click.stop="handleClickOperation(item.id)"
-          >
-            {{ item.operations }}
-          </YTableTd>
 
           <!-- Предыдущая операция -->
           <TableTdOperationExtension
@@ -1657,10 +1631,6 @@ th.complect-metalloworking-table__th {
   width: 150px;
 }
 
-.complect-metalloworking-table__th_operations {
-  width: 90px;
-}
-
 .complect-metalloworking-table__th_prev-operation {
   width: 115px;
 }
@@ -1685,9 +1655,15 @@ th.complect-metalloworking-table__th {
 
 .complect-metalloworking-table__td {
   position: relative;
-  height: 125px;
+  height: auto;
+  min-height: 125px;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+td.complect-metalloworking-table__td_name {
+  overflow: hidden;
+  position: relative;
 }
 
 .complect-metalloworking-table__td_next-operation,

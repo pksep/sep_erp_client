@@ -794,6 +794,7 @@ div.deficit-izd-table__search {
 
 .deficit-izd-table__td {
   hyphens: auto;
+  position: relative;
 }
 
 .deficit-izd-table__td:nth-child(5) {

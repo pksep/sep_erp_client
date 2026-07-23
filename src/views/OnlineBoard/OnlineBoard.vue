@@ -272,12 +272,6 @@ const createDefaultExportColumns = (
     },
 
     {
-      label: 'Операции (кол-во)',
-      field: tablesEnumConfig.operationsLength,
-      position: 14
-    },
-
-    {
       label: 'Операции',
       field: tablesEnumConfig.operationList,
       position: 15

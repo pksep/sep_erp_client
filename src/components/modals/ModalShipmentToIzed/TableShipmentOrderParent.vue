@@ -76,6 +76,13 @@
         </TableThSort>
 
         <YTableTh
+          class="table-shipment-order-parent__th table-shipment-order-parent__th_entity-calculated-create-time"
+          :data-testid="`${props.dataTestid}-HeadRow-PlannedShipmentDate`"
+        >
+          Требуемая дата готовности
+        </YTableTh>
+
+        <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_calculated-create-time"
           :data-testid="`${props.dataTestid}-HeadRow-CalculatedCreateTime`"
         >
@@ -255,7 +262,15 @@
               {{ getLocalDateAndTime(item.warehouseReadinessDate, true) }}
             </YTableTd>
 
-            <!-- Требуемое время готовности -->
+            <!-- Требуемая дата готовности -->
+            <YTableTd
+              class="table-shipment-order-parent__td center"
+              :data-testid="`${props.dataTestid}-Row${item.id}-WarehouseReadinessDate`"
+            >
+              {{ getLocalDate(item.entityCalculatedCreateTime) }}
+            </YTableTd>
+
+            <!-- Требуемое время готовности текущей сущности -->
             <YTableTd
               v-if="lvl === 1"
               class="table-shipment-order-parent__td center"
@@ -596,6 +611,10 @@ th.table-shipment-order-parent__th {
 .table-shipment-order-parent__th_planned-shipment-date,
 .table-shipment-order-parent__th_date-order {
   width: 90px;
+}
+
+.table-shipment-order-parent__th_entity-calculated-create-time {
+  width: 95px;
 }
 
 .table-shipment-order-parent__th_deficit,

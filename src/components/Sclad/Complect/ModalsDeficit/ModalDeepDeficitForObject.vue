@@ -358,7 +358,11 @@ const setIzd = (): void => {
     id: cbed.id,
     name: cbed.name,
     image: cbed.ava_path,
-    isOrderedByStockOrder: !assembly.shipment,
+    isOrderedByStockOrder: Boolean(
+      cbed?.isOrderedByStockOrder ??
+        assembly.product?.isOrderedByStockOrder ??
+        assembly.isOrderedByStockOrder
+    ),
     ordered: moreMinusNum(assembly.kolvo_shipments - assembly.kolvo_create),
     requiredKits: moreMinusNum(
       state.assembly?.kolvo_shipments -

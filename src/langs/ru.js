@@ -236,6 +236,7 @@ export default {
     products: 'продукция НПО Автомотив',
     results: 'Результаты работы',
     projects: 'Проекты',
+    calendar: 'Календарь',
     tasks: 'Задачи',
     unitDatabase: 'База сборочных единиц',
     partsDatabase: 'База продукции',
@@ -477,7 +478,9 @@ export default {
     [ActionEntityTypes.type_operation]: 'Тип операции',
     [ActionEntityTypes.contact]: 'Контакт',
     [ActionEntityTypes.company]: 'Компания',
-    [ActionEntityTypes.revision]: 'Ревизия'
+    [ActionEntityTypes.revision]: 'Ревизия',
+    [ActionEntityTypes.type_material]: 'Тип материала',
+    [ActionEntityTypes.subtype_material]: 'Подтип материала'
   },
   operation: {
     number: '№',
@@ -840,6 +843,28 @@ export default {
       parentStorageOrder: 'Заказы склада родителей',
       productionTasks: 'Производственные задания',
       deliveries: 'Поставки'
+    },
+    summary: {
+      title: 'Сводная таблица по ПЗ',
+      loading: 'Загрузка...',
+      headers: {
+        productionTaskNumber: '№ ПЗ',
+        quantityByProductionTask: 'Кол-во по ПЗ',
+        firstPlanReadyDate: 'Дата требуемой готовности по ПЗ',
+        positionNumber: '№',
+        parentPTNumber: '№ ПЗ по родителю',
+        parentPTQuantity: 'Кол-во на заказ по ПЗ',
+        parentPTNeed: 'Потребность по ПЗ',
+        customerOrderNumber: '№ Заказа покупателя (ЗП)',
+        quantityByCustomerOrder: 'Кол-во на заказ по ЗП',
+        customerOrderNeed: 'Потребность по ЗП',
+        stockOrderNumber: '№ Заказа склада',
+        quantityByStockOrder: 'Кол-во на заказ по ЗС',
+        stockOrderNeed: 'Потребность',
+        warehouseReadinessDate: 'Дата плановой готовности склада',
+        deficitWithPlannedIncoming: 'Дефицит с план. приходом',
+        deficit: 'Дефицит'
+      }
     },
     totals: {
       total: 'Всего',

@@ -194,6 +194,7 @@ const getProductionTaskProps = (
     name: position.entity?.name,
     attention: position.entity?.attention || false,
     isOrderedByStockOrder: position.isOrderedByStockOrder,
+    entityCalculatedCreateTime: position.entityCalculatedCreateTime?.toString(),
     discontinued: position.entity?.discontinued || false,
     image: position.entity?.avaPath,
     dateShipment: returnFirstDate(position),

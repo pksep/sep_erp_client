@@ -12,7 +12,14 @@ import {
   IPaginationReturnData,
   ModelTypeMaterial,
   GetMaterialsPaginateDtoZodType,
-  CreateSubtypeMaterialDtoZodType
+  CreateSubtypeMaterialDtoZodType,
+  type IWorkpieceMassFormulasResponse
+} from '@pksep/zod-shared';
+
+export type {
+  IDefaultTypeMaterialCharacteristic,
+  IWorkpieceMassFormula,
+  IWorkpieceMassFormulasResponse
 } from '@pksep/zod-shared';
 
 const useMaterials = () => {
@@ -213,6 +220,15 @@ const useMaterials = () => {
     return result;
   };
 
+  const fetchWorkpieceMassSettings =
+    async (): Promise<IWorkpieceMassFormulasResponse> => {
+      const result = await serverApi.get('/material/type-material/formulas', {
+        parsed: true
+      });
+
+      return result;
+    };
+
   return {
     fetchDeficitMaterial,
     fetchShipmentAndOrders,
@@ -224,7 +240,8 @@ const useMaterials = () => {
     fetchUpdatedSubtypeMaterial,
     fetchCreateOrUpdateMaterial,
     fetchActiveDeliveriesInfo,
-    fetchMeasurementCoefficientRestrictionsInfo
+    fetchMeasurementCoefficientRestrictionsInfo,
+    fetchWorkpieceMassSettings
   };
 };
 

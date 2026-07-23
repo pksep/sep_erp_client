@@ -864,6 +864,7 @@ th.deficit-cbed-table__th {
 }
 
 .deficit-cbed-table__td {
+  position: relative;
 }
 
 .deficit-cbed-table__td_normal {

@@ -1,24 +1,37 @@
 <template>
-  <div class="table-yui-kit__border">
-    <table class="table-yui-kit">
-      <tbody>
-        <tr class="table-yui-kit__tr">
-          <td class="table-yui-kit__td colored left blue">м2</td>
-          <td class="table-yui-kit__td">
-            {{ props.square }}
-          </td>
-        </tr>
-        <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored left">кг</th>
-          <td class="table-yui-kit__td">{{ props.mass }}</td>
-        </tr>
-        <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored left">м</th>
-          <td class="table-yui-kit__td">{{ props.len }}</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <YTable class="table-zag-material">
+    <template #body>
+      <YTableRow class="table-zag-material__row">
+        <YTableTh class="table-zat-materila__th">
+          <div class="table-zag-material__wrapper">м2</div>
+        </YTableTh>
+
+        <YTableTd class="table-zag-material__td">
+          {{ props.square }}
+        </YTableTd>
+      </YTableRow>
+
+      <YTableRow class="table-zag-material__row">
+        <YTableTh class="table-zat-materila__th">
+          <div class="table-zag-material__wrapper">кг</div>
+        </YTableTh>
+
+        <YTableTd class="table-zag-material__td">
+          {{ props.mass }}
+        </YTableTd>
+      </YTableRow>
+
+      <YTableRow class="table-zag-material__row">
+        <YTableTh class="table-zat-materila__th">
+          <div class="table-zag-material__wrapper">м</div>
+        </YTableTh>
+
+        <YTableTd class="table-zag-material__td">
+          {{ props.len }}
+        </YTableTd>
+      </YTableRow>
+    </template>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -32,42 +45,20 @@ const props = withDefaults(defineProps<ITableZagMaterialProps>(), {
 </script>
 
 <style scoped>
-table.table-yui-kit {
-  border: initial;
-  margin: 0;
-  table-layout: fixed;
-  font-size: 14px;
-  width: 100%;
+.table-zat-materila__th,
+.table-zag-material__td {
+  text-align: center;
 }
 
-div.table-yui-kit__border {
-  width: 100%;
+.table-zat-materila__th {
+  width: 32px;
 }
 
-table.table-yui-kit th.table-yui-kit__th,
-table.table-yui-kit td.table-yui-kit__td {
-  font-size: 14px;
-  padding: 6.5px 8px;
+.table-zag-material__td {
+  height: 30px;
 }
 
-.colored,
-.colored:hover {
-  background-color: var(--primary-hover-light-color) !important;
-}
-
-table.table-yui-kit tr.table-yui-kit__tr {
-  --background: var(--white);
-  &:hover {
-    --background: var(--white);
-    --cursor: normal;
-  }
-}
-
-table.table-yui-kit th.table-yui-kit__th:first-child {
-  border-radius: 0;
-}
-
-.left {
-  text-align: left;
+.table-zag-material__row:hover {
+  background-color: var(--white);
 }
 </style>

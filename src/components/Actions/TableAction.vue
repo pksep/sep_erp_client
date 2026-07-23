@@ -43,7 +43,7 @@
             class="table-action__th table-action__cell"
             :data-testid="`TableAction-${state.id}-th-1`"
           >
-            Индетификатор сущности
+            Идентификатор сущности
           </YTableTh>
 
           <YTableTh
@@ -288,6 +288,7 @@ import {
   RevisionEntityTypes
 } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
+import { $tt } from '@/utils/translate';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')

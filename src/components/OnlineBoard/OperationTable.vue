@@ -828,7 +828,7 @@ const renderNameCell = (data: OperationRenderData): VNodeChild =>
   h(
     TableTd,
     {
-      class: 'link',
+      class: 'operation-table__td operation-table__td_name link',
       'data-testid': 'OperationTable-tdName',
       onClick: () => openModal(data.item)
     },
@@ -840,7 +840,12 @@ const renderNameCell = (data: OperationRenderData): VNodeChild =>
             attention: data.item?.entity?.attention,
             description: data.item?.entity?.description,
             discontinued: data.item.entity?.discontinued,
-            isOrderedByStockOrder: data.item?.isOrderedByStockOrder
+            footerDataTestid: `OperationTable-Row${data.item.id}-Name-Footer`,
+            isOrderedByStockOrder: data.item?.isOrderedByStockOrder,
+            isShowReadness: false,
+            operations: data.item.operations?.length || 0,
+            onUnmountClickOperation: () => openOperationPath(data.item),
+            readness: 0
           },
           {
             default: () => data.item.entity?.name
@@ -1036,29 +1041,6 @@ const renderStartTimeDelayCell = (data: OperationRenderData): VNodeChild => {
 };
 
 /**
- * Рендерит количество операций и открывает маршрут.
- * @param data - Данные строки таблицы.
- * @returns VNode ячейки количества операций.
- */
-const renderOperationsLengthCell = (data: OperationRenderData): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: [
-        'center',
-        {
-          link: !!data.item.operations?.length
-        }
-      ],
-      'data-testid': 'OperationTable-tdOperations-count',
-      onClick: () => openOperationPath(data.item)
-    },
-    {
-      default: () => data.item.operations.length
-    }
-  );
-
-/**
  * Рендерит список операций с добивкой до максимальной длины.
  * @param data - Данные строки таблицы.
  * @returns VNode с набором ячеек операций.
@@ -1073,6 +1055,7 @@ const renderOperationListCell = (data: OperationRenderData): VNodeChild =>
         {
           id: operation.id,
           key: `oper_${data.item.id}_${operInx}`,
+          class: 'operation-table__td operation-table__td_operation',
           count: operation.actualCount,
           dateExecute: operation.calculateNeedsTime,
           executionTime: operation.minutesToDo,
@@ -1389,22 +1372,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-rendessToComplectation',
               data.item?.quantityToComplect || 0
             )
-        });
-        break;
-
-      case tablesEnumConfig.operationsLength:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderOperationHeader(
-              data,
-              'Операции',
-              'OperationTable-thOperations-count',
-              'OperationTable-thOperations-count',
-              false
-            ),
-          width: 65,
-          render: renderOperationsLengthCell
         });
         break;
 
@@ -2222,7 +2189,19 @@ th.operation-table__th_time {
 
 td {
   word-break: break-word;
-  height: 125px;
+  height: auto;
+  min-height: 125px;
+}
+
+.operation-table__row:not(.operation-table__row_result)
+  > td.table-td-operation {
+  height: var(--table-td-operation-min-height, 125px);
+}
+
+.operation-table__row:not(.operation-table__row_result)
+  > td.table-td-operation
+  :deep(.table-td-operation__wrapper) {
+  min-height: 100%;
 }
 
 .operation-table__row_result td {
@@ -2246,6 +2225,11 @@ td {
 }
 
 .operation-table__td {
+  position: relative;
+}
+
+td.operation-table__td_name {
+  overflow: hidden;
   position: relative;
 }
 

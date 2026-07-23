@@ -201,23 +201,6 @@ export const assemblyTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-operations"]' },
-    content: {
-      title: 'Операции',
-      description:
-        'Список технологических операций. Нажмите для просмотра производственный пути.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-completionPercent"]'
-    },
-    content: {
-      title: 'Готовность (%)',
-      description: '(число сделанных отметок / "Заказано на складе") * 100%'
-    }
-  },
-  {
     attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
     },

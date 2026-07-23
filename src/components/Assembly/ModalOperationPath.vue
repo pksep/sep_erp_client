@@ -42,7 +42,7 @@
         </h3>
       </div>
 
-      <Accordion title="Сборки" open>
+      <Accordion title="Сборки" open :type="AccordionTypeEnum.minor">
         <ComplectationTableNew
           :is-fetch-error="
             state.isEntityFetchError || stateComplectTable.isFetchError
@@ -53,7 +53,7 @@
         />
       </Accordion>
 
-      <Accordion title="Детали" open>
+      <Accordion title="Детали" open :type="AccordionTypeEnum.minor">
         <ComplectationTableNew
           :is-fetch-error="
             state.isEntityFetchError || stateComplectTable.isFetchError
@@ -64,7 +64,11 @@
         />
       </Accordion>
 
-      <Accordion title="Стандартные или покупные детали" open>
+      <Accordion
+        title="Стандартные или покупные детали"
+        open
+        :type="AccordionTypeEnum.minor"
+      >
         <ComplectationTableNew
           :is-fetch-error="
             state.isEntityFetchError || stateComplectTable.isFetchError
@@ -75,7 +79,11 @@
         />
       </Accordion>
 
-      <Accordion title="Расходные материалы" open>
+      <Accordion
+        title="Расходные материалы"
+        open
+        :type="AccordionTypeEnum.minor"
+      >
         <ComplectationTableNew
           :is-fetch-error="
             state.isEntityFetchError || stateComplectTable.isFetchError
@@ -158,6 +166,7 @@ import useComplectationTable from '@/components/Assembly/extenstions/use-complec
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const assembleStore = useAssembleStore();
 const {

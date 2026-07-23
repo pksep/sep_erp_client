@@ -86,6 +86,7 @@ export interface IExecutiveTableItem {
   marks: IExecutiveMark[];
   responsibleUser?: ModelUser;
   requiredTime?: string;
+  entityCalculatedCreateTime?: string;
   calculatedTime?: string;
   executerType?: ExecutiveTypeEnum;
   executerEntity?: IExecutiveTableItemAbstact | null;
@@ -128,6 +129,7 @@ export interface IExecutiveTableItemNew extends ITableItemState {
     id: number;
     characteristics: DetalWorkpieceCharacteristics;
   };
+  entityCalculatedCreateTime?: string;
   calculatedCreateTime?: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
@@ -219,6 +221,7 @@ export interface IExecutiveContentItem
   createTimeMax?: number;
   responsibleUser?: ModelUser;
   calculatedTime?: string;
+  entityCalculatedCreateTime?: string;
   firstPlanReadyDate?: string | null;
 }
 

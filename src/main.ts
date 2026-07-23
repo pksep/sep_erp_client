@@ -1,5 +1,5 @@
 import App from '@/App.vue';
-import router from '@/router';
+import router from '@/router/index';
 import { createApp } from 'vue';
 import Loader from '@/UI/Loader.vue';
 import Search from '@/UI/Search.vue';
@@ -40,7 +40,11 @@ app.config.warnHandler = (msg, instance, trace) => {
 app.config.errorHandler = (err, instance, trace) => {
   // Если это ошибка с сервера 500 кода, то показываем сообщение
   if (isServerError(err)) {
-    showMessage('', 'Произошла непредвиденная ошибка на сервере', 'e');
+    showMessage(
+      '',
+      err?.message || 'Произошла непредвиденная ошибка на сервере',
+      'e'
+    );
   }
 
   // Отладочный лог

@@ -48,6 +48,7 @@ router.beforeEach(
 
       if (redirect && token) {
         window.location.href = buildRedirectUrl(redirect, token);
+        return next(false);
       }
 
       // Динамический title страницы проекта для хлебных крошек
@@ -57,7 +58,8 @@ router.beforeEach(
 
       await isAuth(to, from, next);
     } catch (e) {
-      showMessage('', e.message, 'e');
+      showMessage('', e?.message || 'Ошибка перехода между страницами', 'e');
+      return next(false);
     }
   }
 );

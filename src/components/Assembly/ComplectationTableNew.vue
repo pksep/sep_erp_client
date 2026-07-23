@@ -46,15 +46,6 @@
         >
           ЕИ
         </YTableTh>
-
-        <YTableTh
-          v-if="type === IzdType.cbed || type === IzdType.detal"
-          class="complectation-table__th complectation-table__th_operation"
-          :data-testid="`${dataTestid}-HeadRow-ThOperation`"
-        >
-          Операции
-        </YTableTh>
-
         <YTableTh
           v-if="type === IzdType.material"
           class="complectation-table__th complectation-table__th_calc-date-supply"
@@ -175,7 +166,7 @@
 
         <!-- Наименование -->
         <YTableTd
-          class="complectation-table__td link"
+          class="complectation-table__td complectation-table__td_name link"
           @click="handleClickOnName(item.id)"
         >
           <TableNameCell
@@ -183,7 +174,20 @@
             :data-testid="`${props.dataTestid}-Row${item.id}-Name-TableNameCell`"
             :description="item.description"
             :discontinued="item.discontinued"
-            :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+            :footer-data-testid="
+              isShowTableNameFooter(item)
+                ? `${props.dataTestid}-Row${item.id}-NameFooter`
+                : undefined
+            "
+            :is-ordered-by-stock-order="
+              isShowTableNameFooter(item) ? item.isOrderedByStockOrder : false
+            "
+            :is-show-readness="false"
+            :operations="
+              isShowTableNameFooter(item) ? item.opeartionCount : undefined
+            "
+            :readness="0"
+            @unmount-click-operation="handleClickOnOperation(item)"
           >
             {{ item.name }}
           </TableNameCell>
@@ -208,14 +212,6 @@
         </YTableTd>
 
         <!-- Операции -->
-        <YTableTd
-          v-if="type === IzdType.cbed || type === IzdType.detal"
-          class="complectation-table__td link center"
-          @click="handleClickOnOperation(item)"
-        >
-          {{ item.opeartionCount }}
-        </YTableTd>
-
         <!-- Планируемая дата прихода -->
         <YTableTd
           v-if="type === IzdType.material"
@@ -328,7 +324,6 @@
 import useAssemble from '@/api/assemble';
 import useMetalloworking from '@/api/metalloworking';
 import {
-  IComplectationTableNewEmit,
   IComplectationTableItem,
   ICOmplectationTableNewProps
 } from '@/components/Assembly/interfaces/interfaces';
@@ -346,6 +341,7 @@ import { isClientError } from '@pksep/reqi';
 import { IzdType } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
+import { ITableRefreshEmit } from '@/UI/interfaces/interfaces';
 
 defineOptions({
   name: 'ComplectationTableNew'
@@ -355,10 +351,10 @@ const { fetchAssembleByIzdIdLight } = useAssemble();
 const { fetchMetalloworkingByDetalIdLight } = useMetalloworking();
 
 const props = withDefaults(defineProps<ICOmplectationTableNewProps>(), {
-  dataTestid: 'ComplectationTableNew',
-  isFetchError: false
+  dataTestid: 'ComplectationTableNew'
 });
-const emit = defineEmits<IComplectationTableNewEmit>();
+
+const emit = defineEmits<ITableRefreshEmit>();
 
 const state = reactive<{
   isShowModalCbed: boolean;
@@ -453,6 +449,9 @@ const handleClickOnName = (id: number): void => {
   }
 };
 
+const isShowTableNameFooter = (item: IComplectationTableItem): boolean =>
+  item.type === IzdType.cbed || item.type === IzdType.detal;
+
 const handleClickOnOperation = async (
   item: IComplectationTableItem
 ): Promise<void> => {
@@ -539,10 +538,6 @@ th.complectation-table__th {
   width: 50px;
 }
 
-.complectation-table__th_operation {
-  width: 65px;
-}
-
 .complectation-table__th_total-deficit,
 .complectation-table__th_free-count,
 .complectation-table__th_demand-by-pt,
@@ -559,7 +554,20 @@ th.complectation-table__th {
 .complectation-table__row {
 }
 
+.complectation-table__row > td.table-td {
+  position: relative;
+  height: auto;
+  min-height: 125px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
 .complectation-table__td {
+}
+
+td.complectation-table__td_name {
+  overflow: hidden;
+  position: relative;
 }
 
 .complectation-table__wrapper {

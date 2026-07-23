@@ -225,8 +225,6 @@ const taskByEquipmentBaseColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-Remaining"]',
   [tablesEnumConfig.timeToProduction]:
     '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]',
-  [tablesEnumConfig.operationsLength]:
-    '[data-tour-id="ExecutiveTable-Th-Operation"]',
   [tablesEnumConfig.prevOperation]:
     '[data-tour-id="ExecutiveTable-Th-PrevOperation"]',
   [tablesEnumConfig.currentOperation]:
@@ -477,13 +475,6 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
         title: 'Время на изготовление',
         description:
           'Время производства одной операции в формате ч/мин, умноженное на оставшееся количество отметок по операции.'
-      }
-    },
-    {
-      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Operation"]' },
-      content: {
-        title: 'Операции',
-        description: 'Операции, связанные с сущностью.'
       }
     },
     {

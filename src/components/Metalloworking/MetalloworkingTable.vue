@@ -324,7 +324,6 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import TableThSort from '@/UI/Table/TableThSort.vue';
-import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
@@ -559,7 +558,6 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.ordered]: 'metalloworking-table__th_orderd',
   [tablesEnumConfig.workpieceParameters]: 'metalloworking-table__th_workpieces',
   [tablesEnumConfig.material]: 'metalloworking-table__th_material',
-  [tablesEnumConfig.operationsLength]: 'metalloworking-table__th_operation',
   [tablesEnumConfig.readyInProcent]: 'metalloworking-table__th_readness',
   [tablesEnumConfig.timeToProduction]: 'metalloworking-table__th_time',
   [tablesEnumConfig.waste]: 'metalloworking-table__th_waste'
@@ -779,7 +777,7 @@ const renderNameCell = (data: MetalloworkingTableRenderData) =>
   h(
     TableTd,
     {
-      class: 'metalloworking-table__td link',
+      class: 'metalloworking-table__td metalloworking-table__td_name',
       'data-testid': `${props.dataTestid}-Row${data.idx}-Name`,
       onClick: (event: MouseEvent) =>
         stopClick(event, () => handleClickName(data.item.entityId))
@@ -790,9 +788,15 @@ const renderNameCell = (data: MetalloworkingTableRenderData) =>
           TableNameCell,
           {
             attention: data.item.attention,
+            dataTestid: `${props.dataTestid}-Row${data.idx}-Name-TableNameCell`,
             description: data.item.description,
             discontinued: data.item.discontinued,
-            isOrderedByStockOrder: data.item.isOrderedByStockOrder
+            footerDataTestid: `${props.dataTestid}-Row${data.idx}-Name-Footer`,
+            isShowReadness: true,
+            isOrderedByStockOrder: data.item.isOrderedByStockOrder,
+            operations: data.item.operations,
+            onUnmountClickOperation: () => handleClickOperation(data.item),
+            readness: data.item.readness
           },
           {
             default: () => data.item.name
@@ -801,9 +805,6 @@ const renderNameCell = (data: MetalloworkingTableRenderData) =>
     }
   );
 
-/**
- * Рендерит ячейку требуемого времени готовности.
- */
 const renderRequiredTimeCell = (data: MetalloworkingTableRenderData) =>
   h(
     TableTd,
@@ -874,44 +875,6 @@ const renderWorkpieceParametersCell = (data: MetalloworkingTableRenderData) =>
       default: () =>
         h(TableZag, {
           characteristics: data.item.workpieceParameters
-        })
-    }
-  );
-
-/**
- * Рендерит кликабельную ячейку количества операций.
- */
-const renderOperationsCell = (data: MetalloworkingTableRenderData) =>
-  h(
-    TableTd,
-    {
-      class: 'metalloworking-table__td center link',
-      'data-testid': `${props.dataTestid}-Row${data.idx}-Operation`,
-      onClick: (event: MouseEvent) =>
-        stopClick(event, () => handleClickOperation(data.item))
-    },
-    {
-      default: () => data.item.operations
-    }
-  );
-
-/**
- * Рендерит ячейку готовности в процентах.
- */
-const renderReadinessCell = (data: MetalloworkingTableRenderData) =>
-  h(
-    TableTd,
-    {
-      class: 'metalloworking-table__td center',
-      'data-testid': `${props.dataTestid}-Row${data.idx}-Readiness`
-    },
-    {
-      default: () =>
-        h(TableProgressCell, {
-          class: 'metalloworking-table__progress-cell',
-          // Передаем процент готовности в общий компонент прогресс-ячейки.
-          percent: data.item.readness,
-          dataTestid: `${props.dataTestid}-Row${data.idx}-Readiness`
         })
     }
   );
@@ -1144,41 +1107,6 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
             )
         });
         break;
-
-      case tablesEnumConfig.operationsLength:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderMetalloworkingHeader(
-              data,
-              'Операции',
-              `${props.dataTestid}-HeadRow-Operation`,
-              'MetalloworkingTable-HeadRow-Operation',
-              false
-            ),
-          dataTestId: `${props.dataTestid}-HeadRow-Operation`,
-          dataTourId: 'MetalloworkingTable-HeadRow-Operation',
-          render: renderOperationsCell
-        });
-        break;
-
-      case tablesEnumConfig.readyInProcent:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderMetalloworkingHeader(
-              data,
-              'Готовность в %',
-              `${props.dataTestid}-HeadRow-Readness`,
-              'MetalloworkingTable-HeadRow-Readiness',
-              false
-            ),
-          dataTestId: `${props.dataTestid}-HeadRow-Readness`,
-          dataTourId: 'MetalloworkingTable-HeadRow-Readiness',
-          render: renderReadinessCell
-        });
-        break;
-
       case tablesEnumConfig.timeToProduction:
         items.push({
           key: item,
@@ -1591,6 +1519,7 @@ onMounted(() => {
 <style scoped>
 .metalloworking-table {
   width: 100%;
+  --table-name-cell-min-height: 76px;
 }
 th.metalloworking-table__th {
   --th-horizontal-padding: 3px;
@@ -1686,7 +1615,6 @@ th.metalloworking-table__th_selected {
 
 .metalloworking-table__td {
   position: relative;
-  --td-vertical-padding: 4px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -1706,25 +1634,6 @@ th.metalloworking-table__th_selected {
   height: 76px;
   margin: 0 auto;
   width: 85px;
-}
-
-.metalloworking-table__progress-wrapper {
-  width: calc(16px + 4.5ch);
-  display: flex;
-  justify-content: flex-start;
-}
-.metalloworking-table__progress-cell {
-  margin: 0 auto;
-}
-
-.metalloworking-table__name-wrapper {
-  display: flex;
-  justify-content: space-between;
-  gap: 5px;
-}
-
-.metalloworking-table__icons {
-  display: flex;
 }
 
 .metalloworking-table__icon_not-exist {

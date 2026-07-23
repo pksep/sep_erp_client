@@ -4,7 +4,12 @@ import {
   IDiscontinuedState
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
-import { IzdType, Neo4jRelativesStairs } from '@pksep/zod-shared';
+import {
+  IzdType,
+  Neo4jRelativesStairs,
+  PlanningOrderAccordionNode,
+  PlanningOrderDocument
+} from '@pksep/zod-shared';
 
 export interface ITableStockOrderParentItem
   extends IAttentionState,
@@ -60,6 +65,7 @@ export interface ITableShipmentOrderParentItem
   plannedShipmentDate: string;
   warehouseReadinessDate: string;
   calculatedCreateTime: string;
+  entityCalculatedCreateTime: string;
   countOnOrder: number;
   demand: number;
   deficitOnOrder: number;
@@ -80,4 +86,27 @@ export interface ITableShipmentOrderParentProps extends IDataTestidProp {
 export interface ITableShipmentOrderParentEmit {
   (e: 'load-childrens', item: ITableShipmentOrderParentItem): void;
   (e: 'error-handler'): void;
+}
+
+export interface ITableDemandOrderItem
+  extends Omit<PlanningOrderAccordionNode, 'children'> {
+  id: string;
+  children: ITableDemandOrderItem[];
+}
+
+export interface ITableDemandOrderTransformItem
+  extends Omit<PlanningOrderAccordionNode, 'children'> {
+  id: string;
+  children: ITableDemandOrderTransformItem[];
+  sourceStockOrder: PlanningOrderDocument | null;
+  sourceShipmentOrder: PlanningOrderDocument | null;
+  stockOrders: PlanningOrderDocument[];
+  productionTasks: PlanningOrderDocument[];
+}
+
+export interface ITableDemandOrderProps extends IDataTestidProp {
+  targetEntityType: IzdType;
+  items: ITableDemandOrderItem[];
+  isLoading?: boolean;
+  loadingRowsCount?: number;
 }

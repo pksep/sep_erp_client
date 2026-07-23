@@ -59,11 +59,6 @@
       <col style="width: 80px" />
 
       <!-- Опрации -->
-      <col style="width: 65px" />
-
-      <!-- Готовность в % -->
-      <col style="width: 80px" />
-
       <!-- Дефицит -->
       <col style="width: 80px" />
 
@@ -211,20 +206,6 @@
           >
             Доступно к планированию по ПЗ
           </YTooltip>
-        </YTableTh>
-
-        <YTableTh
-          class="common-table__th"
-          data-testid="CommonTable-Header-Operations"
-        >
-          Операции
-        </YTableTh>
-
-        <YTableTh
-          class="common-table__th"
-          data-testid="CommonTable-Header-Readiness"
-        >
-          Готовность в %
         </YTableTh>
 
         <YTableTh
@@ -480,7 +461,7 @@
 
               <!-- Наименование -->
               <YTableTd
-                class="link"
+                class="common-table__td-name"
                 data-testid="CommonTable-Row-Name"
                 @click.stop="openInformationModal(item)"
               >
@@ -488,7 +469,12 @@
                   :attention="item.entity?.attention"
                   :description="item.entity?.description"
                   :discontinued="item.entity?.discontinued"
+                  :footer-data-testid="`CommonTable-Row-Name-Footer`"
                   :is-ordered-by-stock-order="item?.isOrderedByStockOrder"
+                  :is-show-readness="true"
+                  :operations="showOperationLength(item.entity)"
+                  :readness="item.precentCreated || 0"
+                  @unmount-click-operation="openOperationPath(item)"
                 >
                   {{ item.entity?.name }}
                 </TableNameCell>
@@ -541,30 +527,6 @@
               </YTableTd>
 
               <!-- Операции -->
-              <YTableTd
-                class="center link"
-                data-testid="CommonTable-Row-Operations"
-                @click.stop="openOperationPath(item)"
-              >
-                {{ showOperationLength(item.entity) }}
-              </YTableTd>
-
-              <!-- Готовность в % -->
-              <YTableTd class="center" data-testid="CommonTable-Row-Readiness">
-                <div
-                  class="center_block"
-                  data-testid="CommonTable-Row-Readiness-CircleProgress-Wrapper"
-                  style="gap: 10px"
-                >
-                  <YCircularProgress
-                    data-testid="CommonTable-Row-Readiness-CircleProgress"
-                    :percent="item.precentCreated || 0"
-                  />
-                  {{ item.precentCreated || 0 }}%
-                </div>
-              </YTableTd>
-
-              <!-- Дефицит-->
               <YTableTd
                 v-number-colored
                 class="center"
@@ -895,7 +857,7 @@ const skeletonColumns = computed((): string[] => {
   if (props.typeWorking === StockOrderType.ass) columns.push('default');
 
   // Общие контентные колонки после изображения.
-  columns.push(...Array.from({ length: 15 }, () => 'default'));
+  columns.push(...Array.from({ length: 13 }, () => 'default'));
 
   if (props.typeWorking === StockOrderType.metall) {
     // Металлообработка добавляет требуемое время и два столбца дефицита по ПЗ.
@@ -1225,6 +1187,11 @@ th.common-table__th {
 .common-table__image {
   --width: 86px;
   --height: 86px;
+}
+
+td.common-table__td-name {
+  overflow: hidden;
+  position: relative;
 }
 
 .common-table__skeleton {

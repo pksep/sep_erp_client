@@ -51,7 +51,11 @@
         </h3>
       </div>
 
-      <Accordion title="Расходные материалы" open>
+      <Accordion
+        title="Расходные материалы"
+        open
+        :type="AccordionTypeEnum.minor"
+      >
         <ComplectationTableNew
           :is-fetch-error="
             state.isEntityFetchError || stateComplectTable.isFetchError
@@ -133,6 +137,7 @@ import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.v
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits<IModalOperationPathMetaloworkingEmit>();
