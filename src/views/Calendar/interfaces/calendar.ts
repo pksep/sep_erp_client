@@ -63,7 +63,6 @@ export interface ICalendarTimeGridProps {
   isToday: (day: Date) => boolean;
   weekdayLabel: (day: Date) => string;
   eventLayoutsForDay: (day: Date) => ICalendarEventLayout[];
-  marksForDay: (day: Date) => ICalendarEvent[];
   formatEventTime: (event: ICalendarEvent) => string;
   participantLabel: (event: ICalendarEvent) => string;
 }

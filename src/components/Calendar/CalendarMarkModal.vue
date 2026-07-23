@@ -95,14 +95,17 @@
             <span>Участники</span>
           </div>
           <YBaseFilter
-            v-model="form.employeeKeys"
+            v-model="form.participantKeys"
             class="calendar-mark-form__employee"
             default-option="Не выбран"
             is-posible-to-clear
             is-search
             is-show-mini-options
+            :class="{
+              'calendar-mark-form__employee--empty':
+                !form.participantKeys.length
+            }"
             :options="userOptions"
-            @change="normalizeEmployeeSelection"
           />
         </div>
 
@@ -351,13 +354,13 @@ const selectedMarkTypes = computed(() =>
 const userOptions = computed(() =>
   props.users.map(user => ({
     key: String(user.id),
-    value: user.initial || user.login || `Пользователь ${user.id}`,
+    value: user.login || user.initial || `Пользователь ${user.id}`,
     hint: user.login || user.initial || `Пользователь ${user.id}`
   }))
 );
 
 const isFormValid = computed(() => {
-  if (!form.markType || form.employeeKeys.length !== 1) return false;
+  if (!form.markType || !form.participantKeys.length) return false;
   if (!form.startDate || !form.endDate) return false;
   return startOfLocalDay(form.startDate) <= startOfLocalDay(form.endDate);
 });
@@ -367,7 +370,7 @@ function createEmptyForm(): ICalendarMarkForm {
   return {
     title: '',
     markType: null,
-    employeeKeys: [],
+    participantKeys: [],
     startDate: null,
     endDate: null,
     description: '',
@@ -382,10 +385,18 @@ function resetForm(): void {
   if (props.event?.type === 'mark' && props.event.markType) {
     const inclusiveEnd = new Date(props.event.endAt);
     inclusiveEnd.setMilliseconds(inclusiveEnd.getMilliseconds() - 1);
+    const participantKeys = Array.from(
+      new Set([
+        String(props.event.ownerUserId),
+        ...props.event.participants.map(participant =>
+          String(participant.userId)
+        )
+      ])
+    );
     Object.assign(next, {
       title: props.event.metadata?.hasCustomTitle ? props.event.title : '',
       markType: props.event.markType,
-      employeeKeys: [String(props.event.ownerUserId)],
+      participantKeys,
       startDate: new Date(props.event.startAt),
       endDate: inclusiveEnd,
       description: props.event.description || ''
@@ -393,13 +404,6 @@ function resetForm(): void {
   }
   Object.assign(form, next);
   activeTab.value = 'comments';
-}
-
-/** Ограничивает компонент выбора сотрудника одним значением. */
-function normalizeEmployeeSelection(): void {
-  if (form.employeeKeys.length > 1) {
-    form.employeeKeys = [form.employeeKeys.at(-1) as string];
-  }
 }
 
 /** Синхронизирует одиночный выбор YFilterTag с типом отметки в форме. */
@@ -449,7 +453,7 @@ function submitForm(): void {
     mark: {
       title: form.title.trim() || undefined,
       markType: form.markType,
-      employeeUserId: Number(form.employeeKeys[0]),
+      participantUserIds: form.participantKeys.map(Number).filter(Boolean),
       startAt: startOfLocalDay(form.startDate).toISOString(),
       endAt: exclusiveEndIso(form.endDate),
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
@@ -728,6 +732,8 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   width: 75px;
   min-width: 75px;
   padding: 0;
+  color: #757d8a;
+  background: #e7e7e7;
   font-size: 0;
 }
 
@@ -777,9 +783,13 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
 
 .calendar-mark-form__employee {
   --filter-padding: 6px 9px;
-  width: max-content;
-  min-width: 95px;
-  min-height: 34px;
+  --calendar-mark-participants-width: 150px;
+  width: var(--calendar-mark-participants-width);
+  margin-left: auto;
+}
+
+.calendar-mark-form__employee--empty {
+  --calendar-mark-participants-width: 95px;
 }
 
 .calendar-mark-form__employee :deep(.select-list-yui-kit) {
@@ -788,22 +798,11 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
 
 .calendar-mark-form__employee :deep(.filter__header) {
   box-sizing: border-box;
-  align-items: center;
-  justify-content: flex-start;
-  width: max-content;
-  min-width: 95px;
-  min-height: 34px;
+  width: var(--calendar-mark-participants-width);
   height: 34px;
   padding: 6px 9px;
-  gap: 5px;
-  background: #fff;
   border: 1px solid #e7e7e7;
   border-radius: 10px;
-  opacity: 1;
-}
-
-.calendar-mark-form__employee :deep(.filter__header-title:empty) {
-  display: none;
 }
 
 .calendar-mark-form__employee
@@ -811,19 +810,31 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   box-sizing: border-box;
   justify-content: center;
   width: 75px;
-  min-width: 75px;
   height: 20px;
   padding: 2px 5px;
+  color: #757d8a;
+  background: #e7e7e7;
 }
 
 .calendar-mark-form__employee
   :deep(.filter__header .base-yui-kit.blue-yui-kit span) {
   box-sizing: border-box;
+  justify-content: center;
+  width: 82px;
   height: 20px;
-  padding: 2px 6px 3px;
+  padding: 2px 5px;
+  color: #407bff;
+  background: #d6e4ff;
   font-size: 12px;
   font-weight: 700;
   line-height: 15px;
+}
+
+.calendar-mark-form__employee :deep(.filter__count) {
+  color: #757d8a;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 18px;
 }
 
 .calendar-mark-form__employee :deep(.filter__cross) {
@@ -832,10 +843,31 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   height: 20px;
   color: #757d8a;
   background: #fff;
+  border-radius: 5px;
 }
 
-.calendar-mark-form__employee :deep(.badges-text) {
-  max-width: 180px;
+.calendar-mark-form__employee :deep(.filter__header-title:empty) {
+  display: none;
+}
+
+.calendar-mark-form__employee :deep(.filter__header:hover) {
+  background: #f2f7ff;
+  border-color: transparent;
+}
+
+.calendar-mark-form__employee :deep(.filter__values),
+.calendar-mark-form__employee :deep(.filter__options) {
+  right: 0;
+  left: auto;
+}
+
+.calendar-mark-form__employee :deep(.filter__options) {
+  right: 30px !important;
+  left: auto !important;
+  width: min(334px, calc(100vw - 60px));
+  max-width: calc(100vw - 60px);
+  max-height: min(390px, calc(100vh - 210px));
+  transform: none !important;
 }
 
 .calendar-mark-form__date-range {
@@ -1186,6 +1218,12 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   }
 
   .calendar-mark-modal :deep(.popover-content:has(.date-picker-yui-kit)) {
+    max-width: calc(100vw - 40px);
+  }
+
+  .calendar-mark-form__employee :deep(.filter__options) {
+    right: 20px !important;
+    width: min(334px, calc(100vw - 40px));
     max-width: calc(100vw - 40px);
   }
 }

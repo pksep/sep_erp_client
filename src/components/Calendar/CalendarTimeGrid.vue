@@ -16,18 +16,6 @@
         <span>{{ weekdayLabel(day) }}</span>
         <strong>{{ day.getDate() }}</strong>
       </div>
-      <div v-if="marksForDay(day).length" class="calendar-grid__day-marks">
-        <button
-          v-for="mark in marksForDay(day)"
-          :key="mark.id"
-          class="calendar-grid__day-mark"
-          type="button"
-          :class="`calendar-grid__day-mark--${mark.markType}`"
-          @click="emit('open-event', mark)"
-        >
-          {{ mark.title }}
-        </button>
-      </div>
     </div>
 
     <div class="calendar-grid__times">
@@ -66,6 +54,9 @@
           class="calendar-event"
           :class="[
             `calendar-event--${item.event.type}`,
+            item.event.type === 'mark'
+              ? `calendar-event--mark-${item.event.markType}`
+              : '',
             { 'calendar-event--stacked': item.stacked }
           ]"
           @click="emit('open-event', item.event)"
@@ -203,55 +194,6 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 
 .calendar-grid--day .calendar-grid__day-head-date {
   justify-content: flex-start;
-}
-
-.calendar-grid__day-marks {
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.calendar-grid__day-mark {
-  width: 100%;
-  height: 24px;
-  padding: 3px 8px;
-  overflow: hidden;
-  color: #2f7f46;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  background: #e5f6e9;
-  border: 0;
-  border-left: 3px solid #65c466;
-  border-radius: 0 7px 7px 0;
-  font:
-    500 12px/18px 'Inter',
-    sans-serif;
-}
-
-.calendar-grid__day-mark--holiday {
-  color: #d94e4e;
-  background: #ffebeb;
-  border-left-color: #ff6868;
-}
-
-.calendar-grid__day-mark--day_off {
-  color: #407bff;
-  background: #e9f0ff;
-  border-left-color: #77a6ff;
-}
-
-.calendar-grid__day-mark--sick_leave {
-  color: #bd7921;
-  background: #fff2df;
-  border-left-color: #ffb94a;
-}
-
-.calendar-grid__day-mark--shortened_day {
-  color: #bd477a;
-  background: #fce8f1;
-  border-left-color: #e968a0;
 }
 
 .calendar-grid__times {
@@ -425,6 +367,56 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 
 .calendar-event--board_task span {
   color: #793aff;
+}
+
+.calendar-event--mark {
+  gap: 0;
+  background: #e5f6e9;
+  border-left-color: #65c466;
+}
+
+.calendar-event--mark span {
+  display: none;
+}
+
+.calendar-event--mark strong {
+  color: #2f7f46;
+}
+
+.calendar-event--mark-holiday {
+  background: #ffebeb;
+  border-left-color: #ff6868;
+}
+
+.calendar-event--mark-holiday strong {
+  color: #d94e4e;
+}
+
+.calendar-event--mark-day_off {
+  background: #e9f0ff;
+  border-left-color: #77a6ff;
+}
+
+.calendar-event--mark-day_off strong {
+  color: #407bff;
+}
+
+.calendar-event--mark-sick_leave {
+  background: #fff2df;
+  border-left-color: #ffb94a;
+}
+
+.calendar-event--mark-sick_leave strong {
+  color: #bd7921;
+}
+
+.calendar-event--mark-shortened_day {
+  background: #fce8f1;
+  border-left-color: #e968a0;
+}
+
+.calendar-event--mark-shortened_day strong {
+  color: #bd477a;
 }
 
 .calendar-event--stacked {

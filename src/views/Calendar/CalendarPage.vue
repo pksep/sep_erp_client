@@ -31,7 +31,6 @@
             :format-event-time="formatEventTime"
             :grid-style="calendarGridStyle"
             :is-today="isToday"
-            :marks-for-day="marksForDay"
             :participant-label="participantLabel"
             :time-slots="timeSlots"
             :view-mode="currentViewMode"
@@ -524,6 +523,8 @@ import { copyToClipboard } from '@/utils/copy-to-clipboard';
 const DAY_START_HOUR = 0;
 const DAY_END_HOUR = 24;
 const DEFAULT_VISIBLE_HOUR = 8;
+const MARK_DISPLAY_START_HOUR = 8;
+const MARK_DISPLAY_DURATION_MINUTES = 60;
 const GRID_TIME_COLUMN_WIDTH = 73;
 const GRID_DAY_MIN_WIDTH = 206;
 const SLOT_HEIGHT = 64;
@@ -1322,11 +1323,6 @@ function eventsForDay(day: Date): ICalendarEvent[] {
   });
 }
 
-/** Возвращает all-day отметки, действующие в выбранный день. */
-function marksForDay(day: Date): ICalendarEvent[] {
-  return eventsForDay(day).filter(event => event.type === 'mark');
-}
-
 function compareEventsByTime(
   left: ICalendarEvent,
   right: ICalendarEvent
@@ -1384,9 +1380,44 @@ function yearDaysForMonth(month: Date): IYearCalendarDay[] {
   });
 }
 
-function eventStyle(event: ICalendarEvent) {
-  const start = new Date(event.startAt);
-  const end = new Date(event.endAt);
+/** Возвращает визуальный интервал события внутри дневной временной сетки. */
+function eventDisplayRange(event: ICalendarEvent, day: Date) {
+  if (event.type !== 'mark') {
+    return {
+      start: new Date(event.startAt),
+      end: new Date(event.endAt)
+    };
+  }
+
+  const start = startOfDay(day);
+  start.setHours(MARK_DISPLAY_START_HOUR, 0, 0, 0);
+  const end = new Date(
+    start.getTime() + MARK_DISPLAY_DURATION_MINUTES * 60 * 1000
+  );
+
+  return { start, end };
+}
+
+/** Сортирует события по их визуальному времени в дневной сетке. */
+function compareEventsByDisplayTime(
+  left: ICalendarEvent,
+  right: ICalendarEvent,
+  day: Date
+): number {
+  const leftRange = eventDisplayRange(left, day);
+  const rightRange = eventDisplayRange(right, day);
+  const startDifference =
+    leftRange.start.getTime() - rightRange.start.getTime();
+
+  if (startDifference !== 0) return startDifference;
+
+  const endDifference = leftRange.end.getTime() - rightRange.end.getTime();
+  return endDifference || compareEventsByTime(left, right);
+}
+
+/** Формирует размеры и вертикальную позицию события во временной сетке. */
+function eventStyle(event: ICalendarEvent, day: Date) {
+  const { start, end } = eventDisplayRange(event, day);
   const duration = Math.max(30, (end.getTime() - start.getTime()) / 60000);
   return {
     top: `${getMinutesOffset(start) * (SLOT_HEIGHT / 60)}px`,
@@ -1396,8 +1427,8 @@ function eventStyle(event: ICalendarEvent) {
 
 function eventLayoutsForDay(day: Date): ICalendarEventLayout[] {
   const events = eventsForDay(day)
-    .filter(event => event.type !== 'mark' && !event.allDay)
-    .sort(compareEventsByTime);
+    .filter(event => event.type === 'mark' || !event.allDay)
+    .sort((left, right) => compareEventsByDisplayTime(left, right, day));
   const layouts: ICalendarEventLayout[] = [];
   let overlapGroup: ICalendarEvent[] = [];
   let overlapGroupEnd = Number.NEGATIVE_INFINITY;
@@ -1408,7 +1439,7 @@ function eventLayoutsForDay(day: Date): ICalendarEventLayout[] {
     const columnWidth = 100 / overlapGroup.length;
 
     overlapGroup.forEach((event, index) => {
-      const style = eventStyle(event);
+      const style = eventStyle(event, day);
       layouts.push({
         event,
         stacked: false,
@@ -1425,8 +1456,9 @@ function eventLayoutsForDay(day: Date): ICalendarEventLayout[] {
   };
 
   events.forEach(event => {
-    const eventStart = new Date(event.startAt).getTime();
-    const eventEnd = new Date(event.endAt).getTime();
+    const range = eventDisplayRange(event, day);
+    const eventStart = range.start.getTime();
+    const eventEnd = range.end.getTime();
 
     if (overlapGroup.length && eventStart >= overlapGroupEnd) {
       appendOverlapGroup();

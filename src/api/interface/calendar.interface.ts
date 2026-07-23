@@ -86,7 +86,7 @@ export interface ICreateMeetingPayload {
 export interface ICreateMarkPayload {
   title?: string;
   markType: CalendarMarkType;
-  employeeUserId: number;
+  participantUserIds: number[];
   startAt: string;
   endAt: string;
   timezone?: string;

@@ -44,7 +44,7 @@ export interface ICalendarMarkModalEmits {
 export interface ICalendarMarkForm {
   title: string;
   markType: CalendarMarkType | null;
-  employeeKeys: string[];
+  participantKeys: string[];
   startDate: Date | null;
   endDate: Date | null;
   description: string;
