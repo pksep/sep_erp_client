@@ -18,6 +18,7 @@ import '@fontsource-variable/inter';
 import { isServerError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 import vNumberColored from '@/utils/directives/v-number-colored';
+import isTypeError from '@/utils/helpers/is-type-error';
 
 // @ts-ignore
 const app = createApp(App);
@@ -45,6 +46,10 @@ app.config.errorHandler = (err, instance, trace) => {
       err?.message || 'Произошла непредвиденная ошибка на сервере',
       'e'
     );
+  } else if (isTypeError(err)) {
+    if (err.message.includes('Failed to fetch')) {
+      showMessage('', 'Проблема с соединением', 'e');
+    }
   }
 
   // Отладочный лог

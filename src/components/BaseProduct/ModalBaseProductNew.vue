@@ -99,6 +99,8 @@ import type {
 import ParentFilterTable from '@/UI/ParentFilterTable.vue';
 
 import { allowRefetch } from '@/utils/helpers/base-product.utils';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -208,87 +210,111 @@ const setDetals = async (detal: ModelDetal): Promise<void> => {
 };
 
 const setCbed = async (cbed: ModelCbed): Promise<void | false> => {
-  if (state.status.cbed !== null) {
-    state.status.cbed = 'passive';
-  }
+  try {
+    if (state.status.cbed !== null) {
+      state.status.cbed = 'passive';
+    }
 
-  if (
-    (state.selected && state.selected?.id == cbed.id) ||
-    state.status.cbed === 'active'
-  ) {
-    detalStore.clearFilterDetalByProduct();
-    state.status.cbed = null;
+    if (
+      (state.selected && state.selected?.id == cbed.id) ||
+      state.status.cbed === 'active'
+    ) {
+      detalStore.clearFilterDetalByProduct();
+      state.status.cbed = null;
+      if (state.status.detal === 'active') {
+        state.status.detal = null;
+      }
+      if (state.status.product === 'passive') {
+        state.status.product = 'active';
+      }
+      state.oneProductListDetal = [];
+      return (state.selected = null);
+    }
+    const res = await cbedStore.getOneCbEdById({
+      id: cbed.id,
+      modelsInclude: [],
+      isExtension: false
+    });
+    if (!res) return false;
+
+    state.oneProductListDetal = res.listDetal;
+    state.selected = {
+      ...res,
+      type: EntityTypes.cbed
+    };
+
+    if (state.status.product === 'active') {
+      state.status.product = 'passive';
+    }
+
     if (state.status.detal === 'active') {
       state.status.detal = null;
     }
-    if (state.status.product === 'passive') {
-      state.status.product = 'active';
+    state.status.cbed = 'active';
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
     }
-    state.oneProductListDetal = [];
-    return (state.selected = null);
-  }
-  const res = await cbedStore.getOneCbEdById({
-    id: cbed.id
-  });
-  if (!res) return false;
 
-  state.oneProductListDetal = res.listDetal;
-  state.selected = {
-    ...res,
-    type: EntityTypes.cbed
-  };
-
-  if (state.status.product === 'active') {
-    state.status.product = 'passive';
+    throw error;
   }
-
-  if (state.status.detal === 'active') {
-    state.status.detal = null;
-  }
-  state.status.cbed = 'active';
 };
 
 const setProduct = async (product: ModelProduct): Promise<void | false> => {
-  if (state.status.product !== null) {
-    state.status.product = 'passive';
-  }
-  if (state.selected?.id === product.id || state.status.product === 'active') {
-    cbedStore.clearFilterCbedByProduct();
-    detalStore.clearFilterDetalByProduct();
+  try {
+    if (state.status.product !== null) {
+      state.status.product = 'passive';
+    }
+    if (
+      state.selected?.id === product.id ||
+      state.status.product === 'active'
+    ) {
+      cbedStore.clearFilterCbedByProduct();
+      detalStore.clearFilterDetalByProduct();
+      if (state.status.detal === 'active') {
+        state.status.detal = null;
+      }
+      if (state.status.cbed === 'active' || state.status.cbed === 'passive') {
+        state.status.cbed = null;
+      }
+      state.status.product = null;
+      state.oneProductListCbed = [];
+      state.oneProductListDetal = [];
+      state.selected = null;
+      return;
+    }
+
+    const res = await productStore.getAllProductById({
+      id: product.id,
+      modelsInclude: []
+    });
+    if (!res) return false;
+
+    productStore.setOneProduct(res);
+    state.oneProductListCbed = res.listCbed;
+    state.oneProductListDetal = res.listDetal;
+
     if (state.status.detal === 'active') {
       state.status.detal = null;
     }
     if (state.status.cbed === 'active' || state.status.cbed === 'passive') {
       state.status.cbed = null;
     }
-    state.status.product = null;
-    state.oneProductListCbed = [];
-    state.oneProductListDetal = [];
-    state.selected = null;
-    return;
+    state.status.product = 'active';
+
+    state.selected = {
+      ...res,
+      type: EntityTypes.product
+    };
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
-
-  const res = await productStore.getAllProductById({
-    id: product.id
-  });
-  if (!res) return false;
-
-  productStore.setOneProduct(res);
-  state.oneProductListCbed = res.listCbed;
-  state.oneProductListDetal = res.listDetal;
-
-  if (state.status.detal === 'active') {
-    state.status.detal = null;
-  }
-  if (state.status.cbed === 'active' || state.status.cbed === 'passive') {
-    state.status.cbed = null;
-  }
-  state.status.product = 'active';
-
-  state.selected = {
-    ...res,
-    type: EntityTypes.product
-  };
 };
 
 const resetStatus = (status: {
