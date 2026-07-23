@@ -826,7 +826,7 @@ export default {
         parentName: 'Наименование',
         parentDesignation: 'Обозначение',
         parentPhoto: 'Фото',
-        parentProductionTaskNeed: 'Потребность',
+        parentProductionTaskNeed: 'Потребность текущей сущности',
         parentProductionTaskDeficit: 'Дефицит'
       }
     },
