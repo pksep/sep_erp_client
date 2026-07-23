@@ -1377,7 +1377,8 @@ import {
   type OrdersSummaryByEntityResponseZodType as TOrdersSummaryByEntityResponse,
   type OrdersSummaryByEntityRowZodType as TOrdersSummaryByEntityRow,
   PlanningOrderAccordionNode,
-  PromisePoolService
+  PromisePoolService,
+  Neo4jRelativesStairsResponse
 } from '@pksep/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -1437,12 +1438,12 @@ const productionTaskStore = useProductionTaskStore();
 const newState = reactive<{
   shipmentItems: ITableShipmentOrderParentItem[];
   stockOrderParentItems: ITableStockOrderParentItem[];
-  neo4jItems: Neo4jRelativesStairs[];
+  neo4jItems: Neo4jRelativesStairsResponse;
   demandItems: ITableDemandOrderItem[];
 }>({
   shipmentItems: [],
   stockOrderParentItems: [],
-  neo4jItems: [],
+  neo4jItems: null,
   demandItems: []
 });
 
@@ -2694,6 +2695,112 @@ const handleLoadStockOrderChildren = async (
 };
 
 /**
+ * Загружает родительские заказы покупателя и склада для текущей сущности.
+ */
+const loadParentOrderItems = async (): Promise<void> => {
+  // Показываем skeleton в таблице заказов покупателя на время запроса.
+  state.isShipmentItemsLoading = true;
+
+  // Показываем skeleton в таблице родительских заказов склада на время запроса.
+  state.isStockOrderParentItemsLoading = true;
+
+  // Показываем skeleton в таблице потребности на время запроса.
+  state.isDemandItemsLoading = true;
+
+  try {
+    // Загружаем дерево родственных сущностей для поиска заказов.
+    newState.neo4jItems = await fetchGetRelativesStairs(
+      props.type as IzdType,
+      props.id
+    );
+
+    const demandItems = await fetchGetPlanningOrderDocuments({
+      itemId: props.id,
+      itemType: props.type as IzdType
+    });
+
+    // Приводим серверные узлы планирования к клиентскому типу таблицы с обязательным id.
+    newState.demandItems = demandItems.map((item, idx) =>
+      getDemandOrderItem(item, undefined, idx)
+    );
+
+    // Создаем список задач для параллельной загрузки заказов.
+    const promises = [];
+
+    // Ограничиваем количество параллельных запросов.
+    const pool = new PromisePoolService(5);
+
+    // Формируем задачи загрузки для каждого родственного элемента.
+
+    for (const shipmentItem of newState.neo4jItems.shipments) {
+      const shipmentFunc = async () => {
+        // Загружаем заказы покупателя для текущего родственного элемента.
+        const result = await fetchGetShipmentItemsByEntity({
+          entityType: asignType[shipmentItem.itemType],
+          entityId: shipmentItem.itemId,
+          childId: props.id,
+          childType: props.type as IzdType
+        });
+
+        // Преобразуем каждый заказ покупателя в строку таблицы.
+        for (const shipment of result) {
+          const transformShipment = getShipmentParentItem(
+            shipment,
+
+            shipmentItem.isRelative,
+            shipmentItem.childrens
+          );
+
+          // Добавляем строку заказа покупателя в таблицу.
+          newState.shipmentItems.push(transformShipment);
+        }
+      };
+
+      // Добавляем задачу загрузки заказов покупателя.
+      promises.push(shipmentFunc);
+    }
+
+    if (props.type !== IzdType.product)
+      for (const stockOrderElement of newState.neo4jItems.stockOrders) {
+        const storageFunc = async () => {
+          // Загружаем заказы склада для текущего родственного элемента.
+          const result = await fetchGetStockOrderItems(
+            asignType[stockOrderElement.itemType],
+            stockOrderElement.itemId
+          );
+
+          // Преобразуем каждый заказ склада в строку таблицы.
+          for (const order of result) {
+            const transformOrder = getStockOrderParentItem(
+              order,
+              stockOrderElement.isRelative,
+              stockOrderElement.childrens
+            );
+
+            // Добавляем строку заказа склада в таблицу.
+            newState.stockOrderParentItems.push(transformOrder);
+          }
+        };
+
+        // Добавляем задачу загрузки заказов склада.
+        promises.push(storageFunc);
+      }
+
+    // Запускаем все задачи загрузки с ограничением параллельности.
+    await pool.runTasks(promises);
+  } finally {
+    // Скрываем skeleton таблицы заказов покупателя после завершения запроса.
+    state.isShipmentItemsLoading = false;
+
+    // Скрываем skeleton таблицы родительских заказов склада после завершения запроса.
+    state.isStockOrderParentItemsLoading = false;
+
+    // Скрываем skeleton таблицы потребности после завершения запроса.
+    state.isDemandItemsLoading = false;
+  }
+};
+
+/**
  * Загружает данные модального окна и управляет общим и табличным loader-состоянием.
  */
 const computedShipments = async (): Promise<void> => {
@@ -2859,7 +2966,7 @@ const reset = (): void => {
   state.isDeliveriesFetchError = false;
   state.deliveriesList = [];
   // Очищаем дерево родственных сущностей.
-  newState.neo4jItems = [];
+  newState.neo4jItems = null;
 
   // Очищаем данные таблицы потребности.
   newState.demandItems = [];
