@@ -175,11 +175,13 @@ import { computed, reactive, watch } from 'vue';
 import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import ModalRight from '@/UI/ModalRight.vue';
 import { CALENDAR_MARK_FILTER_OPTIONS } from '@/components/Calendar/constants/calendar-marks';
+import { createCalendarEventLink } from '@/components/Calendar/utils/calendar-event-link';
 import type {
   ICalendarMarkForm,
   ICalendarMarkModalEmits,
   ICalendarMarkModalProps
 } from '@/components/Calendar/interfaces/calendar-mark';
+import { copyToClipboard } from '@/utils/copy-to-clipboard';
 
 const props = defineProps<ICalendarMarkModalProps>();
 const emit = defineEmits<ICalendarMarkModalEmits>();
@@ -299,9 +301,11 @@ function submitForm(): void {
 /** Копирует глубокую ссылку на выбранную отметку. */
 async function copyMarkLink(): Promise<void> {
   if (!props.event) return;
-  const url = new URL(window.location.href);
-  url.searchParams.set('calendarEvent', props.event.id);
-  await navigator.clipboard?.writeText(url.toString());
+  await copyToClipboard(
+    createCalendarEventLink(props.event.id),
+    'Ссылка на отметку',
+    'скопирована'
+  );
 }
 
 watch(() => [props.open, props.event?.id], resetForm, { immediate: true });

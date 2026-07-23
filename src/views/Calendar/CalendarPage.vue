@@ -227,15 +227,13 @@
               class="calendar-meeting-form__edit-toolbar-tooltip"
               hint="Копировать ссылку"
               position="top-right"
-              :is-can-show="Boolean(state.form.callUrl.trim())"
             >
               <button
-                aria-label="Копировать ссылку на звонок"
+                aria-label="Копировать ссылку на встречу"
                 class="calendar-meeting-form__edit-toolbar-button"
-                data-testid="CalendarPage-MeetingModal-CallUrl-Copy"
+                data-testid="CalendarPage-MeetingModal-EventLink-Copy"
                 type="button"
-                :disabled="!state.form.callUrl.trim()"
-                @click="copyMeetingCallUrl"
+                @click="copyMeetingLink"
               >
                 <svg
                   aria-hidden="true"
@@ -495,6 +493,11 @@ import CalendarToolbar from '@/components/Calendar/CalendarToolbar.vue';
 import CalendarYearGrid from '@/components/Calendar/CalendarYearGrid.vue';
 import CalendarMarkModal from '@/components/Calendar/CalendarMarkModal.vue';
 import type { ICalendarMarkSubmitPayload } from '@/components/Calendar/interfaces/calendar-mark';
+import {
+  clearCalendarEventId,
+  createCalendarEventLink,
+  getCalendarEventId
+} from '@/components/Calendar/utils/calendar-event-link';
 import type {
   CalendarViewMode,
   ICalendarEventLayout,
@@ -546,6 +549,7 @@ const yearWeekdays = ['П', 'В', 'С', 'Ч', 'П', 'С', 'В'];
 const selectedProjectKey = ref('');
 const calendarGridRef = ref<ICalendarTimeGridExpose | null>(null);
 const selectedViewModeKey = ref<CalendarViewMode>('week');
+const deepLinkedEvent = ref<ICalendarEvent | null>(null);
 let lastMeetingTitleLimitWarningAt = 0;
 
 const selectedViewModeLabel = computed(() => {
@@ -580,6 +584,9 @@ const state = reactive({
 const editingMarkEvent = computed(
   () =>
     calendarStore.events.find(event => event.id === state.editingMarkEventId) ||
+    (deepLinkedEvent.value?.id === state.editingMarkEventId
+      ? deepLinkedEvent.value
+      : null) ||
     null
 );
 
@@ -699,15 +706,18 @@ onMounted(async () => {
 
 /** Открывает событие из ссылки после загрузки начального состояния календаря. */
 async function openDeepLinkedEvent(): Promise<void> {
-  const eventId = new URLSearchParams(window.location.search).get(
-    'calendarEvent'
-  );
+  const eventId = getCalendarEventId();
   if (!eventId) return;
 
   const result = await calendarStore.loadEvent(eventId);
-  if (!result.ok || !result.data) return;
+  if (!result.ok || !result.data) {
+    notifyError(result.message, 'Не удалось открыть событие по ссылке');
+    return;
+  }
+
   calendarStore.setSelectedDate(new Date(result.data.startAt));
   await reloadEvents();
+  deepLinkedEvent.value = result.data;
   openEvent(result.data);
 }
 
@@ -1126,7 +1136,9 @@ function openMarkModal(event: ICalendarEvent): void {
 function closeMarkModal(): void {
   state.markModalOpen = false;
   state.editingMarkEventId = null;
+  deepLinkedEvent.value = null;
   calendarStore.setSelectedEvent(null);
+  clearCalendarEventId();
 }
 
 /** Создаёт или обновляет отметку. */
@@ -1203,16 +1215,19 @@ function openMeetingModal(event: ICalendarEvent) {
 function closeMeetingModal() {
   state.meetingModalOpen = false;
   state.editingEventId = null;
+  deepLinkedEvent.value = null;
+  calendarStore.setSelectedEvent(null);
+  clearCalendarEventId();
 }
 
-function copyMeetingCallUrl() {
-  const callUrl = state.form.callUrl.trim();
-  if (!callUrl) {
-    showMessage('', 'Ссылка на звонок не заполнена', 'w');
-    return;
-  }
-
-  copyToClipboard(callUrl, 'Ссылка', 'скопирована');
+/** Копирует ссылку, открывающую текущую встречу. */
+async function copyMeetingLink(): Promise<void> {
+  if (!state.editingEventId) return;
+  await copyToClipboard(
+    createCalendarEventLink(state.editingEventId),
+    'Ссылка на встречу',
+    'скопирована'
+  );
 }
 
 async function saveMeeting() {
