@@ -2,55 +2,58 @@
   <ModalRight
     class="calendar-mark-modal"
     data-testid="CalendarPage-MarkModal"
-    display-close-btn
     :open="open"
     @unmount-close="emit('close')"
   >
-    <template #title>
-      {{ event ? 'Редактирование отметки' : 'Создание отметки' }}
-    </template>
-
-    <form class="calendar-mark-form" novalidate @submit.prevent="submitForm">
-      <div v-if="event" class="calendar-mark-form__toolbar">
-        <button
-          aria-label="Копировать ссылку на отметку"
-          class="calendar-mark-form__toolbar-button"
-          type="button"
-          @click="copyMarkLink"
-        >
-          <svg fill="none" height="20" viewBox="0 0 20 20" width="20">
-            <path
-              d="M8.105 10.607a4.46 4.46 0 0 0 6.579.474l2.618-2.636a4.38 4.38 0 0 0-.054-6.158 4.31 4.31 0 0 0-6.115-.054l-1.501 1.503"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-            />
-            <path
-              d="M11.895 9.393a4.46 4.46 0 0 0-6.579-.474L2.698 11.555a4.38 4.38 0 0 0 .054 6.158 4.31 4.31 0 0 0 6.115.054l1.492-1.503"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-            />
-          </svg>
-        </button>
-        <button
-          aria-label="Удалить отметку"
-          class="calendar-mark-form__toolbar-button"
-          type="button"
-          @click="emit('delete', event.id)"
-        >
-          <svg fill="none" height="20" viewBox="0 0 20 20" width="20">
-            <path
-              d="M2.5 5h15M16 5v11.3a1.7 1.7 0 0 1-1.714 1.7H5.714A1.7 1.7 0 0 1 4 16.3V5m2.571-.6V2.7A1.7 1.7 0 0 1 8.286 1h3.428A1.7 1.7 0 0 1 13.429 2.7v1.7M8 9v5m4-5v5"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-            />
-          </svg>
-        </button>
+    <form
+      class="calendar-mark-form"
+      novalidate
+      :class="{ 'calendar-mark-form--edit': event }"
+      @submit.prevent="submitForm"
+    >
+      <div class="calendar-mark-form__header">
+        <span>{{ event ? 'Редактирование отметки' : 'Создание отметки' }}</span>
+        <div v-if="event" class="calendar-mark-form__toolbar">
+          <button
+            aria-label="Копировать ссылку на отметку"
+            class="calendar-mark-form__toolbar-button"
+            type="button"
+            @click="copyMarkLink"
+          >
+            <svg fill="none" height="20" viewBox="0 0 20 20" width="20">
+              <path
+                d="M8.105 10.607a4.46 4.46 0 0 0 6.579.474l2.618-2.636a4.38 4.38 0 0 0-.054-6.158 4.31 4.31 0 0 0-6.115-.054l-1.501 1.503"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+              />
+              <path
+                d="M11.895 9.393a4.46 4.46 0 0 0-6.579-.474L2.698 11.555a4.38 4.38 0 0 0 .054 6.158 4.31 4.31 0 0 0 6.115.054l1.492-1.503"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+              />
+            </svg>
+          </button>
+          <button
+            aria-label="Удалить отметку"
+            class="calendar-mark-form__toolbar-button"
+            type="button"
+            @click="emit('delete', event.id)"
+          >
+            <svg fill="none" height="20" viewBox="0 0 20 20" width="20">
+              <path
+                d="M2.5 5h15M16 5v11.3a1.7 1.7 0 0 1-1.714 1.7H5.714A1.7 1.7 0 0 1 4 16.3V5m2.571-.6V2.7A1.7 1.7 0 0 1 8.286 1h3.428A1.7 1.7 0 0 1 13.429 2.7v1.7M8 9v5m4-5v5"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+              />
+            </svg>
+          </button>
+        </div>
       </div>
 
       <input
@@ -83,14 +86,6 @@
             <span v-else class="calendar-mark-select__placeholder">
               Не выбран
             </span>
-            <svg fill="none" height="16" viewBox="0 0 16 16" width="16">
-              <path
-                d="m4 6 4 4 4-4"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
           </button>
           <div v-if="typeMenuOpen" class="calendar-mark-select__menu">
             <button
@@ -130,7 +125,7 @@
               :height="16"
               :width="16"
             />
-            <span>Сотрудник</span>
+            <span>Участники</span>
           </div>
           <YBaseFilter
             v-model="form.employeeKeys"
@@ -175,7 +170,7 @@
         placeholder="Примечание"
       />
 
-      <div class="calendar-mark-activity">
+      <div v-if="event" class="calendar-mark-activity">
         <div class="calendar-mark-activity__tabs" role="tablist">
           <button
             class="calendar-mark-activity__tab"
@@ -595,12 +590,12 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
   min-width: 587px;
 }
 
-.calendar-mark-modal :deep(.modal-right__main) {
-  gap: 20px;
+.calendar-mark-modal :deep(.modal-right__content) {
+  box-sizing: border-box;
 }
 
-.calendar-mark-modal :deep(.modal-right__main_with-bottom) {
-  padding-bottom: 0;
+.calendar-mark-modal :deep(.modal-right__main) {
+  gap: 0;
 }
 
 .calendar-mark-modal :deep(.modal-right__bottom) {
@@ -611,20 +606,33 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
 .calendar-mark-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 0;
+}
+
+.calendar-mark-form__header {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  height: 50px;
+  flex: 0 0 50px;
+  color: #757d8a;
+  border-bottom: 1px solid #e7e7e7;
+  font:
+    400 12px/15px 'Inter',
+    sans-serif;
 }
 
 .calendar-mark-form__toolbar {
   display: flex;
-  justify-content: flex-end;
-  height: 50px;
-  margin: -70px 0 0;
-  padding: 10px 0 19px;
+  align-items: center;
+  margin-right: 11px;
   gap: 27px;
-  border-bottom: 1px solid #e7e7e7;
 }
 
 .calendar-mark-form__toolbar-button {
+  display: grid;
+  place-items: center;
   width: 20px;
   height: 20px;
   padding: 0;
@@ -634,8 +642,10 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
 }
 
 .calendar-mark-form__title {
+  box-sizing: border-box;
   width: 100%;
-  height: 36px;
+  height: 55px;
+  flex: 0 0 55px;
   padding: 0;
   color: #181818;
   background: transparent;
@@ -643,7 +653,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
   border-bottom: 1px solid #e7e7e7;
   outline: 0;
   font:
-    700 20px/24px 'Inter',
+    400 16px/20px 'Inter',
     sans-serif;
 }
 
@@ -655,49 +665,71 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
 .calendar-mark-form__fields {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  padding-top: 5px;
+  gap: 5px;
 }
 
 .calendar-mark-field {
   position: relative;
   display: grid;
-  grid-template-columns: 130px minmax(0, 1fr);
-  align-items: start;
-  min-height: 40px;
-  gap: 15px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 34px;
+  gap: 10px;
 }
 
 .calendar-mark-field__label {
   display: flex;
   align-items: center;
-  height: 40px;
+  height: 34px;
   gap: 8px;
   color: #757d8a;
-  font-size: 14px;
-  line-height: 17px;
+  font:
+    500 14px/17px 'Inter',
+    sans-serif;
 }
 
 .calendar-mark-field__label-icon--type {
+  position: relative;
+  box-sizing: border-box;
   width: 16px;
   height: 16px;
   border: 1.5px solid #757d8a;
   border-radius: 50%;
 }
 
+.calendar-mark-field__label-icon--type::before,
+.calendar-mark-field__label-icon--type::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 1.5px;
+  background: #757d8a;
+  border-radius: 1px;
+  content: '';
+  transform: translate(-50%, -50%);
+}
+
+.calendar-mark-field__label-icon--type::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
 .calendar-mark-select {
   display: flex;
   box-sizing: border-box;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  height: 40px;
-  padding: 0 12px;
+  justify-content: center;
+  width: max-content;
+  min-width: 95px;
+  height: 34px;
+  padding: 0 8px;
   color: #181818;
   background: #fff;
   border: 1px solid #e7e7e7;
-  border-radius: 5px;
+  border-radius: 10px;
   font:
-    400 14px/17px 'Inter',
+    500 11px/14px 'Inter',
     sans-serif;
 }
 
@@ -710,6 +742,13 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.calendar-mark-select__value {
+  min-height: 20px;
+  padding: 3px 7px;
+  background: #edf3ff;
+  border-radius: 4px;
 }
 
 .calendar-mark-select__value i,
@@ -742,18 +781,23 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
 }
 
 .calendar-mark-select__placeholder {
+  min-height: 20px;
+  padding: 3px 6px;
   color: #b8b8b8;
+  background: #f1f1f1;
+  border-radius: 4px;
+  font-weight: 600;
 }
 
 .calendar-mark-select__menu {
   position: absolute;
-  top: 45px;
+  top: 39px;
   right: 0;
   z-index: 40;
   display: flex;
   box-sizing: border-box;
   flex-direction: column;
-  width: calc(100% - 145px);
+  width: 220px;
   padding: 5px;
   gap: 2px;
   background: #fff;
@@ -785,21 +829,31 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
 }
 
 .calendar-mark-form__employee {
-  width: 100%;
-  min-height: 40px;
+  width: 95px;
+  min-height: 34px;
 }
 
 .calendar-mark-form__employee :deep(.filter__header) {
-  min-height: 40px;
+  box-sizing: border-box;
+  width: 95px;
+  min-height: 34px;
+  height: 34px;
+  padding: 0 8px;
   border: 1px solid #e7e7e7;
-  border-radius: 5px;
+  border-radius: 10px;
 }
 
 .calendar-mark-form__date-range {
   display: grid;
-  grid-template-columns: 1fr 17px 1fr;
+  box-sizing: border-box;
+  grid-template-columns: 103px 16px 103px;
   align-items: center;
-  gap: 8px;
+  width: 238px;
+  height: 34px;
+  padding: 0 7px;
+  gap: 0;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
 }
 
 .calendar-mark-form__date-range > span {
@@ -808,32 +862,48 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
 }
 
 .calendar-mark-form__date {
+  width: 103px;
   min-width: 0;
 }
 .calendar-mark-form__date :deep(.calendar-yui-kit__header) {
+  box-sizing: border-box;
   min-width: 0;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
 }
 
 .calendar-mark-form__description {
   box-sizing: border-box;
   width: 100%;
-  min-height: 96px;
-  padding: 12px 15px;
-  resize: vertical;
+  height: 362px;
+  min-height: 362px;
+  margin-top: 8px;
+  padding: 20px 0;
+  resize: none;
   color: #181818;
   background: #fff;
-  border: 1px solid #e7e7e7;
-  border-radius: 5px;
+  border: 0;
+  border-top: 1px solid #e7e7e7;
+  border-bottom: 1px solid #e7e7e7;
+  border-radius: 0;
   outline: 0;
   font:
     400 14px/20px 'Inter',
     sans-serif;
 }
 
+.calendar-mark-form--edit .calendar-mark-form__description {
+  height: 210px;
+  min-height: 210px;
+}
+
 .calendar-mark-activity {
   display: flex;
   flex-direction: column;
   min-height: 190px;
+  margin-top: 20px;
 }
 
 .calendar-mark-activity__tabs {
@@ -1019,12 +1089,20 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
 
 .calendar-mark-form__footer {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
   gap: 10px;
 }
 
 .calendar-mark-form__cancel,
 .calendar-mark-form__submit {
-  min-width: 100px;
+  min-width: 0;
+}
+
+@media (max-width: 587px) {
+  .calendar-mark-modal :deep(.modal-yui-kit__modal-content) {
+    width: 100vw;
+    min-width: 0;
+  }
 }
 </style>
