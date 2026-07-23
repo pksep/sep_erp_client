@@ -5,7 +5,7 @@
     :open="open"
     @unmount-close="emit('close')"
   >
-    <form class="calendar-mark-form" novalidate @submit.prevent="submitForm">
+    <form class="calendar-mark-form" novalidate @submit.prevent>
       <div class="calendar-mark-form__header">
         <span v-if="!event">Создание отметки</span>
         <div v-if="event" class="calendar-mark-form__toolbar">
@@ -201,6 +201,7 @@ const userOptions = computed(() =>
 );
 
 const isFormValid = computed(() => {
+  if (!form.title.trim()) return false;
   if (!form.markType || !form.participantKeys.length) return false;
   if (!form.startDate || !form.endDate) return false;
   return startOfLocalDay(form.startDate) <= startOfLocalDay(form.endDate);
@@ -317,7 +318,14 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   --modal-right-horizontal-padding: 30px;
   --calendar-mark-filled-date-width: 348px;
   --calendar-mark-filled-date-part-width: 161px;
+  --calendar-mark-active-date-part-width: 93px;
   font-family: 'Inter', sans-serif;
+}
+
+.calendar-mark-modal:has(.calendar-mark-form__date-range--filled) {
+  --calendar-mark-active-date-part-width: var(
+    --calendar-mark-filled-date-part-width
+  );
 }
 
 .calendar-mark-modal :deep(.modal-yui-kit__modal-content) {
@@ -491,10 +499,13 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
 }
 
 .calendar-mark-form__type--empty :deep(.default-yui-kit .badges-text) {
+  box-sizing: border-box;
   justify-content: center;
   width: 75px;
   min-width: 75px;
-  padding: 0;
+  height: 20px;
+  padding: 2px 5px;
+  gap: 0;
   color: #757d8a;
   background: #e7e7e7;
   font-size: 0;
@@ -504,6 +515,7 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   content: 'Не выбран';
   font-size: 12px;
   line-height: 15px;
+  white-space: nowrap;
 }
 
 .calendar-mark-form__type :deep(.filter-yui-kit__close) {
@@ -746,7 +758,7 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
     .calendar-mark-form__date--end :deep(.date-active-yui-kit)
   )
   :deep(.popover-content:has(.date-picker-yui-kit)) {
-  translate: calc(var(--calendar-mark-filled-date-part-width) - 100%) 0;
+  translate: calc(var(--calendar-mark-active-date-part-width) - 100%) 0;
 }
 
 .calendar-mark-form__description {

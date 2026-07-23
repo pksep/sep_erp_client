@@ -74,8 +74,8 @@
       <YDialog
         class="calendar-create-dialog"
         height="260px"
-        width="760px"
         :open="state.createModalOpen"
+        :width="isBoardTaskCreationEnabled ? '760px' : '540px'"
         @close="closeCreateModal"
       >
         <div class="calendar-create-options">
