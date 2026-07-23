@@ -18,6 +18,7 @@
       <div class="calendar-create">
         <YButton
           class="calendar-create__button"
+          data-tour-id="Calendar-Create"
           :size="SizesEnum.small"
           :type="ButtonTypeEnum.primary"
           @click="emit('create')"
@@ -31,6 +32,7 @@
 
       <YButton
         class="calendar-toolbar__today"
+        data-tour-id="Calendar-Navigation"
         :size="SizesEnum.little"
         :type="ButtonTypeEnum.secondary"
         @click="emit('today')"
@@ -95,6 +97,7 @@
       </YButton>
       <YDropdown
         class="calendar-toolbar__select calendar-toolbar__select--view"
+        data-tour-id="Calendar-ViewMode"
         :default-option="selectedViewModeLabel"
         :options="viewModeOptions"
         @change="emit('view-mode-change', $event)"
@@ -102,6 +105,7 @@
       <YBaseFilter
         v-model="selectedProjectModel"
         class="calendar-toolbar__select calendar-toolbar__select--project"
+        data-tour-id="Calendar-ProjectFilter"
         default-option="Все"
         title="Проект:"
         is-posible-to-clear

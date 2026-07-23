@@ -1,11 +1,16 @@
 <template>
-  <BasePage class="calendar-base-page" data-testid="CalendarPage">
+  <BasePage
+    class="calendar-base-page"
+    data-testid="CalendarPage"
+    @unmount-support="startThisTour"
+  >
     <template #title>{{ $tt('leftMenu.calendar') }}</template>
 
     <template #default>
       <div class="calendar-page">
         <section
           class="calendar-workspace"
+          data-tour-id="Calendar-Workspace"
           :class="`calendar-workspace--${currentViewMode}`"
         >
           <CalendarToolbar
@@ -26,6 +31,7 @@
           <CalendarTimeGrid
             v-if="currentViewMode === 'day' || currentViewMode === 'week'"
             ref="calendarGridRef"
+            data-tour-id="Calendar-Grid"
             :current-time-style="currentTimeStyle"
             :event-layouts-for-day="eventLayoutsForDay"
             :format-event-time="formatEventTime"
@@ -41,6 +47,7 @@
 
           <CalendarMonthGrid
             v-else-if="currentViewMode === 'month'"
+            data-tour-id="Calendar-Grid"
             :events-for-day="monthEventsForDay"
             :format-event-time="formatEventTime"
             :is-outside-selected-month="isOutsideSelectedMonth"
@@ -53,6 +60,7 @@
 
           <CalendarYearGrid
             v-else
+            data-tour-id="Calendar-Grid"
             :active-popover-date-key="state.yearPopoverDateKey"
             :format-event-time="formatEventTime"
             :months="yearCalendarMonths"
@@ -516,6 +524,8 @@ import ModalTask, {
 import { deleteTaskDraft } from '@/views/TaskBoard/composables/useTaskDrafts';
 import { showMessage } from '@/utils';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
+import { useTour } from '@/extensions/use-tour';
+import { calendarTour } from '@/views/Calendar/calendar.tour';
 
 const DAY_START_HOUR = 0;
 const DAY_END_HOUR = 24;
@@ -536,6 +546,7 @@ const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const notificationsStore = useNotificationsStore();
 const calendarSocket = useCalendarSocket();
+const { startThisTour } = useTour('calendar-tour', calendarTour);
 
 const viewModeOptions = [
   { key: 'day', value: 'День' },
