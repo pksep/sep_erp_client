@@ -858,7 +858,7 @@ export default {
         customerOrderNumber: '№ Заказа покупателя (ЗП)',
         quantityByCustomerOrder: 'Кол-во на заказ по ЗП',
         customerOrderNeed: 'Потребность по ЗП',
-        stockOrderNumber: '№ Заказа склада',
+        stockOrderNumber: '№ Заказа склада (ЗС)',
         quantityByStockOrder: 'Кол-во на заказ по ЗС',
         stockOrderNeed: 'Потребность',
         parentProductionTaskRequiredReadyDate:
