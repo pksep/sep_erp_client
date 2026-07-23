@@ -43,11 +43,6 @@ export interface ICalendarToolbarProps {
   viewModeOptions: ICalendarOption[];
   projectOptions: ICalendarOption[];
   selectedProjectKey: string;
-  markTypeOptions: ICalendarOption[];
-  selectedMarkTypeKeys: string[];
-  employeeOptions: ICalendarOption[];
-  selectedEmployeeKeys: string[];
-  isAdmin: boolean;
 }
 
 export interface ICalendarToolbarEmits {
@@ -56,10 +51,7 @@ export interface ICalendarToolbarEmits {
   (event: 'shift', direction: -1 | 1): void;
   (event: 'view-mode-change', mode: string): void;
   (event: 'update:selectedProjectKey', projectKey: string): void;
-  (event: 'update:selectedMarkTypeKeys', markTypeKeys: string[]): void;
-  (event: 'update:selectedEmployeeKeys', employeeKeys: string[]): void;
   (event: 'project-change'): void;
-  (event: 'filter-change'): void;
 }
 
 export interface ICalendarTimeGridProps {

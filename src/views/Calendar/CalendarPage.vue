@@ -9,21 +9,15 @@
           :class="`calendar-workspace--${currentViewMode}`"
         >
           <CalendarToolbar
-            v-model:selected-employee-keys="selectedEmployeeKeys"
-            v-model:selected-mark-type-keys="selectedMarkTypeKeys"
             v-model:selected-project-key="selectedProjectKey"
             :current-view-mode="currentViewMode"
-            :employee-options="calendarStore.userOptions"
-            :is-admin="isAdmin"
-            :mark-type-options="markTypeOptions"
             :project-options="projectOptions"
             :selected-month-name="selectedMonthName"
             :selected-month-year="selectedMonthYear"
             :selected-view-mode-label="selectedViewModeLabel"
             :view-mode-options="viewModeOptions"
             @create="state.createModalOpen = true"
-            @filter-change="reloadWithFilters"
-            @project-change="reloadWithFilters"
+            @project-change="reloadWithProjectFilter"
             @shift="shiftPeriod"
             @today="goToday"
             @view-mode-change="onViewModeChange"
@@ -509,7 +503,6 @@ import CalendarTimeGrid from '@/components/Calendar/CalendarTimeGrid.vue';
 import CalendarToolbar from '@/components/Calendar/CalendarToolbar.vue';
 import CalendarYearGrid from '@/components/Calendar/CalendarYearGrid.vue';
 import CalendarMarkModal from '@/components/Calendar/CalendarMarkModal.vue';
-import { CALENDAR_MARK_OPTIONS } from '@/components/Calendar/constants/calendar-marks';
 import type { ICalendarMarkSubmitPayload } from '@/components/Calendar/interfaces/calendar-mark';
 import type {
   CalendarViewMode,
@@ -556,13 +549,10 @@ const viewModeOptions = [
   { key: 'month', value: 'Месяц' },
   { key: 'year', value: 'Год' }
 ];
-const markTypeOptions = CALENDAR_MARK_OPTIONS;
 const monthWeekdays = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'];
 const yearWeekdays = ['П', 'В', 'С', 'Ч', 'П', 'С', 'В'];
 
 const selectedProjectKey = ref('');
-const selectedMarkTypeKeys = ref<string[]>([]);
-const selectedEmployeeKeys = ref<string[]>([]);
 const calendarGridRef = ref<ICalendarTimeGridExpose | null>(null);
 const selectedViewModeKey = ref<CalendarViewMode>('week');
 let lastMeetingTitleLimitWarningAt = 0;
@@ -764,17 +754,7 @@ function notifyError(message: unknown, fallback: string) {
   notify('Ошибка', localizeCalendarError(message, fallback), 'e');
 }
 
-async function reloadWithFilters() {
-  calendarStore.setMarkTypes(
-    selectedMarkTypeKeys.value.filter(key =>
-      CALENDAR_MARK_OPTIONS.some(option => option.key === key)
-    ) as (typeof CALENDAR_MARK_OPTIONS)[number]['key'][]
-  );
-  calendarStore.setUserIds(
-    isAdmin.value
-      ? selectedEmployeeKeys.value.map(Number).filter(Number.isInteger)
-      : []
-  );
+async function reloadWithProjectFilter() {
   calendarStore.setProjectIds(
     selectedProjectKey.value ? [Number(selectedProjectKey.value)] : []
   );
