@@ -100,6 +100,26 @@
         @change="emit('view-mode-change', $event)"
       />
       <YBaseFilter
+        v-model="selectedMarkTypeModel"
+        class="calendar-toolbar__select calendar-toolbar__select--type"
+        default-option="Все"
+        title="Тип:"
+        is-posible-to-clear
+        :options="markTypeOptions"
+        @change="emit('filter-change')"
+      />
+      <YBaseFilter
+        v-if="isAdmin"
+        v-model="selectedEmployeeModel"
+        class="calendar-toolbar__select calendar-toolbar__select--employee"
+        default-option="Все"
+        title="Сотрудник:"
+        is-posible-to-clear
+        is-search
+        :options="employeeOptions"
+        @change="emit('filter-change')"
+      />
+      <YBaseFilter
         v-model="selectedProjectModel"
         class="calendar-toolbar__select calendar-toolbar__select--project"
         default-option="Все"
@@ -127,6 +147,16 @@ const emit = defineEmits<ICalendarToolbarEmits>();
 const selectedProjectModel = computed({
   get: () => props.selectedProjectKey,
   set: projectKey => emit('update:selectedProjectKey', projectKey)
+});
+
+const selectedMarkTypeModel = computed({
+  get: () => props.selectedMarkTypeKeys,
+  set: markTypeKeys => emit('update:selectedMarkTypeKeys', markTypeKeys)
+});
+
+const selectedEmployeeModel = computed({
+  get: () => props.selectedEmployeeKeys,
+  set: employeeKeys => emit('update:selectedEmployeeKeys', employeeKeys)
 });
 </script>
 
@@ -365,6 +395,35 @@ const selectedProjectModel = computed({
 .calendar-toolbar__select--project {
   width: 112px;
   height: 40px;
+}
+
+.calendar-toolbar__select--type {
+  width: 118px;
+}
+
+.calendar-toolbar__select--employee {
+  width: 158px;
+}
+
+.calendar-toolbar__select--type :deep(.filter__header),
+.calendar-toolbar__select--employee :deep(.filter__header) {
+  box-sizing: border-box;
+  justify-content: flex-start;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 10px;
+  gap: 5px;
+  background: #ffffff;
+  border: 1px solid #e7e7e7;
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+.calendar-toolbar__select--type :deep(.filter__header-title),
+.calendar-toolbar__select--employee :deep(.filter__header-title) {
+  color: #757d8a;
+  font-size: 14px;
+  font-weight: 400;
 }
 
 .calendar-toolbar__select :deep(.filter__header:hover) {

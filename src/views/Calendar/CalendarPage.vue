@@ -9,14 +9,20 @@
           :class="`calendar-workspace--${currentViewMode}`"
         >
           <CalendarToolbar
+            v-model:selected-employee-keys="selectedEmployeeKeys"
+            v-model:selected-mark-type-keys="selectedMarkTypeKeys"
             v-model:selected-project-key="selectedProjectKey"
             :current-view-mode="currentViewMode"
+            :employee-options="calendarStore.userOptions"
+            :is-admin="isAdmin"
+            :mark-type-options="markTypeOptions"
             :project-options="projectOptions"
             :selected-month-name="selectedMonthName"
             :selected-month-year="selectedMonthYear"
             :selected-view-mode-label="selectedViewModeLabel"
             :view-mode-options="viewModeOptions"
             @create="state.createModalOpen = true"
+            @filter-change="reloadWithFilters"
             @project-change="reloadWithFilters"
             @shift="shiftPeriod"
             @today="goToday"
@@ -31,6 +37,7 @@
             :format-event-time="formatEventTime"
             :grid-style="calendarGridStyle"
             :is-today="isToday"
+            :marks-for-day="marksForDay"
             :participant-label="participantLabel"
             :time-slots="timeSlots"
             :view-mode="currentViewMode"
@@ -74,7 +81,7 @@
       <YDialog
         class="calendar-create-dialog"
         height="260px"
-        width="540px"
+        width="760px"
         :open="state.createModalOpen"
         @close="closeCreateModal"
       >
@@ -163,6 +170,39 @@
             <span class="calendar-create-option__content">
               Встреча<br />в SEP:ЧАТ
             </span>
+          </YCard>
+
+          <YCard
+            class="calendar-create-option"
+            role="button"
+            tabindex="0"
+            @click="startCreateMark"
+            @keydown.enter="startCreateMark"
+            @keydown.space.prevent="startCreateMark"
+          >
+            <template #left>
+              <svg
+                aria-hidden="true"
+                class="calendar-create-option__icon"
+                fill="none"
+                height="40"
+                viewBox="0 0 40 40"
+                width="40"
+              >
+                <path
+                  d="M20 33.333c7.364 0 13.333-5.97 13.333-13.333S27.364 6.667 20 6.667 6.667 12.636 6.667 20 12.636 33.333 20 33.333Z"
+                  stroke="#77A6FF"
+                  stroke-width="1.708"
+                />
+                <path
+                  d="M20 13.333v7.5M20 26.667h.013"
+                  stroke="#77A6FF"
+                  stroke-linecap="round"
+                  stroke-width="1.95"
+                />
+              </svg>
+            </template>
+            <span class="calendar-create-option__content">Отметка</span>
           </YCard>
         </div>
       </YDialog>
@@ -423,6 +463,20 @@
         </template>
       </ModalRight>
 
+      <CalendarMarkModal
+        :comments="selectedMarkComments"
+        :current-user-id="currentUserId"
+        :event="editingMarkEvent"
+        :history="selectedMarkHistory"
+        :is-admin="isAdmin"
+        :open="state.markModalOpen"
+        :users="calendarStore.users"
+        @close="closeMarkModal"
+        @comment="createMarkComment"
+        @delete="deleteMark"
+        @save="saveMark"
+      />
+
       <ModalTask
         data-testid="ProjectPage-CreateTaskModal"
         draft-kind="task"
@@ -446,11 +500,17 @@ import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { localizeCalendarError } from '@/api/calendar';
-import type { ICalendarEvent } from '@/api/calendar';
+import type {
+  ICalendarEvent,
+  ICreateCalendarCommentPayload
+} from '@/api/calendar';
 import CalendarMonthGrid from '@/components/Calendar/CalendarMonthGrid.vue';
 import CalendarTimeGrid from '@/components/Calendar/CalendarTimeGrid.vue';
 import CalendarToolbar from '@/components/Calendar/CalendarToolbar.vue';
 import CalendarYearGrid from '@/components/Calendar/CalendarYearGrid.vue';
+import CalendarMarkModal from '@/components/Calendar/CalendarMarkModal.vue';
+import { CALENDAR_MARK_OPTIONS } from '@/components/Calendar/constants/calendar-marks';
+import type { ICalendarMarkSubmitPayload } from '@/components/Calendar/interfaces/calendar-mark';
 import type {
   CalendarViewMode,
   ICalendarEventLayout,
@@ -469,6 +529,7 @@ import ModalTask, {
 import { deleteTaskDraft } from '@/views/TaskBoard/composables/useTaskDrafts';
 import { showMessage } from '@/utils';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
+import { useAuthStore } from '@/stores/auth';
 
 const DAY_START_HOUR = 0;
 const DAY_END_HOUR = 24;
@@ -483,6 +544,7 @@ const isBoardTaskCreationEnabled =
   import.meta.env.VITE_CALENDAR_BOARD_TASK_CREATION_ENABLED === 'true';
 
 const calendarStore = useCalendarStore();
+const authStore = useAuthStore();
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const notificationsStore = useNotificationsStore();
@@ -494,10 +556,13 @@ const viewModeOptions = [
   { key: 'month', value: 'Месяц' },
   { key: 'year', value: 'Год' }
 ];
+const markTypeOptions = CALENDAR_MARK_OPTIONS;
 const monthWeekdays = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'];
 const yearWeekdays = ['П', 'В', 'С', 'Ч', 'П', 'С', 'В'];
 
 const selectedProjectKey = ref('');
+const selectedMarkTypeKeys = ref<string[]>([]);
+const selectedEmployeeKeys = ref<string[]>([]);
 const calendarGridRef = ref<ICalendarTimeGridExpose | null>(null);
 const selectedViewModeKey = ref<CalendarViewMode>('week');
 let lastMeetingTitleLimitWarningAt = 0;
@@ -512,10 +577,12 @@ const selectedViewModeLabel = computed(() => {
 const state = reactive({
   createModalOpen: false,
   meetingModalOpen: false,
+  markModalOpen: false,
   taskModalOpen: false,
   taskProjectId: null as number | null,
   taskColumnId: null as number | null,
   editingEventId: null as string | null,
+  editingMarkEventId: null as string | null,
   yearPopoverDateKey: null as string | null,
   timePickerResetKey: 0,
   form: {
@@ -528,6 +595,26 @@ const state = reactive({
     participantKeys: [] as string[]
   }
 });
+
+const currentUserId = computed(() => Number(authStore.getAuth?.id) || 0);
+const isAdmin = computed(
+  () => Number(authStore.getAuth?.role?.id || authStore.getAuth?.rolesId) === 1
+);
+const editingMarkEvent = computed(
+  () =>
+    calendarStore.events.find(event => event.id === state.editingMarkEventId) ||
+    null
+);
+const selectedMarkComments = computed(() =>
+  state.editingMarkEventId
+    ? calendarStore.commentsByEvent[state.editingMarkEventId] || []
+    : []
+);
+const selectedMarkHistory = computed(() =>
+  state.editingMarkEventId
+    ? calendarStore.historyByEvent[state.editingMarkEventId] || []
+    : []
+);
 
 const isMeetingFormValid = computed(
   () =>
@@ -633,11 +720,29 @@ onMounted(async () => {
     calendarStore.loadInitialData(),
     taskBoardProjectsStore.fetchProjects()
   ]);
+  await openDeepLinkedEvent();
   calendarSocket.connect();
   calendarSocket.onEventCreated(calendarStore.applyEventForCurrentUser);
   calendarSocket.onEventUpdated(calendarStore.applyEventForCurrentUser);
   calendarSocket.onEventDeleted(data => calendarStore.removeEvent(data.id));
+  calendarSocket.onCommentCreated(data =>
+    calendarStore.applyComment(data.eventId, data.comment)
+  );
 });
+
+/** Открывает событие из ссылки после загрузки начального состояния календаря. */
+async function openDeepLinkedEvent(): Promise<void> {
+  const eventId = new URLSearchParams(window.location.search).get(
+    'calendarEvent'
+  );
+  if (!eventId) return;
+
+  const result = await calendarStore.loadEvent(eventId);
+  if (!result.ok || !result.data) return;
+  calendarStore.setSelectedDate(new Date(result.data.startAt));
+  await reloadEvents();
+  openEvent(result.data);
+}
 
 function scrollCalendarToWorkday() {
   if (!calendarGridRef.value) return;
@@ -660,6 +765,16 @@ function notifyError(message: unknown, fallback: string) {
 }
 
 async function reloadWithFilters() {
+  calendarStore.setMarkTypes(
+    selectedMarkTypeKeys.value.filter(key =>
+      CALENDAR_MARK_OPTIONS.some(option => option.key === key)
+    ) as (typeof CALENDAR_MARK_OPTIONS)[number]['key'][]
+  );
+  calendarStore.setUserIds(
+    isAdmin.value
+      ? selectedEmployeeKeys.value.map(Number).filter(Number.isInteger)
+      : []
+  );
   calendarStore.setProjectIds(
     selectedProjectKey.value ? [Number(selectedProjectKey.value)] : []
   );
@@ -841,6 +956,13 @@ function startCreateMeeting() {
     participantKeys: []
   };
   state.meetingModalOpen = true;
+}
+
+/** Открывает чистую форму создания отметки. */
+function startCreateMark(): void {
+  state.createModalOpen = false;
+  state.editingMarkEventId = null;
+  state.markModalOpen = true;
 }
 
 /** Возвращает выбранный проект или единственный доступный проект. */
@@ -1030,6 +1152,83 @@ function openEvent(event: ICalendarEvent) {
   calendarStore.setSelectedEvent(event.id);
   if (event.type === 'meeting') {
     openMeetingModal(event);
+    return;
+  }
+  if (event.type === 'mark') {
+    openMarkModal(event);
+  }
+}
+
+/** Открывает отметку и параллельно загружает её активность. */
+async function openMarkModal(event: ICalendarEvent): Promise<void> {
+  state.editingMarkEventId = event.id;
+  state.markModalOpen = true;
+  const [commentsResult, historyResult] = await Promise.all([
+    calendarStore.loadComments(event.id),
+    calendarStore.loadHistory(event.id)
+  ]);
+  if (!commentsResult.ok) {
+    notifyError(commentsResult.message, 'Не удалось загрузить комментарии');
+  }
+  if (!historyResult.ok) {
+    notifyError(historyResult.message, 'Не удалось загрузить историю');
+  }
+}
+
+/** Закрывает форму отметки и очищает выбранное событие. */
+function closeMarkModal(): void {
+  state.markModalOpen = false;
+  state.editingMarkEventId = null;
+  calendarStore.setSelectedEvent(null);
+}
+
+/** Создаёт или обновляет отметку, затем сохраняет стартовый комментарий. */
+async function saveMark(payload: ICalendarMarkSubmitPayload): Promise<void> {
+  const result = state.editingMarkEventId
+    ? await calendarStore.updateMark(state.editingMarkEventId, payload.mark)
+    : await calendarStore.createMark(payload.mark);
+
+  if (!result.ok || !result.data) {
+    notifyError(result.message, 'Не удалось сохранить отметку');
+    return;
+  }
+
+  if (payload.initialComment) {
+    const commentResult = await calendarStore.createComment(
+      result.data.id,
+      payload.initialComment
+    );
+    if (!commentResult.ok) {
+      notifyError(commentResult.message, 'Отметка создана без комментария');
+    }
+  }
+
+  notify('Успешно', result.message);
+  closeMarkModal();
+}
+
+/** Удаляет открытую отметку. */
+async function deleteMark(eventId: string): Promise<void> {
+  const result = await calendarStore.deleteMark(eventId);
+  if (!result.ok) {
+    notifyError(result.message, 'Не удалось удалить отметку');
+    return;
+  }
+  notify('Успешно', result.message);
+  closeMarkModal();
+}
+
+/** Добавляет комментарий к открытой отметке. */
+async function createMarkComment(
+  payload: ICreateCalendarCommentPayload
+): Promise<void> {
+  if (!state.editingMarkEventId) return;
+  const result = await calendarStore.createComment(
+    state.editingMarkEventId,
+    payload
+  );
+  if (!result.ok) {
+    notifyError(result.message, 'Не удалось добавить комментарий');
   }
 }
 
@@ -1141,9 +1340,19 @@ async function deleteMeeting() {
 }
 
 function eventsForDay(day: Date): ICalendarEvent[] {
-  return calendarStore.events.filter(event =>
-    isSameDay(new Date(event.startAt), day)
-  );
+  const dayStart = startOfDay(day);
+  const dayEnd = new Date(dayStart);
+  dayEnd.setDate(dayEnd.getDate() + 1);
+  return calendarStore.events.filter(event => {
+    const eventStart = new Date(event.startAt);
+    const eventEnd = new Date(event.endAt);
+    return eventStart < dayEnd && eventEnd > dayStart;
+  });
+}
+
+/** Возвращает all-day отметки, действующие в выбранный день. */
+function marksForDay(day: Date): ICalendarEvent[] {
+  return eventsForDay(day).filter(event => event.type === 'mark');
 }
 
 function compareEventsByTime(
@@ -1188,6 +1397,9 @@ function yearDaysForMonth(month: Date): IYearCalendarDay[] {
     if (events.some(event => event.type === 'board_task')) {
       eventTypes.push('board_task');
     }
+    if (events.some(event => event.type === 'mark')) {
+      eventTypes.push('mark');
+    }
 
     return {
       date,
@@ -1211,7 +1423,9 @@ function eventStyle(event: ICalendarEvent) {
 }
 
 function eventLayoutsForDay(day: Date): ICalendarEventLayout[] {
-  const events = [...eventsForDay(day)].sort(compareEventsByTime);
+  const events = eventsForDay(day)
+    .filter(event => event.type !== 'mark' && !event.allDay)
+    .sort(compareEventsByTime);
   const layouts: ICalendarEventLayout[] = [];
   let overlapGroup: ICalendarEvent[] = [];
   let overlapGroupEnd = Number.NEGATIVE_INFINITY;
@@ -1371,6 +1585,7 @@ function weekdayLabel(date: Date): string {
 }
 
 function formatEventTime(event: ICalendarEvent): string {
+  if (event.type === 'mark') return '';
   return `${formatTime(event.startAt)}-${formatTime(event.endAt)}`;
 }
 
@@ -1383,6 +1598,12 @@ function formatTime(value: string): string {
 
 function participantLabel(event: ICalendarEvent): string {
   if (event.type === 'board_task') return 'SEP:Проекты';
+  if (event.type === 'mark') {
+    const user = calendarStore.users.find(
+      item => item.id === event.ownerUserId
+    );
+    return user?.initial || user?.login || 'Сотрудник';
+  }
   const count = event.participants.length;
   if (!count) return 'Без участников';
   return `${count} участн.`;

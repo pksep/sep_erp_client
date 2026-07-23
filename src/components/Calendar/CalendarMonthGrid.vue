@@ -42,10 +42,16 @@
               <button
                 class="calendar-month__event"
                 type="button"
-                :class="`calendar-month__event--${event.type}`"
+                :class="[
+                  `calendar-month__event--${event.type}`,
+                  event.markType &&
+                    `calendar-month__event--mark-${event.markType}`
+                ]"
                 @click="emit('open-event', event)"
               >
-                <span>{{ formatEventTime(event) }}</span>
+                <span v-if="event.type !== 'mark'">{{
+                  formatEventTime(event)
+                }}</span>
                 <strong>{{ event.title }}</strong>
               </button>
             </YTooltip>
@@ -253,6 +259,45 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
 
 .calendar-month__event--board_task span {
   color: #793aff;
+}
+
+.calendar-month__event--mark {
+  padding-left: 5px;
+  background: #e5f6e9;
+  border-left: 2px solid #65c466;
+}
+
+.calendar-month__event--mark strong {
+  color: #2f7f46;
+  font-weight: 500;
+}
+.calendar-month__event--mark-holiday {
+  background: #ffebeb;
+  border-left-color: #ff6868;
+}
+.calendar-month__event--mark-holiday strong {
+  color: #d94e4e;
+}
+.calendar-month__event--mark-day_off {
+  background: #e9f0ff;
+  border-left-color: #77a6ff;
+}
+.calendar-month__event--mark-day_off strong {
+  color: #407bff;
+}
+.calendar-month__event--mark-sick_leave {
+  background: #fff2df;
+  border-left-color: #ffb94a;
+}
+.calendar-month__event--mark-sick_leave strong {
+  color: #bd7921;
+}
+.calendar-month__event--mark-shortened_day {
+  background: #fce8f1;
+  border-left-color: #e968a0;
+}
+.calendar-month__event--mark-shortened_day strong {
+  color: #bd477a;
 }
 
 .calendar-month__event:hover {

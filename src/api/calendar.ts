@@ -1,103 +1,18 @@
 import calendarApi from '@/utils/api/calendar-api';
+import type {
+  ICalendarComment,
+  ICalendarEventsParams,
+  ICalendarEvent,
+  ICalendarHistoryItem,
+  ICalendarPreference,
+  ICalendarUser,
+  ICreateCalendarCommentPayload,
+  ICreateMarkPayload,
+  ICreateMeetingPayload,
+  IUpsertTaskRefPayload
+} from '@/api/interface/calendar.interface';
 
-export type CalendarEventType = 'meeting' | 'board_task';
-export type CalendarEventSource = 'calendar' | 'board' | 'chat';
-export type CalendarVisibility = 'private' | 'participants' | 'company';
-
-export interface ICalendarParticipant {
-  userId: number;
-  status: 'invited' | 'accepted' | 'declined' | 'tentative' | string;
-  isOrganizer: boolean;
-}
-
-export interface ICalendarExternalRef {
-  source: CalendarEventSource;
-  externalId: string;
-  payload: Record<string, unknown>;
-}
-
-export interface ICalendarEvent {
-  id: string;
-  type: CalendarEventType;
-  source: CalendarEventSource;
-  title: string;
-  description: string | null;
-  startAt: string;
-  endAt: string;
-  allDay: boolean;
-  timezone: string;
-  ownerUserId: number;
-  createdByUserId: number;
-  updatedByUserId: number | null;
-  visibility: CalendarVisibility;
-  callUrl: string | null;
-  metadata: Record<string, unknown>;
-  participants: ICalendarParticipant[];
-  externalRefs: ICalendarExternalRef[];
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface ICalendarUser {
-  id: number;
-  login: string;
-  tabel?: string;
-  initial?: string;
-  image?: string;
-  subdivision?: string;
-  ban?: boolean;
-}
-
-export interface ICalendarPreference {
-  userId: number;
-  timezone: string;
-  workdayStartMinute: number;
-  workdayEndMinute: number;
-  defaultView: string;
-  showWeekends: boolean;
-}
-
-export interface ICalendarEventsParams {
-  from: string;
-  to: string;
-  types?: CalendarEventType[];
-  userIds?: number[];
-  projectIds?: number[];
-}
-
-export interface ICreateMeetingPayload {
-  title: string;
-  description?: string;
-  startAt: string;
-  endAt: string;
-  allDay?: boolean;
-  timezone?: string;
-  callUrl?: string;
-  participantUserIds?: number[];
-}
-
-export interface IUpsertTaskRefPayload {
-  taskId: number;
-  projectId: number;
-  boardId?: number;
-  columnId?: number;
-  taskNumber?: number;
-  title: string;
-  description?: string;
-  dueDate: string;
-  hasExplicitTime?: boolean;
-  durationMinutes?: number;
-  assigneeIds?: number[];
-  priority?: string;
-  tagIds?: number[];
-  approvalStatus?: string;
-}
-
-export interface ICalendarActionResult<T = void> {
-  ok: boolean;
-  message: string;
-  data?: T;
-}
+export type * from '@/api/interface/calendar.interface';
 
 export function localizeCalendarError(
   message: unknown,
@@ -189,6 +104,9 @@ function buildQuery(params: ICalendarEventsParams): string {
   });
 
   if (params.types?.length) search.set('types', params.types.join(','));
+  if (params.markTypes?.length) {
+    search.set('markTypes', params.markTypes.join(','));
+  }
   if (params.userIds?.length) {
     search.set('userIds', params.userIds.map(String).join(','));
   }
@@ -215,6 +133,32 @@ const useCalendarApi = () => {
   const deleteMeeting = (id: string) =>
     calendarApi.delete<{ id: string }>(`/calendar/meetings/${id}`);
 
+  const createMark = (body: ICreateMarkPayload) =>
+    calendarApi.post<ICalendarEvent>('/calendar/marks', body);
+
+  const updateMark = (id: string, body: Partial<ICreateMarkPayload>) =>
+    calendarApi.patch<ICalendarEvent>(`/calendar/marks/${id}`, body);
+
+  const deleteMark = (id: string) =>
+    calendarApi.delete<void>(`/calendar/marks/${id}`);
+
+  const fetchComments = (eventId: string) =>
+    calendarApi.get<ICalendarComment[]>(`/calendar/events/${eventId}/comments`);
+
+  const createComment = (
+    eventId: string,
+    body: ICreateCalendarCommentPayload
+  ) =>
+    calendarApi.post<ICalendarComment>(
+      `/calendar/events/${eventId}/comments`,
+      body
+    );
+
+  const fetchHistory = (eventId: string) =>
+    calendarApi.get<ICalendarHistoryItem[]>(
+      `/calendar/events/${eventId}/history`
+    );
+
   const upsertTaskRef = (body: IUpsertTaskRefPayload) =>
     calendarApi.post<ICalendarEvent>('/calendar/task-refs', body);
 
@@ -229,6 +173,12 @@ const useCalendarApi = () => {
     createMeeting,
     updateMeeting,
     deleteMeeting,
+    createMark,
+    updateMark,
+    deleteMark,
+    fetchComments,
+    createComment,
+    fetchHistory,
     upsertTaskRef,
     fetchUsers,
     fetchMyPreferences
