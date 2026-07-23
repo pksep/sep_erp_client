@@ -397,6 +397,7 @@ onMounted(async () => {
     display: flex;
     gap: 10px;
     flex-wrap: nowrap;
+    align-items: flex-start;
 
     @media screen and (width <= 1500px) {
       flex-wrap: wrap-reverse;
