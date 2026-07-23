@@ -542,6 +542,7 @@ export default {
         parentName: 'Name',
         parentDesignation: 'Designation',
         parentPhoto: 'Photo',
+        productionTaskNumber: 'PT №',
         parentProductionTaskNeed: 'Current entity demand',
         parentProductionTaskDeficit: 'Deficit'
       }

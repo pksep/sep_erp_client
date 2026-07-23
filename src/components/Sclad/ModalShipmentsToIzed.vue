@@ -1011,6 +1011,7 @@
                 <col style="width: 180px" />
                 <col style="width: clamp(180px, 355px, 100%)" />
                 <col style="width: 100px" />
+                <col style="width: 100px" />
                 <col style="width: 150px" />
                 <col style="width: 150px" />
                 <col style="width: 120px" />
@@ -1053,17 +1054,25 @@
 
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-ProductionTaskNumber"
+                  >
+                    {{ $tt('orderList.table.headers.productionTaskNumber') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Date"
                   >
                     {{ $tt('orderList.table.headers.dateCreate') }}
                   </YTableTh>
 
-                  <YTableTh
+                  <TableThSort
+                    v-model="state.sortDescParentProductionTasks"
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task-calculated-create-time"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-RequiredTime"
                   >
                     Требуемое время готовности
-                  </YTableTh>
+                  </TableThSort>
 
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
@@ -1101,7 +1110,7 @@
 
               <template #body>
                 <YTableRow
-                  v-for="(task, taskIndex) of state.parentProductionTasks"
+                  v-for="(task, taskIndex) of sortedParentProductionTasks"
                   :key="task.id"
                   class="modal-shipments-to-ized__row"
                   :data-testid="`ModalShipmentsToIzed-TbodyParentProductionTask-ProductionTask${task.id}`"
@@ -1140,6 +1149,13 @@
                       :ava-alt="task.parentName || ''"
                       :ava-path="task.parentAvatar || ''"
                     />
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-ProductionTaskNumber"
+                  >
+                    {{ task.id }}
                   </YTableTd>
 
                   <YTableTd
@@ -1762,6 +1778,7 @@ const state = reactive({
   },
   deliveriesList: [] as IDeliverieToIzed[],
   sortDescStock: false,
+  sortDescParentProductionTasks: false as boolean | undefined,
   isOrdersSummaryLoading: false
 });
 
@@ -1880,6 +1897,15 @@ const sortedStockOrders = computed(() =>
     state.stockOrders,
     state.sortDescStock,
     item => item.warehouse_readiness_date
+  )
+);
+
+/** Сортирует ПЗ родителей по требуемому времени готовности. */
+const sortedParentProductionTasks = computed(() =>
+  sortByDate(
+    state.parentProductionTasks,
+    state.sortDescParentProductionTasks,
+    item => item.plan_ready_time
   )
 );
 
@@ -3105,6 +3131,7 @@ const openParentInformation = (task: IProductionTaskByEntity): void => {
 const reset = (): void => {
   // Очищаем список ПЗ непосредственных производственных родителей.
   state.parentProductionTasks = [];
+  state.sortDescParentProductionTasks = false;
   state.selectedParentId = null;
   state.isShowParentProductModal = false;
   state.isShowParentDetalModal = false;
