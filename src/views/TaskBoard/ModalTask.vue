@@ -364,8 +364,12 @@
               class="task-modal__section task-modal__comments-section"
             >
               <TaskComments
+                :board-id="props.boardId"
                 :data-testid="`${props.dataTestid}-Comments`"
+                :project-id="props.projectId"
+                :tags="props.tagOptions"
                 :task-id="props.task?.id"
+                :users="props.users"
               />
             </section>
           </div>
@@ -373,8 +377,12 @@
           <!-- Правая колонка (только в expanded) -->
           <div v-if="state.isExpanded" class="task-modal__right">
             <TaskComments
+              :board-id="props.boardId"
               :data-testid="`${props.dataTestid}-CommentsExpanded`"
+              :project-id="props.projectId"
+              :tags="props.tagOptions"
               :task-id="props.task?.id"
+              :users="props.users"
             />
           </div>
         </div>
