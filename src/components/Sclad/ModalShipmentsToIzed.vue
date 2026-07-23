@@ -198,9 +198,7 @@
                     </YTableTh>
                     <YTableTh class="modal-shipments-to-ized__th">
                       {{
-                        $tt(
-                          'orderList.summary.headers.requiredReadinessTime'
-                        )
+                        $tt('orderList.summary.headers.requiredReadinessTime')
                       }}
                     </YTableTh>
                   </template>
@@ -218,9 +216,7 @@
                     </YTableTh>
                     <YTableTh class="modal-shipments-to-ized__th">
                       {{
-                        $tt(
-                          'orderList.summary.headers.requiredReadinessTime'
-                        )
+                        $tt('orderList.summary.headers.requiredReadinessTime')
                       }}
                     </YTableTh>
                   </template>
@@ -234,11 +230,7 @@
                     {{ $tt('orderList.summary.headers.stockOrderNeed') }}
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
-                    {{
-                      $tt(
-                        'orderList.summary.headers.requiredReadinessTime'
-                      )
-                    }}
+                    {{ $tt('orderList.summary.headers.requiredReadinessTime') }}
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
                     {{
@@ -336,12 +328,7 @@
                       ]"
                       :rowspan="row.productionTaskRowspan"
                     >
-                      {{
-                        getOrdersSummaryDisplayDate(
-                          getOrdersSummaryStockReadinessDate(row),
-                          true
-                        )
-                      }}
+                      {{ getOrdersSummaryDisplayDate(row.planReadyDate, true) }}
                     </YTableTd>
 
                     <YTableTd
@@ -1792,7 +1779,6 @@ const getOrdersSummaryDemandRequiredReadyDate = (
 const getOrdersSummaryStockReadinessDate = (
   row: TOrdersSummaryByEntityRow
 ): string | Date | null => row.stockReadinessDate || null;
-
 
 const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
   const result: TOrdersSummaryTableRow[] = [];
