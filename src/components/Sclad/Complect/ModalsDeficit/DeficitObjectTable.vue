@@ -2,7 +2,7 @@
   <YTable
     class="deficit-object-table"
     :data-testid
-    :is-error="props.isFetchError"
+    :is-error="props.isErrorFetch"
     @error-handler="emit('unmount-refresh')"
   >
     <template #head>
@@ -216,7 +216,7 @@ const props = withDefaults(defineProps<IDeficitObjectTableProps>(), {
 const emit = defineEmits<IDeficitObjectTableEmit>();
 
 const countColumn = computed<number>(() => {
-  let count = 6;
+  let count = 5;
 
   if (props.isFull) count += 2;
 

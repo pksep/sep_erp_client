@@ -22,7 +22,11 @@
             class="modal-deep-deficit-for-object__table modal-deep-deficit-for-object__object-table"
             data-tour-prefix="ModalDeepDeficitForObject"
             :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
+            :is-error-fetch="
+              state.isOrdersFetchError || state.isComplectationFetchError
+            "
             :item="state.izd"
+            @unmount-refresh="init"
           />
 
           <TableAssemblyOrdes
@@ -561,6 +565,8 @@ watch(
       // Скрываем loader и очищаем состояние только при закрытии модалки.
       state.loader = false;
       reset();
+
+      console.log('state', state);
     }
   }
 );

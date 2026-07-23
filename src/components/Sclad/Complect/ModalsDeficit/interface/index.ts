@@ -4,7 +4,8 @@ import {
   ITableItemPopover,
   ITableItemSelected,
   ITableItemState,
-  IYModal
+  IYModal,
+  ITableProps
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
@@ -28,11 +29,10 @@ export interface IDeficitObjectItem extends ITableItemState {
   requiredKits: number;
 }
 
-export interface IDeficitObjectTableProps extends IDataTestidProp {
+export interface IDeficitObjectTableProps extends IDataTestidProp, ITableProps {
   item?: IDeficitObjectItem;
   isFull?: boolean;
   dataTourPrefix?: string;
-  isFetchError?: boolean;
 }
 
 export interface IDeficitObjectTableEmit extends ITableRefreshEmit {}
