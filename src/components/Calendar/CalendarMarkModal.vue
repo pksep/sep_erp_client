@@ -139,12 +139,23 @@
           />
         </div>
 
-        <div class="calendar-mark-field calendar-mark-field--dates">
+        <div
+          class="calendar-mark-field calendar-mark-field--dates"
+          :class="{
+            'calendar-mark-field--dates-filled': form.startDate || form.endDate
+          }"
+        >
           <div class="calendar-mark-field__label">
             <YIcon color="#757D8A" name="calendar" :height="16" :width="16" />
             <span>Дата</span>
           </div>
-          <div class="calendar-mark-form__date-range">
+          <div
+            class="calendar-mark-form__date-range"
+            :class="{
+              'calendar-mark-form__date-range--filled':
+                form.startDate || form.endDate
+            }"
+          >
             <YCalendar
               class="calendar-mark-form__date"
               is-small
@@ -153,7 +164,7 @@
             />
             <span>—</span>
             <YCalendar
-              class="calendar-mark-form__date"
+              class="calendar-mark-form__date calendar-mark-form__date--end"
               is-small
               :set-date="form.endDate"
               @change="setEndDate"
@@ -680,6 +691,10 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
   grid-template-columns: minmax(0, 1fr) 238px;
 }
 
+.calendar-mark-field--dates-filled {
+  grid-template-columns: minmax(0, 1fr) 318px;
+}
+
 .calendar-mark-field__label {
   display: flex;
   align-items: center;
@@ -909,6 +924,12 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
   white-space: nowrap;
 }
 
+.calendar-mark-form__date-range--filled {
+  grid-template-columns: 145px 16px 145px;
+  width: 318px;
+  padding: 0 5px;
+}
+
 .calendar-mark-form__date-range > span {
   color: #757d8a;
   text-align: center;
@@ -954,6 +975,39 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
   line-height: 17px;
   text-overflow: clip;
   white-space: nowrap;
+}
+
+.calendar-mark-form__date :deep(.date-picker-close-yui-kit) {
+  box-sizing: border-box;
+  flex: 0 0 24px;
+  width: 24px;
+  min-width: 24px;
+  max-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  max-height: 24px;
+  padding: 8px;
+  border: 0;
+}
+
+.calendar-mark-form__date :deep(.date-picker-close-yui-kit .icon-yui-kit) {
+  width: 8px;
+  height: 8px;
+  font-size: 8px;
+}
+
+.calendar-mark-modal :deep(.popover-content:has(.date-picker-yui-kit)) {
+  z-index: 9999;
+  max-width: calc(100vw - 60px);
+  max-height: calc(100vh - 20px);
+  overflow: auto;
+}
+
+.calendar-mark-modal:has(
+    .calendar-mark-form__date--end :deep(.date-active-yui-kit)
+  )
+  :deep(.popover-content:has(.date-picker-yui-kit)) {
+  translate: calc(145px - 100%) 0;
 }
 
 .calendar-mark-form__description {
@@ -1185,6 +1239,10 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
   .calendar-mark-modal :deep(.modal-yui-kit__modal-content) {
     width: 100vw;
     min-width: 0;
+  }
+
+  .calendar-mark-modal :deep(.popover-content:has(.date-picker-yui-kit)) {
+    max-width: calc(100vw - 40px);
   }
 }
 </style>
