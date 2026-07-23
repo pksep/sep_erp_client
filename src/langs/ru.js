@@ -861,6 +861,7 @@ export default {
         stockOrderNumber: '№ Заказа склада (ЗС)',
         quantityByStockOrder: 'Кол-во на заказ по ЗС',
         stockOrderNeed: 'Потребность',
+        requiredReadinessTime: 'Требуемое время готовности',
         parentProductionTaskRequiredReadyDate:
           'Требуемое время готовности по ПЗ',
         customerOrderRequiredReadyDate: 'Требуемое время готовности по ЗП',
