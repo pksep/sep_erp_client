@@ -606,7 +606,10 @@ const buildChangeLine = (
               badgePart(`#${formatValue(change.after)}`)
             ]
           }
-        : null;
+        : {
+            id,
+            parts: [textPart('Открепил задачу от родительской задачи')]
+          };
     case 'order':
       return {
         id,
