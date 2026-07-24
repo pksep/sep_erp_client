@@ -110,6 +110,9 @@
         title="Проект:"
         is-posible-to-clear
         is-search
+        :class="{
+          'calendar-toolbar__select--project-selected': selectedProjectKey
+        }"
         :options="projectOptions"
         @change="emit('project-change')"
       />
@@ -369,6 +372,11 @@ const selectedProjectModel = computed({
 .calendar-toolbar__select--project {
   width: 112px;
   height: 40px;
+  transition: width 0.15s ease;
+}
+
+.calendar-toolbar__select--project-selected {
+  width: 160px;
 }
 
 .calendar-toolbar__select :deep(.filter__header:hover) {
@@ -432,6 +440,7 @@ const selectedProjectModel = computed({
 .calendar-toolbar__select--project :deep(.filter__header) {
   box-sizing: border-box;
   justify-content: flex-start;
+  overflow: hidden;
   height: 40px;
   min-height: 40px;
   padding: 12px 10px;
@@ -456,15 +465,24 @@ const selectedProjectModel = computed({
   line-height: 17px;
 }
 
-.calendar-toolbar__select--project :deep(.filter__header-tooltip),
+.calendar-toolbar__select--project :deep(.filter__header-tooltip) {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
 .calendar-toolbar__select--project :deep(.base-yui-kit) {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .calendar-toolbar__select--project :deep(.base-yui-kit span),
 .calendar-toolbar__select--project :deep(.blue-yui-kit span) {
-  width: 33px;
-  min-width: 33px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   height: 20px;
   min-height: 20px;
   padding: 2px 5px;
@@ -475,12 +493,22 @@ const selectedProjectModel = computed({
 
 .calendar-toolbar__select--project :deep(.badges-text),
 .calendar-toolbar__select--project :deep(.blue-yui-kit .badges-text) {
-  width: 23px;
+  display: block;
+  width: 100%;
+  min-width: 0;
   height: 15px;
+  overflow: hidden;
   color: #757d8a;
   font-size: 12px;
   font-weight: 700;
   line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-toolbar__select--project :deep(.filter__cross) {
+  --width: 16px;
+  flex: 0 0 16px;
 }
 
 .calendar-icon-button {
