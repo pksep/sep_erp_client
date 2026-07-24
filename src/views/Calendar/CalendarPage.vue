@@ -509,6 +509,7 @@ import {
 import type {
   CalendarViewMode,
   ICalendarEventLayout,
+  ICalendarEventLayoutCandidate,
   ICalendarTimeGridExpose,
   IYearCalendarDay,
   IYearCalendarMonth
@@ -526,6 +527,7 @@ import { showMessage } from '@/utils';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { useTour } from '@/extensions/use-tour';
 import { calendarTour } from '@/views/Calendar/calendar.tour';
+import { layoutCalendarEventColumns } from '@/components/Calendar/utils/calendar-time-grid-layout';
 
 const DAY_START_HOUR = 0;
 const DAY_END_HOUR = 24;
@@ -1362,23 +1364,6 @@ function eventDisplayRange(event: ICalendarEvent, day: Date) {
   return { start, end };
 }
 
-/** Сортирует события по их визуальному времени в дневной сетке. */
-function compareEventsByDisplayTime(
-  left: ICalendarEvent,
-  right: ICalendarEvent,
-  day: Date
-): number {
-  const leftRange = eventDisplayRange(left, day);
-  const rightRange = eventDisplayRange(right, day);
-  const startDifference =
-    leftRange.start.getTime() - rightRange.start.getTime();
-
-  if (startDifference !== 0) return startDifference;
-
-  const endDifference = leftRange.end.getTime() - rightRange.end.getTime();
-  return endDifference || compareEventsByTime(left, right);
-}
-
 /** Формирует размеры и вертикальную позицию события во временной сетке. */
 function eventStyle(event: ICalendarEvent, day: Date) {
   const { start, end } = eventDisplayRange(event, day);
@@ -1390,50 +1375,30 @@ function eventStyle(event: ICalendarEvent, day: Date) {
 }
 
 function eventLayoutsForDay(day: Date): ICalendarEventLayout[] {
-  const events = eventsForDay(day)
+  const candidates: ICalendarEventLayoutCandidate[] = eventsForDay(day)
     .filter(event => event.type === 'mark' || !event.allDay)
-    .sort((left, right) => compareEventsByDisplayTime(left, right, day));
-  const layouts: ICalendarEventLayout[] = [];
-  let overlapGroup: ICalendarEvent[] = [];
-  let overlapGroupEnd = Number.NEGATIVE_INFINITY;
-
-  const appendOverlapGroup = () => {
-    if (!overlapGroup.length) return;
-
-    const columnWidth = 100 / overlapGroup.length;
-
-    overlapGroup.forEach((event, index) => {
-      const style = eventStyle(event, day);
-      layouts.push({
+    .map(event => {
+      const range = eventDisplayRange(event, day);
+      return {
         event,
-        stacked: false,
-        style: {
-          ...style,
-          left: `${index * columnWidth}%`,
-          width: `${columnWidth}%`
-        }
-      });
+        start: range.start.getTime(),
+        end: range.end.getTime()
+      };
     });
 
-    overlapGroup = [];
-    overlapGroupEnd = Number.NEGATIVE_INFINITY;
-  };
-
-  events.forEach(event => {
-    const range = eventDisplayRange(event, day);
-    const eventStart = range.start.getTime();
-    const eventEnd = range.end.getTime();
-
-    if (overlapGroup.length && eventStart >= overlapGroupEnd) {
-      appendOverlapGroup();
-    }
-
-    overlapGroup.push(event);
-    overlapGroupEnd = Math.max(overlapGroupEnd, eventEnd);
+  return layoutCalendarEventColumns(candidates).map(layout => {
+    const columnWidth = 100 / layout.columnCount;
+    return {
+      event: layout.event,
+      stacked: false,
+      style: {
+        ...eventStyle(layout.event, day),
+        left: `${layout.columnIndex * columnWidth}%`,
+        width: `${layout.columnSpan * columnWidth}%`,
+        zIndex: 4 + layout.layer
+      }
+    };
   });
-
-  appendOverlapGroup();
-  return layouts;
 }
 
 function getMinutesOffset(date: Date): number {

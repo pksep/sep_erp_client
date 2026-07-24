@@ -299,6 +299,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-event {
+  --calendar-event-accent: #407bff;
   position: absolute;
   right: 0;
   left: 0;
@@ -314,8 +315,8 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   overflow: hidden;
   text-align: left;
   background: #d6e4ff;
-  border: none;
-  border-left: 4px solid #407bff;
+  border: 1px solid var(--calendar-event-accent);
+  border-left-width: 4px;
   border-radius: 0 10px 10px 0;
   box-shadow: none;
   cursor: pointer;
@@ -357,12 +358,11 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 
 .calendar-event--meeting {
   background: #d6e4ff;
-  border-left-color: #407bff;
 }
 
 .calendar-event--board_task {
+  --calendar-event-accent: #793aff;
   background: #f0eafd;
-  border-left-color: #793aff;
 }
 
 .calendar-event--board_task span {
@@ -370,9 +370,9 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-event--mark {
+  --calendar-event-accent: #65c466;
   gap: 0;
   background: #e5f6e9;
-  border-left-color: #65c466;
 }
 
 .calendar-event--mark span {
@@ -384,8 +384,8 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-event--mark-holiday {
+  --calendar-event-accent: #ff6868;
   background: #ffebeb;
-  border-left-color: #ff6868;
 }
 
 .calendar-event--mark-holiday strong {
@@ -393,8 +393,8 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-event--mark-day_off {
+  --calendar-event-accent: #77a6ff;
   background: #e9f0ff;
-  border-left-color: #77a6ff;
 }
 
 .calendar-event--mark-day_off strong {
@@ -402,8 +402,8 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-event--mark-sick_leave {
+  --calendar-event-accent: #ffb94a;
   background: #fff2df;
-  border-left-color: #ffb94a;
 }
 
 .calendar-event--mark-sick_leave strong {
@@ -411,8 +411,8 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-event--mark-shortened_day {
+  --calendar-event-accent: #e968a0;
   background: #fce8f1;
-  border-left-color: #e968a0;
 }
 
 .calendar-event--mark-shortened_day strong {
@@ -429,8 +429,8 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   padding: 2px 5px;
   gap: 8px;
   background: #d6e4ff;
-  border: none;
-  border-left: 4px solid #407bff;
+  border: 1px solid var(--calendar-event-accent);
+  border-left-width: 4px;
   border-radius: 0 10px 10px 0;
   box-shadow: none;
 }

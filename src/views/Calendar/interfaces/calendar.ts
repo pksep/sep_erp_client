@@ -14,6 +14,20 @@ export interface ICalendarEventLayout {
   style: CSSProperties;
 }
 
+export interface ICalendarEventLayoutCandidate {
+  event: ICalendarEvent;
+  start: number;
+  end: number;
+}
+
+export interface ICalendarEventColumnLayout
+  extends ICalendarEventLayoutCandidate {
+  columnIndex: number;
+  columnSpan: number;
+  columnCount: number;
+  layer: number;
+}
+
 export interface IYearCalendarDay {
   date: Date;
   key: string;
