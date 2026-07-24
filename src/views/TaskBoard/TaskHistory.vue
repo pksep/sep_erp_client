@@ -630,18 +630,26 @@ const buildEventLines = (event: ITaskHistoryEvent): ITaskHistoryLine[] => {
   // Создание и удаление имеют отдельную краткую формулировку.
   const titleChange = findChange(event, 'title');
 
+  if (event.metadata.eventType === 'subtask_created') {
+    // Событие хранится у родителя, а название созданной подзадачи — в metadata.
+    return [
+      {
+        id: `${event.id}-subtask-created`,
+        parts: [
+          textPart('Создал подзадачу '),
+          strongPart(`«${formatValue(event.metadata.subtaskTitle)}»`)
+        ]
+      }
+    ];
+  }
+
   if (event.actionType === 'created') {
     const lines: ITaskHistoryLine[] = [
       {
         id: `${event.id}-created`,
         parts: [
-          textPart(
-            event.changes.some(
-              change => change.field === 'parentTaskId' && change.after
-            )
-              ? 'Создал подзадачу '
-              : 'Создал задачу '
-          ),
+          // В собственной истории и обычная задача, и подзадача создаются как задача.
+          textPart('Создал задачу '),
           strongPart(`«${formatValue(titleChange?.after)}»`)
         ]
       }
