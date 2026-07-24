@@ -16,7 +16,7 @@ export const CALENDAR_MARK_OPTIONS: ICalendarMarkOption[] = [
 const CALENDAR_MARK_BADGE_TYPES: Record<CalendarMarkType, BadgesTypeEnum> = {
   vacation: BadgesTypeEnum.green,
   holiday: BadgesTypeEnum.red,
-  day_off: BadgesTypeEnum.blue,
+  day_off: BadgesTypeEnum.lightBlue,
   sick_leave: BadgesTypeEnum.orange,
   shortened_day: BadgesTypeEnum.pink
 };

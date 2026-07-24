@@ -393,12 +393,12 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-event--mark-day_off {
-  --calendar-event-accent: #77a6ff;
-  background: #e9f0ff;
+  --calendar-event-accent: #3ad8ff;
+  background: #c8f8ff;
 }
 
 .calendar-event--mark-day_off strong {
-  color: #407bff;
+  color: #3ad8ff;
 }
 
 .calendar-event--mark-sick_leave {

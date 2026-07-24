@@ -471,11 +471,11 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   color: #d94e4e;
 }
 .calendar-year-popover__event--mark-day_off {
-  background: #e9f0ff;
-  border-left-color: #77a6ff;
+  background: #c8f8ff;
+  border-left-color: #3ad8ff;
 }
 .calendar-year-popover__event--mark-day_off strong {
-  color: #407bff;
+  color: #3ad8ff;
 }
 .calendar-year-popover__event--mark-sick_leave {
   background: #fff2df;
