@@ -343,10 +343,11 @@ import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
 import { ActionEntityTypes, ModelShipments } from '@pksep/zod-shared';
-import { toShortText } from '@/utils';
+import { showMessage, toShortText } from '@/utils';
 import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import print from 'print-js';
+import { isClientError } from '@pksep/reqi';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -495,22 +496,24 @@ const childrenSord = async (id): Promise<void> => {
       state.childrens = [result];
     }
   } catch (err) {
-    console.error(err, 'shipments modal beforeCreateF');
+    if (isClientError(err)) {
+      showMessage('', err.message, 'e');
+
+      return;
+    }
+
+    throw err;
   }
 };
 
 const loadData = async (): Promise<void> => {
   state.loader = true;
   state.addedShipments = [];
-  try {
-    if (!props.idShipments) {
-      state.openModal = false;
-      return;
-    }
-    await childrenSord(props.idShipments);
-  } catch (err) {
-    console.error(err, 'shipments modal mounted');
+  if (!props.idShipments) {
+    state.openModal = false;
+    return;
   }
+  await childrenSord(props.idShipments);
 
   state.loader = false;
 };
