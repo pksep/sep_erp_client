@@ -171,35 +171,92 @@
               </template>
 
               <template #head>
-                <YHeadTableRow>
-                  <YTableTh class="modal-shipments-to-ized__th">
+                <YHeadTableRow class="modal-shipments-to-ized__head-row">
+                  <YTableTh class="modal-shipments-to-ized__th" rowspan="2">
                     {{ $tt('orderList.summary.headers.productionTaskNumber') }}
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th">
+                  <YTableTh class="modal-shipments-to-ized__th" rowspan="2">
                     {{
                       $tt('orderList.summary.headers.quantityByProductionTask')
                     }}
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th">
-                    {{ $tt('orderList.summary.headers.firstPlanReadyDate') }}
+                  <YTableTh class="modal-shipments-to-ized__th" rowspan="2">
+                    <YTooltip
+                      class="modal-shipments-to-ized__th-tooltip"
+                      position="top-center"
+                      :hint="
+                        $tt('orderList.summary.headers.firstPlanReadyDate')
+                      "
+                    >
+                      <span class="modal-shipments-to-ized__th-tooltip-label">
+                        {{
+                          $tt('orderList.summary.headers.firstPlanReadyDate')
+                        }}
+                      </span>
+                    </YTooltip>
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th">
+                  <YTableTh class="modal-shipments-to-ized__th" rowspan="2">
                     {{ $tt('orderList.summary.headers.positionNumber') }}
                   </YTableTh>
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_group"
+                    colspan="4"
+                  >
+                    {{
+                      showOrdersSummaryParentPTColumns
+                        ? 'ПЗ по родителю'
+                        : 'Заказ покупателя'
+                    }}
+                  </YTableTh>
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_group"
+                    colspan="4"
+                  >
+                    {{ 'Заказы склада' }}
+                  </YTableTh>
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_group"
+                    colspan="3"
+                  >
+                    {{ 'Текущая сущность' }}
+                  </YTableTh>
+                </YHeadTableRow>
+
+                <YHeadTableRow
+                  class="modal-shipments-to-ized__head-row modal-shipments-to-ized__head-row_sub"
+                >
                   <template v-if="showOrdersSummaryParentPTColumns">
                     <YTableTh class="modal-shipments-to-ized__th">
                       {{ $tt('orderList.summary.headers.parentPTNumber') }}
                     </YTableTh>
                     <YTableTh class="modal-shipments-to-ized__th">
-                      {{ $tt('orderList.summary.headers.parentPTQuantity') }}
+                      <YTooltip
+                        class="modal-shipments-to-ized__th-tooltip"
+                        position="top-center"
+                        :hint="
+                          $tt('orderList.summary.headers.parentPTQuantity')
+                        "
+                      >
+                        <span class="modal-shipments-to-ized__th-tooltip-label">
+                          {{
+                            $tt('orderList.summary.headers.parentPTQuantity')
+                          }}
+                        </span>
+                      </YTooltip>
                     </YTableTh>
                     <YTableTh class="modal-shipments-to-ized__th">
                       {{ $tt('orderList.summary.headers.parentPTNeed') }}
                     </YTableTh>
                     <YTableTh class="modal-shipments-to-ized__th">
-                      {{
-                        $tt('orderList.summary.headers.requiredReadinessTime')
-                      }}
+                      <YTooltip
+                        class="modal-shipments-to-ized__th-tooltip"
+                        position="top-center"
+                        :hint="ordersSummaryCurrentEntityReadinessHeader"
+                      >
+                        <span class="modal-shipments-to-ized__th-tooltip-label">
+                          {{ ordersSummaryCurrentEntityReadinessHeader }}
+                        </span>
+                      </YTooltip>
                     </YTableTh>
                   </template>
                   <template v-else>
@@ -215,9 +272,15 @@
                       {{ $tt('orderList.summary.headers.customerOrderNeed') }}
                     </YTableTh>
                     <YTableTh class="modal-shipments-to-ized__th">
-                      {{
-                        $tt('orderList.summary.headers.requiredReadinessTime')
-                      }}
+                      <YTooltip
+                        class="modal-shipments-to-ized__th-tooltip"
+                        position="top-center"
+                        :hint="ordersSummaryCurrentEntityReadinessHeader"
+                      >
+                        <span class="modal-shipments-to-ized__th-tooltip-label">
+                          {{ ordersSummaryCurrentEntityReadinessHeader }}
+                        </span>
+                      </YTooltip>
                     </YTableTh>
                   </template>
                   <YTableTh class="modal-shipments-to-ized__th">
@@ -230,12 +293,26 @@
                     {{ $tt('orderList.summary.headers.stockOrderNeed') }}
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
-                    {{ $tt('orderList.summary.headers.requiredReadinessTime') }}
+                    <YTooltip
+                      class="modal-shipments-to-ized__th-tooltip"
+                      position="top-center"
+                      :hint="ordersSummaryStockOrderReadinessHeader"
+                    >
+                      <span class="modal-shipments-to-ized__th-tooltip-label">
+                        {{ ordersSummaryStockOrderReadinessHeader }}
+                      </span>
+                    </YTooltip>
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
-                    {{
-                      $tt('orderList.summary.headers.warehouseReadinessDate')
-                    }}
+                    <YTooltip
+                      class="modal-shipments-to-ized__th-tooltip"
+                      position="top-center"
+                      :hint="ordersSummaryCurrentEntityRequiredDateHeader"
+                    >
+                      <span class="modal-shipments-to-ized__th-tooltip-label">
+                        {{ ordersSummaryCurrentEntityRequiredDateHeader }}
+                      </span>
+                    </YTooltip>
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
                     {{
@@ -402,7 +479,9 @@
                         :rowspan="row.shipmentRowspan"
                       >
                         {{
-                          getOrdersSummaryDisplayValue(row.totalShipmentNeed)
+                          getOrdersSummaryDisplayValue(row.totalShipmentNeed, {
+                            zeroAsDash: !row.parentPTNumber
+                          })
                         }}
                       </YTableTd>
 
@@ -475,7 +554,9 @@
                         :rowspan="row.shipmentRowspan"
                       >
                         {{
-                          getOrdersSummaryDisplayValue(row.totalShipmentNeed)
+                          getOrdersSummaryDisplayValue(row.totalShipmentNeed, {
+                            zeroAsDash: !row.shipmentId
+                          })
                         }}
                       </YTableTd>
                       <YTableTd
@@ -1778,6 +1859,14 @@ const { fetchGetPlanningOrderDocuments } = usePlanning();
 
 const { fetchGetShipmentItemsByEntity } = useShipments();
 const { fetchOrdersSummaryByEntity } = useProductionTask();
+
+const ordersSummaryLongHeaderLineClamp = 3;
+const ordersSummaryCurrentEntityReadinessHeader =
+  'Требуемое время готовности текущей сущности';
+const ordersSummaryStockOrderReadinessHeader =
+  'Требуемое время готовности по ЗС';
+const ordersSummaryCurrentEntityRequiredDateHeader =
+  'Дата требуемой готовности текущей сущности';
 
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {
   open: undefined
@@ -3450,9 +3539,36 @@ p {
   font-weight: 700;
 }
 
+.modal-shipments-to-ized__head-row:first-child
+  th.modal-shipments-to-ized__th[rowspan='2'] {
+  border-bottom: 0.5px solid var(--border-color);
+}
+
+.modal-shipments-to-ized__head-row_sub
+  th.modal-shipments-to-ized__th:first-child {
+  border-left: 0.5px solid var(--border-color);
+}
+
 th.modal-shipments-to-ized__th {
   line-height: 100%;
   height: 66px;
+}
+
+th.modal-shipments-to-ized__th_group {
+  height: 30px;
+}
+
+.modal-shipments-to-ized__th-tooltip {
+  width: 100%;
+}
+
+.modal-shipments-to-ized__th-tooltip-label {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: v-bind(ordersSummaryLongHeaderLineClamp);
+  -webkit-box-orient: vertical;
 }
 
 .modal-shipments-to-ized__tooltip {

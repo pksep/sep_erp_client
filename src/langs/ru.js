@@ -859,7 +859,7 @@ export default {
         firstPlanReadyDate: 'Дата требуемой готовности по ПЗ',
         positionNumber: '№',
         parentPTNumber: '№ ПЗ по родителю',
-        parentPTQuantity: 'Кол-во на заказ по ПЗ',
+        parentPTQuantity: 'Кол-во на заказ по ПЗ родителя',
         parentPTNeed: 'Потребность по ПЗ',
         customerOrderNumber: '№ Заказа покупателя (ЗП)',
         quantityByCustomerOrder: 'Кол-во на заказ по ЗП',
