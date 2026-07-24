@@ -56,6 +56,9 @@ export interface ICalendarToolbarProps {
   viewModeOptions: ICalendarOption[];
   projectOptions: ICalendarOption[];
   selectedProjectKey: string;
+  showUserFilter: boolean;
+  userOptions: ICalendarOption[];
+  selectedUserKeys: string[];
 }
 
 export interface ICalendarToolbarEmits {
@@ -65,6 +68,8 @@ export interface ICalendarToolbarEmits {
   (event: 'view-mode-change', mode: string): void;
   (event: 'update:selectedProjectKey', projectKey: string): void;
   (event: 'project-change'): void;
+  (event: 'update:selectedUserKeys', userKeys: string[]): void;
+  (event: 'user-change'): void;
 }
 
 export interface ICalendarTimeGridProps {

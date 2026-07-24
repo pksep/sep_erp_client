@@ -16,16 +16,20 @@
         >
           <CalendarToolbar
             v-model:selected-project-key="selectedProjectKey"
+            v-model:selected-user-keys="selectedUserKeys"
             :current-view-mode="currentViewMode"
             :project-options="projectOptions"
             :selected-month-name="selectedMonthName"
             :selected-month-year="selectedMonthYear"
             :selected-view-mode-label="selectedViewModeLabel"
+            :show-user-filter="isAdmin"
+            :user-options="calendarStore.userOptions"
             :view-mode-options="viewModeOptions"
             @create="state.createModalOpen = true"
             @project-change="reloadWithProjectFilter"
             @shift="shiftPeriod"
             @today="goToday"
+            @user-change="reloadWithUserFilter"
             @view-mode-change="onViewModeChange"
           />
 
@@ -516,6 +520,7 @@ import type {
   IYearCalendarMonth
 } from '@/views/Calendar/interfaces/calendar';
 import { useCalendarStore } from '@/stores/calendar';
+import { useAuthStore } from '@/stores/auth';
 import { useTaskBoardStore } from '@/stores/task-board';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import { useCalendarSocket } from '@/views/Calendar/composables/useCalendarSocket';
@@ -552,6 +557,7 @@ const isBoardTaskCreationEnabled =
   import.meta.env.VITE_CALENDAR_BOARD_TASK_CREATION_ENABLED === 'true';
 
 const calendarStore = useCalendarStore();
+const authStore = useAuthStore();
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const notificationsStore = useNotificationsStore();
@@ -568,6 +574,7 @@ const monthWeekdays = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'];
 const yearWeekdays = ['П', 'В', 'С', 'Ч', 'П', 'С', 'В'];
 
 const selectedProjectKey = ref('');
+const selectedUserKeys = ref<string[]>([]);
 const calendarGridRef = ref<ICalendarTimeGridExpose | null>(null);
 const selectedViewModeKey = ref<CalendarViewMode>('week');
 const deepLinkedEvent = ref<ICalendarEvent | null>(null);
@@ -632,6 +639,10 @@ const timeSlots = computed(() =>
 
 const currentViewMode = computed<CalendarViewMode>(
   () => selectedViewModeKey.value || 'week'
+);
+
+const isAdmin = computed(
+  () => Number(authStore.getAuth?.role?.id || authStore.getAuth?.rolesId) === 1
 );
 
 const projectOptions = computed(() =>
@@ -774,6 +785,15 @@ async function reloadWithProjectFilter() {
   if (!result.ok) {
     notifyError(result.message, 'Не удалось обновить события календаря');
   }
+}
+
+async function reloadWithUserFilter() {
+  calendarStore.setUserIds(
+    selectedUserKeys.value
+      .map(Number)
+      .filter(userId => Number.isInteger(userId) && userId > 0)
+  );
+  await reloadEvents();
 }
 
 async function reloadEvents() {
