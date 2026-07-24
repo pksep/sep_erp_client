@@ -159,7 +159,7 @@ onMounted(async () => {
 .shipments_header_component {
   & .shipments_header_component__content {
     border-radius: 5px;
-    background-color: var(--background-light-color);
+    background-color: var(--surface-input-secondary);
     padding: 20px;
 
     & .shipments_header_component__content__info {
@@ -195,7 +195,6 @@ onMounted(async () => {
       flex-wrap: wrap;
 
       & span {
-        color: #181818;
         font-weight: 400;
         font-size: 16px;
         line-height: 19.36px;

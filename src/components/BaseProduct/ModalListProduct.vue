@@ -330,7 +330,6 @@ onMounted(async () => {
       font-size: 20px;
       font-weight: 700;
       line-height: 24.2px;
-      color: #181818;
     }
 
     & h4 {

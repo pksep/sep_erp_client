@@ -827,7 +827,7 @@ const handlePrint = (): void => {
         }
 
         .link {
-          color: black !important;
+
           text-decoration:none !important;
         }
 

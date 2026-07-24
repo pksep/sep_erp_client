@@ -886,7 +886,7 @@ const renderCreateMarkCell = (data: ExecutiveEquipmentRenderData) => {
           Button,
           {
             class: 'executive-table__button',
-            type: ButtonTypeEnum.ghost,
+            type: ButtonTypeEnum.secondary,
             'data-testid': `${props.dataTestid}-Row${data.item.id}-CreateMark-Button`,
             onClick: () => handleClickCreateMark(data.item)
           },
@@ -2389,7 +2389,6 @@ button.executive-table__button {
   display: flex;
   padding: 7px 8px;
 
-  background-color: var(--background-light-color);
   color: var(--text-brand);
 }
 

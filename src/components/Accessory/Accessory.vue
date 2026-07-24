@@ -403,7 +403,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
   &:hover,
   &.active {
     cursor: pointer;
-    color: black;
+
     background-color: var(--primary-hover-light-color) !important;
     --background: var(--primary-hover-light-color) !important;
   }
@@ -417,11 +417,9 @@ table.table-yui-kit thead tr.table-yui-kit__tr {
 }
 
 table.table-yui-kit td.table-yui-kit__td {
-  color: black;
 }
 
 table.table-yui-kit th.table-yui-kit__th {
-  color: black;
   font-size: 14px;
   padding: 11px 8px;
 }

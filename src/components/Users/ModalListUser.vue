@@ -254,7 +254,6 @@ onMounted(async () => {
   gap: 20px;
 }
 :deep(.table-yui-kit__th) {
-  color: #181818;
 }
 
 table.table-yui-kit {
@@ -301,6 +300,5 @@ table.table-yui-kit
 }
 
 .modal-list-user__section-content .table-yui-kit {
-  color: #181818;
 }
 </style>

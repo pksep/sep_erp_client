@@ -1454,7 +1454,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                     Button,
                     {
                       class: 'executive-table__button',
-                      type: ButtonTypeEnum.ghost,
+                      type: ButtonTypeEnum.secondary,
                       onClick: () => handleClickCreateMark(data.position)
                     },
                     {
@@ -2047,7 +2047,7 @@ const handleLoadOptionsUsers = (typeOperationId: number): void => {
 const handlePrint = (): void => {
   const style = document.createElement('style');
   style.textContent = `
-    .executive-content * { color: black !important; }
+    .executive-content * {  }
     .no-print { display: none !important; }
   `;
   document.head.appendChild(style);
@@ -2188,7 +2188,6 @@ button.executive-table__button {
   display: flex;
   padding: 7px 8px;
 
-  background-color: var(--background-light-color);
   color: var(--text-brand);
 }
 

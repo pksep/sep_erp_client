@@ -351,7 +351,6 @@ tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
 
 .characteristic__dropdown {
   --width: 72px;
-  --background: var(--background-light-color);
 
   & :deep(.select-list-yui-kit__list) {
     display: grid;
@@ -406,7 +405,7 @@ span.characteristic__table-span {
     width: calc(var(--width) - 10px);
     text-align: left;
     &:hover {
-      background: var(--background-primary-color);
+      background: var(----table-surface-hover);
     }
   }
 }

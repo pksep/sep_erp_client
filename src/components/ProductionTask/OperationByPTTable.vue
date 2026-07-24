@@ -922,7 +922,7 @@ th.operation-by-pt-table__th {
 }
 
 .operation-by-pt-table__row_active {
-  background-color: var(--background-primary-color);
+  background-color: var(--table-surface-hover);
 }
 
 .operation-by-pt-table__row:first-child

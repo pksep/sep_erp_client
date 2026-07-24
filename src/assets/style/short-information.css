@@ -138,7 +138,6 @@
 }
 
 fieldset.input-yui-kit.readonly {
-  /* --background: var(--background-light-color); */
 
   & :deep(textarea.input-yui-kit__input) {
     border: 0;

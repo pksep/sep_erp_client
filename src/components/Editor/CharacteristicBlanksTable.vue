@@ -669,15 +669,12 @@ table.table-yui-kit td.table-yui-kit__td {
   font-size: 14px;
   height: 32px !important;
   margin-left: 0;
-  --surface-overlay: var(--background-light-color);
 
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
   }
 
   &.input-number {
-    --surface-overlay: var(--primary-hover-light-color);
-
     & :deep(.input-yui-kit__input) {
       padding: 3px 6px !important;
     }

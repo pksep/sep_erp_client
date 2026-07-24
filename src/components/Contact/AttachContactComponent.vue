@@ -244,7 +244,7 @@ onMounted(async () => {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--background-light-color);
+  --background: var(--surface-table-secondary);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {

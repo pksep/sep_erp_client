@@ -1463,7 +1463,6 @@ onMounted(async () => {
 }
 
 .modal_complect_accordion {
-  background-color: var(--background-light-color) !important;
   margin-top: 20px;
 
   &.disabled {
@@ -1481,10 +1480,6 @@ onMounted(async () => {
     & svg {
       position: absolute;
     }
-  }
-
-  & :deep(.accordion-yui-kit__summary, .modal_complect_accordion__content) {
-    background-color: var(--background-light-color);
   }
 
   h3 {

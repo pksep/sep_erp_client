@@ -226,7 +226,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
     font-size: 14px;
     line-height: 19.36px;
     text-align: left;
-    color: #181818;
+
     &:last-child {
       border-right: 0;
     }

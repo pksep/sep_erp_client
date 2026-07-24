@@ -2925,7 +2925,7 @@ const printInit = () => {
   const id_table = 'tablebody' + state.ass?.id;
 
   const style = document.createElement('style');
-  style.textContent = `.link { color: black !important; }`;
+  style.textContent = `.link {  }`;
   document.head.appendChild(style);
 
   print({

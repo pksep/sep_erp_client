@@ -577,7 +577,7 @@
             <div class="table-operation-new__wrapper">
               <YButton
                 class="table-operation-new__button"
-                type="ghost"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-ButtonCreateMark-Element-Modifier`"
               >
                 <YIcon
@@ -1572,8 +1572,6 @@ button.table-operation-new__button {
   min-height: auto;
   display: flex;
   padding: 7px 8px;
-
-  background-color: var(--background-light-color);
 }
 
 .table-operation-new__icon {

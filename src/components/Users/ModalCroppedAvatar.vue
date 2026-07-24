@@ -208,7 +208,6 @@ onMounted(() => {
 
 .modal-cropped-avatar__title {
   align-self: center;
-  color: #181818;
 
   font-size: 20px;
   font-weight: 700;

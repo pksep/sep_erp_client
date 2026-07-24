@@ -204,7 +204,6 @@ const deleteProvider = (index: number): void => {
         font-weight: 400;
         line-height: 19.36px;
         text-align: left;
-        color: #181818;
 
         &.center {
           text-align: center;
@@ -234,7 +233,7 @@ const deleteProvider = (index: number): void => {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--background-light-color);
+  --background: var(--surface-input-secondary);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {

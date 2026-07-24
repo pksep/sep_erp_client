@@ -592,7 +592,7 @@ watch(
 }
 
 .modal-notification--unread {
-  background: var(--background-light-color);
+  background: var(--surface-input-secondary);
   border: 1px solid var(--text-brand);
   min-height: 147px;
   max-height: 190px;

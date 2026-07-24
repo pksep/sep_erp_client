@@ -193,7 +193,7 @@ const unmountCloseModal = (): void => {
 .notification-push-message__item--primary::after {
   top: -10px;
   border-width: 0 15px 20px 15px;
-  border-color: transparent transparent var(--background-light-color)
+  border-color: transparent transparent var(--surface-input-secondary)
     transparent;
 }
 

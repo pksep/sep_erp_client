@@ -539,7 +539,7 @@ const printPage = () => {
         }
 
         body .link {
-          color: black !important;
+
           text-decoration:none !important;
         }
 
@@ -1048,7 +1048,6 @@ onMounted(async () => {
           font-weight: 400;
           font-size: 16px;
           line-height: 100%;
-          color: #181818;
         }
       }
 
@@ -1188,7 +1187,6 @@ onMounted(async () => {
       font-weight: 400;
       font-size: 18px;
       line-height: 21.78px;
-      color: #181818;
     }
 
     & .shipments-content {

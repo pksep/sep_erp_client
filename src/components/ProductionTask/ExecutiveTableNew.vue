@@ -1337,7 +1337,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
                   Button,
                   {
                     class: 'executive-table__button',
-                    type: ButtonTypeEnum.ghost,
+                    type: ButtonTypeEnum.secondary,
                     onClick: () => handleClickCreateMark(data.position)
                   },
                   () =>
@@ -2419,7 +2419,6 @@ th.executive-table__th {
   min-height: auto;
   display: flex;
   padding: 7px 8px;
-  background-color: var(--background-light-color);
   color: var(--text-brand);
 }
 

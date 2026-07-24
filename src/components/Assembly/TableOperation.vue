@@ -322,7 +322,7 @@
               <YButton
                 class="table-operation__create-mark"
                 size="little"
-                type="ghost"
+                type="secondary"
                 @click="openAddMark(assemble)"
               >
                 <YIcon height="16" name="open-document" width="16" />
@@ -953,7 +953,6 @@ onBeforeMount(async () => {
 }
 
 button.table-operation__create-mark.ghost-yui-kit {
-  background-color: var(--background-light-color);
   & .icon-yui-kit {
     color: var(--text-brand);
   }

@@ -283,7 +283,7 @@ onMounted(async () => {
 
 .select_company_table {
   margin-top: 15px;
-  background-color: var(--background-light-color);
+  background-color: var(--table-surface);
   border-radius: 5px;
   padding: 12px;
 }

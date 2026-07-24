@@ -209,13 +209,12 @@ watch(
 
 .base-modal__section__tables {
   & :deep(.data-items) {
-    --primary: var(--background-light-color);
+    --primary: var(--surface-input-secondary);
   }
   & :deep(div.table-yui-kit__border) {
     --width: inherit;
   }
   & :deep(.base-pagination-table) {
-    /* --background: var(--background-light-color); */
   }
   & :deep(.table-yui-kit__tr) {
     /* --background: var(--surface-overlay); */

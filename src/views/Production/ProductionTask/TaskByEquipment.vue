@@ -1193,7 +1193,7 @@ const handlePrint = (printTargetId: string): void => {
         }
 
         .link {
-          color: black !important;
+
           text-decoration:none !important;
         }
 

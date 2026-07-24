@@ -110,7 +110,7 @@ input[type='range'] {
 
 .label {
   cursor: pointer;
-  color: black;
+
 }
 
 .width-300 {
@@ -427,7 +427,7 @@ table th {
 }
 
 .header_block label {
-  color: black;
+
   font-size: 14px;
 }
 
@@ -648,7 +648,7 @@ textarea.input-yui-kit__input {
   outline: none;
   position: relative;
   cursor: pointer;
-  color: black;
+
 
   box-shadow:
     0 2px #b2b1b1,
@@ -1160,7 +1160,7 @@ div.content-modal-right-menu {
 }
 
 .btn_file {
-  color: black;
+
   background: #d3d3d3;
   padding: 6px;
   font-weight: normal;
@@ -1231,7 +1231,7 @@ div.content-modal-right-menu {
 .label {
   margin: 0px;
   padding: 0px;
-  color: black;
+
   font-size: 14px;
   cursor: pointer;
 }
@@ -1582,5 +1582,5 @@ mark {
 }
 
 th.table-th.selected-th {
-  background-color: var(--background-primary-color);
+  background-color: var(--table-surface-accent);
 }

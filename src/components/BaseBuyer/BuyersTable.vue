@@ -221,7 +221,7 @@ const handleScrollEvent = (event: Event) => {
 
 .table-content {
   padding: 12px;
-  background-color: var(--background-light-color);
+  background-color: var(--table-surface);
   border-radius: 5px;
 }
 

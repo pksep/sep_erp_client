@@ -162,7 +162,7 @@ onUnmounted(() => {
   height: 64px;
   background: var(
     --background-attachment,
-    var(--background-light-color)
+    var(--surface-input-secondary)
   ) !important;
   border-radius: 5px;
 }
