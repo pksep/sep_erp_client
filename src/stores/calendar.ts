@@ -472,6 +472,7 @@ export const useCalendarStore = defineStore('calendar', {
         (event.markType !== null &&
           this.filters.markTypes.includes(event.markType));
       const matchesProject =
+        event.type === 'mark' ||
         !this.filters.projectIds.length ||
         event.externalRefs.some(ref =>
           this.filters.projectIds.includes(Number(ref.payload?.projectId))
