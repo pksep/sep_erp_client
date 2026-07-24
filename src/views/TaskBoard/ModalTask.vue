@@ -256,9 +256,10 @@
             <!-- === Секция 2: Описание (tiptap) === -->
             <section class="task-modal__section task-modal__description">
               <TiptapEditor
-                v-model="state.form.description"
                 placeholder="Описание задачи"
                 :data-testid="`${props.dataTestid}-Description`"
+                :model-value="state.form.description"
+                @update:model-value="handleDescriptionUpdate"
               />
             </section>
 
@@ -515,6 +516,7 @@ const props = withDefaults(defineProps<IModalTaskProps>(), {
 export interface ITaskSavePayload {
   title: string;
   description: string;
+  descriptionChanged: boolean;
   columnId: number | null;
   parentTaskId?: number | null;
   assigneeIds: string[];
@@ -609,6 +611,7 @@ const DRAFT_SAVE_DEBOUNCE_MS = 800;
 
 let draftSaveTimer: ReturnType<typeof setTimeout> | null = null;
 let isHydratingDraft = false;
+let isDescriptionChangedByUser = false;
 
 const state = reactive({
   isExpanded: readExpandedPreference(),
@@ -623,6 +626,19 @@ const state = reactive({
     tags: [] as string[]
   }
 });
+
+/**
+ * Обновляет описание и отмечает только пользовательское изменение редактора.
+ */
+const handleDescriptionUpdate = (value: string): void => {
+  // Синхронизируем форму для черновика и последующего сохранения.
+  state.form.description = value;
+
+  if (!isHydratingDraft) {
+    // Программное восстановление задачи или черновика не считается правкой.
+    isDescriptionChangedByUser = true;
+  }
+};
 
 const locationState = reactive({
   projectId: '',
@@ -929,6 +945,8 @@ watch(
     }
 
     isHydratingDraft = true;
+    // Каждое открытие начинает отслеживание пользовательских правок заново.
+    isDescriptionChangedByUser = false;
     applyBaseFormState();
     void hydrateLocation();
 
@@ -1013,6 +1031,7 @@ const handleSave = (): void => {
   emit('unmount-save', {
     title: state.form.title,
     description: state.form.description,
+    descriptionChanged: isDescriptionChangedByUser,
     columnId: props.columnId,
     parentTaskId: props.draftParentTaskId ?? props.task?.parentTaskId ?? null,
     assigneeIds: state.form.assigneeIds,

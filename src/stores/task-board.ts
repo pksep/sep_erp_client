@@ -169,12 +169,19 @@ function mapBoardUser(user: any): IBoardUserOption {
 function buildTaskPayload(payload: ITaskFormPayload) {
   return {
     title: payload.title,
-    description: payload.description || '',
-    priority: payload.priority || '',
-    approvalStatus: payload.approvalStatus || '',
-    dueDate: payload.dueDate || null,
-    assigneeIds: (payload.assigneeIds || []).map(Number),
-    tagIds: (payload.tags || []).map(Number)
+    // Не добавляем отсутствующие поля обратно: update API использует PATCH-семантику.
+    ...(payload.description !== undefined
+      ? { description: payload.description }
+      : {}),
+    ...(payload.priority !== undefined ? { priority: payload.priority } : {}),
+    ...(payload.approvalStatus !== undefined
+      ? { approvalStatus: payload.approvalStatus }
+      : {}),
+    ...(payload.dueDate !== undefined ? { dueDate: payload.dueDate } : {}),
+    ...(payload.assigneeIds !== undefined
+      ? { assigneeIds: payload.assigneeIds.map(Number) }
+      : {}),
+    ...(payload.tags !== undefined ? { tagIds: payload.tags.map(Number) } : {})
   };
 }
 

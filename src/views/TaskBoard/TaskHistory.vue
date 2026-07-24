@@ -105,6 +105,7 @@ import useBoardApi from '@/api/board';
 import BoardUserAvatar from '@/views/TaskBoard/BoardUserAvatar.vue';
 import type {
   ITaskHistoryChange,
+  ITaskHistoryCollectionDelta,
   ITaskHistoryEvent,
   ITaskHistoryLine,
   ITaskHistoryPart,
@@ -221,6 +222,39 @@ const normalizeIds = (value: unknown): string[] => {
 
   // Строковая форма упрощает сравнение с option.key в клиентских справочниках.
   return value.map(item => String(item));
+};
+
+/**
+ * Вычисляет только добавленные и удалённые элементы множественного поля.
+ */
+const getCollectionDelta = (
+  change: ITaskHistoryChange
+): ITaskHistoryCollectionDelta => {
+  // Set позволяет не включать в историю элементы, оставшиеся без изменений.
+  const beforeIds = new Set(normalizeIds(change.before));
+  const afterIds = new Set(normalizeIds(change.after));
+
+  return {
+    // Сохраняем порядок итогового выбора для добавленных элементов.
+    addedIds: [...afterIds].filter(id => !beforeIds.has(id)),
+    // Для удалённых элементов сохраняем их прежний порядок.
+    removedIds: [...beforeIds].filter(id => !afterIds.has(id))
+  };
+};
+
+/**
+ * Преобразует список идентификаторов в разделённые пробелами SEP UI badges.
+ */
+const buildBadgeParts = (
+  ids: string[],
+  resolveLabel: (id: string) => string,
+  resolveType?: (id: string) => BadgesTypeEnum
+): ITaskHistoryPart[] => {
+  // Каждый изменённый элемент получает отдельную штатную плашку.
+  return ids.flatMap((id, index) => [
+    ...(index ? [textPart(' ')] : []),
+    badgePart(resolveLabel(id), resolveType?.(id))
+  ]);
 };
 
 /**
@@ -384,30 +418,38 @@ const resolveTagReference = (value: unknown): ITaskHistoryTagReference => {
 const buildAssigneesLine = (
   change: ITaskHistoryChange,
   id: string
-): ITaskHistoryLine => {
-  // Для истории важно итоговое состояние списка исполнителей.
-  const assigneeIds = normalizeIds(change.after);
+): ITaskHistoryLine | null => {
+  // Показываем только фактически добавленных и удалённых исполнителей.
+  const { addedIds, removedIds } = getCollectionDelta(change);
+  const parts: ITaskHistoryPart[] = [];
 
-  if (!assigneeIds.length) {
-    return { id, parts: [textPart('Исполнители удалены')] };
+  if (addedIds.length) {
+    parts.push(
+      textPart(
+        addedIds.length === 1
+          ? 'Исполнитель добавлен: '
+          : 'Исполнители добавлены: '
+      ),
+      ...buildBadgeParts(addedIds, resolveUserName)
+    );
   }
 
-  // Единственного и нескольких исполнителей подписываем грамматически корректно.
-  const prefix =
-    assigneeIds.length === 1
-      ? 'Исполнитель установлен на '
-      : 'Исполнители установлены: ';
+  if (removedIds.length) {
+    if (parts.length) {
+      parts.push(textPart('; '));
+    }
+    parts.push(
+      textPart(
+        removedIds.length === 1
+          ? 'Исполнитель удалён: '
+          : 'Исполнители удалены: '
+      ),
+      ...buildBadgeParts(removedIds, resolveUserName)
+    );
+  }
 
-  return {
-    id,
-    parts: [
-      textPart(prefix),
-      ...assigneeIds.flatMap((assigneeId, index) => [
-        ...(index ? [textPart(' ')] : []),
-        badgePart(resolveUserName(assigneeId))
-      ])
-    ]
-  };
+  // Пустая дельта не должна создавать вводящую в заблуждение строку.
+  return parts.length ? { id, parts } : null;
 };
 
 /**
@@ -416,30 +458,36 @@ const buildAssigneesLine = (
 const buildTagsLine = (
   change: ITaskHistoryChange,
   id: string
-): ITaskHistoryLine => {
-  // Отображаем итоговый набор тегов, как в фильтрах задачи.
-  const tagIds = normalizeIds(change.after);
+): ITaskHistoryLine | null => {
+  // Показываем только фактически добавленные и удалённые проектные теги.
+  const { addedIds, removedIds } = getCollectionDelta(change);
+  const parts: ITaskHistoryPart[] = [];
+  /** Возвращает подпись проектного тега. */
+  const resolveTagLabel = (tagId: string): string =>
+    resolveTagReference(tagId).label;
+  /** Возвращает тип SEP UI badge для проектного тега. */
+  const resolveTagType = (tagId: string): BadgesTypeEnum =>
+    resolveTagReference(tagId).badgeType;
 
-  if (!tagIds.length) {
-    return { id, parts: [textPart('Теги удалены')] };
+  if (addedIds.length) {
+    parts.push(
+      textPart(addedIds.length === 1 ? 'Тег добавлен: ' : 'Теги добавлены: '),
+      ...buildBadgeParts(addedIds, resolveTagLabel, resolveTagType)
+    );
   }
 
-  return {
-    id,
-    parts: [
-      textPart(
-        tagIds.length === 1 ? 'Тег установлен на ' : 'Теги установлены: '
-      ),
-      ...tagIds.flatMap((tagId, index) => {
-        // Цвет и подпись берём из справочника соответствующего проекта.
-        const reference = resolveTagReference(tagId);
-        return [
-          ...(index ? [textPart(' ')] : []),
-          badgePart(reference.label, reference.badgeType)
-        ];
-      })
-    ]
-  };
+  if (removedIds.length) {
+    if (parts.length) {
+      parts.push(textPart('; '));
+    }
+    parts.push(
+      textPart(removedIds.length === 1 ? 'Тег удалён: ' : 'Теги удалены: '),
+      ...buildBadgeParts(removedIds, resolveTagLabel, resolveTagType)
+    );
+  }
+
+  // Пустая дельта не должна создавать вводящую в заблуждение строку.
+  return parts.length ? { id, parts } : null;
 };
 
 /**

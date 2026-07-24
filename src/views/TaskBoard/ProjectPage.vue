@@ -513,6 +513,7 @@ import {
 } from '@/views/TaskBoard/composables/useTaskDrafts';
 import {
   ITaskBoardBoard,
+  type ITaskFormPayload,
   ITaskBoardTask,
   useTaskBoardStore
 } from '@/stores/task-board';
@@ -1659,9 +1660,12 @@ const handleCreateTask = async (payload: ITaskSavePayload): Promise<void> => {
   const targetLocation = payload.location;
   const targetColumnId = targetLocation.columnId || columnId;
   const isCrossProject = targetLocation.projectId !== projectId.value;
-  const taskPayload = {
+  const taskPayload: ITaskFormPayload = {
     title: payload.title,
-    description: payload.description,
+    // Для существующей задачи не отправляем нетронутое описание.
+    ...(!state.editingTask || payload.descriptionChanged
+      ? { description: payload.description }
+      : {}),
     priority: payload.priority,
     approvalStatus: payload.approvalStatus,
     dueDate: payload.dueDate,
@@ -1777,9 +1781,12 @@ const handleSaveSubtask = async (payload: ITaskSavePayload): Promise<void> => {
   }
 
   state.isSubtaskSaving = true;
-  const subtaskPayload = {
+  const subtaskPayload: ITaskFormPayload = {
     title: payload.title,
-    description: payload.description,
+    // Для существующей подзадачи не отправляем нетронутое описание.
+    ...(!state.subtaskEditingTask || payload.descriptionChanged
+      ? { description: payload.description }
+      : {}),
     priority: payload.priority,
     approvalStatus: payload.approvalStatus,
     dueDate: payload.dueDate,

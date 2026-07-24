@@ -18,6 +18,11 @@ export interface ITaskHistoryChange {
   field: string;
 }
 
+export interface ITaskHistoryCollectionDelta {
+  addedIds: string[];
+  removedIds: string[];
+}
+
 export interface ITaskHistoryEvent {
   actionType: TTaskHistoryAction;
   actor: ITaskHistoryActor | null;
