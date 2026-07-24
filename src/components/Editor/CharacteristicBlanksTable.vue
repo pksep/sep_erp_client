@@ -742,7 +742,7 @@ span.characteristic__table-span {
   &.disabled-yui-kit {
     background-color: var(--button-neutral-color) !important;
     & .icon-yui-kit {
-      --color: var(--text-neutral-color) !important;
+      --color: var(--text-secondary) !important;
     }
   }
 }

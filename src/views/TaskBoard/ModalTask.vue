@@ -1050,8 +1050,8 @@ watch(
 .task-modal__approval-tag :deep(.filter-yui-kit__wrapper > span) {
   font-size: 12px;
   font-weight: 700;
-  color: var(--text-neutral-color);
-  background-color: var(--background-light-color);
+  color: var(--text-secondary);
+  background-color: var(--surface-input-secondary);
   padding: 2px 6px 3px 6px;
   border-radius: 5px;
   line-height: normal;
@@ -1167,7 +1167,7 @@ watch(
 .task-modal__subtask-number {
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, #757d8a);
   flex-shrink: 0;
 }
 
@@ -1342,7 +1342,7 @@ watch(
   height: 22px;
   border-radius: 50%;
   background: var(--background-light-color, #f0f0f5);
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, #757d8a);
   font-size: 9px;
   font-weight: 700;
   display: flex;

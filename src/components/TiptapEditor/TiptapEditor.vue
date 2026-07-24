@@ -740,7 +740,7 @@ onBeforeUnmount(() => {
   height: 28px;
   border-radius: 6px;
   background: var(--background-light-color, #f8f9fd);
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, #757d8a);
   flex-shrink: 0;
 }
 
@@ -752,7 +752,7 @@ onBeforeUnmount(() => {
   padding: 12px;
   text-align: center;
   font-size: 12px;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, #757d8a);
 }
 
 .tiptap-editor__file-input {

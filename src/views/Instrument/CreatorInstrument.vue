@@ -527,7 +527,7 @@ onMounted(async () => {
         font-size: 16px;
         font-weight: 400;
         line-height: 19.36px;
-        color: var(--text-neutral-color);
+        color: var(--text-secondary);
       }
 
       & .editor__parameters__input {
@@ -629,7 +629,6 @@ onMounted(async () => {
 
 .editor__media__dnd {
   height: 64px;
-  background: var(--background-light-color) !important;
   border-radius: 5px;
 }
 
@@ -737,7 +736,6 @@ onMounted(async () => {
 
 .editor__information-input {
   margin: 0;
-  --background: var(--background-light-color) !important;
   width: 520px;
 }
 
@@ -762,10 +760,6 @@ onMounted(async () => {
 
 :global(.dnd-yui-kit__label) {
   margin: 0;
-}
-
-:global(.dnd-yui-kit) {
-  --background: var(--background-light-color) !important;
 }
 
 .editor__information-accessory {

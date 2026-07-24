@@ -37,7 +37,7 @@
                   @click.stop="openEditModal(project)"
                 >
                   <YIcon
-                    color="var(--text-neutral-color)"
+                    color="var(--text-secondary)"
                     name="editing"
                     :height="14"
                     :width="14"
@@ -128,7 +128,7 @@
                   @click.stop="openEditModal(project)"
                 >
                   <YIcon
-                    color="var(--text-neutral-color)"
+                    color="var(--text-secondary)"
                     name="editing"
                     :height="14"
                     :width="14"

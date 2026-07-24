@@ -203,8 +203,8 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
 .tags-select__placeholder {
   font-size: 12px;
   font-weight: 700;
-  color: var(--text-neutral-color);
-  background-color: var(--background-light-color);
+  color: var(--text-secondary);
+  background-color: var(--surface-input-secondary);
   padding: 2px 6px 3px 6px;
   border-radius: 5px;
 }
@@ -280,7 +280,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   justify-content: center;
   border: none;
   background: transparent;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, #757d8a);
   cursor: pointer;
   padding: 0;
   transition: all 0.2s ease;

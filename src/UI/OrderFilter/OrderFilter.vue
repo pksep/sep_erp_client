@@ -131,7 +131,7 @@ watch(
   gap: 5px;
   align-items: center;
 
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
 
   cursor: pointer;
 
@@ -153,7 +153,7 @@ watch(
 }
 
 .order-filter__arrow {
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   stroke-width: 1.5px;
 }
 

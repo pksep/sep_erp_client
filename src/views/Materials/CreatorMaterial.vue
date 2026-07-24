@@ -1697,7 +1697,6 @@ defineExpose({
 
 .editor__media__dnd {
   height: 64px;
-  background: var(--background-light-color) !important;
   border-radius: 5px;
 }
 
@@ -1795,7 +1794,6 @@ defineExpose({
 
 .editor__information-input {
   margin: 0;
-  --background: var(--background-light-color) !important;
   width: 520px;
 }
 
@@ -1869,10 +1867,6 @@ button.editor__button_add {
 
 :global(.dnd-yui-kit__label) {
   margin: 0;
-}
-
-:global(.dnd-yui-kit) {
-  --background: var(--background-light-color) !important;
 }
 
 :deep(.modal-yui-kit.editor__information-accessory) {

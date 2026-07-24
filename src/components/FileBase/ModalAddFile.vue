@@ -698,7 +698,7 @@ onMounted(mountAddFile);
     margin: 0;
     font-size: 16px;
     font-weight: normal;
-    color: var(--text-neutral-color);
+    color: var(--text-secondary);
   }
 }
 

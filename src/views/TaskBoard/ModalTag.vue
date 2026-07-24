@@ -267,7 +267,6 @@ const handleDelete = (): void => {
 :deep(fieldset.input-yui-kit textarea.input-yui-kit__input) {
   border: 0;
   border-radius: 5px;
-  background: var(--background-light-color);
   font-size: 14px;
   line-height: 21px;
   padding: 10px 15px;

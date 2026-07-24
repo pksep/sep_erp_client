@@ -644,7 +644,7 @@
             <div class="complect-metalloworking-table__wrapper">
               <YButton
                 class="complect-metalloworking-table__button"
-                type="ghost"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-ButtonCreateMark-Element-Modifier`"
               >
                 <YIcon
@@ -1698,8 +1698,6 @@ button.complect-metalloworking-table__button {
   min-height: auto;
   display: flex;
   padding: 7px 8px;
-
-  background-color: var(--background-light-color);
 }
 
 .complect-metalloworking-table__icon {

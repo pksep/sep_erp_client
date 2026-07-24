@@ -310,7 +310,7 @@ button.button-yui-kit.authorization__button--login {
     background: #548cf6;
   }
   &.disabled-yui-kit {
-    color: var(--text-neutral-color);
+    color: var(--text-secondary);
     background: var(--button-neutral-color);
   }
 }

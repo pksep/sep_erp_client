@@ -912,7 +912,7 @@ const printModal = (): void => {
     display: inline-block;
 
     &.info-title {
-      color: var(--text-neutral-color);
+      color: var(--text-secondary);
       margin-right: 10px;
     }
   }

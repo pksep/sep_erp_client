@@ -119,7 +119,7 @@ const deleteNode = () => {
 
 .file-attachment__meta {
   font-size: 11px;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, #757d8a);
 }
 
 .file-attachment__remove {
@@ -131,7 +131,7 @@ const deleteNode = () => {
   justify-content: center;
   border: none;
   background: transparent;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, #757d8a);
   cursor: pointer;
   font-size: 12px;
   border-radius: 4px;

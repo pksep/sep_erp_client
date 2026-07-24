@@ -110,7 +110,7 @@ const isNotSelectedUsers = (operation: any): boolean => {
     & .type-operation {
       margin: 0;
       box-shadow: none;
-      background-color: var(--background-light-color);
+      background-color: var(--surface-input-secondary);
       width: 250px;
       height: 75px;
       text-align: center;

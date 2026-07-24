@@ -312,16 +312,6 @@ onBeforeUnmount(() => {
   overflow: visible;
 }
 
-.deficit-cbed__table
-  tbody.table__body
-  > tr.deficit-cbed__body-tr:nth-child(2n) {
-  background: var(--background-light-color);
-
-  &:hover {
-    background: var(--primary-pressed-light-color);
-  }
-}
-
 .deficit-cbed__table td.td-popover {
   overflow: visible;
 
@@ -333,18 +323,6 @@ onBeforeUnmount(() => {
     &.active-yui-kit {
       color: var(--border-primary-color);
     }
-  }
-}
-
-.table-input {
-  width: 100%;
-  font-size: 14px;
-  max-height: 30px;
-  --background: var(--background-light-color);
-
-  & :deep(.input-yui-kit__input) {
-    font-size: 14px !important;
-    padding-block: 5px;
   }
 }
 

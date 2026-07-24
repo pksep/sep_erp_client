@@ -548,7 +548,7 @@ const create = async (): Promise<void> => {
 }
 
 .modal-type__row_disabled {
-  --text-primary: var(--text-neutral-color);
+  --text-primary: var(--text-secondary);
 }
 
 .modal-type__row_disabled .modal-type__td {

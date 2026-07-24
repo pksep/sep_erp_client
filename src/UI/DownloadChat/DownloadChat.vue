@@ -118,7 +118,7 @@ const handleChangeOS = (option: { value: string }): void => {
 
 .download-chat__description {
   font-size: 18px;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   text-align: center;
   margin: 0 0 8px;
   padding: 0;

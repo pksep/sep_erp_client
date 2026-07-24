@@ -200,7 +200,7 @@ onMounted(async () => {
         line-height: 19.36px;
 
         &.shipments_header_component__content__additional__title {
-          color: var(--text-neutral-color);
+          color: var(--text-secondary);
           margin-right: 10px;
         }
       }

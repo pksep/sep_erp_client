@@ -275,7 +275,6 @@ const handleConfirmDeleteModal = () => {
 
 :deep(fieldset.editor_aliases__input) {
   height: 32px;
-  --background: var(--background-light-color);
 }
 
 :deep(fieldset.editor_aliases__input)::before {

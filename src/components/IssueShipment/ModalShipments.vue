@@ -704,7 +704,7 @@ watch(
             font-weight: 700;
             font-size: 12px;
             line-height: 0;
-            color: var(--text-neutral-color);
+            color: var(--text-secondary);
             background-color: var(--border-table);
             width: 24px;
             height: 22px;

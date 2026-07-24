@@ -883,7 +883,6 @@ button.editor-buttons__button.button-yui-kit {
 @media print {
   .movement-object {
     rotate: 90deg;
-    background-color: var(--background-light-color) !important;
     -webkit-print-color-adjust: exact; /* Forces background color to print */
     print-color-adjust: exact;
   }

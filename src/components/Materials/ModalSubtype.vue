@@ -307,7 +307,7 @@ const setData = () => {
 }
 
 .modal-subtype__row_disabled {
-  --text-primary: var(--text-neutral-color);
+  --text-primary: var(--text-secondary);
 }
 
 .modal-subtype__row_disabled .modal-subtype__td {

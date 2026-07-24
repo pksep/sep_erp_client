@@ -418,7 +418,6 @@ const handleDeleteTagFromModal = (value: string) => {
 :deep(fieldset.input-yui-kit textarea.input-yui-kit__input) {
   border: 0;
   border-radius: 5px;
-  background: var(--background-light-color);
   font-size: 14px;
   line-height: 21px;
   padding: 10px 15px;
@@ -478,7 +477,7 @@ const handleDeleteTagFromModal = (value: string) => {
   justify-content: center;
   border: none;
   background: transparent;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, #757d8a);
   cursor: pointer;
   padding: 0;
   font-size: 10px;
@@ -497,7 +496,7 @@ const handleDeleteTagFromModal = (value: string) => {
   border: 1px dashed #ccc;
   border-radius: 5px;
   background: transparent;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, #757d8a);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;

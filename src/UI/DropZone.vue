@@ -98,7 +98,7 @@ onUnmounted(() => {
   z-index: 9999;
   border: 4px dashed var(--text-brand);
   background-color: #4a83e01a;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   font-weight: 700;
   font-size: 30px;
 }

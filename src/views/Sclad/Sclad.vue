@@ -318,7 +318,7 @@ onMounted(async () => {
   cursor: pointer;
   border-radius: 0;
   border: 0.5px solid var(--border-table);
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
 }
 
 .sclad-page__menu-item:hover {

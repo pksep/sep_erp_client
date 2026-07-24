@@ -204,8 +204,8 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
 .priority-select__placeholder {
   font-size: 12px;
   font-weight: 700;
-  color: var(--text-neutral-color);
-  background-color: var(--background-light-color);
+  color: var(--text-secondary);
+  background-color: var(--surface-input-secondary);
   padding: 2px 6px 3px 6px;
   border-radius: 5px;
 }

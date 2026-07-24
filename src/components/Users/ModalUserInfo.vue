@@ -141,7 +141,7 @@ onUnmounted(() => {
 
   & .modal-user-info-block__online {
     margin-top: 10px;
-    color: var(--text-neutral-color);
+    color: var(--text-secondary);
     font-size: 16px;
     height: 19px;
   }

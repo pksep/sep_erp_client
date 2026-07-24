@@ -122,7 +122,7 @@ const change = async (): Promise<void> => {
   }
 
   & .dialog-change-urgency__text {
-    color: var(--text-neutral-color);
+    color: var(--text-secondary);
     text-align: center;
     font-weight: bold;
     font-size: 14px;

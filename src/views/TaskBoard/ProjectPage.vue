@@ -89,7 +89,7 @@
                       @click.stop="openEditBoard(board)"
                     >
                       <YIcon
-                        color="var(--text-neutral-color)"
+                        color="var(--text-secondary)"
                         name="editing"
                         :height="16"
                         :width="16"
@@ -1637,7 +1637,7 @@ const confirmDeleteTask = async () => {
 }
 
 .board-item__menu-btn:hover {
-  background: var(--background-light-color);
+  background: var(--surface-input-secondary);
 }
 
 /* Футер карточки */
@@ -1666,7 +1666,7 @@ const confirmDeleteTask = async () => {
   padding: 40px 0;
   text-align: center;
   font-size: 14px;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
 }
 
 /* === Колонки === */
@@ -1845,7 +1845,7 @@ const confirmDeleteTask = async () => {
     color 0.15s;
 
   &:hover {
-    background: var(--background-light-color);
+    background: var(--surface-input-secondary);
     color: var(--text-brand);
   }
 }

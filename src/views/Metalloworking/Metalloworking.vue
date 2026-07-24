@@ -572,7 +572,7 @@ onBeforeUnmount(async () => {
 }
 
 .metalloworking__chip {
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   max-height: 44px;
   padding: 9px;
 }

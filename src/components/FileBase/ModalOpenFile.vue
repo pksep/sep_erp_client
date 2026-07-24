@@ -753,7 +753,7 @@ section.file-modal__content {
   justify-content: start;
 
   & .file-modal__content__file-name__title {
-    color: var(--text-neutral-color);
+    color: var(--text-secondary);
     font-size: 18px;
   }
 
@@ -840,7 +840,7 @@ section.file-modal__content {
     margin: 0;
 
     &:not(.file-modal__info__block__parameters__label_black) {
-      color: var(--text-neutral-color);
+      color: var(--text-secondary);
     }
 
     &.file-modal__info__block__parameters__label_black {
