@@ -64,14 +64,21 @@
               :key="line.id"
               class="task-history__line"
             >
-              <span
+              <template
                 v-for="(part, index) in line.parts"
                 :key="`${line.id}-${index}`"
-                :class="`task-history__part--${part.kind}`"
-                :style="part.style"
               >
-                {{ part.text }}
-              </span>
+                <YBadges
+                  v-if="part.kind === 'badge'"
+                  class="task-history__badge"
+                  disabled
+                  :text="part.text"
+                  :type="part.badgeType"
+                />
+                <span v-else :class="`task-history__part--${part.kind}`">
+                  {{ part.text }}
+                </span>
+              </template>
             </p>
           </div>
         </li>
@@ -92,6 +99,7 @@
 </template>
 
 <script setup lang="ts">
+import { BadgesTypeEnum } from '@pksep/yui';
 import { reactive, watch } from 'vue';
 import useBoardApi from '@/api/board';
 import BoardUserAvatar from '@/views/TaskBoard/BoardUserAvatar.vue';
@@ -130,36 +138,30 @@ const dueDateFormatter = new Intl.DateTimeFormat('ru-RU', {
 const priorityReferences: Record<string, ITaskHistoryTagReference> = {
   low: {
     label: 'Низкий',
-    color: 'var(--success-color, #0fbe3f)',
-    bg: 'var(--positive-color, #d8f2da)'
+    badgeType: BadgesTypeEnum.green
   },
   medium: {
     label: 'Средний',
-    color: 'var(--warning-color, #ffb833)',
-    bg: 'var(--ava-active-color, #ffebc1)'
+    badgeType: BadgesTypeEnum.orange
   },
   high: {
     label: 'Высокий',
-    color: 'var(--error-color, #ff6868)',
-    bg: 'var(--ban-color, #ffefee)'
+    badgeType: BadgesTypeEnum.red
   },
   urgent: {
     label: 'Наивысший',
-    color: 'var(--error-dark-color, #f42c2b)',
-    bg: 'var(--ban-active-color, #ffd3ca)'
+    badgeType: BadgesTypeEnum.red
   }
 };
 
 const approvalReferences: Record<string, ITaskHistoryTagReference> = {
   yes: {
     label: 'Да',
-    color: 'var(--success-color, #0fbe3f)',
-    bg: 'var(--positive-color, #d8f2da)'
+    badgeType: BadgesTypeEnum.green
   },
   no: {
     label: 'Нет',
-    color: 'var(--error-color, #ff6868)',
-    bg: 'var(--ban-color, #ffefee)'
+    badgeType: BadgesTypeEnum.red
   }
 };
 
@@ -194,22 +196,17 @@ const strongPart = (text: string): ITaskHistoryPart => {
 };
 
 /**
- * Создаёт badge в стиле фильтров проекта.
+ * Создаёт фрагмент с плашкой из дизайн-системы SEP UI.
  */
-const chipPart = (
+const badgePart = (
   text: string,
-  reference?: Partial<ITaskHistoryTagReference>
+  badgeType: BadgesTypeEnum = BadgesTypeEnum.blue
 ): ITaskHistoryPart => {
-  // Цвета передаются через inline style, чтобы сохранить цвет проектного тега.
+  // Тип передаётся штатному YBadges без локальных цветов и геометрии.
   return {
-    kind: 'chip',
-    text,
-    style: {
-      backgroundColor:
-        reference?.bg || 'var(--background-light-color, #f2f7ff)',
-      borderColor: reference?.color || 'var(--base-border, #dedede)',
-      color: reference?.color || 'var(--link-color, #407bff)'
-    }
+    badgeType,
+    kind: 'badge',
+    text
   };
 };
 
@@ -303,16 +300,16 @@ const resolveUserName = (value: unknown): string => {
   // Пользователи уже загружены для селектора исполнителей в карточке.
   const id = String(value);
   const user = props.users.find(option => option.key === id);
-  return user?.fullName || user?.value || `#${id}`;
+  return user?.value || user?.fullName || `#${id}`;
 };
 
 /**
  * Возвращает отображаемое имя автора события.
  */
 const getActorName = (event: ITaskHistoryEvent): string => {
-  // Встроенный actor является snapshot текущей записи пользователя.
-  if (event.actor?.initial || event.actor?.login) {
-    return event.actor.initial || event.actor.login;
+  // Поле login содержит требуемую компактную подпись автора.
+  if (event.actor?.login || event.actor?.initial) {
+    return event.actor.login || event.actor.initial || 'Система';
   }
 
   // При отсутствии relation используем общий справочник пользователей.
@@ -376,8 +373,7 @@ const resolveTagReference = (value: unknown): ITaskHistoryTagReference => {
   return (
     state.tagReferences[id] || {
       label: `#${id}`,
-      color: 'var(--link-color, #407bff)',
-      bg: 'var(--background-light-color, #f2f7ff)'
+      badgeType: BadgesTypeEnum.blue
     }
   );
 };
@@ -408,7 +404,7 @@ const buildAssigneesLine = (
       textPart(prefix),
       ...assigneeIds.flatMap((assigneeId, index) => [
         ...(index ? [textPart(' ')] : []),
-        chipPart(resolveUserName(assigneeId))
+        badgePart(resolveUserName(assigneeId))
       ])
     ]
   };
@@ -439,7 +435,7 @@ const buildTagsLine = (
         const reference = resolveTagReference(tagId);
         return [
           ...(index ? [textPart(' ')] : []),
-          chipPart(reference.label, reference)
+          badgePart(reference.label, reference.badgeType)
         ];
       })
     ]
@@ -478,7 +474,7 @@ const buildChangeLine = (
         id,
         parts: [
           textPart('Статус установлен на '),
-          chipPart(formatValue(change.after))
+          badgePart(formatValue(change.after))
         ]
       };
     case 'approvalStatus': {
@@ -487,14 +483,13 @@ const buildChangeLine = (
         approvalReferences[String(change.after)] ||
         ({
           label: formatValue(change.after),
-          color: 'var(--link-color, #407bff)',
-          bg: 'var(--background-light-color, #f2f7ff)'
+          badgeType: BadgesTypeEnum.blue
         } satisfies ITaskHistoryTagReference);
       return {
         id,
         parts: [
           textPart('Утверждено в работу установлено на '),
-          chipPart(reference.label, reference)
+          badgePart(reference.label, reference.badgeType)
         ]
       };
     }
@@ -504,14 +499,13 @@ const buildChangeLine = (
         priorityReferences[String(change.after)] ||
         ({
           label: formatValue(change.after),
-          color: 'var(--link-color, #407bff)',
-          bg: 'var(--background-light-color, #f2f7ff)'
+          badgeType: BadgesTypeEnum.blue
         } satisfies ITaskHistoryTagReference);
       return {
         id,
         parts: [
           textPart('Приоритет установлен на '),
-          chipPart(reference.label, reference)
+          badgePart(reference.label, reference.badgeType)
         ]
       };
     }
@@ -534,7 +528,7 @@ const buildChangeLine = (
         id,
         parts: [
           textPart('Проект изменён на '),
-          chipPart(resolveProjectName(change.after))
+          badgePart(resolveProjectName(change.after))
         ]
       };
     case 'boardId':
@@ -542,7 +536,7 @@ const buildChangeLine = (
         id,
         parts: [
           textPart('Доска изменена на '),
-          chipPart(resolveBoardName(change.after))
+          badgePart(resolveBoardName(change.after))
         ]
       };
     case 'columnId':
@@ -551,7 +545,7 @@ const buildChangeLine = (
         parts: change.after
           ? [
               textPart('Карточка перенесена в колонку '),
-              chipPart(resolveColumnName(change.after))
+              badgePart(resolveColumnName(change.after))
             ]
           : [textPart('Карточка удалена из колонки')]
       };
@@ -561,7 +555,7 @@ const buildChangeLine = (
             id,
             parts: [
               textPart('Задача стала подзадачей задачи '),
-              chipPart(`#${formatValue(change.after)}`)
+              badgePart(`#${formatValue(change.after)}`)
             ]
           }
         : null;
@@ -706,8 +700,7 @@ const loadReferences = async (
   props.tags.forEach(tag => {
     state.tagReferences[tag.value] = {
       label: tag.label,
-      color: tag.color,
-      bg: tag.bg
+      badgeType: BadgesTypeEnum.blue
     };
   });
 
@@ -747,11 +740,10 @@ const loadReferences = async (
       }
 
       result.data.forEach((tag: any) => {
-        // API может не вернуть bg, поэтому используем общий фон тегов доски.
+        // Проектные теги отображаются стандартной синей плашкой SEP UI.
         state.tagReferences[String(tag.id)] = {
           label: String(tag.label || `#${tag.id}`),
-          color: String(tag.color || 'var(--link-color, #407bff)'),
-          bg: String(tag.bg || '#e8eeff')
+          badgeType: BadgesTypeEnum.blue
         };
       });
     })
@@ -928,17 +920,8 @@ watch(
   font-weight: 700;
 }
 
-.task-history__part--chip {
-  display: inline-flex;
-  min-height: 22px;
-  align-items: center;
-  padding: 2px 8px;
-  border: 1px solid;
-  border-radius: 15px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-  white-space: nowrap;
+.task-history__badge {
+  flex: 0 0 auto;
 }
 
 .task-history__pagination {

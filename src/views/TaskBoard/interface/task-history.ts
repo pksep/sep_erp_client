@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'vue';
+import type { BadgesTypeEnum } from '@pksep/yui';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 
 export type TTaskCommentsView = 'comments' | 'history';
@@ -37,8 +37,8 @@ export interface ITaskHistoryPage {
 }
 
 export interface ITaskHistoryPart {
-  kind: 'text' | 'strong' | 'chip';
-  style?: CSSProperties;
+  badgeType?: BadgesTypeEnum;
+  kind: 'text' | 'strong' | 'badge';
   text: string;
 }
 
@@ -48,12 +48,14 @@ export interface ITaskHistoryLine {
 }
 
 export interface ITaskHistoryTagReference {
-  bg: string;
-  color: string;
+  badgeType: BadgesTypeEnum;
   label: string;
 }
 
-export interface ITaskHistoryTagOption extends ITaskHistoryTagReference {
+export interface ITaskHistoryTagOption {
+  bg: string;
+  color: string;
+  label: string;
   value: string;
 }
 

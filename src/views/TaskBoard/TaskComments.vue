@@ -103,6 +103,10 @@ const handleViewChange = (item: ISwitchEmitItem<string>): void => {
   margin-bottom: 16px;
 }
 
+.task-comments__switch.switch-yui-kit-list_default {
+  background-color: var(--background-light-color);
+}
+
 .task-comments__content {
   flex: 1 1 auto;
   min-width: 0;
