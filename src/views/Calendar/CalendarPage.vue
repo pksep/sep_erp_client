@@ -1391,7 +1391,7 @@ function yearDaysForMonth(month: Date): IYearCalendarDay[] {
       date,
       key: localDateKey(date),
       isOutside,
-      isToday: isToday(date),
+      isToday: !isOutside && isToday(date),
       events
     };
   });
