@@ -453,7 +453,7 @@ watch(
 .parent-filter__sub-header {
   --td-vertical-padding: 2.5px;
   font-size: 12px;
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-weight: bold;
   text-align: center;
 }

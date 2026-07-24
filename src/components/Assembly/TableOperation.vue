@@ -917,7 +917,7 @@ onBeforeMount(async () => {
     background-color: var(--primary-hover-light-color);
   }
   & th.table-operation__th_2 {
-    color: var(--primary-color);
+    color: var(--text-brand);
   }
   & th.table-th.table-operation__th_2-preTime {
     border-left: 0.5px solid var(--border-table);
@@ -955,7 +955,7 @@ onBeforeMount(async () => {
 button.table-operation__create-mark.ghost-yui-kit {
   background-color: var(--background-light-color);
   & .icon-yui-kit {
-    color: var(--primary-color);
+    color: var(--text-brand);
   }
 }
 

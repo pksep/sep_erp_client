@@ -2420,7 +2420,7 @@ th.executive-table__th {
   display: flex;
   padding: 7px 8px;
   background-color: var(--background-light-color);
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .executive-table__executer-empty {

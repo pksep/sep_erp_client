@@ -2176,7 +2176,7 @@ th.executive-table__th {
 
 .executive-table .executive-table__head-row:nth-child(2) .executive-table__th {
   height: 50px;
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .executive-table__head-row:first-child .executive-table__th:last-child {
@@ -2189,7 +2189,7 @@ button.executive-table__button {
   padding: 7px 8px;
 
   background-color: var(--background-light-color);
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .executive-table__td {

@@ -1053,7 +1053,7 @@ onMounted(async () => {
 }
 
 .task-by-operation__equipment {
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-weight: 700;
 }
 

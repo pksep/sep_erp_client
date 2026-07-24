@@ -142,7 +142,7 @@ watch(
   font-size: 14px;
 }
 .order-filter_open .order-filter__header {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .order-filter__label {

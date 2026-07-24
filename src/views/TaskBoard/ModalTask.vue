@@ -840,7 +840,7 @@ watch(
 .task-modal__parent-number {
   font-size: 14px;
   font-weight: 600;
-  color: var(--primary-color, #407bff);
+  color: var(--text-brand, #407bff);
   cursor: pointer;
   transition: opacity 0.15s;
 }
@@ -941,7 +941,7 @@ watch(
 
 .task-modal__attr-value:hover {
   background: var(--primary-hoverLight, #f2f7ff);
-  border-color: var(--primary-color);
+  border-color: var(--text-brand);
 }
 
 /* === Дата === */
@@ -1323,7 +1323,7 @@ watch(
   height: 22px;
   border-radius: 50%;
   background: var(--primary-background, #d6e4ff);
-  color: var(--primary-color, #407bff);
+  color: var(--text-brand, #407bff);
   font-size: 9px;
   font-weight: 700;
   display: flex;

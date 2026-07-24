@@ -76,7 +76,7 @@
 
         <YHeadTableRow
           data-testid="OperationPathInfo-TheadTableRow"
-          style="height: 56px; color: var(--primary-color)"
+          style="height: 56px; color: var(--text-brand)"
         >
           <YTableTh data-testid="OperationPathInfo-TheadTableRow-Number">
             №

@@ -208,6 +208,6 @@ onUnmounted(() => {
 
 .modal-kits-list__text {
   font-weight: 700;
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 </style>

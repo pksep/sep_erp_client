@@ -282,7 +282,7 @@ const handleDelete = (): void => {
 }
 
 :deep(fieldset.input-yui-kit.pressed)::before {
-  border: 1px solid var(--primary-color);
+  border: 1px solid var(--text-brand);
   border-radius: 5px;
 }
 </style>

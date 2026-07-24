@@ -88,11 +88,11 @@ button.filters__btn {
   }
   &:not(:disabled) {
     &:hover {
-      border-color: var(--active, var(--primary-color));
+      border-color: var(--active, var(--text-brand));
     }
     &.active {
-      color: var(--active, var(--primary-color));
-      border-color: var(--active, var(--primary-color));
+      color: var(--active, var(--text-brand));
+      border-color: var(--active, var(--text-brand));
     }
   }
 }

@@ -317,7 +317,7 @@ defineExpose({
   padding: 12px;
   gap: 10px;
   & h4 {
-    color: var(--primary-color);
+    color: var(--text-brand);
     margin: 0;
   }
 }

@@ -129,7 +129,7 @@ onMounted(() => {
   width: var(--width);
   border-radius: 50%;
   overflow: hidden;
-  border: 3px solid var(--primary-color);
+  border: 3px solid var(--text-brand);
   background-color: var(--button-neutral-color);
 }
 .avatar-block__picture {
@@ -164,7 +164,7 @@ onMounted(() => {
 }
 
 .avatar-block__edit:hover {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .avatar-block__input {

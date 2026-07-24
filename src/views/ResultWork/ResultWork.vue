@@ -308,7 +308,7 @@ button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   }
   &.active {
     cursor: pointer;
-    color: var(--primary-color);
+    color: var(--text-brand);
     border-color: var(--border-primary-color);
   }
 }

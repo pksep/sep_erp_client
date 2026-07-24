@@ -400,7 +400,7 @@ const endResult = async (res): Promise<void> => {
   gap: 10px;
 
   margin: 0;
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-size: 18px;
 }
 

@@ -379,7 +379,7 @@ watch(
   display: flex;
   gap: 10px;
 
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-size: 18px;
 }
 

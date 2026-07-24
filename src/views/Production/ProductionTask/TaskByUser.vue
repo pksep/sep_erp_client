@@ -1083,7 +1083,7 @@ onUnmounted(() => {
 }
 
 .task-by-user__employee {
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-weight: 700;
 }
 

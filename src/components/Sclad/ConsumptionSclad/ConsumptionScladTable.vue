@@ -677,7 +677,7 @@ onMounted(() => {
 }
 
 .consumption-sclad-table__head-row_second {
-  color: var(--primary-color);
+  color: var(--text-brand);
   --th-vertical-padding: 10.5px;
 }
 

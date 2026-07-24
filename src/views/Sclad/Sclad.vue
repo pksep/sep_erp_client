@@ -198,7 +198,7 @@ const getMenuGroupIconColor = (group: IScladMenuGroup): string => {
     return 'var(--status-error)';
   }
 
-  return 'var(--primary-color)';
+  return 'var(--text-brand)';
 };
 
 /** Переключает активную группу меню склада. */

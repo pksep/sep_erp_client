@@ -1763,7 +1763,7 @@ p {
   gap: 10px;
 
   font-size: 18px;
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-shipments-to-ized__info-designation,
@@ -1793,7 +1793,7 @@ p {
 }
 .modal-shipments-to-ized__count {
   font-weight: 700;
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-shipments-to-ized__row {
@@ -1806,7 +1806,7 @@ p {
 }
 
 .modal-shipments-to-ized__empty {
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-weight: 700;
 }
 

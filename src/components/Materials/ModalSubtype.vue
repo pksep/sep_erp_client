@@ -380,7 +380,7 @@ const setData = () => {
 }
 
 .modal-subtype__span {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-subtype .modal-subtype__input {

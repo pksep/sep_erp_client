@@ -54,7 +54,7 @@
             @click="element.clickFn"
           >
             <YIcon
-              color="var(--primary-color)"
+              color="var(--text-brand)"
               :class="[
                 'specification-dialog__icon',
                 {

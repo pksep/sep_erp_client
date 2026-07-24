@@ -433,7 +433,7 @@ const handleDeleteTagFromModal = (value: string) => {
 }
 
 :deep(fieldset.input-yui-kit.pressed)::before {
-  border: 1px solid var(--primary-color);
+  border: 1px solid var(--text-brand);
   border-radius: 5px;
 }
 
@@ -486,7 +486,7 @@ const handleDeleteTagFromModal = (value: string) => {
 }
 
 .project-modal__tag-remove:hover {
-  color: var(--primary-color, #3b82f6);
+  color: var(--text-brand, #3b82f6);
 }
 
 .project-modal__tag-add {
@@ -505,7 +505,7 @@ const handleDeleteTagFromModal = (value: string) => {
 }
 
 .project-modal__tag-add:hover {
-  border-color: var(--primary-color);
-  color: var(--primary-color);
+  border-color: var(--text-brand);
+  color: var(--text-brand);
 }
 </style>

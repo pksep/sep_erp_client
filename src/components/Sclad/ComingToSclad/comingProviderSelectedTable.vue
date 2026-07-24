@@ -241,7 +241,7 @@ th.coming-provider-selected-table__th {
 }
 
 .coming-provider-selected-table__td_link {
-  color: var(--primary-color);
+  color: var(--text-brand);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;

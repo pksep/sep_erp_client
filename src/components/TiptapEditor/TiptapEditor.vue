@@ -686,7 +686,7 @@ onBeforeUnmount(() => {
 
 .tiptap-editor__bubble-btn--active {
   background: var(--primary-background, #d6e4ff);
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .tiptap-editor__bubble-divider {

@@ -21,7 +21,7 @@
           >
             <YIcon
               class="modal-attachment-company-entity__icon"
-              color="var(--primary-color)"
+              color="var(--text-brand)"
               data-testid="AttachmentDialog-Icon"
               :name="element.icon"
             />

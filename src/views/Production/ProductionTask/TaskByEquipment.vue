@@ -1344,7 +1344,7 @@ onUnmounted(() => {
 }
 
 .task-by-equipment__equipment {
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-weight: 700;
 }
 

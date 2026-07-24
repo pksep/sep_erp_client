@@ -133,7 +133,7 @@ onUnmounted(() => {
   gap: 20px;
 
   & .modal-user-info-block__inital {
-    color: var(--primary-color);
+    color: var(--text-brand);
     font-size: 20px;
     font-weight: 700;
     height: 20px;
@@ -154,7 +154,7 @@ onUnmounted(() => {
     color: var(--text-primary);
 
     & > span {
-      color: var(--primary-color);
+      color: var(--text-brand);
     }
   }
 }

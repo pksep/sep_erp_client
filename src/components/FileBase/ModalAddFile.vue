@@ -591,7 +591,7 @@ onMounted(mountAddFile);
   align-items: center;
   grid-area: a;
   h4 {
-    color: var(--primary-color);
+    color: var(--text-brand);
     font-size: 20px;
     margin: 0;
 
@@ -650,7 +650,7 @@ onMounted(mountAddFile);
   & div {
     width: 100%;
     height: 100%;
-    color: var(--primary-color);
+    color: var(--text-brand);
     display: flex;
     align-items: center;
     justify-content: center;

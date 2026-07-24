@@ -492,7 +492,7 @@ watch(
 }
 
 .modal-need-shipments-to-sclad__label-title {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-need-shipments-to-sclad__copy {
@@ -526,7 +526,7 @@ watch(
 }
 
 .modal-need-shipments-to-sclad__head-row:nth-child(2) {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-need-shipments-to-sclad__head-row:nth-child(2)
@@ -586,7 +586,7 @@ th.modal-need-shipments-to-sclad__th {
 }
 
 .modal-need-shipments-to-sclad__info {
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-weight: 700;
 }
 

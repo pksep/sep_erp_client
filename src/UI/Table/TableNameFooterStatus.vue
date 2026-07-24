@@ -144,7 +144,7 @@ const isShowOperations = computed(
 .table-name-footer-status__tooltip {
   display: flex;
   justify-content: center;
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .table-name-footer-status__action {

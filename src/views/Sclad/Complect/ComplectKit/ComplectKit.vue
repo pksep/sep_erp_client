@@ -297,7 +297,7 @@
 
                 <YHeadTableRow
                   data-testid="ComplectKit-MovementTable-FixedRow"
-                  style="height: 50px; color: var(--primary-color)"
+                  style="height: 50px; color: var(--text-brand)"
                 >
                   <YTableTh
                     class="border-left"

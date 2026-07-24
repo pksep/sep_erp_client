@@ -278,7 +278,7 @@ h3 {
   }
 
   & .title {
-    color: var(--primary-color);
+    color: var(--text-brand);
     margin-right: 10px;
   }
 

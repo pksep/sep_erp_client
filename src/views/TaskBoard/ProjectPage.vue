@@ -1846,7 +1846,7 @@ const confirmDeleteTask = async () => {
 
   &:hover {
     background: var(--background-light-color);
-    color: var(--primary-color);
+    color: var(--text-brand);
   }
 }
 
@@ -1896,7 +1896,7 @@ const confirmDeleteTask = async () => {
   color: var(--text-black);
   outline: none;
   box-sizing: border-box;
-  caret-color: var(--primary-color);
+  caret-color: var(--text-brand);
 }
 
 .board-column__add-input::placeholder {

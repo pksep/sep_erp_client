@@ -1703,7 +1703,7 @@ button.complect-metalloworking-table__button {
 }
 
 .complect-metalloworking-table__icon {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .complect-metalloworking-table__icon_not-exist {

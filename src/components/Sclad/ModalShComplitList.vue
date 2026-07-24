@@ -269,7 +269,7 @@ watch(
   letter-spacing: 0;
 
   & span {
-    color: var(--primary-color);
+    color: var(--text-brand);
   }
 }
 
@@ -300,6 +300,6 @@ watch(
 
 .blue-title {
   line-height: 100% !important;
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 </style>

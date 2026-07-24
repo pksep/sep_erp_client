@@ -346,7 +346,7 @@ watch(
 }
 
 .modal-production-task-by-parents__label-title {
-  color: var(--primary-color);
+  color: var(--text-brand);
   flex-shrink: 0;
 }
 

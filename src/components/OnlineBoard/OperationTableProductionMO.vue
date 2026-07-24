@@ -572,10 +572,10 @@ const renderProductionMoHeader = (
     Record<tablesEnumConfig, string | Record<string, string>>
   > = {
     [tablesEnumConfig.totalTimePerItem]:
-      'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-table);',
-    [tablesEnumConfig.totalTime]: 'color: var(--primary-color); height: 50px;',
+      'color: var(--text-brand); height: 50px; border-left: 1px solid var(--border-table);',
+    [tablesEnumConfig.totalTime]: 'color: var(--text-brand); height: 50px;',
     [tablesEnumConfig.totalRemainingTime]:
-      'color: var(--primary-color); height: 50px;'
+      'color: var(--text-brand); height: 50px;'
   };
   const currentTimeClass = timeClassByKey[data.key];
   const currentTimeHeaderStyle = timeHeaderStyleByKey[data.key];
@@ -1333,7 +1333,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           dataTourId: 'OperationTableProductionMO-thItemTime',
           timeClass: 'operation-table__cell_per-item',
           timeHeaderStyle:
-            'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-table);',
+            'color: var(--text-brand); height: 50px; border-left: 1px solid var(--border-table);',
           render: (data: OperationTableRenderData) =>
             renderSimpleCell(
               'center operation-table__cell_per-item',
@@ -1359,7 +1359,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           dataTourId: 'OperationTableProductionMO-thAllTime',
           timeClass: 'operation-table__cell_total',
           timeHeaderStyle:
-            'color: var(--primary-color); height: 50px; padding-inline: 22px !important;',
+            'color: var(--text-brand); height: 50px; padding-inline: 22px !important;',
           render: (data: OperationTableRenderData) =>
             renderSimpleCell(
               'center operation-table__cell_total',
@@ -1384,7 +1384,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           dataTestId: 'OperationTable-thLeftTime',
           dataTourId: 'OperationTableProductionMO-thLeftTime',
           timeClass: 'operation-table__cell_left',
-          timeHeaderStyle: 'color: var(--primary-color); height: 50px;',
+          timeHeaderStyle: 'color: var(--text-brand); height: 50px;',
           render: (data: OperationTableRenderData) =>
             renderSimpleCell(
               'center operation-table__cell_left',

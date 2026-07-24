@@ -955,7 +955,7 @@ onMounted(() => {
 }
 
 .deficit-complectation-table__head-row_sub {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 th.deficit-complectation-table__th {
@@ -1004,7 +1004,7 @@ td.deficit-complectation-table__td_name {
 .deficit-complectation-table__td_title {
   height: 1lh;
   position: relative;
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-weight: 700;
   font-size: 14px;
 }

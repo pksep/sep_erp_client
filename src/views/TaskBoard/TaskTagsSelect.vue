@@ -287,7 +287,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
 }
 
 .tags-select__mini-remove:hover {
-  color: var(--primary-color, #3b82f6);
+  color: var(--text-brand, #3b82f6);
 }
 
 .tags-select__clear {

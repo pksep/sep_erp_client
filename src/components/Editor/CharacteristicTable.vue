@@ -390,7 +390,7 @@ span.characteristic__table-span {
   padding: 4px !important;
   min-height: 30px !important;
   & .icon-yui-kit {
-    --color: var(--primary-color);
+    --color: var(--text-brand);
   }
   &.disabled-yui-kit {
     background-color: var(--button-neutral-color) !important;

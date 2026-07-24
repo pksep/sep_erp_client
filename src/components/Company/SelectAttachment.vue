@@ -106,7 +106,7 @@
           >
             <YIcon
               class="attachment-dialog__icon"
-              color="var(--primary-color)"
+              color="var(--text-brand)"
               :name="element.icon"
             />
             <span class="attachment-dialog__span">

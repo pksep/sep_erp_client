@@ -593,7 +593,7 @@ watch(
 
 .modal-notification--unread {
   background: var(--background-light-color);
-  border: 1px solid var(--primary-color);
+  border: 1px solid var(--text-brand);
   min-height: 147px;
   max-height: 190px;
 }
@@ -719,7 +719,7 @@ watch(
 
 .modal-notification-title-text :deep(mark) {
   background: var(--primary-hover-light-color);
-  color: var(--primary-color);
+  color: var(--text-brand);
   padding: 0 4px;
   border-radius: 4px;
   cursor: pointer;
@@ -750,7 +750,7 @@ watch(
 .modal-notification-title-text--info,
 .modal-notification-title-text--ban:deep(mark.info),
 .modal-notification-icon--info {
-  color: var(--primary-color) !important;
+  color: var(--text-brand) !important;
   background-color: var(----background-primary-color);
 }
 
@@ -842,7 +842,7 @@ watch(
 }
 
 .modal-notification-expand-btn {
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -866,9 +866,9 @@ watch(
   all: unset;
   font-weight: 500;
   font-size: 14px;
-  color: var(--primary-color);
+  color: var(--text-brand);
   padding: 6px 12px;
-  border: 1px solid var(--primary-color);
+  border: 1px solid var(--text-brand);
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -876,7 +876,7 @@ watch(
 }
 
 .modal-notification-action-button:hover {
-  background: var(--primary-color);
+  background: var(--text-brand);
   color: var(--surface-overlay);
 }
 

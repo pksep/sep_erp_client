@@ -626,7 +626,7 @@ const create = async (): Promise<void> => {
 }
 
 .modal-type__span {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-type__buttons {

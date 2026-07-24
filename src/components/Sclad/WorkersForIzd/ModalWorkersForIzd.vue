@@ -330,7 +330,7 @@ watch(
 }
 
 .modal-workers-for-izd__label-title {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-workers-for-izd__label-value {

@@ -1440,7 +1440,7 @@ onMounted(async () => {
     margin-bottom: 10px;
 
     & > span {
-      color: var(--primary-color);
+      color: var(--text-brand);
     }
 
     & h3 {

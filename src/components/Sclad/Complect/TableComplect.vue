@@ -1510,7 +1510,7 @@ td.table-complect__td_name {
 }
 
 .table-complect__head-row_kits {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .comment-content {

@@ -1454,7 +1454,7 @@ input.input-yui-kit {
 }
 
 .date-picker-yui-kit .vc-day-content {
-  --vc-highlight-solid-content-color: var(--primary-color) !important;
+  --vc-highlight-solid-content-color: var(--text-brand) !important;
 }
 
 .vc-nav-container .vc-nav-item:not(.is-active, :hover) {
@@ -1464,7 +1464,7 @@ input.input-yui-kit {
 .vc-nav-container .vc-focus:is(:focus, :focus-within) {
   box-shadow: none;
   background: var(--primary-pressed-light-color);
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 */
 

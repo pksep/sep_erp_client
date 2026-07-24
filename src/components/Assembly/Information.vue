@@ -376,7 +376,7 @@ h3 {
 .table-label {
   height: 50px;
   background-color: var(--surface-overlay) !important;
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-size: 16px !important;
 }
 
@@ -398,7 +398,7 @@ h3 {
 
 .th-blue {
   height: 40px;
-  color: var(--primary-color);
+  color: var(--text-brand);
   background-color: var(--surface-overlay) !important;
 }
 

@@ -3576,12 +3576,12 @@ h3 {
 
 .th-blue {
   height: 40px;
-  color: var(--primary-color);
+  color: var(--text-brand);
   background-color: var(--surface-overlay) !important;
 }
 
 .th-color-blue {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .complectation {

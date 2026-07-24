@@ -1823,7 +1823,7 @@ defineExpose({
   font-size: 16px;
   font-weight: 700;
   line-height: 19.36px;
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .editor__edizm-dropdown {

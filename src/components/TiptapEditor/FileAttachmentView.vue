@@ -113,7 +113,7 @@ const deleteNode = () => {
 }
 
 .file-attachment__name:hover {
-  color: var(--primary-color, #407bff);
+  color: var(--text-brand, #407bff);
   text-decoration: underline;
 }
 

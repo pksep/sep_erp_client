@@ -376,7 +376,7 @@ onBeforeUnmount(() => {
 }
 
 td.deficit-cbed__td-clickable_blue {
-  --color: var(--primary-color);
+  --color: var(--text-brand);
   text-align: center;
 }
 

@@ -96,7 +96,7 @@ onUnmounted(() => {
   display: flex;
   justify-content: center;
   z-index: 9999;
-  border: 4px dashed var(--primary-color);
+  border: 4px dashed var(--text-brand);
   background-color: #4a83e01a;
   color: var(--text-neutral-color);
   font-weight: 700;

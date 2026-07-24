@@ -338,7 +338,7 @@ onMounted(async () => {
       font-size: 16px;
       line-height: 100%;
       letter-spacing: 0;
-      color: var(--primary-color);
+      color: var(--text-brand);
       text-align: center;
       margin: 0 0 10px;
     }
