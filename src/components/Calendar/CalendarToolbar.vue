@@ -604,6 +604,17 @@ const selectedUserModel = computed({
   white-space: nowrap;
 }
 
+.calendar-toolbar__select--employee
+  :deep(.filter__header .base-yui-kit.blue-yui-kit span) {
+  color: #407bff;
+  background: #d6e4ff;
+}
+
+.calendar-toolbar__select--employee
+  :deep(.filter__header .blue-yui-kit .badges-text) {
+  color: #407bff;
+}
+
 .calendar-toolbar__select--employee :deep(.filter__count) {
   flex: none;
   color: #757d8a;
