@@ -25,7 +25,10 @@ import {
   OnlineBoardWorkingDtoZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
   OrdersSummaryByEntityResponseZodType,
-  OrdersSummaryByEntityRowZodType
+  OrdersSummaryByEntityRowZodType,
+  ModelAssemble,
+  ModelMetaloworking,
+  PlanForProductionTaskDtoZodType
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -51,6 +54,23 @@ export type IOrdersSummaryByEntityResponse = {
 };
 
 const useProductionTask = () => {
+  /**
+   * Возвращает позиции плана для формирования производственного задания.
+   * @param data Параметры фильтрации и пагинации позиций.
+   * @returns Страница позиций плана для выбранного типа производства.
+   */
+  const fetchPlanForProductionTask = async (
+    data: PlanForProductionTaskDtoZodType
+  ): Promise<IPaginationReturnData<ModelMetaloworking[] | ModelAssemble[]>> => {
+    // Отправляем параметры плана через единый HTTP-клиент приложения.
+    const response = await serverApi.post('/production-task/by-plan', data, {
+      parsed: true
+    });
+
+    // Возвращаем ответ для обновления состояния production-task store.
+    return response;
+  };
+
   /**
    * Возвращает список производственных заданий с пагинацией
    * @param data - параметры фильтрации и пагинации
@@ -507,6 +527,7 @@ const useProductionTask = () => {
   };
 
   return {
+    fetchPlanForProductionTask,
     fetchProductionTaskById,
     fetchGetProductionTaskPagination,
     fetchProductionTaskByTOperation,
