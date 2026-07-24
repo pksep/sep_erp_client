@@ -822,8 +822,13 @@ export default {
         shippedDelivery: 'Оприходавано по заказу',
         provider: 'Поставщик',
         measurementUnit: 'ЕИ',
+        parentNumber: '№',
         parentName: 'Наименование',
-        parentDesignation: 'Обозначение'
+        parentDesignation: 'Обозначение',
+        parentPhoto: 'Фото',
+        productionTaskNumber: '№ ПЗ',
+        parentProductionTaskNeed: 'Потребность текущей сущности',
+        parentProductionTaskDeficit: 'Дефицит'
       }
     },
     info: {
@@ -841,6 +846,7 @@ export default {
       customerOrder: 'Заказы покупателей',
       storageOrder: 'Заказы склада',
       parentStorageOrder: 'Заказы склада родителей',
+      parentProductionTasks: 'ПЗ родителей',
       productionTasks: 'Производственные задания',
       deliveries: 'Поставки'
     },

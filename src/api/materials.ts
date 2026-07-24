@@ -3,6 +3,7 @@ import type {
   IMaterialAlias,
   IMaterialMeasurementCoefficientRestrictionsInfo
 } from '@/api/interface/interface';
+import type { IRelativesProductionTaskResponse } from '@/api/interface/relatives-production-task.interface';
 import {
   CreateMaterialDtoZodType,
   IResponseRowsPagination,
@@ -112,7 +113,9 @@ const useMaterials = () => {
    * @param id
    * @returns
    */
-  const fetchGetRelativesProductionTask = async (id: number) => {
+  const fetchGetRelativesProductionTask = async (
+    id: number
+  ): Promise<IRelativesProductionTaskResponse<ModelMaterial>> => {
     const res = await serverApi.get(
       `/material/relatives/production/task/${id}`,
       {
