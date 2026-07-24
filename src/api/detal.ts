@@ -1,4 +1,5 @@
 import serverApi from '@/utils/api/server-api';
+import type { IRelativesProductionTaskResponse } from '@/api/interface/relatives-production-task.interface';
 import {
   GetDetalDeficitDtoType,
   GetOneDetalDtoType,
@@ -109,7 +110,9 @@ const useDetal = () => {
    * @param id
    * @returns
    */
-  const fetchGetRelativesProductionTask = async (id: number) => {
+  const fetchGetRelativesProductionTask = async (
+    id: number
+  ): Promise<IRelativesProductionTaskResponse<ModelDetal>> => {
     const res = await serverApi.get(`/detal/relatives/production/task/${id}`, {
       parsed: true
     });
