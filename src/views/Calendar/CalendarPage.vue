@@ -12,6 +12,7 @@
           class="calendar-workspace"
           data-tour-id="Calendar-Workspace"
           :class="`calendar-workspace--${currentViewMode}`"
+          @wheel.ctrl.prevent="onCalendarZoomWheel"
         >
           <CalendarToolbar
             v-model:selected-project-key="selectedProjectKey"
@@ -540,6 +541,13 @@ const SLOT_HEIGHT = 64;
 const YEAR_CALENDAR_CELLS = 42;
 const MEETING_TITLE_MAX_LENGTH = 300;
 const MEETING_TITLE_LIMIT_WARNING_DELAY_MS = 1500;
+const CALENDAR_ZOOM_WHEEL_COOLDOWN_MS = 300;
+const CALENDAR_ZOOM_MODES: CalendarViewMode[] = [
+  'year',
+  'month',
+  'week',
+  'day'
+];
 const isBoardTaskCreationEnabled =
   import.meta.env.VITE_CALENDAR_BOARD_TASK_CREATION_ENABLED === 'true';
 
@@ -564,6 +572,7 @@ const calendarGridRef = ref<ICalendarTimeGridExpose | null>(null);
 const selectedViewModeKey = ref<CalendarViewMode>('week');
 const deepLinkedEvent = ref<ICalendarEvent | null>(null);
 let lastMeetingTitleLimitWarningAt = 0;
+let lastCalendarZoomWheelAt = 0;
 
 const selectedViewModeLabel = computed(() => {
   return (
@@ -914,6 +923,28 @@ async function onViewModeChange(mode: string) {
   reloadEvents();
   await nextTick();
   scrollCalendarToWorkday();
+}
+
+function onCalendarZoomWheel(event: WheelEvent): void {
+  if (!event.deltaY) return;
+
+  const now = Date.now();
+  if (now - lastCalendarZoomWheelAt < CALENDAR_ZOOM_WHEEL_COOLDOWN_MS) {
+    return;
+  }
+
+  const currentModeIndex = CALENDAR_ZOOM_MODES.indexOf(currentViewMode.value);
+  const direction = event.deltaY < 0 ? 1 : -1;
+  const nextModeIndex = Math.max(
+    0,
+    Math.min(CALENDAR_ZOOM_MODES.length - 1, currentModeIndex + direction)
+  );
+
+  const nextMode = CALENDAR_ZOOM_MODES[nextModeIndex];
+  if (!nextMode || nextMode === currentViewMode.value) return;
+
+  lastCalendarZoomWheelAt = now;
+  void onViewModeChange(nextMode);
 }
 
 function goToday() {
