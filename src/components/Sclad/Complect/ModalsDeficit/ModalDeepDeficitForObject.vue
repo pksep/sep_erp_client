@@ -3,7 +3,7 @@
     v-bind="props"
     class="modal-deep-deficit-for-object"
     data-tour-id="ModalDeepDeficitForObject-Main"
-    width="1723px"
+    width="1545px"
     :loader="state.loader"
     @unmount-close="$emit('unmount-close')"
     @unmount-end-animation="$emit('unmount-end-animation')"
@@ -19,7 +19,7 @@
       >
         <div class="modal-deep-deficit-for-object__row">
           <DeficitObjectTable
-            class="modal-deep-deficit-for-object__table"
+            class="modal-deep-deficit-for-object__table modal-deep-deficit-for-object__object-table"
             data-tour-prefix="ModalDeepDeficitForObject"
             :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
             :item="state.izd"
@@ -52,8 +52,8 @@
           <Accordion
             class="modal-deep-deficit-for-object__accordion"
             title="Комплектация"
-            type="minor"
             open
+            :type="AccordionTypeEnum.minor"
           >
             <DeficitComplectationTable
               ref="tableComplectation"
@@ -143,6 +143,7 @@ import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
 import printJS from 'print-js';
 import { computed, reactive, useTemplateRef, watch } from 'vue';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 defineOptions({
   name: 'ModalDeepDeficitForObject'
@@ -348,6 +349,11 @@ const setIzd = (): void => {
     id: cbed.id,
     name: cbed.name,
     image: cbed.ava_path,
+    isOrderedByStockOrder: Boolean(
+      cbed?.isOrderedByStockOrder ??
+        assembly.product?.isOrderedByStockOrder ??
+        assembly.isOrderedByStockOrder
+    ),
     ordered: moreMinusNum(assembly.kolvo_shipments - assembly.kolvo_create),
     requiredKits: moreMinusNum(
       state.assembly?.kolvo_shipments -
@@ -426,7 +432,7 @@ watch(
 }
 
 .modal-deep-deficit-for-object__info {
-  width: 552px;
+  width: min-content;
 }
 
 .modal-deep-deficit-for-object__complectation-content {
@@ -443,6 +449,10 @@ watch(
 }
 
 .modal-deep-deficit-for-object__table {
+}
+
+.modal-deep-deficit-for-object__object-table {
+  width: 100%;
 }
 
 .modal-deep-deficit-for-object__attention {

@@ -4,8 +4,10 @@ import {
   ModelDetal,
   ModelDocuments,
   ModelMarks,
+  ModelMaterial,
   ModelOperation,
   OrderTypeEnum,
+  ProductionPlanSortField,
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
@@ -13,14 +15,25 @@ import {
   ITableEmit,
   ITableItemPopover,
   ITableItemSelected,
+  ITableItemState,
   ITableLoadProps,
   ITableProps,
   ITableSelectEmit,
   ITableSelectProps,
+  ITableSortEmit,
   ITableSortProps,
   IYModal,
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
+import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
+import { IShortOperationItem } from '@/components/ProductionTask/interface';
+
+export type TMetalloworkingTableOperationSortField = Extract<
+  ProductionPlanSortField,
+  | ProductionPlanSortField.calculateNeedsTime
+  | ProductionPlanSortField.calculatedCreateTime
+  | ProductionPlanSortField.orderedByProduction
+>;
 
 export interface IModalOperationPathMetaloworkingProps
   extends IYModal,
@@ -52,6 +65,22 @@ export interface ITableZagProps extends IDataTestidProp {
   loadingCountRow?: number;
 }
 
+export type TTableZagCharacteristicKey =
+  | 'length'
+  | 'width'
+  | 'height'
+  | 'wallThickness'
+  | 'outsideDiameter'
+  | 'thickness'
+  | 'areaCrossSectional';
+
+export interface ITableZagRow {
+  key: TTableZagCharacteristicKey;
+  label: string;
+  unit: string;
+  value: string;
+}
+
 export interface ITableZagMaterialProps extends IDataTestidProp {
   square: number;
   mass: number;
@@ -65,24 +94,21 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
   setResponsibleUsers?: boolean;
 }
 
-export interface IShortOperationItem {
-  id: number;
-  tOperationId: number;
-  name: string;
-  total?: number;
-  complited?: number;
-}
-
 export interface IMetalloworkingTableOperationItem {
   number: number;
   image: string;
   designation: string;
   name: string;
   count: number;
+  orderedByProduction: number;
+  calculatedCreateTime?: string | Date | null;
+  calculateNeedsTime?: string | Date | null;
   dateShipment: string;
   parametrs: DetalWorkpieceCharacteristics;
   workpiece: string;
+  material?: ModelMaterial;
   operations: number;
+  operationsArr: ModelOperation[];
   prevOperation?: IShortOperationItem | null;
   status: string;
   complited: number;
@@ -104,6 +130,7 @@ export interface IMetalloworkingTableOperationItemExtenasion
   descriptions: string;
   attention: boolean;
   discontinued: boolean;
+  isOrderedByStockOrder?: boolean;
   documents: ModelDocuments[];
   statusBadgesType: 'blue' | 'orange' | 'green';
 }
@@ -129,12 +156,12 @@ export interface IMetalloworkinTableOperationProps
     IDataTestidProp,
     ITableLoadProps {
   items: IMetalloworkingTableOperationItemExtenasion[];
-  searchValue?: string;
 }
 
 export interface IMetalloworkinTableOperationEmit
   extends ITableEmit,
-    ITableSelectEmit {}
+    ITableSelectEmit,
+    ITableSortEmit<TMetalloworkingTableOperationSortField> {}
 
 export interface IMetalloworkingTableItem {
   designation: string;
@@ -142,12 +169,12 @@ export interface IMetalloworkingTableItem {
   image: string;
   orderedByProduction: number;
   ordered: number;
-  dateShipment: string;
   workpieceParameters: DetalWorkpieceCharacteristics;
   material: string;
   readness: number;
   operations: number;
   timeToProduction: string;
+  productionDelay: number;
   waste: number;
   calculateNeedsTime: string;
   calculatedCreateTime: string;
@@ -155,10 +182,10 @@ export interface IMetalloworkingTableItem {
 }
 
 export interface IMetalloworkingExtensionTableItem
-  extends Omit<IMetalloworkingTableItem, 'number'> {
+  extends Omit<IMetalloworkingTableItem, 'number'>,
+    ITableItemState {
   id: number;
-  attention: boolean;
-  discontinued: boolean;
+  isOrderedByStockOrder?: boolean;
   entityId: number;
   description: string;
   documents: ModelDocuments[];
@@ -174,11 +201,14 @@ export interface IMetalloworkingTableProps
   extends ITableProps,
     ITableSelectProps<tablesEnumConfig>,
     ITableSortProps<tablesEnumConfig>,
-    IDataTestidProp {
+    IDataTestidProp,
+    ITableLoadProps {
   items: IMetalloworkingExtensionTableItem[];
 }
 
-export interface IMetalloworkingTableEmit extends ITableEmit {
+export interface IMetalloworkingTableEmit
+  extends ITableEmit,
+    ITableSortEmit<TOrderedCalculatedCreatedAndNeedTimeSortField> {
   (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-update', detalId: number): void;
 }

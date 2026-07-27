@@ -1,7 +1,7 @@
 <template>
   <ModalRight
     class="modal-companies right-menu-modal"
-    width="1150px"
+    width="834px"
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @unmount-close="closeModal"
@@ -28,7 +28,7 @@
             <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-TableRow`">
               <YTableTh
                 class="table-yui-kit__th modal-companies__th colored"
-                width="760"
+                width="740"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
               >
                 Наименование

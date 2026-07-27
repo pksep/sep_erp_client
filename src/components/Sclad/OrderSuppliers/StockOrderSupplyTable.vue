@@ -4,13 +4,26 @@
     :data-testid="`${props.dataTestid}`"
     @unmount-scroll="unmountScroll"
   >
+    <template #colspan>
+      <col style="width: 26px" />
+      <col style="width: 26px" />
+      <col style="width: 40px" />
+      <col style="width: 95px" />
+      <col style="width: 140px" />
+      <col style="width: 180px" />
+      <col style="width: 80px" />
+      <col style="width: 80px" />
+      <col style="width: 70px" />
+      <col style="width: 80px" />
+    </template>
+
     <template #head>
       <YHeadTableRow
         class="stock-order-supply-table__head"
         :data-testid="`${props.dataTestid}-HeadRow`"
       >
         <YTableTh
-          class="stock-order-supply-table__th stock-order-supply-table__th_checkbox"
+          class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThCheckbox`"
         >
           <div
@@ -29,54 +42,54 @@
         </YTableTh>
 
         <YTableTh
-          class="stock-order-supply-table__th stock-order-supply-table__th_popover"
+          class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThPopover`"
         />
 
         <YTableTh
-          class="stock-order-supply-table__th stock-order-supply-table__th_number"
+          class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThNumber`"
         >
           №
         </YTableTh>
 
         <YTableTh
-          class="stock-order-supply-table__th stock-order-supply-table__th_image"
+          class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThImage`"
         >
           Изображение
         </YTableTh>
 
         <YTableTh
-          class="stock-order-supply-table__th stock-order-supply-table__th_designation"
+          class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThDesignation`"
         >
           Обозначение
         </YTableTh>
 
         <YTableTh
-          class="stock-order-supply-table__th stock-order-supply-table__th_name"
+          class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThName`"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
-          class="stock-order-supply-table__th stock-order-supply-table__th_on-storage"
+          class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThOnStorage`"
         >
           На складе
         </YTableTh>
 
         <YTableTh
-          class="stock-order-supply-table__th stock-order-supply-table__th_shipment-from-company"
+          class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ShipmentFromCompany`"
         >
           Заказано у покупателя
         </YTableTh>
 
         <YTableTh
-          class="stock-order-supply-table__th stock-order-supply-table__th_min-remaining"
+          class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThMinRemaining`"
         >
           <YTooltip
@@ -90,10 +103,10 @@
         </YTableTh>
 
         <YTableTh
-          class="stock-order-supply-table__th stock-order-supply-table__th_shipmet-from-production"
+          class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThShipmentFromProduction`"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -223,7 +236,7 @@
           {{ item.minRemeining }}
         </YTableTd>
 
-        <!-- Заказано на производстве -->
+        <!-- Заказано на складе -->
         <YTableTd
           class="stock-order-supply-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-TdOrderedOnProduction`"
@@ -477,47 +490,6 @@ th.stock-order-supply-table__th {
 
 .stock-order-supply-table .stock-order-supply-table__tooltip {
   width: auto;
-}
-
-.stock-order-supply-table__th_checkbox {
-  width: 50px;
-}
-
-.stock-order-supply-table__th_popover {
-  width: 28px;
-}
-
-.stock-order-supply-table__th_number {
-  width: 45px;
-}
-
-.stock-order-supply-table__th_designation,
-.stock-order-supply-table__th_image {
-  width: 135px;
-}
-
-.stock-order-supply-table__th_name {
-  width: 320px;
-}
-
-.stock-order-supply-table__th_on-storage {
-  width: 100px;
-}
-
-.stock-order-supply-table__th_shipment-from-company {
-  width: 120px;
-}
-
-.stock-order-supply-table__th_min-remaining {
-  width: 90px;
-}
-
-.stock-order-supply-table__th_shipmet-from-production {
-  width: 110px;
-}
-
-.stock-order-supply-table__th_quantity {
-  width: 110px;
 }
 
 .stock-order-supply-table__search {

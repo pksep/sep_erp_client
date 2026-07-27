@@ -26,7 +26,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Number"
-                width="64"
+                width="40"
                 :data-testid="`${props.dataTestid}-Thead-Number`"
               >
                 №
@@ -35,7 +35,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Order"
-                width="116"
+                width="100"
                 :data-testid="`${props.dataTestid}-Thead-Order`"
               >
                 Заказ
@@ -44,7 +44,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Article"
-                width="119"
+                width="100"
                 :data-testid="`${props.dataTestid}-Thead-Article`"
               >
                 Артикул изделия
@@ -54,7 +54,7 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Name"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
-                :width="props.inModal ? '190' : '251'"
+                :width="180"
               >
                 Наименование изделия
               </YTableTh>
@@ -62,16 +62,23 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-QuanityPies"
-                width="110"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-QuanityPies`"
               >
-                Потребность по заказам покупателя
+                <YTooltip
+                  class="shipments-table__tooltip"
+                  hint="Потребность по заказам покупателя"
+                  position="top-right"
+                  :data-testid="`${props.dataTestid}-Thead-QuanityPies-Tooltip`"
+                >
+                  Потребность по заказам покупателя
+                </YTooltip>
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-QuanityDays"
-                width="69"
+                width="70"
                 :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
               >
                 Кол-во дней
@@ -80,7 +87,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-RemainDays"
-                width="84"
+                width="70"
                 :data-testid="`${props.dataTestid}-Thead-RemainDays`"
               >
                 Осталось дней
@@ -89,7 +96,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Main"
-                width="179"
+                width="120"
                 :data-testid="`${props.dataTestid}-Thead-Main`"
               >
                 Основание
@@ -98,7 +105,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Buyer"
-                width="179"
+                width="140"
                 :data-testid="`${props.dataTestid}-Thead-Buyer`"
               >
                 Покупатель
@@ -107,7 +114,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-LevelComplectation"
-                width="122"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-LevelComplectation`"
               >
                 Уровень комплектации
@@ -116,25 +123,56 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Status"
-                width="110"
+                width="163"
                 :data-testid="`${props.dataTestid}-Thead-Status`"
               >
                 Статус
               </YTableTh>
 
               <YTableTh
+                class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-StartTime"
+                width="90"
+                :data-testid="`${props.dataTestid}-Thead-StartTime`"
+              >
+                Начало работ
+              </YTableTh>
+
+              <TableThSort
+                v-model="
+                  state.sortedThColumns[
+                    ProductionPlanSortField.calculateNeedsTime
+                  ].sortDesc
+                "
+                class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-PlanReadiness"
+                width="110"
+                :data-testid="`${props.dataTestid}-Thead-PlanReadiness`"
+                :disabled="state.loader"
+                @unmount-change="handleChangeSortTh"
+              >
+                Расчётная дата изготовления
+              </TableThSort>
+
+              <TableThSort
+                v-model="
+                  state.sortedThColumns[
+                    ProductionPlanSortField.warehouseReadinessDate
+                  ].sortDesc
+                "
                 class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date shipments-content__th_warehouse-readiness-date-storage"
                 data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
+                :disabled="state.loader"
+                @unmount-change="handleChangeSortTh"
               >
                 Дата плановой готовности склада
-              </YTableTh>
+              </TableThSort>
 
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DatePlannedLoad"
-                style="padding-inline: 10px"
-                width="119"
+                width="100"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
               >
                 Дата плановой отгрузки
@@ -143,7 +181,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DateFactShipments"
-                width="119"
+                width="90"
                 :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
               >
                 Дата фактической отгрузки
@@ -151,9 +189,47 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-DateFactShipments"
-                width="130"
-                :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
+                data-tour-id="IssueShipment-Table-ComplectataionReadiness"
+                width="110"
+                :data-testid="`${props.dataTestid}-Thead-ComplectataionReadiness`"
+              >
+                Готовность к комплектации
+              </YTableTh>
+
+              <TableThSort
+                v-model="
+                  state.sortedThColumns[ProductionPlanSortField.startTimeDelay]
+                    .sortDesc
+                "
+                class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-StartTimeDelay"
+                width="100"
+                :data-testid="`${props.dataTestid}-Thead-StartTimeDelay`"
+                :disabled="state.loader"
+                @unmount-change="handleChangeSortTh"
+              >
+                Просрочка начала работ, ч
+              </TableThSort>
+
+              <TableThSort
+                v-model="
+                  state.sortedThColumns[ProductionPlanSortField.productionDelay]
+                    .sortDesc
+                "
+                class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-ExpirationMake"
+                width="100"
+                :data-testid="`${props.dataTestid}-Thead-ExpirationMake`"
+                @unmount-change="handleChangeSortTh"
+              >
+                Просрочка изготовления, ч
+              </TableThSort>
+
+              <YTableTh
+                class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-Comment"
+                width="120"
+                :data-testid="`${props.dataTestid}-Thead-Comment`"
               >
                 Комментарии
               </YTableTh>
@@ -161,7 +237,7 @@
               <YTableTh
                 class="table-yui-kit__th table-yui-kit__cell_time-on-mo colored"
                 data-tour-id="IssueShipment-Table-TimeMetalloworking"
-                width="85"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-TimeMetalloworking`"
               >
                 Время на МО ч/мин
@@ -170,7 +246,7 @@
               <YTableTh
                 class="table-yui-kit__th table-yui-kit__cell_time-on-assembly colored"
                 data-tour-id="IssueShipment-Table-TimeAssemble"
-                width="90"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-TimeAssemble`"
               >
                 Время на сборку ч/мин
@@ -179,10 +255,17 @@
               <YTableTh
                 class="table-yui-kit__th table-yui-kit__cell_total-time colored"
                 data-tour-id="IssueShipment-Table-TimeAtAll"
-                width="120"
+                width="80"
                 :data-testid="`${props.dataTestid}-Thead-TimeAtAll`"
               >
-                Общая трудоемкость ч/мин
+                <YTooltip
+                  class="shipments-table__tooltip"
+                  hint="Общая трудоемкость ч/мин"
+                  position="top-right"
+                  :data-testid="`${props.dataTestid}-Thead-TimeAtAll-Tooltip`"
+                >
+                  Общая трудоемкость ч/мин
+                </YTooltip>
               </YTableTh>
             </YHeadTableRow>
           </template>
@@ -202,7 +285,7 @@
           <template #body>
             <template v-if="state.loader">
               <YTableRow v-for="l in 25" :key="l" class="shipments-table__row">
-                <YTableTd v-for="i in 19" :key="i" class="shipments-table__td">
+                <YTableTd v-for="i in 24" :key="i" class="shipments-table__td">
                   <YSkeleton class="shipments-table__skeleton" />
                 </YTableTd>
               </YTableRow>
@@ -241,7 +324,15 @@
                           value: 'Комплектация',
                           function: () => {
                             state.selectedShipment = shipments;
-                            state.showShipmentComplectModal = true;
+                            if (shipments.productId) {
+                              state.showShipmentComplectModal = true;
+                            } else {
+                              showMessage(
+                                '',
+                                'Невозможно открыть продукт',
+                                'w'
+                              );
+                            }
                           }
                         },
                         {
@@ -276,7 +367,7 @@
                 <!-- Номер заказа -->
                 <YTableTd
                   class="table-yui-kit__td left"
-                  width="116"
+                  width="100"
                   :data-testid="`${props.dataTestid}-Tbody-NumberOrder${shipments.id}`"
                 >
                   {{ shipments.number_order }}
@@ -285,7 +376,7 @@
                 <!-- Артикл -->
                 <YTableTd
                   class="table-yui-kit__td left"
-                  width="119"
+                  width="100"
                   :data-testid="`${props.dataTestid}-Tbody-Article${shipments.id}`"
                 >
                   {{
@@ -306,6 +397,9 @@
                     :data-testid="`${props.dataTestid}-TableNameCell`"
                     :description="shipments.product?.description"
                     :discontinued="shipments.product?.discontinued"
+                    :is-ordered-by-stock-order="
+                      shipments.product?.isOrderedByStockOrder
+                    "
                   >
                     {{
                       shipments.product ? shipments.product.name : 'Нет Изделия'
@@ -348,7 +442,7 @@
 
                 <!-- Основное -->
                 <YTableTd
-                  width="179"
+                  width="100"
                   :class="{
                     'table-yui-kit__td left': true,
                     link: !!shipments.base
@@ -386,7 +480,11 @@
                 >
                   <div class="shipments-table__wrapper">
                     <YBadges
-                      v-if="!!shipments.status"
+                      v-if="
+                        shipments.product?.quantity <= 0 ||
+                        shipments.status === statusShipment.ban ||
+                        shipments.status === statusShipment.done
+                      "
                       class="badge"
                       disabled
                       readonly
@@ -402,30 +500,88 @@
                         }[shipments.status]
                       "
                     />
+
+                    <YFilterTag
+                      v-else
+                      disallow-null
+                      :icon-name="null"
+                      :multiply="false"
+                      :options="[
+                        {
+                          value: shipments.status,
+                          label: shipments.status,
+                          type: {
+                            Удалено: 'pink',
+                            Отгружено: 'green',
+                            Заказано: 'orange',
+                            Просрочено: 'red',
+                            'Готово к отгрузке': 'green'
+                          }[shipments.status]
+                        },
+                        shipments.status !== statusShipment.readyToShip && {
+                          value: statusShipment.readyToShip,
+                          label: statusShipment.readyToShip,
+                          type: 'green'
+                        }
+                      ]"
+                      :selected-values="[shipments.status]"
+                      :show-clear-button="
+                        shipments.status === statusShipment.readyToShip
+                      "
+                      @change="
+                        value =>
+                          handleChangeStatusShipment(
+                            shipments.id,
+                            value,
+                            shipments.status
+                          )
+                      "
+                      @click.stop
+                    />
                   </div>
+                </YTableTd>
+
+                <!-- Начало работ -->
+                <YTableTd
+                  class="table-yui-kit__td center"
+                  :data-testid="`${props.dataTestid}-Tbody-StartTime${shipments.id}`"
+                  @click.stop
+                >
+                  {{ getLocalDateAndTime(shipments.start_time, true) }}
+                </YTableTd>
+
+                <!-- Расчётная дата изготовления -->
+                <YTableTd
+                  class="table-yui-kit__td center"
+                  :data-testid="`${props.dataTestid}-Tbody-DatePlanReadiness${shipments.id}`"
+                  @click.stop
+                >
+                  {{ getLocalDateAndTime(shipments.calculateNeedsTime, true) }}
                 </YTableTd>
 
                 <!-- Дата плановой готовности склада -->
                 <YTableTd
-                  class="table-yui-kit__td"
+                  class="table-yui-kit__td center"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
                   @click.stop
                 >
-                  <div class="shipments-content__wrapper">
-                    <YCalendar
-                      is-select-time
-                      :set-date="shipments.warehouse_readiness_date"
+                  <span
+                    :data-testid="`${props.dataTestid}-Tbody-WarehouseReadinessDateLink${shipments.id}`"
+                  >
+                    <PlannedDateLink
+                      :date="shipments.warehouse_readiness_date"
                       @change="
-                        value => handleChangeWarehouseDate(value, shipments)
+                        value =>
+                          handleChangeWarehouseReadinessDate(shipments, value)
                       "
                     />
-                  </div>
+                  </span>
                 </YTableTd>
 
                 <!-- Дата плановой отгрузки -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="119"
+                  width="100"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
                 >
                   {{ getLocalDate(shipments.date_shipments) }}
@@ -434,7 +590,7 @@
                 <!-- Дата фактической отгрузки -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="119"
+                  width="100"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
                 >
                   {{
@@ -445,6 +601,40 @@
                         )
                       : '-'
                   }}
+                </YTableTd>
+
+                <!-- Готовность к комплектации -->
+                <YTableTd
+                  class="table-yui-kit__td center"
+                  :data-testid="`${props.dataTestid}-Tbody-ComplectataionReadiness${shipments.id}`"
+                  @click.stop
+                >
+                  {{
+                    getLocalDateAndTime(
+                      shipments.childrenCalculateNeedsTime,
+                      true
+                    )
+                  }}
+                </YTableTd>
+
+                <!-- Просрочка начала работ, ч -->
+                <YTableTd
+                  v-number-colored.isPositive
+                  class="table-yui-kit__td center"
+                  :data-testid="`${props.dataTestid}-Tbody-StartTimeDelay${shipments.id}`"
+                  @click.stop
+                >
+                  {{ getTimeHoursFromMinutes(shipments.startTimeDelay) }}
+                </YTableTd>
+
+                <!-- Просрочка изготовления, ч   -->
+                <YTableTd
+                  v-number-colored.isPositive
+                  class="table-yui-kit__td center"
+                  :data-testid="`${props.dataTestid}-Tbody-DateExpirationMake${shipments.id}`"
+                  @click.stop
+                >
+                  {{ getTimeHoursFromMinutes(shipments.productionDelay) }}
                 </YTableTd>
 
                 <!-- Комментарии -->
@@ -491,7 +681,7 @@
                 <!-- Общая трудоемкость ч/мин -->
                 <YTableTd
                   class="table-yui-kit__td table-yui-kit__cell_total-time center"
-                  width="104"
+                  width="100"
                   :data-testid="`${props.dataTestid}-Product-TotalTime${shipments.id}`"
                 >
                   {{ calculateTotalProducitonTime(shipments?.product) }}
@@ -500,7 +690,7 @@
             </template>
 
             <YTableRow v-if="state.isPaginating" class="shipments-table__row">
-              <YTableTd v-for="i in 19" :key="i" class="shipments-table__td">
+              <YTableTd v-for="i in 24" :key="i" class="shipments-table__td">
                 <YSkeleton class="shipments-table__skeleton" />
               </YTableTd>
             </YTableRow>
@@ -512,7 +702,7 @@
             >
               <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_result"
-                :colspan="16"
+                :colspan="21"
                 :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
               >
                 Итого:
@@ -604,6 +794,14 @@
         :open="state.isShowOperationPathModal"
         @unmount-close="unmountCloseModal"
       />
+      <ModalWorkersForIzd
+        :data-testid="`${props.dataTestid}-ModalWorkersForIzd`"
+        :izd="state.workersForIzd"
+        :open="state.isShowWorkersForIzd"
+        :type="state.workersForIzd?.type"
+        @unmount-close="unmountCloseModal"
+        @unmount-update="handleUpdateWorkersForIzd"
+      />
     </div>
   </div>
 </template>
@@ -617,7 +815,8 @@ import {
   ModelProduct,
   IPaginationReturnData,
   ActionEntityTypes,
-  ModelComment
+  ModelComment,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 import {
   reactive,
@@ -636,15 +835,22 @@ import {
 import { statusShipment } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleStore } from '@/stores/assemble';
-import { getTimeForRequest } from '@/utils/date/default-date';
+import {
+  getTimeForRequest,
+  getTimeHoursFromMinutes
+} from '@/utils/date/default-date';
 import { getTimeFromMinute } from '@/utils/time';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import { isClientError } from '@pksep/reqi';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import useAssemble from '@/api/assemble';
 import useShipments from '@/api/shipments';
 import useSignal from '@/extensions/use-signal';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import type { ITableSortThItem } from '@/UI/interfaces/interfaces';
+import type { TCalculatedNeedTimeWarehouseReadinessDelaySortField } from '@/utils/interface/sorting';
+import PlannedDateLink from '@/UI/Table/PlannedDateLink.vue';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -674,10 +880,17 @@ const ModalCompany = defineAsyncComponent(
 const ModalComments = defineAsyncComponent(
   () => import('@/UI/ModalComments.vue')
 );
+const ModalWorkersForIzd = defineAsyncComponent(
+  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
+);
 
 const shipmentsStore = useShipmentStore();
-const { fetchShipmentsPagination, fetchSetWarehouseReadinessDate } =
-  useShipments();
+const {
+  fetchShipmentsPagination,
+  fetchUpdateReadyToShipStatus,
+  fetchOneShipment,
+  fetchSetWarehouseReadinessDate
+} = useShipments();
 const assembleStore = useAssembleStore();
 const { fetchAssembleByIzdId } = useAssemble();
 
@@ -705,8 +918,10 @@ const state = reactive({
   isShowCommentModal: false,
   isShowFileModal: false,
   isShowOperationPathModal: false,
+  isShowWorkersForIzd: false,
   description: '',
   selectedAssembleId: null,
+  workersForIzd: null,
 
   itemFiles: null,
   // Важно инициализировать фильтры сразу из props, чтобы первый запрос
@@ -737,7 +952,31 @@ const state = reactive({
   selectedShipments: [],
   totalMetalloworkingTime: getTimeFromMinute(0),
   totalAssemblyTime: getTimeFromMinute(0),
-  totalTime: getTimeFromMinute(0)
+  totalTime: getTimeFromMinute(0),
+  sortedThColumns: {
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.warehouseReadinessDate
+    },
+
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.calculateNeedsTime
+    },
+
+    [ProductionPlanSortField.productionDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.productionDelay
+    },
+
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.startTimeDelay
+    }
+  } as Record<
+    TCalculatedNeedTimeWarehouseReadinessDelaySortField,
+    ITableSortThItem<TCalculatedNeedTimeWarehouseReadinessDelaySortField>
+  >
 });
 
 const rawShipments = ref<ModelShipments[]>([]);
@@ -748,8 +987,10 @@ const unmountCloseModal = (): void => {
   state.isShowCommentModal = false;
   state.selectedShipment = null;
   state.isShowOperationPathModal = false;
+  state.isShowWorkersForIzd = false;
   state.selectedProductId = null;
   state.selectedAssembleId = null;
+  state.workersForIzd = null;
 };
 
 const isDisabledStatus = (status: string) =>
@@ -816,6 +1057,19 @@ watch(
   () => (state.selectedShipments = [])
 );
 
+/**
+ * Перезапрашивает первую страницу при смене сортировки таблицы.
+ */
+const handleChangeSortTh = async (): Promise<void> => {
+  // Очищаем текущую выборку, чтобы новый порядок не смешивался со старыми строками.
+  clearShipments();
+  // Возвращаем пагинацию на первую страницу для запроса с новым sort.
+  state.currentPage = 0;
+  // Показываем состояние загрузки на время обновления строк.
+  state.loader = true;
+  await updateData();
+};
+
 const unmount_shpment = async () => {
   emit('unmount');
   shipmentsStore.pushAddShipments(state.arrShipmentsState);
@@ -828,7 +1082,10 @@ const updateClearPagination = async () => {
 };
 
 const handleClickName = (id?: number): void => {
-  if (!id) return;
+  if (!id) {
+    showMessage('', 'Невозможно открыть продукт', 'w');
+    return;
+  }
   state.selectedProductId = id;
   state.isShowProductModal = true;
 };
@@ -836,6 +1093,32 @@ const handleClickName = (id?: number): void => {
 const handleClickComment = (shipment: ModelShipments): void => {
   state.selectedShipment = shipment;
   state.isShowCommentModal = true;
+};
+
+const handleChangeWarehouseReadinessDate = async (
+  shipment: ModelShipments,
+  date: Date
+): Promise<void> => {
+  try {
+    if (
+      date.toString() === new Date(shipment.warehouse_readiness_date).toString()
+    ) {
+      return;
+    }
+
+    const res = await fetchSetWarehouseReadinessDate(shipment.id, date);
+
+    shipment.warehouse_readiness_date = res.warehouse_readiness_date;
+
+    showMessage('', `Дата изменена для ${shipment.product?.name} `, 's');
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 const handleUpdateComment = (comment: ModelComment): void => {
@@ -877,8 +1160,66 @@ const handleActiveShipment = (shipment: ModelShipments): void => {
   }
 };
 
+/**
+ * Меняет статус готовности к отгрузке и синхронизирует значение выбранного статуса в строке таблицы.
+ *
+ * @param id ID отгрузки, в которой меняется статус.
+ * @param newValue Новое значение из YFilterTag.
+ * @param oldValue Статус до изменения, нужен для восстановления при ошибке.
+ */
+const handleChangeStatusShipment = async (
+  id: number,
+  newValue: statusShipment[],
+  oldValue: statusShipment
+): Promise<void> => {
+  try {
+    // Получаем строку текущей отгрузки, чтобы обновить selected-values через shipments.status.
+    const changedShipment = state.getShipments.find(p => p.id === id);
+
+    // Если строка не найдена, прекращаем обработку без обращения к несуществующему объекту.
+    if (!changedShipment) return;
+
+    // Определяем, включили ли статус "Готово к отгрузке".
+    const isReadyToShip = newValue[0] === statusShipment.readyToShip;
+
+    // Сохраняем изменение статуса на сервере.
+    await fetchUpdateReadyToShipStatus(id, isReadyToShip);
+
+    // При снятии готовности получаем фактический статус с сервера.
+    if (oldValue === statusShipment.readyToShip) {
+      const shipment = await fetchOneShipment(id);
+
+      // Если сервер не вернул отгрузку, оставляем локальное состояние без изменений.
+      if (!shipment) return;
+
+      // Обновляем статус текущей строки, от которого зависит selected-values.
+      changedShipment.status = shipment.status;
+    } else {
+      // При установке готовности сразу обновляем статус текущей строки.
+      changedShipment.status = newValue[0];
+    }
+
+    showMessage('', 'Статус изменен', 's');
+  } catch (error) {
+    // На ошибке возвращаем старый статус текущей строки.
+    const shipment = state.getShipments.find(p => p.id === id);
+    if (shipment) shipment.status = oldValue;
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
+};
+
 const openShipmentModal = (shipment: ModelShipments): void => {
   if (!props.inModal) {
+    if (!shipment.productId) {
+      showMessage('', 'У заказа не найдено изделие', 'w');
+      return;
+    }
     state.selectedShipment = shipment;
     state.arrShipmentsState = state.getShipments;
     state.showModalShipments = true;
@@ -978,7 +1319,10 @@ const updateData = async () => {
         status: props.shipmentStatus,
         dateRange: getTimeForRequest(state.range),
         companyId: state.buyerIdFromProps,
-        searchStr: state.searchString
+        searchStr: state.searchString,
+        sort: Object.values(state.sortedThColumns).filter(
+          column => column.sortDesc !== undefined
+        )
       },
       signal.value
     );
@@ -1054,13 +1398,15 @@ const shortText = (str: string) => {
 };
 
 const openWaybillModal = async shipments => {
-  state.loader = true;
   const { productId } = shipments;
+  if (!productId) {
+    showMessage('', 'Невозможно открыть продукт', 'w');
+    return;
+  }
   const assembly = await assembleStore.fetchAsseblyByIzdId({
     id: productId,
     typeIzd: IzdType.product
   });
-  state.loader = false;
   if (!assembly)
     return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
   state.showWaybill = true;
@@ -1081,6 +1427,17 @@ const handleClickOpenOperationPath = async (
 
   state.selectedAssembleId = assymbly.id;
   state.isShowOperationPathModal = true;
+};
+
+/**
+ * Обновляет таблицу после сохранения заказа в модальном окне.
+ */
+const handleUpdateWorkersForIzd = async (): Promise<void> => {
+  unmountCloseModal();
+  clearShipments();
+  state.currentPage = 0;
+  state.loader = true;
+  await updateData();
 };
 
 const isChecked = (id: number) =>
@@ -1105,24 +1462,6 @@ const checkShipments = (shipment: ModelShipments) => {
   }
 
   emit('unmount-select', state.selectedShipments);
-};
-
-const handleChangeWarehouseDate = async (
-  value: Date | null,
-  shipment: ModelShipments
-): Promise<void> => {
-  try {
-    const res = await fetchSetWarehouseReadinessDate(shipment.id, value);
-
-    shipment.warehouse_readiness_date = res.warehouse_readiness_date;
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    throw error;
-  }
 };
 
 onMounted(async () => {
@@ -1186,6 +1525,8 @@ div.shipments-content {
   & th {
     line-height: 18px;
     height: 66px;
+    hyphens: auto;
+    overflow-wrap: anywhere;
 
     --th-horizontal-padding: 4px;
   }
@@ -1210,12 +1551,23 @@ div.shipments-content {
   }
 }
 
+.shipments-table .shipments-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+
 .shipments-content__th_warehouse-readiness-date {
-  width: 120px;
+  width: 100px;
 }
 
 .shipments-content__th_warehouse-readiness-date-storage {
-  width: 310px;
+  width: 100px;
 }
 
 .shipments-table__search {
@@ -1252,7 +1604,7 @@ td.calendar__td {
 .shipments-content__cell_time-on-work,
 .shipments-content__cell_total-time {
   position: sticky;
-  width: 120px;
+  width: 100px;
 }
 
 .table-yui-kit__cell_time-on-mo,
@@ -1276,18 +1628,13 @@ td.calendar__td {
 .shipments-content__th_complete,
 .shipments-content__cell_time-on-assembly,
 .shipments-content:has(:not(.in-modal)) .table-yui-kit__cell_time-on-assembly {
-  right: 120px;
+  right: 80px;
 }
 
 .shipments-content__th_required,
 .shipments-content__cell_time-on-work,
 .shipments-content:has(:not(.in-modal)) .table-yui-kit__cell_time-on-mo {
-  right: 210px;
-}
-
-.shipments-content:has(.in-modal)
-  :is(.shipments-content__th_required, .shipments-content__cell_time-on-work) {
-  right: 210px;
+  right: 160px;
 }
 
 td:is(
@@ -1324,5 +1671,10 @@ td:is(
 .shipments-content__wrapper {
   display: flex;
   justify-content: center;
+}
+
+.table-yui-kit__td,
+.shipments-table__td {
+  height: 40px;
 }
 </style>

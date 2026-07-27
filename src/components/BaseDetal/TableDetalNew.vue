@@ -9,7 +9,6 @@
       :items-length="state.allDetal?.length || 0"
       :light="props.light"
       :list-detal="props.listDetal"
-      :loader="state.loader"
       :refetch-data="props.refetchData"
       :search-string="props.searchString"
       :total-items-count="detalStore.allDetalCount"
@@ -36,35 +35,70 @@
       </template>
 
       <template v-slot:table-body>
+        <template v-if="state.loader">
+          <YTableRow
+            v-for="row in SKELETON_ROWS_COUNT"
+            :key="row"
+            class="table-yui-kit__tr"
+            :data-testid="`TableDetal-TableBody-SkeletonRow${row}`"
+          >
+            <YTableTd
+              v-for="column in TABLE_DETAL_COLUMNS_COUNT"
+              :key="column"
+              class="table-yui-kit__td"
+              :data-testid="`TableDetal-TableBody-SkeletonRow${row}-Cell${column}`"
+            >
+              <YSkeleton class="table-detal__skeleton" />
+            </YTableTd>
+          </YTableRow>
+        </template>
+
+        <template v-else>
+          <YTableRow
+            v-for="detal in state.allDetal"
+            :key="detal"
+            :class="[activateElement(detal.id)]"
+            :data-testid="`TableDetal-TableBody-TableRow${detal.id}`"
+            @click="umountSetElements(detal)"
+            @dblclick="unmountDbClick(detal)"
+          >
+            <YTableTd
+              class="table-yui-kit__td"
+              width="36%"
+              :data-testid="`TableDetal-TableBody-Designation${detal.id}`"
+            >
+              {{ detal.designation }}
+            </YTableTd>
+
+            <YTableTd
+              class="table-yui-kit__td"
+              width="66%"
+              :data-testid="`TableDetal-TableBody-Name${detal.id}`"
+            >
+              <TableNameCell
+                :attention="detal?.attention"
+                :description="detal?.description"
+                :discontinued="detal.discontinued"
+                :is-link="false"
+              >
+                {{ detal.name }}
+              </TableNameCell>
+            </YTableTd>
+          </YTableRow>
+        </template>
+
         <YTableRow
-          v-for="detal in state.allDetal"
-          :key="detal"
-          :class="[activateElement(detal.id)]"
-          :data-testid="`TableDetal-TableBody-TableRow${detal.id}`"
-          @click="umountSetElements(detal)"
-          @dblclick="unmountDbClick(detal)"
+          v-if="state.isPaginating"
+          class="table-yui-kit__tr"
+          data-testid="TableDetal-TableBody-PaginationSkeletonRow"
         >
           <YTableTd
+            v-for="column in TABLE_DETAL_COLUMNS_COUNT"
+            :key="column"
             class="table-yui-kit__td"
-            width="36%"
-            :data-testid="`TableDetal-TableBody-Designation${detal.id}`"
+            :data-testid="`TableDetal-TableBody-PaginationSkeletonCell${column}`"
           >
-            {{ detal.designation }}
-          </YTableTd>
-
-          <YTableTd
-            class="table-yui-kit__td"
-            width="66%"
-            :data-testid="`TableDetal-TableBody-Name${detal.id}`"
-          >
-            <TableNameCell
-              :attention="detal?.attention"
-              :description="detal?.description"
-              :discontinued="detal.discontinued"
-              :is-link="false"
-            >
-              {{ detal.name }}
-            </TableNameCell>
+            <YSkeleton class="table-detal__skeleton" />
           </YTableTd>
         </YTableRow>
       </template>
@@ -94,8 +128,12 @@ const props = withDefaults(defineProps<ITableDetalProps>(), {
 
 const emits = defineEmits<IBasePaginationTableNewEmits<ModelDetal>>();
 
+const SKELETON_ROWS_COUNT = 25;
+const TABLE_DETAL_COLUMNS_COUNT = 2;
+
 const state = reactive({
   loader: false,
+  isPaginating: false,
   withOperationsDetalCount: [],
   allDetal: computed(() =>
     detalStore.allDetal.filter(item =>
@@ -114,17 +152,51 @@ const basePaginationTable = ref(null);
 watch(
   () => props.filterParams,
   async () => {
-    basePaginationTable.value.clearFilters();
-    state.unmountPaginationData.page = 0;
-    await updateDataFetch(true);
+    // Показываем полный скелетон, так как смена фильтра перезапрашивает таблицу с первой страницы.
+    state.loader = true;
+
+    try {
+      // Сбрасываем параметры общего пагинатора перед запросом с новыми фильтрами.
+      basePaginationTable.value.clearFilters();
+
+      // Возвращаем запрос к первой странице после смены фильтров.
+      state.unmountPaginationData.page = 0;
+
+      // Загружаем новые данные таблицы с очисткой старых строк.
+      await updateDataFetch(true);
+    } finally {
+      // Скрываем полный скелетон после завершения запроса.
+      state.loader = false;
+    }
   },
   { deep: true }
 );
 
 const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
+  // Пагинацией считаем только запросы страниц больше первой.
+  const isPagination = data.page > 0;
+
+  // Сохраняем параметры пагинатора для запроса в стор.
   state.unmountPaginationData = data;
+
+  // Нижний скелетон показываем только при догрузке следующей страницы.
+  state.isPaginating = isPagination;
+
+  // Для первой страницы показываем полный скелетон вместо строк.
+  if (!isPagination) state.loader = true;
+
   emits('unmount-search', data.searchString);
-  await updateDataFetch();
+
+  try {
+    // Загружаем данные таблицы по текущим параметрам пагинации.
+    await updateDataFetch();
+  } finally {
+    // Снимаем скелетон пагинации после завершения запроса.
+    state.isPaginating = false;
+
+    // Снимаем полный скелетон после завершения запроса первой страницы.
+    if (!isPagination) state.loader = false;
+  }
 };
 
 const umountSetElements = (detal: ModelDetal): void => {
@@ -162,12 +234,11 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     throw error;
   }
 
-  detalStore.getAllDetalPagination(parametrs, deleteOlds);
+  await detalStore.fetchAllDetalPagination(parametrs, deleteOlds);
 };
 
 onMounted(async () => {
   try {
-    state.loader = true;
     await detalStore.fetchAllDetalOperation({
       ...state.unmountPaginationData,
       isSortedByAttention: props.filterParams?.isSortedByAttention,
@@ -183,17 +254,20 @@ onMounted(async () => {
       showMessage('', 'Ошибка при получении данных на клиенте', 'e');
     }
     throw error;
-  } finally {
-    state.loader = false;
   }
 });
 </script>
 
 <style scoped>
 .table-detal__designation {
-  width: 181px;
+  width: 140px;
+  height: 66px;
 }
 .table-detal__name {
-  width: 340px;
+  width: 320px;
+}
+
+.table-detal__skeleton {
+  min-height: 1lh;
 }
 </style>

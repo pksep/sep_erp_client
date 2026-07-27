@@ -4,125 +4,16 @@ import useNotificationApi from '@/api/notification-api';
 import type { INotification } from '@/types/notification';
 import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from './auth';
-import { v4 as uuidv4 } from 'uuid';
 import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
 import { playNotificationSound } from '@/utils/notification-sound';
 
 const api = useNotificationApi();
 const bc = new BroadcastChannel('notifications-channel');
-const TAB_ID = uuidv4();
 const PAGE_SIZE = 20;
 const NOTIFICATION_LIMIT = 50;
-const PUSH_NOTIFICATION_POOL_STORAGE_KEY = 'erp-push-notification-pool';
-const PUSH_NOTIFICATION_NON_SYSTEM_CUTOFF_STORAGE_KEY =
-  'erp-push-notification-non-system-cutoff';
-
-interface IReadNotificationSyncPayload {
-  notificationUuid: string;
-  shouldHideAllNonSystemPushNotifications: boolean;
-  cutoffIsoString: string | null;
-}
-
-/**
- * Читает пул popup-уведомлений из localStorage.
- */
-const getStoredPushNotificationPool = (): INotification[] => {
-  if (typeof window === 'undefined') {
-    return [];
-  }
-
-  const rawNotificationPool = window.localStorage.getItem(
-    PUSH_NOTIFICATION_POOL_STORAGE_KEY
-  );
-
-  if (!rawNotificationPool) {
-    return [];
-  }
-
-  try {
-    const notificationPool = JSON.parse(rawNotificationPool);
-
-    if (!Array.isArray(notificationPool)) {
-      window.localStorage.removeItem(PUSH_NOTIFICATION_POOL_STORAGE_KEY);
-      return [];
-    }
-
-    return notificationPool as INotification[];
-  } catch (error) {
-    console.error(
-      'Ошибка чтения пула popup-уведомлений из localStorage:',
-      error
-    );
-    window.localStorage.removeItem(PUSH_NOTIFICATION_POOL_STORAGE_KEY);
-
-    return [];
-  }
-};
-
-/**
- * Сохраняет пул popup-уведомлений в localStorage.
- *
- * @param notifications Актуальный пул popup-уведомлений.
- */
-const persistPushNotificationPool = (notifications: INotification[]): void => {
-  if (typeof window === 'undefined') {
-    return;
-  }
-
-  if (!notifications.length) {
-    window.localStorage.removeItem(PUSH_NOTIFICATION_POOL_STORAGE_KEY);
-    return;
-  }
-
-  window.localStorage.setItem(
-    PUSH_NOTIFICATION_POOL_STORAGE_KEY,
-    JSON.stringify(notifications)
-  );
-};
-
-/**
- * Читает границу показа несистемных popup-уведомлений из localStorage.
- */
-const getStoredNonSystemPushNotificationCutoff = (): string | null => {
-  if (typeof window === 'undefined') {
-    return null;
-  }
-
-  const cutoff = window.localStorage.getItem(
-    PUSH_NOTIFICATION_NON_SYSTEM_CUTOFF_STORAGE_KEY
-  );
-
-  if (!cutoff) {
-    return null;
-  }
-
-  return Number.isNaN(new Date(cutoff).getTime()) ? null : cutoff;
-};
-
-/**
- * Сохраняет границу, после которой разрешено показывать несистемные popup-уведомления.
- *
- * @param cutoffIsoString ISO-дата последнего прочитанного нового несистемного уведомления.
- */
-const persistNonSystemPushNotificationCutoff = (
-  cutoffIsoString: string | null
-): void => {
-  if (typeof window === 'undefined') {
-    return;
-  }
-
-  if (!cutoffIsoString) {
-    window.localStorage.removeItem(
-      PUSH_NOTIFICATION_NON_SYSTEM_CUTOFF_STORAGE_KEY
-    );
-    return;
-  }
-
-  window.localStorage.setItem(
-    PUSH_NOTIFICATION_NON_SYSTEM_CUTOFF_STORAGE_KEY,
-    cutoffIsoString
-  );
-};
+const MAX_PUSH_NOTIFICATION_POOL_SIZE = PAGE_SIZE;
+const SYSTEM_PUSH_NOTIFICATION_LIMIT = 3;
+const UNREAD_NOTIFICATIONS_BUFFER_SIZE = 5;
 
 /**
  * Сортирует уведомления по времени создания от новых к старым.
@@ -153,12 +44,7 @@ export const useNotificationStore = defineStore('notification', () => {
   const unreadCount = ref(0);
   const isLoading = ref(false);
   const hasMore = ref(true);
-  const pushNotificationPool = ref<INotification[]>(
-    getStoredPushNotificationPool()
-  );
-  const nonSystemPushNotificationCutoff = ref<string | null>(
-    getStoredNonSystemPushNotificationCutoff()
-  );
+  const pushNotificationPool = ref<INotification[]>([]);
   const pushNotificationsKey = ref(0);
 
   let socket: Socket | null = null;
@@ -191,99 +77,154 @@ export const useNotificationStore = defineStore('notification', () => {
 
   const getNotifications = computed(() => notifications.value);
   const getUnreadCount = computed(() => unreadCount.value);
+
+  const getLatestNonSystemPushNotification = (): INotification | null => {
+    const latestNonSystemNotification = sortNotificationsByCreatedAt(
+      pushNotificationPool.value.filter(notification => !notification.isSystem)
+    )[0];
+
+    if (!latestNonSystemNotification || latestNonSystemNotification.isRead) {
+      return null;
+    }
+
+    return latestNonSystemNotification;
+  };
+
   const getPushNotifications = computed(() => {
     const unreadSystemNotifications = sortNotificationsByCreatedAt(
       pushNotificationPool.value.filter(notification => notification.isSystem)
-    );
-    const latestUnreadNonSystemNotification =
-      sortNotificationsByCreatedAt(
-        pushNotificationPool.value.filter(notification => {
-          if (notification.isSystem) {
-            return false;
-          }
+    ).slice(0, SYSTEM_PUSH_NOTIFICATION_LIMIT);
+    const latestNonSystemNotification = getLatestNonSystemPushNotification();
 
-          if (!nonSystemPushNotificationCutoff.value) {
-            return true;
-          }
-
-          // Старые несистемные уведомления не должны возвращаться после чтения более нового несистемного уведомления.
-          return (
-            new Date(notification.createdAt).getTime() >
-            new Date(nonSystemPushNotificationCutoff.value).getTime()
-          );
-        })
-      )[0] ?? null;
-
-    if (!latestUnreadNonSystemNotification) {
+    if (!latestNonSystemNotification) {
       return unreadSystemNotifications;
     }
 
-    return [latestUnreadNonSystemNotification, ...unreadSystemNotifications];
+    return [latestNonSystemNotification, ...unreadSystemNotifications];
   });
   const getPushNotificationsKey = computed(() => pushNotificationsKey.value);
-
-  /**
-   * Помечает уведомление прочитанным только в локальном реактивном списке.
-   */
-  const markNotificationAsReadLocally = (notificationUuid: string): void => {
-    // Обновляем только уже загруженную коллекцию, чтобы не делать лишний запрос.
-    const item = notifications.value.find(
-      notification => notification.uuid === notificationUuid
-    );
-
-    if (!item) {
-      return;
-    }
-
-    item.isRead = true;
-  };
 
   /**
    * Нормализует пул popup-уведомлений и сохраняет его в реактивном состоянии
    */
   const setPushNotificationPool = (notificationPool: INotification[]): void => {
-    const normalizedNotificationPool = sortNotificationsByCreatedAt(
-      Array.from(
-        new Map(
-          notificationPool
-            .filter(notification => !notification.isRead)
-            .map(notification => [notification.uuid, notification])
-        ).values()
+    const uniqueNotifications = Array.from(
+      new Map(
+        notificationPool.map(notification => [notification.uuid, notification])
+      ).values()
+    );
+    const unreadSystemNotifications = sortNotificationsByCreatedAt(
+      uniqueNotifications.filter(
+        notification => notification.isSystem && !notification.isRead
       )
     );
+    const latestNonSystemNotification = sortNotificationsByCreatedAt(
+      uniqueNotifications.filter(notification => !notification.isSystem)
+    )[0];
 
-    // Храним весь пул непрочитанных уведомлений, чтобы отдельно управлять отображением системных и несистемных popup-уведомлений.
-    pushNotificationPool.value = normalizedNotificationPool;
-    persistPushNotificationPool(normalizedNotificationPool);
+    pushNotificationPool.value = [
+      ...(latestNonSystemNotification ? [latestNonSystemNotification] : []),
+      ...unreadSystemNotifications
+    ].slice(0, MAX_PUSH_NOTIFICATION_POOL_SIZE);
   };
 
   /**
-   * Достраивает пересобранный popup-пул данными из локального snapshot, если backend вернул меньше unread-элементов, чем обещал unread-count.
+   * Синхронизирует popup-пул после загрузки страницы и скрывает несистемный popup,
+   * если на стороне backend уже есть более новое прочитанное несистемное уведомление.
    */
-  const resolvePushNotificationPoolAfterRebuild = (
-    rebuiltNotifications: INotification[],
-    unreadNotificationsCount: number
-  ): INotification[] => {
-    const resolvedNotifications = [...rebuiltNotifications];
-    const resolvedNotificationUuids = new Set(
-      rebuiltNotifications.map(notification => notification.uuid)
-    );
+  const syncPushNotificationPool = async (
+    notificationPool: INotification[]
+  ): Promise<void> => {
+    setPushNotificationPool(notificationPool);
 
-    // Если серверная пересборка вернула не весь набор unread, временно достраиваем пул сохраненным snapshot из localStorage.
-    for (const notification of pushNotificationPool.value) {
-      if (resolvedNotifications.length >= unreadNotificationsCount) {
-        break;
-      }
+    const latestUnreadNonSystemNotification = sortNotificationsByCreatedAt(
+      notificationPool.filter(
+        notification => !notification.isSystem && !notification.isRead
+      )
+    )[0];
 
-      if (resolvedNotificationUuids.has(notification.uuid)) {
-        continue;
-      }
-
-      resolvedNotifications.push(notification);
-      resolvedNotificationUuids.add(notification.uuid);
+    if (!latestUnreadNonSystemNotification) {
+      return;
     }
 
-    return sortNotificationsByCreatedAt(resolvedNotifications);
+    const totalUnreadCount =
+      unreadCount.value > 0 ? unreadCount.value : await loadUnreadCount();
+
+    if (totalUnreadCount <= 0) {
+      return;
+    }
+
+    try {
+      const readBoundaryBatch = await api.fetchNotifications(
+        totalUnreadCount,
+        PAGE_SIZE
+      );
+      const enrichedReadBoundaryBatch =
+        await api.enrichNotifications(readBoundaryBatch);
+      const latestReadNonSystemNotification = sortNotificationsByCreatedAt(
+        enrichedReadBoundaryBatch.filter(
+          notification => !notification.isSystem && notification.isRead
+        )
+      )[0];
+
+      if (!latestReadNonSystemNotification) {
+        return;
+      }
+
+      if (
+        new Date(latestReadNonSystemNotification.createdAt).getTime() >
+        new Date(latestUnreadNonSystemNotification.createdAt).getTime()
+      ) {
+        pushNotificationPool.value = pushNotificationPool.value.filter(
+          notification => notification.isSystem
+        );
+        pushNotificationsKey.value += 1;
+      }
+    } catch (error) {
+      console.error('Ошибка синхронизации popup-пула:', error);
+    }
+  };
+
+  /**
+   * Удаляет уведомление из popup-пула и обновляет ключ перерисовки.
+   */
+  const removePushNotificationFromPool = (notificationUuid: string): void => {
+    const nextPushNotificationPool = pushNotificationPool.value.filter(
+      notification => notification.uuid !== notificationUuid
+    );
+
+    if (nextPushNotificationPool.length === pushNotificationPool.value.length) {
+      return;
+    }
+
+    setPushNotificationPool(nextPushNotificationPool);
+    pushNotificationsKey.value += 1;
+  };
+
+  /**
+   * Локально помечает уведомление как прочитанное без перезагрузки списка.
+   */
+  const applyReadStateLocally = (notificationUuid: string): boolean => {
+    const targetNotification = notifications.value.find(
+      notification => notification.uuid === notificationUuid
+    );
+    const targetPushNotification = pushNotificationPool.value.find(
+      notification => notification.uuid === notificationUuid
+    );
+    const wasUnread = Boolean(targetNotification && !targetNotification.isRead);
+
+    if (targetNotification) {
+      targetNotification.isRead = true;
+    }
+
+    if (targetPushNotification?.isSystem) {
+      removePushNotificationFromPool(notificationUuid);
+    } else if (targetPushNotification) {
+      targetPushNotification.isRead = true;
+      pushNotificationsKey.value += 1;
+    }
+
+    return wasUnread;
   };
 
   /**
@@ -309,164 +250,10 @@ export const useNotificationStore = defineStore('notification', () => {
   };
 
   /**
-   * Удаляет уведомление из пула popup-уведомлений
-   */
-  const removePushNotification = (notificationUuid: string): void => {
-    setPushNotificationPool(
-      pushNotificationPool.value.filter(
-        notification => notification.uuid !== notificationUuid
-      )
-    );
-  };
-
-  /**
-   * Возвращает самое новое непрочитанное несистемное popup-уведомление
-   */
-  const getLatestUnreadNonSystemPushNotification = (): INotification | null => {
-    return (
-      sortNotificationsByCreatedAt(
-        pushNotificationPool.value.filter(
-          notification => !notification.isSystem
-        )
-      )[0] ?? null
-    );
-  };
-
-  /**
-   * Обновляет границу отображения несистемных popup-уведомлений
-   */
-  const setNonSystemPushNotificationCutoff = (
-    cutoffIsoString: string | null
-  ): void => {
-    nonSystemPushNotificationCutoff.value = cutoffIsoString;
-    persistNonSystemPushNotificationCutoff(cutoffIsoString);
-  };
-
-  /**
-   * Удаляет все несистемные уведомления из popup-пула.
-   */
-  const removeNonSystemPushNotifications = (): void => {
-    setPushNotificationPool(
-      pushNotificationPool.value.filter(notification => notification.isSystem)
-    );
-  };
-
-  /**
    * Полностью очищает пул popup-уведомлений.
    */
   const clearPushNotifications = (): void => {
     setPushNotificationPool([]);
-    setNonSystemPushNotificationCutoff(null);
-  };
-
-  let rebuildPushNotificationPoolPromise: Promise<void> | null = null;
-
-  /**
-   * Полностью пересобирает popup-пул после перезагрузки страницы.
-   * Источником истины выступает notification-service, который уже применяет актуальные настройки роли.
-   */
-  const rebuildPushNotificationPool = async (): Promise<void> => {
-    if (rebuildPushNotificationPoolPromise) {
-      return rebuildPushNotificationPoolPromise;
-    }
-
-    rebuildPushNotificationPoolPromise = (async () => {
-      // Для пересборки пула нужен фактический ответ сервера без влияния race-защиты из loadUnreadCount, иначе параллельный запрос может вернуть 0 и преждевременно очистить push после F5 или открытия дубликата вкладки.
-      const unreadCountResult = await api.fetchUnreadCount();
-      const unreadNotificationsCount = unreadCountResult.count;
-
-      if (
-        unreadCount.value === 0 ||
-        unreadNotificationsCount > unreadCount.value
-      ) {
-        setUnreadCount(unreadNotificationsCount);
-      }
-
-      if (!unreadNotificationsCount) {
-        // Если непрочитанных уведомлений больше нет, очищаем сохраненный snapshot.
-        setPushNotificationPool([]);
-        return;
-      }
-
-      const unreadNotifications: INotification[] = [];
-      let offset = 0;
-      let shouldContinue = true;
-
-      while (
-        shouldContinue &&
-        unreadNotifications.length < unreadNotificationsCount
-      ) {
-        const batch = await api.fetchNotifications(offset);
-
-        if (!batch.length) {
-          break;
-        }
-
-        const enrichedBatch = await api.enrichNotifications(batch);
-        const unreadBatch = enrichedBatch.filter(notification => {
-          return !notification.isRead;
-        });
-
-        unreadNotifications.push(...unreadBatch);
-
-        // Не останавливаем поиск на первом read-элементе
-        shouldContinue =
-          batch.length >= PAGE_SIZE &&
-          unreadNotifications.length < unreadNotificationsCount;
-        offset += batch.length;
-      }
-
-      const resolvedNotifications = resolvePushNotificationPoolAfterRebuild(
-        unreadNotifications,
-        unreadNotificationsCount
-      );
-
-      setPushNotificationPool(resolvedNotifications);
-    })()
-      .catch(error => {
-        console.error('Ошибка пересборки пула popup-уведомлений:', error);
-        throw error;
-      })
-      .finally(() => {
-        rebuildPushNotificationPoolPromise = null;
-      });
-
-    return rebuildPushNotificationPoolPromise;
-  };
-
-  /**
-   * Синхронизирует локальное состояние после чтения уведомления в другой вкладке.
-   */
-  const applyReadNotificationSync = (
-    payload: IReadNotificationSyncPayload
-  ): void => {
-    // Сначала обновляем список уведомлений, если он уже был загружен в текущей вкладке.
-    markNotificationAsReadLocally(payload.notificationUuid);
-
-    if (payload.shouldHideAllNonSystemPushNotifications) {
-      // При чтении самого нового несистемного popup скрываем все несистемные popup во всех вкладках.
-      setNonSystemPushNotificationCutoff(payload.cutoffIsoString);
-      removeNonSystemPushNotifications();
-      return;
-    }
-
-    // Для обычного случая достаточно убрать только конкретное popup-уведомление.
-    removePushNotification(payload.notificationUuid);
-  };
-
-  /**
-   * Рассылает событие чтения уведомления в другие вкладки браузера.
-   *
-   * @param payload Данные, необходимые для синхронного удаления popup-уведомления.
-   */
-  const broadcastReadNotification = (
-    payload: IReadNotificationSyncPayload
-  ): void => {
-    bc.postMessage({
-      type: 'NOTIFICATION_READ',
-      from: TAB_ID,
-      ...payload
-    });
   };
 
   /**
@@ -476,8 +263,6 @@ export const useNotificationStore = defineStore('notification', () => {
     bc.onmessage = event => {
       if (!event.data) return;
 
-      if (event.data.from === TAB_ID) return;
-
       if (event.data.type === 'UNREAD_UPDATED') {
         setUnreadCount(event.data.count);
       }
@@ -486,17 +271,12 @@ export const useNotificationStore = defineStore('notification', () => {
         void loadUnreadCount();
       }
 
-      if (event.data.type === 'SYNC_NOTIFICATIONS') {
-        void loadNotifications();
+      if (event.data.type === 'MARK_READ') {
+        applyReadStateLocally(event.data.notificationUuid);
       }
 
-      if (event.data.type === 'NOTIFICATION_READ') {
-        applyReadNotificationSync({
-          notificationUuid: event.data.notificationUuid,
-          shouldHideAllNonSystemPushNotifications:
-            event.data.shouldHideAllNonSystemPushNotifications,
-          cutoffIsoString: event.data.cutoffIsoString
-        });
+      if (event.data.type === 'SYNC_NOTIFICATIONS') {
+        void loadNotifications();
       }
     };
 
@@ -524,8 +304,7 @@ export const useNotificationStore = defineStore('notification', () => {
     broadcastTimer = setTimeout(() => {
       bc.postMessage({
         type: 'UNREAD_UPDATED',
-        count,
-        from: TAB_ID
+        count
       });
     }, 50);
   };
@@ -576,11 +355,38 @@ export const useNotificationStore = defineStore('notification', () => {
       const batch = await api.fetchNotifications(offset);
       const enriched = await api.enrichNotifications(batch);
       notifications.value = sortNotifications(enriched);
+      await syncPushNotificationPool(enriched);
       hasMore.value = batch.length >= PAGE_SIZE;
     } catch (error) {
       console.error('Ошибка загрузки уведомлений:', error);
     } finally {
       isLoading.value = false;
+    }
+  };
+
+  /**
+   * Тихо обновляет верхнюю страницу уведомлений без общего loader в модалке.
+   */
+  const refreshTopNotificationsSilently = async (): Promise<void> => {
+    try {
+      const batch = await api.fetchNotifications(0);
+      const enriched = await api.enrichNotifications(batch);
+      const existingNotifications = notifications.value.filter(
+        notification =>
+          !enriched.some(
+            freshNotification => freshNotification.uuid === notification.uuid
+          )
+      );
+
+      notifications.value = sortNotifications([
+        ...enriched,
+        ...existingNotifications
+      ]).slice(0, Math.max(notifications.value.length, PAGE_SIZE));
+
+      await syncPushNotificationPool(enriched);
+      hasMore.value = batch.length >= PAGE_SIZE;
+    } catch (error) {
+      console.error('Ошибка тихого обновления уведомлений:', error);
     }
   };
 
@@ -659,39 +465,56 @@ export const useNotificationStore = defineStore('notification', () => {
    * Отметить одно уведомление как прочитанное.
    */
   const markRead = async (notificationUuid: string): Promise<void> => {
-    try {
-      const latestUnreadNonSystemPushNotification =
-        getLatestUnreadNonSystemPushNotification();
-      const shouldHideAllNonSystemPushNotifications =
-        latestUnreadNonSystemPushNotification?.uuid === notificationUuid;
-      const cutoffIsoString = shouldHideAllNonSystemPushNotifications
-        ? latestUnreadNonSystemPushNotification?.createdAt ?? null
-        : null;
+    const targetNotification = notifications.value.find(
+      notification => notification.uuid === notificationUuid
+    );
 
+    if (targetNotification?.isRead) {
+      return;
+    }
+
+    const previousUnreadCount = unreadCount.value;
+    const previousNotificationIsRead = targetNotification?.isRead ?? null;
+    const previousPushNotificationPool = pushNotificationPool.value.map(
+      notification => ({ ...notification })
+    );
+
+    const wasUnread = applyReadStateLocally(notificationUuid);
+
+    if (wasUnread) {
+      setUnreadCount(Math.max(0, previousUnreadCount - 1));
+    }
+
+    try {
       await api.markAsRead(notificationUuid);
 
-      // Сразу обновляем локальное состояние, чтобы popup исчезал без ожидания следующей загрузки.
-      markNotificationAsReadLocally(notificationUuid);
-
-      // Если пользователь прочитал самое новое несистемное popup-уведомление, более старые несистемные больше не показываем. Системные оставляем
-      if (shouldHideAllNonSystemPushNotifications) {
-        setNonSystemPushNotificationCutoff(cutoffIsoString);
-        removeNonSystemPushNotifications();
-      } else {
-        removePushNotification(notificationUuid);
+      if (wasUnread) {
+        broadcastUnread(unreadCount.value);
       }
 
-      // Отдельно синхронизируем удаление popup-уведомления между вкладками.
-      broadcastReadNotification({
-        notificationUuid,
-        shouldHideAllNonSystemPushNotifications,
-        cutoffIsoString
-      });
+      if (
+        unreadNotifications.value.length === UNREAD_NOTIFICATIONS_BUFFER_SIZE &&
+        unreadCount.value > unreadNotifications.value.length
+      ) {
+        await refreshTopNotificationsSilently();
+      }
 
-      const count = await loadUnreadCount();
-      setUnreadCount(count);
-      broadcastUnread(count);
+      bc.postMessage({
+        type: 'MARK_READ',
+        notificationUuid
+      });
     } catch (error) {
+      if (targetNotification && previousNotificationIsRead !== null) {
+        targetNotification.isRead = previousNotificationIsRead;
+      }
+
+      setPushNotificationPool(previousPushNotificationPool);
+
+      if (wasUnread) {
+        setUnreadCount(previousUnreadCount);
+      }
+
+      pushNotificationsKey.value += 1;
       console.error('Ошибка отметки уведомления:', error);
     }
   };
@@ -781,13 +604,13 @@ export const useNotificationStore = defineStore('notification', () => {
     resetPagination,
     loadMore,
     loadNotifications,
+    refreshTopNotificationsSilently,
     enqueueNotification,
     flushQueue,
     loadUnreadCount,
     markRead,
     setupWebSockets,
     cleanupWebSockets,
-    clearPushNotifications,
-    rebuildPushNotificationPool
+    clearPushNotifications
   };
 });

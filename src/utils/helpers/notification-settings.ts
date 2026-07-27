@@ -1,34 +1,27 @@
 import type {
-  IRoleNotificationEventState,
-  IRoleNotificationEntitySettings,
-  IRoleNotificationSettings,
+  INotificationDomainSettings,
+  INotificationEntitySettings,
+  INotificationEventState,
   NotificationEvent
 } from '@/types/notification';
 
 /**
  * Проверяет, что строка является корректной датой.
- *
- * @param value Проверяемое значение.
  */
 const isValidDateString = (value: unknown): value is string => {
-  // Допускаем только непустые строки, которые корректно парсятся в Date.
   return typeof value === 'string' && !Number.isNaN(new Date(value).getTime());
 };
 
 /**
  * Проверяет, что значение соответствует новому формату настройки события.
- *
- * @param value Проверяемое значение.
  */
-const isRoleNotificationEventState = (
+const isUserNotificationEventState = (
   value: unknown
-): value is IRoleNotificationEventState => {
-  // Значение должно быть plain-object, иначе это не настройка события.
+): value is INotificationEventState => {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     return false;
   }
 
-  // Проверяем обязательный булевый флаг и строковые даты.
   return (
     typeof value.status === 'boolean' &&
     typeof value.createdAt === 'string' &&
@@ -38,16 +31,12 @@ const isRoleNotificationEventState = (
 
 /**
  * Создаёт объект настройки события в актуальном формате.
- *
- * @param status Разрешено ли событие.
- * @param createdAt Дата выдачи разрешения.
- * @param updatedAt Дата последнего обновления настройки.
  */
-export const createRoleNotificationEventState = (
+export const createUserNotificationEventState = (
   status: boolean,
   createdAt: string,
   updatedAt: string
-): IRoleNotificationEventState => {
+): INotificationEventState => {
   // Возвращаем единый сериализуемый объект для хранения в settings.
   return {
     status,
@@ -58,16 +47,12 @@ export const createRoleNotificationEventState = (
 
 /**
  * Возвращает следующее состояние настройки события после переключения тумблера.
- *
- * @param previousState Предыдущее состояние события.
- * @param nextStatus Новое значение переключателя.
- * @param timestampIsoString Текущее время в ISO-формате.
  */
-export const resolveNextRoleNotificationEventState = (
-  previousState: IRoleNotificationEventState | null,
+export const resolveNextUserNotificationEventState = (
+  previousState: INotificationEventState | null,
   nextStatus: boolean,
   timestampIsoString: string
-): IRoleNotificationEventState => {
+): INotificationEventState => {
   // Если доступ включают повторно, начинаем отсчёт показа уведомлений заново.
   const nextCreatedAt = nextStatus
     ? previousState?.status && isValidDateString(previousState.createdAt)
@@ -76,7 +61,7 @@ export const resolveNextRoleNotificationEventState = (
     : previousState?.createdAt ?? '';
 
   // Дату обновления всегда фиксируем текущим моментом.
-  return createRoleNotificationEventState(
+  return createUserNotificationEventState(
     nextStatus,
     nextCreatedAt,
     timestampIsoString
@@ -85,16 +70,12 @@ export const resolveNextRoleNotificationEventState = (
 
 /**
  * Нормализует произвольный payload настроек роли к новому формату события.
- *
- * @param settings Исходный payload с сервера.
- * @param fallbackCreatedAt Дата по умолчанию для legacy-настроек.
- * @param fallbackUpdatedAt Дата обновления по умолчанию для legacy-настроек.
  */
-export const normalizeRoleNotificationSettings = (
+export const normalizeUserNotificationSettings = (
   settings: unknown,
   fallbackCreatedAt: string = '',
   fallbackUpdatedAt: string = ''
-): IRoleNotificationSettings => {
+): INotificationDomainSettings => {
   // Если payload отсутствует или повреждён, возвращаем пустую матрицу.
   if (
     typeof settings !== 'object' ||
@@ -104,7 +85,7 @@ export const normalizeRoleNotificationSettings = (
     return {};
   }
 
-  return Object.entries(settings).reduce<IRoleNotificationSettings>(
+  return Object.entries(settings).reduce<INotificationDomainSettings>(
     (domainAccumulator, [domainKey, domainValue]) => {
       // Для некорректного домена создаём пустой объект, чтобы не ломать реактивность.
       if (
@@ -117,7 +98,7 @@ export const normalizeRoleNotificationSettings = (
       }
 
       domainAccumulator[domainKey] = Object.entries(domainValue).reduce<
-        Record<string, IRoleNotificationEntitySettings>
+        Record<string, INotificationEntitySettings>
       >((entityAccumulator, [entityKey, entityValue]) => {
         // Для некорректной сущности оставляем пустой объект событий.
         if (
@@ -131,11 +112,11 @@ export const normalizeRoleNotificationSettings = (
 
         entityAccumulator[entityKey] = Object.entries(
           entityValue
-        ).reduce<IRoleNotificationEntitySettings>(
+        ).reduce<INotificationEntitySettings>(
           (eventAccumulator, [eventKey, eventValue]) => {
             // Legacy-boolean конвертируем в новый объект с fallback-датами.
             if (typeof eventValue === 'boolean') {
-              eventAccumulator[eventKey] = createRoleNotificationEventState(
+              eventAccumulator[eventKey] = createUserNotificationEventState(
                 eventValue,
                 fallbackCreatedAt,
                 fallbackUpdatedAt
@@ -144,8 +125,8 @@ export const normalizeRoleNotificationSettings = (
             }
 
             // Уже актуальный объект приводим к безопасному виду.
-            if (isRoleNotificationEventState(eventValue)) {
-              eventAccumulator[eventKey] = createRoleNotificationEventState(
+            if (isUserNotificationEventState(eventValue)) {
+              eventAccumulator[eventKey] = createUserNotificationEventState(
                 eventValue.status,
                 isValidDateString(eventValue.createdAt)
                   ? eventValue.createdAt
@@ -158,7 +139,7 @@ export const normalizeRoleNotificationSettings = (
             }
 
             // Повреждённые значения принудительно выключаем.
-            eventAccumulator[eventKey] = createRoleNotificationEventState(
+            eventAccumulator[eventKey] = createUserNotificationEventState(
               false,
               fallbackCreatedAt,
               fallbackUpdatedAt
@@ -179,18 +160,13 @@ export const normalizeRoleNotificationSettings = (
 
 /**
  * Возвращает состояние конкретного события из матрицы настроек.
- *
- * @param settings Матрица настроек уведомлений.
- * @param domain Домен уведомления.
- * @param entity Сущность уведомления.
- * @param event Событие уведомления.
  */
-export const getRoleNotificationEventState = (
-  settings: IRoleNotificationSettings,
+export const getUserNotificationEventState = (
+  settings: INotificationDomainSettings,
   domain: string,
   entity: string,
   event: NotificationEvent | string
-): IRoleNotificationEventState | null => {
+): INotificationEventState | null => {
   // Достаём настройку из вложенной матрицы по ключам домена, сущности и события.
   const eventState = settings[domain]?.[entity]?.[event];
 
@@ -200,24 +176,19 @@ export const getRoleNotificationEventState = (
   }
 
   // Гарантируем возврат только актуального формата.
-  return isRoleNotificationEventState(eventState) ? eventState : null;
+  return isUserNotificationEventState(eventState) ? eventState : null;
 };
 
 /**
  * Проверяет, включено ли событие в настройках роли.
- *
- * @param settings Матрица настроек уведомлений.
- * @param domain Домен уведомления.
- * @param entity Сущность уведомления.
- * @param event Событие уведомления.
  */
-export const isRoleNotificationEventEnabled = (
-  settings: IRoleNotificationSettings,
+export const isUserNotificationEventEnabled = (
+  settings: INotificationDomainSettings,
   domain: string,
   entity: string,
   event: NotificationEvent | string
 ): boolean => {
   // Читаем текущее состояние и сводим его к булевому флагу.
-  return !!getRoleNotificationEventState(settings, domain, entity, event)
+  return !!getUserNotificationEventState(settings, domain, entity, event)
     ?.status;
 };

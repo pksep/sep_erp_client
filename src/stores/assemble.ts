@@ -92,12 +92,6 @@ export const useAssembleStore = defineStore('assemble', {
       } else {
         this.allAssemblePagination(res);
       }
-
-      this._assembles = sortProductionItems<ModelAssemble>({
-        itemToSort: this._assembles,
-        shipmentPath: [['shipment']],
-        entityPath: [['cbed'], ['product']]
-      });
     },
 
     /**
@@ -360,7 +354,7 @@ export const useAssembleStore = defineStore('assemble', {
     },
     allAssemblePagination(res) {
       this._assembles = this._assembles.concat(res.rows);
-      this._assembleCount = res.rows.length ? Infinity : 0;
+      this._assembleCount = res.rows.length ? res.count : 0;
     },
     allAssemble(result, sortReadiness?: string) {
       const arr = [];

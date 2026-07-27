@@ -40,3 +40,5 @@ export interface ITableEquipmentList extends IDataTestidProp {
   isSortedByDate?: boolean;
   isSortedByOwn?: boolean;
 }
+
+export type TEquipmentTableKey = 'type' | 'subType' | 'equipment';

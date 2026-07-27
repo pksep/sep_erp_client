@@ -2,16 +2,29 @@
   <div data-testid="POTableByTypeOperation-Container">
     <YTable
       data-testid="POTableByTypeOperation-Table"
-      style="height: calc(100vh - 240px)"
+      style="max-height: calc(100vh - 240px)"
     >
       <template #colspan>
-        <col style="width: 68px" />
+        <!-- № -->
+        <col style="width: 40px" />
+
+        <!-- Изображение -->
+        <col style="width: 95px" />
+
+        <!-- Обозначение -->
         <col style="width: 140px" />
-        <col style="width: 130px" />
-        <col style="width: 350px" />
-        <col style="width: 110px" />
-        <col style="width: 200px" />
-        <col />
+
+        <!-- Наименование -->
+        <col style="width: 180px" />
+
+        <!-- Выбранное кол-во -->
+        <col style="width: 80px" />
+
+        <!-- Исполнители -->
+        <col style="width: 140px" />
+
+        <!-- Оборудование -->
+        <col style="width: 175px" />
       </template>
 
       <template #head>
@@ -504,7 +517,7 @@ onMounted(async () => {
 }
 
 .table-by-type-operation__image {
-  --width: 100px;
-  --height: 100px;
+  --width: 85px;
+  --height: 75px;
 }
 </style>

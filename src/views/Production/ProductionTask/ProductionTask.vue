@@ -14,7 +14,7 @@
           data-testid="ProductionTask-FilterByProductTask"
           data-tour-id="ProductionTask-TypeSwitch"
           :default-value="selecteSwitchLabel"
-          :disabled="state.loader"
+          :disabled="stateTaskTable.isFetching"
           :items="types"
           @change="switchProductionOperationType"
         />
@@ -45,12 +45,12 @@
           />
 
           <div style="margin-top: 15px">
-            <Loader v-if="state.loader" />
             <TaskTable
-              v-else
               data-testid="ProductionTask-TaskTable"
               is-search
               show-status
+              :is-loading="isTaskTableLoading"
+              :is-paginating="isTaskTablePaginating"
               :production-operation-type="
                 stateTaskTable.productionOperationType
               "
@@ -192,7 +192,6 @@ import useTaskTable from '@/components/ProductionTask/extensions/use-task-table'
 import { useTour } from '@/extensions/use-tour';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
-import { Loader } from '@pksep/yui';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { productionTaskTour } from './production-task.tour';
 import useFilters from '@/extensions/filters/use-filter';
@@ -238,18 +237,6 @@ const {
   handleSwitch,
   selecteSwitchLabel
 } = useTaskTable({
-  decorators: {
-    fetch: calle => {
-      return async () => {
-        try {
-          state.loader = true;
-          return await calle();
-        } finally {
-          state.loader = false;
-        }
-      };
-    }
-  },
   filters: {
     type: props.type,
     status: props.status,
@@ -275,12 +262,27 @@ const state = reactive({
 
   metaloworkings: [],
   assembles: [],
-  loader: false,
   isOpenMetalloworkingOperation: false,
   isOpenAssemblyOperation: false,
   isOpenUsers: false,
   isLoadingUsers: false,
   isLoadingTypeOperationList: false
+});
+
+/**
+ * Определяет загрузку первой страницы таблицы производственных заданий
+ */
+const isTaskTableLoading = computed((): boolean => {
+  // Первая страница и полная перезагрузка показывают skeleton вместо строк.
+  return stateTaskTable.isFetching && stateTaskTable.page === 0;
+});
+
+/**
+ * Определяет загрузку следующей страницы таблицы производственных заданий
+ */
+const isTaskTablePaginating = computed((): boolean => {
+  // Пагинационный skeleton добавляется под уже загруженными строками.
+  return stateTaskTable.isFetching && stateTaskTable.page > 0;
 });
 
 /**
@@ -439,12 +441,11 @@ const fetchTOpeartionList = async (
 const switchProductionOperationType = async (
   data: ISwitchEmitItem<StockOrderType>
 ): Promise<void> => {
-  if (state.loader) return;
+  if (stateTaskTable.isFetching) return;
   // очищаем данные
   clearPagination();
   // в завивисимости от индекса меняем тип
   stateTaskTable.productionOperationType = handleSwitch(data);
-  state.loader = true;
 
   setQueries({
     type: setQueryString(stateTaskTable.productionOperationType)
@@ -453,7 +454,6 @@ const switchProductionOperationType = async (
   await fetchProductionTask();
   //  подгружаем операции и пользователей
   await filterByProductionTask(stateTaskTable.productionOperationType);
-  state.loader = false;
 };
 
 const filterByProductionTask = async (

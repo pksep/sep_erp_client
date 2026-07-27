@@ -5,6 +5,89 @@
     :data-testid="`${props.dataTestid}`"
     @unmount-scroll="unmountScroll"
   >
+    <template #colspan>
+      <!-- Заказы, операции и др. -->
+      <col style="width: 26px" />
+
+      <!-- № -->
+      <col style="width: 40px" />
+
+      <!-- Номер ПЗ -->
+      <col style="width: 65px" />
+
+      <!-- Изображение -->
+      <col style="width: 95px" />
+
+      <!-- Обозначение -->
+      <col style="width: 140px" />
+
+      <!-- Наименование -->
+      <col style="width: 180px" />
+
+      <!-- Заказано на складе -->
+      <col style="width: 80px" />
+
+      <!-- Заказано по ПЗ -->
+      <col style="width: 100px" />
+
+      <!-- Начало работ -->
+      <col style="width: 90px" />
+
+      <!-- Готовность к комплектации -->
+      <col style="width: 110px" />
+
+      <!-- Требуемое время готовности -->
+      <col style="width: 100px" />
+
+      <!-- Расчётная дата изготовления -->
+      <col style="width: 110px" />
+
+      <!-- Дата плановой отгрузки -->
+      <col style="width: 100px" />
+
+      <!-- Готово к комплектации -->
+      <col style="width: 80px" />
+
+      <!-- Просрочка начала работ,ч -->
+      <col style="width: 100px" />
+
+      <!-- Готово к комплектации -->
+      <col style="width: 80px" />
+
+      <!-- Статус -->
+      <col style="width: 80px" />
+
+      <!-- Дефициты -->
+      <col v-if="props.type === IzdType.cbed" style="width: 80px" />
+
+      <!-- Уровень готовности к комплектации -->
+      <col style="width: 80px" />
+
+      <!-- Сделано, шт -->
+      <col style="width: 80px" />
+
+      <!-- Осталось, шт -->
+      <col style="width: 80px" />
+
+      <!-- Осталось сделать по ПЗ -->
+      <col style="width: 95px" />
+
+      <!-- Комментарии -->
+      <col style="width: 120px" />
+
+      <!-- Примечание и др. -->
+      <col style="width: 26px" />
+
+      <!-- Дата исполнения -->
+      <col style="width: 90px" />
+
+      <!-- Кол-во, собрано -->
+      <col style="width: 80px" />
+
+      <!-- Исполнитель -->
+      <col style="width: 140px" />
+    </template>
+
     <template #head>
       <YHeadTableRow
         class="table-complect__head-row"
@@ -61,16 +144,24 @@
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Ordered`"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.orderedByProduction]
+              .sortDesc
+          "
           class="table-complect__th table-complect__th_ordered-pt"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-OrderedPT`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.orderedByProduction)
+          "
         >
           Заказано по ПЗ
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="table-complect__th table-complect__th_date-urgency"
@@ -81,20 +172,44 @@
         </YTableTh>
 
         <YTableTh
+          class="table-complect__th table-complect__th_readiness-to-complectation"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-ReadinessToComplectation`"
+        >
+          Готовность к комплектации
+        </YTableTh>
+
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.calculatedCreateTime]
+              .sortDesc
+          "
           class="table-complect__th table-complect__th_required-time"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.calculatedCreateTime)
+          "
         >
           Требуемое время готовности
-        </YTableTh>
+        </TableThSort>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.calculateNeedsTime]
+              .sortDesc
+          "
           class="table-complect__th table-complect__th_estimate-date"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.calculateNeedsTime)
+          "
         >
           Расчётная дата изготовления
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="table-complect__th table-complect__th_date-shipment"
@@ -105,12 +220,27 @@
         </YTableTh>
 
         <YTableTh
-          class="table-complect__th table-complect__th_operation"
+          class="table-complect__th table-complect__th_readness"
           rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-Operation`"
+          :data-testid="`${props.dataTestid}-Thead-Readness`"
         >
-          Операции
+          Готово к комплектации
         </YTableTh>
+
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.startTimeDelay].sortDesc
+          "
+          class="table-complect__th table-complect__th_start-time-delay"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-StartTimeDelay`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.startTimeDelay)
+          "
+        >
+          Просрочка начала работ,ч
+        </TableThSort>
 
         <YTableTh
           class="table-complect__th table-complect__th_readness"
@@ -142,7 +272,14 @@
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Readness`"
         >
-          Уровень готовности к комплектации
+          <YTooltip
+            class="table-complect__tooltip"
+            hint="Уровень готовности к комплектации"
+            position="top-right"
+            :data-testid="`${props.dataTestid}-Thead-ReadnessLevel-Tooltip`"
+          >
+            Уровень готовности к комплектации
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -340,7 +477,7 @@
 
               <!-- Наименование -->
               <YTableTd
-                class="table-complect__td link"
+                class="table-complect__td table-complect__td_name link"
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Name`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
                 @click.stop="handleClickName(item.entityId)"
@@ -350,6 +487,12 @@
                   :attention="item.attention"
                   :description="item?.description"
                   :discontinued="item.discontinued"
+                  :footer-data-testid="`${props.dataTestid}-TableRow${item.id}-Name-Footer`"
+                  :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+                  :is-show-readness="false"
+                  :operations="item.operations"
+                  :readness="0"
+                  @unmount-click-operation="handleClickOperation(item.id)"
                 >
                   {{ item.name }}
                 </TableNameCell>
@@ -405,6 +548,15 @@
                     ])
                   "
                 />
+              </YTableTd>
+
+              <!-- Готовность к комплектации -->
+              <YTableTd
+                class="table-complect__td center"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-ReadinessToComplectation`"
+                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              >
+                {{ getLocalDateAndTime(item.readinessToComplectDate, true) }}
               </YTableTd>
 
               <!-- Требуемое время готовности -->
@@ -466,15 +618,23 @@
                 {{ item.dataShipment }}
               </YTableTd>
 
-              <!-- Операции -->
+              <!-- Готово к комплектации -->
               <YTableTd
-                class="table-complect__td center link"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-Operations`"
+                class="table-complect__td center"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-                @click="handleClickOperation(item.id)"
-                @dblclick.stop
               >
-                {{ item.operations }}
+                {{ item?.quantityToComplect }}
+              </YTableTd>
+
+              <!-- Просрочка начала работ,ч -->
+              <YTableTd
+                v-number-colored.isPositive
+                class="table-complect__td center"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-StartTimeDelay`"
+                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              >
+                {{ getTimeHoursFromMinutes(item.startTimeDelay) }}
               </YTableTd>
 
               <!-- Готово к комплектации -->
@@ -514,6 +674,7 @@
               <!-- Дефициты -->
               <YTableTd
                 v-if="props.type === IzdType.cbed"
+                v-number-colored
                 class="table-complect__td center"
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Deficits`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
@@ -721,7 +882,7 @@
           :id="state.selectedId"
           :key="state.keyModal"
           :data-testid="`${props.dataTestid}-ModalShipmentsToIzed${state.keyModal}`"
-          :type="PositionItemType[props.type]"
+          :type="IzdType[PositionItemType[props.type]]"
           @unmount-close="unmountCloseModal"
         />
 
@@ -779,7 +940,8 @@ import {
   ActionEntityTypes,
   IzdType,
   ModelComment,
-  PositionItemType
+  PositionItemType,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -800,8 +962,15 @@ import getStartTimeClass, {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
+import {
+  ITableSortThItem,
+  ITableSortThItemWithNumber
+} from '@/UI/interfaces/interfaces';
 import { Table } from '@pksep/yui';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -857,7 +1026,7 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)
 );
 
-const countCol = computed(() => (props.type === IzdType.cbed ? 25 : 24));
+const countCol = computed(() => (props.type === IzdType.cbed ? 27 : 26));
 
 const mainCountCol = computed(() => countCol.value - 4);
 
@@ -876,6 +1045,20 @@ const state = reactive<{
   keyModal: number;
   selectedCommentEntity: any;
   searchValue: string;
+  sortColumns: Record<
+    Exclude<
+      ProductionPlanSortField,
+      | ProductionPlanSortField.warehouseReadinessDate
+      | ProductionPlanSortField.productionDelay
+    >,
+    ITableSortThItemWithNumber<
+      Exclude<
+        ProductionPlanSortField,
+        | ProductionPlanSortField.warehouseReadinessDate
+        | ProductionPlanSortField.productionDelay
+      >
+    >
+  >;
 }>({
   isShowCbed: false,
   isShowProduct: false,
@@ -890,7 +1073,32 @@ const state = reactive<{
   selectedId: null,
   keyModal: 0,
   selectedCommentEntity: null,
-  searchValue: props.searchValue
+  searchValue: props.searchValue,
+  sortColumns: {
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: false,
+      number: 1
+    },
+
+    [ProductionPlanSortField.calculatedCreateTime]: {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: false,
+      number: 0
+    },
+
+    [ProductionPlanSortField.orderedByProduction]: {
+      sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined,
+      number: 0
+    },
+
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortField: ProductionPlanSortField.startTimeDelay,
+      sortDesc: undefined,
+      number: 0
+    }
+  }
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
@@ -1004,6 +1212,102 @@ const getItemsWithAction = (
   };
 };
 
+type TableComplectSortField = Exclude<
+  ProductionPlanSortField,
+  | ProductionPlanSortField.warehouseReadinessDate
+  | ProductionPlanSortField.productionDelay
+>;
+
+/**
+ * Возвращает активные колонки сортировки с внутренним приоритетом.
+ * @returns Активные колонки сортировки.
+ */
+const getActiveSortColumns =
+  (): ITableSortThItemWithNumber<TableComplectSortField>[] => {
+    // Приоритет нужен только активным сортировкам.
+    return Object.values(state.sortColumns).filter(item =>
+      isSortDescActive(item.sortDesc)
+    );
+  };
+
+/**
+ * Возвращает следующий номер приоритета сортировки.
+ * @returns Следующий номер приоритета.
+ */
+const getNextSortNumber = (): number => {
+  // Максимальный номер среди активных колонок становится базой для следующей.
+  const maxNumber = Math.max(
+    0,
+    ...getActiveSortColumns().map(item => item.number)
+  );
+
+  // Новый приоритет всегда идет после уже активных сортировок.
+  return maxNumber + 1;
+};
+
+/**
+ * Сжимает номера активных сортировок без пропусков.
+ */
+const normalizeSortNumbers = (): void => {
+  const activeSortColumns = getActiveSortColumns().sort(
+    (firstItem, secondItem) => {
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const firstNumber =
+        firstItem.number === 0 ? Number.MAX_SAFE_INTEGER : firstItem.number;
+
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const secondNumber =
+        secondItem.number === 0 ? Number.MAX_SAFE_INTEGER : secondItem.number;
+
+      // Сортируем по текущему внутреннему приоритету.
+      return firstNumber - secondNumber;
+    }
+  );
+
+  activeSortColumns.forEach((item, index) => {
+    // После нормализации приоритеты идут подряд с единицы.
+    item.number = index + 1;
+  });
+};
+
+/**
+ * Возвращает активные сортировки для внешнего события без внутреннего number.
+ * @returns Отсортированные данные сортировки для emit.
+ */
+const getSortItemsForEmit = (): ITableSortThItem<TableComplectSortField>[] => {
+  // Внешний контракт не должен получать внутренний number.
+  return getActiveSortColumns()
+    .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+    .map(item => ({
+      sortField: item.sortField,
+      sortDesc: item.sortDesc
+    }));
+};
+
+/**
+ * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
+ * @param sortType - Поле сортировки.
+ */
+const handleChangeSort = (sortType: TableComplectSortField): void => {
+  const sortColumn = state.sortColumns[sortType];
+
+  if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
+    // Новая активная сортировка получает следующий приоритет.
+    sortColumn.number = getNextSortNumber();
+  }
+
+  if (!isSortDescActive(sortColumn.sortDesc)) {
+    // Сброшенная сортировка больше не участвует в приоритетах.
+    sortColumn.number = 0;
+  }
+
+  // Убираем пропуски в номерах после возможного сброса.
+  normalizeSortNumbers();
+
+  // Наружу отправляем только активные сортировки в порядке приоритета.
+  emit('unmount-sort', getSortItemsForEmit());
+};
+
 const init = (): void => {
   const oldSelectedIds: number[] = JSON.parse(
     JSON.stringify(selectedIds.value)
@@ -1035,51 +1339,47 @@ onMounted(() => {
 }
 
 th.table-complect__th {
-  line-height: 120%;
-  --th-vertical-padding: 7px;
-  --th-horizontal-padding: 5px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .table-complect__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .table-complect__th_popover {
-  width: 28px;
+  width: 26px;
 }
 .table-complect__th_number-pt {
-  width: 70px;
+  width: 65px;
 }
 
 .table-complect__th_number {
-  width: 45px;
+  width: 40px;
 }
 
-.table-complect__th_image,
+.table-complect__th_image {
+  width: 95px;
+}
+
 .table-complect__th_designation {
   width: 140px;
 }
 
 .table-complect__th_name {
-  width: 250px;
+  width: 180px;
 }
 
 .table-complect__th_ordered,
 .table-complect__th_date-urgency,
-.table-complect__th_date-shipment,
-.table-complect__th_ordered-pt,
-.table-complect__th_required-time {
-  width: 100px;
+.table-complect__th_ordered,
+.table-complect__th_readness {
+  width: 80px;
 }
 
-.table-complect__th_ordered {
+.table-complect__th_comment {
   width: 120px;
 }
 
-.table-complect__th_estimate-date {
-  width: 120px;
-}
-
-.table-complect__th_operation,
 .table-complect__th_remaining-pt {
   width: 95px;
 }
@@ -1088,15 +1388,7 @@ th.table-complect__th {
 .table-complect__th_deficit,
 .table-complect__th_complited,
 .table-complect__th_remaining {
-  width: 88px;
-}
-
-.table-complect__th_comment {
-  width: 144px;
-}
-
-.table-complect__th_readness {
-  width: 125px;
+  width: 80px;
 }
 
 .table-complect .table-complect__th_search {
@@ -1105,21 +1397,29 @@ th.table-complect__th {
 
   background-color: var(--white);
 }
-
-.table-complect__th_date-complite {
+.table-complect__th_required-time,
+.table-complect__th_estimate-date,
+.table-complect__th_date-shipment,
+.table-complect__th_ordered-pt {
   width: 100px;
 }
 
+.table-complect__th_date-complite,
 .table-complect__th_coun-complite {
-  width: 90px;
+  width: 80px;
 }
 
 .table-complect__th_executor {
-  width: 150px;
+  width: 140px;
 }
 
 .table-complect__th_kits {
-  width: 340px;
+  width: 300px;
+}
+
+.table-complect__th_readiness-to-complectation,
+.table-complect__th_start-time-delay {
+  width: 100px;
 }
 
 .table-complect__wrapper {
@@ -1127,8 +1427,19 @@ th.table-complect__th {
   justify-content: center;
 }
 
+th.table-complect__th_date-shipment {
+  hyphens: none;
+}
+
 .table-complect .table-complect__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
   width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .table-complect__search {
@@ -1147,6 +1458,11 @@ th.table-complect__th {
   position: relative;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+td.table-complect__td_name {
+  overflow: hidden;
+  position: relative;
 }
 
 .table-complect__name-wrapper {

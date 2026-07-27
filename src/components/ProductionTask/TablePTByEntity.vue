@@ -81,6 +81,11 @@
       <template v-for="(task, idx) of tasks" :key="task.id">
         <YTableRow
           class="table-pt-by-entity__row table-pt-by-entity__row_pt"
+          :class="{
+            'table-pt-by-entity__row_not-deficit': task.items.every(
+              item => item.deficit === 0
+            )
+          }"
           :data-testid="`${dataTestid}-Row${task.id}`"
         >
           <!-- № -->
@@ -134,6 +139,9 @@
           v-for="item in task.items"
           :key="`${task.id}-${item.id}`"
           class="table-pt-by-entity__row table-pt-by-entity__row_entity"
+          :class="{
+            'table-pt-by-entity__row_not-deficit': item.deficit === 0
+          }"
           :data-testid="`${dataTestid}-Row${task.id}+${item.id}`"
         >
           <!-- Тип -->
@@ -190,10 +198,8 @@
 
           <!-- Дефицит по ПЗ -->
           <YTableTd
+            v-number-colored
             class="table-pt-by-entity__td center"
-            :class="{
-              'table-pt-by-entity__td_deficit': item.deficit < 0
-            }"
             :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Deficit`"
           >
             {{ item.deficit }}
@@ -306,33 +312,41 @@ const handleClickOnStartTime = (item: ITablePTByEntityTask): void => {
 }
 
 th.table-pt-by-entity__th {
-  --th-horizontal-padding: 5px;
   line-height: 100%;
   hyphens: auto;
   height: 66px;
 }
-.table-pt-by-entity__th_number,
-.table-pt-by-entity__th_type {
-  width: 60px;
+.table-pt-by-entity__th_number {
+  width: 40px;
 }
 
-.table-pt-by-entity__th_pt-number,
+.table-pt-by-entity__th_type {
+  width: 50px;
+}
+
+.table-pt-by-entity__th_pt-number {
+  width: 65px;
+}
+
 .table-pt-by-entity__th_start-time,
-.table-pt-by-entity__th_calculated-start-time,
+.table-pt-by-entity__th_calculated-start-time {
+  width: 90px;
+}
+
 .table-pt-by-entity__th_demand {
-  width: 100px;
+  width: 80px;
 }
 
 .table-pt-by-entity__th_execution-date {
-  width: 110px;
+  width: 90px;
 }
 
 .table-pt-by-entity__th_name {
-  width: 160px;
+  width: 180px;
 }
 
 .table-pt-by-entity__th_designation {
-  width: 120px;
+  width: 140px;
 }
 
 .table-pt-by-entity__th_deficit {
@@ -365,5 +379,9 @@ th.table-pt-by-entity__th {
 .table-pt-by-entity__wrapper {
   display: flex;
   justify-content: center;
+}
+
+.table-pt-by-entity__row_not-deficit {
+  background-color: var(--button-neutral-color);
 }
 </style>

@@ -27,6 +27,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="type !== IzdType.material"
           class="complectation-table__th complectation-table__th_percent"
           :data-testid="`${dataTestid}-HeadRow-ThPercent`"
         >
@@ -40,30 +41,22 @@
         >
           ЕИ
         </YTableTh>
-
-        <YTableTh
-          v-if="type === IzdType.cbed || type === IzdType.detal"
-          class="complectation-table__th complectation-table__th_operation"
-          :data-testid="`${dataTestid}-HeadRow-ThOperation`"
-        >
-          Операции
-        </YTableTh>
-
         <YTableTh
           v-if="type === IzdType.material"
           class="complectation-table__th complectation-table__th_calc-date-supply"
           :data-testid="`${dataTestid}-HeadRow-ThCalcDateSupply`"
         >
-          Расчётная дата поставки
+          Планируемая дата прихода
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
           v-if="type === IzdType.cbed || type === IzdType.detal"
+          v-model="state.sortDescCalculatedNeed"
           class="complectation-table__th complectation-table__th_calc-date-prepare"
           :data-testid="`${dataTestid}-HeadRow-ThCalcDatePrepare`"
         >
           Расчётная дата изготовления
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           v-if="type === IzdType.cbed"
@@ -113,7 +106,14 @@
           class="complectation-table__th complectation-table__th_demand-by-sclad"
           :data-testid="`${dataTestid}-HeadRow-ThDemandBySclad`"
         >
-          Потребность по заказам склада
+          <YTooltip
+            class="complectation-table__tooltip"
+            hint="Потребность по заказам склада"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-ThDemandBySclad-Tooltip`"
+          >
+            Потребность по заказам склада
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -127,14 +127,21 @@
           class="complectation-table__th complectation-table__th_demand-by-shipment"
           :data-testid="`${dataTestid}-HeadRow-ThDemandByShipment`"
         >
-          Потребность по заказам покупателя
+          <YTooltip
+            class="complectation-table__tooltip"
+            hint="Потребность по заказам покупателя"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-ThDemandByShipment-Tooltip`"
+          >
+            Потребность по заказам покупателя
+          </YTooltip>
         </YTableTh>
       </YHeadTableRow>
     </template>
 
     <template #body>
       <YTableRow
-        v-for="item of items"
+        v-for="item of sortedItems"
         :key="item.id"
         class="complectation-table__row"
       >
@@ -154,17 +161,40 @@
 
         <!-- Наименование -->
         <YTableTd
-          class="complectation-table__td link"
+          class="complectation-table__td complectation-table__td_name link"
           @click="handleClickOnName(item.id)"
         >
-          {{ item.name }}
+          <TableNameCell
+            :attention="item.attention"
+            :data-testid="`${props.dataTestid}-Row${item.id}-Name-TableNameCell`"
+            :description="item.description"
+            :discontinued="item.discontinued"
+            :footer-data-testid="
+              isShowTableNameFooter(item)
+                ? `${props.dataTestid}-Row${item.id}-NameFooter`
+                : undefined
+            "
+            :is-ordered-by-stock-order="
+              isShowTableNameFooter(item) ? item.isOrderedByStockOrder : false
+            "
+            :is-show-readness="false"
+            :operations="
+              isShowTableNameFooter(item) ? item.opeartionCount : undefined
+            "
+            :readness="0"
+            @unmount-click-operation="handleClickOnOperation(item)"
+          >
+            {{ item.name }}
+          </TableNameCell>
         </YTableTd>
 
         <!-- Процент выполнения -->
-        <YTableTd class="complectation-table__td">
+        <YTableTd
+          v-if="type !== IzdType.material"
+          class="complectation-table__td"
+        >
           <div class="complectation-table__wrapper">
-            <YCircularProgress :percent="item.percent" />
-            {{ item.percent + '%' }}
+            <TableProgressCell :percent="item.percent" />
           </div>
         </YTableTd>
 
@@ -177,15 +207,7 @@
         </YTableTd>
 
         <!-- Операции -->
-        <YTableTd
-          v-if="type === IzdType.cbed || type === IzdType.detal"
-          class="complectation-table__td link center"
-          @click="handleClickOnOperation(item)"
-        >
-          {{ item.opeartionCount }}
-        </YTableTd>
-
-        <!-- Расчётная дата поставки -->
+        <!-- Планируемая дата прихода -->
         <YTableTd
           v-if="type === IzdType.material"
           class="complectation-table__td center"
@@ -233,7 +255,7 @@
         </YTableTd>
 
         <!-- Дефицит по ПЗ -->
-        <YTableTd class="complectation-table__td center">
+        <YTableTd v-number-colored class="complectation-table__td center">
           {{ item.deficitByPT }}
         </YTableTd>
 
@@ -243,7 +265,7 @@
         </YTableTd>
 
         <!-- Дефицит всего -->
-        <YTableTd class="complectation-table__td center">
+        <YTableTd v-number-colored class="complectation-table__td center">
           {{ item.totalDeficit }}
         </YTableTd>
 
@@ -305,12 +327,15 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { isClientError } from '@pksep/reqi';
 import { IzdType } from '@pksep/zod-shared';
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
+import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 
 defineOptions({
   name: 'ComplectationTableNew'
@@ -329,12 +354,67 @@ const state = reactive<{
   isShowModalOperationPath: boolean;
   isShowMaterialModal: boolean;
   selectedId: number;
+  sortDescCalculatedNeed: boolean | undefined;
 }>({
   isShowModalCbed: false,
   isShowModalDetal: false,
   isShowModalOperationPath: false,
   isShowMaterialModal: false,
-  selectedId: null
+  selectedId: null,
+  sortDescCalculatedNeed: undefined
+});
+
+const sortedItems = computed(() => {
+  const copyArr: IComplectationTableItem[] = JSON.parse(
+    JSON.stringify(props.items)
+  );
+
+  switch (state.sortDescCalculatedNeed) {
+    case true: {
+      return copyArr.sort((a, b) => {
+        if (b.calculatedTimePreapare && a.calculatedTimePreapare) {
+          return (
+            new Date(b.calculatedTimePreapare).getTime() -
+            new Date(a.calculatedTimePreapare).getTime()
+          );
+        }
+
+        if (b.calculatedTimePreapare && !a.calculatedTimePreapare) {
+          return -1;
+        }
+
+        if (!b.calculatedTimePreapare && a.calculatedTimePreapare) {
+          return 1;
+        }
+
+        return 0;
+      });
+    }
+
+    case false: {
+      return copyArr.sort((a, b) => {
+        if (b.calculatedTimePreapare && a.calculatedTimePreapare) {
+          return (
+            new Date(a.calculatedTimePreapare).getTime() -
+            new Date(b.calculatedTimePreapare).getTime()
+          );
+        }
+
+        if (b.calculatedTimePreapare && !a.calculatedTimePreapare) {
+          return 1;
+        }
+
+        if (!b.calculatedTimePreapare && a.calculatedTimePreapare) {
+          return -1;
+        }
+
+        return 0;
+      });
+    }
+
+    default:
+      return props.items;
+  }
 });
 
 const unmountCloseModal = (): void => {
@@ -360,6 +440,9 @@ const handleClickOnName = (id: number): void => {
       state.isShowMaterialModal = true;
   }
 };
+
+const isShowTableNameFooter = (item: IComplectationTableItem): boolean =>
+  item.type === IzdType.cbed || item.type === IzdType.detal;
 
 const handleClickOnOperation = async (
   item: IComplectationTableItem
@@ -398,52 +481,85 @@ const handleClickOnOperation = async (
 th.complectation-table__th {
   line-height: 100%;
   height: 66px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 
   --th-horizontal-padding: 5px;
 }
+
+.complectation-table .complectation-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+
 .complectation-table__th_image {
-  width: 140px;
+  width: 95px;
 }
 
 .complectation-table__th_designation {
-  width: 170px;
+  width: 140px;
 }
 
 .complectation-table__th_name {
-  width: 480px;
+  width: clamp(100px, 180px, 100%);
 }
-.complectation-table__th_calc-date-supply,
-.complectation-table__th_calc-date-prepare,
+
 .complectation-table__th_percent {
+  width: 80px;
+}
+
+.complectation-table__th_calc-date-supply {
+  width: 100px;
+}
+
+.complectation-table__th_calc-date-prepare {
+  width: 110px;
+}
+
+.complectation-table__th_calc-date-complect {
   width: 115px;
 }
 
 .complectation-table__th_measure {
-  width: 90px;
+  width: 50px;
 }
 
 .complectation-table__th_total-deficit,
 .complectation-table__th_free-count,
-.complectation-table__th_operation {
-  width: 100px;
-}
-
-.complectation-table__th_demand-by-shipment,
+.complectation-table__th_demand-by-pt,
 .complectation-table__th_demand-by-sclad,
 .complectation-table__th_deficit-by-pt,
-.complectation-table__th_demand-by-pt,
-.complectation-table__th_calc-date-complect {
-  width: 120px;
+.complectation-table__th_demand-by-shipment {
+  width: 80px;
 }
 
 .complectation-table__th_count-per-sb {
-  width: 130px;
+  width: 70px;
 }
 
 .complectation-table__row {
 }
 
+.complectation-table__row > td.table-td {
+  position: relative;
+  height: auto;
+  min-height: 125px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
 .complectation-table__td {
+}
+
+td.complectation-table__td_name {
+  overflow: hidden;
+  position: relative;
 }
 
 .complectation-table__wrapper {

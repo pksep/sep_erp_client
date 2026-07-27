@@ -96,6 +96,13 @@ export default {
     }
   },
   sclad: {
+    menuDeficits: 'Deficits',
+    menuOrdersAndIncoming: 'Orders / Incoming',
+    menuComplectation: 'Complectation',
+    menuShipmentsAndConsumption: 'Shipments / Consumption',
+    menuOnlineBoard: 'Online board',
+    menuAnalysis: 'Analysis',
+    actions: 'Actions',
     deficit: 'Product deficit',
     assemblies: 'Assembly deficit',
     partsDeficit: 'Part deficit',
@@ -155,6 +162,7 @@ export default {
     products: 'NPO Products',
     results: 'Work results',
     projects: 'Projects',
+    calendar: 'Calendar',
     tasks: 'Tasks',
     unitDatabase: 'Assembly unit base',
     partsDatabase: 'Parts base',
@@ -268,7 +276,9 @@ export default {
     [ActionEntityTypes.type_operation]: 'Operation type',
     [ActionEntityTypes.contact]: 'Contact',
     [ActionEntityTypes.company]: 'Company',
-    [ActionEntityTypes.revision]: 'Revision'
+    [ActionEntityTypes.revision]: 'Revision',
+    [ActionEntityTypes.type_material]: 'Material type',
+    [ActionEntityTypes.subtype_material]: 'Material subtype'
   },
   operation: {
     number: '№',
@@ -517,6 +527,7 @@ export default {
         number: '№ Order',
         dateOrder: 'Order date',
         datePlane: 'Scheduled shipment date',
+        warehouseReadinessDate: 'Scheduled warehouse readiness date',
         countProduct: 'Number of items per order',
         countTask: 'Number per order',
         deficit: 'Deficit per order',
@@ -526,7 +537,14 @@ export default {
         countDelivery: 'Quantity of materials to order',
         shippedDelivery: 'Arrived as per order',
         provider: 'Provider',
-        measurementUnit: 'Units of measurement'
+        measurementUnit: 'Units of measurement',
+        parentNumber: '№',
+        parentName: 'Name',
+        parentDesignation: 'Designation',
+        parentPhoto: 'Photo',
+        productionTaskNumber: 'PT №',
+        parentProductionTaskNeed: 'Current entity demand',
+        parentProductionTaskDeficit: 'Deficit'
       }
     },
     info: {
@@ -543,6 +561,8 @@ export default {
     blockTitle: {
       customerOrder: 'Customer order',
       storageOrder: 'Storage order',
+      parentStorageOrder: 'Parent storage orders',
+      parentProductionTasks: 'Parent PTs',
       productionTasks: 'Production tasks',
       deliveries: 'Deliveries'
     },
@@ -577,8 +597,6 @@ export default {
           deficit: 'Deficit',
           orderDemand: 'warehouse order demand',
           balance: 'Balance',
-          takingIntoAccountCbedAndProduct:
-            'Taking into account the receipt of assembly and product',
           status: 'Status',
           minBalance: 'Min balance',
           recommendedBalance: 'recommended balance',

@@ -54,18 +54,28 @@ const state = reactive({
 });
 
 const saveMaterial = async (formData: FormData): Promise<void> => {
-  const res = await materialStore.createNewMaterial(formData);
-  if (res) {
-    showMessage('', `Материал успешно cоздан.`, 's');
-    setTimeout(() => {
-      router.push({
-        name: 'material-edit',
-        params: {
-          copy: 'false',
-          id: res.id
-        }
-      });
-    }, 1000);
+  try {
+    const res = await materialStore.createNewMaterial(formData);
+    if (res) {
+      showMessage('', `Материал успешно cоздан.`, 's');
+      setTimeout(() => {
+        router.push({
+          name: 'material-edit',
+          params: {
+            copy: 'false',
+            id: res.id
+          }
+        });
+      }, 1000);
+    }
+  } catch (error) {
+    showMessage(
+      '',
+      error instanceof Error
+        ? error.message
+        : 'Произошла ошибка при сохранении материала',
+      'e'
+    );
   }
 };
 </script>

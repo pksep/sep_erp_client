@@ -1,16 +1,31 @@
-import { ITableLoadProps } from '@/UI/interfaces/interfaces';
+import {
+  ITableLoadProps,
+  ITableProps,
+  ITableSortEmit
+} from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
-import { ModelProductDeficit, statusWorkingsDeficit } from '@pksep/zod-shared';
+import {
+  ModelProductDeficit,
+  ProductionPlanSortField,
+  statusWorkingsDeficit
+} from '@pksep/zod-shared';
 
 export interface IDeficitIzdTableProps
   extends IDataTestidProp,
-    ITableLoadProps {
+    ITableLoadProps,
+    ITableProps {
   products: (ModelProductDeficit & {
     warehouseReadinessDate?: string | null;
   })[];
 }
 
-export interface IDeficitIzdTableEmit {
+export interface IDeficitIzdTableEmit
+  extends ITableSortEmit<
+    Extract<
+      ProductionPlanSortField,
+      ProductionPlanSortField.warehouseReadinessDate
+    >
+  > {
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-click', id: number): void;
   (e: 'unmount-scroll', event: Event): void;

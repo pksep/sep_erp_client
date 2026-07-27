@@ -47,23 +47,29 @@ const props = withDefaults(defineProps<IFilterActionTypeProps>(), {
     ActionEntityTypes.deliveries,
     ActionEntityTypes.production_task,
     ActionEntityTypes.type_operation,
-    ActionEntityTypes.revision
+    ActionEntityTypes.revision,
+    ActionEntityTypes.type_material,
+    ActionEntityTypes.subtype_material
   ]
 });
 
-const model = defineModel<ActionEntityTypes>();
+const model = defineModel<ActionEntityTypes | null>();
+
+const getActionEntityLabel = (entityType: ActionEntityTypes): string => {
+  return $tt(`entityNames.${entityType}`);
+};
 
 const options = computed(() => {
   let result: IOption<ActionEntityTypes>[] = [];
 
   for (const key of props.includeCategory) {
-    const i18nValue = $tt('entityNames', key);
+    const i18nValue = getActionEntityLabel(key);
 
-    if (i18nValue === key || !props.includeCategory.includes(key)) continue;
+    if (i18nValue === `entityNames.${key}`) continue;
 
     result.push({
-      key: ActionEntityTypes[key],
-      value: $tt('entityNames', key)
+      key,
+      value: i18nValue
     });
   }
 

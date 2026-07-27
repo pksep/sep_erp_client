@@ -6,6 +6,8 @@
       :count="state.allEquipmentTypeCount"
       :data-testid="`${dataTestid}-TableType`"
       :filter-params="state.filterParams"
+      :is-loading="state.tableLoaders.type.isLoading"
+      :is-paginating="state.tableLoaders.type.isPaginating"
       :item-id="state.selectEntities.itemId"
       :items="state.allEquipmentType"
       :search-string="state.search.type"
@@ -24,6 +26,8 @@
       :count="state.allEquipmentSubtypeCount"
       :data-testid="`${dataTestid}-TableSubType`"
       :filter-params="state.filterParams"
+      :is-loading="state.tableLoaders.subType.isLoading"
+      :is-paginating="state.tableLoaders.subType.isPaginating"
       :item-id="state.selectEntities.itemId"
       :items="state.allEquipmentSubtype"
       :search-string="state.search.subType"
@@ -41,6 +45,8 @@
       :count="state.allEquipmentCount"
       :data-testid="`${dataTestid}-TableEntity`"
       :filter-params="state.filterParams"
+      :is-loading="state.tableLoaders.equipment.isLoading"
+      :is-paginating="state.tableLoaders.equipment.isPaginating"
       :item-id="state.selectEntities.itemId"
       :items="state.allEquipment"
       :search-string="state.search.equipment"
@@ -71,7 +77,10 @@ import {
   IBasePaginationTableNewEmits,
   ParametrsType
 } from '@/UI/types/pagination-table';
-import { ITableEquipmentList } from '@/components/Equipment/interfaces/interfaces';
+import {
+  ITableEquipmentList,
+  TEquipmentTableKey
+} from '@/components/Equipment/interfaces/interfaces';
 import { ModelEquipment } from '@pksep/zod-shared';
 import { useRoute } from 'vue-router';
 import useFilters from '@/extensions/filters/use-filter';
@@ -131,6 +140,20 @@ const state = reactive({
     type: null,
     subType: null,
     equipment: null
+  },
+  tableLoaders: {
+    type: {
+      isLoading: false,
+      isPaginating: false
+    },
+    subType: {
+      isLoading: false,
+      isPaginating: false
+    },
+    equipment: {
+      isLoading: false,
+      isPaginating: false
+    }
   },
   selectEntities: {
     typeId: null,
@@ -201,13 +224,17 @@ watch(
 
 watch(
   () => state.filterParams,
-  () => {
+  async () => {
     clearEquipmentType();
     clearEquipmentSubtype();
     clearEquipment();
-    updateFunction.type(state.unmountPagination.type);
-    updateFunction.subType(state.unmountPagination.subType);
-    updateFunction.equipment(state.unmountPagination.equipment);
+
+    // Запускаем загрузку всех таблиц сразу, чтобы skeleton появился синхронно.
+    await Promise.all([
+      updateFunction.type(state.unmountPagination.type),
+      updateFunction.subType(state.unmountPagination.subType),
+      updateFunction.equipment(state.unmountPagination.equipment)
+    ]);
   },
   { deep: true }
 );
@@ -215,19 +242,78 @@ watch(
 const updateDataFetch = async (data, fn) =>
   await useFilterFetch(data, fn, state.filterParams);
 
+/**
+ * Включает нужный skeleton для таблицы оборудования.
+ * @param key Ключ таблицы, в которой начался запрос.
+ * @param data Параметры пагинации и поиска.
+ * @returns Признак запроса следующей страницы.
+ */
+const startTableLoading = (key: TEquipmentTableKey, data): boolean => {
+  // Страницы больше нулевой считаем догрузкой по пагинации.
+  const isPaginating = Boolean(data?.page > 0);
+
+  // Для первой страницы показываем полный skeleton таблицы.
+  state.tableLoaders[key].isLoading = !isPaginating;
+
+  // Для следующих страниц показываем skeleton пагинации.
+  state.tableLoaders[key].isPaginating = isPaginating;
+
+  // Возвращаем тип загрузки, чтобы корректно снять нужное состояние.
+  return isPaginating;
+};
+
+/**
+ * Выключает skeleton таблицы оборудования после завершения запроса.
+ * @param key Ключ таблицы, в которой завершился запрос.
+ * @param isPaginating Признак завершенной пагинационной загрузки.
+ */
+const stopTableLoading = (
+  key: TEquipmentTableKey,
+  isPaginating: boolean
+): void => {
+  // Пагинационный skeleton всегда снимаем после завершения запроса.
+  state.tableLoaders[key].isPaginating = false;
+
+  // Полный skeleton снимаем только после загрузки первой страницы.
+  if (!isPaginating) state.tableLoaders[key].isLoading = false;
+};
+
+/**
+ * Загружает данные таблицы оборудования и удерживает skeleton до конца запроса.
+ * @param key Ключ таблицы оборудования.
+ * @param data Параметры пагинации и поиска.
+ * @param fn Объект с fetch-функцией для useFilterFetch.
+ */
+const updateTableData = async (
+  key: TEquipmentTableKey,
+  data,
+  fn
+): Promise<void> => {
+  // Включаем подходящий skeleton и запоминаем тип загрузки.
+  const isPaginating = startTableLoading(key, data);
+
+  try {
+    // Выполняем существующую загрузку с учетом chip-фильтров.
+    await updateDataFetch(data, fn);
+  } finally {
+    // Снимаем skeleton даже если запрос завершился ошибкой.
+    stopTableLoading(key, isPaginating);
+  }
+};
+
 const updateFunction = {
   type: type =>
-    updateDataFetch(type, {
+    updateTableData('type', type, {
       fetch: async parametrs =>
         await equipmentStore.fetchEquipmentTypePagination(parametrs)
     }),
   subType: subType =>
-    updateDataFetch(subType, {
+    updateTableData('subType', subType, {
       fetch: async parametrs =>
         await equipmentStore.fetchEquipmentSubtypePagination(parametrs)
     }),
   equipment: equipment =>
-    updateDataFetch(equipment, {
+    updateTableData('equipment', equipment, {
       fetch: async parametrs =>
         await equipmentStore.fetchEquipmentPagination(parametrs)
     })
@@ -262,22 +348,22 @@ const saveSearchQuery = (
 };
 
 const paginationFunction = {
-  type: data => {
+  type: async data => {
     state.unmountPagination.type = data;
     saveSearchQuery('type', data.searchString);
-    updateFunction.type(state.unmountPagination.type);
+    await updateFunction.type(state.unmountPagination.type);
   },
-  subType: data => {
+  subType: async data => {
     state.unmountPagination.subType = data;
     saveSearchQuery('subType', data.searchString);
-    updateFunction.subType(state.unmountPagination.subType);
+    await updateFunction.subType(state.unmountPagination.subType);
   },
-  equipment: data => {
+  equipment: async data => {
     state.unmountPagination.equipment = data;
     saveSearchQuery('equipment', data.searchString);
     state.unmountPagination.equipment.typeOperationId = props.tOperationId;
 
-    updateFunction.equipment(state.unmountPagination.equipment);
+    await updateFunction.equipment(state.unmountPagination.equipment);
   }
 };
 </script>
@@ -291,7 +377,7 @@ const paginationFunction = {
 }
 
 :deep(.base-pagination-table) {
-  min-width: calc(100vw / 3 - 96px);
+  min-width: 480px;
   --base-pagination-table-height: calc(100vh - 285px);
   padding: 12px;
   padding-right: 2px;

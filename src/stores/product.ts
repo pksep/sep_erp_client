@@ -109,6 +109,13 @@ export const useProductStore = defineStore('product', {
       return await useProductApi().fetchById(data);
     },
 
+    async fetchGetShipmentsAndOrders(id: number): Promise<ModelProduct | null> {
+      const res = await useProductApi().fetchShipmentsAndOrders(id);
+      if (!res) return null;
+
+      return res;
+    },
+
     /**
      *  Получаем тех процесс и отсортированные операции
      * @param {*} id
@@ -174,6 +181,19 @@ export const useProductStore = defineStore('product', {
       }
 
       return res;
+    },
+
+    /**
+     * Загружает страницу изделий без debounce и возвращает результат запроса.
+     * @param data Параметры пагинации и фильтрации изделий.
+     * @param deleteOlds Флаг очистки старых строк перед записью результата.
+     */
+    async fetchAllProductPagination(
+      data: ProductPaginationDtoZodType,
+      deleteOlds = false
+    ): Promise<IPaginationReturnData<ModelProduct> | null> {
+      // Используем существующую реализацию записи результата в стор без задержки debounce.
+      return await this._getAllProductPagination(data, deleteOlds);
     },
 
     getAllProductPagination(data, deleteOlds = false) {

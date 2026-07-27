@@ -32,19 +32,16 @@
         />
 
         <template v-for="headItem in sortedHeaderItems" :key="headItem.key">
-          <YTableTh
+          <component
+            :is="
+              renderHeaderLabel(
+                headItem.column,
+                selectedColumns?.has(headItem.column.key) ?? false,
+                headItem.colspan
+              )
+            "
             v-if="headItem.type === 'column'"
-            rowspan="2"
-            style="height: 30px"
-            :class="{
-              'selected-th': selectedColumns?.has(headItem.column.key)
-            }"
-            :colspan="headItem.colspan"
-            :data-testid="headItem.column.dataTestId"
-            :data-tour-id="headItem.column.dataTourId"
-          >
-            {{ headItem.column.headerLabel() }}
-          </YTableTh>
+          />
 
           <YTableTh
             v-else
@@ -68,20 +65,13 @@
         class="operation-table__head-row operation-table__head-row_time"
         data-testid="OperationTable-theadRow-2"
       >
-        <YTableTh
+        <component
+          :is="
+            renderHeaderLabel(column, selectedColumns?.has(column.key) ?? false)
+          "
           v-for="column in timeColumnItems"
           :key="column.key"
-          class="operation-table__th"
-          :class="[
-            column.timeClass,
-            { 'selected-th': selectedColumns?.has(column.key) }
-          ]"
-          :data-testid="column.dataTestId"
-          :data-tour-id="column.dataTourId"
-          :style="column.timeHeaderStyle"
-        >
-          {{ column.headerLabel() }}
-        </YTableTh>
+        />
       </YHeadTableRow>
     </template>
 
@@ -134,13 +124,17 @@
             <YTableTd
               class="center no-print"
               data-testid="OperationTable-Popover"
-              @click="openPopover(item.detalId)"
+              @click="openPopover(`${item.detalId}-${item.productionTaskId}`)"
               @click.stop
             >
               <div class="center_block">
                 <YPopover
                   tooltip="Заказы и др."
-                  :is-show="state.openPopover[item.detalId]"
+                  :is-show="
+                    state.openPopover[
+                      `${item.detalId}-${item.productionTaskId}`
+                    ]
+                  "
                   :options="[
                     {
                       value: 'Заказы',
@@ -166,7 +160,12 @@
                       }
                     }
                   ]"
-                  @close="() => (state.openPopover[item.detalId] = false)"
+                  @close="
+                    () =>
+                      (state.openPopover[
+                        `${item.detalId}-${item.productionTaskId}`
+                      ] = false)
+                  "
                 />
               </div>
             </YTableTd>
@@ -312,10 +311,13 @@ import {
   h,
   reactive,
   useTemplateRef,
-  VNodeChild
+  type VNodeChild,
+  watch,
+  withDirectives
 } from 'vue';
 import {
   StockOrderType,
+  ProductionPlanSortField,
   ModelOperation,
   ModelMarks,
   IGetDeficitsDetalByProductionTask,
@@ -325,16 +327,15 @@ import {
   tablesEnumConfig,
   metalDeficitByAssembleTableConfig
 } from '@pksep/zod-shared';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import {
   IOperationTabelProps,
   IOperationTableEmit
 } from '@/components/OnlineBoard/interfaces/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { showMessage } from '@/utils';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
@@ -352,8 +353,18 @@ import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
-import { Table, TableTd } from '@pksep/yui';
-import { ITableSortItem } from '@/UI/interfaces/interfaces';
+import { Table, TableTd, TableTh, Tooltip as YTooltip } from '@pksep/yui';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import {
+  ITableHeaderRenderData,
+  ITableSortThItem,
+  ITableSortItem,
+  ITableSortThItemWithNumber
+} from '@/UI/interfaces/interfaces';
+import { TCalculatedCreatedAndNeedTimeProductionDelaySortField } from '@/utils/interface/sorting';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import vNumberColored from '@/utils/directives/v-number-colored';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -389,7 +400,10 @@ const ModalShipmentsToIzed = defineAsyncComponent(
 
 const props = defineProps<IOperationTabelProps>();
 
-const emit = defineEmits<IOperationTableEmit>();
+const emit =
+  defineEmits<
+    IOperationTableEmit<TCalculatedCreatedAndNeedTimeProductionDelaySortField>
+  >();
 
 const { fetchGetRelativeDateForEntity } = useProductionTask();
 const productionTaskStore = useProductionTaskStore();
@@ -397,12 +411,19 @@ const productionTaskStore = useProductionTaskStore();
 const tableStore = useTablesStore();
 const { configTables } = storeToRefs(tableStore);
 
-const visibleColumns = computed<tablesEnumConfig[]>(
-  () =>
+const visibleColumns = computed<tablesEnumConfig[]>(() => {
+  if (props.sortArr?.length) {
+    // Родитель уже передает видимые колонки в порядке TableSettings.
+    return props.sortArr;
+  }
+
+  // Fallback оставляем для сценариев, где таблицу используют без sort-arr.
+  return (
     configTables.value?.metalworking_deficit_by_assemble
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || metalDeficitByAssembleTableConfig
-);
+  );
+});
 
 const timeColumns = new Set<tablesEnumConfig>([
   tablesEnumConfig.totalTimePerItem,
@@ -416,6 +437,7 @@ type OperationListItem = Partial<ModelOperation> & {
   full_name?: string;
   isCorrectDate?: boolean;
   markCreated?: number;
+  countCreated?: number;
   minutesToDo?: number;
 };
 
@@ -437,6 +459,10 @@ type OperationTableColumn = ITableSortItem<tablesEnumConfig> & {
   dataTourId?: string;
   timeClass?: string;
   timeHeaderStyle?: string | Record<string, string>;
+};
+
+type OperationHeaderRenderData = ITableHeaderRenderData<tablesEnumConfig> & {
+  colspan?: number;
 };
 
 type OperationColgroupItem = {
@@ -462,6 +488,171 @@ type OperationResultRowCell = {
   colspan: number;
   key: string;
   value: string | number;
+};
+
+/**
+ * Рендерит готовый заголовок таблицы для переданной колонки.
+ * @param column - Колонка с функцией рендера заголовка.
+ * @param selected - Признак выбранной колонки.
+ * @param colspan - Количество физических колонок для объединения.
+ * @returns VNode заголовка таблицы.
+ */
+const renderHeaderLabel = (
+  column: OperationTableColumn,
+  selected: boolean,
+  colspan?: number
+): VNodeChild =>
+  column.headerLabel({
+    colspan,
+    key: column.key,
+    selected
+  } as OperationHeaderRenderData);
+
+/**
+ * Рендерит текст заголовка с tooltip полного названия колонки.
+ * @param label - Текст заголовка.
+ * @param dataTestId - Идентификатор заголовка для тестов.
+ * @param withTooltip - Нужно ли оборачивать текст в tooltip.
+ * @returns VNode текста заголовка.
+ */
+const renderProductionMoHeaderTooltip = (
+  label: string,
+  dataTestId: string,
+  withTooltip = true
+): VNodeChild => {
+  if (!withTooltip) {
+    // Без tooltip возвращаем обычный текст заголовка.
+    return label;
+  }
+
+  return h(
+    YTooltip,
+    {
+      class: 'operation-table__tooltip',
+      hint: label,
+      position: 'top-right',
+      size: 'small',
+      type: 'black',
+      'data-testid': `${dataTestId}-Tooltip`
+    },
+    {
+      default: () => {
+        // Tooltip хранит полный текст при сжатой ширине заголовка.
+        return label;
+      }
+    }
+  );
+};
+
+/**
+ * Рендерит th заголовка для конкретной колонки.
+ * @param data - Данные состояния заголовка.
+ * @param label - Текст заголовка.
+ * @param dataTestId - Идентификатор для тестов.
+ * @param dataTourId - Идентификатор для тура.
+ * @param timeClass - CSS-класс дочерней time-колонки.
+ * @param timeHeaderStyle - CSS-стили дочерней time-колонки.
+ * @param withTooltip - Нужно ли показывать tooltip для текста заголовка.
+ * @returns VNode th заголовка.
+ */
+const renderProductionMoHeader = (
+  data: ITableHeaderRenderData<tablesEnumConfig>,
+  label: string,
+  dataTestId: string,
+  dataTourId: string,
+  withTooltip = true
+): VNodeChild => {
+  const headerData = data as OperationHeaderRenderData;
+  const timeClassByKey: Partial<Record<tablesEnumConfig, string>> = {
+    [tablesEnumConfig.totalTimePerItem]: 'operation-table__cell_per-item',
+    [tablesEnumConfig.totalTime]: 'operation-table__cell_total',
+    [tablesEnumConfig.totalRemainingTime]: 'operation-table__cell_left'
+  };
+  const timeHeaderStyleByKey: Partial<
+    Record<tablesEnumConfig, string | Record<string, string>>
+  > = {
+    [tablesEnumConfig.totalTimePerItem]:
+      'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-color);',
+    [tablesEnumConfig.totalTime]: 'color: var(--primary-color); height: 50px;',
+    [tablesEnumConfig.totalRemainingTime]:
+      'color: var(--primary-color); height: 50px;'
+  };
+  const currentTimeClass = timeClassByKey[data.key];
+  const currentTimeHeaderStyle = timeHeaderStyleByKey[data.key];
+  const isTimeColumn = timeColumns.has(data.key);
+
+  // Time-колонки находятся во второй строке заголовка и не получают rowspan.
+  return h(
+    TableTh,
+    {
+      class: [
+        'operation-table__th',
+        currentTimeClass,
+        { 'selected-th': data.selected }
+      ],
+      colspan: headerData.colspan,
+      'data-testid': dataTestId,
+      'data-tour-id': dataTourId,
+      rowspan: isTimeColumn ? undefined : 2,
+      style: isTimeColumn ? currentTimeHeaderStyle : 'height: 30px'
+    },
+    {
+      default: () =>
+        renderProductionMoHeaderTooltip(label, dataTestId, withTooltip)
+    }
+  );
+};
+
+/**
+ * Рендерит сортируемый th заголовка для конкретной колонки.
+ * @param data - Данные состояния заголовка.
+ * @param label - Текст заголовка.
+ * @param dataTestId - Идентификатор для тестов.
+ * @param dataTourId - Идентификатор для тура.
+ * @param sortType - Поле сортировки для запроса.
+ * @param withTooltip - Нужно ли показывать tooltip для текста заголовка.
+ * @param classes - Дополнительные CSS-классы для точечной настройки заголовка.
+ * @returns VNode сортируемого th заголовка.
+ */
+const renderProductionMoSortHeader = (
+  data: ITableHeaderRenderData<tablesEnumConfig>,
+  label: string,
+  dataTestId: string,
+  dataTourId: string,
+  sortType: TCalculatedCreatedAndNeedTimeProductionDelaySortField,
+  withTooltip = true,
+  classes: string[] = []
+): VNodeChild => {
+  const headerData = data as OperationHeaderRenderData;
+
+  // Сортируемые колонки находятся в первой строке и сохраняют общий стиль th.
+  return h(
+    TableThSort,
+    {
+      class: [
+        'operation-table__th',
+        { 'selected-th': data.selected },
+        // Дополнительные классы позволяют переопределять оформление отдельных th.
+        ...classes
+      ],
+      colspan: headerData.colspan,
+      disabled: props.isLoading || props.isPaginating,
+      'data-testid': dataTestId,
+      'data-tour-id': dataTourId,
+      modelValue: state.sortThColumns[sortType].sortDesc,
+      rowspan: 2,
+      style: 'height: 30px',
+      'onUpdate:modelValue': (value: boolean | undefined) => {
+        // Синхронизируем направление сортировки с v-model TableThSort.
+        state.sortThColumns[sortType].sortDesc = value;
+      },
+      onUnmountChange: () => handleChangeThSort(sortType)
+    },
+    {
+      default: () =>
+        renderProductionMoHeaderTooltip(label, dataTestId, withTooltip)
+    }
+  );
 };
 
 /**
@@ -499,6 +690,38 @@ const renderSimpleCell = (
   );
 
 /**
+ * Рендерит простую текстовую ячейку таблицы.
+ */
+const renderSimpleCellWithNumberDirective = (
+  className: string | string[],
+  dataTestId: string,
+  value: string | number,
+  isPositiveColored: boolean = false
+): VNodeChild =>
+  withDirectives(
+    h(
+      TableTd,
+      {
+        class: className,
+        'data-testid': dataTestId
+      },
+      {
+        default: () => value
+      }
+    ),
+    [
+      [
+        vNumberColored,
+        value,
+        undefined,
+        {
+          isPositive: isPositiveColored
+        }
+      ]
+    ]
+  );
+
+/**
  * Рендерит ячейку с изображением детали.
  */
 const renderImageCell = (data: OperationTableRenderData): VNodeChild =>
@@ -526,20 +749,29 @@ const renderNameCell = (data: OperationTableRenderData): VNodeChild =>
   h(
     TableTd,
     {
-      class: 'link',
+      class: 'operation-table__td operation-table__td_name link',
       'data-testid': 'OperationTable-tdName',
       onClick: () => openModal(data.item.detalId)
     },
     {
-      default: () => [
-        data.item.detalName,
-        data.item?.entity?.attention
-          ? h(AlertTriangle, {
-              text: data.item?.entity?.description
-            })
-          : '',
-        data.item.entity?.discontinued ? h(DiscontinuedIcon) : ''
-      ]
+      default: () =>
+        h(
+          TableNameCell,
+          {
+            attention: data.item?.entity?.attention,
+            description: data.item?.entity?.description,
+            discontinued: data.item.entity?.discontinued,
+            footerDataTestid: `OperationTableProductionMO-Row${data.item.detalId}-Name-Footer`,
+            isOrderedByStockOrder: data.item?.isOrderedByStockOrder,
+            isShowReadness: false,
+            operations: data.item.detalTechProcess?.operations?.length || 0,
+            onUnmountClickOperation: () => openOperationPath(data.item),
+            readness: 0
+          },
+          {
+            default: () => data.item.detalName
+          }
+        )
     }
   );
 
@@ -662,27 +894,41 @@ const renderPlanDateCell = (data: OperationTableRenderData): VNodeChild =>
   );
 
 /**
- * Рендерит количество операций и открывает маршрут при клике.
+ * Рендерит дату готовности к комплектации.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки готовности к комплектации.
  */
-const renderOperationsLengthCell = (
+const renderChildrenCalculateNeedsTimeCell = (
   data: OperationTableRenderData
 ): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: [
-        'center',
-        {
-          link: !!data.item.detalTechProcess?.operations?.length
-        }
-      ],
-      'data-testid': 'OperationTable-tdOperations-count',
-      onClick: () => openOperationPath(data.item)
-    },
-    {
-      default: () => data.item.detalTechProcess?.operations?.length || '-'
-    }
+  renderSimpleCell(
+    'center',
+    'OperationTable-tdChildrenCalculateNeedsTime',
+    getLocalDateAndTime(
+      (data.item as Record<string, any>).childrenCalculateNeedsTime,
+      true
+    ) || '-'
   );
+
+/**
+ * Рендерит просрочку начала работ.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки просрочки начала работ.
+ */
+const renderStartTimeDelayCell = (
+  data: OperationTableRenderData
+): VNodeChild => {
+  const startTimeDelay = (data.item as Record<string, any>).startTimeDelay;
+  const isNumberDelay = typeof startTimeDelay === 'number';
+
+  // Цвет применяем только для фактически полученного числового значения.
+  return renderSimpleCellWithNumberDirective(
+    ['center'],
+    'OperationTable-tdStartTimeDelay',
+    isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-',
+    true
+  );
+};
 
 /**
  * Рендерит набор ячеек операций с учетом максимальной длины списка операций.
@@ -743,8 +989,15 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
       case tablesEnumConfig.number:
         items.push({
           key: item,
-          headerLabel: () => '№',
-          width: 60,
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              '№',
+              'OperationTable-thNumber',
+              'OperationTableProductionMO-thNumber',
+              false
+            ),
+          width: 40,
           dataTestId: 'OperationTable-thNumber',
           dataTourId: 'OperationTableProductionMO-thNumber',
           render: (data: OperationTableRenderData) =>
@@ -755,7 +1008,14 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
       case tablesEnumConfig.relativeProductionTaskId:
         items.push({
           key: item,
-          headerLabel: () => 'Номер ПЗ сборки',
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              'Номер ПЗ сборки',
+              'OperationTable-thProductionTaskNumber',
+              'OperationTableProductionMO-thProductionTaskNumber',
+              false
+            ),
           width: 70,
           dataTestId: 'OperationTable-thProductionTaskNumber',
           dataTourId: 'OperationTableProductionMO-thProductionTaskNumber',
@@ -771,8 +1031,15 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
       case tablesEnumConfig.productionTaskDueDate:
         items.push({
           key: item,
-          headerLabel: () => 'Дата выполнения ПЗ',
-          width: 100,
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              'Дата выполнения ПЗ',
+              'OperationTable-thProductionTaskFinishDate',
+              'OperationTableProductionMO-thProductionTaskFinishDate',
+              false
+            ),
+          width: 90,
           dataTestId: 'OperationTable-thProductionTaskFinishDate',
           dataTourId: 'OperationTableProductionMO-thProductionTaskFinishDate',
           render: (data: OperationTableRenderData) =>
@@ -787,8 +1054,15 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
       case tablesEnumConfig.image:
         items.push({
           key: item,
-          headerLabel: () => 'Изображение',
-          width: 145,
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              'Изображение',
+              'OperationTable-thImage',
+              'OperationTableProductionMO-thImage',
+              false
+            ),
+          width: 95,
           dataTestId: 'OperationTable-thImage',
           dataTourId: 'OperationTableProductionMO-thImage',
           render: renderImageCell
@@ -798,8 +1072,15 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
       case tablesEnumConfig.designation:
         items.push({
           key: item,
-          headerLabel: () => 'Обозначение',
-          width: 110,
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              'Обозначение',
+              'OperationTable-thDesignation',
+              'OperationTableProductionMO-thDesignation',
+              false
+            ),
+          width: 140,
           dataTestId: 'OperationTable-thDesignation',
           dataTourId: 'OperationTableProductionMO-thDesignation',
           render: (data: OperationTableRenderData) =>
@@ -814,8 +1095,15 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
       case tablesEnumConfig.name:
         items.push({
           key: item,
-          headerLabel: () => 'Наименование',
-          width: 185,
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              'Наименование',
+              'OperationTable-thName',
+              'OperationTableProductionMO-thName',
+              false
+            ),
+          width: 180,
           dataTestId: 'OperationTable-thName',
           dataTourId: 'OperationTableProductionMO-thName',
           render: renderNameCell
@@ -825,7 +1113,14 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
       case tablesEnumConfig.startTime:
         items.push({
           key: item,
-          headerLabel: () => 'Начало работ по ПЗ сборки',
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              'Начало работ по ПЗ сборки',
+              'OperationTable-thStartDate',
+              'OperationTableProductionMO-thStartDate',
+              false
+            ),
           width: 100,
           dataTestId: 'OperationTable-thStartDate',
           dataTourId: 'OperationTableProductionMO-thStartDate',
@@ -836,7 +1131,15 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
       case tablesEnumConfig.calculatedCreateTime:
         items.push({
           key: item,
-          headerLabel: () => 'Требуемое время готовности',
+          headerLabel: data =>
+            renderProductionMoSortHeader(
+              data,
+              'Требуемое время готовности',
+              'OperationTable-thUrgencyDate',
+              'OperationTableProductionMO-thUrgencyDate',
+              ProductionPlanSortField.calculatedCreateTime,
+              false
+            ),
           width: 100,
           dataTestId: 'OperationTable-thUrgencyDate',
           dataTourId: 'OperationTableProductionMO-thUrgencyDate',
@@ -847,23 +1150,101 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
       case tablesEnumConfig.calculateNeedsTime:
         items.push({
           key: item,
-          headerLabel: () => 'Расчетная дата изготовления',
-          width: 120,
+          headerLabel: data =>
+            renderProductionMoSortHeader(
+              data,
+              'Расчетная дата изготовления',
+              'OperationTable-thPlanDate',
+              'OperationTableProductionMO-thPlanDate',
+              ProductionPlanSortField.calculateNeedsTime,
+              false
+            ),
+          width: 108,
           dataTestId: 'OperationTable-thPlanDate',
           dataTourId: 'OperationTableProductionMO-thPlanDate',
           render: renderPlanDateCell
         });
         break;
 
+      case tablesEnumConfig.startTimeDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderProductionMoSortHeader(
+              data,
+              'Просрочка начала работ, ч',
+              'OperationTable-thStartTimeDelay',
+              'OperationTableProductionMO-thStartTimeDelay',
+              ProductionPlanSortField.startTimeDelay,
+              false,
+              ['operation-table__th_delay-start']
+            ),
+          width: 100,
+          dataTestId: 'OperationTable-thStartTimeDelay',
+          dataTourId: 'OperationTableProductionMO-thStartTimeDelay',
+          render: renderStartTimeDelayCell
+        });
+        break;
+
+      case tablesEnumConfig.productionDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderProductionMoSortHeader(
+              data,
+              'Просрочка изготовления, ч',
+              'OperationTable-thProductionDelay',
+              'OperationTableProductionMO-thProductionDelay',
+              ProductionPlanSortField.productionDelay,
+              false
+            ),
+          width: 100,
+          dataTestId: 'OperationTable-thPlanDate',
+          dataTourId: 'OperationTableProductionMO-thPlanDate',
+          render: data =>
+            renderSimpleCellWithNumberDirective(
+              ['center'],
+              'OperationTable-tdProductionDelay',
+              getTimeHoursFromMinutes(data.item.productionDelay),
+              true
+            )
+        });
+        break;
+
+      case tablesEnumConfig.childrenCalculateNeedsTime:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              'Готовность к комплектации',
+              'OperationTable-thChildrenCalculateNeedsTime',
+              'OperationTableProductionMO-thChildrenCalculateNeedsTime',
+              false
+            ),
+          width: 110,
+          dataTestId: 'OperationTable-thChildrenCalculateNeedsTime',
+          dataTourId: 'OperationTableProductionMO-thChildrenCalculateNeedsTime',
+          render: renderChildrenCalculateNeedsTimeCell
+        });
+        break;
+
       case tablesEnumConfig.deficitByProductionTask:
         items.push({
           key: item,
-          headerLabel: () => 'Дефицит по ПЗ',
-          width: 110,
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              'Дефицит по ПЗ',
+              'OperationTable-thNeedDeficitCount',
+              'OperationTableProductionMO-thNeedDeficitCount',
+              false
+            ),
+          width: 80,
           dataTestId: 'OperationTable-thNeedDeficitCount',
           dataTourId: 'OperationTableProductionMO-thNeedDeficitCount',
           render: (data: OperationTableRenderData) =>
-            renderSimpleCell(
+            renderSimpleCellWithNumberDirective(
               'center',
               'OperationTable-tdNeedDeficitCount',
               data.item.deficitByDetal
@@ -874,8 +1255,16 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
       case tablesEnumConfig.orderedByProduction:
         items.push({
           key: item,
-          headerLabel: () => 'Заказано по ПЗ МО',
-          width: 90,
+          headerLabel: data =>
+            renderProductionMoSortHeader(
+              data,
+              'Заказано по ПЗ МО',
+              'OperationTable-thOrderedProductionTaskMO',
+              'OperationTableProductionMO-thOrderedProductionTaskMO',
+              ProductionPlanSortField.orderedByProduction,
+              false
+            ),
+          width: 80,
           dataTestId: 'OperationTable-thOrderedProductionTaskMO',
           dataTourId: 'OperationTableProductionMO-thOrderedProductionTaskMO',
           render: (data: OperationTableRenderData) =>
@@ -890,8 +1279,15 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
       case tablesEnumConfig.ordered:
         items.push({
           key: item,
-          headerLabel: () => 'Заказано на производстве',
-          width: 120,
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              'Заказано на складе',
+              'OperationTable-thOrdered',
+              'OperationTableProductionMO-thOrdered',
+              false
+            ),
+          width: 80,
           dataTestId: 'OperationTable-thOrdered',
           dataTourId: 'OperationTableProductionMO-thOrdered',
           render: (data: OperationTableRenderData) =>
@@ -903,21 +1299,17 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
         });
         break;
 
-      case tablesEnumConfig.operationsLength:
-        items.push({
-          key: item,
-          headerLabel: () => 'Операции',
-          width: 90,
-          dataTestId: 'OperationTable-thOperations-count',
-          dataTourId: 'OperationTableProductionMO-thOperations-count',
-          render: renderOperationsLengthCell
-        });
-        break;
-
       case tablesEnumConfig.operationList:
         items.push({
           key: item,
-          headerLabel: () => 'Операции',
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              'Операции',
+              'OperationTable-thOperations',
+              'OperationTableProductionMO-thOperations',
+              false
+            ),
           width: 135,
           dataTestId: 'OperationTable-thOperations',
           dataTourId: 'OperationTableProductionMO-thOperations',
@@ -928,8 +1320,15 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
       case tablesEnumConfig.totalTimePerItem:
         items.push({
           key: item,
-          headerLabel: () => '1 шт',
-          width: 90,
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              '1 шт',
+              'OperationTable-thItemTime',
+              'OperationTableProductionMO-thItemTime',
+              false
+            ),
+          width: 80,
           dataTestId: 'OperationTable-thItemTime',
           dataTourId: 'OperationTableProductionMO-thItemTime',
           timeClass: 'operation-table__cell_per-item',
@@ -939,7 +1338,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center operation-table__cell_per-item',
               'OperationTable-tdItemTime',
-              getTimeFromMinute(data.item.totalTimePerItem)
+              getTimeFromMinute(data.item.productionTime)
             )
         });
         break;
@@ -947,8 +1346,15 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
       case tablesEnumConfig.totalTime:
         items.push({
           key: item,
-          headerLabel: () => 'Все',
-          width: 90,
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              'Все по ПЗ',
+              'OperationTable-thAllTime',
+              'OperationTableProductionMO-thAllTime',
+              false
+            ),
+          width: 80,
           dataTestId: 'OperationTable-thAllTime',
           dataTourId: 'OperationTableProductionMO-thAllTime',
           timeClass: 'operation-table__cell_total',
@@ -958,7 +1364,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center operation-table__cell_total',
               'OperationTable-tdAllTime',
-              getTimeFromMinute(data.item.totalTime)
+              getTimeFromMinute(data.item.productionTimeCurrent)
             )
         });
         break;
@@ -966,8 +1372,15 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
       case tablesEnumConfig.totalRemainingTime:
         items.push({
           key: item,
-          headerLabel: () => 'Оставшиеся',
-          width: 105,
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              'Осталось на ПЗ',
+              'OperationTable-thLeftTime',
+              'OperationTableProductionMO-thLeftTime',
+              false
+            ),
+          width: 80,
           dataTestId: 'OperationTable-thLeftTime',
           dataTourId: 'OperationTableProductionMO-thLeftTime',
           timeClass: 'operation-table__cell_left',
@@ -976,7 +1389,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center operation-table__cell_left',
               'OperationTable-tdLeftTime',
-              getTimeFromMinute(data.item.totalRemainingTime)
+              getTimeFromMinute(data.item.productionTimeRemaining)
             )
         });
         break;
@@ -1264,10 +1677,82 @@ const state = reactive({
   isShowOperationByPtModal: false,
   isShowWorkersForIzd: false,
   isShowShipmentsModal: false,
-  workersForIzd: null
+  workersForIzd: null,
+  sortThColumns: {
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.calculatedCreateTime]: {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: false,
+      number: 0
+    },
+    [ProductionPlanSortField.productionDelay]: {
+      sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortField: ProductionPlanSortField.startTimeDelay,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.orderedByProduction]: {
+      sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined,
+      number: 0
+    }
+  } as Record<
+    TCalculatedCreatedAndNeedTimeProductionDelaySortField,
+    ITableSortThItemWithNumber<TCalculatedCreatedAndNeedTimeProductionDelaySortField>
+  >
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
+
+watch(
+  visibleColumns,
+  () => {
+    const checkedColumns: [
+      tablesEnumConfig,
+      TCalculatedCreatedAndNeedTimeProductionDelaySortField
+    ][] = [
+      [
+        tablesEnumConfig.calculateNeedsTime,
+        ProductionPlanSortField.calculateNeedsTime
+      ],
+      [
+        tablesEnumConfig.calculatedCreateTime,
+        ProductionPlanSortField.calculatedCreateTime
+      ],
+      [
+        tablesEnumConfig.orderedByProduction,
+        ProductionPlanSortField.orderedByProduction
+      ],
+      [
+        tablesEnumConfig.productionDelay,
+        ProductionPlanSortField.productionDelay
+      ],
+      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
+    ];
+
+    for (const [column, sortType] of checkedColumns) {
+      if (!visibleColumns.value.includes(column)) {
+        const sortItem = state.sortThColumns[sortType];
+
+        if (sortItem && sortItem.sortDesc !== undefined) {
+          // Скрытая колонка не должна оставаться визуально отсортированной.
+          sortItem.sortDesc = undefined;
+        }
+      }
+    }
+  },
+  {
+    deep: true
+  }
+);
 
 /**
  * Прокидывает событие блокировки отметки наружу с текущим id МО.
@@ -1285,6 +1770,99 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
   // Проверяем id, чтобы не отправлять событие после закрытия модального окна.
   if (state.metaloworkingId)
     emit('unmount-change-operations', operations, state.metaloworkingId);
+};
+
+/**
+ * Возвращает активные колонки сортировки с внутренним приоритетом.
+ * @returns Активные колонки сортировки.
+ */
+const getActiveSortColumns =
+  (): ITableSortThItemWithNumber<TCalculatedCreatedAndNeedTimeProductionDelaySortField>[] => {
+    // Приоритет нужен только активным сортировкам.
+    return Object.values(state.sortThColumns).filter(item =>
+      isSortDescActive(item.sortDesc)
+    );
+  };
+
+/**
+ * Возвращает следующий номер приоритета сортировки.
+ * @returns Следующий номер приоритета.
+ */
+const getNextSortNumber = (): number => {
+  // Максимальный номер среди активных колонок становится базой для следующей.
+  const maxNumber = Math.max(
+    0,
+    ...getActiveSortColumns().map(item => item.number)
+  );
+
+  // Новый приоритет всегда идет после уже активных сортировок.
+  return maxNumber + 1;
+};
+
+/**
+ * Сжимает номера активных сортировок без пропусков.
+ */
+const normalizeSortNumbers = (): void => {
+  const activeSortColumns = getActiveSortColumns().sort(
+    (firstItem, secondItem) => {
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const firstNumber =
+        firstItem.number === 0 ? Number.MAX_SAFE_INTEGER : firstItem.number;
+
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const secondNumber =
+        secondItem.number === 0 ? Number.MAX_SAFE_INTEGER : secondItem.number;
+
+      // Сортируем по текущему внутреннему приоритету.
+      return firstNumber - secondNumber;
+    }
+  );
+
+  activeSortColumns.forEach((item, index) => {
+    // После нормализации приоритеты идут подряд с единицы.
+    item.number = index + 1;
+  });
+};
+
+/**
+ * Возвращает активные сортировки для внешнего события без внутреннего number.
+ * @returns Отсортированные данные сортировки для emit.
+ */
+const getSortItemsForEmit =
+  (): ITableSortThItem<TCalculatedCreatedAndNeedTimeProductionDelaySortField>[] => {
+    // Внешний контракт не должен получать внутренний number.
+    return getActiveSortColumns()
+      .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+      .map(item => ({
+        sortField: item.sortField,
+        sortDesc: item.sortDesc
+      }));
+  };
+
+/**
+ * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
+ * @param sortType - Поле сортировки.
+ */
+const handleChangeThSort = (
+  sortType: TCalculatedCreatedAndNeedTimeProductionDelaySortField
+): void => {
+  const sortColumn = state.sortThColumns[sortType];
+
+  if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
+    // Новая активная сортировка получает следующий приоритет.
+    sortColumn.number = getNextSortNumber();
+  }
+
+  if (!isSortDescActive(sortColumn.sortDesc)) {
+    // Сброшенная сортировка больше не участвует в приоритетах.
+    sortColumn.number = 0;
+  }
+
+  // Убираем пропуски в номерах после возможного сброса.
+  normalizeSortNumbers();
+
+  // Наружу отправляем только активные сортировки в порядке приоритета.
+  emit('unmount-sort', getSortItemsForEmit());
 };
 
 /**
@@ -1336,7 +1914,7 @@ const openShipments = (item: IGetDeficitsDetalByProductionTask): void => {
 /**
  * Переключает popover действий для строки.
  */
-const openPopover = (id: number): void => {
+const openPopover = (id: number | string): void => {
   if (!state.openPopover[id]) {
     // При открытии нового popover закрываем предыдущие.
     state.openPopover = {};
@@ -1535,15 +2113,44 @@ const handlePaginate = (event: Event) => {
 
 td {
   overflow-wrap: anywhere;
-  height: 125px;
+  height: auto;
+  min-height: 125px;
+}
+
+.operation-table__row:not(.operation-table__row_result)
+  > td.table-td-operation {
+  height: var(--table-td-operation-min-height, 125px);
+}
+
+.operation-table__row:not(.operation-table__row_result)
+  > td.table-td-operation
+  :deep(.table-td-operation__wrapper) {
+  min-height: 100%;
 }
 
 .operation-table__row_result td {
   height: auto;
 }
 
-th {
-  padding-inline: 5px !important;
+td.operation-table__td_name {
+  overflow: hidden;
+  position: relative;
+}
+
+.operation-table__th {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.operation-table .operation-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .operation-table__th_time {
@@ -1587,18 +2194,18 @@ td.operation-table__cell_left,
     .operation-table__cell_total
   )
   .operation-table__cell_per-item {
-  right: 195px;
+  right: 160px;
 }
 
 .operation-table:has(.operation-table__cell_left) .operation-table__cell_total,
 .operation-table:has(.operation-table__cell_left)
   .operation-table__cell_per-item {
-  right: 105px;
+  right: 80px;
 }
 
 .operation-table:has(.operation-table__cell_total)
   .operation-table__cell_per-item {
-  right: 90px;
+  right: 80px;
 }
 
 .operation-table__row_result > td.operation-table__td {
@@ -1611,8 +2218,8 @@ td.operation-table__cell_left,
 }
 
 .operation-table__image {
-  --width: 100px;
-  --height: 100px;
+  --width: 85px;
+  --height: 76px;
 }
 
 .operation-table-production-mo__td {
@@ -1647,9 +2254,15 @@ td.operation-table__cell_left,
   min-height: 1lh;
 }
 
+.operation-table__th.operation-table__th_delay-start
+  :deep(.table-th-sort__content) {
+  hyphens: none;
+  overflow-wrap: normal;
+}
+
 .operation-table__skeleton_image {
-  width: 100px;
-  height: 100px;
+  width: 85px;
+  height: 76px;
   margin: 0 auto;
 }
 

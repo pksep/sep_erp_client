@@ -1,10 +1,10 @@
 <template>
   <Filter
-    v-if="!props.noFilter"
     disable-sort-by-own
     :initial-filter-params="state.filterParams"
     @unmount="unmountFilterParams"
   />
+
   <div class="switch">
     <YSwitch
       class="switch__block"
@@ -14,6 +14,7 @@
       @change="({ index }) => instansTools(index)"
     />
   </div>
+
   <div class="tables">
     <PaginationTable
       data-tour-id="BaseTools-TableType"
@@ -21,6 +22,8 @@
       :count="state.allTypeInstrumentCount"
       :filter-params="state.filterParams"
       :instans="state.instanceType"
+      :is-loading="state.tableLoaders.type.isLoading"
+      :is-paginating="state.tableLoaders.type.isPaginating"
       :item-id="state.selectEntities.itemId"
       :items="state.allTypeInstrument"
       :search-string="state.search.type"
@@ -39,6 +42,8 @@
       :count="state.allSubtypeInstrumentCount"
       :filter-params="state.filterParams"
       :instans="state.instanceType"
+      :is-loading="state.tableLoaders.subType.isLoading"
+      :is-paginating="state.tableLoaders.subType.isPaginating"
       :item-id="state.selectEntities.itemId"
       :items="state.allSubtypeInstrument"
       :search-string="state.search.subType"
@@ -57,6 +62,8 @@
       :count="state.allInstrumentCount"
       :filter-params="state.filterParams"
       :instans="state.instanceType"
+      :is-loading="state.tableLoaders.instrument.isLoading"
+      :is-paginating="state.tableLoaders.instrument.isPaginating"
       :item-id="state.selectEntities.itemId"
       :items="state.allInstruments"
       :search-string="state.search.instrument"
@@ -81,7 +88,7 @@
 import { computed, defineAsyncComponent, reactive, watch } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
-import Filter from '@/UI/Filter';
+import Filter from '@/UI/Filter.vue';
 import PaginationTable from '@/UI/PaginationTableNew.vue';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import {
@@ -117,6 +124,7 @@ const props = withDefaults(defineProps<ITableInstrumentList>(), {
 const emits = defineEmits<IBasePaginationTableNewEmits<ModelInstrument>>();
 const shouldUseSavedFilters = route.name === 'basetools' && !props.noFilter;
 const canSaveFilters = computed(() => shouldUseSavedFilters);
+type TInstrumentTableKey = 'type' | 'subType' | 'instrument';
 
 const state = reactive({
   showInstrument: false,
@@ -144,6 +152,20 @@ const state = reactive({
     type: null,
     subType: null,
     instrument: null
+  },
+  tableLoaders: {
+    type: {
+      isLoading: false,
+      isPaginating: false
+    },
+    subType: {
+      isLoading: false,
+      isPaginating: false
+    },
+    instrument: {
+      isLoading: false,
+      isPaginating: false
+    }
   },
   selectEntities: {
     typeId: null,
@@ -275,19 +297,78 @@ const saveSearchQuery = (
 const updateDataFetch = async (data, fn) =>
   useFilterFetch(data, fn, state.filterParams);
 
+/**
+ * Включает нужный skeleton для таблицы инструмента.
+ * @param key Ключ таблицы, для которой запускается запрос.
+ * @param data Параметры пагинации текущей таблицы.
+ * @returns Признак запроса следующей страницы.
+ */
+const startTableLoading = (key: TInstrumentTableKey, data): boolean => {
+  // Страницы больше нулевой считаем догрузкой по пагинации.
+  const isPaginating = Boolean(data?.page > 0);
+
+  // Полный скелетон показываем только для первой страницы.
+  state.tableLoaders[key].isLoading = !isPaginating;
+
+  // Нижний скелетон показываем только при догрузке следующей страницы.
+  state.tableLoaders[key].isPaginating = isPaginating;
+
+  // Возвращаем тип загрузки, чтобы корректно снять состояние в finally.
+  return isPaginating;
+};
+
+/**
+ * Выключает skeleton таблицы инструмента после завершения запроса.
+ * @param key Ключ таблицы, для которой завершился запрос.
+ * @param isPaginating Признак завершенной пагинационной загрузки.
+ */
+const stopTableLoading = (
+  key: TInstrumentTableKey,
+  isPaginating: boolean
+): void => {
+  // Всегда снимаем состояние пагинации после завершения запроса.
+  state.tableLoaders[key].isPaginating = false;
+
+  // Полный loader снимаем только для запросов первой страницы.
+  if (!isPaginating) state.tableLoaders[key].isLoading = false;
+};
+
+/**
+ * Обновляет данные конкретной таблицы и держит skeleton до конца запроса.
+ * @param key Ключ таблицы инструмента.
+ * @param data Параметры пагинации и поиска.
+ * @param fn Объект с функцией запроса для useFilterFetch.
+ */
+const updateTableData = async (
+  key: TInstrumentTableKey,
+  data,
+  fn
+): Promise<void> => {
+  // Включаем нужный skeleton и запоминаем, был ли запрос пагинационным.
+  const isPaginating = startTableLoading(key, data);
+
+  try {
+    // Выполняем существующую загрузку с учетом chip-фильтров.
+    await updateDataFetch(data, fn);
+  } finally {
+    // Снимаем skeleton независимо от результата запроса.
+    stopTableLoading(key, isPaginating);
+  }
+};
+
 const updateFunction = {
   type: type =>
-    updateDataFetch(type, {
+    updateTableData('type', type, {
       fetch: async parametrs =>
         await instrumentStore.fetchAllTypeInstrumentPagination(parametrs)
     }),
   subType: subType =>
-    updateDataFetch(subType, {
+    updateTableData('subType', subType, {
       fetch: async parametrs =>
         await instrumentStore.fetchAllSubtypeInstrumentPagination(parametrs)
     }),
   instrument: instrument =>
-    updateDataFetch(instrument, {
+    updateTableData('instrument', instrument, {
       fetch: async parametrs =>
         await instrumentStore.fetchAllInstrumentPagination(parametrs)
     })
@@ -295,32 +376,32 @@ const updateFunction = {
 
 watch(
   () => state.filterParams,
-  () => {
+  async () => {
     clearTypeInstrument();
     clearSubtypeInstrument();
     clearInstrument();
-    updateFunction.type(state.unmountPagination.type);
-    updateFunction.subType(state.unmountPagination.subType);
-    updateFunction.instrument(state.unmountPagination.instrument);
+    await updateFunction.type(state.unmountPagination.type);
+    await updateFunction.subType(state.unmountPagination.subType);
+    await updateFunction.instrument(state.unmountPagination.instrument);
   },
   { deep: true }
 );
 
 const paginationFunction = {
-  type: data => {
+  type: async data => {
     state.unmountPagination.type = data;
     saveSearchQuery('type', data.searchString);
-    updateFunction.type(state.unmountPagination.type);
+    await updateFunction.type(state.unmountPagination.type);
   },
-  subType: data => {
+  subType: async data => {
     state.unmountPagination.subType = data;
     saveSearchQuery('subType', data.searchString);
-    updateFunction.subType(state.unmountPagination.subType);
+    await updateFunction.subType(state.unmountPagination.subType);
   },
-  instrument: data => {
+  instrument: async data => {
     state.unmountPagination.instrument = data;
     saveSearchQuery('instrument', data.searchString);
-    updateFunction.instrument(state.unmountPagination.instrument);
+    await updateFunction.instrument(state.unmountPagination.instrument);
   }
 };
 
@@ -352,7 +433,7 @@ defineExpose({
 }
 
 :deep(.base-pagination-table) {
-  min-width: calc(100vw / 3 - 96px);
+  min-width: 480px;
   --base-pagination-table-height: calc(100vh - 302px);
   padding: 12px;
   padding-right: 2px;

@@ -1,6 +1,6 @@
 <template>
   <ModalRight
-    width="1663px"
+    width="1580px"
     :data-testid="props.dataTestid"
     :open="props.open"
     @close="closeModal"
@@ -15,6 +15,7 @@
         v-if="!!state.fetchedAssemble?.cbed"
         data-testid="ModalOperationPath-InformationCbed"
         style="margin-bottom: 100px"
+        :assemble="state.fetchedAssemble"
         :entity="state.fetchedAssemble.cbed"
         :entity-type="state.typeIzd"
         :tech-process-id="state.fetchedAssembleTechProcess?.id"
@@ -36,28 +37,36 @@
         </h3>
       </div>
 
-      <Accordion title="Сборки" open>
+      <Accordion title="Сборки" open :type="AccordionTypeEnum.minor">
         <ComplectationTableNew
           :items="stateComplectTable.cbeds"
           :type="IzdType.cbed"
         />
       </Accordion>
 
-      <Accordion title="Детали" open>
+      <Accordion title="Детали" open :type="AccordionTypeEnum.minor">
         <ComplectationTableNew
           :items="stateComplectTable.detals"
           :type="IzdType.detal"
         />
       </Accordion>
 
-      <Accordion title="Стандартные или покупные детали" open>
+      <Accordion
+        title="Стандартные или покупные детали"
+        open
+        :type="AccordionTypeEnum.minor"
+      >
         <ComplectationTableNew
           :items="stateComplectTable.pokMaterials"
           :type="IzdType.material"
         />
       </Accordion>
 
-      <Accordion title="Расходные материалы" open>
+      <Accordion
+        title="Расходные материалы"
+        open
+        :type="AccordionTypeEnum.minor"
+      >
         <ComplectationTableNew
           :items="stateComplectTable.materials"
           :type="IzdType.material"
@@ -134,6 +143,7 @@ import { ActionEntityTypes, IzdType, ModelOperation } from '@pksep/zod-shared';
 import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.vue';
 import useComplectationTable from '@/components/Assembly/extenstions/use-complectation-table';
 import Accordion from '@/UI/Accordion/Accordion.vue';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const assembleStore = useAssembleStore();
 const {
@@ -327,7 +337,7 @@ h4 {
 .action-buttons {
   position: sticky;
   z-index: 9;
-  width: 1603px;
+  width: 100%;
   height: 80px;
   border-radius: 10px;
   display: flex;

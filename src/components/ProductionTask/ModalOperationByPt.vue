@@ -251,7 +251,7 @@
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_plan-time-before"
                   :data-testid="`${dataTestid}-Operation-Table-Head-ThPlanTimeBefore`"
                 >
-                  Дата планируемой готовности на пред. операцию
+                  Расчётная дата изготовления на пред. операцию
                 </YTableTh>
 
                 <YTableTh
@@ -272,7 +272,7 @@
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_plan-time"
                   :data-testid="`${dataTestid}-Operation-Table-Head-ThPlanTime`"
                 >
-                  Дата планируемой готовности на операцию
+                  Расчётная дата изготовления на операцию
                 </YTableTh>
               </YHeadTableRow>
             </template>
@@ -1049,7 +1049,7 @@ watch(
 
 <style scoped>
 .modal-operation-by-pt {
-  max-width: 1350px;
+  max-width: 1140px;
   width: 100%;
 }
 
@@ -1083,7 +1083,7 @@ watch(
 }
 
 .modal-operation-by-pt__table {
-  max-width: 1260px;
+  max-width: 1050px;
 }
 
 .modal-operation-by-pt__bottom {
@@ -1102,16 +1102,29 @@ watch(
 
 .modal-operation-by-pt__table_operation {
   width: 100%;
-  max-width: 1150px;
+  max-width: 1080px;
 }
 
 th.modal-operation-by-pt__th {
-  --th-horizontal-padding: 5px;
   line-height: 100%;
   height: 66px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
+
+.modal-operation-by-pt .modal-operation-by-pt__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+
 .modal-operation-by-pt__th_number {
-  width: 130px;
+  width: 100px;
 }
 
 .modal-operation-by-pt__th_time-to-prepare,
@@ -1119,11 +1132,11 @@ th.modal-operation-by-pt__th {
 .modal-operation-by-pt__th_start-time,
 .modal-operation-by-pt__th_required-time,
 .modal-operation-by-pt__th_plan-time {
-  width: 150px;
+  width: 100px;
 }
 
 .modal-operation-by-pt__th_plan-time-before {
-  width: 160px;
+  width: 100px;
 }
 
 .modal-operation-by-pt__row {

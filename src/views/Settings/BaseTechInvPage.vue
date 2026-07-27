@@ -21,6 +21,8 @@
               title="Тип"
               isTypeTable
               :count="state.getTypeInventaryCount"
+              :is-loading="state.tableLoaders.type.isLoading"
+              :is-paginating="state.tableLoaders.type.isPaginating"
               :items="state.getTypeInventary"
               :search-string="state.typeSearchString"
               :subTypeId="state.subTypeId"
@@ -42,6 +44,8 @@
               data-testid="BaseTechInvPage-Content-Row-Column-2-Table"
               title="Подтип"
               :count="state.getSubtypeInventaryCount"
+              :is-loading="state.tableLoaders.subType.isLoading"
+              :is-paginating="state.tableLoaders.subType.isPaginating"
               :items="state.getSubtypeInventary"
               :search-string="state.subtypeSearchString"
               :subTypeId="state.subTypeId"
@@ -191,6 +195,7 @@ import {
   setQueryNumber,
   setQueryString
 } from '@/extensions/filters/query-filter-utils';
+import type { TSettingsPaginationTableKey } from '@/views/Settings/interface';
 
 type QueryProp = LocationQueryValue | LocationQueryValue[];
 
@@ -212,6 +217,16 @@ const state = reactive({
   inventarySubtype: null,
   parametrs: null,
   loader: false,
+  tableLoaders: {
+    type: {
+      isLoading: false,
+      isPaginating: false
+    },
+    subType: {
+      isLoading: false,
+      isPaginating: false
+    }
+  },
   typeId: getQueryNumber(route.query.settingsInventaryTypeId, null),
   subTypeId: getQueryNumber(route.query.settingsInventarySubtypeId, null),
   typeSearchString: getQueryString(route.query.settingsInventaryTypeQ),
@@ -251,7 +266,10 @@ const fetchInventaryTypePagination = async (data: any): Promise<void> => {
     settingsInventaryTypeQ: setQueryString(state.typeSearchString)
   });
 
-  await inventaryStore.fetchInventaryTypePagination(data);
+  await updateTableData('type', data, async () => {
+    // Загружаем типы инвентаря с текущими параметрами пагинации.
+    await inventaryStore.fetchInventaryTypePagination(data);
+  });
 };
 
 /**
@@ -267,7 +285,72 @@ const fetchInventarySubtypePagination = async (data: any): Promise<void> => {
     settingsInventarySubtypeQ: setQueryString(state.subtypeSearchString)
   });
 
-  await inventaryStore.fetchInventarySubypePagination(data);
+  await updateTableData('subType', data, async () => {
+    // Загружаем подтипы инвентаря с текущими параметрами пагинации.
+    await inventaryStore.fetchInventarySubypePagination(data);
+  });
+};
+
+/**
+ * Включает нужный skeleton для таблицы непроизводственной техники и инвентаря.
+ * @param key Ключ таблицы, в которой начался запрос.
+ * @param data Параметры пагинации текущей таблицы.
+ * @returns Признак запроса следующей страницы.
+ */
+const startTableLoading = (
+  key: TSettingsPaginationTableKey,
+  data: any
+): boolean => {
+  // Страницы больше нулевой считаем догрузкой по пагинации.
+  const isPaginating = Boolean(data?.page > 0);
+
+  // Для первой страницы показываем полный skeleton таблицы.
+  state.tableLoaders[key].isLoading = !isPaginating;
+
+  // Для следующих страниц показываем skeleton пагинации.
+  state.tableLoaders[key].isPaginating = isPaginating;
+
+  // Возвращаем тип загрузки, чтобы корректно снять нужное состояние.
+  return isPaginating;
+};
+
+/**
+ * Выключает skeleton таблицы непроизводственной техники и инвентаря после завершения запроса.
+ * @param key Ключ таблицы, в которой завершился запрос.
+ * @param isPaginating Признак завершенной пагинационной загрузки.
+ */
+const stopTableLoading = (
+  key: TSettingsPaginationTableKey,
+  isPaginating: boolean
+): void => {
+  // Пагинационный skeleton всегда снимаем после завершения запроса.
+  state.tableLoaders[key].isPaginating = false;
+
+  // Полный skeleton снимаем только после загрузки первой страницы.
+  if (!isPaginating) state.tableLoaders[key].isLoading = false;
+};
+
+/**
+ * Выполняет загрузку таблицы непроизводственной техники и инвентаря и удерживает skeleton до конца запроса.
+ * @param key Ключ таблицы непроизводственной техники и инвентаря.
+ * @param data Параметры пагинации и поиска.
+ * @param callback Функция запроса данных таблицы.
+ */
+const updateTableData = async (
+  key: TSettingsPaginationTableKey,
+  data: any,
+  callback: () => Promise<void>
+): Promise<void> => {
+  // Включаем подходящий skeleton и запоминаем тип загрузки.
+  const isPaginating = startTableLoading(key, data);
+
+  try {
+    // Выполняем переданный запрос данных.
+    await callback();
+  } finally {
+    // Снимаем skeleton даже если запрос завершился ошибкой.
+    stopTableLoading(key, isPaginating);
+  }
 };
 
 // Нужна задержка из-за дублирования запроса при обновлении typeId.
@@ -477,7 +560,7 @@ onMounted(async () => {
 
 .base-tech-inv-page__column {
   flex: 1 1 0;
-  width: 28.385416667vw;
+  width: 480px;
 
   display: flex;
   flex-direction: column;
@@ -488,7 +571,7 @@ onMounted(async () => {
   --base-pagination-table-height: calc(100vh - 239px);
   height: 100%;
   width: 100%;
-  padding: 15px 5px 15px 15px;
+  padding: 10px 1px 10px 10px;
 }
 
 :deep(.base-tech-inv-page__table .table__body) {

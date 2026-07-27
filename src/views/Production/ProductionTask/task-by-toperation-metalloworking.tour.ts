@@ -188,6 +188,22 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Material"]' },
+    content: {
+      title: 'Заготовка',
+      description: 'Материал заготовки для детали.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-WorkpieceParameters"]'
+    },
+    content: {
+      title: 'Параметры заготовки',
+      description: 'Размерные параметры заготовки, используемой для детали.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
     content: {
       title: 'Начало работ',
@@ -241,14 +257,6 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
       title: 'Время на изготовление',
       description:
         'Время выполнения. Стандартная формула времени для всех операций ТП детали (подготовительное время + (основное время + вспомогательное) * Кол-во заказанное по ПЗ ).'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Operation"]' },
-    content: {
-      title: 'Операции',
-      description:
-        'Количество операций в технологическом процессе. При клике открывается модальное окно производственный путь.'
     }
   },
   {
@@ -341,6 +349,9 @@ export const taskByTOperationMetalloworkingColumnTourSelectors: Partial<
   [tablesEnumConfig.designation]:
     '[data-tour-id="ExecutiveTable-Th-Designation"]',
   [tablesEnumConfig.name]: '[data-tour-id="ExecutiveTable-Th-Name"]',
+  [tablesEnumConfig.material]: '[data-tour-id="ExecutiveTable-Th-Material"]',
+  [tablesEnumConfig.workpieceParameters]:
+    '[data-tour-id="ExecutiveTable-Th-WorkpieceParameters"]',
   [tablesEnumConfig.startTime]: '[data-tour-id="ExecutiveTable-Th-StartTime"]',
   [tablesEnumConfig.calculatedCreateTime]:
     '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
@@ -353,8 +364,6 @@ export const taskByTOperationMetalloworkingColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-Remaining"]',
   [tablesEnumConfig.timeToProduction]:
     '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]',
-  [tablesEnumConfig.operationsLength]:
-    '[data-tour-id="ExecutiveTable-Th-Operation"]',
   [tablesEnumConfig.prevOperation]:
     '[data-tour-id="ExecutiveTable-Th-PrevOperation"]',
   [tablesEnumConfig.currentOperation]:

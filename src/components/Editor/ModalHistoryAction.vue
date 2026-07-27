@@ -66,6 +66,7 @@
 
             <YButton
               class="modal-history-action__button"
+              size="small"
               :disabled="isDisabledResetButton"
               @click="handleResetButton"
             >
@@ -531,6 +532,8 @@ const setEventOnMarks = (): void => {
 
   // Получаем все марки в модальном окне
   const marks = contentRef.value.querySelectorAll('mark');
+
+  if (!marks || marks.length === 0) return;
   // Получаем все замещенные ключи
   const keys = getKeysArray(stateActions.actions);
 
@@ -716,6 +719,10 @@ tbody tr.table-yui-kit__tr:first-child {
   max-height: calc(100vh - 370px);
 }
 
+.modal-history-action__table th {
+  height: 40px;
+}
+
 :deep(.modal-right__main_with-bottom) {
   --modal-right-vertical-padding: 0px;
 }
@@ -742,6 +749,7 @@ tbody tr.table-yui-kit__tr:first-child {
 
 .modal-history-action__filter {
   width: auto;
+  --filter-padding: 11px 10px;
 }
 
 .modal-history-action__content {
@@ -763,5 +771,9 @@ tbody tr.table-yui-kit__tr:first-child {
 .modal-history-action__bottom {
   display: flex;
   justify-content: center;
+}
+
+.modal-history-action__table td {
+  height: 40px;
 }
 </style>

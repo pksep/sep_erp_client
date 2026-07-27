@@ -11,6 +11,8 @@
       title="Тип"
       :count="state.getTypeInventaryCount"
       :filter-params="state.filterParams"
+      :is-loading="state.tableLoaders.type.isLoading"
+      :is-paginating="state.tableLoaders.type.isPaginating"
       :item-id="state.selectEntities.itemId"
       :items="state.getTypeInventary"
       :search-string="state.search.type"
@@ -27,6 +29,8 @@
       title="Подтип"
       :count="state.getSubtypeInventaryCount"
       :filter-params="state.filterParams"
+      :is-loading="state.tableLoaders.subType.isLoading"
+      :is-paginating="state.tableLoaders.subType.isPaginating"
       :item-id="state.selectEntities.itemId"
       :items="state.getSubtypeInventary"
       :search-string="state.search.subType"
@@ -43,6 +47,8 @@
       title="Наименование (Марка/Типоразмер)"
       :count="state.getInventaryCount"
       :filter-params="state.filterParams"
+      :is-loading="state.tableLoaders.inventary.isLoading"
+      :is-paginating="state.tableLoaders.inventary.isPaginating"
       :item-id="state.selectEntities.itemId"
       :items="state.getInventary"
       :search-string="state.search.inventary"
@@ -77,7 +83,10 @@ import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import Filter from '@/UI/Filter.vue';
 import { ParametrsType } from '@/UI/types/pagination-table';
-import { IInventaryTableListProps } from '@/components/Inventary/interfaces/interfaces';
+import {
+  IInventaryTableListProps,
+  TInventaryTableKey
+} from '@/components/Inventary/interfaces/interfaces';
 import { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import { ModelInventary } from '@pksep/zod-shared';
 import { useRoute } from 'vue-router';
@@ -146,6 +155,20 @@ const state = reactive({
     subType: null,
     inventary: null
   },
+  tableLoaders: {
+    type: {
+      isLoading: false,
+      isPaginating: false
+    },
+    subType: {
+      isLoading: false,
+      isPaginating: false
+    },
+    inventary: {
+      isLoading: false,
+      isPaginating: false
+    }
+  },
   selectEntities: {
     typeId: null,
     subTypeId: null,
@@ -199,6 +222,65 @@ const updateDataFetch = async (data, fn) =>
   useFilterFetch(data, fn, state.filterParams);
 
 /**
+ * Включает нужный skeleton для таблицы техники и инвентаря.
+ * @param key Ключ таблицы, в которой начался запрос.
+ * @param data Параметры пагинации и поиска.
+ * @returns Признак запроса следующей страницы.
+ */
+const startTableLoading = (key: TInventaryTableKey, data): boolean => {
+  // Страницы больше нулевой считаем догрузкой по пагинации.
+  const isPaginating = Boolean(data?.page > 0);
+
+  // Для первой страницы показываем полный skeleton таблицы.
+  state.tableLoaders[key].isLoading = !isPaginating;
+
+  // Для следующих страниц показываем skeleton пагинации.
+  state.tableLoaders[key].isPaginating = isPaginating;
+
+  // Возвращаем тип загрузки для корректного завершения состояния.
+  return isPaginating;
+};
+
+/**
+ * Выключает skeleton таблицы техники и инвентаря после завершения запроса.
+ * @param key Ключ таблицы, в которой завершился запрос.
+ * @param isPaginating Признак завершенной пагинационной загрузки.
+ */
+const stopTableLoading = (
+  key: TInventaryTableKey,
+  isPaginating: boolean
+): void => {
+  // Пагинационный skeleton всегда снимаем после завершения запроса.
+  state.tableLoaders[key].isPaginating = false;
+
+  // Полный skeleton снимаем только после загрузки первой страницы.
+  if (!isPaginating) state.tableLoaders[key].isLoading = false;
+};
+
+/**
+ * Загружает данные таблицы техники и инвентаря и удерживает skeleton до конца запроса.
+ * @param key Ключ таблицы техники и инвентаря.
+ * @param data Параметры пагинации и поиска.
+ * @param fn Объект с fetch-функцией для useFilterFetch.
+ */
+const updateTableData = async (
+  key: TInventaryTableKey,
+  data,
+  fn
+): Promise<void> => {
+  // Включаем подходящий skeleton и запоминаем тип загрузки.
+  const isPaginating = startTableLoading(key, data);
+
+  try {
+    // Выполняем существующую загрузку с учетом chip-фильтров.
+    await updateDataFetch(data, fn);
+  } finally {
+    // Снимаем skeleton даже если запрос завершился ошибкой.
+    stopTableLoading(key, isPaginating);
+  }
+};
+
+/**
  * Обновляет chip-фильтры техники и инвентаря и сохраняет их в query.
  * @param filter Новое состояние фильтра по отметке, дате и владельцу.
  */
@@ -219,17 +301,17 @@ const unmountFilterParams = async filter => {
 
 const updateFunction = {
   type: type =>
-    updateDataFetch(type, {
+    updateTableData('type', type, {
       fetch: async parametrs =>
         await inventaryStore.fetchInventaryTypePagination(parametrs)
     }),
   subType: subType =>
-    updateDataFetch(subType, {
+    updateTableData('subType', subType, {
       fetch: async parametrs =>
         await inventaryStore.fetchInventarySubypePagination(parametrs)
     }),
   inventary: inventary =>
-    updateDataFetch(inventary, {
+    updateTableData('inventary', inventary, {
       fetch: async parametrs =>
         await inventaryStore.fetchInventaryPagination(parametrs)
     })
@@ -265,32 +347,36 @@ const saveSearchQuery = (
 
 watch(
   () => state.filterParams,
-  () => {
+  async () => {
     clearInventaryType();
     clearInventarySubtype();
     clearInventary();
-    updateFunction.type(state.unmountPagination.type);
-    updateFunction.subType(state.unmountPagination.subType);
-    updateFunction.inventary(state.unmountPagination.inventary);
+
+    // Запускаем загрузку всех таблиц сразу, чтобы skeleton появился синхронно.
+    await Promise.all([
+      updateFunction.type(state.unmountPagination.type),
+      updateFunction.subType(state.unmountPagination.subType),
+      updateFunction.inventary(state.unmountPagination.inventary)
+    ]);
   },
   { deep: true }
 );
 
 const paginationFunction = {
-  type: data => {
+  type: async data => {
     state.unmountPagination.type = data;
     saveSearchQuery('type', data.searchString);
-    updateFunction.type(state.unmountPagination.type);
+    await updateFunction.type(state.unmountPagination.type);
   },
-  subType: data => {
+  subType: async data => {
     state.unmountPagination.subType = data;
     saveSearchQuery('subType', data.searchString);
-    updateFunction.subType(state.unmountPagination.subType);
+    await updateFunction.subType(state.unmountPagination.subType);
   },
-  inventary: data => {
+  inventary: async data => {
     state.unmountPagination.inventary = data;
     saveSearchQuery('inventary', data.searchString);
-    updateFunction.inventary(state.unmountPagination.inventary);
+    await updateFunction.inventary(state.unmountPagination.inventary);
   }
 };
 
@@ -309,8 +395,8 @@ onMounted(async () => {
 }
 
 :deep(.base-pagination-table) {
-  min-width: calc(100vw / 3 - 96px);
-  --base-pagination-table-height: calc(100vh - 285px);
+  min-width: 480px;
+  --base-pagination-table-height: calc(100vh - 290px);
   padding: 12px;
   padding-right: 2px;
 }

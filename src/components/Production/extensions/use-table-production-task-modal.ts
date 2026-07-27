@@ -1,4 +1,5 @@
 import { IProductionTaskPosition } from '@/components/Production/interface';
+import { getTimeToProductionMyQuantity } from '@/components/Production/extensions/get-time-to-production-my-quantity';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getTimeFromMinute } from '@/utils/time';
 import {
@@ -71,14 +72,18 @@ const useTableProductionTaskModal = () => {
       readness,
       timeToProduction: getTimeFromMinute(item.operationExecutionTime),
       timeToProductionMyQuantity: getTimeFromMinute(
-        item.operationExecutionTime * item.myQuantity
+        getTimeToProductionMyQuantity(
+          entity?.techProcesses?.operations,
+          item.myQuantity
+        )
       ),
       accessPlaned: productionOperationPos?.maxAvailable || 0,
       planedByProductionTask:
         productionOperationPos?.countByProductionTask || 0,
       attention: entity?.attention || false,
       discontinued: entity?.discontinued || false,
-      initialMyQuantity: item.myQuantity
+      initialMyQuantity: item.myQuantity,
+      isOrderedByStockOrder: Boolean(entity?.isOrderedByStockOrder)
     };
   };
 

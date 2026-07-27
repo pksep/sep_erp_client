@@ -39,21 +39,6 @@ const shipmentForIzd = state => {
       console.error(err);
     }
   };
-  /**
-   * Подсчитываем все количество по заказам
-   * и количество для каждого заказа индивидуально
-   * @param {*} izd
-   */
-  const counAllKolvoIzd = (izd: any): void => {
-    for (const item in state.shipmentsList) {
-      state.shipmentsList[item].kolvoIzd = ReturnCountIzdType(
-        state.shipmentsList[item],
-        izd.izd,
-        izd.type
-      );
-    }
-    state.allKolvo = izd?.izd?.shipments_kolvo || 0;
-  };
 
   const sortedShipmentsAndWorkings = (
     _,
@@ -97,7 +82,6 @@ const shipmentForIzd = state => {
 
   return {
     sortedShipmentsAndWorkings,
-    counAllKolvoIzd,
     ReturnCountIzdType,
     recalculateScladOrders
   };

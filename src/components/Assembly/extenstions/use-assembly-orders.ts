@@ -37,7 +37,7 @@ const useAssemblyOrders = () => {
     allKolvoSclad: 0
   });
 
-  const { ReturnCountIzdType, sortedShipmentsAndWorkings, counAllKolvoIzd } =
+  const { ReturnCountIzdType, sortedShipmentsAndWorkings } =
     shipmentForIzd(state);
 
   /**
@@ -129,8 +129,6 @@ const useAssemblyOrders = () => {
 
     const promises = [setShipmentsOrders(), setStorageOrders()];
     await Promise.all(promises);
-
-    counAllKolvoIzd(state.assemble.cbed);
   };
 
   const resetOrders = (): void => {

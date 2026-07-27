@@ -53,10 +53,24 @@
           @dblclick="handleDoubleClick(item as T)"
         >
           <YTableTd
-            class="resources-table__td"
+            class="resources-table__td resources-table__td_content"
             :data-testid="`${props.dataTestid}-Row-${item.id}-Name`"
           >
-            {{ item.name }}
+            <div class="resources-table__name">
+              {{ item.name }}
+            </div>
+            <div
+              v-if="getAliases(item).length"
+              class="resources-table__aliases"
+            >
+              <span
+                v-for="matchedAlias in getAliases(item)"
+                :key="matchedAlias.id"
+                class="resources-table__alias-badge"
+              >
+                {{ matchedAlias.alias }}
+              </span>
+            </div>
           </YTableTd>
         </YTableRow>
       </template>
@@ -75,6 +89,7 @@ import {
   IRecourcesTableEmit,
   IRecourcesTableProps
 } from '@/components/Recources/interface/interface';
+import { getAliases } from '@/utils/helpers/alias.utils';
 import { EnumEntityDeliveryItem } from '@pksep/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 
@@ -157,8 +172,44 @@ th.resources-table__th {
 }
 
 .resources-table__td {
+  height: 40px;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.resources-table__td_content {
+  display: grid;
+  gap: 6px;
+}
+
+.resources-table__name {
+  overflow-wrap: anywhere;
+}
+
+.resources-table__aliases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.resources-table__alias-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #f0e2ff;
+  color: #8b3dff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.resources-table__alias-text {
+  color: #757d8a;
+  font-size: 14px;
+  line-height: 1.2;
 }
 
 .resources-table__skeleton {

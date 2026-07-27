@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="deficit-cbed" data-testid="DeficitCbed">
+  <BasePage
+    class="deficit-cbed"
+    data-testid="DeficitCbed"
+    data-tour-id="DeficitCbed"
+    @unmount-support="startThisTour"
+  >
     <template #title>
       {{ $tt('sclad.assemblies') }}
     </template>
@@ -11,6 +16,7 @@
         <OrderFilter
           class="deficit-cbed__order-filter"
           data-testid="DeficitCbed-Filters-OrderFilter"
+          data-tour-id="DeficitCbed-Filters-OrderFilter"
           :selected-ids="staticOrderIds"
           :subtype-entity="[IzdType.cbed]"
           :type-entity="stateTable.typeEntity"
@@ -20,12 +26,24 @@
         <div class="deficit-cbed__filters" data-testid="DeficitCbed-Filters">
           <YFilterTag
             data-testid="DeficitCbed-Filters-Status"
+            data-tour-id="DeficitCbed-Filters-Status"
             title="Статус: "
             :multiply="false"
             :options="stateTable.optionsWorking"
             :selected-values="[stateTable.statusWorking]"
             @change="unmountChangeStatusWorking"
           />
+
+          <Chip
+            v-model="stateTable.isDiscontinued"
+            class="deficit-cbed__filter-discontinued"
+            data-testid="DeficitCbed-Filters-Discontinued"
+            data-tour-id="DeficitCbed-Filters-Discontinued"
+            name="isDiscontinued"
+            :value="true"
+          >
+            Снято с производства
+          </Chip>
         </div>
         <section
           class="deficit-cbed__section"
@@ -35,6 +53,7 @@
             ref="deficitTable"
             class="deficit-cbed__table"
             data-testid="DeficitCbed-Section-Table"
+            data-tour-id="DeficitCbed-Section-Table"
             :is-loading="stateTable.loader"
             :is-paginating="stateTable.isPaginating"
             :items="stateTable.items"
@@ -46,12 +65,14 @@
             @unmount-scroll="callPagination"
             @unmount-search="unmountSearch"
             @unmount-select="unmountSelectCbeds"
+            @unmount-sort="unmountChangeSortTh"
           />
         </section>
 
         <YButton
           class="deficit-cbed__start-button"
           data-testid="DeficitCbed-StartButton"
+          data-tour-id="DeficitCbed-StartButton"
           size="small"
           :disabled="isDisabledPutIntoProductin"
           @click="handlePutIntoProduction"
@@ -94,6 +115,10 @@ import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import DeficitCbedTable from '@/components/Sclad/DeficitCbed/DeficitCbedTable.vue';
 import useDeficitCbedTable from '@/components/Sclad/DeficitCbed/extension/use-deficit-cbed-table';
 import { IDeficitCbedTableItem } from '@/components/Sclad/DeficitCbed/interface/interface';
+import { useTour } from '@/extensions/use-tour';
+import { deficitСbedTour } from './deficit-cbed.tour';
+import Chip from '@/UI/Chips/Chip.vue';
+import type { LocationQueryValue } from 'vue-router';
 
 const ModalStartProduction = defineAsyncComponent(
   () => import('@/components/Sclad/ModalStartProduction.vue')
@@ -101,12 +126,14 @@ const ModalStartProduction = defineAsyncComponent(
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
+const { startThisTour } = useTour('deficit-cbed-tour', deficitСbedTour);
 
 const props = defineProps<{
   q?: string;
   statusWorking?: statusWorkingsDeficit;
   ordersIds?: string | string[];
   orderType?: OrderTypeEnum;
+  isDiscontinued?: LocationQueryValue;
 }>();
 
 const {
@@ -122,6 +149,7 @@ const {
   unmountDeleteStockOrder,
   unmountDeleteStockOrderItem,
   unmountChangeStatusWorking,
+  unmountChangeSortTh,
   unmountChangeTypeOrderFilter,
   unmountSelectOrderFilter
 } = useDeficitCbedTable({
@@ -133,19 +161,8 @@ const {
         ? props.ordersIds.map(order => Number(order))
         : [Number(props.ordersIds)]
       : undefined,
-    orderType: props.orderType
-  },
-  decorators: {
-    fetch: calle => {
-      return async (...args) => {
-        try {
-          const res = await calle(...args);
-          return res;
-        } finally {
-          stateTable.loader = false;
-        }
-      };
-    }
+    orderType: props.orderType,
+    isDiscontinued: props.isDiscontinued
   }
 });
 
@@ -260,6 +277,10 @@ onBeforeUnmount(() => {
   gap: 10px;
 }
 
+.deficit-cbed__filter-discontinued {
+  align-self: center;
+}
+
 .deficit-cbed__section {
   padding: 15px;
   background: var(--white);
@@ -267,14 +288,6 @@ onBeforeUnmount(() => {
   overflow-x: hidden;
   grid-area: table;
   max-width: calc(100vw - 265px);
-}
-
-td.deficit-cbed__td {
-  --td-vertical-padding: 4.5px;
-}
-
-td.deficit-cbed__checkbox {
-  --td-vertical-padding: 4.5px;
 }
 
 .deficit-cbed__with-filters:has(.order-filter_open) {
@@ -311,8 +324,6 @@ td.deficit-cbed__checkbox {
 
 .deficit-cbed__table td.td-popover {
   overflow: visible;
-  padding-left: 5px;
-  --td-vertical-padding: 4.5px;
 
   & :deep(.popover-yui-kit__wrapper) {
     height: 100%;
@@ -334,82 +345,6 @@ td.deficit-cbed__checkbox {
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
     padding-block: 5px;
-  }
-}
-.deficit-cbed__table {
-  width: 100%;
-  --th-horizontal-padding: 8px;
-
-  & :deep(.tooltip-yui-kit) {
-    width: initial;
-  }
-  & th {
-    max-height: 66px;
-  }
-
-  & th.deficit-cbed__th-checkbox {
-    width: 50px;
-    vertical-align: middle;
-
-    & .checkbox-yui-kit {
-      margin-top: 5px;
-      margin-left: 0.5px;
-    }
-  }
-
-  & th.deficit-cbed__th-popover {
-    width: 28px;
-  }
-
-  & th.deficit-cbed__th-number {
-    width: 45px;
-  }
-
-  & th.deficit-cbed__th-designation {
-    width: 140px;
-  }
-
-  & th.deficit-cbed__th-name {
-    width: 260px;
-  }
-
-  & th.deficit-cbed__th-dueDate,
-  th.deficit-cbed__th-plannedDeliveryDate {
-    width: 100px;
-  }
-
-  & th.deficit-cbed__th-deficit {
-    width: 90px;
-  }
-  & th.deficit-cbed__th-potentialStock {
-    width: 88px;
-    overflow: hidden;
-    & :deep(.tooltip-yui-kit) {
-      hyphens: auto;
-    }
-  }
-
-  & th.deficit-cbed__th-stock,
-  th.deficit-cbed__th-minStock,
-  th.deficit-cbed__th-recommendedStock {
-    width: 85px;
-  }
-
-  & th.deficit-cbed__th-status {
-    width: 101px;
-  }
-
-  & th.deficit-cbed__th-timeNormPerUnit {
-    width: 145px;
-  }
-
-  & th.deficit-cbed__th-qwq {
-    width: 80px;
-  }
-
-  & th.deficit-cbed__th-orderedForProduction,
-  th.deficit-cbed__th-actualStock {
-    width: 125px;
   }
 }
 

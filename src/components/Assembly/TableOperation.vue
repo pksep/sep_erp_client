@@ -8,13 +8,13 @@
       <!-- popover1 -->
       <col
         class="no-print"
-        style="width: 28px"
+        style="width: 26px"
         :data-testid="`${props.dataTestid}-Table-ColumnPopover1`"
       />
 
       <!-- number -->
       <col
-        style="width: 45px"
+        style="width: 40px"
         :class="{
           'no-print': !props.selected.has('number')
         }"
@@ -24,13 +24,13 @@
       <!-- createMark -->
       <col
         class="no-print"
-        style="width: 80px"
+        style="width: 71px"
         :data-testid="`${props.dataTestid}-Table-ColumnCreateMark`"
       />
 
       <!-- image -->
       <col
-        style="width: 140px"
+        style="width: 95px"
         :class="{
           'no-print': !props.selected.has('image')
         }"
@@ -39,7 +39,7 @@
 
       <!-- type -->
       <col
-        style="width: 60px"
+        style="width: 50px"
         :class="{
           'no-print': !props.selected.has('type')
         }"
@@ -57,7 +57,7 @@
 
       <!-- name -->
       <col
-        style="width: 170px"
+        style="width: 180px"
         :class="{
           'no-print': !props.selected.has('name')
         }"
@@ -66,34 +66,16 @@
 
       <!-- count -->
       <col
-        style="width: 120px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selected.has('count')
         }"
         :data-testid="`${props.dataTestid}-Table-ColumnCount`"
       />
 
-      <!-- datePlanOrdered -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !props.selected.has('datePlanOrdered')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnDatePlanOrdered`"
-      />
-
-      <!-- operation -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !props.selected.has('operation')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnOperation`"
-      />
-
       <!-- status -->
       <col
-        style="width: 110px"
+        style="width: 100px"
         :class="{
           'no-print': !props.selected.has('status')
         }"
@@ -102,7 +84,7 @@
 
       <!-- maked -->
       <col
-        style="width: 100px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selected.has('maked')
         }"
@@ -111,7 +93,7 @@
 
       <!-- remainder -->
       <col
-        style="width: 100px"
+        style="width: 80px"
         :class="{
           'no-print': !props.selected.has('remainder')
         }"
@@ -148,25 +130,25 @@
       <!-- popover2 -->
       <col
         class="no-print"
-        style="width: 28px"
+        style="width: 26px"
         :data-testid="`${props.dataTestid}-Table-ColumnPopover2`"
       />
 
       <!-- marks (dateExecution) -->
       <col
-        style="width: 110px"
+        style="width: 80px"
         :data-testid="`${props.dataTestid}-Table-ColumnDateExecution`"
       />
 
       <!-- marks (countOfComplete) -->
       <col
-        style="width: 110px"
+        style="width: 80px"
         :data-testid="`${props.dataTestid}-Table-ColumnCountOfComplete`"
       />
 
       <!-- marks (executor) -->
       <col
-        style="width: 130px"
+        style="width: 140px"
         :data-testid="`${props.dataTestid}-Table-ColumnExecutor`"
       />
     </template>
@@ -249,7 +231,7 @@
       <YHeadTableRow :data-testid="`${props.dataTestid}-Search-Row`">
         <YTableTh
           class="search"
-          colspan="20"
+          colspan="18"
           :data-testid="`${props.dataTestid}-SearchRow-Search`"
         >
           <YSearch
@@ -391,7 +373,7 @@
           </YTableTd>
 
           <YTableTd
-            class="assembly__td--long-names"
+            class="assembly__td--long-names table-operation__td_name link"
             :class="{
               'no-print': !props.selected.has('name')
             }"
@@ -404,6 +386,12 @@
               :attention="assemble.attention"
               :description="assemble.description"
               :discontinued="assemble.discontinued"
+              :footer-data-testid="`${props.dataTestid}-TableBody-NameFooter-${assemble.id}`"
+              :is-ordered-by-stock-order="assemble.isOrderedByStockOrder"
+              :is-show-readness="false"
+              :operations="assemble.operations"
+              :readness="0"
+              @unmount-click-operation="openOperationPath(assemble)"
             >
               {{ assemble.name }}
             </TableNameCell>
@@ -418,40 +406,6 @@
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
           >
             {{ assemble.count }}
-          </YTableTd>
-
-          <YTableTd
-            class="center"
-            :class="{
-              'no-print': !props.selected.has('datePlanOrdered')
-            }"
-            :data-testid="`${props.dataTestid}-TableBody-DatePlanOrdered`"
-            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
-          >
-            {{ assemble.datePlanOrdered }}
-          </YTableTd>
-
-          <YTableTd
-            class="center"
-            :class="{
-              'no-print': !props.selected.has('operation')
-            }"
-            :data-testid="`${props.dataTestid}-TableBody-Operations`"
-            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
-            @click.stop="assemble.operations > 0 && openOperationPath(assemble)"
-            @mousedown.stop
-          >
-            <button
-              v-if="assemble.operations > 0"
-              class="none link"
-              @click="openOperationPath(assemble)"
-            >
-              {{ assemble.operations }}
-            </button>
-
-            <template v-else>
-              {{ assemble.operations }}
-            </template>
           </YTableTd>
 
           <YTableTd
@@ -911,8 +865,6 @@ onBeforeMount(async () => {
 <style scoped>
 .assembly-table-operation {
   & th {
-    --th-vertical-padding: 7.75px;
-    --th-horizontal-padding: 8px;
     line-height: 1rem;
   }
   & th.table-operation__th-checkbox {
@@ -944,9 +896,7 @@ onBeforeMount(async () => {
   & th.table-operation__th-count {
     width: 120px;
   }
-  & th.table-operation__th-datePlanOrdered,
-  th.table-operation__th-dateByUrgency,
-  th.table-operation__th-operation,
+  & th.table-operation__th-dateByUrgency,
   th.table-operation__th-maked,
   th.table-operation__th-remainder {
     width: 100px;
@@ -1010,8 +960,6 @@ button.table-operation__create-mark.ghost-yui-kit {
 }
 
 th.table-th.search {
-  --th-vertical-padding: 4px;
-  --th-horizontal-padding: 5px;
   background-color: var(--white);
 }
 
@@ -1052,6 +1000,19 @@ td.assembly__td--long-names {
   & button {
     max-width: 100%;
   }
+}
+
+:deep(td.table-td[rowspan]) {
+  position: relative;
+  height: auto;
+  min-height: 125px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+td.table-operation__td_name {
+  overflow: hidden;
+  position: relative;
 }
 
 td.assembly__td--time {

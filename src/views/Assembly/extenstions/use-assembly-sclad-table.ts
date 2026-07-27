@@ -1,7 +1,6 @@
 import {
   ActionEntityTypes,
   calculateEndDate,
-  compareShipmentWorkingDate,
   ModelAssemble,
   moreMinusNum
 } from '@pksep/zod-shared';
@@ -18,6 +17,10 @@ type ModifiedAssemble = ModelAssemble & {
   quantityToComplect?: number;
 };
 
+/**
+ * Возвращает настройки заголовков и преобразователь строк для складской таблицы сборки.
+ * @returns Настройки складской таблицы сборки.
+ */
 export const useAssembleScladTable = (): {
   assemblyTableHeaderItems: TableHeaderItems;
   assemblyTableBodyItem: (item: ModifiedAssemble) => AssembleTableBodyItem;
@@ -28,24 +31,36 @@ export const useAssembleScladTable = (): {
     { label: 'type' },
     { label: 'designation' },
     { label: 'name' },
+    { label: 'startTime' },
     { label: 'orderedByPz' },
     { label: 'ordered' },
-    { label: 'startTime' },
+    { label: 'calculateNeedsTime' },
     { label: 'warehouseReadyDate' },
-    { label: 'datePlanOrdered' },
+    { label: 'calculatedCreateTime' },
+    { label: 'complectataionReadiness' },
+    { label: 'startTimeDelay' },
+    { label: 'productionDelay' },
     {
       label: 'orderDemand',
       labelTooltip: 'orderDemandTooltip'
     },
     { label: 'deficit' },
-    { label: 'countOfSclad' },
-    { label: 'operations' },
-    { label: 'completionPercent' }
+    { label: 'countOfSclad' }
   ];
 
+  /**
+   * Преобразует серверную модель сборки в строку складской таблицы.
+   * @param item - Серверная модель сборки.
+   * @returns Строка складской таблицы сборки.
+   */
   const assemblyTableBodyItem = (item: ModifiedAssemble) => {
+    // Сервер присылает дополнительные поля, которых нет в опубликованном типе.
+    const serverItem = item as Record<string, any>;
+
+    // Заказанное количество нужно для расчета производственного времени.
     const ordered = moreMinusNum(item?.kolvo_shipments - item?.kolvo_create);
 
+    // Суммируем время операций по текущей потребности.
     const totalTime = calculateTotalProductionTime(
       item?.cbed?.techProcesses?.operations,
       ordered
@@ -56,18 +71,25 @@ export const useAssembleScladTable = (): {
       cbedId: item?.cbed?.id,
       discontinued: item?.cbed?.discontinued,
       attention: item?.cbed?.attention,
+      isOrderedByStockOrder: item?.isOrderedByStockOrder,
       image: item?.cbed?.ava_path || '',
       type: item?.type_izd,
       designation: item?.cbed?.designation || '-',
       description: item?.cbed?.description,
       name: item?.cbed?.name,
       ordered: item?.cbed?.production_ordered,
-      startTime: item.startTime,
+      // Нормализуем серверное поле start_time в camelCase для строки таблицы.
+      startTime: (item as ModifiedAssemble & { start_time?: string | Date })
+        .start_time,
+      calculateNeedsTime: item?.calculateNeedsTime,
+      productionDelay: item?.productionDelay,
+      complectataionReadiness: serverItem.childrenCalculateNeedsTime,
+      startTimeDelay: serverItem.startTimeDelay,
       prevStartTime: item.calculatedCreateTime,
       firstPlanReadyDate: item.firstPlanReadyDate,
       shipmentId: item?.shipment_id,
       estimateDate: new Date(),
-      datePlanOrdered: compareShipmentWorkingDate(item),
+      calculatedCreateTime: item.calculatedCreateTime,
       operations: item?.cbed?.techProcesses?.operations?.length || 0,
       operationsArr: item?.cbed?.techProcesses?.operations,
       completionPercent: Number(item?.precentCreated) || 0,
@@ -82,7 +104,7 @@ export const useAssembleScladTable = (): {
 
     return {
       ...defaultObject,
-      orderedByPz: item?.cbed?.orderedByPz || 0,
+      orderedByPz: item?.actualCountByProduction || 0,
       orderDemand: getNeeds,
       deficit: item?.cbed?.deficit,
       countOfSclad: item?.cbed?.quantity,

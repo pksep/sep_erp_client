@@ -1,66 +1,82 @@
 <template>
   <YTable class="shipped-goods-table">
+    <template #colspan>
+      <!-- № Заказа / подзаказа -->
+      <col style="width: 100px" />
+
+      <!-- Артикул заказа / подзаказа -->
+      <col style="width: 100px" />
+
+      <!-- Наименование заказа / подзаказа -->
+      <col style="width: 180px" />
+
+      <!-- Наименование изделия -->
+      <col style="width: 180px" />
+
+      <!-- Отгружено по этой отгрузке -->
+      <col style="width: 80px" />
+
+      <!-- Отгружено всего -->
+      <col style="width: 80px" />
+
+      <!-- Оставшееся кол-во -->
+      <col style="width: 80px" />
+
+      <!-- Дата фактической отгрузки -->
+      <col style="width: 80px" />
+
+      <!-- ФИО сборщика -->
+      <col style="width: 140px" />
+
+      <!-- ФИО контроль -->
+      <col style="width: 140px" />
+    </template>
+
     <template #head>
       <YHeadTableRow class="shipped-goods-table__head-row">
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_number"
-        >
+        <YTableTh class="shipped-goods-table__th">
           № Заказа / подзаказа
         </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_articule"
-        >
+        <YTableTh class="shipped-goods-table__th">
           Артикул заказа / подзаказа
         </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_name-order"
-        >
+        <YTableTh class="shipped-goods-table__th">
           Наименование заказа / подзаказа
         </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_name-product"
-        >
+        <YTableTh class="shipped-goods-table__th">
           Наименование изделия
         </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_shipped"
-        >
-          Отгружено по этой отгрузке
+        <YTableTh class="shipped-goods-table__th">
+          <YTooltip
+            class="shipped-goods-table__tooltip"
+            hint="Отгружено по этой отгрузке"
+            position="top-right"
+          >
+            Отгружено по этой отгрузке
+          </YTooltip>
         </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_shipped-total"
-        >
-          Отгружено всего
+        <YTableTh class="shipped-goods-table__th"> Отгружено всего </YTableTh>
+
+        <YTableTh class="shipped-goods-table__th"> Оставшееся кол-во </YTableTh>
+
+        <YTableTh class="shipped-goods-table__th">
+          <YTooltip
+            class="shipped-goods-table__tooltip"
+            hint="Дата фактической отгрузки"
+            position="top-right"
+          >
+            Дата фактической отгрузки
+          </YTooltip>
         </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_remaining"
-        >
-          Оставшееся кол-во
-        </YTableTh>
+        <YTableTh class="shipped-goods-table__th"> ФИО сборщика </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_shipped-date"
-        >
-          Дата фактической отгрузки
-        </YTableTh>
-
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_name-collector"
-        >
-          ФИО сборщика
-        </YTableTh>
-
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_name-controller"
-        >
-          ФИО контроль
-        </YTableTh>
+        <YTableTh class="shipped-goods-table__th"> ФИО контроль </YTableTh>
       </YHeadTableRow>
     </template>
 
@@ -286,32 +302,16 @@ th.shipped-goods-table__th {
   height: 66px;
   line-height: 100%;
 }
-.shipped-goods-table__th_number,
-.shipped-goods-table__th_articule {
-  width: 150px;
-}
 
-.shipped-goods-table__th_name-order,
-.shipped-goods-table__th_name-product {
-  width: 200px;
-}
-
-.shipped-goods-table__th_shipped {
-  width: 130px;
-}
-
-.shipped-goods-table__th_shipped-total {
-  width: 100px;
-}
-
-.shipped-goods-table__th_remaining,
-.shipped-goods-table__th_shipped-date {
-  width: 120px;
-}
-
-.shipped-goods-table__th_name-collector,
-.shipped-goods-table__th_name-controller {
-  width: 214px;
+.shipped-goods-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .shipped-goods-table__row {

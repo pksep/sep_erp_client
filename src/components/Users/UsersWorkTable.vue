@@ -35,37 +35,72 @@
     </template>
 
     <template #body>
+      <template v-if="props.isLoading">
+        <YTableRow
+          v-for="row in SKELETON_ROWS_COUNT"
+          :key="row"
+          class="users-work-table__row"
+          :data-testid="`${props.dataTestid}-SkeletonRow-${row}`"
+        >
+          <YTableTd
+            v-for="column in USERS_WORK_TABLE_COLUMNS_COUNT"
+            :key="column"
+            class="users-work-table__td"
+            :data-testid="`${props.dataTestid}-SkeletonRow-${row}-Cell-${column}`"
+          >
+            <YSkeleton class="users-work-table__skeleton" />
+          </YTableTd>
+        </YTableRow>
+      </template>
+
+      <template v-else>
+        <YTableRow
+          v-for="result in props.results"
+          :key="result.id"
+          class="users-work-table__row"
+        >
+          <YTableTd class="users-work-table__td">
+            {{ getLocalDate(result.date_build, '-') }}
+          </YTableTd>
+
+          <YTableTd class="users-work-table__td">
+            {{ result.metalloworking?.number_order }}
+          </YTableTd>
+
+          <YTableTd class="users-work-table__td">
+            {{ result.entity?.name }}
+          </YTableTd>
+
+          <YTableTd class="users-work-table__td">
+            {{ result.operation?.full_name }}
+          </YTableTd>
+
+          <YTableTd class="users-work-table__td">{{
+            getNormalHourse(result)
+          }}</YTableTd>
+
+          <YTableTd class="users-work-table__td">
+            {{ result.quantity_shipped }}
+          </YTableTd>
+
+          <YTableTd class="users-work-table__td">
+            {{ getNormalHourse(result) + result.quantity_shipped }}
+          </YTableTd>
+        </YTableRow>
+      </template>
+
       <YTableRow
-        v-for="result in results"
-        :key="result.id"
+        v-if="props.isPaginating && !props.isLoading"
         class="users-work-table__row"
+        :data-testid="`${props.dataTestid}-PaginationSkeletonRow`"
       >
-        <YTableTd class="users-work-table__td">
-          {{ getLocalDate(result.date_build, '-') }}
-        </YTableTd>
-
-        <YTableTd class="users-work-table__td">
-          {{ result.metalloworking?.number_order }}
-        </YTableTd>
-
-        <YTableTd class="users-work-table__td">
-          {{ result.entity?.name }}
-        </YTableTd>
-
-        <YTableTd class="users-work-table__td">
-          {{ result.operation?.full_name }}
-        </YTableTd>
-
-        <YTableTd class="users-work-table__td">{{
-          getNormalHourse(result)
-        }}</YTableTd>
-
-        <YTableTd class="users-work-table__td">
-          {{ result.quantity_shipped }}
-        </YTableTd>
-
-        <YTableTd class="users-work-table__td">
-          {{ getNormalHourse(result) + result.quantity_shipped }}
+        <YTableTd
+          v-for="column in USERS_WORK_TABLE_COLUMNS_COUNT"
+          :key="column"
+          class="users-work-table__td"
+          :data-testid="`${props.dataTestid}-PaginationSkeletonCell-${column}`"
+        >
+          <YSkeleton class="users-work-table__skeleton" />
         </YTableTd>
       </YTableRow>
     </template>
@@ -83,8 +118,15 @@ import { getLocalDate } from '@/utils/date/date-to-locale';
 defineOptions({
   name: 'UsersWorkTable'
 });
-defineProps<IUsersWorkTableProps>();
+const props = withDefaults(defineProps<IUsersWorkTableProps>(), {
+  results: () => [],
+  dataTestid: 'UsersWorkTable',
+  isLoading: false,
+  isPaginating: false
+});
 const emit = defineEmits<IUsersWorkTableEmit>();
+const SKELETON_ROWS_COUNT = 25;
+const USERS_WORK_TABLE_COLUMNS_COUNT = 7;
 
 const getNormalHourse = (result: IMarkResult): number => {
   if (result.operation_execution_time) {
@@ -144,5 +186,13 @@ const handleScroll = (e: Event): void => {
 .users-work-table__th,
 .users-work-table__td {
   word-break: break-all;
+}
+
+.users-work-table__skeleton {
+  min-height: 1lh;
+}
+
+.users-work-table__td {
+  height: 40px;
 }
 </style>

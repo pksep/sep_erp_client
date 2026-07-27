@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-import Creator from '@/layouts/Creator';
+import Creator from '@/layouts/Creator.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import { useCbedStore } from '@/stores/cbed';

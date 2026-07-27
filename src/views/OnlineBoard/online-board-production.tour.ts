@@ -41,7 +41,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Готовность к комплектации',
       description:
-        'Статус, который проверяет, достаточно ли на складе всех необходимых дочерних компонентов для комплектации родительской единицы (сборки или изделия). Статус присваивается, если количество каждого дочернего компонента на складе соответствует или превышает значение, рассчитанное как "Потребность родителя" * "Требуемое количество родителя".'
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -81,18 +81,11 @@ export const onlineBoardProductionTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTable-SearchInput"]' },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск по обозначению и наименованию сущности.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="OperationTableProduction-Popover"]' },
     content: {
       title: 'Меню действий',
       description:
-        'При клике по троеточию доступно открытие модального окна: производственные задания.'
+        'При клике по троеточию доступны производственное задание и заказы по изделию.'
     }
   },
   {
@@ -116,16 +109,6 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Дата выполнения',
       description: 'Плановая дата выполнения ПЗ.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="OperationTableProduction-Prodoction-Popover"]'
-    },
-    content: {
-      title: 'Меню действия (ПЗ)',
-      description:
-        'При клике по троеточию доступно открытие модального окна: заказы.'
     }
   },
   {
@@ -192,6 +175,35 @@ export const onlineBoardProductionTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="OperationTableProduction-thProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="OperationTableProduction-thChildrenCalculateNeedsTime"]'
+    },
+    content: {
+      title: 'Готовность к комплектации',
+      description:
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationTableProduction-thStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ',
+      description: 'Начало работ - готовность к комплектации.'
+    }
+  },
+  {
+    attachTo: {
       element:
         '[data-tour-id="OperationTableProduction-thWarehouseReadinessDate"]'
     },
@@ -199,15 +211,6 @@ export const onlineBoardProductionTour: TourStep[] = [
       title: 'Дата плановой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="OperationTableProduction-thPlanDate"]'
-    },
-    content: {
-      title: 'Дата плановой отгрузки',
-      description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
     }
   },
   {
@@ -234,7 +237,7 @@ export const onlineBoardProductionTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProduction-thOrderedTotal"]'
     },
     content: {
-      title: 'Заказано на производстве',
+      title: 'Заказано на складе',
       description:
         'Сумма["Кол-во сущностей на ЗС" - "Оприходованное по ЗС кол-во"].'
     }
@@ -245,19 +248,11 @@ export const onlineBoardProductionTour: TourStep[] = [
         '[data-tour-id="OperationTableProduction-thRendessToComplectation"]'
     },
     content: {
-      title: 'Готово к комплектации',
-      description: 'Количество по текущей сущности, готовое к комплектации.'
+      title: 'Готовность к комплектации',
+      description:
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     },
     options: { forType: StockOrderType.ass }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="OperationTableProduction-thOperations-count"]'
-    },
-    content: {
-      title: 'Количество операций',
-      description: 'Количество операций в технологический процесс.'
-    }
   },
   {
     attachTo: {
@@ -298,6 +293,13 @@ export const onlineBoardProductionTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="OperationTable-SearchInput"]' },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по обозначению и наименованию сущности.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="OnlineBoard-PrintButton"]' },
     content: {
       title: 'Печать',
@@ -327,10 +329,14 @@ export const onlineBoardProductionColumnTourSelectors: Partial<
     '[data-tour-id="OperationTableProduction-calculateNeedsTime"]',
   [tablesEnumConfig.calculateNeedsTime]:
     '[data-tour-id="OperationTableProduction-calculatedCreateTime"]',
+  [tablesEnumConfig.childrenCalculateNeedsTime]:
+    '[data-tour-id="OperationTableProduction-thChildrenCalculateNeedsTime"]',
+  [tablesEnumConfig.startTimeDelay]:
+    '[data-tour-id="OperationTableProduction-thStartTimeDelay"]',
+  [tablesEnumConfig.productionDelay]:
+    '[data-tour-id="OperationTableProduction-thProductionDelay"]',
   [tablesEnumConfig.warehouseReadinessDate]:
     '[data-tour-id="OperationTableProduction-thWarehouseReadinessDate"]',
-  [tablesEnumConfig.dateShipment]:
-    '[data-tour-id="OperationTableProduction-thPlanDate"]',
   [tablesEnumConfig.deficitByCurrentProductionTask]:
     '[data-tour-id="OperationTableProduction-thOrderedByProduction"]',
   [tablesEnumConfig.deficitByProductionTask]:
@@ -339,10 +345,6 @@ export const onlineBoardProductionColumnTourSelectors: Partial<
     '[data-tour-id="OperationTableProduction-thOrderedTotal"]',
   [tablesEnumConfig.readyToComplect]:
     '[data-tour-id="OperationTableProduction-thRendessToComplectation"]',
-  [tablesEnumConfig.operationsLength]:
-    '[data-tour-id="OperationTableProduction-thOperations-count"]',
-  [tablesEnumConfig.operationList]:
-    '[data-tour-id="OperationTableProduction-thOperations"]',
   [tablesEnumConfig.totalTimePerItem]:
     '[data-tour-id="OperationTableProduction-thItemTime"]',
   [tablesEnumConfig.totalTime]:
@@ -350,6 +352,12 @@ export const onlineBoardProductionColumnTourSelectors: Partial<
   [tablesEnumConfig.totalRemainingTime]:
     '[data-tour-id="OperationTableProduction-thLeftTime"]'
 };
+
+export const onlineBoardProductionHeaderServiceTourSelector =
+  '[data-tour-id="OperationTableProduction-Popover"]';
+
+export const onlineBoardProductionSearchTourSelector =
+  '[data-tour-id="OperationTable-SearchInput"]';
 
 export const onlineBoardProductionFooterTourSelectors = [
   '[data-tour-id="OnlineBoard-PrintButton"]'

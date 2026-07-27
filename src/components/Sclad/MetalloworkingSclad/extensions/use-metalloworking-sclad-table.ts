@@ -3,13 +3,18 @@ import {
   IMetalloworkingScladExtensionTableItem,
   IMetalloworkingScladTableItem
 } from '@/components/Sclad/MetalloworkingSclad/interface';
-import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import { showMessage } from '@/utils';
 import { IExtensionDecorators } from '@/utils/extensions/interface';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { handleScroll } from '@/utils/pagination';
 import numword from '@/utils/word/numword';
+import {
+  getQueryBoolean,
+  setQueryBoolean
+} from '@/extensions/filters/query-filter-utils';
+import useFilters from '@/extensions/filters/use-filter';
 import {
   EntityTypes,
   IFiltersByByOrder,
@@ -19,21 +24,28 @@ import {
   ModelTechProcess,
   moreMinusNum,
   OrderTypeEnum,
-  precentWorksAsOperation,
+  ProductionPlanSortField,
   returnDificit
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import printJS from 'print-js';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import useSignal from '@/extensions/use-signal';
+import useMetalloworking from '@/api/metalloworking';
+import type { LocationQueryValue } from 'vue-router';
+import { isClientError } from '@pksep/reqi';
 
 const useMetalloworkinScladTable = (options?: {
-  decorators: IExtensionDecorators & {
+  decorators?: IExtensionDecorators & {
     archive?: <T extends () => any>(calle: T) => () => Promise<void>;
   };
+  filters?: {
+    isDiscontinued?: LocationQueryValue;
+  };
 }) => {
-  const metalWorkingStore = useMetalworkingStore();
+  const { fetchPagination, deleteMetalloworking } = useMetalloworking();
+  const { setQueries } = useFilters();
 
   const {
     isOpen: isOpenSelectTablePrint,
@@ -41,8 +53,7 @@ const useMetalloworkinScladTable = (options?: {
     handleOpen: handleOpenSelectTablePrint
   } = useExportTable();
 
-  const { getMetaloworkings, getMetaloworkingsCount } =
-    storeToRefs(metalWorkingStore);
+  const { signal, createUpdateDataSignal } = useSignal();
 
   const state = reactive<{
     isScrolling: boolean;
@@ -50,6 +61,7 @@ const useMetalloworkinScladTable = (options?: {
       keyof IMetalloworkingScladTableItem
     >[];
     items: IMetalloworkingScladExtensionTableItem[];
+    itemsCount: number;
     page: number;
     shipmentsIds: number[] | null;
     childrenByProductionTaskIds: number[];
@@ -63,9 +75,12 @@ const useMetalloworkinScladTable = (options?: {
     byParents: IFiltersByParents;
     loader: boolean;
     isPaginating: boolean;
+    sortedThColumns: ITableSortThItem<ProductionPlanSortField>[];
+    isDiscontinued: boolean;
   }>({
     isScrolling: false,
     items: [],
+    itemsCount: 0,
     page: 0,
     childrenByProductionTaskIds: [],
     shipmentsIds: [],
@@ -108,13 +123,13 @@ const useMetalloworkinScladTable = (options?: {
       },
 
       {
-        label: 'requiredDate',
-        field: 'requiredDate'
+        label: 'complectataionReadiness',
+        field: 'complectataionReadiness'
       },
 
       {
-        label: 'dateShipment',
-        field: 'dateShipment'
+        label: 'requiredDate',
+        field: 'requiredDate'
       },
 
       {
@@ -130,16 +145,6 @@ const useMetalloworkinScladTable = (options?: {
       {
         label: 'countOnWarehouse',
         field: 'countOnWarehouse'
-      },
-
-      {
-        label: 'operations',
-        field: 'operations'
-      },
-
-      {
-        label: 'readness',
-        field: 'readness'
       }
     ],
     isCanWatch: true,
@@ -151,20 +156,68 @@ const useMetalloworkinScladTable = (options?: {
       detalIds: []
     },
     loader: false,
-    isPaginating: false
+    isPaginating: false,
+    isDiscontinued: options?.filters?.isDiscontinued
+      ? getQueryBoolean(options.filters.isDiscontinued)
+      : false,
+    sortedThColumns: [
+      {
+        sortField: ProductionPlanSortField.calculatedCreateTime,
+        sortDesc: false
+      },
+      {
+        sortField: ProductionPlanSortField.warehouseReadinessDate,
+        sortDesc: false
+      },
+      {
+        sortField: ProductionPlanSortField.orderedByProduction,
+        sortDesc: undefined
+      }
+    ]
   });
 
   const unmountUpdateByDetalId = async (detalId: number): Promise<void> => {
     const item = state.items.find(item => item.entityId === detalId);
 
-    const newMetalloworking =
-      await metalWorkingStore.fetchMetalloworkingByDetalIdLight(detalId);
+    let orderIds = [];
 
-    const newItemWithAdditionalData = {
-      ...newMetalloworking,
-      precentCreated: String(precentWorksAsOperation(newMetalloworking)),
-      tech_process: newMetalloworking.detal.techProcesses
-    };
+    if (state.typeEntity === OrderTypeEnum.buyer) {
+      orderIds = state.shipmentsIds;
+    } else if (state.typeEntity === OrderTypeEnum.sclad) {
+      orderIds = state.stockIds;
+    }
+
+    const userId = state.usersId[0] ? Number(state.usersId[0]) : null;
+
+    let byOrder: IFiltersByByOrder | undefined;
+    if (orderIds.length) {
+      byOrder = {
+        orderId: orderIds,
+        customer: state.typeEntity
+      };
+    }
+
+    const newMetalloworking = await fetchPagination(
+      {
+        page: state.page,
+        isBan: false,
+        childrenByProductionTaskIds: state.childrenByProductionTaskIds,
+        byOrder,
+        searchString: state.searchString,
+        byParents: state.byParents,
+        responsibleUserId: userId,
+        sort: state.sortedThColumns.filter(
+          column => column.sortDesc !== undefined
+        ),
+        metalloworkingID: item.id,
+        isDiscontinued: state.isDiscontinued
+      },
+      signal.value
+    );
+
+    const newItemWithAdditionalData = newMetalloworking.rows[0];
+
+    if (newItemWithAdditionalData.id !== item.id) return;
 
     const formtedItem = getMetalloworkingScladExtensionTableItem(
       newItemWithAdditionalData
@@ -179,11 +232,14 @@ const useMetalloworkinScladTable = (options?: {
       () => state.stockIds,
       () => state.shipmentsIds,
       () => state.usersId,
-      () => state.byParents
+      () => state.byParents,
+      () => state.sortedThColumns,
+      () => state.isDiscontinued
     ],
     async () => {
       if (!state.isCanWatch) return;
 
+      setPath();
       clearPagination();
       state.loader = true;
       await fetchOrderPagination();
@@ -202,14 +258,26 @@ const useMetalloworkinScladTable = (options?: {
       state.stockIds = [];
       state.loader = true;
 
+      setPath();
       await fetchOrderPagination();
       state.isCanWatch = true;
     }
   );
 
+  /**
+   * Сохраняет фильтр снятых с производства позиций в query-параметры.
+   */
+  const setPath = (): void => {
+    // Неактивный фильтр удаляется из адресной строки.
+    setQueries({
+      isDiscontinued: setQueryBoolean(state.isDiscontinued)
+    });
+  };
+
   const fetchOrderPagination = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
       try {
+        signal.value = createUpdateDataSignal();
         let orderIds = [];
 
         if (state.typeEntity === OrderTypeEnum.buyer) {
@@ -228,20 +296,29 @@ const useMetalloworkinScladTable = (options?: {
           };
         }
 
-        const res = await metalWorkingStore.fetchMetaloworkingPagination({
-          page: state.page,
-          isBan: false,
-          childrenByProductionTaskIds: state.childrenByProductionTaskIds,
-          byOrder,
-          searchString: state.searchString,
-          byParents: state.byParents,
-
-          responsibleUserId: userId
-        });
-
-        state.items = getMetalloworkingScladExtensionTableItems(
-          getMetaloworkings.value
+        const res = await fetchPagination(
+          {
+            page: state.page,
+            isBan: false,
+            childrenByProductionTaskIds: state.childrenByProductionTaskIds,
+            byOrder,
+            searchString: state.searchString,
+            byParents: state.byParents,
+            responsibleUserId: userId,
+            sort: state.sortedThColumns.filter(
+              column => column.sortDesc !== undefined
+            ),
+            isDiscontinued: state.isDiscontinued
+          },
+          signal.value
         );
+
+        if (signal.value?.aborted) return null;
+
+        state.items = state.items.concat(
+          getMetalloworkingScladExtensionTableItems(res.rows)
+        );
+        state.itemsCount = res.count;
 
         return res;
       } finally {
@@ -259,7 +336,7 @@ const useMetalloworkinScladTable = (options?: {
   };
 
   const paginationFetch = async (): Promise<void> => {
-    if (getMetaloworkings.value.length) {
+    if (state.items.length) {
       try {
         state.isPaginating = true;
         state.page += 1;
@@ -275,7 +352,8 @@ const useMetalloworkinScladTable = (options?: {
   const clearPagination = (): void => {
     const func = (): void => {
       state.page = 0;
-      metalWorkingStore.clearMetallworking();
+      state.items = [];
+      state.itemsCount = 0;
     };
 
     if (options?.decorators?.clearPagination) {
@@ -290,8 +368,8 @@ const useMetalloworkinScladTable = (options?: {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      itemsCount: getMetaloworkingsCount.value,
-      itemsLength: getMetaloworkings.value.length,
+      itemsCount: state.itemsCount,
+      itemsLength: state.items.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });
@@ -300,13 +378,17 @@ const useMetalloworkinScladTable = (options?: {
   const getMetalloworkingScladExtensionTableItems = (
     items: (ModelMetaloworking & {
       tech_process?: ModelTechProcess;
-      precentCreated: string;
+      precentCreated?: string;
+      calculatedCreateTime?: string;
+      calculateNeedsTime?: string;
+      childrenCalculateNeedsTime?: string;
+      isOrderedByStockOrder?: boolean;
+      warehouseReadinessDate?: string;
+      productionDelay?: number;
       production_operation_pos?: ModelProductionOperationPos[];
-      production_task?: [
-        {
-          production_operation_pos?: ModelProductionOperationPos[];
-        }
-      ];
+      production_task?: Array<{
+        production_operation_pos?: ModelProductionOperationPos[];
+      }>;
     })[]
   ): IMetalloworkingScladExtensionTableItem[] =>
     items.map(item => getMetalloworkingScladExtensionTableItem(item));
@@ -314,20 +396,24 @@ const useMetalloworkinScladTable = (options?: {
   const getMetalloworkingScladExtensionTableItem = (
     item: ModelMetaloworking & {
       tech_process?: ModelTechProcess;
-      precentCreated: string;
-      calculatedCreateTime: string;
+      precentCreated?: string;
+      calculatedCreateTime?: string;
+      calculateNeedsTime?: string;
+      childrenCalculateNeedsTime?: string;
+      isOrderedByStockOrder?: boolean;
+      warehouseReadinessDate?: string;
+      productionDelay?: number;
       production_operation_pos?: ModelProductionOperationPos[];
 
-      production_task?: [
-        {
-          production_operation_pos?: ModelProductionOperationPos[];
-        }
-      ];
+      production_task?: Array<{
+        production_operation_pos?: ModelProductionOperationPos[];
+      }>;
     }
   ): IMetalloworkingScladExtensionTableItem => {
     let productionOperationPos: ModelProductionOperationPos[] = [];
+
     if (item.production_task) {
-      const tasks = item.production_task?.[0].production_operation_pos.filter(
+      const tasks = item.production_task?.[0]?.production_operation_pos?.filter(
         pos => pos.metall_id === item.id
       );
 
@@ -343,9 +429,9 @@ const useMetalloworkinScladTable = (options?: {
 
     return {
       countOnWarehouse: item?.detal?.quantity || 0,
-      dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       discontinued: item?.detal?.discontinued || false,
       attention: item?.detal?.attention || false,
+      isOrderedByStockOrder: item?.isOrderedByStockOrder,
       description: item?.detal?.description || '',
       demand: item?.detal?.deficit_by_sclad || 0,
       designation: item?.detal?.designation || '-',
@@ -359,8 +445,11 @@ const useMetalloworkinScladTable = (options?: {
       operations: item?.tech_process?.operations?.length || 0,
       ordered: moreMinusNum(item?.kolvo_shipments - item?.kolvo_create),
       orderedByProduction,
-      readness: Number(item?.precentCreated),
+      readness: Number(item?.precentCreated || 0),
       requiredDate: getLocalDate(item?.calculatedCreateTime, '-'),
+      calculatedNeedTime: item.calculateNeedsTime || '',
+      complectataionReadiness: item.childrenCalculateNeedsTime || '',
+      delayProduction: item.productionDelay || 0,
       warehouseReadinessDate: getLocalDate(item?.warehouseReadinessDate, '-')
     };
   };
@@ -373,6 +462,17 @@ const useMetalloworkinScladTable = (options?: {
 
   const unmountSearch = (value: string): void => {
     state.searchString = value;
+  };
+
+  /**
+   * Обновляет правила сортировки таблицы.
+   * @param columns Список сортируемых колонок из компонента таблицы.
+   */
+  const unmountSort = (
+    columns: ITableSortThItem<ProductionPlanSortField>[]
+  ): void => {
+    // Сохраняем полный список, чтобы watcher сбросил пагинацию и запросил данные заново.
+    state.sortedThColumns = columns;
   };
 
   const unmountCloseSelectTablePrint = (): void => {
@@ -420,55 +520,68 @@ const useMetalloworkinScladTable = (options?: {
   };
 
   const unmountArchive = async (metalloworkingIds: number[]): Promise<void> => {
-    const func = async (): Promise<void> => {
-      const promises = [];
+    try {
+      const func = async (): Promise<void> => {
+        const promises = [];
 
-      for (const id of metalloworkingIds) {
-        const func = async (): Promise<number> => {
-          const res = await metalWorkingStore.fetchMetalloworkingDelete(id);
+        for (const id of metalloworkingIds) {
+          const func = async (): Promise<number> => {
+            const res = await deleteMetalloworking(id);
 
-          return res.id;
-        };
+            state.items = state.items.filter(item => item.id !== id);
 
-        promises.push(func());
-      }
+            return res.id;
+          };
 
-      const res = await Promise.allSettled(promises);
-
-      for (const response of res) {
-        if (response.status === 'fulfilled') {
-          state.items = state.items.filter(item => item.id !== response.value);
+          promises.push(func());
         }
-      }
 
-      if (res.every(item => item.status === 'fulfilled')) {
-        const label = numword(res.length, ['Заказ', 'Заказы', 'Заказы']);
-        const action = numword(res.length, [
-          'перемещен',
-          'перемещены',
-          'перемещены'
-        ]);
-        showMessage(
-          '',
-          `${label} склада на металлообработку ${action} в архив`,
-          's'
-        );
-      }
+        const res = await Promise.allSettled(promises);
 
-      if (res.some(item => item.status === 'rejected')) {
-        if (res.some(item => item.status === 'fulfilled')) {
-          showMessage('', 'Не все выбранные заказы перемещены в архив', 'w');
-        } else {
-          showMessage('', 'Не удалось переместить заказы в архив', 'e');
+        for (const response of res) {
+          if (response.status === 'fulfilled') {
+            state.items = state.items.filter(
+              item => item.id !== response.value
+            );
+          }
         }
-      }
-    };
 
-    if (options?.decorators?.archive) {
-      await options.decorators.archive(func)();
+        if (res.every(item => item.status === 'fulfilled')) {
+          const label = numword(res.length, ['Заказ', 'Заказы', 'Заказы']);
+          const action = numword(res.length, [
+            'перемещен',
+            'перемещены',
+            'перемещены'
+          ]);
+          showMessage(
+            '',
+            `${label} склада на металлообработку ${action} в архив`,
+            's'
+          );
+        }
+
+        if (res.some(item => item.status === 'rejected')) {
+          if (res.some(item => item.status === 'fulfilled')) {
+            showMessage('', 'Не все выбранные заказы перемещены в архив', 'w');
+          } else {
+            showMessage('', 'Не удалось переместить заказы в архив', 'e');
+          }
+        }
+      };
+
+      if (options?.decorators?.archive) {
+        return await options.decorators.archive(func)();
+      }
+
+      return await func();
+    } catch (error) {
+      if (isClientError(error)) {
+        showMessage('', error.message, 'e');
+        return;
+      }
+
+      throw error;
     }
-
-    await func();
   };
 
   const handlePrint = (id: string): void => {
@@ -522,6 +635,7 @@ const useMetalloworkinScladTable = (options?: {
     unmountSelectColumn,
     unmountCloseSelectTablePrint,
     unmountSearch,
+    unmountSort,
     unmountUpdateByDetalId,
     handleOpenSelectTablePrint,
     unmountChangePrantData,

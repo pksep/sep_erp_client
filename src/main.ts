@@ -1,11 +1,10 @@
 import App from '@/App.vue';
-import router from '@/router';
+import router from '@/router/index';
 import { createApp } from 'vue';
 import Loader from '@/UI/Loader.vue';
 import Search from '@/UI/Search.vue';
 import i18n from '@/langs/config';
 import { $tt } from './utils/translate';
-import '@/workers';
 import Pagination from '@/UI/Pagination.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import QuickFilter from '@/UI/QuickFilter.vue';
@@ -18,6 +17,7 @@ import '@pksep/yui/styles';
 import '@fontsource-variable/inter';
 import { isServerError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
+import vNumberColored from '@/utils/directives/v-number-colored';
 
 // @ts-ignore
 const app = createApp(App);
@@ -40,7 +40,11 @@ app.config.warnHandler = (msg, instance, trace) => {
 app.config.errorHandler = (err, instance, trace) => {
   // Если это ошибка с сервера 500 кода, то показываем сообщение
   if (isServerError(err)) {
-    showMessage('', 'Произошла непредвиденная ошибка на сервере', 'e');
+    showMessage(
+      '',
+      err?.message || 'Произошла непредвиденная ошибка на сервере',
+      'e'
+    );
   }
 
   // Отладочный лог
@@ -70,4 +74,5 @@ app
   .component('Multiselect', Multiselect)
   // @ts-ignore
   .component('Pagination', Pagination)
+  .directive('numberColored', vNumberColored)
   .mount('#app');

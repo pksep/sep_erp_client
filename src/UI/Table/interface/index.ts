@@ -1,3 +1,4 @@
+import { ITableItemState } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 
 export interface ITableProgressCellProps extends IDataTestidProp {
@@ -30,6 +31,7 @@ export interface ITableTdOperationExtensionProps
   isCorrectDate?: boolean;
   isShowMaterialInfo?: boolean;
   isHasMaterial?: boolean;
+  positionTooltip?: string;
 }
 
 export interface ITableTdOperationEmit {
@@ -68,4 +70,46 @@ export interface ITableSettingsEmits<T extends string | number> {
   (e: 'unmount-select', item: Set<T>): void;
   (e: 'unmount-save', item: ITableSettingsItems<T>[]): void;
   (e: 'unmount-cancel'): void;
+}
+
+export interface ITableThSortEmits {
+  (e: 'unmount-change', value: boolean | undefined): void;
+}
+
+export interface ITableThSortProps extends IDataTestidProp {
+  disabled?: boolean | undefined;
+}
+
+export interface ITableOrderCountObject {
+  stockOrderCount: number;
+  productionTaskOrderCount: number;
+  shipmentOrderCount: number;
+}
+
+export interface ITableNameCellProps extends ITableItemState, IDataTestidProp {
+  operations?: number;
+  readness?: number | string;
+  isShowReadness?: boolean;
+  operationsTooltip?: string;
+  storageTooltip?: string;
+  readnessTooltip?: string;
+  footerDataTestid?: string;
+}
+
+export interface ITableNameCellEmit {
+  (e: 'unmount-click-operation'): void;
+}
+
+export interface ITableNameFooterStatusProps extends IDataTestidProp {
+  operations?: number;
+  readness?: number | string;
+  isOrderedByStockOrder?: boolean;
+  isShowReadness?: boolean;
+  operationsTooltip?: string;
+  storageTooltip?: string;
+  readnessTooltip?: string;
+}
+
+export interface ITableNameFooterStatusEmit {
+  (e: 'unmount-click-operation'): void;
 }

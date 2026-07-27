@@ -6,9 +6,9 @@
   >
     <YIcon
       class="accordion-button__arrow"
-      height="18px"
+      height="18"
       name="chevron-right"
-      width="18px"
+      width="18"
       :data-testId="`${props.dataTestid}-Arrow`"
     />
   </div>

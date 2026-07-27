@@ -4,6 +4,22 @@
     data-testid="Specification-TableSpecification"
   >
     <table class="table-yui-kit" :data-testid="props.dataTestid">
+      <colgroup>
+        <!-- № -->
+        <col style="width: 40px" />
+
+        <!-- Обозначение -->
+        <col style="width: 140px" />
+
+        <!-- Наименование -->
+        <col style="width: 180px" />
+
+        <!-- ЕИ -->
+        <col style="width: 50px" />
+
+        <!-- Кол-во -->
+        <col style="width: 70px" />
+      </colgroup>
       <thead
         class="table-yui-kit__thead"
         data-testid="Specification-TableSpecification-Thead"
@@ -15,35 +31,30 @@
           <th
             class="table-yui-kit__th colored"
             data-testid="TableSpecification-Thead-Number"
-            width="10%"
           >
             №
           </th>
           <th
             class="table-yui-kit__th colored"
             data-testid="TableSpecification-Thead-Designation"
-            width="25%"
           >
             Обозначение
           </th>
           <th
             class="table-yui-kit__th colored"
             data-testid="TableSpecification-Thead-Name"
-            width="40%"
           >
             Наименование
           </th>
           <th
             class="table-yui-kit__th colored"
             data-testid="TableSpecification-Thead-Ez"
-            width="10%"
           >
-            Ед.
+            ЕИ
           </th>
           <th
             class="table-yui-kit__th colored"
             data-testid="TableSpecification-Thead-Quantity"
-            width="15%"
           >
             Кол-во
           </th>

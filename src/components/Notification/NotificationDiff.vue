@@ -253,5 +253,6 @@ const handleEntityClick = (payload: {
 .diff-arrow {
   flex-shrink: 0;
   transform: rotate(180deg) scaleX(1.5);
+  height: 14px;
 }
 </style>

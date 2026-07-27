@@ -4,12 +4,14 @@ import {
   ITableItemSelected,
   ITableItemState,
   ITableLoadProps,
-  ITableProps
+  ITableProps,
+  ITableSortEmit
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   detalParametrsField,
   ModelDocuments,
+  ProductionPlanSortField,
   ModelTechProcess
 } from '@pksep/zod-shared';
 
@@ -17,11 +19,9 @@ export interface IDeficitDetalTableItem extends ITableItemState {
   id: number;
   designation: string;
   name: string;
-  datePlane: string;
   deficit: number;
   demand: number;
   quantity: number;
-  quantityWithCbedAndProduct: number;
   status: string;
   statusType: TDetalDeficitStatus;
   minRemaining: number;
@@ -51,7 +51,14 @@ export interface IDeficitDetalTableProps
   detals: IDeficitDetalTableItem[];
 }
 
-export interface IDeficitDetalTableEmit extends IModalStockOrderSubEmit {
+export interface IDeficitDetalTableEmit
+  extends IModalStockOrderSubEmit,
+    ITableSortEmit<
+      Extract<
+        ProductionPlanSortField,
+        ProductionPlanSortField.warehouseReadinessDate
+      >
+    > {
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-click', id: number): void;
   (e: 'unmount-scroll', event: Event): void;

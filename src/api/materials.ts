@@ -1,4 +1,9 @@
 import serverApi from '@/utils/api/server-api';
+import type {
+  IMaterialAlias,
+  IMaterialMeasurementCoefficientRestrictionsInfo
+} from '@/api/interface/interface';
+import type { IRelativesProductionTaskResponse } from '@/api/interface/relatives-production-task.interface';
 import {
   CreateMaterialDtoZodType,
   IResponseRowsPagination,
@@ -8,7 +13,14 @@ import {
   IPaginationReturnData,
   ModelTypeMaterial,
   GetMaterialsPaginateDtoZodType,
-  CreateSubtypeMaterialDtoZodType
+  CreateSubtypeMaterialDtoZodType,
+  type IWorkpieceMassFormulasResponse
+} from '@pksep/zod-shared';
+
+export type {
+  IDefaultTypeMaterialCharacteristic,
+  IWorkpieceMassFormula,
+  IWorkpieceMassFormulasResponse
 } from '@pksep/zod-shared';
 
 const useMaterials = () => {
@@ -18,10 +30,14 @@ const useMaterials = () => {
    * @returns
    */
   const fetchDeficitMaterial = async (
-    dto: GetMaterialDeficitDto
+    dto: GetMaterialDeficitDto,
+    signal?: AbortSignal
   ): Promise<IResponseRowsPagination<ModelMaterial>> => {
     const result = await serverApi.post('/material/deficits', dto, {
-      parsed: true
+      parsed: true,
+      requset: {
+        signal
+      }
     });
 
     return result;
@@ -61,11 +77,45 @@ const useMaterials = () => {
   };
 
   /**
+   * Возвращает список алиасов материала
+   * @param id id материала
+   * @returns
+   */
+  const fetchMaterialAliases = async (
+    id: number
+  ): Promise<IMaterialAlias[]> => {
+    const result = await serverApi.get(`/material/aliases/${id}`, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /**
+   * Создает алиас материала
+   * @param data
+   * @returns
+   */
+  const createMaterialAlias = async (data: {
+    material_id: number;
+    alias: string;
+    default?: boolean;
+  }): Promise<IMaterialAlias> => {
+    const result = await serverApi.post(`/material/aliases`, data, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /**
    * Возвращает родительские ПЗ по id материала
    * @param id
    * @returns
    */
-  const fetchGetRelativesProductionTask = async (id: number) => {
+  const fetchGetRelativesProductionTask = async (
+    id: number
+  ): Promise<IRelativesProductionTaskResponse<ModelMaterial>> => {
     const res = await serverApi.get(
       `/material/relatives/production/task/${id}`,
       {
@@ -125,7 +175,7 @@ const useMaterials = () => {
    * @returns
    */
   const fetchCreateOrUpdateMaterial = async (
-    data: CreateMaterialDtoZodType
+    data: CreateMaterialDtoZodType | FormData
   ): Promise<ModelMaterial> => {
     const result = await serverApi.post(`/material/material/`, data, {
       parsed: true
@@ -145,22 +195,56 @@ const useMaterials = () => {
     materialId: number;
     hasActiveDeliveries: boolean;
   }> => {
-    const result = await serverApi.get(`/material/active-deliveries/${id}`, {
-      parsed: true
-    });
+    const result = await serverApi.get(
+      `/material/restrictions/measurement-unit/${id}`,
+      {
+        parsed: true
+      }
+    );
 
     return result;
   };
+
+  /**
+   * Проверяет ограничения на изменение коэффициентов ЕИ материала
+   * @param id
+   * @returns
+   */
+  const fetchMeasurementCoefficientRestrictionsInfo = async (
+    id: number
+  ): Promise<IMaterialMeasurementCoefficientRestrictionsInfo> => {
+    const result = await serverApi.get(
+      `/material/restrictions/measurement-coefficient/${id}`,
+      {
+        parsed: true
+      }
+    );
+
+    return result;
+  };
+
+  const fetchWorkpieceMassSettings =
+    async (): Promise<IWorkpieceMassFormulasResponse> => {
+      const result = await serverApi.get('/material/type-material/formulas', {
+        parsed: true
+      });
+
+      return result;
+    };
 
   return {
     fetchDeficitMaterial,
     fetchShipmentAndOrders,
     fetchMaterialById,
+    fetchMaterialAliases,
+    createMaterialAlias,
     fetchGetRelativesProductionTask,
     fetchAllTypeMaterialPagination,
     fetchUpdatedSubtypeMaterial,
     fetchCreateOrUpdateMaterial,
-    fetchActiveDeliveriesInfo
+    fetchActiveDeliveriesInfo,
+    fetchMeasurementCoefficientRestrictionsInfo,
+    fetchWorkpieceMassSettings
   };
 };
 

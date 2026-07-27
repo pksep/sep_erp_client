@@ -40,9 +40,9 @@
         <Accordion
           class="modal-deficit-for-object__accordion"
           title="Комплектация"
-          type="minor"
           open
           :data-testid="`${props.dataTestid}-Content-AccordionComplectation`"
+          :type="AccordionTypeEnum.minor"
         >
           <DeficitComplectationTable
             data-tour-prefix="ModalDeficitForObject"
@@ -118,6 +118,7 @@ import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
 import printJS from 'print-js';
 import { reactive, useTemplateRef, watch } from 'vue';
 import { modalDeficitForObjectTour } from './modal-deficit-for-object.tour';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 defineOptions({
   name: 'ModalDeficitForObject'
@@ -227,6 +228,11 @@ const setIzd = (): void => {
     id: cbed.id,
     name: cbed.name,
     image: cbed.ava_path,
+    isOrderedByStockOrder: Boolean(
+      cbed?.isOrderedByStockOrder ??
+        assembly.product?.isOrderedByStockOrder ??
+        assembly.isOrderedByStockOrder
+    ),
     ordered: moreMinusNum(assembly.kolvo_shipments - assembly.kolvo_create),
     requiredKits: moreMinusNum(
       state.assembly?.kolvo_shipments -

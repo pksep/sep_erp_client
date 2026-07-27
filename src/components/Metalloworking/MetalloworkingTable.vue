@@ -35,29 +35,23 @@
           :data-testid="`${props.dataTestid}-HeadRow-Popover`"
         />
 
-        <YTableTh
+        <component
+          :is="
+            headItem.headerLabel({
+              key: headItem.key,
+              selected: props.selectedColumns.has(headItem.key)
+            })
+          "
           v-for="headItem in sortedHeaderItems"
           :key="headItem.key"
-          class="metalloworking-table__th"
-          :class="[
-            headItem.headerClass,
-            {
-              'metalloworking-table__th_selected': props.selectedColumns.has(
-                headItem.key
-              )
-            }
-          ]"
-          :data-testid="headItem.dataTestId"
-          :data-tour-id="headItem.dataTourId"
-        >
-          {{ headItem.headerLabel() }}
-        </YTableTh>
+        />
       </YHeadTableRow>
     </template>
 
     <template #search>
       <YSearch
         class="metalloworking-table__search"
+        data-tour-id="MetalloworkingTable-Search"
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
@@ -67,59 +61,130 @@
     </template>
 
     <template #body>
-      <YTableRow
-        v-for="(item, idx) in state.items"
-        :key="item.id"
-        class="metalloworking-table__row"
-        :data-testid="`${props.dataTestid}-Row${idx}`"
-        @click="handleSelect(item, !item.isSelected)"
-      >
-        <!-- checkbox -->
-        <YTableTd
-          class="metalloworking-table__td"
-          :data-testid="`${props.dataTestid}-Row${idx}-Checkbox`"
+      <template v-if="props.isLoading">
+        <YTableRow
+          v-for="row in SKELETON_ROWS_COUNT"
+          :key="row"
+          class="metalloworking-table__row"
+          :data-testid="`${props.dataTestid}-SkeletonRow${row}`"
         >
-          <div
-            class="metalloworking-table__wrapper"
-            :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper`"
-          >
-            <YCheckbox
-              v-model="item.isSelected"
-              class="metalloworking-table__checkbox"
-              size="small"
-              :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper-Checkbox`"
-              @change="value => handleSelect(item, value)"
-              @click.stop
-            />
-          </div>
-        </YTableTd>
+          <YTableTd class="metalloworking-table__td center">
+            <YSkeleton class="metalloworking-table__skeleton" />
+          </YTableTd>
 
-        <!-- Заказы, операции и др. -->
-        <YTableTd
-          class="metalloworking-table__td"
-          :data-testid="`${props.dataTestid}-Row${idx}-Popover`"
-          @click.stop="togglePopover(item.id, $event)"
+          <YTableTd class="metalloworking-table__td center">
+            <YSkeleton class="metalloworking-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd
+            v-for="column in sortedColumnItemsBody"
+            :key="column.key"
+            class="metalloworking-table__td center"
+            :data-testid="`${props.dataTestid}-SkeletonRow${row}-Cell${column.key}`"
+          >
+            <TableZag
+              v-if="column.key === tablesEnumConfig.workpieceParameters"
+              is-loading
+              :characteristics="{}"
+            />
+
+            <YSkeleton
+              v-else
+              class="metalloworking-table__skeleton"
+              :class="getSkeletonClass(column.key)"
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
+
+      <template v-else>
+        <YTableRow
+          v-for="(item, idx) in state.items"
+          :key="item.id"
+          class="metalloworking-table__row"
+          :data-testid="`${props.dataTestid}-Row${idx}`"
+          @click="handleSelect(item, !item.isSelected)"
         >
-          <div
-            class="metalloworking-table__wrapper"
-            :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper`"
+          <!-- checkbox -->
+          <YTableTd
+            class="metalloworking-table__td"
+            :data-testid="`${props.dataTestid}-Row${idx}-Checkbox`"
           >
-            <YPopover
-              class="metalloworking-table__popover"
-              tooltip="Заказы и др."
-              :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
-              :is-show="statePopovers.popoverOpen[item.id]"
-              :options="item.popovers"
-              @click.stop="togglePopover(item.id, $event)"
-              @close="closePopover(item.id)"
-            />
-          </div>
-        </YTableTd>
+            <div
+              class="metalloworking-table__wrapper"
+              :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper`"
+            >
+              <YCheckbox
+                v-model="item.isSelected"
+                class="metalloworking-table__checkbox"
+                size="small"
+                :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper-Checkbox`"
+                @change="value => handleSelect(item, value)"
+                @click.stop
+              />
+            </div>
+          </YTableTd>
 
-        <template v-for="column in sortedColumnItemsBody" :key="column.key">
-          <component :is="column.render({ item, idx })" />
-        </template>
-      </YTableRow>
+          <!-- Заказы, операции и др. -->
+          <YTableTd
+            class="metalloworking-table__td"
+            :data-testid="`${props.dataTestid}-Row${idx}-Popover`"
+            @click.stop="togglePopover(item.id, $event)"
+          >
+            <div
+              class="metalloworking-table__wrapper"
+              :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper`"
+            >
+              <YPopover
+                class="metalloworking-table__popover"
+                tooltip="Заказы и др."
+                :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
+                :is-show="statePopovers.popoverOpen[item.id]"
+                :options="item.popovers"
+                @click.stop="togglePopover(item.id, $event)"
+                @close="closePopover(item.id)"
+              />
+            </div>
+          </YTableTd>
+
+          <template v-for="column in sortedColumnItemsBody" :key="column.key">
+            <component :is="column.render({ item, idx })" />
+          </template>
+        </YTableRow>
+
+        <YTableRow
+          v-if="props.isPaginating"
+          class="metalloworking-table__row"
+          :data-testid="`${props.dataTestid}-PaginationSkeletonRow`"
+        >
+          <YTableTd class="metalloworking-table__td center">
+            <YSkeleton class="metalloworking-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd class="metalloworking-table__td center">
+            <YSkeleton class="metalloworking-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd
+            v-for="column in sortedColumnItemsBody"
+            :key="column.key"
+            class="metalloworking-table__td center"
+            :data-testid="`${props.dataTestid}-PaginationSkeletonCell${column.key}`"
+          >
+            <TableZag
+              v-if="column.key === tablesEnumConfig.workpieceParameters"
+              is-loading
+              :characteristics="{}"
+            />
+
+            <YSkeleton
+              v-else
+              class="metalloworking-table__skeleton"
+              :class="getSkeletonClass(column.key)"
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
 
       <Teleport to="body">
         <ModalShipmentsToIzed
@@ -235,7 +300,8 @@ import {
   EntityTypes,
   ActionEntityTypes,
   tablesEnumConfig,
-  metalloworkingTableConfig
+  metalloworkingTableConfig,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import {
@@ -244,10 +310,22 @@ import {
   h,
   onMounted,
   reactive,
+  withDirectives,
+  type VNodeChild,
   watch
 } from 'vue';
-import { CircularProgress, TableTd } from '@pksep/yui';
-import { ITableSortItem } from '@/UI/interfaces/interfaces';
+import { TableTd, TableTh, Tooltip as YTooltip } from '@pksep/yui';
+import {
+  ITableHeaderRenderData,
+  ITableSortItem,
+  ITableSortThItem,
+  ITableSortThItemWithNumber
+} from '@/UI/interfaces/interfaces';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import vNumberColored from '@/utils/directives/v-number-colored';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -290,6 +368,8 @@ defineOptions({
   name: 'MetalloworkingTable'
 });
 
+const SKELETON_ROWS_COUNT = 15;
+
 const detalStore = useDetalStore();
 
 const tablesStore = useTablesStore();
@@ -306,6 +386,96 @@ const authStore = useAuthStore();
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
 const { fetchGetRelativeDateForEntity } = useProductionTask();
 
+const state = reactive<{
+  items: IMetalloworkingTableItemWithActions[];
+  isTotalSelect: boolean;
+  isShowOrders: boolean;
+  isShowDetal: boolean;
+  isShowOperations: boolean;
+  isShowDescription: boolean;
+  isShowBelongin: boolean;
+  isShowDocument: boolean;
+  isShowProductionTaskByParentsModal: boolean;
+  isShowProductionTaskModal: boolean;
+  isShowShipmentModal: boolean;
+  isShowWorkersForIzd: boolean;
+  selectedDetalId: number | null;
+  selectDescription: string;
+  selectProductionTaskId: number | null;
+  selectShipmentId: number | null;
+  selectedDetal: {
+    id: number;
+    name: string;
+    designation?: string;
+  } | null;
+  selectedMetalloworkingId: number | null;
+  selectedDocuments: ModelDocuments[];
+  selectNeedShipmentDetalId: number | null;
+  sortThColumns: Record<
+    TOrderedCalculatedCreatedAndNeedTimeSortField,
+    ITableSortThItemWithNumber<TOrderedCalculatedCreatedAndNeedTimeSortField>
+  >;
+  loader: boolean;
+  workersForIzd: {
+    id: number;
+    name: string;
+    designation: string;
+    type: IzdType;
+  };
+}>({
+  items: [],
+  isTotalSelect: false,
+  isShowOrders: false,
+  isShowDescription: false,
+  isShowDetal: false,
+  isShowBelongin: false,
+  isShowOperations: false,
+  isShowDocument: false,
+  isShowProductionTaskByParentsModal: false,
+  isShowProductionTaskModal: false,
+  isShowShipmentModal: false,
+  isShowWorkersForIzd: false,
+  selectedDetalId: null,
+  selectedDetal: null,
+  selectProductionTaskId: null,
+  selectShipmentId: null,
+  selectDescription: '',
+  selectedMetalloworkingId: null,
+  selectedDocuments: [],
+  selectNeedShipmentDetalId: null,
+  loader: false,
+  workersForIzd: null,
+  sortThColumns: {
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: undefined,
+      number: 0
+    },
+
+    [ProductionPlanSortField.calculatedCreateTime]: {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: false,
+      number: 0
+    },
+
+    [ProductionPlanSortField.orderedByProduction]: {
+      sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.productionDelay]: {
+      sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortField: ProductionPlanSortField.startTimeDelay,
+      sortDesc: undefined,
+      number: 0
+    }
+  }
+});
+
 const selectedIds = computed(() =>
   state.items.filter(item => item.isSelected).map(item => item.id)
 );
@@ -317,10 +487,198 @@ const visibleColumns = computed<tablesEnumConfig[]>(
       ?.map(item => item.columnName) || metalloworkingTableConfig
 );
 
+/**
+ * Сортирует колонки по сохраненным позициям, если они переданы в props.
+ */
+const sortedColumnItems = computed<MetalloworkingColumn[]>(() => {
+  if (!props.sortArr?.length) return visibleItems.value;
+
+  return [...visibleItems.value].sort(
+    (firstColumn, secondColumn) =>
+      getSortIndex(firstColumn.key) - getSortIndex(secondColumn.key)
+  );
+});
+
+/**
+ * Возвращает элементы заголовка в актуальном порядке.
+ */
+const sortedHeaderItems = computed<MetalloworkingColumn[]>(
+  () => sortedColumnItems.value
+);
+
+/**
+ * Возвращает элементы тела таблицы в актуальном порядке.
+ */
+const sortedColumnItemsBody = computed<MetalloworkingColumn[]>(
+  () => sortedColumnItems.value
+);
+
+const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
+
+const hasAcess = computed(() =>
+  authStore.hasRoleAccess(
+    'sclad',
+    'changeEverything',
+    'stockOrderMetalworking',
+    true
+  )
+);
+
 type MetalloworkingTableRenderData = {
   item: IMetalloworkingTableItemWithActions;
   idx: number;
 };
+
+type MetalloworkingColumn = ITableSortItem<tablesEnumConfig>;
+
+const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
+  [tablesEnumConfig.number]: 'metalloworking-table__th_number',
+  [tablesEnumConfig.image]: 'metalloworking-table__th_image',
+  [tablesEnumConfig.designation]: 'metalloworking-table__th_designation',
+  [tablesEnumConfig.name]: 'metalloworking-table__th_name',
+  [tablesEnumConfig.productionDelay]:
+    'metalloworking-table__th_production-delay',
+  [tablesEnumConfig.calculatedCreateTime]:
+    'metalloworking-table__th_calculated-create-time',
+  [tablesEnumConfig.calculateNeedsTime]:
+    'metalloworking-table__th_calculate-needs-time',
+  [tablesEnumConfig.orderedByProduction]:
+    'metalloworking-table__th_ordered-by-production',
+  [tablesEnumConfig.ordered]: 'metalloworking-table__th_orderd',
+  [tablesEnumConfig.workpieceParameters]: 'metalloworking-table__th_workpieces',
+  [tablesEnumConfig.material]: 'metalloworking-table__th_material',
+  [tablesEnumConfig.readyInProcent]: 'metalloworking-table__th_readness',
+  [tablesEnumConfig.timeToProduction]: 'metalloworking-table__th_time',
+  [tablesEnumConfig.waste]: 'metalloworking-table__th_waste'
+};
+
+/**
+ * Возвращает классы skeleton для колонок с особым размером.
+ * @param columnKey - Ключ колонки таблицы.
+ * @returns CSS-классы skeleton.
+ */
+const getSkeletonClass = (columnKey?: tablesEnumConfig): string[] => {
+  // Изображение должно занимать тот же размер, что и обычная картинка строки.
+  if (columnKey === tablesEnumConfig.image) {
+    return ['metalloworking-table__skeleton_image'];
+  }
+
+  return [];
+};
+
+/**
+ * Рендерит текст заголовка с подсказкой полного названия колонки.
+ * @param label - Полное название колонки.
+ * @param dataTestId - Идентификатор заголовка для тестов.
+ * @param withTooltip - Нужно ли оборачивать текст в tooltip.
+ * @returns VNode текста заголовка с tooltip.
+ */
+const renderMetalloworkingHeaderLabel = (
+  label: string,
+  dataTestId: string,
+  withTooltip = true
+): VNodeChild => {
+  if (!withTooltip) {
+    // Без tooltip возвращаем обычный текст заголовка.
+    return label;
+  }
+
+  return h(
+    YTooltip,
+    {
+      class: 'metalloworking-table__tooltip',
+      hint: label,
+      position: 'top-right',
+      'data-testid': `${dataTestId}-Tooltip`
+    },
+    {
+      default: () => {
+        // Tooltip сохраняет полный текст при переносе сжатого заголовка.
+        return label;
+      }
+    }
+  );
+};
+
+/**
+ * Рендерит th заголовка для конкретной колонки.
+ * @param data - Данные состояния заголовка.
+ * @param label - Текст заголовка.
+ * @param dataTestId - Идентификатор для тестов.
+ * @param dataTourId - Идентификатор для тура.
+ * @param withTooltip - Нужно ли показывать tooltip для текста заголовка.
+ * @returns VNode th заголовка.
+ */
+const renderMetalloworkingHeader = (
+  data: ITableHeaderRenderData<tablesEnumConfig>,
+  label: string,
+  dataTestId: string,
+  dataTourId: string,
+  withTooltip = true
+): VNodeChild =>
+  h(
+    TableTh,
+    {
+      class: [
+        'metalloworking-table__th',
+        thClassByKey[data.key],
+        {
+          'metalloworking-table__th_selected': data.selected
+        }
+      ],
+      'data-testid': dataTestId,
+      'data-tour-id': dataTourId
+    },
+    {
+      default: () =>
+        renderMetalloworkingHeaderLabel(label, dataTestId, withTooltip)
+    }
+  );
+
+/**
+ * Рендерит th заголовка с управлением сортировкой.
+ * @param data - Данные состояния заголовка.
+ * @param label - Текст заголовка.
+ * @param dataTestId - Идентификатор для тестов.
+ * @param dataTourId - Идентификатор для тура.
+ * @param sortType - Поле сортировки.
+ * @param withTooltip - Нужно ли показывать tooltip для текста заголовка.
+ * @returns VNode th заголовка с сортировкой.
+ */
+const renderMetalloworkingSortHeader = (
+  data: ITableHeaderRenderData<tablesEnumConfig>,
+  label: string,
+  dataTestId: string,
+  dataTourId: string,
+  sortType: TOrderedCalculatedCreatedAndNeedTimeSortField,
+  withTooltip = true
+): VNodeChild =>
+  h(
+    TableThSort,
+
+    {
+      modelValue: state.sortThColumns[sortType].sortDesc,
+      disabled: props.isLoading || props.isPaginating,
+      class: [
+        'metalloworking-table__th',
+        thClassByKey[data.key],
+        {
+          'metalloworking-table__th_selected': data.selected
+        }
+      ],
+      'data-testid': dataTestId,
+      'data-tour-id': dataTourId,
+      'onUpdate:modelValue': (value: boolean | undefined) => {
+        // Синхронизируем направление сортировки с v-model TableThSort.
+        state.sortThColumns[sortType].sortDesc = value;
+      },
+      onUnmountChange: () => handleChangeThSort(sortType)
+    },
+    {
+      default: () =>
+        renderMetalloworkingHeaderLabel(label, dataTestId, withTooltip)
+    }
+  );
 
 /**
  * Останавливает всплытие клика и выполняет переданный обработчик.
@@ -333,12 +691,16 @@ const stopClick = (event: MouseEvent, callback: () => void): void => {
 
 /**
  * Рендерит простую текстовую ячейку таблицы.
+ * @param className - CSS-классы ячейки.
+ * @param dataTestId - Идентификатор для тестов.
+ * @param value - Значение для отображения.
+ * @returns VNode ячейки таблицы.
  */
 const renderSimpleCell = (
-  className: string,
+  className: string | string[],
   dataTestId: string,
   value: string | number
-) =>
+): VNodeChild =>
   h(
     TableTd,
     {
@@ -349,6 +711,32 @@ const renderSimpleCell = (
       default: () => value
     }
   );
+
+/**
+ * Рендерит простую текстовую ячейку таблицы с директивой цветовой подсветки числа.
+ * @param className - CSS-классы ячейки.
+ * @param dataTestId - Идентификатор для тестов.
+ * @param value - Значение для отображения и проверки знака.
+ * @param isPositiveColored - Нужно ли подсвечивать неотрицательные значения зеленым.
+ * @returns VNode ячейки таблицы с директивой.
+ */
+const renderSimpleCellWithNumberDirective = (
+  className: string | string[],
+  dataTestId: string,
+  value: string | number,
+  isPositiveColored = false
+): VNodeChild =>
+  // Передаем в директиву отображаемое значение, чтобы цвет совпадал с текстом ячейки.
+  withDirectives(renderSimpleCell(className, dataTestId, value), [
+    [
+      vNumberColored,
+      value,
+      undefined,
+      {
+        isPositive: isPositiveColored
+      }
+    ]
+  ]);
 
 /**
  * Рендерит ячейку с изображением детали.
@@ -378,7 +766,7 @@ const renderNameCell = (data: MetalloworkingTableRenderData) =>
   h(
     TableTd,
     {
-      class: 'metalloworking-table__td link',
+      class: 'metalloworking-table__td metalloworking-table__td_name',
       'data-testid': `${props.dataTestid}-Row${data.idx}-Name`,
       onClick: (event: MouseEvent) =>
         stopClick(event, () => handleClickName(data.item.entityId))
@@ -389,8 +777,15 @@ const renderNameCell = (data: MetalloworkingTableRenderData) =>
           TableNameCell,
           {
             attention: data.item.attention,
+            dataTestid: `${props.dataTestid}-Row${data.idx}-Name-TableNameCell`,
             description: data.item.description,
-            discontinued: data.item.discontinued
+            discontinued: data.item.discontinued,
+            footerDataTestid: `${props.dataTestid}-Row${data.idx}-Name-Footer`,
+            isShowReadness: true,
+            isOrderedByStockOrder: data.item.isOrderedByStockOrder,
+            operations: data.item.operations,
+            onUnmountClickOperation: () => handleClickOperation(data.item),
+            readness: data.item.readness
           },
           {
             default: () => data.item.name
@@ -399,9 +794,6 @@ const renderNameCell = (data: MetalloworkingTableRenderData) =>
     }
   );
 
-/**
- * Рендерит ячейку требуемого времени готовности.
- */
 const renderRequiredTimeCell = (data: MetalloworkingTableRenderData) =>
   h(
     TableTd,
@@ -432,7 +824,7 @@ const renderCalculatedTimeCell = (data: MetalloworkingTableRenderData) =>
     TableTd,
     {
       class: [
-        'metalloworking-table__td center',
+        'metalloworking-table__td  center',
         getAlertDateClass(
           data.item.calculateNeedsTime,
           data.item.calculatedCreateTime
@@ -477,64 +869,10 @@ const renderWorkpieceParametersCell = (data: MetalloworkingTableRenderData) =>
   );
 
 /**
- * Рендерит кликабельную ячейку количества операций.
- */
-const renderOperationsCell = (data: MetalloworkingTableRenderData) =>
-  h(
-    TableTd,
-    {
-      class: 'metalloworking-table__td center link',
-      'data-testid': `${props.dataTestid}-Row${data.idx}-Operation`,
-      onClick: (event: MouseEvent) =>
-        stopClick(event, () => handleClickOperation(data.item))
-    },
-    {
-      default: () => data.item.operations
-    }
-  );
-
-/**
- * Рендерит ячейку готовности в процентах.
- */
-const renderReadinessCell = (data: MetalloworkingTableRenderData) =>
-  h(
-    TableTd,
-    {
-      class: 'metalloworking-table__td',
-      'data-testid': `${props.dataTestid}-Row${data.idx}-Readiness`
-    },
-    {
-      default: () =>
-        h(
-          'div',
-          {
-            class: 'metalloworking-table__wrapper',
-            'data-testid': `${props.dataTestid}-Row${data.idx}-Readiness-Wrapper`
-          },
-          h(
-            'div',
-            {
-              class: 'metalloworking-table__progress-wrapper',
-              'data-testid': `${props.dataTestid}-Row${data.idx}-Readiness-Wrapper-Progress`
-            },
-            [
-              h(CircularProgress, {
-                class: 'metalloworking-table__progress',
-                'data-testid': `${props.dataTestid}-Row${data.idx}-Readiness-Wrapper-Progress-Progress`,
-                percent: data.item.readness
-              }),
-              `${data.item.readness}%`
-            ]
-          )
-        )
-    }
-  );
-
-/**
  * Формирует видимые колонки с метаданными заголовков и рендерами ячеек.
  */
-const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
-  const items: ITableSortItem<tablesEnumConfig>[] = [];
+const visibleItems = computed<MetalloworkingColumn[]>(() => {
+  const items: MetalloworkingColumn[] = [];
 
   for (const item of visibleColumns.value) {
     // Конфиг таблицы задает порядок и состав пользовательских колонок.
@@ -542,8 +880,14 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.number:
         items.push({
           key: item,
-          headerLabel: () => '№',
-          headerClass: 'metalloworking-table__th_number',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              '№',
+              `${props.dataTestid}-HeadRow-Number`,
+              'MetalloworkingTable-HeadRow-Number',
+              false
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Number`,
           dataTourId: 'MetalloworkingTable-HeadRow-Number',
           render: (data: MetalloworkingTableRenderData) =>
@@ -558,8 +902,14 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.image:
         items.push({
           key: item,
-          headerLabel: () => 'Изображение',
-          headerClass: 'metalloworking-table__th_image',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Изображение',
+              `${props.dataTestid}-HeadRow-Image`,
+              'MetalloworkingTable-HeadRow-Image',
+              false
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Image`,
           dataTourId: 'MetalloworkingTable-HeadRow-Image',
           render: renderImageCell
@@ -569,8 +919,14 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.designation:
         items.push({
           key: item,
-          headerLabel: () => 'Обозначение',
-          headerClass: 'metalloworking-table__th_designation',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Обозначение',
+              `${props.dataTestid}-HeadRow-Designation`,
+              'MetalloworkingTable-HeadRow-Designation',
+              false
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Designation`,
           dataTourId: 'MetalloworkingTable-HeadRow-Designation',
           render: (data: MetalloworkingTableRenderData) =>
@@ -585,8 +941,14 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.name:
         items.push({
           key: item,
-          headerLabel: () => 'Наименование',
-          headerClass: 'metalloworking-table__th_name',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Наименование',
+              `${props.dataTestid}-HeadRow-Name`,
+              'MetalloworkingTable-HeadRow-Name',
+              false
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Name`,
           dataTourId: 'MetalloworkingTable-HeadRow-Name',
           render: renderNameCell
@@ -596,8 +958,15 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.calculatedCreateTime:
         items.push({
           key: item,
-          headerLabel: () => 'Требуемое время готовности',
-          headerClass: 'metalloworking-table__th_calculated-create-time',
+          headerLabel: data =>
+            renderMetalloworkingSortHeader(
+              data,
+              'Требуемое время готовности',
+              `${props.dataTestid}-HeadRow-calculatedCreateTime`,
+              'MetalloworkingTable-HeadRow-calculatedCreateTime',
+              ProductionPlanSortField.calculatedCreateTime,
+              false
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-calculatedCreateTime`,
           dataTourId: 'MetalloworkingTable-HeadRow-calculatedCreateTime',
           render: renderRequiredTimeCell
@@ -607,8 +976,15 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.calculateNeedsTime:
         items.push({
           key: item,
-          headerLabel: () => 'Расчётная дата изготовления',
-          headerClass: 'metalloworking-table__th_calculate-needs-time',
+          headerLabel: data =>
+            renderMetalloworkingSortHeader(
+              data,
+              'Расчётная дата изготовления',
+              `${props.dataTestid}-HeadRow-calculateNeedsTime`,
+              'MetalloworkingTable-HeadRow-calculateNeedsTime',
+              ProductionPlanSortField.calculateNeedsTime,
+              false
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-calculateNeedsTime`,
           dataTourId: 'MetalloworkingTable-HeadRow-calculateNeedsTime',
           render: renderCalculatedTimeCell
@@ -618,8 +994,15 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.orderedByProduction:
         items.push({
           key: item,
-          headerLabel: () => 'Заказано по ПЗ',
-          headerClass: 'metalloworking-table__th_ordered-by-production',
+          headerLabel: data =>
+            renderMetalloworkingSortHeader(
+              data,
+              'Заказано по ПЗ',
+              `${props.dataTestid}-HeadRow-OrderedByProduction`,
+              'MetalloworkingTable-HeadRow-OrderedByProduction',
+              ProductionPlanSortField.orderedByProduction,
+              false
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-OrderedByProduction`,
           dataTourId: 'MetalloworkingTable-HeadRow-OrderedByProduction',
           render: (data: MetalloworkingTableRenderData) =>
@@ -634,8 +1017,14 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.ordered:
         items.push({
           key: item,
-          headerLabel: () => 'Заказано на производстве',
-          headerClass: 'metalloworking-table__th_orderd',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Заказано на складе',
+              `${props.dataTestid}-HeadRow-Ordered`,
+              'MetalloworkingTable-HeadRow-Ordered',
+              false
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Ordered`,
           dataTourId: 'MetalloworkingTable-HeadRow-Ordered',
           render: (data: MetalloworkingTableRenderData) =>
@@ -647,18 +1036,24 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
         });
         break;
 
-      case tablesEnumConfig.dateShipment:
+      case tablesEnumConfig.productionDelay:
         items.push({
           key: item,
-          headerLabel: () => 'Дата плановой отгрузки',
-          headerClass: 'metalloworking-table__th_data-shipment',
-          dataTestId: `${props.dataTestid}-HeadRow-DateShipment`,
-          dataTourId: 'MetalloworkingTable-HeadRow-DateShipment',
+          headerLabel: data =>
+            renderMetalloworkingSortHeader(
+              data,
+              'Просрочка изготовления, ч',
+              `${props.dataTestid}-HeadRow-ProductionDelay`,
+              'MetalloworkingTable-HeadRow-ProductionDelay',
+              ProductionPlanSortField.productionDelay,
+              false
+            ),
           render: (data: MetalloworkingTableRenderData) =>
-            renderSimpleCell(
-              'metalloworking-table__td',
-              `${props.dataTestid}-Row${data.idx}-DateShipment`,
-              data.item.dateShipment
+            renderSimpleCellWithNumberDirective(
+              'metalloworking-table__td  center',
+              `${props.dataTestid}-Row${data.idx}-ProductionDelay`,
+              getTimeHoursFromMinutes(data.item.productionDelay),
+              true
             )
         });
         break;
@@ -666,8 +1061,14 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.workpieceParameters:
         items.push({
           key: item,
-          headerLabel: () => 'Параметры заготовки',
-          headerClass: 'metalloworking-table__th_workpieces',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Параметры заготовки',
+              `${props.dataTestid}-HeadRow-Workpieces`,
+              'MetalloworkingTable-HeadRow-Workpieces',
+              false
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Workpieces`,
           dataTourId: 'MetalloworkingTable-HeadRow-Workpieces',
           render: renderWorkpieceParametersCell
@@ -677,8 +1078,14 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.material:
         items.push({
           key: item,
-          headerLabel: () => 'Материал',
-          headerClass: 'metalloworking-table__th_material',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Материал',
+              `${props.dataTestid}-HeadRow-Material`,
+              'MetalloworkingTable-HeadRow-Material',
+              false
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Material`,
           dataTourId: 'MetalloworkingTable-HeadRow-Material',
           render: (data: MetalloworkingTableRenderData) =>
@@ -689,34 +1096,17 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             )
         });
         break;
-
-      case tablesEnumConfig.operationsLength:
-        items.push({
-          key: item,
-          headerLabel: () => 'Операции',
-          headerClass: 'metalloworking-table__th_operation',
-          dataTestId: `${props.dataTestid}-HeadRow-Operation`,
-          dataTourId: 'MetalloworkingTable-HeadRow-Operation',
-          render: renderOperationsCell
-        });
-        break;
-
-      case tablesEnumConfig.readyInProcent:
-        items.push({
-          key: item,
-          headerLabel: () => 'Готовность в %',
-          headerClass: 'metalloworking-table__th_readness',
-          dataTestId: `${props.dataTestid}-HeadRow-Readness`,
-          dataTourId: 'MetalloworkingTable-HeadRow-Readiness',
-          render: renderReadinessCell
-        });
-        break;
-
       case tablesEnumConfig.timeToProduction:
         items.push({
           key: item,
-          headerLabel: () => 'Время на изготовление, ч/мин',
-          headerClass: 'metalloworking-table__th_time',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Время на изготовление, ч/мин',
+              `${props.dataTestid}-HeadRow-Time`,
+              'MetalloworkingTable-HeadRow-Time',
+              true
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Time`,
           dataTourId: 'MetalloworkingTable-HeadRow-Time',
           render: (data: MetalloworkingTableRenderData) =>
@@ -731,8 +1121,14 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.waste:
         items.push({
           key: item,
-          headerLabel: () => 'Отходы (стружка), кг',
-          headerClass: 'metalloworking-table__th_waste',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Отходы (стружка), кг',
+              `${props.dataTestid}-HeadRow-Waste`,
+              'MetalloworkingTable-HeadRow-Waste',
+              false
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Waste`,
           dataTourId: 'MetalloworkingTable-HeadRow-Waste',
           render: (data: MetalloworkingTableRenderData) =>
@@ -761,100 +1157,6 @@ const getSortIndex = (key: tablesEnumConfig): number => {
   // Неизвестные ключи оставляем после сохраненного порядка.
   return index === -1 ? Number.MAX_SAFE_INTEGER : index;
 };
-
-/**
- * Сортирует колонки по сохраненным позициям, если они переданы в props.
- */
-const sortedColumnItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
-  if (!props.sortArr?.length) return visibleItems.value;
-
-  return [...visibleItems.value].sort(
-    (firstColumn, secondColumn) =>
-      getSortIndex(firstColumn.key) - getSortIndex(secondColumn.key)
-  );
-});
-
-/**
- * Возвращает элементы заголовка в актуальном порядке.
- */
-const sortedHeaderItems = computed<ITableSortItem<tablesEnumConfig>[]>(
-  () => sortedColumnItems.value
-);
-
-/**
- * Возвращает элементы тела таблицы в актуальном порядке.
- */
-const sortedColumnItemsBody = computed<ITableSortItem<tablesEnumConfig>[]>(
-  () => sortedColumnItems.value
-);
-
-const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
-
-const hasAcess = computed(() =>
-  authStore.hasRoleAccess(
-    'sclad',
-    'changeEverything',
-    'stockOrderMetalworking',
-    true
-  )
-);
-
-const state = reactive<{
-  items: IMetalloworkingTableItemWithActions[];
-  isTotalSelect: boolean;
-  isShowOrders: boolean;
-  isShowDetal: boolean;
-  isShowOperations: boolean;
-  isShowDescription: boolean;
-  isShowBelongin: boolean;
-  isShowDocument: boolean;
-  isShowProductionTaskByParentsModal: boolean;
-  isShowProductionTaskModal: boolean;
-  isShowShipmentModal: boolean;
-  isShowWorkersForIzd: boolean;
-  selectedDetalId: number | null;
-  selectDescription: string;
-  selectProductionTaskId: number | null;
-  selectShipmentId: number | null;
-  selectedDetal: {
-    id: number;
-    name: string;
-    designation?: string;
-  } | null;
-  selectedMetalloworkingId: number | null;
-  selectedDocuments: ModelDocuments[];
-  selectNeedShipmentDetalId: number | null;
-  loader: boolean;
-  workersForIzd: {
-    id: number;
-    name: string;
-    designation: string;
-    type: IzdType;
-  };
-}>({
-  items: [],
-  isTotalSelect: false,
-  isShowOrders: false,
-  isShowDescription: false,
-  isShowDetal: false,
-  isShowBelongin: false,
-  isShowOperations: false,
-  isShowDocument: false,
-  isShowProductionTaskByParentsModal: false,
-  isShowProductionTaskModal: false,
-  isShowShipmentModal: false,
-  isShowWorkersForIzd: false,
-  selectedDetalId: null,
-  selectedDetal: null,
-  selectProductionTaskId: null,
-  selectShipmentId: null,
-  selectDescription: '',
-  selectedMetalloworkingId: null,
-  selectedDocuments: [],
-  selectNeedShipmentDetalId: null,
-  loader: false,
-  workersForIzd: null
-});
 
 const unmountSearch = (value: string): void => {
   emit('unmount-search', String(value));
@@ -896,6 +1198,43 @@ watch(
   }
 );
 
+watch(
+  visibleColumns,
+  () => {
+    const checkedColumns: [tablesEnumConfig, ProductionPlanSortField][] = [
+      [
+        tablesEnumConfig.calculateNeedsTime,
+        ProductionPlanSortField.calculateNeedsTime
+      ],
+      [
+        tablesEnumConfig.calculatedCreateTime,
+        ProductionPlanSortField.calculatedCreateTime
+      ],
+      [
+        tablesEnumConfig.orderedByProduction,
+        ProductionPlanSortField.orderedByProduction
+      ],
+      [
+        tablesEnumConfig.productionDelay,
+        ProductionPlanSortField.productionDelay
+      ]
+    ];
+
+    for (const [column, sortType] of checkedColumns) {
+      if (!visibleColumns.value.includes(column)) {
+        const sortItem = state.sortThColumns[sortType];
+
+        if (sortItem && sortItem.sortDesc !== undefined) {
+          sortItem.sortDesc = undefined;
+        }
+      }
+    }
+  },
+  {
+    deep: true
+  }
+);
+
 const handleClickName = (detalId: number): void => {
   state.selectedDetalId = detalId;
   state.isShowDetal = true;
@@ -922,6 +1261,100 @@ const handleSelect = (
   checkAndSetTotalSelect();
 
   emit('unmount-select', selectedIds.value);
+};
+
+/**
+ * Возвращает активные колонки сортировки с внутренним приоритетом.
+ * @returns Активные колонки сортировки.
+ */
+const getActiveSortColumns =
+  (): ITableSortThItemWithNumber<TOrderedCalculatedCreatedAndNeedTimeSortField>[] => {
+    // Приоритет нужен только активным сортировкам.
+    return Object.values(state.sortThColumns).filter(item =>
+      isSortDescActive(item.sortDesc)
+    );
+  };
+
+/**
+ * Возвращает следующий номер приоритета сортировки.
+ * @returns Следующий номер приоритета.
+ */
+const getNextSortNumber = (): number => {
+  // Максимальный номер среди активных колонок становится базой для следующей.
+  const maxNumber = Math.max(
+    0,
+    ...getActiveSortColumns().map(item => item.number)
+  );
+
+  // Новый приоритет всегда идет после уже активных сортировок.
+  return maxNumber + 1;
+};
+
+/**
+ * Сжимает номера активных сортировок без пропусков.
+ */
+const normalizeSortNumbers = (): void => {
+  const activeSortColumns = getActiveSortColumns().sort(
+    (firstItem, secondItem) => {
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const firstNumber =
+        firstItem.number === 0 ? Number.MAX_SAFE_INTEGER : firstItem.number;
+
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const secondNumber =
+        secondItem.number === 0 ? Number.MAX_SAFE_INTEGER : secondItem.number;
+
+      // Сортируем по текущему внутреннему приоритету.
+      return firstNumber - secondNumber;
+    }
+  );
+
+  activeSortColumns.forEach((item, index) => {
+    // После нормализации приоритеты идут подряд с единицы.
+    item.number = index + 1;
+  });
+};
+
+/**
+ * Возвращает активные сортировки для внешнего события без внутреннего number.
+ * @returns Отсортированные данные сортировки для emit.
+ */
+const getSortItemsForEmit =
+  (): ITableSortThItem<TOrderedCalculatedCreatedAndNeedTimeSortField>[] => {
+    // Внешний контракт не должен получать внутренний number.
+    return getActiveSortColumns()
+      .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+      .map(item => ({
+        sortField: item.sortField,
+        sortDesc: item.sortDesc
+      }));
+  };
+
+/**
+ * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
+ * @param sortType - Поле сортировки.
+ * @param value - Новое направление сортировки из TableThSort.
+ */
+const handleChangeThSort = (
+  sortType: TOrderedCalculatedCreatedAndNeedTimeSortField
+): void => {
+  const sortColumn = state.sortThColumns[sortType];
+
+  if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
+    // Новая активная сортировка получает следующий приоритет.
+    sortColumn.number = getNextSortNumber();
+  }
+
+  if (!isSortDescActive(sortColumn.sortDesc)) {
+    // Сброшенная сортировка больше не участвует в приоритетах.
+    sortColumn.number = 0;
+  }
+
+  // Убираем пропуски в номерах после возможного сброса.
+  normalizeSortNumbers();
+
+  // Наружу отправляем только активные сортировки в порядке приоритета.
+  emit('unmount-sort', getSortItemsForEmit());
 };
 
 const handleClickOperation = (
@@ -1075,14 +1508,17 @@ onMounted(() => {
 <style scoped>
 .metalloworking-table {
   width: 100%;
+  --table-name-cell-min-height: 76px;
 }
 th.metalloworking-table__th {
   --th-horizontal-padding: 3px;
   height: 66px;
   line-height: 100%;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .metalloworking-table__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .metalloworking-table__th_popover {
@@ -1093,41 +1529,49 @@ th.metalloworking-table__th {
   width: 45px;
 }
 
-.metalloworking-table__th_image,
+.metalloworking-table__th_image {
+  width: 95px;
+}
+
 .metalloworking-table__th_designation {
   width: 140px;
 }
 
 .metalloworking-table__th_name {
-  width: 205px;
+  width: 180px;
 }
 
 .metalloworking-table__th_ordered-by-production,
 .metalloworking-table__th_data-urgency,
-.metalloworking-table__th_data-shipment,
-.metalloworking-table__th_operation,
+.metalloworking-table__th_operation {
+  width: 100px;
+}
+
 .metalloworking-table__th_calculate-needs-time {
+  width: 110px;
+}
+
+.metalloworking-table__th_production-delay {
   width: 100px;
 }
 
 .metalloworking-table__th_workpieces {
-  width: 220px;
+  width: 130px;
 }
 
 .metalloworking-table__th_material,
 .metalloworking-table__th_waste,
 .metalloworking-table__th_calculated-create-time,
 .metalloworking-table__th_orderd {
-  width: 120px;
+  width: 100px;
 }
 
 th.metalloworking-table__th_time {
-  --th-horizontal-padding: 20px;
-  width: 130px;
+  width: 80px;
 }
 
 .metalloworking-table__th_readness {
-  width: 125px;
+  width: 80px;
 }
 
 th.metalloworking-table__th_selected {
@@ -1140,7 +1584,14 @@ th.metalloworking-table__th_selected {
 }
 
 .metalloworking-table .metalloworking-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
   width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .metalloworking-table__search {
@@ -1153,7 +1604,6 @@ th.metalloworking-table__th_selected {
 
 .metalloworking-table__td {
   position: relative;
-  --td-vertical-padding: 4px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -1164,20 +1614,15 @@ th.metalloworking-table__th_selected {
   border-radius: 5px;
 }
 
-.metalloworking-table__progress-wrapper {
-  width: calc(16px + 4.5ch);
-  display: flex;
-  justify-content: flex-start;
+.metalloworking-table__skeleton {
+  min-height: 20px;
+  width: 100%;
 }
 
-.metalloworking-table__name-wrapper {
-  display: flex;
-  justify-content: space-between;
-  gap: 5px;
-}
-
-.metalloworking-table__icons {
-  display: flex;
+.metalloworking-table__skeleton_image {
+  height: 76px;
+  margin: 0 auto;
+  width: 85px;
 }
 
 .metalloworking-table__icon_not-exist {

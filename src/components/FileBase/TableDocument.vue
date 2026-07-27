@@ -17,7 +17,7 @@
         <YHeadTableRow class="table-document__head-row">
           <YTableTh
             class="table-document__th"
-            width="4%"
+            width="40"
             :data-testid="`${props.dataTestid}-Thead-TableRow`"
           >
             №
@@ -25,7 +25,7 @@
 
           <YTableTh
             class="table-document__th"
-            width="27%"
+            width="100%"
             :data-testid="`${props.dataTestid}-Thead-Files`"
           >
             Файлы
@@ -33,7 +33,7 @@
 
           <YTableTh
             class="table-document__th"
-            width="4%"
+            width="36"
             :data-testid="`${props.dataTestid}-Thead-Checkbox`"
           >
             <div
@@ -359,11 +359,11 @@ watch(
 }
 
 th.table-document__th {
-  --th-vertical-padding: 5.5px;
+  height: 40px;
 }
 
 .table-document__td {
-  --td-vertical-padding: 10.5px;
+  height: 40px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }

@@ -44,6 +44,8 @@ const useResultWorkTable = (
 
   const state = reactive<{
     isScrolling: boolean;
+    isPaginating: boolean;
+    loader: boolean;
     page: number;
     searchString: string | undefined;
     responsibleUserIds: number[] | undefined;
@@ -57,6 +59,8 @@ const useResultWorkTable = (
     itemsTotalCount: number;
   }>({
     isScrolling: false,
+    isPaginating: false,
+    loader: true,
     isCanFetch: true,
     page: 0,
     searchString: options?.filters?.q || '',
@@ -87,10 +91,20 @@ const useResultWorkTable = (
    * @returns
    */
   const fetchMarks = async (): Promise<ModelMarks[]> => {
+    // Для пагинации используем отдельный скелетон, поэтому общий loader не включаем.
+    const shouldShowLoader = !state.isPaginating;
+
+    // Показываем скелетон полной загрузки перед обычным запросом таблицы.
+    if (shouldShowLoader) state.loader = true;
+
     const fetch = async (): Promise<ModelMarks[]> => {
+      // Блокируем автоматические повторные запросы, пока текущий запрос не завершен.
       state.isCanFetch = false;
+
+      // Приводим выбранный диапазон дат к формату запроса.
       const date = getTimeForRequest(range.value);
 
+      // Получаем строки результата работ с учетом фильтров и текущей страницы.
       const res = await fetchResultWorkMarks({
         dateRange: date,
         page: state.page,
@@ -101,30 +115,54 @@ const useResultWorkTable = (
           : null
       });
 
+      // Добавляем полученную страницу к текущим строкам таблицы.
       state.items = state.items.concat(res.rows);
+
+      // Сохраняем общее количество строк для проверки возможности пагинации.
       state.itemsTotalCount = res.count;
+
+      // Обновляем суммарное время для итоговой строки таблицы.
       state.resultTime = res.resultTime;
 
       nextTick(() => {
+        // Возвращаем возможность запускать следующие запросы после обновления реактивного состояния.
         state.isCanFetch = true;
       });
 
       return res.rows;
     };
 
-    if (options?.decorators?.fetch) {
-      const res = await options.decorators.fetch(fetch)();
+    try {
+      if (options?.decorators?.fetch) {
+        const res = await options.decorators.fetch(fetch)();
 
-      return res;
+        return res;
+      }
+
+      return await fetch();
+    } finally {
+      // Скрываем скелетон полной загрузки после завершения обычного запроса.
+      if (shouldShowLoader) state.loader = false;
     }
-
-    return await fetch();
   };
 
-  /** Вызывает подгрузку данных на страницу больше */
-  const paginationFetch = async () => {
+  /**
+   * Вызывает подгрузку следующей страницы данных.
+   */
+  const paginationFetch = async (): Promise<void> => {
+    // Переключаем отдельный флаг пагинации, чтобы таблица показывала нижний скелетон.
+    state.isPaginating = true;
+
+    // Перед запросом увеличиваем номер страницы для получения следующей порции данных.
     state.page += 1;
-    await fetchMarks();
+
+    try {
+      // Запрашиваем и добавляем новые строки к уже загруженным результатам работы.
+      await fetchMarks();
+    } finally {
+      // Снимаем флаг пагинации даже при ошибке запроса.
+      state.isPaginating = false;
+    }
   };
 
   /** Отслеживает момент скрола и вызывает пагинацию при прокрутки до конца */

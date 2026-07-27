@@ -13,7 +13,6 @@
     @save="saveCbed"
   />
   <ModalConfirm
-    v-if="state.isOpenConfirm"
     :open="state.isOpenConfirm"
     @unmount-close="unmountCloseConfirm"
     @unmount-confirm="updateCbed"
@@ -43,6 +42,8 @@ import Creator from '@/layouts/Creator';
 import Loader from '@/UI/Loader.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { useAssembleStore } from '@/stores/assemble';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
 const router = useRouter();
 const route = useRoute();
@@ -72,9 +73,20 @@ const unmountCloseConfirm = (): void => {
 
 const updateCbed = async (): Promise<void> => {
   state.loader = true;
-  await cbedStore.updateCbed(state.formData).then(() => {
-    window.location.reload();
-  });
+  try {
+    await cbedStore.updateCbed(state.formData);
+
+    await init();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
+
+  showMessage('', 'Сборочная единица обновлена', 's');
 
   state.loader = false;
 };
@@ -221,7 +233,8 @@ const getCbed = async (id: number): Promise<void> => {
       ModuleInclude.detal,
       ModuleInclude.product,
       ModuleInclude.document
-    ]
+    ],
+    isExtension: true
   });
   if (!res) {
     router.push({ name: 'not-found' });
@@ -230,15 +243,18 @@ const getCbed = async (id: number): Promise<void> => {
   cbedStore.setOneCbed(res);
   await updateForEdit();
 };
+
+const init = async (id: number = Number(route.params?.id)): Promise<void> => {
+  state.loader = true;
+  await getCbed(Number(id));
+  state.loader = false;
+};
 onMounted(async () => {
   if (!route.params?.id) return router.back();
-
-  state.loader = true;
-  await getCbed(Number(route.params?.id));
-  state.loader = false;
+  init();
 });
 
 onBeforeRouteUpdate(async to => {
-  await getCbed(Number(to.params?.id));
+  await init(Number(to?.params?.id));
 });
 </script>

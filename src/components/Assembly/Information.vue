@@ -1,5 +1,5 @@
 <template>
-  <div style="margin-bottom: 15px">
+  <div>
     <YButton
       size="small"
       type="outline"
@@ -29,15 +29,12 @@
     <div data-testid="ModalAddWaybill-WaybillDetails-InfoBlock">
       <h3 data-testid="ModalAddWaybill-WaybillDetails-InfoHeading"></h3>
 
-      <YTable
-        data-testid="ModalAddWaybill-WaybillDetails-AssemblyTable"
-        style="width: 515px; margin-bottom: 15px"
-      >
+      <YTable data-testid="ModalAddWaybill-WaybillDetails-AssemblyTable">
         <template #colspan>
-          <col style="width: 110px" />
-          <col style="width: 170px" />
-          <col style="width: 120px" />
-          <col />
+          <col style="width: 140px" />
+          <col style="width: clamp(140px, 50vw, 180px)" />
+          <col style="width: 100px" />
+          <col style="width: 100px" />
         </template>
         <template #head>
           <YHeadTableRow
@@ -55,12 +52,24 @@
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityColumn"
             >
-              Необходимое кол-во по<br />заказу склада
+              <YTooltip
+                class="information__tooltip"
+                hint="Необходимое кол-во по заказу склада"
+                position="top-center"
+              >
+                Необходимое кол-во по заказу склада
+              </YTooltip>
             </YTableTh>
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityColumn"
             >
-              Уровень готовности к комплектации по ПЗ
+              <YTooltip
+                class="information__tooltip"
+                hint="Уровень готовности к комплектации по ПЗ"
+                position="top-center"
+              >
+                Уровень готовности к комплектации по ПЗ
+              </YTooltip>
             </YTableTh>
           </YHeadTableRow>
         </template>
@@ -71,6 +80,7 @@
           >
             <YTableTd
               data-testid="ModalAddWaybill-WaybillDetails-DesignationCell"
+              style="height: 40px"
             >
               {{ state.izd?.designation || '-' }}
             </YTableTd>
@@ -80,8 +90,12 @@
               data-testid="ModalAddWaybill-WaybillDetails-NameCell"
               @click="handleClickOnName(state.izd.id)"
             >
-              {{ state.izd?.name || '-' }}
-              <DiscontinuedIcon v-if="state.izd?.discontinued" />
+              <TableNameCell
+                :discontinued="state.izd?.discontinued"
+                :is-ordered-by-stock-order="isStorageOrder"
+              >
+                {{ state.izd?.name || '-' }}
+              </TableNameCell>
             </YTableTd>
             <!-- Наименование -->
             <YTableTd
@@ -111,13 +125,12 @@
 
     <div
       v-if="state.izd?.documents?.length"
-      class="main_img_container"
+      class="information__slider"
       data-testid="ModalAddWaybill-MainImgContainer"
     >
       <h3 data-testid="ModalAddWaybilld-Title">Медиа</h3>
       <MediaSlider
         data-testid="ModalAddWaybilld-MediaSlider"
-        style="width: 411px"
         :data="state.izd?.documents || []"
       />
     </div>
@@ -172,12 +185,9 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, reactive } from 'vue';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
-import { ActionEntityTypes, returnKolvoCreateWorking } from '@pksep/zod-shared';
-import { random } from 'lodash';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import { useTechProcess } from '@/stores/techprocess';
-import { useMetalworkingStore } from '@/stores/metaloworking';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
@@ -185,6 +195,7 @@ import { useDetalStore } from '@/stores/detal';
 import { useProductionTaskStore } from '@/stores/production-task';
 import useAssemblyOrders from '@/components/Assembly/extenstions/use-assembly-orders';
 import TableAssemblyOrders from '@/components/Assembly/TableAssemblyOrders.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -206,7 +217,6 @@ const ModalHistoryAction = defineAsyncComponent(
 );
 
 const techProcessStore = useTechProcess();
-const metalworkingStore = useMetalworkingStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -218,15 +228,8 @@ const props = withDefaults(defineProps<IComplectationTableProps>(), {
 });
 
 const state = reactive({
-  ass: props.entity,
-  keyOperationPathModal: random(1, 999),
-  showOperationPathModal: false,
-  assembleId: null,
-  metalloworkingId: null,
-  komplect: [],
   entityId: null,
   entityType: null,
-  openPopover: {},
   izd: null,
   openEntityId: null,
   isShowCbedModal: false,
@@ -242,15 +245,26 @@ const state = reactive({
   showedScladOrderId: null,
   loadingShipments: true,
   historyShow: false,
-  finishedOperationCount: 0,
   perecentCreated: 0,
-  operationsLength: 1,
   historyActionName: computed(() => [
     {
       key: 'Тип обьекта:',
       value: getTypeObject(state.entityType)
     }
   ])
+});
+
+const isStorageOrder = computed(() => {
+  let isStorage = false;
+  if (props.metalloworkin && !props.metalloworkin?.shipment) {
+    isStorage = true;
+  }
+
+  if (props.assemble && !props.assemble?.shipment) {
+    isStorage = true;
+  }
+
+  return isStorage;
 });
 
 const unmountCloseModal = (): void => {
@@ -303,19 +317,10 @@ onMounted(async () => {
       state.izd = techprocess.detal;
       state.title = 'детали';
     }
-
-    state.operationsLength = techprocess.operations.length || 1;
-    state.finishedOperationCount = techprocess.operations.reduce(
-      (sum, operation) => sum + returnKolvoCreateWorking(operation.marks),
-      0
-    );
   }
 
   switch (props.entityType) {
     case ActionEntityTypes.detal:
-      state.ass = await metalworkingStore.fetchMetaloworkingById(
-        props.entity.id
-      );
       result = await detalStore.fetchGetShipmentsAndOrders(props.entity?.id);
       break;
     case ActionEntityTypes.product:
@@ -402,7 +407,20 @@ h3 {
 }
 
 .information__orders-table {
-  width: 520px;
-  --table-assembly-orders-th-customer-width: 168px;
+  width: 495px;
+  --table-assembly-orders-th-customer-width: 230px;
+}
+
+.information__slider {
+  width: 400px;
+  flex-shrink: 0;
+}
+
+.information__tooltip {
+  width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 </style>

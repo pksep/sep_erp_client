@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <BasePage class="materials-page" data-testid="MaterialsPage">
     <template #title>
       {{ state.titlePage }}
@@ -20,6 +20,8 @@
               title="Тип (Тип профиля заготовки)"
               :count="state.getMaterialTypesCount"
               :instans="Number(route.params.instance)"
+              :is-loading="state.tableLoaders.type.isLoading"
+              :is-paginating="state.tableLoaders.type.isPaginating"
               :items="state.allTypeMaterials"
               :search-string="state.typeSearchString"
               :sub-type-id="state.subtypeId"
@@ -42,6 +44,8 @@
               title="Подтип (Материал заготовки)"
               :count="state.getSubtypeMaterialsCount"
               :instans="Number(route.params.instance)"
+              :is-loading="state.tableLoaders.subType.isLoading"
+              :is-paginating="state.tableLoaders.subType.isPaginating"
               :items="state.allSubTypeMaterial"
               :search-string="state.subtypeSearchString"
               :sub-type-id="state.subtypeId"
@@ -197,7 +201,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
+import { isEqual, random } from 'lodash';
 import { showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -221,6 +225,12 @@ import {
   setQueryNumber,
   setQueryString
 } from '@/extensions/filters/query-filter-utils';
+import type {
+  ISubtypeMaterial,
+  ITypeMaterial,
+  TItemCharacteristics
+} from '@/components/Materials/interfaces/interfaces';
+import type { TSettingsMaterialTableKey } from '@/views/Settings/interface';
 
 type QueryProp = LocationQueryValue | LocationQueryValue[];
 
@@ -254,6 +264,16 @@ const state = reactive({
     type: null,
     subType: null
   },
+  tableLoaders: {
+    type: {
+      isLoading: false,
+      isPaginating: false
+    },
+    subType: {
+      isLoading: false,
+      isPaginating: false
+    }
+  },
   dataToUpdate: null,
   nameDeleteElement: '',
   typeEntity: MaterialTypeEnity.TYPE, // SUBTYPE
@@ -277,6 +297,90 @@ const isTypeMaterialId = computed<boolean>(() =>
   Boolean(!state.typeMaterialId)
 );
 const isSubtypeId = computed<boolean>(() => Boolean(!state.subtypeId));
+
+const normalizeTypeCharacteristics = (
+  characteristics?: Partial<TItemCharacteristics> | null
+): Record<string, { edizmId: number; shortName: string; znach: unknown }> => {
+  if (!characteristics) return {};
+
+  return Object.keys(characteristics)
+    .sort()
+    .reduce<
+      Record<string, { edizmId: number; shortName: string; znach: unknown }>
+    >((acc, key) => {
+      const value = characteristics[key];
+
+      if (!value) return acc;
+
+      acc[key] = {
+        edizmId: value.edizmId,
+        shortName: value.shortName,
+        znach: value.znach
+      };
+
+      return acc;
+    }, {});
+};
+
+const hasTypeMaterialChanges = (
+  currentTypeMaterial: ITypeMaterial | null | undefined,
+  nextValue: {
+    name: string;
+    characteristics?: Partial<TItemCharacteristics>;
+    workpieceMassFormulaKey?: string | null;
+  }
+): boolean => {
+  if (!currentTypeMaterial) return true;
+
+  return !isEqual(
+    {
+      name: currentTypeMaterial.name,
+      characteristics: normalizeTypeCharacteristics(
+        currentTypeMaterial.characteristics
+      ),
+      workpieceMassFormulaKey:
+        currentTypeMaterial.workpieceMassFormulaKey || null
+    },
+    {
+      name: nextValue.name,
+      characteristics: normalizeTypeCharacteristics(nextValue.characteristics),
+      workpieceMassFormulaKey: nextValue.workpieceMassFormulaKey || null
+    }
+  );
+};
+
+const hasSubtypeMaterialChanges = (
+  currentSubtypeMaterial: ISubtypeMaterial | null | undefined,
+  nextValue: {
+    name: string;
+    density: number;
+    typeIds: number[];
+  }
+): boolean => {
+  if (!currentSubtypeMaterial) return true;
+
+  const currentTypeIds = currentSubtypeMaterial.typeMaterials
+    .filter(type => !type.ban)
+    .map(type => Number(type.id))
+    .sort((left, right) => left - right);
+
+  const nextTypeIds = nextValue.typeIds
+    .map(id => Number(id))
+    .sort((left, right) => left - right);
+
+  return !isEqual(
+    {
+      name: currentSubtypeMaterial.name,
+      density: Number(currentSubtypeMaterial.density),
+      typeIds: currentTypeIds
+    },
+    {
+      name: nextValue.name,
+      density: Number(nextValue.density),
+      typeIds: nextTypeIds
+    }
+  );
+};
 
 const unmountUpdate = async (): Promise<void> => {
   state.isShowConfirmEdit = false;
@@ -312,16 +416,30 @@ const unmount = async (res): Promise<void> => {
     name: res.name
   };
 
-  state.loader = true;
   // Сохраняем/Обновляем ТИП
   if (state.typeEntity === MaterialTypeEnity.TYPE) {
     state.dataToUpdate.characteristics = res?.characteristics;
+    state.dataToUpdate.workpieceMassFormulaKey =
+      res?.workpieceMassFormulaKey || null;
 
     state.dataToUpdate.instance_type = state.instance;
     if (res?.typeMaterial) {
+      if (
+        !hasTypeMaterialChanges(res.typeMaterial, {
+          name: res.name,
+          characteristics: res.characteristics,
+          workpieceMassFormulaKey: res.workpieceMassFormulaKey || null
+        })
+      ) {
+        state.dataToUpdate = null;
+        return;
+      }
+
+      state.loader = true;
       state.dataToUpdate.id = res.typeMaterial?.id;
       state.isShowConfirmEdit = true;
     } else {
+      state.loader = true;
       showMessage('', 'Тип создался успешно', 's');
       await materialStore.createMaterialType(state.dataToUpdate);
     }
@@ -335,9 +453,22 @@ const unmount = async (res): Promise<void> => {
     state.dataToUpdate.parentMaterialIds = res.typeIds;
 
     if (res?.typeMaterial) {
+      if (
+        !hasSubtypeMaterialChanges(res.typeMaterial, {
+          name: res.name,
+          density: +res.density,
+          typeIds: res.typeIds
+        })
+      ) {
+        state.dataToUpdate = null;
+        return;
+      }
+
+      state.loader = true;
       state.dataToUpdate.id = res.typeMaterial?.id;
       state.isShowConfirmEdit = true;
     } else {
+      state.loader = true;
       showMessage('', 'Подтип создался успешно', 's');
       await materialStore.createSubType(state.dataToUpdate);
     }
@@ -360,7 +491,10 @@ const paginationFunction = {
       settingsMaterialTypeQ: setQueryString(state.typeSearchString)
     });
 
-    await materialStore.fetchAllTypeMaterialPagination(data);
+    await updateTableData('type', data, async () => {
+      // Загружаем типы материалов с текущими параметрами пагинации.
+      await materialStore.fetchAllTypeMaterialPagination(data);
+    });
   },
   /**
    * Загружает подтипы материалов и сохраняет поиск по таблице подтипов.
@@ -375,7 +509,69 @@ const paginationFunction = {
       settingsMaterialSubtypeQ: setQueryString(state.subtypeSearchString)
     });
 
-    await materialStore.fetchAllSubtypeMaterialPagination(data);
+    await updateTableData('subType', data, async () => {
+      // Загружаем подтипы материалов с текущими параметрами пагинации.
+      await materialStore.fetchAllSubtypeMaterialPagination(data);
+    });
+  }
+};
+
+/**
+ * Включает нужный skeleton для таблицы настроек материалов.
+ * @param key Ключ таблицы, в которой начался запрос.
+ * @param data Параметры пагинации текущей таблицы.
+ * @returns Признак запроса следующей страницы.
+ */
+const startTableLoading = (key: TSettingsMaterialTableKey, data): boolean => {
+  // Страницы больше нулевой считаем догрузкой по пагинации.
+  const isPaginating = Boolean(data?.page > 0);
+
+  // Для первой страницы показываем полный skeleton таблицы.
+  state.tableLoaders[key].isLoading = !isPaginating;
+
+  // Для следующих страниц показываем skeleton пагинации.
+  state.tableLoaders[key].isPaginating = isPaginating;
+
+  // Возвращаем тип загрузки, чтобы корректно снять нужное состояние.
+  return isPaginating;
+};
+
+/**
+ * Выключает skeleton таблицы настроек материалов после завершения запроса.
+ * @param key Ключ таблицы, в которой завершился запрос.
+ * @param isPaginating Признак завершенной пагинационной загрузки.
+ */
+const stopTableLoading = (
+  key: TSettingsMaterialTableKey,
+  isPaginating: boolean
+): void => {
+  // Пагинационный skeleton всегда снимаем после завершения запроса.
+  state.tableLoaders[key].isPaginating = false;
+
+  // Полный skeleton снимаем только после загрузки первой страницы.
+  if (!isPaginating) state.tableLoaders[key].isLoading = false;
+};
+
+/**
+ * Выполняет загрузку таблицы настроек материалов и удерживает skeleton до конца запроса.
+ * @param key Ключ таблицы настроек материалов.
+ * @param data Параметры пагинации и поиска.
+ * @param callback Функция запроса данных таблицы.
+ */
+const updateTableData = async (
+  key: TSettingsMaterialTableKey,
+  data,
+  callback: () => Promise<void>
+): Promise<void> => {
+  // Включаем подходящий skeleton и запоминаем тип загрузки.
+  const isPaginating = startTableLoading(key, data);
+
+  try {
+    // Выполняем переданный запрос данных.
+    await callback();
+  } finally {
+    // Снимаем skeleton даже если запрос завершился ошибкой.
+    stopTableLoading(key, isPaginating);
   }
 };
 
@@ -567,7 +763,7 @@ onMounted(async () => {
 
 .materials-page__column {
   flex: 1 1 0;
-  width: 28.385416667vw;
+  width: 480px;
 
   display: flex;
   flex-direction: column;
@@ -577,7 +773,7 @@ onMounted(async () => {
   --base-pagination-table-height: calc(100vh - 239px);
   height: 100%;
   width: 100%;
-  padding: 15px 5px 15px 15px;
+  padding: 10px 1px 10px 10px;
 }
 
 :deep(.materials-page__table .table__body) {

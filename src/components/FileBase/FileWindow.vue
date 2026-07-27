@@ -31,6 +31,8 @@
       :class="['file-window__table-wrapper', { 'in-modal': props.inModal }]"
       :data="state.data"
       :data-testid="`${props.dataTestid}-Table`"
+      :is-loading="state.isLoading"
+      :is-paginating="state.isPaginating"
       @unmount-click="getFilesToClick"
       @unmount-dbl-click="dbPushFile"
       @unmount-scroll="callPagination"
@@ -49,8 +51,6 @@
       <YIcon height="16" name="plus16" width="16" />
       Добавить
     </YButton>
-
-    <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
   </div>
 </template>
 <script setup lang="ts">
@@ -65,7 +65,6 @@ import {
 import UniTable from '@/UI/UniTable.vue';
 import type { IPropsFileWindow } from './interfaces/interfaces';
 import { useFileTable } from './extenstions/use-file-table';
-import { debounce } from 'lodash';
 import { useRoute } from 'vue-router';
 import useFilters from '@/extensions/filters/use-filter';
 import {
@@ -164,7 +163,8 @@ const state = reactive({
   },
   fileTypeMap,
   currentParam: '',
-  loader: false,
+  isLoading: false,
+  isPaginating: false,
   isScrolling: false,
   currentPage: 0,
   filesByParamsCount: 0,
@@ -207,12 +207,8 @@ const updateFilesParams = (): void => {
   const { returnData } = useFileTable(state);
   state.data = { ...state.data, ...returnData };
   if (props.inModal) {
-    if (
-      state.currentPage === 0 &&
-      !state.data.header.find(item => item.label === 'checkbox')
-    ) {
-      state.data.header = [{ label: 'checkbox' }, ...state.data.header];
-    }
+    ensureModalCheckboxHeader();
+
     if (state.selectedDocuments.length > 0) {
       const documentsFilter = state.selectedDocuments.map(item => item.id);
       state.data.body = state.data.body.filter(
@@ -220,6 +216,20 @@ const updateFilesParams = (): void => {
       );
     }
   }
+};
+
+/**
+ * Добавляет колонку checkbox для модального режима до отрисовки body и skeleton.
+ */
+const ensureModalCheckboxHeader = (): void => {
+  // Колонка выбора нужна только внутри модального окна.
+  if (!props.inModal) return;
+
+  // Повторно не добавляем checkbox, чтобы не дублировать колонку.
+  if (state.data.header.find(item => item.label === 'checkbox')) return;
+
+  // Header меняем до загрузки данных, чтобы skeleton имел то же число колонок.
+  state.data.header = [{ label: 'checkbox' }, ...state.data.header];
 };
 
 const fetchFiles = async (filterOptions: {
@@ -244,8 +254,6 @@ const fetchFiles = async (filterOptions: {
     }
   }
 };
-
-const debounceFetch = debounce(fetchFiles, 300);
 
 const getType = (item: string): FileType | null => {
   if (typeof item !== 'string') return null;
@@ -298,13 +306,18 @@ const changeParams = async (
   }
 
   state.checkedDocuments.clear();
-
-  state.loader = true;
   state.currentPage = 0;
   clearPagination();
 
-  debounceFetch(state.filterOptions);
-  state.loader = false;
+  // Показываем полный skeleton, пока первая страница загружается с новыми фильтрами.
+  state.isLoading = true;
+  try {
+    // Загружаем список файлов уже с обновленными параметрами фильтрации.
+    await fetchFiles(state.filterOptions);
+  } finally {
+    // Снимаем skeleton независимо от результата запроса.
+    state.isLoading = false;
+  }
 };
 
 const keySearch = async (str: string): Promise<void> => {
@@ -317,7 +330,16 @@ const keySearch = async (str: string): Promise<void> => {
     });
   }
   state.currentPage = 0;
-  await fetchFiles(state.filterOptions);
+
+  // Поиск перезагружает первую страницу, поэтому показываем полный skeleton.
+  state.isLoading = true;
+  try {
+    // Получаем файлы по новой поисковой строке.
+    await fetchFiles(state.filterOptions);
+  } finally {
+    // Возвращаем таблицу в обычное состояние после завершения запроса.
+    state.isLoading = false;
+  }
 };
 
 const clearPagination = (): void => {
@@ -325,17 +347,30 @@ const clearPagination = (): void => {
   state.filesByParamsCount = 0;
 };
 
-const paginationFetch = async () => {
-  state.loader = true;
+/**
+ * Загружает следующую страницу файлов и показывает skeleton пагинации.
+ */
+const paginationFetch = async (): Promise<void> => {
+  // Догрузка следующей страницы должна показывать skeleton внизу таблицы.
+  state.isPaginating = true;
   state.currentPage++;
-  const res = debounceFetch(state.filterOptions);
-  state.loader = false;
-  return res;
+
+  try {
+    // Добавляем следующую страницу к уже загруженным файлам.
+    await fetchFiles(state.filterOptions);
+  } finally {
+    // Снимаем skeleton пагинации после завершения запроса.
+    state.isPaginating = false;
+  }
 };
 
-const callPagination = (event: Event): void => {
-  state.loader = true;
-  handleScroll({
+/**
+ * Обрабатывает scroll таблицы и запускает догрузку при достижении низа.
+ * @param event Событие прокрутки таблицы.
+ */
+const callPagination = async (event: Event): Promise<void> => {
+  // handleScroll сам проверяет, нужно ли догружать следующую страницу.
+  await handleScroll({
     event,
     fetchFunction: paginationFetch,
     itemsCount: state.filesByParamsCount,
@@ -343,7 +378,6 @@ const callPagination = (event: Event): void => {
     state: state,
     scrollElement: '.scroll-wrapper__slot'
   });
-  state.loader = false;
 };
 
 const deleteDocument = (id: number): void => {
@@ -392,10 +426,19 @@ watch(
 
 onMounted(async (): Promise<void> => {
   state.targetLink = allFilesLink.value;
-  state.loader = true;
   clearPagination();
-  debounceFetch(state.filterOptions);
-  state.loader = false;
+  ensureModalCheckboxHeader();
+
+  // При первом открытии таблицы показываем skeleton до получения файлов.
+  state.isLoading = true;
+  try {
+    // Загружаем первую страницу файлов с начальными фильтрами.
+    await fetchFiles(state.filterOptions);
+  } finally {
+    // Снимаем начальный skeleton после завершения запроса.
+    state.isLoading = false;
+  }
+
   state.selectedDocuments = props.selectedDocuments;
 });
 
@@ -409,17 +452,15 @@ defineExpose({
 .file-window__table-wrapper {
   display: grid;
   justify-items: center;
-  min-width: calc(100vw - 939px);
   align-items: center;
   align-content: start;
   height: calc(100vh - 350px);
   border-radius: 15px;
 
   &.in-modal {
-    min-width: min-content;
     background-color: var(--background-light-color);
     & :deep(th.uni-table__th.uni-table__name) {
-      width: 395px;
+      width: 165px;
     }
   }
 }
@@ -428,37 +469,42 @@ defineExpose({
   max-height: calc(100vh - 380px);
   padding: 15px;
   padding-right: 6px;
-  --th-vertical-padding: 26px;
-  --th-horizontal-padding: 8px;
   & th.uni-table__th {
     line-height: 100%;
+    height: 66px;
   }
   & td.uni-table__td {
     overflow-wrap: anywhere;
+    height: 40px;
   }
+
+  & th.uni-table__th.uni-table__checkbox {
+    width: 26px;
+  }
+
   & th.uni-table__th.uni-table__number {
-    width: 68px;
+    width: 40px;
   }
   & td.uni-table__td.uni-table__number {
     text-align: center;
   }
   & th.uni-table__th.uni-table__type {
-    width: 104px;
+    width: 50px;
   }
   & td.uni-table__td.uni-table__type {
     text-align: center;
   }
   & th.uni-table__th.uni-table__name {
-    width: 475px;
+    width: 480px;
   }
   & th.uni-table__th.uni-table__date {
-    width: 104px;
+    width: 90px;
   }
   & td.uni-table__td.uni-table__date {
     text-align: center;
   }
   & th.uni-table__th.uni-table__description {
-    width: 198px;
+    width: 120px;
   }
   & tr.ban.active {
     background-color: var(--ban-active-color);

@@ -24,7 +24,8 @@ import {
   ModuleInclude,
   moreMinusNum,
   returnEzName,
-  SpetificationEntityKeys
+  SpetificationEntityKeys,
+  StockOrderType
 } from '@pksep/zod-shared';
 import { isNumber } from 'lodash';
 import { reactive } from 'vue';
@@ -318,7 +319,7 @@ const useDeficitComplectation = () => {
     if (isDeepDeficit && 'count_to_needs' in entity) {
       demand = entity.count_to_needs as number;
     }
-    // Заказано на производстве
+    // Заказано на складе
     let orderedOnProduction = 0;
 
     if ('delivery_ordered' in entity) {
@@ -490,6 +491,142 @@ const useDeficitComplectation = () => {
       statusType,
       totalDeficit,
       totalDemand,
+      isOrderedByStockOrder: Boolean(entity.isOrderedByStockOrder),
+      attention: entity.attention,
+      discontinued,
+      description: entity.description,
+      designation
+    };
+  };
+
+  /**
+   * Возвращает отформатированную позицию комплектации
+   * @param data
+   * @returns
+   */
+  const getDeepDeficitComplectation = async (
+    data: (
+      | {
+          type: SpetificationEntityKeys.listCbed;
+          entity: ModelCbed;
+        }
+      | {
+          type: SpetificationEntityKeys.listDetal;
+          entity: ModelDetal;
+        }
+      | {
+          type:
+            | SpetificationEntityKeys.listPokDet
+            | SpetificationEntityKeys.materialList;
+          entity: ModelMaterial;
+        }
+    ) & {
+      assemble: ModelAssemble;
+      unit: number;
+      quantity: number;
+    }
+  ): Promise<IDeficitCompectationItem> => {
+    const entity = data.entity;
+
+    // Общий дефицит
+    const totalDeficit = entity.totalDeficit;
+    // свободное кол-во = кол-во на единицу - кол-во в наборах
+    const freeCount = entity.freeQuantity;
+
+    // Дефит по комплектации = свободное кол-во - кол-во на единицу * кол-во оставшихся сделать
+    const deficitByComplectation = entity.complectationDeficit;
+
+    // Обозначение
+    const designation = entity.childDesignation;
+
+    // Общая потребность склада
+    let totalDemand = 0;
+
+    totalDemand = entity.deficitBySclad;
+
+    // потребность на позицию
+    let demand = 0;
+
+    demand = entity.needsTotal;
+
+    // Заказано на складе
+    const orderedOnProduction = 0;
+
+    // Статус
+    const status = entity.status;
+    let statusType: TDeficitComplectationStatus = 'red';
+    if (status === 'Заказано' || status === 'Готово') {
+      statusType = 'green';
+    }
+
+    // Процент готовности
+    let reandess = 0;
+
+    let assembleId: number = undefined;
+    let metalloworkingId: number = undefined;
+
+    if (entity.productionEntityType === StockOrderType.metall) {
+      metalloworkingId = entity.productionEntityID;
+    } else {
+      assembleId = entity.productionEntityID;
+    }
+    const assigne = {
+      [SpetificationEntityKeys.listCbed]: ActionEntityTypes.cbed,
+      [SpetificationEntityKeys.listDetal]: ActionEntityTypes.detal,
+      [SpetificationEntityKeys.listPokDet]: ActionEntityTypes.detal,
+      [SpetificationEntityKeys.materialList]: ActionEntityTypes.material
+    };
+    const entityType:
+      | ActionEntityTypes.detal
+      | ActionEntityTypes.cbed
+      | ActionEntityTypes.material = assigne[data.type];
+
+    reandess = entity.percentCreated;
+
+    let discontinued = false;
+
+    if ('discontinued' in entity) {
+      discontinued = entity.discontinued;
+    }
+
+    // Сущность принадлежность
+    let parent: IParentDeficitComplectation = undefined;
+
+    if (entity.parendId) {
+      parent = {
+        id: entity.parendId,
+        type: entity.parentType,
+        name: entity.parentName,
+        designation: entity.parentDesignation,
+        countCompleted: entity.parentCollected,
+        attention: entity.relativeAttention,
+        discontinued: entity.relativeDiscontinued
+      };
+    }
+
+    return {
+      type: data.type,
+      parent,
+      metalloworkingId,
+      assembleId,
+      entityType,
+      count: entity.quantity,
+      countPerUnit: entity.needsBySpecification,
+      deficitByComplectation,
+      demand,
+      ei: returnEzName(data.unit),
+      freeCount,
+      id: entity.childId,
+      inKits: entity.inKit,
+      name: entity.childName,
+      orderedOnProduction,
+      pleace: 0,
+      reandess,
+      status,
+      statusType,
+      totalDeficit,
+      totalDemand,
+      isOrderedByStockOrder: Boolean(entity.isOrderedByStockOrder),
       attention: entity.attention,
       discontinued,
       description: entity.description,
@@ -572,7 +709,7 @@ const useDeficitComplectation = () => {
 
   const setDeepDeficitItems = async <T extends DeficitInput>(
     assembly: ModelAssemble,
-    entities: T['entity'][],
+    entities: T[],
     type: T['type']
   ): Promise<void> => {
     const items: IDeficitCompectationItem[] = [];
@@ -580,19 +717,15 @@ const useDeficitComplectation = () => {
 
     for (const entity of entities) {
       const entityPorimisesFunc = async () => {
-        const quantity =
-          'count_to_obj' in entity ? (entity.count_to_obj as number) : 1;
+        const quantity = entity.quantity;
 
-        const item = await getDeficitComplectation(
-          {
-            assemble: assembly,
-            entity,
-            quantity,
-            type: type,
-            unit: 1
-          } as any,
-          true
-        );
+        const item = await getDeepDeficitComplectation({
+          assemble: assembly,
+          entity,
+          quantity,
+          type: type,
+          unit: 1
+        } as any);
 
         items.push(item);
       };
@@ -635,18 +768,26 @@ const useDeficitComplectation = () => {
     if (!res) return;
 
     const promises = [
-      setDeepDeficitItems(assembly, res.cbs, SpetificationEntityKeys.listCbed),
       setDeepDeficitItems(
         assembly,
-        res.dets,
+        res.cbeds,
+        SpetificationEntityKeys.listCbed
+      ),
+      setDeepDeficitItems(
+        assembly,
+        res.detals,
         SpetificationEntityKeys.listDetal
       ),
       setDeepDeficitItems(
         assembly,
-        res.mats,
+        res.materials,
         SpetificationEntityKeys.materialList
       ),
-      setDeepDeficitItems(assembly, res.pds, SpetificationEntityKeys.listPokDet)
+      setDeepDeficitItems(
+        assembly,
+        res.pokDets,
+        SpetificationEntityKeys.listPokDet
+      )
     ];
 
     await Promise.all(promises);

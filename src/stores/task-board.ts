@@ -699,7 +699,10 @@ export const useTaskBoardStore = defineStore('task_board', {
       }
     },
 
-    async createTask(columnId: number, payload: ITaskFormPayload) {
+    async createTask(
+      columnId: number,
+      payload: ITaskFormPayload
+    ): Promise<IBoardActionResult<ITaskBoardTask>> {
       try {
         const requestBody = buildTaskPayload(payload);
         const limitResult = ensureBoardPayloadWithinLimit(
@@ -707,7 +710,11 @@ export const useTaskBoardStore = defineStore('task_board', {
           'задачу'
         );
         if (!limitResult.ok) {
-          return limitResult;
+          return {
+            ok: false,
+            message: limitResult.message,
+            warnings: limitResult.warnings
+          };
         }
 
         const result = await boardApi.createTask(columnId, requestBody);

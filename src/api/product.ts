@@ -114,6 +114,16 @@ const useProduct = () => {
     return res;
   };
 
+  /**
+   * Возвращает список отгрузок и заказов изделия для модалки "Список заказов"
+   */
+  const fetchShipmentsAndOrders = async (id: number): Promise<ModelProduct> => {
+    const res = await serverApi.get(`/product/shipments/${id}`, {
+      parsed: true
+    });
+    return res;
+  };
+
   const updateProduct = async (
     data: UpCreateProductDtoZodType
   ): Promise<ModelProduct> => {
@@ -162,10 +172,14 @@ const useProduct = () => {
    * @returns
    */
   const fetchDeficit = async (
-    data: GetDeficitDtoZodType
+    data: GetDeficitDtoZodType,
+    signal?: AbortSignal
   ): Promise<IResponseRowsPagination<ModelProductDeficit>> => {
     const result = await serverApi.post(`/product/deficits`, data, {
-      parsed: true
+      parsed: true,
+      requset: {
+        signal
+      }
     });
 
     return result;
@@ -197,6 +211,7 @@ const useProduct = () => {
     fetchAllProductByIdLight,
     fetchProductRemains,
     fetchProductTechProcess,
+    fetchShipmentsAndOrders,
     updateProduct,
     deleteProduct,
     fetchAllProductOperation,

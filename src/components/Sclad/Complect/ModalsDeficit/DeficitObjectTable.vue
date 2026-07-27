@@ -107,6 +107,7 @@
             :data-testid="`${dataTestid}-Row-Name-NameCell`"
             :description="item.description"
             :discontinued="item.discontinued"
+            :is-ordered-by-stock-order="item.isOrderedByStockOrder"
           >
             {{ item.name }}
           </TableNameCell>
@@ -258,36 +259,35 @@ const getRoute = (): RouteLocationResolvedGeneric =>
 
 th.deficit-object-table__th {
   line-height: 100%;
-  --th-horizontal-padding: 5px;
   height: 66px;
 }
 .deficit-object-table__th_image {
-  width: 140px;
+  width: 95px;
 }
 
 .deficit-object-table__th_designation {
-  width: 170px;
+  width: 140px;
 }
 
 .deficit-object-table__th_name {
-  width: clamp(150px, 100%, 600px);
+  width: Min(200px, 100%);
 }
 
 .deficit-object-table__th_date-urgency {
-  width: 115px;
-}
-
-.deficit-object-table__th_date-shipment {
-  width: 130px;
+  width: 90px;
 }
 
 .deficit-object-table__th_ordered,
 .deficit-object-table__th_completed-kits {
-  width: 120px;
+  width: 80px;
+}
+
+.deficit-object-table__th_date-shipment {
+  width: 90px;
 }
 
 .deficit-object-table__th_required-kits {
-  width: 135px;
+  width: 100px;
 }
 
 .deficit-object-table__td {
@@ -296,13 +296,18 @@ th.deficit-object-table__th {
   overflow-wrap: anywhere;
 }
 
-.deficit-object-table__td_image {
-  --td-vertical-padding: 4px;
-}
-
 .deficit-object-table__image {
   --width: 86px;
   --height: 75px;
+}
+
+.deficit-object-table__tooltip {
+  width: 100%;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 @media print {

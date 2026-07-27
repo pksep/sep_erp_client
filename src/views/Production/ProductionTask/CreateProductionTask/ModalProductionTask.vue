@@ -1,7 +1,7 @@
 <template>
   <ModalRight
     v-bind="props"
-    width="1255px"
+    width="905px"
     :loader="state.loader"
     @unmount-close="closeModal"
   >
@@ -19,8 +19,8 @@
       <YSwitch
         data-testid="ModalProductionTask-MiniNavigation"
         style="width: fit-content; margin-bottom: 10px"
-        :default_item="false"
-        :items="['Все', 'Сборки', 'Металлообработки']"
+        :default-value="selecteSwitchLabel"
+        :items="types"
         @change="unmountNavOrder"
       />
 
@@ -82,7 +82,9 @@ const {
   state: stateTaskTable,
   unmountSearchValue,
   unmountChangeStatus,
-  reset
+  selecteSwitchLabel,
+  reset,
+  types
 } = useTaskTable({
   decorators: {
     fetch: calle => {

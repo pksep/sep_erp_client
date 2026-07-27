@@ -154,7 +154,6 @@ const closeModal = () => {
 .right-menu-modal.modal-yui-kit.shipment-short-information {
   min-height: 100vh;
   width: 758px;
-  padding: 30px;
 
   h3 {
     font-weight: 700;

@@ -68,6 +68,59 @@
           <div class="task-by-user__list" data-testid="TaskByUser-Content-List">
             <Accordion
               class="task-by-user__accordion task-by-user__accordion_main"
+              title="Остальные типы расчета"
+              :open="accordionOpenState.operations"
+              :type="AccordionTypeEnum.white"
+              @unmount-toggle="handleOperationsAccordionToggle"
+            >
+              <div
+                id="task-by-user-operations-print-content"
+                class="task-by-user__print-content"
+              >
+                <div class="task-by-user__table-filter">
+                  <YTooltip
+                    hint="Начало работ по операции"
+                    position="top-center"
+                    :data-testid="`TaskByUser-Content-Operations-RangeTooltip`"
+                  >
+                    <YCalendar
+                      data-testid="TaskByUser-Content-Operations-Range"
+                      is-range
+                      :range="operationsRange"
+                      @change="operationTable.handleRange"
+                    />
+                  </YTooltip>
+                </div>
+
+                <ExecutiveContent
+                  ref="operationExecutiveContent"
+                  class="task-by-user__executive-content"
+                  data-testid="TaskByUser-Content-List-OperationsExecutiveContent"
+                  print-button-id="task-by-user-print-operations"
+                  print-target-id="task-by-user-operations-print-content"
+                  :is-tour-enabled="false"
+                  :positions="operationTable.state.positions"
+                  :search-value="operationTable.state.searchString"
+                  :selected-columns="settingsState.selectedColumns"
+                  :sort-arr="visibleColumns"
+                  :total-info="operationTable.state.totalInfo"
+                  @unmount-change-executer="
+                    (operationPosId, userId) =>
+                      handleChangeResponsible(
+                        operationTable,
+                        operationPosId,
+                        userId
+                      )
+                  "
+                  @unmount-changed-idx="unmountChangeIndex"
+                  @unmount-scroll="operationTable.callPagination"
+                  @unmount-search="operationTable.handleSearch"
+                />
+              </div>
+            </Accordion>
+
+            <Accordion
+              class="task-by-user__accordion task-by-user__accordion_main"
               title="Типа расчета “Автоматически”"
               :open="accordionOpenState.automatic"
               :type="AccordionTypeEnum.white"
@@ -124,59 +177,6 @@
                   @unmount-changed-idx="unmountChangeIndex"
                   @unmount-scroll="automaticTable.callPagination"
                   @unmount-search="automaticTable.handleSearch"
-                />
-              </div>
-            </Accordion>
-
-            <Accordion
-              class="task-by-user__accordion task-by-user__accordion_main"
-              title="Остальные типы расчета"
-              :open="accordionOpenState.operations"
-              :type="AccordionTypeEnum.white"
-              @unmount-toggle="handleOperationsAccordionToggle"
-            >
-              <div
-                id="task-by-user-operations-print-content"
-                class="task-by-user__print-content"
-              >
-                <div class="task-by-user__table-filter">
-                  <YTooltip
-                    hint="Начало работ по операции"
-                    position="top-center"
-                    :data-testid="`TaskByUser-Content-Operations-RangeTooltip`"
-                  >
-                    <YCalendar
-                      data-testid="TaskByUser-Content-Operations-Range"
-                      is-range
-                      :range="operationsRange"
-                      @change="operationTable.handleRange"
-                    />
-                  </YTooltip>
-                </div>
-
-                <ExecutiveContent
-                  ref="operationExecutiveContent"
-                  class="task-by-user__executive-content"
-                  data-testid="TaskByUser-Content-List-OperationsExecutiveContent"
-                  print-button-id="task-by-user-print-operations"
-                  print-target-id="task-by-user-operations-print-content"
-                  :is-tour-enabled="false"
-                  :positions="operationTable.state.positions"
-                  :search-value="operationTable.state.searchString"
-                  :selected-columns="settingsState.selectedColumns"
-                  :sort-arr="visibleColumns"
-                  :total-info="operationTable.state.totalInfo"
-                  @unmount-change-executer="
-                    (operationPosId, userId) =>
-                      handleChangeResponsible(
-                        operationTable,
-                        operationPosId,
-                        userId
-                      )
-                  "
-                  @unmount-changed-idx="unmountChangeIndex"
-                  @unmount-scroll="operationTable.callPagination"
-                  @unmount-search="operationTable.handleSearch"
                 />
               </div>
             </Accordion>
@@ -261,8 +261,8 @@ const { configTables, isSending } = storeToRefs(tableStore);
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 const isStartTimeInitialized = ref(false);
 const accordionOpenState = reactive({
-  automatic: false,
-  operations: false
+  automatic: true,
+  operations: true
 });
 
 const { date, handleChange } = useCalendar({
@@ -357,75 +357,75 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 10
   },
   {
+    label: 'Требуемое время готовности',
+    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
+    position: 11
+  },
+  {
     label: 'Начало работ по операции',
     field: tablesEnumConfig.startTime,
-    position: 11
+    position: 12
   },
   {
     label: 'Дата требуемой готовности на операцию',
     field: tablesEnumConfig.calculatedCreateTime,
-    position: 12
+    position: 13
   },
   {
     label: 'Дата планируемой готовности на операцию',
     field: tablesEnumConfig.calculateNeedsTime,
-    position: 13
+    position: 14
   },
   {
     label: 'Дельта по времени',
     field: tablesEnumConfig.deltaTime,
-    position: 14
+    position: 15
   },
   {
     label: 'Кол-во заказанное по ПЗ',
     field: tablesEnumConfig.orderedByProduction,
-    position: 15
+    position: 16
   },
   {
     label: 'Осталось сделать',
     field: tablesEnumConfig.remainingByProductionTask,
-    position: 16
+    position: 17
   },
   {
     label: 'Время на изготовление ч/мин',
     field: tablesEnumConfig.timeToProduction,
-    position: 17
-  },
-  {
-    label: 'Операции (кол-во)',
-    field: tablesEnumConfig.operationsLength,
     position: 18
   },
   {
     label: 'Предыдущая операция',
     field: tablesEnumConfig.prevOperation,
-    position: 19
+    position: 20
   },
   {
     label: 'Текущая операция',
     field: tablesEnumConfig.currentOperation,
-    position: 20
+    position: 21
   },
   {
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
-    position: 21
+    position: 22
   },
   {
     label: 'Дата исполнения',
     field: tablesEnumConfig.totalTimePerItem,
-    position: 22,
+    position: 23,
     rowspan: 3
   },
   {
     label: 'Время ч/мин',
     field: tablesEnumConfig.totalTime,
-    position: 23
+    position: 24
   },
   {
     label: 'Кол-во, собрано',
     field: tablesEnumConfig.totalRemainingTime,
-    position: 24
+    position: 25
   }
 ];
 
@@ -1099,7 +1099,7 @@ onUnmounted(() => {
 .task-by-user__accordion {
   width: 100%;
   min-width: 755px;
-  max-width: 755px;
+  max-width: 1020px;
 }
 
 .task-by-user__accordion_main {

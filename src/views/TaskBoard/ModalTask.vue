@@ -845,7 +845,7 @@ const parentTask = computed(() => {
 });
 
 const getDraftContext = (): ITaskDraftContext => ({
-  projectId: Number(route.params.id),
+  projectId: props.projectId ?? Number(route.params.id),
   columnId: props.columnId ?? props.task?.columnId ?? null,
   taskId: props.task?.id ?? null,
   parentTaskId: props.draftParentTaskId ?? props.task?.parentTaskId ?? null,

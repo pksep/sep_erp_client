@@ -79,12 +79,15 @@
             <MetalloworkingTable
               class="metalloworking__table"
               data-testid="Metalloworking-Content-WithFilters-Table-Table"
+              :is-loading="stateMetalloworkinTable.isLoading"
+              :is-paginating="stateMetalloworkinTable.isPaginating"
               :items="stateMetalloworkinTable.items"
               :selected-columns="stateMetalloworkinTable.selectColumns"
               :sort-arr="visibleColumns"
               @unmount-scroll="unmountScroll"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectMetalloworking"
+              @unmount-sort="unmountChangeSortTh"
               @unmount-update="unmountUpdateByDetalId"
             />
           </div>
@@ -250,7 +253,8 @@ import {
   metalloworkingBaseTour,
   metalloworkingColumnTourByField,
   metalloworkingFooterTour,
-  metalloworkingTableFixedTour
+  metalloworkingTableFixedTour,
+  metalloworkingTableSearchTour
 } from './metalloworking.tour';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import TableSettings from '@/UI/Table/TableSettings.vue';
@@ -289,19 +293,10 @@ const {
   handleSaveConfig,
   printedOptionsColumn,
   visibleColumns,
-  isSending
+  isSending,
+  unmountChangeSortTh
 } = useMetalloworkinTable({
   decorators: {
-    fetch: calle => {
-      return async () => {
-        try {
-          state.loader = true;
-          return await calle();
-        } finally {
-          state.loader = false;
-        }
-      };
-    },
     archive: calle => {
       return async () => {
         try {
@@ -331,6 +326,7 @@ const createMetalloworkingColumnTour = (): TourStep[] => {
 
 const metalloworkingTour = computed<TourStep[]>(() => [
   ...metalloworkingBaseTour,
+  ...metalloworkingTableSearchTour,
   ...metalloworkingTableFixedTour,
   ...createMetalloworkingColumnTour(),
   ...metalloworkingFooterTour

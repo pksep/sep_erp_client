@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     class="modal-sh-complit-list"
-    width="1536px"
+    width="1300px"
     :loader="stateNew.loader"
     @unmount-close="closeModal"
     @unmount-end-animation="$emit('unmount-end-animation')"
@@ -91,6 +91,7 @@
             <YTextarea
               v-model="stateNew.description"
               class="modal-sh-complit-list__textarea minor"
+              placeholder="Введите примечание"
             />
           </div>
         </div>
@@ -541,7 +542,7 @@ watch(
 }
 
 .modal-sh-complit-list__row .modal-sh-complit-list__block:first-child {
-  flex: 1 1 0;
+  width: 430px;
 }
 
 .modal-sh-complit-list__row .modal-sh-complit-list__block:last-child {
@@ -551,7 +552,6 @@ watch(
 
 .modal-sh-complit-list__attachment {
   --background-attachment: var(--white);
-  display: flex;
 }
 
 .modal-sh-complit-list__attachment:has(> *:nth-child(2)) > *:first-child {

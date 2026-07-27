@@ -1,6 +1,5 @@
 import {
   ModelCompany,
-  ModelDeliveries,
   ModelEquipment,
   ModelInstrument,
   ModelInventary,
@@ -38,7 +37,8 @@ export interface IAttachmentList extends IDataTestidProp {
 
 export interface ICompanyOrdersProps extends IDataTestidProp {
   type?: EnumCompanyType[];
-  deliveries?: ModelDeliveries[];
+  companyId?: number | null;
+  refreshKey?: number;
 }
 
 export interface IFilterAttachmentList {

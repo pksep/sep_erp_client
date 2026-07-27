@@ -29,7 +29,7 @@
     >
       <YSwitch
         class="create-production-task__switch"
-        :disabled="state.loader"
+        :disabled="isDisabledTableControls"
         :items="types"
         @change="handleSwitch"
       />
@@ -37,14 +37,9 @@
       <div class="create-production-task__table">
         <CommonTable
           :data-testid="`CreateProductionTask-CommonTable-${state.productionOperationType}`"
-          :items="
-            state.items.filter(
-              item =>
-                !state.selectedPositionPO.some(
-                  selectedItem => selectedItem.id === item.id
-                )
-            )
-          "
+          :is-loading="state.isLoading"
+          :is-paginating="state.isPaginating"
+          :items="tableItems"
           :type-working="state.productionOperationType"
           @scroll="callPagination"
           @unmount-change-position="items => unmountPosition(items)"
@@ -76,6 +71,7 @@ import { StockOrderType } from '@pksep/zod-shared';
 
 import { useCreateProductionTaskFunctions } from '@/views/Production/ProductionTask/CreateProductionTask/extenstions/use-create-production-task-functions';
 import { ICreateProductionTaskState } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/production-task-extenstions';
+import { computed } from 'vue';
 const state = defineModel<ICreateProductionTaskState>();
 
 const props = defineProps<ICreateProductionTask>();
@@ -100,18 +96,43 @@ const emits = defineEmits<{
   (e: 'unmount-positions'): void;
 }>();
 
-const paginationFetch = async () => {
-  state.value.loader = true;
-  state.value.currentPage++;
-  const res = await unmountRefreshFilter(
-    state.value.filterObject,
-    state.value.currentPage
+/**
+ * Возвращает позиции, которые еще не добавлены в выбранный список ПЗ.
+ */
+const tableItems = computed(() => {
+  // Скрываем уже выбранные позиции из таблицы доступных позиций.
+  return state.value.items.filter(
+    item =>
+      !state.value.selectedPositionPO.some(
+        selectedItem => selectedItem.id === item.id
+      )
   );
-  state.value.loader = false;
-  return res;
+});
+
+/**
+ * Блокирует переключатель фильтра дефицитов на время загрузки таблицы или действия.
+ */
+const isDisabledTableControls = computed((): boolean => {
+  // Нельзя менять фильтр, пока таблица перезагружается или догружает страницу.
+  return (
+    state.value.loader || state.value.isLoading || state.value.isPaginating
+  );
+});
+
+/**
+ * Загружает следующую страницу доступных позиций с пагинационным skeleton.
+ */
+const paginationFetch = async (): Promise<void> => {
+  // Следующая страница определяется до запроса, чтобы composable включил isPaginating.
+  state.value.currentPage++;
+  await unmountRefreshFilter(state.value.filterObject, state.value.currentPage);
 };
 
-const callPagination = (event: any) => {
+/**
+ * Обрабатывает прокрутку таблицы и запускает догрузку следующей страницы.
+ * @param event - Событие прокрутки таблицы.
+ */
+const callPagination = (event: Event): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
@@ -123,6 +144,9 @@ const callPagination = (event: any) => {
   });
 };
 
+/**
+ * Добавляет выбранные позиции и сообщает родителю о переходе на следующий шаг.
+ */
 const handleAddPositionsWithEmit = (): void => {
   handleAddPositions();
   emits('unmount-positions');

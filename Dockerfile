@@ -1,17 +1,28 @@
-# ---------- Build Stage ----------
-FROM node:22-alpine AS build
+# syntax=docker/dockerfile:1.7
 
+ARG BUN_VERSION=1.3.13
+
+# ---------- Dependencies Stage ----------
+FROM oven/bun:${BUN_VERSION}-alpine AS deps
 WORKDIR /app
 
-RUN npm install -g bun@1.3.13
-
-# Отключаем prepare / postinstall в CI
 ENV CI=1
 ENV PNPM_SKIP_PREPARE=1
 
 COPY package.json bun.lock ./
-RUN bun install
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile --ignore-scripts
 
+# ---------- Build Stage ----------
+FROM oven/bun:${BUN_VERSION}-alpine AS build
+WORKDIR /app
+
+ENV CI=1
+ENV PNPM_SKIP_PREPARE=1
+ENV NODE_ENV=production
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json bun.lock ./
 ARG ENV_FILE=.env.production
 COPY . .
 COPY ${ENV_FILE} ./.env.production

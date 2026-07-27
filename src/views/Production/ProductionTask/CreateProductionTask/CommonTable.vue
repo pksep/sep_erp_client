@@ -1,91 +1,85 @@
 <template>
   <YTable data-testid="CommonTable-Table" @unmount-scroll="callPagination">
     <template #colspan>
-      <col v-if="props.changePrioryIdx" style="width: 50px" />
-
       <!-- checkbox -->
-      <col style="width: 50px" />
+      <col v-if="!props.changePrioryIdx" style="width: 26px" />
+
+      <col v-if="props.changePrioryIdx" style="width: 34px" />
+
+      <col v-if="props.changePrioryIdx" style="width: 40px" />
 
       <!-- popover -->
-      <col style="width: 28px" />
+      <col style="width: 26px" />
 
       <!-- № -->
-      <col
-        v-if="props.typeWorking === StockOrderType.metall"
-        style="width: 32px"
-      />
+      <col style="width: 40px" />
 
       <!-- Номер ПЗ -->
-      <col style="width: 70px" />
+      <col
+        v-if="props.typeWorking === StockOrderType.metall"
+        style="width: 65px"
+      />
 
       <!-- Изображение -->
-      <col style="width: 140px" />
+      <col style="width: 95px" />
 
       <!-- Тип -->
       <col
         v-if="props.typeWorking === StockOrderType.ass"
-        style="width: 60px"
+        style="width: 50px"
       />
 
       <!-- Обозначение -->
       <col style="width: 140px" />
 
       <!-- Нааименование -->
-      <col style="width: 220px" />
+      <col style="width: 180px" />
 
       <!-- № Заказа покупателя -->
-      <col style="width: 110px" />
+      <col style="width: 80px" />
 
       <!-- Требуемое время готовности -->
       <col
         v-if="props.typeWorking === StockOrderType.metall"
-        style="width: 100px"
+        style="width: 90px"
       />
 
-      <!-- Дата плановой отгрузки -->
-      <col style="width: 100px" />
-
-      <!-- Заказано на производстве  -->
-      <col style="width: 120px" />
+      <!-- Заказано на складе  -->
+      <col style="width: 80px" />
 
       <!-- Запланировано по ПЗ -->
-      <col style="width: 128px" />
+      <col style="width: 80px" />
 
       <!-- Доступно к планированиюю -->
-      <col style="width: 144px" />
+      <col style="width: 80px" />
 
       <!-- Опрации -->
-      <col style="width: 100px" />
-
-      <!-- Готовность в % -->
-      <col style="width: 125px" />
-
       <!-- Дефицит -->
-      <col style="width: 100px" />
+      <col style="width: 80px" />
 
       <!-- Дефицит по ЗО -->
-      <col style="width: 100px" />
+      <col style="width: 80px" />
 
       <!-- Дефицит по ПЗ -->
-      <col v-if="typeWorking === StockOrderType.metall" style="width: 100px" />
+      <col v-if="typeWorking === StockOrderType.metall" style="width: 80px" />
 
       <!-- Общий дефицит по ПЗ -->
-      <col v-if="typeWorking === StockOrderType.metall" style="width: 100px" />
+      <col v-if="typeWorking === StockOrderType.metall" style="width: 80px" />
 
       <!-- Время изгтовления 1 шт ч/мин -->
-      <col style="width: 120px" />
+      <col style="width: 80px" />
 
       <!-- Потребность по ЗО -->
-      <col style="width: 120px" />
+      <col style="width: 80px" />
 
       <!-- Свободное кол-во -->
-      <col style="width: 120px" />
+      <col style="width: 80px" />
 
       <!-- СВОЕ кол-во -->
-      <col style="width: 100px" />
+      <col style="width: 85px" />
 
       <!-- Время изготвления -->
-      <col style="width: 120px" />
+      <col style="width: 80px" />
     </template>
     <template #head>
       <YHeadTableRow data-testid="CommonTable-Header-Columns">
@@ -173,21 +167,20 @@
           class="common-table__th"
           data-testid="CommonTable-Header-RequiredTimeToReady"
         >
-          Требуемое время готовности
-        </YTableTh>
-
-        <YTableTh
-          class="common-table__th"
-          data-testid="CommonTable-Header-PlannedShipmentDate"
-        >
-          Дата плановой отгрузки
+          <YTooltip
+            class="common-table__tooltip"
+            hint="Требуемое время готовности"
+            position="top-center"
+          >
+            Требуемое время готовности
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-Ordered"
         >
-          Заказано на производстве
+          Заказано на складе
         </YTableTh>
 
         <YTableTh
@@ -201,21 +194,13 @@
           class="common-table__th"
           data-testid="CommonTable-Header-AvailableForPZ"
         >
-          Доступно к планированию по ПЗ
-        </YTableTh>
-
-        <YTableTh
-          class="common-table__th"
-          data-testid="CommonTable-Header-Operations"
-        >
-          Операции
-        </YTableTh>
-
-        <YTableTh
-          class="common-table__th"
-          data-testid="CommonTable-Header-Readiness"
-        >
-          Готовность в %
+          <YTooltip
+            class="common-table__tooltip"
+            hint="Доступно к планированию по ПЗ"
+            position="top-center"
+          >
+            Доступно к планированию по ПЗ
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -258,7 +243,13 @@
           class="common-table__th"
           data-testid="CommonTable-Header-ProductionTime"
         >
-          Время изготовления &ensp;1 шт ч/мин
+          <YTooltip
+            class="common-table__tooltip"
+            hint="Время изготовления 1 шт ч/мин"
+            position="top-center"
+          >
+            Время изготовления &ensp;1 шт ч/мин
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -278,7 +269,6 @@
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-MyQuantity"
-          style="padding-inline: 20px"
         >
           СВОЕ кол-во
         </YTableTh>
@@ -287,7 +277,13 @@
           class="common-table__th"
           data-testid="CommonTable-Header-MyProductionTime"
         >
-          Время изготовления СВОЕ ч/мин
+          <YTooltip
+            class="common-table__tooltip"
+            hint="Время изготовления СВОЕ ч/мин"
+            position="top-right"
+          >
+            Время изготовления СВОЕ ч/мин
+          </YTooltip>
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -304,7 +300,31 @@
       />
     </template>
     <template #body>
+      <template v-if="props.isLoading">
+        <YTableRow
+          v-for="row in SKELETON_ROWS_COUNT"
+          :key="row"
+          class="td-row"
+          :data-testid="`CommonTable-SkeletonRow${row}`"
+        >
+          <YTableTd
+            v-for="(columnType, columnIndex) in skeletonColumns"
+            :key="columnIndex"
+            class="center"
+            :data-testid="`CommonTable-SkeletonRow${row}-Cell${columnIndex}`"
+          >
+            <YSkeleton
+              class="common-table__skeleton"
+              :class="{
+                'common-table__skeleton_image': columnType === 'image'
+              }"
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
+
       <Draggable
+        v-else
         class="table-yui-kit__body"
         group="operations"
         handle=".drag-handle"
@@ -436,7 +456,7 @@
 
               <!-- Наименование -->
               <YTableTd
-                class="link"
+                class="common-table__td-name"
                 data-testid="CommonTable-Row-Name"
                 @click.stop="openInformationModal(item)"
               >
@@ -444,6 +464,12 @@
                   :attention="item.entity?.attention"
                   :description="item.entity?.description"
                   :discontinued="item.entity?.discontinued"
+                  :footer-data-testid="`CommonTable-Row-Name-Footer`"
+                  :is-ordered-by-stock-order="item?.isOrderedByStockOrder"
+                  :is-show-readness="true"
+                  :operations="showOperationLength(item.entity)"
+                  :readness="item.precentCreated || 0"
+                  @unmount-click-operation="openOperationPath(item)"
                 >
                   {{ item.entity?.name }}
                 </TableNameCell>
@@ -474,14 +500,6 @@
                 }}
               </YTableTd>
 
-              <!-- Дата плановой отгрузки -->
-              <YTableTd
-                class="center"
-                data-testid="CommonTable-Row-PlannedShipmentDate"
-              >
-                {{ getLocalDate(item?.shipment?.date_shipments, '-') }}
-              </YTableTd>
-
               <!-- Заказано -->
               <YTableTd class="center" data-testid="CommonTable-Row-Ordered">
                 {{ moreMinNull(item.kolvo_shipments - item.kolvo_create) }}
@@ -505,35 +523,16 @@
 
               <!-- Операции -->
               <YTableTd
-                class="center link"
-                data-testid="CommonTable-Row-Operations"
-                @click.stop="openOperationPath(item)"
+                v-number-colored
+                class="center"
+                data-testid="CommonTable-Row-Deficit"
               >
-                {{ showOperationLength(item.entity) }}
-              </YTableTd>
-
-              <!-- Готовность в % -->
-              <YTableTd class="center" data-testid="CommonTable-Row-Readiness">
-                <div
-                  class="center_block"
-                  data-testid="CommonTable-Row-Readiness-CircleProgress-Wrapper"
-                  style="gap: 10px"
-                >
-                  <YCircularProgress
-                    data-testid="CommonTable-Row-Readiness-CircleProgress"
-                    :percent="item.precentCreated || 0"
-                  />
-                  {{ item.precentCreated || 0 }}%
-                </div>
-              </YTableTd>
-
-              <!-- Дефицит-->
-              <YTableTd class="center" data-testid="CommonTable-Row-Deficit">
                 {{ item.entity?.deficit }}
               </YTableTd>
 
               <!-- Дефицит по заказам склада-->
               <YTableTd
+                v-number-colored
                 class="center"
                 data-testid="CommonTable-Row-DeficitBySO"
               >
@@ -543,11 +542,9 @@
               <!-- Дефицит по ПЗ-->
               <YTableTd
                 v-if="typeWorking === StockOrderType.metall"
+                v-number-colored
                 class="center"
                 data-testid="CommonTable-Row-Deficit"
-                :class="{
-                  'common-table__td_deficit': item.productionTaskDeficit < 0
-                }"
               >
                 {{ item.productionTaskDeficit || 0 }}
               </YTableTd>
@@ -555,12 +552,9 @@
               <!-- Общий дефицит по ПЗ-->
               <YTableTd
                 v-if="typeWorking === StockOrderType.metall"
+                v-number-colored
                 class="center"
                 data-testid="CommonTable-Row-Deficit"
-                :class="{
-                  'common-table__td_deficit':
-                    item.globalProductionTaskDeficit < 0
-                }"
               >
                 {{ item.globalProductionTaskDeficit || 0 }}
               </YTableTd>
@@ -618,6 +612,26 @@
           </YTableRow>
         </template>
       </Draggable>
+
+      <YTableRow
+        v-if="props.isPaginating && !props.isLoading"
+        class="td-row"
+        data-testid="CommonTable-PaginationSkeletonRow"
+      >
+        <YTableTd
+          v-for="(columnType, columnIndex) in skeletonColumns"
+          :key="columnIndex"
+          class="center"
+          :data-testid="`CommonTable-PaginationSkeletonCell${columnIndex}`"
+        >
+          <YSkeleton
+            class="common-table__skeleton"
+            :class="{
+              'common-table__skeleton_image': columnType === 'image'
+            }"
+          />
+        </YTableTd>
+      </YTableRow>
 
       <Teleport to="body">
         <ModalOperationPathMetaloworking
@@ -740,7 +754,7 @@ import Draggable from 'vuedraggable';
 import ResetButton from '@/UI/ResetButton.vue';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
@@ -761,6 +775,8 @@ const { closePopover, togglePopover, state: statePopovers } = usePopover();
 const { fetchGetRelativeDateForEntity } = useProductionTask();
 
 const props = defineProps<ICommonTableProps>();
+
+const SKELETON_ROWS_COUNT = 15;
 
 const emits = defineEmits([
   'unmount-change-position',
@@ -807,8 +823,43 @@ const state = reactive({
   entiesToStartProduction: 0
 });
 
+/**
+ * Возвращает типы skeleton-ячеек в том же количестве, что и реальные колонки.
+ */
+const skeletonColumns = computed((): string[] => {
+  const columns: string[] = [];
+
+  // В таблице выбранных позиций добавляется колонка drag-handle.
+  if (props.changePrioryIdx) columns.push('default');
+
+  // Служебные колонки: checkbox/delete, popover и порядковый номер.
+  columns.push('default', 'default', 'default');
+
+  // Для металлообработки перед изображением есть номер связанного ПЗ сборки.
+  if (props.typeWorking === StockOrderType.metall) columns.push('default');
+
+  // Skeleton изображения должен совпадать с размером обычной картинки.
+  columns.push('image');
+
+  // Для сборки отображается отдельная колонка типа позиции.
+  if (props.typeWorking === StockOrderType.ass) columns.push('default');
+
+  // Общие контентные колонки после изображения.
+  columns.push(...Array.from({ length: 13 }, () => 'default'));
+
+  if (props.typeWorking === StockOrderType.metall) {
+    // Металлообработка добавляет требуемое время и два столбца дефицита по ПЗ.
+    columns.push('default', 'default', 'default');
+  }
+
+  return columns;
+});
+
 const isDisabledCheckAll = computed(
-  () => !state.items.some(item => item.maxAvailable || item.myQuantity >= 1)
+  () =>
+    props.isLoading ||
+    props.isPaginating ||
+    !state.items.some(item => item.maxAvailable || item.myQuantity >= 1)
 );
 
 watch(
@@ -1101,7 +1152,6 @@ defineExpose({
 }
 
 th.common-table__th {
-  --th-horizontal-padding: 4px;
   overflow-wrap: anywhere;
 }
 
@@ -1111,6 +1161,10 @@ th.common-table__th {
 
 .common-table__tooltip {
   width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .common-table__search {
@@ -1121,5 +1175,21 @@ th.common-table__th {
 .common-table__image {
   --width: 86px;
   --height: 86px;
+}
+
+td.common-table__td-name {
+  overflow: hidden;
+  position: relative;
+}
+
+.common-table__skeleton {
+  min-height: 20px;
+  width: 100%;
+}
+
+.common-table__skeleton_image {
+  height: 86px;
+  margin: 0 auto;
+  width: 86px;
 }
 </style>

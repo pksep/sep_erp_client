@@ -1,6 +1,5 @@
 import {
   GetProductionTaskByEquipmentDtoZodType,
-  GetProductionTaskByOperationDto,
   IGetByOperation,
   ModelEquipment,
   ModelStartDetalTime,
@@ -17,16 +16,39 @@ import {
   SetStartTimeDtoZodType,
   GetPercentCreatedByProductionTasksDtoZodType,
   StockOrderType,
-  UpdateProductionTaskREsponsibleDtoZodType,
   IgetTaskByOperations,
   CreateProductionOperationPosZodType,
   IzdType,
   ActionEntityTypes,
   WorkloadByEntityDtoZodType,
-  IWorkloadByEntityResponse
+  IWorkloadByEntityResponse,
+  OnlineBoardWorkingDtoZodType,
+  GetDeficitsDetalByProductionTaskDtoZodType,
+  OrdersSummaryByEntityResponseZodType,
+  OrdersSummaryByEntityRowZodType
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
+import {
+  IGetProductionTaskByOperationPayload,
+  IOnlineBoardProductionMOResponse,
+  IOnlineBoardResponse
+} from '@/api/interface/interface';
+import { IRangeForDatePicker } from '@pksep/yui';
+import { UpdateProductionTaskREsponsibleDtoZodType } from '@pksep/zod-shared/dist/production-tasks/dto/update-responsible.dto';
+
+export type IOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType & {
+  shipmentWarehouseReadinessDate?: string | Date | null;
+  shipment_warehouse_readiness_date?: string | Date | null;
+};
+export type IOrdersSummaryByEntityResponse = {
+  rows: IOrdersSummaryByEntityRow[];
+  totalOrderNeed: number;
+  totalQuantityByStockOrder: number;
+  totalStockOrderNeed: number;
+  totalDeficitWithPlannedIncoming: number;
+  totalDeficit: number;
+};
 
 const useProductionTask = () => {
   /**
@@ -50,7 +72,7 @@ const useProductionTask = () => {
    * @returns
    */
   const fetchProductionTaskByTOperation = async (
-    data: GetProductionTaskByOperationDto
+    data: IGetProductionTaskByOperationPayload
   ): Promise<{
     positions: IGetByOperation[];
     operation: ModelTypeOperation;
@@ -58,7 +80,7 @@ const useProductionTask = () => {
     let range = undefined;
 
     if (data?.range?.start || data?.range?.end) {
-      range = getTimeForRequest(data.range);
+      range = getTimeForRequest(data.range as IRangeForDatePicker);
     }
 
     const res = await serverApi.post(
@@ -86,7 +108,7 @@ const useProductionTask = () => {
     let range = undefined;
 
     if (data?.range?.start || data?.range?.end) {
-      range = getTimeForRequest(data.range);
+      range = getTimeForRequest(data.range as IRangeForDatePicker);
     }
 
     const response = serverApi.post(
@@ -115,7 +137,7 @@ const useProductionTask = () => {
     let range = undefined;
 
     if (data?.range?.start || data?.range?.end) {
-      range = getTimeForRequest(data.range);
+      range = getTimeForRequest(data.range as IRangeForDatePicker);
     }
 
     const response = serverApi.post(
@@ -355,6 +377,20 @@ const useProductionTask = () => {
     return response;
   };
 
+  const fetchOrdersSummaryByEntity = async (
+    entityType: IzdType,
+    entityId: number
+  ): Promise<OrdersSummaryByEntityResponseZodType> => {
+    const response = await serverApi.get(
+      `/production-task/orders-summary/${entityType}/${entityId}`,
+      {
+        parsed: true
+      }
+    );
+
+    return response;
+  };
+
   const fetchGetRelativeDateForEntity = async (
     id: number,
     type: IzdType
@@ -407,6 +443,69 @@ const useProductionTask = () => {
     return result;
   };
 
+  /**
+   * Возвращает данные онлайн-доски по текущим фильтрам.
+   * @param dto - Параметры фильтрации, сортировки и пагинации.
+   * @param signal - Сигнал отмены устаревшего запроса.
+   * @returns Страница данных онлайн-доски с итоговыми значениями.
+   */
+  const fetchOnlineBoard = async (
+    dto: OnlineBoardWorkingDtoZodType,
+    signal?: AbortSignal
+  ): Promise<IOnlineBoardResponse> => {
+    // Передаем signal в Reqi, чтобы вызывающий компонент мог отменять запрос.
+    const res = await serverApi.post(`/online-board/list`, dto, {
+      parsed: true,
+      requset: {
+        signal
+      }
+    });
+
+    return res;
+  };
+
+  /**
+   * Возвращает данные онлайн-доски по производственным заданиям.
+   * @param dto - Параметры фильтрации, сортировки и пагинации.
+   * @param signal - Сигнал отмены устаревшего запроса.
+   * @returns Страница данных онлайн-доски ПЗ с итоговыми значениями.
+   */
+  const fetchOnlineBoardProduction = async (
+    dto: OnlineBoardWorkingDtoZodType,
+    signal?: AbortSignal
+  ): Promise<IOnlineBoardResponse> => {
+    // Endpoint production-доски отличается только путем запроса.
+    const res = await serverApi.post(`/online-board/production/list`, dto, {
+      parsed: true,
+      requset: {
+        signal
+      }
+    });
+
+    return res;
+  };
+
+  /**
+   * Возвращает дефицит деталей МО по ПЗ сборки для онлайн-доски.
+   * @param dto - Параметры фильтрации, сортировки и пагинации.
+   * @param signal - Сигнал отмены устаревшего запроса.
+   * @returns Страница данных МО по ПЗ сборки с итоговыми значениями.
+   */
+  const fetchOnlineBoardProductionMO = async (
+    dto: GetDeficitsDetalByProductionTaskDtoZodType,
+    signal?: AbortSignal
+  ): Promise<IOnlineBoardProductionMOResponse> => {
+    // Передаем signal в Reqi, чтобы компонент мог отменять устаревшие запросы.
+    const res = await serverApi.post(`/production-task/detal/deficit`, dto, {
+      parsed: true,
+      requset: {
+        signal
+      }
+    });
+
+    return res;
+  };
+
   return {
     fetchProductionTaskById,
     fetchGetProductionTaskPagination,
@@ -424,9 +523,13 @@ const useProductionTask = () => {
     fetchTaskByOperation,
     fetchSetResponsibleToProductionTaskItem,
     fetchAddingProductionTaskPosition,
+    fetchOrdersSummaryByEntity,
     fetchGetRelativeDateForEntity,
     fetchWorkloadByEntity,
-    fetchUpdateProductionTaskPositions
+    fetchUpdateProductionTaskPositions,
+    fetchOnlineBoard,
+    fetchOnlineBoardProduction,
+    fetchOnlineBoardProductionMO
   };
 };
 

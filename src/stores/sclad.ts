@@ -4,6 +4,11 @@ import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
+import useScladApi from '@/api/sclad';
+import type {
+  IScladFlagsResponse,
+  IScladMenuIndicatorsResponse
+} from '@/stores/interfaces/sclad';
 import {
   ModelRevision,
   IResponseRowsPagination,
@@ -14,18 +19,80 @@ import {
   ModelRemain
 } from '@pksep/zod-shared';
 
+const SCLAD_MENU_INDICATORS_STORAGE_KEY = 'sclad-menu-indicators';
+const mapScladFlagsToMenuIndicators = (
+  flags: IScladFlagsResponse
+): IScladMenuIndicatorsResponse => {
+  return {
+    deficits: {
+      deficitProduction: flags.productDeficit,
+      deficitAssemblies: flags.cbedDeficit,
+      deficitParts: flags.detalDeficit,
+      deficitMaterials: flags.materialDeficit
+    },
+    orders: {
+      suppliers: flags.deliveries,
+      transit: false,
+      warehouseReceipts: false,
+      stockOrderMetalworking: flags.metaloworking,
+      stockOrderAssembly: flags.assembleSclad
+    },
+    complectation: {
+      metalworkingComplectation: false,
+      assemblyComplectationToPlan: false,
+      completedSets: false,
+      productComplectationToPlan: false
+    },
+    shipments: {
+      warehouseConsumption: false,
+      shippingTasks: flags.shipments,
+      ordersShipped: false
+    },
+    onlineBoards: {
+      warehouseBoard: false,
+      productionBoard: false
+    },
+    analysis: {
+      balances: false,
+      revision: false,
+      movement: false,
+      racks: false,
+      actionsHistory: false
+    }
+  };
+};
+
+const getStoredMenuIndicators = (): IScladMenuIndicatorsResponse => {
+  const storedMenuIndicators = localStorage.getItem(
+    SCLAD_MENU_INDICATORS_STORAGE_KEY
+  );
+
+  if (!storedMenuIndicators) {
+    return {};
+  }
+
+  try {
+    return JSON.parse(storedMenuIndicators);
+  } catch {
+    localStorage.removeItem(SCLAD_MENU_INDICATORS_STORAGE_KEY);
+    return {};
+  }
+};
+
 export const useScladStore = defineStore('sclad', {
   state: () => ({
     _remains: [],
     _remainsCount: 0,
     _revision: [],
-    _revisionCount: 0
+    _revisionCount: 0,
+    _menuIndicators: getStoredMenuIndicators() as IScladMenuIndicatorsResponse
   }),
   getters: {
     getRevisions: state => state._revision,
     getRevisionCount: state => state._revisionCount,
     getRemains: state => state._remains,
-    getRemainsCount: state => state._remainsCount
+    getRemainsCount: state => state._remainsCount,
+    getMenuIndicators: state => state._menuIndicators
   },
   actions: {
     async fetchComplitAssembly(data) {
@@ -114,6 +181,25 @@ export const useScladStore = defineStore('sclad', {
       return res;
     },
 
+    /**
+     * Загружает индикаторы подсветки меню склада.
+     */
+    async fetchMenuIndicators(): Promise<IScladMenuIndicatorsResponse> {
+      const { fetchMenuIndicators: fetchMenuIndicatorsFromApi } = useScladApi();
+
+      try {
+        const result = await fetchMenuIndicatorsFromApi();
+        this.setMenuIndicators(
+          result ? mapScladFlagsToMenuIndicators(result) : {}
+        );
+
+        return this._menuIndicators;
+      } catch {
+        this.setMenuIndicators({});
+        return this._menuIndicators;
+      }
+    },
+
     clearRevision() {
       this._revisionCount = 0;
       this._revision = [];
@@ -141,6 +227,13 @@ export const useScladStore = defineStore('sclad', {
     setRevision(new_revision) {
       this._revision = new_revision.rows;
       this._revisionCount = new_revision.count;
+    },
+    setMenuIndicators(menuIndicators: IScladMenuIndicatorsResponse): void {
+      this._menuIndicators = { ...menuIndicators };
+      localStorage.setItem(
+        SCLAD_MENU_INDICATORS_STORAGE_KEY,
+        JSON.stringify(this._menuIndicators)
+      );
     }
   }
 });

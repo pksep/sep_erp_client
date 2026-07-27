@@ -24,7 +24,6 @@
         class="accordion__content"
         :data-testid="`${props.dataTestid}-Content`"
       >
-        <hr :data-testid="`${props.dataTestid}-Accordion-Hr`" />
         <slot />
       </div>
     </transition>
@@ -34,7 +33,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import AccordionButton from '@/UI/AccordionButton.vue';
-import { checlMinusTd } from '@/workers';
 import {
   BadAccordionProps,
   IAccordionEmit
@@ -72,7 +70,6 @@ watch(
 watch(opened, async val => {
   if (val) {
     await nextTick();
-    checlMinusTd();
   }
 });
 
@@ -88,7 +85,7 @@ onMounted(() => {
 
 <style scoped>
 .accordion {
-  --size-accordion-button: 45px;
+  --size-accordion-button: 25px;
   --accordion-button-background-color: var(--white);
   background-color: var(--background-light-color);
   padding: var(--accordion-padding, 15px);
@@ -127,14 +124,6 @@ onMounted(() => {
 .accordion_minor h3 {
   color: var(--text-color);
   font-weight: 400;
-}
-
-.accordion__content hr {
-  height: 1px;
-  width: 100%;
-  margin: 0;
-  background-color: var(--accordion-delimetr-color, var(--border-color));
-  border: none;
 }
 
 .accordion__content {

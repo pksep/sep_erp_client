@@ -65,18 +65,6 @@
         </YTableTh>
 
         <YTableTh
-          class="production-task-position-table__th production-task-position-table__th_operations"
-        >
-          Операции
-        </YTableTh>
-
-        <YTableTh
-          class="production-task-position-table__th production-task-position-table__th_readness"
-        >
-          Готовность в %
-        </YTableTh>
-
-        <YTableTh
           class="production-task-position-table__th production-task-position-table__th_deficit"
         >
           Дефицит
@@ -98,7 +86,14 @@
         <YTableTh
           class="production-task-position-table__th production-task-position-table__th_time-to-production"
         >
-          Время изготовления СВОЕго ч/мин
+          <YTooltip
+            class="production-task-position-table__tooltip"
+            hint="Время изготовления СВОЕго ч/мин"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-TimeToProductionMyQuantity-Tooltip`"
+          >
+            Время изготовления СВОЕго ч/мин
+          </YTooltip>
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -162,7 +157,7 @@
 
             <!-- Наименование -->
             <YTableTd
-              class="production-task-position-table__td link"
+              class="production-task-position-table__td production-task-position-table__td_name link"
               @click="handleClickName(entity)"
             >
               <div class="production-task-position-table__name-wrapper">
@@ -170,6 +165,12 @@
                   :attention="entity.attention"
                   :description="entity.description"
                   :discontinued="entity.discontinued"
+                  :footer-data-testid="`${dataTestid}-Row${entity.id}-NameFooter`"
+                  :is-ordered-by-stock-order="entity.isOrderedByStockOrder"
+                  :is-show-readness="true"
+                  :operations="entity.operations"
+                  :readness="entity.readness"
+                  @unmount-click-operation="handleOpenOperation(entity)"
                 >
                   {{ entity.name }}
                 </TableNameCell>
@@ -201,32 +202,11 @@
               {{ entity.accessPlaned }}
             </YTableTd>
 
-            <!-- Операции -->
-            <YTableTd
-              class="production-task-position-table__td center link"
-              @click="handleOpenOperation(entity)"
-            >
-              {{ entity.operations }}
-            </YTableTd>
-
-            <!-- Готовность в % -->
-            <YTableTd class="production-task-position-table__td">
-              <div class="production-task-position-table__wrapper">
-                <div class="production-task-position-table__progress-wrapper">
-                  <YCircularProgress
-                    class="production-task-position-table__progress"
-                    :percent="entity.readness"
-                  />
-
-                  <div class="production-task-position-table__progress-value">
-                    {{ entity.readness }} %
-                  </div>
-                </div>
-              </div>
-            </YTableTd>
-
             <!-- Дефицит -->
-            <YTableTd class="production-task-position-table__td center">
+            <YTableTd
+              v-number-colored
+              class="production-task-position-table__td center"
+            >
               {{ entity.deficit }}
             </YTableTd>
 
@@ -250,7 +230,9 @@
                     )
                   "
                   :min="1"
-                  @keyup.enter="updateQuantity(entity)"
+                  @update:modelValue="
+                    value => handleInputQuantity(entity.id, value)
+                  "
                 />
               </div>
             </YTableTd>
@@ -264,20 +246,6 @@
       </Draggable>
 
       <Teleport to="body">
-        <ModalConfirm
-          :open="!!state.selectedEntityForDialog"
-          @unmount-close="state.selectedEntityForDialog = null"
-          @unmount-confirm="handleChangeQuantity"
-        >
-          <template #title>Вы уверены?</template>
-
-          <template #default>
-            Вы уверены, что хотите изменить кол-во на “{{
-              state.selectedEntityForDialog?.myQuantity
-            }}”?
-          </template>
-        </ModalConfirm>
-
         <ModalDetal
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalDetal`"
@@ -373,9 +341,6 @@ const ModalAddWaybill = defineAsyncComponent(
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
 );
-const ModalConfirm = defineAsyncComponent(
-  () => import('@/UI/ModalConfirm.vue')
-);
 
 defineOptions({
   name: 'ProductionTaskPositionTable'
@@ -399,7 +364,6 @@ const state = reactive<{
   selectedEntityId: number | null;
   selectedEntityType: EntityTypes | null;
   selectedId: number | null;
-  selectedEntityForDialog: IProductionTaskPositionWithAction | null;
 }>({
   items: [],
   isShowDetalModal: false,
@@ -411,8 +375,7 @@ const state = reactive<{
   isShowWaybillModal: false,
   selectedEntityId: null,
   selectedEntityType: null,
-  selectedId: null,
-  selectedEntityForDialog: null
+  selectedId: null
 });
 
 const unmountCloseModal = (): void => {
@@ -425,7 +388,6 @@ const unmountCloseModal = (): void => {
   state.isShowWaybillModal = false;
   state.selectedEntityId = null;
   state.selectedEntityType = null;
-  state.selectedEntityForDialog = null;
 };
 
 watch(
@@ -500,17 +462,10 @@ const handleMovedPosition = ({ moved }): void => {
   emit('unmount-change-order', quantities, moved.newIndex);
 };
 
-const handleChangeQuantity = (): void => {
-  emit(
-    'unmount-change-quantity',
-    state.selectedEntityForDialog.id,
-    state.selectedEntityForDialog.myQuantity
-  );
-  state.selectedEntityForDialog = null;
-};
+const handleInputQuantity = (id: number, value: number | null): void => {
+  if (!value) return;
 
-const updateQuantity = (entity: IProductionTaskPositionWithAction): void => {
-  state.selectedEntityForDialog = entity;
+  emit('unmount-change-quantity', id, +value);
 };
 
 const init = (): void => {
@@ -586,7 +541,7 @@ th.production-task-position-table__th {
   height: 66px;
 }
 .production-task-position-table__th_draggable {
-  width: 50px;
+  width: 35px;
 }
 
 .production-task-position-table__th_popover {
@@ -594,44 +549,74 @@ th.production-task-position-table__th {
 }
 
 .production-task-position-table__th_number {
-  width: 70px;
+  width: 50px;
 }
 
-.production-task-position-table__th_image,
-.production-task-position-table__th_designation,
-.production-task-position-table__th_access-count {
+.production-task-position-table__th_image {
+  width: 95px;
+}
+
+.production-task-position-table__th_designation {
   width: 140px;
 }
 
 .production-task-position-table__th_name {
-  width: 230px;
+  width: 180px;
 }
 
 .production-task-position-table__th_number-order {
-  width: 110px;
+  width: 80px;
+}
+.production-task-position-table__th_data-urgency {
+  width: 90px;
 }
 
-.production-task-position-table__th_data-urgency,
-.production-task-position-table__th_date-shipment,
 .production-task-position-table__th_ordered,
-.production-task-position-table__th_operations,
-.production-task-position-table__th_deficit,
+.production-task-position-table__th_deficit {
+  width: 80px;
+}
+
 .production-task-position-table__th_my-quantity {
+  width: 85px;
+}
+
+.production-task-position-table__th_access-count {
+  width: 80px;
+}
+
+.production-task-position-table__th_date-shipment {
   width: 100px;
 }
 
 .production-task-position-table__th_planned-by-production-task {
-  width: 130px;
+  width: 80px;
 }
 
-.production-task-position-table__th_readness,
 .production-task-position-table__th_time-to-production {
-  width: 120px;
+  width: 80px;
+}
+
+.production-task-position-table .production-task-position-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .production-task-position-table__row {
 }
 
+.production-task-position-table__row > td.table-td {
+  position: relative;
+  height: auto;
+  min-height: 125px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
 .production-task-position-table__td_draggable {
   cursor: move;
 }
@@ -642,16 +627,6 @@ th.production-task-position-table__th {
   align-items: center;
 }
 
-.production-task-position-table__progress-wrapper {
-  display: flex;
-  justify-content: space-between;
-
-  width: 7.5ch;
-}
-
-.production-task-position-table__progress-value {
-}
-
 .production-task-position-table__popover {
 }
 
@@ -660,6 +635,14 @@ th.production-task-position-table__th {
   --height: 76px;
 }
 
+td.production-task-position-table__td_name {
+  overflow: hidden;
+  position: relative;
+}
+
+td.production-task-position-table__td_name :deep(.table-name-cell) {
+  min-height: 100%;
+}
 .production-task-position-table__input {
   width: 100%;
 }
@@ -668,6 +651,7 @@ th.production-task-position-table__th {
   display: flex;
   justify-content: space-between;
   gap: 5px;
+  height: 100%;
 }
 
 .production-task-position-table__name {

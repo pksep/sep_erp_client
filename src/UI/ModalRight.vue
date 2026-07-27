@@ -34,7 +34,7 @@
         :class="classMain"
         :data-testid="`${props.dataTestid}-Main`"
       >
-        <div class="modal-right__header">
+        <div v-if="$slots['title']" class="modal-right__header">
           <BaseTitle
             v-if="$slots['title']"
             class="modal-right__title"

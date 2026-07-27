@@ -65,7 +65,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Готовность к комплектации',
       description:
-        'Быстрый фильтр для отображения только тех позиций, которые полностью готовы к передаче на комплектацию.'
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     }
   },
   {
@@ -74,6 +74,15 @@ export const assemblyTour: TourStep[] = [
       title: 'Не заказано по ПЗ',
       description:
         'Фильтр для отображения позиций, на которые еще не оформлены производственные задания.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="Assembly-Search"]'
+    },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по наименованию и обозначению.'
     }
   },
   {
@@ -140,9 +149,8 @@ export const assemblyTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-ordered"]' },
     content: {
-      title: 'Заказано на производстве',
-      description:
-        '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
+      title: 'Заказано на складе',
+      description: 'Кол-во: Заказано на складе.'
     }
   },
   {
@@ -175,30 +183,31 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-datePlanOrdered"]'
+      element: '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]'
     },
     content: {
-      title: 'Дата плановой отгрузки',
-      description:
-        'Ближайшая <a class="link" href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-operations"]' },
-    content: {
-      title: 'Операции',
-      description:
-        'Список технологических операций. Нажмите для просмотра производственный пути.'
+      title: 'Просрочка начала работ',
+      description: 'Начало работ - готовность к комплектации.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-completionPercent"]'
+      element: '[data-tour-id="AssemblyTable-HeadRow-productionDelay"]'
+    },
+
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
     },
     content: {
-      title: 'Готовность (%)',
+      title: 'Готовность к комплектации',
       description:
-        '(число сделанных отметок / "Заказано на производстве") * 100%'
+        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     }
   },
   {
@@ -206,8 +215,8 @@ export const assemblyTour: TourStep[] = [
       element: '[data-tour-id="AssemblyTable-HeadRow-readinessToComplectation"]'
     },
     content: {
-      title: 'К комплектации',
-      description: 'Количество сущностей, готовых к передаче на комплектацию.'
+      title: 'Готово к комплектации',
+      description: 'Готовое к комплектации число сборок.'
     }
   },
   {
@@ -226,15 +235,6 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Время на изготовление',
       description: 'Нормативное или фактическое время на изготовление.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="Assembly-ScrollTable"]'
-    },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск по наименованию и обозначению.'
     }
   },
   {

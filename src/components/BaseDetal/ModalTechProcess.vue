@@ -1,7 +1,8 @@
 <template>
   <ModalRight
     class="modal-tech-process"
-    :data-tesid="props.dataTestid"
+    width="954px"
+    :data-testid="props.dataTestid"
     :loader="state.loader"
     :open="props.open"
     @unmount-close="closeModal"
@@ -16,91 +17,88 @@
       class="modal-tech-process__table"
       :data-testid="`${props.dataTestid}-Table-Section`"
     >
-      <div
-        class="table-yui-kit__border"
-        :data-testid="`${props.dataTestid}-Table-Wrapper`"
+      <YTable
+        id="operation-table"
+        class="table-yui-kit"
+        :data-testid="`${props.dataTestid}-Table`"
       >
-        <table
-          id="operation-table"
-          class="table-yui-kit"
-          :data-testid="`${props.dataTestid}-Table`"
-        >
-          <thead :data-testid="`${props.dataTestid}-Table-Thead`">
-            <tr
-              class="table-yui-kit__tr"
-              :data-testid="`${props.dataTestid}-Thead-TableRow`"
+        <template #head>
+          <YHeadTableRow
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-Thead-TableRow`"
+          >
+            <YTableTh
+              class="table-yui-kit__th colored"
+              width="34"
+              :data-testid="`${props.dataTestid}-Thead-DragAndDrop`"
+            />
+            <YTableTh
+              class="table-yui-kit__th colored"
+              width="40"
+              :data-testid="`${props.dataTestid}-Thead-Number`"
             >
-              <th
-                class="table-yui-kit__th colored"
-                width="5%"
-                :data-testid="`${props.dataTestid}-Thead-DragAndDrop`"
-              ></th>
-              <th
-                class="table-yui-kit__th colored"
-                width="5%"
-                :data-testid="`${props.dataTestid}-Thead-Number`"
-              >
-                №
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="20%"
-                :data-testid="`${props.dataTestid}-Thead-NameOperation`"
-              >
-                Наименование операции
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="15%"
-                :data-testid="`${props.dataTestid}-Thead-PreTime`"
-              >
-                Подготовительное время, н.м.
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="15%"
-                :data-testid="`${props.dataTestid}-Thead-HelperTime`"
-              >
-                Вспомогательное время, н.м.
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="15%"
-                :data-testid="`${props.dataTestid}-Thead-MainTime`"
-              >
-                Основное время, н.м.
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="15%"
-                :data-testid="`${props.dataTestid}-Thead-RequiredEquipment`"
-              >
-                Требуемое оборудование
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="15%"
-                :data-testid="`${props.dataTestid}-Thead-RequiredInstrument`"
-              >
-                Требуемый инструмент
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="10%"
-                :data-testid="`${props.dataTestid}-Thead-InstrumentOsn`"
-              >
-                Оснастка
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="15%"
-                :data-testid="`${props.dataTestid}-Thead-InstrumentMer`"
-              >
-                Мерительный инструмент
-              </th>
-            </tr>
-          </thead>
+              №
+            </YTableTh>
+            <YTableTh
+              class="table-yui-kit__th colored"
+              width="180"
+              :data-testid="`${props.dataTestid}-Thead-NameOperation`"
+            >
+              Наименование операции
+            </YTableTh>
+            <YTableTh
+              class="table-yui-kit__th colored modal-tech-process__th_time"
+              width="80"
+              :data-testid="`${props.dataTestid}-Thead-PreTime`"
+            >
+              Подготовительное время, н.м.
+            </YTableTh>
+            <YTableTh
+              class="table-yui-kit__th colored modal-tech-process__th_time"
+              width="80"
+              :data-testid="`${props.dataTestid}-Thead-HelperTime`"
+            >
+              Вспомогательное время, н.м.
+            </YTableTh>
+            <YTableTh
+              class="table-yui-kit__th colored modal-tech-process__th_time"
+              width="80"
+              :data-testid="`${props.dataTestid}-Thead-MainTime`"
+            >
+              Основное время, н.м.
+            </YTableTh>
+            <YTableTh
+              class="table-yui-kit__th colored"
+              width="100"
+              :data-testid="`${props.dataTestid}-Thead-RequiredEquipment`"
+            >
+              Требуемое оборудование
+            </YTableTh>
+            <YTableTh
+              class="table-yui-kit__th colored"
+              width="100"
+              :data-testid="`${props.dataTestid}-Thead-RequiredInstrument`"
+            >
+              Требуемый инструмент
+            </YTableTh>
+            <YTableTh
+              class="table-yui-kit__th colored"
+              width="100"
+              :data-testid="`${props.dataTestid}-Thead-InstrumentOsn`"
+            >
+              Оснастка
+            </YTableTh>
+            <YTableTh
+              class="table-yui-kit__th colored"
+              width="100"
+              :data-testid="`${props.dataTestid}-Thead-InstrumentMer`"
+            >
+              Мерительный инструмент
+            </YTableTh>
+          </YHeadTableRow>
+        </template>
 
+        <template #body-group>
           <Draggable
             class="table-yui-kit__body"
             group="operations"
@@ -112,7 +110,7 @@
             :move="checkMove"
           >
             <template #item="{ element: operation, index: inx }">
-              <tr
+              <YTableRow
                 :class="[
                   'table-yui-kit__tr',
                   { active: state.selectedOperation?.id === operation.id }
@@ -120,46 +118,48 @@
                 :data-testid="`${props.dataTestid}-Tbody-TableRow${operation.id}`"
                 @click="() => handleSelect(operation)"
               >
-                <td
-                  class="table-yui-kit__td table-yui-kit__td_no-eclipse table-yui-kit__td-center drag-handle"
+                <YTableTd
+                  class="table-yui-kit__td table-yui-kit__td_no-eclipse center drag-handle"
                   :class="{
                     'drag-handle_active': state.isCanUpdatedTechProcess
                   }"
                   :data-testid="`${props.dataTestid}-Tbody-DragAndDrop${operation.id}`"
                 >
-                  <YIcon color="var(--text-light-color)" name="move" />
-                </td>
-                <td
-                  class="table-yui-kit__td table-yui-kit__td-center"
+                  <div class="drag-handle__content">
+                    <YIcon color="var(--text-light-color)" name="move" />
+                  </div>
+                </YTableTd>
+                <YTableTd
+                  class="table-yui-kit__td center"
                   :data-testid="`${props.dataTestid}-Tbody-Number${operation.id}`"
                 >
                   {{ inx + 1 }}
-                </td>
-                <td
+                </YTableTd>
+                <YTableTd
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-NameOperation${operation.id}`"
                 >
                   {{ operation.full_name }}
-                </td>
-                <td
-                  class="table-yui-kit__td table-yui-kit__td-center"
+                </YTableTd>
+                <YTableTd
+                  class="table-yui-kit__td center"
                   :data-testid="`${props.dataTestid}-Tbody-PreTime${operation.id}`"
                 >
                   {{ operation.preTime }}
-                </td>
-                <td
-                  class="table-yui-kit__td table-yui-kit__td-center"
+                </YTableTd>
+                <YTableTd
+                  class="table-yui-kit__td center"
                   :data-testid="`${props.dataTestid}-Tbody-HelperTime${operation.id}`"
                 >
                   {{ operation.helperTime }}
-                </td>
-                <td
-                  class="table-yui-kit__td table-yui-kit__td-center"
+                </YTableTd>
+                <YTableTd
+                  class="table-yui-kit__td center"
                   :data-testid="`${props.dataTestid}-Tbody-MainTime${operation.id}`"
                 >
                   {{ operation.mainTime }}
-                </td>
-                <td
+                </YTableTd>
+                <YTableTd
                   class="table-yui-kit__td align-start"
                   :data-testid="`${props.dataTestid}-Tbody-RequiredEquipment${operation.id}`"
                 >
@@ -183,8 +183,8 @@
                       {{ attachment.name }}
                     </p>
                   </div>
-                </td>
-                <td
+                </YTableTd>
+                <YTableTd
                   class="table-yui-kit__td align-start"
                   :data-testid="`${props.dataTestid}-Tbody-RequiredInstrument`"
                 >
@@ -208,8 +208,8 @@
                       {{ attachment.name }}
                     </p>
                   </div>
-                </td>
-                <td
+                </YTableTd>
+                <YTableTd
                   class="table-yui-kit__td align-start"
                   :data-testid="`${props.dataTestid}-Tbody-InstrumentOsn${operation.id}`"
                 >
@@ -235,8 +235,8 @@
                       {{ attachment.name }}
                     </p>
                   </div>
-                </td>
-                <td
+                </YTableTd>
+                <YTableTd
                   class="table-yui-kit__td align-start"
                   :data-testid="`${props.dataTestid}-Tbody-InstrumentMer${operation.id}`"
                 >
@@ -261,12 +261,12 @@
                       {{ attachment.name }}
                     </p>
                   </div>
-                </td>
-              </tr>
+                </YTableTd>
+              </YTableRow>
             </template>
           </Draggable>
-        </table>
-      </div>
+        </template>
+      </YTable>
 
       <div
         class="modal-tech-process__table-btns"
@@ -838,8 +838,12 @@ table.table-yui-kit {
   border: 0;
   table-layout: fixed;
 }
-td.table-yui-kit__td:not(.table-yui-kit__td-center) {
+td.table-yui-kit__td:not(.center) {
   text-align: left;
+}
+
+td.table-yui-kit__td {
+  height: 40px;
 }
 
 tr.table-yui-kit__tr {
@@ -848,14 +852,20 @@ tr.table-yui-kit__tr {
 
 th.table-yui-kit__th {
   font-size: 14px;
-  padding: 15.5px 15px !important;
+}
+
+th.modal-tech-process__th_time {
+  padding: 0px !important;
 }
 
 .modal-tech-process {
   min-height: 100vh;
   display: grid;
-  width: 80%;
   overflow-x: hidden;
+}
+
+.modal-tech-process :deep(.modal-yui-kit__modal-content) {
+  box-sizing: border-box;
 }
 
 .modal-tech-process__textarea {
@@ -881,7 +891,7 @@ th.table-yui-kit__th {
 .modal-tech-process__title {
   font-size: 20px;
   font-weight: bold;
-  margin: 0 0 15px;
+  margin: 0;
 }
 
 .modal-tech-process__documents {
@@ -961,6 +971,21 @@ table.table-yui-kit .table-yui-kit__td_no-eclipse {
 .drag-handle {
   color: var(--border-color);
   cursor: default;
+  padding: 0 !important;
+  position: relative;
+  vertical-align: middle;
+}
+
+.drag-handle__content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drag-handle__content :deep(svg) {
+  flex-shrink: 0;
 }
 
 .drag-handle_active {

@@ -368,14 +368,8 @@ th.order-filter-table__th {
   background-color: var(--white);
 }
 
-.order-filter-table__td.order-filter-table__td_non-padding {
-  --td-vertical-padding: 0px;
-  --td-horizontal-padding: 0px;
-}
-
-.order-filter-table__td.order-filter-table__td_non-padding > * {
-  --td-vertical-padding: 11.5px;
-  --td-horizontal-padding: 8px;
+.order-filter-table__td {
+  height: 40px;
 }
 
 .order-filter-table:has(.order-filter-table__row-selected)
@@ -426,5 +420,11 @@ button.order-filter-table__button {
 
 .order-filter-table__skeleton {
   min-height: 1lh;
+}
+
+.order-filter-table td.order-filter-table__td-selected {
+  padding: 0;
+  border: none;
+  border-top: none;
 }
 </style>

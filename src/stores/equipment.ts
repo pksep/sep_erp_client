@@ -44,9 +44,15 @@ export const useEquipmentStore = defineStore('equipment', {
     equipment: state => state._equipment
   },
   actions: {
+    /**
+     * Загружает страницу типов оборудования и корректирует count,
+     * если API вернул пустую страницу при завышенном общем количестве.
+     * @param data Параметры пагинации и фильтрации типов оборудования.
+     */
     async fetchEquipmentTypePagination(
       data: EquipmentPaginationDtoType
     ): Promise<void> {
+      // Запрашиваем страницу типов оборудования с текущими параметрами таблицы.
       const res = await Req(`api/equipment/pagination/type`, {
         method: 'post',
         headers: {
@@ -59,9 +65,16 @@ export const useEquipmentStore = defineStore('equipment', {
       if (!res) return null;
 
       if (data?.page === 0) {
+        // Первая страница полностью заменяет текущий список.
         this.setAllEquipmentTypePagination(res);
       } else {
-        this.pushAllEquipmentTypePagination(res);
+        if (res.rows.length === 0) {
+          // Если следующая страница пустая, ограничиваем count фактической длиной.
+          this._equipmentTypeCount = this._equipmentType?.length || 0;
+        } else {
+          // Непустые страницы добавляем к уже загруженным данным.
+          this.pushAllEquipmentTypePagination(res);
+        }
       }
     },
     async checkNameExisting(
@@ -79,9 +92,15 @@ export const useEquipmentStore = defineStore('equipment', {
 
       return res;
     },
+    /**
+     * Загружает страницу подтипов оборудования и корректирует count,
+     * если API вернул пустую страницу при завышенном общем количестве.
+     * @param data Параметры пагинации и фильтрации подтипов оборудования.
+     */
     async fetchEquipmentSubtypePagination(
       data: EquipmentPaginationDtoType
     ): Promise<void> {
+      // Запрашиваем страницу подтипов оборудования с текущими параметрами таблицы.
       const res = await Req(`api/equipment/pagination/subtype`, {
         method: 'post',
         headers: {
@@ -94,9 +113,16 @@ export const useEquipmentStore = defineStore('equipment', {
       if (!res) return null;
 
       if (data.page === 0) {
+        // Первая страница полностью заменяет текущий список.
         this.setAllEquipmentSubtypePagination(res);
       } else {
-        this.pushAllEquipmentSubtypePagination(res);
+        if (res.rows.length === 0) {
+          // Если следующая страница пустая, ограничиваем count фактической длиной.
+          this._equipmentSubtypeCount = this._equipmentSubtype?.length || 0;
+        } else {
+          // Непустые страницы добавляем к уже загруженным данным.
+          this.pushAllEquipmentSubtypePagination(res);
+        }
       }
     },
 
@@ -114,9 +140,15 @@ export const useEquipmentStore = defineStore('equipment', {
       return res;
     },
 
+    /**
+     * Загружает страницу оборудования и корректирует count,
+     * если API вернул пустую страницу при завышенном общем количестве.
+     * @param data Параметры пагинации и фильтрации оборудования.
+     */
     async fetchEquipmentPagination(
       data: EquipmentPaginationDtoType
     ): Promise<void> {
+      // Запрашиваем страницу оборудования с текущими параметрами таблицы.
       const res = await Req(`api/equipment/pagination/equipment`, {
         method: 'post',
         headers: {
@@ -129,10 +161,18 @@ export const useEquipmentStore = defineStore('equipment', {
       if (!res) return null;
 
       if (data.page === 0) {
+        // Первая страница полностью заменяет текущий список.
         this.setAllEquipmentPagination(res);
+        // Сбрасываем выбранное оборудование после обновления основной страницы.
         this.addOneEquipment(null);
       } else {
-        this.pushAllEquipmentPagination(res);
+        if (res.rows.length === 0) {
+          // Если следующая страница пустая, ограничиваем count фактической длиной.
+          this._equipmentsCount = this._equipments?.length || 0;
+        } else {
+          // Непустые страницы добавляем к уже загруженным данным.
+          this.pushAllEquipmentPagination(res);
+        }
       }
     },
     async fetchAllEquipmentType(): Promise<void> {

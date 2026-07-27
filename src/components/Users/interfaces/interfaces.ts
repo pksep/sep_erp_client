@@ -2,7 +2,7 @@ import { IModalHistoryActionName } from '@/components/Editor/interfaces/interfac
 import { TUserFormErrorClass } from '@/extensions/interface/interface';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 import { IFullUser, IUserData } from '@/stores/interfaces/users';
-import { IYModal } from '@/UI/interfaces/interfaces';
+import { ITableLoadProps, IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
   ActionEntityTypes,
@@ -24,7 +24,9 @@ export interface IUserTableListProps extends IDataTestidProp {
   getOne?: boolean;
 }
 
-export interface IUserTableListNewProps extends IDataTestidProp {
+export interface IUserTableListNewProps
+  extends IDataTestidProp,
+    ITableLoadProps {
   isLight?: boolean;
   users: IFullUser[];
   searchStr: string;
@@ -106,7 +108,7 @@ export interface IModalBaseFilesEmit {
   (e: 'unmount-close'): void;
 }
 
-export interface IUsersWorkTableProps {
+export interface IUsersWorkTableProps extends IDataTestidProp, ITableLoadProps {
   results: IMarkResult[];
 }
 

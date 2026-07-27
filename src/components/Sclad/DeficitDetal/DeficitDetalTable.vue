@@ -21,6 +21,7 @@
               v-model="state.isAllSelect"
               class="deficit-detal-table__checkbox"
               data-testid="DeficitIzdTable-HeadRow-TotalCheckbox-Wrapper-Checkbox"
+              data-tour-id="DeficitDetal-HeadRow-CheckAllCheckbox"
               size="small"
               @change="handleChangeAllSelect"
             />
@@ -30,11 +31,13 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_popover"
           data-testid="DeficitIzdTable-HeadRow-Actions"
+          data-tour-id="DeficitDetal-HeadRow-Popover"
         />
 
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_number"
           data-testid="DeficitIzdTable-HeadRow-Number"
+          data-tour-id="DeficitDetal-HeadRow-Number"
         >
           №
         </YTableTh>
@@ -42,6 +45,7 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_designation"
           data-testid="DeficitIzdTable-HeadRow-Designation"
+          data-tour-id="DeficitDetalTable-Designation"
         >
           {{ $t('deficit.detal.table.headers.designation') }}
         </YTableTh>
@@ -49,39 +53,43 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_name"
           data-testid="DeficitIzdTable-HeadRow-Name"
+          data-tour-id="DeficitDetalTable-Name"
         >
           {{ $t('deficit.detal.table.headers.name') }}
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortedThColumns[
+              ProductionPlanSortField.warehouseReadinessDate
+            ].sortDesc
+          "
           class="deficit-detal-table__th deficit-detal-table__th_plane-ready"
           data-testid="DeficitIzdTable-HeadRow-datePlane"
+          data-tour-id="DeficitDetalTable-DatePlaneReady"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="handleChangeSortTh"
         >
           Дата плановой готовности склада
-        </YTableTh>
-
-        <YTableTh
-          class="deficit-detal-table__th deficit-detal-table__th_plane"
-          data-testid="DeficitIzdTable-HeadRow-datePlane"
-        >
-          {{ $t('deficit.detal.table.headers.datePlane') }}
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_deficit"
           data-testid="DeficitIzdTable-HeadRow-Deficit"
+          data-tour-id="DeficitDetalTable-Deficit"
         >
           {{ $t('deficit.detal.table.headers.deficit') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_demand"
-          data-testid="DeficitIzdTable-HeadRow-OrderDemand"
+          data-testid="DeficitDetalTable-Demand"
+          data-tour-id="DeficitDetalTable-Demand"
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
             data-testid="DeficitIzdTable-HeadRow-OrderDemand-Tooltip"
-            position="top-left"
+            position="top-right"
             :hint="$t('deficit.detal.table.tooltip.orderDemand')"
           >
             {{ $t('deficit.detal.table.headers.orderDemand') }}
@@ -91,22 +99,15 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_balance"
           data-testid="DeficitIzdTable-HeadRow-Balance"
+          data-tour-id="DeficitDetalTable-Remaining"
         >
           {{ $t('deficit.detal.table.headers.balance') }}
         </YTableTh>
 
         <YTableTh
-          class="deficit-detal-table__th deficit-detal-table__th_into-account-cbed-and-product"
-          data-testid="DeficitIzdTable-HeadRow-takingIntoAccountCbedAndProduct"
-        >
-          {{
-            $t('deficit.detal.table.headers.takingIntoAccountCbedAndProduct')
-          }}
-        </YTableTh>
-
-        <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_status"
           data-testid="DeficitIzdTable-HeadRow-Status"
+          data-tour-id="DeficitDetalTable-Status"
         >
           {{ $t('deficit.detal.table.headers.status') }}
         </YTableTh>
@@ -114,34 +115,23 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_min-balance"
           data-testid="DeficitIzdTable-HeadRow-MinBalance"
+          data-tour-id="DeficitDetalTable-MinRemaining"
         >
-          <YTooltip
-            class="deficit-detal-table__tooltip"
-            data-testid="DeficitIzdTable-HeadRow-MinBalance-Tooltip"
-            position="top-left"
-            :hint="$t('deficit.detal.table.tooltip.minBalance')"
-          >
-            {{ $t('deficit.detal.table.headers.minBalance') }}
-          </YTooltip>
+          {{ $t('deficit.detal.table.headers.minBalance') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_reccomendend-balance"
           data-testid="DeficitIzdTable-HeadRow-ReccomendendBalance"
+          data-tour-id="DeficitDetalTable-RecommendedRemaining"
         >
-          <YTooltip
-            class="deficit-detal-table__tooltip"
-            data-testid="DeficitIzdTable-HeadRow-recommendendBalance-Tooltip"
-            position="top-left"
-            :hint="$t('deficit.detal.table.tooltip.recommendedBalance')"
-          >
-            {{ $t('deficit.detal.table.headers.recommendedBalance') }}
-          </YTooltip>
+          {{ $t('deficit.detal.table.headers.recommendedBalance') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_cnc"
           data-testid="DeficitIzdTable-HeadRow-CNC"
+          data-tour-id="DeficitDetalTable-CNC"
         >
           {{ $t('deficit.detal.table.headers.CNC') }}
         </YTableTh>
@@ -149,18 +139,27 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_standart-time"
           data-testid="DeficitIzdTable-HeadRow-StandartTimePerUnit"
+          data-tour-id="DeficitDetalTable-TimeNorm"
         >
-          {{ $t('deficit.detal.table.headers.standartTimePerUnit') }}
+          <YTooltip
+            class="deficit-detal-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-StandartTimePerUnit-Tooltip"
+            position="top-right"
+            :hint="$t('deficit.detal.table.headers.standartTimePerUnit')"
+          >
+            {{ $t('deficit.detal.table.headers.standartTimePerUnit') }}
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_count"
           data-testid="DeficitIzdTable-HeadRow-Count"
+          data-tour-id="DeficitDetalTable-Quantity"
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
             data-testid="DeficitIzdTable-HeadRow-Count-Tooltip"
-            position="top-left"
+            position="top-right"
             :hint="$t('deficit.detal.table.tooltip.count')"
           >
             {{ $t('deficit.detal.table.headers.count') }}
@@ -170,13 +169,22 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_order-from-production"
           data-testid="DeficitIzdTable-HeadRow-OrderFromProduction"
+          data-tour-id="DeficitDetalTable-OrderByProduction"
         >
-          {{ $t('deficit.detal.table.headers.orderFromProduction') }}
+          <YTooltip
+            class="deficit-detal-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-OrderFromProduction-Tooltip"
+            position="top-right"
+            :hint="$t('deficit.detal.table.headers.orderFromProduction')"
+          >
+            {{ $t('deficit.detal.table.headers.orderFromProduction') }}
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_deficit-taking-into-account"
           data-testid="DeficitIzdTable-HeadRow-deficitTakingIntoAccount"
+          data-tour-id="DeficitDetalTable-deficitTakingIntoAccount"
         >
           {{ $t('deficit.detal.table.headers.deficitTakingIntoAccount') }}
         </YTableTh>
@@ -184,6 +192,7 @@
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_real-balance"
           data-testid="DeficitIzdTable-HeadRow-RealBalance"
+          data-tour-id="DeficitDetalTable-RealRemaining"
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
@@ -202,6 +211,7 @@
         v-model="state.seartchString"
         class="deficit-detal-table__search"
         data-testid="DeficitIzdTable-Search"
+        data-tour-id="DeficitDetal-Search"
         show-history
         :placeholder="$t('deficit.detal.table.search.placeholder')"
         @choosed="handleSearch"
@@ -212,7 +222,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 25" :key="l" class="deficit-detal-table__row">
-          <YTableTd v-for="i in 20" :key="i" class="deficit-detal-table__td">
+          <YTableTd v-for="i in 18" :key="i" class="deficit-detal-table__td">
             <YSkeleton class="deficit-detal-table__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -291,6 +301,7 @@
               :attention="detal.attention"
               :description="detal.description"
               :discontinued="detal.discontinued"
+              :is-ordered-by-stock-order="detal.isOrderedByStockOrder"
             >
               {{ detal.name }}
             </TableNameCell>
@@ -302,14 +313,6 @@
             :data-testid="`DeficitIzdTable-Row-DateReady-${detal.id}`"
           >
             {{ detal.warehouseReadinessDate }}
-          </YTableTd>
-
-          <!-- Дата плановой отгрузки -->
-          <YTableTd
-            class="deficit-detal-table__td center"
-            :data-testid="`DeficitIzdTable-Row-DateShipments-${detal.id}`"
-          >
-            {{ detal.datePlane }}
           </YTableTd>
 
           <!-- Дефицит -->
@@ -344,27 +347,21 @@
             {{ detal.quantity }}
           </YTableTd>
 
-          <!-- С учетом прихода Сб. и Изд. -->
-          <YTableTd
-            class="deficit-detal-table__td deficit-detal-table__td_center"
-            :data-testid="`DeficitIzdTable-Row-Quantity-${detal.id}`"
-          >
-            {{ detal.quantityWithCbedAndProduct }}
-          </YTableTd>
-
           <!-- Статус -->
           <YTableTd
             class="deficit-detal-table__td"
             :data-testid="`DeficitIzdTable-Row-Status-${detal.id}`"
           >
-            <YBadges
-              v-if="detal.status"
-              class="deficit-detal-table__badges"
-              disabled
-              :data-testid="`DeficitIzdTable-Row-Status-Badges-${detal.id}`"
-              :text="detal.status"
-              :type="detal.statusType"
-            />
+            <div class="deficit-detal-table__wrapper">
+              <YBadges
+                v-if="detal.status"
+                class="deficit-detal-table__badges"
+                disabled
+                :data-testid="`DeficitIzdTable-Row-Status-Badges-${detal.id}`"
+                :text="detal.status"
+                :type="detal.statusType"
+              />
+            </div>
           </YTableTd>
 
           <!-- Мин. остаток -->
@@ -414,7 +411,7 @@
             />
           </YTableTd>
 
-          <!-- Заказано на производстве -->
+          <!-- Заказано на складе -->
           <YTableTd
             class="deficit-detal-table__td deficit-detal-table__td_center"
             :data-testid="`DeficitIzdTable-Row-ProductionOrdered-${detal.id}`"
@@ -448,7 +445,7 @@
       </template>
 
       <YTableRow v-if="isPaginating" class="deficit-detal-table__row">
-        <YTableTd v-for="i in 19" :key="i" class="deficit-detal-table__td">
+        <YTableTd v-for="i in 18" :key="i" class="deficit-detal-table__td">
           <YSkeleton class="deficit-detal-table__skeleton" />
         </YTableTd>
       </YTableRow>
@@ -520,7 +517,8 @@ import {
   ModelDetalDeficit,
   ModelDocuments,
   ModelStockOrder,
-  ModelStockOrderItem
+  ModelStockOrderItem,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 
 import {
@@ -531,8 +529,13 @@ import {
   reactive,
   watch
 } from 'vue';
-import { ITableItemPopoverOption } from '@/UI/interfaces/interfaces';
+import {
+  ITableItemPopoverOption,
+  ITableSortThItem
+} from '@/UI/interfaces/interfaces';
+import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
@@ -585,6 +588,10 @@ const state = reactive<{
   techProcessID: number | null;
   selectIzd: IDeficitDetalTableItem | null;
   detalDocuments: ModelDocuments[];
+  sortedThColumns: Record<
+    TWarehouseReadinessSortField,
+    ITableSortThItem<TWarehouseReadinessSortField>
+  >;
 }>({
   seartchString: props.searchValue || '',
   detals: [],
@@ -601,7 +608,13 @@ const state = reactive<{
   detalDocuments: [],
   isShowShipmentOrderModal: false,
   isShowDetalModal: false,
-  isShowTechProcessModal: false
+  isShowTechProcessModal: false,
+  sortedThColumns: {
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.warehouseReadinessDate
+    }
+  }
 });
 
 const selectedIds = computed(() =>
@@ -659,6 +672,14 @@ watch(
 
 const handleSearch = (value: string) => {
   emit('unmount-search', value);
+};
+
+/**
+ * Передает выбранные правила сортировки родительскому компоненту.
+ */
+const handleChangeSortTh = (): void => {
+  // Отправляем массив правил в том же формате, который принимает API.
+  emit('unmount-sort', Object.values(state.sortedThColumns));
 };
 
 const handleChangeSelectProduct = (
@@ -797,15 +818,15 @@ onUnmounted(() => {
 }
 
 .deficit-detal-table__th_checkbox {
-  width: 50px;
+  width: 26px;
 }
 
 .deficit-detal-table__th_popover {
-  width: 28px;
+  width: 26px;
 }
 
 .deficit-detal-table__th_number {
-  width: 45px;
+  width: 40px;
 }
 
 .deficit-detal-table__th_designation {
@@ -813,66 +834,66 @@ onUnmounted(() => {
 }
 
 .deficit-detal-table__th_name {
-  width: 260px;
+  width: 180px;
 }
 
-.deficit-detal-table__th_plane,
 .deficit-detal-table__th_into-account-cbed-and-product {
-  width: 100px;
+  width: 80px;
 }
 
 .deficit-detal-table__th_plane-ready {
-  width: 130px;
+  width: 100px;
 }
 
 .deficit-detal-table__th_deficit {
-  width: 90px;
+  width: 80px;
 }
 
 .deficit-detal-table__th_demand {
-  width: 88px;
+  width: 80px;
 }
 
 .deficit-detal-table__th_balance,
 .deficit-detal-table__th_min-balance,
 .deficit-detal-table__th_reccomendend-balance,
 .deficit-detal-table__th_count {
-  width: 85px;
-}
-
-.deficit-detal-table__th_status {
-  width: 104px;
-}
-
-.deficit-detal-table__th_cnc {
   width: 70px;
 }
 
+.deficit-detal-table__th_status {
+  width: 100px;
+}
+
+.deficit-detal-table__th_cnc {
+  width: 60px;
+}
+
 .deficit-detal-table__th_standart-time {
-  width: 140px;
+  width: 80px;
 }
 
 .deficit-detal-table__th_order-from-production,
 .deficit-detal-table__th_deficit-taking-into-account,
 .deficit-detal-table__th_real-balance {
-  width: 125px;
+  width: 80px;
 }
 
 th.deficit-detal-table__th {
   line-height: 100%;
   height: 66px;
-  --th-horizontal-padding: 8px;
   hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 div.deficit-detal-table__tooltip {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-
-  width: 100%;
+  max-width: 100%;
+  width: initial;
   hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .deficit-detal-table__wrapper {
@@ -892,9 +913,9 @@ div.deficit-detal-table__search {
 }
 
 .deficit-detal-table__td {
-  --td-vertical-padding: 5px;
   color: var(--black3);
   hyphens: auto;
+  position: relative;
 }
 
 .deficit-detal-table__td:nth-child(5) {
@@ -938,7 +959,7 @@ fieldset.deficit-detal-table__input.input-yui-kit {
   min-height: 1lh;
 }
 
-.deficit-detal-table__td:nth-child(17) .deficit-detal-table__skeleton {
+.deficit-detal-table__td:nth-child(15) .deficit-detal-table__skeleton {
   min-height: 30px;
 }
 </style>

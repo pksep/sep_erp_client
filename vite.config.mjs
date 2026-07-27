@@ -3,11 +3,20 @@ import vue from '@vitejs/plugin-vue';
 import { resolve } from 'path';
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), 'VITE_');
-  const boardApiTarget =
+  const env = loadEnv(mode, process.cwd(), '');
+  const boardProxyTarget =
+    process.env.BOARD_PROXY_TARGET ||
+    env.BOARD_PROXY_TARGET ||
     process.env.VITE_BOARD_API_TARGET ||
     env.VITE_BOARD_API_TARGET ||
     'http://localhost:3000';
+  const rewriteBoardApiToLocal = env.BOARD_PROXY_REWRITE_TO_API !== 'false';
+  const devErpTarget = env.BOARD_DEV_ERP_TARGET || 'https://dev.pksep.ru';
+  const devAuthBody = JSON.stringify({
+    tabel: env.BOARD_DEV_AUTH_TABEL,
+    password: env.BOARD_DEV_AUTH_PASSWORD,
+    saveSession: true
+  });
 
   return {
     build: {
@@ -17,13 +26,49 @@ export default defineConfig(({ mode }) => {
       port: 8080,
       proxy: {
         '/board-api': {
-          target: boardApiTarget,
+          target: boardProxyTarget,
           changeOrigin: true,
-          rewrite: path => path.replace(/^\/board-api/, '/api'),
+          rewrite: path =>
+            rewriteBoardApiToLocal
+              ? path.replace(/^\/board-api/, '/api')
+              : path,
+          headers: { 'Accept-Encoding': 'identity', compress: 'no-compress' }
+        },
+        '/dev-erp-api': {
+          target: devErpTarget,
+          changeOrigin: true,
+          rewrite: path => path.replace(/^\/dev-erp-api/, '/api'),
+          configure(proxy) {
+            proxy.on('proxyReq', (proxyRequest, request) => {
+              const isDevLogin =
+                request.method === 'POST' &&
+                request.url?.endsWith('/auth/login');
+
+              if (
+                !isDevLogin ||
+                !env.BOARD_DEV_AUTH_TABEL ||
+                !env.BOARD_DEV_AUTH_PASSWORD
+              ) {
+                return;
+              }
+
+              proxyRequest.setHeader('Content-Type', 'application/json');
+              proxyRequest.setHeader(
+                'Content-Length',
+                Buffer.byteLength(devAuthBody)
+              );
+              proxyRequest.write(devAuthBody);
+            });
+          }
+        },
+        '/calendar-api': {
+          target: 'http://localhost:3002',
+          changeOrigin: true,
+          rewrite: path => path.replace(/^\/calendar-api/, '/api'),
           headers: { 'Accept-Encoding': 'identity', compress: 'no-compress' }
         },
         '/socket.io': {
-          target: boardApiTarget,
+          target: boardProxyTarget,
           changeOrigin: true,
           ws: true
         }

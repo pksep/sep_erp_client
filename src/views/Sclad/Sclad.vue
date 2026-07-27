@@ -1,384 +1,453 @@
-<template>
-  <BasePage
-    class="main-container-sclad"
-    data-testid="Sclad-mainContainer-mainContainer"
-  >
-    <template #title> {{ $tt('leftMenu.warehouse') }} </template>
-    <div class="main-container-sclad__content">
-      <div class="main-container-sclad__content__group">
-        <h3>Дефицит</h3>
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'deficitProduction', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-deficitProduction-deficitProduction"
-          :to="{ name: 'deficitizd' }"
-        >
-          {{ $tt('sclad.deficit') }}
-        </router-link>
+﻿<template>
+  <BasePage class="sclad-page" data-testid="Sclad-mainContainer-mainContainer">
+    <template #title>{{ $tt('leftMenu.warehouse') }}</template>
 
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'deficitCbed', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-deficitCbed-deficitCbed"
-          style="padding-inline: 40px"
-          :to="{ name: 'deficitcbed' }"
-        >
-          {{ $tt('sclad.assemblies') }}
-        </router-link>
+    <div class="sclad-page__content" data-testid="Sclad-Content">
+      <div class="sclad-page__menu-scroll">
+        <div class="sclad-page__menu" data-testid="Sclad-Menu">
+          <div
+            v-for="(group, index) in visibleMenuGroups"
+            :key="group.key"
+            class="sclad-page__menu-group"
+          >
+            <button
+              type="button"
+              :class="[
+                'sclad-page__menu-item',
+                {
+                  'sclad-page__menu-item_alert': isMenuGroupHighlighted(group),
+                  'sclad-page__menu-item_active': isMenuGroupActive(group.key)
+                }
+              ]"
+              :data-testid="group.dataTestid"
+              @click="selectMenuGroup(group.key)"
+            >
+              <YIcon
+                class="sclad-page__menu-icon"
+                height="30"
+                width="30"
+                :color="getMenuGroupIconColor(group)"
+                :name="group.iconName"
+              />
 
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'deficitDetal', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-deficitDetal-deficitDetal"
-          :to="{ name: 'deficitdetal' }"
-        >
-          {{ $tt('sclad.partsDeficit') }}
-        </router-link>
+              <span class="sclad-page__menu-title">{{
+                $tt(group.labelKey)
+              }}</span>
+            </button>
 
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'deficitMaterial', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-deficitMaterial-deficitMaterial"
-          :to="{ name: 'deficitmaterial' }"
-        >
-          {{ $tt('sclad.materialdeficit') }}
-        </router-link>
+            <div
+              v-if="isMenuGroupActive(group.key)"
+              data-testid="Sclad-Submenu"
+              :class="['sclad-page__submenu', getMenuGroupSubmenuClass(index)]"
+            >
+              <router-link
+                v-for="item in group.items"
+                :key="item.key"
+                :class="[
+                  'sclad-page__submenu-item',
+                  {
+                    'sclad-page__submenu-subitem_alert': isMenuItemHighlighted(
+                      group,
+                      item
+                    )
+                  }
+                ]"
+                :data-testid="item.dataTestid"
+                :to="item.to"
+              >
+                <span class="sclad-page__submenu-item-label">
+                  <span class="sclad-page__submenu-title">{{
+                    $tt(item.labelKey)
+                  }}</span>
 
-        <router-link
-          v-if="
-            false &&
-            hasRoleAcess('sclad', 'read', 'materialDeficitOnPlanMO', true)
-          "
-          class="main-container-sclad__link"
-          data-testid="Sclad-materialDeficitOnPlanMO"
-          style="padding-inline: 0"
-          :to="{ name: 'defmatplan' }"
-        >
-          {{ $tt('sclad.shortageOnPlan') }}
-        </router-link>
-
-        <router-link
-          v-if="
-            false &&
-            hasRoleAcess('sclad', 'read', 'materialDeficitOnPlanAssembly', true)
-          "
-          class="main-container-sclad__link"
-          data-testid="Sclad-materialDeficitOnPlanAssembly"
-          :to="{ name: 'defmatplanass' }"
-        >
-          {{ $tt('sclad.deficitPerPlan') }}
-        </router-link>
-      </div>
-
-      <div class="main-container-sclad__content__group">
-        <h3>Заказ и приход</h3>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'orderingSuppliers', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-orderingSuppliers"
-          :to="{ name: 'ordersuppliers' }"
-        >
-          {{ $tt('sclad.suppliers') }}
-        </router-link>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'orderedWay', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-orderedWay"
-          :to="{ name: 'ordertoway' }"
-        >
-          {{ $tt('sclad.transit') }}
-        </router-link>
-
-        <router-link
-          v-if="
-            hasRoleAcess(
-              'sclad',
-              'read',
-              'receiptsWarehouseForSuppliersAndProduction',
-              true
-            )
-          "
-          class="main-container-sclad__link"
-          data-testid="Sclad-receiptsWarehouseForSuppliersAndProduction"
-          style="padding-inline: 20px"
-          :to="{ name: 'comingsclad' }"
-        >
-          {{ $tt('sclad.warehouse') }}
-        </router-link>
-      </div>
-
-      <div class="main-container-sclad__content__group">
-        <h3>Металлообработка</h3>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'sheetCutting', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-sheetCutting"
-          :to="{ name: 'cuttinglist' }"
-        >
-          {{ $tt('sclad.sheetCutting') }}
-        </router-link>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'stockOrderMetalworking', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-stockOrderMetalworking"
-          :to="{ name: 'metalloworkingsclad' }"
-        >
-          {{ $tt('sclad.metalworking') }}
-        </router-link>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'metalworkingPackage', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-metalworkingPackage"
-          :to="{ name: 'complectmetall' }"
-        >
-          {{ $tt('sclad.assemblyMetalworking') }}
-        </router-link>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'circleProfileCutting', true)"
-          data-testid="Sclad-circleProfileCutting"
-          :to="{ name: 'cuttingcircle' }"
-        >
-          {{ $tt('sclad.profileCutting') }}
-        </router-link>
-      </div>
-
-      <div class="main-container-sclad__content__group">
-        <h3>Сборка</h3>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'completionCbedPlan', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-completionCbedPlan"
-          style="padding-inline: 0"
-          :to="{ name: 'completcbed' }"
-        >
-          {{ $tt('sclad.kittingPerPlan') }}
-        </router-link>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'completeSets', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-completeSets"
-          :to="{
-            name: 'complect-kit',
-            params: {
-              assembly_id: 0,
-              childId: 'null',
-              childType: 'null'
-            }
-          }"
-        >
-          {{ $tt('sclad.sets') }}
-        </router-link>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'completionProductPlan', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-completionProductPlan"
-          style="padding-inline: 40px"
-          :to="{ name: 'complectizd' }"
-        >
-          {{ $tt('sclad.kittingToPlan') }}
-        </router-link>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'stockOrderAssembly', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-stockOrderAssembly"
-          :to="{ name: 'assemblysclad' }"
-        >
-          {{ $tt('sclad.stockOrder') }}
-        </router-link>
-      </div>
-
-      <div class="main-container-sclad__content__group">
-        <h3>Остатки</h3>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'residualsMaterial', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-residualsMaterial"
-          style="padding-inline: 50px; display: none"
-          :to="{ name: 'ostatolmat' }"
-        >
-          {{ $tt('sclad.balancesInStock') }}
-        </router-link>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'residuals', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-residuals-residuals"
-          :to="{ name: 'ostatokprod' }"
-        >
-          {{ $tt('sclad.balances') }}
-        </router-link>
-      </div>
-
-      <div class="main-container-sclad__content__group">
-        <h3>Аналитика</h3>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'warehouseConsumption', true)"
-          data-testid="Sclad-warehouseConsumption"
-          :to="{ name: 'consumptionsclad' }"
-        >
-          {{ $tt('sclad.consumptionFromWarehouse') }}
-        </router-link>
-      </div>
-
-      <div class="main-container-sclad__content__group">
-        <h3>Задачи на отгрузку</h3>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'shippingTasks', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-shippingTasks"
-          :to="{ name: 'issuetopull' }"
-        >
-          {{ $tt('sclad.shipmentTasks') }}
-        </router-link>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'ordersShipped', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-ordersShipped"
-          :to="{ name: 'ordercomplit' }"
-        >
-          {{ $tt('sclad.shipped') }}
-        </router-link>
-      </div>
-
-      <div class="main-container-sclad__content__group">
-        <h3>Остальное</h3>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'revision', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-revision-revision"
-          :to="{
-            name: 'revision',
-            params: {
-              entityType: 'null',
-              entityId: 'null'
-            }
-          }"
-        >
-          {{ $tt('sclad.revision') }}
-        </router-link>
-
-        <router-link
-          v-if="false && hasRoleAcess('sclad', 'read', 'wasteStorage', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-wasteStorage"
-          :to="{ name: 'scladtrash' }"
-        >
-          {{ $tt('sclad.wasteWarehouse') }}
-        </router-link>
-
-        <router-link
-          v-if="false && hasRoleAcess('sclad', 'read', 'relocation', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-relocation"
-          :to="{ name: 'movingorder' }"
-        >
-          {{ $tt('sclad.office') }}
-        </router-link>
-
-        <router-link
-          class="main-container-sclad__link"
-          data-testid="Sclad-onlineBoardLink"
-          :to="{ name: 'sclad-online-board' }"
-        >
-          {{ $tt('sclad.onlineBoard') }}
-        </router-link>
-
-        <router-link
-          class="main-container-sclad__link"
-          data-testid="Sclad-onlineBoardLink"
-          :to="{ name: 'sclad-board-production' }"
-        >
-          {{ $tt('sclad.onlineBoardProduction') }}
-        </router-link>
-
-        <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'movement', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-movement-movement"
-          :to="{ name: 'movement-object' }"
-        >
-          {{ $tt('sclad.movement') }}
-        </router-link>
-
-        <router-link
-          class="main-container-sclad__link"
-          data-testid="Sclad-racks"
-          :to="{ name: 'racks' }"
-        >
-          {{ $tt('sclad.racks') }}
-        </router-link>
+                  <YIcon
+                    v-if="isMenuItemHighlighted(group, item)"
+                    class="sclad-page__submenu-item-warning"
+                    color="var(--error-color)"
+                    height="20"
+                    name="warning"
+                    width="20"
+                  />
+                </span>
+              </router-link>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </BasePage>
 </template>
+
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
+import { storeToRefs } from 'pinia';
+import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { useScladStore } from '@/stores/sclad';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import type {
+  IScladMenuGroup,
+  IScladMenuItem
+} from '@/views/Sclad/interfaces/sclad-menu';
+import { SCLAD_MENU_GROUPS } from '@/views/Sclad/menu-groups';
 
 const authStore = useAuthStore();
-const hasRoleAcess = computed(() => authStore.hasRoleAccess);
+const scladStore = useScladStore();
+const route = useRoute();
+const router = useRouter();
+const SCLAD_MENU_GROUP_STORAGE_KEY = 'sclad-menu-group';
+const { getMenuIndicators } = storeToRefs(scladStore);
+
+/** Проверяет доступ пользователя к подпункту меню. */
+const hasMenuItemAccess = (item: IScladMenuItem): boolean => {
+  if (!item.permission) {
+    return true;
+  }
+
+  if (!item.permission.resource) {
+    return authStore.hasRoleAccess(
+      item.permission.section,
+      item.permission.action
+    );
+  }
+
+  return authStore.hasRoleAccess(
+    item.permission.section,
+    item.permission.action,
+    item.permission.resource,
+    item.permission.strict ?? true
+  );
+};
+
+/** Возвращает только доступные пользователю группы меню. */
+const getVisibleMenuGroups = (groups: IScladMenuGroup[]): IScladMenuGroup[] => {
+  return groups
+    .map(group => {
+      const items = group.items.filter(item => hasMenuItemAccess(item));
+
+      return {
+        ...group,
+        items
+      };
+    })
+    .filter(group => group.items.length > 0);
+};
+
+const visibleMenuGroups = computed<IScladMenuGroup[]>(() =>
+  getVisibleMenuGroups(SCLAD_MENU_GROUPS)
+);
+
+/** Читает последний выбранный пункт меню из localStorage. */
+const getStoredMenuGroupKey = (): string | null => {
+  return window.localStorage.getItem(SCLAD_MENU_GROUP_STORAGE_KEY);
+};
+
+/** Сохраняет выбранный пункт меню в localStorage. */
+const setStoredMenuGroupKey = (menuGroupKey: string | null): void => {
+  if (!menuGroupKey) {
+    window.localStorage.removeItem(SCLAD_MENU_GROUP_STORAGE_KEY);
+    return;
+  }
+
+  window.localStorage.setItem(SCLAD_MENU_GROUP_STORAGE_KEY, menuGroupKey);
+};
+
+const selectedMenuGroupKey = computed<string | null>({
+  get: () => {
+    const routeMenuGroupKey =
+      typeof route.query.menuGroup === 'string' ? route.query.menuGroup : null;
+    const menuGroupKey = routeMenuGroupKey ?? getStoredMenuGroupKey();
+
+    return visibleMenuGroups.value.some(group => group.key === menuGroupKey)
+      ? menuGroupKey
+      : null;
+  },
+  set: menuGroupKey => {
+    setStoredMenuGroupKey(menuGroupKey);
+    router.replace({
+      name: 'sclad',
+      query: {
+        ...route.query,
+        menuGroup: menuGroupKey ?? undefined
+      }
+    });
+  }
+});
+
+/** Проверяет, нужно ли подсветить подпункт меню. */
+const isMenuItemHighlighted = (
+  group: IScladMenuGroup,
+  item: IScladMenuItem
+): boolean => {
+  const groupIndicators = getMenuIndicators.value[group.statusKey];
+
+  if (!groupIndicators) {
+    return false;
+  }
+
+  return Boolean(groupIndicators[item.statusKey]);
+};
+
+/** Проверяет, есть ли в группе хотя бы один подсвеченный подпункт. */
+const isMenuGroupHighlighted = (group: IScladMenuGroup): boolean => {
+  return group.items.some(item => isMenuItemHighlighted(group, item));
+};
+
+/** Возвращает цвет иконки верхнего меню. */
+const getMenuGroupIconColor = (group: IScladMenuGroup): string => {
+  if (isMenuGroupHighlighted(group)) {
+    return 'var(--error-color)';
+  }
+
+  return 'var(--primary-color)';
+};
+
+/** Переключает активную группу меню склада. */
+const selectMenuGroup = (groupKey: string): void => {
+  if (selectedMenuGroupKey.value === groupKey) {
+    selectedMenuGroupKey.value = null;
+    return;
+  }
+
+  selectedMenuGroupKey.value = groupKey;
+};
+
+/** Определяет, является ли группа меню активной. */
+const isMenuGroupActive = (groupKey: string): boolean => {
+  return selectedMenuGroupKey.value === groupKey;
+};
+
+/** Возвращает класс позиционирования подменю относительно карточки меню. */
+const getMenuGroupSubmenuClass = (index: number): string => {
+  if (visibleMenuGroups.value.length === 1) {
+    return 'sclad-page__submenu_center';
+  }
+
+  if (index === 0) {
+    return 'sclad-page__submenu_start';
+  }
+
+  if (index === visibleMenuGroups.value.length - 1) {
+    return 'sclad-page__submenu_end';
+  }
+
+  return 'sclad-page__submenu_center';
+};
+
+/** Синхронизирует восстановленный пункт меню с адресной строкой. */
+const syncStoredMenuGroupWithQuery = async (): Promise<void> => {
+  const routeMenuGroupKey =
+    typeof route.query.menuGroup === 'string' ? route.query.menuGroup : null;
+
+  if (routeMenuGroupKey) {
+    return;
+  }
+
+  const storedMenuGroupKey = getStoredMenuGroupKey();
+
+  if (
+    !storedMenuGroupKey ||
+    !visibleMenuGroups.value.some(group => group.key === storedMenuGroupKey)
+  ) {
+    return;
+  }
+
+  await router.replace({
+    name: 'sclad',
+    query: {
+      ...route.query,
+      menuGroup: storedMenuGroupKey
+    }
+  });
+};
+
+onMounted(async () => {
+  await syncStoredMenuGroupWithQuery();
+  await scladStore.fetchMenuIndicators();
+});
 </script>
+
 <style scoped>
-.main-container-sclad__content {
+.sclad-page__content {
   display: flex;
-  align-content: start;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.sclad-page__menu {
+  width: max-content;
+  min-width: 100%;
+  display: flex;
+  align-items: flex-start;
+}
+
+.sclad-page__menu-group {
+  flex: 0 0 270px;
+  width: 270px;
+  display: flex;
   flex-direction: column;
   gap: 15px;
-  height: calc(100vh - 200px);
+}
 
-  & .main-container-sclad__content__group {
-    padding: 15px;
-    border-radius: 5px;
-    background-color: var(--white);
-    width: 280px;
+.sclad-page__menu-title,
+.sclad-page__submenu-title {
+  font-size: 16px;
+}
 
-    & > h3 {
-      font-weight: 700;
-      font-size: 16px;
-      line-height: 100%;
-      margin: 0 0 15px;
-      color: var(--primary-color);
-    }
+.sclad-page__menu-item {
+  width: 100%;
+  height: 102px;
+  padding: 20px;
+  background: var(--white);
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 0;
+  border-top: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-color);
+  border-right: none;
+  color: var(--text-neutral-color);
 
-    & > a {
-      width: 250px;
-      height: 75px;
-      display: flex;
-      align-items: center;
-      text-align: center;
-      justify-content: center;
-      margin-bottom: 10px;
-      background-color: var(--background-light-color);
-      border-radius: 15px;
-      padding: 25px;
-      font-size: 14px;
-      color: var(--text-color) !important;
+  &:hover {
+    background: var(--primary-hoverLight, #f2f7ff);
+    color: var(--text-color);
+    z-index: 1;
+  }
+}
 
-      &:hover {
-        border: 1px solid var(--primary-color);
-      }
+.sclad-page__menu-item::after {
+  content: '';
+  position: absolute;
+  inset: -0.5px;
+  border: 0.5px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+}
 
-      &:last-child {
-        margin-bottom: 0;
-      }
-    }
+.sclad-page__menu-item:hover::after {
+  border-color: var(--border-primary-color);
+}
+
+.sclad-page__menu-group:not(:first-child) .sclad-page__menu-icon,
+.sclad-page__menu-group:not(:first-child) .sclad-page__menu-icon:deep(*) {
+  stroke-width: 2;
+}
+
+.sclad-page__menu-group:first-child .sclad-page__menu-item {
+  border-top-left-radius: 15px;
+  border-bottom-left-radius: 15px;
+}
+
+.sclad-page__menu-group:last-child .sclad-page__menu-item {
+  border-right: 0.5px solid var(--border-color);
+  border-top-right-radius: 15px;
+  border-bottom-right-radius: 15px;
+}
+
+.sclad-page__menu-item_alert {
+  background: var(--ban-color);
+  color: var(--color-text);
+
+  &:hover {
+    background: var(--ban-color);
+  }
+}
+
+.sclad-page__menu-item_alert:hover::after {
+  border-color: var(--error-color);
+}
+
+.sclad-page__menu-item_alert.sclad-page__menu-item_active {
+  background: var(--ban-color);
+  z-index: 3;
+}
+
+.sclad-page__menu-item_alert.sclad-page__menu-item_active::after {
+  border-color: var(--error-color);
+}
+
+.sclad-page__menu-item_active {
+  color: var(--text-color);
+  background: var(--primary-hoverLight, #f2f7ff);
+  z-index: 2;
+}
+
+.sclad-page__menu-item_active::after {
+  border-color: var(--primary-color);
+}
+
+.sclad-page__submenu {
+  width: min(500px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--border-color, #e7ebf3);
+}
+
+.sclad-page__submenu_start {
+  align-self: flex-start;
+}
+
+.sclad-page__submenu_center {
+  align-self: center;
+}
+
+.sclad-page__submenu_end {
+  align-self: flex-end;
+}
+
+.sclad-page__submenu-item {
+  height: 75px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--background-light-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--text-color) !important;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+
+  &:hover {
+    background: var(--primary-hoverLight, #f2f7ff);
+    border: 0.5px solid var(--border-primary-color);
+  }
+}
+
+.sclad-page__submenu-item-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.sclad-page__submenu-item-warning {
+  flex-shrink: 0;
+}
+
+.sclad-page__submenu-subitem_alert {
+  background: var(--ban-color);
+  border: 0.5px solid var(--error-color);
+
+  &:hover {
+    background: var(--ban-color);
+    border-color: var(--error-color);
   }
 }
 </style>

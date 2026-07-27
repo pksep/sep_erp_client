@@ -67,108 +67,143 @@
     </template>
 
     <template #body>
-      <YTableRow
-        v-for="contact in state.allContacts"
-        :key="contact.id"
-        class="table-contacts__tr"
-        @click="checkContact(contact.id)"
-      >
-        <YTableTd class="table-contacts__td">
-          <div class="table-contacts__wrapper">
-            <YCheckbox
-              class="table-contacts__checkbox"
-              size="small"
-              :model-value="isChecked(contact.id)"
-              @click.stop
-              @update:model-value="checkContact(contact.id)"
-            />
-          </div>
-        </YTableTd>
-
-        <YTableTd
-          class="table-contacts__td link"
-          @click.stop="openContactInfo(contact.id)"
+      <template v-if="state.isLoading">
+        <YTableRow
+          v-for="row in SKELETON_ROWS_COUNT"
+          :key="row"
+          class="table-contacts__tr"
+          :data-testid="`TableContacts-Tbody-SkeletonRow${row}`"
         >
-          <span>
-            {{ contact.initial }}
-          </span>
+          <YTableTd
+            v-for="column in CONTACT_TABLE_COLUMNS_COUNT"
+            :key="column"
+            class="table-contacts__td"
+            :data-testid="`TableContacts-Tbody-SkeletonRow${row}-Cell${column}`"
+          >
+            <YSkeleton class="table-contacts__skeleton" />
+          </YTableTd>
+        </YTableRow>
+      </template>
 
-          <AlertTriangle
-            v-if="contact?.attention"
-            :text="contact?.description"
-          />
-        </YTableTd>
-
-        <YTableTd
-          class="table-contacts__td"
-          @click.stop="viewCompany(contact.companies[0].id)"
+      <template v-else>
+        <YTableRow
+          v-for="contact in state.allContacts"
+          :key="contact.id"
+          class="table-contacts__tr"
+          @click="checkContact(contact.id)"
         >
-          <ol v-if="contact.companies.length > 1">
-            <li
-              v-for="company in contact.companies"
-              :key="company.id"
-              class="link"
-              @click.stop="viewCompany(company.id)"
-            >
-              <div class="company">
-                {{ company.name }}
+          <YTableTd class="table-contacts__td">
+            <div class="table-contacts__wrapper">
+              <YCheckbox
+                class="table-contacts__checkbox"
+                size="small"
+                :model-value="isChecked(contact.id)"
+                @click.stop
+                @update:model-value="checkContact(contact.id)"
+              />
+            </div>
+          </YTableTd>
 
-                <AlertTriangle
-                  v-if="company?.attention"
-                  :text="company?.description"
-                />
-              </div>
-            </li>
-          </ol>
-
-          <p v-else-if="contact.companies.length" class="company link">
-            {{ contact.companies[0].name }}
+          <YTableTd
+            class="table-contacts__td link"
+            @click.stop="openContactInfo(contact.id)"
+          >
+            <span>
+              {{ contact.initial }}
+            </span>
 
             <AlertTriangle
-              v-if="contact.companies[0]?.attention"
-              :text="contact.companies[0]?.description"
+              v-if="contact?.attention"
+              :text="contact?.description"
             />
-          </p>
-        </YTableTd>
+          </YTableTd>
 
-        <YTableTd class="table-contacts__td">
-          {{ getEmails(contact.requisites) }}
-        </YTableTd>
+          <YTableTd
+            class="table-contacts__td"
+            @click.stop="viewCompany(contact.companies[0].id)"
+          >
+            <ol v-if="contact.companies.length > 1">
+              <li
+                v-for="company in contact.companies"
+                :key="company.id"
+                class="link"
+                @click.stop="viewCompany(company.id)"
+              >
+                <div class="company">
+                  {{ company.name }}
 
-        <YTableTd class="table-contacts__td">
-          <div class="badges">
-            <YBadges
-              v-if="contact.type?.includes(EnumCompanyType.buyer)"
-              text="Покупатель"
-              type="green"
-              disabled
-              readonly
-            />
-            <YBadges
-              v-if="contact.type?.includes(EnumCompanyType.provider)"
-              text="Поставщик"
-              type="blue"
-              disabled
-              readonly
-            />
-            <YBadges
-              v-if="contact.type?.includes(EnumCompanyType.dealer)"
-              text="Дилер"
-              type="violet"
-              disabled
-              readonly
-            />
-            <YBadges
-              v-if="!contact.type || contact.type?.length === 0"
-              text="Не выбрано"
-              type="orange"
-              readonly
-            />
-          </div>
-        </YTableTd>
+                  <AlertTriangle
+                    v-if="company?.attention"
+                    :text="company?.description"
+                  />
+                </div>
+              </li>
+            </ol>
 
-        <YTableTd class="table-contacts__td">
-          {{ getLocalDate(contact.createdAt, '-') }}
+            <p v-else-if="contact.companies.length" class="company link">
+              {{ contact.companies[0].name }}
+
+              <AlertTriangle
+                v-if="contact.companies[0]?.attention"
+                :text="contact.companies[0]?.description"
+              />
+            </p>
+          </YTableTd>
+
+          <YTableTd class="table-contacts__td">
+            {{ getEmails(contact.requisites) }}
+          </YTableTd>
+
+          <YTableTd class="table-contacts__td">
+            <div class="badges">
+              <YBadges
+                v-if="contact.type?.includes(EnumCompanyType.buyer)"
+                text="Покупатель"
+                type="green"
+                disabled
+                readonly
+              />
+              <YBadges
+                v-if="contact.type?.includes(EnumCompanyType.provider)"
+                text="Поставщик"
+                type="blue"
+                disabled
+                readonly
+              />
+              <YBadges
+                v-if="contact.type?.includes(EnumCompanyType.dealer)"
+                text="Дилер"
+                type="violet"
+                disabled
+                readonly
+              />
+              <YBadges
+                v-if="!contact.type || contact.type?.length === 0"
+                text="Не выбрано"
+                type="orange"
+                readonly
+              />
+            </div>
+          </YTableTd>
+
+          <YTableTd class="table-contacts__td">
+            {{ getLocalDate(contact.createdAt, '-') }}
+          </YTableTd>
+        </YTableRow>
+      </template>
+
+      <YTableRow
+        v-if="state.isPaginating && !state.isLoading"
+        class="table-contacts__tr"
+        data-testid="TableContacts-Tbody-PaginationSkeletonRow"
+      >
+        <YTableTd
+          v-for="column in CONTACT_TABLE_COLUMNS_COUNT"
+          :key="column"
+          class="table-contacts__td"
+          :data-testid="`TableContacts-Tbody-PaginationSkeletonCell${column}`"
+        >
+          <YSkeleton class="table-contacts__skeleton" />
         </YTableTd>
       </YTableRow>
 
@@ -185,7 +220,6 @@
           :open="state.showCompanyModal"
           @close="closeCompanyModal"
         />
-        <Loader v-if="state.loader" />
       </Teleport>
     </template>
   </YTable>
@@ -195,6 +229,7 @@ import { handleScroll } from '@/utils/pagination';
 import {
   computed,
   defineAsyncComponent,
+  nextTick,
   onMounted,
   reactive,
   useTemplateRef,
@@ -228,10 +263,14 @@ const props = withDefaults(defineProps<ITableContactProps>(), {
   searchString: ''
 });
 
+const SKELETON_ROWS_COUNT = 25;
+const CONTACT_TABLE_COLUMNS_COUNT = 6;
+
 const state = reactive({
   currentPage: 0,
   searchString: props.searchString,
-  loader: false,
+  isLoading: false,
+  isPaginating: false,
   isSortedByAttention: false,
   isSortedByDate: false,
   isScrolling: false,
@@ -302,8 +341,9 @@ const keySearch = async (key: string): Promise<void> => {
   state.currentPage = 0;
   state.searchString = key;
   emit('unmount-search', key);
-  await updateData();
-  await checkFirstOpenTable();
+
+  // Поиск перезагружает первую страницу, поэтому используем полный skeleton.
+  await reloadFirstPageWithSkeleton();
 };
 
 const updateData = async (): Promise<void> => {
@@ -314,21 +354,59 @@ const updateData = async (): Promise<void> => {
   });
 };
 
-const paginationFetch = async () => {
+/**
+ * Загружает следующую страницу контактов без управления состоянием skeleton.
+ */
+const paginationFetch = async (): Promise<void> => {
   state.currentPage += 1;
-  const res = await updateData();
-  return res;
+  await updateData();
 };
 
-const paginationWithLoad = async (): Promise<any> => {
-  state.loader = true;
-  const res = await paginationFetch();
-  state.loader = false;
-  return res;
+/**
+ * Загружает следующую страницу контактов и показывает skeleton пагинации.
+ */
+const paginationWithLoad = async (): Promise<void> => {
+  // Если идет полная загрузка, нижний skeleton не нужен.
+  state.isPaginating = !state.isLoading;
+
+  try {
+    // Добавляем следующую страницу к текущему списку контактов.
+    await paginationFetch();
+  } finally {
+    // Снимаем skeleton пагинации после завершения запроса.
+    state.isPaginating = false;
+  }
 };
 
-const callPagination = event => {
-  handleScroll({
+/**
+ * Перезагружает первую страницу контактов с полным skeleton.
+ */
+const reloadFirstPageWithSkeleton = async (): Promise<void> => {
+  // Полный skeleton показываем только на время запроса первой страницы.
+  state.isLoading = true;
+
+  try {
+    // Загружаем первую страницу с текущими поиском и фильтрами.
+    await updateData();
+  } finally {
+    // Снимаем skeleton до проверки высоты, чтобы в DOM появились реальные строки.
+    state.isLoading = false;
+  }
+
+  // Ждем отрисовку строк после выключения skeleton.
+  await nextTick();
+
+  // Дозагружаем данные, если первая страница не заполнила высоту таблицы.
+  await checkFirstOpenTable();
+};
+
+/**
+ * Обрабатывает scroll таблицы и запускает догрузку следующей страницы.
+ * @param event Событие прокрутки таблицы.
+ */
+const callPagination = async (event: Event): Promise<void> => {
+  // handleScroll сам проверяет, достигнут ли низ таблицы.
+  await handleScroll({
     event,
     fetchFunction: paginationWithLoad,
     itemsCount: state.allContactsCount,
@@ -355,18 +433,19 @@ const checkFirstOpenTable = async (): Promise<void> => {
 
       const totalHeight = rect.height * children.length;
       if (totalHeight < clientHeight) {
-        await paginationFetch();
+        await paginationWithLoad();
       }
     }
   }
 };
 
 onMounted(async () => {
-  state.loader = true;
   state.searchString = props.searchString;
-  await updateData();
-  await checkFirstOpenTable();
-  state.loader = false;
+
+  // Первая загрузка таблицы должна отображать полный skeleton.
+  await reloadFirstPageWithSkeleton();
+
+  // Синхронизируем локальные параметры после первичной загрузки.
   state.params = JSON.parse(JSON.stringify(props.params));
 });
 
@@ -376,8 +455,9 @@ watch(
     state.params = JSON.parse(JSON.stringify(props.params));
     state.currentPage = 0;
     state.checkedIds = [];
-    await updateData();
-    await checkFirstOpenTable();
+
+    // Смена фильтров перезагружает первую страницу, поэтому используем полный skeleton.
+    await reloadFirstPageWithSkeleton();
   },
   { deep: true }
 );
@@ -445,6 +525,10 @@ watch(
 
 .table-contacts__td {
   --td-vertical-padding: 10px;
+}
+
+.table-contacts__skeleton {
+  min-height: 1lh;
 }
 
 .table-contacts__th_checkbox {

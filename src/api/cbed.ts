@@ -1,4 +1,5 @@
 import { GetIncludeCbedDto } from '@/stores/dto/cbed.dto';
+import type { IRelativesProductionTaskResponse } from '@/api/interface/relatives-production-task.interface';
 import serverApi from '@/utils/api/server-api';
 import {
   CbedPaginationDtoZodType,
@@ -16,10 +17,14 @@ import {
 
 const useCbed = () => {
   const fetchPaginateDeficit = async (
-    data: GetDeficitDtoZodType
+    data: GetDeficitDtoZodType,
+    signal?: AbortSignal
   ): Promise<IResponseRowsPagination<ModelCbed>> => {
     const result = await serverApi.post(`/cbed/deficits`, data, {
-      parsed: true
+      parsed: true,
+      requset: {
+        signal
+      }
     });
 
     return result;
@@ -30,7 +35,9 @@ const useCbed = () => {
    * @param id
    * @returns
    */
-  const fetchGetRelativesProductionTask = async (id: number) => {
+  const fetchGetRelativesProductionTask = async (
+    id: number
+  ): Promise<IRelativesProductionTaskResponse<ModelCbed>> => {
     const res = await serverApi.get(`/cbed/relatives/production/task/${id}`, {
       parsed: true
     });

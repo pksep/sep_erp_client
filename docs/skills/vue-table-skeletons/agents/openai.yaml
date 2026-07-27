@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vue Table Skeletons"
+  short_description: "Skeleton-состояния для Vue таблиц"
+  default_prompt: "Используй $vue-table-skeletons, чтобы добавить skeleton загрузки и пагинации в Vue таблицу."

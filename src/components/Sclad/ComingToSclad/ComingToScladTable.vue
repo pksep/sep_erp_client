@@ -152,7 +152,7 @@
                 class="coming-to-sclad-table__td"
                 :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdNumberOrder`"
               >
-                {{ waybill.name }}
+                {{ getOrderInfo(waybill) }}
               </YTableTd>
 
               <!-- Поставщик -->
@@ -249,6 +249,7 @@ import {
 import OrderTooltip from '@/components/Sclad/Order/OrderTooltip.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import {
   ModelDocuments,
   ModelWaybill,
@@ -354,6 +355,12 @@ const handleClickCopamnyName = (waybill: ModelWaybill): void => {
   }
 };
 
+const getOrderInfo = (waybill: ModelWaybill): string => {
+  if (!waybill.order_number || !waybill.order_date) return '-';
+
+  return `№ ${waybill.order_number} от ${getLocalDate(waybill.order_date)}`;
+};
+
 /**
  * Обрабатывает нажатие мыши на ячейку с основанием.
  * Если файл есть, то прерываем всплытие событий для того, чтобы не показывать подсказку
@@ -422,9 +429,12 @@ onMounted(() => {
 }
 
 .coming-to-sclad-table__td {
-  --td-vertical-padding: 9.5px;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.coming-to-sclad-table__td {
+  height: 40px;
 }
 
 .coming-to-sclad-table__td_link {

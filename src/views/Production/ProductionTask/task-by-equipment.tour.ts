@@ -1,5 +1,6 @@
 import { tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
+import type { ITaskByEquipmentTableTourConfig } from './interfaces/task-by-equipment-tour';
 
 /**
  * @title Производственные задания по оборудованию
@@ -19,6 +20,13 @@ export const taskByEquipmentTour: TourStep[] = [
     content: {
       title: 'Оборудование',
       description: 'Оборудование, для которого открыт список операций.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
+    content: {
+      title: 'Конфигурация таблиц',
+      description: 'Настройка видимости и позиций колонок таблицы.'
     }
   },
   // Workload Accordion
@@ -72,256 +80,117 @@ export const taskByEquipmentTour: TourStep[] = [
       description: 'Загрузка ресурса на следующую дату планирования.'
     }
   },
-  // Filters
   {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Date"]' },
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Operations-Range"]'
+    },
+    content: {
+      title: 'Диапазон остальных типов',
+      description:
+        'Фильтр остальных типов расчета по выбранному диапазону дат начала работ.'
+    }
+  },
+  ...createExecutiveTableTourSteps('TaskByEquipment-OperationsTable'),
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Operations-Print"]'
+    },
+    content: {
+      title: 'Печать остальных типов',
+      description: 'Печать таблицы остальных типов расчета.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Automatic-Date"]'
+    },
     content: {
       title: 'Дата',
       description: 'Дата начала планирования для выбранного оборудования.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Range"]' },
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]'
+    },
     content: {
-      title: 'Фильтр диапазона дат',
-      description: 'Фильтр работ по выбранному диапазону дат для начала работ.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
-    content: {
-      title: 'Конфигурация таблиц',
-      description: 'Настройка видимости и позиций колонок таблицы.'
-    }
-  },
-  // Search
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Search"]' },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск по обозначению и наименованию сущности.'
-    }
-  },
-  // Executive Table Headers
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Drag"]' },
-    content: {
-      title: 'Перетаскивание',
+      title: 'Диапазон автоматического расчета',
       description:
-        'Изменение порядка операций в очереди оборудования. Измененный порядок не сохраняется между сессиями.'
+        'Фильтр автоматического расчета по выбранному диапазону дат начала работ.'
     }
   },
+  ...createExecutiveTableTourSteps('TaskByEquipment-AutomaticTable'),
   {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Popup"]' },
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Automatic-Print"]' },
     content: {
-      title: 'Меню действий',
-      description:
-        'При клике по троеточию доступно открытие модальных окон: Список заказов, ПЗ по родителям.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Number"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-NumberPT"]' },
-    content: {
-      title: '№ ПЗ',
-      description: 'Номер производственного задания.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Equipment"]' },
-    content: {
-      title: 'Оборудование',
-      description: 'Название оборудование.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DateExecute"]' },
-    content: {
-      title: 'Дата выполнения',
-      description: 'Плановая дата выполнения ПЗ'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Description"]' },
-    content: {
-      title: 'Описание',
-      description: 'Описание или комментарий к производственному заданию.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Mark"]' },
-    content: {
-      title: 'Создать отметку',
-      description: 'Создание отметки выполнения по операции.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Type"]' },
-    content: {
-      title: 'Тип',
-      description: 'Тип производственной сущности.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Image"]' },
-    content: {
-      title: 'Изображение',
-      description: 'Превью сущности.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Designation"]' },
-    content: {
-      title: 'Обозначение',
-      description: 'Обозначение сущности.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Name"]' },
-    content: {
-      title: 'Наименование',
-      description: 'Наименование сущности.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
-    content: {
-      title: 'Начало работ',
-      description:
-        'Начало работ это самая ранняя дата начала работ на самое раннее производственное задание.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-RequiredTime"]' },
-    content: {
-      title: 'Дата требуемой готовности',
-      description:
-        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию самой последней операции.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]' },
-    content: {
-      title: 'Дата планируемой готовности',
-      description:
-        'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля даты плановой готовности на операцию.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
-    content: {
-      title: 'Дельта по времени',
-      description:
-        'Разница между Дата планируемой готовности на операцию и Дата требуемой готовности на операцию. Показывает загруженность на операцию.'
+      title: 'Печать автоматического расчета',
+      description: 'Печать таблицы автоматического расчета.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-CalculateAssembleTime"]'
+      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]'
     },
     content: {
-      title: 'Расчетное время',
-      description: 'Расчетное время выполнения задачи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]'
-    },
-    content: {
-      title: 'Кол-во по ПЗ',
-      description: 'Заказанное по текущему ПЗ количество.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Remaining"]' },
-    content: {
-      title: 'Осталось сделать',
-      description: 'Оставшееся количество отметок по текущей операции.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]' },
-    content: {
-      title: 'Время на изготовление',
+      title: 'Дата сборок и изделий',
       description:
-        'Время производства одной операции в формате ч/мин, умноженное на оставшееся количество отметок по операции.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Operation"]' },
-    content: {
-      title: 'Операции',
-      description: 'Операции, связанные с сущностью.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-PrevOperation"]' },
-    content: {
-      title: 'Предыдущая операция',
-      description: 'Предыдущая операция маршрута.'
+        'Дата начала планирования для таблицы сборочных единиц и изделий.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]'
+      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]'
     },
     content: {
-      title: 'Текущая операция',
-      description: 'Текущая операция маршрута.'
+      title: 'Диапазон сборок и изделий',
+      description:
+        'Фильтр сборочных единиц и изделий по выбранному диапазону дат начала работ.'
     }
   },
+  ...createExecutiveTableTourSteps('TaskByEquipment-CbedTable'),
   {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-NextOperation"]' },
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Cbed-Print"]' },
     content: {
-      title: 'Следующая операция',
-      description: 'Следующая операция маршрута.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]'
-    },
-    content: {
-      title: 'Дата исполнения',
-      description: 'Дата отметки выполнения по операции.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]'
-    },
-    content: {
-      title: 'Время ч/мин',
-      description: 'Время, указанное в отметке выполнения.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
-    },
-    content: {
-      title: 'Кол-во, собрано',
-      description: 'Количество, закрытое этой отметкой.'
-    }
-  },
-  // Button
-  {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Print"]' },
-    content: {
-      title: 'Печать',
-      description: 'Печать текущей таблицы оборудования.'
+      title: 'Печать сборок и изделий',
+      description: 'Печать таблицы сборочных единиц и изделий.'
     }
   }
 ];
 
-export const taskByEquipmentColumnTourSelectors: Partial<
+export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] =
+  [
+    {
+      calendarSelectors: [
+        '[data-tour-id="TaskByEquipment-Filter-Operations-Range"]'
+      ],
+      printSelector: '[data-tour-id="TaskByEquipment-Operations-Print"]',
+      tourIdPrefix: 'TaskByEquipment-OperationsTable'
+    },
+    {
+      calendarSelectors: [
+        '[data-tour-id="TaskByEquipment-Filter-Automatic-Date"]',
+        '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]'
+      ],
+      printSelector: '[data-tour-id="TaskByEquipment-Automatic-Print"]',
+      tourIdPrefix: 'TaskByEquipment-AutomaticTable'
+    },
+    {
+      calendarSelectors: [
+        '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]',
+        '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]'
+      ],
+      printSelector: '[data-tour-id="TaskByEquipment-Cbed-Print"]',
+      tourIdPrefix: 'TaskByEquipment-CbedTable'
+    }
+  ];
+
+export const taskByEquipmentTableServiceTourSelectors = {
+  drag: '[data-tour-id="ExecutiveTable-Th-Drag"]',
+  popup: '[data-tour-id="ExecutiveTable-Th-Popup"]',
+  search: '[data-tour-id="ExecutiveTable-Search"]'
+} as const;
+
+const taskByEquipmentBaseColumnTourSelectors: Partial<
   Record<tablesEnumConfig, string>
 > = {
   [tablesEnumConfig.number]: '[data-tour-id="ExecutiveTable-Th-Number"]',
@@ -339,6 +208,9 @@ export const taskByEquipmentColumnTourSelectors: Partial<
   [tablesEnumConfig.designation]:
     '[data-tour-id="ExecutiveTable-Th-Designation"]',
   [tablesEnumConfig.name]: '[data-tour-id="ExecutiveTable-Th-Name"]',
+  [tablesEnumConfig.material]: '[data-tour-id="ExecutiveTable-Th-Material"]',
+  [tablesEnumConfig.workpieceParameters]:
+    '[data-tour-id="ExecutiveTable-Th-WorkpieceParameters"]',
   [tablesEnumConfig.startTime]: '[data-tour-id="ExecutiveTable-Th-StartTime"]',
   [tablesEnumConfig.calculatedCreateTime]:
     '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
@@ -353,8 +225,6 @@ export const taskByEquipmentColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-Remaining"]',
   [tablesEnumConfig.timeToProduction]:
     '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]',
-  [tablesEnumConfig.operationsLength]:
-    '[data-tour-id="ExecutiveTable-Th-Operation"]',
   [tablesEnumConfig.prevOperation]:
     '[data-tour-id="ExecutiveTable-Th-PrevOperation"]',
   [tablesEnumConfig.currentOperation]:
@@ -369,6 +239,381 @@ export const taskByEquipmentColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
 };
 
-export const taskByEquipmentFooterTourSelectors = [
-  '[data-tour-id="TaskByEquipment-Print"]'
-];
+export const taskByEquipmentColumnTourSelectors =
+  createTaskByEquipmentColumnTourSelectors();
+
+/**
+ * Создает полный порядок шагов тура для табличных секций.
+ * @param orderedColumns - Текущий порядок видимых колонок таблиц.
+ * @returns Селекторы в порядке: календарь, поиск, заголовки, печать.
+ */
+export const createTaskByEquipmentOrderedTourSelectors = (
+  orderedColumns: tablesEnumConfig[]
+): string[] => {
+  // Итоговый массив передается в createOrderedTour как полный порядок таблиц.
+  const orderedSelectors: string[] = [];
+
+  taskByEquipmentTableTourConfigs.forEach(config => {
+    // Сначала добавляем календарные фильтры конкретной секции.
+    orderedSelectors.push(...config.calendarSelectors);
+
+    // Затем идет поиск и служебные заголовки таблицы.
+    orderedSelectors.push(
+      createPrefixedTourSelector(
+        taskByEquipmentTableServiceTourSelectors.search,
+        config.tourIdPrefix
+      ),
+      createPrefixedTourSelector(
+        taskByEquipmentTableServiceTourSelectors.drag,
+        config.tourIdPrefix
+      ),
+      createPrefixedTourSelector(
+        taskByEquipmentTableServiceTourSelectors.popup,
+        config.tourIdPrefix
+      )
+    );
+
+    orderedColumns.forEach(column => {
+      // Для скрытой или неподдержанной колонки шаг не добавляется.
+      const selector = getTaskByEquipmentColumnTourSelector(
+        column,
+        config.tourIdPrefix
+      );
+
+      // Отсутствующий селектор означает, что колонка не описана в туре.
+      if (!selector) return;
+
+      // Колонки идут в пользовательском порядке таблицы.
+      orderedSelectors.push(selector);
+    });
+
+    // Кнопка печати завершает блок текущей таблицы.
+    orderedSelectors.push(config.printSelector);
+  });
+
+  return orderedSelectors;
+};
+
+/**
+ * Возвращает базовые шаги поиска и заголовков ExecutiveEquipment.
+ * @returns Шаги таблицы с базовыми селекторами ExecutiveTable.
+ */
+function getBaseExecutiveTableTourSteps(): TourStep[] {
+  // Базовые селекторы ниже префиксуются для каждого экземпляра таблицы.
+  return [
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Search"]' },
+      content: {
+        title: 'Поиск',
+        description: 'Поиск по обозначению и наименованию сущности.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Drag"]' },
+      content: {
+        title: 'Перетаскивание',
+        description:
+          'Изменение порядка операций в очереди оборудования. Измененный порядок не сохраняется между сессиями.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Popup"]' },
+      content: {
+        title: 'Меню действий',
+        description:
+          'При клике по троеточию доступно открытие модальных окон: Список заказов, ПЗ по родителям.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Number"]' },
+      content: {
+        title: '№',
+        description: 'Порядковый номер в списке.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-NumberPT"]' },
+      content: {
+        title: '№ ПЗ',
+        description: 'Номер производственного задания.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Equipment"]' },
+      content: {
+        title: 'Оборудование',
+        description: 'Название оборудование.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DateExecute"]' },
+      content: {
+        title: 'Дата выполнения',
+        description: 'Плановая дата выполнения ПЗ'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Description"]' },
+      content: {
+        title: 'Описание',
+        description: 'Описание или комментарий к производственному заданию.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Mark"]' },
+      content: {
+        title: 'Создать отметку',
+        description: 'Создание отметки выполнения по операции.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Type"]' },
+      content: {
+        title: 'Тип',
+        description: 'Тип производственной сущности.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Image"]' },
+      content: {
+        title: 'Изображение',
+        description: 'Превью сущности.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Designation"]' },
+      content: {
+        title: 'Обозначение',
+        description: 'Обозначение сущности.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Name"]' },
+      content: {
+        title: 'Наименование',
+        description: 'Наименование сущности.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Material"]' },
+      content: {
+        title: 'Заготовка',
+        description: 'Материал заготовки для детали.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-WorkpieceParameters"]'
+      },
+      content: {
+        title: 'Параметры заготовки',
+        description: 'Размерные параметры заготовки, используемой для детали.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
+      content: {
+        title: 'Начало работ',
+        description:
+          'Начало работ это самая ранняя дата начала работ на самое раннее производственное задание.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-RequiredTime"]' },
+      content: {
+        title: 'Дата требуемой готовности',
+        description:
+          'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию самой последней операции.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]'
+      },
+      content: {
+        title: 'Дата планируемой готовности',
+        description:
+          'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля даты плановой готовности на операцию.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
+      content: {
+        title: 'Дельта по времени',
+        description:
+          'Разница между Дата планируемой готовности на операцию и Дата требуемой готовности на операцию. Показывает загруженность на операцию.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-CalculateAssembleTime"]'
+      },
+      content: {
+        title: 'Расчетное время',
+        description: 'Расчетное время выполнения задачи.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]'
+      },
+      content: {
+        title: 'Кол-во по ПЗ',
+        description: 'Заказанное по текущему ПЗ количество.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Remaining"]' },
+      content: {
+        title: 'Осталось сделать',
+        description: 'Оставшееся количество отметок по текущей операции.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]' },
+      content: {
+        title: 'Время на изготовление',
+        description:
+          'Время производства одной операции в формате ч/мин, умноженное на оставшееся количество отметок по операции.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-PrevOperation"]' },
+      content: {
+        title: 'Предыдущая операция',
+        description: 'Предыдущая операция маршрута.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]'
+      },
+      content: {
+        title: 'Текущая операция',
+        description: 'Текущая операция маршрута.'
+      }
+    },
+    {
+      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-NextOperation"]' },
+      content: {
+        title: 'Следующая операция',
+        description: 'Следующая операция маршрута.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]'
+      },
+      content: {
+        title: 'Дата исполнения',
+        description: 'Дата отметки выполнения по операции.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]'
+      },
+      content: {
+        title: 'Время ч/мин',
+        description: 'Время, указанное в отметке выполнения.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
+      },
+      content: {
+        title: 'Кол-во, собрано',
+        description: 'Количество, закрытое этой отметкой.'
+      }
+    }
+  ];
+}
+
+/**
+ * Создает шаги таблицы с префиксом конкретного экземпляра.
+ * @param tourIdPrefix - Префикс data-tour-id нужной таблицы.
+ * @returns Шаги поиска и заголовков для конкретной таблицы.
+ */
+function createExecutiveTableTourSteps(tourIdPrefix: string): TourStep[] {
+  // Каждый шаг копируется, чтобы не мутировать базовое описание.
+  return getBaseExecutiveTableTourSteps().map(step => ({
+    ...step,
+    attachTo: {
+      // В селекторе заменяется только префикс ExecutiveTable.
+      element: createPrefixedTourSelector(step.attachTo.element, tourIdPrefix)
+    }
+  }));
+}
+
+/**
+ * Создает селектор data-tour-id для переданного значения.
+ * @param tourId - Значение data-tour-id.
+ * @returns CSS-селектор для поиска шага тура.
+ */
+function createTourSelector(tourId: string): string {
+  // Все туры страницы должны использовать только data-tour-id.
+  return `[data-tour-id="${tourId}"]`;
+}
+
+/**
+ * Заменяет базовый префикс ExecutiveTable в селекторе тура.
+ * @param selector - Базовый CSS-селектор шага тура.
+ * @param tourIdPrefix - Новый префикс таблицы.
+ * @returns Селектор для конкретного экземпляра таблицы.
+ */
+function createPrefixedTourSelector(
+  selector: string,
+  tourIdPrefix: string
+): string {
+  // Извлекаем значение data-tour-id из базового селектора.
+  const tourId = selector.match(/data-tour-id="([^"]+)"/)?.[1];
+
+  // Если формат селектора изменится, возвращаем исходное значение без падения.
+  if (!tourId) return selector;
+
+  // Меняем только ведущий ExecutiveTable, сохраняя название колонки.
+  return createTourSelector(tourId.replace(/^ExecutiveTable/, tourIdPrefix));
+}
+
+/**
+ * Возвращает селектор колонки для конкретной таблицы.
+ * @param column - Колонка таблицы.
+ * @param tourIdPrefix - Префикс data-tour-id нужной таблицы.
+ * @returns Селектор колонки или undefined.
+ */
+function getTaskByEquipmentColumnTourSelector(
+  column: tablesEnumConfig,
+  tourIdPrefix: string
+): string | undefined {
+  // Базовая карта хранит селекторы без привязки к конкретному экземпляру.
+  const selector = taskByEquipmentBaseColumnTourSelectors[column];
+
+  // Неописанные колонки пропускаются при сборке порядка тура.
+  if (!selector) return undefined;
+
+  // Конкретный экземпляр таблицы определяется через tourIdPrefix.
+  return createPrefixedTourSelector(selector, tourIdPrefix);
+}
+
+/**
+ * Создает карту селекторов колонок для всех табличных секций.
+ * @returns Карта колонок, где каждая колонка содержит селекторы всех таблиц.
+ */
+function createTaskByEquipmentColumnTourSelectors(): Partial<
+  Record<tablesEnumConfig, string[]>
+> {
+  // Результат нужен createOrderedTour, чтобы исключить все колонки из базовой части.
+  const result: Partial<Record<tablesEnumConfig, string[]>> = {};
+
+  Object.entries(taskByEquipmentBaseColumnTourSelectors).forEach(
+    ([column, selector]) => {
+      // Для каждой базовой колонки создаем selector в каждой таблице страницы.
+      result[column as tablesEnumConfig] = taskByEquipmentTableTourConfigs.map(
+        config => createPrefixedTourSelector(selector, config.tourIdPrefix)
+      );
+    }
+  );
+
+  return result;
+}

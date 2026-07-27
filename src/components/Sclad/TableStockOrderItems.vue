@@ -4,13 +4,13 @@
     :data-testid="`${props.dataTestid}-TableStockOrderItems-Table`"
   >
     <template #colspan>
-      <col style="width: 50px" />
-      <col class="table-stock-order-items__col" style="width: 73px" />
+      <col style="width: 26px" />
       <col class="table-stock-order-items__col" style="width: 100px" />
-      <col class="table-stock-order-items__col" style="width: 225px" />
+      <col class="table-stock-order-items__col" style="width: 140px" />
+      <col class="table-stock-order-items__col" style="width: 180px" />
       <col class="table-stock-order-items__col" style="width: 100px" />
-      <col class="table-stock-order-items__col" style="width: 80px" />
-      <col class="table-stock-order-items__col" style="width: 80px" />
+      <col class="table-stock-order-items__col" style="width: 70px" />
+      <col class="table-stock-order-items__col" style="width: 85px" />
     </template>
 
     <template #head>
@@ -290,12 +290,122 @@ const state = reactive<{
   isAllSelected: boolean;
   searchString: string;
   changedItems: ITableStockOrderItem[];
+  sortDescWarehouseReadinessDate: boolean | undefined;
 }>({
   items: [],
   isAllSelected: false,
   searchString: '',
-  changedItems: []
+  changedItems: [],
+  sortDescWarehouseReadinessDate: undefined
 });
+
+/**
+ * Проверяет, что дата готовности склада может быть корректно преобразована во время.
+ */
+const getDateTime = (date: Date | string | null | undefined): number | null => {
+  // Возвращаем null для пустого значения даты.
+  if (!date) return null;
+
+  // Преобразуем дату в timestamp для дальнейшего сравнения.
+  const time = new Date(date).getTime();
+
+  // Возвращаем null, если дата невалидная.
+  if (Number.isNaN(time)) return null;
+
+  // Возвращаем корректное числовое значение времени.
+  return time;
+};
+
+/**
+ * Возвращает флаг направления сортировки по дате готовности склада.
+ */
+const getWarehouseReadinessSortDesc = (): boolean => {
+  // Используем сортировку по возрастанию, если явное направление не выбрано.
+  return state.sortDescWarehouseReadinessDate ?? false;
+};
+
+/**
+ * Проверяет, что позиция должна отображаться в нижней группе таблицы.
+ */
+const getIsBottomGroupItem = (item: ITableStockOrderItem): boolean => {
+  // Готовые позиции не считаем заблокированными для группировки.
+  if (item.status === StatusStockOrderEnum.ready) return false;
+
+  // Возвращаем фактическое значение блокировки позиции.
+  return item.ban ?? false;
+};
+
+/**
+ * Сравнивает позиции по группе отображения в таблице.
+ */
+const compareByBottomGroup = (
+  a: ITableStockOrderItem,
+  b: ITableStockOrderItem
+): number => {
+  // Получаем признак нижней группы для первой позиции.
+  const aBan = getIsBottomGroupItem(a);
+
+  // Получаем признак нижней группы для второй позиции.
+  const bBan = getIsBottomGroupItem(b);
+
+  // Сохраняем порядок, если обе позиции относятся к одной группе.
+  if (aBan === bBan) return 0;
+
+  // Опускаем заблокированные позиции ниже доступных.
+  return aBan ? 1 : -1;
+};
+
+/**
+ * Сравнивает позиции по дате плановой готовности склада.
+ */
+const compareByWarehouseReadinessDate = (
+  a: ITableStockOrderItem,
+  b: ITableStockOrderItem
+): number => {
+  // Получаем направление сортировки с дефолтом для undefined.
+  const sortDescWarehouseReadinessDate = getWarehouseReadinessSortDesc();
+
+  // Получаем timestamp даты первой позиции.
+  const aTime = getDateTime(a.warehouse_readiness_date);
+
+  // Получаем timestamp даты второй позиции.
+  const bTime = getDateTime(b.warehouse_readiness_date);
+
+  // Сравниваем две валидные даты по выбранному направлению.
+  if (aTime !== null && bTime !== null) {
+    return sortDescWarehouseReadinessDate ? bTime - aTime : aTime - bTime;
+  }
+
+  // Поднимаем пустую дату вверх только при сортировке по убыванию.
+  if (bTime !== null && aTime === null) {
+    return sortDescWarehouseReadinessDate ? -1 : 1;
+  }
+
+  // Опускаем пустую дату вниз при сортировке по возрастанию.
+  if (bTime === null && aTime !== null) {
+    return sortDescWarehouseReadinessDate ? 1 : -1;
+  }
+
+  // Сохраняем взаимный порядок строк, если обе даты пустые.
+  return 0;
+};
+
+/**
+ * Сравнивает позиции таблицы с учетом группы и даты готовности склада.
+ */
+const compareStockOrderItems = (
+  a: ITableStockOrderItem,
+  b: ITableStockOrderItem
+): number => {
+  // Сначала сравниваем позиции по группе отображения.
+  const bottomGroupCompare = compareByBottomGroup(a, b);
+
+  // Возвращаем результат группировки, если позиции относятся к разным группам.
+  if (bottomGroupCompare !== 0) return bottomGroupCompare;
+
+  // Сортируем позиции внутри группы по дате готовности склада.
+  return compareByWarehouseReadinessDate(a, b);
+};
 
 const unmountSelect = (): void => {
   const selectedItemIds = state.items
@@ -367,14 +477,7 @@ const setItems = (): void => {
     };
   });
 
-  state.items = state.items.sort((a, b) => {
-    const aBan =
-      a.status === StatusStockOrderEnum.ready ? false : a.ban ?? false;
-    const bBan = b.ban ?? false;
-
-    if (aBan === bBan) return 0;
-    return aBan ? 1 : -1;
-  });
+  state.items = state.items.sort(compareStockOrderItems);
 
   state.changedItems = state.changedItems.filter(chItem => {
     const item = state.items.find(it => it.id === chItem.id);
@@ -458,6 +561,10 @@ onMounted(() => {
 .table-stock-order-items .table-stock-order-items__tooltip {
   display: flex;
   justify-content: center;
+}
+
+.table-stock-order-items__wrapper input {
+  flex-shrink: 0;
 }
 
 .table-stock-order-items__td,

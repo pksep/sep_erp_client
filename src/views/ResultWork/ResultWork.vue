@@ -64,6 +64,8 @@
 
         <div class="result-work__table-wrapper" data-tour-id="ResultWork-Table">
           <TableResultWorkers
+            :is-loading="stateTable.loader"
+            :is-paginating="stateTable.isPaginating"
             :items="stateTable.items"
             :search-value="stateTable.searchString"
             :total-time="stateTable.resultTime"
@@ -92,8 +94,6 @@
           @close="state.openModal = false"
           @unmount="unmountUser"
         />
-
-        <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
       </div>
     </template>
   </BasePage>
@@ -148,20 +148,6 @@ const {
   unmountOperation,
   initOperation
 } = useResultWorkTable({
-  decorators: {
-    fetch: calle => {
-      return async () => {
-        try {
-          state.loader = true;
-          const res = await calle();
-
-          return res;
-        } finally {
-          state.loader = false;
-        }
-      };
-    }
-  },
   filters: {
     q: props.q,
     responsibleUserIds: props.responsibleUserIds
@@ -193,7 +179,6 @@ const state = reactive({
   selectTypeOperation: null,
   noOpenModal: false,
   countUsers: 0,
-  loader: true,
   isClearDisabled: true,
   isClearFilter: false,
   openModal: false,
@@ -286,7 +271,6 @@ const startTour = () => {
 const init = async (): Promise<void> => {
   onboardingStore.registerTour('result-work', resultWorkTour);
   await Promise.allSettled([initOperation(), initUsersFilter(), fetchMarks()]);
-  state.loader = false;
 };
 
 onMounted(async () => {

@@ -9,7 +9,6 @@
       :items-length="state.allCbed?.length || 0"
       :light="props.light"
       :list-cbed="props.listCbed"
-      :loader="state.loader"
       :refetch-data="props.refetchData"
       :search-string="props.searchString"
       :total-items-count="cbedStore.totalCbedCount"
@@ -36,35 +35,70 @@
       </template>
 
       <template v-slot:table-body>
+        <template v-if="state.loader">
+          <YTableRow
+            v-for="row in SKELETON_ROWS_COUNT"
+            :key="row"
+            class="table-yui-kit__tr"
+            :data-testid="`TableCbed-TableBody-SkeletonRow${row}`"
+          >
+            <YTableTd
+              v-for="column in TABLE_CBED_COLUMNS_COUNT"
+              :key="column"
+              class="table-yui-kit__td"
+              :data-testid="`TableCbed-TableBody-SkeletonRow${row}-Cell${column}`"
+            >
+              <YSkeleton class="table-cbed__skeleton" />
+            </YTableTd>
+          </YTableRow>
+        </template>
+
+        <template v-else>
+          <YTableRow
+            v-for="cb in state.allCbed"
+            :key="cb"
+            :class="['table-yui-kit__tr', activateElement(cb.id)]"
+            :data-testid="`TableCbed-TableBody-TableRow${cb.id}`"
+            @click="umountSetElements(cb)"
+            @dblclick="unmountDbClick(cb)"
+          >
+            <YTableTd
+              class="table-yui-kit__td"
+              width="36%"
+              :data-testid="`TableCbed-TableBody-Designation${cb.id}`"
+            >
+              {{ cb.designation }}
+            </YTableTd>
+
+            <YTableTd
+              class="table-yui-kit__td"
+              width="66%"
+              :data-testid="`TableCbed-TableBody-Name${cb.id}`"
+            >
+              <TableNameCell
+                :attention="cb?.attention"
+                :description="cb?.description"
+                :discontinued="cb.discontinued"
+                :is-link="false"
+              >
+                {{ cb.name }}
+              </TableNameCell>
+            </YTableTd>
+          </YTableRow>
+        </template>
+
         <YTableRow
-          v-for="cb in state.allCbed"
-          :key="cb"
-          :class="['table-yui-kit__tr', activateElement(cb.id)]"
-          :data-testid="`TableCbed-TableBody-TableRow${cb.id}`"
-          @click="umountSetElements(cb)"
-          @dblclick="unmountDbClick(cb)"
+          v-if="state.isPaginating"
+          class="table-yui-kit__tr"
+          data-testid="TableCbed-TableBody-PaginationSkeletonRow"
         >
           <YTableTd
+            v-for="column in TABLE_CBED_COLUMNS_COUNT"
+            :key="column"
             class="table-yui-kit__td"
-            width="36%"
-            :data-testid="`TableCbed-TableBody-Designation${cb.id}`"
+            :data-testid="`TableCbed-TableBody-PaginationSkeletonCell${column}`"
           >
-            {{ cb.designation }}
-          </YTableTd>
-
-          <YTableTd
-            class="table-yui-kit__td"
-            width="66%"
-            :data-testid="`TableCbed-TableBody-Name${cb.id}`"
-          >
-            <TableNameCell
-              :attention="cb?.attention"
-              :description="cb?.description"
-              :discontinued="cb.discontinued"
-              :is-link="false"
-            >
-              {{ cb.name }}
-            </TableNameCell>
+            <YSkeleton class="table-cbed__skeleton" />
           </YTableTd>
         </YTableRow>
       </template>
@@ -72,7 +106,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import BasePaginationTable from '@/UI/BasePaginationTable';
+import BasePaginationTable from '@/UI/BasePaginationTable.vue';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { isClientError } from '@pksep/reqi';
 import { useCbedStore } from '@/stores/cbed';
@@ -93,6 +127,9 @@ const props = withDefaults(defineProps<ITableCbedProps>(), {
 
 const emits = defineEmits<IBasePaginationTableNewEmits<ModelCbed>>();
 
+const SKELETON_ROWS_COUNT = 25;
+const TABLE_CBED_COLUMNS_COUNT = 2;
+
 const basePaginationTable = ref(null);
 
 const state = reactive({
@@ -103,7 +140,8 @@ const state = reactive({
     )
   ),
   unmountPaginationData: null,
-  loader: false
+  loader: false,
+  isPaginating: false
 });
 
 const { entity, activateElement } = useActiveElements(props);
@@ -111,17 +149,51 @@ const { entity, activateElement } = useActiveElements(props);
 watch(
   () => props.filterParams,
   async () => {
-    basePaginationTable.value.clearFilters();
-    state.unmountPaginationData.page = 0;
-    await updateDataFetch(true);
+    // Показываем полный скелетон, так как смена фильтра перезапрашивает таблицу с первой страницы.
+    state.loader = true;
+
+    try {
+      // Сбрасываем параметры общего пагинатора перед запросом с новыми фильтрами.
+      basePaginationTable.value.clearFilters();
+
+      // Возвращаем запрос к первой странице после смены фильтров.
+      state.unmountPaginationData.page = 0;
+
+      // Загружаем новые данные таблицы с очисткой старых строк.
+      await updateDataFetch(true);
+    } finally {
+      // Скрываем полный скелетон после завершения запроса.
+      state.loader = false;
+    }
   },
   { deep: true }
 );
 
 const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
+  // Пагинацией считаем только запросы страниц больше первой.
+  const isPagination = data.page > 0;
+
+  // Сохраняем параметры пагинатора для запроса в стор.
   state.unmountPaginationData = data;
+
+  // Нижний скелетон показываем только при догрузке следующей страницы.
+  state.isPaginating = isPagination;
+
+  // Для первой страницы показываем полный скелетон вместо строк.
+  if (!isPagination) state.loader = true;
+
   emits('unmount-search', data.searchString);
-  await updateDataFetch();
+
+  try {
+    // Загружаем данные таблицы по текущим параметрам пагинации.
+    await updateDataFetch();
+  } finally {
+    // Снимаем скелетон пагинации после завершения запроса.
+    state.isPaginating = false;
+
+    // Снимаем полный скелетон после завершения запроса первой страницы.
+    if (!isPagination) state.loader = false;
+  }
 };
 
 const umountSetElements = (cb: ModelCbed): void => {
@@ -158,12 +230,11 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     }
     throw error;
   }
-  cbedStore.getAllCbedPagination(parametrs, deleteOlds);
+  await cbedStore.fetchAllCbedPagination(parametrs, deleteOlds);
 };
 
 onMounted(async () => {
   try {
-    state.loader = true;
     state.withOperationsCbedCount = await cbedStore.getCbEdOperations({
       ...state.unmountPaginationData,
       isSortedByAttention: props.filterParams?.isSortedByAttention,
@@ -179,17 +250,20 @@ onMounted(async () => {
       showMessage('', 'Ошибка при получении данных на клиенте', 'e');
     }
     throw error;
-  } finally {
-    state.loader = false;
   }
 });
 </script>
 
 <style scoped>
 .table-cbed__designation {
-  width: 181px;
+  width: 140px;
+  height: 66px;
 }
 .table-cbed__name {
-  width: 340px;
+  width: 320px;
+}
+
+.table-cbed__skeleton {
+  min-height: 1lh;
 }
 </style>

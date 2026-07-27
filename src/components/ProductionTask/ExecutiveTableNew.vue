@@ -3,6 +3,7 @@
     ref="table"
     class="executive-table"
     :column-count="dynamicCountColumn"
+    @unmount-scroll="$emit('unmount-scroll', $event)"
   >
     <template #colspan>
       <!-- popover -->
@@ -25,19 +26,15 @@
         />
 
         <template v-for="headItem in sortedHeaderItems" :key="headItem.key">
-          <YTableTh
+          <component
+            :is="
+              headItem.column.headerLabel({
+                key: headItem.column.key,
+                selected: selectedColumns?.has(headItem.column.key) ?? false
+              })
+            "
             v-if="headItem.type === 'column'"
-            class="executive-table__th"
-            rowspan="2"
-            :class="{
-              'no-print':
-                headItem.column.key === tablesEnumConfig.createMarkLabel,
-              'selected-th': selectedColumns?.has(headItem.column.key)
-            }"
-            :data-tour-id="headItem.dataTestid"
-          >
-            {{ headItem.column.headerLabel() }}
-          </YTableTh>
+          />
 
           <YTableTh
             v-else
@@ -56,17 +53,16 @@
       </YHeadTableRow>
 
       <YHeadTableRow class="executive-table__head-row">
-        <YTableTh
+        <component
+          :is="
+            column.headerLabel({
+              key: column.key,
+              selected: selectedColumns?.has(column.key) ?? false
+            })
+          "
           v-for="column in markColumnItems"
           :key="column.key"
-          class="executive-table__th"
-          :class="{
-            'selected-th': selectedColumns?.has(column.key)
-          }"
-          :data-tour-id="column.dataTestId"
-        >
-          {{ column.headerLabel() }}
-        </YTableTh>
+        />
       </YHeadTableRow>
     </template>
 
@@ -83,55 +79,8 @@
     </template>
 
     <template #body>
-      <YTableRow
-        v-for="(position, pIdx) in state.positons"
-        :key="`${position.id}-${position.entityId}`"
-        class="executive-table__row"
-        is-observed
-        :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
-      >
-        <template #default>
-          <!-- Popopover -->
-          <YTableTd
-            class="executive-table__td center"
-            :data-testid="`${dataTestid}-Row${position.id}-Popover`"
-            @click.stop="togglePopover(position.operationPosId, $event)"
-          >
-            <div
-              class="executive-table__wrapper"
-              :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
-            >
-              <YPopover
-                class="executive-table__popover"
-                :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
-                :is-show="statePopover.popoverOpen[position.operationPosId]"
-                :options="[
-                  {
-                    value: 'Список заказов',
-                    function: () => {
-                      openShipmentsModal(position);
-                    }
-                  },
-
-                  {
-                    value: 'ПЗ по родителям',
-                    function: () => {
-                      openModalPTByParents(position);
-                    }
-                  }
-                ]"
-                @click.stop="togglePopover(position.operationPosId, $event)"
-                @close="closePopover"
-              />
-            </div>
-          </YTableTd>
-
-          <template v-for="column in sortedColumnItemsBody" :key="column.key">
-            <component :is="column.render({ position, pIdx })" />
-          </template>
-        </template>
-
-        <template #skeleton>
+      <template v-if="isLoading">
+        <YTableRow v-for="row in 20" :key="row" class="executive-table__row">
           <!-- popover -->
           <YTableTd class="executive-table__td no-print">
             <YSkeleton class="executive-table__skeleton" />
@@ -156,23 +105,128 @@
               }"
             />
           </YTableTd>
-        </template>
-      </YTableRow>
+        </YTableRow>
+      </template>
 
-      <YTableRow
-        v-if="items.length"
-        class="executive-table__row executive-table__row_result no-print"
-      >
-        <YTableTd
-          v-for="cell in resultRowCells"
-          :key="cell.key"
-          class="executive-table__td"
-          :class="cell.classes"
-          :colspan="cell.colspan"
+      <template v-else>
+        <YTableRow
+          v-for="(position, pIdx) in state.positons"
+          :key="`${position.id}-${position.entityId}`"
+          class="executive-table__row"
+          is-observed
+          :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
         >
-          {{ cell.value }}
-        </YTableTd>
-      </YTableRow>
+          <template #default>
+            <!-- Popopover -->
+            <YTableTd
+              class="executive-table__td center"
+              :data-testid="`${dataTestid}-Row${position.id}-Popover`"
+              @click.stop="togglePopover(position.operationPosId, $event)"
+            >
+              <div
+                class="executive-table__wrapper"
+                :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+              >
+                <YPopover
+                  class="executive-table__popover"
+                  :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+                  :is-show="statePopover.popoverOpen[position.operationPosId]"
+                  :options="[
+                    {
+                      value: 'Список заказов',
+                      function: () => {
+                        openShipmentsModal(position);
+                      }
+                    },
+
+                    {
+                      value: 'ПЗ по родителям',
+                      function: () => {
+                        openModalPTByParents(position);
+                      }
+                    }
+                  ]"
+                  @click.stop="togglePopover(position.operationPosId, $event)"
+                  @close="closePopover"
+                />
+              </div>
+            </YTableTd>
+
+            <template v-for="column in sortedColumnItemsBody" :key="column.key">
+              <component :is="column.render({ position, pIdx })" />
+            </template>
+          </template>
+
+          <template #skeleton>
+            <!-- popover -->
+            <YTableTd class="executive-table__td no-print">
+              <YSkeleton class="executive-table__skeleton" />
+            </YTableTd>
+
+            <YTableTd
+              v-for="column in sortedColgroupItems"
+              :key="column.key"
+              class="executive-table__td no-print"
+              :class="{
+                'executive-table__td_operation': isOperationColumn(column.key)
+              }"
+            >
+              <YSkeleton
+                class="executive-table__skeleton"
+                :class="{
+                  'executive-table__skeleton_image':
+                    column.key === tablesEnumConfig.image,
+                  'executive-table__skeleton_operation': isOperationColumn(
+                    column.key
+                  )
+                }"
+              />
+            </YTableTd>
+          </template>
+        </YTableRow>
+
+        <YTableRow v-if="isPaginating" class="executive-table__row">
+          <!-- popover -->
+          <YTableTd class="executive-table__td no-print">
+            <YSkeleton class="executive-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd
+            v-for="column in sortedColgroupItems"
+            :key="column.key"
+            class="executive-table__td no-print"
+            :class="{
+              'executive-table__td_operation': isOperationColumn(column.key)
+            }"
+          >
+            <YSkeleton
+              class="executive-table__skeleton"
+              :class="{
+                'executive-table__skeleton_image':
+                  column.key === tablesEnumConfig.image,
+                'executive-table__skeleton_operation': isOperationColumn(
+                  column.key
+                )
+              }"
+            />
+          </YTableTd>
+        </YTableRow>
+
+        <YTableRow
+          v-if="items.length"
+          class="executive-table__row executive-table__row_result no-print"
+        >
+          <YTableTd
+            v-for="cell in resultRowCells"
+            :key="cell.key"
+            class="executive-table__td"
+            :class="cell.classes"
+            :colspan="cell.colspan"
+          >
+            {{ cell.value }}
+          </YTableTd>
+        </YTableRow>
+      </template>
 
       <Teleport to="body">
         <ModalProduct
@@ -224,6 +278,12 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalMaterialInformation
+          :id="state.selectedId"
+          :open="state.isShowMaterialModal"
+          @unmount-close="unmountCloseModal"
+        />
+
         <ModalMark
           :id="
             state.selectedMarkItem?.metalloworkinId ||
@@ -260,12 +320,6 @@
 </template>
 
 <script setup lang="ts">
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalInformation from '@/components/Equipment/ModalInformation.vue';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import type { IOption } from '@/components/interface';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
@@ -274,8 +328,6 @@ import {
   IExecutiveTableItemNew,
   IExecutiveTableNewProps
 } from '@/components/ProductionTask/interface';
-import ModalMark from '@/components/Sclad/ModalMark.vue';
-import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import useUsersFilter from '@/extensions/users/use-users-filter';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
@@ -289,7 +341,16 @@ import {
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
-import { computed, h, onMounted, reactive, useTemplateRef, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  h,
+  onMounted,
+  reactive,
+  useTemplateRef,
+  type VNodeChild,
+  watch
+} from 'vue';
 import { useRoute } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getStartTimeClass, {
@@ -297,19 +358,19 @@ import getStartTimeClass, {
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';
 import usePopover from '@/extensions/popover/use-popover';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
-import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
-import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
-import { ITableSortItem } from '@/UI/interfaces/interfaces';
+import {
+  ITableHeaderRenderData,
+  ITableSortItem
+} from '@/UI/interfaces/interfaces';
 import {
   Badges,
   BadgesTypeEnum,
@@ -320,8 +381,63 @@ import {
   IconNameEnum,
   SizesEnum,
   Table,
-  TableTd
+  TableTd,
+  TableTh,
+  Tooltip as YTooltip
 } from '@pksep/yui';
+import TableZag from '@/components/Metalloworking/TableZag.vue';
+
+const ModalMark = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalMark.vue')
+);
+
+const ModalOperationByPt = defineAsyncComponent(
+  () => import('@/components/ProductionTask/ModalOperationByPt.vue')
+);
+
+const ModalProductionTaskByParents = defineAsyncComponent(
+  () =>
+    import(
+      '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue'
+    )
+);
+
+const ModalMaterialInformation = defineAsyncComponent(
+  () => import('@/components/Materials/ModalMaterialInformation.vue')
+);
+
+const ModalOperationPathMetaloworking = defineAsyncComponent(
+  () =>
+    import('@/components/Metalloworking/ModalOperationPathMetaloworking.vue')
+);
+
+const ModalOperationPath = defineAsyncComponent(
+  () => import('@/components/Assembly/ModalOperationPath.vue')
+);
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+
+const ModalInformation = defineAsyncComponent(
+  () => import('@/components/Equipment/ModalInformation.vue')
+);
+
+const ModalUserInfo = defineAsyncComponent(
+  () => import('@/components/Users/ModalUserInfo.vue')
+);
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -371,6 +487,7 @@ const state = reactive<{
   isShowUserModal: boolean;
   isShowOrdersModal: boolean;
   isShowOperationByPtModal: boolean;
+  isShowMaterialModal: boolean;
   selectedId: null | number;
   selectedType: IzdType | null;
   selecteEntityType: StockOrderType | null;
@@ -384,6 +501,7 @@ const state = reactive<{
   isShowCbedModal: false,
   isShowProductModal: false,
   isShowDetalModal: false,
+  isShowMaterialModal: false,
   isShowOperationPathModal: false,
   isShowOperationMetalloworkingModal: false,
   isShowOrdersModal: false,
@@ -459,6 +577,7 @@ const unmountCloseModal = (): void => {
   state.isShowUserModal = false;
   state.isShowMarkModal = false;
   state.isShowOrdersModal = false;
+  state.isShowMaterialModal = false;
   state.selectedId = null;
   state.selectedType = null;
 };
@@ -474,6 +593,13 @@ const isParentFilterOptionsExist = computed(
   () => props.executerOptions !== undefined && props.executerOptions !== null
 );
 
+const handleClickOnMaterial = (item: IExecutiveTableItemNew): void => {
+  if (item.material && item.material.id) {
+    state.selectedId = item.material.id;
+    state.isShowMaterialModal = true;
+  }
+};
+
 /**
  * Проверяет, относится ли колонка к группе отметок о выполнении.
  * @param key - Ключ колонки таблицы.
@@ -482,6 +608,77 @@ const isParentFilterOptionsExist = computed(
 const isMarkColumn = (key: tablesEnumConfig): boolean => {
   // Группа отметок рендерится одной td в body и несколькими th во второй строке head.
   return markColumns.includes(key);
+};
+
+/**
+ * Рендерит текст заголовка с подсказкой полного названия колонки.
+ * @param label - Полное название колонки.
+ * @param dataTestId - Идентификатор заголовка для тестов.
+ * @param withTooltip - Нужно ли оборачивать текст в tooltip.
+ * @returns VNode текста заголовка или обычный текст.
+ */
+const renderExecutiveHeaderLabel = (
+  label: string,
+  dataTestId: string,
+  withTooltip = true
+): VNodeChild => {
+  if (!withTooltip) {
+    // Без tooltip возвращаем обычный текст заголовка.
+    return label;
+  }
+
+  return h(
+    YTooltip,
+    {
+      class: 'executive-table__tooltip',
+      hint: label,
+      position: 'top-right',
+      'data-testid': `${dataTestId}-Tooltip`
+    },
+    {
+      default: () => {
+        // Tooltip сохраняет полный текст при переносе сжатого заголовка.
+        return label;
+      }
+    }
+  );
+};
+
+/**
+ * Рендерит th заголовка для конкретной колонки.
+ * @param data - Данные состояния заголовка.
+ * @param label - Текст заголовка.
+ * @param dataTestId - Идентификатор для тестов и тура.
+ * @param withTooltip - Нужно ли показывать tooltip для текста заголовка.
+ * @returns VNode th заголовка.
+ */
+const renderExecutiveHeader = (
+  data: ITableHeaderRenderData<tablesEnumConfig>,
+  label: string,
+  dataTestId: string,
+  withTooltip = true
+): VNodeChild => {
+  const isMarkHeader = isMarkColumn(data.key);
+
+  // Дочерние th отметок находятся во второй строке заголовка.
+  return h(
+    TableTh,
+    {
+      class: [
+        'executive-table__th',
+        {
+          'no-print': data.key === tablesEnumConfig.createMarkLabel,
+          'selected-th': data.selected
+        }
+      ],
+      'data-testid': dataTestId,
+      'data-tour-id': dataTestId,
+      rowspan: isMarkHeader ? undefined : 2
+    },
+    {
+      default: () => renderExecutiveHeaderLabel(label, dataTestId, withTooltip)
+    }
+  );
 };
 
 /**
@@ -794,7 +991,7 @@ const renderNameCell = (data: { position: IExecutiveTableItemNew }) => {
   return h(
     TableTd,
     {
-      class: 'executive-table__td link',
+      class: 'executive-table__td executive-table__td_name link',
       onClick: () => handleClickOnName(data.position)
     },
     {
@@ -804,9 +1001,18 @@ const renderNameCell = (data: { position: IExecutiveTableItemNew }) => {
           {
             attention: data.position.attention,
             description: data.position.description,
-            discontinued: data.position.discontinued
+            discontinued: data.position.discontinued,
+            footerDataTestid: `${props.dataTestid}-Row${data.position.id}-Name-Footer`,
+            isOrderedByStockOrder: data.position.isOrderedByStockOrder,
+            isShowReadness: false,
+            operations: data.position.operations,
+            onUnmountClickOperation: () =>
+              handleClickOnOperation(data.position),
+            readness: 0
           },
-          { default: () => data.position.nameEntity }
+          {
+            default: () => data.position.nameEntity
+          }
         )
     }
   );
@@ -853,6 +1059,26 @@ const renderStartTimeCell = (data: { position: IExecutiveTableItemNew }) => {
     }
   );
 };
+
+/**
+ * Рендерит ячейку параметров заготовки.
+ */
+const renderWorkpieceParametersCell = (data: IExecutiveTableItemNew) =>
+  h(
+    TableTd,
+    {
+      class: 'metalloworking-table__td center',
+      'data-testid': `${props.dataTestid}-Row${data.idx}-WorkpieceParameters`
+    },
+    {
+      default: () =>
+        data.material
+          ? h(TableZag, {
+              characteristics: data.material.characteristics
+            })
+          : h('div', '-')
+    }
+  );
 
 /**
  * Рендерит ячейку планируемой готовности.
@@ -998,8 +1224,9 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.number:
         items.push({
           key: item,
-          headerLabel: () => '№',
-          width: 68,
+          headerLabel: data =>
+            renderExecutiveHeader(data, '№', 'ExecutiveTable-Th-Number', false),
+          width: 40,
           dataTestId: 'ExecutiveTable-Th-Number',
           render: (data: { pIdx: number }) =>
             h(
@@ -1013,8 +1240,14 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.productionTaskId:
         items.push({
           key: item,
-          headerLabel: () => '№ ПЗ',
-          width: 90,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              '№ ПЗ',
+              'ExecutiveTable-Th-NumberPT',
+              false
+            ),
+          width: 50,
           dataTestId: 'ExecutiveTable-Th-NumberPT',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
@@ -1028,10 +1261,15 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.responsibleEquipment:
         items.push({
           key: item,
-          headerLabel: () =>
-            props.type === ExecutiveTypeEnum.user
-              ? 'Исполнитель'
-              : 'Оборудование',
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              props.type === ExecutiveTypeEnum.user
+                ? 'Исполнитель'
+                : 'Оборудование',
+              'ExecutiveTable-Th-Equipment',
+              false
+            ),
           width: 140,
           dataTestId: 'ExecutiveTable-Th-Equipment',
           render: renderExecuterCell
@@ -1041,8 +1279,14 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.productionTaskDueDate:
         items.push({
           key: item,
-          headerLabel: () => 'Дата выполнения',
-          width: 110,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Дата выполнения',
+              'ExecutiveTable-Th-DateExecute',
+              false
+            ),
+          width: 90,
           dataTestId: 'ExecutiveTable-Th-DateExecute',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
@@ -1056,8 +1300,14 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.description:
         items.push({
           key: item,
-          headerLabel: () => 'Описание',
-          width: 150,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Описание',
+              'ExecutiveTable-Th-Description',
+              false
+            ),
+          width: 120,
           dataTestId: 'ExecutiveTable-Th-Description',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
@@ -1071,8 +1321,14 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.createMarkLabel:
         items.push({
           key: item,
-          headerLabel: () => 'Создать отметку',
-          width: 80,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Создать отметку',
+              'ExecutiveTable-Th-Mark',
+              false
+            ),
+          width: 71,
           dataTestId: 'ExecutiveTable-Th-Mark',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td no-print' }, () =>
@@ -1100,8 +1356,9 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.entityType:
         items.push({
           key: item,
-          headerLabel: () => 'Тип',
-          width: 60,
+          headerLabel: data =>
+            renderExecutiveHeader(data, 'Тип', 'ExecutiveTable-Th-Type', false),
+          width: 50,
           dataTestId: 'ExecutiveTable-Th-Type',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td' }, () =>
@@ -1120,8 +1377,14 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.image:
         items.push({
           key: item,
-          headerLabel: () => 'Изображение',
-          width: 140,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Изображение',
+              'ExecutiveTable-Th-Image',
+              false
+            ),
+          width: 95,
           dataTestId: 'ExecutiveTable-Th-Image',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td' }, () =>
@@ -1138,7 +1401,13 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.designation:
         items.push({
           key: item,
-          headerLabel: () => 'Обозначение',
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Обозначение',
+              'ExecutiveTable-Th-Designation',
+              false
+            ),
           width: 140,
           dataTestId: 'ExecutiveTable-Th-Designation',
           render: (data: { position: IExecutiveTableItemNew }) =>
@@ -1153,18 +1422,98 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.name:
         items.push({
           key: item,
-          headerLabel: () => 'Наименование',
-          width: 200,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Наименование',
+              'ExecutiveTable-Th-Name',
+              false
+            ),
+          width: 180,
           dataTestId: 'ExecutiveTable-Th-Name',
           render: renderNameCell
+        });
+        break;
+
+      case tablesEnumConfig.material:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Заготовка',
+              'ExecutiveTable-Th-Material',
+              false
+            ),
+          width: 120,
+          dataTestId: 'ExecutiveTable-Th-Material',
+          render: (data: { position: IExecutiveTableItemNew }) =>
+            h(
+              TableTd,
+              {
+                class: [
+                  'executive-table__td center',
+                  data.position.material ? 'link' : ''
+                ],
+                onClick: () => handleClickOnMaterial(data.position)
+              },
+              () => data.position?.material?.name || '-'
+            )
+        });
+        break;
+
+      case tablesEnumConfig.entityCalculatedCreateTimeColumn:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Требуемое время готовности',
+              'ExecutiveTable-Th-EntityCalculatedCreateTime',
+              false
+            ),
+          width: 95,
+          dataTestId: 'ExecutiveTable-Th-EntityCalculatedCreateTime',
+          render: (data: { position: IExecutiveTableItemNew }) =>
+            h(TableTd, { class: 'executive-table__td center' }, () =>
+              data.position.entityCalculatedCreateTime
+                ? getLocalDateAndTime(
+                    data.position.entityCalculatedCreateTime,
+                    true
+                  )
+                : '-'
+            )
+        });
+        break;
+
+      case tablesEnumConfig.workpieceParameters:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Параметры заготовки',
+              'ExecutiveTable-Th-WorkpieceParameters',
+              false
+            ),
+          width: 130,
+          dataTestId: 'ExecutiveTable-Th-WorkpieceParameters',
+          render: (data: { position: IExecutiveTableItemNew }) =>
+            renderWorkpieceParametersCell(data.position)
         });
         break;
 
       case tablesEnumConfig.startTime:
         items.push({
           key: item,
-          headerLabel: () => 'Начало работ по операции',
-          width: 100,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Начало работ по операции',
+              'ExecutiveTable-Th-StartTime',
+              false
+            ),
+          width: 90,
           dataTestId: 'ExecutiveTable-Th-StartTime',
           render: renderStartTimeCell
         });
@@ -1173,8 +1522,13 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.calculatedCreateTime:
         items.push({
           key: item,
-          headerLabel: () => 'Дата требуемой готовности на операцию',
-          width: 110,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Дата требуемой готовности на операцию',
+              'ExecutiveTable-Th-RequiredTime'
+            ),
+          width: 90,
           dataTestId: 'ExecutiveTable-Th-RequiredTime',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td center' }, () =>
@@ -1188,8 +1542,13 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.calculateNeedsTime:
         items.push({
           key: item,
-          headerLabel: () => 'Дата планируемой готовности на операцию',
-          width: 120,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Расчётная дата изготовления на операцию',
+              'ExecutiveTable-Th-CalculatedDate'
+            ),
+          width: 90,
           dataTestId: 'ExecutiveTable-Th-CalculatedDate',
           render: renderCalculatedNeedsTimeCell
         });
@@ -1198,8 +1557,13 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.calculateAssembleTime:
         items.push({
           key: item,
-          headerLabel: () => 'Расчётное время выполнения ч/мин',
-          width: 150,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Расчётное время выполнения ч/мин',
+              'ExecutiveTable-Th-CalculateAssembleTime'
+            ),
+          width: 100,
           dataTestId: 'ExecutiveTable-Th-CalculateAssembleTime',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
@@ -1213,8 +1577,14 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.deltaTime:
         items.push({
           key: item,
-          headerLabel: () => 'Дельта по времени',
-          width: 100,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Дельта по времени',
+              'ExecutiveTable-Th-DeltaTime',
+              false
+            ),
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-DeltaTime',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
@@ -1233,8 +1603,14 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.orderedByProduction:
         items.push({
           key: item,
-          headerLabel: () => 'Кол-во заказанное по ПЗ',
-          width: 120,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Кол-во заказанное по ПЗ',
+              'ExecutiveTable-Th-CountByProductionTask',
+              false
+            ),
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-CountByProductionTask',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
@@ -1248,8 +1624,14 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.remainingByProductionTask:
         items.push({
           key: item,
-          headerLabel: () => 'Осталось сделать',
-          width: 100,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Осталось сделать',
+              'ExecutiveTable-Th-Remaining',
+              false
+            ),
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-Remaining',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
@@ -1263,30 +1645,17 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.timeToProduction:
         items.push({
           key: item,
-          headerLabel: () => 'Время на изготовление ч/мин',
-          width: 140,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Время на изготовление ч/мин',
+              'ExecutiveTable-Th-TimeToPrepare'
+            ),
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-TimeToPrepare',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td center' }, () =>
               getTimeFromMinute(+data.position.timeToPrepare)
-            )
-        });
-        break;
-
-      case tablesEnumConfig.operationsLength:
-        items.push({
-          key: item,
-          headerLabel: () => 'Операции',
-          width: 100,
-          dataTestId: 'ExecutiveTable-Th-Operation',
-          render: (data: { position: IExecutiveTableItemNew }) =>
-            h(
-              TableTd,
-              {
-                class: 'executive-table__td center link',
-                onClick: () => handleClickOnOperation(data.position)
-              },
-              () => data.position.operations
             )
         });
         break;
@@ -1296,13 +1665,22 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.nextOperation:
         items.push({
           key: item,
-          headerLabel: () =>
-            item === tablesEnumConfig.prevOperation
-              ? 'Предыдущая операция'
-              : item === tablesEnumConfig.currentOperation
-                ? 'Текущая операция'
-                : 'Следующая операция',
-          width: 180,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              item === tablesEnumConfig.prevOperation
+                ? 'Предыдущая операция'
+                : item === tablesEnumConfig.currentOperation
+                  ? 'Текущая операция'
+                  : 'Следующая операция',
+              item === tablesEnumConfig.prevOperation
+                ? 'ExecutiveTable-Th-PrevOperation'
+                : item === tablesEnumConfig.currentOperation
+                  ? 'ExecutiveTable-Th-CurrentOperation'
+                  : 'ExecutiveTable-Th-NextOperation',
+              false
+            ),
+          width: 134,
           dataTestId:
             item === tablesEnumConfig.prevOperation
               ? 'ExecutiveTable-Th-PrevOperation'
@@ -1317,8 +1695,14 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.totalTimePerItem:
         items.push({
           key: item,
-          headerLabel: () => 'Дата исполнения',
-          width: 110,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Дата исполнения',
+              'ExecutiveTable-Th-DateExecuteMark',
+              false
+            ),
+          width: 90,
           dataTestId: 'ExecutiveTable-Th-DateExecuteMark',
           render: renderMarksCell
         });
@@ -1327,8 +1711,14 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.totalTime:
         items.push({
           key: item,
-          headerLabel: () => 'Время ч/мин',
-          width: 130,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Время ч/мин',
+              'ExecutiveTable-Th-TimeExecuteMark',
+              false
+            ),
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-TimeExecuteMark',
           render: renderMarksCell
         });
@@ -1337,8 +1727,14 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
       case tablesEnumConfig.totalRemainingTime:
         items.push({
           key: item,
-          headerLabel: () => 'Кол-во, собрано',
-          width: 100,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Кол-во, собрано',
+              'ExecutiveTable-Th-CountComplitedMark',
+              false
+            ),
+          width: 80,
           dataTestId: 'ExecutiveTable-Th-CountComplitedMark',
           render: renderMarksCell
         });
@@ -1821,19 +2217,24 @@ defineExpose({ refreshPositions });
   width: 68px;
 }
 
+.executive-table__cell:first-child,
 .executive-table__col_numbe-pt {
   width: 90px;
 }
 
 .executive-table__col_execute-date,
-.executive-table__col_date-finished,
-.executive-table__cell:first-child,
 .executive-table__col_required-time {
-  width: 110px;
+  width: 100px;
+}
+.executive-table__col_count-finished,
+.executive-table__col_time,
+.executive-table__col_date-finished,
+.executive-table__cell:nth-child(2) {
+  width: 80px;
 }
 
 .executive-table__col_description {
-  width: 150px;
+  width: 100px;
 }
 
 .executive-table__col_create-mark {
@@ -1845,10 +2246,13 @@ defineExpose({ refreshPositions });
 }
 
 .executive-table__col_image,
-.executive-table__col_designation,
+.executive-table__col_designation {
+  width: 140px;
+}
+
 .executive-table__col_time-produce,
 .executive-table__col_by-abstract {
-  width: 140px;
+  width: 100px;
 }
 
 .executive-table__col_name {
@@ -1857,13 +2261,12 @@ defineExpose({ refreshPositions });
 
 .executive-table__col_time-work-deficit,
 .executive-table__col_calculated-time-execute {
-  width: 150px;
+  width: 100px;
 }
 
 .executive-table__col_start-time,
 .executive-table__col_remaining,
 .executive-table__col_operation,
-.executive-table__col_count-finished,
 .executive-table__col_delta-time,
 .executive-table__cell:last-child {
   width: 100px;
@@ -1871,7 +2274,7 @@ defineExpose({ refreshPositions });
 
 .executive-table__col_quantity-by-pt,
 .executive-table__col_calculated-time {
-  width: 120px;
+  width: 100px;
 }
 
 .executive-table__col_previous-operation,
@@ -1880,19 +2283,26 @@ defineExpose({ refreshPositions });
   width: 180px;
 }
 
-.executive-table__col_time,
-.executive-table__cell:nth-child(2) {
-  width: 130px;
-}
-
 .executive-table__cell_count-finished:last-child {
-  width: 99px;
+  width: 79px;
 }
 
 th.executive-table__th {
   line-height: 100%;
-  --th-horizontal-padding: 8px;
   height: 30px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.executive-table .executive-table__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
 .executive-table__equipment-filter {
@@ -1915,7 +2325,7 @@ th.executive-table__th {
   --width: 85px;
   --height: 76px;
 
-  height: var(--td-min-height);
+  min-height: var(--td-min-height);
 }
 
 .executive-table__td:is(.executive-table__td_drag, .executive-table__td_mark) {
@@ -2030,6 +2440,11 @@ th.executive-table__th {
   bottom: 8px;
 }
 
+td.executive-table__td_name {
+  overflow: hidden;
+  position: relative;
+}
+
 .executive-table__search {
   position: sticky !important;
   left: 10px;
@@ -2045,8 +2460,8 @@ th.executive-table__th {
 }
 
 .executive-table__skeleton_image {
-  width: 100px;
-  height: 100px;
+  width: 85px;
+  height: 75px;
   margin: 0 auto;
 }
 
