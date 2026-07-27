@@ -250,7 +250,7 @@ const totalSum = computed(() =>
 }
 
 .order-suppliers-tooltip__row_sum .order-suppliers-tooltip__td {
-  border-top: 0.5px solid var(--surface-overlay);
+  border-top: 0.5px solid var(--text-white);
 }
 
 .order-suppliers-tooltip__row:has(+ .order-suppliers-tooltip__row_sum)

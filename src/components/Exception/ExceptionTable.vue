@@ -241,7 +241,7 @@ th.exception-table__th {
 }
 
 .exception-table__row_selected {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-pressed);
 }
 
 .exception-table td {

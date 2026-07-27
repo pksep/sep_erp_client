@@ -384,7 +384,7 @@ watch(
 }
 
 .modal-up-coming__provider {
-  color: var(--tooltip-background-color);
+  color: var(--text-primary);
 }
 
 .modal-up-coming__block {

@@ -26,11 +26,4 @@ const unmountClose = (): void => {
 };
 </script>
 
-<style scoped>
-.modal-yui-kit.base-modal {
-  margin-right: auto;
-  min-height: auto;
-  border-radius: inherit;
-  background-color: transparent;
-}
-</style>
+<style scoped></style>

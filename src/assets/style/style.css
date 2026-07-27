@@ -1525,20 +1525,22 @@ table.table-yui-kit td {
 
 .tooltip-table__th {
   font-weight: 700;
-  background-color: #373d51;
+  background-color: var(--tooltip-table-background-color);
+  color: var(--text-white);
 }
 
 .tooltip-table__th,
 .tooltip-table__td {
   border: none;
-  border-left: 0.5px solid var(--surface-overlay);
+  border-left: 0.5px solid var(--text-white);
   padding: 8px 11.5px;
   height: 40px;
 }
 
 .tooltip-table__td {
   background-color: var(--tooltip-background-color);
-  border-bottom: 0.5px solid var(--surface-overlay);
+  border-bottom: 0.5px solid var(--text-white);
+  color: var(--text-white);
 }
 
 .tooltip-table__th:first-child,
