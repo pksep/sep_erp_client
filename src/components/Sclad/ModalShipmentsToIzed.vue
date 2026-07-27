@@ -409,7 +409,6 @@
                     </YTableTd>
 
                     <YTableTd
-                      v-if="row.isPositionNumberGroupStart"
                       :class="[
                         'modal-shipments-to-ized__td',
                         'modal-shipments-to-ized__td_center',
@@ -417,13 +416,12 @@
                           'modal-shipments-to-ized__td_group-left-border':
                             !row.isProductionTaskGroupStart,
                           'modal-shipments-to-ized__td_not-deficit':
-                            row.isPositionNumberZeroDeficitGroup
+                            isZeroDeficitOrdersSummaryRow(row)
                         }
                       ]"
-                      :rowspan="row.positionNumberRowspan"
                     >
                       {{
-                        getOrdersSummaryDisplayValue(row.visualPositionNumber, {
+                        getOrdersSummaryDisplayValue(row.positionNumber, {
                           zeroAsDash: false
                         })
                       }}
@@ -2200,11 +2198,6 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
     if (!currentRow.productionTaskId) {
       result.push({
         ...currentRow,
-        positionNumberRowspan: 1,
-        isPositionNumberGroupStart: true,
-        isPositionNumberZeroDeficitGroup:
-          isZeroDeficitOrdersSummaryRow(currentRow),
-        visualPositionNumber: index + 1,
         productionTaskRowspan: 1,
         isProductionTaskGroupStart: true,
         isProductionTaskZeroDeficitGroup:
@@ -2249,10 +2242,6 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
     groupRows.forEach((row, groupIndex) => {
       result.push({
         ...row,
-        positionNumberRowspan: 1,
-        isPositionNumberGroupStart: true,
-        isPositionNumberZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
-        visualPositionNumber: index + groupIndex + 1,
         productionTaskRowspan: groupIndex === 0 ? groupRows.length : 0,
         isProductionTaskGroupStart: groupIndex === 0,
         isProductionTaskZeroDeficitGroup: groupRows.every(
@@ -2438,51 +2427,6 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       .slice(startIndex, startIndex + rowspan)
       .every(isZeroDeficitOrdersSummaryRow);
   };
-
-  const getOrdersSummaryPositionNumberRowspan = (
-    row: TOrdersSummaryTableRow
-  ): number => {
-    if (getOrdersSummaryStockOrderGroupId(row) && row.isStockOrderGroupStart) {
-      return row.stockOrderRowspan;
-    }
-
-    if (row.productionTaskId && row.isProductionTaskGroupStart) {
-      return row.productionTaskRowspan;
-    }
-
-    if (getOrdersSummaryGroupId(row) && row.isShipmentGroupStart) {
-      return row.shipmentRowspan;
-    }
-
-    return 1;
-  };
-
-  let visualPositionNumber = 1;
-
-  for (let index = 0; index < result.length; ) {
-    const row = result[index];
-    const positionNumberRowspan = getOrdersSummaryPositionNumberRowspan(row);
-
-    row.positionNumberRowspan = positionNumberRowspan;
-    row.isPositionNumberGroupStart = true;
-    row.isPositionNumberZeroDeficitGroup =
-      isZeroDeficitOrdersSummaryRowRange(index, positionNumberRowspan);
-    row.visualPositionNumber = visualPositionNumber;
-
-    for (let offset = 1; offset < positionNumberRowspan; offset += 1) {
-      const siblingRow = result[index + offset];
-
-      if (!siblingRow) break;
-
-      siblingRow.positionNumberRowspan = 0;
-      siblingRow.isPositionNumberGroupStart = false;
-      siblingRow.isPositionNumberZeroDeficitGroup = false;
-      siblingRow.visualPositionNumber = visualPositionNumber;
-    }
-
-    index += positionNumberRowspan;
-    visualPositionNumber += 1;
-  }
 
   result.forEach((row, index) => {
     row.isProductionTaskZeroDeficitGroup = isZeroDeficitOrdersSummaryRowRange(
