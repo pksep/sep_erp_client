@@ -1,6 +1,7 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
+import type { IProductionTaskByEntity } from '@/stores/interfaces/production-task/production-task-by-entity.interface';
 import {
   ChangeDueDateDto,
   CreateProductionTaskDtoZodType,
@@ -397,10 +398,25 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
     async fetchByEntity(
       data: ProductionTaskByEntityDtoZodType
-    ): Promise<ModelProductionTask[]> {
+    ): Promise<IProductionTaskByEntity[]> {
       const result = await Reqi(`api/production-task/by-entity`, {
         query: data
       });
+      return result;
+    },
+    /**
+     * Загружает ПЗ непосредственных производственных родителей сущности.
+     */
+    async fetchByFirstLevelParents(
+      data: ProductionTaskByEntityDtoZodType
+    ): Promise<IProductionTaskByEntity[]> {
+      // Передаем тот же DTO, что используется для списка ПЗ самой сущности.
+      const result = await Reqi(
+        `api/production-task/by-entity-first-level-parents`,
+        { query: data }
+      );
+
+      // Сервер сохраняет исходный формат ModelProductionTask[].
       return result;
     },
     /**

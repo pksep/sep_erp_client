@@ -162,6 +162,7 @@ export default {
     products: 'NPO Products',
     results: 'Work results',
     projects: 'Projects',
+    calendar: 'Calendar',
     tasks: 'Tasks',
     unitDatabase: 'Assembly unit base',
     partsDatabase: 'Parts base',
@@ -537,8 +538,13 @@ export default {
         shippedDelivery: 'Arrived as per order',
         provider: 'Provider',
         measurementUnit: 'Units of measurement',
+        parentNumber: '№',
         parentName: 'Name',
-        parentDesignation: 'Designation'
+        parentDesignation: 'Designation',
+        parentPhoto: 'Photo',
+        productionTaskNumber: 'PT №',
+        parentProductionTaskNeed: 'Current entity demand',
+        parentProductionTaskDeficit: 'Deficit'
       }
     },
     info: {
@@ -556,6 +562,7 @@ export default {
       customerOrder: 'Customer order',
       storageOrder: 'Storage order',
       parentStorageOrder: 'Parent storage orders',
+      parentProductionTasks: 'Parent PTs',
       productionTasks: 'Production tasks',
       deliveries: 'Deliveries'
     },

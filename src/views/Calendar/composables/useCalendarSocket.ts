@@ -1,0 +1,56 @@
+import { onUnmounted, ref } from 'vue';
+import { io, Socket } from 'socket.io-client';
+import type { ICalendarEvent } from '@/api/calendar';
+
+const CALENDAR_WS_URL =
+  import.meta.env.VITE_CALENDAR_SERVICE_URL || 'http://localhost:3002/calendar';
+
+export function useCalendarSocket() {
+  const socket = ref<Socket | null>(null);
+
+  function connect() {
+    if (socket.value?.connected) return;
+
+    socket.value = io(CALENDAR_WS_URL, {
+      transports: ['websocket'],
+      withCredentials: true,
+      reconnectionAttempts: 5,
+      reconnectionDelay: 2000
+    });
+
+    socket.value.on('connect_error', err => {
+      console.warn('[Calendar WS] Connection error:', err.message);
+    });
+  }
+
+  function onEventCreated(cb: (event: ICalendarEvent) => void) {
+    socket.value?.on('calendar:event-created', cb);
+  }
+
+  function onEventUpdated(cb: (event: ICalendarEvent) => void) {
+    socket.value?.on('calendar:event-updated', cb);
+  }
+
+  function onEventDeleted(cb: (data: { id: string }) => void) {
+    socket.value?.on('calendar:event-deleted', cb);
+  }
+
+  function disconnect() {
+    socket.value?.removeAllListeners();
+    socket.value?.disconnect();
+    socket.value = null;
+  }
+
+  onUnmounted(() => {
+    disconnect();
+  });
+
+  return {
+    socket,
+    connect,
+    disconnect,
+    onEventCreated,
+    onEventUpdated,
+    onEventDeleted
+  };
+}

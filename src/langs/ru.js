@@ -236,6 +236,7 @@ export default {
     products: 'продукция НПО Автомотив',
     results: 'Результаты работы',
     projects: 'Проекты',
+    calendar: 'Календарь',
     tasks: 'Задачи',
     unitDatabase: 'База сборочных единиц',
     partsDatabase: 'База продукции',
@@ -821,8 +822,13 @@ export default {
         shippedDelivery: 'Оприходавано по заказу',
         provider: 'Поставщик',
         measurementUnit: 'ЕИ',
+        parentNumber: '№',
         parentName: 'Наименование',
-        parentDesignation: 'Обозначение'
+        parentDesignation: 'Обозначение',
+        parentPhoto: 'Фото',
+        productionTaskNumber: '№ ПЗ',
+        parentProductionTaskNeed: 'Потребность текущей сущности',
+        parentProductionTaskDeficit: 'Дефицит'
       }
     },
     info: {
@@ -840,8 +846,35 @@ export default {
       customerOrder: 'Заказы покупателей',
       storageOrder: 'Заказы склада',
       parentStorageOrder: 'Заказы склада родителей',
+      parentProductionTasks: 'ПЗ родителей',
       productionTasks: 'Производственные задания',
       deliveries: 'Поставки'
+    },
+    summary: {
+      title: 'Сводная таблица',
+      loading: 'Загрузка...',
+      headers: {
+        productionTaskNumber: '№ ПЗ',
+        quantityByProductionTask: 'Кол-во по ПЗ',
+        firstPlanReadyDate: 'Дата требуемой готовности по ПЗ',
+        positionNumber: '№',
+        parentPTNumber: '№ ПЗ по родителю',
+        parentPTQuantity: 'Кол-во на заказ по ПЗ',
+        parentPTNeed: 'Потребность по ПЗ',
+        customerOrderNumber: '№ Заказа покупателя (ЗП)',
+        quantityByCustomerOrder: 'Кол-во на заказ по ЗП',
+        customerOrderNeed: 'Потребность по ЗП',
+        stockOrderNumber: '№ Заказа склада (ЗС)',
+        quantityByStockOrder: 'Кол-во на заказ по ЗС',
+        stockOrderNeed: 'Потребность',
+        requiredReadinessTime: 'Требуемое время готовности',
+        parentProductionTaskRequiredReadyDate:
+          'Требуемое время готовности по ПЗ',
+        customerOrderRequiredReadyDate: 'Требуемое время готовности по ЗП',
+        warehouseReadinessDate: 'Дата требуемой готовности',
+        deficitWithPlannedIncoming: 'Дефицит с план. приходом',
+        deficit: 'Дефицит'
+      }
     },
     totals: {
       total: 'Всего',

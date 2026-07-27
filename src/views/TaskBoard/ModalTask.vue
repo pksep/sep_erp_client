@@ -392,6 +392,7 @@ defineOptions({ name: 'ModalTask' });
 
 export interface IModalTaskProps {
   open: boolean;
+  projectId?: number | null;
   prefix?: string;
   dataTestid?: string;
   columnId?: number | null;
@@ -418,6 +419,7 @@ export interface IModalTaskProps {
 
 const props = withDefaults(defineProps<IModalTaskProps>(), {
   dataTestid: 'ModalTask',
+  projectId: null,
   columnId: null,
   draftKind: 'task',
   draftParentTaskId: null,
@@ -508,7 +510,7 @@ const parentTask = computed(() => {
 });
 
 const getDraftContext = (): ITaskDraftContext => ({
-  projectId: Number(route.params.id),
+  projectId: props.projectId ?? Number(route.params.id),
   columnId: props.columnId ?? props.task?.columnId ?? null,
   taskId: props.task?.id ?? null,
   parentTaskId: props.draftParentTaskId ?? props.task?.parentTaskId ?? null,

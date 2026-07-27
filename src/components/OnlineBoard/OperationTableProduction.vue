@@ -112,86 +112,42 @@
         <template v-else>
           <YTableRow
             v-for="(productionItem, inx) of props.items"
-            :key="`${productionItem.id}_${inx}`"
+            :key="`${productionItem.productionTaskId}_${productionItem.id}_${inx}`"
             class="td-row operation-table__row"
             data-testid="OperationTableProduction-tbodyRow"
           >
-            <template v-if="productionItem.productionCount">
-              <!-- Действия -->
-              <YTableTd
-                class="center no-print"
-                data-testid="OperationTable-Popover"
-                :rowspan="productionItem.productionCount + 1"
-                @click="openPopover(`${productionItem.id}-${inx}`)"
-                @click.stop
-              >
-                <div class="center_block">
-                  <YPopover
-                    tooltip="Производственные задания"
-                    :is-show="state.openPopover[`${productionItem.id}-${inx}`]"
-                    :options="[
-                      {
-                        value: 'Производственные задания',
-                        function: () => dbClick(productionItem)
-                      }
-                    ]"
-                    @close="
-                      () =>
-                        (state.openPopover[`${productionItem.id}-${inx}`] =
-                          false)
-                    "
-                  />
-                </div>
-              </YTableTd>
-
-              <template
-                v-for="column in sortedProductionColumnItemsBody"
-                :key="column.key"
-              >
-                <component
-                  :is="
-                    column.render({
-                      productionItem,
-                      inx,
-                      rowspan: productionItem.productionCount + 1
-                    })
+            <!-- Общее меню действий для производственного задания и изделия. -->
+            <YTableTd
+              class="center no-print"
+              data-testid="OperationTable-Popover"
+              @click="togglePopover(getPopoverId(productionItem, inx), $event)"
+              @click.stop
+            >
+              <div class="center_block">
+                <YPopover
+                  tooltip="Заказы и производственные задания"
+                  :is-show="
+                    statePopover.popoverOpen[getPopoverId(productionItem, inx)]
                   "
+                  :options="[
+                    {
+                      value: 'Производственные задания',
+                      function: () => dbClick(productionItem)
+                    },
+                    {
+                      value: 'Заказы',
+                      function: () => openShipments(productionItem)
+                    }
+                  ]"
+                  @close="closePopover(getPopoverId(productionItem, inx))"
                 />
-              </template>
-            </template>
+              </div>
+            </YTableTd>
 
-            <template v-else-if="!!productionItem.id">
-              <!-- Действия -->
-              <YTableTd
-                class="center border-left no-print"
-                data-testid="OperationTable-Popover"
-                :rowspan="1"
-                @click.stop="togglePopover(inx, $event)"
-              >
-                <div class="center_block">
-                  <YPopover
-                    tooltip="Заказы"
-                    :is-show="statePopover.popoverOpen[inx]"
-                    :options="[
-                      {
-                        value: 'Заказы',
-                        function: () => openShipments(productionItem)
-                      }
-                    ]"
-                    @click.stop="togglePopover(inx, $event)"
-                    @close="closePopover(inx)"
-                  />
-                </div>
-              </YTableTd>
-
-              <template
-                v-for="column in sortedColumnItemsBody"
-                :key="column.key"
-              >
-                <component
-                  :is="column.render({ productionItem, inx, rowspan: 1 })"
-                />
-              </template>
+            <template v-for="column in sortedColumnItemsBody" :key="column.key">
+              <component
+                :is="column.render({ productionItem, inx, rowspan: 1 })"
+              />
             </template>
           </YTableRow>
 
@@ -328,6 +284,7 @@ import {
   h,
   reactive,
   withDirectives,
+  type VNode,
   type VNodeChild,
   watch
 } from 'vue';
@@ -350,7 +307,6 @@ import {
 import { showMessage } from '@/utils';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { getTimeFromMinute } from '@/utils/time';
-import usePopover from '@/extensions/popover/use-popover';
 import TableImage from '@/UI/TableImage.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
@@ -388,6 +344,8 @@ import {
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import vNumberColored from '@/utils/directives/v-number-colored';
+import type { IOnlineBoardProductionItem } from './interfaces/interface';
+import usePopover from '@/extensions/popover/use-popover';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -428,8 +386,8 @@ const ModalShipments = defineAsyncComponent(
 );
 
 const productionTaskStore = useProductionTaskStore();
-const { closePopover, togglePopover, state: statePopover } = usePopover();
 const { fetchGetRelativeDateForEntity } = useProductionTask();
+const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const tableStore = useTablesStore();
 const { configTables } = storeToRefs(tableStore);
@@ -445,7 +403,6 @@ const state = reactive({
   selectProduct: null,
   selectDetal: null,
   pathCDN: computed(() => PATH_TO_FILE_CDN),
-  openPopover: {},
 
   metaloworkingId: null,
   keyOperationPathModal: random(1, 999),
@@ -516,12 +473,6 @@ const markColumns = new Set<tablesEnumConfig>([
   tablesEnumConfig.totalTimePerItem,
   tablesEnumConfig.totalTime,
   tablesEnumConfig.totalRemainingTime
-]);
-
-const productionColumnKeys = new Set<tablesEnumConfig>([
-  tablesEnumConfig.number,
-  tablesEnumConfig.productionTaskId,
-  tablesEnumConfig.productionTaskDueDate
 ]);
 
 /**
@@ -598,7 +549,7 @@ watch(
 
 type OperationProductionRenderData = {
   inx: number;
-  productionItem: any;
+  productionItem: IOnlineBoardProductionItem;
   rowspan?: number;
 };
 
@@ -840,7 +791,7 @@ const renderTextCell = (
   dataTestId: string,
   value: string | number,
   rowspan?: number
-): VNodeChild =>
+): VNode =>
   h(
     TableTd,
     {
@@ -1271,7 +1222,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
             renderTextCell(
               'center',
               'OperationTableProduction-tdDesignation',
-              data.productionItem.id,
+              data.productionItem.productionTaskId,
               data.rowspan
             )
         });
@@ -1766,24 +1717,12 @@ const sortColumns = (
 };
 
 /**
- * Возвращает колонки производственного задания.
- * @returns Отсортированные колонки производственной строки.
- */
-const sortedProductionColumnItemsBody = computed<OperationProductionColumn[]>(
-  () =>
-    sortColumns(
-      visibleItems.value.filter(column => productionColumnKeys.has(column.key))
-    )
-);
-
-/**
- * Возвращает колонки строк изделий.
+ * Возвращает все колонки единой строки таблицы.
  * @returns Отсортированные колонки основного содержимого.
  */
 const sortedColumnItemsBody = computed<OperationProductionColumn[]>(() =>
-  sortColumns(
-    visibleItems.value.filter(column => !productionColumnKeys.has(column.key))
-  )
+  // После удаления составных строк все колонки используют общий порядок.
+  sortColumns(visibleItems.value)
 );
 
 /**
@@ -1807,22 +1746,6 @@ const sortedHeaderItems = computed<OperationProductionHeaderItem[]>(() => {
       dataTourId: 'OperationTableProduction-Popover'
     }
   ];
-
-  sortedProductionColumnItemsBody.value.forEach(column => {
-    // Производственные колонки объединяют строки и занимают один заголовок.
-    headerItems.push({
-      column,
-      key: column.key,
-      type: 'column'
-    });
-  });
-
-  headerItems.push({
-    key: 'detail-popover',
-    type: 'service',
-    dataTestId: 'OperationTableProduction-Prodoction-Popover',
-    dataTourId: 'OperationTableProduction-Prodoction-Popover'
-  });
 
   let isTimeGroupAdded = false;
 
@@ -1867,21 +1790,6 @@ const sortedColgroupItems = computed<OperationProductionColgroupItem[]>(() => {
     }
   ];
 
-  sortedProductionColumnItemsBody.value.forEach(column => {
-    items.push({
-      columnKey: column.key,
-      key: column.key,
-      type: 'column',
-      width: column.width || 100
-    });
-  });
-
-  items.push({
-    key: 'detail-popover',
-    type: 'service',
-    width: 28
-  });
-
   sortedColumnItemsBody.value.forEach(column => {
     if (column.key === tablesEnumConfig.operationList) {
       // Список операций занимает переменное количество физических колонок.
@@ -1915,15 +1823,6 @@ const sortedColgroupItems = computed<OperationProductionColgroupItem[]>(() => {
 const sortedResultItems = computed<OperationProductionResultItem[]>(() => [
   {
     key: 'production-popover',
-    type: 'service'
-  },
-  ...sortedProductionColumnItemsBody.value.map(column => ({
-    columnKey: column.key,
-    key: column.key,
-    type: 'column' as const
-  })),
-  {
-    key: 'detail-popover',
     type: 'service'
   },
   ...sortedColumnItemsBody.value.map(column => ({
@@ -2341,16 +2240,17 @@ const handleClickOnOperation = (
 };
 
 /**
- * Переключает popover производственного задания.
- * @param id - Уникальный ключ popover.
+ * Формирует уникальный ключ popover для строки производственной позиции.
+ * @param item - Строка производственной позиции.
+ * @param index - Индекс строки в таблице.
+ * @returns Ключ popover, содержащий id ПЗ, позиции и индекс строки.
  */
-const openPopover = (id: string): void => {
-  if (!state.openPopover[id]) {
-    // При открытии нового popover закрываем ранее открытые.
-    state.openPopover = {};
-  }
-  state.openPopover[id] = !state.openPopover[id];
-};
+const getPopoverId = (
+  item: IOnlineBoardProductionItem,
+  index: number
+): string =>
+  // Составной ключ исключает пересечения одинаковых id на разных страницах ПЗ.
+  `${item.productionTaskId}-${item.id}-${index}`;
 
 /**
  * Закрывает модальное окно маршрута операций.
@@ -2368,7 +2268,7 @@ const closeOperationModal = () => {
  * Прокидывает двойной клик по производственному заданию наружу.
  * @param item - Строка производственного задания.
  */
-const dbClick = (item: any): void => {
+const dbClick = (item: IOnlineBoardProductionItem): void => {
   emit('unmount-dbclick', item);
 };
 

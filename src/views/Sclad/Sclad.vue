@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <BasePage class="sclad-page" data-testid="Sclad-mainContainer-mainContainer">
     <template #title>{{ $tt('leftMenu.warehouse') }}</template>
 
@@ -23,6 +23,7 @@
               @click="selectMenuGroup(group.key)"
             >
               <YIcon
+                class="sclad-page__menu-icon"
                 height="30"
                 width="30"
                 :color="getMenuGroupIconColor(group)"
@@ -45,7 +46,7 @@
                 :class="[
                   'sclad-page__submenu-item',
                   {
-                    'sclad-page__submenu-item_alert': isMenuItemHighlighted(
+                    'sclad-page__submenu-subitem_alert': isMenuItemHighlighted(
                       group,
                       item
                     )
@@ -274,13 +275,6 @@ onMounted(async () => {
   gap: 15px;
 }
 
-.sclad-page__menu-scroll {
-  width: 100%;
-  overflow-x: auto;
-  overflow-y: visible;
-  scrollbar-width: thin;
-}
-
 .sclad-page__menu {
   width: max-content;
   min-width: 100%;
@@ -306,6 +300,8 @@ onMounted(async () => {
   height: 102px;
   padding: 20px;
   background: var(--surface-overlay);
+  position: relative;
+  z-index: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -325,6 +321,35 @@ onMounted(async () => {
   background: var(--action-secondary-hover-bg, #f2f7ff);
   color: var(--text-primary);
   border: 0.5px solid var(--border-primary-color);
+  border-top: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-color);
+  border-right: none;
+  color: var(--text-secondary);
+
+  &:hover {
+    background: var(--primary-hoverLight, #f2f7ff);
+    color: var(--text-color);
+    z-index: 1;
+  }
+}
+
+.sclad-page__menu-item::after {
+  content: '';
+  position: absolute;
+  inset: -0.5px;
+  border: 0.5px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.sclad-page__menu-item:hover::after {
+  border-color: var(--border-primary-color);
+}
+
+.sclad-page__menu-group:not(:first-child) .sclad-page__menu-icon,
+.sclad-page__menu-group:not(:first-child) .sclad-page__menu-icon:deep(*) {
+  stroke-width: 2;
 }
 
 .sclad-page__menu-group:first-child .sclad-page__menu-item {
@@ -333,6 +358,7 @@ onMounted(async () => {
 }
 
 .sclad-page__menu-group:last-child .sclad-page__menu-item {
+  border-right: 0.5px solid var(--border-color);
   border-top-right-radius: 15px;
   border-bottom-right-radius: 15px;
 }
@@ -352,6 +378,37 @@ onMounted(async () => {
 .sclad-page__menu-item_alert:hover {
   background: var(--table-surface-ban);
   border-color: var(--status-error);
+}
+.sclad-page__menu-item_alert {
+  background: var(--ban-color);
+  color: var(--color-text);
+
+  &:hover {
+    background: var(--ban-color);
+  }
+}
+
+.sclad-page__menu-item_alert:hover::after {
+  border-color: var(--error-color);
+}
+
+.sclad-page__menu-item_alert.sclad-page__menu-item_active {
+  background: var(--ban-color);
+  z-index: 3;
+}
+
+.sclad-page__menu-item_alert.sclad-page__menu-item_active::after {
+  border-color: var(--error-color);
+}
+
+.sclad-page__menu-item_active {
+  color: var(--text-primary);
+  background: var(--primary-hoverLight, #f2f7ff);
+  z-index: 2;
+}
+
+.sclad-page__menu-item_active::after {
+  border-color: var(--text-brand);
 }
 
 .sclad-page__submenu {
@@ -425,25 +482,5 @@ onMounted(async () => {
 :is([data-theme='dark'], .theme-dark) .sclad-page__menu-item_alert,
 :is([data-theme='dark'], .theme-dark) .sclad-page__menu-item_active {
   color: var(--text-on-brand);
-}
-
-@media (max-width: 1280px) {
-  .sclad-page__menu-group {
-    width: 240px;
-    flex-basis: 240px;
-  }
-}
-
-@media (max-width: 768px) {
-  .sclad-page__menu-group {
-    width: 220px;
-    flex-basis: 220px;
-  }
-
-  .sclad-page__menu-item {
-    height: 96px;
-    padding-inline: 16px;
-    font-size: 14px;
-  }
 }
 </style>
