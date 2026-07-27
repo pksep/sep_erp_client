@@ -3442,7 +3442,7 @@ p {
 }
 
 .modal-shipments-to-ized__row:hover {
-  background-color: var(--primary-pressed-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .modal-shipments-to-ized__empty {
@@ -3491,7 +3491,7 @@ th.modal-shipments-to-ized__th {
 }
 
 .modal-shipments-to-ized__td_not-deficit {
-  background-color: var(--button-neutral-color);
+  background-color: var(--action-disabled-bg);
 }
 
 .modal-shipments-to-ized__bottom {

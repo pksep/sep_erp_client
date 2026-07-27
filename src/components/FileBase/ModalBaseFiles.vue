@@ -266,10 +266,6 @@ onMounted(async () => {
     gap: 30px;
   }
 
-  & :deep(.file-window__switch) {
-    padding: 0;
-  }
-
   & :deep(.file-window__table) {
     margin: 0;
   }
