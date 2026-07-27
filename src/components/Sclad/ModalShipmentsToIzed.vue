@@ -2198,6 +2198,30 @@ const getOrdersSummaryDemandRequiredReadyDate = (
     : row.shipmentReadinessDate || null;
 };
 
+const isEmptyOrdersSummaryDemandGroup = (
+  row: TOrdersSummaryByEntityRow
+): boolean => {
+  return (
+    !getOrdersSummaryGroupId(row) &&
+    !getOrdersSummaryGroupQuantity(row) &&
+    !getOrdersSummaryGroupNeed(row) &&
+    !getOrdersSummaryDemandRequiredReadyDate(row)
+  );
+};
+
+const getOrdersSummaryVisualDemandGroupId = (
+  row: TOrdersSummaryByEntityRow
+): string | null => {
+  const demandGroupId = getOrdersSummaryGroupId(row);
+
+  if (demandGroupId) return `demand-${demandGroupId}`;
+  if (!isEmptyOrdersSummaryDemandGroup(row)) return null;
+
+  const stockOrderGroupId = getOrdersSummaryStockOrderGroupId(row);
+
+  return stockOrderGroupId ? `empty-demand-${stockOrderGroupId}` : null;
+};
+
 const getOrdersSummaryStockReadinessDate = (
   row: TOrdersSummaryByEntityRow
 ): string | Date | null => row.stockReadinessDate || null;
@@ -2292,7 +2316,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
 
   for (let index = 0; index < result.length; ) {
     const currentRow = result[index];
-    const currentGroupId = getOrdersSummaryGroupId(currentRow);
+    const currentGroupId = getOrdersSummaryVisualDemandGroupId(currentRow);
 
     if (!currentGroupId) {
       currentRow.shipmentRowspan = 1;
@@ -2311,7 +2335,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
 
     while (
       nextIndex < result.length &&
-      getOrdersSummaryGroupId(result[nextIndex]) === currentGroupId
+      getOrdersSummaryVisualDemandGroupId(result[nextIndex]) === currentGroupId
     ) {
       shipmentRows.push(result[nextIndex]);
       nextIndex += 1;
