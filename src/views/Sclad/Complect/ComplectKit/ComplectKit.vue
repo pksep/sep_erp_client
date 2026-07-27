@@ -1338,7 +1338,6 @@ onUnmounted(() => {
 <style scoped>
 .red_back {
   background-color: var(--table-surface-ban);
-  color: var(--tooltip-neutral-bg);
 }
 
 .red_back:hover {

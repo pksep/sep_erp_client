@@ -1492,7 +1492,6 @@ td.table-complect__td_name {
   background-color: var(--table-surface-ban);
   border-left: 0.5px solid var(--border-table);
   border-top: 0.5px solid var(--border-table);
-  color: var(--tooltip-neutral-bg);
   transition: all 0.2s ease;
 }
 

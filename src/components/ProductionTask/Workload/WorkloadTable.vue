@@ -358,7 +358,6 @@ th.workload-table__th {
 
 .workload-table__th_past {
   background-color: var(--table-surface-ban);
-  color: var(--tooltip-neutral-bg);
 }
 
 .workload-table__row_operation .workload-table__td:first-child {
@@ -382,11 +381,9 @@ th.workload-table__th {
 
 .workload-table__td_green {
   background-color: var(--table-surface-green);
-  color: var(--tooltip-neutral-bg);
 }
 .workload-table__td_red {
   background-color: var(--table-surface-banActive);
-  color: var(--tooltip-neutral-bg);
 }
 
 td.workload-table__td_cells {
@@ -448,7 +445,7 @@ td.workload-table__td_cells {
 .workload-table__row
   .workload-table__wrapper
   .workload-table__cell.workload-table__td_red {
-  background-color: var(--ban-active-color);
+  background-color: var(--table-surface-banActive);
 }
 .workload-table__cell_number {
   justify-content: center;

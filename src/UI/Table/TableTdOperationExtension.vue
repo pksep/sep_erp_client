@@ -385,4 +385,8 @@ const handleClickOnOperation = (): void => {
   margin: 0;
   text-align: center;
 }
+
+:is([data-theme='dark'], .theme-dark) .table-td-operation__name.link {
+  color: var(--text-primary);
+}
 </style>
