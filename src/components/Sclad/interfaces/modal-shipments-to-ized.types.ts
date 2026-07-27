@@ -16,6 +16,10 @@ export type TOrdersSummaryByEntityResponse =
 export type TOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType;
 
 export type TOrdersSummaryTableRowMeta = {
+  positionNumberRowspan: number;
+  isPositionNumberGroupStart: boolean;
+  isPositionNumberZeroDeficitGroup: boolean;
+  visualPositionNumber: number;
   productionTaskRowspan: number;
   isProductionTaskGroupStart: boolean;
   isProductionTaskZeroDeficitGroup: boolean;
