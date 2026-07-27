@@ -1,5 +1,5 @@
 <template>
-  <YTableNew class="coming-selected-table" :data-testid>
+  <YTable class="coming-selected-table" :data-testid>
     <template #head>
       <YHeadTableRow
         class="coming-selected-table"
@@ -152,7 +152,7 @@
         />
       </Teleport>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">

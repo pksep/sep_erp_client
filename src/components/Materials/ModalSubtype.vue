@@ -53,7 +53,7 @@
           >
             Характеристики
           </div>
-          <YTableNew
+          <YTable
             class="modal-subtype__table"
             data-testid="ModalSubtype-Content-Characters-Table"
           >
@@ -126,7 +126,7 @@
                 </YTableTd>
               </YTableRowNew>
             </template>
-          </YTableNew>
+          </YTable>
         </div>
       </div>
     </template>

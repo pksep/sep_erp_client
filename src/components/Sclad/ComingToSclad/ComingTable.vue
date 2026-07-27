@@ -1,7 +1,7 @@
 <template>
-  <YTableNew class="coming-table" :data-testid @unmount-scroll="unmountScroll">
+  <YTable class="coming-table" :data-testid @unmount-scroll="unmountScroll">
     <template #head>
-      <YHeadTableRowNew
+      <YHeadTableRow
         class="coming-table__head-row"
         :data-testid="`${dataTestid}-HeadRow`"
       >
@@ -92,7 +92,7 @@
         >
           План. дата прихода
         </YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #search>
@@ -107,7 +107,7 @@
     </template>
 
     <template #body>
-      <YTableRowNew
+      <YTableRow
         v-for="coming in state.comings"
         :key="coming.id"
         class="coming-table__row"
@@ -268,7 +268,7 @@
         >
           {{ compareShipmentWorkingDate(coming) }}
         </YTableTd>
-      </YTableRowNew>
+      </YTableRow>
 
       <Teleport to="body">
         <ModalShipmentsToIzed
@@ -315,7 +315,7 @@
         />
       </Teleport>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">

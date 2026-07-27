@@ -1,5 +1,5 @@
 <template>
-  <YTableNew class="base-table">
+  <YTable class="base-table">
     <template #head>
       <YHeadTableRowNew class="base-table__head-row">
         <YTableTh class="base-table__th base-table__cell">№</YTableTh>
@@ -39,7 +39,7 @@
         </YTableTd>
       </YTableRowNew>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
