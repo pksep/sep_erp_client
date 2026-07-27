@@ -582,7 +582,7 @@ table {
 .table-input {
   width: 100%;
   font-size: 14px;
-  max-height: 30px;
+  height: 30px;
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
     padding-block: 5px;
@@ -625,7 +625,7 @@ table.table-yui-kit td.table-yui-kit__td {
   & .disabled-yui-kit {
     background-color: transparent;
     & .icon-yui-kit {
-      --color: var(--text-light-color);
+      --color: var(--text-disabled);
     }
   }
 }

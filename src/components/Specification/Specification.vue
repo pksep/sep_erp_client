@@ -575,7 +575,7 @@ onMounted(async () => {
 
 .specification-dialog__wrapper {
   padding: 60px 40px;
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--surface-main-modal);
   display: grid;
   grid-template-areas:
     '. .'

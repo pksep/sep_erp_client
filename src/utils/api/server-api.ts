@@ -1,6 +1,5 @@
 import PATH_TO_SERVER from '@/utils/path';
 import { isUnauthorizedError, Reqi } from '@pksep/reqi';
-import { useRoute } from 'vue-router';
 
 const serverApi = new Reqi(PATH_TO_SERVER + 'api', {
   credentials: 'include'
@@ -8,9 +7,7 @@ const serverApi = new Reqi(PATH_TO_SERVER + 'api', {
 
 serverApi.on('error', async error => {
   if (isUnauthorizedError(error)) {
-    const route = useRoute();
-
-    if (route.name === 'login') {
+    if (window.location.pathname === '/login') {
       return;
     }
     const { useAuthStore } = await import('@/stores/auth');

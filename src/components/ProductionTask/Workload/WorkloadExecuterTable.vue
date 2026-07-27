@@ -234,6 +234,7 @@ th.workload-executer-table__th {
 }
 
 .workload-executer-table__th_past {
+  color: var(--tooltip-neutral-bg);
   background-color: var(--table-surface-ban);
 }
 
@@ -265,8 +266,14 @@ th.workload-executer-table__th {
 
 .workload-executer-table__td_green {
   background-color: var(--positive-color);
+  color: var(--tooltip-neutral-bg);
 }
 .workload-executer-table__td_red {
+  color: var(--tooltip-neutral-bg);
   background-color: var(--ban-active-color);
+}
+
+.workload-executer-table__td_red.color_red {
+  color: var(--status-errorDark);
 }
 </style>
