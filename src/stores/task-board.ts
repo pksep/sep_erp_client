@@ -5,6 +5,7 @@ import useBoardApi, {
   IBoardActionResult
 } from '@/api/board';
 import { IBoardTagItem, IBoardUserOption } from '@/stores/task-board-projects';
+import type { ITaskRelocatedEvent } from '@/views/TaskBoard/interface/task-location';
 
 export interface ITaskBoardBoard {
   id: number;
@@ -122,6 +123,24 @@ function mapTaskList(tasks: any[]): ITaskBoardTask[] {
   ]);
 }
 
+function getTaskHierarchyIds(
+  tasks: ITaskBoardTask[],
+  rootTaskId: number
+): number[] {
+  const ids = new Set<number>([rootTaskId]);
+  let parents = [rootTaskId];
+
+  while (parents.length) {
+    const children = tasks.filter(
+      task => task.parentTaskId !== null && parents.includes(task.parentTaskId)
+    );
+    parents = children.map(task => task.id).filter(id => !ids.has(id));
+    parents.forEach(id => ids.add(id));
+  }
+
+  return [...ids];
+}
+
 function mapBoardTag(tag: any): IBoardTagItem {
   return {
     value: String(tag.id),
@@ -134,10 +153,15 @@ function mapBoardTag(tag: any): IBoardTagItem {
 
 function mapBoardUser(user: any): IBoardUserOption {
   const login = user.login || user.initial || `User ${user.id}`;
+  const fullName = user.initial || login;
+  const serviceNumber = user.serviceNumber || user.tabel || '';
 
   return {
+    fullName,
     hint: login,
+    image: typeof user.image === 'string' && user.image ? user.image : null,
     key: String(user.id),
+    serviceNumber,
     value: login
   };
 }
@@ -145,12 +169,19 @@ function mapBoardUser(user: any): IBoardUserOption {
 function buildTaskPayload(payload: ITaskFormPayload) {
   return {
     title: payload.title,
-    description: payload.description || '',
-    priority: payload.priority || '',
-    approvalStatus: payload.approvalStatus || '',
-    dueDate: payload.dueDate || null,
-    assigneeIds: (payload.assigneeIds || []).map(Number),
-    tagIds: (payload.tags || []).map(Number)
+    // Не добавляем отсутствующие поля обратно: update API использует PATCH-семантику.
+    ...(payload.description !== undefined
+      ? { description: payload.description }
+      : {}),
+    ...(payload.priority !== undefined ? { priority: payload.priority } : {}),
+    ...(payload.approvalStatus !== undefined
+      ? { approvalStatus: payload.approvalStatus }
+      : {}),
+    ...(payload.dueDate !== undefined ? { dueDate: payload.dueDate } : {}),
+    ...(payload.assigneeIds !== undefined
+      ? { assigneeIds: payload.assigneeIds.map(Number) }
+      : {}),
+    ...(payload.tags !== undefined ? { tagIds: payload.tags.map(Number) } : {})
   };
 }
 
@@ -238,7 +269,8 @@ export const useTaskBoardStore = defineStore('task_board', {
     tasks: [] as ITaskBoardTask[],
     projectPrefix: '',
     projectTags: [] as IBoardTagItem[],
-    usersOptions: [] as IBoardUserOption[]
+    usersOptions: [] as IBoardUserOption[],
+    boardLoadRequestId: 0
   }),
   getters: {
     getColumnTasks: state => (columnId: number) =>
@@ -250,6 +282,8 @@ export const useTaskBoardStore = defineStore('task_board', {
   },
   actions: {
     resetProjectState() {
+      // Инвалидируем незавершённую загрузку предыдущей доски.
+      this.boardLoadRequestId += 1;
       this.selectedBoardId = null;
       this.boards = [];
       this.columns = [];
@@ -396,11 +430,21 @@ export const useTaskBoardStore = defineStore('task_board', {
     async loadBoardData(
       boardId: number
     ): Promise<IBoardActionResult<ITaskBoardTask[]>> {
+      const requestId = ++this.boardLoadRequestId;
+
       try {
         const [boardResult, tasksResult] = await Promise.all([
           boardApi.fetchBoard(boardId),
           boardApi.fetchBoardTasks(boardId)
         ]);
+
+        // Более поздний выбор доски не должен быть перезаписан старым ответом.
+        if (
+          requestId !== this.boardLoadRequestId ||
+          this.selectedBoardId !== boardId
+        ) {
+          return { ok: true, message: '', data: this.tasks };
+        }
 
         if (!boardResult.ok) {
           return {
@@ -428,6 +472,14 @@ export const useTaskBoardStore = defineStore('task_board', {
 
         return { ok: true, message: '', data: this.tasks };
       } catch {
+        // Ошибка устаревшего запроса не относится к уже выбранной доске.
+        if (
+          requestId !== this.boardLoadRequestId ||
+          this.selectedBoardId !== boardId
+        ) {
+          return { ok: true, message: '', data: this.tasks };
+        }
+
         return { ok: false, message: 'Произошла ошибка при загрузке доски' };
       }
     },
@@ -676,21 +728,11 @@ export const useTaskBoardStore = defineStore('task_board', {
           };
         }
 
-        const createdTask = result.data?.id ? mapTask(result.data) : undefined;
-
-        if (this.selectedBoardId) {
-          await this.loadBoardData(this.selectedBoardId);
+        if (this.columns.some(column => column.id === columnId)) {
+          this.applyTaskCreated(result.data);
         }
 
-        const refreshedTask = createdTask
-          ? this.tasks.find(task => task.id === createdTask.id)
-          : undefined;
-
-        return {
-          ok: true,
-          message: '',
-          data: refreshedTask || createdTask
-        };
+        return { ok: true, message: '', data: mapTask(result.data) };
       } catch {
         return { ok: false, message: 'Не удалось сохранить задачу' };
       }
@@ -718,9 +760,7 @@ export const useTaskBoardStore = defineStore('task_board', {
           };
         }
 
-        if (this.selectedBoardId) {
-          await this.loadBoardData(this.selectedBoardId);
-        }
+        this.applyTaskCreated(result.data);
 
         return { ok: true, message: '' };
       } catch {
@@ -750,9 +790,7 @@ export const useTaskBoardStore = defineStore('task_board', {
           };
         }
 
-        if (this.selectedBoardId) {
-          await this.loadBoardData(this.selectedBoardId);
-        }
+        this.applyTaskUpdated(result.data);
 
         return { ok: true, message: '' };
       } catch {
@@ -804,7 +842,9 @@ export const useTaskBoardStore = defineStore('task_board', {
         const payload =
           field === 'tags'
             ? { tagIds: ((value as string[]) || []).map(Number) }
-            : { [field]: value };
+            : field === 'assigneeIds'
+              ? { assigneeIds: ((value as string[]) || []).map(Number) }
+              : { [field]: value };
 
         const result = await boardApi.updateTask(taskId, payload);
         if (!result.ok) {
@@ -862,10 +902,16 @@ export const useTaskBoardStore = defineStore('task_board', {
       try {
         const result = await boardApi.moveTask(taskId, { columnId, order });
         if (!result.ok) {
-          return { ok: false, message: 'Не удалось переместить задачу' };
+          return {
+            ok: false,
+            message: extractBoardApiError(
+              result.data,
+              'Не удалось переместить задачу'
+            )
+          };
         }
 
-        return { ok: true, message: '' };
+        return { ok: true, message: '', data: result.data };
       } catch {
         return { ok: false, message: 'Не удалось переместить задачу' };
       }
@@ -915,12 +961,47 @@ export const useTaskBoardStore = defineStore('task_board', {
       return result;
     },
 
+    async relocateTask(
+      taskId: number,
+      columnId: number,
+      targetBoardId: number
+    ) {
+      const hierarchyIds = getTaskHierarchyIds(this.tasks, taskId);
+      const result = await this.moveTask(taskId, columnId, 0);
+      if (!result.ok) return result;
+
+      this.tasks = this.tasks.filter(task => !hierarchyIds.includes(task.id));
+      if (this.selectedBoardId === targetBoardId && result.data) {
+        this.tasks.push(...mapTaskList([result.data]));
+      }
+      this.syncSelectedBoardTasksCount();
+
+      return result;
+    },
+
+    /** Применяет realtime-событие создания задачи без дублей и потери порядка. */
     applyTaskCreated(task: any) {
       const mapped = mapTask(task);
-      if (!this.tasks.find(item => item.id === mapped.id)) {
-        this.tasks.push(mapped);
-        this.syncSelectedBoardTasksCount();
+      if (this.tasks.some(item => item.id === mapped.id)) {
+        return;
       }
+
+      if (!mapped.parentTaskId && mapped.columnId !== null) {
+        // Событие содержит только новую задачу, поэтому синхронизируем order
+        // уже загруженных задач так же, как это делает серверная транзакция.
+        this.tasks.forEach(item => {
+          if (
+            item.columnId === mapped.columnId &&
+            !item.parentTaskId &&
+            item.order >= mapped.order
+          ) {
+            item.order += 1;
+          }
+        });
+      }
+
+      this.tasks.push(mapped);
+      this.syncSelectedBoardTasksCount();
     },
 
     applyTaskUpdated(task: any) {
@@ -947,7 +1028,24 @@ export const useTaskBoardStore = defineStore('task_board', {
       if (task) {
         task.columnId = data.toColumnId;
         task.order = data.order;
+
+        const hierarchyIds = getTaskHierarchyIds(this.tasks, task.id);
+        this.tasks.forEach(item => {
+          if (hierarchyIds.includes(item.id)) {
+            item.columnId = data.toColumnId;
+          }
+        });
       }
+    },
+
+    applyTaskRelocated(data: ITaskRelocatedEvent) {
+      this.tasks = this.tasks.filter(task => !data.taskIds.includes(task.id));
+
+      if (this.selectedBoardId === data.toBoardId && data.task) {
+        this.tasks.push(...mapTaskList([data.task]));
+      }
+
+      this.syncSelectedBoardTasksCount();
     },
 
     applyColumnCreated(column: any) {

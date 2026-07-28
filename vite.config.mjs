@@ -4,7 +4,12 @@ import { resolve } from 'path';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const boardProxyTarget = env.BOARD_PROXY_TARGET || 'http://localhost:3000';
+  const boardProxyTarget =
+    process.env.BOARD_PROXY_TARGET ||
+    env.BOARD_PROXY_TARGET ||
+    process.env.VITE_BOARD_API_TARGET ||
+    env.VITE_BOARD_API_TARGET ||
+    'http://localhost:3000';
   const rewriteBoardApiToLocal = env.BOARD_PROXY_REWRITE_TO_API !== 'false';
   const devErpTarget = env.BOARD_DEV_ERP_TARGET || 'https://dev.pksep.ru';
   const devAuthBody = JSON.stringify({
@@ -63,7 +68,7 @@ export default defineConfig(({ mode }) => {
           headers: { 'Accept-Encoding': 'identity', compress: 'no-compress' }
         },
         '/socket.io': {
-          target: 'http://localhost:3000',
+          target: boardProxyTarget,
           changeOrigin: true,
           ws: true
         }

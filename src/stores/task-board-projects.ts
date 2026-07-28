@@ -3,6 +3,11 @@ import useBoardApi, {
   extractBoardApiError,
   IBoardActionResult
 } from '@/api/board';
+import {
+  generateProjectPrefix,
+  getProjectPrefixCandidate,
+  PROJECT_PREFIX_MAX_ATTEMPTS
+} from '@/utils/project-prefix';
 
 export interface IBoardTagItem {
   value: string;
@@ -16,12 +21,16 @@ export interface IBoardUserOption {
   key: string;
   value: string;
   hint: string;
+  fullName: string;
+  serviceNumber: string;
+  image: string | null;
 }
 
 export interface IBoardProjectItem {
   id: number;
   title: string;
   prefix: string;
+  createdById: number;
   membersCount: number;
   membersIds: string[];
   createdAt: string;
@@ -40,6 +49,51 @@ export interface IBoardProjectForm {
 
 const boardApi = useBoardApi();
 
+/** Создаёт проект с автоматически подобранным свободным ключом. */
+async function createProjectWithUniquePrefix(
+  payload: Record<string, unknown>,
+  title: string
+): Promise<Awaited<ReturnType<typeof boardApi.createProject>>> {
+  const basePrefix = generateProjectPrefix(title);
+
+  for (let attempt = 0; attempt <= PROJECT_PREFIX_MAX_ATTEMPTS; attempt += 1) {
+    const prefix = getProjectPrefixCandidate(basePrefix, attempt);
+    const availabilityResult = await boardApi.checkProjectPrefix(prefix);
+
+    if (!availabilityResult.ok) {
+      return availabilityResult;
+    }
+    if (typeof availabilityResult.data?.available !== 'boolean') {
+      return {
+        ok: false,
+        status: 502,
+        data: { message: 'Сервер не подтвердил уникальность ключа проекта' }
+      };
+    }
+    if (!availabilityResult.data.available) {
+      continue;
+    }
+
+    const createResult = await boardApi.createProject({
+      ...payload,
+      prefix
+    });
+
+    // При конкурентном создании повторно подбираем следующий ключ.
+    if (!createResult.ok && createResult.status === 409) {
+      continue;
+    }
+
+    return createResult;
+  }
+
+  return {
+    ok: false,
+    status: 409,
+    data: { message: 'Не удалось подобрать свободный ключ проекта' }
+  };
+}
+
 function mapProjectTag(tag: any): IBoardTagItem {
   return {
     value: String(tag.id),
@@ -55,6 +109,7 @@ function mapProject(project: any): IBoardProjectItem {
     id: project.id,
     title: project.title,
     prefix: project.prefix,
+    createdById: Number(project.createdById),
     membersCount: project.members?.length || 0,
     membersIds: (project.members || []).map((member: any) =>
       String(member.userId)
@@ -68,12 +123,16 @@ function mapProject(project: any): IBoardProjectItem {
 
 function mapBoardUser(user: any): IBoardUserOption {
   const login = user.login || user.initial || `User ${user.id}`;
-  const initial = user.initial || login;
+  const fullName = user.initial || login;
+  const serviceNumber = user.serviceNumber || user.tabel || '';
 
   return {
+    fullName,
     hint: login,
+    image: typeof user.image === 'string' && user.image ? user.image : null,
     key: String(user.id),
-    value: initial
+    serviceNumber,
+    value: login
   };
 }
 
@@ -158,10 +217,7 @@ export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
 
         const result = projectId
           ? await boardApi.updateProject(projectId, payload)
-          : await boardApi.createProject({
-              ...payload,
-              prefix: form.prefix
-            });
+          : await createProjectWithUniquePrefix(payload, form.name);
 
         if (!result.ok) {
           return {
