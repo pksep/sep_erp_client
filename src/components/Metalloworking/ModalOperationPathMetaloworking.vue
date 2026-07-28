@@ -2,9 +2,11 @@
   <ModalRight
     width="1500px"
     :data-testid="props.dataTestid"
+    :is-error="state.isEntityFetchError"
     :loader="state.loader"
     :open
     @unmount-close="closeModal"
+    @unmount-refresh="initialize"
   >
     <template #title>Производственный путь</template>
     <div
@@ -27,13 +29,9 @@
         data-testid="ModalOperationPathMetaloworking-OperationTable-Wrapper"
       >
         <OperationPathInfo
-          v-if="
-            (state.fetchedMetaloworkingProcess && state.fetchedMetaloworking) ||
-            state.isEntityFetchError
-          "
+          v-if="state.fetchedMetaloworkingProcess && state.fetchedMetaloworking"
           ref="operationTable"
           data-testid="ModalOperationPathMetaloworking-OperationTable"
-          :is-fetch-error="state.isEntityFetchError"
           :izdeles="state.fetchedMetaloworking"
           :metaloworking-id="props.metaloworkingId"
           :tp="state.fetchedMetaloworkingProcess"
@@ -41,10 +39,9 @@
           @unmount-change-operations="unmountChangeOperations"
           @unmount-mark="unmountSelectMark"
           @unmount-operation="unmountSelectOperation"
-          @unmount-refresh="initialize"
         />
         <h3
-          v-else-if="!state.isEntityFetchError"
+          v-else
           data-testid="ModalOperationPathMetaloworking-OperationTable-NotFound"
         >
           У данной детали нет активного тех процесса
@@ -57,9 +54,7 @@
         :type="AccordionTypeEnum.minor"
       >
         <ComplectationTableNew
-          :is-fetch-error="
-            state.isEntityFetchError || stateComplectTable.isFetchError
-          "
+          :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.materials"
           :type="IzdType.material"
           @unmount-refresh="refreshComplectation"
@@ -231,48 +226,81 @@ const printPage = (): void => {
 };
 
 /**
- * Загружает металлообработку и связанные таблицы производственного пути.
+ * Загружает основную сущность металлообработки для модального окна.
  */
-const initialize = async (): Promise<void> => {
-  // Сохраняем текущие данные до новой попытки загрузки.
+const loadMetalworking = async (): Promise<boolean> => {
+  // Сохраняем основные данные до повторного запроса.
   const snapshot = {
     fetchedMetaloworkingProcess: state.fetchedMetaloworkingProcess,
-    fetchedMetaloworking: state.fetchedMetaloworking,
-    massDetal: state.mass_detal,
-    komplect: state.komplect
+    fetchedMetaloworking: state.fetchedMetaloworking
   };
 
-  // Сбрасываем ошибку только запроса основной сущности.
+  // Сбрасываем ошибку всего модального окна только перед основным запросом.
   state.isEntityFetchError = false;
-  state.loader = true;
 
   try {
-    // Загружаем металлообработку, если готовая деталь не передана через props.
-    if (!props.detal) {
-      const work = await metalworkingStore.fetchMetaloworkingById(
-        props.metaloworkingId
-      );
-
-      // Пустой ответ считаем ошибкой, сохраняя предыдущую сущность.
-      if (!work) {
-        showMessage('', 'Сообщение об ошибке', 'e');
-        state.isEntityFetchError = true;
-        return;
-      }
-
-      // Нормализуем номер заказа после успешной загрузки.
-      if (work.number_order.split('_').length > 1)
-        work.number_order = work.number_order.split('_')[0];
-
-      state.fetchedMetaloworkingProcess = work?.detal?.techProcesses || null;
-      state.fetchedMetaloworking = work;
-    } else {
+    if (props.detal) {
       // Используем переданную деталь без дополнительного запроса сущности.
       state.fetchedMetaloworkingProcess = props.detal?.techProcesses || null;
       state.fetchedMetaloworking = { detal: props.detal };
+      return true;
     }
 
-    // Загружаем таблицу комплектации отдельной цепочкой запросов.
+    // Выполняем основной запрос, необходимый для отображения модального окна.
+    const work = await metalworkingStore.fetchMetaloworkingById(
+      props.metaloworkingId
+    );
+
+    if (!work) {
+      // Пустой ответ основного запроса отображаем на все модальное окно.
+      state.isEntityFetchError = true;
+      showMessage('', 'Сообщение об ошибке', 'e');
+      return false;
+    }
+
+    // Нормализуем номер заказа только после успешной загрузки сущности.
+    if (work.number_order.split('_').length > 1) {
+      work.number_order = work.number_order.split('_')[0];
+    }
+
+    // Заменяем основные данные модалки только после успешного ответа.
+    state.fetchedMetaloworkingProcess = work?.detal?.techProcesses || null;
+    state.fetchedMetaloworking = work;
+    return true;
+  } catch (error) {
+    // Восстанавливаем основные данные после ошибки запроса.
+    state.fetchedMetaloworkingProcess = snapshot.fetchedMetaloworkingProcess;
+    state.fetchedMetaloworking = snapshot.fetchedMetaloworking;
+
+    // Отмененный запрос не отображаем как ошибку модального окна.
+    if (isAbortError(error)) return false;
+
+    // Ошибка основного запроса скрывает содержимое всего модального окна.
+    state.isEntityFetchError = true;
+
+    if (isClientError(error)) {
+      // Показываем сообщение API через общий helper.
+      showMessage('', error.message, 'e');
+      return false;
+    }
+
+    // Для неизвестной ошибки показываем общее сообщение.
+    return false;
+  }
+};
+
+/**
+ * Загружает основную сущность и независимую таблицу комплектации.
+ */
+const initialize = async (): Promise<void> => {
+  // Показываем loader на время полной инициализации модального окна.
+  state.loader = true;
+
+  try {
+    // Не загружаем дочерние таблицы после ошибки основного запроса.
+    if (!(await loadMetalworking())) return;
+
+    // Комплектация имеет собственный флаг ошибки внутри composable.
     await initComplectationTable(
       IzdType.detal,
       state.fetchedMetaloworking.detal
@@ -301,25 +329,6 @@ const initialize = async (): Promise<void> => {
       state.mass_detal = massDetal;
       state.komplect = komplect;
     }
-  } catch (error) {
-    // Возвращаем данные основной сущности после неудачного запроса.
-    state.fetchedMetaloworkingProcess = snapshot.fetchedMetaloworkingProcess;
-    state.fetchedMetaloworking = snapshot.fetchedMetaloworking;
-    state.mass_detal = snapshot.massDetal;
-    state.komplect = snapshot.komplect;
-
-    // Отмененный запрос не должен отображаться как ошибка таблиц.
-    if (isAbortError(error)) return;
-
-    // Устанавливаем ошибку только основной сущности модального окна.
-    state.isEntityFetchError = true;
-
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    showMessage('', 'Сообщение об ошибке', 'e');
   } finally {
     // Гарантированно скрываем loader после завершения загрузки.
     state.loader = false;
@@ -327,15 +336,9 @@ const initialize = async (): Promise<void> => {
 };
 
 /**
- * Повторяет запрос основной сущности или только таблицы комплектации.
+ * Повторяет только запросы таблицы комплектации.
  */
 const refreshComplectation = async (): Promise<void> => {
-  // Ошибка основной сущности требует повторить полную инициализацию.
-  if (state.isEntityFetchError) {
-    await initialize();
-    return;
-  }
-
   // Повторяем только запросы комплектации для текущей детали.
   if (!state.fetchedMetaloworking?.detal) return;
   await initComplectationTable(IzdType.detal, state.fetchedMetaloworking.detal);

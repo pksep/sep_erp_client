@@ -24,6 +24,7 @@ export interface IYModal extends IDataTestidProp {
   height?: string;
   animateType?: string;
   position?: 'center' | 'right';
+  isError?: boolean;
   onUnmountSupport?: () => void;
   isResetFocus?: boolean;
   displayCloseBtn?: boolean;
