@@ -76,6 +76,7 @@ export interface IShipmentsTableProps extends IDataTestidProp {
   inModal?: boolean;
   enableSelecting?: boolean;
   deleteIcon?: boolean;
+  isFetchError?: boolean;
 }
 
 export interface IShipmentsTableBlockProps extends IDataTestidProp {
@@ -112,6 +113,7 @@ export interface IShipmentsTableEmit {
   (e: 'unmount-delete', value: ModelShipments): void;
   (e: 'unmount-set-props', value: ModelShipments[]): void;
   (e: 'unmount-search', value: string): void;
+  (e: 'unmount-refresh'): void;
 }
 
 export interface ISortStatusProps extends IDataTestidProp {

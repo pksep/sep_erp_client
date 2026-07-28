@@ -44,7 +44,7 @@ export interface IComplectationTableItem
   opeartionCount?: number;
   calculatedTimePreapare?: string;
   calculatedTimeComplectation?: string;
-  calculatedTimeDelivery?: string;
+  calculatedTimeDelivery?: string | Date;
   requiredTime?: string;
   countPerCbed: number;
   freeCount: number;

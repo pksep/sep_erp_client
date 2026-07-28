@@ -2,15 +2,14 @@
   <ModalRight
     width="1580px"
     :data-testid="props.dataTestid"
+    :is-error="state.isEntityFetchError"
+    :loader="state.loader"
     :open="props.open"
-    @close="closeModal"
+    @unmount-close="closeModal"
+    @unmount-refresh="initialize"
   >
     <template #title>Производственный путь</template>
-    <div
-      v-if="!state.loader"
-      id="spec_table"
-      class="modal-operatiin-path__main"
-    >
+    <div id="spec_table" class="modal-operatiin-path__main">
       <Information
         v-if="!!state.fetchedAssemble?.cbed"
         data-testid="ModalOperationPath-InformationCbed"
@@ -22,31 +21,24 @@
       />
       <div data-testid="ModalOperationPath-OperationTable-Wrapper">
         <OperationTable
-          v-if="state.fetchedAssembleTechProcess || state.isEntityFetchError"
+          v-if="state.fetchedAssembleTechProcess"
           ref="refsOperationTable"
           data-testid="ModalOperationPath-OperationTable"
           :is-assembly="true"
-          :is-fetch-error="state.isEntityFetchError"
           :izdeles="state.fetchedAssemble"
           :tp="state.fetchedAssembleTechProcess"
           @unmount-change-operations="unmountChangeOperations"
           @unmount-mark="unmountSelectMark"
           @unmount-operation="unmountSelectOperation"
-          @unmount-refresh="initialize"
         />
-        <h3
-          v-else-if="!state.isEntityFetchError"
-          data-testid="ModalOperationPath-h3-noActiveTechProcess"
-        >
+        <h3 v-else data-testid="ModalOperationPath-h3-noActiveTechProcess">
           У данной сборки нет активного тех процесса
         </h3>
       </div>
 
       <Accordion title="Сборки" open :type="AccordionTypeEnum.minor">
         <ComplectationTableNew
-          :is-fetch-error="
-            state.isEntityFetchError || stateComplectTable.isFetchError
-          "
+          :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.cbeds"
           :type="IzdType.cbed"
           @unmount-refresh="refreshComplectation"
@@ -55,9 +47,7 @@
 
       <Accordion title="Детали" open :type="AccordionTypeEnum.minor">
         <ComplectationTableNew
-          :is-fetch-error="
-            state.isEntityFetchError || stateComplectTable.isFetchError
-          "
+          :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.detals"
           :type="IzdType.detal"
           @unmount-refresh="refreshComplectation"
@@ -70,9 +60,7 @@
         :type="AccordionTypeEnum.minor"
       >
         <ComplectationTableNew
-          :is-fetch-error="
-            state.isEntityFetchError || stateComplectTable.isFetchError
-          "
+          :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.pokMaterials"
           :type="IzdType.material"
           @unmount-refresh="refreshComplectation"
@@ -85,9 +73,7 @@
         :type="AccordionTypeEnum.minor"
       >
         <ComplectationTableNew
-          :is-fetch-error="
-            state.isEntityFetchError || stateComplectTable.isFetchError
-          "
+          :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.materials"
           :type="IzdType.material"
           @unmount-refresh="refreshComplectation"
@@ -138,7 +124,6 @@
         </YTooltip>
       </div>
     </div>
-    <Loader v-if="state.loader" data-testid="ModalOperationPath-Loader" />
   </ModalRight>
 </template>
 
@@ -267,83 +252,119 @@ const getComplectationEntityType = (
 };
 
 /**
- * Загружает сборку и связанные таблицы производственного пути.
+ * Загружает основную сборку для отображения модального окна.
  */
-const initialize = async (): Promise<void> => {
-  // Сохраняем данные основной сущности до новой попытки загрузки.
+const loadAssemble = async (): Promise<boolean> => {
+  // Сохраняем данные основной сущности до повторного запроса.
   const snapshot = {
     fetchedAssemble: state.fetchedAssemble,
     fetchedAssembleTechProcess: state.fetchedAssembleTechProcess,
     typeIzd: state.typeIzd
   };
 
-  // Сбрасываем ошибку только запроса основной сущности.
+  // Сбрасываем ошибку всего модального окна только перед основным запросом.
   state.isEntityFetchError = false;
-  state.loader = true;
 
   try {
-    // Загружаем сборку с текущим идентификатором модального окна.
+    // Выполняем основной запрос, необходимый для отображения модального окна.
     const assemble = await assembleStore.fetchAssembleById(props.assembleId);
 
-    // Пустой ответ считаем ошибкой, сохраняя предыдущую сборку.
     if (!assemble) {
-      showMessage('', 'Сообщение об ошибке', 'e');
+      // Пустой ответ основного запроса отображаем на все модальное окно.
       state.isEntityFetchError = true;
-      return;
+      showMessage('', 'Сообщение об ошибке', 'e');
+      return false;
     }
 
-    // Обновляем основную сущность только после успешного ответа.
+    // Заменяем основные данные модалки только после успешного ответа.
     state.typeIzd = assemble.type_izd as ActionEntityTypes;
     state.fetchedAssembleTechProcess = assemble?.cbed?.techProcesses || null;
     state.fetchedAssemble = assemble;
-
-    // Независимо загружаем таблицы комплектации для полученной сборки.
-    await initComplectationTable(
-      getComplectationEntityType(state.typeIzd),
-      assemble.cbed,
-      assemble.collected
-    );
+    return true;
   } catch (error) {
-    // Возвращаем основную сущность к состоянию до неудачного запроса.
+    // Восстанавливаем основную сущность после ошибки запроса.
     state.fetchedAssemble = snapshot.fetchedAssemble;
     state.fetchedAssembleTechProcess = snapshot.fetchedAssembleTechProcess;
     state.typeIzd = snapshot.typeIzd;
 
-    // Отмененный запрос не должен отображаться как ошибка таблиц.
-    if (isAbortError(error)) return;
+    // Отмененный запрос не отображаем как ошибку модального окна.
+    if (isAbortError(error)) return false;
 
-    // Устанавливаем ошибку только основной сущности модального окна.
+    // Ошибка основного запроса скрывает содержимое всего модального окна.
     state.isEntityFetchError = true;
 
     if (isClientError(error)) {
+      // Показываем сообщение API через общий helper.
       showMessage('', error.message, 'e');
-      return;
+      return false;
     }
 
-    showMessage('', 'Сообщение об ошибке', 'e');
+    return false;
+  }
+};
+
+/**
+ * Загружает данные таблиц комплектации с отдельным состоянием ошибки.
+ */
+const loadComplectation = async (): Promise<boolean> => {
+  // Сбрасываем ошибку только таблиц перед проверкой основной сущности.
+  stateComplectTable.isFetchError = false;
+
+  if (!state.fetchedAssemble?.cbed) {
+    // Отсутствие данных для запроса отображаем только внутри таблиц.
+    stateComplectTable.isFetchError = true;
+    return false;
+  }
+
+  try {
+    // Повторяем полную цепочку комплектации с актуальными параметрами сборки.
+    return await initComplectationTable(
+      getComplectationEntityType(state.typeIzd),
+      state.fetchedAssemble.cbed,
+      state.fetchedAssemble.collected
+    );
+  } catch (error) {
+    // Отмененный запрос не отображаем как ошибку таблиц.
+    if (isAbortError(error)) return false;
+
+    // Неожиданная ошибка цепочки относится только к таблицам комплектации.
+    stateComplectTable.isFetchError = true;
+
+    if (isClientError(error)) {
+      // Показываем сообщение API через общий helper.
+      showMessage('', error.message, 'e');
+      return false;
+    }
+
+    return false;
+  }
+};
+
+/**
+ * Загружает основную сборку и независимые таблицы комплектации.
+ */
+const initialize = async (): Promise<void> => {
+  // Показываем loader на время полной инициализации модального окна.
+  state.loader = true;
+
+  try {
+    // Не загружаем дочерние таблицы после ошибки основного запроса.
+    if (!(await loadAssemble())) return;
+
+    // Комплектация загружается отдельным обработчиком табличной ошибки.
+    await loadComplectation();
   } finally {
-    // Гарантированно скрываем loader после завершения загрузки.
+    // Гарантированно скрываем loader после завершения инициализации.
     state.loader = false;
   }
 };
 
 /**
- * Повторяет запрос основной сущности или только таблиц комплектации.
+ * Повторяет только запросы таблиц комплектации.
  */
 const refreshComplectation = async (): Promise<void> => {
-  // Ошибка основной сущности требует повторить полную инициализацию.
-  if (state.isEntityFetchError) {
-    await initialize();
-    return;
-  }
-
-  // Повторяем запросы комплектации с текущими данными сборки.
-  if (!state.fetchedAssemble?.cbed) return;
-  await initComplectationTable(
-    getComplectationEntityType(state.typeIzd),
-    state.fetchedAssemble.cbed,
-    state.fetchedAssemble.collected
-  );
+  // Повторяем только цепочку запросов таблиц комплектации.
+  await loadComplectation();
 };
 
 const closeModal = (): void => {

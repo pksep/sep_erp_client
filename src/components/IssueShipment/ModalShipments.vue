@@ -1,9 +1,13 @@
 <template>
-  <YModal
+  <ModalRight
     class="modal-shipments"
     width="1735px"
-    :open
-    @close="handleCloseModal"
+    :data-testid="props.dataTestid"
+    :is-error="state.isMainFetchError"
+    :loader="state.loader"
+    :open="props.open"
+    @unmount-close="handleCloseModal"
+    @unmount-refresh="loadData"
   >
     <div
       v-if="state.getOneShipments"
@@ -67,12 +71,6 @@
             :open="state.actionModal"
             :type="ActionEntityTypes.shipment"
             @unmount-close="state.actionModal = false"
-          />
-          <Loader
-            v-if="state.loader"
-            :data-testid="`${props.dataTestid}-Loader`"
-            :description="'Загрузка Заказов'"
-            @close="state.actionModal = false"
           />
         </div>
 
@@ -179,8 +177,7 @@
       >
         <div
           v-if="
-            state.childrens &&
-            state.childrens.length &&
+            (state.childrens?.length || state.isChildrenFetchError) &&
             state.getOneShipments?.id
           "
           :data-testid="`${props.dataTestid}-Childrens`"
@@ -195,6 +192,7 @@
           <ShipmentsTable
             in-modal
             :enable-selecting="props.shipmentSclad"
+            :is-fetch-error="state.isChildrenFetchError"
             :parent-id="
               state.getOneShipments?.parent_id ||
               state.getOneShipments?.id ||
@@ -202,6 +200,7 @@
             "
             :shipments="state.childrens"
             @select="shipments => (state.selectedShipments = shipments)"
+            @unmount-refresh="loadChildren"
           />
         </div>
       </div>
@@ -320,7 +319,7 @@
         </YButton>
       </div>
     </div>
-  </YModal>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -343,9 +342,10 @@ import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
 import { ActionEntityTypes, ModelShipments } from '@pksep/zod-shared';
-import { showMessage, toShortText } from '@/utils';
+import { isAbortError, showMessage, toShortText } from '@/utils';
 import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 import print from 'print-js';
 import { isClientError } from '@pksep/reqi';
 
@@ -375,6 +375,8 @@ const state = reactive({
   listPokDet: [],
   selectProduct: null,
   loader: false,
+  isMainFetchError: false,
+  isChildrenFetchError: false,
   childrens: [],
   buyer: null,
   actionModal: false,
@@ -444,26 +446,45 @@ const handleCloseShComlit = (changed: boolean): void => {
   }
 };
 
-const childrenSord = async (id): Promise<void> => {
-  try {
-    state.specificationList = [];
+/**
+ * Загружает основной заказ, необходимый для отображения модального окна.
+ * @param id Идентификатор заказа покупателя.
+ */
+const loadShipment = async (id: number): Promise<boolean> => {
+  // Сохраняем основную сущность и производные данные до повторного запроса.
+  const snapshot = {
+    shipment: shipmentsStore.getOneShipments,
+    selectProduct: state.selectProduct,
+    listCbed: state.listCbed,
+    listDetal: state.listDetal,
+    listPokDet: state.listPokDet,
+    materialList: state.materialList,
+    specificationList: state.specificationList
+  };
 
-    state.loader = true;
-    const result: any = await shipmentsStore.fetchAllShipmentsById(id);
-    state.loader = false;
+  // Сбрасываем ошибку всего модального окна только перед основным запросом.
+  state.isMainFetchError = false;
+
+  try {
+    // Выполняем основной запрос заказа с текущим идентификатором модалки.
+    const result = await shipmentsStore.fetchAllShipmentsById(id);
 
     if (!result) {
-      state.openModal = false;
-      return;
+      // Пустой ответ основного запроса отображаем на все модальное окно.
+      state.isMainFetchError = true;
+      return false;
     }
-    shipmentsStore.setOneShipment(result);
 
+    // Обновляем основную сущность только после успешного ответа.
+    shipmentsStore.setOneShipment(result);
     state.selectProduct = result.product;
     state.listCbed = state.selectProduct?.listCbed || [];
     state.listDetal = state.selectProduct?.listDetal || [];
     state.listPokDet = state.selectProduct?.listPokDet || [];
     state.materialList = state.selectProduct?.materialList || [];
 
+    // Формируем спецификацию локально после получения основной сущности.
+    state.specificationList = [];
     state.specificationList = state.listCbed
       .map(cbed => {
         return {
@@ -481,41 +502,123 @@ const childrenSord = async (id): Promise<void> => {
           };
         })
       );
+    return true;
+  } catch (error) {
+    // Восстанавливаем основную сущность и производные данные после ошибки.
+    shipmentsStore.setOneShipment(snapshot.shipment);
+    state.selectProduct = snapshot.selectProduct;
+    state.listCbed = snapshot.listCbed;
+    state.listDetal = snapshot.listDetal;
+    state.listPokDet = snapshot.listPokDet;
+    state.materialList = snapshot.materialList;
+    state.specificationList = snapshot.specificationList;
 
-    const ship_id_for_children = result.parent_id || result.id;
+    // Отмененный запрос не отображаем как ошибку модального окна.
+    if (isAbortError(error)) return false;
 
-    const childrens = await shipmentsStore.fetchIncludesFolderSh({
-      id: ship_id_for_children,
-      includes: ['childrens']
-    });
+    // Ошибка основного запроса скрывает содержимое всего модального окна.
+    state.isMainFetchError = true;
 
-    if (childrens) {
-      state.shComplits = childrens?.sh_complits || [];
-      state.childrens = [childrens, ...childrens.childrens];
-    } else {
-      state.childrens = [result];
+    if (isClientError(error)) {
+      // Показываем сообщение API через общий helper.
+      showMessage('', error.message, 'e');
+      return false;
     }
-  } catch (err) {
-    if (isClientError(err)) {
-      showMessage('', err.message, 'e');
 
-      return;
-    }
-
-    throw err;
+    return false;
   }
 };
 
+/**
+ * Загружает связанные позиции заказа с отдельной ошибкой таблицы.
+ */
+const loadChildren = async (): Promise<boolean> => {
+  // Сохраняем текущие строки таблицы до повторного запроса.
+  const snapshot = {
+    shComplits: state.shComplits,
+    childrens: state.childrens
+  };
+
+  // Сбрасываем только ошибку таблицы связанных позиций.
+  state.isChildrenFetchError = false;
+
+  if (!state.getOneShipments?.id) {
+    // Отсутствие основной сущности отображаем только внутри таблицы.
+    state.isChildrenFetchError = true;
+    return false;
+  }
+
+  try {
+    // Используем родительский идентификатор для получения всех позиций заказа.
+    const shipmentId =
+      state.getOneShipments.parent_id || state.getOneShipments.id;
+
+    const shipmentWithChildren = await shipmentsStore.fetchIncludesFolderSh({
+      id: shipmentId,
+      includes: ['childrens']
+    });
+
+    if (!shipmentWithChildren) {
+      // Пустой ответ дочернего запроса отображаем только в таблице.
+      state.isChildrenFetchError = true;
+      return false;
+    }
+
+    // Заменяем строки таблицы только после успешного ответа.
+    state.shComplits = shipmentWithChildren.sh_complits || [];
+    state.childrens = [
+      shipmentWithChildren,
+      ...(shipmentWithChildren.childrens || [])
+    ];
+    return true;
+  } catch (error) {
+    // Восстанавливаем предыдущие строки таблицы после ошибки.
+    state.shComplits = snapshot.shComplits;
+    state.childrens = snapshot.childrens;
+
+    // Отмененный запрос не отображаем как ошибку таблицы.
+    if (isAbortError(error)) return false;
+
+    // Ошибка дочернего запроса относится только к таблице позиций.
+    state.isChildrenFetchError = true;
+
+    if (isClientError(error)) {
+      // Показываем сообщение API через общий helper.
+      showMessage('', error.message, 'e');
+      return false;
+    }
+
+    return false;
+  }
+};
+
+/**
+ * Инициализирует основной заказ и таблицу связанных позиций.
+ */
 const loadData = async (): Promise<void> => {
-  state.loader = true;
-  state.addedShipments = [];
+  // Не запускаем загрузку без идентификатора заказа.
   if (!props.idShipments) {
-    state.openModal = false;
+    handleCloseModal();
     return;
   }
-  await childrenSord(props.idShipments);
 
-  state.loader = false;
+  // Показываем loader на время полной загрузки модального окна.
+  state.loader = true;
+
+  try {
+    // Не выполняем дочерний запрос после ошибки основного заказа.
+    if (!(await loadShipment(props.idShipments))) return;
+
+    // Связанные позиции имеют собственный флаг ошибки таблицы.
+    if (await loadChildren()) {
+      // Очищаем локальный выбор только после успешной полной загрузки.
+      state.addedShipments = [];
+      state.selectedShipments = [];
+    }
+  } finally {
+    // Гарантированно скрываем loader после завершения инициализации.
+    state.loader = false;
+  }
 };
 
 const printShipments = (): void => {
@@ -579,6 +682,8 @@ const reset = (): void => {
   state.listPokDet = [];
   state.selectProduct = null;
   state.loader = false;
+  state.isMainFetchError = false;
+  state.isChildrenFetchError = false;
   state.childrens = [];
   state.buyer = null;
   state.actionModal = false;
@@ -607,8 +712,6 @@ watch(
 
 <style scoped>
 .modal-shipments-component {
-  padding: 30px;
-  min-height: 100vh;
   box-sizing: border-box;
   margin-bottom: 30px;
 
