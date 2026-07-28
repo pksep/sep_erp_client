@@ -257,6 +257,9 @@
             <YTableTd
               class="table-demand-order__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-NumberProductionTask`"
+              :style="{
+                height: (+item.productionTasks?.length || 1) + 0.5 + 'lh'
+              }"
             >
               <div class="table-demand-order__production-tasks">
                 <template v-if="item.productionTasks.length">

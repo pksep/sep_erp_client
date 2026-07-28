@@ -1,4 +1,5 @@
 import boardApi from '@/utils/api/board-api';
+import type { ITaskHistoryPage } from '@/views/TaskBoard/interface/task-history';
 
 export const BOARD_PAYLOAD_LIMIT_BYTES = 50 * 1024 * 1024;
 export const BOARD_PAYLOAD_LIMIT_LABEL = '50 МБ';
@@ -52,6 +53,10 @@ const useBoardApi = () => {
 
   const createProject = (body: Record<string, unknown>) =>
     boardApi.post<any>('/projects', body);
+  const checkProjectPrefix = (prefix: string) =>
+    boardApi.get<{ available: boolean }>(
+      `/projects/check-prefix/${encodeURIComponent(prefix)}`
+    );
   const updateProject = (projectId: number, body: Record<string, unknown>) =>
     boardApi.put<any>(`/projects/${projectId}`, body);
   const deleteProject = (projectId: number) =>
@@ -104,11 +109,34 @@ const useBoardApi = () => {
     boardApi.patch<any>(`/tasks/${taskId}/move`, body);
   const deleteTask = (taskId: number) => boardApi.delete(`/tasks/${taskId}`);
 
+  /**
+   * Загружает страницу истории задачи с cursor-пагинацией.
+   */
+  const fetchTaskHistory = (
+    taskId: number,
+    beforeId?: number | null,
+    limit = 50
+  ) => {
+    // URLSearchParams гарантирует корректное кодирование query-параметров.
+    const query = new URLSearchParams({ limit: String(limit) });
+
+    // Cursor передаём только при запросе следующей страницы.
+    if (beforeId) {
+      query.set('beforeId', String(beforeId));
+    }
+
+    // Возвращаем типизированный ответ Board API.
+    return boardApi.get<ITaskHistoryPage>(
+      `/tasks/${taskId}/history?${query.toString()}`
+    );
+  };
+
   return {
     fetchProjects,
     fetchUsers,
     toggleFavorite,
     createProject,
+    checkProjectPrefix,
     updateProject,
     deleteProject,
     fetchProjectTags,
@@ -131,7 +159,8 @@ const useBoardApi = () => {
     createSubtask,
     updateTask,
     moveTask,
-    deleteTask
+    deleteTask,
+    fetchTaskHistory
   };
 };
 

@@ -14,7 +14,7 @@ import useFile from '@/extensions/file/use-file';
 import { DEFAULT_AVATAR } from '@/utils/path';
 import systemAvatarUrl from '@/assets/img/avatar_system.svg';
 
-const { getLoadFile } = useFile();
+const { getCachedFileUrl, getLoadFile } = useFile();
 
 const image = ref<string | null>(null);
 
@@ -25,17 +25,31 @@ const props = withDefaults(defineProps<IAvatarProps>(), {
 
 watch(
   () => props.src,
-  async () => {
+  async src => {
     if (props.editable) {
-      image.value = props.src;
+      image.value = src;
       return;
     }
-    if (props.src === 'system') {
+    if (src === 'system') {
       image.value = systemAvatarUrl;
       return;
     }
-    if (props.src) {
-      const res = await getLoadFile(props.src);
+
+    if (src) {
+      const cachedUrl = getCachedFileUrl(src, 'img');
+
+      if (cachedUrl) {
+        image.value = cachedUrl;
+        return;
+      }
+
+      const res = await getLoadFile(src, 'img');
+
+      // Не применяем устаревший ответ, если URL изменился во время HEAD-запроса.
+      if (props.src !== src) {
+        return;
+      }
+
       image.value = res;
     } else {
       image.value = null;
