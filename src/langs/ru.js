@@ -873,6 +873,7 @@ export default {
         customerOrderRequiredReadyDate: 'Требуемое время готовности по ЗП',
         warehouseReadinessDate: 'Дата требуемой готовности',
         deficitWithPlannedIncoming: 'Дефицит с план. приходом',
+        plannedIncoming: 'Планируемый приход',
         deficit: 'Дефицит'
       }
     },

@@ -167,6 +167,7 @@
                 <col style="width: 90px" />
                 <col style="width: 90px" />
                 <col style="width: 80px" />
+                <col style="width: 90px" />
                 <col style="width: 80px" />
               </template>
 
@@ -216,7 +217,7 @@
                   </YTableTh>
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_group"
-                    colspan="3"
+                    colspan="4"
                   >
                     {{ 'Текущая сущность' }}
                   </YTableTh>
@@ -322,6 +323,9 @@
                     }}
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
+                    {{ $tt('orderList.summary.headers.plannedIncoming') }}
+                  </YTableTh>
+                  <YTableTh class="modal-shipments-to-ized__th">
                     {{ $tt('orderList.summary.headers.deficit') }}
                   </YTableTh>
                 </YHeadTableRow>
@@ -336,7 +340,7 @@
                     data-testid="ModalShipmentsToIzed-OrdersSummary-SkeletonRow"
                   >
                     <YTableTd
-                      v-for="columnIndex in 15"
+                      v-for="columnIndex in 16"
                       :key="columnIndex"
                       class="modal-shipments-to-ized__td"
                     >
@@ -700,6 +704,17 @@
                     </YTableTd>
 
                     <YTableTd
+                      v-number-colored
+                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    >
+                      {{
+                        getOrdersSummaryDisplayValue(row.plannedIncomingFinal, {
+                          zeroAsDash: false
+                        })
+                      }}
+                    </YTableTd>
+
+                    <YTableTd
                       v-if="row.isDeficitGroupStart"
                       v-number-colored
                       :class="[
@@ -786,6 +801,10 @@
                         )
                       }}
                     </YTableTd>
+
+                    <YTableTd
+                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
+                    />
 
                     <YTableTd
                       v-number-colored
