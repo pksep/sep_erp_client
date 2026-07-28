@@ -481,7 +481,7 @@ const COLUMN_COLORS: { var: string; dark: boolean }[] = [
   { var: 'var(--neutral-textLight, #B8B8B8)', dark: false },
   { var: 'var(--tag-pinkLight, #FEDAE9)', dark: false },
   { var: 'var(--tag-purpleLight, #D8C8FF)', dark: false },
-  { var: 'var(--primary-background, #D6E4FF)', dark: false },
+  { var: 'var(--surface-overlay, #D6E4FF)', dark: false },
   { var: 'var(--tag-blueLight, #C8F8FF)', dark: false },
   { var: 'var(--table-green, #D8F2DA)', dark: false },
   { var: 'var(--table-avaActive, #FFEBC1)', dark: false },

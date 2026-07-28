@@ -107,6 +107,7 @@
               data-testid="CreatorMaterial-Layout-Left-Specification-TableWrapper"
             >
               <SelectMaterialTypeTable
+                class="creator-material__material-table"
                 data-testid="CreatorMaterial-Layout-Left-Specification-TableWrapper-TableType"
                 title="Тип (Тип профиля заготовки)"
                 :default-selected="
@@ -123,6 +124,7 @@
               />
 
               <SelectMaterialTypeTable
+                class="creator-material__material-table"
                 data-testid="CreatorMaterial-Layout-Left-Specification-TableWrapper-TableSubtype"
                 title="Подтип (Материал заготовки)"
                 :default-selected="
@@ -1687,7 +1689,6 @@ defineExpose({
       padding: 15px;
       gap: 10px;
       background: var(--surface-overlay);
-      min-height: calc(100vh - 460px);
     }
   }
 }
@@ -1830,5 +1831,9 @@ button.editor__button_add {
 .creator-material__wrapper {
   display: flex;
   justify-content: center;
+}
+
+.creator-material__material-table :deep(.table-yui-kit) {
+  height: calc(100vh - 466px);
 }
 </style>

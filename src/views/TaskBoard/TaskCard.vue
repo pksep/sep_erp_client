@@ -157,7 +157,7 @@ const getInitials = (name: string): string => {
   width: 15px;
   height: 15px;
   border-radius: 2.5px;
-  background: var(--primary-hover-light-color, #eef4ff);
+  background: var(--table-surface-hover, #eef4ff);
   color: var(--text-link, #4880ff);
   font-size: 7px;
   font-weight: 700;
@@ -212,7 +212,7 @@ const getInitials = (name: string): string => {
   min-width: 20px;
   padding: 0 4px;
   border-radius: 5px;
-  background: var(--primary-backgroundLight, #f8f9fd);
+  background: var(--surface-overlay, #f8f9fd);
   border: none;
   gap: 2px;
   align-items: center;
@@ -254,7 +254,7 @@ const getInitials = (name: string): string => {
   height: 20px;
   padding: 0 4px;
   border-radius: 5px;
-  background: var(--primary-backgroundLight, #f8f9fd);
+  background: var(--surface-overlay, #f8f9fd);
   border: none;
   gap: 3px;
   min-height: auto;
@@ -304,7 +304,7 @@ const getInitials = (name: string): string => {
 }
 
 .task-card__date :deep(.date-picker-yui-kit__header-btn:hover) {
-  background: var(--primary-hover-light-color, #f5f5f5);
+  background: var(--table-surface-hover, #f5f5f5);
 }
 
 .task-card__date :deep(.date-picker-yui-kit__header-btn .icon-yui-kit) {

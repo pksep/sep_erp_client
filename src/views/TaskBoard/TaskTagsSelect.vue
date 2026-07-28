@@ -196,7 +196,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
 
 .tags-select__trigger:hover,
 .tags-select__trigger--active {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
   border-color: transparent;
 }
 
@@ -268,7 +268,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   gap: 3px;
   padding: 3px;
   border-radius: 5px;
-  background-color: var(--primary-hover-light-color, #eef4ff);
+  background-color: var(--table-surface-hover, #eef4ff);
 }
 
 .tags-select__mini-remove {
@@ -344,7 +344,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
 }
 
 .tags-select__item--active {
-  background: var(--primary-hover-light-color, #eef4ff);
+  background: var(--table-surface-hover, #eef4ff);
 }
 
 .tags-select__tag-badge {

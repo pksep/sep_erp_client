@@ -313,7 +313,7 @@ const TAG_COLOR_BG_MAP: Record<string, string> = {
   'var(--neutral-textLight, #B8B8B8)': '#F0F0F0',
   'var(--tag-pinkLight, #FEDAE9)': '#FFF0F5',
   'var(--tag-purpleLight, #D8C8FF)': '#F3EAFF',
-  'var(--primary-background, #D6E4FF)': '#E8EEFF',
+  'var(--surface-overlay, #D6E4FF)': '#E8EEFF',
   'var(--tag-blueLight, #C8F8FF)': '#E8FDFF',
   'var(--table-green, #D8F2DA)': '#EAFBEC',
   'var(--table-avaActive, #FFEBC1)': '#FFF8E8',
@@ -450,7 +450,7 @@ const handleDeleteTagFromModal = (value: string) => {
   gap: 3px;
   padding: 3px;
   border-radius: 5px;
-  background-color: var(--primary-hover-light-color, #eef4ff);
+  background-color: var(--surface-overlay, #eef4ff);
   cursor: pointer;
   transition: opacity 0.15s;
 }

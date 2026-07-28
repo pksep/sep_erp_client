@@ -819,7 +819,7 @@ watch(
 }
 
 .task-modal__header-action:hover {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
 }
 
 .task-modal__expand-btn {
@@ -835,7 +835,7 @@ watch(
 }
 
 .task-modal__expand-btn:hover {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
 }
 
 /* === Номер родительской задачи (inline) === */
@@ -942,7 +942,7 @@ watch(
 }
 
 .task-modal__attr-value:hover {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
   border-color: var(--text-brand);
 }
 
@@ -981,7 +981,7 @@ watch(
 }
 
 .task-modal__compact-filter :deep(.filter__header:hover) {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
   border-color: transparent;
 }
 
@@ -1011,7 +1011,7 @@ watch(
 }
 
 .task-modal__approval-tag :deep(.filter-yui-kit__wrapper:hover) {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
 }
 
 .task-modal__approval-tag :deep(.filter-yui-kit__select-wrapper) {
@@ -1079,7 +1079,7 @@ watch(
 }
 
 .task-modal__due-date :deep(.date-picker-yui-kit__header-btn:hover) {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
 }
 
 .task-modal__due-date :deep(.date-picker-yui-kit__wrapper) {
@@ -1201,7 +1201,7 @@ watch(
   min-width: 20px;
   padding: 0 4px;
   border-radius: 5px;
-  background: var(--primary-backgroundLight, #f8f9fd);
+  background: var(--surface-overlay, #f8f9fd);
   border: none;
   gap: 2px;
   align-items: center;
@@ -1236,7 +1236,7 @@ watch(
   height: 20px;
   padding: 0 4px;
   border-radius: 5px;
-  background: var(--primary-backgroundLight, #f8f9fd);
+  background: var(--surface-overlay, #f8f9fd);
   border: none;
   gap: 3px;
   min-height: auto;
@@ -1289,7 +1289,7 @@ watch(
 }
 
 .task-modal__subtask-ctrl :deep(.date-picker-yui-kit__header-btn:hover) {
-  background: var(--primary-hover-light-color, #f5f5f5);
+  background: var(--table-surface-hover, #f5f5f5);
 }
 
 .task-modal__subtask-ctrl
@@ -1324,7 +1324,7 @@ watch(
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--primary-background, #d6e4ff);
+  background: var(--surface-overlay, #d6e4ff);
   color: var(--text-brand, #407bff);
   font-size: 9px;
   font-weight: 700;

@@ -38,7 +38,7 @@
               >
               <YInputNumber
                 v-model="state.kol"
-                class="add-order-component__input initial"
+                class="add-order-component__input minor"
                 :data-testid="`${props.dataTestid}-Quantity-InputNumber`"
                 :min="1"
               />
@@ -1038,7 +1038,6 @@ onMounted(async () => {
         }
 
         & .add-order-component__input {
-          --background: var(--primary-hover-light-color);
           width: 97px;
           margin-right: 20px;
         }

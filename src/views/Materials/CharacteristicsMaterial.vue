@@ -19,7 +19,7 @@
           <td class="table-yui-kit__td">
             <YInputNumber
               v-model="characteristics[key].znach"
-              class="input initial"
+              class="input minor"
               size="small"
               :min="0"
             />
@@ -86,7 +86,6 @@ table.table-yui-kit {
       }
 
       & .input {
-        --background: var(--primary-hover-light-color);
         width: 100%;
         max-width: 160px;
       }

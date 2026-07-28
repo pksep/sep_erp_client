@@ -197,7 +197,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
 
 .priority-select__trigger:hover,
 .priority-select__trigger--active {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
   border-color: transparent;
 }
 
@@ -281,7 +281,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
 }
 
 .priority-select__item--active {
-  background: var(--primary-hover-light-color, #eef4ff);
+  background: var(--table-surface-hover, #eef4ff);
 }
 
 .priority-select__item .priority-select__badge {

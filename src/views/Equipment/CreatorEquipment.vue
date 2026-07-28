@@ -91,6 +91,7 @@
 
             <div>
               <DynamicComponentTableNew
+                class="creator-equipment__table"
                 :data-testid="`${dataTestid}-Layout-Left-Specification-DynamicComponentTableNewType`"
                 :items="getRootParentItems"
                 :selected-item-id="state.entity.rootParentId"
@@ -100,6 +101,7 @@
               />
 
               <DynamicComponentTableNew
+                class="creator-equipment__table"
                 :data-testid="`${dataTestid}-Layout-Left-Specification-DynamicComponentTableNewSubtype`"
                 :items="getParentItems"
                 :selected-item-id="state.entity.parentId"
@@ -849,5 +851,9 @@ onMounted(async () => {
   .editor__information-attention {
     padding-top: 0;
   }
+}
+
+.creator-equipment__table :deep(.table-yui-kit) {
+  height: calc(100vh - 466px);
 }
 </style>

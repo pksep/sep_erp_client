@@ -859,7 +859,7 @@ textarea.input-yui-kit__input {
 }
 
 .td-row-all {
-  background: var(--primary-pressed-light-color);
+  background: var(--table-surface-pressed);
 }
 
 .left-block-modal {

@@ -359,12 +359,6 @@ onMounted(async () => {
   border-color: var(--error-color);
 }
 
-.sclad-page__menu-item_active {
-  color: var(--text-primary);
-  background: var(--primary-hoverLight, #f2f7ff);
-  z-index: 2;
-}
-
 .sclad-page__menu-item_active::after {
   border-color: var(--text-brand);
 }

@@ -57,6 +57,7 @@
             </div>
             <div>
               <DynamicComponentTableNew
+                class="creator-instrument__table"
                 :items="getRootParentItems"
                 :selected-item-id="state.entity.rootParentId"
                 :title="'Тип (инструмента или оснастки)'"
@@ -64,6 +65,7 @@
                 @search="serhType"
               />
               <DynamicComponentTableNew
+                class="creator-instrument__table"
                 :items="getParentItems"
                 :selected-item-id="state.entity.parentId"
                 :title="'Подтип'"
@@ -780,5 +782,9 @@ onMounted(async () => {
   .editor__information-attention {
     padding-top: 0;
   }
+}
+
+.creator-instrument__table :deep(.table-yui-kit) {
+  height: calc(100vh - 466px);
 }
 </style>

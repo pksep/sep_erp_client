@@ -196,7 +196,6 @@ watch(
 .base-modal__section {
   display: grid;
   gap: 10px;
-  overflow-y: scroll;
   align-content: start;
 }
 
