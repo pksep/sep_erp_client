@@ -145,7 +145,7 @@
               data-testid="ModalShipmentsToIzed-OrdersSummary-Table"
             >
               <template #colspan>
-                <col style="width: 150px" />
+                <col style="width: 148px" />
                 <col style="width: 80px" />
                 <col style="width: 90px" />
                 <col style="width: 50px" />
