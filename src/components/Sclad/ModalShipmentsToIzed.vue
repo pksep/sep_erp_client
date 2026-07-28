@@ -710,9 +710,12 @@
                       :rowspan="row.plannedIncomingRowspan"
                     >
                       {{
-                        getOrdersSummaryDisplayValue(row.totalPlannedIncomingFinal, {
-                          zeroAsDash: false
-                        })
+                        getOrdersSummaryDisplayValue(
+                          row.totalPlannedIncomingFinal,
+                          {
+                            zeroAsDash: false
+                          }
+                        )
                       }}
                     </YTableTd>
 
