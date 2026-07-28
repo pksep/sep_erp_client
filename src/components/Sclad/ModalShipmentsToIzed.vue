@@ -704,8 +704,17 @@
                     </YTableTd>
 
                     <YTableTd
+                      v-if="row.isDeficitGroupStart"
                       v-number-colored
-                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                      :class="[
+                        'modal-shipments-to-ized__td',
+                        'modal-shipments-to-ized__td_center',
+                        {
+                          'modal-shipments-to-ized__td_not-deficit':
+                            row.isDeficitZeroDeficitGroup
+                        }
+                      ]"
+                      :rowspan="row.deficitRowspan"
                     >
                       {{
                         getOrdersSummaryDisplayValue(row.plannedIncomingFinal, {
