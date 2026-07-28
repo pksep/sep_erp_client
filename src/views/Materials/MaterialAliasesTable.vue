@@ -2,32 +2,32 @@
   <section class="editor_aliases">
     <h3 class="editor__description-headings">Наименование / Алиасы</h3>
 
-    <YTableSimple
+    <YTable
       class="table-yui-kit editor_aliases__table"
       data-testid="CreatorMaterial-Layout-Right-Aliases-Table"
     >
-      <thead class="table-yui-kit__thead">
-        <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored">Наименование</th>
-          <th class="table-yui-kit__th colored">По умолчанию</th>
-          <th class="table-yui-kit__th colored"></th>
-        </tr>
-      </thead>
+      <template #head>
+        <YHeadTableRow class="table-yui-kit__tr">
+          <YTableTh class="table-yui-kit__th colored"> Наименование </YTableTh>
+          <YTableTh class="table-yui-kit__th colored"> По умолчанию </YTableTh>
+          <YTableTh class="table-yui-kit__th colored" />
+        </YHeadTableRow>
+      </template>
 
-      <tbody class="table-yui-kit__tbody">
-        <tr
+      <template #body>
+        <YTableRow
           v-for="materialAlias in aliases"
           :key="materialAlias.id"
           class="table-yui-kit__tr"
         >
-          <td class="table-yui-kit__td">
+          <YTableTd class="table-yui-kit__td">
             <YInput
               v-model="materialAlias.alias"
               class="editor_aliases__input"
               placeholder="Введите наименование"
             />
-          </td>
-          <td class="table-yui-kit__td text-center">
+          </YTableTd>
+          <YTableTd class="table-yui-kit__td text-center">
             <div class="center">
               <YRadio
                 v-model="defaultMaterialAliasId"
@@ -35,8 +35,8 @@
                 :value="materialAlias.id"
               />
             </div>
-          </td>
-          <td class="table-yui-kit__td">
+          </YTableTd>
+          <YTableTd class="table-yui-kit__td">
             <div class="center">
               <YButton
                 class="editor_aliases__delete"
@@ -51,11 +51,14 @@
                 <YIcon height="24" name="delete-small" width="24" />
               </YButton>
             </div>
-          </td>
-        </tr>
+          </YTableTd>
+        </YTableRow>
 
-        <tr class="table-yui-kit__tr editor_aliases__row_add">
-          <td class="table-yui-kit__td editor_aliases__td_add" colspan="3">
+        <YTableRow class="table-yui-kit__tr editor_aliases__row_add">
+          <YTableTd
+            class="table-yui-kit__td editor_aliases__td_add"
+            colspan="3"
+          >
             <div class="editor_aliases__wrapper">
               <YButton
                 class="editor_aliases__button_add"
@@ -70,10 +73,10 @@
                 Добавить
               </YButton>
             </div>
-          </td>
-        </tr>
-      </tbody>
-    </YTableSimple>
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </YTable>
 
     <ModalConfirm
       cancel-label="Нет"
@@ -227,7 +230,7 @@ const handleConfirmDeleteModal = () => {
   overflow: hidden;
 
   & .table-yui-kit__th {
-    height: 58px !important;
+    height: 40px !important;
   }
 
   & .table-yui-kit__tr {

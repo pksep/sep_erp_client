@@ -250,7 +250,7 @@
                     </YTableTd>
 
                     <YTableTd
-                      class="table-yui-kit__td text-center"
+                      class="table-yui-kit__td center"
                       data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrDeliveryTime-TdMeasure"
                     >
                       дн (дни)
@@ -275,7 +275,7 @@
                       data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrDeliveryTime-TdDelete"
                     >
                       <div
-                        class="center"
+                        class="creator-material__wrapper"
                         data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrDeliveryTime-TdDelete-Wrapper"
                       >
                         <YButton
@@ -309,14 +309,16 @@
                         class="table-yui-kit__td"
                         data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdMeasure"
                       >
-                        <YDropdown
-                          class="editor__units-dropdown minor"
-                          data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdMeasure-Dropdown"
-                          :default-option="unit.shortName"
-                          :disabled="disbledUnitIds.includes(unit.id)"
-                          :options="unitOptions"
-                          @change="value => unmountChangeUnit(unit, value)"
-                        />
+                        <div class="creator-material__wrapper">
+                          <YDropdown
+                            class="editor__units-dropdown minor"
+                            data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdMeasure-Dropdown"
+                            :default-option="unit.shortName"
+                            :disabled="disbledUnitIds.includes(unit.id)"
+                            :options="unitOptions"
+                            @change="value => unmountChangeUnit(unit, value)"
+                          />
+                        </div>
                       </YTableTd>
 
                       <YTableTd
@@ -344,7 +346,7 @@
                         data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdDelete"
                       >
                         <div
-                          class="center"
+                          class="creator-material__wrapper"
                           data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdDelete-Wrapper"
                         >
                           <YButton
@@ -376,7 +378,7 @@
                         data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrEmpty-Td"
                       >
                         <div
-                          class="center"
+                          class="creator-material__wrapper"
                           data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrEmpty-Td-Wrapper"
                         >
                           <YButton
@@ -417,47 +419,41 @@
                 Поставщики
               </h3>
 
-              <YTableSimple
+              <YTable
                 v-if="state.entity.providers.length > 0"
                 class="table-yui-kit"
                 data-testid="CreatorMaterial-Layout-Left-Providers-Table"
               >
-                <thead
-                  class="table-yui-kit__thead"
-                  data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead"
-                >
-                  <YTableRow
+                <template #head>
+                  <YHeadTableRow
                     class="table-yui-kit__tr"
                     data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr"
                   >
-                    <th
-                      class="table-yui-kit__th colored"
+                    <YTableTh
+                      class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr-ThInn"
                       width="36.5%"
                     >
                       ИНН
-                    </th>
+                    </YTableTh>
 
-                    <th
-                      class="table-yui-kit__th colored"
+                    <YTableTh
+                      class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr-ThName"
                       width="53.5%"
                     >
                       Наименование
-                    </th>
+                    </YTableTh>
 
-                    <th
-                      class="table-yui-kit__th colored"
+                    <YTableTh
+                      class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr-ThDelete"
                       width="8.5%"
-                    ></th>
-                  </YTableRow>
-                </thead>
+                    />
+                  </YHeadTableRow>
+                </template>
 
-                <tbody
-                  class="table-yui-kit__tbody"
-                  data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody"
-                >
+                <template #body>
                   <YTableRow
                     v-for="provider of state.entity.providers"
                     :key="provider.id"
@@ -478,12 +474,12 @@
                       {{ provider.name }}
                     </YTableTd>
 
-                    <td
+                    <YTableTd
                       class="table-yui-kit__td small"
                       data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-TrDelete"
                     >
                       <div
-                        class="center"
+                        class="creator-material__wrapper"
                         data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-TrDelete-Wrapper"
                       >
                         <YButton
@@ -499,13 +495,14 @@
                           />
                         </YButton>
                       </div>
-                    </td>
+                    </YTableTd>
                   </YTableRow>
-                </tbody>
-              </YTableSimple>
+                </template>
+              </YTable>
 
               <div
                 v-if="state.hasAccess"
+                class="creator-material__wrapper"
                 data-testid="CreatorMaterial-Layout-Left-Providers-Add"
                 :class="{ 'justify-end': state.entity.providers.length > 0 }"
               >
@@ -664,7 +661,6 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import type {
-  IMaterialAlias,
   ModelTypeMaterial,
   ModelSubtypeMaterial,
   ModelEdizm,
@@ -1586,54 +1582,6 @@ defineExpose({
       display: flex;
     }
   }
-
-  & table.table-yui-kit {
-    overflow: hidden;
-    & .table-yui-kit__tr {
-      height: 40px;
-
-      & .table-yui-kit__th {
-        padding-block: 10px;
-        font-size: 14px;
-        font-weight: 700;
-        line-height: 16.94px;
-        color: #1d2433;
-      }
-
-      & td.table-yui-kit__td {
-        padding: 3px 8px;
-        text-align: left;
-        hyphens: auto;
-        overflow-wrap: anywhere;
-
-        &.small {
-          padding-block: 0;
-        }
-
-        & .center {
-          display: flex;
-          justify-content: center;
-        }
-
-        &.text-center {
-          text-align: center;
-        }
-
-        & button.button-yui-kit {
-          padding: 2px;
-          margin: 0;
-
-          &.editor__button_add {
-            padding: 0 75px;
-          }
-
-          & .icon-yui-kit {
-            color: var(--color, var(--status-error));
-          }
-        }
-      }
-    }
-  }
 }
 
 .justify-end {
@@ -1828,6 +1776,7 @@ defineExpose({
 button.editor__button_delete {
   padding: 0;
   min-height: auto;
+  color: var(--status-errorDark);
 }
 
 button.editor__button_delete:disabled {
@@ -1842,6 +1791,10 @@ button.editor__button_add {
 
 .editor .editor__tooltip {
   width: 100%;
+}
+.table-yui-kit__td,
+.table-yui-kit__th {
+  height: 40px;
 }
 
 :deep(.editor__units-dropdown .dropdown-yui-kit__text) {
@@ -1871,5 +1824,10 @@ button.editor__button_add {
   .editor__information-attention {
     padding-top: 0;
   }
+}
+
+.creator-material__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>
