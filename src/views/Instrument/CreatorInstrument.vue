@@ -11,7 +11,7 @@
                 <span>Наименование: </span>
                 <YInput
                   v-model="state.entity.name"
-                  class="initial editor__information-input"
+                  class="secondary editor__information-input"
                   placeholder="Введите наименование"
                 />
               </div>
@@ -48,7 +48,7 @@
               <h3 class="editor__headings">Выбор типа и подтипа</h3>
               <YButton
                 size="small"
-                type="ghost"
+                type="secondary"
                 :disabled="!state.entity.parentId && !state.editedParent"
                 @click="handleChangeParent"
               >
@@ -91,7 +91,7 @@
                 <span>Срок поставки в днях:</span>
                 <YInputNumber
                   v-model="state.entity.deliveryTime"
-                  class="editor__parameters__input initial"
+                  class="editor__parameters__input minor"
                   :min="0"
                 />
               </div>
@@ -99,7 +99,7 @@
                 <span>Среднестатистическое мес. потребление: </span>
                 <YInputNumber
                   v-model="state.entity.mountUsed"
-                  class="editor__parameters__input initial"
+                  class="editor__parameters__input minor"
                   :min="0"
                 />
               </div>
@@ -107,7 +107,7 @@
                 <span>Минимальный остаток на складе: </span>
                 <YInputNumber
                   v-model="state.entity.min_remaining"
-                  class="editor__parameters__input initial"
+                  class="editor__parameters__input minor"
                   :min="0"
                 />
               </div>
@@ -531,7 +531,6 @@ onMounted(async () => {
       }
 
       & .editor__parameters__input {
-        --background: var(--primary-hover-light-color);
         width: 132px;
       }
     }

@@ -188,7 +188,7 @@ watchEffect(() => (state.searchStr = props.searchStr));
 }
 
 .user-table-list-new__row_active {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .user-table-list-new__td {

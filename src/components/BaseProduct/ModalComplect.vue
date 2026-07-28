@@ -1535,7 +1535,7 @@ onMounted(async () => {
         }
 
         &:hover {
-          background: var(--primary-hover-light-color);
+          background: var(--table-surface-hover);
 
           & :deep(.table-yui-kit__tr),
           & :deep(.table-yui-kit__tr),

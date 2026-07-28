@@ -180,7 +180,7 @@ watch(
     '. .';
   gap: 20px;
 
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--surface-input-secondary);
 
   border-radius: 15px;
 }

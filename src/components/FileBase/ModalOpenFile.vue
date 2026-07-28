@@ -758,7 +758,7 @@ section.file-modal__content {
   }
 
   & .file-modal__content__file-name__content {
-    color: var(--text-black);
+    color: var(--text-primary);
     width: 630px;
     overflow: hidden;
     white-space: nowrap;
@@ -844,7 +844,7 @@ section.file-modal__content {
     }
 
     &.file-modal__info__block__parameters__label_black {
-      color: var(--text-black);
+      color: var(--text-primary);
       align-self: start;
     }
 
@@ -853,7 +853,7 @@ section.file-modal__content {
   }
 
   & .file-modal__info__block__parameters__span {
-    color: var(--text-black);
+    color: var(--text-primary);
   }
 }
 

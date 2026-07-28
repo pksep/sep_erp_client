@@ -71,7 +71,7 @@ const deleteNode = () => {
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  background: var(--background-light-color, #f8f9fd);
+  background: var(--surface-overlay, #f8f9fd);
   border: 1px solid var(--border-table, #e7e7e7);
   border-radius: 8px;
   transition: background 0.15s;
@@ -79,7 +79,7 @@ const deleteNode = () => {
 }
 
 .file-attachment__card:hover {
-  background: var(--primary-hover-light-color, #eef4ff);
+  background: var(----table-surface-hover, #eef4ff);
 }
 
 .file-attachment__icon {
@@ -89,9 +89,9 @@ const deleteNode = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--primary-background, #d6e4ff);
+  background: var(--surface-input-primary, #d6e4ff);
   border-radius: 6px;
-  color: var(--primary-active, #548cf6);
+  color: var(--text-brand, #548cf6);
 }
 
 .file-attachment__info {
@@ -105,7 +105,7 @@ const deleteNode = () => {
 .file-attachment__name {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-black, #333);
+  color: var(--text-primary, #333);
   text-decoration: none;
   white-space: nowrap;
   overflow: hidden;

@@ -291,20 +291,20 @@ input[type='range'] {
 }
 
 .work_operation {
-  background-color: var(--orange-light-color);
+  background-color: var(--status-warning);
 }
 
 .success_operation {
-  background-color: var(--positive-color);
+  background-color: var(--status-success);
   padding: 2px;
 }
 
 .process_operation {
-  background-color: var(--primary-pressed-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .delete_operation {
-  background-color: var(--error-light-color);
+  background-color: var(--status-error);
 }
 
 .checkbox_block:hover {

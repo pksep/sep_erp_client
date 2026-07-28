@@ -4,94 +4,66 @@
       class="base-pagination-table__wrapper"
       :data-testid="`${dataTestid}-Wrapper`"
     >
-      <div
-        class="table-yui-kit__border"
-        :data-testid="`${dataTestid}-Wrapper-Border`"
+      <YTable
+        class="table-yui-kit"
+        :data-testid="`${dataTestid}-Wrapper-Border-Table`"
+        @unmount-scroll="callPagination"
       >
-        <table
-          class="table-yui-kit"
-          :data-testid="`${dataTestid}-Wrapper-Border-Table`"
-        >
-          <thead
-            class="table-yui-kit__thead"
-            :data-testid="`${dataTestid}-Wrapper-Border-Table-Thead`"
+        <template #head>
+          <YHeadTableRow
+            class="table-yui-kit__tr"
+            :data-testid="`${dataTestid}-Wrapper-Border-Table-Thead-Tr`"
           >
-            <tr
-              class="table-yui-kit__tr"
-              :data-testid="`${dataTestid}-Wrapper-Border-Table-Thead-Tr`"
+            <YTableTh
+              class="select-material-type-table__th"
+              :data-testid="`${dataTestid}-Wrapper-Border-Table-Thead-Tr-Th`"
             >
-              <th
-                class="table-yui-kit__th colored"
-                :data-testid="`${dataTestid}-Wrapper-Border-Table-Thead-Tr-Th`"
-              >
-                {{ title }}
-              </th>
-            </tr>
+              {{ title }}
+            </YTableTh>
+          </YHeadTableRow>
+        </template>
 
-            <tr
-              class="table-yui-kit__tr"
-              :data-testid="`${dataTestid}-Wrapper-Border-Table-Thead-TrSearch`"
-            >
-              <td
-                class="table-yui-kit__td table-yui-kit__td-search"
-                :data-testid="`${dataTestid}-Wrapper-Border-Table-Thead-TrSearch-Td`"
-              >
-                <YSearch
-                  v-model="state.searchString"
-                  placeholder="Поиск по наименованию"
-                  show-history
-                  :data-testid="`${dataTestid}-Wrapper-Border-Table-Thead-TrSearch-Td-Search`"
-                />
-              </td>
-            </tr>
-          </thead>
+        <template #search>
+          <YSearch
+            v-model="state.searchString"
+            placeholder="Поиск по наименованию"
+            show-history
+            :data-testid="`${dataTestid}-Wrapper-Border-Table-Thead-TrSearch-Td-Search`"
+          />
+        </template>
 
-          <tbody
-            ref="scroll"
-            class="table-yui-kit__tbody"
-            :data-testid="`${dataTestid}-Wrapper-Border-Table-Tbody`"
-            @scroll="e => nextTick(() => callPagination(e))"
+        <template #body>
+          <YTableRow
+            v-for="mat in items"
+            :key="mat.id"
+            :class="['table-yui-kit__tr', { active: isActiveId === mat.id }]"
+            :data-testid="`${dataTestid}-Wrapper-Border-Table-Tbody-Tr-${mat.id}`"
+            @click="() => handleClick(mat)"
           >
-            <tr
-              v-for="mat in items"
-              :key="mat.id"
-              :class="['table-yui-kit__tr', { active: isActiveId === mat.id }]"
-              :data-testid="`${dataTestid}-Wrapper-Border-Table-Tbody-Tr-${mat.id}`"
-              @click="() => handleClick(mat)"
+            <YTableTd
+              class="select-material-type-table__td"
+              :data-testid="`${dataTestid}-Wrapper-Border-Table-Tbody-Tr-Td`"
             >
-              <td
-                class="table-yui-kit__td"
+              {{ mat.name }}
+              <AlertTriangle
+                v-if="mat?.attention"
                 :data-testid="`${dataTestid}-Wrapper-Border-Table-Tbody-Tr-Td`"
-              >
-                {{ mat.name }}
-                <AlertTriangle
-                  v-if="mat?.attention"
-                  :data-testid="`${dataTestid}-Wrapper-Border-Table-Tbody-Tr-Td`"
-                  :text="mat?.description"
-                />
-              </td>
-            </tr>
+                :text="mat?.description"
+              />
+            </YTableTd>
+          </YTableRow>
 
-            <tr
-              class="table-yui-kit__empty"
-              :data-testid="`${dataTestid}-Wrapper-Border-Table-Tbody-TrEmpty`"
-            ></tr>
-          </tbody>
-        </table>
-      </div>
+          <YTableRow
+            class="table-yui-kit__empty"
+            :data-testid="`${dataTestid}-Wrapper-Border-Table-Tbody-TrEmpty`"
+          />
+        </template>
+      </YTable>
     </div>
   </div>
 </template>
 <script setup lang="ts">
-import {
-  onMounted,
-  reactive,
-  ref,
-  toRefs,
-  watch,
-  nextTick,
-  computed
-} from 'vue';
+import { onMounted, reactive, ref, toRefs, watch, computed } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { ISelectFromTableProps } from '@/UI/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -224,8 +196,6 @@ onMounted(async () => {
 });
 </script>
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 .base-pagination-table {
   display: grid;
   justify-items: center;
@@ -253,20 +223,6 @@ table.table-yui-kit tr.table-yui-kit__tr {
   padding: 12px;
 }
 
-.pagination-tables__table {
-  width: 28.3vw;
-  border-radius: 10px;
-  background: white;
-  overflow-y: auto;
-  height: 58vh;
-}
-
-table.table-yui-kit th.table-yui-kit__th {
-  height: 66px;
-  color: #1d2433;
-  font-size: 14px;
-}
-
 table.table-yui-kit > tbody {
   margin-bottom: 10px;
 }
@@ -291,5 +247,10 @@ table.table-yui-kit tbody.table-yui-kit__tbody {
   & tr.table-yui-kit__tr {
     width: 100%;
   }
+}
+
+.select-material-type-table__td,
+.select-material-type-table__th {
+  height: 40px;
 }
 </style>

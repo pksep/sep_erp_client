@@ -386,8 +386,6 @@ const setData = () => {
 .modal-subtype .modal-subtype__input {
   width: 100%;
   margin: 0;
-
-  background-color: var(--primary-hover-light-color);
 }
 .modal-subtype__buttons {
   display: flex;

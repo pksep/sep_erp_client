@@ -589,7 +589,7 @@ onBeforeUnmount(() => {
   padding: 0;
   font-size: 14px;
   line-height: 1.6;
-  color: var(--text-black);
+  color: var(--text-primary);
   min-height: 100px;
 }
 
@@ -609,8 +609,8 @@ onBeforeUnmount(() => {
   font-family: 'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo',
     monospace;
   font-size: 0.92em;
-  background: var(--primary-background, #d6e4ff);
-  color: var(--primary-active, #548cf6);
+  background: var(--surface-input-primary, #d6e4ff);
+  color: var(--text-brand, #548cf6);
   border-radius: 6px;
   padding: 2px 6px;
 }
@@ -619,7 +619,7 @@ onBeforeUnmount(() => {
   margin: 10px 0;
   padding: 12px 14px;
   border-radius: 10px;
-  background: var(--background-light-color, #f8f9fd);
+  background: var(--surface-input-secondary, #f8f9fd);
   border: 1px solid var(--border-table, #e7e7e7);
   overflow-x: auto;
 }
@@ -629,7 +629,7 @@ onBeforeUnmount(() => {
   padding: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--text-black, #333);
+  color: var(--text-primary, #333);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -667,7 +667,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
   border-radius: 4px;
   font-size: 14px;
-  color: var(--text-black);
+  color: var(--text-primary);
   transition:
     background 0.1s,
     color 0.1s;
@@ -681,11 +681,11 @@ onBeforeUnmount(() => {
 }
 
 .tiptap-editor__bubble-btn:hover {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
 }
 
 .tiptap-editor__bubble-btn--active {
-  background: var(--primary-background, #d6e4ff);
+  background: var(--table-surface-pressed, #d6e4ff);
   color: var(--text-brand);
 }
 
@@ -722,14 +722,14 @@ onBeforeUnmount(() => {
   cursor: pointer;
   border-radius: 6px;
   font-size: 13px;
-  color: var(--text-black, #333);
+  color: var(--text-primary, #333);
   text-align: left;
   transition: background 0.1s;
 }
 
 .tiptap-editor__slash-item:hover,
 .tiptap-editor__slash-item--active {
-  background: var(--primary-hover-light-color, #eef4ff);
+  background: var(--table-surface-hover, #eef4ff);
 }
 
 .tiptap-editor__slash-icon {
@@ -739,7 +739,7 @@ onBeforeUnmount(() => {
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  background: var(--background-light-color, #f8f9fd);
+  background: var(--surface-input-secondary, #f8f9fd);
   color: var(--text-secondary, #757d8a);
   flex-shrink: 0;
 }
@@ -768,7 +768,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   background: rgba(84, 140, 246, 0.06);
-  border: 2px dashed var(--primary-active, #548cf6);
+  border: 2px dashed var(--text-brand, #548cf6);
   border-radius: 8px;
   pointer-events: none;
 }
@@ -778,7 +778,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  color: var(--primary-active, #548cf6);
+  color: var(--text-brand, #548cf6);
   font-size: 13px;
   font-weight: 600;
 }

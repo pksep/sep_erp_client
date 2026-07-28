@@ -2338,7 +2338,7 @@ td.assembly__td-type {
 
 .assembly-table {
   th.assembly__table-checked {
-    background-color: var(--primary-hover-light-color);
+    background-color: var(--table-surface-accent);
   }
 }
 

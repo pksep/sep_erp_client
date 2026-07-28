@@ -525,7 +525,7 @@ onMounted(async () => {
 .assign__heading {
   font-size: 20px;
   text-align: center;
-  color: var(--text-black);
+  color: var(--text-primary);
   margin: 1em;
 }
 

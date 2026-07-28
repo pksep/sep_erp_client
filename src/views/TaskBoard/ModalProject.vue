@@ -305,7 +305,7 @@ const TAG_COLOR_BG_MAP: Record<string, string> = {
   'var(--neutral-text, #757D8A)': '#E8E8E8',
   'var(--tag-pink, #FE3A8B)': '#FFE0EB',
   'var(--tag-purple, #793AFF)': '#EDE5FF',
-  'var(--primary-active, #548CF6)': '#DBE4FF',
+  'var(--text-brand, #548CF6)': '#DBE4FF',
   'var(--tag-blue, #3AD8FF)': '#D4F4F9',
   'var(--semantic-success, #0FBE3F)': '#D8F2DA',
   'var(--tag-orange, #FFCC00)': '#FFF3BF',

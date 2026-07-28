@@ -26,7 +26,7 @@
 
                 <YInput
                   v-model="state.entity.name"
-                  class="initial editor__information-input"
+                  class="secondary editor__information-input"
                   placeholder="Введите наименование"
                   :data-testid="`${dataTestid}-Layout-Left-Information-Inputs-InputName`"
                 />
@@ -80,7 +80,7 @@
 
               <YButton
                 size="small"
-                type="ghost"
+                type="secondary"
                 :data-testid="`${dataTestid}-Layout-Left-Specification-Header-Button`"
                 :disabled="!state.entity.parentId && !state.editedParent"
                 @click="handleChangeParent"
@@ -183,7 +183,7 @@
 
                 <YInputNumber
                   v-model="state.entity.deliveryTime"
-                  class="editor__parameters__input initial"
+                  class="editor__parameters__input minor"
                   :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-DeliveryTime-Input`"
                   :min="0"
                 />
@@ -201,7 +201,7 @@
 
                 <YInputNumber
                   v-model="state.entity.invNymber"
-                  class="editor__parameters__input initial"
+                  class="editor__parameters__input minor"
                   :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-InvNymber-Input`"
                   :min="0"
                 />
@@ -669,7 +669,6 @@ onMounted(async () => {
       }
 
       & .editor__parameters__input {
-        --background: var(--primary-hover-light-color);
         width: 132px;
       }
     }
@@ -791,7 +790,7 @@ onMounted(async () => {
 
 .editor__information-attention__label {
   font-size: 16px;
-  color: var(--text-black);
+  color: var(--text-primary);
   margin: 0;
   font-weight: normal;
 }

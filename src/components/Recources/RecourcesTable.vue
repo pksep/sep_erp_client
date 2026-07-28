@@ -177,11 +177,6 @@ th.resources-table__th {
   overflow-wrap: anywhere;
 }
 
-.resources-table__td_content {
-  display: grid;
-  gap: 6px;
-}
-
 .resources-table__name {
   overflow-wrap: anywhere;
 }

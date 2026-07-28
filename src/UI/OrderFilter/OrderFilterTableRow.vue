@@ -106,7 +106,7 @@ const handleClick = (id: number): void => {
   cursor: pointer;
 }
 .order-filter-table-row:hover {
-  background-color: var(--primary-pressed-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .order-filter-table-row__cell:first-child {

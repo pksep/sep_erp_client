@@ -1691,7 +1691,7 @@ td.complect-metalloworking-table__td_name {
 }
 
 th.complect-metalloworking-table__th_selected {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-accent);
 }
 
 button.complect-metalloworking-table__button {

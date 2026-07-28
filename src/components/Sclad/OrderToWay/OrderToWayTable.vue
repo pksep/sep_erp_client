@@ -389,10 +389,6 @@ th.order-to-way-table__th {
   transition: all 0.2s ease;
 }
 
-.order-to-way-table__row:hover {
-  background-color: var(--primary-pressed-light-color);
-}
-
 .order-to-way-table__td {
   height: 40px;
 }

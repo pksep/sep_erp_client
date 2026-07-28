@@ -1565,7 +1565,7 @@ td.table-operation-new__td_name {
 }
 
 th.table-operation-new__th_selected {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-accent);
 }
 
 button.table-operation-new__button {

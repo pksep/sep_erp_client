@@ -665,7 +665,7 @@ onMounted(mountAddFile);
 
 .basefile__modal-image:has(.basefile__extension) {
   background-image: none;
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .basefile__loader {
@@ -680,7 +680,7 @@ onMounted(mountAddFile);
   align-items: center;
   justify-content: center;
 
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .basefile__modal-inputs {

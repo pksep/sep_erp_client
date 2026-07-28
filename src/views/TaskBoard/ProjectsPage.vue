@@ -85,7 +85,7 @@
                   <span class="project-card__new-text">
                     Новый проект
                     <YIcon
-                      color="var(--text-black)"
+                      color="var(--text-primary)"
                       name="plus"
                       :height="14"
                       :width="14"
@@ -320,7 +320,7 @@ const handleDeleteProject = async (id: number) => {
 .projects-section__title {
   font-size: 14px;
   font-weight: 400;
-  color: var(--text-black);
+  color: var(--text-primary);
   margin-top: 0;
   margin-bottom: 12px;
 }
@@ -421,7 +421,7 @@ const handleDeleteProject = async (id: number) => {
 .project-card__name {
   font-size: 14px;
   font-weight: 700;
-  color: var(--text-black);
+  color: var(--text-primary);
   text-align: center;
   line-height: 1.3;
   max-width: 200px;
@@ -482,7 +482,7 @@ const handleDeleteProject = async (id: number) => {
 .project-card__new-text {
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-black);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 6px;

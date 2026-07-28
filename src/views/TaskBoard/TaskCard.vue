@@ -178,7 +178,7 @@ const getInitials = (name: string): string => {
 .task-card__title {
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-black, #1a1a1a);
+  color: var(--text-primary, #1a1a1a);
   margin-top: 10px;
   line-height: 1.4;
   word-break: break-word;

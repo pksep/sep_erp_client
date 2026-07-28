@@ -718,7 +718,7 @@ watch(
 }
 
 .modal-notification-title-text :deep(mark) {
-  background: var(--primary-hover-light-color);
+  background: var(--table-surface);
   color: var(--text-brand);
   padding: 0 4px;
   border-radius: 4px;
@@ -726,7 +726,7 @@ watch(
 }
 
 .modal-notification-title-text :deep(mark:hover) {
-  background: var(--primary-hover-color);
+  background: var(--table-surface-hover);
 }
 
 .modal-notification-title-text--create,
@@ -854,7 +854,7 @@ watch(
 }
 
 .modal-notification-expand-btn:hover {
-  color: var(--primary-hover-color);
+  color: var(--table-surface-hover);
 }
 
 .modal-notification-action-button-wrapper {

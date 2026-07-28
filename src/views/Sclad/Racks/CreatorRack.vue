@@ -444,8 +444,8 @@ td.racks-creator__td {
 }
 
 label.racks-creator__inputs-label {
-  --text-black: #181818;
-  color: var(--text-black);
+  --text-primary: #181818;
+  color: var(--text-primary);
   font-size: 16px;
 }
 

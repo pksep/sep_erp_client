@@ -32,7 +32,7 @@
                 </span>
                 <YInput
                   v-model="state.entity.articl"
-                  class="initial editor__information-input"
+                  class="initial editor__information-input secondary"
                   placeholder="Введите артикул"
                   :data-testid="`${props.dataTestid}-Article-Input`"
                 />
@@ -46,7 +46,7 @@
                 </span>
                 <YInput
                   v-model="state.entity.designation"
-                  class="initial editor__information-input"
+                  class="initial editor__information-input secondary"
                   placeholder="Введите обозначение"
                   :data-testid="`${props.dataTestid}-Designation-Input`"
                 />
@@ -60,7 +60,7 @@
                 </span>
                 <YInput
                   v-model="state.entity.name"
-                  class="initial editor__information-input"
+                  class="initial editor__information-input secondary"
                   placeholder="Введите наименование"
                   :data-testid="`${props.dataTestid}-Information-Input`"
                 />

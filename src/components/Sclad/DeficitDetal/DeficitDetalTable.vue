@@ -942,7 +942,6 @@ div.deficit-detal-table__search {
 
 fieldset.deficit-detal-table__input.input-yui-kit {
   width: 100%;
-  background-color: var(--primary-hover-light-color);
 }
 
 :deep(.popover-yui-kit__options__item) {

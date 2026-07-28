@@ -481,7 +481,6 @@ th.blue {
 }
 
 .table-input {
-  --surface-overlay: var(--primary-hover-light-color);
   width: 100%;
 
   & :deep(.input-yui-kit__input) {

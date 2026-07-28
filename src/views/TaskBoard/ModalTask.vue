@@ -890,7 +890,7 @@ watch(
   outline: none;
   font-size: 20px;
   font-weight: 400;
-  color: var(--text-black);
+  color: var(--text-primary);
   padding: 0;
   margin-bottom: 12px;
   background: transparent;
@@ -1175,7 +1175,7 @@ watch(
 
 .task-modal__subtask-name {
   font-size: 13px;
-  color: var(--text-black, #333);
+  color: var(--text-primary, #333);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

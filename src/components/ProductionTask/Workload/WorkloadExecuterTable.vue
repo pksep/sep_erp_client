@@ -260,11 +260,11 @@ th.workload-executer-table__th {
     .workload-executer-table__td:first-child,
     .workload-executer-table__td:nth-child(2)
   ) {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .workload-executer-table__td_green {
-  background-color: var(--positive-color);
+  background-color: var(--status-success);
 }
 .workload-executer-table__td_red {
   background-color: var(--table-surface-banActive);

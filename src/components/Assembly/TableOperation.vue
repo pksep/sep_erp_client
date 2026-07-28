@@ -914,7 +914,7 @@ onBeforeMount(async () => {
 
 .assembly-table-operation {
   & th.table-operation__th-checked {
-    background-color: var(--primary-hover-light-color);
+    background-color: var(--table-surface-accent);
   }
   & th.table-operation__th_2 {
     color: var(--text-brand);

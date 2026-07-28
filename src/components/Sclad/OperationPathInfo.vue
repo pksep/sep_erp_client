@@ -778,7 +778,7 @@ defineExpose({
 }
 
 .selected-tr {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .operation-path-info__row_ban {

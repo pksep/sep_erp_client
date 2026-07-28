@@ -58,11 +58,6 @@ const props = withDefaults(defineProps<ITableZagMaterialProps>(), {
   height: 30px;
 }
 
-.colored,
-.colored:hover {
-  background-color: var(--primary-hover-light-color) !important;
-}
-
 table.table-yui-kit tr.table-yui-kit__tr {
   --background: var(--surface-overlay);
   &:hover {

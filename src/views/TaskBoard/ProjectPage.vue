@@ -472,7 +472,7 @@ const COLUMN_COLORS: { var: string; dark: boolean }[] = [
   { var: 'var(--neutral-text, #757D8A)', dark: true },
   { var: 'var(--tag-pink, #FE3A8B)', dark: true },
   { var: 'var(--tag-purple, #793AFF)', dark: true },
-  { var: 'var(--primary-active, #548CF6)', dark: true },
+  { var: 'var(--text-brand, #548CF6)', dark: true },
   { var: 'var(--tag-blue, #3AD8FF)', dark: true },
   { var: 'var(--semantic-success, #0FBE3F)', dark: true },
   { var: 'var(--tag-orange, #FFCC00)', dark: false },
@@ -1612,7 +1612,7 @@ const confirmDeleteTask = async () => {
   flex: 1;
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-black);
+  color: var(--text-primary);
 }
 
 .board-item__menu-btn {
@@ -1650,7 +1650,7 @@ const confirmDeleteTask = async () => {
 
 .board-item__date {
   font-size: 12px;
-  color: var(--text-black);
+  color: var(--text-primary);
   background: var(--surface-overlay);
   border-radius: 5px;
   padding: 2px 4px;
@@ -1784,7 +1784,7 @@ const confirmDeleteTask = async () => {
   flex: 1;
   font-size: 14px;
   font-weight: 400;
-  color: var(--text-black);
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1798,8 +1798,8 @@ const confirmDeleteTask = async () => {
   flex: 1;
   font-size: 14px;
   font-weight: 400;
-  color: var(--text-black);
-  border: 1px solid var(--primary-active, #548cf6);
+  color: var(--text-primary);
+  border: 1px solid var(--text-brand, #548cf6);
   outline: none;
   background: transparent;
   padding: 7px 4px;
@@ -1893,7 +1893,7 @@ const confirmDeleteTask = async () => {
   padding: 13px 15px;
   font-size: 14px;
   font-weight: 700;
-  color: var(--text-black);
+  color: var(--text-primary);
   outline: none;
   box-sizing: border-box;
   caret-color: var(--text-brand);

@@ -404,8 +404,8 @@ table.table-yui-kit tr.table-yui-kit__tr {
   &.active {
     cursor: pointer;
 
-    background-color: var(--primary-hover-light-color) !important;
-    --background: var(--primary-hover-light-color) !important;
+    background-color: var(--table-surface-pressed) !important;
+    --background: var(--table-surface-pressed) !important;
   }
 }
 

@@ -190,7 +190,7 @@ onMounted(() => {
   justify-items: center;
   height: calc(100vh - 268px);
   gap: 15px;
-  color: var(--text-black);
+  color: var(--text-primary);
   background-color: var(--surface-overlays);
 }
 

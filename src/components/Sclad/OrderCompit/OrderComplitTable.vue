@@ -504,10 +504,6 @@ th.order-complit-table__th {
   cursor: pointer;
 }
 
-.order-complit-table__row:hover {
-  /* background-color: var(--primary-hover-light-color); */
-}
-
 .order-complit-table__row .order-complit-table__td {
   border-top: 0.5px solid transparent;
   border-bottom: 0.5px solid var(--border-table);
