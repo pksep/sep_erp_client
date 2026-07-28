@@ -672,6 +672,7 @@ import { useEdizmStore } from '@/stores/edizm';
 import useTransate from '@/extensions/use-translate';
 import { IUnitParametr } from '@/views/Materials/interfaces/interfaces';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { IMaterialAlias } from '@/api/interface/interface';
 
 const authStore = useAuthStore();
 const edizmStore = useEdizmStore();

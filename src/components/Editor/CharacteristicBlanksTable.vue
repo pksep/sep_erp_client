@@ -94,16 +94,18 @@
               class="table-yui-kit__td"
               :data-testid="`${props.dataTestid}-Selected-Reset`"
             >
-              <YButton
-                class="characteristic__button-choose-modal"
-                size="small"
-                type="secondary"
-                :data-testid="`${props.dataTestid}-SelectedMaterialName-Reset`"
-                :disabled="!state.selectedMaterial"
-                @click="getClearMaterial('main')"
-              >
-                <YIcon name="reset" />
-              </YButton>
+              <div class="characteristic-blancks-table__wrapper">
+                <YButton
+                  class="characteristic__button-choose-modal"
+                  size="small"
+                  type="secondary"
+                  :data-testid="`${props.dataTestid}-SelectedMaterialName-Reset`"
+                  :disabled="!state.selectedMaterial"
+                  @click="getClearMaterial('main')"
+                >
+                  <YIcon name="reset" />
+                </YButton>
+              </div>
             </td>
           </tr>
           <tr
@@ -149,19 +151,21 @@
               class="table-yui-kit__td"
               :data-testid="`${props.dataTestid}-MaterialZagZam-Recycle`"
             >
-              <YButton
-                class="characteristic__button-choose-modal"
-                size="small"
-                type="secondary"
-                :data-testid="`${props.dataTestid}-MaterialZagZam-RecycleButton`"
-                :disabled="!state.selectedZamMaterial"
-                @click="getClearMaterial('zam')"
-              >
-                <YIcon
-                  name="reset"
-                  :data-testid="`${props.dataTestid}-MaterialZagZam-RecycleIcon`"
-                />
-              </YButton>
+              <div class="characteristic-blancks-table__wrapper">
+                <YButton
+                  class="characteristic__button-choose-modal"
+                  size="small"
+                  type="secondary"
+                  :data-testid="`${props.dataTestid}-MaterialZagZam-RecycleButton`"
+                  :disabled="!state.selectedZamMaterial"
+                  @click="getClearMaterial('zam')"
+                >
+                  <YIcon
+                    name="reset"
+                    :data-testid="`${props.dataTestid}-MaterialZagZam-RecycleIcon`"
+                  />
+                </YButton>
+              </div>
             </td>
           </tr>
 
@@ -206,16 +210,18 @@
               </template>
             </td>
             <td :class="['table-yui-kit__td', 'table-yui-kit__td_button']">
-              <YButton
-                class="characteristic__button-choose-modal"
-                size="small"
-                type="secondary"
-                :data-testid="`${props.dataTestid}-Tbody-Reset${inx}`"
-                :disabled="!har.znach?.name"
-                @click="har.znach?.openChooseModal"
-              >
-                <YIcon name="reset" />
-              </YButton>
+              <div class="characteristic-blancks-table__wrapper">
+                <YButton
+                  class="characteristic__button-choose-modal"
+                  size="small"
+                  type="secondary"
+                  :data-testid="`${props.dataTestid}-Tbody-Reset${inx}`"
+                  :disabled="!har.znach?.name"
+                  @click="har.znach?.openChooseModal"
+                >
+                  <YIcon name="reset" />
+                </YButton>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -739,11 +745,10 @@ span.characteristic__table-span {
   & .icon-yui-kit {
     --color: var(--text-brand);
   }
-  &.disabled-yui-kit {
-    background-color: var(--button-neutral-color) !important;
-    & .icon-yui-kit {
-      --color: var(--text-secondary) !important;
-    }
-  }
+}
+
+.characteristic-blancks-table__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

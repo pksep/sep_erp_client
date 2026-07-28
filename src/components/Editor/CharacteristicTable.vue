@@ -149,39 +149,41 @@
               ]"
               :data-testid="`${props.dataTestid}-Tbody-DeleteBtn${inx}`"
             >
-              <YButton
-                v-if="
-                  state.characteristic.some(
-                    item => item.isCharacteristic == true
-                  )
-                "
-                class="characteristic__button-choose-modal"
-                size="small"
-                type="secondary"
-                :data-testid="`${props.dataTestid}-ResetBtn${inx}`"
-                :disabled="!har.znach?.name"
-                @click="har.znach?.openChooseModal"
-              >
-                <YIcon
-                  name="reset"
-                  :data-testid="`${props.dataTestid}-ResetIcon${inx}`"
-                />
-              </YButton>
+              <div class="characteristic-table__wrapper">
+                <YButton
+                  v-if="
+                    state.characteristic.some(
+                      item => item.isCharacteristic == true
+                    )
+                  "
+                  class="characteristic__button-choose-modal"
+                  size="small"
+                  type="secondary"
+                  :data-testid="`${props.dataTestid}-ResetBtn${inx}`"
+                  :disabled="!har.znach?.name"
+                  @click="har.znach?.openChooseModal"
+                >
+                  <YIcon
+                    name="reset"
+                    :data-testid="`${props.dataTestid}-ResetIcon${inx}`"
+                  />
+                </YButton>
 
-              <YButton
-                v-else
-                class="delete-button"
-                size="small"
-                type="ghost"
-                :data-testid="`${props.dataTestid}-DeleteBtn${inx}`"
-                :disabled="har.disabled"
-                @click="removeCharacteristic(inx)"
-              >
-                <YIcon
-                  name="delete-small"
-                  :data-testid="`${props.dataTestid}-DeleteIcon${inx}`"
-                />
-              </YButton>
+                <YButton
+                  v-else
+                  class="delete-button"
+                  size="small"
+                  type="ghost"
+                  :data-testid="`${props.dataTestid}-DeleteBtn${inx}`"
+                  :disabled="har.disabled"
+                  @click="removeCharacteristic(inx)"
+                >
+                  <YIcon
+                    name="delete-small"
+                    :data-testid="`${props.dataTestid}-DeleteIcon${inx}`"
+                  />
+                </YButton>
+              </div>
             </td>
           </tr>
 
@@ -391,12 +393,6 @@ span.characteristic__table-span {
   & .icon-yui-kit {
     --color: var(--text-brand);
   }
-  &.disabled-yui-kit {
-    background-color: var(--button-neutral-color) !important;
-    & .icon-yui-kit {
-      --color: var(--text-secondary) !important;
-    }
-  }
 }
 
 :deep(ul.select-list-yui-kit__list) {
@@ -413,5 +409,10 @@ span.characteristic__table-span {
 .delete-button {
   min-height: 30px;
   margin: auto;
+}
+
+.characteristic-table__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>
