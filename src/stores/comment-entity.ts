@@ -8,6 +8,7 @@ import {
   ThreadEntityPaginationDtoType
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
+import { mergeCommentTreeUpdate } from '@/components/Comments/utils/comment-tree';
 
 type TCommentSortOptions = {
   reversedByCss?: boolean;
@@ -361,26 +362,12 @@ export const useCommentEntityStore = defineStore('comment-entity', {
     },
 
     updateOneComment(data: ModelComment): void {
-      const normalized = this.normalizeComment(data, { reversedByCss: true });
-      if (!normalized) return;
-
       this._commentEntities = this.sortComments(
-        this._commentEntities.map(comment => {
-          if (comment.id === data.id) {
-            return normalized;
-          }
-
-          const updatedReplies = this.sortComments(
-            (comment.replies?.map(reply =>
-              reply.id === data.id ? normalized : reply
-            ) || []) as ModelComment[],
-            {
-              reversedByCss: true
-            }
-          );
-
-          return { ...comment, replies: updatedReplies };
-        })
+        mergeCommentTreeUpdate(this._commentEntities, data)
+          .map(comment =>
+            this.normalizeComment(comment, { reversedByCss: true })
+          )
+          .filter(Boolean) as ModelComment[]
       );
     },
 

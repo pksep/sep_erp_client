@@ -505,9 +505,9 @@
                       <YTableTd
                         data-testid="ComplectKit-TableCell-Comment"
                         :rowspan="kitsLength(ass) + 1"
+                        @click.stop
                         @dblclick="handleSelectEntityId(ass.id)"
                       >
-                        {{ ass.comment }}
                         <div
                           v-html="
                             ass.comment?.content ||

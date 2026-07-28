@@ -77,7 +77,7 @@
 
           <YButton
             :data-testid="`${props.dataTestid}-SaveBtn`"
-            :disabled="!state.form.label.trim()"
+            :disabled="state.isSubmitted || !state.form.label.trim()"
             @click="handleSave"
           >
             Сохранить
@@ -157,6 +157,7 @@ const TAG_COLORS: ColorItem[] = [
 
 const state = reactive({
   isConfirmOpen: false,
+  isSubmitted: false,
   form: {
     value: '',
     label: '',
@@ -169,6 +170,7 @@ watch(
   () => props.open,
   () => {
     if (props.open) {
+      state.isSubmitted = false;
       if (props.tag) {
         state.form.value = props.tag.value;
         state.form.label = props.tag.label;
@@ -189,7 +191,8 @@ const handleCancel = (): void => {
 };
 
 const handleSave = (): void => {
-  if (!state.form.label.trim()) return;
+  if (state.isSubmitted || !state.form.label.trim()) return;
+  state.isSubmitted = true;
   emit('unmount-save', {
     value: state.form.value || `tag_${Date.now()}`,
     label: state.form.label,

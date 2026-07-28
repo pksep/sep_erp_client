@@ -52,22 +52,19 @@
           <YInput
             v-model="state.form.prefix"
             class="minor"
+            disabled
             hide-clear-button
             :data-testid="`${props.dataTestid}-PrefixInput`"
-            :disabled="isEditMode"
-            :placeholder="isEditMode ? '' : 'PRJ'"
           />
         </div>
 
         <!-- Участники -->
         <div class="short-information__category">
-          <YBaseFilter
+          <BoardUserFilter
             v-model="state.form.membersIds"
             class="project-modal__filter"
             default-option="Не выбран"
             title="Участники:"
-            is-posible-to-clear
-            is-search
             :data-testid="`${props.dataTestid}-MembersFilter`"
             :options="usersOptions"
           />
@@ -129,6 +126,7 @@
 
           <YButton
             :data-testid="`${props.dataTestid}-SaveBtn`"
+            :disabled="props.isSaving"
             @click="handleSave"
           >
             {{ isEditMode ? 'Сохранить' : 'Создать' }}
@@ -140,6 +138,7 @@
           class="project-modal__buttons-archive"
           type="outline"
           :data-testid="`${props.dataTestid}-ArchiveBtn`"
+          :disabled="props.isSaving"
           @click="state.isConfirmOpen = true"
         >
           В Архив
@@ -184,8 +183,11 @@ import { computed, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ModalTag from './ModalTag.vue';
+import BoardUserFilter from './BoardUserFilter.vue';
 import type { ITagForm } from './ModalTag.vue';
 import { useAuthStore } from '@/stores/auth';
+import type { IBoardUserOption } from '@/stores/task-board-projects';
+import { generateProjectPrefix } from '@/utils/project-prefix';
 
 export interface TagItem {
   value: string;
@@ -197,8 +199,9 @@ export interface TagItem {
 
 export interface IProjectModalProps {
   open: boolean;
+  isSaving?: boolean;
   dataTestid?: string;
-  usersOptions?: { hint: string; key: string; value: string }[];
+  usersOptions?: IBoardUserOption[];
   project?: {
     id: number;
     title: string;
@@ -212,6 +215,7 @@ export interface IProjectModalProps {
 
 const props = withDefaults(defineProps<IProjectModalProps>(), {
   dataTestid: 'ProjectModal',
+  isSaving: false,
   project: null,
   usersOptions: () => []
 });
@@ -236,7 +240,7 @@ const isEditMode = computed(() => !!props.project);
 const authStore = useAuthStore();
 
 const adminName = computed(() => {
-  const user = authStore.auth;
+  const user = authStore.getAuth;
   if (user?.login) return `${user.login} (Вы)`;
   return 'Вы';
 });
@@ -259,7 +263,7 @@ const state = reactive({
     name: '',
     prefix: '',
     description: '',
-    membersIds: [String(authStore.auth?.id || '1')] as string[],
+    membersIds: [String(authStore.getAuth?.id || '1')] as string[],
     tags: [] as TagItem[]
   }
 });
@@ -276,7 +280,7 @@ watch(
         state.form.tags = props.project.tags ? [...props.project.tags] : [];
       } else {
         state.form.name = '';
-        state.form.prefix = '';
+        state.form.prefix = generateProjectPrefix('');
         state.form.description = '';
         state.form.membersIds = ['1'];
         state.form.tags = [];
@@ -285,15 +289,27 @@ watch(
   }
 );
 
+watch(
+  () => state.form.name,
+  name => {
+    if (!isEditMode.value) {
+      state.form.prefix = generateProjectPrefix(name);
+    }
+  }
+);
+
 const handleCancel = (): void => {
+  if (props.isSaving) return;
   emit('unmount-close');
 };
 
 const handleSave = (): void => {
+  if (props.isSaving) return;
   emit('unmount-save', { ...state.form });
 };
 
 const handleArchive = (): void => {
+  if (props.isSaving) return;
   state.isConfirmOpen = false;
   if (props.project) {
     emit('unmount-delete', props.project.id);

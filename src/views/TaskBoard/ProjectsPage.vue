@@ -52,12 +52,14 @@
                 </div>
 
                 <div class="project-card__footer">
-                  <span
-                    class="project-card__members"
+                  <ProjectMembersBadge
                     data-testid="ProjectsPage-Members"
-                  >
-                    {{ project.membersCount }} участников
-                  </span>
+                    :count="project.membersCount"
+                    :error="state.usersLoadError"
+                    :loading="state.isUsersLoading"
+                    :member-ids="project.membersIds"
+                    :users="usersOptions"
+                  />
                   <span
                     class="project-card__date"
                     data-testid="ProjectsPage-Date"
@@ -143,12 +145,14 @@
                 </div>
 
                 <div class="project-card__footer">
-                  <span
-                    class="project-card__members"
+                  <ProjectMembersBadge
                     data-testid="ProjectsPage-MembersBadge"
-                  >
-                    {{ project.membersCount }} участников
-                  </span>
+                    :count="project.membersCount"
+                    :error="state.usersLoadError"
+                    :loading="state.isUsersLoading"
+                    :member-ids="project.membersIds"
+                    :users="usersOptions"
+                  />
                   <span
                     class="project-card__date"
                     data-testid="ProjectsPage-DateLabel"
@@ -165,6 +169,7 @@
       <!-- Модальное окно создания / редактирования -->
       <ModalProject
         data-testid="ProjectsPage-ModalProject"
+        :is-saving="state.isProjectSaving"
         :open="state.isModalOpen"
         :project="state.editingProject"
         :users-options="usersOptions"
@@ -182,6 +187,7 @@ import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalProject from '@/views/TaskBoard/ModalProject.vue';
+import ProjectMembersBadge from '@/views/TaskBoard/ProjectMembersBadge.vue';
 import type { TagItem } from '@/views/TaskBoard/ModalProject.vue';
 import {
   IBoardProjectItem,
@@ -199,6 +205,9 @@ const router = useRouter();
 
 const state = reactive({
   isModalOpen: false,
+  isProjectSaving: false,
+  isUsersLoading: true,
+  usersLoadError: '',
   editingProject: null as null | {
     id: number;
     title: string;
@@ -216,7 +225,12 @@ onMounted(async () => {
     showError(projectsResult.message);
   }
 
-  await taskBoardProjectsStore.loadUsers();
+  const usersResult = await taskBoardProjectsStore.loadUsers();
+  state.isUsersLoading = false;
+  if (!usersResult.ok) {
+    state.usersLoadError = usersResult.message;
+    showError(usersResult.message);
+  }
 });
 
 const toggleFavorite = async (project: IBoardProjectItem) => {
@@ -283,19 +297,26 @@ const handleSaveProject = async (form: {
   membersIds: string[];
   tags: TagItem[];
 }) => {
-  const result = await taskBoardProjectsStore.saveProject(
-    form,
-    state.editingProject?.id
-  );
+  if (state.isProjectSaving) return;
 
-  if (!result.ok) {
-    showError(result.message);
-    return;
+  state.isProjectSaving = true;
+  try {
+    const result = await taskBoardProjectsStore.saveProject(
+      form,
+      state.editingProject?.id
+    );
+
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+
+    showWarnings(result.warnings);
+    showSuccess(result.message);
+    closeModal();
+  } finally {
+    state.isProjectSaving = false;
   }
-
-  showWarnings(result.warnings);
-  showSuccess(result.message);
-  closeModal();
 };
 
 const handleDeleteProject = async (id: number) => {
@@ -443,16 +464,6 @@ const handleDeleteProject = async (id: number) => {
   padding-top: 8px;
   border-top: 0.5px solid var(--neutral-border, #e7e7e7);
   white-space: nowrap;
-}
-
-.project-card__members {
-  font-size: 12px;
-  font-weight: 700;
-  color: #757d8a;
-  background-color: var(--white);
-  border: 1px solid #e7e7e7;
-  border-radius: 5px;
-  padding: 2px 6px;
 }
 
 .project-card__date {

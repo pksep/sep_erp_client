@@ -1,5 +1,10 @@
 <template>
-  <div class="comments-container" data-testid="Comments">
+  <div
+    class="comments-container"
+    data-testid="Comments"
+    :aria-busy="isSubmitting"
+    :class="{ 'comments-container--submitting': isSubmitting }"
+  >
     <div class="modal-comment__input">
       <YContentEditor
         :key="rootEditorKey"
@@ -27,6 +32,7 @@ import { ActionEntityTypes, ModelComment } from '@pksep/zod-shared';
 import CommentsContent from '@/components/Comments/CommentsContent.vue';
 import { ICommentsUnmountReplyEmitParams } from '@/components/Comments/interfaces/interfaces';
 import { useCommentEntityStore } from '@/stores/comment-entity';
+import useSubmitLock from '@/extensions/actions/use-submit-lock';
 
 interface ICommentsPanelProps {
   entityId: number;
@@ -46,6 +52,7 @@ const emits = defineEmits<ICommentsPanelEmit>();
 const commentText = ref('');
 const rootEditorKey = ref(0);
 const commentEntityStore = useCommentEntityStore();
+const { isSubmitting, runOnce } = useSubmitLock();
 
 const state = reactive({
   page: 0,
@@ -61,42 +68,52 @@ const resetPanelState = () => {
   commentEntityStore.reset();
 };
 
+/**
+ * Отправляет комментарий с вложениями без параллельного повторного запроса.
+ * @param files Выбранные пользователем файлы.
+ */
 const handleAttachFiles = async (files: FileList): Promise<void> => {
-  const documents = await commentEntityStore.uploadCommentDocuments(
-    Array.from(files || [])
-  );
+  await runOnce(async () => {
+    const documents = await commentEntityStore.uploadCommentDocuments(
+      Array.from(files || [])
+    );
 
-  await commentEntityStore.createCommentEntity({
-    content: commentText.value,
-    entityId: props.entityId,
-    entityType: props.entityType,
-    documents
+    await commentEntityStore.createCommentEntity({
+      content: commentText.value,
+      entityId: props.entityId,
+      entityType: props.entityType,
+      documents
+    });
+
+    commentText.value = '';
+    rootEditorKey.value += 1;
   });
-
-  commentText.value = '';
-  rootEditorKey.value += 1;
 };
 
+/**
+ * Создаёт корневой комментарий или ответ с single-flight защитой.
+ * @param args Содержимое комментария, контекст ответа и вложения.
+ */
 const handleSend = async (
   args: ICommentsUnmountReplyEmitParams
 ): Promise<void> => {
-  const documents = await commentEntityStore.uploadCommentDocuments(
-    args.files || []
-  );
+  await runOnce(async () => {
+    const documents = await commentEntityStore.uploadCommentDocuments(
+      args.files || []
+    );
 
-  await commentEntityStore
-    .createCommentEntity({
+    await commentEntityStore.createCommentEntity({
       content: args.content,
       entityId: props.entityId,
       entityType: props.entityType,
       threadId: args.threadId,
       answerCommentId: args.answerCommentId,
       documents
-    })
-    .then(() => {
-      commentText.value = '';
-      rootEditorKey.value += 1;
     });
+
+    commentText.value = '';
+    rootEditorKey.value += 1;
+  });
 };
 
 const handleFetchPaginate = async () => {
@@ -155,6 +172,15 @@ onMounted(async () => {
   width: 100%;
   min-width: 0;
   overflow-x: hidden;
+}
+
+.comments-container--submitting {
+  cursor: wait;
+}
+
+.comments-container--submitting :deep(.editor-component) {
+  pointer-events: none;
+  opacity: 0.7;
 }
 
 .modal-comment__content {

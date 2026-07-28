@@ -1,0 +1,83 @@
+import type { BadgesTypeEnum } from '@pksep/yui';
+import type { IBoardUserOption } from '@/stores/task-board-projects';
+
+export type TTaskCommentsView = 'comments' | 'history';
+
+export type TTaskHistoryAction = 'created' | 'updated' | 'moved' | 'deleted';
+
+export interface ITaskHistoryActor {
+  id: number;
+  image: string | null;
+  initial: string | null;
+  login: string;
+}
+
+export interface ITaskHistoryChange {
+  after: unknown;
+  before: unknown;
+  field: string;
+}
+
+export interface ITaskHistoryCollectionDelta {
+  addedIds: string[];
+  removedIds: string[];
+}
+
+export interface ITaskHistoryEvent {
+  actionType: TTaskHistoryAction;
+  actor: ITaskHistoryActor | null;
+  actorUserId: number | null;
+  changes: ITaskHistoryChange[];
+  createdAt: string;
+  entityId: string;
+  entityType: string;
+  id: number;
+  metadata: Record<string, unknown>;
+  projectId: number;
+}
+
+export interface ITaskHistoryPage {
+  items: ITaskHistoryEvent[];
+  nextCursor: number | null;
+}
+
+export interface ITaskHistoryPart {
+  badgeType?: BadgesTypeEnum;
+  kind: 'text' | 'strong' | 'badge';
+  text: string;
+}
+
+export interface ITaskHistoryLine {
+  id: string;
+  parts: ITaskHistoryPart[];
+}
+
+export interface ITaskHistoryTagReference {
+  badgeType: BadgesTypeEnum;
+  label: string;
+}
+
+export interface ITaskHistoryTagOption {
+  bg: string;
+  color: string;
+  label: string;
+  value: string;
+}
+
+export interface ITaskCommentsProps {
+  boardId?: number | null;
+  dataTestid?: string;
+  projectId?: number | null;
+  tags?: ITaskHistoryTagOption[];
+  taskId?: number | null;
+  users?: IBoardUserOption[];
+}
+
+export interface ITaskHistoryProps {
+  boardId?: number | null;
+  dataTestid?: string;
+  projectId?: number | null;
+  tags?: ITaskHistoryTagOption[];
+  taskId: number;
+  users?: IBoardUserOption[];
+}

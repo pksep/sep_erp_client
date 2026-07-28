@@ -1,0 +1,560 @@
+<template>
+  <section
+    aria-label="Поиск и фильтры задач"
+    class="task-board-filters"
+    :data-testid="props.dataTestid"
+  >
+    <div
+      v-if="props.canEditProject"
+      class="task-board-filters__control task-board-filters__control--settings"
+    >
+      <YButton
+        aria-label="Открыть настройки проекта"
+        class="task-board-filters__settings"
+        type="ghost"
+        :data-testid="`${props.dataTestid}-Settings`"
+        @click="emit('open-project-settings')"
+      >
+        <YIcon height="24" name="settings" width="24" />
+      </YButton>
+    </div>
+
+    <div
+      class="task-board-filters__control task-board-filters__control--search"
+    >
+      <YSearch
+        v-model="searchModel"
+        class="task-board-filters__search"
+        height="40px"
+        placeholder="Поиск"
+        :data-testid="`${props.dataTestid}-Search`"
+        :show-history="false"
+      />
+    </div>
+
+    <div class="task-board-filters__filter-group">
+      <YSelectList
+        class="task-board-filters__add-filter"
+        is-use-anchor
+        :data-testid="`${props.dataTestid}-AddFilter`"
+        :is-opened="state.isAddFilterOpened"
+        @change="handleAddFilterOpenChange"
+      >
+        <template #body="{ closeOpenList }">
+          <button
+            class="task-board-filters__add-filter-button"
+            type="button"
+            :aria-controls="addFilterOptionsId"
+            :aria-expanded="state.isAddFilterOpened"
+            @click="closeOpenList"
+          >
+            <YIcon height="16" name="plus" width="16" />
+            <span>Добавить фильтр</span>
+          </button>
+        </template>
+
+        <template #options>
+          <div :id="addFilterOptionsId" class="task-board-filters__add-options">
+            <button
+              v-for="filter in availableFilters"
+              :key="filter.key"
+              class="task-board-filters__add-option"
+              type="button"
+              @click.stop="addFilter(filter.key)"
+            >
+              {{ filter.label }}
+            </button>
+            <span
+              v-if="!availableFilters.length"
+              class="task-board-filters__add-empty"
+            >
+              Все фильтры добавлены
+            </span>
+          </div>
+        </template>
+      </YSelectList>
+
+      <YBaseFilter
+        v-model="projectIdModel"
+        class="task-board-filters__filter task-board-filters__filter--project"
+        default-option="Не выбран"
+        title="Проект:"
+        is-search
+        :data-testid="`${props.dataTestid}-Project`"
+        :options="props.projectOptions"
+        @change="handleProjectChange"
+      />
+
+      <template v-for="activeFilter in state.activeFilters" :key="activeFilter">
+        <div
+          v-if="activeFilter === 'assignee'"
+          class="task-board-filters__optional-filter"
+        >
+          <BoardUserFilter
+            v-model="assigneeIdsModel"
+            class="task-board-filters__filter"
+            default-option="Не выбран"
+            title="Исполнители:"
+            :data-testid="`${props.dataTestid}-Assignee`"
+            :is-posible-to-clear="false"
+            :options="props.users"
+          />
+          <button
+            aria-label="Убрать фильтр «Исполнители»"
+            class="task-board-filters__remove-filter"
+            type="button"
+            @click="removeFilter('assignee')"
+          >
+            <YIcon height="16" name="cross-large" width="16" />
+          </button>
+        </div>
+
+        <div
+          v-else-if="activeFilter === 'priority'"
+          class="task-board-filters__optional-filter"
+        >
+          <YBaseFilter
+            v-model="prioritiesModel"
+            class="task-board-filters__filter"
+            default-option="Не выбран"
+            title="Приоритет:"
+            :data-testid="`${props.dataTestid}-Priority`"
+            :options="priorityOptions"
+          />
+          <button
+            aria-label="Убрать фильтр «Приоритет»"
+            class="task-board-filters__remove-filter"
+            type="button"
+            @click="removeFilter('priority')"
+          >
+            <YIcon height="16" name="cross-large" width="16" />
+          </button>
+        </div>
+
+        <div v-else class="task-board-filters__optional-filter">
+          <YBaseFilter
+            v-model="tagIdsModel"
+            class="task-board-filters__filter"
+            default-option="Не выбран"
+            title="Тег:"
+            is-search
+            :data-testid="`${props.dataTestid}-Tag`"
+            :options="tagOptions"
+          />
+          <button
+            aria-label="Убрать фильтр «Тег»"
+            class="task-board-filters__remove-filter"
+            type="button"
+            @click="removeFilter('tag')"
+          >
+            <YIcon height="16" name="cross-large" width="16" />
+          </button>
+        </div>
+      </template>
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, reactive, useId, watch } from 'vue';
+import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
+import type {
+  ITaskBoardFilterDefinition,
+  ITaskBoardFiltersProps,
+  ITaskBoardSelectOption,
+  ITaskBoardStoredFilterValues,
+  TTaskBoardOptionalFilter
+} from '@/views/TaskBoard/interface/task-filters';
+
+defineOptions({ name: 'TaskBoardFilters' });
+
+const props = withDefaults(defineProps<ITaskBoardFiltersProps>(), {
+  canEditProject: false,
+  projectOptions: () => [],
+  users: () => [],
+  tags: () => [],
+  dataTestid: 'TaskBoardFilters'
+});
+
+const emit = defineEmits<{
+  (e: 'open-project-settings'): void;
+  (e: 'project-change', projectId: string): void;
+}>();
+
+const searchModel = defineModel<string>('search', { required: true });
+const projectIdModel = defineModel<string>('projectId', { required: true });
+const assigneeIdsModel = defineModel<string[]>('assigneeIds', {
+  required: true
+});
+const prioritiesModel = defineModel<string[]>('priorities', {
+  required: true
+});
+const tagIdsModel = defineModel<string[]>('tagIds', { required: true });
+
+const addFilterOptionsId = `task-board-add-filter-options-${useId()}`;
+const optionalFilters: ITaskBoardFilterDefinition[] = [
+  { key: 'assignee', label: 'Исполнитель' },
+  { key: 'priority', label: 'Приоритет' },
+  { key: 'tag', label: 'Тег' }
+];
+const priorityOptions: ITaskBoardSelectOption[] = [
+  { key: 'low', value: 'Низкий' },
+  { key: 'medium', value: 'Средний' },
+  { key: 'high', value: 'Высокий' },
+  { key: 'urgent', value: 'Наивысший' }
+];
+const TASK_BOARD_FILTERS_STORAGE_PREFIX = 'task-board-filters:';
+const priorityKeys = new Set(priorityOptions.map(option => option.key));
+
+const state = reactive({
+  isAddFilterOpened: false,
+  isStorageReady: false,
+  activeFilters: [] as TTaskBoardOptionalFilter[]
+});
+
+const availableFilters = computed(() =>
+  optionalFilters.filter(filter => !state.activeFilters.includes(filter.key))
+);
+
+const tagOptions = computed<ITaskBoardSelectOption[]>(() =>
+  props.tags.map(tag => ({
+    // YBaseFilter использует key как значение модели.
+    key: tag.value,
+    // В списке показываем имя тега из проекта.
+    value: tag.label
+  }))
+);
+
+/** Возвращает ключ локального хранилища для фильтров конкретного проекта. */
+const getFiltersStorageKey = (projectId: string): string =>
+  `${TASK_BOARD_FILTERS_STORAGE_PREFIX}${projectId}`;
+
+/** Проверяет, является ли значение поддерживаемым опциональным фильтром. */
+const isOptionalFilter = (value: unknown): value is TTaskBoardOptionalFilter =>
+  optionalFilters.some(filter => filter.key === value);
+
+/** Нормализует неизвестное значение в массив уникальных строк. */
+const normalizeStoredStringArray = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? Array.from(
+        new Set(
+          value.filter(
+            (item): item is string =>
+              typeof item === 'string' && item.length > 0
+          )
+        )
+      )
+    : [];
+
+/** Возвращает пустое состояние локальных фильтров. */
+const createEmptyStoredFilters = (): ITaskBoardStoredFilterValues => ({
+  search: '',
+  activeFilters: [],
+  assigneeIds: [],
+  priorities: [],
+  tagIds: []
+});
+
+/** Читает и проверяет сохранённые фильтры проекта из браузера. */
+const readStoredFilters = (projectId: string): ITaskBoardStoredFilterValues => {
+  if (typeof window === 'undefined') return createEmptyStoredFilters();
+
+  try {
+    const rawValue = window.localStorage.getItem(
+      getFiltersStorageKey(projectId)
+    );
+    if (!rawValue) return createEmptyStoredFilters();
+
+    const parsed = JSON.parse(
+      rawValue
+    ) as Partial<ITaskBoardStoredFilterValues>;
+    const activeFilters = Array.isArray(parsed.activeFilters)
+      ? Array.from(new Set(parsed.activeFilters.filter(isOptionalFilter)))
+      : [];
+
+    return {
+      search: typeof parsed.search === 'string' ? parsed.search : '',
+      activeFilters,
+      assigneeIds: normalizeStoredStringArray(parsed.assigneeIds),
+      priorities: normalizeStoredStringArray(parsed.priorities).filter(value =>
+        priorityKeys.has(value)
+      ),
+      tagIds: normalizeStoredStringArray(parsed.tagIds)
+    };
+  } catch {
+    return createEmptyStoredFilters();
+  }
+};
+
+/** Восстанавливает фильтры текущего проекта из локального хранилища. */
+const restoreStoredFilters = (projectId: string): void => {
+  const storedFilters = readStoredFilters(projectId);
+  searchModel.value = storedFilters.search;
+  state.activeFilters = storedFilters.activeFilters;
+  assigneeIdsModel.value = storedFilters.assigneeIds;
+  prioritiesModel.value = storedFilters.priorities;
+  tagIdsModel.value = storedFilters.tagIds;
+};
+
+/** Сохраняет выбранные фильтры текущего проекта только в браузере. */
+const saveStoredFilters = (): void => {
+  if (!state.isStorageReady || typeof window === 'undefined') return;
+
+  const storedFilters: ITaskBoardStoredFilterValues = {
+    search: searchModel.value,
+    activeFilters: state.activeFilters,
+    assigneeIds: assigneeIdsModel.value,
+    priorities: prioritiesModel.value,
+    tagIds: tagIdsModel.value
+  };
+
+  try {
+    window.localStorage.setItem(
+      getFiltersStorageKey(projectIdModel.value),
+      JSON.stringify(storedFilters)
+    );
+  } catch {
+    // Ошибка localStorage не должна ломать работу самих фильтров.
+  }
+};
+
+/** Синхронизирует открытое состояние списка доступных фильтров. */
+const handleAddFilterOpenChange = (isOpened: boolean): void => {
+  // YSelectList закрывается также по клику вне компонента.
+  state.isAddFilterOpened = isOpened;
+};
+
+/** Добавляет выбранный фильтр в панель и закрывает список. */
+const addFilter = (filter: TTaskBoardOptionalFilter): void => {
+  // Защищаемся от повторного добавления одного фильтра.
+  if (!state.activeFilters.includes(filter)) {
+    state.activeFilters.unshift(filter);
+  }
+
+  // После выбора меню больше не требуется.
+  state.isAddFilterOpened = false;
+};
+
+/** Удаляет фильтр из панели и сбрасывает связанное значение. */
+const removeFilter = (filter: TTaskBoardOptionalFilter): void => {
+  // Сначала скрываем сам контрол.
+  state.activeFilters = state.activeFilters.filter(item => item !== filter);
+
+  // Скрытый фильтр не должен продолжать влиять на задачи.
+  if (filter === 'assignee') assigneeIdsModel.value = [];
+  if (filter === 'priority') prioritiesModel.value = [];
+  if (filter === 'tag') tagIdsModel.value = [];
+};
+
+/** Передаёт родителю новый проект после одиночного выбора. */
+const handleProjectChange = (value: string | string[]): void => {
+  // Проект является одиночным фильтром, поэтому массив здесь не ожидается.
+  const nextProjectId = Array.isArray(value) ? value[0] || '' : value;
+  if (nextProjectId) {
+    emit('project-change', nextProjectId);
+  }
+};
+
+watch(
+  [
+    searchModel,
+    assigneeIdsModel,
+    prioritiesModel,
+    tagIdsModel,
+    () => state.activeFilters
+  ],
+  saveStoredFilters,
+  { deep: true }
+);
+
+onMounted(() => {
+  restoreStoredFilters(projectIdModel.value);
+  state.isStorageReady = true;
+  saveStoredFilters();
+});
+</script>
+
+<style scoped>
+.task-board-filters {
+  display: flex;
+  width: 100%;
+  height: 50px;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+.task-board-filters__control,
+.task-board-filters__filter-group {
+  height: 50px;
+  padding: 5px;
+  box-sizing: border-box;
+  border-radius: 5px;
+  background: var(--white, #fff);
+}
+
+.task-board-filters__control {
+  flex: 0 0 auto;
+}
+
+.task-board-filters__control--settings {
+  width: 50px;
+}
+
+.task-board-filters__control--search {
+  width: 230px;
+}
+
+.task-board-filters__filter-group {
+  display: flex;
+  width: fit-content;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.task-board-filters__settings.button-yui-kit {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 8px;
+  justify-content: center;
+  border: 0;
+  color: var(--text-neutral-color, #757d8a);
+}
+
+.task-board-filters__settings.button-yui-kit:focus-visible,
+.task-board-filters__add-filter-button:focus-visible,
+.task-board-filters__remove-filter:focus-visible,
+.task-board-filters__add-option:focus-visible {
+  outline: 2px solid var(--border-primary-color, #9cbeff);
+  outline-offset: -2px;
+}
+
+.task-board-filters__search {
+  width: 100%;
+  min-width: 0;
+}
+
+.task-board-filters__search :deep(.search-yui-kit__dropdown) {
+  border-radius: 5px;
+  background: var(--background-light-color, #f8f9fd);
+}
+
+.task-board-filters__add-filter {
+  --width: auto;
+  flex: 0 0 auto;
+  margin-inline-end: 5px;
+}
+
+.task-board-filters__add-filter-button {
+  display: flex;
+  height: 40px;
+  padding: 0 12px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--border-color, #e7e7e7);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-neutral-color, #757d8a);
+  font: inherit;
+  font-size: 14px;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.task-board-filters__add-filter-button:hover,
+.task-board-filters__add-filter-button[aria-expanded='true'] {
+  border-color: var(--border-primary-color, #9cbeff);
+}
+
+.task-board-filters__add-filter :deep(.select-list-yui-kit__list) {
+  width: 190px;
+  padding: 5px;
+  border: 0;
+  box-shadow: 0 4px 9.8px 0 #0000000d;
+}
+
+.task-board-filters__add-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.task-board-filters__add-option {
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-color, #181818);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.task-board-filters__add-option:hover {
+  background: var(--primary-pressed-light-color, #eef4ff);
+}
+
+.task-board-filters__add-empty {
+  padding: 10px;
+  color: var(--text-neutral-color, #757d8a);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.task-board-filters__filter,
+.task-board-filters__filter--project,
+.task-board-filters__optional-filter {
+  flex: 0 0 auto;
+}
+
+.task-board-filters__filter {
+  --width: max-content;
+  width: max-content;
+}
+
+.task-board-filters__filter :deep(.filter__header) {
+  height: 40px;
+  min-height: 40px;
+  box-sizing: border-box;
+  border-radius: 10px;
+}
+
+.task-board-filters__optional-filter {
+  position: relative;
+}
+
+.task-board-filters__optional-filter :deep(.filter__header) {
+  padding-inline-end: 34px;
+}
+
+.task-board-filters__remove-filter {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 50%;
+  inset-inline-end: 8px;
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-neutral-color, #757d8a);
+  cursor: pointer;
+}
+
+.task-board-filters__remove-filter:hover {
+  background: var(--background-light-color, #f0f0f5);
+}
+</style>

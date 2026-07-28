@@ -85,7 +85,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Меню действий',
       description:
-        'При клике по троеточию доступно открытие модального окна: производственные задания.'
+        'При клике по троеточию доступны производственное задание и заказы по изделию.'
     }
   },
   {
@@ -109,16 +109,6 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Дата выполнения',
       description: 'Плановая дата выполнения ПЗ.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="OperationTableProduction-Prodoction-Popover"]'
-    },
-    content: {
-      title: 'Меню действия (ПЗ)',
-      description:
-        'При клике по троеточию доступно открытие модального окна: заказы.'
     }
   },
   {
@@ -363,19 +353,11 @@ export const onlineBoardProductionColumnTourSelectors: Partial<
     '[data-tour-id="OperationTableProduction-thLeftTime"]'
 };
 
-export const onlineBoardProductionHeaderServiceTourSelectors = {
-  detailPopover: '[data-tour-id="OperationTableProduction-Prodoction-Popover"]',
-  productionPopover: '[data-tour-id="OperationTableProduction-Popover"]'
-} as const;
+export const onlineBoardProductionHeaderServiceTourSelector =
+  '[data-tour-id="OperationTableProduction-Popover"]';
 
 export const onlineBoardProductionSearchTourSelector =
   '[data-tour-id="OperationTable-SearchInput"]';
-
-export const onlineBoardProductionTaskColumnKeys: tablesEnumConfig[] = [
-  tablesEnumConfig.number,
-  tablesEnumConfig.productionTaskId,
-  tablesEnumConfig.productionTaskDueDate
-];
 
 export const onlineBoardProductionFooterTourSelectors = [
   '[data-tour-id="OnlineBoard-PrintButton"]'

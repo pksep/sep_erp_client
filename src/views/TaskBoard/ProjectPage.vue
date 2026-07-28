@@ -3,7 +3,30 @@
     <template #title>{{ projectTitle }}</template>
 
     <template #default>
-      <div class="project-page" data-testid="ProjectPage-Main">
+      <Loader
+        v-if="state.isInitialLoading"
+        data-testid="ProjectPage-InitialLoader"
+      />
+      <TaskBoardFilters
+        v-else
+        v-model:assignee-ids="filterState.assigneeIds"
+        v-model:priorities="filterState.priorities"
+        v-model:project-id="filterState.projectId"
+        v-model:search="filterState.search"
+        v-model:tag-ids="filterState.tagIds"
+        :can-edit-project="canEditCurrentProject"
+        :project-options="projectOptions"
+        :tags="projectTags"
+        :users="usersOptions"
+        @open-project-settings="openProjectSettings"
+        @project-change="changeProject"
+      />
+
+      <div
+        v-if="!state.isInitialLoading"
+        class="project-page"
+        data-testid="ProjectPage-Main"
+      >
         <!-- Правая панель (позже будет канбан) -->
         <div
           class="project-page__content-wrap"
@@ -116,10 +139,36 @@
         </div>
 
         <!-- Ареа колонок -->
-        <div class="project-page__columns" data-testid="ProjectPage-Columns">
+        <div
+          ref="columnsRef"
+          class="project-page__columns"
+          data-testid="ProjectPage-Columns"
+          :aria-busy="state.isBoardLoading"
+          @wheel.capture="handleColumnsWheel"
+        >
+          <Loader
+            v-if="state.isBoardLoading"
+            data-testid="ProjectPage-BoardLoader"
+          />
+          <div
+            v-if="!state.isBoardLoading && boards.length === 0"
+            class="project-page__empty"
+            data-testid="ProjectPage-Empty"
+            role="status"
+          >
+            <span aria-hidden="true" class="project-page__empty-icon">
+              <YIcon height="40" name="project" width="40" />
+            </span>
+            <h2 class="project-page__empty-title">Проект пустой</h2>
+            <p class="project-page__empty-description">
+              Создайте первую доску через кнопку «Добавить доску».
+            </p>
+          </div>
+
           <!-- Колонка -->
           <div
             v-for="col in boardColumns"
+            v-show="!state.isBoardLoading"
             :key="col.id"
             class="board-column"
             data-testid="ProjectPage-Column"
@@ -174,7 +223,7 @@
               <!-- Кнопки справа -->
               <div class="board-column__actions">
                 <span class="board-column__tasks-count">
-                  {{ getColumnTasks(col.id).length }}
+                  {{ getVisibleColumnTasks(col.id).length }}
                 </span>
                 <button
                   class="board-column__action-btn"
@@ -240,20 +289,22 @@
               @drop.prevent="onTaskDrop(col.id)"
             >
               <div
-                v-for="(task, idx) in getColumnTasks(col.id)"
+                v-for="task in getVisibleColumnTasks(col.id)"
                 :key="task.id"
                 class="task-card-wrapper"
                 :class="{
                   'task-card-wrapper--drop-before':
                     state.taskDropTarget?.columnId === col.id &&
-                    state.taskDropTarget?.index === idx &&
+                    state.taskDropTarget?.taskId === task.id &&
                     state.taskDropTarget?.position === 'before',
                   'task-card-wrapper--drop-after':
                     state.taskDropTarget?.columnId === col.id &&
-                    state.taskDropTarget?.index === idx &&
+                    state.taskDropTarget?.taskId === task.id &&
                     state.taskDropTarget?.position === 'after'
                 }"
-                @dragover.prevent.stop="onTaskDragOverCard(col.id, idx, $event)"
+                @dragover.prevent.stop="
+                  onTaskDragOverCard(col.id, task.id, $event)
+                "
               >
                 <TaskCard
                   draggable="true"
@@ -264,6 +315,9 @@
                   @click="openEditTask(task)"
                   @dragend="onTaskDragEnd"
                   @dragstart.stop="onTaskDragStart(task, $event)"
+                  @update:assignee-ids="
+                    val => handleTaskFieldUpdate(task.id, 'assigneeIds', val)
+                  "
                   @update:due-date="
                     val => handleTaskFieldUpdate(task.id, 'dueDate', val)
                   "
@@ -279,7 +333,10 @@
           </div>
 
           <!-- Плашка добавления колонки -->
-          <div v-if="selectedBoardId" class="board-column board-column--add">
+          <div
+            v-if="!state.isBoardLoading && selectedBoardId"
+            class="board-column board-column--add"
+          >
             <!-- Режим ввода названия -->
             <input
               v-if="state.isAddingColumn"
@@ -289,7 +346,7 @@
               data-testid="ProjectPage-AddColumnInput"
               placeholder="Название колонки"
               @blur="cancelAddColumn"
-              @keydown.enter="confirmAddColumn"
+              @keydown.enter.prevent="confirmAddColumn"
               @keydown.esc="cancelAddColumn"
             />
             <!-- Режим кнопки -->
@@ -346,15 +403,28 @@
   </ModalConfirm>
   <ModalBoard
     data-testid="ProjectPage-CreateBoardModal"
+    :is-saving="state.isBoardSaving"
     :open="state.isCreateModalOpen"
     @unmount-close="state.isCreateModalOpen = false"
     @unmount-save="handleCreateBoard"
+  />
+
+  <ModalProject
+    data-testid="ProjectPage-ProjectSettingsModal"
+    :is-saving="state.isProjectSaving"
+    :open="state.isProjectSettingsOpen"
+    :project="currentProject"
+    :users-options="usersOptions"
+    @unmount-close="closeProjectSettings"
+    @unmount-delete="handleDeleteProject"
+    @unmount-save="handleSaveProject"
   />
 
   <!-- Модал редактирования доски -->
   <ModalBoard
     data-testid="ProjectPage-EditBoardModal"
     :board="state.editingBoard"
+    :is-saving="state.isBoardSaving"
     :open="state.isEditModalOpen"
     @unmount-close="closeEditModal"
     @unmount-delete="handleDeleteBoard"
@@ -366,10 +436,13 @@
     data-testid="ProjectPage-CreateTaskModal"
     draft-kind="task"
     :all-tasks="tasks"
+    :board-id="selectedBoardId"
     :column-id="state.taskColumnId"
     :draft-parent-task-id="state.pendingParentTaskId"
+    :is-saving="state.isTaskSaving"
     :open="state.isTaskModalOpen"
     :prefix="projectPrefix"
+    :project-id="projectId"
     :tag-options="projectTags"
     :task="state.editingTask"
     :users="usersOptions"
@@ -388,10 +461,13 @@
     data-testid="ProjectPage-SubtaskModal"
     draft-kind="subtask"
     :all-tasks="tasks"
+    :board-id="selectedBoardId"
     :column-id="state.subtaskColumnId"
     :draft-parent-task-id="state.pendingParentTaskId"
+    :is-saving="state.isSubtaskSaving"
     :open="state.isSubtaskModalOpen"
     :prefix="projectPrefix"
+    :project-id="projectId"
     :tag-options="projectTags"
     :task="state.subtaskEditingTask"
     :users="usersOptions"
@@ -420,10 +496,13 @@ import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalBoard from '@/views/TaskBoard/ModalBoard.vue';
+import ModalProject from '@/views/TaskBoard/ModalProject.vue';
 import ModalTask, {
   type ITaskSavePayload
 } from '@/views/TaskBoard/ModalTask.vue';
 import TaskCard from '@/views/TaskBoard/TaskCard.vue';
+import TaskBoardFilters from '@/views/TaskBoard/TaskBoardFilters.vue';
+import Loader from '@/UI/Loader.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import DeleteButton from '@/components/UI/DeleteButton.vue';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
@@ -434,11 +513,20 @@ import {
 } from '@/views/TaskBoard/composables/useTaskDrafts';
 import {
   ITaskBoardBoard,
+  type ITaskFormPayload,
   ITaskBoardTask,
   useTaskBoardStore
 } from '@/stores/task-board';
+import {
+  type IBoardProjectForm,
+  useTaskBoardProjectsStore
+} from '@/stores/task-board-projects';
+import { useAuthStore } from '@/stores/auth';
+import type { ITaskBoardFilterValues } from '@/views/TaskBoard/interface/task-filters';
 
 const taskBoardStore = useTaskBoardStore();
+const taskBoardProjectsStore = useTaskBoardProjectsStore();
+const authStore = useAuthStore();
 const {
   boards,
   selectedBoardId,
@@ -447,13 +535,78 @@ const {
   projectTags,
   usersOptions
 } = storeToRefs(taskBoardStore);
-const { showError } = useBoardNotifications();
+const { projects } = storeToRefs(taskBoardProjectsStore);
+const { showError, showSuccess, showWarning, showWarnings } =
+  useBoardNotifications();
 
 const route = useRoute();
 const router = useRouter();
 
-const projectTitle = (route.query.title as string) || 'Проект';
-const projectId = Number(route.params.id);
+const projectId = computed(() => Number(route.params.id));
+const currentProject = computed(() =>
+  projects.value.find(project => project.id === projectId.value)
+);
+const projectTitle = computed(
+  () => currentProject.value?.title || (route.query.title as string) || 'Проект'
+);
+const projectOptions = computed(() => {
+  const options = projects.value.map(project => ({
+    key: String(project.id),
+    value: project.title
+  }));
+
+  // Даже при временной ошибке списка текущий проект остаётся выбранным.
+  const currentKey = String(projectId.value);
+  if (!options.some(option => option.key === currentKey)) {
+    options.unshift({
+      key: currentKey,
+      value: (route.query.title as string) || 'Проект'
+    });
+  }
+
+  return options;
+});
+const canEditCurrentProject = computed(
+  () =>
+    Number(authStore.getAuth?.id) === Number(currentProject.value?.createdById)
+);
+
+const filterState = reactive<ITaskBoardFilterValues>({
+  search: '',
+  projectId: String(projectId.value),
+  assigneeIds: [],
+  priorities: [],
+  tagIds: []
+});
+
+/**
+ * Показывает ошибку открытия проекта и возвращает пользователя на безопасный
+ * предыдущий маршрут без сброса ERP-авторизации.
+ * @param message Сообщение о причине невозможности открыть проект.
+ */
+const leaveUnavailableProject = async (message: string): Promise<void> => {
+  // Очищаем частично загруженные данные, чтобы они не попали в следующий проект.
+  taskBoardStore.resetProjectState();
+  // Уведомление хранится глобально и останется видимым после смены маршрута.
+  showError(message);
+
+  // Vue Router хранит предыдущий внутренний URL в состоянии браузерной истории.
+  const previousRoute = router.options.history.state.back;
+  const canReturnToPreviousRoute =
+    typeof previousRoute === 'string' &&
+    previousRoute.length > 0 &&
+    previousRoute !== route.fullPath;
+
+  try {
+    // Заменяем нерабочий маршрут, чтобы кнопка «Назад» не открыла его повторно.
+    await router.replace(
+      canReturnToPreviousRoute ? previousRoute : { name: 'main' }
+    );
+  } catch {
+    // При поврежденной истории остается гарантированный маршрут главной страницы.
+    await router.replace({ name: 'main' });
+  }
+};
 
 const getRouteTaskId = () => {
   const rawTaskId = Array.isArray(route.query.task)
@@ -490,10 +643,16 @@ const COLUMN_COLORS: { var: string; dark: boolean }[] = [
 
 const addColumnInput = ref<HTMLInputElement | null>(null);
 const editColumnInput = ref<HTMLInputElement | null>(null);
+const columnsRef = ref<HTMLElement | null>(null);
 
 const state = reactive({
+  isInitialLoading: true,
+  isBoardLoading: false,
+  isProjectSettingsOpen: false,
+  isProjectSaving: false,
   isCreateModalOpen: false,
   isEditModalOpen: false,
+  isBoardSaving: false,
   isAddingColumn: false,
   newColumnTitle: '',
   canDrag: false,
@@ -505,11 +664,13 @@ const state = reactive({
   deletingColumnId: null as number | null,
   deletingColumnTitle: '',
   isTaskModalOpen: false,
+  isTaskSaving: false,
   taskColumnId: null as number | null,
   editingTask: null as ITaskBoardTask | null,
   pendingParentTaskId: null as number | null,
   // Стек подзадач — второй модал поверх родительского
   isSubtaskModalOpen: false,
+  isSubtaskSaving: false,
   subtaskColumnId: null as number | null,
   subtaskEditingTask: null as ITaskBoardTask | null,
   isDeleteTaskConfirmOpen: false,
@@ -520,7 +681,7 @@ const state = reactive({
   taskDragOverColumnId: null as number | null,
   taskDropTarget: null as {
     columnId: number;
-    index: number;
+    taskId: number;
     position: 'before' | 'after';
   } | null,
   editingBoard: null as null | {
@@ -539,6 +700,45 @@ const state = reactive({
 
 const toggleBoardsPanel = () => {
   state.isBoardsPanelCollapsed = !state.isBoardsPanelCollapsed;
+};
+
+/**
+ * Преобразует Shift + колесо в горизонтальную прокрутку всей доски, даже если
+ * курсор находится над вложенным вертикальным scroll-контейнером колонки.
+ */
+const handleColumnsWheel = (event: WheelEvent): void => {
+  const columns = columnsRef.value;
+  if (!event.shiftKey || !columns) {
+    return;
+  }
+
+  const rawDelta =
+    Math.abs(event.deltaX) > Math.abs(event.deltaY)
+      ? event.deltaX
+      : event.deltaY;
+  if (!rawDelta) {
+    return;
+  }
+
+  const deltaMultiplier =
+    event.deltaMode === WheelEvent.DOM_DELTA_LINE
+      ? 16
+      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+        ? columns.clientWidth
+        : 1;
+  const delta = rawDelta * deltaMultiplier;
+  const maxScrollLeft = Math.max(0, columns.scrollWidth - columns.clientWidth);
+  const nextScrollLeft = Math.min(
+    maxScrollLeft,
+    Math.max(0, columns.scrollLeft + delta)
+  );
+
+  if (nextScrollLeft === columns.scrollLeft) {
+    return;
+  }
+
+  event.preventDefault();
+  columns.scrollLeft = nextScrollLeft;
 };
 
 watch(
@@ -573,6 +773,52 @@ const tagOptions = computed(() => projectTags.value);
 const getColumnTasks = (columnId: number) =>
   taskBoardStore.getColumnTasks(columnId);
 
+/** Нормализует текст для регистронезависимого поиска по задачам. */
+const normalizeTaskSearch = (value: string): string =>
+  value.toLocaleLowerCase('ru-RU').replace(/\s+/g, ' ').trim();
+
+/** Проверяет задачу по поиску и всем активным группам фильтров. */
+const matchesTaskFilters = (task: ITaskBoardTask): boolean => {
+  // Поиск охватывает номер, заголовок и описание задачи.
+  const search = normalizeTaskSearch(filterState.search);
+  if (search) {
+    const searchIndex = normalizeTaskSearch(
+      `${projectPrefix.value}-${task.taskNumber} ${task.title} ${task.description}`
+    );
+    if (!searchIndex.includes(search)) return false;
+  }
+
+  // Внутри группы исполнителей достаточно совпадения хотя бы с одним id.
+  if (
+    filterState.assigneeIds.length &&
+    !filterState.assigneeIds.some(id => task.assigneeIds.includes(id))
+  ) {
+    return false;
+  }
+
+  // Приоритет задачи одиночный, а фильтр допускает несколько значений.
+  if (
+    filterState.priorities.length &&
+    !filterState.priorities.includes(task.priority)
+  ) {
+    return false;
+  }
+
+  // Внутри группы тегов также применяется логика OR.
+  if (
+    filterState.tagIds.length &&
+    !filterState.tagIds.some(id => task.tags.includes(id))
+  ) {
+    return false;
+  }
+
+  return true;
+};
+
+/** Возвращает отфильтрованные задачи выбранной колонки. */
+const getVisibleColumnTasks = (columnId: number): ITaskBoardTask[] =>
+  getColumnTasks(columnId).filter(matchesTaskFilters);
+
 const boardColumns = computed(() => taskBoardStore.boardColumns);
 
 const replaceTaskQuery = async (taskId: number | null) => {
@@ -591,15 +837,31 @@ const replaceTaskQuery = async (taskId: number | null) => {
   await router.replace({ query: nextQuery });
 };
 
-const selectBoard = async (id: number) => {
-  const result = await taskBoardStore.selectBoard(id);
-  if (!result.ok) {
-    showError(result.message);
-    return false;
-  }
+/** Переключает доску и сохраняет лоадер до завершения последнего запроса. */
+const selectBoard = async (id: number): Promise<boolean> => {
+  // Повторный клик по активной доске не запускает лишнюю загрузку.
+  if (selectedBoardId.value === id) return true;
 
-  boardSocket.joinBoard(id);
-  return true;
+  const requestId = ++boardSwitchRequestId;
+  state.isBoardLoading = true;
+
+  try {
+    const result = await taskBoardStore.selectBoard(id);
+    // Только последний выбор управляет ошибкой и WebSocket-комнатой.
+    if (requestId !== boardSwitchRequestId) return true;
+    if (!result.ok) {
+      showError(result.message);
+      return false;
+    }
+
+    boardSocket.joinBoard(id);
+    return true;
+  } finally {
+    // Устаревший ответ не должен скрывать лоадер более новой доски.
+    if (requestId === boardSwitchRequestId) {
+      state.isBoardLoading = false;
+    }
+  }
 };
 
 const openTaskModal = async (
@@ -764,7 +1026,7 @@ const getBoardPeriod = (board: ITaskBoardBoard): string => {
 };
 
 const getTaskDraftContext = (): ITaskDraftContext => ({
-  projectId,
+  projectId: projectId.value,
   columnId: state.taskColumnId,
   taskId: state.editingTask?.id ?? null,
   parentTaskId:
@@ -773,7 +1035,7 @@ const getTaskDraftContext = (): ITaskDraftContext => ({
 });
 
 const getSubtaskDraftContext = (): ITaskDraftContext => ({
-  projectId,
+  projectId: projectId.value,
   columnId: state.subtaskColumnId,
   taskId: state.subtaskEditingTask?.id ?? null,
   parentTaskId:
@@ -795,6 +1057,102 @@ const getInitials = (title: string): string => {
     return (words[0][0] + words[1][0]).toUpperCase();
   }
   return title.charAt(0).toUpperCase();
+};
+
+/** Открывает существующее окно редактирования проекта только его создателю. */
+const openProjectSettings = (): void => {
+  // Повторяем проверку в обработчике, даже если кнопка уже скрыта в шаблоне.
+  if (!canEditCurrentProject.value || !currentProject.value) return;
+  state.isProjectSettingsOpen = true;
+};
+
+/** Закрывает окно редактирования текущего проекта. */
+const closeProjectSettings = (): void => {
+  state.isProjectSettingsOpen = false;
+};
+
+/** Переключает страницу на проект, выбранный в обязательном фильтре. */
+const changeProject = async (nextProjectId: string): Promise<void> => {
+  // Не выполняем навигацию для повреждённого или текущего значения.
+  const normalizedProjectId = Number(nextProjectId);
+  if (!Number.isInteger(normalizedProjectId) || normalizedProjectId <= 0) {
+    filterState.projectId = String(projectId.value);
+    return;
+  }
+  if (normalizedProjectId === projectId.value) return;
+
+  // После навигации компонент восстановит локальные фильтры нового проекта.
+  closeProjectSettings();
+
+  const targetProject = projects.value.find(
+    project => project.id === normalizedProjectId
+  );
+  await router.push({
+    name: 'project',
+    params: { id: normalizedProjectId },
+    query: targetProject ? { title: targetProject.title } : undefined
+  });
+};
+
+/** Сохраняет настройки проекта через тот же store, что и страница проектов. */
+const handleSaveProject = async (form: IBoardProjectForm): Promise<void> => {
+  if (state.isProjectSaving) return;
+
+  // Клиент не отправляет изменение от пользователя, который не создал проект.
+  if (!canEditCurrentProject.value) {
+    showError('Редактировать проект может только его создатель');
+    closeProjectSettings();
+    return;
+  }
+
+  state.isProjectSaving = true;
+  try {
+    const result = await taskBoardProjectsStore.saveProject(
+      form,
+      projectId.value
+    );
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+
+    // Обновляем данные, которые используются карточками и фильтрами текущей доски.
+    await taskBoardStore.loadProjectInfo(projectId.value);
+    await taskBoardStore.loadProjectTags(projectId.value);
+    filterState.tagIds = filterState.tagIds.filter(id =>
+      projectTags.value.some(tag => tag.value === id)
+    );
+
+    // Заголовок в URL остаётся синхронизирован с новым названием.
+    await router.replace({
+      query: { ...route.query, title: form.name }
+    });
+    showWarnings(result.warnings);
+    showSuccess(result.message);
+    closeProjectSettings();
+  } finally {
+    state.isProjectSaving = false;
+  }
+};
+
+/** Архивирует текущий проект и возвращает пользователя к списку проектов. */
+const handleDeleteProject = async (id: number): Promise<void> => {
+  // Не разрешаем вызвать действие через скрытое модальное окно.
+  if (!canEditCurrentProject.value || id !== projectId.value) {
+    showError('Архивировать проект может только его создатель');
+    closeProjectSettings();
+    return;
+  }
+
+  const result = await taskBoardProjectsStore.deleteProject(id);
+  if (!result.ok) {
+    showError(result.message);
+    return;
+  }
+
+  showSuccess(result.message);
+  closeProjectSettings();
+  await router.replace({ name: 'projects' });
 };
 
 const openCreateBoard = () => {
@@ -822,16 +1180,23 @@ const handleCreateBoard = async (form: {
   startDate: Date | null;
   endDate: Date | null;
 }) => {
-  const result = await taskBoardStore.createBoard(form);
-  if (!result.ok) {
-    showError(result.message);
-    return;
-  }
+  if (state.isBoardSaving) return;
 
-  if (selectedBoardId.value) {
-    boardSocket.joinBoard(selectedBoardId.value);
+  state.isBoardSaving = true;
+  try {
+    const result = await taskBoardStore.createBoard(form);
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+
+    if (selectedBoardId.value) {
+      boardSocket.joinBoard(selectedBoardId.value);
+    }
+    state.isCreateModalOpen = false;
+  } finally {
+    state.isBoardSaving = false;
   }
-  state.isCreateModalOpen = false;
 };
 
 const handleUpdateBoard = async (form: {
@@ -839,15 +1204,23 @@ const handleUpdateBoard = async (form: {
   startDate: Date | null;
   endDate: Date | null;
 }) => {
-  if (!state.editingBoard) return;
+  if (!state.editingBoard || state.isBoardSaving) return;
 
-  const result = await taskBoardStore.updateBoard(state.editingBoard.id, form);
-  if (!result.ok) {
-    showError(result.message);
-    return;
+  state.isBoardSaving = true;
+  try {
+    const result = await taskBoardStore.updateBoard(
+      state.editingBoard.id,
+      form
+    );
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+
+    closeEditModal();
+  } finally {
+    state.isBoardSaving = false;
   }
-
-  closeEditModal();
 };
 
 const handleDeleteBoard = async (id: number) => {
@@ -873,14 +1246,19 @@ const openAddColumn = async () => {
 
 const confirmAddColumn = async () => {
   const title = state.newColumnTitle.trim();
-  if (title) {
-    const result = await taskBoardStore.createColumn(title);
-    if (!result.ok) {
-      showError(result.message);
-    }
+  if (!title) {
+    cancelAddColumn();
+    return;
   }
+
+  // Убираем input до обновления колонок, чтобы текст и каретка не переехали.
   state.isAddingColumn = false;
   state.newColumnTitle = '';
+
+  const result = await taskBoardStore.createColumn(title);
+  if (!result.ok) {
+    showError(result.message);
+  }
 };
 
 const cancelAddColumn = () => {
@@ -945,7 +1323,10 @@ const closeColumnMenu = () => {
 
 // === WebSocket ===
 const boardSocket = useBoardSocket();
+let projectLoadRequestId = 0;
+let boardSwitchRequestId = 0;
 
+/** Регистрирует обработчики изменений текущей доски. */
 function setupWsHandlers() {
   // Задачи
   boardSocket.onTaskCreated((task: any) => {
@@ -962,6 +1343,10 @@ function setupWsHandlers() {
 
   boardSocket.onTaskMoved(data => {
     taskBoardStore.applyTaskMoved(data);
+  });
+
+  boardSocket.onTaskRelocated(data => {
+    taskBoardStore.applyTaskRelocated(data);
   });
 
   // Колонки
@@ -982,41 +1367,96 @@ function setupWsHandlers() {
   });
 }
 
+/** Загружает проект при первом открытии и после выбора в фильтре проектов. */
+const loadProjectPage = async (targetProjectId: number): Promise<void> => {
+  const requestId = ++projectLoadRequestId;
+  // Смена проекта отменяет визуальное состояние переключения его досок.
+  boardSwitchRequestId += 1;
+  state.isBoardLoading = false;
+  state.isInitialLoading = true;
+  filterState.projectId = String(targetProjectId);
+  boardSocket.leaveBoard();
+  taskBoardStore.resetProjectState();
+
+  try {
+    // Некорректный id не должен запускать запросы и оставлять пустой экран проекта.
+    if (!Number.isInteger(targetProjectId) || targetProjectId <= 0) {
+      await leaveUnavailableProject(
+        'Не удалось открыть проект: неверный адрес.'
+      );
+      return;
+    }
+
+    // Список проектов нужен обязательному фильтру и проверке создателя.
+    const projectsResult = await taskBoardProjectsStore.fetchProjects();
+    if (!projectsResult.ok) {
+      showError(projectsResult.message);
+    }
+    if (requestId !== projectLoadRequestId) return;
+
+    const infoResult = await taskBoardStore.loadProjectInfo(targetProjectId);
+    if (!infoResult.ok) {
+      // Информация о проекте обязательна, дальнейшая загрузка бессмысленна.
+      await leaveUnavailableProject(infoResult.message);
+      return;
+    }
+    if (requestId !== projectLoadRequestId) return;
+
+    const tagsResult = await taskBoardStore.loadProjectTags(targetProjectId);
+    if (!tagsResult.ok) {
+      showError(tagsResult.message);
+    }
+
+    const usersResult = await taskBoardStore.loadUsers();
+    if (!usersResult.ok) {
+      // Список пользователей не блокирует просмотр, но ошибка должна быть заметна.
+      showError(usersResult.message);
+    }
+
+    const boardsResult = await taskBoardStore.loadBoards(targetProjectId);
+    if (!boardsResult.ok) {
+      // Без досок раздел неработоспособен — возвращаемся на безопасную страницу.
+      await leaveUnavailableProject(boardsResult.message);
+      return;
+    }
+    if (requestId !== projectLoadRequestId) return;
+
+    // После загрузки переключаем WebSocket на выбранную доску нового проекта.
+    if (selectedBoardId.value) {
+      boardSocket.joinBoard(selectedBoardId.value);
+    }
+
+    await openTaskFromRoute(getRouteTaskId());
+  } finally {
+    // Устаревший запрос не должен скрывать loader более нового проекта.
+    if (requestId === projectLoadRequestId) {
+      state.isInitialLoading = false;
+    }
+  }
+};
+
 onMounted(async () => {
   document.addEventListener('click', closeColumnMenu);
-
-  // Подключаем WS
+  // WebSocket создаётся один раз, а при смене проекта меняется только комната.
   boardSocket.connect();
   setupWsHandlers();
-
-  const infoResult = await taskBoardStore.loadProjectInfo(projectId);
-  if (!infoResult.ok) {
-    showError(infoResult.message);
-  }
-
-  const tagsResult = await taskBoardStore.loadProjectTags(projectId);
-  if (!tagsResult.ok) {
-    showError(tagsResult.message);
-  }
-
-  await taskBoardStore.loadUsers();
-
-  const boardsResult = await taskBoardStore.loadBoards(projectId);
-  if (!boardsResult.ok) {
-    showError(boardsResult.message);
-  }
-
-  if (selectedBoardId.value) {
-    boardSocket.joinBoard(selectedBoardId.value);
-  }
-
-  await openTaskFromRoute(getRouteTaskId());
+  await loadProjectPage(projectId.value);
 });
 onUnmounted(() => document.removeEventListener('click', closeColumnMenu));
 
 watch(
+  () => route.params.id,
+  async value => {
+    // Vue Router переиспользует компонент для другого id, поэтому перезагружаем данные.
+    await loadProjectPage(Number(value));
+  }
+);
+
+watch(
   () => route.query.task,
   async () => {
+    // Во время смены проекта задача будет открыта самим loadProjectPage.
+    if (state.isInitialLoading) return;
     await openTaskFromRoute(getRouteTaskId());
   }
 );
@@ -1077,12 +1517,27 @@ const onTaskDragOverBody = (columnId: number, event: DragEvent) => {
   if (!state.draggedTask) return;
   event.preventDefault();
   state.taskDragOverColumnId = columnId;
-  // Если нет drop target (курсор не над карточкой) — вставим в конец
+
+  const columnBody = event.currentTarget as HTMLElement;
+  const wrappers = Array.from(
+    columnBody.querySelectorAll<HTMLElement>('.task-card-wrapper')
+  );
+  const visibleTasks = getVisibleColumnTasks(columnId);
+  const nextTaskIndex = wrappers.findIndex(
+    wrapper => event.clientY < wrapper.getBoundingClientRect().top
+  );
+  const nextTask = visibleTasks[nextTaskIndex];
+
+  // Над первой карточкой и в промежутках вставляем перед следующей карточкой.
+  // Свободная область после последней карточки по-прежнему означает конец.
+  state.taskDropTarget = nextTask
+    ? { columnId, taskId: nextTask.id, position: 'before' }
+    : null;
 };
 
 const onTaskDragOverCard = (
   columnId: number,
-  index: number,
+  taskId: number,
   event: DragEvent
 ) => {
   if (!state.draggedTask) return;
@@ -1092,9 +1547,23 @@ const onTaskDragOverCard = (
   const el = event.currentTarget as HTMLElement;
   const rect = el.getBoundingClientRect();
   const midY = rect.top + rect.height / 2;
-  const position = event.clientY < midY ? 'before' : 'after';
+  let position: 'before' | 'after' = event.clientY < midY ? 'before' : 'after';
 
-  state.taskDropTarget = { columnId, index, position };
+  if (state.draggedTask.columnId === columnId) {
+    const columnTasks = getColumnTasks(columnId);
+    const draggedIndex = columnTasks.findIndex(
+      task => task.id === state.draggedTask?.id
+    );
+    const targetIndex = columnTasks.findIndex(task => task.id === taskId);
+
+    // Для сортировки внутри колонки не требуем попадания в половину карточки:
+    // движение вверх ставит перед целью, движение вниз — после неё.
+    if (draggedIndex >= 0 && targetIndex >= 0) {
+      position = draggedIndex > targetIndex ? 'before' : 'after';
+    }
+  }
+
+  state.taskDropTarget = { columnId, taskId, position };
 };
 
 const onTaskDragLeave = (columnId: number, event: DragEvent) => {
@@ -1117,8 +1586,13 @@ const onTaskDrop = async (columnId: number) => {
   let insertIndex = columnTasks.length; // по умолчанию в конец
 
   if (state.taskDropTarget && state.taskDropTarget.columnId === columnId) {
-    insertIndex = state.taskDropTarget.index;
-    if (state.taskDropTarget.position === 'after') {
+    const targetIndex = columnTasks.findIndex(
+      task => task.id === state.taskDropTarget?.taskId
+    );
+    if (targetIndex >= 0) {
+      insertIndex = targetIndex;
+    }
+    if (targetIndex >= 0 && state.taskDropTarget.position === 'after') {
       insertIndex += 1;
     }
   }
@@ -1175,35 +1649,71 @@ const closeTaskModal = () => {
   void closeTaskLinkModal('task');
 };
 
-const handleCreateTask = async (payload: ITaskSavePayload) => {
+/** Сохраняет задачу и блокирует повторную отправку до ответа API. */
+const handleCreateTask = async (payload: ITaskSavePayload): Promise<void> => {
+  if (state.isTaskSaving) {
+    return;
+  }
+
+  state.isTaskSaving = true;
   const columnId = payload.columnId as number;
-  const taskPayload = {
+  const targetLocation = payload.location;
+  const targetColumnId = targetLocation.columnId || columnId;
+  const isCrossProject = targetLocation.projectId !== projectId.value;
+  const taskPayload: ITaskFormPayload = {
     title: payload.title,
-    description: payload.description,
+    // Для существующей задачи не отправляем нетронутое описание.
+    ...(!state.editingTask || payload.descriptionChanged
+      ? { description: payload.description }
+      : {}),
     priority: payload.priority,
     approvalStatus: payload.approvalStatus,
     dueDate: payload.dueDate,
     assigneeIds: payload.assigneeIds || [],
-    tags: payload.tags || []
+    tags: isCrossProject ? [] : payload.tags || []
   };
 
-  const result = state.editingTask
-    ? await taskBoardStore.updateTask(state.editingTask.id, taskPayload)
-    : state.pendingParentTaskId || payload.parentTaskId
-      ? await taskBoardStore.createSubtask(
-          Number(state.pendingParentTaskId || payload.parentTaskId),
-          taskPayload
-        )
-      : await taskBoardStore.createTask(columnId, taskPayload);
+  const draftContext = getTaskDraftContext();
 
-  if (!result.ok) {
-    showError(result.message);
-    return;
+  try {
+    const result = state.editingTask
+      ? await taskBoardStore.updateTask(state.editingTask.id, taskPayload)
+      : state.pendingParentTaskId || payload.parentTaskId
+        ? await taskBoardStore.createSubtask(
+            Number(state.pendingParentTaskId || payload.parentTaskId),
+            taskPayload
+          )
+        : await taskBoardStore.createTask(targetColumnId, taskPayload);
+
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+
+    if (state.editingTask && state.editingTask.columnId !== targetColumnId) {
+      const moveResult = await taskBoardStore.relocateTask(
+        state.editingTask.id,
+        targetColumnId,
+        targetLocation.boardId
+      );
+      if (!moveResult.ok) {
+        showError(moveResult.message);
+        return;
+      }
+    }
+
+    if (payload.locationFallbackUsed) {
+      showWarning(
+        'Выбрана не вся цепочка расположения. Расположение задачи не изменилось.'
+      );
+    }
+
+    state.pendingParentTaskId = null;
+    closeTaskModal();
+    void clearDraftSilently(draftContext);
+  } finally {
+    state.isTaskSaving = false;
   }
-
-  await clearDraftSilently(getTaskDraftContext());
-  state.pendingParentTaskId = null;
-  closeTaskModal();
 };
 
 const openSubtask = (taskId: number) => {
@@ -1264,10 +1774,19 @@ const openParentTask = (parentId: number) => {
   void replaceTaskQuery(parentId);
 };
 
-const handleSaveSubtask = async (payload: ITaskSavePayload) => {
-  const subtaskPayload = {
+/** Сохраняет подзадачу и блокирует повторную отправку до ответа API. */
+const handleSaveSubtask = async (payload: ITaskSavePayload): Promise<void> => {
+  if (state.isSubtaskSaving) {
+    return;
+  }
+
+  state.isSubtaskSaving = true;
+  const subtaskPayload: ITaskFormPayload = {
     title: payload.title,
-    description: payload.description,
+    // Для существующей подзадачи не отправляем нетронутое описание.
+    ...(!state.subtaskEditingTask || payload.descriptionChanged
+      ? { description: payload.description }
+      : {}),
     priority: payload.priority,
     approvalStatus: payload.approvalStatus,
     dueDate: payload.dueDate,
@@ -1275,24 +1794,30 @@ const handleSaveSubtask = async (payload: ITaskSavePayload) => {
     tags: payload.tags || []
   };
 
-  const result = state.subtaskEditingTask
-    ? await taskBoardStore.updateTask(
-        state.subtaskEditingTask.id,
-        subtaskPayload
-      )
-    : await taskBoardStore.createSubtask(
-        Number(state.pendingParentTaskId || payload.parentTaskId),
-        subtaskPayload
-      );
+  const draftContext = getSubtaskDraftContext();
 
-  if (!result.ok) {
-    showError(result.message);
-    return;
+  try {
+    const result = state.subtaskEditingTask
+      ? await taskBoardStore.updateTask(
+          state.subtaskEditingTask.id,
+          subtaskPayload
+        )
+      : await taskBoardStore.createSubtask(
+          Number(state.pendingParentTaskId || payload.parentTaskId),
+          subtaskPayload
+        );
+
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+
+    state.pendingParentTaskId = null;
+    closeSubtaskModal();
+    void clearDraftSilently(draftContext);
+  } finally {
+    state.isSubtaskSaving = false;
   }
-
-  await clearDraftSilently(getSubtaskDraftContext());
-  state.pendingParentTaskId = null;
-  closeSubtaskModal();
 };
 
 const updateSubtaskField = async (
@@ -1393,7 +1918,8 @@ const confirmDeleteTask = async () => {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  height: calc(100vh - 159px);
+  height: calc(100vh - 214px);
+  margin-top: 5px;
   overflow: hidden;
 }
 
@@ -1663,10 +2189,50 @@ const confirmDeleteTask = async () => {
 
 /* Пустое состояние */
 .project-page__empty {
-  padding: 40px 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 32px;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   text-align: center;
+}
+
+.project-page__empty-icon {
+  display: inline-flex;
+  margin-bottom: 6px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-neutral-color, #757d8a);
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9));
+  opacity: 0.28;
+}
+
+.project-page__empty-title {
+  margin: 0;
+  color: var(--text-neutral-color, #757d8a);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  opacity: 0.56;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95),
+    0 -1px 0 rgba(24, 24, 24, 0.06);
+  text-wrap: balance;
+}
+
+.project-page__empty-description {
+  max-width: 360px;
+  margin: 0;
+  color: var(--text-neutral-color, #757d8a);
   font-size: 14px;
-  color: var(--text-neutral-color);
+  line-height: 20px;
+  opacity: 0.62;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 /* === Колонки === */

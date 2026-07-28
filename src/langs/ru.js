@@ -822,8 +822,13 @@ export default {
         shippedDelivery: 'Оприходавано по заказу',
         provider: 'Поставщик',
         measurementUnit: 'ЕИ',
+        parentNumber: '№',
         parentName: 'Наименование',
-        parentDesignation: 'Обозначение'
+        parentDesignation: 'Обозначение',
+        parentPhoto: 'Фото',
+        productionTaskNumber: '№ ПЗ',
+        parentProductionTaskNeed: 'Потребность текущей сущности',
+        parentProductionTaskDeficit: 'Дефицит'
       }
     },
     info: {
@@ -841,11 +846,12 @@ export default {
       customerOrder: 'Заказы покупателей',
       storageOrder: 'Заказы склада',
       parentStorageOrder: 'Заказы склада родителей',
+      parentProductionTasks: 'ПЗ родителей',
       productionTasks: 'Производственные задания',
       deliveries: 'Поставки'
     },
     summary: {
-      title: 'Сводная таблица по ПЗ',
+      title: 'Сводная таблица',
       loading: 'Загрузка...',
       headers: {
         productionTaskNumber: '№ ПЗ',
@@ -858,10 +864,14 @@ export default {
         customerOrderNumber: '№ Заказа покупателя (ЗП)',
         quantityByCustomerOrder: 'Кол-во на заказ по ЗП',
         customerOrderNeed: 'Потребность по ЗП',
-        stockOrderNumber: '№ Заказа склада',
+        stockOrderNumber: '№ Заказа склада (ЗС)',
         quantityByStockOrder: 'Кол-во на заказ по ЗС',
         stockOrderNeed: 'Потребность',
-        warehouseReadinessDate: 'Дата плановой готовности склада',
+        requiredReadinessTime: 'Требуемое время готовности',
+        parentProductionTaskRequiredReadyDate:
+          'Требуемое время готовности по ПЗ',
+        customerOrderRequiredReadyDate: 'Требуемое время готовности по ЗП',
+        warehouseReadinessDate: 'Дата требуемой готовности',
         deficitWithPlannedIncoming: 'Дефицит с план. приходом',
         deficit: 'Дефицит'
       }
