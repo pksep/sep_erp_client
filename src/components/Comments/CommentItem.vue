@@ -1,5 +1,9 @@
 <template>
-  <div class="comment-item">
+  <div
+    class="comment-item"
+    :aria-busy="isPinPending"
+    :class="{ 'comment-item--pin-pending': isPinPending }"
+  >
     <div class="comment-item-content">
       <div class="comment-item-header">
         <Avatar :src="comment.user.image" />
@@ -36,11 +40,15 @@
                   ]
                 : []),
               {
-                value: comment.is_pinned ? 'Открепить' : 'Закрепить',
-                function: () =>
-                  comment.is_pinned
-                    ? commentEntityStore.unpinCommentEntity(comment.id)
-                    : commentEntityStore.pinCommentEntity(comment.id)
+                value: isPinPending
+                  ? 'Сохраняется…'
+                  : comment.is_pinned
+                    ? 'Открепить'
+                    : 'Закрепить',
+                function: handleTogglePin,
+                style: isPinPending
+                  ? { opacity: 0.5, pointerEvents: 'none' }
+                  : undefined
               }
             ]"
           />
@@ -146,6 +154,7 @@ import Avatar from '@/UI/Avatar/Avatar.vue';
 import CommentAttachments from '@/components/Comments/CommentAttachments.vue';
 import { ICommentItemEmit } from './interfaces/interfaces';
 import { useAuthStore } from '@/stores/auth';
+import useSubmitLock from '@/extensions/actions/use-submit-lock';
 
 const commentEntityStore = useCommentEntityStore();
 
@@ -162,11 +171,24 @@ const commentText = ref('');
 const editedText = ref(props.comment.content);
 const editor = ref(null);
 const replyEditorKey = ref(0);
+const { isSubmitting: isPinPending, runOnce: runPinOnce } = useSubmitLock();
 
 const isReplying = ref(false);
 const isEditing = ref(false);
 const isShowedAllReplies = ref(false);
 const isShowedReplies = ref(true);
+
+/**
+ * Переключает закрепление комментария без параллельных повторных запросов.
+ */
+const handleTogglePin = async (): Promise<void> => {
+  // Single-flight блокировка устанавливается до первого сетевого await.
+  await runPinOnce(() =>
+    props.comment.is_pinned
+      ? commentEntityStore.unpinCommentEntity(props.comment.id)
+      : commentEntityStore.pinCommentEntity(props.comment.id)
+  );
+};
 
 const toggleReply = (): void => {
   commentText.value = '';
@@ -229,6 +251,10 @@ const handleUpdateComment = async (content: string): Promise<void> => {
   &:last-child {
     margin-bottom: auto;
   }
+}
+
+.comment-item--pin-pending {
+  cursor: wait;
 }
 
 .comment-item-content {

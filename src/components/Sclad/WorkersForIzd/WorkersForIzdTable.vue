@@ -280,12 +280,12 @@ const init = (): void => {
       isSelected: oldSelectedIds.includes(order.id)
     }))
     .sort((a, b) => {
-      const aDate = a.stockOrder.date_order
-        ? new Date(a.stockOrder.date_order).getTime()
+      const aDate = a.wearehouseReadinessDate
+        ? new Date(a.wearehouseReadinessDate).getTime()
         : Infinity;
 
-      const bDate = b.stockOrder.date_order
-        ? new Date(b.stockOrder.date_order).getTime()
+      const bDate = b.wearehouseReadinessDate
+        ? new Date(b.wearehouseReadinessDate).getTime()
         : Infinity;
 
       return aDate - bDate;

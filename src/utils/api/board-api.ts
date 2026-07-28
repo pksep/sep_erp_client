@@ -1,8 +1,10 @@
 /**
  * Обёртка над fetch для Board API.
  * - credentials: 'include' — отправляет httpOnly cookie access_token
+ * - Базовый URL задаётся через VITE_BOARD_SERVICE_URL
  * - В local dev после 401 может авторизоваться в dev ERP и повторить запрос
- * - После неуспешной повторной авторизации выполняет redirect на логин
+ * - Ошибки авторизации доски возвращаются вызывающему коду и не сбрасывают
+ *   независимую ERP-сессию пользователя
  */
 
 const BOARD_BASE = (
@@ -74,16 +76,8 @@ async function boardApiFetch<T = unknown>(
     };
   }
 
-  if (res.status === 401) {
-    if (retryAfterDevLogin && (await loginToDevErp())) {
-      return boardApiFetch<T>(path, options, false);
-    }
-
-    const { useAuthStore } = await import('@/stores/auth');
-    const authStore = useAuthStore();
-    authStore.unAuth();
-    window.location.replace('/');
-    return { ok: false, status: 401, data: null as T };
+  if (res.status === 401 && retryAfterDevLogin && (await loginToDevErp())) {
+    return boardApiFetch<T>(path, options, false);
   }
 
   const data = await res.json().catch(() => null);

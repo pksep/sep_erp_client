@@ -9,11 +9,19 @@ import {
   IPaginationReturnData,
   ModelUser
 } from '@pksep/zod-shared';
-import { IUser, IUserData } from '@/stores/interfaces/users';
+import { IUserData, TCroppedUser } from '@/stores/interfaces/users';
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 import serverApi from '@/utils/api/server-api';
 import useUsers from '@/api/users';
 import { showMessage } from '@/utils';
+
+type UsersListApiItem = {
+  id?: unknown;
+  initial?: unknown;
+  login?: unknown;
+  serviceNumber?: unknown;
+  tabel?: unknown;
+};
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
@@ -126,14 +134,40 @@ export const useUsersStore = defineStore('users', {
     },
     /**
      * Получаем и возвращаем всех актуальных пользователей
-     * @returns {Promise<IUser[] | null>}
+     * @returns {Promise<TCroppedUser[]>}
      */
-    async getAllUsersList(): Promise<IUser[] | null> {
-      const res = await serverApi.get(`/users/list`, {
+    async getAllUsersList(): Promise<TCroppedUser[]> {
+      const res = await serverApi.get<unknown>(`/users/list`, {
         parsed: true
       });
 
-      return res;
+      if (!Array.isArray(res)) {
+        throw new TypeError('Users list API must return an array');
+      }
+
+      return res.reduce<TCroppedUser[]>((users, item: unknown) => {
+        if (!item || typeof item !== 'object') return users;
+
+        const user = item as UsersListApiItem;
+        const tabel = user.tabel ?? user.serviceNumber;
+
+        if (
+          typeof user.id !== 'number' ||
+          typeof user.login !== 'string' ||
+          typeof tabel !== 'string'
+        ) {
+          return users;
+        }
+
+        users.push({
+          id: user.id,
+          initial: typeof user.initial === 'string' ? user.initial : user.login,
+          login: user.login,
+          tabel
+        });
+
+        return users;
+      }, []);
     },
     /**
      * Получаем и возвращаем всех актуальных пользователей с пагинацией
