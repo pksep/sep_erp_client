@@ -704,22 +704,18 @@
                     </YTableTd>
 
                     <YTableTd
-                      v-if="row.isDeficitGroupStart"
+                      v-if="row.isPlannedIncomingGroupStart"
                       v-number-colored
-                      :class="[
-                        'modal-shipments-to-ized__td',
-                        'modal-shipments-to-ized__td_center',
-                        {
-                          'modal-shipments-to-ized__td_not-deficit':
-                            row.isDeficitZeroDeficitGroup
-                        }
-                      ]"
-                      :rowspan="row.deficitRowspan"
+                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                      :rowspan="row.plannedIncomingRowspan"
                     >
                       {{
-                        getOrdersSummaryDisplayValue(row.plannedIncomingFinal, {
-                          zeroAsDash: false
-                        })
+                        getOrdersSummaryDisplayValue(
+                          row.totalPlannedIncomingFinal,
+                          {
+                            zeroAsDash: false
+                          }
+                        )
                       }}
                     </YTableTd>
 
@@ -2285,7 +2281,10 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         isDeficitGroupStart: true,
         isDeficitZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
         totalDeficitWithPlannedIncoming: currentRow.deficitWithPlannedIncoming,
-        totalDeficit: currentRow.deficit
+        totalDeficit: currentRow.deficit,
+        totalPlannedIncomingFinal: currentRow.plannedIncomingFinal,
+        plannedIncomingRowspan: 1,
+        isPlannedIncomingGroupStart: true
       });
       index += 1;
       continue;
@@ -2335,7 +2334,10 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         isDeficitGroupStart: true,
         isDeficitZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
         totalDeficitWithPlannedIncoming: row.deficitWithPlannedIncoming,
-        totalDeficit: row.deficit
+        totalDeficit: row.deficit,
+        totalPlannedIncomingFinal: row.plannedIncomingFinal,
+        plannedIncomingRowspan: 1,
+        isPlannedIncomingGroupStart: true
       });
     });
 
@@ -2482,6 +2484,46 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       );
       row.totalDeficitWithPlannedIncoming = totalDeficitWithPlannedIncoming;
       row.totalDeficit = totalDeficit;
+    });
+
+    index = nextIndex;
+  }
+
+  // Плановый приход отображается одним значением на визуальную группу. Для
+  // группы используем баланс после ее последней API-строки.
+  for (let index = 0; index < result.length; ) {
+    const currentRow = result[index];
+    const currentDeficitGroupId = getOrdersSummaryDeficitGroupId(currentRow);
+
+    if (!currentDeficitGroupId) {
+      currentRow.plannedIncomingRowspan = 1;
+      currentRow.isPlannedIncomingGroupStart = true;
+      currentRow.totalPlannedIncomingFinal = currentRow.plannedIncomingFinal;
+      index += 1;
+      continue;
+    }
+
+    const plannedIncomingRows: TOrdersSummaryTableRow[] = [currentRow];
+    let nextIndex = index + 1;
+
+    while (
+      nextIndex < result.length &&
+      getOrdersSummaryDeficitGroupId(result[nextIndex]) ===
+        currentDeficitGroupId
+    ) {
+      plannedIncomingRows.push(result[nextIndex]);
+      nextIndex += 1;
+    }
+
+    const totalPlannedIncomingFinal = Number(
+      plannedIncomingRows.at(-1)?.plannedIncomingFinal || 0
+    );
+
+    plannedIncomingRows.forEach((row, groupIndex) => {
+      row.plannedIncomingRowspan =
+        groupIndex === 0 ? plannedIncomingRows.length : 0;
+      row.isPlannedIncomingGroupStart = groupIndex === 0;
+      row.totalPlannedIncomingFinal = totalPlannedIncomingFinal;
     });
 
     index = nextIndex;

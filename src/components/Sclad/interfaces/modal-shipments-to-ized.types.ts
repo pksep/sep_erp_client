@@ -37,6 +37,9 @@ export type TOrdersSummaryTableRowMeta = {
   isDeficitZeroDeficitGroup: boolean;
   totalDeficitWithPlannedIncoming: number;
   totalDeficit: number;
+  totalPlannedIncomingFinal: number;
+  plannedIncomingRowspan: number;
+  isPlannedIncomingGroupStart: boolean;
 };
 
 export type TOrdersSummaryTableRow = TOrdersSummaryByEntityRow &
