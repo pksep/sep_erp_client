@@ -122,6 +122,7 @@
             }"
           >
             <YCalendar
+              :key="`mark-start-${datePickerResetKey}`"
               class="calendar-mark-form__date"
               is-small
               :set-date="form.startDate"
@@ -129,6 +130,7 @@
             />
             <span>—</span>
             <YCalendar
+              :key="`mark-end-${datePickerResetKey}`"
               class="calendar-mark-form__date calendar-mark-form__date--end"
               is-small
               :set-date="form.endDate"
@@ -171,11 +173,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import ModalRight from '@/UI/ModalRight.vue';
 import { CALENDAR_MARK_FILTER_OPTIONS } from '@/components/Calendar/constants/calendar-marks';
 import { createCalendarEventLink } from '@/components/Calendar/utils/calendar-event-link';
+import { useNotificationsStore } from '@/stores/notifications';
 import type {
   ICalendarMarkForm,
   ICalendarMarkModalEmits,
@@ -185,8 +188,10 @@ import { copyToClipboard } from '@/utils/copy-to-clipboard';
 
 const props = defineProps<ICalendarMarkModalProps>();
 const emit = defineEmits<ICalendarMarkModalEmits>();
+const notificationsStore = useNotificationsStore();
 const markFilterOptions = CALENDAR_MARK_FILTER_OPTIONS;
 const form = reactive<ICalendarMarkForm>(createEmptyForm());
+const datePickerResetKey = ref(0);
 
 const selectedMarkTypes = computed(() =>
   form.markType ? [form.markType] : []
@@ -243,6 +248,7 @@ function resetForm(): void {
     });
   }
   Object.assign(form, next);
+  datePickerResetKey.value += 1;
 }
 
 /** Синхронизирует одиночный выбор YFilterTag с типом отметки в форме. */
@@ -253,15 +259,45 @@ function selectMarkType(values: string[]): void {
     null;
 }
 
-/** Обновляет начало диапазона и выравнивает некорректный конец. */
+/** Обновляет начало диапазона и отклоняет некорректный диапазон. */
 function setStartDate(date: Date | null): void {
+  if (
+    date &&
+    form.endDate &&
+    startOfLocalDay(date) > startOfLocalDay(form.endDate)
+  ) {
+    rejectInvalidDateRange();
+    return;
+  }
+
   form.startDate = date;
-  if (date && form.endDate && date > form.endDate) form.endDate = date;
 }
 
-/** Обновляет конец диапазона дат. */
+/** Обновляет конец диапазона дат и отклоняет некорректный диапазон. */
 function setEndDate(date: Date | null): void {
+  if (
+    date &&
+    form.startDate &&
+    startOfLocalDay(date) < startOfLocalDay(form.startDate)
+  ) {
+    rejectInvalidDateRange();
+    return;
+  }
+
   form.endDate = date;
+}
+
+/** Очищает обе даты и уведомляет пользователя о недопустимом диапазоне. */
+function rejectInvalidDateRange(): void {
+  form.startDate = null;
+  form.endDate = null;
+  datePickerResetKey.value += 1;
+  notificationsStore.addUserActionNotified({
+    id: Date.now(),
+    title: 'Недопустимая дата',
+    message: 'Дата окончания отметки не может быть раньше даты начала',
+    type: 'e'
+  });
 }
 
 /** Возвращает начало локального дня. */
