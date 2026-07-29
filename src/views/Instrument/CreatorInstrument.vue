@@ -148,14 +148,7 @@
 
                     <YTableTd class="table-yui-kit__td small center">
                       <div class="creator-instrument__wrapper">
-                        <YButton
-                          class="creator-instrument__button_delete"
-                          size="small"
-                          type="ghost"
-                          @click="unselectProvider(provider.id)"
-                        >
-                          <YIcon name="delete-small" />
-                        </YButton>
+                        <IconButton @click="unselectProvider(provider.id)" />
                       </div>
                     </YTableTd>
                   </YTableRow>
@@ -257,6 +250,7 @@ import type { ModelInstrument, ModelUser } from '@pksep/zod-shared';
 import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import type { OptionsObject } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import IconButton from '@/UI/Button/IconButton.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();

@@ -1586,3 +1586,9 @@ mark {
 th.table-th.selected-th {
   background-color: var(--table-surface-accent);
 }
+
+button {
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+}

@@ -60,15 +60,10 @@
             :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${provider.id}-TdDelete`"
           >
             <div class="attach-providers-component__wrapper">
-              <YButton
-                class="table-yui-kit__td__delete-button"
-                size="small"
-                type="ghost"
+              <IconButton
                 :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${provider.id}-TdDelete-Button`"
                 @click="deleteProvider(i)"
-              >
-                <YIcon name="delete-small" />
-              </YButton>
+              />
             </div>
           </YTableTd>
         </YTableRow>
@@ -105,6 +100,7 @@
 import { onMounted, reactive, watch } from 'vue';
 import { IAttachProviderComponent } from '@/components/BaseProvider/interfaces/interfaces';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
+import IconButton from '@/UI/Button/IconButton.vue';
 
 const props = withDefaults(defineProps<IAttachProviderComponent>(), {
   editable: false,

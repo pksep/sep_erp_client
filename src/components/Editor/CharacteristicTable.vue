@@ -94,25 +94,27 @@
             :class="['table-yui-kit__td', props.style?.tdStyle?.ez, 'center']"
             :data-testid="`${props.dataTestid}-Tbody-Ez${inx}`"
           >
-            <span
-              v-if="har.disabled"
-              :data-testid="`${props.dataTestid}-EzText${inx}`"
-            >
-              {{ har.ez }}
-            </span>
-            <YDropdown
-              v-else
-              class="characteristic__dropdown"
-              :data-testid="`${props.dataTestid}-EzDropdown${inx}`"
-              :default-option="har.ez"
-              :options="state.units"
-              @change="
-                val => {
-                  har.ez = val;
-                  har.znach = 0;
-                }
-              "
-            />
+            <div class="characteristic-table__wrapper">
+              <span
+                v-if="har.disabled"
+                :data-testid="`${props.dataTestid}-EzText${inx}`"
+              >
+                {{ har.ez }}
+              </span>
+              <YDropdown
+                v-else
+                class="characteristic__dropdown"
+                :data-testid="`${props.dataTestid}-EzDropdown${inx}`"
+                :default-option="har.ez"
+                :options="state.units"
+                @change="
+                  val => {
+                    har.ez = val;
+                    har.znach = 0;
+                  }
+                "
+              />
+            </div>
           </YTableTd>
 
           <YTableTd
@@ -165,20 +167,12 @@
                 />
               </YButton>
 
-              <YButton
+              <IconButton
                 v-else
-                class="delete-button"
-                size="little"
-                type="ghost"
                 :data-testid="`${props.dataTestid}-DeleteBtn${inx}`"
                 :disabled="har.disabled"
                 @click="removeCharacteristic(inx)"
-              >
-                <YIcon
-                  name="delete-small"
-                  :data-testid="`${props.dataTestid}-DeleteIcon${inx}`"
-                />
-              </YButton>
+              />
             </div>
           </YTableTd>
         </YTableRow>
@@ -218,6 +212,7 @@
 import { reactive, watchEffect } from 'vue';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
 import { UnitsEnum } from '@pksep/zod-shared';
+import IconButton from '@/UI/Button/IconButton.vue';
 
 const props = withDefaults(defineProps<ICharacteristicTableProps>(), {
   dataTestid: 'CharacteresticsTable'

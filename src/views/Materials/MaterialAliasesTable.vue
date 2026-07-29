@@ -36,20 +36,14 @@
               />
             </div>
           </YTableTd>
+
           <YTableTd class="table-yui-kit__td">
             <div class="center">
-              <YButton
-                class="editor_aliases__delete"
-                size="small"
-                type="ghost"
-                :class="{
-                  editor_aliases__delete_active: !materialAlias.default
-                }"
+              <IconButton
+                data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-TrDelete-Wrapper-Button"
                 :disabled="materialAlias.default"
                 @click.stop="handleOpenDeleteModal(materialAlias)"
-              >
-                <YIcon height="24" name="delete-small" width="24" />
-              </YButton>
+              />
             </div>
           </YTableTd>
         </YTableRow>
@@ -100,6 +94,7 @@ import { computed, ref, watch } from 'vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import type { IMaterialAlias } from '@/api/interface/interface';
 import { useMaterialStore } from '@/stores/material';
+import IconButton from '@/UI/Button/IconButton.vue';
 
 const props = defineProps<{
   aliases: IMaterialAlias[];

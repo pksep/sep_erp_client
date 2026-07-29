@@ -54,18 +54,10 @@
               class="table-yui-kit__wrapper"
               :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdDelete-Wrapper`"
             >
-              <YButton
-                class="table-yui-kit__td__delete-button"
-                size="small"
-                type="ghost"
+              <IconButton
                 :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdDelete-Button`"
                 @click="deleteCompany(i)"
-              >
-                <YIcon
-                  name="delete-small"
-                  :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdDelete-Button-Icon`"
-                />
-              </YButton>
+              />
             </div>
           </YTableTd>
         </YTableRow>
@@ -111,6 +103,7 @@ import { IAttachCompanyComponent } from '@/components/Company/interfaces/interfa
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
 import { RecourcesEntityEnum } from '@/utils/enums';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import IconButton from '@/UI/Button/IconButton.vue';
 
 const props = withDefaults(defineProps<IAttachCompanyComponent>(), {
   editable: false,

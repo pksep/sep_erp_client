@@ -280,15 +280,10 @@
                         class="creator-material__wrapper"
                         data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrDeliveryTime-TdDelete-Wrapper"
                       >
-                        <YButton
-                          class="editor__button editor__button_delete"
+                        <IconButton
                           data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrDeliveryTime-TdDelete-Wrapper-Button"
-                          size="small"
-                          type="ghost"
                           disabled
-                        >
-                          <YIcon name="delete-small" />
-                        </YButton>
+                        />
                       </div>
                     </YTableTd>
                   </YTableRow>
@@ -351,19 +346,11 @@
                           class="creator-material__wrapper"
                           data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdDelete-Wrapper"
                         >
-                          <YButton
-                            class="editor__button editor__button_delete"
+                          <IconButton
                             data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdDelete-Wrapper-Button"
-                            size="small"
-                            type="ghost"
                             :disabled="disbledUnitIds.includes(unit.id)"
                             @click="handleDeleteUnit(unit)"
-                          >
-                            <YIcon
-                              data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdDelete-Wrapper-Button-Icon"
-                              name="delete-small"
-                            />
-                          </YButton>
+                          />
                         </div>
                       </YTableTd>
                     </YTableRow>
@@ -484,18 +471,10 @@
                         class="creator-material__wrapper"
                         data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-TrDelete-Wrapper"
                       >
-                        <YButton
-                          class="editor__button editor__button_delete"
+                        <IconButton
                           data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-TrDelete-Wrapper-Button"
-                          size="small"
-                          type="ghost"
                           @click="removeProvider(provider.id)"
-                        >
-                          <YIcon
-                            data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-TrDelete-Wrapper-Button-Icon"
-                            name="delete-small"
-                          />
-                        </YButton>
+                        />
                       </div>
                     </YTableTd>
                   </YTableRow>
@@ -675,6 +654,7 @@ import useTransate from '@/extensions/use-translate';
 import { IUnitParametr } from '@/views/Materials/interfaces/interfaces';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { IMaterialAlias } from '@/api/interface/interface';
+import IconButton from '@/UI/Button/IconButton.vue';
 
 const authStore = useAuthStore();
 const edizmStore = useEdizmStore();
