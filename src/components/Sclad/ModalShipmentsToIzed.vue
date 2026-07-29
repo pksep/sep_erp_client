@@ -643,7 +643,9 @@
                       :rowspan="row.stockOrderRowspan"
                     >
                       {{
-                        getOrdersSummaryDisplayValue(row.totalStockOrderNeed)
+                        getOrdersSummaryDisplayValue(row.totalStockOrderNeed, {
+                          zeroAsDash: !hasOrdersSummaryDemand(row)
+                        })
                       }}
                     </YTableTd>
 
@@ -2166,6 +2168,10 @@ const getOrdersSummaryGroupNeed = (row: TOrdersSummaryByEntityRow): number => {
       ? row.parentPTNeed
       : row.shipmentNeed) || 0
   );
+};
+
+const hasOrdersSummaryDemand = (row: TOrdersSummaryByEntityRow): boolean => {
+  return Boolean(getOrdersSummaryGroupId(row));
 };
 
 const getOrdersSummaryStockOrderGroupId = (
