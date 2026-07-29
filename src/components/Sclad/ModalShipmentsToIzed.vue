@@ -316,14 +316,14 @@
                     </YTooltip>
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
+                    {{ $tt('orderList.summary.headers.plannedIncoming') }}
+                  </YTableTh>
+                  <YTableTh class="modal-shipments-to-ized__th">
                     {{
                       $tt(
                         'orderList.summary.headers.deficitWithPlannedIncoming'
                       )
                     }}
-                  </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th">
-                    {{ $tt('orderList.summary.headers.plannedIncoming') }}
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
                     {{ $tt('orderList.summary.headers.deficit') }}
@@ -688,22 +688,6 @@
                     </YTableTd>
 
                     <YTableTd
-                      v-if="row.isDeficitGroupStart"
-                      v-number-colored
-                      :class="[
-                        'modal-shipments-to-ized__td',
-                        'modal-shipments-to-ized__td_center',
-                        {
-                          'modal-shipments-to-ized__td_not-deficit':
-                            row.isDeficitZeroDeficitGroup
-                        }
-                      ]"
-                      :rowspan="row.deficitRowspan"
-                    >
-                      {{ row.totalDeficitWithPlannedIncoming }}
-                    </YTableTd>
-
-                    <YTableTd
                       v-if="row.isPlannedIncomingGroupStart"
                       v-number-colored
                       :class="[
@@ -724,6 +708,22 @@
                           }
                         )
                       }}
+                    </YTableTd>
+
+                    <YTableTd
+                      v-if="row.isDeficitGroupStart"
+                      v-number-colored
+                      :class="[
+                        'modal-shipments-to-ized__td',
+                        'modal-shipments-to-ized__td_center',
+                        {
+                          'modal-shipments-to-ized__td_not-deficit':
+                            row.isDeficitZeroDeficitGroup
+                        }
+                      ]"
+                      :rowspan="row.deficitRowspan"
+                    >
+                      {{ row.totalDeficitWithPlannedIncoming }}
                     </YTableTd>
 
                     <YTableTd
@@ -803,6 +803,10 @@
                     />
 
                     <YTableTd
+                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
+                    />
+
+                    <YTableTd
                       v-number-colored
                       class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
                     >
@@ -813,10 +817,6 @@
                         )
                       }}
                     </YTableTd>
-
-                    <YTableTd
-                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
-                    />
 
                     <YTableTd
                       v-number-colored
