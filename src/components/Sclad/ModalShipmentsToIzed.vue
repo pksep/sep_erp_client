@@ -1400,7 +1400,7 @@
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Deficit"
                   >
-                    {{ task.deficitByTask ?? 0 }}
+                    {{ getParentProductionTaskDeficit(task) }}
                   </YTableTd>
                 </YTableRow>
               </template>
@@ -2129,6 +2129,46 @@ const hasOrdersSummaryTable = computed(() =>
 const showOrdersSummaryParentPTColumns = computed(() =>
   [EntityTypes.cbed, EntityTypes.detal].includes(props.type as EntityTypes)
 );
+
+/**
+ * Собирает дефицит сводной таблицы по номеру родительского ПЗ.
+ */
+const ordersSummaryDeficitByParentProductionTask = computed(() => {
+  // Одно родительское ПЗ может быть разбито на несколько строк сводной таблицы.
+  const deficitByProductionTask = new Map<number, number>();
+
+  state.ordersSummaryByProductionTask.forEach(row => {
+    // Связываем строку сводной таблицы со строкой таблицы родительских ПЗ.
+    const productionTaskId = Number(row.parentPTNumber || 0);
+
+    // Строки без родительского ПЗ не относятся к таблице родителей.
+    if (!productionTaskId) return;
+
+    // Суммируем именно поле `deficit`, показанное в колонке «Дефицит» сводной таблицы.
+    deficitByProductionTask.set(
+      productionTaskId,
+      Number(deficitByProductionTask.get(productionTaskId) || 0) +
+        Number(row.deficit || 0)
+    );
+  });
+
+  return deficitByProductionTask;
+});
+
+/**
+ * Возвращает дефицит родительского ПЗ из сводной таблицы.
+ */
+const getParentProductionTaskDeficit = (
+  task: IProductionTaskByEntity
+): number => {
+  // Для материалов сводная таблица недоступна, поэтому сохраняем прежнее значение.
+  if (!showOrdersSummaryParentPTColumns.value) {
+    return Number(task.deficitByTask || 0);
+  }
+
+  // Для сборок и деталей единственным источником является колонка сводной таблицы.
+  return ordersSummaryDeficitByParentProductionTask.value.get(task.id) ?? 0;
+};
 
 const getOrdersSummaryGroupId = (
   row: TOrdersSummaryByEntityRow
