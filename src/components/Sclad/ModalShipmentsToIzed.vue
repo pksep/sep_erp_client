@@ -1371,7 +1371,12 @@
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-RequiredTime"
                   >
-                    {{ getLocalDateAndTime(task.plan_ready_time, true) }}
+                    {{
+                      getLocalDateAndTime(
+                        getParentProductionTaskRequiredReadinessDate(task),
+                        true
+                      )
+                    }}
                   </YTableTd>
 
                   <YTableTd
@@ -2074,7 +2079,7 @@ const normalizeOrdersSummaryRows = (
 const sortByDate = <T extends TSortableItem>(
   items: T[],
   isDesc: boolean | undefined,
-  getDate: (item: T) => string | null | undefined
+  getDate: (item: T) => string | Date | null | undefined
 ): T[] => {
   if (isDesc === undefined) return items;
 
@@ -2111,15 +2116,6 @@ const sortedStockOrders = computed(() =>
   )
 );
 
-/** Сортирует ПЗ родителей по требуемому времени готовности. */
-const sortedParentProductionTasks = computed(() =>
-  sortByDate(
-    state.parentProductionTasks,
-    state.sortDescParentProductionTasks,
-    item => item.plan_ready_time
-  )
-);
-
 const hasOrdersSummaryTable = computed(() =>
   [EntityTypes.product, EntityTypes.cbed, EntityTypes.detal].includes(
     props.type as EntityTypes
@@ -2131,11 +2127,15 @@ const showOrdersSummaryParentPTColumns = computed(() =>
 );
 
 /**
- * Собирает дефицит сводной таблицы по номеру родительского ПЗ.
+ * Собирает данные сводной таблицы по номеру родительского ПЗ.
  */
-const ordersSummaryDeficitByParentProductionTask = computed(() => {
+const ordersSummaryDataByParentProductionTask = computed(() => {
   // Одно родительское ПЗ может быть разбито на несколько строк сводной таблицы.
   const deficitByProductionTask = new Map<number, number>();
+  const requiredReadinessDateByProductionTask = new Map<
+    number,
+    string | Date | null
+  >();
 
   state.ordersSummaryByProductionTask.forEach(row => {
     // Связываем строку сводной таблицы со строкой таблицы родительских ПЗ.
@@ -2150,9 +2150,20 @@ const ordersSummaryDeficitByParentProductionTask = computed(() => {
       Number(deficitByProductionTask.get(productionTaskId) || 0) +
         Number(row.deficit || 0)
     );
+
+    // В сводной таблице дата родительского ПЗ повторяется во всех его строках.
+    if (!requiredReadinessDateByProductionTask.get(productionTaskId)) {
+      requiredReadinessDateByProductionTask.set(
+        productionTaskId,
+        row.parentReadinessDate || null
+      );
+    }
   });
 
-  return deficitByProductionTask;
+  return {
+    deficitByProductionTask,
+    requiredReadinessDateByProductionTask
+  };
 });
 
 /**
@@ -2167,8 +2178,38 @@ const getParentProductionTaskDeficit = (
   }
 
   // Для сборок и деталей единственным источником является колонка сводной таблицы.
-  return ordersSummaryDeficitByParentProductionTask.value.get(task.id) ?? 0;
+  return (
+    ordersSummaryDataByParentProductionTask.value.deficitByProductionTask.get(
+      task.id
+    ) ?? 0
+  );
 };
+
+/**
+ * Возвращает требуемое время готовности текущей сущности из сводной таблицы.
+ */
+const getParentProductionTaskRequiredReadinessDate = (
+  task: IProductionTaskByEntity
+): string | Date | null => {
+  // Для материалов сводная таблица недоступна, поэтому сохраняем прежнюю дату.
+  if (!showOrdersSummaryParentPTColumns.value) return task.plan_ready_time;
+
+  // Для сборок и деталей используем колонку родительского ПЗ сводной таблицы.
+  return (
+    ordersSummaryDataByParentProductionTask.value.requiredReadinessDateByProductionTask.get(
+      task.id
+    ) ?? null
+  );
+};
+
+/** Сортирует ПЗ родителей по отображаемому требуемому времени готовности. */
+const sortedParentProductionTasks = computed(() =>
+  sortByDate(
+    state.parentProductionTasks,
+    state.sortDescParentProductionTasks,
+    getParentProductionTaskRequiredReadinessDate
+  )
+);
 
 const getOrdersSummaryGroupId = (
   row: TOrdersSummaryByEntityRow
