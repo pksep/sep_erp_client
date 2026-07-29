@@ -98,7 +98,7 @@ export const useCalendarStore = defineStore('calendar', {
       return state.users.map(user => ({
         key: String(user.id),
         value: user.login || user.initial || `Пользователь ${user.id}`,
-        hint: user.login || user.initial || `Пользователь ${user.id}`
+        hint: user.initial || user.login || `Пользователь ${user.id}`
       }));
     }
   },

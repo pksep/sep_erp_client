@@ -6,6 +6,7 @@ export type CalendarViewMode = 'day' | 'week' | 'month' | 'year';
 export interface ICalendarOption {
   key: string;
   value: string;
+  hint?: string;
 }
 
 export interface ICalendarEventLayout {

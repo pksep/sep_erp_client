@@ -116,19 +116,29 @@
         :options="projectOptions"
         @change="emit('project-change')"
       />
-      <YBaseFilter
+      <YTooltip
         v-if="showUserFilter"
-        v-model="selectedUserModel"
-        class="calendar-toolbar__select calendar-toolbar__select--employee"
-        data-testid="CalendarPage-UserFilter"
-        data-tour-id="Calendar-UserFilter"
-        default-option="Не выбран"
-        title="Сотрудник:"
-        is-posible-to-clear
-        is-search
-        :options="userOptions"
-        @change="emit('user-change')"
-      />
+        class="calendar-toolbar__employee-tooltip"
+        data-testid="CalendarPage-UserFilter-SelectedUsersTooltip"
+        position="bottom-right"
+        type="blue"
+        :hint="selectedUsersTooltip"
+        :is-can-show="selectedUserKeys.length > 1"
+      >
+        <YBaseFilter
+          v-model="selectedUserModel"
+          class="calendar-toolbar__select calendar-toolbar__select--employee"
+          data-testid="CalendarPage-UserFilter"
+          data-tour-id="Calendar-UserFilter"
+          default-option="Не выбран"
+          title="Сотрудник:"
+          is-posible-to-clear
+          is-search
+          is-show-mini-options
+          :options="userOptions"
+          @change="emit('user-change')"
+        />
+      </YTooltip>
     </div>
   </header>
 </template>
@@ -153,6 +163,16 @@ const selectedUserModel = computed({
   get: () => props.selectedUserKeys,
   set: userKeys => emit('update:selectedUserKeys', userKeys)
 });
+
+const selectedUsersTooltip = computed(() =>
+  props.selectedUserKeys
+    .map(userKey => {
+      const user = props.userOptions.find(option => option.key === userKey);
+      return user?.hint || user?.value;
+    })
+    .filter(Boolean)
+    .join('\n')
+);
 </script>
 
 <style scoped>
@@ -388,6 +408,7 @@ const selectedUserModel = computed({
 }
 
 .calendar-toolbar__select--project {
+  display: none;
   width: 112px;
   height: 40px;
   transition: width 0.15s ease;
@@ -398,6 +419,11 @@ const selectedUserModel = computed({
 }
 
 .calendar-toolbar__select--employee {
+  width: 178px;
+  height: 40px;
+}
+
+.calendar-toolbar__employee-tooltip {
   width: 178px;
   height: 40px;
 }
