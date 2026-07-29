@@ -316,14 +316,14 @@
                     </YTooltip>
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
+                    {{ $tt('orderList.summary.headers.plannedIncoming') }}
+                  </YTableTh>
+                  <YTableTh class="modal-shipments-to-ized__th">
                     {{
                       $tt(
                         'orderList.summary.headers.deficitWithPlannedIncoming'
                       )
                     }}
-                  </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th">
-                    {{ $tt('orderList.summary.headers.plannedIncoming') }}
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
                     {{ $tt('orderList.summary.headers.deficit') }}
@@ -643,7 +643,9 @@
                       :rowspan="row.stockOrderRowspan"
                     >
                       {{
-                        getOrdersSummaryDisplayValue(row.totalStockOrderNeed)
+                        getOrdersSummaryDisplayValue(row.totalStockOrderNeed, {
+                          zeroAsDash: !hasOrdersSummaryDemand(row)
+                        })
                       }}
                     </YTableTd>
 
@@ -688,22 +690,6 @@
                     </YTableTd>
 
                     <YTableTd
-                      v-if="row.isDeficitGroupStart"
-                      v-number-colored
-                      :class="[
-                        'modal-shipments-to-ized__td',
-                        'modal-shipments-to-ized__td_center',
-                        {
-                          'modal-shipments-to-ized__td_not-deficit':
-                            row.isDeficitZeroDeficitGroup
-                        }
-                      ]"
-                      :rowspan="row.deficitRowspan"
-                    >
-                      {{ row.totalDeficitWithPlannedIncoming }}
-                    </YTableTd>
-
-                    <YTableTd
                       v-if="row.isPlannedIncomingGroupStart"
                       v-number-colored
                       :class="[
@@ -724,6 +710,22 @@
                           }
                         )
                       }}
+                    </YTableTd>
+
+                    <YTableTd
+                      v-if="row.isDeficitGroupStart"
+                      v-number-colored
+                      :class="[
+                        'modal-shipments-to-ized__td',
+                        'modal-shipments-to-ized__td_center',
+                        {
+                          'modal-shipments-to-ized__td_not-deficit':
+                            row.isDeficitZeroDeficitGroup
+                        }
+                      ]"
+                      :rowspan="row.deficitRowspan"
+                    >
+                      {{ row.totalDeficitWithPlannedIncoming }}
                     </YTableTd>
 
                     <YTableTd
@@ -803,6 +805,10 @@
                     />
 
                     <YTableTd
+                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
+                    />
+
+                    <YTableTd
                       v-number-colored
                       class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
                     >
@@ -813,10 +819,6 @@
                         )
                       }}
                     </YTableTd>
-
-                    <YTableTd
-                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
-                    />
 
                     <YTableTd
                       v-number-colored
@@ -2166,6 +2168,10 @@ const getOrdersSummaryGroupNeed = (row: TOrdersSummaryByEntityRow): number => {
       ? row.parentPTNeed
       : row.shipmentNeed) || 0
   );
+};
+
+const hasOrdersSummaryDemand = (row: TOrdersSummaryByEntityRow): boolean => {
+  return Boolean(getOrdersSummaryGroupId(row));
 };
 
 const getOrdersSummaryStockOrderGroupId = (
