@@ -52,13 +52,13 @@
     </template>
 
     <template #options>
-      <YTableSimple
+      <YTable
         v-if="state.entity.companies.length"
         class="parent-filter__table"
         data-testid="FilterByCompany-Table"
       >
         <template #head>
-          <YHeadTableRowNew>
+          <YHeadTableRow>
             <YTableTh data-testid="FilterByCompany-Table-Head-Name">
               Наименование
             </YTableTh>
@@ -67,11 +67,11 @@
               class="parent-filter__th-remove"
               data-testid="FilterByCompany-Table-Head-Remove"
             />
-          </YHeadTableRowNew>
+          </YHeadTableRow>
         </template>
 
         <template #body>
-          <YTableRowNew
+          <YTableRow
             v-for="(item, i) in state.entity.companies"
             :key="item.id"
             data-testid="FilterByCompany-Table-Row-Item"
@@ -81,19 +81,21 @@
             </YTableTd>
 
             <YTableTd class="parent-filter__td">
-              <YButton
-                class="remove-button"
-                data-testid="FilterByCompany-Table-Button-Remove"
-                size="little"
-                type="ghost"
-                @click="deleteCompany(i)"
-              >
-                <YIcon height="24" name="delete-small" width="24" />
-              </YButton>
+              <div class="parent-filter__wrapper">
+                <YButton
+                  class="remove-button"
+                  data-testid="FilterByCompany-Table-Button-Remove"
+                  size="little"
+                  type="ghost"
+                  @click="deleteCompany(i)"
+                >
+                  <YIcon height="24" name="delete-small" width="24" />
+                </YButton>
+              </div>
             </YTableTd>
-          </YTableRowNew>
+          </YTableRow>
         </template>
-      </YTableSimple>
+      </YTable>
 
       <span
         v-else
@@ -322,7 +324,11 @@ watch(
 
 .remove-button {
   padding: 1px;
-  margin-left: -7px;
+}
+
+.parent-filter__wrapper {
+  display: flex;
+  justify-content: center;
 }
 
 .remove-button :deep(.icon-yui-kit) {

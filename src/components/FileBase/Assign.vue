@@ -1,28 +1,32 @@
 <template>
-  <YDialog
+  <BaseModal
     v-if="state.hasAcess"
     class="assign"
+    position="center"
     :data-testid="props.dataTestid"
     :open="state.openDialog"
     @close="exitModal"
   >
-    <h3 class="assign__heading" data-testid="Assign-Cross-Span">Присвоить</h3>
-    <section class="assign__section">
-      <template v-for="buttonItem of buttons" :key="buttonItem?.testid">
-        <button
-          :class="[
-            'assign__section-button',
-            {
-              active: state.show[buttonItem?.testid]
-            }
-          ]"
-          :data-testid="`Assign-Button-${buttonItem.testid}`"
-          @click="addingFileTo(buttonItem?.testid)"
-        >
-          {{ buttonItem.label }}
-        </button>
-      </template>
-    </section>
+    <div class="assign__content">
+      <h3 class="assign__heading" data-testid="Assign-Cross-Span">Присвоить</h3>
+
+      <section class="assign__section">
+        <template v-for="buttonItem of buttons" :key="buttonItem?.testid">
+          <button
+            :class="[
+              'assign__section-button',
+              {
+                active: state.show[buttonItem?.testid]
+              }
+            ]"
+            :data-testid="`Assign-Button-${buttonItem.testid}`"
+            @click="addingFileTo(buttonItem?.testid)"
+          >
+            {{ buttonItem.label }}
+          </button>
+        </template>
+      </section>
+    </div>
     <ModalBaseDetal
       v-if="state.show['addingFileToDetal']"
       data-testid="Assign-ModalBaseDetal"
@@ -87,7 +91,7 @@
       @close="closeModalInformation('addingFileToUser')"
       @unmount="responsUser"
     />
-  </YDialog>
+  </BaseModal>
 </template>
 <script setup lang="ts">
 import {
@@ -120,6 +124,7 @@ import {
 import type { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
 import useDocuments from '@/api/documents';
 import { isClientError } from '@pksep/reqi';
+import BaseModal from '@/UI/Modal/BaseModal.vue';
 
 const ModalBaseDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalBaseDetal.vue')
@@ -526,17 +531,20 @@ onMounted(async () => {
   font-size: 20px;
   text-align: center;
   color: var(--text-primary);
-  margin: 1em;
 }
 
-dialog.assign {
-  & :deep(.dialog-yui-kit__dialog-content) {
-    display: grid;
-    align-items: start;
-    align-content: start;
-    padding: 40px;
-    padding-top: 0;
-  }
+h3 {
+  margin: 0;
+}
+
+.assign {
+  padding: 20px;
+}
+
+.assign__content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .assign__section {
@@ -549,6 +557,7 @@ dialog.assign {
 }
 
 button.assign__section-button {
+  color: var(--text-primary);
   background: var(--surface-overlay);
   font-size: 16px;
   padding: 1.3125em 1.875em;
@@ -558,10 +567,11 @@ button.assign__section-button {
   border-radius: 15px;
   height: 3.75rem;
   box-shadow: 0px 4px 9.8px 0px #0000000d;
+  transition: all 0.3s ease;
   &:hover,
   &.active,
   &:focus-visible {
-    border-color: var(--border-primary-color);
+    border-color: var(--border-hover);
   }
   &:focus-visible,
   &.active {

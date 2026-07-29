@@ -23,7 +23,7 @@
         <template #head>
           <YHeadTableRow class="select-company-table__row">
             <YTableTh class="select-company-table__th" width="50">
-              <div class="table-yui-kit__wrapp">
+              <div class="select-company-table__wrapper">
                 <YCheckbox
                   size="small"
                   :disabled="isDisabledTotalCheckbox"
@@ -324,7 +324,7 @@ table.table-yui-kit td.table-yui-kit__td {
 }
 
 :deep(.table-yui-kit tbody.table-yui-kit__tbody) {
-  --width: 1030px;
+  /* --width: 1030px; */
 }
 
 :deep(.checkbox-yui-kit_small) {
@@ -361,8 +361,17 @@ table.table-yui-kit td.table-yui-kit__td div.badges > div {
   justify-content: center;
 }
 
+.select-company-table__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
 th.select-company-table__th {
   line-height: 100%;
   height: 66px;
+}
+
+.select-company-table__td {
+  height: 40px;
 }
 </style>
