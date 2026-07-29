@@ -846,7 +846,7 @@ export default {
       customerOrder: 'Заказы покупателей',
       storageOrder: 'Заказы склада',
       parentStorageOrder: 'Заказы склада родителей',
-      parentProductionTasks: 'ПЗ родителей',
+      parentProductionTasks: 'ПЗ сборки родителей',
       productionTasks: 'Производственные задания',
       deliveries: 'Поставки'
     },
