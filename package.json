@@ -1,7 +1,7 @@
 {
   "name": "sep_erp_client",
   "version": "0.1.0",
-  "packageManager": "pnpm@10.2.0+sha256.72f1630812107c8723eb5be4517725f3e13f09cfd8f71571cf29f23ce318bdb7",
+  "packageManager": "bun@1.3.13",
   "private": true,
   "scripts": {
     "start:dev": "vite --mode development --open",
