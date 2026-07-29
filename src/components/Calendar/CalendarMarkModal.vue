@@ -114,29 +114,18 @@
             <YIcon color="#757D8A" name="calendar" :height="16" :width="16" />
             <span>Дата</span>
           </div>
-          <div
+          <YCalendar
+            :key="`mark-range-${datePickerResetKey}`"
             class="calendar-mark-form__date-range"
+            data-testid="CalendarMarkModal-DateRange"
+            is-range
             :class="{
               'calendar-mark-form__date-range--filled':
                 form.startDate || form.endDate
             }"
-          >
-            <YCalendar
-              :key="`mark-start-${datePickerResetKey}`"
-              class="calendar-mark-form__date"
-              is-small
-              :set-date="form.startDate"
-              @change="setStartDate"
-            />
-            <span>—</span>
-            <YCalendar
-              :key="`mark-end-${datePickerResetKey}`"
-              class="calendar-mark-form__date calendar-mark-form__date--end"
-              is-small
-              :set-date="form.endDate"
-              @change="setEndDate"
-            />
-          </div>
+            :range="markDateRange"
+            @change="setDateRange"
+          />
         </div>
       </div>
 
@@ -174,7 +163,11 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
-import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
+import {
+  ButtonTypeEnum,
+  type IRangeForDatePicker,
+  SizesEnum
+} from '@pksep/yui';
 import ModalRight from '@/UI/ModalRight.vue';
 import { CALENDAR_MARK_FILTER_OPTIONS } from '@/components/Calendar/constants/calendar-marks';
 import { createCalendarEventLink } from '@/components/Calendar/utils/calendar-event-link';
@@ -196,6 +189,11 @@ const datePickerResetKey = ref(0);
 const selectedMarkTypes = computed(() =>
   form.markType ? [form.markType] : []
 );
+
+const markDateRange = computed<IRangeForDatePicker>(() => ({
+  start: form.startDate,
+  end: form.endDate
+}));
 
 const userOptions = computed(() =>
   props.users.map(user => ({
@@ -259,32 +257,21 @@ function selectMarkType(values: string[]): void {
     null;
 }
 
-/** Обновляет начало диапазона и отклоняет некорректный диапазон. */
-function setStartDate(date: Date | null): void {
+/** Синхронизирует штатный диапазон sep-yui с формой отметки. */
+function setDateRange(range: IRangeForDatePicker): void {
+  // Оставляем программную защиту на случай некорректного внешнего значения.
   if (
-    date &&
-    form.endDate &&
-    startOfLocalDay(date) > startOfLocalDay(form.endDate)
+    range.start &&
+    range.end &&
+    startOfLocalDay(range.start) > startOfLocalDay(range.end)
   ) {
     rejectInvalidDateRange();
     return;
   }
 
-  form.startDate = date;
-}
-
-/** Обновляет конец диапазона дат и отклоняет некорректный диапазон. */
-function setEndDate(date: Date | null): void {
-  if (
-    date &&
-    form.startDate &&
-    startOfLocalDay(date) < startOfLocalDay(form.startDate)
-  ) {
-    rejectInvalidDateRange();
-    return;
-  }
-
-  form.endDate = date;
+  // Обновляем обе границы одновременно, сохраняя возможность очистить любую из них.
+  form.startDate = range.start;
+  form.endDate = range.end;
 }
 
 /** Очищает обе даты и уведомляет пользователя о недопустимом диапазоне. */
@@ -703,28 +690,16 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   padding: 0 5px;
 }
 
-.calendar-mark-form__date-range > span {
-  color: #757d8a;
-  text-align: center;
-}
-
-.calendar-mark-form__date {
+.calendar-mark-form__date-range :deep(.date-picker-yui-kit__wrapper) {
   width: 100%;
   min-width: 0;
 }
-.calendar-mark-form__date :deep(.calendar-yui-kit__header) {
-  display: flex;
-  box-sizing: border-box;
-  flex-wrap: nowrap;
-  align-items: center;
-  min-width: 0;
-  height: 32px;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
+
+.calendar-mark-form__date-range :deep(.date-picker-yui-kit__header__dash) {
+  justify-self: center;
 }
 
-.calendar-mark-form__date :deep(.date-picker-yui-kit__header-btn) {
+.calendar-mark-form__date-range :deep(.date-picker-yui-kit__header-btn) {
   display: flex;
   box-sizing: border-box;
   flex-wrap: nowrap;
@@ -741,7 +716,7 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   box-shadow: none;
 }
 
-.calendar-mark-form__date
+.calendar-mark-form__date-range
   :deep(.date-picker-yui-kit__header-btn > .icon-yui-kit) {
   flex: 0 0 24px;
   width: 24px;
@@ -749,7 +724,7 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   font-size: 24px;
 }
 
-.calendar-mark-form__date :deep(.date-picker-yui-kit__header-btn > span) {
+.calendar-mark-form__date-range :deep(.date-picker-yui-kit__header-btn > span) {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -758,7 +733,7 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   white-space: nowrap;
 }
 
-.calendar-mark-form__date :deep(.date-picker-close-yui-kit) {
+.calendar-mark-form__date-range :deep(.date-picker-close-yui-kit) {
   box-sizing: border-box;
   flex: 0 0 18px;
   justify-content: center;
@@ -772,14 +747,16 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   border: 0;
 }
 
-.calendar-mark-form__date :deep(.date-picker-close-yui-kit .icon-yui-kit) {
+.calendar-mark-form__date-range
+  :deep(.date-picker-close-yui-kit .icon-yui-kit) {
   flex: 0 0 24px;
   width: 24px;
   height: 24px;
   font-size: 24px;
 }
 
-.calendar-mark-form__date--end :deep(.date-picker-close-yui-kit) {
+.calendar-mark-form__date-range
+  :deep(.date-picker-yui-kit__wrapper:last-child .date-picker-close-yui-kit) {
   margin-right: 4px;
 }
 
@@ -791,7 +768,8 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
 }
 
 .calendar-mark-modal:has(
-    .calendar-mark-form__date--end :deep(.date-active-yui-kit)
+    .calendar-mark-form__date-range
+      :deep(.date-picker-yui-kit__wrapper:last-child .date-active-yui-kit)
   )
   :deep(.popover-content:has(.date-picker-yui-kit)) {
   translate: calc(var(--calendar-mark-active-date-part-width) - 100%) 0;
