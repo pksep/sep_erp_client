@@ -117,39 +117,50 @@
 
             <div class="editor__providers">
               <h3 class="editor__headings">Поставщики</h3>
-              <YTableSimple
+              <YTable
                 v-if="state.entity.providers.length > 0"
                 class="table-yui-kit"
               >
-                <thead class="table-yui-kit__thead">
-                  <tr class="table-yui-kit__tr">
-                    <th class="table-yui-kit__th colored" width="193">ИНН</th>
-                    <th class="table-yui-kit__th colored" width="275">
+                <template #head>
+                  <YHeadTableRow class="table-yui-kit__tr">
+                    <YTableTh class="table-yui-kit__th" width="193">
+                      ИНН
+                    </YTableTh>
+                    <YTableTh class="table-yui-kit__th" width="275">
                       Наименование
-                    </th>
-                    <th class="table-yui-kit__th colored" width="50"></th>
-                  </tr>
-                </thead>
-                <tbody class="table-yui-kit__tbody">
-                  <tr
+                    </YTableTh>
+                    <YTableTh class="table-yui-kit__th" width="50" />
+                  </YHeadTableRow>
+                </template>
+                <template #body>
+                  <YTableRow
                     v-for="provider of state.entity.providers"
                     :key="provider.id"
                     class="table-yui-kit__tr"
                   >
-                    <td class="table-yui-kit__td">{{ provider.inn }}</td>
-                    <td class="table-yui-kit__td">{{ provider.name }}</td>
-                    <td class="table-yui-kit__td small center">
-                      <YButton
-                        size="small"
-                        type="ghost"
-                        @click="unselectProvider(provider.id)"
-                      >
-                        <YIcon name="delete-small" />
-                      </YButton>
-                    </td>
-                  </tr>
-                </tbody>
-              </YTableSimple>
+                    <YTableTd class="table-yui-kit__td">
+                      {{ provider.inn }}
+                    </YTableTd>
+
+                    <YTableTd class="table-yui-kit__td">
+                      {{ provider.name }}
+                    </YTableTd>
+
+                    <YTableTd class="table-yui-kit__td small center">
+                      <div class="creator-instrument__wrapper">
+                        <YButton
+                          class="creator-instrument__button_delete"
+                          size="small"
+                          type="ghost"
+                          @click="unselectProvider(provider.id)"
+                        >
+                          <YIcon name="delete-small" />
+                        </YButton>
+                      </div>
+                    </YTableTd>
+                  </YTableRow>
+                </template>
+              </YTable>
               <div
                 v-if="state.hasAccess"
                 :class="{ 'justify-end': state.entity.providers.length > 0 }"
@@ -543,44 +554,14 @@ onMounted(async () => {
     display: grid;
     gap: 10px;
 
-    & > table.table-yui-kit {
-      overflow: hidden;
-      & .table-yui-kit__tr {
-        height: 40px;
-
-        & .table-yui-kit__th {
-          padding-block: 10px;
-        }
-
-        & td.table-yui-kit__td {
-          padding: 3px 8px;
-          text-align: left;
-
-          &.small {
-            padding-block: 0;
-          }
-
-          &.center {
-            display: flex;
-            justify-content: center;
-          }
-
-          & button.button-yui-kit {
-            padding: 2px;
-            margin: 0;
-
-            & .icon-yui-kit {
-              color: var(--color, var(--status-error));
-            }
-          }
-        }
-      }
-    }
-
     & > div {
       display: flex;
     }
   }
+}
+
+.table-yui-kit__th {
+  height: 40px;
 }
 
 .justify-end {
@@ -786,5 +767,15 @@ onMounted(async () => {
 
 .creator-instrument__table :deep(.table-yui-kit) {
   height: calc(100vh - 466px);
+}
+
+.creator-instrument__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+button.creator-instrument__button_delete {
+  padding: 2px;
+  color: var(--status-errorDark);
 }
 </style>

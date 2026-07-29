@@ -10,6 +10,7 @@
         data-testid="Specification-Buttons-openSpecification"
         size="small"
         type="outline"
+        :disabled="props.isDemonstration"
         @click="openModalComplect"
       >
         Полная спецификация

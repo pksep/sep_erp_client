@@ -165,6 +165,7 @@
               :key="state.entity.id"
               data-testid="Editor-Specification"
               :disabled="props.action !== ActionsEnum.update"
+              :is-demonstration="props.action == ActionsEnum.create"
               :izd="state.entity"
               :table-specification="state.tableSpecification"
               :type="props.is"
