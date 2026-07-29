@@ -1,7 +1,10 @@
 import imageApi from '@/utils/api/image-api';
 import { isClientError, isNotFoundError } from '@pksep/reqi';
+import createFileLoadCache from './file-load-cache';
 
 type TExpectedFileType = 'img' | 'pdf' | 'movi' | 'doc';
+
+const fileLoadCache = createFileLoadCache();
 
 const useFile = () => {
   /**
@@ -78,39 +81,62 @@ const useFile = () => {
   };
 
   /**
-   * Возвращает путь до файла в Minio после базовой проверки ответа.
+   * Формирует отдельный ключ кеша для URL и ожидаемого типа файла.
+   * @param url Исходный URL файла.
+   * @param expectedType Ожидаемый тип содержимого.
+   * @returns Стабильный ключ кеша.
    */
-  const getLoadFile = async (
+  const getFileCacheKey = (
     url: string,
     expectedType?: TExpectedFileType
-  ): Promise<string | null> => {
-    try {
-      const isExist = await imageApi.head(url);
-      if (!isExist.ok) {
-        return null;
+  ): string => `${expectedType || 'any'}:${url}`;
+
+  /**
+   * Синхронно возвращает ранее проверенный URL файла.
+   * @param url Исходный URL файла.
+   * @param expectedType Ожидаемый тип содержимого.
+   * @returns Проверенный URL или null, если кеш ещё пуст.
+   */
+  const getCachedFileUrl = (
+    url: string,
+    expectedType?: TExpectedFileType
+  ): string | null => fileLoadCache.get(getFileCacheKey(url, expectedType));
+
+  /**
+   * Возвращает путь до файла в Minio после базовой проверки ответа.
+   */
+  const getLoadFile = (
+    url: string,
+    expectedType?: TExpectedFileType
+  ): Promise<string | null> =>
+    fileLoadCache.load(getFileCacheKey(url, expectedType), async () => {
+      try {
+        const isExist = await imageApi.head(url);
+        if (!isExist.ok) {
+          return null;
+        }
+
+        // Проверяем content-type, чтобы не передавать viewer html-страницу 404.
+        const contentType = isExist.headers.get('content-type')?.toLowerCase();
+        if (
+          contentType &&
+          (isInvalidBinaryResponse(contentType) ||
+            !isMatchedExpectedType(contentType, expectedType))
+        ) {
+          return null;
+        }
+
+        return isExist.url;
+      } catch (error) {
+        if (isNotFoundError(error)) {
+          return null;
+        }
+
+        throw error;
       }
+    });
 
-      // Проверяем content-type, чтобы не передавать viewer html-страницу 404.
-      const contentType = isExist.headers.get('content-type')?.toLowerCase();
-      if (
-        contentType &&
-        (isInvalidBinaryResponse(contentType) ||
-          !isMatchedExpectedType(contentType, expectedType))
-      ) {
-        return null;
-      }
-
-      return isExist.url;
-    } catch (error) {
-      if (isNotFoundError(error)) {
-        return null;
-      }
-
-      throw error;
-    }
-  };
-
-  return { downloadFile, getLoadFile };
+  return { downloadFile, getCachedFileUrl, getLoadFile };
 };
 
 export default useFile;

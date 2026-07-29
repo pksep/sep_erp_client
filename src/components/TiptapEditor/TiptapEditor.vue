@@ -7,66 +7,7 @@
     @dragover.prevent="onDragOver"
     @drop.prevent="onDrop"
   >
-    <!-- Bubble Menu (появляется при выделении) -->
-    <div
-      v-if="showBubble"
-      ref="bubbleMenuRef"
-      class="tiptap-editor__bubble-menu"
-      :data-testid="`${dataTestid}-BubbleMenu`"
-      :style="bubbleStyle"
-    >
-      <button
-        class="tiptap-editor__bubble-btn"
-        :class="{ 'tiptap-editor__bubble-btn--active': isActive('bold') }"
-        :data-testid="`${dataTestid}-Bold`"
-        @mousedown.prevent="toggleMark('bold')"
-      >
-        <strong>B</strong>
-      </button>
-      <button
-        class="tiptap-editor__bubble-btn"
-        :class="{ 'tiptap-editor__bubble-btn--active': isActive('italic') }"
-        :data-testid="`${dataTestid}-Italic`"
-        @mousedown.prevent="toggleMark('italic')"
-      >
-        <em>I</em>
-      </button>
-      <button
-        class="tiptap-editor__bubble-btn"
-        :class="{ 'tiptap-editor__bubble-btn--active': isActive('strike') }"
-        :data-testid="`${dataTestid}-Strike`"
-        @mousedown.prevent="toggleMark('strike')"
-      >
-        <s>S</s>
-      </button>
-      <button
-        class="tiptap-editor__bubble-btn tiptap-editor__bubble-btn--code"
-        :class="{ 'tiptap-editor__bubble-btn--active': isActive('code') }"
-        :data-testid="`${dataTestid}-Code`"
-        @mousedown.prevent="toggleMark('code')"
-      >
-        &lt;/&gt;
-      </button>
-      <span class="tiptap-editor__bubble-divider" />
-      <button
-        class="tiptap-editor__bubble-btn"
-        :class="{ 'tiptap-editor__bubble-btn--active': isActive('bulletList') }"
-        :data-testid="`${dataTestid}-BulletList`"
-        @mousedown.prevent="toggleList('bulletList')"
-      >
-        •
-      </button>
-      <button
-        class="tiptap-editor__bubble-btn"
-        :class="{
-          'tiptap-editor__bubble-btn--active': isActive('orderedList')
-        }"
-        :data-testid="`${dataTestid}-OrderedList`"
-        @mousedown.prevent="toggleList('orderedList')"
-      >
-        1.
-      </button>
-    </div>
+    <ContentEditorFormattingToolbar v-if="editable" :editor="editor || null" />
 
     <EditorContent
       class="tiptap-editor__content"
@@ -108,27 +49,40 @@
     </div>
 
     <!-- Slash-меню -->
-    <div
+    <ContentEditorSlashMenu
       v-if="slashMenu.visible"
-      class="tiptap-editor__slash-menu"
-      :style="slashMenu.style"
+      v-model:active-index="slashMenu.activeIndex"
+      :items="filteredSlashItems"
+      :position-style="slashMenu.style"
+      @select="executeSlashItemByIndex"
+    />
+
+    <div
+      v-if="tableToolbar.visible"
+      ref="tableToolbarRef"
+      aria-label="Управление таблицей"
+      class="tiptap-editor__table-toolbar"
+      role="group"
+      :style="tableToolbar.style"
+      @mousedown.prevent
     >
-      <button
-        v-for="(item, i) in filteredSlashItems"
-        :key="item.id"
-        class="tiptap-editor__slash-item"
-        :class="{
-          'tiptap-editor__slash-item--active': slashMenu.activeIndex === i
-        }"
-        @mousedown.prevent="executeSlashItem(item)"
-        @mouseenter="slashMenu.activeIndex = i"
-      >
-        <span v-html="item.icon" class="tiptap-editor__slash-icon" />
-        <span class="tiptap-editor__slash-label">{{ item.label }}</span>
-      </button>
-      <div v-if="!filteredSlashItems.length" class="tiptap-editor__slash-empty">
-        Нет результатов
-      </div>
+      <template v-for="(action, index) in tableToolbarActions" :key="action.id">
+        <div
+          v-if="
+            index > 0 && tableToolbarActions[index - 1].group !== action.group
+          "
+          class="tiptap-editor__table-toolbar-divider"
+        />
+        <button
+          class="tiptap-editor__table-toolbar-button"
+          type="button"
+          :aria-label="action.label"
+          :title="action.label"
+          @click="runTableToolbarAction(action.command)"
+        >
+          <span v-html="action.icon" aria-hidden="true" />
+        </button>
+      </template>
     </div>
 
     <input
@@ -142,10 +96,24 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, watch, onBeforeUnmount } from 'vue';
+import {
+  ref,
+  reactive,
+  computed,
+  watch,
+  nextTick,
+  onMounted,
+  onBeforeUnmount
+} from 'vue';
 import { useEditor, EditorContent } from '@tiptap/vue-3';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
+import { TableKit } from '@tiptap/extension-table';
+import {
+  ContentEditorFormattingToolbar,
+  ContentEditorSlashMenu
+} from '@pksep/yui';
+import type { IContentEditorSlashMenuItem } from '@pksep/yui';
 
 import Image from '@tiptap/extension-image';
 import FileAttachment from './FileAttachmentNode';
@@ -175,19 +143,124 @@ const emit = defineEmits<{
 }>();
 
 // === Refs ===
-const showBubble = ref(false);
-const bubbleStyle = ref({ top: '0px', left: '0px' });
-const bubbleMenuRef = ref<HTMLElement | null>(null);
 const fileInputRef = ref<HTMLInputElement | null>(null);
+const tableToolbarRef = ref<HTMLDivElement | null>(null);
 const isDragOver = ref(false);
+
+type TableToolbarCommand =
+  | 'addRowBefore'
+  | 'addRowAfter'
+  | 'addColumnBefore'
+  | 'addColumnAfter'
+  | 'deleteRow'
+  | 'deleteColumn'
+  | 'deleteTable';
+
+interface TableToolbarAction {
+  id: string;
+  label: string;
+  icon: string;
+  group: 'row' | 'column' | 'delete';
+  command: TableToolbarCommand;
+}
+
+/**
+ * Оборачивает SVG-команды действия с таблицей в общий контейнер иконки.
+ */
+const createTableToolbarIcon = (content: string): string =>
+  `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${content}</svg>`;
+
+const tableToolbarAddMarker = '<path d="M15.5 3.75H19M17.25 2V5.5"/>';
+const tableToolbarDeleteMarker = '<path d="M15.5 3.75H19"/>';
+
+const tableToolbarActions: TableToolbarAction[] = [
+  {
+    id: 'row-before',
+    label: 'Добавить строку сверху',
+    icon: createTableToolbarIcon(
+      '<path d="M10 18V2.5M5.75 6.75L10 2.5L14.25 6.75"/>' +
+        tableToolbarAddMarker
+    ),
+    group: 'row',
+    command: 'addRowBefore'
+  },
+  {
+    id: 'row-after',
+    label: 'Добавить строку снизу',
+    icon: createTableToolbarIcon(
+      '<path d="M10 2V17.5M5.75 13.25L10 17.5L14.25 13.25"/>' +
+        tableToolbarAddMarker
+    ),
+    group: 'row',
+    command: 'addRowAfter'
+  },
+  {
+    id: 'column-before',
+    label: 'Добавить колонку слева',
+    icon: createTableToolbarIcon(
+      '<path d="M18 10H2.5M6.75 5.75L2.5 10L6.75 14.25"/>' +
+        tableToolbarAddMarker
+    ),
+    group: 'column',
+    command: 'addColumnBefore'
+  },
+  {
+    id: 'column-after',
+    label: 'Добавить колонку справа',
+    icon: createTableToolbarIcon(
+      '<path d="M2 10H17.5M13.25 5.75L17.5 10L13.25 14.25"/>' +
+        tableToolbarAddMarker
+    ),
+    group: 'column',
+    command: 'addColumnAfter'
+  },
+  {
+    id: 'delete-row',
+    label: 'Удалить строку',
+    icon: createTableToolbarIcon(
+      '<path d="M10 17.75V2.25M5.75 6.5L10 2.25L14.25 6.5M5.75 13.5L10 17.75L14.25 13.5"/>' +
+        tableToolbarDeleteMarker
+    ),
+    group: 'delete',
+    command: 'deleteRow'
+  },
+  {
+    id: 'delete-column',
+    label: 'Удалить колонку',
+    icon: createTableToolbarIcon(
+      '<path d="M17.75 10H2.25M6.5 5.75L2.25 10L6.5 14.25M13.5 5.75L17.75 10L13.5 14.25"/>' +
+        tableToolbarDeleteMarker
+    ),
+    group: 'delete',
+    command: 'deleteColumn'
+  },
+  {
+    id: 'delete-table',
+    label: 'Удалить таблицу',
+    icon: createTableToolbarIcon(
+      '<path d="M2.5 6.5H17.5V17.5H2.5V6.5ZM2.5 10.25H17.5M7.5 6.5V17.5M12.5 6.5V17.5"/>' +
+        tableToolbarDeleteMarker
+    ),
+    group: 'delete',
+    command: 'deleteTable'
+  }
+];
+
+const tableToolbar = reactive({
+  visible: false,
+  style: {
+    top: '0px',
+    left: '0px',
+    visibility: 'hidden'
+  } as Record<string, string>
+});
+
+let tableToolbarAnimationFrameId: number | null = null;
 
 // ==========================================================================
 // Slash-меню — определяется ДО useEditor (используется в onUpdate/handleKeyDown)
 // ==========================================================================
-interface SlashItem {
-  id: string;
-  label: string;
-  icon: string;
+interface SlashItem extends IContentEditorSlashMenuItem {
   action: () => void;
 }
 
@@ -344,6 +417,26 @@ const slashItems: SlashItem[] = [
     action: () => {
       (editor.value?.chain().focus() as any).toggleCodeBlock().run();
     }
+  },
+  {
+    id: 'horizontal-rule',
+    label: 'Разделительная линия',
+    icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 12H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    action: () => {
+      editor.value?.chain().focus().setHorizontalRule().run();
+    }
+  },
+  {
+    id: 'table',
+    label: 'Таблица',
+    icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 10H21M9 4V20M15 4V20" stroke="currentColor" stroke-width="1.5"/></svg>',
+    action: () => {
+      editor.value
+        ?.chain()
+        .focus()
+        .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+        .run();
+    }
   }
 ];
 
@@ -386,6 +479,17 @@ const executeSlashItem = (item: SlashItem) => {
   item.action();
 };
 
+/**
+ * Выполняет выбранную команду slash-меню по её текущему индексу.
+ */
+const executeSlashItemByIndex = (index: number) => {
+  const item = filteredSlashItems.value[index];
+
+  if (item) {
+    executeSlashItem(item);
+  }
+};
+
 const checkSlashTrigger = () => {
   if (!editor.value) return;
   const { state } = editor.value;
@@ -420,6 +524,147 @@ const checkSlashTrigger = () => {
   }
 };
 
+/**
+ * Возвращает DOM-ячейку таблицы, содержащую текущее выделение редактора.
+ */
+const getActiveTableCell = (): HTMLElement | null => {
+  if (!editor.value) {
+    return null;
+  }
+
+  const { node } = editor.value.view.domAtPos(
+    editor.value.state.selection.from
+  );
+  const element = node instanceof Element ? node : node.parentElement;
+
+  return element?.closest<HTMLElement>('td, th') ?? null;
+};
+
+/**
+ * Размещает панель действий рядом с активной ячейкой в пределах viewport.
+ */
+const positionTableToolbar = () => {
+  const cell = getActiveTableCell();
+  const toolbar = tableToolbarRef.value;
+
+  if (!cell || !toolbar) {
+    tableToolbar.visible = false;
+    return;
+  }
+
+  const cellRect = cell.getBoundingClientRect();
+  const toolbarRect = toolbar.getBoundingClientRect();
+  const viewportPadding = 8;
+  const gap = 8;
+
+  if (
+    cellRect.bottom < 0 ||
+    cellRect.top > window.innerHeight ||
+    cellRect.right < 0 ||
+    cellRect.left > window.innerWidth
+  ) {
+    tableToolbar.visible = false;
+    return;
+  }
+
+  const desiredLeft =
+    cellRect.left + cellRect.width / 2 - toolbarRect.width / 2;
+  const left = Math.min(
+    Math.max(desiredLeft, viewportPadding),
+    window.innerWidth - toolbarRect.width - viewportPadding
+  );
+  const topAbove = cellRect.top - toolbarRect.height - gap;
+  const top =
+    topAbove >= viewportPadding
+      ? topAbove
+      : Math.min(
+          cellRect.bottom + gap,
+          window.innerHeight - toolbarRect.height - viewportPadding
+        );
+
+  tableToolbar.style = {
+    top: `${Math.max(top, viewportPadding)}px`,
+    left: `${Math.max(left, viewportPadding)}px`,
+    visibility: 'visible'
+  };
+};
+
+/**
+ * Синхронизирует видимость и позицию панели с состоянием редактора.
+ */
+const updateTableToolbar = () => {
+  const currentEditor = editor.value;
+
+  if (!currentEditor || !props.editable || !currentEditor.isActive('table')) {
+    tableToolbar.visible = false;
+    return;
+  }
+
+  tableToolbar.visible = true;
+  tableToolbar.style.visibility = 'hidden';
+
+  void nextTick(() => {
+    if (tableToolbarAnimationFrameId !== null) {
+      cancelAnimationFrame(tableToolbarAnimationFrameId);
+    }
+
+    tableToolbarAnimationFrameId = requestAnimationFrame(() => {
+      tableToolbarAnimationFrameId = null;
+      positionTableToolbar();
+    });
+  });
+};
+
+/**
+ * Выполняет структурную команду таблицы и обновляет плавающую панель.
+ */
+const runTableToolbarAction = (command: TableToolbarCommand) => {
+  const currentEditor = editor.value;
+
+  if (!currentEditor) {
+    return;
+  }
+
+  const chain = currentEditor.chain().focus();
+
+  switch (command) {
+    case 'addRowBefore':
+      chain.addRowBefore().run();
+      break;
+    case 'addRowAfter':
+      chain.addRowAfter().run();
+      break;
+    case 'addColumnBefore':
+      chain.addColumnBefore().run();
+      break;
+    case 'addColumnAfter':
+      chain.addColumnAfter().run();
+      break;
+    case 'deleteRow':
+      chain.deleteRow().run();
+      break;
+    case 'deleteColumn':
+      chain.deleteColumn().run();
+      break;
+    case 'deleteTable':
+      chain.deleteTable().run();
+      break;
+    default:
+      break;
+  }
+
+  updateTableToolbar();
+};
+
+/**
+ * Перепозиционирует открытую панель при прокрутке или изменении viewport.
+ */
+const handleTableToolbarViewportChange = () => {
+  if (tableToolbar.visible) {
+    updateTableToolbar();
+  }
+};
+
 // ==========================================================================
 // Editor (все callback-функции определены выше — hoisting OK)
 // ==========================================================================
@@ -432,6 +677,7 @@ const editor = useEditor({
     }),
     Placeholder.configure({ placeholder: props.placeholder }),
     Image.configure({ allowBase64: true, inline: false }),
+    TableKit,
     FileAttachment
   ],
   onUpdate: () => {
@@ -439,29 +685,21 @@ const editor = useEditor({
       emit('update:modelValue', editor.value.getHTML());
     }
     checkSlashTrigger();
+    updateTableToolbar();
   },
-  onSelectionUpdate: ({ editor: ed }) => {
-    const { from, to } = ed.state.selection;
-    if (from === to) {
-      showBubble.value = false;
-      return;
-    }
-    const view = ed.view;
-    const coords = view.coordsAtPos(from);
-    const editorEl = view.dom.closest('.tiptap-editor');
-    if (editorEl) {
-      const editorRect = editorEl.getBoundingClientRect();
-      bubbleStyle.value = {
-        top: `${coords.top - editorRect.top - 44}px`,
-        left: `${coords.left - editorRect.left}px`
-      };
-    }
-    showBubble.value = true;
+  onSelectionUpdate: () => {
+    updateTableToolbar();
+  },
+  onFocus: () => {
+    updateTableToolbar();
   },
   onBlur: () => {
     setTimeout(() => {
-      showBubble.value = false;
       closeSlashMenu();
+
+      if (!editor.value?.isFocused) {
+        tableToolbar.visible = false;
+      }
     }, 200);
   },
   editorProps: {
@@ -484,34 +722,6 @@ const editor = useEditor({
     }
   }
 });
-
-// ==========================================================================
-// Bubble menu & toggle helpers (используют editor — он уже определён)
-// ==========================================================================
-const isActive = (name: string) => editor.value?.isActive(name) ?? false;
-
-const toggleMark = (mark: string) => {
-  if (!editor.value) return;
-  const cmd =
-    mark === 'bold'
-      ? 'toggleBold'
-      : mark === 'italic'
-        ? 'toggleItalic'
-        : mark === 'strike'
-          ? 'toggleStrike'
-          : mark === 'code'
-            ? 'toggleCode'
-            : null;
-  if (cmd) {
-    (editor.value.chain().focus() as any)[cmd]().run();
-  }
-};
-
-const toggleList = (list: string) => {
-  if (!editor.value) return;
-  const cmd = list === 'bulletList' ? 'toggleBulletList' : 'toggleOrderedList';
-  (editor.value.chain().focus() as any)[cmd]().run();
-};
 
 // ==========================================================================
 // Event handlers
@@ -556,10 +766,27 @@ watch(
   () => props.editable,
   val => {
     editor.value?.setEditable(val);
+    updateTableToolbar();
   }
 );
 
+onMounted(() => {
+  window.addEventListener('resize', handleTableToolbarViewportChange);
+  document.addEventListener('scroll', handleTableToolbarViewportChange, true);
+});
+
 onBeforeUnmount(() => {
+  window.removeEventListener('resize', handleTableToolbarViewportChange);
+  document.removeEventListener(
+    'scroll',
+    handleTableToolbarViewportChange,
+    true
+  );
+
+  if (tableToolbarAnimationFrameId !== null) {
+    cancelAnimationFrame(tableToolbarAnimationFrameId);
+  }
+
   editor.value?.destroy();
 });
 </script>
@@ -643,116 +870,110 @@ onBeforeUnmount(() => {
   cursor: default;
 }
 
-/* === Bubble Menu === */
-.tiptap-editor__bubble-menu {
-  position: absolute;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 4px 6px;
-  background: var(--white, #fff);
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-}
-
-.tiptap-editor__bubble-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
+.tiptap-editor__content :deep(.tiptap hr) {
+  margin: 16px 0;
   border: none;
-  background: none;
-  cursor: pointer;
-  border-radius: 4px;
-  font-size: 14px;
-  color: var(--text-black);
-  transition:
-    background 0.1s,
-    color 0.1s;
+  border-top: 1px solid var(--border-table, #e7e7e7);
 }
 
-.tiptap-editor__bubble-btn--code {
-  font-family: 'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo',
-    monospace;
-  font-size: 11px;
-  font-weight: 700;
+.tiptap-editor__content :deep(.tiptap .tableWrapper) {
+  margin: 12px 0;
+  overflow-x: auto;
 }
 
-.tiptap-editor__bubble-btn:hover {
-  background: var(--primary-hoverLight, #f2f7ff);
-}
-
-.tiptap-editor__bubble-btn--active {
-  background: var(--primary-background, #d6e4ff);
-  color: var(--primary-color);
-}
-
-.tiptap-editor__bubble-divider {
-  width: 1px;
-  height: 16px;
-  background: var(--border-color, #e8e8e8);
-  margin: 0 4px;
-}
-
-/* === Slash-меню === */
-.tiptap-editor__slash-menu {
-  position: absolute;
-  z-index: 60;
-  min-width: 220px;
-  max-width: 280px;
-  background: var(--white, #fff);
-  border: 1px solid var(--border-color, #e7e7e7);
-  border-radius: 8px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  padding: 4px;
-  max-height: 250px;
-  overflow-y: auto;
-}
-
-.tiptap-editor__slash-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.tiptap-editor__content :deep(.tiptap table) {
   width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.tiptap-editor__content :deep(.tiptap th),
+.tiptap-editor__content :deep(.tiptap td) {
+  position: relative;
+  min-width: 80px;
   padding: 8px 10px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  border-radius: 6px;
-  font-size: 13px;
+  border: 1px solid var(--border-table, #e7e7e7);
+  vertical-align: top;
+}
+
+.tiptap-editor__content :deep(.tiptap th) {
+  background: var(--blue10, #eef4ff);
   color: var(--text-black, #333);
+  font-weight: 600;
   text-align: left;
-  transition: background 0.1s;
 }
 
-.tiptap-editor__slash-item:hover,
-.tiptap-editor__slash-item--active {
-  background: var(--primary-hover-light-color, #eef4ff);
+.tiptap-editor__content :deep(.tiptap .selectedCell::after) {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgb(84 140 246 / 12%);
+  content: '';
+  pointer-events: none;
 }
 
-.tiptap-editor__slash-icon {
+.tiptap-editor__table-toolbar {
+  position: fixed;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-table, #e7e7e7);
+  border-radius: 999px;
+  background: var(--white, #fff);
+  box-shadow: 0 4px 14px rgb(28 38 53 / 12%);
+}
+
+.tiptap-editor__table-toolbar-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border-table, #e7e7e7);
+}
+
+.tiptap-editor__table-toolbar-button {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
+  min-width: 28px;
   height: 28px;
-  border-radius: 6px;
-  background: var(--background-light-color, #f8f9fd);
+  padding: 0 4px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
   color: var(--text-neutral-color, #757d8a);
-  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
-.tiptap-editor__slash-label {
-  font-weight: 500;
+.tiptap-editor__table-toolbar-button > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
 }
 
-.tiptap-editor__slash-empty {
-  padding: 12px;
-  text-align: center;
-  font-size: 12px;
-  color: var(--text-neutral-color, #757d8a);
+.tiptap-editor__table-toolbar-button :deep(svg) {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.tiptap-editor__table-toolbar-button:hover,
+.tiptap-editor__table-toolbar-button:focus-visible {
+  background: var(--blue10, #eef4ff);
+  color: var(--primary-pressed-color, #3d6dcc);
+}
+
+.tiptap-editor__table-toolbar-button:focus-visible {
+  outline: 2px solid var(--primary-active, #548cf6);
+  outline-offset: 2px;
 }
 
 .tiptap-editor__file-input {

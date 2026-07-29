@@ -3,18 +3,13 @@
     <!-- Верхняя строка: номер + аватарки -->
     <div class="task-card__top">
       <span class="task-card__number">{{ prefix }}-{{ task.taskNumber }}</span>
-      <div v-if="assigneeNames.length" class="task-card__avatars">
-        <span
-          v-for="(name, i) in assigneeNames.slice(0, 3)"
-          :key="i"
-          class="task-card__avatar"
-        >
-          {{ getInitials(name) }}
-        </span>
-        <span v-if="assigneeNames.length > 3" class="task-card__avatar-count">
-          +{{ assigneeNames.length - 3 }}
-        </span>
-      </div>
+      <BoardUserFilter
+        v-if="assignees.length"
+        v-model="assigneeIdsModel"
+        data-testid="TaskCard-Assignees"
+        variant="task-card"
+        :options="users"
+      />
     </div>
 
     <!-- Заголовок -->
@@ -60,6 +55,8 @@
 import { computed } from 'vue';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
+import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
+import type { IBoardUserOption } from '@/stores/task-board-projects';
 
 export interface ITask {
   id: number;
@@ -86,7 +83,7 @@ export interface TagOption {
 interface IProps {
   task: ITask;
   prefix?: string;
-  users?: { key: string; value: string }[];
+  users?: IBoardUserOption[];
   tagOptions?: TagOption[];
   dataTestid?: string;
 }
@@ -98,22 +95,28 @@ const props = withDefaults(defineProps<IProps>(), {
   dataTestid: 'TaskCard'
 });
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'update:priority', value: string): void;
   (e: 'update:tags', value: string[]): void;
   (e: 'update:dueDate', value: Date | null): void;
+  (e: 'update:assigneeIds', value: string[]): void;
 }>();
 
-const assigneeNames = computed(() =>
-  props.task.assigneeIds
-    .map(id => props.users.find(u => u.key === id)?.value || '')
-    .filter(Boolean)
-);
+const assigneeIdsModel = computed({
+  get: () => props.task.assigneeIds,
+  set: (value: string[]) => emit('update:assigneeIds', value)
+});
 
-const getInitials = (name: string): string => {
-  const parts = name.split(' ');
-  return parts.length >= 2 ? parts[0][0] + parts[1][0] : name.substring(0, 2);
-};
+/**
+ * Сопоставляет идентификаторы исполнителей с данными пользователей и аватарами.
+ */
+const assignees = computed(() =>
+  props.task.assigneeIds
+    // Сохраняем порядок исполнителей из задачи.
+    .map(id => props.users.find(user => user.key === id))
+    // Не показываем удаленных или недоступных пользователей.
+    .filter((user): user is IBoardUserOption => Boolean(user))
+);
 </script>
 
 <style scoped>
@@ -145,33 +148,6 @@ const getInitials = (name: string): string => {
 .task-card__number {
   font-size: 12px;
   color: #757d8a;
-}
-
-.task-card__avatars {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.task-card__avatar {
-  width: 15px;
-  height: 15px;
-  border-radius: 2.5px;
-  background: var(--primary-hover-light-color, #eef4ff);
-  color: var(--link-color, #4880ff);
-  font-size: 7px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-transform: uppercase;
-}
-
-.task-card__avatar-count {
-  font-size: 8px;
-  font-weight: 600;
-  color: #757d8a;
-  margin-left: 1px;
 }
 
 /* === Title === */

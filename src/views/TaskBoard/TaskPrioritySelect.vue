@@ -102,29 +102,29 @@ const options: PriorityOption[] = [
   {
     value: 'low',
     label: 'Низкий',
-    color: '#0FBE3F',
-    bg: '#D8F2DA',
+    color: 'var(--success-color, #0FBE3F)',
+    bg: 'var(--positive-color, #D8F2DA)',
     icon: 'priority-low'
   },
   {
     value: 'medium',
     label: 'Средний',
-    color: '#9a6800',
-    bg: '#FFF0C2',
+    color: 'var(--warning-color, #FFB833)',
+    bg: 'var(--ava-active-color, #FFEBC1)',
     icon: 'priority-medium'
   },
   {
     value: 'high',
     label: 'Высокий',
-    color: '#CC2E2E',
-    bg: '#FFE0E0',
+    color: 'var(--error-color, #FF6868)',
+    bg: 'var(--ban-color, #FFEFEE)',
     icon: 'priority-high'
   },
   {
     value: 'urgent',
     label: 'Наивысший',
-    color: '#CC2E2E',
-    bg: '#FFD3CA',
+    color: 'var(--error-dark-color, #F42C2B)',
+    bg: 'var(--ban-active-color, #FFD3CA)',
     icon: 'priority-urgent'
   }
 ];

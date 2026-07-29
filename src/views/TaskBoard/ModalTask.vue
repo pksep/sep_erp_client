@@ -4,6 +4,7 @@
     :class="{ 'task-modal--expanded': state.isExpanded }"
     :data-testid="props.dataTestid"
     :open="props.open"
+    @keydown.capture="handleSaveShortcut"
     @unmount-close="handleCancel"
   >
     <template #default>
@@ -22,7 +23,7 @@
               class="task-modal__expand-btn"
               type="button"
               :data-testid="`${props.dataTestid}-ExpandBtn`"
-              @click="state.isExpanded = !state.isExpanded"
+              @click="toggleExpanded"
             >
               <YIcon color="#b8b8b8" name="sidebar" :height="24" :width="24" />
             </button>
@@ -116,12 +117,40 @@
               <input
                 v-model="state.form.title"
                 class="task-modal__title-input"
+                maxlength="255"
                 placeholder="Наименование задачи"
                 :data-testid="`${props.dataTestid}-TitleInput`"
               />
 
               <!-- Атрибуты -->
               <div class="task-modal__attr-list">
+                <div class="task-modal__attr-row">
+                  <div class="task-modal__attr-label">
+                    <YIcon
+                      color="#757D8A"
+                      name="project"
+                      :height="16"
+                      :width="16"
+                    />
+                    <span>Проект</span>
+                  </div>
+                  <TaskLocationPicker
+                    v-model:board-id="locationState.boardId"
+                    v-model:column-id="locationState.columnId"
+                    v-model:project-id="locationState.projectId"
+                    :board-options="locationState.boards"
+                    :column-options="locationState.columns"
+                    :data-testid="`${props.dataTestid}-LocationPicker`"
+                    :disabled="!canChangeLocation"
+                    :is-boards-loading="locationState.isBoardsLoading"
+                    :is-columns-loading="locationState.isColumnsLoading"
+                    :is-projects-loading="locationState.isProjectsLoading"
+                    :project-options="locationState.projects"
+                    @select-board="handleLocationBoardChange"
+                    @select-project="handleLocationProjectChange"
+                  />
+                </div>
+
                 <div class="task-modal__attr-row">
                   <div class="task-modal__attr-label">
                     <YIcon
@@ -177,12 +206,10 @@
                     />
                     <span>Исполнители</span>
                   </div>
-                  <YBaseFilter
+                  <BoardUserFilter
                     v-model="state.form.assigneeIds"
                     class="task-modal__compact-filter"
                     default-option="Не выбран"
-                    is-posible-to-clear
-                    is-search
                     :data-testid="`${props.dataTestid}-AssigneesFilter`"
                     :options="usersOptions"
                   />
@@ -215,12 +242,13 @@
                     />
                     <span>Дата выполнения</span>
                   </div>
-                  <YCalendar
-                    class="task-modal__due-date"
-                    :data-testid="`${props.dataTestid}-DueDate`"
-                    :set-date="state.form.dueDate"
-                    @change="val => (state.form.dueDate = val)"
-                  />
+                  <div class="task-modal__due-date" @click="handleCalendarOpen">
+                    <YCalendar
+                      :data-testid="`${props.dataTestid}-DueDate`"
+                      :set-date="state.form.dueDate"
+                      @change="val => (state.form.dueDate = val)"
+                    />
+                  </div>
                 </div>
               </div>
             </section>
@@ -228,9 +256,10 @@
             <!-- === Секция 2: Описание (tiptap) === -->
             <section class="task-modal__section task-modal__description">
               <TiptapEditor
-                v-model="state.form.description"
                 placeholder="Описание задачи"
                 :data-testid="`${props.dataTestid}-Description`"
+                :model-value="state.form.description"
+                @update:model-value="handleDescriptionUpdate"
               />
             </section>
 
@@ -312,7 +341,11 @@
                     </div>
 
                     <!-- Дата -->
-                    <div v-if="sub.dueDate" class="task-modal__subtask-ctrl">
+                    <div
+                      v-if="sub.dueDate"
+                      class="task-modal__subtask-ctrl"
+                      @click="handleCalendarOpen"
+                    >
                       <YCalendar
                         is-small
                         :set-date="sub.dueDate"
@@ -332,8 +365,12 @@
               class="task-modal__section task-modal__comments-section"
             >
               <TaskComments
+                :board-id="props.boardId"
                 :data-testid="`${props.dataTestid}-Comments`"
+                :project-id="props.projectId"
+                :tags="props.tagOptions"
                 :task-id="props.task?.id"
+                :users="props.users"
               />
             </section>
           </div>
@@ -341,8 +378,12 @@
           <!-- Правая колонка (только в expanded) -->
           <div v-if="state.isExpanded" class="task-modal__right">
             <TaskComments
+              :board-id="props.boardId"
               :data-testid="`${props.dataTestid}-CommentsExpanded`"
+              :project-id="props.projectId"
+              :tags="props.tagOptions"
               :task-id="props.task?.id"
+              :users="props.users"
             />
           </div>
         </div>
@@ -354,13 +395,15 @@
         <YButton
           type="outline"
           :data-testid="`${props.dataTestid}-CancelBtn`"
+          :disabled="props.isSaving"
           @click="handleCancel"
         >
           Отменить
         </YButton>
         <YButton
+          :aria-busy="props.isSaving"
           :data-testid="`${props.dataTestid}-SaveBtn`"
-          :disabled="!state.form.title.trim()"
+          :disabled="props.isSaving || !state.form.title.trim()"
           @click="handleSave"
         >
           {{ props.task ? 'Сохранить' : 'Создать' }}
@@ -371,16 +414,24 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch, computed } from 'vue';
+import { computed, nextTick, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ModalRight from '@/UI/ModalRight.vue';
 import TiptapEditor from '@/components/TiptapEditor/TiptapEditor.vue';
 import TaskComments from '@/views/TaskBoard/TaskComments.vue';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
+import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
+import TaskLocationPicker from '@/views/TaskBoard/TaskLocationPicker.vue';
 import type { TagOption } from '@/views/TaskBoard/TaskTagsSelect.vue';
 import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
+import type { IBoardUserOption } from '@/stores/task-board-projects';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
+import useBoardApi from '@/api/board';
+import type {
+  ITaskLocation,
+  ITaskLocationOption
+} from '@/views/TaskBoard/interface/task-location';
 import {
   deleteTaskDraft,
   ITaskDraftContext,
@@ -390,16 +441,46 @@ import {
 
 defineOptions({ name: 'ModalTask' });
 
+const TASK_MODAL_EXPANDED_STORAGE_KEY = 'task-board-task-modal-expanded';
+
+const readExpandedPreference = (): boolean => {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+
+  try {
+    return (
+      window.localStorage.getItem(TASK_MODAL_EXPANDED_STORAGE_KEY) === 'true'
+    );
+  } catch {
+    return false;
+  }
+};
+
+const writeExpandedPreference = (value: boolean): void => {
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(TASK_MODAL_EXPANDED_STORAGE_KEY, String(value));
+  } catch {
+    // Режим продолжает работать в текущей сессии, даже если storage недоступен.
+  }
+};
+
 export interface IModalTaskProps {
   open: boolean;
-  projectId?: number | null;
+  isSaving?: boolean;
   prefix?: string;
   dataTestid?: string;
   columnId?: number | null;
+  projectId?: number | null;
+  boardId?: number | null;
   draftKind?: 'task' | 'subtask';
   draftParentTaskId?: number | null;
   tagOptions?: TagOption[];
-  users?: { key: string; value: string }[];
+  users?: IBoardUserOption[];
   /** Все задачи проекта — для поиска подзадач */
   allTasks?: ITask[];
   task?: {
@@ -419,8 +500,10 @@ export interface IModalTaskProps {
 
 const props = withDefaults(defineProps<IModalTaskProps>(), {
   dataTestid: 'ModalTask',
-  projectId: null,
+  isSaving: false,
   columnId: null,
+  projectId: null,
+  boardId: null,
   draftKind: 'task',
   draftParentTaskId: null,
   prefix: '',
@@ -433,6 +516,7 @@ const props = withDefaults(defineProps<IModalTaskProps>(), {
 export interface ITaskSavePayload {
   title: string;
   description: string;
+  descriptionChanged: boolean;
   columnId: number | null;
   parentTaskId?: number | null;
   assigneeIds: string[];
@@ -441,6 +525,8 @@ export interface ITaskSavePayload {
   dueDate: Date | null;
   approvalStatus: string;
   taskNumber: number;
+  location: ITaskLocation;
+  locationFallbackUsed: boolean;
 }
 
 const emit = defineEmits<{
@@ -454,10 +540,54 @@ const emit = defineEmits<{
   (e: 'unmount-save', payload: ITaskSavePayload): void;
 }>();
 
+/**
+ * Ограничивает телепортированный popover календаря границами viewport.
+ * YCalendar открывает popover после клика, поэтому позиция уточняется после
+ * обновления Vue и выполнения браузером layout.
+ */
+const handleCalendarOpen = (event: MouseEvent): void => {
+  const trigger = event.currentTarget as HTMLElement | null;
+  if (!trigger) {
+    return;
+  }
+
+  nextTick(() => {
+    window.requestAnimationFrame(() => {
+      const dialog = trigger.closest<HTMLDialogElement>('dialog.task-modal');
+      const popovers = dialog?.querySelectorAll<HTMLElement>(
+        ':scope > .popover-content.popover-show'
+      );
+      const popover = popovers?.[popovers.length - 1];
+
+      if (!popover) {
+        return;
+      }
+
+      const viewportGap = 10;
+      const triggerRect = trigger.getBoundingClientRect();
+      const popoverRect = popover.getBoundingClientRect();
+      const preferredLeft = triggerRect.right - popoverRect.width;
+      const maxLeft = Math.max(
+        viewportGap,
+        window.innerWidth - popoverRect.width - viewportGap
+      );
+      const left = Math.min(Math.max(viewportGap, preferredLeft), maxLeft);
+
+      popover.style.setProperty('--task-calendar-x', `${left}px`);
+      popover.style.setProperty('--task-calendar-y', `${popoverRect.top}px`);
+      popover.classList.add('task-modal__calendar-popover');
+    });
+  });
+};
+
 const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
 
 const usersOptions = computed(() => props.users);
+const boardApi = useBoardApi();
 const hasPersistedTask = computed(() => Boolean(props.task?.id));
+const canChangeLocation = computed(
+  () => props.draftKind === 'task' && !props.task?.parentTaskId
+);
 const canCreateSubtasks = computed(
   () => Boolean(props.task?.id) && !props.task?.parentTaskId
 );
@@ -481,9 +611,10 @@ const DRAFT_SAVE_DEBOUNCE_MS = 800;
 
 let draftSaveTimer: ReturnType<typeof setTimeout> | null = null;
 let isHydratingDraft = false;
+let isDescriptionChangedByUser = false;
 
 const state = reactive({
-  isExpanded: false,
+  isExpanded: readExpandedPreference(),
   taskNumber: generateTaskNumber(),
   form: {
     title: '',
@@ -495,6 +626,210 @@ const state = reactive({
     tags: [] as string[]
   }
 });
+
+/**
+ * Обновляет описание и отмечает только пользовательское изменение редактора.
+ */
+const handleDescriptionUpdate = (value: string): void => {
+  // Синхронизируем форму для черновика и последующего сохранения.
+  state.form.description = value;
+
+  if (!isHydratingDraft) {
+    // Программное восстановление задачи или черновика не считается правкой.
+    isDescriptionChangedByUser = true;
+  }
+};
+
+const locationState = reactive({
+  projectId: '',
+  boardId: '',
+  columnId: '',
+  projects: [] as ITaskLocationOption[],
+  boards: [] as ITaskLocationOption[],
+  columns: [] as ITaskLocationOption[],
+  isProjectsLoading: false,
+  isBoardsLoading: false,
+  isColumnsLoading: false
+});
+
+let locationRequestId = 0;
+
+const getInitialLocation = (): ITaskLocation => ({
+  projectId: Number(props.projectId || route.params.id),
+  boardId: Number(props.boardId),
+  columnId: Number(props.task?.columnId ?? props.columnId)
+});
+
+const mapLocationOptions = (items: any[]): ITaskLocationOption[] =>
+  items.map(item => ({
+    key: String(item.id),
+    value: String(item.title || item.name || `#${item.id}`)
+  }));
+
+const loadLocationColumns = async (
+  boardId: number,
+  requestId: number
+): Promise<void> => {
+  locationState.isColumnsLoading = true;
+  try {
+    const result = await boardApi.fetchBoard(boardId);
+    if (requestId !== locationRequestId) return;
+    if (!result.ok) {
+      throw new Error('fetch board failed');
+    }
+    locationState.columns = Array.isArray(result.data?.columns)
+      ? mapLocationOptions(result.data.columns)
+      : [];
+  } finally {
+    if (requestId === locationRequestId) {
+      locationState.isColumnsLoading = false;
+    }
+  }
+};
+
+const loadLocationBoards = async (
+  projectId: number,
+  requestId: number
+): Promise<void> => {
+  locationState.isBoardsLoading = true;
+  try {
+    const result = await boardApi.fetchProjectBoards(projectId);
+    if (requestId !== locationRequestId) return;
+    if (!result.ok) {
+      throw new Error('fetch boards failed');
+    }
+    locationState.boards = Array.isArray(result.data)
+      ? mapLocationOptions(result.data)
+      : [];
+  } finally {
+    if (requestId === locationRequestId) {
+      locationState.isBoardsLoading = false;
+    }
+  }
+};
+
+const hydrateLocation = async (): Promise<void> => {
+  const requestId = ++locationRequestId;
+  const initial = getInitialLocation();
+  locationState.projectId = initial.projectId ? String(initial.projectId) : '';
+  locationState.boardId = initial.boardId ? String(initial.boardId) : '';
+  locationState.columnId = initial.columnId ? String(initial.columnId) : '';
+  locationState.projects = [];
+  locationState.boards = [];
+  locationState.columns = [];
+  locationState.isProjectsLoading = true;
+
+  try {
+    const result = await boardApi.fetchProjects();
+    if (requestId !== locationRequestId) return;
+    if (!result.ok) {
+      throw new Error('fetch projects failed');
+    }
+    locationState.projects = Array.isArray(result.data)
+      ? result.data.map((project: any) => ({
+          key: String(project.id),
+          value: String(project.title)
+        }))
+      : [];
+
+    if (initial.projectId) {
+      await loadLocationBoards(initial.projectId, requestId);
+    }
+    if (initial.boardId && requestId === locationRequestId) {
+      await loadLocationColumns(initial.boardId, requestId);
+    }
+  } catch {
+    if (requestId === locationRequestId) {
+      showError('Не удалось загрузить расположение задачи');
+    }
+  } finally {
+    if (requestId === locationRequestId) {
+      locationState.isProjectsLoading = false;
+    }
+  }
+};
+
+const handleLocationProjectChange = async (
+  value: string | string[]
+): Promise<void> => {
+  const selectedValue = Array.isArray(value) ? value[0] || '' : value;
+  const requestId = ++locationRequestId;
+  locationState.projectId = selectedValue;
+  locationState.boardId = '';
+  locationState.columnId = '';
+  locationState.boards = [];
+  locationState.columns = [];
+  locationState.isBoardsLoading = false;
+  locationState.isColumnsLoading = false;
+
+  if (selectedValue) {
+    try {
+      await loadLocationBoards(Number(selectedValue), requestId);
+    } catch {
+      if (requestId === locationRequestId) {
+        showError('Не удалось загрузить доски проекта');
+      }
+    }
+  }
+};
+
+const handleLocationBoardChange = async (
+  value: string | string[]
+): Promise<void> => {
+  const selectedValue = Array.isArray(value) ? value[0] || '' : value;
+  const requestId = ++locationRequestId;
+  locationState.boardId = selectedValue;
+  locationState.columnId = '';
+  locationState.columns = [];
+  locationState.isColumnsLoading = false;
+
+  if (selectedValue) {
+    try {
+      await loadLocationColumns(Number(selectedValue), requestId);
+    } catch {
+      if (requestId === locationRequestId) {
+        showError('Не удалось загрузить колонки доски');
+      }
+    }
+  }
+};
+
+const resolveLocation = (): {
+  location: ITaskLocation;
+  isIncompleteChange: boolean;
+} => {
+  const initial = getInitialLocation();
+  const selected = {
+    projectId: Number(locationState.projectId),
+    boardId: Number(locationState.boardId),
+    columnId: Number(locationState.columnId)
+  };
+  const isComplete = Boolean(
+    selected.projectId && selected.boardId && selected.columnId
+  );
+  const hasLocationChange =
+    selected.projectId !== initial.projectId ||
+    selected.boardId !== initial.boardId ||
+    selected.columnId !== initial.columnId;
+
+  if (canChangeLocation.value && isComplete) {
+    return { location: selected, isIncompleteChange: false };
+  }
+
+  locationState.projectId = initial.projectId ? String(initial.projectId) : '';
+  locationState.boardId = initial.boardId ? String(initial.boardId) : '';
+  locationState.columnId = initial.columnId ? String(initial.columnId) : '';
+  return {
+    location: initial,
+    isIncompleteChange:
+      canChangeLocation.value && hasLocationChange && !isComplete
+  };
+};
+
+const toggleExpanded = (): void => {
+  state.isExpanded = !state.isExpanded;
+  writeExpandedPreference(state.isExpanded);
+};
 
 // Подзадачи текущей задачи
 const subtasks = computed(() => {
@@ -596,14 +931,24 @@ watch(
 );
 
 watch(
-  () => [props.open, props.task?.id, props.columnId, props.draftParentTaskId],
+  () => [
+    props.open,
+    props.task?.id,
+    props.projectId,
+    props.boardId,
+    props.columnId,
+    props.draftParentTaskId
+  ],
   async ([isOpen]) => {
     if (!isOpen) {
       return;
     }
 
     isHydratingDraft = true;
+    // Каждое открытие начинает отслеживание пользовательских правок заново.
+    isDescriptionChangedByUser = false;
     applyBaseFormState();
+    void hydrateLocation();
 
     try {
       const draft = await loadTaskDraft(getDraftContext());
@@ -620,7 +965,6 @@ watch(
     } catch {
       // ignore draft restore errors
     } finally {
-      state.isExpanded = false;
       isHydratingDraft = false;
     }
   },
@@ -628,6 +972,10 @@ watch(
 );
 
 const handleCancel = async () => {
+  if (props.isSaving) {
+    return;
+  }
+
   if (draftSaveTimer) {
     clearTimeout(draftSaveTimer);
     draftSaveTimer = null;
@@ -669,11 +1017,21 @@ const copyTaskLink = async () => {
   }
 };
 
-const handleSave = () => {
-  if (!state.form.title.trim()) return;
+/** Передаёт форму родителю только один раз за цикл сохранения. */
+const handleSave = (): void => {
+  if (props.isSaving || !state.form.title.trim()) return;
+
+  if (draftSaveTimer) {
+    clearTimeout(draftSaveTimer);
+    draftSaveTimer = null;
+  }
+
+  const { location, isIncompleteChange } = resolveLocation();
+
   emit('unmount-save', {
     title: state.form.title,
     description: state.form.description,
+    descriptionChanged: isDescriptionChangedByUser,
     columnId: props.columnId,
     parentTaskId: props.draftParentTaskId ?? props.task?.parentTaskId ?? null,
     assigneeIds: state.form.assigneeIds,
@@ -681,8 +1039,31 @@ const handleSave = () => {
     tags: state.form.tags,
     dueDate: state.form.dueDate,
     approvalStatus: state.form.approvalStatus,
-    taskNumber: state.taskNumber
+    taskNumber: state.taskNumber,
+    location,
+    locationFallbackUsed: isIncompleteChange
   });
+};
+
+const handleSaveShortcut = (event: KeyboardEvent): void => {
+  const isSaveShortcut =
+    (event.ctrlKey || event.metaKey) &&
+    !event.altKey &&
+    !event.shiftKey &&
+    event.code === 'KeyS';
+
+  if (!props.open || !isSaveShortcut) {
+    return;
+  }
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  if (event.repeat || event.isComposing) {
+    return;
+  }
+
+  handleSave();
 };
 
 const handleAddSubtask = () => {
@@ -727,6 +1108,12 @@ watch(
 /* === Расширенный модал === */
 .task-modal.task-modal--expanded :deep(.modal-yui-kit__modal-content) {
   width: clamp(900px, 70vw, 1200px);
+}
+
+/* Нижняя панель всегда перекрывает текст и выделение редактора. */
+.task-modal :deep(.modal-right__bottom) {
+  z-index: 400;
+  background-color: var(--white, #fff);
 }
 
 /* === Body === */
@@ -883,6 +1270,23 @@ watch(
   overflow-x: hidden;
 }
 
+/* В обычном режиме список растёт по контенту и прокручивается вместе с левой колонкой. */
+.task-modal__comments-section :deep(.comments-container) {
+  height: auto;
+}
+
+.task-modal__comments-section :deep(.center_block),
+.task-modal__right :deep(.center_block) {
+  height: auto;
+  padding-bottom: 0;
+}
+
+/* В широком режиме комментарии занимают доступную высоту правой колонки. */
+.task-modal__right :deep(.comments-container) {
+  height: 100%;
+  min-height: 0;
+}
+
 /* === Title input === */
 .task-modal__title-input {
   width: 100%;
@@ -962,12 +1366,15 @@ watch(
 /* === Общий компактный фильтр для атрибутов === */
 .task-modal__compact-filter {
   --filter-padding: 7px 10px;
+  --board-user-filter-options-left: auto;
+  --board-user-filter-options-right: 0;
   margin-left: auto;
   width: fit-content;
 }
 
 .task-modal__compact-filter :deep(.select-list-yui-kit) {
   --width: fit-content;
+  position: relative;
 }
 
 .task-modal__compact-filter :deep(.filter__header) {
@@ -981,19 +1388,13 @@ watch(
 }
 
 .task-modal__compact-filter :deep(.filter__header:hover) {
-  background: var(--primary-hoverLight, #f2f7ff);
   border-color: transparent;
+  background: var(--primary-hoverLight, #f2f7ff);
 }
 
 .task-modal__compact-filter :deep(.filter__values) {
   right: 0;
   left: auto;
-}
-
-.task-modal__compact-filter :deep(.filter__options) {
-  right: 0;
-  left: auto;
-  max-width: 220px;
 }
 
 /* === Фильтр утверждения (YFilterTag компактный) === */
@@ -1085,12 +1486,6 @@ watch(
 .task-modal__due-date :deep(.date-picker-yui-kit__wrapper) {
   position: relative;
   z-index: 100;
-}
-
-.task-modal__due-date :deep(.popover-content) {
-  right: 0 !important;
-  left: auto !important;
-  z-index: 9999;
 }
 
 .task-modal__due-date :deep(.date-picker-close-yui-kit) {
@@ -1362,6 +1757,24 @@ watch(
 
 <!-- Unscoped: разрешаем overflow для дропдаунов подзадач внутри модала -->
 <style>
+/* YCalendar переносит popover прямо в dialog и рассчитывает координаты окна. */
+.task-modal > .popover-content {
+  position: fixed !important;
+  max-inline-size: calc(100dvw - 20px);
+  z-index: 9999 !important;
+}
+
+/* Уточненная после открытия позиция календаря перекрывает расчет YCalendar. */
+.task-modal > .popover-content.task-modal__calendar-popover {
+  inset-block-start: 0 !important;
+  inset-inline-start: 0 !important;
+  inset-inline-end: auto !important;
+  transform: translate(
+    var(--task-calendar-x),
+    var(--task-calendar-y)
+  ) !important;
+}
+
 /* Подзадача с открытым дропдауном — поднять z-index */
 .task-modal__subtask-row {
   position: relative;
@@ -1373,8 +1786,9 @@ watch(
   z-index: 200;
 }
 
-.task-modal__description:has(.tiptap-editor__slash-menu),
-.task-modal__description:has(.tiptap-editor__bubble-menu) {
+.task-modal__description:has(.content-editor-slash-menu),
+.task-modal__description:has(.formatting-toolbar),
+.task-modal__description:has(.tiptap-editor__table-toolbar) {
   z-index: 300;
 }
 
@@ -1382,48 +1796,42 @@ watch(
 .task-modal .modal-yui-kit__modal-content:has(.priority-select__dropdown),
 .task-modal .modal-yui-kit__modal-content:has(.tags-select__dropdown),
 .task-modal .modal-yui-kit__modal-content:has(.popover-content.popover-show),
-.task-modal .modal-yui-kit__modal-content:has(.tiptap-editor__slash-menu),
-.task-modal .modal-yui-kit__modal-content:has(.tiptap-editor__bubble-menu) {
+.task-modal .modal-yui-kit__modal-content:has(.content-editor-slash-menu) {
   overflow: visible !important;
 }
 
 .task-modal .modal-right__content:has(.priority-select__dropdown),
 .task-modal .modal-right__content:has(.tags-select__dropdown),
 .task-modal .modal-right__content:has(.popover-content.popover-show),
-.task-modal .modal-right__content:has(.tiptap-editor__slash-menu),
-.task-modal .modal-right__content:has(.tiptap-editor__bubble-menu) {
+.task-modal .modal-right__content:has(.content-editor-slash-menu) {
   overflow: visible !important;
 }
 
 .task-modal .modal-right__main:has(.priority-select__dropdown),
 .task-modal .modal-right__main:has(.tags-select__dropdown),
 .task-modal .modal-right__main:has(.popover-content.popover-show),
-.task-modal .modal-right__main:has(.tiptap-editor__slash-menu),
-.task-modal .modal-right__main:has(.tiptap-editor__bubble-menu) {
+.task-modal .modal-right__main:has(.content-editor-slash-menu) {
   overflow: visible !important;
 }
 
 .task-modal__body:has(.priority-select__dropdown),
 .task-modal__body:has(.tags-select__dropdown),
 .task-modal__body:has(.popover-content.popover-show),
-.task-modal__body:has(.tiptap-editor__slash-menu),
-.task-modal__body:has(.tiptap-editor__bubble-menu) {
+.task-modal__body:has(.content-editor-slash-menu) {
   overflow: visible !important;
 }
 
 .task-modal__columns:has(.priority-select__dropdown),
 .task-modal__columns:has(.tags-select__dropdown),
 .task-modal__columns:has(.popover-content.popover-show),
-.task-modal__columns:has(.tiptap-editor__slash-menu),
-.task-modal__columns:has(.tiptap-editor__bubble-menu) {
+.task-modal__columns:has(.content-editor-slash-menu) {
   overflow: visible !important;
 }
 
 .task-modal__left:has(.priority-select__dropdown),
 .task-modal__left:has(.tags-select__dropdown),
 .task-modal__left:has(.popover-content.popover-show),
-.task-modal__left:has(.tiptap-editor__slash-menu),
-.task-modal__left:has(.tiptap-editor__bubble-menu) {
+.task-modal__left:has(.content-editor-slash-menu) {
   overflow: visible !important;
 }
 
