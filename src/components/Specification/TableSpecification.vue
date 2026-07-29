@@ -339,7 +339,7 @@ onMounted(async () => {
 }
 
 .table-specification__th {
-  height: 66px;
+  height: 40px;
 }
 
 .table-specification__td {
