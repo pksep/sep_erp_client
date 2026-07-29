@@ -359,9 +359,6 @@ span.characteristic__table-span {
 .characteristic__button-choose-modal {
   padding: 4px !important;
   min-height: 30px !important;
-  & .icon-yui-kit {
-    --color: var(--text-brand);
-  }
 }
 
 :deep(ul.select-list-yui-kit__list) {
