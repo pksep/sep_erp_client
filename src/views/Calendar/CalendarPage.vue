@@ -420,6 +420,37 @@
           >
             <div class="calendar-meeting-form__call-header">
               <label for="calendar-meeting-call-url">Ссылка на звонок:</label>
+              <YTooltip
+                v-if="state.editingEventId && state.form.callUrl.trim()"
+                class="calendar-meeting-form__call-copy-tooltip"
+                hint="Копировать ссылку на звонок"
+                position="top-right"
+              >
+                <button
+                  aria-label="Копировать ссылку на звонок"
+                  class="calendar-meeting-form__call-copy"
+                  data-testid="CalendarPage-MeetingModal-CallUrl-Copy"
+                  type="button"
+                  @click="copyMeetingCallUrl"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    width="24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M5.7 14.7H4.8C4.323 14.7 3.865 14.51 3.527 14.173C3.19 13.835 3 13.377 3 12.9V4.8C3 4.323 3.19 3.865 3.527 3.527C3.865 3.19 4.323 3 4.8 3H12.9C13.377 3 13.835 3.19 14.173 3.527C14.51 3.865 14.7 4.323 14.7 4.8V5.7M11.1 9.3H19.2C20.194 9.3 21 10.106 21 11.1V19.2C21 20.194 20.194 21 19.2 21H11.1C10.106 21 9.3 20.194 9.3 19.2V11.1C9.3 10.106 10.106 9.3 11.1 9.3Z"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                    />
+                  </svg>
+                </button>
+              </YTooltip>
             </div>
             <YInput
               id="calendar-meeting-call-url"
@@ -1294,6 +1325,17 @@ async function copyMeetingLink(): Promise<void> {
   );
 }
 
+/** Копирует указанную для встречи ссылку на звонок. */
+async function copyMeetingCallUrl(): Promise<void> {
+  // Убираем случайные пробелы, чтобы в буфер попадал готовый URL.
+  const callUrl = state.form.callUrl.trim();
+  // Не запускаем копирование для пустого значения из устаревшей встречи.
+  if (!callUrl) return;
+
+  // Используем общий helper, чтобы сохранить стандартное уведомление интерфейса.
+  await copyToClipboard(callUrl, 'Ссылка на звонок', 'скопирована');
+}
+
 async function saveMeeting() {
   if (!isMeetingFormValid.value) return;
 
@@ -2110,10 +2152,37 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-meeting-form__call-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   width: 100%;
   height: 24px;
+}
+
+.calendar-meeting-form__call-copy-tooltip,
+.calendar-meeting-form__call-copy {
+  display: flex;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.calendar-meeting-form__call-copy {
+  padding: 0;
+  color: #757d8a;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.calendar-meeting-form__call-copy:hover {
+  color: #407bff;
+}
+
+.calendar-meeting-form__call-copy svg {
+  display: block;
+  flex: none;
 }
 
 .calendar-meeting-form__call label {

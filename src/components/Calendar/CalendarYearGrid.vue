@@ -35,7 +35,7 @@
                   'calendar-year__day--outside': day.isOutside,
                   'calendar-year__day--today': day.isToday
                 }"
-                @click="emit('toggle-day', day.key)"
+                @click.stop="emit('toggle-day', day.key)"
               >
                 <span class="calendar-year__day-value">
                   {{ day.date.getDate() }}
