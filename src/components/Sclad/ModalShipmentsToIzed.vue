@@ -644,7 +644,7 @@
                     >
                       {{
                         getOrdersSummaryDisplayValue(row.totalStockOrderNeed, {
-                          zeroAsDash: !hasOrdersSummaryDemand(row)
+                          zeroAsDash: !row.stockOrderId
                         })
                       }}
                     </YTableTd>
