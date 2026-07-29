@@ -76,13 +76,17 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
 .calendar-month {
   box-sizing: border-box;
   width: 100%;
+  max-width: none;
   min-width: var(--calendar-month-content-width);
+  margin: 0;
   padding: 0;
   overflow-x: visible;
   background: #ffffff;
 }
 
 .calendar-month__inner {
+  width: 100%;
+  max-width: none;
   min-width: var(--calendar-month-content-width);
 }
 

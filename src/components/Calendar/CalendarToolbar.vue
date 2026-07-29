@@ -241,8 +241,14 @@ const selectedUsersTooltip = computed(() =>
   letter-spacing: 0;
 }
 
-.calendar-toolbar--month {
+.calendar-toolbar--month,
+.calendar-toolbar--year {
   width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.calendar-toolbar--month {
   min-width: var(--calendar-month-content-width);
   padding-right: 0;
   padding-left: 0;
@@ -250,12 +256,9 @@ const selectedUsersTooltip = computed(() =>
 }
 
 .calendar-toolbar--year {
-  width: 100%;
-  max-width: var(--calendar-year-content-width);
   min-width: var(--calendar-year-content-width);
   height: 85px;
   min-height: 85px;
-  margin: 0 auto;
   padding: 30px 0 15px;
 }
 
