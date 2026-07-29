@@ -52,17 +52,17 @@
       </span>
     </button>
 
-    <Teleport to="body" :disabled="!isTaskCardVariant">
+    <Teleport to="body" :disabled="!usesFixedOptions">
       <ul
         v-if="state.isOpened"
         :id="optionsId"
         ref="optionsRef"
         class="board-user-filter__options"
         :class="{
-          'board-user-filter__options--fixed': isTaskCardVariant
+          'board-user-filter__options--fixed': usesFixedOptions
         }"
         :data-testid="`${props.dataTestid}-AvatarOptions`"
-        :style="isTaskCardVariant ? overlayStyle : undefined"
+        :style="usesFixedOptions ? overlayStyle : undefined"
         @click.stop
       >
         <li class="board-user-filter__search">
@@ -167,7 +167,8 @@ const props = withDefaults(defineProps<IBoardUserFilterProps>(), {
   options: () => [],
   title: '',
   variant: 'default',
-  isPosibleToClear: true
+  isPosibleToClear: true,
+  fixedOptions: false
 });
 
 const model = defineModel<string[]>({ required: true });
@@ -187,6 +188,9 @@ const state = reactive({
 });
 
 const isTaskCardVariant = computed(() => props.variant === 'task-card');
+const usesFixedOptions = computed(
+  () => isTaskCardVariant.value || props.fixedOptions
+);
 const selectedUsers = computed(() => {
   const usersById = new Map(props.options.map(user => [user.key, user]));
 
@@ -209,6 +213,7 @@ const SUMMARY_CLOSE_DELAY_MS = 120;
 let summaryOpenTimer: ReturnType<typeof setTimeout> | null = null;
 let summaryCloseTimer: ReturnType<typeof setTimeout> | null = null;
 let hasGlobalListeners = false;
+let hasFixedOptionsViewportListeners = false;
 
 const normalizeSearchValue = (value: string): string =>
   value.toLocaleLowerCase('ru-RU').replace(/\s+/g, ' ').trim();
@@ -251,15 +256,22 @@ const cancelSummaryClose = (): void => {
 };
 
 const updateOverlayPosition = (overlay: HTMLElement | null): void => {
-  if (!triggerRef.value || !overlay) {
+  const anchor =
+    triggerRef.value ??
+    wrapperRef.value?.querySelector<HTMLElement>('.filter__header') ??
+    wrapperRef.value;
+
+  if (!anchor || !overlay) {
     return;
   }
 
   const viewportGap = 10;
   const overlayGap = 5;
-  const triggerRect = triggerRef.value.getBoundingClientRect();
+  const triggerRect = anchor.getBoundingClientRect();
   const overlayRect = overlay.getBoundingClientRect();
-  const preferredLeft = triggerRect.right - overlayRect.width;
+  const preferredLeft = isTaskCardVariant.value
+    ? triggerRect.right - overlayRect.width
+    : triggerRect.left;
 
   state.overlayLeft = Math.min(
     Math.max(viewportGap, preferredLeft),
@@ -348,6 +360,32 @@ const removeGlobalListeners = (): void => {
   hasGlobalListeners = false;
 };
 
+/**
+ * Подписывает фиксированный список пользователей на изменения viewport.
+ */
+const addFixedOptionsViewportListeners = (): void => {
+  if (hasFixedOptionsViewportListeners) {
+    return;
+  }
+
+  window.addEventListener('resize', handleViewportChange);
+  window.addEventListener('scroll', handleViewportChange, true);
+  hasFixedOptionsViewportListeners = true;
+};
+
+/**
+ * Удаляет подписки фиксированного списка пользователей с viewport.
+ */
+const removeFixedOptionsViewportListeners = (): void => {
+  if (!hasFixedOptionsViewportListeners) {
+    return;
+  }
+
+  window.removeEventListener('resize', handleViewportChange);
+  window.removeEventListener('scroll', handleViewportChange, true);
+  hasFixedOptionsViewportListeners = false;
+};
+
 const openTaskCardFilter = (): void => {
   hideSummary();
   state.isOpened = true;
@@ -380,6 +418,17 @@ const closeTaskCardOverlays = (restoreFocus = false): void => {
 
 const handleOpenChange = (isOpened: boolean): void => {
   state.isOpened = isOpened;
+
+  if (!props.fixedOptions) {
+    return;
+  }
+
+  if (isOpened) {
+    addFixedOptionsViewportListeners();
+    nextTick(() => updateOverlayPosition(optionsRef.value));
+  } else {
+    removeFixedOptionsViewportListeners();
+  }
 };
 
 watch(
@@ -395,6 +444,7 @@ onUnmounted(() => {
   cancelSummaryOpen();
   cancelSummaryClose();
   removeGlobalListeners();
+  removeFixedOptionsViewportListeners();
 });
 </script>
 
