@@ -49,25 +49,28 @@
       >
         Выбрать
       </YButton>
-      <div v-if="state.list.length > 0" class="table-yui-kit__border">
-        <table class="table-yui-kit">
-          <thead class="table-yui-kit__thead">
-            <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored" width="480">
-                {{ selectTitleLabel }}
-              </th>
+      <YTable
+        v-if="state.list.length > 0"
+        class="select-attachment-modal__table"
+      >
+        <template #head>
+          <YHeadTableRow>
+            <YTableTh class="select-attachment-modal__th" width="480">
+              {{ selectTitleLabel }}
+            </YTableTh>
 
-              <th class="table-yui-kit__th colored" width="34"></th>
-            </tr>
-          </thead>
-          <tbody class="table-yui-kit__tbody">
-            <tr
-              v-for="item of state.list"
-              :key="item.id"
-              class="table-yui-kit__tr"
-            >
-              <td class="table-yui-kit__td">{{ item.name }}</td>
-              <td class="table-yui-kit__td">
+            <YTableTh class="select-attachment-modal__th" width="34" />
+          </YHeadTableRow>
+        </template>
+
+        <template #body>
+          <YTableRow v-for="item of state.list" :key="item.id">
+            <YTableTd class="select-attachment-modal__td">
+              {{ item.name }}
+            </YTableTd>
+
+            <YTableTd class="select-attachment-modal__td">
+              <div class="select-attachment-modal__wrapper">
                 <YButton
                   class="delete-button"
                   size="small"
@@ -76,11 +79,11 @@
                 >
                   <YIcon name="delete-small" />
                 </YButton>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              </div>
+            </YTableTd>
+          </YTableRow>
+        </template>
+      </YTable>
     </section>
     <div class="base-modal__section-button-return">
       <YButton type="outline" @click="closeModal"> Отменить </YButton>
@@ -245,46 +248,36 @@ watch(
   height: 80px;
 }
 
-.table-yui-kit__border {
+.select-attachment-modal__table {
   justify-self: start;
+  width: min(100%, 530px);
+  font-size: 14px;
+  --td-vertical-padding: 2px;
+  --td-horizontal-padding: 5px;
+}
 
-  & table.table-yui-kit {
-    & th.table-yui-kit__th {
-      height: 40px;
-    }
+th.select-attachment-modal__th,
+td.select-attachment-modal__td {
+  height: 40px;
+}
 
-    & td.table-yui-kit__td {
-      padding: 2px 5px;
-      height: 40px;
-      text-align: start;
+td.select-attachment-modal__td {
+  text-align: start;
+}
 
-      & .delete-button {
-        min-height: min-content;
-        margin-left: 2px;
-      }
-    }
-  }
+button.delete-button {
+  padding: 2px;
+  min-height: min-content;
+}
+
+.delete-button :deep(.icon-yui-kit) {
+  color: var(--color, var(--status-error));
 }
 
 :global(input) {
   border-radius: 0;
   padding: 0;
   border: none;
-}
-
-table.table-yui-kit {
-  font-size: 14px;
-  border: none;
-  width: 100%;
-}
-
-table.table-yui-kit td.table-yui-kit__td {
-  & button.button-yui-kit {
-    padding: 2px;
-    & .icon-yui-kit {
-      color: var(--color, var(--status-error));
-    }
-  }
 }
 
 :deep(.modal-yui-kit__modal-content) {
@@ -301,5 +294,10 @@ table.table-yui-kit td.table-yui-kit__td {
 
 :deep(.material-table-list .base-pagination-table__table) {
   height: calc(100vh - 385px) !important;
+}
+
+.select-attachment-modal__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>
