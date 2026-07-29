@@ -4,9 +4,11 @@
     class="assembly-kit-by-parent"
     width="758px"
     :data-testid
+    :is-error="stateNew.isFetchError"
     :loader="stateNew.loader"
     @unmount-close="closeModal"
     @unmount-end-animation="$emit('unmount-end-animation')"
+    @unmount-refresh="init"
     @unmount-unmounted="$emit('unmount-unmounted')"
   >
     <template #title> Наборы по родителям </template>
@@ -97,7 +99,7 @@
  * Кликнул на "задачу, колонку с датой, где прочерк" => "Заказ, Примечание и т д"
  */
 
-import { onMounted, reactive, watch } from 'vue';
+import { reactive, watch } from 'vue';
 import {
   IAssemblyKitByParent,
   ITableAssemblyKitItem
@@ -112,6 +114,8 @@ import {
 import ModalRight from '@/UI/ModalRight.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import TableAssemblyKits from '@/components/Assembly/TableAssemblyKits.vue';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 
 const assemblyStore = useAssembleStore();
 
@@ -120,10 +124,12 @@ const emits = defineEmits<IYModalEmit>();
 
 const stateNew = reactive<{
   loader: boolean;
+  isFetchError: boolean;
   itemsWithKits: ITableAssemblyKitItem[];
   entity: ModelCbed | ModelProduct | null;
 }>({
   loader: false,
+  isFetchError: false,
   itemsWithKits: [],
   entity: null
 });
@@ -163,39 +169,64 @@ const getTableAssemblyKitItem = (
   });
 };
 
+/** Загружает основную информацию о наборах по родителям. */
 const init = async (): Promise<void> => {
+  // Сохраняем текущие данные для восстановления после ошибки обновления.
+  const previousEntity = stateNew.entity;
+  const previousItems = stateNew.itemsWithKits;
+  // Сбрасываем ошибку перед повторным запросом.
+  stateNew.isFetchError = false;
   stateNew.loader = true;
-  const data = await assemblyStore.getKitsByParents(
-    props.entityId,
-    props.entityType
-  );
-  stateNew.loader = false;
-
-  if (!data) return closeModal();
-  stateNew.entity = data.entity;
-  stateNew.itemsWithKits = getTableAssemblyKitItem(data);
+  try {
+    // Выполняем основной запрос модального окна.
+    const data = await assemblyStore.getKitsByParents(
+      props.entityId,
+      props.entityType
+    );
+    if (!data) {
+      // Пустой ответ отображаем как ошибку всего модального окна.
+      stateNew.isFetchError = true;
+      return;
+    }
+    // Обновляем данные только после успешного ответа.
+    stateNew.entity = data.entity;
+    stateNew.itemsWithKits = getTableAssemblyKitItem(data);
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    stateNew.entity = previousEntity;
+    stateNew.itemsWithKits = previousItems;
+    // Отменённый запрос не является ошибкой интерфейса.
+    if (isAbortError(error)) return;
+    stateNew.isFetchError = true;
+    // Серверное сообщение выводим только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  } finally {
+    // Всегда завершаем состояние загрузки.
+    stateNew.loader = false;
+  }
 };
 
 watch(
   () => props.open,
   async () => {
-    try {
-      if (props.open) {
-        await init();
-      } else {
-        stateNew.entity = null;
-        stateNew.itemsWithKits = [];
-      }
-    } catch (error) {
-      console.error(error);
+    if (props.open) {
+      // При открытии загружаем основное содержимое модального окна.
+      await init();
+    } else {
+      // При закрытии очищаем данные и состояние ошибки.
+      stateNew.entity = null;
+      stateNew.itemsWithKits = [];
+      stateNew.isFetchError = false;
     }
   },
   {
     immediate: true
   }
 );
-
-onMounted(async () => {});
 </script>
 
 <style scoped>

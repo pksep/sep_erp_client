@@ -690,7 +690,6 @@ const setTechProcess = async (): Promise<boolean> => {
 
     // Пустой ответ считаем ошибкой, сохраняя текущие операции.
     if (!techprocess) {
-      showMessage('', 'Сообщение об ошибке', 'e');
       state.isTechProcessFetchError = true;
       return false;
     }
@@ -739,9 +738,7 @@ const setTechProcess = async (): Promise<boolean> => {
       return false;
     }
 
-    // Показываем единое сообщение для неизвестной ошибки загрузки.
-    showMessage('', 'Сообщение об ошибке', 'e');
-    return false;
+    throw error;
   } finally {
     // Гарантированно скрываем loader после завершения запроса.
     state.loader = false;
@@ -764,7 +761,6 @@ const loadUsers = async (): Promise<boolean> => {
 
     // Пустой ответ считаем ошибкой текущего запроса таблицы.
     if (!users) {
-      showMessage('', 'Сообщение об ошибке', 'e');
       state.isUsersFetchError = true;
       return false;
     }
@@ -782,8 +778,7 @@ const loadUsers = async (): Promise<boolean> => {
       return false;
     }
 
-    showMessage('', 'Сообщение об ошибке', 'e');
-    return false;
+    throw error;
   }
 };
 

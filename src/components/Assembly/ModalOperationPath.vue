@@ -272,7 +272,6 @@ const loadAssemble = async (): Promise<boolean> => {
     if (!assemble) {
       // Пустой ответ основного запроса отображаем на все модальное окно.
       state.isEntityFetchError = true;
-      showMessage('', 'Сообщение об ошибке', 'e');
       return false;
     }
 
@@ -299,7 +298,7 @@ const loadAssemble = async (): Promise<boolean> => {
       return false;
     }
 
-    return false;
+    throw error;
   }
 };
 
@@ -336,7 +335,7 @@ const loadComplectation = async (): Promise<boolean> => {
       return false;
     }
 
-    return false;
+    throw error;
   }
 };
 

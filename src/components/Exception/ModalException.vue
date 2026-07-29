@@ -3,10 +3,12 @@
     class="exception-modal"
     data-tour-id="ModalException-Main"
     width="587px"
+    :is-error="state.isFetchError"
     :loader="state.isLoading"
     :on-unmount-support="startThisTour"
     :open="open"
     @unmount-close="unmountClose"
+    @unmount-refresh="initModalState"
   >
     <template #title> {{ titleLabel }} </template>
 
@@ -87,7 +89,7 @@ import { useTour } from '@/extensions/use-tour';
 import type { IOption } from '@/components/interface';
 import ModalRight from '@/UI/ModalRight.vue';
 import { modalExceptionTour } from '@/components/Exception/modal-exception.tour';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import { ModeInteractionEnum } from '@/utils/enums';
 import { isClientError, isConflictError } from '@pksep/reqi';
@@ -130,9 +132,11 @@ const defaultExceptionType: EnumExclusionType | null =
 const state = reactive<{
   value: string;
   exceptionType: EnumExclusionType | null;
+  isFetchError: boolean;
   isLoading: boolean;
 }>({
   exceptionType: defaultExceptionType,
+  isFetchError: false,
   isLoading: false,
   value: ''
 });
@@ -275,6 +279,7 @@ const initModalState = async (): Promise<void> => {
   // Сбрасываем форму перед созданием нового исключения.
   if (props.mode === ModeInteractionEnum.create) {
     resetState();
+    state.isFetchError = false;
 
     return;
   }
@@ -283,11 +288,17 @@ const initModalState = async (): Promise<void> => {
   if (!props.exceptionId) return;
 
   // Включаем состояние загрузки формы.
+  state.isFetchError = false;
   state.isLoading = true;
 
   try {
     // Получаем актуальные данные редактируемого исключения.
     const exception = await fetchExceptionById(props.exceptionId);
+    if (!exception) {
+      // Пустой ответ отображаем как ошибку всего модального окна.
+      state.isFetchError = true;
+      return;
+    }
 
     // Записываем разрешенный тип исключения в dropdown.
     state.exceptionType = getAllowedExceptionType(exception.exclusionType);
@@ -295,14 +306,14 @@ const initModalState = async (): Promise<void> => {
     // Записываем значение исключения в input.
     state.value = exception.exclusion;
   } catch (error) {
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
     // Показываем сообщение API-ошибки, если ошибка пришла от клиента.
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
-
       return;
     }
-
-    // Пробрасываем неизвестную ошибку выше.
     throw error;
   } finally {
     // Выключаем состояние загрузки формы.

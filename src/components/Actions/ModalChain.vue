@@ -2,9 +2,11 @@
   <ModalRight
     class="modal-chain"
     :data-testid="props.dataTestid"
+    :is-error="state.isFetchError"
     :loader="state.loader"
     :open="state.openModal"
     @unmount-close="closeModal"
+    @unmount-refresh="setActualData"
   >
     <template #title> Цепочка событий </template>
 
@@ -60,6 +62,8 @@ import BlockNumberNode from './BlockNumberNode.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import ModalRight from '@/UI/ModalRight.vue';
 import { removeTagOverContent } from '@/utils/strings/remove-tag-over-content';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 
 const actionStore = useActionsStore();
 
@@ -69,6 +73,7 @@ const props = withDefaults(defineProps<IModalChainProps>(), {});
 const state = reactive({
   openModal: false,
   loader: false,
+  isFetchError: false,
   selectedAction: null
 });
 
@@ -95,33 +100,64 @@ const closeModal = (): void => {
   setTimeout(() => emits('unmount'), 10);
 };
 
+/** Загружает основное событие и его цепочку. */
 const setActualData = async (): Promise<void> => {
-  if (!props.actionId) closeModal();
+  // Не выполняем запрос без идентификатора события.
+  if (!props.actionId) return closeModal();
 
+  // Сохраняем текущие данные, чтобы не очищать их при ошибке обновления.
+  const previousAction = state.selectedAction;
+  const previousNodes = nodes.value;
+  const previousEdges = edges.value;
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
   state.loader = true;
-  state.selectedAction = await actionStore.fetchActionWithChilds(
-    props.actionId
-  );
+  try {
+    // Загружаем данные, без которых модальное окно не может быть отображено.
+    const action = await actionStore.fetchActionWithChilds(props.actionId);
+    if (!action) {
+      // Пустой ответ считаем ошибкой основного запроса.
+      state.isFetchError = true;
+      return;
+    }
 
-  nodes.value = [];
-  edges.value = [];
+    // Обновляем состояние только после успешной загрузки.
+    state.selectedAction = action;
+    nodes.value = [];
+    edges.value = [];
 
-  const isCurrentUsed = state.selectedAction?.id === props.actionId;
+    const isCurrentUsed = state.selectedAction?.id === props.actionId;
 
-  nodes.value.push({
-    id: `${state.selectedAction?.id}`,
-    type: 'blockNumber',
-    data: {
-      label: `${state.selectedAction?.parsedActionsText?.map(item => removeTagOverContent(item))?.join(', \n')}`,
-      createdAt: state.selectedAction?.createdAt,
-      used: isCurrentUsed
-    },
-    position: { x: 0, y: 0 }
-  });
+    nodes.value.push({
+      id: `${state.selectedAction?.id}`,
+      type: 'blockNumber',
+      data: {
+        label: `${state.selectedAction?.parsedActionsText?.map(item => removeTagOverContent(item))?.join(', \n')}`,
+        createdAt: state.selectedAction?.createdAt,
+        used: isCurrentUsed
+      },
+      position: { x: 0, y: 0 }
+    });
 
-  calculateTreeLayout(state.selectedAction, 0, -250, 250, isCurrentUsed);
-
-  state.loader = false;
+    calculateTreeLayout(state.selectedAction, 0, -250, 250, isCurrentUsed);
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    state.selectedAction = previousAction;
+    nodes.value = previousNodes;
+    edges.value = previousEdges;
+    // Отменённый запрос не отображаем как ошибку интерфейса.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  } finally {
+    // Завершаем индикацию загрузки при любом результате.
+    state.loader = false;
+  }
 };
 
 const calculateTreeLayout = (

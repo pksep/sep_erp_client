@@ -4,9 +4,11 @@
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
     data-tour-id="ModalShipmentsToIzed-RightMenu-Modal"
     width="1580px"
+    :is-error="state.isMainFetchError"
     :loader="state.loader"
     :open="state.openModal"
     @close="destroyModalF"
+    @unmount-refresh="computedShipments"
     @unmount-support="startTour"
   >
     <template #title>
@@ -1728,7 +1730,7 @@ import { useAuthStore } from '@/stores/auth';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import useMaterials from '@/api/materials';
 import { isClientError } from '@pksep/reqi';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
@@ -1833,6 +1835,7 @@ const state = reactive({
   isShowParentDetalModal: false,
   isShowParentCbedModal: false,
   loader: true,
+  isMainFetchError: false,
   isShipmentItemsLoading: false,
   isDemandItemsLoading: false,
   isStockOrdersLoading: false,
@@ -3141,13 +3144,37 @@ const handleDeliveriesToggle = async (isOpen: boolean): Promise<void> => {
  * Загружает данные модального окна и управляет общим и табличным loader-состоянием.
  */
 const computedShipments = async (): Promise<void> => {
+  // Сохраняем текущую сущность для восстановления после ошибки обновления.
+  const previousEntity = state.izdels;
+  // Сбрасываем только ошибку основного запроса модального окна.
+  state.isMainFetchError = false;
   // Показываем общий loader, пока не загрузится базовая информация сущности.
   state.loader = true;
 
   try {
     // Загружаем только базовую сущность, необходимую для шапки окна.
     await loadEntityInfo();
+    if (!state.izdels) {
+      // Пустой ответ основного запроса отображаем на все модальное окно.
+      state.izdels = previousEntity;
+      state.isMainFetchError = true;
+      return;
+    }
+  } catch (error) {
+    // Восстанавливаем последнюю успешно загруженную сущность.
+    state.izdels = previousEntity;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isMainFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  }
 
+  try {
     // Скрываем общий loader и оставляем локальные skeleton в таблицах.
     state.loader = false;
 
@@ -3186,12 +3213,13 @@ const computedShipments = async (): Promise<void> => {
 
     await loadOrdersSummaryPromise;
   } catch (error) {
+    // Ошибка отдельной сводной таблицы не переключает все модальное окно.
+    if (isAbortError(error)) return;
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
       return;
     }
-
-    console.error(error);
+    throw error;
   } finally {
     // Гарантированно скрываем общий loader после завершения процесса.
     state.loader = false;
@@ -3285,6 +3313,8 @@ const reset = (): void => {
 
   // Очищаем базовую сущность модального окна.
   state.izdels = null;
+  // Сбрасываем ошибку основной сущности после закрытия окна.
+  state.isMainFetchError = false;
 
   // Сбрасываем loader строк заказов покупателя.
   state.isShipmentItemsLoading = false;

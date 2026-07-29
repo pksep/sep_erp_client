@@ -3,7 +3,10 @@
     class="modal-worker"
     v-bind="props"
     :data-testid="`${props.dataTestid}`"
+    :is-error="state.isFetchError"
+    :loader="state.loader"
     @unmount-close="unmountClose"
+    @unmount-refresh="loadStockOrder"
   >
     <template #title>Заказ (редактирование)</template>
 
@@ -179,7 +182,7 @@ import {
   StockOrderType
 } from '@pksep/zod-shared';
 import TableStockOrderItems from '@/components/Sclad/TableStockOrderItems.vue';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import useStockOrder from '@/api/stock-order';
@@ -208,6 +211,7 @@ const isSelectedItems = computed(() => state.selectedItemIds.length !== 0);
 
 const state = reactive<{
   loader: boolean;
+  isFetchError: boolean;
   stockOrder: ModelStockOrder | null;
   dateOrder: string;
   numberOrder: string;
@@ -223,6 +227,7 @@ const state = reactive<{
   changedItems: ITableStockOrderItem[];
 }>({
   loader: false,
+  isFetchError: false,
   stockOrder: null,
   dateOrder: '',
   description: '',
@@ -330,7 +335,9 @@ const archiveStockOrderItem = async (
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
+      return;
     }
+    throw error;
   }
 };
 
@@ -348,7 +355,9 @@ const handleArcheveStockOrder = async (): Promise<void> => {
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
+      return;
     }
+    throw error;
   } finally {
     state.loader = false;
   }
@@ -427,6 +436,45 @@ const getStockOrder = async (): Promise<ModelStockOrder> => {
   return stokOrder;
 };
 
+/** Загружает основной складской заказ модального окна. */
+const loadStockOrder = async (): Promise<void> => {
+  // Не выполняем запрос без идентификатора складского заказа.
+  if (!props.stockOrderId) return unmountClose();
+  // Сохраняем текущий заказ для восстановления после ошибки обновления.
+  const previousStockOrder = state.stockOrder;
+  // Сбрасываем ошибку перед повторным запросом.
+  state.isFetchError = false;
+  state.loader = true;
+  try {
+    // Выполняем основной запрос модального окна.
+    const stockOrder = await getStockOrder();
+    if (!stockOrder) {
+      state.isFetchError = true;
+      return;
+    }
+
+    state.stockOrder = stockOrder;
+    state.entityType = stockOrder.type;
+    reset();
+    init();
+  } catch (error) {
+    // Восстанавливаем последний успешно загруженный заказ.
+    state.stockOrder = previousStockOrder;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  } finally {
+    // Всегда завершаем состояние загрузки.
+    state.loader = false;
+  }
+};
+
 const setUnstageArcgive = (): void => {
   state.komplect.forEach(item => {
     if (state.unstageArchiveIds.includes(item.id)) item.ban = true;
@@ -463,18 +511,11 @@ watch(
   () => props.open,
   async () => {
     if (props.open) {
-      if (!props.stockOrderId) return unmountClose();
-      state.loader = true;
-      const stokOrder = await getStockOrder();
-
-      state.entityType = stokOrder.type;
-      state.loader = false;
-      if (!stokOrder) return unmountClose();
-      state.stockOrder = stokOrder;
-      reset();
-      init();
+      // При открытии загружаем основной складской заказ.
+      await loadStockOrder();
     } else {
       reset();
+      state.isFetchError = false;
     }
   }
 );

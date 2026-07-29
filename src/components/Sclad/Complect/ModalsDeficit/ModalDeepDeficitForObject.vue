@@ -428,9 +428,7 @@ const loadOrders = async (): Promise<boolean> => {
       return false;
     }
 
-    // Для неизвестной ошибки показываем общее сообщение.
-    showMessage('', 'Сообщение об ошибке', 'e');
-    return false;
+    throw error;
   }
 };
 
@@ -476,9 +474,7 @@ const loadDeepComplectations = async (): Promise<boolean> => {
       return false;
     }
 
-    // Для неизвестной ошибки показываем общее сообщение.
-    showMessage('', 'Сообщение об ошибке', 'e');
-    return false;
+    throw error;
   }
 };
 

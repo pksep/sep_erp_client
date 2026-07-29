@@ -4,9 +4,11 @@
     class="modal-deficit-for-object"
     data-tour-id="ModalDeficitForObject-Main"
     width="1536px"
+    :is-error="state.isAssemblyFetchError"
     :loader="state.loader"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
+    @unmount-refresh="handleRefresh"
     @unmount-support="startThisTour"
     @unmount-unmounted="unmountUnmounted"
   >
@@ -281,7 +283,6 @@ const loadAssembly = async (): Promise<boolean> => {
 
     // Пустой ответ считаем ошибкой и сохраняем предыдущие данные.
     if (!assembly) {
-      showMessage('', 'Сообщение об ошибке', 'e');
       state.isAssemblyFetchError = true;
       return false;
     }
@@ -306,8 +307,7 @@ const loadAssembly = async (): Promise<boolean> => {
       return false;
     }
 
-    showMessage('', 'Сообщение об ошибке', 'e');
-    return false;
+    throw error;
   }
 };
 
@@ -352,8 +352,7 @@ const loadComplectations = async (): Promise<boolean> => {
       return false;
     }
 
-    showMessage('', 'Сообщение об ошибке', 'e');
-    return false;
+    throw error;
   }
 };
 

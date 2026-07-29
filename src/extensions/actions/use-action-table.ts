@@ -86,9 +86,7 @@ const useActionTable = () => {
         return false;
       }
 
-      // Показываем единое сообщение для неизвестной ошибки загрузки.
-      showMessage('', 'Сообщение об ошибке', 'e');
-      return false;
+      throw error;
     }
   };
 

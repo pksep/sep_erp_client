@@ -4,8 +4,10 @@
     class="modal-expenditures-complect"
     width="758px"
     :data-testid="`${props.dataTestid}`"
+    :is-error="state.isFetchError"
     :loader="state.loader"
     @close="unmountClose"
+    @unmount-refresh="init"
   >
     <template #title>Расход со склада, заказ</template>
 
@@ -118,6 +120,8 @@ import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
 import { useSpecificationStore } from '@/stores/specification';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 
 const productStore = useProductStore();
 const specificationStore = useSpecificationStore();
@@ -131,11 +135,13 @@ const emit = defineEmits<IYModalEmit>();
 
 const state = reactive<{
   loader: boolean;
+  isFetchError: boolean;
   materials: IExpendituresComplectationItem[];
   datals: IExpendituresComplectationItem[];
   cbeds: IExpendituresComplectationItem[];
 }>({
   loader: false,
+  isFetchError: false,
   materials: [],
   cbeds: [],
   datals: []
@@ -145,69 +151,93 @@ const unmountClose = (): void => emit('unmount-close');
 
 const init = async (): Promise<void> => {
   if (!props.entityId || !props.entityType) return;
+  // Сохраняем текущие списки для восстановления после ошибки обновления.
+  const previousMaterials = state.materials;
+  const previousDetals = state.datals;
+  const previousCbeds = state.cbeds;
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
   state.loader = true;
+  try {
+    let detal: ModelDetal | null = null;
+    let cbed: ModelCbed | null = null;
+    let product: ModelProduct | null = null;
 
-  let detal: ModelDetal | null = null;
-  let cbed: ModelCbed | null = null;
-  let product: ModelProduct | null = null;
-
-  switch (props.entityType) {
-    case PositionItemType.detal:
-      {
-        detal = await detalStore.getOneDetal({
-          id: props.entityId,
-          modelsInclude: []
-        });
-      }
-      break;
-    case PositionItemType.cbed:
-      {
-        cbed = await cbedStore.getOneCbEdById({ id: props.entityId });
-      }
-      break;
-    case PositionItemType.product:
-      {
-        product = await productStore.getAllProductById({
-          id: props.entityId,
-          modelsInclude: []
-        });
-      }
-      break;
-  }
-
-  const cbedList: EntityCommonSpecificationArray =
-    product?.listCbed || cbed?.listCbed || [];
-  const detalList: EntityCommonSpecificationArray =
-    product?.listDetal || cbed?.listDetal || [];
-  const materialList: EntityCommonSpecificationArray =
-    detal?.materialList || product?.materialList || cbed?.materialList || [];
-
-  const specificationAttributel = await specificationStore.getAttributesFromIds(
-    {
-      attributes: ['id', 'attention', 'discontinued', 'description'],
-      cbedIds: cbedList.map(item => item.id),
-      detalIds: detalList.map(item => item.id),
-      materialIds: materialList.map(item => item.id)
+    switch (props.entityType) {
+      case PositionItemType.detal:
+        {
+          detal = await detalStore.getOneDetal({
+            id: props.entityId,
+            modelsInclude: []
+          });
+        }
+        break;
+      case PositionItemType.cbed:
+        {
+          cbed = await cbedStore.getOneCbEdById({
+            id: props.entityId,
+            isExtension: false
+          });
+        }
+        break;
+      case PositionItemType.product:
+        {
+          product = await productStore.getAllProductById({
+            id: props.entityId,
+            modelsInclude: []
+          });
+        }
+        break;
     }
-  );
 
-  state.cbeds = getComplectationItems(
-    cbedList,
-    specificationAttributel,
-    ActionEntityTypes.cbed
-  );
-  state.datals = getComplectationItems(
-    detalList,
-    specificationAttributel,
-    ActionEntityTypes.detal
-  );
-  state.materials = getComplectationItems(
-    materialList,
-    specificationAttributel,
-    ActionEntityTypes.material
-  );
+    const cbedList: EntityCommonSpecificationArray =
+      product?.listCbed || cbed?.listCbed || [];
+    const detalList: EntityCommonSpecificationArray =
+      product?.listDetal || cbed?.listDetal || [];
+    const materialList: EntityCommonSpecificationArray =
+      detal?.materialList || product?.materialList || cbed?.materialList || [];
 
-  state.loader = false;
+    const specificationAttributel =
+      await specificationStore.getAttributesFromIds({
+        attributes: ['id', 'attention', 'discontinued', 'description'],
+        cbedIds: cbedList.map(item => item.id),
+        detalIds: detalList.map(item => item.id),
+        materialIds: materialList.map(item => item.id)
+      });
+
+    state.cbeds = getComplectationItems(
+      cbedList,
+      specificationAttributel,
+      ActionEntityTypes.cbed
+    );
+    state.datals = getComplectationItems(
+      detalList,
+      specificationAttributel,
+      ActionEntityTypes.detal
+    );
+    state.materials = getComplectationItems(
+      materialList,
+      specificationAttributel,
+      ActionEntityTypes.material
+    );
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    state.materials = previousMaterials;
+    state.datals = previousDetals;
+    state.cbeds = previousCbeds;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  } finally {
+    // Всегда завершаем состояние загрузки.
+    state.loader = false;
+  }
 };
 
 const getComplectationItems = (
@@ -271,6 +301,9 @@ watch(
   () => {
     if (props.open) {
       init();
+    } else {
+      // При закрытии сбрасываем состояние ошибки.
+      state.isFetchError = false;
     }
   },
   {

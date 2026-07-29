@@ -117,7 +117,6 @@ const useComplectationTable = () => {
 
     // Отсутствующую родительскую сущность считаем ошибкой загрузки таблиц.
     if (!entity) {
-      showMessage('', 'Сообщение об ошибке', 'e');
       state.isFetchError = true;
       return false;
     }
@@ -163,7 +162,6 @@ const useComplectationTable = () => {
 
       // Не продолжаем подготовку строк после пустого ответа потребности.
       if (!isNeedsResponseValid) {
-        showMessage('', 'Сообщение об ошибке', 'e');
         state.isFetchError = true;
         return false;
       }
@@ -176,7 +174,6 @@ const useComplectationTable = () => {
 
       // Пустой ответ спецификации считаем ошибкой таблиц.
       if (!children) {
-        showMessage('', 'Сообщение об ошибке', 'e');
         state.isFetchError = true;
         return false;
       }
@@ -324,9 +321,7 @@ const useComplectationTable = () => {
         return false;
       }
 
-      // Показываем единое сообщение для неизвестной ошибки загрузки.
-      showMessage('', 'Сообщение об ошибке', 'e');
-      return false;
+      throw error;
     }
   };
 

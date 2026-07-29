@@ -4,7 +4,9 @@
     class="right-menu-modal"
     width="1121px"
     :data-testid="props.dataTestid"
+    :is-error="state.isFetchError"
     @unmount-close="closeModal"
+    @unmount-refresh="loadCompany"
   >
     <template #title>
       <template v-if="!state.isEdit">
@@ -431,7 +433,8 @@ import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import printJS from 'print-js';
 import useDelivery from '@/api/delivery';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 
 const props = withDefaults(defineProps<IModalCompany>(), {
   viewOnly: false,
@@ -444,6 +447,7 @@ const { fetchBannedDelivery } = useDelivery();
 const state = reactive({
   company: computed(() => companyStore.getOneCompany),
   entity: null,
+  isFetchError: false,
   banDialogOpen: false,
   deliveryBanDialogOpen: false,
   isEdit: false,
@@ -463,26 +467,59 @@ const isDisabledArchiveDelivery = computed<boolean>(
     )
 );
 
+/** Загружает основную компанию и её включения. */
+const loadCompany = async (): Promise<void> => {
+  // Не выполняем загрузку в режиме создания.
+  if (!props.id) return;
+  // Сохраняем текущую сущность для восстановления после ошибки обновления.
+  const previousEntity = state.entity;
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
+  try {
+    // Сначала загружаем базовую сущность, затем include.
+    const company = await companyStore.fetchOneCompany(props.id);
+    if (!company) {
+      state.isFetchError = true;
+      return;
+    }
+    await companyStore.fetchIncludesCompany(props.id, [
+      'documents',
+      'instruments',
+      'materials',
+      'equipments',
+      'inventary',
+      'contacts'
+    ]);
+
+    state.entity = JSON.parse(JSON.stringify(state.company));
+    state.ordersRefreshKey += 1;
+    state.selectedDelivery = null;
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    state.entity = previousEntity;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  }
+};
+
 watch(
   () => props.open,
   async () => {
-    if (!props.open) return;
+    if (!props.open) {
+      // При закрытии сбрасываем состояние ошибки.
+      state.isFetchError = false;
+      return;
+    }
     if (props.id) {
-      // Сначала загружаем базовую сущность, затем include,
-      // чтобы поздний ответ первой ручки не перетер include-данные.
-      await companyStore.fetchOneCompany(props.id);
-      await companyStore.fetchIncludesCompany(props.id, [
-        'documents',
-        'instruments',
-        'materials',
-        'equipments',
-        'inventary',
-        'contacts'
-      ]);
-
-      state.entity = JSON.parse(JSON.stringify(state.company));
-      state.ordersRefreshKey += 1;
-      state.selectedDelivery = null;
+      // В режиме просмотра и редактирования загружаем компанию.
+      await loadCompany();
     } else {
       state.action = ActionsEnum.create;
       state.isEdit = true;

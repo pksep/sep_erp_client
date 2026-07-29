@@ -4,7 +4,9 @@
     data-tour-id="ModalAddWaybill-Main"
     width="1720px"
     :data-testid="props.dataTestid"
+    :is-error="state.isMainDataFetchError"
     @unmount-close="closeModal"
+    @unmount-refresh="refreshMainData"
     @unmount-support="startThisTour"
   >
     <template #title> {{ modalLabel }} </template>
@@ -3498,7 +3500,7 @@ const initDocuments = async (): Promise<void> => {
 };
 
 /**
- * Показывает сообщение об ошибке загрузки и исключает штатную отмену запроса.
+ * Обрабатывает ошибку загрузки и исключает штатную отмену запроса.
  * @param error Ошибка, полученная при загрузке данных.
  */
 const handleFetchError = (error: unknown): boolean => {
@@ -3511,8 +3513,7 @@ const handleFetchError = (error: unknown): boolean => {
     return true;
   }
 
-  // Показываем единое сообщение для неизвестной ошибки загрузки.
-  showMessage('', 'Сообщение об ошибке', 'e');
+  // Неизвестная ошибка влияет только на состояние соответствующей таблицы.
   return true;
 };
 
@@ -3576,7 +3577,6 @@ const loadMainData = async (): Promise<boolean> => {
       ((props.productId || props.cbedId) && !state.product)
     ) {
       restoreSnapshot();
-      showMessage('', 'Сообщение об ошибке', 'e');
       state.isMainDataFetchError = true;
       return false;
     }
@@ -3619,7 +3619,6 @@ const loadStockOrders = async (): Promise<boolean> => {
 
     // Отсутствующие параметры считаем ошибкой текущей таблицы.
     if (!entityId || !typeObject) {
-      showMessage('', 'Сообщение об ошибке', 'e');
       state.isStockOrdersFetchError = true;
       return false;
     }
@@ -3632,7 +3631,6 @@ const loadStockOrders = async (): Promise<boolean> => {
 
     // Пустой ответ не должен очищать ранее загруженные строки таблицы.
     if (!working) {
-      showMessage('', 'Сообщение об ошибке', 'e');
       state.isStockOrdersFetchError = true;
       return false;
     }

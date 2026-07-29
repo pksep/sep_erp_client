@@ -3,8 +3,10 @@
     v-bind="props"
     width="587px"
     :data-testid="props.dataTestid"
+    :is-error="state.isFetchError"
     :loader="state.loader"
     @unmount-close="closeModal"
+    @unmount-refresh="loadUser"
   >
     <template #title> Информация о пользователе </template>
     <template #default v-if="state.user">
@@ -79,6 +81,8 @@ import AvatarBlock from './AvatarBlock.vue';
 import UserContactInfo from './UserContactInfo.vue';
 import UserRowInfo from './UserRowInfo.vue';
 import useUsers from '@/api/users';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 
 const props = withDefaults(defineProps<IModalUserInfo>(), {
   dataTestid: 'ModalUser'
@@ -86,19 +90,24 @@ const props = withDefaults(defineProps<IModalUserInfo>(), {
 
 const state = reactive({
   loader: false,
+  isFetchError: false,
   user: null
 });
 
 const { fetchGetUserById } = useUsers();
 
-watch(
-  () => props.open,
-  async () => {
-    if (!props.open || !props.id) return;
-
-    state.loader = true;
-
-    state.user = await fetchGetUserById({
+/** Загружает основную информацию о пользователе. */
+const loadUser = async (): Promise<void> => {
+  // Не выполняем запрос без идентификатора пользователя.
+  if (!props.id) return;
+  // Сохраняем текущего пользователя для восстановления после ошибки.
+  const previousUser = state.user;
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
+  state.loader = true;
+  try {
+    // Выполняем основной запрос модального окна.
+    const user = await fetchGetUserById({
       id: props.id,
       attributes: [
         'id',
@@ -110,15 +119,51 @@ watch(
       ],
       includes: ['role']
     });
-
+    if (!user) {
+      state.isFetchError = true;
+      return;
+    }
+    // Обновляем состояние только после успешного ответа.
+    state.user = user;
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    state.user = previousUser;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  } finally {
+    // Всегда завершаем состояние загрузки.
     state.loader = false;
+  }
+};
+
+watch(
+  () => props.open,
+  async () => {
+    if (props.open && props.id) {
+      // При открытии загружаем основную сущность.
+      await loadUser();
+    } else if (!props.open) {
+      // При закрытии сбрасываем состояние ошибки.
+      state.isFetchError = false;
+    }
   }
 );
 
 const emits = defineEmits<IYModalEmit>();
 
-const closeModal = () => {
+/** Закрывает модальное окно и очищает его состояние. */
+const closeModal = (): void => {
+  // Очищаем данные текущего пользователя.
   state.user = null;
+  state.isFetchError = false;
+  // Уведомляем родительский компонент о закрытии.
   emits('unmount-close');
 };
 

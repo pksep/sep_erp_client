@@ -254,7 +254,6 @@ const loadMetalworking = async (): Promise<boolean> => {
     if (!work) {
       // Пустой ответ основного запроса отображаем на все модальное окно.
       state.isEntityFetchError = true;
-      showMessage('', 'Сообщение об ошибке', 'e');
       return false;
     }
 
@@ -285,7 +284,7 @@ const loadMetalworking = async (): Promise<boolean> => {
     }
 
     // Для неизвестной ошибки показываем общее сообщение.
-    return false;
+    throw error;
   }
 };
 

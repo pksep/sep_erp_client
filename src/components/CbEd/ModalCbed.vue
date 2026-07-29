@@ -2,9 +2,11 @@
   <ModalRight
     class="short-information__modal"
     :data-testid="props.dataTestid"
+    :is-error="state.isFetchError"
     :loader="state.loader"
     :open="props.open"
     @unmount-close="closeModal"
+    @unmount-refresh="updateCbedForModal"
   >
     <template #title> Краткая информация о Cборочной единице </template>
 
@@ -483,6 +485,8 @@ import { useRouter } from 'vue-router';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 
 const cbedStore = useCbedStore();
 const router = useRouter();
@@ -492,6 +496,7 @@ const props = withDefaults(defineProps<IModalCbedProps>(), {});
 
 const state = reactive({
   loader: false,
+  isFetchError: false,
   inputs: '',
   showProviders: false,
   keyProvidersModal: random(1, 999),
@@ -533,8 +538,11 @@ watch(
   () => props.open,
   async () => {
     if (props.open) {
-      if (!props.id) closeModal();
+      if (!props.id) return closeModal();
       await updateCbedForModal();
+    } else {
+      // При закрытии сбрасываем состояние ошибки.
+      state.isFetchError = false;
     }
   }
 );
@@ -605,29 +613,56 @@ const closeModal = (): void => {
 };
 
 const updateCbedForModal = async (): Promise<void> => {
+  // Сохраняем текущую сущность для восстановления после ошибки обновления.
+  const previousCbed = state.selectedCbEd;
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
   state.loader = true;
-  state.selectedCbEd = await cbedStore.getOneCbEdById({
-    id: props.id,
-    modelsInclude: [
-      ModuleInclude.detal,
-      ModuleInclude.product,
-      ModuleInclude.document
-    ],
-    isExtension: false
-  });
-  const { techProcesses } = await cbedStore.getOneCbedTechProcess(props.id);
-  if (techProcesses) state.selectedCbEd.techProcesses = techProcesses;
+  try {
+    // Выполняем основной запрос модального окна.
+    const cbed = await cbedStore.getOneCbEdById({
+      id: props.id,
+      modelsInclude: [
+        ModuleInclude.detal,
+        ModuleInclude.product,
+        ModuleInclude.document
+      ],
+      isExtension: false
+    });
+    if (isEmpty(cbed)) {
+      state.isFetchError = true;
+      return;
+    }
+    state.selectedCbEd = cbed;
 
-  state.loader = false;
-  if (isEmpty(state.selectedCbEd)) return closeModal();
+    // Дополняем основную сущность технологическим процессом.
+    const { techProcesses } = await cbedStore.getOneCbedTechProcess(props.id);
+    if (techProcesses) state.selectedCbEd.techProcesses = techProcesses;
 
-  if (state.selectedCbEd.materialList)
-    state.materialList = state.selectedCbEd.materialList;
-  if (state.selectedCbEd.listPokDet)
-    state.listPokDet = state.selectedCbEd.listPokDet;
-  if (state.selectedCbEd.listDetal)
-    state.listDetal = state.selectedCbEd.listDetal;
-  if (state.selectedCbEd.listCbed) state.listCbed = state.selectedCbEd.listCbed;
+    if (state.selectedCbEd.materialList)
+      state.materialList = state.selectedCbEd.materialList;
+    if (state.selectedCbEd.listPokDet)
+      state.listPokDet = state.selectedCbEd.listPokDet;
+    if (state.selectedCbEd.listDetal)
+      state.listDetal = state.selectedCbEd.listDetal;
+    if (state.selectedCbEd.listCbed)
+      state.listCbed = state.selectedCbEd.listCbed;
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    state.selectedCbEd = previousCbed;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  } finally {
+    // Всегда завершаем состояние загрузки.
+    state.loader = false;
+  }
 };
 
 const changeSlide = (id: number): void => {

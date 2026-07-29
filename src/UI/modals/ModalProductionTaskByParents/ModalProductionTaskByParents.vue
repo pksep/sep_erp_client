@@ -282,7 +282,6 @@ const init = async (): Promise<void> => {
 
     // Пустой ответ считаем ошибкой загрузки, не очищая текущие данные.
     if (!res) {
-      showMessage('', 'Сообщение об ошибке', 'e');
       state.isFetchError = true;
       return;
     }
@@ -311,9 +310,7 @@ const init = async (): Promise<void> => {
       showMessage('', error.message, 'e');
       return;
     }
-
-    // Показываем единое сообщение для неизвестной ошибки загрузки.
-    showMessage('', 'Сообщение об ошибке', 'e');
+    throw error;
   } finally {
     // Гарантированно скрываем loader после завершения запроса.
     state.loader = false;

@@ -3,7 +3,10 @@
     v-bind="props"
     class="modal-sh-complit-list"
     width="590px"
+    :is-error="state.isFetchError"
+    :loader="state.loader"
     @close="closeModal"
+    @unmount-refresh="loadShipment"
   >
     <template #title>Список отгрузок</template>
     <div data-testid="ModalShComplitList-Hiddens">
@@ -171,6 +174,8 @@ import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 
 const shipmentsStore = useShipmentStore();
 
@@ -179,6 +184,7 @@ const props = withDefaults(defineProps<IModalShComplitList>(), {});
 
 const state = reactive({
   loader: false,
+  isFetchError: false,
   selectShipmentId: null,
   shipmentModal: false,
   selectShComplitId: null,
@@ -220,41 +226,72 @@ const handleComebackShComplit = (id: number): void => {
   });
 };
 
+/** Загружает основную отгрузку для построения списка комплектований. */
+const loadShipment = async (): Promise<void> => {
+  // Не выполняем запрос без идентификатора отгрузки.
+  if (!props.shipmentId) return closeModal();
+  // Сохраняем текущую сущность для восстановления после ошибки обновления.
+  const previousShipment = state.selectShipment;
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
+  state.loader = true;
+  try {
+    // Выполняем основной запрос модального окна.
+    const shipment = await shipmentsStore.fetchGetOneShipment(props.shipmentId);
+    if (!shipment) {
+      state.isFetchError = true;
+      return;
+    }
+    state.selectShipment = shipment;
+
+    // Перестраиваем строки после успешной загрузки сущности.
+    const data = [];
+    state.selectShipment?.sh_complits?.forEach(shComplit => {
+      const object: ITableShipmentsList = {};
+      object.rowSpan = shComplit.shipments?.length + 1;
+      object.numberComplit = shComplit.number_complit;
+      object.dateShipmentsFakt = shComplit.date_shipments_fakt;
+      object.id = shComplit.id;
+      data.push(object);
+
+      shComplit.shipments.forEach(shipmentItem => {
+        const row: ITableShipmentsList = {};
+        row.numberOrder = shipmentItem.number_order;
+        row.id = shipmentItem.id;
+        row.kol = shComplit.shipped_shipments.find(
+          shippedItem => shippedItem.id === shipmentItem.id
+        )?.shipped;
+        data.push(row);
+      });
+    });
+    state.shipmentList = data;
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    state.selectShipment = previousShipment;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  } finally {
+    // Всегда завершаем состояние загрузки.
+    state.loader = false;
+  }
+};
+
 watch(
   () => props.open,
   async () => {
     if (props.open) {
-      if (!props.shipmentId) return closeModal();
-      state.loader = true;
-      state.selectShipment = await shipmentsStore.fetchGetOneShipment(
-        props.shipmentId
-      );
-
-      const data = [];
-      state.selectShipment?.sh_complits?.forEach(shComplit => {
-        const object: ITableShipmentsList = {};
-        object.rowSpan = shComplit.shipments?.length + 1;
-        object.numberComplit = shComplit.number_complit;
-        object.dateShipmentsFakt = shComplit.date_shipments_fakt;
-        object.id = shComplit.id;
-
-        data.push(object);
-
-        shComplit.shipments.forEach(shipment => {
-          const object: ITableShipmentsList = {};
-
-          object.numberOrder = shipment.number_order;
-          object.id = shipment.id;
-          object.kol = shComplit.shipped_shipments.find(
-            sh => sh.id === shipment.id
-          )?.shipped;
-          data.push(object);
-        });
-      });
-
-      state.shipmentList = data;
-
-      state.loader = false;
+      // При открытии загружаем основную отгрузку.
+      await loadShipment();
+    } else {
+      // При закрытии сбрасываем состояние ошибки.
+      state.isFetchError = false;
     }
   }
 );
