@@ -145,7 +145,7 @@
               data-testid="ModalShipmentsToIzed-OrdersSummary-Table"
             >
               <template #colspan>
-                <col style="width: 150px" />
+                <col style="width: 148px" />
                 <col style="width: 80px" />
                 <col style="width: 90px" />
                 <col style="width: 50px" />
@@ -167,39 +167,97 @@
                 <col style="width: 90px" />
                 <col style="width: 90px" />
                 <col style="width: 80px" />
+                <col style="width: 90px" />
                 <col style="width: 80px" />
               </template>
 
               <template #head>
-                <YHeadTableRow>
-                  <YTableTh class="modal-shipments-to-ized__th">
+                <YHeadTableRow class="modal-shipments-to-ized__head-row">
+                  <YTableTh class="modal-shipments-to-ized__th" rowspan="2">
                     {{ $tt('orderList.summary.headers.productionTaskNumber') }}
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th">
+                  <YTableTh class="modal-shipments-to-ized__th" rowspan="2">
                     {{
                       $tt('orderList.summary.headers.quantityByProductionTask')
                     }}
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th">
-                    {{ $tt('orderList.summary.headers.firstPlanReadyDate') }}
+                  <YTableTh class="modal-shipments-to-ized__th" rowspan="2">
+                    <YTooltip
+                      class="modal-shipments-to-ized__th-tooltip"
+                      position="top-center"
+                      :hint="
+                        $tt('orderList.summary.headers.firstPlanReadyDate')
+                      "
+                    >
+                      <span class="modal-shipments-to-ized__th-tooltip-label">
+                        {{
+                          $tt('orderList.summary.headers.firstPlanReadyDate')
+                        }}
+                      </span>
+                    </YTooltip>
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th">
+                  <YTableTh class="modal-shipments-to-ized__th" rowspan="2">
                     {{ $tt('orderList.summary.headers.positionNumber') }}
                   </YTableTh>
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_group"
+                    colspan="4"
+                  >
+                    {{
+                      showOrdersSummaryParentPTColumns
+                        ? 'ПЗ по родителю'
+                        : 'Заказ покупателя'
+                    }}
+                  </YTableTh>
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_group"
+                    colspan="4"
+                  >
+                    {{ 'Заказы склада' }}
+                  </YTableTh>
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_group"
+                    colspan="4"
+                  >
+                    {{ 'Текущая сущность' }}
+                  </YTableTh>
+                </YHeadTableRow>
+
+                <YHeadTableRow
+                  class="modal-shipments-to-ized__head-row modal-shipments-to-ized__head-row_sub"
+                >
                   <template v-if="showOrdersSummaryParentPTColumns">
                     <YTableTh class="modal-shipments-to-ized__th">
                       {{ $tt('orderList.summary.headers.parentPTNumber') }}
                     </YTableTh>
                     <YTableTh class="modal-shipments-to-ized__th">
-                      {{ $tt('orderList.summary.headers.parentPTQuantity') }}
+                      <YTooltip
+                        class="modal-shipments-to-ized__th-tooltip"
+                        position="top-center"
+                        :hint="
+                          $tt('orderList.summary.headers.parentPTQuantity')
+                        "
+                      >
+                        <span class="modal-shipments-to-ized__th-tooltip-label">
+                          {{
+                            $tt('orderList.summary.headers.parentPTQuantity')
+                          }}
+                        </span>
+                      </YTooltip>
                     </YTableTh>
                     <YTableTh class="modal-shipments-to-ized__th">
                       {{ $tt('orderList.summary.headers.parentPTNeed') }}
                     </YTableTh>
                     <YTableTh class="modal-shipments-to-ized__th">
-                      {{
-                        $tt('orderList.summary.headers.requiredReadinessTime')
-                      }}
+                      <YTooltip
+                        class="modal-shipments-to-ized__th-tooltip"
+                        position="top-center"
+                        :hint="ordersSummaryCurrentEntityReadinessHeader"
+                      >
+                        <span class="modal-shipments-to-ized__th-tooltip-label">
+                          {{ ordersSummaryCurrentEntityReadinessHeader }}
+                        </span>
+                      </YTooltip>
                     </YTableTh>
                   </template>
                   <template v-else>
@@ -215,9 +273,15 @@
                       {{ $tt('orderList.summary.headers.customerOrderNeed') }}
                     </YTableTh>
                     <YTableTh class="modal-shipments-to-ized__th">
-                      {{
-                        $tt('orderList.summary.headers.requiredReadinessTime')
-                      }}
+                      <YTooltip
+                        class="modal-shipments-to-ized__th-tooltip"
+                        position="top-center"
+                        :hint="ordersSummaryCurrentEntityReadinessHeader"
+                      >
+                        <span class="modal-shipments-to-ized__th-tooltip-label">
+                          {{ ordersSummaryCurrentEntityReadinessHeader }}
+                        </span>
+                      </YTooltip>
                     </YTableTh>
                   </template>
                   <YTableTh class="modal-shipments-to-ized__th">
@@ -230,12 +294,26 @@
                     {{ $tt('orderList.summary.headers.stockOrderNeed') }}
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
-                    {{ $tt('orderList.summary.headers.requiredReadinessTime') }}
+                    <YTooltip
+                      class="modal-shipments-to-ized__th-tooltip"
+                      position="top-center"
+                      :hint="ordersSummaryStockOrderReadinessHeader"
+                    >
+                      <span class="modal-shipments-to-ized__th-tooltip-label">
+                        {{ ordersSummaryStockOrderReadinessHeader }}
+                      </span>
+                    </YTooltip>
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
-                    {{
-                      $tt('orderList.summary.headers.warehouseReadinessDate')
-                    }}
+                    <YTooltip
+                      class="modal-shipments-to-ized__th-tooltip"
+                      position="top-center"
+                      :hint="ordersSummaryCurrentEntityRequiredDateHeader"
+                    >
+                      <span class="modal-shipments-to-ized__th-tooltip-label">
+                        {{ ordersSummaryCurrentEntityRequiredDateHeader }}
+                      </span>
+                    </YTooltip>
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
                     {{
@@ -243,6 +321,9 @@
                         'orderList.summary.headers.deficitWithPlannedIncoming'
                       )
                     }}
+                  </YTableTh>
+                  <YTableTh class="modal-shipments-to-ized__th">
+                    {{ $tt('orderList.summary.headers.plannedIncoming') }}
                   </YTableTh>
                   <YTableTh class="modal-shipments-to-ized__th">
                     {{ $tt('orderList.summary.headers.deficit') }}
@@ -259,7 +340,7 @@
                     data-testid="ModalShipmentsToIzed-OrdersSummary-SkeletonRow"
                   >
                     <YTableTd
-                      v-for="columnIndex in 15"
+                      v-for="columnIndex in 16"
                       :key="columnIndex"
                       class="modal-shipments-to-ized__td"
                     >
@@ -332,6 +413,7 @@
                     </YTableTd>
 
                     <YTableTd
+                      v-if="row.isPositionGroupStart"
                       :class="[
                         'modal-shipments-to-ized__td',
                         'modal-shipments-to-ized__td_center',
@@ -342,6 +424,7 @@
                             isZeroDeficitOrdersSummaryRow(row)
                         }
                       ]"
+                      :rowspan="row.positionRowspan"
                     >
                       {{
                         getOrdersSummaryDisplayValue(row.positionNumber, {
@@ -402,7 +485,9 @@
                         :rowspan="row.shipmentRowspan"
                       >
                         {{
-                          getOrdersSummaryDisplayValue(row.totalShipmentNeed)
+                          getOrdersSummaryDisplayValue(row.totalShipmentNeed, {
+                            zeroAsDash: !row.parentPTNumber
+                          })
                         }}
                       </YTableTd>
 
@@ -475,7 +560,9 @@
                         :rowspan="row.shipmentRowspan"
                       >
                         {{
-                          getOrdersSummaryDisplayValue(row.totalShipmentNeed)
+                          getOrdersSummaryDisplayValue(row.totalShipmentNeed, {
+                            zeroAsDash: !row.shipmentId
+                          })
                         }}
                       </YTableTd>
                       <YTableTd
@@ -617,6 +704,29 @@
                     </YTableTd>
 
                     <YTableTd
+                      v-if="row.isPlannedIncomingGroupStart"
+                      v-number-colored
+                      :class="[
+                        'modal-shipments-to-ized__td',
+                        'modal-shipments-to-ized__td_center',
+                        {
+                          'modal-shipments-to-ized__td_not-deficit':
+                            row.isDeficitZeroDeficitGroup
+                        }
+                      ]"
+                      :rowspan="row.plannedIncomingRowspan"
+                    >
+                      {{
+                        getOrdersSummaryDisplayValue(
+                          row.totalPlannedIncomingFinal,
+                          {
+                            zeroAsDash: false
+                          }
+                        )
+                      }}
+                    </YTableTd>
+
+                    <YTableTd
                       v-if="row.isDeficitGroupStart"
                       v-number-colored
                       :class="[
@@ -703,6 +813,10 @@
                         )
                       }}
                     </YTableTd>
+
+                    <YTableTd
+                      class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_total"
+                    />
 
                     <YTableTd
                       v-number-colored
@@ -1779,6 +1893,14 @@ const { fetchGetPlanningOrderDocuments } = usePlanning();
 const { fetchGetShipmentItemsByEntity } = useShipments();
 const { fetchOrdersSummaryByEntity } = useProductionTask();
 
+const ordersSummaryLongHeaderLineClamp = 3;
+const ordersSummaryCurrentEntityReadinessHeader =
+  'Требуемое время готовности текущей сущности';
+const ordersSummaryStockOrderReadinessHeader =
+  'Требуемое время готовности по ЗС';
+const ordersSummaryCurrentEntityRequiredDateHeader =
+  'Дата требуемой готовности текущей сущности';
+
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {
   open: undefined
 });
@@ -2016,6 +2138,18 @@ const getOrdersSummaryGroupId = (
     : row.shipmentId;
 };
 
+const getOrdersSummaryProductionTaskGroupId = (
+  row: TOrdersSummaryByEntityRow
+): string | null => {
+  if (!row.productionTaskId) return null;
+
+  return [
+    row.productionTaskId,
+    row.planReadyDate || 'without-date',
+    getOrdersSummaryGroupId(row) || 'without-order'
+  ].join('-');
+};
+
 const getOrdersSummaryGroupQuantity = (
   row: TOrdersSummaryByEntityRow
 ): number => {
@@ -2095,6 +2229,30 @@ const getOrdersSummaryDemandRequiredReadyDate = (
     : row.shipmentReadinessDate || null;
 };
 
+const isEmptyOrdersSummaryDemandGroup = (
+  row: TOrdersSummaryByEntityRow
+): boolean => {
+  return (
+    !getOrdersSummaryGroupId(row) &&
+    !getOrdersSummaryGroupQuantity(row) &&
+    !getOrdersSummaryGroupNeed(row) &&
+    !getOrdersSummaryDemandRequiredReadyDate(row)
+  );
+};
+
+const getOrdersSummaryVisualDemandGroupId = (
+  row: TOrdersSummaryByEntityRow
+): string | null => {
+  const demandGroupId = getOrdersSummaryGroupId(row);
+
+  if (demandGroupId) return `demand-${demandGroupId}`;
+  if (!isEmptyOrdersSummaryDemandGroup(row)) return null;
+
+  const stockOrderGroupId = getOrdersSummaryStockOrderGroupId(row);
+
+  return stockOrderGroupId ? `empty-demand-${stockOrderGroupId}` : null;
+};
+
 const getOrdersSummaryStockReadinessDate = (
   row: TOrdersSummaryByEntityRow
 ): string | Date | null => row.stockReadinessDate || null;
@@ -2114,6 +2272,8 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         isProductionTaskZeroDeficitGroup:
           isZeroDeficitOrdersSummaryRow(currentRow),
         totalQuantityByProductionTask: currentRow.quantityByProductionTask,
+        positionRowspan: 1,
+        isPositionGroupStart: true,
         shipmentRowspan: 1,
         isShipmentGroupStart: true,
         isShipmentZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
@@ -2128,18 +2288,24 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         isDeficitGroupStart: true,
         isDeficitZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
         totalDeficitWithPlannedIncoming: currentRow.deficitWithPlannedIncoming,
-        totalDeficit: currentRow.deficit
+        totalDeficit: currentRow.deficit,
+        totalPlannedIncomingFinal: currentRow.plannedIncomingFinal,
+        plannedIncomingRowspan: 1,
+        isPlannedIncomingGroupStart: true
       });
       index += 1;
       continue;
     }
 
     const groupRows: TOrdersSummaryTableRow[] = [currentRow];
+    const currentProductionTaskGroupId =
+      getOrdersSummaryProductionTaskGroupId(currentRow);
     let nextIndex = index + 1;
 
     while (
       nextIndex < rows.length &&
-      rows[nextIndex].productionTaskId === currentRow.productionTaskId
+      getOrdersSummaryProductionTaskGroupId(rows[nextIndex]) ===
+        currentProductionTaskGroupId
     ) {
       groupRows.push(rows[nextIndex]);
       nextIndex += 1;
@@ -2159,6 +2325,8 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
           isZeroDeficitOrdersSummaryRow
         ),
         totalQuantityByProductionTask,
+        positionRowspan: 1,
+        isPositionGroupStart: true,
         shipmentRowspan: 1,
         isShipmentGroupStart: true,
         isShipmentZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
@@ -2173,7 +2341,10 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         isDeficitGroupStart: true,
         isDeficitZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
         totalDeficitWithPlannedIncoming: row.deficitWithPlannedIncoming,
-        totalDeficit: row.deficit
+        totalDeficit: row.deficit,
+        totalPlannedIncomingFinal: row.plannedIncomingFinal,
+        plannedIncomingRowspan: 1,
+        isPlannedIncomingGroupStart: true
       });
     });
 
@@ -2182,7 +2353,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
 
   for (let index = 0; index < result.length; ) {
     const currentRow = result[index];
-    const currentGroupId = getOrdersSummaryGroupId(currentRow);
+    const currentGroupId = getOrdersSummaryVisualDemandGroupId(currentRow);
 
     if (!currentGroupId) {
       currentRow.shipmentRowspan = 1;
@@ -2201,7 +2372,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
 
     while (
       nextIndex < result.length &&
-      getOrdersSummaryGroupId(result[nextIndex]) === currentGroupId
+      getOrdersSummaryVisualDemandGroupId(result[nextIndex]) === currentGroupId
     ) {
       shipmentRows.push(result[nextIndex]);
       nextIndex += 1;
@@ -2325,6 +2496,46 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
     index = nextIndex;
   }
 
+  // Плановый приход отображается одним значением на визуальную группу. Для
+  // группы используем баланс после ее последней API-строки.
+  for (let index = 0; index < result.length; ) {
+    const currentRow = result[index];
+    const currentDeficitGroupId = getOrdersSummaryDeficitGroupId(currentRow);
+
+    if (!currentDeficitGroupId) {
+      currentRow.plannedIncomingRowspan = 1;
+      currentRow.isPlannedIncomingGroupStart = true;
+      currentRow.totalPlannedIncomingFinal = currentRow.plannedIncomingFinal;
+      index += 1;
+      continue;
+    }
+
+    const plannedIncomingRows: TOrdersSummaryTableRow[] = [currentRow];
+    let nextIndex = index + 1;
+
+    while (
+      nextIndex < result.length &&
+      getOrdersSummaryDeficitGroupId(result[nextIndex]) ===
+        currentDeficitGroupId
+    ) {
+      plannedIncomingRows.push(result[nextIndex]);
+      nextIndex += 1;
+    }
+
+    const totalPlannedIncomingFinal = Number(
+      plannedIncomingRows.at(-1)?.plannedIncomingFinal || 0
+    );
+
+    plannedIncomingRows.forEach((row, groupIndex) => {
+      row.plannedIncomingRowspan =
+        groupIndex === 0 ? plannedIncomingRows.length : 0;
+      row.isPlannedIncomingGroupStart = groupIndex === 0;
+      row.totalPlannedIncomingFinal = totalPlannedIncomingFinal;
+    });
+
+    index = nextIndex;
+  }
+
   // Срощенная ячейка подсвечивается только по своему вертикальному диапазону:
   // если каждая строка внутри rowspan без дефицита, значит прилегающие
   // строки слева/справа тоже визуально серые и сам merged-блок можно красить.
@@ -2338,6 +2549,26 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       .slice(startIndex, startIndex + rowspan)
       .every(isZeroDeficitOrdersSummaryRow);
   };
+
+  result.forEach(row => {
+    const hasDemandGroup = Boolean(getOrdersSummaryGroupId(row));
+    const hasStockOrderGroup = Boolean(getOrdersSummaryStockOrderGroupId(row));
+
+    if (hasDemandGroup) {
+      row.positionRowspan = row.shipmentRowspan;
+      row.isPositionGroupStart = row.isShipmentGroupStart;
+      return;
+    }
+
+    if (hasStockOrderGroup) {
+      row.positionRowspan = row.stockOrderRowspan;
+      row.isPositionGroupStart = row.isStockOrderGroupStart;
+      return;
+    }
+
+    row.positionRowspan = 1;
+    row.isPositionGroupStart = true;
+  });
 
   result.forEach((row, index) => {
     row.isProductionTaskZeroDeficitGroup = isZeroDeficitOrdersSummaryRowRange(
@@ -2357,10 +2588,16 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       row.deficitRowspan
     );
   });
-  return result.map((row, index) => ({
-    ...row,
-    positionNumber: index + 1
-  }));
+  let visiblePositionNumber = 0;
+
+  return result.map(row => {
+    if (row.isPositionGroupStart) visiblePositionNumber += 1;
+
+    return {
+      ...row,
+      positionNumber: row.isPositionGroupStart ? visiblePositionNumber : null
+    };
+  });
 });
 
 const ordersSummaryTotals = computed(() => state.ordersSummaryTotals);
@@ -3450,9 +3687,36 @@ p {
   font-weight: 700;
 }
 
+.modal-shipments-to-ized__head-row:first-child
+  th.modal-shipments-to-ized__th[rowspan='2'] {
+  border-bottom: 0.5px solid var(--border-color);
+}
+
+.modal-shipments-to-ized__head-row_sub
+  th.modal-shipments-to-ized__th:first-child {
+  border-left: 0.5px solid var(--border-color);
+}
+
 th.modal-shipments-to-ized__th {
   line-height: 100%;
   height: 66px;
+}
+
+th.modal-shipments-to-ized__th_group {
+  height: 30px;
+}
+
+.modal-shipments-to-ized__th-tooltip {
+  width: 100%;
+}
+
+.modal-shipments-to-ized__th-tooltip-label {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: v-bind(ordersSummaryLongHeaderLineClamp);
+  -webkit-box-orient: vertical;
 }
 
 .modal-shipments-to-ized__tooltip {

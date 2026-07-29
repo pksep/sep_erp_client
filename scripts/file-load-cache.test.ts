@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'bun:test';
+import createFileLoadCache from '../src/extensions/file/file-load-cache';
+
+describe('createFileLoadCache', () => {
+  it('deduplicates concurrent loads and caches a successful result', async () => {
+    const cache = createFileLoadCache();
+    let calls = 0;
+    let finishLoad: ((url: string) => void) | undefined;
+    const loader = (): Promise<string | null> => {
+      calls += 1;
+
+      return new Promise(resolve => {
+        finishLoad = resolve;
+      });
+    };
+
+    const firstLoad = cache.load('img:/avatar.png', loader);
+    const secondLoad = cache.load('img:/avatar.png', loader);
+
+    expect(firstLoad).toBe(secondLoad);
+    expect(calls).toBe(1);
+
+    finishLoad?.('/avatar.png');
+
+    await expect(firstLoad).resolves.toBe('/avatar.png');
+    expect(cache.get('img:/avatar.png')).toBe('/avatar.png');
+    await expect(cache.load('img:/avatar.png', loader)).resolves.toBe(
+      '/avatar.png'
+    );
+    expect(calls).toBe(1);
+  });
+
+  it('loads different URLs independently', async () => {
+    const cache = createFileLoadCache();
+    let calls = 0;
+    const loader = async (url: string): Promise<string> => {
+      calls += 1;
+
+      return url;
+    };
+
+    await Promise.all([
+      cache.load('img:/first.png', () => loader('/first.png')),
+      cache.load('img:/second.png', () => loader('/second.png'))
+    ]);
+
+    expect(calls).toBe(2);
+  });
+
+  it('does not keep a negative result in the successful cache', async () => {
+    const cache = createFileLoadCache();
+    let calls = 0;
+    const loader = async (): Promise<null> => {
+      calls += 1;
+
+      return null;
+    };
+
+    await cache.load('img:/missing.png', loader);
+    await cache.load('img:/missing.png', loader);
+
+    expect(cache.get('img:/missing.png')).toBeNull();
+    expect(calls).toBe(2);
+  });
+
+  it('removes a rejected request from the in-flight cache', async () => {
+    const cache = createFileLoadCache();
+    let calls = 0;
+    const loader = async (): Promise<string> => {
+      calls += 1;
+
+      throw new Error('Network error');
+    };
+
+    await expect(cache.load('img:/avatar.png', loader)).rejects.toThrow(
+      'Network error'
+    );
+    await expect(cache.load('img:/avatar.png', loader)).rejects.toThrow(
+      'Network error'
+    );
+
+    expect(calls).toBe(2);
+  });
+
+  it('evicts the least recently used successful result', async () => {
+    const cache = createFileLoadCache(2);
+
+    await cache.load('img:/first.png', async () => '/first.png');
+    await cache.load('img:/second.png', async () => '/second.png');
+    cache.get('img:/first.png');
+    await cache.load('img:/third.png', async () => '/third.png');
+
+    expect(cache.get('img:/first.png')).toBe('/first.png');
+    expect(cache.get('img:/second.png')).toBeNull();
+    expect(cache.get('img:/third.png')).toBe('/third.png');
+  });
+});

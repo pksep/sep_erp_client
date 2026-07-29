@@ -12,21 +12,28 @@ export const useNotificationsStore = defineStore('notifications', {
   },
   actions: {
     addUserActionNotified(action: AddUserActionNotifiedDto): void {
-      const lastItem = this._userActionNotified.at(-1);
       const existingIndex = this._userActionNotified.findIndex(
         item => item.id === action.id
       );
-      if (this._userActionNotified.length >= 4) {
-        this._userActionNotified.shift();
-      }
+      const duplicateIndex = this._userActionNotified.findIndex(
+        item =>
+          item.type === action.type &&
+          item.title === action.title &&
+          item.message === action.message
+      );
 
       if (existingIndex !== -1) {
         this._userActionNotified[existingIndex] = { ...action };
+      } else if (duplicateIndex !== -1) {
+        // Повторное завершение одной операции обновляет уведомление, а не дублирует его.
+        this._userActionNotified[duplicateIndex] = { ...action };
       } else {
-        if (action.message !== lastItem?.message) {
-          this._userActionNotified.push({ ...action });
+        if (this._userActionNotified.length >= 4) {
+          this._userActionNotified.shift();
         }
+        this._userActionNotified.push({ ...action });
       }
+
       setTimeout(() => {
         this.removeUserActionNotified(action.id);
       }, this._timeout);
