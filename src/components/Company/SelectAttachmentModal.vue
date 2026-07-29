@@ -71,14 +71,7 @@
 
             <YTableTd class="select-attachment-modal__td">
               <div class="select-attachment-modal__wrapper">
-                <YButton
-                  class="delete-button"
-                  size="small"
-                  type="ghost"
-                  @click="deleteItem(item.id)"
-                >
-                  <YIcon name="delete-small" />
-                </YButton>
+                <IconButton @click="deleteItem(item.id)" />
               </div>
             </YTableTd>
           </YTableRow>
@@ -99,6 +92,7 @@ import TableInstrumentList from '@/components/Instrument/TableInstrumentList.vue
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
 import TableInventaryList from '@/components/Inventary/TableInventaryList.vue';
 import { RecourcesEntityEnum } from '@/utils/enums';
+import IconButton from '@/UI/Button/IconButton.vue';
 
 const emits = defineEmits(['unmount', 'response', 'unmount-end-animation']);
 
@@ -268,10 +262,6 @@ td.select-attachment-modal__td {
 button.delete-button {
   padding: 2px;
   min-height: min-content;
-}
-
-.delete-button :deep(.icon-yui-kit) {
-  color: var(--color, var(--status-error));
 }
 
 :global(input) {
