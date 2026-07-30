@@ -169,13 +169,13 @@ onMounted(async () => {
 }
 
 .modal-list-provider__icon_error {
-  color: var(--color, var(--error-color));
+  color: var(--color, var(--status-error));
 }
 
 .base-modal__footer {
   position: sticky;
   bottom: 30px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   & button.button-yui-kit {
     padding-block: 15.5px;
@@ -186,7 +186,7 @@ onMounted(async () => {
   display: grid;
   place-content: center;
   grid-auto-flow: column;
-  background: var(--white);
+  background: var(--surface-overlay);
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;

@@ -118,7 +118,7 @@ const handleViewChange = (item: ISwitchEmitItem<string>): void => {
   align-items: center;
   justify-content: center;
   min-height: 160px;
-  border: 1px dashed var(--border-color, #e8e8e8);
+  border: 1px dashed var(--border-table, #e8e8e8);
   border-radius: 8px;
   color: #757d8a;
   font-size: 14px;

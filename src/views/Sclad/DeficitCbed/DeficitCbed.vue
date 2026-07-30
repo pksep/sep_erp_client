@@ -283,7 +283,7 @@ onBeforeUnmount(() => {
 
 .deficit-cbed__section {
   padding: 15px;
-  background: var(--white);
+  background: var(--surface-overlay);
   border-radius: 10px;
   overflow-x: hidden;
   grid-area: table;
@@ -298,8 +298,8 @@ onBeforeUnmount(() => {
 }
 
 .deficit-cbed__table {
-  --table-background: var(--white);
-  color: var(--text-color);
+  --table-background: var(--surface-overlay);
+  color: var(--text-primary);
   width: 100%;
   height: calc(100vh - 305px);
   background: var(--table-background);
@@ -310,16 +310,6 @@ onBeforeUnmount(() => {
   word-wrap: break-word;
   line-height: inherit;
   overflow: visible;
-}
-
-.deficit-cbed__table
-  tbody.table__body
-  > tr.deficit-cbed__body-tr:nth-child(2n) {
-  background: var(--background-light-color);
-
-  &:hover {
-    background: var(--primary-pressed-light-color);
-  }
 }
 
 .deficit-cbed__table td.td-popover {
@@ -336,20 +326,8 @@ onBeforeUnmount(() => {
   }
 }
 
-.table-input {
-  width: 100%;
-  font-size: 14px;
-  max-height: 30px;
-  --background: var(--background-light-color);
-
-  & :deep(.input-yui-kit__input) {
-    font-size: 14px !important;
-    padding-block: 5px;
-  }
-}
-
 .deficit-cbed__table td.deficit-cbed__td-deficit {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
   text-align: center;
 }
 
@@ -368,7 +346,7 @@ onBeforeUnmount(() => {
 
 .deficit-cbed__table td.deficit-cbed__td-clickable {
   /* Remove after lib publish */
-  --text-link: var(--link-color);
+  --text-link: var(--text-link);
 
   user-select: none;
   color: var(--color, var(--text-link));
@@ -376,7 +354,7 @@ onBeforeUnmount(() => {
 }
 
 td.deficit-cbed__td-clickable_blue {
-  --color: var(--primary-color);
+  --color: var(--text-brand);
   text-align: center;
 }
 

@@ -77,7 +77,7 @@ onMounted(async () => {
   border-radius: 5px;
   width: 100%;
   max-width: 550px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .edizm-page__table {

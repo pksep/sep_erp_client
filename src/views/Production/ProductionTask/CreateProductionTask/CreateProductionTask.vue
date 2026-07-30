@@ -260,13 +260,13 @@ const handleUnmountPositions = () => {
 .create-production-task {
   --height: calc(100vh - 170px);
   padding: 15px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
   height: var(--height);
 
   & .create-production-task__content {
     padding: 10px;
-    background-color: var(--background-light-color);
+    background-color: var(--surface-overlay);
     border-radius: 10px;
     height: calc(var(--height) - 226px);
 
@@ -312,7 +312,7 @@ const handleUnmountPositions = () => {
       height: fit-content;
 
       & > div {
-        background-color: var(--white);
+        background-color: var(--surface-overlay);
         border-radius: 10px;
         padding: 15px;
       }
@@ -351,7 +351,6 @@ const handleUnmountPositions = () => {
   font-weight: 400;
   line-height: 100%;
   letter-spacing: 0;
-  color: #181818;
 }
 
 .step-3 span {
@@ -381,7 +380,7 @@ const handleUnmountPositions = () => {
     margin-top: 0 !important;
 
     & > div {
-      background-color: var(--background-light-color);
+      background-color: var(--surface-overlay);
     }
   }
 }

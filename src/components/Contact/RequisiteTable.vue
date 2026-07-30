@@ -17,7 +17,7 @@
             :data-testid="`${props.dataTestid}-Thead-TableRow${i}`"
           >
             <th
-              class="table-yui-kit__th colored"
+              class="table-yui-kit__th"
               width="175"
               :data-testid="`${props.dataTestid}-Thead-Dropdown${i}`"
             >
@@ -219,6 +219,8 @@ onMounted(async () => {
     border: 0;
     font-size: 14px;
 
+    background-color: var(--table-surface);
+
     & tr {
       --cursor: default;
 
@@ -234,11 +236,11 @@ onMounted(async () => {
         background-color: transparent;
 
         & .icon-yui-kit {
-          color: var(--text-light-color);
+          color: var(--border-table);
         }
 
         & .icon-yui-kit {
-          color: var(--error-dark-color);
+          color: var(--status-errorDark);
         }
 
         &.disabled-yui-kit {
@@ -246,7 +248,7 @@ onMounted(async () => {
 
           &:hover .icon-yui-kit,
           & .icon-yui-kit {
-            color: var(--border-color);
+            color: var(--border-table);
           }
         }
       }
@@ -272,7 +274,6 @@ onMounted(async () => {
         font-weight: 700;
         line-height: 16.94px;
         text-align: left;
-        color: #1d2433;
         padding: 4px 8px;
       }
 
@@ -281,7 +282,6 @@ onMounted(async () => {
         font-weight: 400;
         line-height: 19.36px;
         text-align: left;
-        color: #181818;
       }
     }
   }
@@ -305,7 +305,7 @@ table.table-yui-kit
     table.table-yui-kit tr.table-yui-kit__tr.active
   ) {
   background-color: transparent;
-  --background: var(--white);
+  --background: var(--surface-overlay);
 }
 
 :deep(tr.table-yui-kit__tr .dropdown-yui-kit) {
@@ -332,7 +332,6 @@ table.table-yui-kit
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--background-light-color);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {
@@ -380,5 +379,9 @@ table.table-yui-kit
   .table-yui-kit__th:first-child {
   overflow: hidden;
   border-bottom-left-radius: 15px;
+}
+
+.table-yui-kit__th {
+  background-color: var(--table-surface-header);
 }
 </style>

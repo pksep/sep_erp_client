@@ -81,7 +81,6 @@ const updateEventValue = (event: NotificationEvent, value: boolean): void => {
 .notification-cell__title {
   font-size: 18px;
   font-weight: 700;
-  color: var(--black);
 }
 
 .notification-cell__events {
@@ -95,9 +94,5 @@ const updateEventValue = (event: NotificationEvent, value: boolean): void => {
   flex-direction: column;
   gap: 9px;
   min-width: 100px;
-}
-
-.notification-cell__event-label {
-  color: var(--gray-600);
 }
 </style>

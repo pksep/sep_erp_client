@@ -30,5 +30,3 @@ onMounted(async () => {
   state.documents = res.documents;
 });
 </script>
-
-<style scoped></style>

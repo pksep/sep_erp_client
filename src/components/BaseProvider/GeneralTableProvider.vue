@@ -1,26 +1,27 @@
 <template>
-  <div class="table-yui-kit__border">
-    <table class="table-yui-kit">
-      <thead>
-        <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="35%">ИНН</th>
-          <th class="table-yui-kit__th colored" height="65%">Наименование</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="provider in props.allProvider"
-          :key="provider"
-          class="table-yui-kit__tr"
+  <YTable class="table-yui-kit">
+    <template #head>
+      <YHeadTableRow>
+        <YTableTh class="table-yui-kit__th colored" width="35%">ИНН</YTableTh>
+        <YTableTh class="table-yui-kit__th colored" height="65%"
+          >Наименование</YTableTh
         >
-          <td class="table-yui-kit__td">{{ provider.inn }}</td>
-          <td class="table-yui-kit__td">
-            {{ provider.name }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+      </YHeadTableRow>
+    </template>
+
+    <template #body>
+      <YTableRow
+        v-for="provider in props.allProvider"
+        :key="provider"
+        class="table-yui-kit__tr"
+      >
+        <YTableTd class="table-yui-kit__td">{{ provider.inn }}</YTableTd>
+        <YTableTd class="table-yui-kit__td">
+          {{ provider.name }}
+        </YTableTd>
+      </YTableRow>
+    </template>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -42,15 +43,11 @@ table.table-yui-kit {
   table-layout: fixed;
 }
 
-table.table-yui-kit th.table-yui-kit__th {
-  --font-color: #1d2433;
-  padding: 11px 8px;
-  font-size: 14px;
-  text-align: center;
-  color: var(--font-color);
+th.table-yui-kit__th {
+  height: 40px;
 }
-
-table.table-yui-kit td.table-yui-kit__td {
+td.table-yui-kit__td {
+  height: 40px;
   text-align: start;
 }
 </style>

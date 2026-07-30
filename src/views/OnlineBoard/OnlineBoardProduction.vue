@@ -31,6 +31,7 @@
           <YSwitch
             class="switch"
             data-tour-id="OnlineBoard-SwitchType"
+            theme="contrast"
             :default-value="state.defaultWorkingLabel"
             :disabled="isDisabledFilter"
             :items="types"
@@ -1326,7 +1327,7 @@ onMounted(() => {
 }
 
 .content-block {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding: 15px;
   border-radius: 5px;
   /* height: calc(100vh - 340px); */
@@ -1340,7 +1341,6 @@ onMounted(() => {
 
 .switch {
   width: fit-content !important;
-  background-color: var(--background-light-color) !important;
   margin-bottom: 10px !important;
 }
 

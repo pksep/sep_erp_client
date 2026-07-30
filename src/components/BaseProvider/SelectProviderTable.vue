@@ -285,9 +285,12 @@ th.select-provider-table__th {
 
 table.table-yui-kit tr.table-yui-kit__tr {
   height: 40px;
-  &.active,
   &:hover {
-    background-color: var(--primary-hover-light-color);
+    background-color: var(--table-surface-hover);
+  }
+
+  &.active {
+    background-color: var(--table-surface-pressed);
   }
 }
 

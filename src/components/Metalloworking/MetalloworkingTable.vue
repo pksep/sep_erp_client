@@ -1575,7 +1575,7 @@ th.metalloworking-table__th_time {
 }
 
 th.metalloworking-table__th_selected {
-  background-color: var(--background-primary-color);
+  background-color: var(----table-surface-accent);
 }
 
 .metalloworking-table__wrapper {
@@ -1596,10 +1596,6 @@ th.metalloworking-table__th_selected {
 
 .metalloworking-table__search {
   max-width: 580px;
-}
-
-.metalloworking-table__row:nth-child(2n) {
-  background-color: var(--background-light-color);
 }
 
 .metalloworking-table__td {
@@ -1626,7 +1622,7 @@ th.metalloworking-table__th_selected {
 }
 
 .metalloworking-table__icon_not-exist {
-  color: var(--text-color);
+  color: var(--text-primary);
   position: absolute;
   right: 8px;
   bottom: 8px;

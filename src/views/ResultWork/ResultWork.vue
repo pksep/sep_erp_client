@@ -295,20 +295,20 @@ onMounted(async () => {
 button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   border-radius: 10px;
   padding: 10px 13px;
-  border-color: var(--border-color);
-  color: var(--text-neutral-color);
-  background: var(--white);
+  border-color: var(--border-table);
+  color: var(--text-secondary);
+  background: var(--surface-overlay);
   font-size: 14px;
   &:hover {
     border-color: var(--border-primary-color);
   }
   &:focus-visible,
   &:focus {
-    border-color: var(--border-color);
+    border-color: var(--border-table);
   }
   &.active {
     cursor: pointer;
-    color: var(--primary-color);
+    color: var(--text-brand);
     border-color: var(--border-primary-color);
   }
 }
@@ -323,8 +323,9 @@ button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
 
 .result-work__table-wrapper {
   padding: 15px 6px 15px 15px;
-  background-color: var(--white);
+  background-color: var(--table-surface);
   border-radius: 10px;
+  transition: all 0.2s ease;
 }
 
 .result-work__table-wrapper:not(:has(.scroll-wrapper__track_vertical)) {

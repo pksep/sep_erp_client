@@ -292,6 +292,6 @@ th.stock-choosed-order-supply-table__th {
 }
 
 .stock-choosed-order-supply-table__icon {
-  color: var(--error-color);
+  color: var(--status-error);
 }
 </style>

@@ -1355,7 +1355,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-toolbar__period {
-  color: var(--text-black);
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 700;
   line-height: 16px;
@@ -1765,12 +1765,12 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-grid__day-head strong {
-  color: var(--text-black);
+  color: var(--text-primary);
   font-size: 20px;
 }
 
 .calendar-grid__day-head.today strong {
-  color: var(--primary-color);
+  color: var(--text-primary);
 }
 
 .calendar-grid__times {
@@ -1844,7 +1844,7 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-event strong {
   overflow: hidden;
-  color: var(--text-black);
+  color: var(--text-primary);
   font-size: 12px;
   line-height: 16px;
   text-overflow: ellipsis;
@@ -2103,7 +2103,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-year__month strong {
-  color: var(--text-black);
+  color: var(--text-primary);
   font-size: 15px;
   text-transform: capitalize;
 }
@@ -2122,7 +2122,7 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-year__event {
   overflow: hidden;
   padding: 5px 7px;
-  color: var(--text-black);
+  color: var(--text-primary);
   border-radius: 5px;
   font-size: 12px;
   text-overflow: ellipsis;

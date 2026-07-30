@@ -28,7 +28,9 @@ const usePageLoader = () => {
     isLoading.value = true;
   };
 
-  router.beforeEach(to => {
+  router.beforeEach((to, from) => {
+    if (to.path === from.path) return;
+
     // Если пытаются переходить на другую страницу, когда предыдущий переход не завершился, то сбрасываем isLoading
     if (routePathNext && routePathNext !== to.fullPath && isLoading.value) {
       isLoading.value = false;
@@ -44,7 +46,9 @@ const usePageLoader = () => {
     startNextPath(to);
   });
 
-  router.afterEach(() => {
+  router.afterEach((to, from) => {
+    if (to.path === from.path) return;
+
     // Сбрасываем значения путя для следующего перехода
     routePathNext = '';
 

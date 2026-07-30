@@ -463,8 +463,6 @@ watch(
 );
 </script>
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 .table-yui-kit__td ol {
   padding-left: 16px;
 }
@@ -492,7 +490,7 @@ watch(
 }
 
 .table-contacts {
-  color: #1d2433;
+  color: var(--text-primary);
 }
 
 .table-contacts__wrapper {
@@ -504,27 +502,14 @@ watch(
   width: 590px !important;
 }
 
-.table-contacts__tr:nth-child(2n) {
-  background-color: var(--background-light-color);
-}
-
-.table-contacts__tr:hover {
-  background-color: var(--primary-hover-light-color);
-}
-
-.table-contacts:not(:has(.table-contacts__checkbox:active))
-  .table-contacts__tr:active {
-  background-color: var(--background-primary-color);
-}
-
 .table-contacts__th {
-  --th-vertical-padding: 19px;
+  height: 66px;
   overflow-wrap: anywhere;
   hyphens: auto;
 }
 
 .table-contacts__td {
-  --td-vertical-padding: 10px;
+  height: 40px;
 }
 
 .table-contacts__skeleton {

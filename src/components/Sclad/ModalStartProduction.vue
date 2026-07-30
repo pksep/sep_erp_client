@@ -46,12 +46,12 @@
             {{ $t('startProduction.blockTitle.complectation') }}
           </h3>
 
-          <YTableNew
+          <YTable
             class="modal-start-production__table"
             data-testid="ModalStartProduction-ComplectationTable"
           >
             <template #head>
-              <YHeadTableRowNew
+              <YHeadTableRow
                 data-testid="ModalStartProduction-ComplectationTableHeader-Row"
               >
                 <YTableTh
@@ -114,11 +114,11 @@
                 >
                   {{ $t('startProduction.table.headers.myQuantity') }}
                 </YTableTh>
-              </YHeadTableRowNew>
+              </YHeadTableRow>
             </template>
 
             <template #body>
-              <YTableRowNew
+              <YTableRow
                 v-for="(izd, idx) of state.komplect"
                 :key="idx"
                 :data-testid="`ModalStartProduction-ComplectationTableRow${izd.id}`"
@@ -187,9 +187,9 @@
                     "
                   />
                 </YTableTd>
-              </YTableRowNew>
+              </YTableRow>
             </template>
-          </YTableNew>
+          </YTable>
         </div>
 
         <div
@@ -400,12 +400,12 @@ const endResult = async (res): Promise<void> => {
   gap: 10px;
 
   margin: 0;
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-size: 18px;
 }
 
 .modal-start-production__info span {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-start-production__block {
@@ -417,13 +417,13 @@ const endResult = async (res): Promise<void> => {
 }
 
 .modal-start-production__block-title {
-  color: var(--text-color);
+  color: var(--text-primary);
   margin: 0;
   font-size: 18px;
 }
 
 .modal-start-production__table {
-  color: var(--text-color);
+  color: var(--text-primary);
   max-height: calc(100vh - 472px);
 }
 
@@ -480,7 +480,6 @@ td.modal-start-production__td {
 }
 
 fieldset.modal-start-production__input.minor {
-  background-color: var(--primary-hover-light-color);
   width: 100%;
 }
 

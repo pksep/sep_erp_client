@@ -148,7 +148,7 @@ const TAG_COLORS: ColorItem[] = [
   { var: 'var(--neutral-text, #757D8A)', dark: true, bg: '#E8E8E8' },
   { var: 'var(--tag-pink, #FE3A8B)', dark: true, bg: '#FFE0EB' },
   { var: 'var(--tag-purple, #793AFF)', dark: true, bg: '#EDE5FF' },
-  { var: 'var(--primary-active, #548CF6)', dark: true, bg: '#DBE4FF' },
+  { var: 'var(--text-brand, #548CF6)', dark: true, bg: '#DBE4FF' },
   { var: 'var(--tag-blue, #3AD8FF)', dark: true, bg: '#D4F4F9' },
   { var: 'var(--semantic-success, #0FBE3F)', dark: true, bg: '#D8F2DA' },
   { var: 'var(--tag-orange, #FFCC00)', dark: false, bg: '#FFF3BF' },
@@ -270,7 +270,6 @@ const handleDelete = (): void => {
 :deep(fieldset.input-yui-kit textarea.input-yui-kit__input) {
   border: 0;
   border-radius: 5px;
-  background: var(--background-light-color);
   font-size: 14px;
   line-height: 21px;
   padding: 10px 15px;
@@ -285,7 +284,7 @@ const handleDelete = (): void => {
 }
 
 :deep(fieldset.input-yui-kit.pressed)::before {
-  border: 1px solid var(--primary-color);
+  border: 1px solid var(--text-brand);
   border-radius: 5px;
 }
 </style>

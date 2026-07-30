@@ -147,7 +147,7 @@ dialog.modal-confirm {
   height: 100%;
   gap: 25px;
 
-  background-color: var(--white, #fff);
+  background-color: var(--surface-overlay, #fff);
 
   border-radius: 15px;
 }
@@ -159,7 +159,7 @@ dialog.modal-confirm {
 .modal-confirm__title {
   margin: 0;
 
-  color: var(--text-color, #000);
+  color: var(--text-primary, #000);
 
   text-align: center;
   font-size: 20px;
@@ -170,7 +170,7 @@ dialog.modal-confirm {
   margin: 0;
   text-align: center;
 
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 700;
 }

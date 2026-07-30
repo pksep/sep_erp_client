@@ -9,88 +9,93 @@
     >
       {{ props.title }}
     </h3>
-    <div
-      class="table-yui-kit__border"
-      :data-testid="`${props.dataTestid}-Table-Border`"
-    >
-      <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
-        <thead :data-testid="`${props.dataTestid}-Table-Thead`">
-          <tr
-            class="table-yui-kit__tr"
-            :data-testid="`${props.dataTestid}-Thead-TableRow`"
+    <YTable class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
+      <template #head>
+        <YHeadTableRow
+          class="table-yui-kit__tr"
+          :data-testid="`${props.dataTestid}-Thead-TableRow`"
+        >
+          <YTableTh
+            class="table-yui-kit__th"
+            width="45%"
+            :data-testid="`${props.dataTestid}-Thead-Name`"
           >
-            <th
-              class="table-yui-kit__th colored"
-              width="45%"
-              :data-testid="`${props.dataTestid}-Thead-Name`"
-            >
-              Наименование
-            </th>
-            <th
-              class="table-yui-kit__th colored"
-              width="20%"
-              :data-testid="`${props.dataTestid}-Thead-Ez`"
-            >
-              ЕИ
-            </th>
-            <th
-              class="table-yui-kit__th colored"
-              width="25%"
-              :data-testid="`${props.dataTestid}-Thead-Znach`"
-            >
-              Значение
-            </th>
-            <th
-              class="table-yui-kit__th colored"
-              width="10%"
-              :data-testid="`${props.dataTestid}-Thead-Recycle`"
-            ></th>
-          </tr>
-        </thead>
-        <tbody :data-testid="`${props.dataTestid}-Tbody`">
-          <tr
-            class="table-yui-kit__tr"
-            :data-testid="`${props.dataTestid}-Tbody-TableRow`"
+            Наименование
+          </YTableTh>
+
+          <YTableTh
+            class="table-yui-kit__th"
+            width="20%"
+            :data-testid="`${props.dataTestid}-Thead-Ez`"
           >
-            <td
-              class="table-yui-kit__td left"
-              :data-testid="`${props.dataTestid}-Tbody-MaterialZag`"
+            ЕИ
+          </YTableTh>
+
+          <YTableTh
+            class="table-yui-kit__th"
+            width="25%"
+            :data-testid="`${props.dataTestid}-Thead-Znach`"
+          >
+            Значение
+          </YTableTh>
+
+          <YTableTh
+            class="table-yui-kit__th"
+            width="10%"
+            :data-testid="`${props.dataTestid}-Thead-Recycle`"
+          />
+        </YHeadTableRow>
+      </template>
+
+      <template #body>
+        <YTableRow
+          class="table-yui-kit__tr"
+          :data-testid="`${props.dataTestid}-Tbody-TableRow`"
+        >
+          <YTableTd
+            class="table-yui-kit__td left"
+            :data-testid="`${props.dataTestid}-Tbody-MaterialZag`"
+          >
+            Материал заготовки
+          </YTableTd>
+
+          <YTableTd
+            class="table-yui-kit__td center"
+            :data-testid="`${props.dataTestid}-Tbody-MaterialZagUnit`"
+          >
+            шт
+          </YTableTd>
+
+          <YTableTd
+            class="table-yui-kit__td"
+            :data-testid="`${props.dataTestid}-Tbody-SelectedMaterialName`"
+          >
+            <span
+              v-if="state.selectedMaterial"
+              class="characteristic__table-span link"
+              :data-testid="`${props.dataTestid}-SelectedMaterialName-Text`"
+              @click="openInformationModal(state.selectedMaterial)"
             >
-              Материал заготовки
-            </td>
-            <td
-              class="table-yui-kit__td"
-              :data-testid="`${props.dataTestid}-Tbody-MaterialZagUnit`"
+              {{ state.selectedMaterial?.name }}
+            </span>
+
+            <YButton
+              v-else
+              class="characteristic__table-td__button"
+              size="small"
+              type="secondary"
+              :data-testid="`${props.dataTestid}-SelectedMaterialName-Set`"
+              @click="state.showMaterialListModal = true"
             >
-              шт
-            </td>
-            <td
-              class="table-yui-kit__td"
-              :data-testid="`${props.dataTestid}-Tbody-SelectedMaterialName`"
-            >
-              <span
-                v-if="state.selectedMaterial"
-                class="characteristic__table-span link"
-                :data-testid="`${props.dataTestid}-SelectedMaterialName-Text`"
-                @click="openInformationModal(state.selectedMaterial)"
-              >
-                {{ state.selectedMaterial?.name }}
-              </span>
-              <YButton
-                v-else
-                class="characteristic__table-td__button"
-                size="small"
-                type="secondary"
-                :data-testid="`${props.dataTestid}-SelectedMaterialName-Set`"
-                @click="state.showMaterialListModal = true"
-              >
-                Задать
-              </YButton>
-            </td>
-            <td
-              class="table-yui-kit__td"
-              :data-testid="`${props.dataTestid}-Selected-Reset`"
-            >
+              Задать
+            </YButton>
+          </YTableTd>
+
+          <YTableTd
+            class="table-yui-kit__td"
+            :data-testid="`${props.dataTestid}-Selected-Reset`"
+          >
+            <div class="characteristic-blancks-table__wrapper">
               <YButton
                 class="characteristic__button-choose-modal"
                 size="small"
@@ -101,51 +106,58 @@
               >
                 <YIcon name="reset" />
               </YButton>
-            </td>
-          </tr>
-          <tr
-            class="table-yui-kit__tr"
-            :data-testid="`${props.dataTestid}-Tbody-MaterialZagZam`"
+            </div>
+          </YTableTd>
+        </YTableRow>
+
+        <YTableRow
+          class="table-yui-kit__tr"
+          :data-testid="`${props.dataTestid}-Tbody-MaterialZagZam`"
+        >
+          <YTableTd
+            class="table-yui-kit__td left"
+            :data-testid="`${props.dataTestid}-MaterialZagZam-Title`"
           >
-            <td
-              class="table-yui-kit__td left"
-              :data-testid="`${props.dataTestid}-MaterialZagZam-Title`"
+            {{ 'Материал заготовки(Заменитель)' }}
+          </YTableTd>
+
+          <YTableTd
+            class="table-yui-kit__td center"
+            :data-testid="`${props.dataTestid}-MaterialZagZam-Unit`"
+          >
+            шт
+          </YTableTd>
+
+          <YTableTd
+            class="table-yui-kit__td"
+            :data-testid="`${props.dataTestid}-MaterialZagZam-Name`"
+          >
+            <span
+              v-if="state.selectedZamMaterial"
+              class="characteristic__table-span link"
+              :data-testid="`${props.dataTestid}-MaterialZagZamName-Text`"
+              @click="openInformationModal(state.selectedZamMaterial)"
             >
-              {{ 'Материал заготовки(Заменитель)' }}
-            </td>
-            <td
-              class="table-yui-kit__td"
-              :data-testid="`${props.dataTestid}-MaterialZagZam-Unit`"
+              {{ state.selectedZamMaterial?.name }}
+            </span>
+
+            <YButton
+              v-else
+              class="characteristic__table-td__button"
+              size="small"
+              type="secondary"
+              :data-testid="`${props.dataTestid}-MaterialZagZamName-Set`"
+              @click="state.showZamMaterialListModal = true"
             >
-              шт
-            </td>
-            <td
-              class="table-yui-kit__td"
-              :data-testid="`${props.dataTestid}-MaterialZagZam-Name`"
-            >
-              <span
-                v-if="state.selectedZamMaterial"
-                class="characteristic__table-span link"
-                :data-testid="`${props.dataTestid}-MaterialZagZamName-Text`"
-                @click="openInformationModal(state.selectedZamMaterial)"
-              >
-                {{ state.selectedZamMaterial?.name }}
-              </span>
-              <YButton
-                v-else
-                class="characteristic__table-td__button"
-                size="small"
-                type="secondary"
-                :data-testid="`${props.dataTestid}-MaterialZagZamName-Set`"
-                @click="state.showZamMaterialListModal = true"
-              >
-                Задать
-              </YButton>
-            </td>
-            <td
-              class="table-yui-kit__td"
-              :data-testid="`${props.dataTestid}-MaterialZagZam-Recycle`"
-            >
+              Задать
+            </YButton>
+          </YTableTd>
+
+          <YTableTd
+            class="table-yui-kit__td"
+            :data-testid="`${props.dataTestid}-MaterialZagZam-Recycle`"
+          >
+            <div class="characteristic-blancks-table__wrapper">
               <YButton
                 class="characteristic__button-choose-modal"
                 size="small"
@@ -159,35 +171,39 @@
                   :data-testid="`${props.dataTestid}-MaterialZagZam-RecycleIcon`"
                 />
               </YButton>
-            </td>
-          </tr>
+            </div>
+          </YTableTd>
+        </YTableRow>
 
-          <tr
-            v-for="(har, inx) in state.workpieceCharacterization"
-            :key="inx"
-            class="table-yui-kit__tr"
-            :data-testid="`${props.dataTestid}-TbodyRow-Workpiece${inx}`"
+        <YTableRow
+          v-for="(har, inx) in state.workpieceCharacterization"
+          :key="inx"
+          class="table-yui-kit__tr"
+          :data-testid="`${props.dataTestid}-TbodyRow-Workpiece${inx}`"
+        >
+          <YTableTd
+            class="table-yui-kit__td left"
+            :data-testid="`${props.dataTestid}-Tbody-Name${inx}`"
           >
-            <td
-              class="table-yui-kit__td left"
-              :data-testid="`${props.dataTestid}-Tbody-Name${inx}`"
-            >
-              <span :data-testid="`${props.dataTestid}-Tbody-NameText${inx}`">
-                {{ har.name }}
-              </span>
-            </td>
-            <td
-              class="table-yui-kit__td"
-              :data-testid="`${props.dataTestid}-Tbody-Ez${inx}`"
-            >
-              <span :data-testid="`${props.dataTestid}-Tbody-EzText${inx}`">{{
-                har.ez
-              }}</span>
-            </td>
-            <td
-              class="table-yui-kit__td"
-              :data-testid="`${props.dataTestid}-Tbody-Znach${inx}`"
-            >
+            <span :data-testid="`${props.dataTestid}-Tbody-NameText${inx}`">
+              {{ har.name }}
+            </span>
+          </YTableTd>
+
+          <YTableTd
+            class="table-yui-kit__td center"
+            :data-testid="`${props.dataTestid}-Tbody-Ez${inx}`"
+          >
+            <span :data-testid="`${props.dataTestid}-Tbody-EzText${inx}`">
+              {{ har.ez }}
+            </span>
+          </YTableTd>
+
+          <YTableTd
+            class="table-yui-kit__td center"
+            :data-testid="`${props.dataTestid}-Tbody-Znach${inx}`"
+          >
+            <div class="characteristic-blancks-table__wrapper">
               <template v-if="!har.editable">
                 {{ har.znach }}
               </template>
@@ -201,8 +217,11 @@
                   @update:model-value="syncWorkpieceCharacterization()"
                 />
               </template>
-            </td>
-            <td :class="['table-yui-kit__td', 'table-yui-kit__td_button']">
+            </div>
+          </YTableTd>
+
+          <YTableTd :class="['table-yui-kit__td', 'table-yui-kit__td_button']">
+            <div class="characteristic-blancks-table__wrapper">
               <YButton
                 class="characteristic__button-choose-modal"
                 size="small"
@@ -213,11 +232,11 @@
               >
                 <YIcon name="reset" />
               </YButton>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+            </div>
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </YTable>
   </div>
 
   <ModalBaseMaterial
@@ -627,21 +646,6 @@ div.table-yui-kit__border {
   margin-top: 15px;
 }
 
-table.table-yui-kit {
-  margin: 0;
-  border: none;
-  font-size: 14px;
-  table-layout: fixed;
-  width: 100%;
-}
-
-table.table-yui-kit th.table-yui-kit__th {
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
-  padding: 0 8px;
-}
-
 table.table-yui-kit td.table-yui-kit__td {
   padding: 5px 9px;
   &.left {
@@ -650,13 +654,13 @@ table.table-yui-kit td.table-yui-kit__td {
   & button.button-yui-kit {
     padding: 2px;
     & .icon-yui-kit {
-      color: var(--color, var(--error-color));
+      color: var(--color, var(--status-error));
     }
   }
   & .disabled-yui-kit {
     background-color: transparent;
     & .icon-yui-kit {
-      --color: var(--text-light-color);
+      --color: var(--text-disabled);
     }
   }
 }
@@ -666,15 +670,12 @@ table.table-yui-kit td.table-yui-kit__td {
   font-size: 14px;
   height: 32px !important;
   margin-left: 0;
-  --white: var(--background-light-color);
 
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
   }
 
   &.input-number {
-    --white: var(--primary-hover-light-color);
-
     & :deep(.input-yui-kit__input) {
       padding: 3px 6px !important;
     }
@@ -695,7 +696,7 @@ table.table-yui-kit td.table-yui-kit__td {
 }
 
 table.table-yui-kit tr.table-yui-kit__tr:hover {
-  --background: var(--white);
+  --background: var(--surface-overlay);
   cursor: default;
 }
 
@@ -704,7 +705,7 @@ table.table-yui-kit thead tr.table-yui-kit__tr {
 }
 
 tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
-  --background: var(--white);
+  --background: var(--surface-overlay);
 }
 
 .table-yui-kit__td_buttons {
@@ -737,13 +738,16 @@ span.characteristic__table-span {
   padding: 4px !important;
   min-height: 30px !important;
   & .icon-yui-kit {
-    --color: var(--primary-color);
+    --color: var(--text-brand);
   }
-  &.disabled-yui-kit {
-    background-color: var(--button-neutral-color) !important;
-    & .icon-yui-kit {
-      --color: var(--text-neutral-color) !important;
-    }
-  }
+}
+
+.table-yui-kit__th {
+  height: 40px;
+}
+
+.characteristic-blancks-table__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

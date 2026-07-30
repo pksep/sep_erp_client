@@ -1126,8 +1126,6 @@ onMounted(() => {
 .metalloworking-sclad-table {
   width: 100%;
 }
-.metalloworking-sclad-table__head-row {
-}
 
 th.metalloworking-sclad-table__th {
   --th-horizontal-padding: 3px;
@@ -1138,7 +1136,7 @@ th.metalloworking-sclad-table__th {
 }
 
 th.metalloworking-sclad-table__th_selected {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-accent);
 }
 
 .metalloworking-sclad-table__wrapper {

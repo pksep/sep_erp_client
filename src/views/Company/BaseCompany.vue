@@ -251,7 +251,7 @@ const banCompanies = async (): Promise<void> => {
 
   & .base_company__content__table {
     border-radius: 5px;
-    background-color: var(--white);
+    background-color: var(--surface-overlay);
     padding: 12px;
   }
 

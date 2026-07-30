@@ -203,7 +203,7 @@ const addMarkChild = () => {
 
 const printPage = (): void => {
   const style = document.createElement('style');
-  style.textContent = `.link { color: black !important; }`;
+  style.textContent = `.link {  }`;
   document.head.appendChild(style);
   print({
     printable: 'spec_table',
@@ -347,7 +347,7 @@ h4 {
   padding: 15px;
   bottom: 30px;
   box-shadow: 0 0 22px 0 #00000012;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 :deep(.button-tooltip) {

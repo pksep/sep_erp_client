@@ -570,13 +570,13 @@ watch(
   flex-direction: column;
   padding: 15px;
   width: 527px;
-  background: var(--white);
+  background: var(--surface-overlay);
   border-radius: 10px;
   flex: none;
   order: 1;
   flex-grow: 0;
   cursor: pointer;
-  border: 0.5px solid var(--border-color);
+  border: 0.5px solid var(--border-table);
   overflow: hidden;
   overflow-wrap: anywhere;
   gap: 10px;
@@ -592,8 +592,8 @@ watch(
 }
 
 .modal-notification--unread {
-  background: var(--background-light-color);
-  border: 1px solid var(--primary-color);
+  background: var(--surface-input-secondary);
+  border: 1px solid var(--text-brand);
   min-height: 147px;
   max-height: 190px;
 }
@@ -652,7 +652,7 @@ watch(
 .modal-notification-author-name {
   display: block;
   font-weight: 600;
-  color: var(--text-color);
+  color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -718,15 +718,15 @@ watch(
 }
 
 .modal-notification-title-text :deep(mark) {
-  background: var(--primary-hover-light-color);
-  color: var(--primary-color);
+  background: var(--table-surface);
+  color: var(--text-brand);
   padding: 0 4px;
   border-radius: 4px;
   cursor: pointer;
 }
 
 .modal-notification-title-text :deep(mark:hover) {
-  background: var(--primary-hover-color);
+  background: var(--table-surface-hover);
 }
 
 .modal-notification-title-text--create,
@@ -744,13 +744,13 @@ watch(
 .modal-notification-title-text--ban,
 .modal-notification-title-text--ban:deep(mark.link),
 .modal-notification-icon--ban {
-  color: var(--error-dark-color) !important;
+  color: var(--status-errorDark) !important;
   background-color: var(----background-primary-color);
 }
 .modal-notification-title-text--info,
 .modal-notification-title-text--ban:deep(mark.info),
 .modal-notification-icon--info {
-  color: var(--primary-color) !important;
+  color: var(--text-brand) !important;
   background-color: var(----background-primary-color);
 }
 
@@ -825,7 +825,7 @@ watch(
   vertical-align: top;
   padding: 2px 5px 4px;
   border-radius: 5px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-notification-diff-preview__value--before {
@@ -842,7 +842,7 @@ watch(
 }
 
 .modal-notification-expand-btn {
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -854,7 +854,7 @@ watch(
 }
 
 .modal-notification-expand-btn:hover {
-  color: var(--primary-hover-color);
+  color: var(--table-surface-hover);
 }
 
 .modal-notification-action-button-wrapper {
@@ -866,9 +866,9 @@ watch(
   all: unset;
   font-weight: 500;
   font-size: 14px;
-  color: var(--primary-color);
+  color: var(--text-brand);
   padding: 6px 12px;
-  border: 1px solid var(--primary-color);
+  border: 1px solid var(--text-brand);
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -876,8 +876,8 @@ watch(
 }
 
 .modal-notification-action-button:hover {
-  background: var(--primary-color);
-  color: var(--white);
+  background: var(--text-brand);
+  color: var(--surface-overlay);
 }
 
 .modal-notification-chevron-overlay {
@@ -894,8 +894,8 @@ watch(
   height: 22px;
   padding: 3px;
   border-radius: 6px;
-  color: var(--text-color);
-  background: #f5f5f5;
+  color: var(--text-primary);
+  background: var(--action-disabled-bg);
   cursor: pointer;
   z-index: 4;
 }

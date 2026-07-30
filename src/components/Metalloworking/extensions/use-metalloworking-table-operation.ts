@@ -652,7 +652,7 @@ const useMetalloworkingTableOperation = (
         }
 
         body .link {
-          color: black !important;
+
           text-decoration:none !important;
         }
 

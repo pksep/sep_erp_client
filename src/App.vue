@@ -85,14 +85,19 @@ import {
   useVOnboarding
 } from 'v-onboarding';
 import { useOnboardingStore } from '@/stores/onboarding';
+import { useThemeStore } from '@/stores/theme';
 import 'v-onboarding/dist/style.css';
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { restoreShowMessages } from '@/utils';
 
 const onboardingStore = useOnboardingStore();
+const themeStore = useThemeStore();
 const wrapper = ref(null);
 const tourDialog = ref<HTMLDialogElement | null>(null);
 const { start, finish, goToStep } = useVOnboarding(wrapper);
+
+// Инициализируем тему на уровне приложения, чтобы восстановить ее до загрузки вложенных компонентов.
+themeStore.initTheme();
 
 const findVisibleTourStepIndex = (startIndex: number, direction: 1 | -1) => {
   for (
@@ -324,53 +329,12 @@ onUnmounted(() => {
   --v-onboarding-step-arrow-size: 0px;
 }
 
-.btn-sub-group {
-  display: flex;
-  gap: 10px;
-}
-
-h3 {
-  font-weight: unset;
-  font-size: 21px;
-}
-
-.operation-block {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-table {
-  border: 1px solid #d3d3d3;
-  border-collapse: collapse;
-  font-size: 16px;
-}
-
-th {
-  border: 1px solid #d3d3d3;
-  padding: 6px;
-}
-
-td {
-  border: 1px solid #d3d3d3;
-  padding: 5px;
-  white-space: pre-wrap;
-}
-
 option {
   white-space: pre-wrap;
 }
 
-button {
-  cursor: pointer;
-  height: 25px;
-  padding: 5px;
-  border-radius: 5px;
-  border: 1px solid #d3d3d3;
-}
-
 a {
   text-decoration: none;
-  color: #000 !important;
 }
 
 .container {
@@ -386,7 +350,7 @@ a {
 .block {
   padding: 20px;
   border-radius: 5px;
-  background-color: var(--background-light-color);
+  background-color: var(--surface-input-secondary);
 }
 
 input {
@@ -461,9 +425,9 @@ input[type='checkbox'] {
   padding: 20px;
 
   border-radius: 15px;
-  border: 1px solid var(--primary-color);
+  border: 1px solid var(--border-hover);
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   gap: 20px;
 }
 .base-tour,
@@ -484,18 +448,18 @@ input[type='checkbox'] {
 .base-tour__title {
   font-size: 16px;
   font-weight: 700;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .base-tour__icon {
-  color: var(--text-color);
+  color: var(--text-primary);
   flex-shrink: 0;
   cursor: pointer;
 }
 
 .base-tour__text {
   font-size: 14px;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
 }
 
 .base-tour__buttons {
@@ -511,6 +475,6 @@ input[type='checkbox'] {
 
 .base-tour-step svg {
   stroke-width: 1px;
-  stroke: var(--primary-color);
+  stroke: var(--text-brand);
 }
 </style>

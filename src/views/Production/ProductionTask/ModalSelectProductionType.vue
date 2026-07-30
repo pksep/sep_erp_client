@@ -44,6 +44,8 @@ const props = defineProps<IModalSelectProductProps>();
 .select-production-type-dialog {
   width: 610px;
   height: 260px;
+
+  background-color: var(--table-surface-header);
 }
 .select-production-type-dialog__card {
   width: 270px;

@@ -1,10 +1,7 @@
 <template>
-  <YTableNew
-    class="price-hors-table"
-    :date-testId="`PriceHorsTable-${state.id}`"
-  >
+  <YTable class="price-hors-table" :date-testId="`PriceHorsTable-${state.id}`">
     <template #head>
-      <YHeadTableRowNew
+      <YHeadTableRow
         class="price-hors-table__head-row"
         :date-testId="`PriceHorsTable-${state.id}-HeadRow`"
       >
@@ -25,11 +22,11 @@
           :date-testId="`PriceHorsTable-${state.id}-HeadRow-Th-3`"
           >Значение</YTableTh
         >
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #body>
-      <YTableRowNew
+      <YTableRow
         class="price-hors-table__row"
         :date-testId="`PriceHorsTable-${state.id}-Row`"
       >
@@ -59,9 +56,9 @@
             :date-testId="`PriceHorsTable-${state.id}-Row-Td-3-Input`"
           />
         </YTableTd>
-      </YTableRowNew>
+      </YTableRow>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -85,22 +82,17 @@ const model = defineModel<ModelNormHours | null>({
 </script>
 
 <style scoped>
-.price-hors-table {
-  background-color: transparent;
-  color: #181818;
-}
-
 .price-hors-table__th {
-  --th-vertical-padding: 5.5px;
+  height: 40px;
 }
 
 .price-hors-table__row {
   min-height: 40px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .price-hors-table__td {
-  --td-vertical-padding: 4.5px;
+  height: 40px;
 }
 
 .price-hors-table__cell:first-child {
@@ -117,6 +109,5 @@ const model = defineModel<ModelNormHours | null>({
 
 .price-hors-table__input {
   width: 100%;
-  background-color: var(--primary-hover-light-color);
 }
 </style>

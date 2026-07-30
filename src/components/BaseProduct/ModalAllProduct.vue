@@ -136,7 +136,7 @@ const responseProduct = (): void => {
   display: grid;
   place-content: center;
   grid-auto-flow: column;
-  background: var(--white);
+  background: var(--surface-overlay);
   gap: 20px;
 }
 .modal-all-product {

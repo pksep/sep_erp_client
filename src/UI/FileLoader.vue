@@ -3,6 +3,7 @@
     class="drag-and-drop"
     :data-testid="props.dataTestid"
     :title="props.title || undefined"
+    :type="props.type"
     @file-dropped="fileDropped"
   />
 

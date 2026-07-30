@@ -41,7 +41,7 @@
                   @click.stop="openEditModal(project)"
                 >
                   <YIcon
-                    color="var(--text-neutral-color)"
+                    color="var(--text-secondary)"
                     name="editing"
                     :height="14"
                     :width="14"
@@ -91,7 +91,7 @@
                   <span class="project-card__new-text">
                     Новый проект
                     <YIcon
-                      color="var(--text-black)"
+                      color="var(--text-primary)"
                       name="plus"
                       :height="14"
                       :width="14"
@@ -134,7 +134,7 @@
                   @click.stop="openEditModal(project)"
                 >
                   <YIcon
-                    color="var(--text-neutral-color)"
+                    color="var(--text-secondary)"
                     name="editing"
                     :height="14"
                     :width="14"
@@ -351,14 +351,14 @@ const handleDeleteProject = async (id: number) => {
 .projects-section__title {
   font-size: 14px;
   font-weight: 400;
-  color: var(--text-black);
+  color: var(--text-primary);
   margin-top: 0;
   margin-bottom: 12px;
 }
 
 /* Белый блок-контейнер */
 .projects-section__body {
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 15px;
   border-radius: 10px;
 }
@@ -452,7 +452,7 @@ const handleDeleteProject = async (id: number) => {
 .project-card__name {
   font-size: 14px;
   font-weight: 700;
-  color: var(--text-black);
+  color: var(--text-primary);
   text-align: center;
   line-height: 1.3;
   max-width: 200px;
@@ -474,6 +474,16 @@ const handleDeleteProject = async (id: number) => {
   padding-top: 8px;
   border-top: 0.5px solid var(--neutral-border, #e7e7e7);
   white-space: nowrap;
+}
+
+.project-card__members {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background-color: var(--surface-overlay);
+  border: 1px solid #e7e7e7;
+  border-radius: 5px;
+  padding: 2px 6px;
 }
 
 .project-card__date {
@@ -503,7 +513,7 @@ const handleDeleteProject = async (id: number) => {
 .project-card__new-text {
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-black);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 6px;

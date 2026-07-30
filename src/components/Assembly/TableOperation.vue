@@ -322,7 +322,7 @@
               <YButton
                 class="table-operation__create-mark"
                 size="little"
-                type="ghost"
+                type="secondary"
                 @click="openAddMark(assemble)"
               >
                 <YIcon height="16" name="open-document" width="16" />
@@ -914,13 +914,13 @@ onBeforeMount(async () => {
 
 .assembly-table-operation {
   & th.table-operation__th-checked {
-    background-color: var(--primary-hover-light-color);
+    background-color: var(--table-surface-accent);
   }
   & th.table-operation__th_2 {
-    color: var(--primary-color);
+    color: var(--text-brand);
   }
   & th.table-th.table-operation__th_2-preTime {
-    border-left: 0.5px solid var(--border-color);
+    border-left: 0.5px solid var(--border-table);
   }
   & td.table-operation__td-checkbox {
     input.checkbox-yui-kit {
@@ -948,19 +948,18 @@ onBeforeMount(async () => {
     }
   }
   & td.table-operation__td-main-time {
-    border-right: 0.5px solid var(--border-color);
+    border-right: 0.5px solid var(--border-table);
   }
 }
 
 button.table-operation__create-mark.ghost-yui-kit {
-  background-color: var(--background-light-color);
   & .icon-yui-kit {
-    color: var(--primary-color);
+    color: var(--text-brand);
   }
 }
 
 th.table-th.search {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .assembly__table-image {
@@ -976,11 +975,11 @@ th.table-th.search {
 }
 
 tr.table-row:last-child > * {
-  border-bottom-color: var(--border-color);
+  border-bottom-color: var(--border-table);
 }
 
 tr.table-row:nth-last-child(2) > * {
-  border-bottom-color: var(--border-color);
+  border-bottom-color: var(--border-table);
 }
 
 td.assembly__td-type {
@@ -1022,9 +1021,9 @@ td.assembly__td--time {
 }
 
 tr.table-row.table-operation__brak {
-  --ban-color: var(--ban-color);
+  --table-surface-ban: var(--table-surface-ban);
   --ban-active-color: var(--ban-active-color);
-  background-color: var(--ban-color);
+  background-color: var(--table-surface-ban);
   &:hover,
   &.active {
     background-color: var(--ban-active-color);

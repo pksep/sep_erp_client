@@ -244,7 +244,7 @@ onMounted(async () => {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--background-light-color);
+  --background: var(--surface-table-secondary);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {
@@ -299,7 +299,7 @@ tr.attach-contact-component__row_add {
 }
 
 tr.attach-contact-component__row_add:hover {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .attach-contact-component__button_add {
@@ -308,6 +308,6 @@ tr.attach-contact-component__row_add:hover {
 }
 
 .attach-contact-component__icon {
-  color: var(--error-color);
+  color: var(--status-error);
 }
 </style>

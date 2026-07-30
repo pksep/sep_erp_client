@@ -232,7 +232,7 @@ const banContact = async (): Promise<void> => {
 
   & .base_contacts__content__table {
     border-radius: 5px;
-    background-color: var(--white);
+    background-color: var(--table-surface);
     padding: 12px;
   }
 

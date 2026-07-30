@@ -9,7 +9,7 @@
 .order-filter__section {
   grid-column: table;
   padding: 15px;
-  background: var(--white);
+  background: var(--surface-overlay);
   overflow-x: hidden;
   max-width: calc(100vw - 265px - var(--offset));
   border-radius: 10px;

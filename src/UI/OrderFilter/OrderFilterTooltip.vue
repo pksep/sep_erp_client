@@ -85,7 +85,7 @@ defineExpose({
 <style scoped>
 .order-filter-tooltip {
   background-color: var(--tooltip-background-color);
-  color: var(--white);
+  color: var(--surface-overlay);
   border: none;
   max-width: 420px;
 }
@@ -108,7 +108,7 @@ defineExpose({
 }
 
 .order-filter-tooltip__cell:last-child {
-  border-left: 0.5px solid var(--white);
+  border-left: 0.5px solid var(--surface-overlay);
 }
 
 th.order-filter-tooltip__cell {

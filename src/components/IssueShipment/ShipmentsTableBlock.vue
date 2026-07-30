@@ -251,11 +251,6 @@ defineExpose({
   margin-top: 15px;
 }
 
-.komplect_p span {
-  border-bottom: 1px solid #d3d3d3;
-  border-left: 1px solid #d3d3d3;
-}
-
 :deep(.date-picker-yui-kit__header .small) {
   padding: 0;
   min-height: 24px;
@@ -264,7 +259,7 @@ defineExpose({
 .shipments-table-block__table-wrapper {
   padding: 15px;
   padding-bottom: 4px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
 }
 

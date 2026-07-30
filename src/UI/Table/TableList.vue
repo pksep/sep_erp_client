@@ -46,23 +46,13 @@ defineEmits<ITableListEmit>();
 </script>
 
 <style scoped>
-.table-list {
-}
-.table-list__head-row {
-}
-
 th.table-list__th {
   line-height: 100%;
   height: 40px;
 }
-.table-list__th_name {
-}
 
 .table-list__th_delete {
   width: 50px;
-}
-
-.table-list__row {
 }
 
 td.table-list__td {
@@ -76,6 +66,6 @@ td.table-list__td {
 }
 
 .table-list__icon {
-  color: var(--error-color);
+  color: var(--status-error);
 }
 </style>

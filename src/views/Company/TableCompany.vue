@@ -400,11 +400,6 @@ onMounted(async () => {
 });
 </script>
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
-.table-company {
-  color: #1d2433;
-}
 .table-company__wrapper {
   display: flex;
   justify-content: center;
@@ -418,25 +413,12 @@ onMounted(async () => {
   gap: 8px;
 }
 
-.table-company__tr:nth-child(2n) {
-  background-color: var(--background-light-color);
-}
-
-.table-company__tr:hover {
-  background-color: var(--primary-hover-light-color);
-}
-
-.table-company:not(:has(.table-company__checkbox:active))
-  .table-company__tr:active {
-  background-color: var(--background-primary-color);
-}
-
 .table-company__th {
-  --th-vertical-padding: 19px;
+  height: 66px;
 }
 
 .table-company__td {
-  --td-vertical-padding: 10px;
+  height: 40px;
 }
 
 .table-company__skeleton {
