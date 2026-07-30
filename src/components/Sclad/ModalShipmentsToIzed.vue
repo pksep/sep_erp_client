@@ -101,6 +101,7 @@
               </span>
             </div>
             <div
+              v-if="props.type !== EntityTypes.product"
               class="modal-shipments-to-ized__info"
               data-testid="ModalShipmentsToIzed-Info-QuantityInKit"
               data-tour-id="ModalShipmentsToIzed-Info-QuantityInKit"
@@ -109,7 +110,10 @@
                 {{ $tt('orderList.info.quantityInKit') }}:
               </span>
 
-              <span class="modal-shipments-to-ized__info-value">
+              <span
+                class="modal-shipments-to-ized__info-value modal-shipments-to-ized__info-value_link"
+                @click="openComplectKits"
+              >
                 {{ state.izdels?.in_kit }}
               </span>
             </div>
@@ -421,7 +425,7 @@
                           'modal-shipments-to-ized__td_group-left-border':
                             !row.isProductionTaskGroupStart,
                           'modal-shipments-to-ized__td_not-deficit':
-                            isZeroDeficitOrdersSummaryRow(row)
+                            row.isPositionZeroDeficitGroup
                         }
                       ]"
                       :rowspan="row.positionRowspan"
@@ -644,7 +648,7 @@
                     >
                       {{
                         getOrdersSummaryDisplayValue(row.totalStockOrderNeed, {
-                          zeroAsDash: !hasOrdersSummaryDemand(row)
+                          zeroAsDash: !row.stockOrderId
                         })
                       }}
                     </YTableTd>
@@ -704,7 +708,7 @@
                     >
                       {{
                         getOrdersSummaryDisplayValue(
-                          row.totalPlannedIncomingFinal,
+                          Math.max(0, row.totalPlannedIncomingFinal),
                           {
                             zeroAsDash: false
                           }
@@ -1838,8 +1842,10 @@ import {
   ModelStockOrder,
   ModelStockOrderItem,
   moreMinusNum,
+  Neo4jEntityTypes,
   Neo4jRelativesStairs,
   Neo4jRelativesStairsResponse,
+  openInNewTab,
   PlanningOrderAccordionNode,
   PromisePoolService
 } from '@pksep/zod-shared';
@@ -1877,11 +1883,13 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import usePlanning from '@/api/planning';
+import { useRouter } from 'vue-router';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const onboardingStore = useOnboardingStore();
+const router = useRouter();
 
 const authStore = useAuthStore();
 const {
@@ -2251,10 +2259,6 @@ const getOrdersSummaryGroupNeed = (row: TOrdersSummaryByEntityRow): number => {
   );
 };
 
-const hasOrdersSummaryDemand = (row: TOrdersSummaryByEntityRow): boolean => {
-  return Boolean(getOrdersSummaryGroupId(row));
-};
-
 const getOrdersSummaryStockOrderGroupId = (
   row: TOrdersSummaryByEntityRow
 ): string | null => {
@@ -2361,6 +2365,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         totalQuantityByProductionTask: currentRow.quantityByProductionTask,
         positionRowspan: 1,
         isPositionGroupStart: true,
+        isPositionZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
         shipmentRowspan: 1,
         isShipmentGroupStart: true,
         isShipmentZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
@@ -2414,6 +2419,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         totalQuantityByProductionTask,
         positionRowspan: 1,
         isPositionGroupStart: true,
+        isPositionZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
         shipmentRowspan: 1,
         isShipmentGroupStart: true,
         isShipmentZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
@@ -2465,9 +2471,8 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       nextIndex += 1;
     }
 
-    const totalQuantityByShipment = shipmentRows.reduce(
-      (sum, row) => sum + getOrdersSummaryGroupQuantity(row),
-      0
+    const totalQuantityByShipment = Math.max(
+      ...shipmentRows.map(getOrdersSummaryGroupQuantity)
     );
     const totalShipmentNeed = shipmentRows.reduce(
       (sum, row) => sum + getOrdersSummaryGroupNeed(row),
@@ -2658,6 +2663,10 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
   });
 
   result.forEach((row, index) => {
+    row.isPositionZeroDeficitGroup = isZeroDeficitOrdersSummaryRowRange(
+      index,
+      row.positionRowspan
+    );
     row.isProductionTaskZeroDeficitGroup = isZeroDeficitOrdersSummaryRowRange(
       index,
       row.productionTaskRowspan
@@ -2785,6 +2794,39 @@ const handleClickWarehouseReadinessDate = (
 
 const openNeedsShipmentsToSclad = (): void => {
   state.isShowBelongin = true;
+};
+
+const openComplectKits = (): void => {
+  if (!props.id || !props.type) return;
+
+  let childType: Neo4jEntityTypes;
+
+  switch (props.type) {
+    case IzdType.product:
+      childType = Neo4jEntityTypes.product;
+      break;
+    case IzdType.cbed:
+      childType = Neo4jEntityTypes.cbed;
+      break;
+    case IzdType.detal:
+      childType = Neo4jEntityTypes.detal;
+      break;
+    case IzdType.material:
+      childType = Neo4jEntityTypes.material;
+      break;
+    default:
+      return;
+  }
+
+  const route = router.resolve({
+    name: 'complect-kit',
+    params: {
+      childId: props.id,
+      childType
+    }
+  });
+
+  openInNewTab(route.fullPath);
 };
 
 const openScladOrderById = (stockOrderId: number | null): void => {
