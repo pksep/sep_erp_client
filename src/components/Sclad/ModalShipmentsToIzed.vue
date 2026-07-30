@@ -1424,9 +1424,9 @@
                     v-if="
                       isParentProductionTaskCommonFieldsGroupStart(taskIndex)
                     "
-                    :rowspan="getParentProductionTaskCommonFieldsRowspan(task)"
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Need"
+                    :rowspan="getParentProductionTaskCommonFieldsRowspan(task)"
                   >
                     {{ getParentProductionTaskNeed(task) }}
                   </YTableTd>
@@ -1436,9 +1436,9 @@
                       isParentProductionTaskCommonFieldsGroupStart(taskIndex)
                     "
                     v-number-colored
-                    :rowspan="getParentProductionTaskCommonFieldsRowspan(task)"
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Deficit"
+                    :rowspan="getParentProductionTaskCommonFieldsRowspan(task)"
                   >
                     {{ getParentProductionTaskDeficit(task) }}
                   </YTableTd>
