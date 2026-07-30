@@ -178,6 +178,10 @@ import type {
   ICalendarMarkModalProps
 } from '@/components/Calendar/interfaces/calendar-mark';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
+import {
+  floatingCalendarDateFromIso,
+  floatingCalendarDateToIso
+} from '@/utils/date/floating-calendar-date';
 
 const props = defineProps<ICalendarMarkModalProps>();
 const emit = defineEmits<ICalendarMarkModalEmits>();
@@ -226,8 +230,8 @@ function createEmptyForm(): ICalendarMarkForm {
 function resetForm(): void {
   const next = createEmptyForm();
   if (props.event?.type === 'mark' && props.event.markType) {
-    const inclusiveEnd = new Date(props.event.endAt);
-    inclusiveEnd.setMilliseconds(inclusiveEnd.getMilliseconds() - 1);
+    const inclusiveEnd = floatingCalendarDateFromIso(props.event.endAt);
+    inclusiveEnd.setDate(inclusiveEnd.getDate() - 1);
     const participantKeys = Array.from(
       new Set([
         String(props.event.ownerUserId),
@@ -240,7 +244,7 @@ function resetForm(): void {
       title: props.event.metadata?.hasCustomTitle ? props.event.title : '',
       markType: props.event.markType,
       participantKeys,
-      startDate: new Date(props.event.startAt),
+      startDate: floatingCalendarDateFromIso(props.event.startAt),
       endDate: inclusiveEnd,
       description: props.event.description || ''
     });
@@ -298,7 +302,7 @@ function startOfLocalDay(date: Date): Date {
 function exclusiveEndIso(date: Date): string {
   const value = startOfLocalDay(date);
   value.setDate(value.getDate() + 1);
-  return value.toISOString();
+  return floatingCalendarDateToIso(value);
 }
 
 /** Отправляет валидную форму родительскому календарю. */
@@ -315,9 +319,9 @@ function submitForm(): void {
     title: form.title.trim() || undefined,
     markType: form.markType,
     participantUserIds: form.participantKeys.map(Number).filter(Boolean),
-    startAt: startOfLocalDay(form.startDate).toISOString(),
+    startAt: floatingCalendarDateToIso(form.startDate),
     endAt: exclusiveEndIso(form.endDate),
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+    timezone: 'UTC',
     description: form.description.trim() || undefined
   });
 }

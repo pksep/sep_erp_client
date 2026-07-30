@@ -575,6 +575,7 @@ import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { useTour } from '@/extensions/use-tour';
 import { calendarTour } from '@/views/Calendar/calendar.tour';
 import { layoutCalendarEventColumns } from '@/components/Calendar/utils/calendar-time-grid-layout';
+import { floatingCalendarDateFromIso } from '@/utils/date/floating-calendar-date';
 
 const DAY_START_HOUR = 0;
 const DAY_END_HOUR = 24;
@@ -789,7 +790,7 @@ async function openDeepLinkedEvent(): Promise<void> {
     return;
   }
 
-  calendarStore.setSelectedDate(new Date(result.data.startAt));
+  calendarStore.setSelectedDate(eventBoundaryDate(result.data, 'startAt'));
   await reloadEvents();
   deepLinkedEvent.value = result.data;
   openEvent(result.data);
@@ -1398,10 +1399,24 @@ function eventsForDay(day: Date): ICalendarEvent[] {
   const dayEnd = new Date(dayStart);
   dayEnd.setDate(dayEnd.getDate() + 1);
   return calendarStore.events.filter(event => {
-    const eventStart = new Date(event.startAt);
-    const eventEnd = new Date(event.endAt);
+    const eventStart = eventBoundaryDate(event, 'startAt');
+    const eventEnd = eventBoundaryDate(event, 'endAt');
     return eventStart < dayEnd && eventEnd > dayStart;
   });
+}
+
+/** Возвращает границу события, сохраняя плавающую календарную дату отметки. */
+function eventBoundaryDate(
+  event: ICalendarEvent,
+  boundary: 'startAt' | 'endAt'
+): Date {
+  // У отметок ISO-дата является календарным днём, а не абсолютным временем.
+  if (event.type === 'mark') {
+    return floatingCalendarDateFromIso(event[boundary]);
+  }
+
+  // Встречи и задачи продолжают учитывать часовой пояс как раньше.
+  return new Date(event[boundary]);
 }
 
 function compareEventsByTime(
@@ -1409,11 +1424,13 @@ function compareEventsByTime(
   right: ICalendarEvent
 ): number {
   const startDifference =
-    new Date(left.startAt).getTime() - new Date(right.startAt).getTime();
+    eventBoundaryDate(left, 'startAt').getTime() -
+    eventBoundaryDate(right, 'startAt').getTime();
   if (startDifference !== 0) return startDifference;
 
   const endDifference =
-    new Date(left.endAt).getTime() - new Date(right.endAt).getTime();
+    eventBoundaryDate(left, 'endAt').getTime() -
+    eventBoundaryDate(right, 'endAt').getTime();
   return endDifference || left.id.localeCompare(right.id);
 }
 
