@@ -704,7 +704,7 @@
                     >
                       {{
                         getOrdersSummaryDisplayValue(
-                          row.totalPlannedIncomingFinal,
+                          Math.max(0, row.totalPlannedIncomingFinal),
                           {
                             zeroAsDash: false
                           }
