@@ -43,7 +43,10 @@
       >
         <router-link
           v-if="!!item.name"
-          active-class="menu__list-item_active"
+          :active-class="item.name === 'main' ? '' : 'menu__list-item_active'"
+          :exact-active-class="
+            item.name === 'main' ? 'menu__list-item_active' : ''
+          "
           :to="{ name: item.name }"
         >
           <li class="menu__list-item" :data-testid="`LeftMenu-List-Item${inx}`">
