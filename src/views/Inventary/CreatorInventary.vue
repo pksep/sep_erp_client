@@ -71,7 +71,7 @@
           <section class="editor__additional">
             <div class="editor__parameters">
               <h3 class="editor__headings">Параметры</h3>
-              <div>
+              <div class="editor__row">
                 <span>Ответственный:</span>
                 <YBaseFilter
                   v-model="defaultOptionResponsible"
@@ -79,6 +79,7 @@
                   default-option="Не выбран"
                   title="Ответственный:"
                   is-search
+                  is-posible-to-clear
                   :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
                 />
@@ -581,10 +582,13 @@ onMounted(async () => {
   margin-right: 0;
 }
 
-.editor__information-responsible {
+.editor__row {
   display: flex;
-  justify-content: right;
+  justify-content: space-between;
+}
 
+.editor__information-responsible {
+  width: max-content;
   & :deep(.filter__header) {
     max-height: 44px;
   }
