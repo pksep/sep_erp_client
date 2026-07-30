@@ -21,6 +21,8 @@
         type: props?.data?.type,
         placeholder: props?.data?.placeholder
       }"
+      :link-cell-labels="linkCellLabels"
+      @unmount-click="handleClickRow"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
     />
@@ -86,7 +88,13 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { onUnmounted, watch, onMounted, defineAsyncComponent } from 'vue';
+import {
+  computed,
+  onUnmounted,
+  watch,
+  onMounted,
+  defineAsyncComponent
+} from 'vue';
 import { useArchiveTable } from './extenstions/use-archive-folder';
 
 import type {
@@ -122,13 +130,28 @@ const props = withDefaults(defineProps<IArchiveTableProps<T>>(), {
   dataTestid: `TableArchive`
 });
 
-const { state, closeModal, processTableData } = useArchiveTable({
+const { state, closeModal, processTableData, openModal } = useArchiveTable({
   filters: {
     searchString: props.searchValue
   }
 });
 
 const emits = defineEmits<IArchiveTableEmits>();
+
+const typesWithShortInformation = new Set<ActionEntityTypes>([
+  ActionEntityTypes.product,
+  ActionEntityTypes.cbed,
+  ActionEntityTypes.detal,
+  ActionEntityTypes.material
+]);
+
+const linkCellLabels = computed(() => {
+  if (!props.data?.type || !typesWithShortInformation.has(props.data.type)) {
+    return [];
+  }
+
+  return ['name'];
+});
 
 const clearState = (): void => {
   state.parameter = null;
@@ -142,6 +165,18 @@ const unmountScroll = (event: Event): void => {
 
 const unmountSearch = (str: string): void => {
   emits('unmount-search', str);
+};
+
+const handleClickRow = (item: { id?: number }): void => {
+  if (!props.data?.type || !typesWithShortInformation.has(props.data.type)) {
+    return;
+  }
+
+  if (!item?.id) {
+    return;
+  }
+
+  openModal({ id: item.id });
 };
 
 watch(
@@ -163,20 +198,27 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.archive-table,
+.archive-table__table {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .archive-table__data-items {
   display: flex;
-  background-color: var(--surface-overlay);
+  background-color: var(--white);
   margin-bottom: 10px;
   border-radius: 5px;
   padding: 10px 15px;
   gap: 10px;
 
   & .data-items__count {
-    color: var(--text-primary);
+    color: black;
   }
 
   & span {
-    color: var(--text-secondary);
+    color: var(--text-neutral-color);
     font-size: 16px;
   }
 }
@@ -187,15 +229,32 @@ onMounted(() => {
   border-radius: 5px;
   display: grid;
   align-content: start;
-  justify-items: center;
-  height: calc(100vh - 268px);
+  justify-items: stretch;
+  height: calc(100vh - 209px);
   gap: 15px;
-  color: var(--text-primary);
-  background-color: var(--surface-overlays);
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  color: var(--text-black);
+  background-color: var(--white);
+}
+
+:deep(.uni-table__table) {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+}
+
+h3.archive-table__title {
+  font-size: 16px;
+  color: var(--primary-color);
+  font-weight: bold;
+  margin: 0;
 }
 
 :deep(.uni-table__th.table-th) {
   line-height: 100%;
-  height: 66px;
+  --th-vertical-padding: 26px;
+  --th-horizontal-padding: 8px;
 }
 </style>

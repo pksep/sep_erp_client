@@ -111,7 +111,13 @@
                   "
                 >
                   <div class="uni-table__name-cell">
-                    <span>{{ item[entity.label] }}</span>
+                    <span
+                      :class="{
+                        'uni-table__cell-link': isLinkCell(entity.label)
+                      }"
+                    >
+                      {{ item[entity.label] }}
+                    </span>
                     <div
                       v-if="getItemAliases(item).length"
                       class="uni-table__aliases"
@@ -125,6 +131,11 @@
                       </span>
                     </div>
                   </div>
+                </template>
+                <template v-else-if="isLinkCell(entity.label)">
+                  <span class="uni-table__cell-link">
+                    {{ item[entity.label] }}
+                  </span>
                 </template>
                 <template v-else>
                   {{ item[entity.label] }}
@@ -190,6 +201,10 @@ const skeletonColumnsCount = computed(() => {
   // Количество skeleton-колонок должно совпадать с количеством заголовков.
   return Math.max(props.data.header?.length || 0, 1);
 });
+
+const isLinkCell = (label: string): boolean => {
+  return props.linkCellLabels?.includes(label) || false;
+};
 
 const getItemAliases = (item: T) => {
   if (props.data.type !== ActionEntityTypes.material) return [];
@@ -260,8 +275,8 @@ const handleSelect = (id: number): void => {
 
 <style scoped>
 .uni-table__wrapper {
-  color: var(--text-primary);
-  background-color: var(--surface-overlay);
+  color: var(--text-black);
+  background-color: var(--white);
 }
 
 .uni-table__checkbox {
@@ -285,6 +300,13 @@ const handleSelect = (id: number): void => {
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
+}
+
+.uni-table__cell-link {
+  color: var(--link-color);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .uni-table__aliases {
