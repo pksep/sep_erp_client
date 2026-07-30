@@ -1763,6 +1763,11 @@ function isSameDay(left: Date, right: Date): boolean {
   gap: 0;
 }
 
+.calendar-create-dialog.dialog-yui-kit[open]::backdrop {
+  background-color: #262a38;
+  opacity: 0.4;
+}
+
 .calendar-create-options {
   display: flex;
   align-items: center;
