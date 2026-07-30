@@ -264,7 +264,7 @@ th.workload-executer-table__th {
 }
 
 .workload-executer-table__td_green {
-  background-color: var(--status-success);
+  background-color: var(--table-surface-green);
 }
 .workload-executer-table__td_red {
   background-color: var(--table-surface-banActive);
