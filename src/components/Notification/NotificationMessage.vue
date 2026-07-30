@@ -381,7 +381,6 @@ const hasMeasuredTextOverflow = (
   );
 };
 
-
 const checkOverflowAfterFontsLoaded = (): void => {
   if (!document.fonts) {
     return;
