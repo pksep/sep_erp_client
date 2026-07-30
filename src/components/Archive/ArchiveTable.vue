@@ -15,12 +15,14 @@
     <UniTable
       class="archive-table__table"
       translation-prefix="archiveTable"
+      :link-cell-labels="linkCellLabels"
       :data="{
         ...state,
         searchString: props.searchValue || '',
         type: props?.data?.type,
         placeholder: props?.data?.placeholder
       }"
+      @unmount-click="handleClickRow"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
     />
@@ -86,7 +88,13 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { onUnmounted, watch, onMounted, defineAsyncComponent } from 'vue';
+import {
+  computed,
+  onUnmounted,
+  watch,
+  onMounted,
+  defineAsyncComponent
+} from 'vue';
 import { useArchiveTable } from './extenstions/use-archive-folder';
 
 import type {
@@ -122,13 +130,28 @@ const props = withDefaults(defineProps<IArchiveTableProps<T>>(), {
   dataTestid: `TableArchive`
 });
 
-const { state, closeModal, processTableData } = useArchiveTable({
+const { state, closeModal, processTableData, openModal } = useArchiveTable({
   filters: {
     searchString: props.searchValue
   }
 });
 
 const emits = defineEmits<IArchiveTableEmits>();
+
+const typesWithShortInformation = new Set<ActionEntityTypes>([
+  ActionEntityTypes.product,
+  ActionEntityTypes.cbed,
+  ActionEntityTypes.detal,
+  ActionEntityTypes.material
+]);
+
+const linkCellLabels = computed(() => {
+  if (!props.data?.type || !typesWithShortInformation.has(props.data.type)) {
+    return [];
+  }
+
+  return ['name'];
+});
 
 const clearState = (): void => {
   state.parameter = null;
@@ -142,6 +165,18 @@ const unmountScroll = (event: Event): void => {
 
 const unmountSearch = (str: string): void => {
   emits('unmount-search', str);
+};
+
+const handleClickRow = (item: { id?: number }): void => {
+  if (!props.data?.type || !typesWithShortInformation.has(props.data.type)) {
+    return;
+  }
+
+  if (!item?.id) {
+    return;
+  }
+
+  openModal({ id: item.id });
 };
 
 watch(
@@ -163,6 +198,13 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.archive-table,
+.archive-table__table {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .archive-table__data-items {
   display: flex;
   background-color: var(--white);
@@ -187,11 +229,20 @@ onMounted(() => {
   border-radius: 5px;
   display: grid;
   align-content: start;
-  justify-items: center;
+  justify-items: stretch;
   height: calc(100vh - 209px);
   gap: 15px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
   color: var(--text-black);
   background-color: var(--white);
+}
+
+:deep(.uni-table__table) {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
 }
 
 h3.archive-table__title {
