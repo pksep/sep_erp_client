@@ -275,8 +275,8 @@ const handleSelect = (id: number): void => {
 
 <style scoped>
 .uni-table__wrapper {
-  color: var(--text-black);
-  background-color: var(--white);
+  color: var(--text-primary);
+  background-color: var(--surface-overlay);
 }
 
 .uni-table__checkbox {
@@ -303,7 +303,7 @@ const handleSelect = (id: number): void => {
 }
 
 .uni-table__cell-link {
-  color: var(--link-color);
+  color: var(--text-link);
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 2px;
