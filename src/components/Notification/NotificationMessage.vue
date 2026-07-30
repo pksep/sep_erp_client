@@ -181,6 +181,8 @@ const READ_COLLAPSED_NOTIFICATION_MAX_HEIGHT = 147;
 const UNREAD_COLLAPSED_NOTIFICATION_MAX_HEIGHT = 190;
 const COLLAPSED_DESCRIPTION_LINES_COUNT = 1;
 const COLLAPSED_DESCRIPTION_HEIGHT_SAFE_OFFSET = 2;
+const COLLAPSED_DESCRIPTION_VISIBLE_TEXT_LENGTH = 55;
+const COLLAPSED_DESCRIPTION_WIDTH_TOLERANCE = 1;
 
 const isExpanded = ref(false);
 const isOverflowing = ref(false);
@@ -332,6 +334,70 @@ const getCollapsedTextHeight = (
   return getSafeCollapsedHeight(getTextLineHeight(element), availableHeight);
 };
 
+const hasInlineOverflow = (
+  element: HTMLElement,
+  availableWidth: number
+): boolean => {
+  return (
+    Math.ceil(element.getBoundingClientRect().width) >
+    Math.ceil(availableWidth) + COLLAPSED_DESCRIPTION_WIDTH_TOLERANCE
+  );
+};
+
+const hasRenderedOverflow = (element: HTMLElement): boolean => {
+  return (
+    Math.ceil(element.scrollWidth) >
+      Math.ceil(element.clientWidth) + COLLAPSED_DESCRIPTION_WIDTH_TOLERANCE ||
+    Math.ceil(element.scrollHeight) > Math.ceil(element.clientHeight)
+  );
+};
+
+const getTextWidthByCanvas = (element: HTMLElement): number => {
+  const text = element.textContent?.trim();
+
+  if (!text) {
+    return 0;
+  }
+
+  const styles = getComputedStyle(element);
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+
+  if (!context) {
+    return 0;
+  }
+
+  context.font = styles.font;
+
+  return context.measureText(text).width;
+};
+
+const hasMeasuredTextOverflow = (
+  element: HTMLElement,
+  availableWidth: number
+): boolean => {
+  return (
+    Math.ceil(getTextWidthByCanvas(element)) >
+    Math.ceil(availableWidth) + COLLAPSED_DESCRIPTION_WIDTH_TOLERANCE
+  );
+};
+
+const hasLongPlainMessage = (): boolean => {
+  return (
+    !hasNotificationChanges.value &&
+    props.notification.message.trim().length >
+      COLLAPSED_DESCRIPTION_VISIBLE_TEXT_LENGTH
+  );
+};
+
+const checkOverflowAfterFontsLoaded = (): void => {
+  if (!document.fonts) {
+    return;
+  }
+
+  void document.fonts.ready.then(checkOverflow);
+};
+
 /**
  * Проверяет переполнение обычного текстового сообщения
  * именно в collapsed-состоянии одной строки.
@@ -341,6 +407,14 @@ const hasCollapsedDescriptionOverflow = (element: HTMLElement): boolean => {
 
   if (!elementWidth) {
     return false;
+  }
+
+  if (
+    hasRenderedOverflow(element) ||
+    hasMeasuredTextOverflow(element, elementWidth) ||
+    hasLongPlainMessage()
+  ) {
+    return true;
   }
 
   const collapsedDescriptionClone = element.cloneNode(true) as HTMLElement;
@@ -353,18 +427,30 @@ const hasCollapsedDescriptionOverflow = (element: HTMLElement): boolean => {
   collapsedDescriptionClone.style.left = '-9999px';
   collapsedDescriptionClone.style.visibility = 'hidden';
   collapsedDescriptionClone.style.pointerEvents = 'none';
-  collapsedDescriptionClone.style.width = `${elementWidth}px`;
-  collapsedDescriptionClone.style.maxWidth = `${elementWidth}px`;
+  collapsedDescriptionClone.style.display = 'inline-block';
+  collapsedDescriptionClone.style.width = 'auto';
+  collapsedDescriptionClone.style.maxWidth = 'none';
   collapsedDescriptionClone.style.maxHeight = 'none';
   collapsedDescriptionClone.style.overflow = 'visible';
-  collapsedDescriptionClone.style.whiteSpace = 'normal';
+  collapsedDescriptionClone.style.whiteSpace = 'nowrap';
   collapsedDescriptionClone.style.textOverflow = 'clip';
 
   document.body.appendChild(collapsedDescriptionClone);
 
+  const hasCollapsedInlineOverflow = hasInlineOverflow(
+    collapsedDescriptionClone,
+    elementWidth
+  );
+
+  collapsedDescriptionClone.style.display = 'block';
+  collapsedDescriptionClone.style.width = `${elementWidth}px`;
+  collapsedDescriptionClone.style.maxWidth = `${elementWidth}px`;
+  collapsedDescriptionClone.style.whiteSpace = 'normal';
+
   const renderedLineRects = getRenderedLineRects(collapsedDescriptionClone);
 
   const hasOverflow =
+    hasCollapsedInlineOverflow ||
     renderedLineRects.length > COLLAPSED_DESCRIPTION_LINES_COUNT;
 
   collapsedDescriptionClone.remove();
@@ -546,7 +632,11 @@ const formatUserName = (fullName?: string): string | null => {
   return initials ? `${surname} ${initials}` : surname;
 };
 
-onMounted(checkOverflow);
+onMounted(() => {
+  checkOverflow();
+  window.requestAnimationFrame(checkOverflow);
+  checkOverflowAfterFontsLoaded();
+});
 
 watch(
   () => [
