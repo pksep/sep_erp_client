@@ -267,20 +267,20 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
 
 .calendar-month__event--mark {
   padding-left: 5px;
-  background: #e5f6e9;
-  border-left: 2px solid #65c466;
+  background: #d8f2da;
+  border-left: 2px solid #0fbe3f;
 }
 
 .calendar-month__event--mark strong {
-  color: #2f7f46;
+  color: #0fbe3f;
   font-weight: 500;
 }
 .calendar-month__event--mark-holiday {
-  background: #ffebeb;
+  background: #ffefee;
   border-left-color: #ff6868;
 }
 .calendar-month__event--mark-holiday strong {
-  color: #d94e4e;
+  color: #ff6868;
 }
 .calendar-month__event--mark-day_off {
   background: #c8f8ff;
@@ -290,18 +290,18 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   color: #3ad8ff;
 }
 .calendar-month__event--mark-sick_leave {
-  background: #fff2df;
-  border-left-color: #ffb94a;
+  background: #ffebc1;
+  border-left-color: #ffb833;
 }
 .calendar-month__event--mark-sick_leave strong {
-  color: #bd7921;
+  color: #ffb833;
 }
 .calendar-month__event--mark-shortened_day {
-  background: #fce8f1;
-  border-left-color: #e968a0;
+  background: #fedae9;
+  border-left-color: #fe3a8b;
 }
 .calendar-month__event--mark-shortened_day strong {
-  color: #bd477a;
+  color: #fe3a8b;
 }
 
 .calendar-month__event:hover {

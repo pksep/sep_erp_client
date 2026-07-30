@@ -370,9 +370,9 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-event--mark {
-  --calendar-event-accent: #65c466;
+  --calendar-event-accent: #0fbe3f;
   gap: 0;
-  background: #e5f6e9;
+  background: #d8f2da;
 }
 
 .calendar-event--mark span {
@@ -380,16 +380,16 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-event--mark strong {
-  color: #2f7f46;
+  color: #0fbe3f;
 }
 
 .calendar-event--mark-holiday {
   --calendar-event-accent: #ff6868;
-  background: #ffebeb;
+  background: #ffefee;
 }
 
 .calendar-event--mark-holiday strong {
-  color: #d94e4e;
+  color: #ff6868;
 }
 
 .calendar-event--mark-day_off {
@@ -402,21 +402,21 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-event--mark-sick_leave {
-  --calendar-event-accent: #ffb94a;
-  background: #fff2df;
+  --calendar-event-accent: #ffb833;
+  background: #ffebc1;
 }
 
 .calendar-event--mark-sick_leave strong {
-  color: #bd7921;
+  color: #ffb833;
 }
 
 .calendar-event--mark-shortened_day {
-  --calendar-event-accent: #e968a0;
-  background: #fce8f1;
+  --calendar-event-accent: #fe3a8b;
+  background: #fedae9;
 }
 
 .calendar-event--mark-shortened_day strong {
-  color: #bd477a;
+  color: #fe3a8b;
 }
 
 .calendar-event--stacked {

@@ -525,6 +525,31 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   line-height: 15px;
 }
 
+.calendar-mark-form__type :deep(.green-yui-kit .badges-text) {
+  color: #0fbe3f;
+  background: #d8f2da;
+}
+
+.calendar-mark-form__type :deep(.red-yui-kit .badges-text) {
+  color: #ff6868;
+  background: #ffefee;
+}
+
+.calendar-mark-form__type :deep(.light-blue-yui-kit .badges-text) {
+  color: #3ad8ff;
+  background: #c8f8ff;
+}
+
+.calendar-mark-form__type :deep(.orange-yui-kit .badges-text) {
+  color: #ffb833;
+  background: #ffebc1;
+}
+
+.calendar-mark-form__type :deep(.pink-yui-kit .badges-text) {
+  color: #fe3a8b;
+  background: #fedae9;
+}
+
 .calendar-mark-form__type--empty :deep(.default-yui-kit .badges-text) {
   box-sizing: border-box;
   justify-content: center;
