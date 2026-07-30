@@ -3,7 +3,11 @@
     <template #title> {{ $tt('leftMenu.projects') }} </template>
 
     <template #default>
-      <div class="projects-page" data-testid="ProjectsPage-Main">
+      <Loader
+        v-if="state.isProjectsLoading"
+        data-testid="ProjectsPage-Loader"
+      />
+      <div v-else class="projects-page" data-testid="ProjectsPage-Main">
         <!-- Избранное -->
         <section
           v-if="favoriteProjects.length"
@@ -186,6 +190,7 @@ import { onMounted, reactive } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import Loader from '@/UI/Loader.vue';
 import ModalProject from '@/views/TaskBoard/ModalProject.vue';
 import ProjectMembersBadge from '@/views/TaskBoard/ProjectMembersBadge.vue';
 import type { TagItem } from '@/views/TaskBoard/ModalProject.vue';
@@ -206,6 +211,7 @@ const router = useRouter();
 const state = reactive({
   isModalOpen: false,
   isProjectSaving: false,
+  isProjectsLoading: true,
   isUsersLoading: true,
   usersLoadError: '',
   editingProject: null as null | {
@@ -220,9 +226,13 @@ const state = reactive({
 });
 
 onMounted(async () => {
-  const projectsResult = await taskBoardProjectsStore.fetchProjects();
-  if (!projectsResult.ok) {
-    showError(projectsResult.message);
+  try {
+    const projectsResult = await taskBoardProjectsStore.fetchProjects();
+    if (!projectsResult.ok) {
+      showError(projectsResult.message);
+    }
+  } finally {
+    state.isProjectsLoading = false;
   }
 
   const usersResult = await taskBoardProjectsStore.loadUsers();

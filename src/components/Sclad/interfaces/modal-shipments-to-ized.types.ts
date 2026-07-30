@@ -1,7 +1,12 @@
 import type {
-  OrdersSummaryByEntityResponseZodType,
-  OrdersSummaryByEntityRowZodType
-} from '@pksep/zod-shared';
+  TOrdersSummaryByEntityResponse,
+  TOrdersSummaryByEntityRow
+} from '@/api/interface/orders-summary-by-entity-response.type';
+
+export type {
+  TOrdersSummaryByEntityResponse,
+  TOrdersSummaryByEntityRow
+} from '@/api/interface/orders-summary-by-entity-response.type';
 
 export type TModalShipmentsToIzedLazyTable =
   | 'demand'
@@ -10,12 +15,9 @@ export type TModalShipmentsToIzedLazyTable =
 
 export type TSortableItem = Record<string, unknown>;
 
-export type TOrdersSummaryByEntityResponse =
-  OrdersSummaryByEntityResponseZodType;
-
-export type TOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType;
-
 export type TOrdersSummaryTableRowMeta = {
+  positionRowspan: number;
+  isPositionGroupStart: boolean;
   productionTaskRowspan: number;
   isProductionTaskGroupStart: boolean;
   isProductionTaskZeroDeficitGroup: boolean;
@@ -35,6 +37,9 @@ export type TOrdersSummaryTableRowMeta = {
   isDeficitZeroDeficitGroup: boolean;
   totalDeficitWithPlannedIncoming: number;
   totalDeficit: number;
+  totalPlannedIncomingFinal: number;
+  plannedIncomingRowspan: number;
+  isPlannedIncomingGroupStart: boolean;
 };
 
 export type TOrdersSummaryTableRow = TOrdersSummaryByEntityRow &

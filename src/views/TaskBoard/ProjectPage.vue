@@ -17,7 +17,7 @@
         :can-edit-project="canEditCurrentProject"
         :project-options="projectOptions"
         :tags="projectTags"
-        :users="usersOptions"
+        :users="taskUsersOptions"
         @open-project-settings="openProjectSettings"
         @project-change="changeProject"
       />
@@ -311,7 +311,7 @@
                   :prefix="projectPrefix"
                   :tag-options="tagOptions"
                   :task="task"
-                  :users="usersOptions"
+                  :users="taskUsersOptions"
                   @click="openEditTask(task)"
                   @dragend="onTaskDragEnd"
                   @dragstart.stop="onTaskDragStart(task, $event)"
@@ -445,7 +445,7 @@
     :project-id="projectId"
     :tag-options="projectTags"
     :task="state.editingTask"
-    :users="usersOptions"
+    :users="taskUsersOptions"
     @create-subtask="createSubtask"
     @detach-subtask="askDetachTask"
     @open-parent="openParentTask"
@@ -470,7 +470,7 @@
     :project-id="projectId"
     :tag-options="projectTags"
     :task="state.subtaskEditingTask"
-    :users="usersOptions"
+    :users="taskUsersOptions"
     @create-subtask="createSubtask"
     @detach-subtask="askDetachTask"
     @open-parent="openParentTask"
@@ -546,6 +546,10 @@ const projectId = computed(() => Number(route.params.id));
 const currentProject = computed(() =>
   projects.value.find(project => project.id === projectId.value)
 );
+const taskUsersOptions = computed(() => {
+  const memberIds = new Set(currentProject.value?.membersIds || []);
+  return usersOptions.value.filter(user => memberIds.has(user.key));
+});
 const projectTitle = computed(
   () => currentProject.value?.title || (route.query.title as string) || 'Проект'
 );
@@ -1913,6 +1917,11 @@ const confirmDeleteTask = async () => {
 </script>
 
 <style scoped>
+:global(html:has(.project-page)),
+:global(body:has(.project-page)) {
+  overflow: hidden;
+}
+
 /* Основной контент */
 .project-page {
   display: flex;
@@ -1930,10 +1939,19 @@ const confirmDeleteTask = async () => {
   gap: 12px;
   align-items: flex-start;
   height: 100%;
+  margin-inline-end: -25px;
   overflow-x: auto;
   padding-bottom: 4px;
   position: relative;
   z-index: 2;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.project-page__columns::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 .project-page__content-wrap {

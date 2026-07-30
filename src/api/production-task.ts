@@ -24,9 +24,9 @@ import {
   IWorkloadByEntityResponse,
   OnlineBoardWorkingDtoZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
-  OrdersSummaryByEntityResponseZodType,
   OrdersSummaryByEntityRowZodType
 } from '@pksep/zod-shared';
+import type { TOrdersSummaryByEntityResponse } from './interface/orders-summary-by-entity-response.type';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import {
@@ -380,7 +380,7 @@ const useProductionTask = () => {
   const fetchOrdersSummaryByEntity = async (
     entityType: IzdType,
     entityId: number
-  ): Promise<OrdersSummaryByEntityResponseZodType> => {
+  ): Promise<TOrdersSummaryByEntityResponse> => {
     const response = await serverApi.get(
       `/production-task/orders-summary/${entityType}/${entityId}`,
       {
