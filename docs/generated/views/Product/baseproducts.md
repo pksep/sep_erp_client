@@ -42,4 +42,4 @@
 ---
 ### Технические детали
 **Тип:** `Страница`
-**Исходный файл:** `src/views/Product/baseproducts.tour.ts`
+**Исходный файл:** `src/views\Product\baseproducts.tour.ts`

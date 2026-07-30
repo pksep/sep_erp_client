@@ -34,4 +34,4 @@
 ---
 ### Технические детали
 **Тип:** `Страница`
-**Исходный файл:** `src/views/Production/ProductionTask/production-task.tour.ts`
+**Исходный файл:** `src/views\Production\ProductionTask\production-task.tour.ts`

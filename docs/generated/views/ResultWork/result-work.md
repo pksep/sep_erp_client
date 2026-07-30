@@ -40,4 +40,4 @@
 ---
 ### Технические детали
 **Тип:** `Страница`
-**Исходный файл:** `src/views/ResultWork/result-work.tour.ts`
+**Исходный файл:** `src/views\ResultWork\result-work.tour.ts`

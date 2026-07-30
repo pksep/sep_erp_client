@@ -6,11 +6,16 @@
     <div
       v-if="currentViewMode !== 'year'"
       class="calendar-toolbar__period calendar-toolbar__period--month"
+      data-tour-id="Calendar-CurrentPeriod"
     >
       <strong>{{ selectedMonthName }}</strong>
       <span>{{ selectedMonthYear }}</span>
     </div>
-    <div v-else class="calendar-toolbar__period calendar-toolbar__period--year">
+    <div
+      v-else
+      class="calendar-toolbar__period calendar-toolbar__period--year"
+      data-tour-id="Calendar-CurrentPeriod"
+    >
       {{ selectedMonthYear }}
     </div>
 
@@ -32,7 +37,7 @@
 
       <YButton
         class="calendar-toolbar__today"
-        data-tour-id="Calendar-Navigation"
+        data-tour-id="Calendar-Today"
         :size="SizesEnum.little"
         :type="ButtonTypeEnum.secondary"
         @click="emit('today')"
@@ -41,6 +46,7 @@
       </YButton>
       <YButton
         class="calendar-icon-button"
+        data-tour-id="Calendar-PreviousPeriod"
         :size="SizesEnum.little"
         :type="ButtonTypeEnum.minor"
         @click="emit('shift', -1)"
@@ -69,6 +75,7 @@
       </YButton>
       <YButton
         class="calendar-icon-button"
+        data-tour-id="Calendar-NextPeriod"
         :size="SizesEnum.little"
         :type="ButtonTypeEnum.minor"
         @click="emit('shift', 1)"

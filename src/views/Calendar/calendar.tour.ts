@@ -1,5 +1,9 @@
 import type { TourStep } from '@/stores/onboarding';
 
+/**
+ * @title Календарь
+ * @type Страница
+ */
 export const calendarTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="Calendar-Workspace"]' },
@@ -7,6 +11,14 @@ export const calendarTour: TourStep[] = [
       title: 'Календарь',
       description:
         'Здесь собраны встречи, отметки и задачи из SEP:Проекты. Используйте панель сверху для управления календарём, а рабочую область — для просмотра событий.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Calendar-CurrentPeriod"]' },
+    content: {
+      title: 'Текущий период',
+      description:
+        'Заголовок показывает выбранный месяц и год. В годовом режиме здесь отображается выбранный год.'
     }
   },
   {
@@ -18,11 +30,27 @@ export const calendarTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Calendar-Navigation"]' },
+    attachTo: { element: '[data-tour-id="Calendar-Today"]' },
     content: {
-      title: 'Навигация по календарю',
+      title: 'Переход к сегодняшнему дню',
       description:
-        'Кнопка «Сегодня» возвращает к текущей дате, а стрелки рядом переключают день, неделю, месяц или год — в зависимости от выбранного режима.'
+        'Кнопка «Сегодня» возвращает календарь к текущей дате, сохраняя выбранный режим отображения.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Calendar-PreviousPeriod"]' },
+    content: {
+      title: 'Предыдущий период',
+      description:
+        'Переходите к предыдущему дню, неделе, месяцу или году — период зависит от выбранного режима отображения.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Calendar-NextPeriod"]' },
+    content: {
+      title: 'Следующий период',
+      description:
+        'Переходите к следующему дню, неделе, месяцу или году — период зависит от выбранного режима отображения.'
     }
   },
   {
@@ -34,11 +62,11 @@ export const calendarTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Calendar-ProjectFilter"]' },
+    attachTo: { element: '[data-tour-id="Calendar-UserFilter"]' },
     content: {
-      title: 'Фильтр по проекту',
+      title: 'Сотрудники',
       description:
-        'Выберите проект, чтобы оставить в календаре только связанные с ним задачи. Значение «Все» показывает события всех проектов.'
+        'Выберите одного или нескольких сотрудников, чтобы показать связанные с ними события. Фильтр доступен администратору; выбранные сотрудники отображаются в подсказке при наведении.'
     }
   },
   {

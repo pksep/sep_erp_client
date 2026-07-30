@@ -29,4 +29,4 @@
 ---
 ### Технические детали
 **Тип:** `Страница`
-**Исходный файл:** `src/views/Instrument/base-tools.tour.ts`
+**Исходный файл:** `src/views\Instrument\base-tools.tour.ts`
