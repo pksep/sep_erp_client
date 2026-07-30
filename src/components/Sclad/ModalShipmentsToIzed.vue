@@ -109,7 +109,10 @@
                 {{ $tt('orderList.info.quantityInKit') }}:
               </span>
 
-              <span class="modal-shipments-to-ized__info-value">
+              <span
+                class="modal-shipments-to-ized__info-value modal-shipments-to-ized__info-value_link"
+                @click="openComplectKits"
+              >
                 {{ state.izdels?.in_kit }}
               </span>
             </div>
@@ -1838,8 +1841,10 @@ import {
   ModelStockOrder,
   ModelStockOrderItem,
   moreMinusNum,
+  Neo4jEntityTypes,
   Neo4jRelativesStairs,
   Neo4jRelativesStairsResponse,
+  openInNewTab,
   PlanningOrderAccordionNode,
   PromisePoolService
 } from '@pksep/zod-shared';
@@ -1877,11 +1882,13 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import usePlanning from '@/api/planning';
+import { useRouter } from 'vue-router';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const onboardingStore = useOnboardingStore();
+const router = useRouter();
 
 const authStore = useAuthStore();
 const {
@@ -2785,6 +2792,39 @@ const handleClickWarehouseReadinessDate = (
 
 const openNeedsShipmentsToSclad = (): void => {
   state.isShowBelongin = true;
+};
+
+const openComplectKits = (): void => {
+  if (!props.id || !props.type) return;
+
+  let childType: Neo4jEntityTypes;
+
+  switch (props.type) {
+    case IzdType.product:
+      childType = Neo4jEntityTypes.product;
+      break;
+    case IzdType.cbed:
+      childType = Neo4jEntityTypes.cbed;
+      break;
+    case IzdType.detal:
+      childType = Neo4jEntityTypes.detal;
+      break;
+    case IzdType.material:
+      childType = Neo4jEntityTypes.material;
+      break;
+    default:
+      return;
+  }
+
+  const route = router.resolve({
+    name: 'complect-kit',
+    params: {
+      childId: props.id,
+      childType
+    }
+  });
+
+  openInNewTab(route.fullPath);
 };
 
 const openScladOrderById = (stockOrderId: number | null): void => {
