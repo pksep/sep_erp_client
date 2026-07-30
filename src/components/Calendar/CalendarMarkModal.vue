@@ -171,6 +171,7 @@ import {
 import ModalRight from '@/UI/ModalRight.vue';
 import { CALENDAR_MARK_FILTER_OPTIONS } from '@/components/Calendar/constants/calendar-marks';
 import { createCalendarEventLink } from '@/components/Calendar/utils/calendar-event-link';
+import { withSelectedCalendarUsers } from '@/components/Calendar/utils/calendar-user-options';
 import { useNotificationsStore } from '@/stores/notifications';
 import type {
   ICalendarMarkForm,
@@ -200,11 +201,14 @@ const markDateRange = computed<IRangeForDatePicker>(() => ({
 }));
 
 const userOptions = computed(() =>
-  props.users.map(user => ({
-    key: String(user.id),
-    value: user.login || user.initial || `Пользователь ${user.id}`,
-    hint: user.login || user.initial || `Пользователь ${user.id}`
-  }))
+  withSelectedCalendarUsers(
+    props.users.map(user => ({
+      key: String(user.id),
+      value: user.login || user.initial || `Пользователь ${user.id}`,
+      hint: user.login || user.initial || `Пользователь ${user.id}`
+    })),
+    form.participantKeys
+  )
 );
 
 const isFormValid = computed(() => {

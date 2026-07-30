@@ -7,6 +7,7 @@ export interface ICalendarOption {
   key: string;
   value: string;
   hint?: string;
+  used?: boolean;
 }
 
 export interface ICalendarEventLayout {

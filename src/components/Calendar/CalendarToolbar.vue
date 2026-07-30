@@ -142,7 +142,7 @@
           is-posible-to-clear
           is-search
           is-show-mini-options
-          :options="userOptions"
+          :options="userOptionsWithSelection"
           @change="emit('user-change')"
         />
       </YTooltip>
@@ -157,6 +157,7 @@ import type {
   ICalendarToolbarEmits,
   ICalendarToolbarProps
 } from '@/views/Calendar/interfaces/calendar';
+import { withSelectedCalendarUsers } from '@/components/Calendar/utils/calendar-user-options';
 
 const props = defineProps<ICalendarToolbarProps>();
 const emit = defineEmits<ICalendarToolbarEmits>();
@@ -179,6 +180,10 @@ const selectedUsersTooltip = computed(() =>
     })
     .filter(Boolean)
     .join('\n')
+);
+
+const userOptionsWithSelection = computed(() =>
+  withSelectedCalendarUsers(props.userOptions, props.selectedUserKeys)
 );
 </script>
 

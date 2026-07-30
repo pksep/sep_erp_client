@@ -420,7 +420,7 @@
                 is-posible-to-clear
                 is-search
                 is-show-mini-options
-                :options="calendarStore.userOptions"
+                :options="meetingUserOptions"
               />
             </div>
           </div>
@@ -575,6 +575,7 @@ import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { useTour } from '@/extensions/use-tour';
 import { calendarTour } from '@/views/Calendar/calendar.tour';
 import { layoutCalendarEventColumns } from '@/components/Calendar/utils/calendar-time-grid-layout';
+import { withSelectedCalendarUsers } from '@/components/Calendar/utils/calendar-user-options';
 import { floatingCalendarDateFromIso } from '@/utils/date/floating-calendar-date';
 
 const DAY_START_HOUR = 0;
@@ -671,6 +672,13 @@ const isMeetingFormValid = computed(
     isMeetingTimeRangeValid(state.form.startAt, state.form.endAt) &&
     state.form.participantKeys.length > 0 &&
     Boolean(state.form.callUrl.trim())
+);
+
+const meetingUserOptions = computed(() =>
+  withSelectedCalendarUsers(
+    calendarStore.userOptions,
+    state.form.participantKeys
+  )
 );
 
 const timeSlots = computed(() =>
