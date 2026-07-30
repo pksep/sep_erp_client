@@ -191,14 +191,7 @@ withDefaults(defineProps<ITableTaskByEntityProps>(), {
 </script>
 
 <style scoped>
-.table-task-by-entity {
-  color: var(--text-color);
-}
-.table-task-by-entity__head-row {
-}
-
 th.table-task-by-entity__th {
-  --th-horizontal-padding: 4px;
   line-height: 100%;
   height: 80px;
 }
@@ -222,9 +215,6 @@ th.table-task-by-entity__th {
   width: 296px;
 }
 
-.table-task-by-entity__row {
-}
-
 .table-task-by-entity__td {
   height: 40px;
   hyphens: auto;
@@ -236,18 +226,9 @@ th.table-task-by-entity__th {
   justify-content: center;
 }
 
-.table-task-by-entity__badges {
-}
-
 .table-task-by-entity__percent-wrapper {
   display: flex;
   justify-content: space-between;
   width: 7.5ch;
-}
-
-.table-task-by-entity__progress {
-}
-
-.table-task-by-entity__percent {
 }
 </style>

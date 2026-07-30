@@ -1,70 +1,51 @@
 <template>
   <div :data-testid>
-    <div class="table-yui-kit__border" :data-testid="`${dataTestid}-Element`">
-      <table class="table-yui-kit" :data-testid="`${dataTestid}-Element-Table`">
-        <thead
-          class="table-yui-kit__thead"
-          :data-testid="`${dataTestid}-Element-Table-Thead`"
-        >
-          <tr
-            class="table-yui-kit__tr"
-            :data-testid="`${dataTestid}-Element-Thead-TableRow`"
+    <YTable class="table-yui-kit" :data-testid="`${dataTestid}-Element-Table`">
+      <template #head>
+        <YHeadTableRow :data-testid="`${dataTestid}-Element-Thead-TableRow`">
+          <YTableTh
+            class="dynamic-component-table-new__th"
+            :data-testid="`${dataTestid}-Element-Thead-Title`"
           >
-            <th
-              class="table-yui-kit__th colored"
-              :data-testid="`${dataTestid}-Element-Thead-Title`"
-            >
-              {{ props.title }}
-            </th>
-          </tr>
+            {{ props.title }}
+          </YTableTh>
+        </YHeadTableRow>
+      </template>
 
-          <tr
-            class="table-yui-kit__tr"
-            :data-testid="`${dataTestid}-Element-TableRow-Search`"
-          >
-            <td
-              class="table-yui-kit__td table-yui-kit__td-search"
-              :data-testid="`${dataTestid}-Element-TableRow-TdSearch`"
-            >
-              <YSearch
-                show-history
-                :data-testid="`${dataTestid}-Element-TableRow-TdSearch-SearchInput`"
-                :placeholder="`Поиск по наименованию`"
-                @enter="keySearch"
-              />
-            </td>
-          </tr>
-        </thead>
+      <template #search>
+        <YSearch
+          show-history
+          :data-testid="`${dataTestid}-Element-TableRow-TdSearch-SearchInput`"
+          :placeholder="`Поиск по наименованию`"
+          @enter="keySearch"
+        />
+      </template>
 
-        <tbody
-          class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
-          :data-testid="`${dataTestid}-Element-Table-Tbody`"
+      <template #body>
+        <YTableRow
+          v-for="mat in props.items"
+          :key="mat?.id"
+          :class="[
+            'table-yui-kit__tr',
+            { active: props.selectedItemId === mat?.id }
+          ]"
+          :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${mat?.id}`"
+          @click="emit('clickMat', mat, props.type ? props.type : '')"
         >
-          <tr
-            v-for="mat in props.items"
-            :key="mat?.id"
-            :class="[
-              'table-yui-kit__tr',
-              { active: props.selectedItemId === mat?.id }
-            ]"
-            :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${mat?.id}`"
-            @click="emit('clickMat', mat, props.type ? props.type : '')"
+          <YTableTd
+            class="dynamic-component-table-new__td"
+            :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${mat?.id}-Td`"
           >
-            <td
-              class="table-yui-kit__td"
-              :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${mat?.id}-Td`"
-            >
-              {{ mat?.name
-              }}<AlertTriangle
-                v-if="mat?.attention"
-                :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${mat?.id}-Td-Attention`"
-                :text="mat?.description"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+            {{ mat?.name
+            }}<AlertTriangle
+              v-if="mat?.attention"
+              :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${mat?.id}-Td-Attention`"
+              :text="mat?.description"
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </YTable>
   </div>
 </template>
 <script setup lang="ts">
@@ -94,13 +75,19 @@ const keySearch = (key: string) => {
 };
 </script>
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 table.table-yui-kit tbody.table-yui-kit__tbody {
   width: calc(100% + 10px);
 
   & tr.table-yui-kit__tr {
     width: 100%;
   }
+}
+
+.dynamic-component-table-new__th {
+  height: 40px;
+}
+
+.dynamic-component-table-new__td {
+  height: 40px;
 }
 </style>

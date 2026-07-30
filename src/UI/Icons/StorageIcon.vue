@@ -20,6 +20,6 @@ const tooltipStorage = computed(() => `Заказано на склад`);
 
 <style scoped>
 .storage-icon__tooltip {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 </style>

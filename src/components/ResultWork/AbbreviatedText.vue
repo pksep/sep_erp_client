@@ -1,5 +1,6 @@
 <template>
   <YTooltip
+    class="abbreviated-text"
     size="small"
     type="black"
     :hint="props.full"
@@ -16,3 +17,9 @@ const props = withDefaults(defineProps<IAbbrevitedTextProps>(), {
   position: 'bottom-left'
 });
 </script>
+
+<style>
+div.abbreviated-text.tooltip-yui-kit {
+  width: 100%;
+}
+</style>

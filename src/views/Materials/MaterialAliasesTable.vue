@@ -2,32 +2,32 @@
   <section class="editor_aliases">
     <h3 class="editor__description-headings">Наименование / Алиасы</h3>
 
-    <YTableSimple
+    <YTable
       class="table-yui-kit editor_aliases__table"
       data-testid="CreatorMaterial-Layout-Right-Aliases-Table"
     >
-      <thead class="table-yui-kit__thead">
-        <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored">Наименование</th>
-          <th class="table-yui-kit__th colored">По умолчанию</th>
-          <th class="table-yui-kit__th colored"></th>
-        </tr>
-      </thead>
+      <template #head>
+        <YHeadTableRow class="table-yui-kit__tr">
+          <YTableTh class="table-yui-kit__th colored"> Наименование </YTableTh>
+          <YTableTh class="table-yui-kit__th colored"> По умолчанию </YTableTh>
+          <YTableTh class="table-yui-kit__th colored" />
+        </YHeadTableRow>
+      </template>
 
-      <tbody class="table-yui-kit__tbody">
-        <tr
+      <template #body>
+        <YTableRow
           v-for="materialAlias in aliases"
           :key="materialAlias.id"
           class="table-yui-kit__tr"
         >
-          <td class="table-yui-kit__td">
+          <YTableTd class="table-yui-kit__td">
             <YInput
               v-model="materialAlias.alias"
               class="editor_aliases__input"
               placeholder="Введите наименование"
             />
-          </td>
-          <td class="table-yui-kit__td text-center">
+          </YTableTd>
+          <YTableTd class="table-yui-kit__td text-center">
             <div class="center">
               <YRadio
                 v-model="defaultMaterialAliasId"
@@ -35,27 +35,24 @@
                 :value="materialAlias.id"
               />
             </div>
-          </td>
-          <td class="table-yui-kit__td">
+          </YTableTd>
+
+          <YTableTd class="table-yui-kit__td">
             <div class="center">
-              <YButton
-                class="editor_aliases__delete"
-                size="small"
-                type="ghost"
-                :class="{
-                  editor_aliases__delete_active: !materialAlias.default
-                }"
+              <IconButton
+                data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-TrDelete-Wrapper-Button"
                 :disabled="materialAlias.default"
                 @click.stop="handleOpenDeleteModal(materialAlias)"
-              >
-                <YIcon height="24" name="delete-small" width="24" />
-              </YButton>
+              />
             </div>
-          </td>
-        </tr>
+          </YTableTd>
+        </YTableRow>
 
-        <tr class="table-yui-kit__tr editor_aliases__row_add">
-          <td class="table-yui-kit__td editor_aliases__td_add" colspan="3">
+        <YTableRow class="table-yui-kit__tr editor_aliases__row_add">
+          <YTableTd
+            class="table-yui-kit__td editor_aliases__td_add"
+            colspan="3"
+          >
             <div class="editor_aliases__wrapper">
               <YButton
                 class="editor_aliases__button_add"
@@ -70,10 +67,10 @@
                 Добавить
               </YButton>
             </div>
-          </td>
-        </tr>
-      </tbody>
-    </YTableSimple>
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </YTable>
 
     <ModalConfirm
       cancel-label="Нет"
@@ -97,6 +94,7 @@ import { computed, ref, watch } from 'vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import type { IMaterialAlias } from '@/api/interface/interface';
 import { useMaterialStore } from '@/stores/material';
+import IconButton from '@/UI/Button/IconButton.vue';
 
 const props = defineProps<{
   aliases: IMaterialAlias[];
@@ -203,7 +201,7 @@ const handleConfirmDeleteModal = () => {
   align-content: start;
   gap: 10px;
   padding: 20px;
-  background: var(--white);
+  background: var(--surface-overlay);
 }
 
 .table-yui-kit__th:nth-child(1) {
@@ -227,7 +225,7 @@ const handleConfirmDeleteModal = () => {
   overflow: hidden;
 
   & .table-yui-kit__th {
-    height: 58px !important;
+    height: 40px !important;
   }
 
   & .table-yui-kit__tr {
@@ -254,19 +252,19 @@ const handleConfirmDeleteModal = () => {
   background-color: transparent !important;
 
   & .icon-yui-kit {
-    color: var(--error-dark-color);
+    color: var(--status-errorDark);
   }
 
   &.disabled-yui-kit {
     &:hover .icon-yui-kit,
     & .icon-yui-kit {
-      color: var(--border-color);
+      color: var(--border-table);
     }
   }
 }
 
 .editor_aliases__delete_active {
-  --color: var(--error-color);
+  --color: var(--status-error);
 }
 
 .editor_aliases__input {
@@ -275,7 +273,6 @@ const handleConfirmDeleteModal = () => {
 
 :deep(fieldset.editor_aliases__input) {
   height: 32px;
-  --background: var(--background-light-color);
 }
 
 :deep(fieldset.editor_aliases__input)::before {

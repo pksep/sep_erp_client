@@ -650,10 +650,10 @@ const renderOperationHeader = (
     Record<tablesEnumConfig, string | Record<string, string>>
   > = {
     [tablesEnumConfig.totalTimePerItem]:
-      'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-color);',
-    [tablesEnumConfig.totalTime]: 'color: var(--primary-color); height: 50px;',
+      'color: var(--text-brand); height: 50px; border-left: 1px solid var(--border-table);',
+    [tablesEnumConfig.totalTime]: 'color: var(--text-brand); height: 50px;',
     [tablesEnumConfig.totalRemainingTime]:
-      'color: var(--primary-color); height: 50px;'
+      'color: var(--text-brand); height: 50px;'
   };
   const isTimeColumn = markColumns.has(data.key);
 
@@ -698,11 +698,11 @@ const renderOperationSortHeader = (
     Record<tablesEnumConfig, string | Record<string, string>>
   > = {
     [tablesEnumConfig.totalTimePerItem]:
-      'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-color);',
+      'color: var(--text-brand); height: 50px; border-left: 1px solid var(--border-table);',
     [tablesEnumConfig.totalTime]:
-      'color: var(--primary-color); height: 50px; padding-inline: 22px !important;',
+      'color: var(--text-brand); height: 50px; padding-inline: 22px !important;',
     [tablesEnumConfig.totalRemainingTime]:
-      'color: var(--primary-color); height: 50px;'
+      'color: var(--text-brand); height: 50px;'
   };
   const isTimeColumn = markColumns.has(data.key);
 
@@ -1393,7 +1393,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
           width: 80,
           timeClass: 'operation-table__cell_per-item',
           timeHeaderStyle:
-            'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-color);',
+            'color: var(--text-brand); height: 50px; border-left: 1px solid var(--border-table);',
           render: (data: OperationRenderData) =>
             renderTextCell(
               'center operation-table__cell_per-item',
@@ -1417,7 +1417,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
           width: 80,
           timeClass: 'operation-table__cell_total',
           timeHeaderStyle:
-            'color: var(--primary-color); height: 50px; padding-inline: 22px !important;',
+            'color: var(--text-brand); height: 50px; padding-inline: 22px !important;',
           render: (data: OperationRenderData) =>
             renderTextCell(
               'center operation-table__cell_total',
@@ -1440,7 +1440,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
             ),
           width: 80,
           timeClass: 'operation-table__cell_left',
-          timeHeaderStyle: 'color: var(--primary-color); height: 50px;',
+          timeHeaderStyle: 'color: var(--text-brand); height: 50px;',
           render: (data: OperationRenderData) =>
             renderTextCell(
               'center operation-table__cell_left',
@@ -2142,11 +2142,11 @@ const handlePaginate = (event: Event) => {
 <style scoped>
 .operation-table {
   height: calc(100vh - 416px);
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .founded-operation {
-  border: 1.5px solid var(--text-color) !important;
+  border: 1.5px solid var(--text-primary) !important;
 }
 
 .table-th {
@@ -2233,7 +2233,7 @@ td.operation-table__cell_total,
 td.operation-table__cell_per-item,
 td.operation-table__cell_left,
 .operation-table__row_result > * {
-  background: var(--white);
+  background: var(--surface-overlay);
   transition: all 0.2s ease;
 }
 
@@ -2244,7 +2244,7 @@ td.operation-table__cell_left,
     td.operation-table__cell_left,
     .operation-table__row_result > *
   ) {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .operation-table__th_time,
@@ -2277,7 +2277,7 @@ td.operation-table__cell_left,
 }
 
 .operation-table__icon {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .operation-table__icon_time {

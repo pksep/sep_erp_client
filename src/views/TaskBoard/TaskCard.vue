@@ -123,7 +123,7 @@ const assignees = computed(() =>
 .task-card {
   width: 100%;
   min-height: 102px;
-  background: var(--white, #fff);
+  background: var(--surface-overlay, #fff);
   padding: 10px;
   border-radius: 5px;
   display: flex;
@@ -150,11 +150,38 @@ const assignees = computed(() =>
   color: #757d8a;
 }
 
+.task-card__avatars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.task-card__avatar {
+  width: 15px;
+  height: 15px;
+  border-radius: 2.5px;
+  background: var(--table-surface-hover, #eef4ff);
+  color: var(--text-link, #4880ff);
+  font-size: 7px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+}
+
+.task-card__avatar-count {
+  font-size: 8px;
+  font-weight: 600;
+  color: #757d8a;
+  margin-left: 1px;
+}
+
 /* === Title === */
 .task-card__title {
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-black, #1a1a1a);
+  color: var(--text-primary, #1a1a1a);
   margin-top: 10px;
   line-height: 1.4;
   word-break: break-word;
@@ -188,7 +215,7 @@ const assignees = computed(() =>
   min-width: 20px;
   padding: 0 4px;
   border-radius: 5px;
-  background: var(--primary-backgroundLight, #f8f9fd);
+  background: var(--surface-overlay, #f8f9fd);
   border: none;
   gap: 2px;
   align-items: center;
@@ -230,7 +257,7 @@ const assignees = computed(() =>
   height: 20px;
   padding: 0 4px;
   border-radius: 5px;
-  background: var(--primary-backgroundLight, #f8f9fd);
+  background: var(--surface-overlay, #f8f9fd);
   border: none;
   gap: 3px;
   min-height: auto;
@@ -280,7 +307,7 @@ const assignees = computed(() =>
 }
 
 .task-card__date :deep(.date-picker-yui-kit__header-btn:hover) {
-  background: var(--primary-hover-light-color, #f5f5f5);
+  background: var(--table-surface-hover, #f5f5f5);
 }
 
 .task-card__date :deep(.date-picker-yui-kit__header-btn .icon-yui-kit) {

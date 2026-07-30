@@ -197,7 +197,6 @@ h3 {
     font-weight: 400;
     font-size: 18px;
     line-height: 21.78px;
-    color: #181818;
   }
 }
 

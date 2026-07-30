@@ -19,59 +19,60 @@
             class="table-yui-kit__tr"
             :data-testid="`${props.dataTestid}-Thead-TableRow`"
           >
-            <th
-              class="table-yui-kit__th colored"
+            <YTableTh
+              class="table-yui-kit__th"
               width="67%"
               :data-testid="`${props.dataTestid}-Thead-Name`"
             >
               Наименование
-            </th>
+            </YTableTh>
 
-            <th
-              class="table-yui-kit__th colored"
+            <YTableTh
+              class="table-yui-kit__th"
               width="15%"
               :data-testid="`${props.dataTestid}-Thead-Ez`"
             >
               ЕИ
-            </th>
-            <th
-              class="table-yui-kit__th colored"
+            </YTableTh>
+
+            <YTableTh
+              class="table-yui-kit__th"
               width="18%"
               :data-testid="`${props.dataTestid}-Thead-Znach`"
             >
               Значение
-            </th>
+            </YTableTh>
           </tr>
         </thead>
         <tbody :data-testid="`${props.dataTestid}-Tbody`">
-          <tr
+          <YTableRow
             v-for="(har, inx) in Object.values(state.characteristic)"
             :key="inx"
             class="table-yui-kit__tr"
             :data-testid="`${props.dataTestid}-Tbody-TableRow${inx}`"
           >
-            <td
+            <YTableTd
               class="table-yui-kit__td left"
               width="55%"
               :data-testid="`${props.dataTestid}-Tbody-Name${inx}`"
             >
               {{ har.name }}
-            </td>
-            <td
+            </YTableTd>
+            <YTableTd
               class="table-yui-kit__td"
               width="20%"
               :data-testid="`${props.dataTestid}-Tbody-Ez${inx}`"
             >
               {{ har.ez }}
-            </td>
-            <td
+            </YTableTd>
+            <YTableTd
               class="table-yui-kit__td"
               width="25%"
               :data-testid="`${props.dataTestid}-Tbody-Znach${inx}`"
             >
               {{ har.znach }}
-            </td>
-          </tr>
+            </YTableTd>
+          </YTableRow>
         </tbody>
       </table>
     </div>
@@ -180,7 +181,7 @@ table.table-yui-kit td.table-yui-kit__td {
   }
 
   &:disabled {
-    background-color: red;
+    background-color: var(--status-error);
   }
 }
 
@@ -194,7 +195,7 @@ span.characteristic__table-span {
 
 .characteristic__button-choose-modal {
   & .icon-yui-kit {
-    --color: var(--primary-color);
+    --color: var(--text-brand);
   }
 }
 </style>

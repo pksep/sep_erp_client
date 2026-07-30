@@ -313,11 +313,11 @@ defineExpose({
   display: grid;
   justify-items: center;
   align-content: start;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding: 12px;
   gap: 10px;
   & h4 {
-    color: var(--primary-color);
+    color: var(--text-brand);
     margin: 0;
   }
 }

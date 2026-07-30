@@ -155,7 +155,7 @@
               <template #head>
                 <YHeadTableRow
                   data-testid="ComplectKit-Table-HeadRow"
-                  style="color: var(--text-color)"
+                  style="color: var(--text-primary)"
                 >
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Check"
@@ -256,7 +256,7 @@
 
                 <YHeadTableRow
                   data-testid="ComplectKit-TableHeadRow-Kits"
-                  style="color: var(--text-color)"
+                  style="color: var(--text-primary)"
                 >
                   <YTableTh
                     class="border-left"
@@ -297,7 +297,7 @@
 
                 <YHeadTableRow
                   data-testid="ComplectKit-MovementTable-FixedRow"
-                  style="height: 50px; color: var(--primary-color)"
+                  style="height: 50px; color: var(--text-brand)"
                 >
                   <YTableTh
                     class="border-left"
@@ -553,7 +553,7 @@
                                     {
                                       value: 'Перенести в архив',
                                       function: () => (state.banId = kit.id),
-                                      style: 'color: var(--error-dark-color)'
+                                      style: 'color: var(--status-errorDark)'
                                     }
                                   ]
                                 : [])
@@ -1337,7 +1337,11 @@ onUnmounted(() => {
 </script>
 <style scoped>
 .red_back {
-  background-color: var(--ban-color);
+  background-color: var(--table-surface-ban);
+}
+
+.red_back:hover {
+  background-color: var(--table-surface-banActive);
 }
 
 #operation > p {
@@ -1384,7 +1388,7 @@ onUnmounted(() => {
 .complect-kit__content {
   overflow: auto;
   height: calc(100vh - 274px);
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding: 10px;
   border-radius: 10px;
   grid-area: table;
@@ -1425,7 +1429,7 @@ onUnmounted(() => {
   }
 
   & .icon-yui-kit.red5 {
-    color: var(--color, var(--error-color));
+    color: var(--color, var(--status-error));
   }
 }
 
@@ -1463,7 +1467,7 @@ th.complect-kit__th_warehouse-readiness-date {
 }
 
 .border-left {
-  border-left: 0.5px solid var(--border-color) !important;
+  border-left: 0.5px solid var(--border-table) !important;
 }
 
 :deep(.filter-yui-kit__select-wrapper) {
@@ -1494,7 +1498,7 @@ th.complect-kit__th_warehouse-readiness-date {
 }
 
 .complect-table__row:nth-last-child(2) td {
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .complect-table__td:nth-child(3) .complect-table__skeleton {

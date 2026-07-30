@@ -26,7 +26,7 @@
 
                 <YInput
                   v-model="state.entity.name"
-                  class="initial editor__information-input"
+                  class="secondary editor__information-input"
                   placeholder="Введите наименование"
                   :data-testid="`${dataTestid}-Layout-Left-Information-Inputs-InputName`"
                 />
@@ -80,7 +80,7 @@
 
               <YButton
                 size="small"
-                type="ghost"
+                type="secondary"
                 :data-testid="`${dataTestid}-Layout-Left-Specification-Header-Button`"
                 :disabled="!state.entity.parentId && !state.editedParent"
                 @click="handleChangeParent"
@@ -91,6 +91,7 @@
 
             <div>
               <DynamicComponentTableNew
+                class="creator-equipment__table"
                 :data-testid="`${dataTestid}-Layout-Left-Specification-DynamicComponentTableNewType`"
                 :items="getRootParentItems"
                 :selected-item-id="state.entity.rootParentId"
@@ -100,6 +101,7 @@
               />
 
               <DynamicComponentTableNew
+                class="creator-equipment__table"
                 :data-testid="`${dataTestid}-Layout-Left-Specification-DynamicComponentTableNewSubtype`"
                 :items="getParentItems"
                 :selected-item-id="state.entity.parentId"
@@ -183,7 +185,7 @@
 
                 <YInputNumber
                   v-model="state.entity.deliveryTime"
-                  class="editor__parameters__input initial"
+                  class="editor__parameters__input minor"
                   :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-DeliveryTime-Input`"
                   :min="0"
                 />
@@ -201,7 +203,7 @@
 
                 <YInputNumber
                   v-model="state.entity.invNymber"
-                  class="editor__parameters__input initial"
+                  class="editor__parameters__input minor"
                   :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-InvNymber-Input`"
                   :min="0"
                 />
@@ -641,7 +643,7 @@ onMounted(async () => {
 }
 
 .editor__additional {
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 15px;
   min-height: calc(60vh + 54px);
 
@@ -665,11 +667,10 @@ onMounted(async () => {
         font-size: 16px;
         font-weight: 400;
         line-height: 19.36px;
-        color: var(--text-neutral-color);
+        color: var(--text-secondary);
       }
 
       & .editor__parameters__input {
-        --background: var(--primary-hover-light-color);
         width: 132px;
       }
     }
@@ -691,7 +692,7 @@ onMounted(async () => {
     margin: 0;
   }
 
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 15px;
   min-height: calc(60vh + 54px);
 
@@ -754,7 +755,7 @@ onMounted(async () => {
       display: grid;
       align-content: start;
       padding: 15px;
-      background: var(--white);
+      background: var(--surface-overlay);
       min-height: 60vh;
     }
   }
@@ -765,7 +766,7 @@ onMounted(async () => {
   display: grid;
   row-gap: 15px;
   padding: 20px;
-  background: var(--white);
+  background: var(--surface-overlay);
 }
 
 .editor__information-top {
@@ -791,7 +792,7 @@ onMounted(async () => {
 
 .editor__information-attention__label {
   font-size: 16px;
-  color: var(--text-black);
+  color: var(--text-primary);
   margin: 0;
   font-weight: normal;
 }
@@ -816,7 +817,6 @@ onMounted(async () => {
 
 .editor__information-input {
   margin: 0;
-  --background: var(--background-light-color) !important;
   width: 520px;
 }
 
@@ -843,10 +843,6 @@ onMounted(async () => {
   margin: 0;
 }
 
-:global(.dnd-yui-kit) {
-  --background: var(--background-light-color) !important;
-}
-
 :deep(fieldset.editor__parameters__input .input-yui-kit__input) {
   font-size: 16px;
 }
@@ -855,5 +851,9 @@ onMounted(async () => {
   .editor__information-attention {
     padding-top: 0;
   }
+}
+
+.creator-equipment__table :deep(.table-yui-kit) {
+  height: calc(100vh - 466px);
 }
 </style>

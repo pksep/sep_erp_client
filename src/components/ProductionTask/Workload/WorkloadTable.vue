@@ -318,11 +318,6 @@ const handleClickOnExecuter = (id: number): void => {
 </script>
 
 <style scoped>
-.workload-table {
-}
-.workload-table__head-row {
-}
-
 th.workload-table__th {
   height: 66px;
   line-height: 100%;
@@ -354,7 +349,7 @@ th.workload-table__th {
 .workload-table__th_debt {
   position: sticky;
   left: 649px;
-  border-right: 0.5px solid var(--border-color);
+  border-right: 0.5px solid var(--border-table);
 }
 
 .workload-table__th_first-date {
@@ -362,24 +357,18 @@ th.workload-table__th {
 }
 
 .workload-table__th_past {
-  background-color: var(--ban-color);
-}
-
-.workload-table__row {
-}
-
-.workload-table__row_operation {
+  background-color: var(--table-surface-ban);
 }
 
 .workload-table__row_operation .workload-table__td:first-child {
   position: sticky;
   left: 0;
-  background-color: var(--white);
+  background-color: var(--table-surface);
 }
 
 .workload-table__row:hover
   :is(.workload-table__td:first-child, .workload-table__td:nth-child(2)) {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .workload-table__row_operation:first-child .workload-table__td {
@@ -391,10 +380,10 @@ th.workload-table__th {
 }
 
 .workload-table__td_green {
-  background-color: var(--positive-color);
+  background-color: var(--table-surface-green);
 }
 .workload-table__td_red {
-  background-color: var(--ban-active-color);
+  background-color: var(--table-surface-banActive);
 }
 
 td.workload-table__td_cells {
@@ -427,15 +416,15 @@ td.workload-table__td_cells {
   display: flex;
   align-items: center;
   z-index: 1;
-  background-color: var(--white);
-  border-left: 0.5px solid var(--border-color);
-  border-top: 0.5px solid var(--border-color);
+  background-color: var(--table-surface);
+  border-left: 0.5px solid var(--border-table);
+  border-top: 0.5px solid var(--border-table);
 
   transition: all 0.2s ease;
 }
 
 .workload-table__row:hover .workload-table__wrapper .workload-table__cell {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .workload-table__cells > .workload-table__cell {
@@ -456,7 +445,7 @@ td.workload-table__td_cells {
 .workload-table__row
   .workload-table__wrapper
   .workload-table__cell.workload-table__td_red {
-  background-color: var(--ban-active-color);
+  background-color: var(--table-surface-banActive);
 }
 .workload-table__cell_number {
   justify-content: center;

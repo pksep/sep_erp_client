@@ -52,8 +52,6 @@ const { startThisTour } = useTour('exception-tour', exceptionTour);
 </script>
 
 <style scoped>
-.exception {
-}
 .exception__bodies {
   display: flex;
   gap: 15px;

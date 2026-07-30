@@ -728,7 +728,7 @@ onMounted(async () => {
 
   padding: 30px;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .users-block__block {
@@ -771,7 +771,6 @@ onMounted(async () => {
 
 :deep(fieldset.users-block__textarea textarea.input-yui-kit__input) {
   height: 127px;
-  color: #181818;
 }
 
 :deep(
@@ -791,7 +790,7 @@ onMounted(async () => {
   justify-content: center;
   gap: 20px;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   border-radius: 10px;
 
@@ -809,13 +808,13 @@ onMounted(async () => {
 }
 
 .users-block__name {
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-size: 20px;
   font-weight: 700;
 }
 
 .users-block__online {
-  color: var(--text-neutral-color);
+  color: var(--text-disabled);
 }
 
 .users-block__input {
@@ -918,7 +917,7 @@ onMounted(async () => {
   ) {
   width: 24px;
   height: 24px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 :deep(.users-block__calendar_results .button-yui-kit) {
   padding: 0;
@@ -959,6 +958,6 @@ onMounted(async () => {
 
 .users-block__row-dropdown.select-list-yui-kit.error
   :deep(.select-list-yui-kit__current) {
-  border: 1px solid var(--error-dark-color);
+  border: 1px solid var(--status-errorDark);
 }
 </style>

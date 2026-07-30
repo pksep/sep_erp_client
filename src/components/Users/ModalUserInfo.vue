@@ -133,7 +133,7 @@ onUnmounted(() => {
   gap: 20px;
 
   & .modal-user-info-block__inital {
-    color: var(--primary-color);
+    color: var(--text-brand);
     font-size: 20px;
     font-weight: 700;
     height: 20px;
@@ -141,7 +141,7 @@ onUnmounted(() => {
 
   & .modal-user-info-block__online {
     margin-top: 10px;
-    color: var(--text-neutral-color);
+    color: var(--text-secondary);
     font-size: 16px;
     height: 19px;
   }
@@ -151,10 +151,10 @@ onUnmounted(() => {
     font-size: 20px;
     height: 22px;
     font-size: 18px;
-    color: var(--text-color);
+    color: var(--text-primary);
 
     & > span {
-      color: var(--primary-color);
+      color: var(--text-brand);
     }
   }
 }

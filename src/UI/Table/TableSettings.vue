@@ -623,7 +623,7 @@ aside.export-table {
   flex-direction: column;
   padding: 15px 6px 15px 15px;
   box-shadow: 0px 0px 22px 0px #00000008;
-  background: var(--white);
+  background: var(--surface-overlay);
   gap: 10px;
   border-radius: 10px;
 }
@@ -652,7 +652,7 @@ h4.export-table__title {
 p.export-table__description {
   font-size: 14px;
   & span {
-    --red1: var(--error-dark-color);
+    --red1: var(--status-errorDark);
     color: var(--red1);
   }
 }
@@ -663,7 +663,7 @@ p.export-table__description {
   gap: 10px;
   padding: 15px;
   justify-content: center;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
   box-shadow: 0px 0px 22px 0px #00000012;
 }
@@ -700,7 +700,7 @@ p.export-table__description {
   --th-vertical-padding: 5px;
   --th-horizontal-padding: 5px;
   & th {
-    background: var(--white);
+    background: var(--surface-overlay);
   }
 }
 
@@ -727,7 +727,7 @@ p.export-table__description {
 }
 
 .export-table__group-cell_row-separated {
-  border-top: 0.5px solid var(--border-color, #e8e8e8);
+  border-top: 0.5px solid var(--border-table, #e8e8e8);
 }
 
 .export-table__group-cell_checkbox {
@@ -741,8 +741,8 @@ p.export-table__description {
   grid-column: 2;
   justify-content: center;
   box-shadow:
-    inset 0.5px 0 0 var(--border-color, #e8e8e8),
-    inset -0.5px 0 0 var(--border-color, #e8e8e8);
+    inset 0.5px 0 0 var(--border-table, #e8e8e8),
+    inset -0.5px 0 0 var(--border-table, #e8e8e8);
 }
 
 .export-table__group-cell_checkbox,

@@ -176,5 +176,3 @@ onUnmounted(() => {
   reset();
 });
 </script>
-
-<style scoped></style>

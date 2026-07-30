@@ -8,7 +8,7 @@
 
   <Teleport v-if="isTeleport" ref="teleport" :to="toTeleport">
     <Transition name="base-tooltip" @enter="handleOnEnterAnimate">
-      <YScrollWrapperNew
+      <YScrollWrapper
         v-if="state.isShow"
         ref="hint"
         class="base-tooltip__hint"
@@ -23,7 +23,7 @@
         >
           <slot name="hint" />
         </div>
-      </YScrollWrapperNew>
+      </YScrollWrapper>
     </Transition>
   </Teleport>
 </template>
@@ -416,29 +416,36 @@ defineExpose({
   );
 }
 
+.base-tooltip__hint::before,
 .base-tooltip__hint::after {
   content: '';
   position: absolute;
-  z-index: 10;
-
-  top: calc(100% - 1px);
   left: 50%;
   transform: translateX(-50%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
 
+.base-tooltip__hint::before {
+  top: 100%;
+  width: 19px;
+  height: 17px;
+  background: white; /* граница */
+}
+
+.base-tooltip__hint::after {
+  top: calc(100% - 1px);
   width: 18px;
   height: 16px;
-
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-
-  background-color: var(
-    --tooltip-background-color,
-    var(--tooltip-background-color)
-  );
+  background: var(--tooltip-background-color);
 }
 
 .base-tooltip__content {
   height: var(--tooltip-height);
   scrollbar-width: none;
+}
+
+.base-tooltip__hint :deep(.scroll-wrapper__slot) {
+  border: 0.5px solid var(--text-white);
 }
 
 .base-tooltip__content::-webkit-scrollbar {

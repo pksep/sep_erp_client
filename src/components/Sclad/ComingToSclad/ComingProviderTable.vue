@@ -502,7 +502,7 @@ th.coming-provider-table__th {
 }
 
 .coming-provider-table__name-link {
-  color: var(--primary-color);
+  color: var(--text-brand);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;

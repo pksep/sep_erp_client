@@ -73,12 +73,16 @@ const onInputChange = (): void => {
   gap: 4px;
 }
 
-fieldset.input-yui-kit.authorization__input {
+fieldset {
+  --radius: 12px;
+  height: 56px;
+}
+
+fieldset.input-yui-kit {
   &::before {
     border-radius: 12px;
-    border-color: #66666659;
+    --input-border-color: var(--border-table);
   }
-  height: auto;
 }
 
 fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
@@ -88,25 +92,22 @@ fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
   width: calc(100% + 5px);
   font-size: 16px;
   border-radius: 12px;
-  &::placeholder {
-    color: var(--text-light-color);
-  }
 }
 
 .authorization__password-wrapper {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #666666;
+  color: var(--text-secondary);
   & svg.icon-yui-kit {
-    color: var(--text-neutral-color);
+    color: var(--text-secondary);
     cursor: pointer;
     margin-right: 3px;
   }
 }
 
 .authorization__label {
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
 }
 
 @media (max-width: 768px) {

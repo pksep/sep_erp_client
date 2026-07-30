@@ -21,7 +21,7 @@
   padding-top: 19px;
   width: 185px;
   height: 185px;
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--surface-main-modal);
   position: absolute;
   z-index: 1;
   border-radius: 15px;

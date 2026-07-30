@@ -1206,7 +1206,7 @@ watch(
 }
 
 .task-modal__header-action:hover {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
 }
 
 .task-modal__expand-btn {
@@ -1222,14 +1222,14 @@ watch(
 }
 
 .task-modal__expand-btn:hover {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
 }
 
 /* === Номер родительской задачи (inline) === */
 .task-modal__parent-number {
   font-size: 14px;
   font-weight: 600;
-  color: var(--primary-color, #407bff);
+  color: var(--text-brand, #407bff);
   cursor: pointer;
   transition: opacity 0.15s;
 }
@@ -1294,7 +1294,7 @@ watch(
   outline: none;
   font-size: 20px;
   font-weight: 400;
-  color: var(--text-black);
+  color: var(--text-primary);
   padding: 0;
   margin-bottom: 12px;
   background: transparent;
@@ -1331,7 +1331,7 @@ watch(
 
 .task-modal__attr-value {
   background: none;
-  border: 1px solid var(--border-color, #e8e8e8);
+  border: 1px solid var(--border-table, #e8e8e8);
   border-radius: 5px;
   padding: 4px 12px;
   font-size: 13px;
@@ -1346,8 +1346,8 @@ watch(
 }
 
 .task-modal__attr-value:hover {
-  background: var(--primary-hoverLight, #f2f7ff);
-  border-color: var(--primary-color);
+  background: var(--table-surface-hover, #f2f7ff);
+  border-color: var(--text-brand);
 }
 
 /* === Дата === */
@@ -1388,8 +1388,8 @@ watch(
 }
 
 .task-modal__compact-filter :deep(.filter__header:hover) {
+  background: var(--table-surface-hover, #f2f7ff);
   border-color: transparent;
-  background: var(--primary-hoverLight, #f2f7ff);
 }
 
 .task-modal__compact-filter :deep(.filter__values) {
@@ -1412,7 +1412,7 @@ watch(
 }
 
 .task-modal__approval-tag :deep(.filter-yui-kit__wrapper:hover) {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
 }
 
 .task-modal__approval-tag :deep(.filter-yui-kit__select-wrapper) {
@@ -1453,8 +1453,8 @@ watch(
 .task-modal__approval-tag :deep(.filter-yui-kit__wrapper > span) {
   font-size: 12px;
   font-weight: 700;
-  color: var(--text-neutral-color);
-  background-color: var(--background-light-color);
+  color: var(--text-secondary);
+  background-color: var(--surface-input-secondary);
   padding: 2px 6px 3px 6px;
   border-radius: 5px;
   line-height: normal;
@@ -1480,7 +1480,7 @@ watch(
 }
 
 .task-modal__due-date :deep(.date-picker-yui-kit__header-btn:hover) {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
 }
 
 .task-modal__due-date :deep(.date-picker-yui-kit__wrapper) {
@@ -1564,13 +1564,13 @@ watch(
 .task-modal__subtask-number {
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, #757d8a);
   flex-shrink: 0;
 }
 
 .task-modal__subtask-name {
   font-size: 13px;
-  color: var(--text-black, #333);
+  color: var(--text-primary, #333);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1596,7 +1596,7 @@ watch(
   min-width: 20px;
   padding: 0 4px;
   border-radius: 5px;
-  background: var(--primary-backgroundLight, #f8f9fd);
+  background: var(--surface-overlay, #f8f9fd);
   border: none;
   gap: 2px;
   align-items: center;
@@ -1631,7 +1631,7 @@ watch(
   height: 20px;
   padding: 0 4px;
   border-radius: 5px;
-  background: var(--primary-backgroundLight, #f8f9fd);
+  background: var(--surface-overlay, #f8f9fd);
   border: none;
   gap: 3px;
   min-height: auto;
@@ -1684,7 +1684,7 @@ watch(
 }
 
 .task-modal__subtask-ctrl :deep(.date-picker-yui-kit__header-btn:hover) {
-  background: var(--primary-hover-light-color, #f5f5f5);
+  background: var(--table-surface-hover, #f5f5f5);
 }
 
 .task-modal__subtask-ctrl
@@ -1719,14 +1719,14 @@ watch(
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--primary-background, #d6e4ff);
-  color: var(--primary-color, #407bff);
+  background: var(--surface-overlay, #d6e4ff);
+  color: var(--text-brand, #407bff);
   font-size: 9px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--white, #fff);
+  border: 1.5px solid var(--surface-overlay, #fff);
   margin-left: -4px;
 }
 
@@ -1739,13 +1739,13 @@ watch(
   height: 22px;
   border-radius: 50%;
   background: var(--background-light-color, #f0f0f5);
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, #757d8a);
   font-size: 9px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--white, #fff);
+  border: 1.5px solid var(--surface-overlay, #fff);
   margin-left: -4px;
 }
 

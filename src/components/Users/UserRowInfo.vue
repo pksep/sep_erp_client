@@ -97,7 +97,7 @@ defineExpose({
 <style scoped>
 .user-row-info {
   height: 40px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .user-row-info td {
@@ -110,7 +110,7 @@ defineExpose({
 }
 
 .user-row-info__title {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-header);
   min-width: 190px;
   width: 37.8%;
   font-weight: 700;
@@ -125,12 +125,12 @@ defineExpose({
 }
 
 .user-row-info__del {
-  color: var(--border-color);
+  color: var(--border-table);
   width: 10.3%;
 }
 
 .user-row-info__del_can {
-  color: var(--error-color);
+  color: var(--status-error);
 }
 .user-row-info__icon {
   fill: none;

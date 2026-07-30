@@ -11,6 +11,7 @@
       <YSwitch
         class="body-user-by-production-task__switch"
         data-tour-id="UserTask-Switch"
+        theme="contrast"
         :data-testid="`${dataTestid}-TableWrapper-Switch`"
         :items="switchTypes"
         @change="handleSwitch"
@@ -176,7 +177,6 @@ const handleSwitch = (item: ISwitchEmitItem<EnumSubdivision>): void => {
 
 .body-user-by-production-task .body-user-by-production-task__switch {
   align-self: flex-start;
-  background-color: var(--background-light-color);
 }
 
 .body-user-by-production-task__table {
@@ -193,7 +193,6 @@ const handleSwitch = (item: ISwitchEmitItem<EnumSubdivision>): void => {
 }
 
 .body-user-by-production-task__title {
-  color: var(--text-color);
   font-size: 18px;
 }
 </style>

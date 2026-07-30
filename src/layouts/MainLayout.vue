@@ -26,7 +26,7 @@
 <script setup lang="ts">
 import '@/assets/style/style.css';
 import HeadersNav from '@/UI/HeaderNav.vue';
-import MenuItem from '@/components/MenuLeft';
+import MenuItem from '@/components/MenuLeft.vue';
 import Authorization from '@/views/Authorization';
 import UserActionNotificationsVue from '@/UI/UserActionNotifications.vue';
 import PushNotification from '@/UI/PushNotification';
@@ -101,7 +101,8 @@ const unAuth = () => authStore.logout();
   left: 0;
   width: 100vw;
   height: 3px;
-  background-color: var(--white);
+  background-color: transparent;
+  transition: background-color 0.3s ease;
   z-index: 9999;
 }
 
@@ -113,7 +114,7 @@ const unAuth = () => authStore.logout();
   width: 0%;
   height: 100%;
   opacity: 0;
-  background-color: var(--primary-color);
+  background-color: var(--text-brand);
 }
 
 .main-layout__page-loader.main-layout__page-loader_loading::after {

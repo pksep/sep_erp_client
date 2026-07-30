@@ -73,9 +73,9 @@ const emits = defineEmits<{
     display: flex;
     align-items: center;
     width: fit-content;
-    border: 1px solid var(--border-color);
-    color: var(--text-neutral-color);
-    background-color: var(--white);
+    border: 1px solid var(--border-table);
+    color: var(--text-secondary);
+    background-color: var(--surface-overlay);
     transition: 0.3s ease-in-out;
     padding: 0 10px;
     border-radius: 10px;
@@ -83,7 +83,7 @@ const emits = defineEmits<{
     user-select: none;
 
     &:hover {
-      border: 1px solid var(--border-primary-color);
+      border: 1px solid var(--border-hover);
     }
 
     & span {
@@ -92,7 +92,7 @@ const emits = defineEmits<{
 
     &:active span,
     & span.active {
-      color: var(--border-primary-color);
+      color: var(--border-hover);
       transition: all 0.3s;
     }
   }
@@ -109,7 +109,7 @@ const emits = defineEmits<{
   }
 
   & .filter_select_component__wrapper__button {
-    color: var(--text-neutral-color);
+    color: var(--text-secondary);
     cursor: pointer;
     background-color: transparent;
     border: 1px solid transparent;

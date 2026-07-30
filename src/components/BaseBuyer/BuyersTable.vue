@@ -221,13 +221,13 @@ const handleScrollEvent = (event: Event) => {
 
 .table-content {
   padding: 12px;
-  background-color: var(--background-light-color);
+  background-color: var(--table-surface);
   border-radius: 5px;
 }
 
 table.table-yui-kit {
   overflow: visible;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   & td.table-yui-kit__td {
     padding: 3px 8px;
@@ -240,7 +240,7 @@ table.table-yui-kit {
       padding: 2px;
 
       & .icon-yui-kit {
-        color: var(--color, var(--error-color));
+        color: var(--color, var(--status-error));
       }
     }
   }

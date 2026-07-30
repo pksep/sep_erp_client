@@ -1,11 +1,11 @@
 <template>
-  <YTableNew
+  <YTable
     class="deficit-detal-table"
     :data-testid
     @unmount-scroll="unmountScroll"
   >
     <template #head>
-      <YHeadTableRowNew
+      <YHeadTableRow
         class="deficit-detal-table__head-row"
         data-testid="DeficitIzdTable-HeadRow"
       >
@@ -203,7 +203,7 @@
             {{ $t('deficit.detal.table.headers.realBalance') }}
           </YTooltip>
         </YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #search>
@@ -497,7 +497,7 @@
         />
       </Teleport>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -814,7 +814,6 @@ onUnmounted(() => {
 <style scoped>
 .deficit-detal-table {
   width: 100%;
-  color: var(--text-color);
 }
 
 .deficit-detal-table__th_checkbox {
@@ -908,12 +907,7 @@ div.deficit-detal-table__search {
   height: 40px !important;
 }
 
-.deficit-detal-table__row:hover {
-  background-color: var(--primary-pressed-light-color);
-}
-
 .deficit-detal-table__td {
-  color: var(--black3);
   hyphens: auto;
   position: relative;
 }
@@ -927,7 +921,7 @@ div.deficit-detal-table__search {
 }
 
 .deficit-detal-table__td_deficit {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .deficit-detal-table__name {
@@ -938,7 +932,7 @@ div.deficit-detal-table__search {
 
 .deficit-detal-table__link,
 .deficit-detal-table__td_link {
-  color: var(--link-color);
+  color: var(--text-link);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
@@ -948,7 +942,6 @@ div.deficit-detal-table__search {
 
 fieldset.deficit-detal-table__input.input-yui-kit {
   width: 100%;
-  background-color: var(--primary-hover-light-color);
 }
 
 :deep(.popover-yui-kit__options__item) {

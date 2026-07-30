@@ -1,10 +1,3 @@
-import { IDataTestidProp } from '@/utils/types/types';
-
-export interface IAuthorizationFigureProps extends IDataTestidProp {
-  logoSrc?: string;
-  variant: 'session' | 'login';
-}
-
 export interface ILoginData extends IProfile {
   password: string | null;
   logins: string[];

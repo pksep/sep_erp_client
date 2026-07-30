@@ -87,7 +87,7 @@ const isNotSelectedUsers = (operation: any): boolean => {
   font-size: 18px;
   line-height: 100%;
   letter-spacing: 0;
-  color: var(--text-color);
+  color: var(--text-primary);
   width: 100%;
   min-height: 105px;
   height: 100%;
@@ -110,7 +110,7 @@ const isNotSelectedUsers = (operation: any): boolean => {
     & .type-operation {
       margin: 0;
       box-shadow: none;
-      background-color: var(--background-light-color);
+      background-color: var(--surface-input-secondary);
       width: 250px;
       height: 75px;
       text-align: center;
@@ -119,11 +119,11 @@ const isNotSelectedUsers = (operation: any): boolean => {
       line-height: 18px;
 
       &.in-modal {
-        background-color: var(--white);
+        background-color: var(--surface-overlay);
       }
 
       &.no-users {
-        background-color: var(--ban-color);
+        background-color: var(--table-surface-ban);
       }
     }
   }

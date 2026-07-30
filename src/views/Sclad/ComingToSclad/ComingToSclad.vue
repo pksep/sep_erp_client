@@ -249,7 +249,7 @@ onMounted(async () => {
   padding: 10px;
   border-radius: 10px;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .coming-to-sclad__table {

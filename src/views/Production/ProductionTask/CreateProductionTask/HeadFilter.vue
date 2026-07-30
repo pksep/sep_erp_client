@@ -272,12 +272,16 @@ onMounted(async () => {
 
 :deep(.parent-filter) {
   --width: 400px;
-  --background: var(--background-light-color);
+  --background: var(--surface-input-secondary);
   border-radius: 5px;
 }
 
+:deep(.parent-filter .select-list-yui-kit__list) {
+  background-color: var(--surface-input-secondary);
+}
+
 :deep(.production-filter) {
-  --white: var(--background-light-color);
+  --surface-overlay: var(--surface-input-secondary);
   border-color: transparent;
   border-radius: 5px;
 }

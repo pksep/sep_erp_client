@@ -406,7 +406,7 @@ watch(
 .head-block {
   border-radius: 10px;
   padding: 20px;
-  background-color: var(--background-light-color);
+  background-color: var(--surface-input-secondary);
   display: grid;
   gap: 15px;
 
@@ -421,7 +421,7 @@ watch(
   }
 
   & .title {
-    color: var(--primary-color);
+    color: var(--text-brand);
     margin-right: 10px;
   }
 

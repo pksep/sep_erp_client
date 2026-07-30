@@ -517,7 +517,7 @@ const getItemWithAction = (
           emit('unmount-delete', item.id);
         },
         style: {
-          color: 'var(--error-dark-color)'
+          color: 'var(--status-errorDark)'
         }
       }
     ]
@@ -531,9 +531,7 @@ onMounted(() => {
 
 <style scoped>
 .production-task-position-table {
-  color: var(--text-color);
-}
-.production-task-position-table__head-row {
+  color: var(--text-primary);
 }
 
 th.production-task-position-table__th {
@@ -607,9 +605,6 @@ th.production-task-position-table__th {
   overflow: hidden;
 }
 
-.production-task-position-table__row {
-}
-
 .production-task-position-table__row > td.table-td {
   position: relative;
   height: auto;
@@ -625,9 +620,6 @@ th.production-task-position-table__th {
   display: flex;
   justify-content: center;
   align-items: center;
-}
-
-.production-task-position-table__popover {
 }
 
 .production-task-position-table__image {
@@ -654,15 +646,7 @@ td.production-task-position-table__td_name :deep(.table-name-cell) {
   height: 100%;
 }
 
-.production-task-position-table__name {
-}
-
 .production-task-position-table__state {
   display: flex;
-}
-
-.center {
-}
-.link {
 }
 </style>

@@ -193,7 +193,7 @@ onMounted(async () => {
 
   border-radius: 10px;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .complect-cbed__chips {

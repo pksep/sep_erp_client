@@ -330,7 +330,6 @@ onMounted(async () => {
       font-size: 20px;
       font-weight: 700;
       line-height: 24.2px;
-      color: #181818;
     }
 
     & h4 {
@@ -338,7 +337,7 @@ onMounted(async () => {
       font-size: 16px;
       line-height: 100%;
       letter-spacing: 0;
-      color: var(--primary-color);
+      color: var(--text-brand);
       text-align: center;
       margin: 0 0 10px;
     }
@@ -352,13 +351,13 @@ onMounted(async () => {
 }
 .table-content {
   padding: 12px;
-  background-color: var(--background-light-color);
+  background-color: var(--table-surface);
   border-radius: 5px;
 }
 
 table.table-yui-kit {
   overflow: visible;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   & td.table-yui-kit__td {
     padding: 3px 8px;
@@ -371,7 +370,7 @@ table.table-yui-kit {
       padding: 2px;
 
       & .icon-yui-kit {
-        color: var(--color, var(--error-color));
+        color: var(--color, var(--status-error));
       }
     }
   }
@@ -380,7 +379,7 @@ table.table-yui-kit {
 .base-modal__footer {
   position: fixed;
   bottom: 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding-bottom: 30px;
 }
 
@@ -388,7 +387,7 @@ table.table-yui-kit {
   display: grid;
   place-content: center;
   grid-auto-flow: column;
-  background: var(--white);
+  background: var(--surface-overlay);
   box-shadow: 0 0 22px 0 #00000012;
   transform: translateX(-12px);
   padding: 15px;

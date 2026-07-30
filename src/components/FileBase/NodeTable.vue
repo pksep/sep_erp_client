@@ -83,7 +83,7 @@ watch(
   height: 100%;
   display: grid;
   border-radius: 5px;
-  background: white;
+  background: var(--surface-overlay);
   &:has(.node-table__no-accessory) {
     align-items: center;
     font-size: 18px;
@@ -109,7 +109,6 @@ watch(
   }
   & :global(h3.accessory__headings) {
     justify-self: center;
-    color: #181818;
     margin-top: 15px;
     margin-bottom: 15px;
   }

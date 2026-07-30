@@ -34,6 +34,6 @@ const model = defineModel();
 <style scoped>
 .settings-chip__chip {
   padding: 9px;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
 }
 </style>

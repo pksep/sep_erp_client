@@ -132,7 +132,7 @@ const click = (item: any): void => {
   background-color: transparent;
 
   & .icon-yui-kit {
-    color: var(--error-dark-color);
+    color: var(--status-errorDark);
   }
 }
 

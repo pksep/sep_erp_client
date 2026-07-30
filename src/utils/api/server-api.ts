@@ -7,6 +7,9 @@ const serverApi = new Reqi(PATH_TO_SERVER + 'api', {
 
 serverApi.on('error', async error => {
   if (isUnauthorizedError(error)) {
+    if (window.location.pathname === '/login') {
+      return;
+    }
     const { useAuthStore } = await import('@/stores/auth');
     const authStore = useAuthStore();
     authStore.unAuth();
