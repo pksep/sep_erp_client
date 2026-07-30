@@ -344,7 +344,7 @@ defineExpose({
 }
 
 .base-pagination-table__row.passive {
-  background-color: var(--table-surface-pressed);
+  background-color: var(--action-secondary-pressed-bg);
 }
 
 .table-yui-kit__td {
