@@ -232,93 +232,103 @@
           novalidate
           @submit.prevent
         >
-          <div
-            v-if="state.editingEventId"
-            class="calendar-meeting-form__edit-toolbar"
-          >
-            <YTooltip
-              class="calendar-meeting-form__edit-toolbar-tooltip"
-              hint="Копировать ссылку"
-              position="top-right"
+          <div class="calendar-meeting-form__header">
+            <span
+              v-if="!state.editingEventId"
+              class="calendar-meeting-form__header-title"
+              data-testid="CalendarPage-MeetingModal-Header-Title"
             >
+              Создание встречи
+            </span>
+
+            <div
+              v-if="state.editingEventId"
+              class="calendar-meeting-form__header-actions"
+            >
+              <YTooltip
+                class="calendar-meeting-form__header-tooltip"
+                hint="Копировать ссылку"
+                position="top-right"
+              >
+                <button
+                  aria-label="Копировать ссылку на встречу"
+                  class="calendar-meeting-form__header-button"
+                  data-testid="CalendarPage-MeetingModal-EventLink-Copy"
+                  type="button"
+                  @click="copyMeetingLink"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    height="20"
+                    viewBox="449 10 20 20"
+                    width="20"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M457.105 20.6066C457.48 21.111 457.958 21.5284 458.507 21.8305C459.056 22.1325 459.663 22.3121 460.287 22.3571C460.911 22.4021 461.537 22.3115 462.123 22.0913C462.71 21.8711 463.242 21.5266 463.684 21.0811L466.302 18.4452C467.096 17.6166 467.536 16.5069 467.526 15.355C467.516 14.2031 467.057 13.1013 466.248 12.2867C465.44 11.4722 464.345 11.0102 463.202 11.0002C462.058 10.9902 460.956 11.433 460.133 12.2332L458.632 13.7357"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.69453"
+                    />
+                    <path
+                      d="M460.895 19.3931C460.52 18.8887 460.042 18.4713 459.493 18.1692C458.944 17.8672 458.337 17.6876 457.713 17.6426C457.089 17.5976 456.463 17.6882 455.876 17.9084C455.29 18.1286 454.758 18.4731 454.316 18.9186L451.698 21.5545C450.904 22.3831 450.464 23.4928 450.474 24.6447C450.484 25.7966 450.943 26.8984 451.751 27.713C452.56 28.5275 453.654 28.9895 454.798 28.9995C455.942 29.0095 457.044 28.5667 457.867 27.7665L459.359 26.264"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.69453"
+                    />
+                  </svg>
+                </button>
+              </YTooltip>
+
               <button
-                aria-label="Копировать ссылку на встречу"
-                class="calendar-meeting-form__edit-toolbar-button"
-                data-testid="CalendarPage-MeetingModal-EventLink-Copy"
+                aria-label="Удалить встречу"
+                class="calendar-meeting-form__header-button"
+                data-testid="CalendarPage-MeetingModal-Delete"
                 type="button"
-                @click="copyMeetingLink"
+                @click="deleteMeeting"
               >
                 <svg
                   aria-hidden="true"
                   fill="none"
                   height="20"
-                  viewBox="449 10 20 20"
+                  viewBox="496 10 20 20"
                   width="20"
                   xmlns="http://www.w3.org/2000/svg"
                 >
                   <path
-                    d="M457.105 20.6066C457.48 21.111 457.958 21.5284 458.507 21.8305C459.056 22.1325 459.663 22.3121 460.287 22.3571C460.911 22.4021 461.537 22.3115 462.123 22.0913C462.71 21.8711 463.242 21.5266 463.684 21.0811L466.302 18.4452C467.096 17.6166 467.536 16.5069 467.526 15.355C467.516 14.2031 467.057 13.1013 466.248 12.2867C465.44 11.4722 464.345 11.0102 463.202 11.0002C462.058 10.9902 460.956 11.433 460.133 12.2332L458.632 13.7357"
+                    d="M498.5 15H499.778H513.5"
                     stroke="currentColor"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    stroke-width="1.69453"
+                    stroke-width="1.5"
                   />
                   <path
-                    d="M460.895 19.3931C460.52 18.8887 460.042 18.4713 459.493 18.1692C458.944 17.8672 458.337 17.6876 457.713 17.6426C457.089 17.5976 456.463 17.6882 455.876 17.9084C455.29 18.1286 454.758 18.4731 454.316 18.9186L451.698 21.5545C450.904 22.3831 450.464 23.4928 450.474 24.6447C450.484 25.7966 450.943 26.8984 451.751 27.713C452.56 28.5275 453.654 28.9895 454.798 28.9995C455.942 29.0095 457.044 28.5667 457.867 27.7665L459.359 26.264"
+                    d="M512 15V26.3C512 26.7509 511.819 27.1833 511.498 27.5021C511.176 27.8209 510.74 28 510.286 28H501.714C501.26 28 500.824 27.8209 500.502 27.5021C500.181 27.1833 500 26.7509 500 26.3V15M502.571 14.4V12.7C502.571 12.2491 502.752 11.8167 503.074 11.4979C503.395 11.1791 503.831 11 504.286 11H507.714C508.169 11 508.605 11.1791 508.926 11.4979C509.248 11.8167 509.429 12.2491 509.429 12.7V14.4"
                     stroke="currentColor"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    stroke-width="1.69453"
+                    stroke-width="1.5"
+                  />
+                  <path
+                    d="M504 19V24"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                  />
+                  <path
+                    d="M508 19V24"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
                   />
                 </svg>
               </button>
-            </YTooltip>
-
-            <button
-              aria-label="Удалить встречу"
-              class="calendar-meeting-form__edit-toolbar-button"
-              data-testid="CalendarPage-MeetingModal-Delete"
-              type="button"
-              @click="deleteMeeting"
-            >
-              <svg
-                aria-hidden="true"
-                fill="none"
-                height="20"
-                viewBox="496 10 20 20"
-                width="20"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M498.5 15H499.778H513.5"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.5"
-                />
-                <path
-                  d="M512 15V26.3C512 26.7509 511.819 27.1833 511.498 27.5021C511.176 27.8209 510.74 28 510.286 28H501.714C501.26 28 500.824 27.8209 500.502 27.5021C500.181 27.1833 500 26.7509 500 26.3V15M502.571 14.4V12.7C502.571 12.2491 502.752 11.8167 503.074 11.4979C503.395 11.1791 503.831 11 504.286 11H507.714C508.169 11 508.605 11.1791 508.926 11.4979C509.248 11.8167 509.429 12.2491 509.429 12.7V14.4"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.5"
-                />
-                <path
-                  d="M504 19V24"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.5"
-                />
-                <path
-                  d="M508 19V24"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.5"
-                />
-              </svg>
-            </button>
+            </div>
           </div>
           <input
             v-model="state.form.title"
@@ -2271,20 +2281,19 @@ function isSameDay(left: Date, right: Date): boolean {
   opacity: 1;
 }
 
-.calendar-meeting-form__edit-toolbar {
+.calendar-meeting-form__header {
   position: relative;
   display: flex;
   box-sizing: border-box;
   flex: 0 0 50px;
   align-items: flex-start;
-  justify-content: flex-end;
+  justify-content: space-between;
   width: 100%;
   height: 50px;
   padding: 10px 11px 19px 0;
-  gap: 27px;
 }
 
-.calendar-meeting-form__edit-toolbar::after {
+.calendar-meeting-form__header::after {
   position: absolute;
   right: 0.5px;
   bottom: 0;
@@ -2295,18 +2304,33 @@ function isSameDay(left: Date, right: Date): boolean {
   content: '';
 }
 
-.calendar-meeting-form__edit-toolbar + .calendar-meeting-form__title {
+.calendar-meeting-form__header + .calendar-meeting-form__title {
   margin-top: 15px;
 }
 
-.calendar-meeting-form__edit-toolbar-tooltip {
+.calendar-meeting-form__header-title {
+  color: #757d8a;
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.calendar-meeting-form__header-actions {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 27px;
+}
+
+.calendar-meeting-form__header-tooltip {
   display: flex;
   flex: 0 0 20px;
   width: 20px;
   height: 20px;
 }
 
-.calendar-meeting-form__edit-toolbar-button {
+.calendar-meeting-form__header-button {
   display: flex;
   box-sizing: border-box;
   flex: 0 0 20px;
@@ -2324,17 +2348,17 @@ function isSameDay(left: Date, right: Date): boolean {
   cursor: pointer;
 }
 
-.calendar-meeting-form__edit-toolbar-button:hover {
+.calendar-meeting-form__header-button:hover {
   color: #757d8a;
   background: transparent;
 }
 
-.calendar-meeting-form__edit-toolbar-button:disabled {
+.calendar-meeting-form__header-button:disabled {
   color: #b8b8b8;
   cursor: default;
 }
 
-.calendar-meeting-form__edit-toolbar-button svg {
+.calendar-meeting-form__header-button svg {
   display: block;
   flex: none;
   width: 20px;
