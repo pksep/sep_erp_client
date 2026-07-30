@@ -386,7 +386,9 @@ label.authorization__label.authorization__label--checkbox {
     padding: 5px 10px;
     max-height: 185px;
     max-width: 100%;
+    border: 0.5px solid var(--border-table);
   }
+
   & :deep(li.truncate-yui-kit) {
     width: initial;
     margin-top: 5px;
