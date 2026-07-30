@@ -1703,8 +1703,10 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-page {
+  box-sizing: border-box;
   width: 100%;
   min-height: calc(100vh - 120px);
+  padding-top: 10px;
 }
 
 .calendar-workspace {
