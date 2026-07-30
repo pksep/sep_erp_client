@@ -85,8 +85,8 @@
                   class="editor__information-responsible"
                   default-option="Не выбран"
                   title="Ответственный:"
-                  is-search
                   is-posible-to-clear
+                  is-search
                   :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
                 />
