@@ -1216,13 +1216,14 @@
               data-testid="ModalShipmentsToIzed-ParentProductionTask-Table"
             >
               <template #colspan>
+                <col style="width: 36px" />
                 <col style="width: 45px" />
-                <col style="width: 125px" />
-                <col style="width: 200px" />
+                <col style="width: 115px" />
+                <col style="width: 180px" />
                 <col style="width: 80px" />
                 <col style="width: 60px" />
-                <col style="width: 90px" />
-                <col style="width: 110px" />
+                <col style="width: 85px" />
+                <col style="width: 105px" />
                 <col style="width: 75px" />
                 <col style="width: 75px" />
                 <col style="width: 85px" />
@@ -1235,6 +1236,11 @@
                 <YHeadTableRow
                   data-testid="ModalShipmentsToIzed-ParentProductionTask-Row"
                 >
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Actions"
+                  />
+
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Number"
@@ -1341,6 +1347,34 @@
                   :data-testid="`ModalShipmentsToIzed-TbodyParentProductionTask-ProductionTask${task.id}`"
                   @click="openProductionTask(task.id)"
                 >
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_parent-actions"
+                    :data-testid="`ModalShipmentsToIzed-TbodyParentProductionTask-Actions-${task.id}-${task.parentEntityType}-${task.parentEntityId}`"
+                    @click.stop="
+                      toggleParentProductionTaskPopover(
+                        getParentProductionTaskPopoverKey(task),
+                        $event
+                      )
+                    "
+                    @mousedown.stop
+                  >
+                    <YPopover
+                      tooltip="Заказы"
+                      :data-testid="`ModalShipmentsToIzed-ParentProductionTask-${task.id}-${task.parentEntityType}-${task.parentEntityId}-Popover`"
+                      :is-show="
+                        parentProductionTaskPopoverState.popoverOpen[
+                          getParentProductionTaskPopoverKey(task)
+                        ]
+                      "
+                      :options="getParentProductionTaskPopoverOptions(task)"
+                      @close="
+                        closeParentProductionTaskPopover(
+                          getParentProductionTaskPopoverKey(task)
+                        )
+                      "
+                    />
+                  </YTableTd>
+
                   <YTableTd
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Number"
@@ -1817,6 +1851,20 @@
         @unmount-close="unmountCloseModal"
         @unmount-update="unmountEditWorkersForIzd"
       />
+
+      <Teleport to="body">
+        <ParentOrdersModal
+          v-if="state.isShowParentOrdersModal"
+          :id="state.selectedParentOrdersId"
+          :key="`${state.selectedParentOrdersType}-${state.selectedParentOrdersId}`"
+          :data-testid="`${props.dataTestid}-ParentOrders-${state.selectedParentOrdersId}`"
+          :type="state.selectedParentOrdersType"
+          @unmount-change-stock-order-item="unnmountChangeStockOrderItem"
+          @unmount-close="closeParentOrdersModal"
+          @unmount-delete-stock-order="unmountDeleteStockOrder"
+          @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
+        />
+      </Teleport>
     </template>
 
     <template #bottom>
@@ -1841,7 +1889,13 @@
  * Кликнул на "добавить заказ" => "список заказов"
  */
 
-import { reactive, onMounted, computed, watch } from 'vue';
+import {
+  reactive,
+  onMounted,
+  computed,
+  watch,
+  defineAsyncComponent
+} from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -1918,6 +1972,7 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import usePlanning from '@/api/planning';
 import { useRouter } from 'vue-router';
+import usePopover from '@/extensions/popover/use-popover';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1956,6 +2011,14 @@ const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {
 const emit = defineEmits<IModalShipmentsToIzedEmit>();
 
 const productionTaskStore = useProductionTaskStore();
+const ParentOrdersModal = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+const {
+  closePopover: closeParentProductionTaskPopover,
+  state: parentProductionTaskPopoverState,
+  togglePopover: toggleParentProductionTaskPopover
+} = usePopover();
 
 const newState = reactive<{
   shipmentItems: ITableShipmentOrderParentItem[];
@@ -2003,6 +2066,9 @@ const state = reactive({
   isShowParentProductModal: false,
   isShowParentDetalModal: false,
   isShowParentCbedModal: false,
+  selectedParentOrdersId: null as number | null,
+  selectedParentOrdersType: null as EntityTypes | null,
+  isShowParentOrdersModal: false,
   loader: true,
   isShipmentItemsLoading: false,
   isDemandItemsLoading: false,
@@ -3699,6 +3765,41 @@ const openParentInformation = (task: IProductionTaskByEntity): void => {
   }
 };
 
+const getParentProductionTaskPopoverKey = (
+  task: IProductionTaskByEntity
+): string => {
+  return `${task.id}:${task.parentEntityType}:${task.parentEntityId}`;
+};
+
+const closeParentOrdersModal = (): void => {
+  state.isShowParentOrdersModal = false;
+  state.selectedParentOrdersId = null;
+  state.selectedParentOrdersType = null;
+};
+
+const openParentOrdersModal = (task: IProductionTaskByEntity): void => {
+  if (
+    task.parentEntityId === undefined ||
+    task.parentEntityType === undefined
+  ) {
+    return;
+  }
+
+  closeParentProductionTaskPopover(getParentProductionTaskPopoverKey(task));
+  state.selectedParentOrdersId = task.parentEntityId;
+  state.selectedParentOrdersType = task.parentEntityType;
+  state.isShowParentOrdersModal = true;
+};
+
+const getParentProductionTaskPopoverOptions = (
+  task: IProductionTaskByEntity
+) => [
+  {
+    value: 'Заказы',
+    function: () => openParentOrdersModal(task)
+  }
+];
+
 /**
  * Сбрасывает данные модального окна при закрытии.
  */
@@ -3710,6 +3811,7 @@ const reset = (): void => {
   state.isShowParentProductModal = false;
   state.isShowParentDetalModal = false;
   state.isShowParentCbedModal = false;
+  closeParentOrdersModal();
 
   // Очищаем список производственных заданий.
   state.productionTasks = [];
@@ -3976,6 +4078,10 @@ th.modal-shipments-to-ized__th_group {
 
 .modal-shipments-to-ized__td_center {
   text-align: center;
+}
+
+.modal-shipments-to-ized__td_parent-actions {
+  padding: 4px;
 }
 
 .modal-shipments-to-ized__td_parent-photo {
