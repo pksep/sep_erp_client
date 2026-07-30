@@ -241,6 +241,7 @@
               >
             </div>
             <div
+              class="attachments-item__filter"
               :class="{
                 'attachments-item': true,
                 'attachments-empty': !state.base
@@ -1093,6 +1094,10 @@ onMounted(async () => {
           display: flex;
           gap: 10px;
           align-items: start;
+
+          &.attachments-item__filter {
+            align-items: center;
+          }
 
           &.attachments-empty {
             align-items: center;

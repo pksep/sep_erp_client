@@ -895,7 +895,7 @@ watch(
   padding: 3px;
   border-radius: 6px;
   color: var(--text-primary);
-  background: var(--action-secondary-bg);
+  background: var(--action-disabled-bg);
   cursor: pointer;
   z-index: 4;
 }
