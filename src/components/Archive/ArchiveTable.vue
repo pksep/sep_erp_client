@@ -15,13 +15,13 @@
     <UniTable
       class="archive-table__table"
       translation-prefix="archiveTable"
-      :link-cell-labels="linkCellLabels"
       :data="{
         ...state,
         searchString: props.searchValue || '',
         type: props?.data?.type,
         placeholder: props?.data?.placeholder
       }"
+      :link-cell-labels="linkCellLabels"
       @unmount-click="handleClickRow"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
