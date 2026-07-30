@@ -101,6 +101,7 @@
               </span>
             </div>
             <div
+              v-if="props.type !== EntityTypes.product"
               class="modal-shipments-to-ized__info"
               data-testid="ModalShipmentsToIzed-Info-QuantityInKit"
               data-tour-id="ModalShipmentsToIzed-Info-QuantityInKit"
