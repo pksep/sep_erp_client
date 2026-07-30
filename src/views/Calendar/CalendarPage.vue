@@ -1795,6 +1795,10 @@ function isSameDay(left: Date, right: Date): boolean {
   opacity: 0.4;
 }
 
+.calendar-create-dialog.dialog-yui-kit {
+  background: #f2f7ff;
+}
+
 .calendar-create-options {
   display: flex;
   align-items: center;
