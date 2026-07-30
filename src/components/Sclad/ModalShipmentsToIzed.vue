@@ -421,7 +421,7 @@
                           'modal-shipments-to-ized__td_group-left-border':
                             !row.isProductionTaskGroupStart,
                           'modal-shipments-to-ized__td_not-deficit':
-                            isZeroDeficitOrdersSummaryRow(row)
+                            row.isPositionZeroDeficitGroup
                         }
                       ]"
                       :rowspan="row.positionRowspan"
@@ -2361,6 +2361,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         totalQuantityByProductionTask: currentRow.quantityByProductionTask,
         positionRowspan: 1,
         isPositionGroupStart: true,
+        isPositionZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
         shipmentRowspan: 1,
         isShipmentGroupStart: true,
         isShipmentZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
@@ -2414,6 +2415,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         totalQuantityByProductionTask,
         positionRowspan: 1,
         isPositionGroupStart: true,
+        isPositionZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
         shipmentRowspan: 1,
         isShipmentGroupStart: true,
         isShipmentZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
@@ -2657,6 +2659,10 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
   });
 
   result.forEach((row, index) => {
+    row.isPositionZeroDeficitGroup = isZeroDeficitOrdersSummaryRowRange(
+      index,
+      row.positionRowspan
+    );
     row.isProductionTaskZeroDeficitGroup = isZeroDeficitOrdersSummaryRowRange(
       index,
       row.productionTaskRowspan
