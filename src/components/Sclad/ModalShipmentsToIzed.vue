@@ -2251,10 +2251,6 @@ const getOrdersSummaryGroupNeed = (row: TOrdersSummaryByEntityRow): number => {
   );
 };
 
-const hasOrdersSummaryDemand = (row: TOrdersSummaryByEntityRow): boolean => {
-  return Boolean(getOrdersSummaryGroupId(row));
-};
-
 const getOrdersSummaryStockOrderGroupId = (
   row: TOrdersSummaryByEntityRow
 ): string | null => {
