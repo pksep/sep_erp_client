@@ -1212,22 +1212,23 @@
 
             <YTable
               v-else-if="state.parentProductionTasks.length"
+              class="modal-shipments-to-ized__parent-production-tasks-table"
               data-testid="ModalShipmentsToIzed-ParentProductionTask-Table"
             >
               <template #colspan>
-                <col style="width: 70px" />
-                <col style="width: 150px" />
-                <col style="width: 250px" />
-                <col style="width: 100px" />
+                <col style="width: 45px" />
+                <col style="width: 125px" />
+                <col style="width: 200px" />
                 <col style="width: 80px" />
-                <col style="width: 115px" />
-                <col style="width: 135px" />
-                <col style="width: 95px" />
-                <col style="width: 95px" />
-                <col style="width: 120px" />
-                <col style="width: 100px" />
-                <col style="width: 100px" />
-                <col style="width: 100px" />
+                <col style="width: 60px" />
+                <col style="width: 90px" />
+                <col style="width: 110px" />
+                <col style="width: 75px" />
+                <col style="width: 75px" />
+                <col style="width: 85px" />
+                <col style="width: 75px" />
+                <col style="width: 80px" />
+                <col style="width: 80px" />
               </template>
 
               <template #head>
@@ -3851,6 +3852,23 @@ p {
   overflow-x: hidden;
 }
 
+.modal-shipments-to-ized__parent-production-tasks-table {
+  width: 100%;
+  min-width: 0;
+}
+
+.modal-shipments-to-ized__parent-production-tasks-table
+  :deep(table.table-yui-kit) {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.modal-shipments-to-ized__parent-production-tasks-table
+  :deep(th.table-yui-kit__th) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .modal-shipments-to-ized__results {
   gap: 10px;
 }
@@ -3965,8 +3983,8 @@ th.modal-shipments-to-ized__th_group {
 }
 
 .modal-shipments-to-ized__parent-photo {
-  width: 86px;
-  height: 75px;
+  width: 68px;
+  height: 60px;
   margin: 0 auto;
 }
 
