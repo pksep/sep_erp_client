@@ -276,7 +276,6 @@ const userOptionsWithSelection = computed(() =>
 
 .calendar-toolbar--year .calendar-toolbar__actions {
   height: 40px;
-  gap: 10px;
 }
 
 .calendar-toolbar--year .calendar-toolbar__period--year {
