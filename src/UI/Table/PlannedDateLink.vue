@@ -163,7 +163,7 @@ onBeforeUnmount(removeDocumentClickListener);
 }
 
 .delivery-planned-date-link__text {
-  color: var(--link-color);
+  color: var(--text-link);
   text-decoration: underline;
   cursor: pointer;
 }

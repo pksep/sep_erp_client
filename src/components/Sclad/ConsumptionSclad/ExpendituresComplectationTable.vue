@@ -164,8 +164,6 @@ th.expenditures-complectation-table__th {
   justify-content: space-between;
   gap: 5px;
 }
-.expenditures-complectation-table__name {
-}
 
 .expenditures-complectation-table__icons {
   display: flex;

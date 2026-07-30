@@ -544,11 +544,11 @@ const create = async (): Promise<void> => {
 }
 
 .modal-type__row {
-  --text-color: #1d2433;
+  --text-primary: #1d2433;
 }
 
 .modal-type__row_disabled {
-  --text-color: var(--text-neutral-color);
+  --text-primary: var(--text-secondary);
 }
 
 .modal-type__row_disabled .modal-type__td {
@@ -562,7 +562,7 @@ const create = async (): Promise<void> => {
   cursor: default;
 }
 .modal-type__td {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 .modal-type__th {
   --th-vertical-padding: 18px;
@@ -576,7 +576,7 @@ const create = async (): Promise<void> => {
 
 .modal-type__characters-title {
   font-size: 18px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-type__wrapper-checkbox {
@@ -626,7 +626,7 @@ const create = async (): Promise<void> => {
 }
 
 .modal-type__span {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-type__buttons {

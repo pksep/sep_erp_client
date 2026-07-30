@@ -144,7 +144,7 @@ onMounted(async () => {
   width: 250px;
   height: 75px;
   text-align: center;
-  color: var(--text-black);
+  color: var(--text-primary);
   font-size: 14px;
 }
 </style>

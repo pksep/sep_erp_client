@@ -180,7 +180,7 @@ watch(
   height: calc(100vh - 284px);
   padding: 15px;
   border-radius: 5px;
-  background-color: var(--background-light-color);
+  background-color: var(--surface-input-secondary);
 }
 
 .action-buttons {

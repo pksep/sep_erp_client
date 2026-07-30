@@ -193,7 +193,7 @@ const addMarkChild = () => {
 
 const printPage = (): void => {
   const style = document.createElement('style');
-  style.textContent = `.link { color: black !important; }`;
+  style.textContent = `.link {  }`;
   document.head.appendChild(style);
   print({
     printable: 'spec_table',
@@ -372,7 +372,7 @@ table th {
   justify-content: end;
   align-items: center;
   gap: 15px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .modal-operation-path-metalloworking__main {

@@ -20,6 +20,7 @@
       <YSwitch
         class="body-production-result-work__switch"
         data-tour-id="Results-Switch"
+        theme="contrast"
         :data-testid="`${dataTestid}-TableWrapper-Switch`"
         :items="switchTypes"
         @change="unmountSwitch"
@@ -124,7 +125,6 @@ const state = reactive<{
 }
 
 .body-production-result-work .body-production-result-work__switch {
-  background-color: var(--background-light-color);
   align-self: flex-start;
 }
 
@@ -134,8 +134,5 @@ const state = reactive<{
 
 .body-production-result-work__button {
   align-self: flex-end;
-}
-
-.body-production-result-work__icon {
 }
 </style>

@@ -461,8 +461,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.exception-modal {
-}
 .exception-modal__content {
   display: flex;
   flex-direction: column;
@@ -475,21 +473,9 @@ onMounted(() => {
   gap: 10px;
 }
 
-.exception-modal__label {
-}
-
-.exception-modal__ {
-}
-
-.exception-modal__input {
-}
-
 .exception-modal__buttons {
   display: flex;
   justify-content: center;
   gap: 20px;
-}
-
-.exception-modal__button {
 }
 </style>

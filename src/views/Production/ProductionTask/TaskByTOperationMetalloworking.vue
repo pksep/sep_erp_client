@@ -827,7 +827,7 @@ const handlePrint = (): void => {
         }
 
         .link {
-          color: black !important;
+
           text-decoration:none !important;
         }
 
@@ -1034,7 +1034,7 @@ onMounted(async () => {
 }
 .task-by-operation__list {
   overflow: auto;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding: 15px;
   border-radius: 10px;
   height: calc(100vh - 310px);
@@ -1052,7 +1052,7 @@ onMounted(async () => {
 }
 
 .task-by-operation__equipment {
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-weight: 700;
 }
 
@@ -1098,6 +1098,6 @@ onMounted(async () => {
 
 .task-by-operation__chip {
   padding: 9px;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
 }
 </style>

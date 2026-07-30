@@ -1,88 +1,68 @@
 <template>
   <div class="attach-company-component" :data-testid>
-    <div
-      v-if="state.entity.companies?.length"
-      class="table-yui-kit__border"
-      :data-testid="`${dataTestid}-Border`"
-    >
-      <table class="table-yui-kit" :data-testid="`${dataTestid}-Table`">
-        <colgroup :data-testid="`${dataTestid}-Table-Colgroup`">
-          <col :data-testid="`${dataTestid}-Table-Colgroup-Col`" />
+    <YTable class="table-yui-kit" :data-testid="`${dataTestid}-Table`">
+      <template #colspan>
+        <col :data-testid="`${dataTestid}-Table-Colgroup-Col`" />
 
-          <col
-            width="50px"
-            :data-testid="`${dataTestid}-Table-Colgroup-ColDelete`"
-          />
-        </colgroup>
+        <col
+          width="50px"
+          :data-testid="`${dataTestid}-Table-Colgroup-ColDelete`"
+        />
+      </template>
 
-        <thead
-          class="table-yui-kit__thead"
-          :data-testid="`${dataTestid}-Table-Thead`"
+      <template #head>
+        <YHeadTableRow
+          class="table-yui-kit__tr"
+          :data-testid="`${dataTestid}-Table-Thead-TableRow`"
         >
-          <tr
-            class="table-yui-kit__tr"
-            :data-testid="`${dataTestid}-Table-Thead-TableRow`"
+          <YTableTh
+            class="table-yui-kit__th"
+            colspan="2"
+            :data-testid="`${dataTestid}-Table-Thead-ThName`"
           >
-            <th
-              class="table-yui-kit__th colored"
-              colspan="2"
-              :data-testid="`${dataTestid}-Table-Thead-ThName`"
-            >
-              Наименование
-            </th>
-          </tr>
-        </thead>
+            Наименование
+          </YTableTh>
+        </YHeadTableRow>
+      </template>
 
-        <tbody
-          class="table-yui-kit__tbody"
-          :data-testid="`${dataTestid}-Tbody`"
+      <template #body>
+        <YTableRow
+          v-for="(company, i) in state.entity.companies"
+          :key="i"
+          class="table-yui-kit__tr"
+          :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}`"
         >
-          <tr
-            v-for="(company, i) in state.entity.companies"
-            :key="i"
-            class="table-yui-kit__tr"
-            :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}`"
+          <YTableTd
+            class="table-yui-kit__td"
+            :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdName`"
           >
-            <td
-              class="table-yui-kit__td"
-              :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdName`"
-            >
-              {{ company.name }}
+            {{ company.name }}
 
-              <AlertTriangle
-                v-if="company?.attention"
-                :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdName-Attention`"
-                :text="company?.description"
+            <AlertTriangle
+              v-if="company?.attention"
+              :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdName-Attention`"
+              :text="company?.description"
+            />
+          </YTableTd>
+
+          <YTableTd
+            v-if="state.isEdit"
+            class="table-yui-kit__td center"
+            :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdDelete`"
+          >
+            <div
+              class="table-yui-kit__wrapper"
+              :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdDelete-Wrapper`"
+            >
+              <IconButton
+                :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdDelete-Button`"
+                @click="deleteCompany(i)"
               />
-            </td>
-
-            <td
-              v-if="state.isEdit"
-              class="table-yui-kit__td center"
-              :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdDelete`"
-            >
-              <div
-                class="table-yui-kit__wrapper"
-                :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdDelete-Wrapper`"
-              >
-                <YButton
-                  class="table-yui-kit__td__delete-button"
-                  size="small"
-                  type="ghost"
-                  :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdDelete-Button`"
-                  @click="deleteCompany(i)"
-                >
-                  <YIcon
-                    name="delete-small"
-                    :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdDelete-Button-Icon`"
-                  />
-                </YButton>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+            </div>
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </YTable>
 
     <YButton
       v-if="state.isEdit"
@@ -123,6 +103,7 @@ import { IAttachCompanyComponent } from '@/components/Company/interfaces/interfa
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
 import { RecourcesEntityEnum } from '@/utils/enums';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import IconButton from '@/UI/Button/IconButton.vue';
 
 const props = withDefaults(defineProps<IAttachCompanyComponent>(), {
   editable: false,
@@ -171,71 +152,6 @@ table.table-yui-kit {
   width: 100%;
   table-layout: fixed;
 }
-table.table-yui-kit tr.table-yui-kit__tr {
-  --cursor: default;
-
-  & td.table-yui-kit__td {
-    height: 40px;
-    padding: 3px 8px;
-  }
-
-  & .table-yui-kit__td__delete-button {
-    padding: 0 4px;
-    min-height: 24px;
-    background-color: transparent;
-
-    & .icon-yui-kit {
-      color: var(--error-dark-color);
-    }
-
-    &.disabled-yui-kit {
-      &:hover .icon-yui-kit,
-      & .icon-yui-kit {
-        color: var(--border-color);
-      }
-    }
-  }
-
-  & .table-yui-kit__td__add-button {
-    border: none;
-    text-align: center;
-    vertical-align: middle;
-
-    & > div {
-      display: grid;
-      justify-items: center;
-
-      & > button {
-        width: 241px;
-        justify-content: center;
-      }
-    }
-  }
-
-  & th.table-yui-kit__th {
-    font-size: 14px;
-    line-height: 16.94px;
-    color: #1d2433;
-    text-align: center;
-    &:last-child {
-      border-right: 0;
-    }
-  }
-
-  & td.table-yui-kit__td {
-    font-size: 14px;
-    line-height: 19.36px;
-    text-align: left;
-    color: #181818;
-    &:last-child {
-      border-right: 0;
-    }
-
-    &.center {
-      text-align: center;
-    }
-  }
-}
 
 .attach-company-component__btn {
   &.no-empty {
@@ -270,8 +186,19 @@ table.table-yui-kit tr.table-yui-kit__tr.active {
   height: 30px;
 }
 
+.table-yui-kit__th {
+  height: 40px;
+}
+
 .table-yui-kit__wrapper {
   display: flex;
   justify-content: center;
+}
+
+button.table-yui-kit__td__delete-button {
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  color: var(--status-errorDark);
 }
 </style>

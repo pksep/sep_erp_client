@@ -306,10 +306,18 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .archive__categories {
   height: max-content;
+}
+
+:deep(.archive-table),
+:deep(.archive-table__table) {
+  min-width: 0;
+  max-width: 100%;
 }
 
 :deep(.archive-table) {
@@ -321,23 +329,23 @@ onMounted(async () => {
   }
   & th.uni-table__th.uni-table__designation,
   th.uni-table__th.uni-table__type {
-    width: 200px;
+    width: clamp(140px, 16vw, 200px);
   }
 }
 
 :deep(.archive-table__product) {
   th.uni-table__th.uni-table__articl {
-    width: 200px;
+    width: clamp(140px, 16vw, 200px);
   }
   & th.uni-table__th.uni-table__name {
-    width: 911px;
+    width: auto;
   }
 }
 
 :deep(.archive-table__cbed),
 :deep(.archive-table__detal) {
   & th.uni-table__th.uni-table__name {
-    width: 1111x;
+    width: auto;
   }
 }
 
@@ -346,19 +354,19 @@ onMounted(async () => {
 :deep(.archive-table__inventary),
 :deep(.archive-table__instrument) {
   & th.uni-table__th.uni-table__name {
-    width: 1311px;
+    width: auto;
   }
 }
 
 :deep(.archive-table__user) {
   & th.uni-table__th.uni-table__tabel {
-    width: 200px;
+    width: clamp(140px, 16vw, 200px);
   }
   & th.uni-table__th.uni-table__roleName {
-    width: 300px;
+    width: clamp(180px, 18vw, 300px);
   }
   & th.uni-table__th.uni-table__initial {
-    width: 811px;
+    width: auto;
   }
 }
 
@@ -370,17 +378,17 @@ onMounted(async () => {
     text-align: center;
   }
   & th.uni-table__th.uni-table__type {
-    width: 150px;
+    width: clamp(120px, 12vw, 150px);
   }
 
   & th.uni-table__th.uni-table__name {
-    width: 593px;
+    width: auto;
   }
   & th.uni-table__th.uni-table__updatedAt {
-    width: 200px;
+    width: clamp(140px, 16vw, 200px);
   }
   & th.uni-table__th.uni-table__description {
-    width: 360px;
+    width: clamp(220px, 24vw, 360px);
   }
 }
 </style>

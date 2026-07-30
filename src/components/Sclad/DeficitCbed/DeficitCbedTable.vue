@@ -768,12 +768,6 @@ defineExpose({
 </script>
 
 <style scoped>
-.deficit-cbed-table {
-}
-
-.deficit-cbed-table__head-row {
-}
-
 th.deficit-cbed-table__th {
   line-height: 100%;
   height: 66px;
@@ -849,19 +843,16 @@ th.deficit-cbed-table__th {
   overflow: hidden;
 }
 
-.deficit-cbed-table__row {
-}
-
 .deficit-cbed-table__td {
   position: relative;
 }
 
 .deficit-cbed-table__td_normal {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .deficit-cbed-table__td_red {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .deficit-cbed-table__wrapper {

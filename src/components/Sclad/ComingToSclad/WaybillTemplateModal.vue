@@ -172,7 +172,7 @@ watch(
 }
 
 :deep(.waybill-template-modal__content-wrapper label.dnd-yui-kit__label) {
-  --background: var(--white);
+  --background: var(--surface-overlay);
 }
 
 .waybill-template-modal__block {
@@ -183,7 +183,7 @@ watch(
 
 .waybill-template-modal__block .waybill-template-modal__block-title {
   font-size: 18px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 :deep(

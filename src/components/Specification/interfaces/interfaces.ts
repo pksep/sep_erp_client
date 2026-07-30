@@ -15,6 +15,7 @@ export interface ISpecificationProps extends IDataTestidProp {
   type?: ActionEntityTypes;
   isShortInformation?: boolean;
   disabled?: boolean;
+  isDemonstration?: boolean;
 }
 
 export interface ISpecificationEmit {

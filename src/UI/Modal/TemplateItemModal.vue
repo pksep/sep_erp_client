@@ -232,11 +232,11 @@ watch(
 }
 .template-item-modal__content-wrapper {
   align-self: flex-start;
-  --background-attachment: var(--background-light-color);
-  --background: var(--white);
+  --background-attachment: var(--surface-input-secondary);
+  --background: var(--surface-overlay);
 }
 :deep(.template-item-modal__content-wrapper label.dnd-yui-kit__label) {
-  --background: var(--white);
+  --background: var(--surface-overlay);
 }
 .template-item-modal__block {
   display: flex;
@@ -245,7 +245,7 @@ watch(
 }
 .template-item-modal__block .template-item-modal__block-title {
   font-size: 18px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 :deep(fieldset.template-item-modal__description textarea.input-yui-kit__input) {
   height: 112px;

@@ -249,7 +249,7 @@ watch(
 
   border-radius: 15px;
 
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--surface-input-secondary);
 }
 
 .modal-create-order-supliers__card {

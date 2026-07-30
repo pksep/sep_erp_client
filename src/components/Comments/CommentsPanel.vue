@@ -193,7 +193,7 @@ onMounted(async () => {
 }
 
 .modal-comment__input {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   width: 100%;
   min-width: 0;
 }

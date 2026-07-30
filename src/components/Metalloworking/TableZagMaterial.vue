@@ -58,7 +58,22 @@ const props = withDefaults(defineProps<ITableZagMaterialProps>(), {
   height: 30px;
 }
 
+table.table-yui-kit tr.table-yui-kit__tr {
+  --background: var(--surface-overlay);
+  &:hover {
+    --background: var(--surface-overlay);
+    --cursor: normal;
+  }
+}
+
+table.table-yui-kit th.table-yui-kit__th:first-child {
+  border-radius: 0;
+}
+
+.left {
+  text-align: left;
+}
 .table-zag-material__row:hover {
-  background-color: var(--white);
+  background-color: var(--table-surface-hover);
 }
 </style>

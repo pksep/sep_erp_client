@@ -709,9 +709,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.movement-object {
-}
-
 .movement-object__content {
   width: 100%;
   display: grid;
@@ -752,7 +749,7 @@ onUnmounted(() => {
 .movement-object__section {
   width: 100%;
   padding: 10px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
 }
 
@@ -846,7 +843,7 @@ span.movement-object__table__td-coming {
 }
 
 span.movement-object__table__td-consumption {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
   display: inline-flex;
   align-items: center;
   place-content: center;
@@ -886,7 +883,6 @@ button.editor-buttons__button.button-yui-kit {
 @media print {
   .movement-object {
     rotate: 90deg;
-    background-color: var(--background-light-color) !important;
     -webkit-print-color-adjust: exact; /* Forces background color to print */
     print-color-adjust: exact;
   }

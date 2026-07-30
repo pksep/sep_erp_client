@@ -10,12 +10,12 @@
     <template #title>Расход со склада, заказ</template>
 
     <template #default>
-      <BaseAccordion
+      <Accordion
         class="modal-expenditures-complect__accordion"
+        title="Сборки"
+        open
         :data-testid="`${props.dataTestid}-AccordionCbed`"
       >
-        <template #title>Сборки</template>
-
         <template #default>
           <ExpendituresComplectationTable
             v-if="state.cbeds.length"
@@ -36,11 +36,13 @@
             >Здесь пока что ничего нет
           </div>
         </template>
-      </BaseAccordion>
+      </Accordion>
 
-      <BaseAccordion class="modal-expenditures-complect__accordion">
-        <template #title>Детали</template>
-
+      <Accordion
+        class="modal-expenditures-complect__accordion"
+        title="Детали"
+        open
+      >
         <template #default>
           <ExpendituresComplectationTable
             v-if="state.datals.length"
@@ -60,11 +62,12 @@
             >Здесь пока что ничего нет
           </div>
         </template>
-      </BaseAccordion>
+      </Accordion>
 
-      <BaseAccordion class="modal-expenditures-complect__accordion">
-        <template #title>Материалы</template>
-
+      <Accordion
+        class="modal-expenditures-complect__accordion"
+        title="Материалы"
+      >
         <template #default>
           <ExpendituresComplectationTable
             v-if="state.materials.length"
@@ -84,7 +87,7 @@
             >Здесь пока что ничего нет
           </div>
         </template>
-      </BaseAccordion>
+      </Accordion>
     </template>
   </ModalRight>
 </template>
@@ -103,7 +106,6 @@ import {
   IModalExpendituresComplect
 } from '@/components/Sclad/ConsumptionSclad/interfaces/interfaces';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
-import BaseAccordion from '@/UI/Accordion/BaseAccordion.vue';
 import ExpendituresComplectationTable from '@/components/Sclad/ConsumptionSclad/ExpendituresComplectationTable.vue';
 import {
   ActionEntityTypes,
@@ -118,6 +120,7 @@ import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
 import { useSpecificationStore } from '@/stores/specification';
+import Accordion from '@/UI/Accordion/Accordion.vue';
 
 const productStore = useProductStore();
 const specificationStore = useSpecificationStore();
@@ -280,20 +283,12 @@ watch(
 </script>
 
 <style scoped>
-.modal-expenditures-complect {
-}
-.modal-expenditures-complect__accordion {
-}
-
-.modal-expenditures-complect__table {
-}
-
 .modal-expenditures-complect__empty {
-  color: var(--text-color);
+  color: var(--text-primary);
   font-size: 14px;
 }
 
 .modal-expenditures-complect__attention {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 </style>

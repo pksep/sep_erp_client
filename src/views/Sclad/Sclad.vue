@@ -46,7 +46,7 @@
                 :class="[
                   'sclad-page__submenu-item',
                   {
-                    'sclad-page__submenu-subitem_alert': isMenuItemHighlighted(
+                    'sclad-page__submenu-item_alert': isMenuItemHighlighted(
                       group,
                       item
                     )
@@ -63,7 +63,7 @@
                   <YIcon
                     v-if="isMenuItemHighlighted(group, item)"
                     class="sclad-page__submenu-item-warning"
-                    color="var(--error-color)"
+                    color="var(--status-error)"
                     height="20"
                     name="warning"
                     width="20"
@@ -196,10 +196,10 @@ const isMenuGroupHighlighted = (group: IScladMenuGroup): boolean => {
 /** Возвращает цвет иконки верхнего меню. */
 const getMenuGroupIconColor = (group: IScladMenuGroup): string => {
   if (isMenuGroupHighlighted(group)) {
-    return 'var(--error-color)';
+    return 'var(--status-error)';
   }
 
-  return 'var(--primary-color)';
+  return 'var(--text-brand)';
 };
 
 /** Переключает активную группу меню склада. */
@@ -299,7 +299,7 @@ onMounted(async () => {
   width: 100%;
   height: 102px;
   padding: 20px;
-  background: var(--white);
+  background: var(--surface-overlay);
   position: relative;
   z-index: 0;
   display: flex;
@@ -309,34 +309,12 @@ onMounted(async () => {
   gap: 13px;
   font-size: 16px;
   font-weight: 600;
-  line-height: 1.2;
+  transition: all 0.2s ease;
   text-align: center;
   cursor: pointer;
   border-radius: 0;
-  border-top: 0.5px solid var(--border-color);
-  border-bottom: 0.5px solid var(--border-color);
-  border-left: 0.5px solid var(--border-color);
-  border-right: none;
-  color: var(--text-neutral-color);
-
-  &:hover {
-    background: var(--primary-hoverLight, #f2f7ff);
-    color: var(--text-color);
-    z-index: 1;
-  }
-}
-
-.sclad-page__menu-item::after {
-  content: '';
-  position: absolute;
-  inset: -0.5px;
-  border: 0.5px solid transparent;
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-.sclad-page__menu-item:hover::after {
-  border-color: var(--border-primary-color);
+  border: 0.5px solid var(--border-table);
+  color: var(--text-secondary);
 }
 
 .sclad-page__menu-group:not(:first-child) .sclad-page__menu-icon,
@@ -350,26 +328,30 @@ onMounted(async () => {
 }
 
 .sclad-page__menu-group:last-child .sclad-page__menu-item {
-  border-right: 0.5px solid var(--border-color);
+  border-right: 0.5px solid var(--border-table);
   border-top-right-radius: 15px;
   border-bottom-right-radius: 15px;
 }
 
-.sclad-page__menu-item_alert {
-  background: var(--ban-color);
-  color: var(--color-text);
-
-  &:hover {
-    background: var(--ban-color);
-  }
+.sclad-page__menu-item_active {
+  background: var(--action-secondary-hover-bg, #f2f7ff);
+  color: var(--text-primary);
+  border: 0.5px solid var(--border-primary-color);
 }
 
-.sclad-page__menu-item_alert:hover::after {
-  border-color: var(--error-color);
+.sclad-page__menu-item_alert {
+  background: var(--table-surface-ban);
+  border-color: var(--border-table);
+  color: var(--text-primary);
+}
+
+.sclad-page__menu-item_alert:hover {
+  background: var(--table-surface-ban);
+  border-color: var(--status-error);
 }
 
 .sclad-page__menu-item_alert.sclad-page__menu-item_active {
-  background: var(--ban-color);
+  background: var(--table-surface-ban);
   z-index: 3;
 }
 
@@ -377,14 +359,8 @@ onMounted(async () => {
   border-color: var(--error-color);
 }
 
-.sclad-page__menu-item_active {
-  color: var(--text-color);
-  background: var(--primary-hoverLight, #f2f7ff);
-  z-index: 2;
-}
-
 .sclad-page__menu-item_active::after {
-  border-color: var(--primary-color);
+  border-color: var(--text-brand);
 }
 
 .sclad-page__submenu {
@@ -394,8 +370,8 @@ onMounted(async () => {
   gap: 20px;
   padding: 20px;
   border-radius: 18px;
-  background: var(--white);
-  box-shadow: inset 0 0 0 1px var(--border-color, #e7ebf3);
+  background: var(--surface-overlay);
+  box-shadow: inset 0 0 0 1px var(--border-table, #e7ebf3);
 }
 
 .sclad-page__submenu_start {
@@ -410,24 +386,26 @@ onMounted(async () => {
   align-self: flex-end;
 }
 
-.sclad-page__submenu-item {
+.sclad-page .sclad-page__submenu-item {
   height: 75px;
   padding: 18px 20px;
   border-radius: 14px;
-  background: var(--background-light-color);
+  border: 0.5px solid transparent;
+  background: var(--surface-input-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: var(--text-color) !important;
+  color: var(--text-primary);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.25;
+  transition: all 0.2s ease;
+}
 
-  &:hover {
-    background: var(--primary-hoverLight, #f2f7ff);
-    border: 0.5px solid var(--border-primary-color);
-  }
+.sclad-page .sclad-page__submenu-item:hover {
+  background: var(--action-secondary-hover-bg);
+  border: 0.5px solid var(--text-brand);
 }
 
 .sclad-page__submenu-item-label {
@@ -441,13 +419,41 @@ onMounted(async () => {
   flex-shrink: 0;
 }
 
-.sclad-page__submenu-subitem_alert {
-  background: var(--ban-color);
-  border: 0.5px solid var(--error-color);
+.sclad-page .sclad-page__submenu-item.sclad-page__submenu-item_alert {
+  background: var(--table-surface-ban);
+  border: 0.5px solid transparent;
+  color: var(--text-primary);
+}
 
-  &:hover {
-    background: var(--ban-color);
-    border-color: var(--error-color);
-  }
+.sclad-page .sclad-page__submenu-item_alert:hover {
+  background: var(--table-surface-ban);
+  border-color: var(--status-error);
+}
+
+:is([data-theme='dark'], .theme-dark) .sclad-page__submenu-item_alert,
+:is([data-theme='dark'], .theme-dark) .sclad-page__menu-item:hover,
+:is([data-theme='dark'], .theme-dark) .sclad-page__menu-item_alert,
+:is([data-theme='dark'], .theme-dark) .sclad-page__menu-item_active {
+  color: var(--text-on-brand);
+}
+
+:is([data-theme='dark'], .theme-dark) .sclad-page__menu-item_active,
+:is([data-theme='dark'], .theme-dark) .sclad-page__menu-item:hover {
+  background-color: var(--action-secondary-hover-bg);
+}
+
+:is([data-theme='dark'], .theme-dark)
+  .sclad-page__menu-item_alert.sclad-page__menu-item_active {
+  background-color: var(--table-surface-ban);
+}
+
+:is([data-theme='dark'], .theme-dark) .sclad-page__menu-item_alert {
+  color: var(--text-primary);
+}
+
+:is([data-theme='dark'], .theme-dark)
+  .sclad-page__menu-item_alert.sclad-page__menu-item:hover {
+  background-color: var(--table-surface-ban);
+  color: var(--text-primary);
 }
 </style>

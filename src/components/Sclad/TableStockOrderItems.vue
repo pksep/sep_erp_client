@@ -546,7 +546,7 @@ onMounted(() => {
 }
 
 .table-stock-order-items__th.table-stock-order-items__th_search {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   height: 50px;
   --th-vertical-padding: 0px;
 }

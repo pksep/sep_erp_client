@@ -644,7 +644,7 @@
             <div class="complect-metalloworking-table__wrapper">
               <YButton
                 class="complect-metalloworking-table__button"
-                type="ghost"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-ButtonCreateMark-Element-Modifier`"
               >
                 <YIcon
@@ -1542,7 +1542,7 @@ onMounted(() => {
 
 <style scoped>
 .complect-metalloworking-table {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 th.complect-metalloworking-table__th {
@@ -1660,26 +1660,7 @@ td.complect-metalloworking-table__td_name {
   text-align: center;
 }
 
-.complect-metalloworking-table__td-operation {
-  background-color: var(--orange-light-color);
-}
-
-.complect-metalloworking-table__td-operation_in-work {
-  background-color: var(--primary-pressed-light-color);
-}
-
-.complect-metalloworking-table__td-operation_complited {
-  background-color: var(--positive-color);
-}
-
-.complect-metalloworking-table__td_prev-operation {
-}
-
-.complect-metalloworking-table__td_next-operation {
-}
-
 .complect-metalloworking-table__td_parametrs {
-  --td-vertical-padding: 8px;
 }
 
 .complect-metalloworking-table__row
@@ -1710,19 +1691,17 @@ td.complect-metalloworking-table__td_name {
 }
 
 th.complect-metalloworking-table__th_selected {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-accent);
 }
 
 button.complect-metalloworking-table__button {
   min-height: auto;
   display: flex;
   padding: 7px 8px;
-
-  background-color: var(--background-light-color);
 }
 
 .complect-metalloworking-table__icon {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .complect-metalloworking-table__icon_not-exist {
@@ -1730,7 +1709,7 @@ button.complect-metalloworking-table__button {
   right: 8px;
   bottom: 8px;
 
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .complect-metalloworking-table__icon_time {

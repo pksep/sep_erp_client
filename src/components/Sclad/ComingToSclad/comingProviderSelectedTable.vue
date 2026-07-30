@@ -1,5 +1,5 @@
 <template>
-  <YTableNew class="coming-provider-selected-table" :data-testid>
+  <YTableN class="coming-provider-selected-table" :data-testid>
     <template #head>
       <YHeadTableRow
         class="coming-provider-selected-table"
@@ -168,7 +168,7 @@
         </YTableTd>
       </YTableRow>
     </template>
-  </YTableNew>
+  </YTableN>
 </template>
 
 <script setup lang="ts">
@@ -241,7 +241,7 @@ th.coming-provider-selected-table__th {
 }
 
 .coming-provider-selected-table__td_link {
-  color: var(--primary-color);
+  color: var(--text-brand);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
@@ -254,7 +254,7 @@ th.coming-provider-selected-table__th {
 }
 
 .coming-provider-selected-table__icon {
-  color: var(--error-color);
+  color: var(--status-error);
 }
 
 .coming-provider-selected-table__input,

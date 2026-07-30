@@ -1,5 +1,5 @@
 <template>
-  <YTableNew class="base-table">
+  <YTable class="base-table">
     <template #head>
       <YHeadTableRowNew class="base-table__head-row">
         <YTableTh class="base-table__th base-table__cell">№</YTableTh>
@@ -39,7 +39,7 @@
         </YTableTd>
       </YTableRowNew>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -77,7 +77,6 @@ const unmountsChoose = (attr: IAttrFile): void => {
 <style scoped>
 .base-table {
   width: 701px;
-  color: #1d2433;
 }
 
 .base-table :deep(.table__body) {
@@ -101,7 +100,7 @@ const unmountsChoose = (attr: IAttrFile): void => {
 
 .base-table__row:hover,
 .base-table__row_active {
-  background-color: var(--primary-pressed-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .base-table__cell:nth-child(1) {

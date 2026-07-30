@@ -351,12 +351,12 @@ onUnmounted(() => {
 
   padding: 15px;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   border-radius: 5px;
 }
 .exception-body__title {
-  color: var(--text-color);
+  color: var(--text-primary);
   font-size: 18px;
 }
 
@@ -369,8 +369,5 @@ onUnmounted(() => {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-}
-
-.exception-body__button {
 }
 </style>

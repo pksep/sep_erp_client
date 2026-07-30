@@ -19,6 +19,4 @@ defineOptions({
   align-items: center;
   justify-content: center;
 }
-.health__text {
-}
 </style>

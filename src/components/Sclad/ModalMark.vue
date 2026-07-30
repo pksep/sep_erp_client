@@ -160,7 +160,7 @@
           </div>
 
           <div class="field" data-testid="ModalMark-FlawParagraph">
-            <label data-testid="ModalMark-FlawLabel">
+            <label class="modal-mark__label" data-testid="ModalMark-FlawLabel">
               <span data-testid="ModalMark-FlawTitle">Брак:</span>
               <span data-testid="ModalMark-FlawTitleInput">
                 <YCheckbox
@@ -188,6 +188,7 @@
         style="margin-top: 20px"
         title="Распределение времени"
         open
+        :type="AccordionTypeEnum.minor"
       >
         <div data-testid="ModalMark-FactParagraph">
           <div class="fields-2" data-testid="ModalMark-Time1Operation">
@@ -559,6 +560,7 @@ import { useRouter } from 'vue-router';
 import { isHttpError } from '@pksep/reqi';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { watch } from 'vue';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -977,13 +979,13 @@ span {
 .block {
   border-radius: 10px;
   padding: 20px;
-  background-color: var(--background-light-color);
+  background-color: var(--surface-input-secondary);
   margin-top: 20px;
 }
 .head-block {
   border-radius: 10px;
   padding: 20px;
-  background-color: var(--background-light-color);
+  background-color: var(--surface-input-secondary);
   display: grid;
   gap: 15px;
 
@@ -997,7 +999,7 @@ span {
   }
 
   & .title {
-    color: var(--primary-color);
+    color: var(--text-brand);
     margin-right: 10px;
   }
 
@@ -1016,8 +1018,8 @@ span {
       align-items: center;
 
       & .current {
-        background-color: var(--background-primary-color);
-        color: var(--link-color);
+        background-color: var(--table-surface-accent);
+        color: var(--text-link);
         padding: 3px 8px;
         border-radius: 6px;
       }
@@ -1057,7 +1059,7 @@ span {
   gap: 20px;
   box-shadow: 0 0 22px 0 #00000012;
   border-radius: 10px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   & button {
     margin: 0;
@@ -1070,7 +1072,7 @@ h5 {
   margin: 0;
 
   & span {
-    color: var(--error-dark-color);
+    color: var(--status-errorDark);
     font-size: 12px;
   }
 }
@@ -1080,7 +1082,6 @@ h5 {
 }
 
 :deep(.accordion h3) {
-  color: black !important;
   font-weight: 400 !important;
 }
 
@@ -1090,6 +1091,10 @@ h5 {
 
 .modal-mark__calendar :deep(button button) {
   padding: 0;
+}
+
+.modal-mark__label {
+  display: flex;
 }
 
 .modal-mark__calendar :deep(.date-picker-yui-kit__header-btn) {

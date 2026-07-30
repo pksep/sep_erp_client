@@ -58,7 +58,7 @@ const handleToggle = (): void => {
 
   border-radius: 5px;
 
-  background-color: var(--background-light-color);
+  background-color: var(--surface-input-secondary);
 }
 .base-accordion__header {
   display: flex;
@@ -77,6 +77,6 @@ const handleToggle = (): void => {
 .base-accordion__delimetr {
   width: 100%;
   height: 1px;
-  background-color: var(--border-color);
+  background-color: var(--border-table);
 }
 </style>

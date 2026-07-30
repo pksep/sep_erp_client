@@ -375,12 +375,6 @@ onMounted(() => {
   max-width: min-content;
 }
 
-:deep(.base-pagination-table),
-:deep(.data-items) {
-  --background: var(--background-light-color);
-  --primary: var(--background);
-}
-
 table.simple-table-yui-kit.base-product__filter-table {
   --th-vertical-padding: 12.5px;
   --td-vertical-padding: 4.5px;

@@ -231,12 +231,12 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
   cursor: pointer;
 
   & .red {
-    color: var(--error-color);
+    color: var(--status-error);
   }
 }
 
 .parent-filter__hr {
-  border: 0.5px solid var(--button-neutral-color);
+  border: 0.5px solid var(--border-table);
   margin: 0;
   margin-top: 2px;
   margin-bottom: 7px;

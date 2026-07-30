@@ -155,12 +155,10 @@ const handleAction = async (): Promise<void> => {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  color: #181818;
 }
 
 .modal-roles__sub-title {
   font-size: 18px;
-  color: #000000;
 }
 .modal-roles__textarea :deep(textarea.input-yui-kit__input) {
   height: 127px;

@@ -151,7 +151,7 @@ div.filters {
 
 button.filters__btn {
   cursor: pointer;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   color: var(--color-text, #181818);
   border: 1px solid;
   border-color: var(--base-border, #dedede);
@@ -167,11 +167,11 @@ button.filters__btn {
   }
   &:not(:disabled) {
     &:hover {
-      border-color: var(--active, var(--primary-color));
+      border-color: var(--active, var(--text-brand));
     }
     &.active {
-      color: var(--active, var(--primary-color));
-      border-color: var(--active, var(--primary-color));
+      color: var(--active, var(--text-brand));
+      border-color: var(--active, var(--text-brand));
     }
   }
 }

@@ -163,12 +163,13 @@ const state = reactive({
 }
 
 .menu {
+  --active: var(--text-menu);
   height: 100vh;
   font-size: 14px;
   position: fixed;
   top: 0;
   width: 230px;
-  background-color: var(--white);
+  background-color: var(--surface-input-primary);
   z-index: 11;
   box-shadow: 0 4px 9.8px 0 #0000000d;
   transition: all 0.3s;
@@ -188,18 +189,19 @@ ul.menu__list {
 .menu__list-icon {
   grid-area: a;
   font-size: 14px;
-  color: var(--text-black);
+  color: var(--text-primary);
+  transition: all 0.3s ease;
   flex-shrink: 0;
 }
 
 .menu__list-item_active {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--action-secondary-hover-bg);
   position: relative;
   border-radius: 5px;
+  transition: all 0.3s ease;
 }
 
 .menu__list-item {
-  --active: var(--primary-color);
   position: relative;
   display: flex;
   align-items: center;
@@ -208,6 +210,11 @@ ul.menu__list {
   border-radius: 5px;
   padding: 2px 8px;
   z-index: 20;
+  transition: all 0.3s ease;
+}
+
+.menu__list-item_active .menu__list-icon {
+  color: var(--text-brand);
 }
 
 .menu__list-item_active .menu__list-item,
@@ -219,13 +226,14 @@ ul.menu__list {
     height: 16px;
     width: 4px;
     border-radius: 5px;
-    background-color: var(--active);
+    background-color: var(--text-brand);
   }
 }
 
 .menu__list-item span.text-item {
   overflow: hidden;
-  color: var(--text-black);
+  color: var(--text-primary);
+  transition: all 0.3s ease;
   font-size: 14px;
 }
 
@@ -239,23 +247,21 @@ ul.menu__list {
   flex-shrink: 0;
 }
 
-.menu__list-item_active :is(span.text-item, svg.icon-yui-kit),
+.menu__list-item_active :is(span.text-item),
 .menu__list-item:hover span.text-item {
   color: var(--active);
 }
 
 .menu__list-item:hover {
-  background-color: var(--primary-hover-light-color);
-  & .menu__list-icon {
-    color: var(--active);
-  }
+  background-color: var(--action-secondary-hover-bg);
 }
 
 .menu__list-group-label {
-  color: #b8b8b8;
+  color: var(--text-disabled);
   font-weight: 400;
   font-size: 14px;
   line-height: 20px;
+  transition: all 0.3s ease;
 }
 
 .menu__collapse-button {
@@ -266,8 +272,10 @@ ul.menu__list {
   height: 24px;
   box-shadow: 0 0 22px 0 #00000012;
   border-radius: 50%;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
+  color: var(--text-primary);
   cursor: pointer;
+  transition: all 0.3s ease;
 }
 
 .menu__list-group-circle {
@@ -275,7 +283,8 @@ ul.menu__list {
   margin-block: 7px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--text-light-color);
+  background-color: var(--text-disabled);
+  transition: all 0.3s ease;
 }
 
 .menu__collapsed {

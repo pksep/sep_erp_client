@@ -127,7 +127,7 @@ const unmountChange = (): void => {
 <style scoped>
 .ability-accordion {
   padding: 25px 45px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   border-radius: 5px;
 
@@ -164,7 +164,7 @@ const unmountChange = (): void => {
   display: flex;
   flex-wrap: wrap;
   gap: 40px 55px;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid var(--border-table);
 }
 
 .ability-accordion__accordion > .ability-accordion__cell {

@@ -361,7 +361,7 @@ watch(
 
 <style scoped>
 .modal-up-coming {
-  --background-attachment: var(--white);
+  --background-attachment: var(--surface-overlay);
 }
 
 .modal-up-coming__block,
@@ -379,12 +379,12 @@ watch(
   display: flex;
   gap: 10px;
 
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-size: 18px;
 }
 
 .modal-up-coming__provider {
-  color: var(--tooltip-background-color);
+  color: var(--text-primary);
 }
 
 .modal-up-coming__block {
@@ -394,12 +394,12 @@ watch(
 }
 
 :deep(.modal-up-coming__content-wrapper label.dnd-yui-kit__label) {
-  --background: var(--white);
+  --background: var(--surface-overlay);
 }
 
 .modal-up-coming__block-title {
   font-size: 18px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-up-coming__table {

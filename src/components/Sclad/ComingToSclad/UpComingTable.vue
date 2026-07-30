@@ -1,7 +1,7 @@
 <template>
-  <YTableNew class="up-coming-table" :data-testid>
+  <YTable class="up-coming-table" :data-testid>
     <template #head>
-      <YHeadTableRowNew class="up-coming-table__head-row">
+      <YHeadTableRow class="up-coming-table__head-row">
         <YTableTh class="up-coming-table__th up-coming-table__th_designation">
           Обозначение
         </YTableTh>
@@ -42,11 +42,11 @@
         >
           Сумма
         </YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #body>
-      <YTableRowNew
+      <YTableRow
         v-for="product in items"
         :key="product.id"
         class="up-coming-table__row"
@@ -59,20 +59,14 @@
 
         <!-- Наименование -->
         <YTableTd class="up-coming-table__td">
-          <div class="up-coming-table__name-wrapper">
-            <div class="up-coming-table__name">
-              {{ product.name }}
-            </div>
-
-            <div class="up-coming-table__icons">
-              <AlertTriangle
-                v-if="product.attention"
-                :text="product.description"
-              />
-
-              <DiscontinuedIcon v-if="product.discontionued" />
-            </div>
-          </div>
+          <TableNameCell
+            :attention="product.attention"
+            :description="product.description"
+            :discontinued="product.discontionued"
+            :is-link="false"
+          >
+            {{ product.name }}
+          </TableNameCell>
         </YTableTd>
 
         <!-- Тип -->
@@ -116,16 +110,16 @@
         <YTableTd v-if="isProvider" class="up-coming-table__td center">
           {{ product.sum }}
         </YTableTd>
-      </YTableRowNew>
+      </YTableRow>
 
-      <YTableRowNew
+      <YTableRow
         v-if="isProvider"
         class="up-coming-table__row up-coming-table__row_total"
       >
         <YTableTd class="up-coming-table__td up-coming-table__sum" colspan="7">
           Общая сумма: {{ totalSum }}
         </YTableTd>
-      </YTableRowNew>
+      </YTableRow>
 
       <Teleport to="body">
         <ModalDetal
@@ -153,7 +147,7 @@
         />
       </Teleport>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -162,8 +156,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { IUpComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import {
   ModelWaybillProduct,
   PositionItemType,
@@ -314,7 +307,7 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
 
 <style scoped>
 .up-coming-table {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .up-coming-table__th {
@@ -324,7 +317,7 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
 .up-coming-table__row_total {
   position: sticky;
   bottom: 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 .up-coming-table__th,
 .up-coming-table__td {
@@ -379,9 +372,6 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
   justify-content: space-between;
   align-items: flex-start;
   gap: 5px;
-}
-
-.up-coming-table__name {
 }
 
 .up-coming-table__wrapper {

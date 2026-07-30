@@ -370,9 +370,6 @@ watch(
   align-items: center;
 }
 
-.modal-add-provider-order-supply__label-title {
-}
-
 .modal-add-provider-order-supply__input {
   width: 100%;
 }
@@ -389,15 +386,12 @@ watch(
   padding: 0;
 }
 
-.modal-add-provider-order-supply__filter {
-}
-
 .modal-add-provider-order-supply__block {
   gap: 10px;
 }
 
 .modal-add-provider-order-supply__block-title {
-  color: var(--text-color);
+  color: var(--text-primary);
   font-size: 18px;
 }
 .modal-add-provider-order-supply__base-entity {
@@ -431,9 +425,6 @@ watch(
   transition:
     margin-right 0s linear,
     background-color 0.3s ease-in-out;
-}
-
-.modal-add-provider-order-supply__choosed-table {
 }
 
 :deep(.switch-yui-kit-list) {

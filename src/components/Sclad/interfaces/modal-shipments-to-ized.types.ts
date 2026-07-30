@@ -18,6 +18,7 @@ export type TSortableItem = Record<string, unknown>;
 export type TOrdersSummaryTableRowMeta = {
   positionRowspan: number;
   isPositionGroupStart: boolean;
+  isPositionZeroDeficitGroup: boolean;
   productionTaskRowspan: number;
   isProductionTaskGroupStart: boolean;
   isProductionTaskZeroDeficitGroup: boolean;

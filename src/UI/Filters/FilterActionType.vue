@@ -78,5 +78,3 @@ const options = computed(() => {
   return result;
 });
 </script>
-
-<style scoped></style>

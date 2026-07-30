@@ -226,7 +226,6 @@ const unmountsChangeSubdivision = (subdivision: string): void => {
 
 <style scoped>
 .stable-contact-info {
-  color: #181818;
 }
 :deep(fieldset.input-yui-kit.stable-contact-info__row-input) {
   height: auto;
@@ -235,7 +234,6 @@ const unmountsChangeSubdivision = (subdivision: string): void => {
 .stable-contact-info__row-dropdown {
   position: relative;
   --width: 13.90750499vw;
-  color: #000000;
 }
 
 .stable-contact-info__row-dropdown :deep(.icon-yui-kit) {
@@ -271,7 +269,7 @@ const unmountsChangeSubdivision = (subdivision: string): void => {
 
 .stable-contact-info__row-dropdown.select-list-yui-kit.error
   :deep(.select-list-yui-kit__current) {
-  border: 1px solid var(--error-dark-color);
+  border: 1px solid var(--status-errorDark);
 }
 
 :deep(.stable-contact-info__calendar_small .date-picker-yui-kit__header-btn) {
@@ -295,6 +293,6 @@ const unmountsChangeSubdivision = (subdivision: string): void => {
   ) {
   width: 24px;
   height: 24px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 </style>

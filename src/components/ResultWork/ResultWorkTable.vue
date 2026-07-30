@@ -1,6 +1,7 @@
 <template>
   <YTable
     class="result-work-table"
+    column-count="18"
     data-testid="ResultWork-TableSection-ScrollTable"
     @unmount-paginate="unmountPaginate"
     @unmount-scroll="emit('unmount-scroll', $event)"
@@ -80,20 +81,18 @@
           </template>
         </YTableTh>
       </YHeadTableRow>
+    </template>
 
-      <YHeadTableRow>
-        <YTableTh class="search" colspan="18">
-          <YSearch
-            v-model="stateNew.searchValue"
-            class="table-yui-kit__td-search__input"
-            data-tour-id="ResultWork-Table-Search"
-            placeholder="Поиск по детали, сборке и изделию"
-            show-history
-            @choosed="handleSearch"
-            @enter="handleSearch"
-          />
-        </YTableTh>
-      </YHeadTableRow>
+    <template #search>
+      <YSearch
+        v-model="stateNew.searchValue"
+        class="table-yui-kit__td-search__input"
+        data-tour-id="ResultWork-Table-Search"
+        placeholder="Поиск по детали, сборке и изделию"
+        show-history
+        @choosed="handleSearch"
+        @enter="handleSearch"
+      />
     </template>
 
     <template #body>
@@ -138,12 +137,14 @@
             @click="togglePopover(mark.id, $event)"
             @click.stop
           >
-            <YPopover
-              tooltip="Примечание"
-              :is-show="statePopover.popoverOpen[mark.id]"
-              :options="mark.popover"
-              @close="closePopover(mark.id)"
-            />
+            <div class="result-work__wrapper">
+              <YPopover
+                tooltip="Примечание"
+                :is-show="statePopover.popoverOpen[mark.id]"
+                :options="mark.popover"
+                @close="closePopover(mark.id)"
+              />
+            </div>
           </YTableTd>
 
           <!-- № -->
@@ -152,7 +153,7 @@
           </YTableTd>
 
           <!-- Табельный номер -->
-          <YTableTd data-testid="ResultWork-TbodyRow-Tabel">
+          <YTableTd class="center" data-testid="ResultWork-TbodyRow-Tabel">
             {{ mark?.user?.tabel || '-' }}
           </YTableTd>
 
@@ -542,7 +543,7 @@ const handleOpenUserModal = (id?: number): void => {
 <style scoped>
 .result-work__table-tr2,
 .result-work__table-tr2:hover {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 td div.result-work-table__image-div {
@@ -561,10 +562,6 @@ td div.result-work-table__image-div {
 .link {
   text-decoration: underline;
   user-select: none;
-}
-
-.tooltip-yui-kit {
-  width: 100% !important;
 }
 
 .tooltip-yui-kit__hint {
@@ -640,7 +637,7 @@ col.result-work__table-tr2__col-fact-time {
   }
 
   & th.result-work__table-image {
-    border-left: 0.5px solid #e5e5e5;
+    border-left: 0.5px solid var(--border-table);
   }
 
   & th.result-work__table-description {
@@ -675,9 +672,6 @@ col.result-work__table-tr2__col-fact-time {
     width: 100px;
   }
 
-  th.table-th.search {
-    background-color: var(--white);
-  }
   .table-yui-kit__td-search__input {
     max-width: 590px;
     height: 40px !important;
@@ -687,27 +681,6 @@ col.result-work__table-tr2__col-fact-time {
 .result-work__table-image {
   --width: 85px;
   --height: 76px;
-}
-
-.result-work__td_all-time {
-  background-color: var(--white);
-  transition: all 0.2s ease;
-}
-
-:is(
-    .result-work__tr:nth-child(2n),
-    .result-work__tr:nth-child(2n) .result-work__td_all-time
-  ) {
-  background-color: var(--background-light-color);
-}
-
-.result-work__tr:nth-child(2n + 1) {
-  background-color: var(--white);
-}
-
-.result-work .result-work__tr:hover,
-.result-work__tr:hover .result-work__td_all-time {
-  background-color: var(--primary-hover-light-color);
 }
 
 .result-work__tr_result,
@@ -722,7 +695,8 @@ col.result-work__table-tr2__col-fact-time {
   right: 0;
 }
 
-.result-work__tr_result {
+.result-work .result-work__tr_result {
+  background-color: var(--table-surface-accent);
   height: 40px;
   bottom: 0;
 }
@@ -741,5 +715,10 @@ col.result-work__table-tr2__col-fact-time {
   height: 76px;
   min-height: 76px;
   margin: 0 auto;
+}
+
+.result-work__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

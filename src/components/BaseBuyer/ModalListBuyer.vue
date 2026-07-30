@@ -205,7 +205,7 @@ onMounted(async () => {
 .base-modal__footer {
   position: fixed;
   bottom: 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding-bottom: 30px;
 }
 
@@ -213,7 +213,7 @@ onMounted(async () => {
   display: grid;
   place-content: center;
   grid-auto-flow: column;
-  background: var(--white);
+  background: var(--surface-overlay);
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;

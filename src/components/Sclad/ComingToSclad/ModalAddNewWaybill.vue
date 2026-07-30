@@ -1287,7 +1287,7 @@ watch(
 }
 
 .modal-add-new-waybill__provider-title {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-add-new-waybill__table-wrapper,

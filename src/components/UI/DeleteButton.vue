@@ -53,7 +53,7 @@ const emit = defineEmits<{
 }
 
 .delete-button:hover {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
   color: var(--semantic-error, #ff6868);
 }
 </style>

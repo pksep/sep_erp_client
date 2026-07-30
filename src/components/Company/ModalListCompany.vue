@@ -1,7 +1,7 @@
 <template>
   <ModalRight
     class="modal-companies right-menu-modal"
-    width="834px"
+    width="864px"
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @unmount-close="closeModal"
@@ -200,7 +200,7 @@ onMounted(async () => {
 .base-modal__footer {
   position: fixed;
   bottom: 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   margin-bottom: 30px;
 }
 
@@ -246,7 +246,7 @@ table.table-yui-kit td.table-yui-kit__td div.badges > div {
 }
 
 .modal-companies__trash {
-  color: var(--error-color);
+  color: var(--status-error);
 }
 
 .modal-companies__td {

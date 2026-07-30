@@ -1083,7 +1083,7 @@ onUnmounted(() => {
 }
 
 .task-by-user__employee {
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-weight: 700;
 }
 
@@ -1130,7 +1130,7 @@ onUnmounted(() => {
 
 .task-by-user__chip {
   padding: 9px;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
 }
 
 .task-by-user__date

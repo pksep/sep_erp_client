@@ -194,11 +194,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.modal-kits-list {
-}
-.modal-kits-list__table {
-}
-
 .modal-kits-list__buttons {
   display: flex;
   justify-content: center;
@@ -213,6 +208,6 @@ onUnmounted(() => {
 
 .modal-kits-list__text {
   font-weight: 700;
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 </style>

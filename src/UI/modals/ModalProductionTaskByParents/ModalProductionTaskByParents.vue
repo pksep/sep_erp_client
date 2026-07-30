@@ -323,7 +323,7 @@ watch(
 <style scoped>
 .modal-production-task-by-parents {
   max-width: 970px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 .modal-production-task-by-parents__content,
 .modal-production-task-by-parents__block {
@@ -346,7 +346,7 @@ watch(
 }
 
 .modal-production-task-by-parents__label-title {
-  color: var(--primary-color);
+  color: var(--text-brand);
   flex-shrink: 0;
 }
 
@@ -356,12 +356,12 @@ watch(
 }
 
 .modal-production-task-by-parents__label-value_deficit {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .modal-production-task-by-parents__table-title {
   font-size: 18px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-production-task-by-parents__buttons {

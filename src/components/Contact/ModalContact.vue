@@ -384,14 +384,10 @@ const cancelEdit = (): void => {
 
           & .contact-modal-content__inputs__attention__label {
             font-size: 16px;
-            color: var(--text-black);
+            color: var(--text-primary);
             margin: 0;
             font-weight: normal;
           }
-        }
-
-        & .initial {
-          --background: var(--background-light-color);
         }
 
         & > h4 {
@@ -440,7 +436,6 @@ const cancelEdit = (): void => {
 
       & .contact-modal-content__textarea {
         margin-top: 7px;
-        --background: var(--background-light-color);
       }
     }
 
@@ -449,7 +444,7 @@ const cancelEdit = (): void => {
       bottom: 30px;
       box-shadow: 0 0 22px 0 #00000012;
       padding: 15px;
-      background-color: var(--white);
+      background-color: var(--surface-overlay);
       border-radius: 10px;
       display: flex;
       justify-content: center;
@@ -472,7 +467,6 @@ const cancelEdit = (): void => {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--background-light-color);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {

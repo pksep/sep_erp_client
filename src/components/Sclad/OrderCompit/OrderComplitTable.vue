@@ -1,11 +1,11 @@
 <template>
-  <YTableNew
+  <YTable
     class="order-complit-table"
     :data-testid
     @unmount-scroll="unmountScroll"
   >
     <template #head>
-      <YHeadTableRowNew
+      <YHeadTableRow
         class="order-complit-table__head-row"
         :data-testid="`${dataTestid}-HeadRow`"
       >
@@ -67,7 +67,7 @@
         >
           {{ $t('orderComplit.table.headers.name') }}
         </YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #search>
@@ -267,7 +267,7 @@
         />
       </teleport>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -453,7 +453,7 @@ onMounted(() => {
 
 <style scoped>
 .order-complit-table {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .order-complit-table__wrapper {
@@ -504,17 +504,13 @@ th.order-complit-table__th {
   cursor: pointer;
 }
 
-.order-complit-table__row:hover {
-  background-color: var(--primary-hover-light-color);
-}
-
 .order-complit-table__row .order-complit-table__td {
   border-top: 0.5px solid transparent;
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .order-complit-table__row .order-complit-table__td:first-child {
-  border-left: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-table);
 }
 .order-complit-table__row_complit .order-complit-table__td:first-child {
   border-left: none;
@@ -523,7 +519,7 @@ th.order-complit-table__th {
 .order-complit-table__row_complit:has(+ .order-complit-table__row)
   > .order-complit-table__td {
   border-top: 0.5px solid transparent;
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .order-complit-table__td {
@@ -538,7 +534,7 @@ th.order-complit-table__th {
 }
 
 .order-complit-table__td_link {
-  color: var(--link-color);
+  color: var(--text-link);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;

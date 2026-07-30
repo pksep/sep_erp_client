@@ -307,7 +307,7 @@ onMounted(async () => {
 </script>
 <style scoped>
 .user-table-list {
-  background: var(--background-light-color);
+  background: var(--surface-input-secondary);
   padding: 15px;
   display: grid;
   gap: 10px;
@@ -335,9 +335,6 @@ table.table-yui-kit {
       text-align: left;
     }
   }
-}
-
-input.checkbox-yui-kit {
 }
 
 table.table-yui-kit td.table-yui-kit__td.user-table-list__td {
