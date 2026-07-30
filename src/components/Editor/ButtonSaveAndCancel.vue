@@ -225,7 +225,8 @@ onBeforeRouteUpdate(to => {
   width: calc(100vw - 270px);
   z-index: 2;
   border-radius: 10px;
-  transition: all 0.3s;
+  transition: all 0.3s ease;
+  border: 0.5px solid var(--border-table);
 
   & > div {
     height: 50px;
@@ -258,5 +259,8 @@ button.editor-buttons__button.button-yui-kit {
 
 .editor-buttons__button svg {
   display: flex;
+}
+
+:is([data-theme='dark'], .theme-dark) .editor-buttons {
 }
 </style>

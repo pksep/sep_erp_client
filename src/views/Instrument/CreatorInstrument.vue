@@ -77,14 +77,16 @@
           <section class="editor__additional">
             <div class="editor__parameters">
               <h3 class="editor__headings">Параметры</h3>
-              <div>
+              <div class="editor__rows">
                 <span>Ответственный:</span>
+
                 <YBaseFilter
                   v-model="defaultOptionResponsible"
                   class="editor__information-responsible"
                   default-option="Не выбран"
                   title="Ответственный:"
                   is-search
+                  is-posible-to-clear
                   :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
                 />
@@ -698,8 +700,7 @@ onMounted(async () => {
 }
 
 .editor__information-responsible {
-  display: flex;
-  justify-content: right;
+  width: max-content;
 
   & :deep(.filter__header) {
     max-height: 44px;
@@ -771,5 +772,10 @@ onMounted(async () => {
 button.creator-instrument__button_delete {
   padding: 2px;
   color: var(--status-errorDark);
+}
+
+.editor__rows {
+  display: flex;
+  justify-content: space-between;
 }
 </style>

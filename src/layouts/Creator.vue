@@ -257,6 +257,7 @@
             <AttachFileComponent
               v-model="state.entity.documents"
               editable
+              type="secondary"
               :ava-path="state.entity.avaPath"
               :data-testid="`${props.dataTestid}-FileComponent`"
             />

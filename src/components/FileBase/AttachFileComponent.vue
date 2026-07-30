@@ -35,6 +35,7 @@
       >
         <FileLoader
           :data-testid="`${props.dataTestid}-DragAndDrop`"
+          :type="props.type"
           @unmount="fileUnmount"
         />
       </div>
@@ -72,7 +73,8 @@ import type { IAttachFileComponent } from '@/components/Contact/interfaces/inter
 const props = withDefaults(defineProps<IAttachFileComponent>(), {
   editable: false,
   horizontal: false,
-  dataTestid: 'AttachFileComponent'
+  dataTestid: 'AttachFileComponent',
+  type: 'primary'
 });
 
 const entity = defineModel<ModelDocuments[]>();
@@ -181,10 +183,6 @@ onUnmounted(() => {
   display: grid;
   gap: 10px;
   flex: none;
-}
-
-:deep(:is(label.dnd-yui-kit__label, div.dnd-yui-kit)) {
-  background: inherit;
 }
 
 :deep(.table-yui-kit__tr) {
