@@ -10,6 +10,7 @@
         data-testid="Specification-Buttons-openSpecification"
         size="small"
         type="outline"
+        :disabled="props.isDemonstration"
         @click="openModalComplect"
       >
         Полная спецификация
@@ -54,7 +55,7 @@
             @click="element.clickFn"
           >
             <YIcon
-              color="var(--primary-color)"
+              color="var(--text-brand)"
               :class="[
                 'specification-dialog__icon',
                 {
@@ -544,10 +545,11 @@ onMounted(async () => {
   display: grid;
   place-content: start;
   border-radius: 5px;
-  background: var(--white);
+  background: var(--surface-overlay);
   justify-content: var(--justify, start);
   padding: var(--padding, 0 15px);
   gap: 15px;
+  transition: all 0.2s ease;
 }
 
 .specification__heading {
@@ -574,15 +576,12 @@ onMounted(async () => {
 
 .specification-dialog__wrapper {
   padding: 60px 40px;
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--surface-main-modal);
   display: grid;
   grid-template-areas:
     '. .'
     '. .';
   gap: 20px;
-}
-
-.specification-dialog {
 }
 
 .specification-dialog__card {

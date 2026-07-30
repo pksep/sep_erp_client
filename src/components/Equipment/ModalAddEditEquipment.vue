@@ -180,7 +180,6 @@ const handleSave = async (): Promise<void> => {
 
 .modal-equipment__content {
   gap: 20px;
-  color: #181818;
 }
 
 .modal-equipment__label {
@@ -195,11 +194,10 @@ const handleSave = async (): Promise<void> => {
 
 .modal-equipment__type {
   font-size: 18px;
-  color: #282828;
 }
 
 .modal-equipment__span {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-equipment__row {

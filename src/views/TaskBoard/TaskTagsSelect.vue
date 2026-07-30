@@ -189,22 +189,22 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   padding: 7px 10px;
   border: 1px solid #e7e7e7;
   border-radius: 10px;
-  background: var(--white, #fff);
+  background: var(--surface-overlay, #fff);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .tags-select__trigger:hover,
 .tags-select__trigger--active {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
   border-color: transparent;
 }
 
 .tags-select__placeholder {
   font-size: 12px;
   font-weight: 700;
-  color: var(--text-neutral-color);
-  background-color: var(--background-light-color);
+  color: var(--text-secondary);
+  background-color: var(--surface-input-secondary);
   padding: 2px 6px 3px 6px;
   border-radius: 5px;
 }
@@ -247,7 +247,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
 }
 
 .tags-select__mini-options-inner {
-  background-color: var(--white, #fff);
+  background-color: var(--surface-overlay, #fff);
   border-radius: 5px;
   box-shadow: 0 4px 9.8px 0 rgba(0, 0, 0, 0.11);
   padding: 5px;
@@ -268,7 +268,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   gap: 3px;
   padding: 3px;
   border-radius: 5px;
-  background-color: var(--primary-hover-light-color, #eef4ff);
+  background-color: var(--table-surface-hover, #eef4ff);
 }
 
 .tags-select__mini-remove {
@@ -280,14 +280,14 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   justify-content: center;
   border: none;
   background: transparent;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, #757d8a);
   cursor: pointer;
   padding: 0;
   transition: all 0.2s ease;
 }
 
 .tags-select__mini-remove:hover {
-  color: var(--primary-color, #3b82f6);
+  color: var(--text-brand, #3b82f6);
 }
 
 .tags-select__clear {
@@ -315,7 +315,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   top: calc(100% + 5px);
   right: 0;
   z-index: 9999;
-  background: var(--white, #fff);
+  background: var(--surface-overlay, #fff);
   border-radius: 10px;
   box-shadow: 0 4px 9.8px 0 rgba(0, 0, 0, 0.08);
   padding: 8px;
@@ -344,7 +344,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
 }
 
 .tags-select__item--active {
-  background: var(--primary-hover-light-color, #eef4ff);
+  background: var(--table-surface-hover, #eef4ff);
 }
 
 .tags-select__tag-badge {

@@ -9,92 +9,92 @@
     >
       {{ props.title }}
     </h3>
-    <div
-      class="table-yui-kit__border"
-      :data-testid="`${props.dataTestid}-Table-Border`"
-    >
-      <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
-        <thead :data-testid="`${props.dataTestid}-Table-Thead`">
-          <tr
-            class="table-yui-kit__tr"
-            :data-testid="`${props.dataTestid}-Thead-TableRow`"
+    <YTable class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
+      <template #head>
+        <YHeadTableRow
+          class="table-yui-kit__tr"
+          :data-testid="`${props.dataTestid}-Thead-TableRow`"
+        >
+          <YTableTh
+            class="table-yui-kit__th"
+            :data-testid="`${props.dataTestid}-Thead-Name`"
+            :width="
+              (props.style?.thWidth?.name &&
+                `${props.style?.thWidth?.name}%`) ||
+              '45%'
+            "
           >
-            <th
-              class="table-yui-kit__th colored"
-              :data-testid="`${props.dataTestid}-Thead-Name`"
-              :width="
-                (props.style?.thWidth?.name &&
-                  `${props.style?.thWidth?.name}%`) ||
-                '45%'
-              "
-            >
-              Наименование
-            </th>
-            <th
-              class="table-yui-kit__th colored"
-              :data-testid="`${props.dataTestid}-Thead-Ez`"
-              :width="
-                (props.style?.thWidth?.ez && `${props.style?.thWidth?.ez}%`) ||
-                '20%'
-              "
-            >
-              ЕИ
-            </th>
-            <th
-              class="table-yui-kit__th colored"
-              :data-testid="`${props.dataTestid}-Thead-Znach`"
-              :width="
-                (props.style?.thWidth?.znach &&
-                  `${props.style?.thWidth?.znach}%`) ||
-                '25%'
-              "
-            >
-              Значение
-            </th>
-            <th
-              v-if="!props.noDeletedBtn"
-              class="table-yui-kit__th colored"
-              :data-testid="`${props.dataTestid}-Thead-DeleteBtn`"
-              :width="
-                (props.style?.thWidth?.deleteBtn &&
-                  `${props.style?.thWidth?.deleteBtn}%`) ||
-                '10%'
-              "
-            ></th>
-          </tr>
-        </thead>
+            Наименование
+          </YTableTh>
 
-        <tbody :data-testid="`${props.dataTestid}-Table-Tbody`">
-          <tr
-            v-for="(har, inx) in state.characteristic"
-            :key="inx"
-            class="table-yui-kit__tr"
-            :data-testid="`${props.dataTestid}-Tbody-Row${inx}`"
+          <YTableTh
+            class="table-yui-kit__th"
+            :data-testid="`${props.dataTestid}-Thead-Ez`"
+            :width="
+              (props.style?.thWidth?.ez && `${props.style?.thWidth?.ez}%`) ||
+              '20%'
+            "
           >
-            <td
-              :class="['table-yui-kit__td left', props.style?.tdStyle?.name]"
-              :data-testid="`${props.dataTestid}-Tbody-Name${inx}`"
-            >
-              <span
-                v-if="har.disabled"
-                :data-testid="`${props.dataTestid}-NameText${inx}`"
-              >
-                {{ har.name }}
-              </span>
-              <YInput
-                v-else
-                v-model="har.name"
-                class="minor table-input"
-                placeholder="Введите наименование"
-                size="small"
-                :data-testid="`${props.dataTestid}-NameInput${inx}`"
-              />
-            </td>
+            ЕИ
+          </YTableTh>
 
-            <td
-              :class="['table-yui-kit__td', props.style?.tdStyle?.ez]"
-              :data-testid="`${props.dataTestid}-Tbody-Ez${inx}`"
+          <YTableTh
+            class="table-yui-kit__th"
+            :data-testid="`${props.dataTestid}-Thead-Znach`"
+            :width="
+              (props.style?.thWidth?.znach &&
+                `${props.style?.thWidth?.znach}%`) ||
+              '25%'
+            "
+          >
+            Значение
+          </YTableTh>
+
+          <YTableTh
+            v-if="!props.noDeletedBtn"
+            class="table-yui-kit__th"
+            :data-testid="`${props.dataTestid}-Thead-DeleteBtn`"
+            :width="
+              (props.style?.thWidth?.deleteBtn &&
+                `${props.style?.thWidth?.deleteBtn}%`) ||
+              '10%'
+            "
+          />
+        </YHeadTableRow>
+      </template>
+
+      <template #body>
+        <YTableRow
+          v-for="(har, inx) in state.characteristic"
+          :key="inx"
+          class="table-yui-kit__tr"
+          :data-testid="`${props.dataTestid}-Tbody-Row${inx}`"
+        >
+          <YTableTd
+            :class="['table-yui-kit__td left', props.style?.tdStyle?.name]"
+            :data-testid="`${props.dataTestid}-Tbody-Name${inx}`"
+          >
+            <span
+              v-if="har.disabled"
+              :data-testid="`${props.dataTestid}-NameText${inx}`"
             >
+              {{ har.name }}
+            </span>
+            <YInput
+              v-else
+              v-model="har.name"
+              class="minor table-input"
+              placeholder="Введите наименование"
+              size="small"
+              :data-testid="`${props.dataTestid}-NameInput${inx}`"
+            />
+          </YTableTd>
+
+          <YTableTd
+            :class="['table-yui-kit__td', props.style?.tdStyle?.ez, 'center']"
+            :data-testid="`${props.dataTestid}-Tbody-Ez${inx}`"
+          >
+            <div class="characteristic-table__wrapper">
               <span
                 v-if="har.disabled"
                 :data-testid="`${props.dataTestid}-EzText${inx}`"
@@ -114,38 +114,40 @@
                   }
                 "
               />
-            </td>
+            </div>
+          </YTableTd>
 
-            <td
-              :class="['table-yui-kit__td', props.style?.tdStyle?.znach]"
-              :data-testid="`${props.dataTestid}-Tbody-Znach${inx}`"
-            >
-              <template v-if="har.disabled && !har.editableZnach">
-                <span :data-testid="`${props.dataTestid}-ZnachText${inx}`">
-                  {{ har.znach }}
-                </span>
-              </template>
-              <template v-else>
-                <YInputNumber
-                  v-model="har.znach"
-                  class="minor table-input"
-                  size="small"
-                  :data-testid="`${props.dataTestid}-ZnachInput${inx}`"
-                  :min="0"
-                  @update:model-value="() => (model = state.characteristic)"
-                />
-              </template>
-            </td>
+          <YTableTd
+            :class="['table-yui-kit__td', props.style?.tdStyle?.znach]"
+            :data-testid="`${props.dataTestid}-Tbody-Znach${inx}`"
+          >
+            <template v-if="har.disabled && !har.editableZnach">
+              <span :data-testid="`${props.dataTestid}-ZnachText${inx}`">
+                {{ har.znach }}
+              </span>
+            </template>
+            <template v-else>
+              <YInputNumber
+                v-model="har.znach"
+                class="minor table-input"
+                size="small"
+                :data-testid="`${props.dataTestid}-ZnachInput${inx}`"
+                :min="0"
+                @update:model-value="() => (model = state.characteristic)"
+              />
+            </template>
+          </YTableTd>
 
-            <td
-              v-if="!props.noDeletedBtn"
-              :class="[
-                'table-yui-kit__td',
-                'table-yui-kit__td_button',
-                props.style?.tdStyle?.deleteBtn
-              ]"
-              :data-testid="`${props.dataTestid}-Tbody-DeleteBtn${inx}`"
-            >
+          <YTableTd
+            v-if="!props.noDeletedBtn"
+            :class="[
+              'table-yui-kit__td',
+              'table-yui-kit__td_button',
+              props.style?.tdStyle?.deleteBtn
+            ]"
+            :data-testid="`${props.dataTestid}-Tbody-DeleteBtn${inx}`"
+          >
+            <div class="characteristic-table__wrapper">
               <YButton
                 v-if="
                   state.characteristic.some(
@@ -165,52 +167,44 @@
                 />
               </YButton>
 
-              <YButton
+              <IconButton
                 v-else
-                class="delete-button"
-                size="small"
-                type="ghost"
                 :data-testid="`${props.dataTestid}-DeleteBtn${inx}`"
                 :disabled="har.disabled"
                 @click="removeCharacteristic(inx)"
-              >
-                <YIcon
-                  name="delete-small"
-                  :data-testid="`${props.dataTestid}-DeleteIcon${inx}`"
-                />
-              </YButton>
-            </td>
-          </tr>
+              />
+            </div>
+          </YTableTd>
+        </YTableRow>
 
-          <tr
-            v-if="!props.noAddedBtn"
-            class="table-yui-kit__tr"
-            :data-testid="`${props.dataTestid}-AddButtonRow`"
+        <YTableRow
+          v-if="!props.noAddedBtn"
+          class="table-yui-kit__tr"
+          :data-testid="`${props.dataTestid}-AddButtonRow`"
+        >
+          <YTableTd
+            class="table-yui-kit__td_buttons"
+            colspan="4"
+            :data-testid="`${props.dataTestid}-CharacteresticsTable`"
           >
-            <td
-              class="table-yui-kit__td_buttons"
-              colspan="4"
-              :data-testid="`${props.dataTestid}-CharacteresticsTable`"
+            <div
+              class="characteristic__buttons"
+              :data-testid="`${props.dataTestid}-CharacteresticsTable-Buttons`"
             >
-              <div
-                class="characteristic__buttons"
-                :data-testid="`${props.dataTestid}-CharacteresticsTable-Buttons`"
+              <YButton
+                size="small"
+                type="ghost"
+                :data-testid="`${props.dataTestid}-AddButton`"
+                @click="addHaracteristic"
               >
-                <YButton
-                  size="small"
-                  type="ghost"
-                  :data-testid="`${props.dataTestid}-AddButton`"
-                  @click="addHaracteristic"
-                >
-                  <YIcon height="16" name="plus16" width="16" />
-                  Добавить
-                </YButton>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+                <YIcon height="16" name="plus16" width="16" />
+                Добавить
+              </YButton>
+            </div>
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </YTable>
   </div>
 </template>
 
@@ -218,6 +212,7 @@
 import { reactive, watchEffect } from 'vue';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
 import { UnitsEnum } from '@pksep/zod-shared';
+import IconButton from '@/UI/Button/IconButton.vue';
 
 const props = withDefaults(defineProps<ICharacteristicTableProps>(), {
   dataTestid: 'CharacteresticsTable'
@@ -256,21 +251,6 @@ div.table-yui-kit__border {
   margin-top: 15px;
 }
 
-table.table-yui-kit {
-  margin: 0;
-  border: none;
-  font-size: 14px;
-  table-layout: fixed;
-  width: 100%;
-}
-
-table.table-yui-kit th.table-yui-kit__th {
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
-  padding: 0 8px;
-}
-
 table.table-yui-kit td.table-yui-kit__td {
   padding: 4.5px 8px;
   &.left {
@@ -279,13 +259,7 @@ table.table-yui-kit td.table-yui-kit__td {
   & button.button-yui-kit {
     padding: 2px;
     & .icon-yui-kit {
-      color: var(--color, var(--error-color));
-    }
-  }
-  & .disabled-yui-kit {
-    background-color: transparent;
-    & .icon-yui-kit {
-      --color: var(--text-light-color);
+      color: var(--color, var(--status-error));
     }
   }
 }
@@ -311,7 +285,7 @@ table.table-yui-kit td.table-yui-kit__td {
 }
 
 table.table-yui-kit tr.table-yui-kit__tr:hover {
-  --background: var(--white);
+  --background: var(--surface-overlay);
   cursor: default;
 }
 
@@ -320,11 +294,11 @@ table.table-yui-kit thead tr.table-yui-kit__tr {
 }
 
 tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
-  --background: var(--white);
+  --background: var(--surface-overlay);
 }
 
 .table-yui-kit__td_buttons {
-  border: none;
+  border-top: 0.5px solid var(--border-table);
   text-align: center;
   vertical-align: middle;
 }
@@ -348,7 +322,6 @@ tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
 
 .characteristic__dropdown {
   --width: 72px;
-  --background: var(--background-light-color);
 
   & :deep(.select-list-yui-kit__list) {
     display: grid;
@@ -370,7 +343,7 @@ tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
   }
 
   &:disabled {
-    background-color: red;
+    background-color: var(--status-error);
   }
 }
 
@@ -386,15 +359,6 @@ span.characteristic__table-span {
 .characteristic__button-choose-modal {
   padding: 4px !important;
   min-height: 30px !important;
-  & .icon-yui-kit {
-    --color: var(--primary-color);
-  }
-  &.disabled-yui-kit {
-    background-color: var(--button-neutral-color) !important;
-    & .icon-yui-kit {
-      --color: var(--text-neutral-color) !important;
-    }
-  }
 }
 
 :deep(ul.select-list-yui-kit__list) {
@@ -403,13 +367,22 @@ span.characteristic__table-span {
     width: calc(var(--width) - 10px);
     text-align: left;
     &:hover {
-      background: var(--background-primary-color);
+      background: var(----table-surface-hover);
     }
   }
+}
+
+.table-yui-kit__th {
+  height: 40px;
 }
 
 .delete-button {
   min-height: 30px;
   margin: auto;
+}
+
+.characteristic-table__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

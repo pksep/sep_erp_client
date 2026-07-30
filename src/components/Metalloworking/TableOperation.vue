@@ -1,7 +1,7 @@
 <template>
   <YTable
     class="table-operation-new"
-    :column-count="22"
+    :column-count="21"
     :data-testid="`${props.dataTestid}-Element-Modifier`"
     @unmount-scroll="unmountScroll"
   >
@@ -577,7 +577,7 @@
             <div class="table-operation-new__wrapper">
               <YButton
                 class="table-operation-new__button"
-                type="ghost"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-ButtonCreateMark-Element-Modifier`"
               >
                 <YIcon
@@ -1416,7 +1416,7 @@ onMounted(() => {
 
 <style scoped>
 .table-operation-new {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 th.table-operation-new__th {
@@ -1538,28 +1538,6 @@ td.table-operation-new__td_name {
   text-align: center;
 }
 
-.table-operation-new__td-operation {
-  background-color: var(--orange-light-color);
-}
-
-.table-operation-new__td-operation_in-work {
-  background-color: var(--primary-pressed-light-color);
-}
-
-.table-operation-new__td-operation_complited {
-  background-color: var(--positive-color);
-}
-
-.table-operation-new__td_prev-operation {
-}
-
-.table-operation-new__td_next-operation {
-}
-
-.table-operation-new__td_parametrs {
-  --td-vertical-padding: 8px;
-}
-
 .table-operation-new__row .table-operation-new__td:nth-child(2) {
   border-left: 0.5px solid transparent;
 }
@@ -1587,19 +1565,17 @@ td.table-operation-new__td_name {
 }
 
 th.table-operation-new__th_selected {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-accent);
 }
 
 button.table-operation-new__button {
   min-height: auto;
   display: flex;
   padding: 7px 8px;
-
-  background-color: var(--background-light-color);
 }
 
 .table-operation-new__icon {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .table-operation-new__icon_not-exist {
@@ -1607,7 +1583,7 @@ button.table-operation-new__button {
   right: 8px;
   bottom: 8px;
 
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .table-operation-new__icon_time {

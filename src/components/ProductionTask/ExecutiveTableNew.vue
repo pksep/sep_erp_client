@@ -1337,7 +1337,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
                   Button,
                   {
                     class: 'executive-table__button',
-                    type: ButtonTypeEnum.ghost,
+                    type: ButtonTypeEnum.secondary,
                     onClick: () => handleClickCreateMark(data.position)
                   },
                   () =>
@@ -2343,14 +2343,14 @@ th.executive-table__th {
 }
 
 .executive-table__td_danger {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .executive-table__row_result {
   position: sticky;
   z-index: 1;
   bottom: 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .executive-table:has(.executive-table__row_result)
@@ -2415,18 +2415,11 @@ th.executive-table__th {
   text-align: center;
 }
 
-.executive-table__executer-button {
-}
-
-.executive-table__executer-icon {
-}
-
 .executive-table__button {
   min-height: auto;
   display: flex;
   padding: 7px 8px;
-  background-color: var(--background-light-color);
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .executive-table__executer-empty {

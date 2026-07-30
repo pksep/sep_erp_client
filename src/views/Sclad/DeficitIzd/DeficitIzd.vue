@@ -457,7 +457,7 @@ onBeforeUnmount(() => {
   grid-area: table;
   overflow: auto;
   padding: 10px 10px 10px 10px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
 }
 

@@ -72,7 +72,4 @@ watch(
 :deep(.base-modal__section__tables) {
   display: grid;
 }
-:deep(.switch-yui-kit-list) {
-  background-color: var(--background-light-color);
-}
 </style>

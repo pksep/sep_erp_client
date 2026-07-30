@@ -42,7 +42,7 @@ defineEmits<IYModalEmit>();
 
 <style scoped>
 h3.qr-auth__title {
-  color: var(--text-black);
+  color: var(--text-primary);
   font-size: 20px;
   font-weight: bold;
   margin-top: 24px;
@@ -51,7 +51,7 @@ h3.qr-auth__title {
 
 p.qr-auth__description {
   font-size: 18px;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   text-align: center;
   margin: 0;
   margin-bottom: 8px;

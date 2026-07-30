@@ -95,7 +95,7 @@ const change = async (): Promise<void> => {
 </script>
 <style scoped>
 .dialog-change-urgency {
-  background: var(--white) !important;
+  background: var(--surface-overlay) !important;
 
   & .dialog-change-urgency__buttons {
     display: grid;
@@ -111,7 +111,7 @@ const change = async (): Promise<void> => {
     height: 35px;
     padding: 9px 13px;
     &:first-child {
-      --primary-color: #181818;
+      --text-brand: #181818;
     }
   }
 
@@ -122,7 +122,7 @@ const change = async (): Promise<void> => {
   }
 
   & .dialog-change-urgency__text {
-    color: var(--text-neutral-color);
+    color: var(--text-secondary);
     text-align: center;
     font-weight: bold;
     font-size: 14px;
@@ -136,7 +136,7 @@ const change = async (): Promise<void> => {
 }
 
 :deep(.date-picker-yui-kit__header-btn_table-view) {
-  --background: var(--white);
+  --background: var(--surface-overlay);
 }
 
 :deep(.vc-popover-content-wrapper) {

@@ -203,7 +203,7 @@
                   ЕИ
                 </span>
                 <span
-                  class="short-information__characteristic-items short-information__characteristic-title__blue"
+                  class="short-information__characteristic-title short-information__characteristic-title__blue"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                   >Значение
                 </span>
@@ -221,13 +221,13 @@
                   {{ har?.name }}
                 </span>
                 <span
-                  class="short-information__characteristic-title"
+                  class="short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
                 >
                   {{ har.ez }}
                 </span>
                 <span
-                  class="short-information__characteristic-items short-information__characteristic-title"
+                  class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                   >{{ har?.znach }}
                 </span>
@@ -243,13 +243,13 @@
                   Общее время на металлообработку
                 </span>
                 <span
-                  class="short-information__characteristic-title"
+                  class="short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
                 >
                   ч
                 </span>
                 <span
-                  class="short-information__characteristic-items short-information__characteristic-title"
+                  class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                   >{{
                     calculateProducitonTime(
@@ -269,13 +269,13 @@
                   Общее время на сборку
                 </span>
                 <span
-                  class="short-information__characteristic-title"
+                  class="short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
                 >
                   ч
                 </span>
                 <span
-                  class="short-information__characteristic-items short-information__characteristic-title"
+                  class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                 >
                   {{
@@ -296,13 +296,13 @@
                   Общая трудоемкость
                 </span>
                 <span
-                  class="short-information__characteristic-title"
+                  class="short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
                 >
                   ч
                 </span>
                 <span
-                  class="short-information__characteristic-items short-information__characteristic-title"
+                  class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                   >{{
                     Number(
@@ -342,12 +342,15 @@
                 <span
                   class="short-information__characteristic-title"
                   :data-testid="`${props.dataTestid}-CategoryTable-Title`"
-                  >{{ par?.name }}
+                >
+                  {{ par?.name }}
                 </span>
+
                 <span
-                  class="short-information__characteristic-items"
+                  class="short-information__characteristic-items short-information__value"
                   :data-testid="`${props.dataTestid}-CategoryTable-Items`"
-                  >{{ par?.znach }}
+                >
+                  {{ par?.znach }}
                 </span>
               </div>
             </div>
@@ -635,12 +638,13 @@ const changeSlide = (id: number): void => {
 }
 
 .short-information__characteristic-title__blue {
-  background: var(--primary-hover-light-color);
+  background: var(--table-surface-header);
   width: 100%;
   height: 100%;
   display: flex;
   font-weight: bold;
   align-items: center;
+  transition: all 0.2s ease;
   justify-content: center;
 }
 
@@ -650,10 +654,9 @@ const changeSlide = (id: number): void => {
   align-items: center;
   font-size: 14px;
   height: 100%;
-  color: #1d2433;
   text-align: center;
-  border-left: 0.5px solid var(--border-color);
-  border-bottom: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-table);
+  border-bottom: 0.5px solid var(--border-table);
   hyphens: auto;
 }
 
@@ -679,6 +682,19 @@ const changeSlide = (id: number): void => {
 
 .center_block {
   gap: 15px;
+}
+
+.short-information__specification {
+  background-color: var(--surface-main-modal);
+}
+
+.short-information__value {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--table-surface);
 }
 
 .short-information__content:has(.short-information__loader) {

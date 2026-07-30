@@ -34,7 +34,7 @@ withDefaults(defineProps<IDataTestidProp>(), {
 
   border-radius: 5px;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 .section-block__title {
   font-size: 18px;

@@ -190,22 +190,22 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   padding: 7px 10px;
   border: 1px solid #e7e7e7;
   border-radius: 10px;
-  background: var(--white, #fff);
+  background: var(--surface-overlay, #fff);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .priority-select__trigger:hover,
 .priority-select__trigger--active {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
   border-color: transparent;
 }
 
 .priority-select__placeholder {
   font-size: 12px;
   font-weight: 700;
-  color: var(--text-neutral-color);
-  background-color: var(--background-light-color);
+  color: var(--text-secondary);
+  background-color: var(--surface-input-secondary);
   padding: 2px 6px 3px 6px;
   border-radius: 5px;
 }
@@ -249,7 +249,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   top: calc(100% + 5px);
   right: 0;
   z-index: 9999;
-  background: var(--white, #fff);
+  background: var(--surface-overlay, #fff);
   border-radius: 10px;
   box-shadow: 0 4px 9.8px 0 rgba(0, 0, 0, 0.08);
   padding: 8px;
@@ -281,7 +281,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
 }
 
 .priority-select__item--active {
-  background: var(--primary-hover-light-color, #eef4ff);
+  background: var(--table-surface-hover, #eef4ff);
 }
 
 .priority-select__item .priority-select__badge {

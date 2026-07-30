@@ -215,7 +215,6 @@ const handleSave = async (): Promise<void> => {
 
 .modal-instrument__content {
   gap: 20px;
-  color: #181818;
 }
 
 .modal-instrument__label {
@@ -230,11 +229,10 @@ const handleSave = async (): Promise<void> => {
 
 .modal-instrument__type {
   font-size: 18px;
-  color: #282828;
 }
 
 .modal-instrument__span {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-instrument__row {

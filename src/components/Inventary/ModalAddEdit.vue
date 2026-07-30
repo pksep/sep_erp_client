@@ -188,7 +188,6 @@ const unmountsSave = async (): Promise<void> => {
 
 .modal-add-edit__content {
   gap: 20px;
-  color: #181818;
 }
 
 .modal-add-edit__label {
@@ -203,11 +202,10 @@ const unmountsSave = async (): Promise<void> => {
 
 .modal-add-edit__type {
   font-size: 18px;
-  color: #282828;
 }
 
 .modal-add-edit__span {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-add-edit__row {

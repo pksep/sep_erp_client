@@ -326,7 +326,7 @@ onUnmounted(() => {
 
 <style scoped>
 .order-filter-table {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 th.order-filter-table__th {
@@ -361,11 +361,11 @@ th.order-filter-table__th {
   position: sticky;
   top: var(--table-head-height, 120px);
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 :deep(tr.order-filter-table__row-selected:hover) {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .order-filter-table__td {
@@ -407,7 +407,7 @@ button.order-filter-table__button {
   );
 
   overflow: auto;
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .order-filter-table__scroll-wrapper

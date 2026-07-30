@@ -537,7 +537,7 @@ onMounted(async () => {
 
 :deep(.base-pagination-table) {
   min-width: 480px;
-  --base-pagination-table-height: calc(100vh - 336px);
+  --base-pagination-table-height: calc(100vh - 340px);
   padding: 12px;
   padding-right: 2px;
 }

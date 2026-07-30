@@ -886,7 +886,7 @@ const renderCreateMarkCell = (data: ExecutiveEquipmentRenderData) => {
           Button,
           {
             class: 'executive-table__button',
-            type: ButtonTypeEnum.ghost,
+            type: ButtonTypeEnum.secondary,
             'data-testid': `${props.dataTestid}-Row${data.item.id}-CreateMark-Button`,
             onClick: () => handleClickCreateMark(data.item)
           },
@@ -2241,11 +2241,11 @@ defineExpose({
 
 <style scoped>
 .executive-table {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .executive-table__head-row:nth-child(2) .executive-table__th:first-child {
-  border-left: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-table);
 }
 
 th.executive-table__th {
@@ -2269,7 +2269,7 @@ th.executive-table__th {
 
 .executive-table .executive-table__head-row:nth-child(2) .executive-table__th {
   height: 50px;
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .executive-table__head-row:first-child .executive-table__th:last-child {
@@ -2344,7 +2344,7 @@ th.executive-table__th {
 }
 
 .executive-table__row_mark .executive-table__td:first-child {
-  border-left: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-table);
 }
 
 .executive-table__row_mark:nth-child(2) .executive-table__td {
@@ -2358,7 +2358,7 @@ th.executive-table__th {
 }
 
 .executive-table__td_danger {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .executive-table__wrapper {
@@ -2389,8 +2389,7 @@ button.executive-table__button {
   display: flex;
   padding: 7px 8px;
 
-  background-color: var(--background-light-color);
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .executive-table__td .marks {
@@ -2407,8 +2406,8 @@ button.executive-table__button {
     }
 
     & > div {
-      border-right: 0.5px solid var(--border-color);
-      border-bottom: 0.5px solid var(--border-color);
+      border-right: 0.5px solid var(--border-table);
+      border-bottom: 0.5px solid var(--border-table);
 
       &:last-child {
         border-right: 0.5px solid transparent;
@@ -2435,7 +2434,7 @@ button.executive-table__button {
 }
 
 .drag-handle {
-  color: var(--border-color);
+  color: var(--border-table);
 }
 
 .drag-handle_active {
@@ -2458,7 +2457,7 @@ button.executive-table__button {
   position: sticky;
   z-index: 1;
   bottom: 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .executive-table__executer-wrapper {

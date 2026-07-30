@@ -66,15 +66,15 @@ const unmountsCreate = (): void => {
   border-radius: 15px;
   border-collapse: separate;
   border-spacing: 0;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-table);
   border-top: 1px solid transparent;
   border-bottom: 1px solid transparent;
 }
 
 .user-contact-info ::v-deep(td) {
   border: none;
-  border-left: 1px solid var(--border-color);
-  border-top: 1px solid var(--border-color);
+  border-left: 1px solid var(--border-table);
+  border-top: 1px solid var(--border-table);
 }
 
 .user-contact-info ::v-deep(tr:first-child td:first-child) {
@@ -94,13 +94,10 @@ const unmountsCreate = (): void => {
   border-bottom-left-radius: 14px;
 }
 .user-contact-info ::v-deep(tr:last-child td) {
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-table);
 }
 .user-contact-info ::v-deep(td:first-child) {
   border-left: none;
-}
-
-.user-contact-info__td {
 }
 
 .user-contact-info__button {

@@ -205,20 +205,26 @@ onMounted(() => {
   max-width: 100%;
 }
 
+:deep(.uni-table__table) {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+}
+
 .archive-table__data-items {
   display: flex;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   margin-bottom: 10px;
   border-radius: 5px;
   padding: 10px 15px;
   gap: 10px;
 
   & .data-items__count {
-    color: black;
+    color: var(--text-primary);
   }
 
   & span {
-    color: var(--text-neutral-color);
+    color: var(--text-secondary);
     font-size: 16px;
   }
 }
@@ -229,20 +235,11 @@ onMounted(() => {
   border-radius: 5px;
   display: grid;
   align-content: start;
-  justify-items: stretch;
-  height: calc(100vh - 209px);
+  justify-items: center;
+  height: calc(100vh - 268px);
   gap: 15px;
-  min-width: 0;
-  max-width: 100%;
-  overflow-x: hidden;
-  color: var(--text-black);
-  background-color: var(--white);
-}
-
-:deep(.uni-table__table) {
-  width: 100%;
-  max-width: 100%;
-  table-layout: fixed;
+  color: var(--text-primary);
+  background-color: var(--surface-overlay);
 }
 
 h3.archive-table__title {

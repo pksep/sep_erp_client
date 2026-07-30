@@ -76,7 +76,7 @@
 
         <YHeadTableRow
           data-testid="OperationPathInfo-TheadTableRow"
-          style="height: 56px; color: var(--primary-color)"
+          style="height: 56px; color: var(--text-brand)"
         >
           <YTableTh data-testid="OperationPathInfo-TheadTableRow-Number">
             №
@@ -353,7 +353,7 @@
                             {
                               value: 'Перенести в архив',
                               function: () => (state.confirmBunId = mark.id),
-                              style: 'color: var(--error-dark-color)'
+                              style: 'color: var(--status-errorDark)'
                             }
                           ]
                         : [])
@@ -754,7 +754,7 @@ defineExpose({
 .table-td {
   overflow-wrap: anywhere;
   hyphens: auto;
-  border: 0.5px solid var(--border-color);
+  border: 0.5px solid var(--border-table);
 }
 
 :is(
@@ -778,11 +778,11 @@ defineExpose({
 }
 
 .selected-tr {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .operation-path-info__row_ban {
-  background-color: var(--ban-color);
+  background-color: var(--table-surface-ban);
 }
 
 .operation-path-info__table td {

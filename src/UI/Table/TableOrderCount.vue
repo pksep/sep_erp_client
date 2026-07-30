@@ -67,6 +67,6 @@ defineOptions({
 }
 
 .table-order-count__td {
-  background-color: var(--white);
+  background-color: var(--table-surface);
 }
 </style>

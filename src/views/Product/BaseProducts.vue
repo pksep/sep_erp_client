@@ -155,7 +155,7 @@
         >
           <YIcon
             class="productsdb-dialog__icon"
-            color="var(--primary-color)"
+            color="var(--text-brand)"
             :data-testid="`BaseProducts-CreatLink-Card${element.icon}`"
             :name="element.icon"
           />
@@ -444,7 +444,7 @@ onMounted(() => {
 }
 
 :deep(tr.table-yui-kit__tr.passive) {
-  background: #f8f8f9;
+  background: var(--action-secondary-pressed-bg);
 }
 
 .productsdb__title {

@@ -57,8 +57,12 @@ const buttonClass = computed(() => [
   transition: all 0.2s ease;
 }
 
+:is([data-theme='dark'], .theme-dark) .accordion-button {
+  border: 0.5px solid var(--border-table);
+}
+
 .accordion-button_white {
-  --accordion-button-background-color: var(--white);
+  --accordion-button-background-color: var(--surface-overlay);
 }
 
 .accordion-button:hover {

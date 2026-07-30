@@ -1,10 +1,7 @@
 <template>
   <main class="authorization" data-testid="Authorization">
-    <AuthorizationFigure
-      class="authorization-logo__mobile"
-      data-testid="Authorization-Figure"
-      variant="login"
-    />
+    <BrandIcon class="authorization-logo__mobile" />
+
     <section
       class="authorization__block authorization__block--relative"
       data-testid="Authorization-Section"
@@ -15,11 +12,8 @@
         class="authorization__block-sessions"
         data-testid="Authorization-Section-Sessions"
       >
-        <AuthorizationFigure
-          class="authorization-logo__session-figure"
-          data-testid="Authorization-Figure"
-          variant="session"
-        />
+        <BrandIcon class="authorization-figure__logo" />
+
         <h1
           class="authorization__sessions-heading"
           data-testid="Authorization-Sessions-Title"
@@ -51,12 +45,12 @@
               width="32"
             />
           </div>
-          <h3
+          <div
             class="authorization__account-title"
             data-testid="Authorization-SessionsAccount-Title"
           >
             Добавить аккаунт
-          </h3>
+          </div>
         </div>
         <div
           class="authorization__account-scroll"
@@ -75,12 +69,12 @@
                   data-testid="sessions__account__picture__image"
                   :src="session.image"
                 />
-                <h3
+                <div
                   class="authorization__account-title"
                   data-testid="Authorization-SelectList-Title"
                 >
                   {{ session.login }}
-                </h3>
+                </div>
                 <p
                   class="authorization__block-sessions__account__description"
                   data-testid="Authorization-SelectList-Description"
@@ -108,7 +102,6 @@
                   class="authorization__login-button"
                   data-testid="Authorization-SelectList-Login"
                   size="small"
-                  type="submit"
                   :disabled="state.isDisabledLogin"
                   @click="
                     login({
@@ -145,6 +138,7 @@
             >
               <template #left-icon>
                 <YIcon
+                  class="authorization__back-icon"
                   data-testid="Authorization-ButtonExit-Icon"
                   name="chevron-left"
                 />
@@ -190,12 +184,13 @@ import { type NavigationFailure, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 
-import AuthorizationFigure from '@/components/Authorization/AuthorizationFigure.vue';
 import LoginForm from '@/components/Authorization/LoginForm.vue';
 import Password from '@/components/Authorization/Password.vue';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import NewYearLights from '@/UI/Holidays/NewYearLights.vue';
 import { ILoginData } from '@/components/Authorization/interfaces/interfaces';
+import BrandIcon from '@/UI/Icons/BrandIcon.vue';
+import { isClientError } from '@pksep/reqi';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -237,45 +232,52 @@ const login = async (data: {
   password: string;
   saveSession: boolean;
 }): Promise<void | NavigationFailure> => {
-  const res = await authStore.loginAuth(data);
-  showMessage('', res.message, res.status !== 201 ? 'e' : 's');
+  try {
+    await authStore.loginAuth(data);
 
-  if (res.status !== 201) return;
+    const token = authStore.getAuth?.token;
+    const params = new URLSearchParams(window.location.search);
+    const redirect = params.get('redirect');
 
-  const token = authStore.getAuth?.token;
-  const params = new URLSearchParams(window.location.search);
-  const redirect = params.get('redirect');
-
-  if (redirect && token) {
-    try {
-      const url = new URL(redirect, window.location.origin);
-      url.searchParams.set('token', token);
-      window.location.href = url.toString(); // редирект на redirect с токеном
-      return;
-    } catch (e) {
-      console.error('Invalid redirect URL', redirect);
+    if (redirect && token) {
+      try {
+        const url = new URL(redirect, window.location.origin);
+        url.searchParams.set('token', token);
+        window.location.href = url.toString(); // редирект на redirect с токеном
+        return;
+      } catch (e) {
+        console.error('Invalid redirect URL', redirect);
+      }
     }
+
+    const redirectUrl = sessionStorage.getItem('redirectUrl');
+
+    if (redirectUrl) {
+      sessionStorage.removeItem('redirectUrl');
+      await router.replace(redirectUrl);
+      return;
+    } else {
+      router.replace('/');
+    }
+
+    if (!getAuth.value?.id) {
+      unAuth();
+      emits('exit');
+      return window.location.reload();
+    }
+
+    setTimeout(() => {
+      router.push('/');
+    }, 1000);
+  } catch (error) {
+    if (isClientError(error)) {
+      state.loginData.password = '';
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
-
-  const redirectUrl = sessionStorage.getItem('redirectUrl');
-
-  if (redirectUrl) {
-    sessionStorage.removeItem('redirectUrl');
-    await router.replace(redirectUrl);
-    return;
-  } else {
-    router.replace('/');
-  }
-
-  if (!getAuth.value?.id) {
-    unAuth();
-    emits('exit');
-    return window.location.reload();
-  }
-
-  setTimeout(() => {
-    router.push('/');
-  }, 1000);
 };
 
 onBeforeMount(async () => {
@@ -328,7 +330,7 @@ main.authorization {
   display: grid;
   height: 100vh;
   grid-template-rows: 1fr;
-  background-color: #d8e7fd;
+  background-color: var(--surface-brand);
   transition:
     padding 0.3s ease-in,
     transform 0.3s ease-in;
@@ -340,9 +342,9 @@ main.authorization:has(.authorization__toolbar) {
 
 section.authorization__block {
   border-radius: 25px;
-  padding: 45px 50px 60px 50px;
+  padding: 45px 50px 50px 50px;
   min-height: calc(100dvh - 2 * var(--max-padding));
-  background: var(--white);
+  background: var(--surface-main-modal);
   overflow: hidden;
 
   display: flex;
@@ -362,7 +364,7 @@ section.authorization__block {
 
 article.authorization__block-sessions {
   --radius: 20px;
-  --background: rgba(255, 255, 255, 0.5);
+  --background: var(--surface-authorization);
   max-width: 725px;
   width: 100%;
   height: calc(100% - 25px);
@@ -375,6 +377,10 @@ article.authorization__block-sessions {
   padding: 40px;
   background: var(--gradient4);
   border-radius: 25px;
+}
+
+:is([data-theme='dark'], .theme-dark) article.authorization__block-sessions {
+  background: var(--tooltip-background-color);
 }
 
 section.authorization__block:has(article.authorization__block-sessions) {
@@ -393,7 +399,7 @@ section.authorization__block:has(article.authorization__block-sessions) {
   font-size: 24px;
   margin-top: -6px;
   text-align: center;
-  color: var(--white);
+  color: var(--text-white);
 }
 
 .authorization__account,
@@ -408,6 +414,12 @@ section.authorization__block:has(article.authorization__block-sessions) {
   row-gap: 10px;
   column-gap: 15px;
   width: var(--width);
+  transition: background-color 0.3s ease;
+  border: none;
+
+  &:hover {
+    border: none;
+  }
 }
 
 :deep(
@@ -445,15 +457,19 @@ section.authorization__block:has(article.authorization__block-sessions) {
 }
 
 .authorization__account--create :deep(.authorization__account-title) {
-  color: var(--grey5);
+  color: var(--text-secondary);
   font-size: 16px;
 }
 
 .authorization__sessions-subheading {
-  color: var(--white);
+  color: var(--text-white);
+
+  width: 100%;
   font-size: 40px;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  hyphens: auto;
   gap: 14px;
   margin: 0;
   margin-bottom: 15px;
@@ -465,7 +481,7 @@ section.authorization__block:has(article.authorization__block-sessions) {
 }
 
 .authorization__block-sessions__account__description {
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   margin: 0;
   grid-area: c;
   align-self: start;
@@ -482,10 +498,10 @@ figure.authorization__logo-figure {
 .authorization__account-create-icon {
   display: grid;
   place-items: center;
-  background-color: var(--white);
+  background-color: var(--action-disabled-bg);
   height: 60px;
   width: 60px;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   border-radius: 50%;
 }
 
@@ -513,7 +529,7 @@ figure.authorization__logo-figure {
 }
 
 .authorization__account-login .authorization__account-overline {
-  border: 1px solid var(--blue1);
+  border: 1px solid var(--action-primary-bg);
   border-radius: 68px;
 }
 
@@ -537,7 +553,6 @@ figure.authorization__logo-figure {
 :deep(.select-list-yui-kit__list.authorization__account-login)
   button.button-yui-kit.authorization__login-button {
   padding: 16px;
-  background: var(--blue1);
   justify-content: center;
   font-size: 20px;
 }
@@ -556,17 +571,16 @@ figure.authorization__logo-figure {
   border-radius: 50%;
   width: 11px;
   height: 11px;
-  background: var(--grey1);
+  background: var(--border-table);
 }
 
 .authorization__toolbar-circle--active {
-  background: var(--blue1);
+  background: var(--action-primary-bg);
 }
 
 .authorization__nav-button {
-  display: inline-grid;
-  justify-self: start;
-  align-items: center;
+  display: flex;
+  gap: 10px;
 }
 
 .authorization__nav-button :deep(span:first-child) {
@@ -575,13 +589,7 @@ figure.authorization__logo-figure {
 
 .authorization__nav-button-text {
   font-size: 20px;
-  color: var(--text-color);
-}
-
-.authorization__nav-button--back {
-  color: var(--tooltip-background-color);
-  /* padding: 11.5px 13px; */
-  gap: 10px;
+  color: var(--text-primary);
 }
 
 .authorization-logo__mobile {
@@ -603,7 +611,20 @@ figure.authorization__logo-figure {
   }
 }
 
-@media screen and (width <= 480px) {
+@media (max-width: 700px) {
+  .authorization__sessions-subheading {
+    font-size: 22px;
+
+    justify-content: center;
+  }
+
+  .authorization :is(.authorization__account, .authorization__account-section),
+  :deep(.select-list-yui-kit__current.authorization__account-header) {
+    --width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
   main.authorization {
     --max-padding: 15px;
     --toolbar-height: 6px;
@@ -628,7 +649,7 @@ figure.authorization__logo-figure {
   main.authorization:has(.authorization__toolbar) {
     --padding-block: 0;
     padding-inline: 0;
-    background-color: var(--white);
+    background-color: var(--surface-overlay);
     .authorization-logo__session-figure {
       display: block;
     }
@@ -723,7 +744,7 @@ figure.authorization__logo-figure {
   }
 }
 
-@media (width <= 384px) {
+@media (max-width: 384px) {
   main.authorization {
     --max-padding: 0px;
   }

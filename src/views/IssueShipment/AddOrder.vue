@@ -38,7 +38,7 @@
               >
               <YInputNumber
                 v-model="state.kol"
-                class="add-order-component__input initial"
+                class="add-order-component__input minor"
                 :data-testid="`${props.dataTestid}-Quantity-InputNumber`"
                 :min="1"
               />
@@ -539,7 +539,7 @@ const printPage = () => {
         }
 
         body .link {
-          color: black !important;
+
           text-decoration:none !important;
         }
 
@@ -552,7 +552,7 @@ const printPage = () => {
         }
 
         td:last-child {
-        border-right: 0.5px solid var(--border-color) !important;
+        border-right: 0.5px solid var(--border-table) !important;
         }
 
         .add-order-component__info__left__content {
@@ -1027,7 +1027,7 @@ onMounted(async () => {
 
       & .add-order-component__info__left__header {
         padding: 20px;
-        background-color: var(--white);
+        background-color: var(--surface-overlay);
         border-radius: 5px;
         display: grid;
         gap: 20px;
@@ -1038,7 +1038,6 @@ onMounted(async () => {
         }
 
         & .add-order-component__input {
-          --background: var(--primary-hover-light-color);
           width: 97px;
           margin-right: 20px;
         }
@@ -1048,7 +1047,6 @@ onMounted(async () => {
           font-weight: 400;
           font-size: 16px;
           line-height: 100%;
-          color: #181818;
         }
       }
 
@@ -1060,14 +1058,14 @@ onMounted(async () => {
         & .complectaion_block {
           width: 586px;
           padding: 15px;
-          background-color: var(--white);
+          background-color: var(--surface-overlay);
           border-radius: 10px;
         }
 
         & .file_content {
           width: 518px;
           padding: 15px;
-          background-color: var(--white);
+          background-color: var(--surface-overlay);
           border-radius: 5px;
 
           & h3 {
@@ -1087,7 +1085,7 @@ onMounted(async () => {
       & .attachments-section {
         padding: 20px;
         border-radius: 5px;
-        background-color: var(--white);
+        background-color: var(--surface-overlay);
         display: grid;
         gap: 15px;
 
@@ -1138,8 +1136,8 @@ onMounted(async () => {
             font-weight: 700;
             font-size: 12px;
             line-height: 0;
-            color: var(--text-neutral-color);
-            background-color: var(--border-color);
+            color: var(--text-secondary);
+            background-color: var(--border-table);
             width: 24px;
             height: 22px;
             border-radius: 5px;
@@ -1179,7 +1177,7 @@ onMounted(async () => {
 
   & .table-section {
     margin-top: 20px;
-    background-color: var(--white);
+    background-color: var(--surface-overlay);
     border-radius: 5px;
     padding: 15px;
 
@@ -1188,7 +1186,6 @@ onMounted(async () => {
       font-weight: 400;
       font-size: 18px;
       line-height: 21.78px;
-      color: #181818;
     }
 
     & .shipments-content {
@@ -1222,6 +1219,6 @@ onMounted(async () => {
 .add-order__table-wrapper {
   margin-bottom: 100px;
   border-radius: 10px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 </style>

@@ -179,9 +179,8 @@ const editRack = (): void => {
 }
 
 .racks__table {
-  & :deep(.table-yui-kit__border) {
-    --width: calc(100vw / 3 - 122px);
-    margin: 10px;
+  & :deep(.table-yui-kit) {
+    height: calc(100vh - 266px);
     width: var(--width);
   }
 }

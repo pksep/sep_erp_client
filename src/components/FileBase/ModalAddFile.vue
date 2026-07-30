@@ -591,7 +591,7 @@ onMounted(mountAddFile);
   align-items: center;
   grid-area: a;
   h4 {
-    color: var(--primary-color);
+    color: var(--text-brand);
     font-size: 20px;
     margin: 0;
 
@@ -611,7 +611,7 @@ onMounted(mountAddFile);
     &:hover {
       background-color: transparent;
       & .icon-yui-kit {
-        color: var(--error-color);
+        color: var(--status-error);
       }
     }
   }
@@ -619,7 +619,7 @@ onMounted(mountAddFile);
 
 .basefile__modal-file {
   display: grid;
-  background: var(--background-light-color);
+  background: var(--surface-input-secondary);
   align-self: start;
   padding: 25px;
   border-radius: 15px;
@@ -650,7 +650,7 @@ onMounted(mountAddFile);
   & div {
     width: 100%;
     height: 100%;
-    color: var(--primary-color);
+    color: var(--text-brand);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -665,7 +665,7 @@ onMounted(mountAddFile);
 
 .basefile__modal-image:has(.basefile__extension) {
   background-image: none;
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .basefile__loader {
@@ -680,7 +680,7 @@ onMounted(mountAddFile);
   align-items: center;
   justify-content: center;
 
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .basefile__modal-inputs {
@@ -698,7 +698,7 @@ onMounted(mountAddFile);
     margin: 0;
     font-size: 16px;
     font-weight: normal;
-    color: var(--text-neutral-color);
+    color: var(--text-secondary);
   }
 }
 
@@ -710,7 +710,7 @@ onMounted(mountAddFile);
   place-content: center;
   align-self: end;
   grid-auto-flow: column;
-  background: var(--white);
+  background: var(--surface-overlay);
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 15px;

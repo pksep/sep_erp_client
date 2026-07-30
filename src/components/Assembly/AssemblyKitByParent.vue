@@ -206,7 +206,7 @@ onMounted(async () => {});
 }
 
 .assembly-kit-by-parent__table {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 th.assembly-kit-by-parent__th {

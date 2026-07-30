@@ -118,7 +118,7 @@ defineExpose({
   gap: 5px;
   width: 40px;
   height: 75px;
-  background-color: white;
+  background-color: var(--surface-overlay);
   border-radius: 10px;
   position: absolute;
   top: calc(50vh - 50px);
@@ -130,9 +130,11 @@ defineExpose({
   height: 30px;
   padding: 3px;
 
+  /* color: var(--text-primary); */
+
   &.disabled-yui-kit {
     background: transparent;
-    color: var(--text-light-color);
+    color: var(--text-disabled);
   }
 }
 

@@ -158,15 +158,10 @@ watch(
 </script>
 
 <style scoped>
-.modal-base-equipment {
-}
 .modal-base-equipment__filters {
   display: flex;
   justify-content: flex-start;
   flex-wrap: wrap;
   gap: 10px;
-}
-
-.modal-base-equipment__chip {
 }
 </style>

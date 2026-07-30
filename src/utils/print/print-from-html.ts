@@ -80,7 +80,7 @@ export const printFromHtml = (
         }
 
         .td:last-child {
-          border-right: 0.5px solid var(--border-color) !important;
+          border-right: 0.5px solid var(--border-table) !important;
         }
 
       }
@@ -110,7 +110,7 @@ const initChangesStyles = (
   };
 
   changeStyles['.td:last-child'] = {
-    'border-right': '0.5px solid var(--border-color)'
+    'border-right': '0.5px solid var(--border-table)'
   };
 
   changeStyles['.no-print'] = {

@@ -687,7 +687,7 @@ onMounted(async () => {
 .revision__message {
   font-size: 14px;
   & .revision__message__star {
-    --red1: var(--error-dark-color);
+    --red1: var(--status-errorDark);
     color: var(--red1);
   }
 }

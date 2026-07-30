@@ -458,7 +458,7 @@ defineExpose({
   border-radius: 15px;
 
   &.in-modal {
-    background-color: var(--background-light-color);
+    background-color: var(--surface-input-secondary);
     & :deep(th.uni-table__th.uni-table__name) {
       width: 165px;
     }

@@ -1193,7 +1193,7 @@ const handlePrint = (printTargetId: string): void => {
         }
 
         .link {
-          color: black !important;
+
           text-decoration:none !important;
         }
 
@@ -1344,7 +1344,7 @@ onUnmounted(() => {
 }
 
 .task-by-equipment__equipment {
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-weight: 700;
 }
 
@@ -1401,7 +1401,7 @@ onUnmounted(() => {
 
 .task-by-equipment__chip {
   padding: 9px;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
 }
 
 .task-by-equipment__date

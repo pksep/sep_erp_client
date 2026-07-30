@@ -1,5 +1,5 @@
 <template>
-  <YTableNew class="coming-selected-table" :data-testid>
+  <YTable class="coming-selected-table" :data-testid>
     <template #head>
       <YHeadTableRow
         class="coming-selected-table"
@@ -152,7 +152,7 @@
         />
       </Teleport>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -269,7 +269,7 @@ th.coming-selected-table__th {
 }
 
 .coming-selected-table__td_link {
-  color: var(--primary-color);
+  color: var(--text-brand);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
@@ -282,7 +282,7 @@ th.coming-selected-table__th {
 }
 
 .coming-selected-table__icon {
-  color: var(--error-color);
+  color: var(--status-error);
 }
 
 .coming-selected-table__input {

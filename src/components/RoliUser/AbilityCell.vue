@@ -84,8 +84,6 @@ const change = (): void => {
 }
 
 .ability-cell__cell-title {
-  color: #181818;
-
   font-size: 20px;
   font-weight: 700;
 }

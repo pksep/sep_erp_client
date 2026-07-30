@@ -1,16 +1,12 @@
 <template>
-  <YTableNew
-    class="edizm-table"
-    data-testid="EdizmTable"
-    is-show-vertical-scroll
-  >
+  <YTable class="edizm-table" data-testid="EdizmTable" is-show-vertical-scroll>
     <template #colgroup>
       <col class="edizm-table__column" data-testid="EdizmTable-Col-1" />
       <col class="edizm-table__column" data-testid="EdizmTable-Col-2" />
     </template>
 
     <template #head>
-      <YHeadTableRowNew data-testid="EdizmTable-HeadRow">
+      <YHeadTableRow data-testid="EdizmTable-HeadRow">
         <YTableTh
           v-for="(header, idh) in headers"
           :key="idh"
@@ -19,12 +15,12 @@
         >
           {{ header }}
         </YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #body>
       <template v-for="(section, idx) in sections" :key="idx">
-        <YTableRowNew
+        <YTableRow
           v-if="section.title"
           colspan="2"
           :data-testid="`EdizmTable-SectionRow-${idx}`"
@@ -32,10 +28,10 @@
           <YTableTd class="edizm-table__td edizm-table__td_title" colspan="2">
             {{ section.title }}
           </YTableTd>
-        </YTableRowNew>
+        </YTableRow>
 
         <template v-for="(row, idz) in section.values" :key="row.id">
-          <YTableRowNew :data-testid="`EdizmTable-BaseRow-${idx}-${idz}`">
+          <YTableRow :data-testid="`EdizmTable-BaseRow-${idx}-${idz}`">
             <YTableTd
               v-for="(column, idy) in row"
               :key="idy"
@@ -44,11 +40,11 @@
             >
               {{ column }}
             </YTableTd>
-          </YTableRowNew>
+          </YTableRow>
         </template>
       </template>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -87,6 +83,6 @@ defineProps<IEdizmTable>();
   text-align: center;
   font-size: 16px;
   font-weight: 700;
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 </style>
