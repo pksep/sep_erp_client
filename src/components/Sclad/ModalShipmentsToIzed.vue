@@ -2465,9 +2465,8 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       nextIndex += 1;
     }
 
-    const totalQuantityByShipment = shipmentRows.reduce(
-      (sum, row) => sum + getOrdersSummaryGroupQuantity(row),
-      0
+    const totalQuantityByShipment = Math.max(
+      ...shipmentRows.map(getOrdersSummaryGroupQuantity)
     );
     const totalShipmentNeed = shipmentRows.reduce(
       (sum, row) => sum + getOrdersSummaryGroupNeed(row),
