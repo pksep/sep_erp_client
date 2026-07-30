@@ -181,7 +181,6 @@ const READ_COLLAPSED_NOTIFICATION_MAX_HEIGHT = 147;
 const UNREAD_COLLAPSED_NOTIFICATION_MAX_HEIGHT = 190;
 const COLLAPSED_DESCRIPTION_LINES_COUNT = 1;
 const COLLAPSED_DESCRIPTION_HEIGHT_SAFE_OFFSET = 2;
-const COLLAPSED_DESCRIPTION_VISIBLE_TEXT_LENGTH = 55;
 const COLLAPSED_DESCRIPTION_WIDTH_TOLERANCE = 1;
 
 const isExpanded = ref(false);
@@ -382,13 +381,6 @@ const hasMeasuredTextOverflow = (
   );
 };
 
-const hasLongPlainMessage = (): boolean => {
-  return (
-    !hasNotificationChanges.value &&
-    props.notification.message.trim().length >
-      COLLAPSED_DESCRIPTION_VISIBLE_TEXT_LENGTH
-  );
-};
 
 const checkOverflowAfterFontsLoaded = (): void => {
   if (!document.fonts) {
@@ -411,8 +403,7 @@ const hasCollapsedDescriptionOverflow = (element: HTMLElement): boolean => {
 
   if (
     hasRenderedOverflow(element) ||
-    hasMeasuredTextOverflow(element, elementWidth) ||
-    hasLongPlainMessage()
+    hasMeasuredTextOverflow(element, elementWidth)
   ) {
     return true;
   }
