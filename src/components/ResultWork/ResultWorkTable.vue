@@ -153,7 +153,7 @@
           </YTableTd>
 
           <!-- Табельный номер -->
-          <YTableTd data-testid="ResultWork-TbodyRow-Tabel">
+          <YTableTd class="center" data-testid="ResultWork-TbodyRow-Tabel">
             {{ mark?.user?.tabel || '-' }}
           </YTableTd>
 
