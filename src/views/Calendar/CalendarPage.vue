@@ -413,15 +413,24 @@
                 />
                 <span>Участники</span>
               </div>
-              <YBaseFilter
-                v-model="state.form.participantKeys"
-                class="calendar-meeting-form__participants"
-                default-option="Не выбран"
-                is-posible-to-clear
-                is-search
-                is-show-mini-options
-                :options="meetingUserOptions"
-              />
+              <YTooltip
+                class="calendar-meeting-form__participants-tooltip"
+                data-testid="CalendarPage-MeetingModal-ParticipantsTooltip"
+                position="bottom-right"
+                type="blue"
+                :hint="meetingParticipantsTooltip"
+                :is-can-show="state.form.participantKeys.length > 0"
+              >
+                <YBaseFilter
+                  v-model="state.form.participantKeys"
+                  class="calendar-meeting-form__participants"
+                  default-option="Не выбран"
+                  is-posible-to-clear
+                  is-search
+                  is-show-mini-options
+                  :options="meetingUserOptions"
+                />
+              </YTooltip>
             </div>
           </div>
 
@@ -575,7 +584,10 @@ import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { useTour } from '@/extensions/use-tour';
 import { calendarTour } from '@/views/Calendar/calendar.tour';
 import { layoutCalendarEventColumns } from '@/components/Calendar/utils/calendar-time-grid-layout';
-import { withSelectedCalendarUsers } from '@/components/Calendar/utils/calendar-user-options';
+import {
+  getSelectedCalendarUsersTooltip,
+  withSelectedCalendarUsers
+} from '@/components/Calendar/utils/calendar-user-options';
 import { floatingCalendarDateFromIso } from '@/utils/date/floating-calendar-date';
 
 const DAY_START_HOUR = 0;
@@ -676,6 +688,13 @@ const isMeetingFormValid = computed(
 
 const meetingUserOptions = computed(() =>
   withSelectedCalendarUsers(
+    calendarStore.userOptions,
+    state.form.participantKeys
+  )
+);
+
+const meetingParticipantsTooltip = computed(() =>
+  getSelectedCalendarUsersTooltip(
     calendarStore.userOptions,
     state.form.participantKeys
   )
@@ -2102,10 +2121,16 @@ function isSameDay(left: Date, right: Date): boolean {
   color: #181818;
 }
 
+.calendar-meeting-form__participants-tooltip {
+  width: var(--calendar-meeting-participants-width);
+  height: 34px;
+  margin-left: auto;
+}
+
 .calendar-meeting-form__participants {
   --filter-padding: 7px 10px;
   width: var(--calendar-meeting-participants-width);
-  margin-left: auto;
+  margin-left: 0;
 }
 
 .calendar-meeting-form__participants :deep(.select-list-yui-kit) {

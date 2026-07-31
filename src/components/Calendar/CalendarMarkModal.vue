@@ -89,19 +89,28 @@
             />
             <span>Участники</span>
           </div>
-          <YBaseFilter
-            v-model="form.participantKeys"
-            class="calendar-mark-form__employee"
-            default-option="Не выбран"
-            is-posible-to-clear
-            is-search
-            is-show-mini-options
+          <YTooltip
+            class="calendar-mark-form__employee-tooltip"
+            data-testid="CalendarPage-MarkModal-ParticipantsTooltip"
+            position="bottom-right"
+            type="blue"
             :class="{
-              'calendar-mark-form__employee--empty':
+              'calendar-mark-form__employee-tooltip--empty':
                 !form.participantKeys.length
             }"
-            :options="userOptions"
-          />
+            :hint="markParticipantsTooltip"
+            :is-can-show="form.participantKeys.length > 0"
+          >
+            <YBaseFilter
+              v-model="form.participantKeys"
+              class="calendar-mark-form__employee"
+              default-option="Не выбран"
+              is-posible-to-clear
+              is-search
+              is-show-mini-options
+              :options="userOptions"
+            />
+          </YTooltip>
         </div>
 
         <div
@@ -171,7 +180,10 @@ import {
 import ModalRight from '@/UI/ModalRight.vue';
 import { CALENDAR_MARK_FILTER_OPTIONS } from '@/components/Calendar/constants/calendar-marks';
 import { createCalendarEventLink } from '@/components/Calendar/utils/calendar-event-link';
-import { withSelectedCalendarUsers } from '@/components/Calendar/utils/calendar-user-options';
+import {
+  getSelectedCalendarUsersTooltip,
+  withSelectedCalendarUsers
+} from '@/components/Calendar/utils/calendar-user-options';
 import { useNotificationsStore } from '@/stores/notifications';
 import type {
   ICalendarMarkForm,
@@ -209,6 +221,10 @@ const userOptions = computed(() =>
     })),
     form.participantKeys
   )
+);
+
+const markParticipantsTooltip = computed(() =>
+  getSelectedCalendarUsersTooltip(userOptions.value, form.participantKeys)
 );
 
 const isFormValid = computed(() => {
@@ -612,15 +628,21 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   display: none;
 }
 
-.calendar-mark-form__employee {
-  --filter-padding: 6px 9px;
+.calendar-mark-form__employee-tooltip {
   --calendar-mark-participants-width: 150px;
   width: var(--calendar-mark-participants-width);
+  height: 34px;
   margin-left: auto;
 }
 
-.calendar-mark-form__employee--empty {
+.calendar-mark-form__employee-tooltip--empty {
   --calendar-mark-participants-width: 95px;
+}
+
+.calendar-mark-form__employee {
+  --filter-padding: 6px 9px;
+  width: var(--calendar-mark-participants-width);
+  margin-left: 0;
 }
 
 .calendar-mark-form__employee :deep(.select-list-yui-kit) {
