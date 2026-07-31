@@ -750,7 +750,6 @@ onMounted(() => {
 }
 
 th.deficit-izd-table__th {
-  line-height: 100%;
   height: 66px;
   hyphens: auto;
   overflow-wrap: anywhere;

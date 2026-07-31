@@ -306,7 +306,6 @@ h3 {
 }
 
 .table-th {
-  line-height: 18px !important;
   height: 66px;
 }
 

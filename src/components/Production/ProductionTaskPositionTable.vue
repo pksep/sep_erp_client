@@ -535,7 +535,6 @@ onMounted(() => {
 }
 
 th.production-task-position-table__th {
-  line-height: 120%;
   height: 66px;
 }
 .production-task-position-table__th_draggable {

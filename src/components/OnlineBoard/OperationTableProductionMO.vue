@@ -2081,10 +2081,6 @@ const handlePaginate = (event: Event) => {
   border: 1.5px solid var(--text-primary) !important;
 }
 
-.table-th {
-  line-height: 18px !important;
-}
-
 .operation {
   padding: 6.5px 8px;
 

@@ -250,7 +250,6 @@ onMounted(() => {
 
 <style scoped>
 th.stock-choosed-order-supply-table__th {
-  line-height: 100%;
   height: 66px;
 }
 .stock-choosed-order-supply-table__th_designation {

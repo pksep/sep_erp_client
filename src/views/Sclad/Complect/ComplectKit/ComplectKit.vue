@@ -1407,7 +1407,6 @@ onUnmounted(() => {
   height: calc(100vh - 345px);
 
   & th {
-    line-height: 100%;
     height: 30px;
     hyphens: auto;
     overflow-wrap: anywhere;

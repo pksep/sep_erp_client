@@ -210,7 +210,6 @@ onMounted(async () => {});
 }
 
 th.assembly-kit-by-parent__th {
-  line-height: 100%;
   height: 66px;
 }
 .assembly-kit-by-parent__th_designation {

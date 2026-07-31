@@ -157,7 +157,6 @@ const handleOpenTask = (
 
 <style scoped>
 .table-th {
-  line-height: 18px !important;
   height: 66px;
   padding-inline: 20px !important;
 }

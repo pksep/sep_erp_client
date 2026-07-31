@@ -170,10 +170,6 @@ const handleScroll = (e: Event): void => {
   --th-vertical-padding: 26px;
 }
 
-:deep(.users-work-table__th.table-th) {
-  line-height: 14px;
-}
-
 .users-work-table__th,
 .users-work-table__td {
   word-break: break-all;

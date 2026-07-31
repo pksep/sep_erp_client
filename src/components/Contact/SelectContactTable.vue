@@ -294,8 +294,7 @@ watch(
   --th-vertical-padding: 11.25px;
   --td-vertical-padding: 10px;
   --td-horizontal-padding: 8px;
-  & th.table-th,
-  td.table-td {
+  & td.table-td {
     line-height: 100%;
   }
   & th.select_contact_table__th-checkbox {

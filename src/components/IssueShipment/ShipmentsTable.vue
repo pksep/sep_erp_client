@@ -970,7 +970,6 @@ defineExpose({
   color: var(--text-primary);
 
   & th {
-    line-height: 18px;
     height: 66px;
     hyphens: auto;
     overflow-wrap: anywhere;

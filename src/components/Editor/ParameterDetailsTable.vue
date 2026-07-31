@@ -122,7 +122,6 @@ table.table-yui-kit th.table-yui-kit__th {
   overflow: hidden;
   font-size: 14px;
   font-weight: 700;
-  line-height: 16.94px;
 }
 
 table.table-yui-kit td.table-yui-kit__td {

@@ -200,13 +200,17 @@ onMounted(async () => {
 .interaction-flow {
   height: 600px;
   width: 100%;
-  background-color: #f8f8f8;
+  background-color: var(--action-disabled-bg);
 }
 
 .modal-chain {
   width: 1124px;
   height: 100%;
   overflow-y: scroll;
+
+  --vf-node-color: var(--text-primary);
+  --vf-node-bg: var(--surface-overlay);
+  --vf-node-text: var(--text-primary);
 }
 
 .short-information__characteristic-table {
@@ -215,5 +219,9 @@ onMounted(async () => {
 
 .modal-chain-action__information-title {
   color: var(--text-brand);
+}
+
+:deep(.block-number) {
+  color: var(--text-secondary);
 }
 </style>

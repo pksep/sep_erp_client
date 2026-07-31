@@ -589,7 +589,6 @@ onMounted(() => {
 }
 
 th.coming-table__th {
-  line-height: 100%;
   height: 66px;
 }
 .coming-table__th_checkbox {

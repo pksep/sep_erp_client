@@ -959,7 +959,6 @@ onMounted(() => {
 }
 
 th.deficit-complectation-table__th {
-  line-height: 100%;
   height: 30px;
   border-bottom: 0.5px solid var(--border-table);
 }

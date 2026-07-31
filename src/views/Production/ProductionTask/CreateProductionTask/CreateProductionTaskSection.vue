@@ -223,7 +223,6 @@ const handleAddPositionsWithEmit = (): void => {
 }
 
 :deep(.create-production-task__table-wrapper .table-th) {
-  line-height: 18px;
   height: 66px;
 }
 

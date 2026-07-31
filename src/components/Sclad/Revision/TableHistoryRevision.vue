@@ -326,9 +326,6 @@ defineExpose({
   height: calc(100vh - 312px);
   --th-vertical-padding: 16px;
   --th-horizontal-padding: 8px;
-  & th {
-    line-height: inherit;
-  }
 }
 
 .revision__history__table-pagination td {

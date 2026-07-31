@@ -299,7 +299,6 @@ watch(
 }
 
 .blue-title {
-  line-height: 100% !important;
   color: var(--text-brand);
 }
 </style>

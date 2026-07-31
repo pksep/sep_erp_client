@@ -195,7 +195,6 @@ const unmountDelete = (id: number): void => emit('unmount-delete', id);
 
 <style scoped>
 th.coming-provider-selected-table__th {
-  line-height: 100%;
   height: 40px;
 }
 

@@ -319,7 +319,6 @@ const setData = () => {
 .modal-subtype .modal-subtype__th {
   --th-horizontal-padding: 8px;
   --th-vertical-padding: 11px;
-  line-height: 17px;
 }
 
 .modal-subtype__td_input {

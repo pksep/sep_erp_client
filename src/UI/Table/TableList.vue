@@ -47,7 +47,6 @@ defineEmits<ITableListEmit>();
 
 <style scoped>
 th.table-list__th {
-  line-height: 100%;
   height: 40px;
 }
 

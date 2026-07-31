@@ -540,7 +540,6 @@ onMounted(() => {
 }
 
 .table-stock-order-items .table-stock-order-items__th {
-  line-height: 100%;
   height: 66px;
   --th-horizontal-padding: 8px;
 }

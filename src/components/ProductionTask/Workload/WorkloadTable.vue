@@ -320,7 +320,6 @@ const handleClickOnExecuter = (id: number): void => {
 <style scoped>
 th.workload-table__th {
   height: 66px;
-  line-height: 100%;
 }
 
 .workload-table__th_operation {

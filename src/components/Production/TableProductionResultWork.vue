@@ -204,7 +204,6 @@ const handleDoubleClickRow = (userId: number): void => {
 th.table-production-result-work__th {
   --th-horizontal-padding: 4px;
   height: 66px;
-  line-height: 100%;
   hyphens: auto;
   overflow-wrap: anywhere;
 }

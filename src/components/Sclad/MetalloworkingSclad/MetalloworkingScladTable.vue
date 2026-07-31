@@ -1130,7 +1130,6 @@ onMounted(() => {
 th.metalloworking-sclad-table__th {
   --th-horizontal-padding: 3px;
   height: 66px;
-  line-height: 100%;
   hyphens: auto;
   overflow-wrap: anywhere;
 }

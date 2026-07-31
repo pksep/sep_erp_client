@@ -130,7 +130,6 @@ withDefaults(defineProps<IExpendituresComplectationProps>(), {
 
 <style scoped>
 th.expenditures-complectation-table__th {
-  line-height: 100%;
   height: 66px;
 }
 .expenditures-complectation-table__th_number {

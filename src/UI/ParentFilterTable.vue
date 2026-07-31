@@ -152,18 +152,12 @@ onUnmounted(() => {
   --border-radius: 10px;
   font-size: 12px;
 
-  & th.table-th {
-    line-height: 100%;
-  }
-
   & th.parent-filter-table__header-designation {
     width: 240px;
-    line-height: 100%;
   }
 
   & th.parent-filter-table__header-remove {
     width: 34px;
-    line-height: 100%;
   }
 
   & .parent-filter-table__header-name {

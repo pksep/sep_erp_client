@@ -355,7 +355,6 @@ table.table-yui-kit th.table-yui-kit__th {
   & th {
     height: 66px;
     font-size: 14px;
-    line-height: 100%;
   }
 
   & .td-flex {

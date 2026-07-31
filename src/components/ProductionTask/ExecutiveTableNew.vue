@@ -2288,7 +2288,6 @@ defineExpose({ refreshPositions });
 }
 
 th.executive-table__th {
-  line-height: 100%;
   height: 30px;
   hyphens: auto;
   overflow-wrap: anywhere;

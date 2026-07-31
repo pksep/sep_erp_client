@@ -711,7 +711,6 @@ defineExpose({
 
 <style scoped>
 .table-th {
-  line-height: 18px !important;
   hyphens: auto;
   overflow-wrap: anywhere;
 }

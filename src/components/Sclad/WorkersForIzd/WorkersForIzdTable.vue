@@ -301,7 +301,6 @@ onMounted(() => {
 
 <style scoped>
 th.workers-for-izd-table__th {
-  line-height: 120%;
   height: 66px;
 }
 
@@ -317,10 +316,6 @@ th.workers-for-izd-table__th {
 :deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
   padding: 0;
   min-height: fit-content;
-}
-
-th.workers-for-izd-table__th {
-  line-height: 120%;
 }
 
 .workers-for-izd-table__th_checkbox {

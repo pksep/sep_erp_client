@@ -413,7 +413,6 @@ const handleUnmountPositions = () => {
 }
 
 :deep(.create-production-task__table .table-th) {
-  line-height: 18px;
   height: 66px;
 }
 

@@ -195,7 +195,6 @@ const closeModal = () => {
       & th {
         font-size: 14px;
         font-weight: 700;
-        line-height: 16.94px;
         text-align: center;
       }
 
