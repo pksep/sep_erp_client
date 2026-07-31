@@ -24,7 +24,7 @@
     "@tiptap/extension-image": "^3.29.2",
     "@tiptap/extension-link": "^3.29.2",
     "@tiptap/extension-placeholder": "^3.29.2",
-    "@tiptap/extension-table": "3.27.1",
+    "@tiptap/extension-table": "^3.27.1",
     "@tiptap/pm": "^3.29.2",
     "@tiptap/starter-kit": "^3.29.2",
     "@tiptap/vue-3": "^3.29.2",

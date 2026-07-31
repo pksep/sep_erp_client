@@ -1,9 +1,14 @@
 import { onUnmounted, ref } from 'vue';
 import { io, Socket } from 'socket.io-client';
-import type { ICalendarEvent } from '@/api/calendar';
+import type {
+  ICalendarCommentCreatedSocketPayload,
+  ICalendarEvent
+} from '@/api/calendar';
 
 const CALENDAR_WS_URL =
   import.meta.env.VITE_CALENDAR_SERVICE_URL || 'http://localhost:3002/calendar';
+const CALENDAR_SOCKET_PATH =
+  import.meta.env.VITE_CALENDAR_SOCKET_PATH?.trim() || '/socket.io';
 
 export function useCalendarSocket() {
   const socket = ref<Socket | null>(null);
@@ -12,6 +17,7 @@ export function useCalendarSocket() {
     if (socket.value?.connected) return;
 
     socket.value = io(CALENDAR_WS_URL, {
+      path: CALENDAR_SOCKET_PATH,
       transports: ['websocket'],
       withCredentials: true,
       reconnectionAttempts: 5,
@@ -35,6 +41,13 @@ export function useCalendarSocket() {
     socket.value?.on('calendar:event-deleted', cb);
   }
 
+  /** Подписывает форму события на новые комментарии календаря. */
+  function onCommentCreated(
+    cb: (data: ICalendarCommentCreatedSocketPayload) => void
+  ) {
+    socket.value?.on('calendar:comment-created', cb);
+  }
+
   function disconnect() {
     socket.value?.removeAllListeners();
     socket.value?.disconnect();
@@ -51,6 +64,7 @@ export function useCalendarSocket() {
     disconnect,
     onEventCreated,
     onEventUpdated,
-    onEventDeleted
+    onEventDeleted,
+    onCommentCreated
   };
 }

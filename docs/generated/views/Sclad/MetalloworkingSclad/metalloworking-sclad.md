@@ -17,4 +17,4 @@
 ---
 ### Технические детали
 **Тип:** `Страница`
-**Исходный файл:** `src/views/Sclad/MetalloworkingSclad/metalloworking-sclad.tour.ts`
+**Исходный файл:** `src/views\Sclad\MetalloworkingSclad\metalloworking-sclad.tour.ts`

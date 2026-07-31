@@ -17,4 +17,4 @@
 ---
 ### Технические детали
 **Тип:** `Страница`
-**Исходный файл:** `src/views/WorkTable/home.tour.ts`
+**Исходный файл:** `src/views\WorkTable\home.tour.ts`

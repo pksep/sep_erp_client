@@ -30,4 +30,4 @@
 ---
 ### Технические детали
 **Тип:** `Страница`
-**Исходный файл:** `src/views/Sclad/Revision/revision.tour.ts`
+**Исходный файл:** `src/views\Sclad\Revision\revision.tour.ts`

@@ -28,4 +28,4 @@
 ---
 ### Технические детали
 **Тип:** `Страница`
-**Исходный файл:** `src/views/Inventary/inventory.tour.ts`
+**Исходный файл:** `src/views\Inventary\inventory.tour.ts`

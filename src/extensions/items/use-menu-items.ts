@@ -27,6 +27,11 @@ export const useMenuItems: {
     label: 'leftMenu.projects'
   },
   {
+    name: 'calendar',
+    icon: 'calendar',
+    label: 'leftMenu.calendar'
+  },
+  {
     name: '',
     icon: '',
     label: 'leftMenu.bases'
