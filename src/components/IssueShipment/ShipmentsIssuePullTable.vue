@@ -160,14 +160,8 @@
                     ProductionPlanSortField.warehouseReadinessDate
                   ].sortDesc
                 "
+                class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date shipments-content__th_warehouse-readiness-date-storage"
                 data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
-                :class="[
-                  'table-yui-kit__th colored shipments-content__th_warehouse-readiness-date shipments-content__th_warehouse-readiness-date-storage',
-                  {
-                    'shipments-content__th_warehouse-readiness-date_overdue':
-                      hasOverdueWarehouseReadinessDate
-                  }
-                ]"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
                 :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
@@ -568,6 +562,12 @@
                 <!-- Дата плановой готовности склада -->
                 <YTableTd
                   class="table-yui-kit__td center"
+                  :class="{
+                    'shipments-content__td_warehouse-readiness-date_attention':
+                      isWarehouseReadinessDateNeedsAttention(
+                        shipments.warehouse_readiness_date
+                      )
+                  }"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
                   @click.stop
                 >
@@ -829,6 +829,7 @@ import {
   computed,
   watch,
   onMounted,
+  onUnmounted,
   nextTick,
   ref,
   defineAsyncComponent
@@ -988,30 +989,42 @@ const state = reactive({
 });
 
 const rawShipments = ref<ModelShipments[]>([]);
+const currentTimestamp = ref(Date.now());
+const MINUTE_IN_MILLISECONDS = 60_000;
+let currentTimeRefreshTimer: number | null = null;
 
 /**
- * Проверяет, прошла ли плановая дата готовности склада относительно текущего момента.
+ * Проверяет, нужно ли подсветить ячейку плановой готовности склада.
  * @param date Плановая дата готовности склада из строки задачи на отгрузку.
  */
-const isWarehouseReadinessDateOverdue = (
+const isWarehouseReadinessDateNeedsAttention = (
   date: string | Date | null | undefined
 ): boolean => {
-  // Пустая дата не считается просроченной.
-  if (!date) return false;
+  // Отсутствующая дата требует внимания и всегда подсвечивается.
+  if (!date) return true;
 
-  // Некорректные даты исключаем, чтобы они не включали предупреждающую подсветку.
+  // Некорректное значение обрабатываем как непроставленную дату.
   const timestamp = new Date(date).getTime();
-  if (!Number.isFinite(timestamp)) return false;
+  if (!Number.isFinite(timestamp)) return true;
 
-  // Сравниваем точное время, поскольку просрочка начинается сразу после планового момента.
-  return timestamp < Date.now();
+  // Равенство тоже считается наступившим сроком: 12:00 подсвечивается уже в 12:00.
+  return timestamp <= currentTimestamp.value;
 };
 
-const hasOverdueWarehouseReadinessDate = computed(() =>
-  rawShipments.value.some(shipment =>
-    isWarehouseReadinessDateOverdue(shipment.warehouse_readiness_date)
-  )
-);
+/** Обновляет текущее время в начале каждой минуты для реактивной подсветки ячеек. */
+const scheduleCurrentTimeRefresh = (): void => {
+  // Фиксируем актуальное время и запускаем ближайшее обновление на границе минуты.
+  currentTimestamp.value = Date.now();
+  const millisecondsUntilNextMinute =
+    MINUTE_IN_MILLISECONDS -
+    (currentTimestamp.value % MINUTE_IN_MILLISECONDS) +
+    50;
+
+  currentTimeRefreshTimer = window.setTimeout(
+    scheduleCurrentTimeRefresh,
+    millisecondsUntilNextMinute
+  );
+};
 
 const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
@@ -1514,6 +1527,8 @@ const checkShipments = (shipment: ModelShipments) => {
 };
 
 onMounted(async () => {
+  scheduleCurrentTimeRefresh();
+
   rawShipments.value = props.shipments
     ? props.shipments?.filter(
         sh =>
@@ -1533,6 +1548,13 @@ onMounted(async () => {
     clearShipments();
     state.loader = true;
     await updateData();
+  }
+});
+
+onUnmounted(() => {
+  // Освобождаем таймер вместе с таблицей, чтобы не оставлять фоновые обновления.
+  if (currentTimeRefreshTimer !== null) {
+    window.clearTimeout(currentTimeRefreshTimer);
   }
 });
 
@@ -1619,7 +1641,7 @@ div.shipments-content {
   width: 100px;
 }
 
-.shipments-content__th_warehouse-readiness-date_overdue {
+.shipments-content__td_warehouse-readiness-date_attention {
   background-color: var(--table-surface-ban);
 }
 
