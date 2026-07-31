@@ -64,11 +64,18 @@
           />
 
           <YBaseFilter
+            class="assembly__warehouse-readiness"
             data-testid="AssemblySclad-Filters-WarehouseReadinessDate"
             default-option="Все"
-            title="План. готовность склада: "
+            title="План. готовн. склада: "
+            is-posible-to-clear
             is-search
-            :model-value="state.warehouseReadinessDateFilter"
+            :model-value="
+              state.warehouseReadinessDateFilter ===
+              WarehouseReadinessDateFilterEnum.all
+                ? ''
+                : state.warehouseReadinessDateFilter
+            "
             :options="warehouseReadinessDateFilterOptions"
             @change="selectWarehouseReadinessDateFilter"
           />
@@ -1306,6 +1313,7 @@ import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import {
   getWarehouseReadinessDateFilter,
   getWarehouseReadinessDateFilterQuery,
+  WarehouseReadinessDateFilterEnum,
   warehouseReadinessDateFilterOptions
 } from '@/utils/filters/warehouse-readiness-date-filter';
 import { isClientError } from '@pksep/reqi';
@@ -2377,6 +2385,10 @@ onBeforeUnmount(async () => {
 
 .assembly__select {
   --filter-padding: 11px 10px;
+}
+
+.assembly__warehouse-readiness {
+  --width: max-content;
 }
 
 .assembly__filter-discontinued {

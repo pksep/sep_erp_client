@@ -34,10 +34,16 @@
         v-if="props.isSclad"
         class="shipments_filter__warehouse-readiness"
         default-option="Все"
-        title="План. готовность склада: "
+        title="План. готовн. склада: "
+        is-posible-to-clear
         is-search
         :data-testid="`${props.dataTestid}-WarehouseReadinessDateFilter`"
-        :model-value="state.warehouseReadinessDateFilter"
+        :model-value="
+          state.warehouseReadinessDateFilter ===
+          WarehouseReadinessDateFilterEnum.all
+            ? ''
+            : state.warehouseReadinessDateFilter
+        "
         :options="warehouseReadinessDateFilterOptions"
         @change="unmountWarehouseReadinessDateFilter"
       />

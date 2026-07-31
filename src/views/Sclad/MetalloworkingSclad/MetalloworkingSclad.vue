@@ -67,10 +67,14 @@
               class="metalloworking-sclad__warehouse-readiness"
               data-testid="MetalloworkingSclad-Filters-WarehouseReadinessDate"
               default-option="Все"
-              title="План. готовность склада: "
+              title="План. готовн. склада: "
+              is-posible-to-clear
               is-search
               :model-value="
-                stateMetalloworkinTable.warehouseReadinessDateFilter
+                stateMetalloworkinTable.warehouseReadinessDateFilter ===
+                WarehouseReadinessDateFilterEnum.all
+                  ? ''
+                  : stateMetalloworkinTable.warehouseReadinessDateFilter
               "
               :options="warehouseReadinessDateFilterOptions"
               @change="unmountWarehouseReadinessDateFilter"
@@ -253,6 +257,7 @@ import Chip from '@/UI/Chips/Chip.vue';
 import type { LocationQueryValue } from 'vue-router';
 import {
   getWarehouseReadinessDateFilter,
+  WarehouseReadinessDateFilterEnum,
   warehouseReadinessDateFilterOptions
 } from '@/utils/filters/warehouse-readiness-date-filter';
 
