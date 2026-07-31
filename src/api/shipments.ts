@@ -14,6 +14,7 @@ import {
   UpCreateShipmentsDto,
   GetShipmentItemsByEntityDto
 } from '@pksep/zod-shared';
+import type { TWithWarehouseReadinessDateFilter } from '@/utils/interface/warehouse-readiness-date-filter';
 
 const useShipments = () => {
   const fetchCreateShipments = async (
@@ -92,7 +93,7 @@ const useShipments = () => {
   };
 
   const fetchShipmentsPagination = async (
-    data: ShipmentsPaginateDto,
+    data: TWithWarehouseReadinessDateFilter<ShipmentsPaginateDto>,
     signal?: AbortSignal
   ): Promise<IPaginationReturnData<ModelShipments>> => {
     const res = await serverApi.post(`/shipments/pagination`, data, {

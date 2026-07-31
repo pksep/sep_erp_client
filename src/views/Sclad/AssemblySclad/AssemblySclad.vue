@@ -64,6 +64,16 @@
           />
 
           <YBaseFilter
+            data-testid="AssemblySclad-Filters-WarehouseReadinessDate"
+            default-option="Все"
+            title="План. готовность склада: "
+            is-search
+            :model-value="state.warehouseReadinessDateFilter"
+            :options="warehouseReadinessDateFilterOptions"
+            @change="selectWarehouseReadinessDateFilter"
+          />
+
+          <YBaseFilter
             v-model="state.choosenUsers"
             data-tour-id="Assembly-ExecutorFilter"
             default-option="Все"
@@ -1293,6 +1303,11 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import {
+  getWarehouseReadinessDateFilter,
+  getWarehouseReadinessDateFilterQuery,
+  warehouseReadinessDateFilterOptions
+} from '@/utils/filters/warehouse-readiness-date-filter';
 import { isClientError } from '@pksep/reqi';
 import useAssemble from '@/api/assemble';
 import useSignal from '@/extensions/use-signal';
@@ -1360,6 +1375,7 @@ const props = withDefaults(
     sortType?: AssembleIzdEnum;
     userId?: string;
     isDiscontinued?: LocationQueryValue;
+    warehouseReadinessDateFilter?: LocationQueryValue;
   }>(),
   {
     sortType: AssembleIzdEnum.all,
@@ -1416,6 +1432,9 @@ const state = reactive({
   productIds: [],
 
   sortReadiness: SortReadinesEnum.any,
+  warehouseReadinessDateFilter: getWarehouseReadinessDateFilter(
+    props.warehouseReadinessDateFilter
+  ),
   isDiscontinued: getQueryBoolean(props.isDiscontinued),
 
   userInitials: [],
@@ -1845,6 +1864,15 @@ const selectTypeFilter = (
   }
 };
 
+/**
+ * Применяет выбранный вариант фильтра по плановой готовности склада.
+ * @param value Значение, которое вернул одновыборный YBaseFilter.
+ */
+const selectWarehouseReadinessDateFilter = (value: string | string[]): void => {
+  // Нормализуем значение компонента к общему контракту фильтра.
+  state.warehouseReadinessDateFilter = getWarehouseReadinessDateFilter(value);
+};
+
 const getShipments = async (shipmentsId: number) => {
   const entityIds = {
     cbed: [],
@@ -1984,6 +2012,7 @@ watch(
     () => state.sortTypeValue,
     () => state.userIds,
     () => state.sortReadiness,
+    () => state.warehouseReadinessDateFilter,
     () => state.byParents,
     () => state.sortedThColumns,
     () => state.isDiscontinued
@@ -2073,6 +2102,7 @@ const updateData = async () => {
         responsibleUserId: state.userIds,
         searchString: state.searchString,
         sort: getSortItemsForRequest(),
+        warehouseReadinessDateFilter: state.warehouseReadinessDateFilter,
         isDiscontinued: state.isDiscontinued
       },
       currentSignal
@@ -2196,6 +2226,9 @@ const setPath = (): void => {
         : undefined,
     sortType: state.sortTypeValue,
     userId: state.choosenUsers?.length ? state.choosenUsers[0] : undefined,
+    warehouseReadinessDateFilter: getWarehouseReadinessDateFilterQuery(
+      state.warehouseReadinessDateFilter
+    ),
     isDiscontinued: setQueryBoolean(state.isDiscontinued)
   };
   setQueries(query);
@@ -2359,6 +2392,8 @@ td.assembly__td-type {
 
 .order-filter-wrapper__filters {
   display: grid;
+  height: 44px;
+  align-items: center;
   grid-auto-flow: column dense;
   grid-column: filters;
   justify-content: start;

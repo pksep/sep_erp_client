@@ -851,6 +851,7 @@ import TableThSort from '@/UI/Table/TableThSort.vue';
 import type { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import type { TCalculatedNeedTimeWarehouseReadinessDelaySortField } from '@/utils/interface/sorting';
 import PlannedDateLink from '@/UI/Table/PlannedDateLink.vue';
+import { WarehouseReadinessDateFilterEnum } from '@/utils/filters/warehouse-readiness-date-filter';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -902,7 +903,8 @@ const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   enableSelecting: false,
   deleteIcon: false,
   dataTestid: 'Shipment',
-  searchString: ''
+  searchString: '',
+  warehouseReadinessDateFilter: WarehouseReadinessDateFilterEnum.all
 });
 
 const state = reactive({
@@ -1000,14 +1002,19 @@ watch(
   [
     () => props.range?.start,
     () => props.range?.end,
-    () => props.shipmentStatus
+    () => props.shipmentStatus,
+    () => props.warehouseReadinessDateFilter
   ],
-  async ([newStart, newEnd, newStatus], [oldStart, oldEnd, oldStatus]) => {
+  async (
+    [newStart, newEnd, newStatus, newWarehouseFilter],
+    [oldStart, oldEnd, oldStatus, oldWarehouseFilter]
+  ) => {
     const rangeChanged = newStart !== oldStart || newEnd !== oldEnd;
     const statusChanged =
       JSON.stringify(oldStatus) !== JSON.stringify(newStatus);
+    const warehouseFilterChanged = newWarehouseFilter !== oldWarehouseFilter;
 
-    if (rangeChanged || statusChanged) {
+    if (rangeChanged || statusChanged || warehouseFilterChanged) {
       state.loader = true;
 
       if (rangeChanged) {
@@ -1109,6 +1116,17 @@ const handleChangeWarehouseReadinessDate = async (
     const res = await fetchSetWarehouseReadinessDate(shipment.id, date);
 
     shipment.warehouse_readiness_date = res.warehouse_readiness_date;
+
+    if (
+      props.warehouseReadinessDateFilter !==
+      WarehouseReadinessDateFilterEnum.all
+    ) {
+      // Обновляем отфильтрованный список, если новая дата изменила соответствие строки.
+      clearShipments();
+      state.currentPage = 0;
+      state.loader = true;
+      await updateData();
+    }
 
     showMessage('', `Дата изменена для ${shipment.product?.name} `, 's');
   } catch (error) {
@@ -1320,6 +1338,7 @@ const updateData = async () => {
         dateRange: getTimeForRequest(state.range),
         companyId: state.buyerIdFromProps,
         searchStr: state.searchString,
+        warehouseReadinessDateFilter: props.warehouseReadinessDateFilter,
         sort: Object.values(state.sortedThColumns).filter(
           column => column.sortDesc !== undefined
         )

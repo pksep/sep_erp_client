@@ -147,7 +147,9 @@ const scaldChildren: RouteRecordRaw[] = [
       // Идентификатор покупателя
       buyerId: route.query.buyerId,
       // Выбранные статусы
-      status: route.query.status
+      status: route.query.status,
+      // Плановая готовность склада
+      warehouseReadinessDateFilter: route.query.warehouseReadinessDateFilter
     })
   },
 

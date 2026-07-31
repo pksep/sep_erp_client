@@ -30,6 +30,17 @@
         @clear="clearSelectedBuyer"
         @click="state.showBuyersModal = true"
       />
+      <YBaseFilter
+        v-if="props.isSclad"
+        class="shipments_filter__warehouse-readiness"
+        default-option="Все"
+        title="План. готовность склада: "
+        is-search
+        :data-testid="`${props.dataTestid}-WarehouseReadinessDateFilter`"
+        :model-value="state.warehouseReadinessDateFilter"
+        :options="warehouseReadinessDateFilterOptions"
+        @change="unmountWarehouseReadinessDateFilter"
+      />
       <YButton
         data-tour-id="IssueShipment-Filters-Clear"
         size="small"
@@ -74,6 +85,7 @@
           :search-string="props.searchString"
           :shipment-sclad="true"
           :shipment-status="state.status"
+          :warehouse-readiness-date-filter="state.warehouseReadinessDateFilter"
           @unmount="unmountTableShipments"
           @unmount-search="handleSearchUpdate"
         />
@@ -109,6 +121,11 @@ import ShipmentsIssuePullTable from '@/components/IssueShipment/ShipmentsIssuePu
 import useCompany from '@/api/company';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
+import {
+  getWarehouseReadinessDateFilter,
+  WarehouseReadinessDateFilterEnum,
+  warehouseReadinessDateFilterOptions
+} from '@/utils/filters/warehouse-readiness-date-filter';
 
 const emit = defineEmits<IShipmentsTableBlockEmit>();
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
@@ -122,6 +139,7 @@ const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
     end: null
   }),
   searchString: '',
+  warehouseReadinessDateFilter: WarehouseReadinessDateFilterEnum.all,
   shipmentStatus: () => [statusShipment.order, statusShipment.overbue]
 });
 
@@ -136,7 +154,8 @@ const state = reactive({
   loader: false,
   // Начальные фильтры поднимаем из query через route props.
   rangeToTable: props.range,
-  status: props.shipmentStatus
+  status: props.shipmentStatus,
+  warehouseReadinessDateFilter: props.warehouseReadinessDateFilter
 });
 
 const shipmentsTableRef = ref(null);
@@ -146,7 +165,8 @@ const isClearDisabled = computed(
     isEqual(defaultStatus, state.status) &&
     !state.selectedBuyer &&
     !state.rangeToTable.end &&
-    !state.rangeToTable.start
+    !state.rangeToTable.start &&
+    state.warehouseReadinessDateFilter === WarehouseReadinessDateFilterEnum.all
 );
 
 const unmountDatepickerRange = (range: IRangeForDatePicker): void => {
@@ -182,6 +202,21 @@ const clearSelectedBuyer = () => {
   emit('unmount-buyer-id', null);
 };
 
+/**
+ * Применяет выбранный вариант фильтра по плановой готовности склада.
+ * @param value Значение, которое вернул одновыборный YBaseFilter.
+ */
+const unmountWarehouseReadinessDateFilter = (
+  value: string | string[]
+): void => {
+  // Нормализуем значение компонента к общему контракту фильтра.
+  state.warehouseReadinessDateFilter = getWarehouseReadinessDateFilter(value);
+  emit(
+    'unmount-warehouse-readiness-date-filter',
+    state.warehouseReadinessDateFilter
+  );
+};
+
 const shipmentComplit = async (result = false) => {
   if (!result) return false;
 
@@ -198,9 +233,14 @@ const clearAllFilters = async () => {
     end: null
   };
   state.status = [statusShipment.order, statusShipment.overbue];
+  state.warehouseReadinessDateFilter = WarehouseReadinessDateFilterEnum.all;
   emit('unmount-buyer-id', null);
   emit('unmount-range', state.rangeToTable);
   emit('unmount-shipment-status', state.status);
+  emit(
+    'unmount-warehouse-readiness-date-filter',
+    state.warehouseReadinessDateFilter
+  );
   emit('unmount-search', '');
 };
 
@@ -245,6 +285,11 @@ defineExpose({
   display: flex;
   height: 44px;
   gap: 10px;
+}
+
+.shipments_filter__warehouse-readiness {
+  --width: max-content;
+  flex-shrink: 0;
 }
 
 .shipments_block {

@@ -7,6 +7,7 @@ import {
   ModelMetaloworkingByOperation,
   GetMetaloworkingComingDtoZodType
 } from '@pksep/zod-shared';
+import type { TWithWarehouseReadinessDateFilter } from '@/utils/interface/warehouse-readiness-date-filter';
 
 const useMetalloworking = () => {
   const shapeBid = async (data: any): Promise<any> => {
@@ -41,7 +42,7 @@ const useMetalloworking = () => {
   };
 
   const fetchPagination = async (
-    data: GetMetaloworkingPaginationDtoZodType,
+    data: TWithWarehouseReadinessDateFilter<GetMetaloworkingPaginationDtoZodType>,
     signal?: AbortSignal
   ): Promise<IPaginationReturnData<ModelMetaloworking>> => {
     const res = await serverApi.post(`/metaloworking/pagination`, data, {

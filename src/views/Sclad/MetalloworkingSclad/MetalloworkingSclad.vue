@@ -63,6 +63,19 @@
               @click="unmountClickExecuterFilter"
             />
 
+            <YBaseFilter
+              class="metalloworking-sclad__warehouse-readiness"
+              data-testid="MetalloworkingSclad-Filters-WarehouseReadinessDate"
+              default-option="Все"
+              title="План. готовность склада: "
+              is-search
+              :model-value="
+                stateMetalloworkinTable.warehouseReadinessDateFilter
+              "
+              :options="warehouseReadinessDateFilterOptions"
+              @change="unmountWarehouseReadinessDateFilter"
+            />
+
             <Chip
               v-model="stateMetalloworkinTable.isDiscontinued"
               class="metalloworking-sclad__discontinued"
@@ -238,6 +251,10 @@ import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { showMessage } from '@/utils';
 import Chip from '@/UI/Chips/Chip.vue';
 import type { LocationQueryValue } from 'vue-router';
+import {
+  getWarehouseReadinessDateFilter,
+  warehouseReadinessDateFilterOptions
+} from '@/utils/filters/warehouse-readiness-date-filter';
 
 const ModalUsersList = defineAsyncComponent(
   () => import('@/components/Users/ModalListUser.vue')
@@ -255,6 +272,7 @@ const authStore = useAuthStore();
 
 const props = defineProps<{
   isDiscontinued?: LocationQueryValue;
+  warehouseReadinessDateFilter?: LocationQueryValue;
 }>();
 
 const {
@@ -274,7 +292,8 @@ const {
   handlePrint
 } = useMetalloworkinScladTable({
   filters: {
-    isDiscontinued: props.isDiscontinued
+    isDiscontinued: props.isDiscontinued,
+    warehouseReadinessDateFilter: props.warehouseReadinessDateFilter
   },
   decorators: {
     fetch: calle => {
@@ -363,6 +382,18 @@ const unmountChangeTypeOrderFilter = (type: OrderTypeEnum): void => {
 };
 const unmountClickExecuterFilter = (): void => {
   state.isShowExecuter = true;
+};
+
+/**
+ * Применяет выбранный вариант фильтра по плановой готовности склада.
+ * @param value Значение, которое вернул одновыборный YBaseFilter.
+ */
+const unmountWarehouseReadinessDateFilter = (
+  value: string | string[]
+): void => {
+  // Нормализуем значение компонента к общему контракту фильтра.
+  stateMetalloworkinTable.warehouseReadinessDateFilter =
+    getWarehouseReadinessDateFilter(value);
 };
 
 const unmountSelectExecuters = (value: TCroppedUser): void => {
@@ -466,8 +497,9 @@ onUnmounted(() => {
   width: 100%;
   grid-area: filter;
   display: flex;
+  align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .metalloworking-sclad__order {
@@ -487,12 +519,19 @@ onUnmounted(() => {
   --filter-padding: 10.5px 10px;
 }
 
+.metalloworking-sclad__warehouse-readiness {
+  --width: max-content;
+  flex-shrink: 0;
+}
+
 .metalloworking-sclad__executor :deep(.filter__options) {
   display: none;
 }
 
 .metalloworking-sclad__discontinued {
   align-self: center;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .metalloworking-sclad__table-wrapper {
