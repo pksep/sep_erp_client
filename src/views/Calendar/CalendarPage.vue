@@ -221,7 +221,9 @@
           'calendar-meeting-modal--time-empty':
             !state.form.startAt && !state.form.endAt,
           'calendar-meeting-modal--participants-empty':
-            !state.form.participantKeys.length
+            !state.form.participantKeys.length,
+          'calendar-meeting-modal--participants-single':
+            state.form.participantKeys.length === 1
         }"
         :open="state.meetingModalOpen"
         @unmount-close="closeMeetingModal"
@@ -1803,6 +1805,10 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-meeting-modal--participants-empty {
   --calendar-meeting-participants-width: 95px;
+}
+
+.calendar-meeting-modal--participants-single {
+  --calendar-meeting-participants-width: 125px;
 }
 
 .calendar-meeting-modal :deep(.modal-yui-kit__modal-content) {

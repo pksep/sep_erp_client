@@ -96,7 +96,9 @@
             type="blue"
             :class="{
               'calendar-mark-form__employee-tooltip--empty':
-                !form.participantKeys.length
+                !form.participantKeys.length,
+              'calendar-mark-form__employee-tooltip--single':
+                form.participantKeys.length === 1
             }"
             :hint="markParticipantsTooltip"
             :is-can-show="form.participantKeys.length > 0"
@@ -637,6 +639,10 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
 
 .calendar-mark-form__employee-tooltip--empty {
   --calendar-mark-participants-width: 95px;
+}
+
+.calendar-mark-form__employee-tooltip--single {
+  --calendar-mark-participants-width: 125px;
 }
 
 .calendar-mark-form__employee {
