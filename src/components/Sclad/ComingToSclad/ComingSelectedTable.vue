@@ -230,7 +230,6 @@ const handleClickOnName = (coming: IComing): void => {
 
 <style scoped>
 th.coming-selected-table__th {
-  line-height: 100%;
   height: 40px;
   hyphens: auto;
 }

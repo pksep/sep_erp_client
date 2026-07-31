@@ -295,7 +295,6 @@ const showUserChoseModal = (): void => {
 <style scoped>
 th.shipped-goods-table__th {
   height: 66px;
-  line-height: 100%;
 }
 
 .shipped-goods-table__tooltip {

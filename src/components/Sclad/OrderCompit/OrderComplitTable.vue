@@ -463,7 +463,6 @@ onMounted(() => {
 
 th.order-complit-table__th {
   height: 66px;
-  line-height: 100%;
 }
 
 .order-complit-table__th,

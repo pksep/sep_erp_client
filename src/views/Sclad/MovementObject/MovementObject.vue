@@ -754,7 +754,6 @@ onUnmounted(() => {
 }
 
 th.movement-object-table__th {
-  line-height: 100%;
   hyphens: auto;
   overflow-wrap: anywhere;
 }

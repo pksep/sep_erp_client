@@ -208,7 +208,6 @@ const handleClickOnExecuter = (id: number): void => {
 
 th.workload-executer-table__th {
   height: 66px;
-  line-height: 100%;
   hyphens: auto;
   overflow-wrap: anywhere;
 }

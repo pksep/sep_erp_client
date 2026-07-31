@@ -313,7 +313,6 @@ onMounted(() => {
 <style scoped>
 th.kits-list-table__th {
   height: 66px;
-  line-height: 100%;
 }
 .kits-list-table__th,
 .kits-list-table__td {

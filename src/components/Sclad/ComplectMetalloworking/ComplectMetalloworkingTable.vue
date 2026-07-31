@@ -1547,7 +1547,6 @@ onMounted(() => {
 
 th.complect-metalloworking-table__th {
   --th-horizontal-padding: 3px;
-  line-height: 120%;
   height: 80px;
 }
 

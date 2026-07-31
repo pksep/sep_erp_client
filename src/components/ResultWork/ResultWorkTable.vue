@@ -632,10 +632,6 @@ col.result-work__table-tr2__col-fact-time {
   --th-vertical-padding: 10px;
   --th-horizontal-padding: 8px;
 
-  & th {
-    line-height: 100%;
-  }
-
   & th.result-work__table-image {
     border-left: 0.5px solid var(--border-table);
   }

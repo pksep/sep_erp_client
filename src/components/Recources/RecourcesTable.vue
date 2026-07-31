@@ -167,7 +167,6 @@ onMounted(() => {
 
 <style scoped>
 th.resources-table__th {
-  line-height: 100%;
   height: 60px;
 }
 

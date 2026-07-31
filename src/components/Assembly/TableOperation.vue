@@ -864,9 +864,6 @@ onBeforeMount(async () => {
 
 <style scoped>
 .assembly-table-operation {
-  & th {
-    line-height: 1rem;
-  }
   & th.table-operation__th-checkbox {
     width: 50px;
     & input.checkbox-yui-kit {

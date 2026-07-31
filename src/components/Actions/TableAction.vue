@@ -637,9 +637,6 @@ const parseActionsHtml = (actions?: string[] | null): string => {
 .table-action__th {
   height: 66px;
 }
-:deep(.table-action__th.table-th) {
-  line-height: 100%;
-}
 
 .table-action__th:first-child {
   --th-horizontal-padding: 0px;

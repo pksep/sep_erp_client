@@ -228,7 +228,6 @@ const handleClickName = (item: ITableAssemblyKitItem): void => {
 }
 
 th.table-assembly-kits__th {
-  line-height: 100%;
   height: 66px;
   --th-horizontal-padding: 5px;
 }

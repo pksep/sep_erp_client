@@ -3827,7 +3827,6 @@ p {
 }
 
 th.modal-shipments-to-ized__th {
-  line-height: 100%;
   height: 66px;
 }
 

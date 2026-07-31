@@ -257,7 +257,6 @@ const handleClickWorker = (id: number): void => {
 
 th.table-assembly-orders__th {
   height: 66px;
-  line-height: 100%;
 }
 .table-assembly-orders__th_number-order {
   width: 100px;

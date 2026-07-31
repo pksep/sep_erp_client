@@ -616,7 +616,6 @@ watch(
 <style scoped>
 th.table-demand-order__th {
   height: 66px;
-  line-height: 100%;
 }
 
 .table-demand-order__th_number {

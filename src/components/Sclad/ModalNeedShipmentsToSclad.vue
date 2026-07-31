@@ -536,7 +536,6 @@ watch(
 
 th.modal-need-shipments-to-sclad__th {
   height: 30px;
-  line-height: 100%;
 }
 .modal-need-shipments-to-sclad__th_number {
   width: 50px;

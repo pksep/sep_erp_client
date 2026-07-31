@@ -1085,7 +1085,6 @@ watch(
 }
 
 th.modal-operation-by-pt__th {
-  line-height: 100%;
   height: 66px;
   hyphens: auto;
   overflow-wrap: anywhere;

@@ -1036,7 +1036,6 @@ div.shipments-content {
   height: calc(100vh - 320px);
 
   & th {
-    line-height: 18px;
     height: 66px;
     hyphens: auto;
     overflow-wrap: anywhere;

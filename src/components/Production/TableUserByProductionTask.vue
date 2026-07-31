@@ -483,10 +483,6 @@ onMounted(() => {
   border-left: 0.5px solid var(--border-table);
 }
 
-th.table-user-by-production-task__th {
-  line-height: 120%;
-}
-
 th.table-user-by-production-task__th_popover,
 th.table-user-by-production-task__th_tabel-number,
 th.table-user-by-production-task__th_name,

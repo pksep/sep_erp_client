@@ -192,7 +192,6 @@ withDefaults(defineProps<ITableTaskByEntityProps>(), {
 
 <style scoped>
 th.table-task-by-entity__th {
-  line-height: 100%;
   height: 80px;
 }
 .table-task-by-entity__th_number {

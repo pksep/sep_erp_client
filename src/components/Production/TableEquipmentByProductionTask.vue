@@ -357,10 +357,6 @@ onMounted(() => {
   border-left: 0.5px solid var(--border-table);
 }
 
-th.table-equipment-by-production-task__th {
-  line-height: 120%;
-}
-
 th.table-equipment-by-production-task__th_popover,
 th.table-equipment-by-production-task__th_name,
 th.table-equipment-by-production-task__th_operations {

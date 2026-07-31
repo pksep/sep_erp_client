@@ -367,7 +367,6 @@ table.table-yui-kit td.table-yui-kit__td div.badges > div {
 }
 
 th.select-company-table__th {
-  line-height: 100%;
   height: 66px;
 }
 

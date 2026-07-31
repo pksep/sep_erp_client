@@ -286,9 +286,6 @@ td.ostatkipcbd-table__body-center {
   align-content: start;
   gap: 15px;
   border-radius: 5px;
-  & th {
-    line-height: 100%;
-  }
 }
 
 .ostatkipcbd-table__table {

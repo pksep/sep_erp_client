@@ -2464,7 +2464,6 @@ td.assembly__td-type {
 }
 
 th.assembly__table-th {
-  line-height: 17px;
   hyphens: auto;
   overflow-wrap: anywhere;
 
