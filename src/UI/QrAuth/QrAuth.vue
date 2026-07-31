@@ -10,8 +10,8 @@
       <QrcodeVue
         background="transparent"
         class="qr-auth__qr"
-        foreground="#000"
         :data-testid="`${props.dataTestid}-QR`"
+        :foreground="qrCodeColor"
         :size="218"
         :value="props.value"
       />
@@ -30,12 +30,35 @@
 
 <script setup lang="ts">
 import QrcodeVue from 'qrcode.vue';
+import { storeToRefs } from 'pinia';
+import { ref, watch } from 'vue';
+import { useThemeStore } from '@/stores/theme';
 import type { IYModalEmit } from '../interfaces/interfaces';
 import type { IQrAuthProps } from './interfaces/interfaces';
+
+const DARK_THEME_QR_COLOR = '#fff';
+const LIGHT_THEME_QR_COLOR = '#000';
 
 const props = withDefaults(defineProps<IQrAuthProps>(), {
   value: 'https://pksep.ru'
 });
+
+const themeStore = useThemeStore();
+const { isDarkTheme } = storeToRefs(themeStore);
+const qrCodeColor = ref(LIGHT_THEME_QR_COLOR);
+
+/**
+ * Обновляет цвет QR-кода в соответствии с текущей темой приложения.
+ *
+ * @param isDark - Признак включенной темной темы.
+ */
+const updateQrCodeColor = (isDark: boolean): void => {
+  // Используем белый цвет в темной теме и черный цвет в светлой теме.
+  qrCodeColor.value = isDark ? DARK_THEME_QR_COLOR : LIGHT_THEME_QR_COLOR;
+};
+
+// Следим за темой и сразу устанавливаем корректный цвет при создании компонента.
+watch(isDarkTheme, updateQrCodeColor, { immediate: true });
 
 defineEmits<IYModalEmit>();
 </script>

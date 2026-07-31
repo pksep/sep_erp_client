@@ -258,7 +258,6 @@ const getRoute = (): RouteLocationResolvedGeneric =>
 }
 
 th.deficit-object-table__th {
-  line-height: 100%;
   height: 66px;
 }
 .deficit-object-table__th_image {

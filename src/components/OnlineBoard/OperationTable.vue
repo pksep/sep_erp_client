@@ -2150,7 +2150,6 @@ const handlePaginate = (event: Event) => {
 }
 
 .table-th {
-  line-height: 18px;
   height: 66px;
 }
 

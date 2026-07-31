@@ -637,9 +637,6 @@ const parseActionsHtml = (actions?: string[] | null): string => {
 .table-action__th {
   height: 66px;
 }
-:deep(.table-action__th.table-th) {
-  line-height: 100%;
-}
 
 .table-action__th:first-child {
   --th-horizontal-padding: 0px;
@@ -720,5 +717,9 @@ const parseActionsHtml = (actions?: string[] | null): string => {
 
 :deep(.table-action__tooltip:has(.active-yui-kit) .tooltip-yui-kit__hint) {
   visibility: hidden;
+}
+
+.table-action .table-td :deep(mark) {
+  color: var(--text-primary);
 }
 </style>

@@ -2250,7 +2250,6 @@ defineExpose({
 
 th.executive-table__th {
   height: 30px;
-  line-height: 100%;
   --th-horizontal-padding: 5px;
   hyphens: auto;
   overflow-wrap: anywhere;

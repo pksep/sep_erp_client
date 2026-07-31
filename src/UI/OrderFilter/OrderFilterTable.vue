@@ -330,7 +330,6 @@ onUnmounted(() => {
 }
 
 th.order-filter-table__th {
-  line-height: 17px;
   --th-vertical-padding: 7.5px;
   --th-horizontal-padding: 7.5px;
 }

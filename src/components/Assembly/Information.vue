@@ -369,10 +369,6 @@ h3 {
   margin: 0 0 15px 0;
 }
 
-.table-th {
-  line-height: 18px !important;
-}
-
 .table-label {
   height: 50px;
   background-color: var(--surface-overlay) !important;

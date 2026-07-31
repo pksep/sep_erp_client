@@ -428,7 +428,6 @@ const endResult = async (res): Promise<void> => {
 }
 
 th.modal-start-production__th {
-  line-height: 100%;
   height: 66px;
   hyphens: auto;
   overflow-wrap: break-word;

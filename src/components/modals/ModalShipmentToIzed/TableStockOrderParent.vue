@@ -653,10 +653,6 @@ const handleClickOpen = (
 </script>
 
 <style scoped>
-th.table-stock-order-parent__th {
-  line-height: 100%;
-}
-
 .table-stock-order-parent__th_number {
   width: 160px;
 }

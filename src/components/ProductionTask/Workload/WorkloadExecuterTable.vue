@@ -208,7 +208,6 @@ const handleClickOnExecuter = (id: number): void => {
 
 th.workload-executer-table__th {
   height: 66px;
-  line-height: 100%;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -264,7 +263,7 @@ th.workload-executer-table__th {
 }
 
 .workload-executer-table__td_green {
-  background-color: var(--status-success);
+  background-color: var(--table-surface-green);
 }
 .workload-executer-table__td_red {
   background-color: var(--table-surface-banActive);

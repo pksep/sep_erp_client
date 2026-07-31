@@ -748,7 +748,6 @@ onMounted(loadInitialData);
 .operation-teh-page__head-row:nth-child(2) .operation-teh-page__th {
   color: var(--text-brand);
   height: 36px;
-  line-height: 100%;
 }
 
 .operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:first-child {

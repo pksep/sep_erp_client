@@ -299,6 +299,8 @@ p.export-table__description {
   & td,
   th {
     --td-vertical-padding: 11px;
+  }
+  & td {
     line-height: 100%;
   }
   & th.export-table__table-th_checkbox {

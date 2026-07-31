@@ -562,6 +562,12 @@
                 <!-- Дата плановой готовности склада -->
                 <YTableTd
                   class="table-yui-kit__td center"
+                  :class="{
+                    'shipments-content__td_warehouse-readiness-date_attention':
+                      isWarehouseReadinessDateNeedsAttention(
+                        shipments.warehouse_readiness_date
+                      )
+                  }"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
                   @click.stop
                 >
@@ -851,6 +857,8 @@ import TableThSort from '@/UI/Table/TableThSort.vue';
 import type { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import type { TCalculatedNeedTimeWarehouseReadinessDelaySortField } from '@/utils/interface/sorting';
 import PlannedDateLink from '@/UI/Table/PlannedDateLink.vue';
+import { WarehouseReadinessDateFilterEnum } from '@/utils/filters/warehouse-readiness-date-filter';
+import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -902,7 +910,8 @@ const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   enableSelecting: false,
   deleteIcon: false,
   dataTestid: 'Shipment',
-  searchString: ''
+  searchString: '',
+  warehouseReadinessDateFilter: WarehouseReadinessDateFilterEnum.all
 });
 
 const state = reactive({
@@ -980,6 +989,8 @@ const state = reactive({
 });
 
 const rawShipments = ref<ModelShipments[]>([]);
+const { isWarehouseReadinessDateNeedsAttention } =
+  useWarehouseReadinessDateAttention();
 
 const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
@@ -1000,14 +1011,19 @@ watch(
   [
     () => props.range?.start,
     () => props.range?.end,
-    () => props.shipmentStatus
+    () => props.shipmentStatus,
+    () => props.warehouseReadinessDateFilter
   ],
-  async ([newStart, newEnd, newStatus], [oldStart, oldEnd, oldStatus]) => {
+  async (
+    [newStart, newEnd, newStatus, newWarehouseFilter],
+    [oldStart, oldEnd, oldStatus, oldWarehouseFilter]
+  ) => {
     const rangeChanged = newStart !== oldStart || newEnd !== oldEnd;
     const statusChanged =
       JSON.stringify(oldStatus) !== JSON.stringify(newStatus);
+    const warehouseFilterChanged = newWarehouseFilter !== oldWarehouseFilter;
 
-    if (rangeChanged || statusChanged) {
+    if (rangeChanged || statusChanged || warehouseFilterChanged) {
       state.loader = true;
 
       if (rangeChanged) {
@@ -1109,6 +1125,17 @@ const handleChangeWarehouseReadinessDate = async (
     const res = await fetchSetWarehouseReadinessDate(shipment.id, date);
 
     shipment.warehouse_readiness_date = res.warehouse_readiness_date;
+
+    if (
+      props.warehouseReadinessDateFilter !==
+      WarehouseReadinessDateFilterEnum.all
+    ) {
+      // Обновляем отфильтрованный список, если новая дата изменила соответствие строки.
+      clearShipments();
+      state.currentPage = 0;
+      state.loader = true;
+      await updateData();
+    }
 
     showMessage('', `Дата изменена для ${shipment.product?.name} `, 's');
   } catch (error) {
@@ -1320,6 +1347,7 @@ const updateData = async () => {
         dateRange: getTimeForRequest(state.range),
         companyId: state.buyerIdFromProps,
         searchStr: state.searchString,
+        warehouseReadinessDateFilter: props.warehouseReadinessDateFilter,
         sort: Object.values(state.sortedThColumns).filter(
           column => column.sortDesc !== undefined
         )
@@ -1523,7 +1551,6 @@ div.shipments-content {
   color: var(--text-primary);
 
   & th {
-    line-height: 18px;
     height: 66px;
     hyphens: auto;
     overflow-wrap: anywhere;
@@ -1568,6 +1595,16 @@ div.shipments-content {
 
 .shipments-content__th_warehouse-readiness-date-storage {
   width: 100px;
+}
+
+.shipments-content__td_warehouse-readiness-date_attention {
+  background-color: var(--table-surface-ban);
+  color: var(--status-errorDark);
+}
+
+.shipments-content__td_warehouse-readiness-date_attention
+  :deep(.delivery-planned-date-link__text) {
+  color: var(--status-errorDark);
 }
 
 .shipments-table__search {

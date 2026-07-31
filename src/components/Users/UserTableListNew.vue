@@ -156,7 +156,6 @@ watchEffect(() => (state.searchStr = props.searchStr));
 
 <style scoped>
 .user-table-list-new .user-table-list-new__th {
-  line-height: 100%;
   word-wrap: break-word;
   hyphens: auto;
   --th-vertical-padding: 26px;

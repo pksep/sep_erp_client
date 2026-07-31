@@ -464,10 +464,6 @@ defineExpose({
   --th-vertical-padding: 6.5px;
   --th-horizontal-padding: 8px;
 
-  & th {
-    line-height: initial;
-  }
-
   & td {
     --td-vertical-padding: 4.5px;
     word-wrap: break-word;

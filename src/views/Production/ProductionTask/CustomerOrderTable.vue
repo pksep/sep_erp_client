@@ -98,7 +98,6 @@ const handleClickRow = (id: number): void => {
 }
 
 th.customer-order-table__th {
-  line-height: 100%;
   height: 66px;
 }
 .customer-order-table__th_number {

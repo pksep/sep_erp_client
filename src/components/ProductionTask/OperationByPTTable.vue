@@ -869,7 +869,6 @@ onUnmounted(() => {
 
 <style scoped>
 th.operation-by-pt-table__th {
-  line-height: 100%;
   height: 66px;
   hyphens: auto;
   overflow-wrap: anywhere;

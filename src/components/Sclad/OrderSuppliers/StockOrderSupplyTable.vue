@@ -485,7 +485,6 @@ onMounted(() => {
 th.stock-order-supply-table__th {
   height: 66px;
   --th-horizontal-padding: 3px;
-  line-height: 120%;
 }
 
 .stock-order-supply-table .stock-order-supply-table__tooltip {

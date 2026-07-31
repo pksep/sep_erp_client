@@ -468,7 +468,6 @@ onUnmounted(() => {
 }
 
 th.coming-provider-table__th {
-  line-height: 100%;
   height: 66px;
 }
 

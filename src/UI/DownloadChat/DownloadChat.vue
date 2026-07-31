@@ -11,8 +11,8 @@
       <QrcodeVue
         background="transparent"
         class="download-chat__qr"
-        foreground="#000"
         :data-testid="`${props.dataTestid}-QR`"
+        :foreground="qrCodeColor"
         :size="218"
         :value="downloadUrl"
       />
@@ -28,6 +28,7 @@
     </p>
 
     <YSwitch
+      theme="minor"
       :data-testid="`${props.dataTestid}-OS-Switch`"
       :default-value="DEFAULT_OS"
       :items="SWITCH_ITEMS"
@@ -45,15 +46,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
 import QrcodeVue from 'qrcode.vue';
+import { storeToRefs } from 'pinia';
+import { computed, reactive, ref, watch } from 'vue';
+import { useThemeStore } from '@/stores/theme';
 import type { IYModalEmit } from '../interfaces/interfaces';
 import type { IDownloadChatProps } from './interfaces/interfaces';
 
 type OS = 'Android' | 'Ios';
 
+const DARK_THEME_QR_COLOR = '#fff';
+const LIGHT_THEME_QR_COLOR = '#000';
+
 const props = withDefaults(defineProps<IDownloadChatProps>(), {});
 defineEmits<IYModalEmit>();
+
+const themeStore = useThemeStore();
+const { isDarkTheme } = storeToRefs(themeStore);
+const qrCodeColor = ref(LIGHT_THEME_QR_COLOR);
 
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const DEFAULT_OS: OS = 'Android';
@@ -88,6 +98,19 @@ const currentVersion = computed(() => versions[selectedOS.value]);
 const handleChangeOS = (option: { value: string }): void => {
   selectedOS.value = option.value as OS;
 };
+
+/**
+ * Обновляет цвет QR-кода в соответствии с текущей темой приложения.
+ *
+ * @param isDark - Признак включенной темной темы.
+ */
+const updateQrCodeColor = (isDark: boolean): void => {
+  // Используем белый цвет в темной теме и черный цвет в светлой теме.
+  qrCodeColor.value = isDark ? DARK_THEME_QR_COLOR : LIGHT_THEME_QR_COLOR;
+};
+
+// Следим за темой и сразу устанавливаем корректный цвет при создании компонента.
+watch(isDarkTheme, updateQrCodeColor, { immediate: true });
 </script>
 
 <style scoped>
@@ -126,7 +149,7 @@ const handleChangeOS = (option: { value: string }): void => {
 
 .download-chat__version {
   font-size: 16px;
-  color: var(--text-light-color);
+  color: var(--text-secondary);
   text-align: center;
   margin: 24px 0 8px;
   padding: 0;
@@ -134,7 +157,6 @@ const handleChangeOS = (option: { value: string }): void => {
 }
 
 :deep(.switch-yui-kit-list) {
-  background-color: var(--blue9) !important;
   margin-top: 24px !important;
   width: calc(100% + 30px) !important;
 }

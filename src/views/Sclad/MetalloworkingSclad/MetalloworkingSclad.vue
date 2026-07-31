@@ -64,6 +64,20 @@
             />
 
             <Chip
+              class="metalloworking-sclad__warehouse-readiness"
+              data-testid="MetalloworkingSclad-Filters-WarehouseReadinessDate"
+              name="warehouseReadinessDateFilter"
+              :model-value="
+                stateMetalloworkinTable.warehouseReadinessDateFilter ===
+                WarehouseReadinessDateFilterEnum.requiredDateMismatch
+              "
+              :value="true"
+              @update:model-value="unmountWarehouseReadinessDateFilter"
+            >
+              Несоответствие требуемой дате
+            </Chip>
+
+            <Chip
               v-model="stateMetalloworkinTable.isDiscontinued"
               class="metalloworking-sclad__discontinued"
               data-testid="MetalloworkingSclad-Content-WithFilters-Filters-Discontinued"
@@ -238,6 +252,10 @@ import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { showMessage } from '@/utils';
 import Chip from '@/UI/Chips/Chip.vue';
 import type { LocationQueryValue } from 'vue-router';
+import {
+  getWarehouseReadinessDateFilterByActiveState,
+  WarehouseReadinessDateFilterEnum
+} from '@/utils/filters/warehouse-readiness-date-filter';
 
 const ModalUsersList = defineAsyncComponent(
   () => import('@/components/Users/ModalListUser.vue')
@@ -255,6 +273,7 @@ const authStore = useAuthStore();
 
 const props = defineProps<{
   isDiscontinued?: LocationQueryValue;
+  warehouseReadinessDateFilter?: LocationQueryValue;
 }>();
 
 const {
@@ -274,7 +293,8 @@ const {
   handlePrint
 } = useMetalloworkinScladTable({
   filters: {
-    isDiscontinued: props.isDiscontinued
+    isDiscontinued: props.isDiscontinued,
+    warehouseReadinessDateFilter: props.warehouseReadinessDateFilter
   },
   decorators: {
     fetch: calle => {
@@ -363,6 +383,16 @@ const unmountChangeTypeOrderFilter = (type: OrderTypeEnum): void => {
 };
 const unmountClickExecuterFilter = (): void => {
   state.isShowExecuter = true;
+};
+
+/**
+ * Переключает фильтр несоответствия требуемой складской дате.
+ * @param isActive Новое состояние Chip.
+ */
+const unmountWarehouseReadinessDateFilter = (isActive: boolean): void => {
+  // Преобразуем булево состояние Chip в значение, которое понимают API и URL.
+  stateMetalloworkinTable.warehouseReadinessDateFilter =
+    getWarehouseReadinessDateFilterByActiveState(isActive);
 };
 
 const unmountSelectExecuters = (value: TCroppedUser): void => {
@@ -466,8 +496,9 @@ onUnmounted(() => {
   width: 100%;
   grid-area: filter;
   display: flex;
+  align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .metalloworking-sclad__order {
@@ -487,12 +518,20 @@ onUnmounted(() => {
   --filter-padding: 10.5px 10px;
 }
 
+.metalloworking-sclad__warehouse-readiness {
+  --width: max-content;
+  --filter-padding: 10.5px 10px;
+  flex-shrink: 0;
+}
+
 .metalloworking-sclad__executor :deep(.filter__options) {
   display: none;
 }
 
 .metalloworking-sclad__discontinued {
   align-self: center;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .metalloworking-sclad__table-wrapper {

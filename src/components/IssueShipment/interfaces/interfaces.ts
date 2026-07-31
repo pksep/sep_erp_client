@@ -8,6 +8,7 @@ import {
 
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModal } from '@/UI/interfaces/interfaces';
+import type { WarehouseReadinessDateFilterEnum } from '@/utils/filters/warehouse-readiness-date-filter';
 
 export type modelsInclude =
   | IzdType.cbed
@@ -76,6 +77,7 @@ export interface IShipmentsTableProps extends IDataTestidProp {
   inModal?: boolean;
   enableSelecting?: boolean;
   deleteIcon?: boolean;
+  warehouseReadinessDateFilter?: WarehouseReadinessDateFilterEnum;
 }
 
 export interface IShipmentsTableBlockProps extends IDataTestidProp {
@@ -90,6 +92,7 @@ export interface IShipmentsTableBlockProps extends IDataTestidProp {
   } | null;
   searchString?: string;
   shipmentStatus?: statusShipment[];
+  warehouseReadinessDateFilter?: WarehouseReadinessDateFilterEnum;
 }
 
 export interface IShipmentsTableBlockEmit {
@@ -104,6 +107,10 @@ export interface IShipmentsTableBlockEmit {
   ): void;
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-shipment-status', value: statusShipment[]): void;
+  (
+    e: 'unmount-warehouse-readiness-date-filter',
+    value: WarehouseReadinessDateFilterEnum
+  ): void;
 }
 
 export interface IShipmentsTableEmit {

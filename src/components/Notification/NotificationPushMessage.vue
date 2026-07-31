@@ -165,7 +165,7 @@ const unmountCloseModal = (): void => {
   top: calc(60px + 14px);
   left: calc(100vw - 548px);
   display: flex;
-  z-index: 20;
+  z-index: 1111112;
   width: 527px;
   flex-direction: column;
   gap: 10px;
@@ -193,14 +193,13 @@ const unmountCloseModal = (): void => {
 .notification-push-message__item--primary::before {
   top: -12px;
   border-width: 0 15px 20px 15px;
-  border-color: transparent transparent var(--text-primary) transparent;
+  border-color: transparent transparent var(--text-brand) transparent;
 }
 
 .notification-push-message__item--primary::after {
   top: -10px;
   border-width: 0 15px 20px 15px;
-  border-color: transparent transparent var(--background-light-color)
-    transparent;
+  border-color: transparent transparent var(--surface-input-primary) transparent;
 }
 
 .notification-push-message:deep(.modal-notification) {
@@ -208,7 +207,7 @@ const unmountCloseModal = (): void => {
   padding: 15px;
   gap: 10px;
   border-radius: 10px;
-  border: 1px solid var(--text-primary);
+  border: 1px solid var(--text-brand);
   box-sizing: border-box;
 }
 </style>

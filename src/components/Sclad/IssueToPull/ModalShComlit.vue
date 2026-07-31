@@ -1002,7 +1002,6 @@ table {
   & th {
     height: 66px;
     font-size: 14px;
-    line-height: 18px;
   }
 
   & .select-button,

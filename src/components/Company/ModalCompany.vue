@@ -304,6 +304,9 @@
           />
         </div>
       </div>
+    </div>
+
+    <template #bottom>
       <div
         v-if="!state.isEdit"
         class="company-modal__buttons no-print"
@@ -367,7 +370,7 @@
           >Архив</YButton
         >
       </div>
-    </div>
+    </template>
 
     <ModalConfirm
       :open="state.deliveryBanDialogOpen"
@@ -806,25 +809,18 @@ h4 {
         }
       }
     }
+  }
+}
 
-    & .company-modal__buttons {
-      box-shadow: 0 0 22px 0 #00000012;
-      background-color: var(--surface-overlay);
-      padding: 15px;
-      border-radius: 10px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 20px;
-      position: sticky;
-      bottom: 30px;
-      z-index: 10;
+.company-modal__buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
 
-      & .position-right {
-        position: absolute;
-        right: 15px;
-      }
-    }
+  & .position-right {
+    position: absolute;
+    right: 15px;
   }
 }
 

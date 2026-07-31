@@ -1421,7 +1421,6 @@ onMounted(() => {
 
 th.table-operation-new__th {
   --th-horizontal-padding: 3px;
-  line-height: 120%;
   height: 80px;
   hyphens: auto;
   overflow-wrap: anywhere;

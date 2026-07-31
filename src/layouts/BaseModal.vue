@@ -531,7 +531,6 @@ table {
     border: none;
     border-top: 0;
     border-right: 0.5px solid var(--border-table);
-    line-height: 100%;
     height: 40px;
   }
   th.base-modal__table-designation {
