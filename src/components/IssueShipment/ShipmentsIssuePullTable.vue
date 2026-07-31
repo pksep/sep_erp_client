@@ -160,8 +160,14 @@
                     ProductionPlanSortField.warehouseReadinessDate
                   ].sortDesc
                 "
-                class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date shipments-content__th_warehouse-readiness-date-storage"
                 data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
+                :class="[
+                  'table-yui-kit__th colored shipments-content__th_warehouse-readiness-date shipments-content__th_warehouse-readiness-date-storage',
+                  {
+                    'shipments-content__th_warehouse-readiness-date_overdue':
+                      hasOverdueWarehouseReadinessDate
+                  }
+                ]"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
                 :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
@@ -983,6 +989,30 @@ const state = reactive({
 
 const rawShipments = ref<ModelShipments[]>([]);
 
+/**
+ * Проверяет, прошла ли плановая дата готовности склада относительно текущего момента.
+ * @param date Плановая дата готовности склада из строки задачи на отгрузку.
+ */
+const isWarehouseReadinessDateOverdue = (
+  date: string | Date | null | undefined
+): boolean => {
+  // Пустая дата не считается просроченной.
+  if (!date) return false;
+
+  // Некорректные даты исключаем, чтобы они не включали предупреждающую подсветку.
+  const timestamp = new Date(date).getTime();
+  if (!Number.isFinite(timestamp)) return false;
+
+  // Сравниваем точное время, поскольку просрочка начинается сразу после планового момента.
+  return timestamp < Date.now();
+};
+
+const hasOverdueWarehouseReadinessDate = computed(() =>
+  rawShipments.value.some(shipment =>
+    isWarehouseReadinessDateOverdue(shipment.warehouse_readiness_date)
+  )
+);
+
 const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
   state.isShowFileModal = false;
@@ -1587,6 +1617,10 @@ div.shipments-content {
 
 .shipments-content__th_warehouse-readiness-date-storage {
   width: 100px;
+}
+
+.shipments-content__th_warehouse-readiness-date_overdue {
+  background-color: var(--table-surface-ban);
 }
 
 .shipments-table__search {
