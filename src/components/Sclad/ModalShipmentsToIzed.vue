@@ -1212,26 +1212,35 @@
 
             <YTable
               v-else-if="state.parentProductionTasks.length"
+              class="modal-shipments-to-ized__parent-production-tasks-table"
               data-testid="ModalShipmentsToIzed-ParentProductionTask-Table"
             >
               <template #colspan>
-                <col style="width: 100px" />
+                <col style="width: 36px" />
+                <col style="width: 45px" />
+                <col style="width: 115px" />
                 <col style="width: 180px" />
-                <col style="width: clamp(180px, 355px, 100%)" />
-                <col style="width: 100px" />
-                <col style="width: 100px" />
-                <col style="width: 150px" />
-                <col style="width: 150px" />
-                <col style="width: 120px" />
-                <col style="width: 120px" />
-                <col style="width: 150px" />
-                <col style="width: 150px" />
+                <col style="width: 80px" />
+                <col style="width: 60px" />
+                <col style="width: 85px" />
+                <col style="width: 105px" />
+                <col style="width: 75px" />
+                <col style="width: 75px" />
+                <col style="width: 85px" />
+                <col style="width: 75px" />
+                <col style="width: 80px" />
+                <col style="width: 80px" />
               </template>
 
               <template #head>
                 <YHeadTableRow
                   data-testid="ModalShipmentsToIzed-ParentProductionTask-Row"
                 >
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Actions"
+                  />
+
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Number"
@@ -1291,6 +1300,20 @@
 
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-StockQuantity"
+                  >
+                    Остаток на складе
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-AssembledQuantity"
+                  >
+                    Скомплектованное количество
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Capitalized"
                   >
                     {{ $tt('orderList.table.headers.pz') }}
@@ -1319,11 +1342,39 @@
               <template #body>
                 <YTableRow
                   v-for="(task, taskIndex) of sortedParentProductionTasks"
-                  :key="task.id"
+                  :key="`${task.id}-${task.parentEntityType}-${task.parentEntityId}`"
                   class="modal-shipments-to-ized__row"
                   :data-testid="`ModalShipmentsToIzed-TbodyParentProductionTask-ProductionTask${task.id}`"
                   @click="openProductionTask(task.id)"
                 >
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_parent-actions"
+                    :data-testid="`ModalShipmentsToIzed-TbodyParentProductionTask-Actions-${task.id}-${task.parentEntityType}-${task.parentEntityId}`"
+                    @click.stop="
+                      toggleParentProductionTaskPopover(
+                        getParentProductionTaskPopoverKey(task),
+                        $event
+                      )
+                    "
+                    @mousedown.stop
+                  >
+                    <YPopover
+                      tooltip="Заказы"
+                      :data-testid="`ModalShipmentsToIzed-ParentProductionTask-${task.id}-${task.parentEntityType}-${task.parentEntityId}-Popover`"
+                      :is-show="
+                        parentProductionTaskPopoverState.popoverOpen[
+                          getParentProductionTaskPopoverKey(task)
+                        ]
+                      "
+                      :options="getParentProductionTaskPopoverOptions(task)"
+                      @close="
+                        closeParentProductionTaskPopover(
+                          getParentProductionTaskPopoverKey(task)
+                        )
+                      "
+                    />
+                  </YTableTd>
+
                   <YTableTd
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Number"
@@ -1377,12 +1428,7 @@
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-RequiredTime"
                   >
-                    {{
-                      getLocalDateAndTime(
-                        getParentProductionTaskRequiredReadinessDate(task),
-                        true
-                      )
-                    }}
+                    {{ getLocalDateAndTime(task.plan_ready_time, true) }}
                   </YTableTd>
 
                   <YTableTd
@@ -1394,22 +1440,44 @@
 
                   <YTableTd
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-StockQuantity"
+                  >
+                    {{ task.parentStockQuantity ?? 0 }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-AssembledQuantity"
+                  >
+                    {{ task.parentAssembledQuantity ?? 0 }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-CountCreate"
                   >
                     {{ 0 }}
                   </YTableTd>
 
                   <YTableTd
+                    v-if="
+                      isParentProductionTaskCommonFieldsGroupStart(taskIndex)
+                    "
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Need"
+                    :rowspan="getParentProductionTaskCommonFieldsRowspan(task)"
                   >
-                    {{ task.needsByProductionTask ?? 0 }}
+                    {{ getParentProductionTaskNeed(task) }}
                   </YTableTd>
 
                   <YTableTd
+                    v-if="
+                      isParentProductionTaskCommonFieldsGroupStart(taskIndex)
+                    "
                     v-number-colored
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Deficit"
+                    :rowspan="getParentProductionTaskCommonFieldsRowspan(task)"
                   >
                     {{ getParentProductionTaskDeficit(task) }}
                   </YTableTd>
@@ -1783,6 +1851,20 @@
         @unmount-close="unmountCloseModal"
         @unmount-update="unmountEditWorkersForIzd"
       />
+
+      <Teleport to="body">
+        <ParentOrdersModal
+          v-if="state.isShowParentOrdersModal"
+          :id="state.selectedParentOrdersId"
+          :key="`${state.selectedParentOrdersType}-${state.selectedParentOrdersId}`"
+          :data-testid="`${props.dataTestid}-ParentOrders-${state.selectedParentOrdersId}`"
+          :type="state.selectedParentOrdersType"
+          @unmount-change-stock-order-item="unnmountChangeStockOrderItem"
+          @unmount-close="closeParentOrdersModal"
+          @unmount-delete-stock-order="unmountDeleteStockOrder"
+          @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
+        />
+      </Teleport>
     </template>
 
     <template #bottom>
@@ -1807,7 +1889,13 @@
  * Кликнул на "добавить заказ" => "список заказов"
  */
 
-import { reactive, onMounted, computed, watch } from 'vue';
+import {
+  reactive,
+  onMounted,
+  computed,
+  watch,
+  defineAsyncComponent
+} from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -1884,6 +1972,7 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import usePlanning from '@/api/planning';
 import { useRouter } from 'vue-router';
+import usePopover from '@/extensions/popover/use-popover';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1922,6 +2011,14 @@ const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {
 const emit = defineEmits<IModalShipmentsToIzedEmit>();
 
 const productionTaskStore = useProductionTaskStore();
+const ParentOrdersModal = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+const {
+  closePopover: closeParentProductionTaskPopover,
+  state: parentProductionTaskPopoverState,
+  togglePopover: toggleParentProductionTaskPopover
+} = usePopover();
 
 const newState = reactive<{
   shipmentItems: ITableShipmentOrderParentItem[];
@@ -1969,6 +2066,9 @@ const state = reactive({
   isShowParentProductModal: false,
   isShowParentDetalModal: false,
   isShowParentCbedModal: false,
+  selectedParentOrdersId: null as number | null,
+  selectedParentOrdersType: null as EntityTypes | null,
+  isShowParentOrdersModal: false,
   loader: true,
   isShipmentItemsLoading: false,
   isDemandItemsLoading: false,
@@ -2089,7 +2189,7 @@ const normalizeOrdersSummaryRows = (
 const sortByDate = <T extends TSortableItem>(
   items: T[],
   isDesc: boolean | undefined,
-  getDate: (item: T) => string | Date | null | undefined
+  getDate: (item: T) => string | null | undefined
 ): T[] => {
   if (isDesc === undefined) return items;
 
@@ -2141,11 +2241,8 @@ const showOrdersSummaryParentPTColumns = computed(() =>
  */
 const ordersSummaryDataByParentProductionTask = computed(() => {
   // Одно родительское ПЗ может быть разбито на несколько строк сводной таблицы.
+  const needByProductionTask = new Map<number, number>();
   const deficitByProductionTask = new Map<number, number>();
-  const requiredReadinessDateByProductionTask = new Map<
-    number,
-    string | Date | null
-  >();
 
   state.ordersSummaryByProductionTask.forEach(row => {
     // Связываем строку сводной таблицы со строкой таблицы родительских ПЗ.
@@ -2154,27 +2251,41 @@ const ordersSummaryDataByParentProductionTask = computed(() => {
     // Строки без родительского ПЗ не относятся к таблице родителей.
     if (!productionTaskId) return;
 
-    // Суммируем именно поле `deficit`, показанное в колонке «Дефицит» сводной таблицы.
+    // Суммируем поля, показанные в колонках потребности и дефицита сводной таблицы.
+    needByProductionTask.set(
+      productionTaskId,
+      Number(needByProductionTask.get(productionTaskId) || 0) +
+        Number(row.parentPTNeed || 0)
+    );
     deficitByProductionTask.set(
       productionTaskId,
       Number(deficitByProductionTask.get(productionTaskId) || 0) +
         Number(row.deficit || 0)
     );
-
-    // В сводной таблице дата родительского ПЗ повторяется во всех его строках.
-    if (!requiredReadinessDateByProductionTask.get(productionTaskId)) {
-      requiredReadinessDateByProductionTask.set(
-        productionTaskId,
-        row.parentReadinessDate || null
-      );
-    }
   });
 
   return {
-    deficitByProductionTask,
-    requiredReadinessDateByProductionTask
+    needByProductionTask,
+    deficitByProductionTask
   };
 });
+
+/**
+ * Возвращает потребность родительского ПЗ из сводной таблицы.
+ */
+const getParentProductionTaskNeed = (task: IProductionTaskByEntity): number => {
+  // Для материалов сводная таблица недоступна, поэтому сохраняем прежнее значение.
+  if (!showOrdersSummaryParentPTColumns.value) {
+    return Number(task.needsByProductionTask || 0);
+  }
+
+  // Потребность является общей для всех родителей внутри одного ПЗ.
+  return (
+    ordersSummaryDataByParentProductionTask.value.needByProductionTask.get(
+      task.id
+    ) ?? 0
+  );
+};
 
 /**
  * Возвращает дефицит родительского ПЗ из сводной таблицы.
@@ -2196,30 +2307,77 @@ const getParentProductionTaskDeficit = (
 };
 
 /**
- * Возвращает требуемое время готовности текущей сущности из сводной таблицы.
+ * Сортирует родительские ПЗ и сохраняет всех родителей одного ПЗ рядом.
  */
-const getParentProductionTaskRequiredReadinessDate = (
-  task: IProductionTaskByEntity
-): string | Date | null => {
-  // Для материалов сводная таблица недоступна, поэтому сохраняем прежнюю дату.
-  if (!showOrdersSummaryParentPTColumns.value) return task.plan_ready_time;
+const sortedParentProductionTasks = computed(() => {
+  // Сначала применяем выбранное пользователем направление сортировки по дате.
+  const sortedTasks = sortByDate(
+    state.parentProductionTasks,
+    state.sortDescParentProductionTasks,
+    item => item.plan_ready_time
+  );
+  // Map сохраняет порядок первого появления ПЗ после сортировки.
+  const tasksByProductionTaskId = new Map<number, IProductionTaskByEntity[]>();
 
-  // Для сборок и деталей используем колонку родительского ПЗ сводной таблицы.
+  sortedTasks.forEach(task => {
+    // Все родительские строки одного ПЗ складываем в одну визуальную группу.
+    const productionTaskGroup = tasksByProductionTaskId.get(task.id);
+
+    if (productionTaskGroup) {
+      productionTaskGroup.push(task);
+      return;
+    }
+
+    tasksByProductionTaskId.set(task.id, [task]);
+  });
+
+  // Разворачиваем группы обратно в плоский массив для существующего YTable.
+  return Array.from(tasksByProductionTaskId.values()).flat();
+});
+
+/**
+ * Считает количество родительских строк, занимаемых общими ячейками каждого ПЗ.
+ */
+const parentProductionTaskRowspanById = computed(() => {
+  // Ключом остается номер ПЗ, потому что потребность и дефицит общие для родителей.
+  const rowspanByProductionTaskId = new Map<number, number>();
+
+  sortedParentProductionTasks.value.forEach(task => {
+    // Увеличиваем rowspan на каждую уникальную строку родителя этого ПЗ.
+    rowspanByProductionTaskId.set(
+      task.id,
+      Number(rowspanByProductionTaskId.get(task.id) || 0) + 1
+    );
+  });
+
+  return rowspanByProductionTaskId;
+});
+
+/**
+ * Проверяет, является ли строка первой строкой визуальной группы ПЗ.
+ */
+const isParentProductionTaskCommonFieldsGroupStart = (
+  taskIndex: number
+): boolean => {
+  // Первая строка таблицы всегда начинает группу.
+  if (taskIndex === 0) return true;
+
+  // После группировки новая группа начинается при смене номера ПЗ.
   return (
-    ordersSummaryDataByParentProductionTask.value.requiredReadinessDateByProductionTask.get(
-      task.id
-    ) ?? null
+    sortedParentProductionTasks.value[taskIndex - 1]?.id !==
+    sortedParentProductionTasks.value[taskIndex]?.id
   );
 };
 
-/** Сортирует ПЗ родителей по отображаемому требуемому времени готовности. */
-const sortedParentProductionTasks = computed(() =>
-  sortByDate(
-    state.parentProductionTasks,
-    state.sortDescParentProductionTasks,
-    getParentProductionTaskRequiredReadinessDate
-  )
-);
+/**
+ * Возвращает rowspan общих ячеек потребности и дефицита родительского ПЗ.
+ */
+const getParentProductionTaskCommonFieldsRowspan = (
+  task: IProductionTaskByEntity
+): number => {
+  // Для одиночной строки используем стандартный rowspan, равный единице.
+  return parentProductionTaskRowspanById.value.get(task.id) ?? 1;
+};
 
 const getOrdersSummaryGroupId = (
   row: TOrdersSummaryByEntityRow
@@ -3607,6 +3765,41 @@ const openParentInformation = (task: IProductionTaskByEntity): void => {
   }
 };
 
+const getParentProductionTaskPopoverKey = (
+  task: IProductionTaskByEntity
+): string => {
+  return `${task.id}:${task.parentEntityType}:${task.parentEntityId}`;
+};
+
+const closeParentOrdersModal = (): void => {
+  state.isShowParentOrdersModal = false;
+  state.selectedParentOrdersId = null;
+  state.selectedParentOrdersType = null;
+};
+
+const openParentOrdersModal = (task: IProductionTaskByEntity): void => {
+  if (
+    task.parentEntityId === undefined ||
+    task.parentEntityType === undefined
+  ) {
+    return;
+  }
+
+  closeParentProductionTaskPopover(getParentProductionTaskPopoverKey(task));
+  state.selectedParentOrdersId = task.parentEntityId;
+  state.selectedParentOrdersType = task.parentEntityType;
+  state.isShowParentOrdersModal = true;
+};
+
+const getParentProductionTaskPopoverOptions = (
+  task: IProductionTaskByEntity
+) => [
+  {
+    value: 'Заказы',
+    function: () => openParentOrdersModal(task)
+  }
+];
+
 /**
  * Сбрасывает данные модального окна при закрытии.
  */
@@ -3618,6 +3811,7 @@ const reset = (): void => {
   state.isShowParentProductModal = false;
   state.isShowParentDetalModal = false;
   state.isShowParentCbedModal = false;
+  closeParentOrdersModal();
 
   // Очищаем список производственных заданий.
   state.productionTasks = [];
@@ -3760,6 +3954,23 @@ p {
   overflow-x: hidden;
 }
 
+.modal-shipments-to-ized__parent-production-tasks-table {
+  width: 100%;
+  min-width: 0;
+}
+
+.modal-shipments-to-ized__parent-production-tasks-table
+  :deep(table.table-yui-kit) {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.modal-shipments-to-ized__parent-production-tasks-table
+  :deep(th.table-yui-kit__th) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .modal-shipments-to-ized__results {
   gap: 10px;
 }
@@ -3868,13 +4079,17 @@ th.modal-shipments-to-ized__th_group {
   text-align: center;
 }
 
+.modal-shipments-to-ized__td_parent-actions {
+  padding: 4px;
+}
+
 .modal-shipments-to-ized__td_parent-photo {
   padding: 5px;
 }
 
 .modal-shipments-to-ized__parent-photo {
-  width: 86px;
-  height: 75px;
+  width: 68px;
+  height: 60px;
   margin: 0 auto;
 }
 
