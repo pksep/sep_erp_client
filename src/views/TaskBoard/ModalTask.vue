@@ -19,9 +19,9 @@
             position="bottom-center"
             size="small"
           >
-            <button
+            <YButton
               class="task-modal__expand-btn"
-              type="button"
+              type="secondary"
               :data-testid="`${props.dataTestid}-ExpandBtn`"
               @click="toggleExpanded"
             >
@@ -31,7 +31,7 @@
                 :height="24"
                 :width="24"
               />
-            </button>
+            </YButton>
           </YTooltip>
           <YTooltip
             v-if="parentTask"
@@ -60,9 +60,9 @@
               position="bottom-center"
               size="small"
             >
-              <button
+              <YButton
                 class="task-modal__header-action"
-                type="button"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-DetachBtn`"
                 @click.stop="emit('detach-subtask', props.task!.id)"
               >
@@ -72,12 +72,12 @@
                   :height="24"
                   :width="24"
                 />
-              </button>
+              </YButton>
             </YTooltip>
             <YTooltip hint="Поделиться" position="bottom-center" size="small">
-              <button
+              <YButton
                 class="task-modal__header-action"
-                type="button"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-LinkBtn`"
                 @click.stop="copyTaskLink"
               >
@@ -87,12 +87,12 @@
                   :height="24"
                   :width="24"
                 />
-              </button>
+              </YButton>
             </YTooltip>
             <YTooltip hint="Удалить" position="bottom-center" size="small">
-              <button
+              <YButton
                 class="task-modal__header-action"
-                type="button"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-DeleteBtn`"
                 @click.stop="emit('unmount-delete', state.taskNumber)"
               >
@@ -102,7 +102,7 @@
                   :height="24"
                   :width="24"
                 />
-              </button>
+              </YButton>
             </YTooltip>
           </div>
         </div>
@@ -1193,6 +1193,8 @@ watch(
 }
 
 .task-modal__header-action {
+  width: 42px;
+  min-height: 40px;
   background: none;
   border: none;
   cursor: pointer;
@@ -1202,13 +1204,11 @@ watch(
   align-items: center;
   justify-content: center;
   transition: background 0.15s;
-}
-
-.task-modal__header-action:hover {
-  background: var(--table-surface-hover, #f2f7ff);
 }
 
 .task-modal__expand-btn {
+  width: 42px;
+  min-height: 40px;
   background: none;
   border: none;
   cursor: pointer;
@@ -1218,10 +1218,6 @@ watch(
   align-items: center;
   justify-content: center;
   transition: background 0.15s;
-}
-
-.task-modal__expand-btn:hover {
-  background: var(--table-surface-hover, #f2f7ff);
 }
 
 /* === Номер родительской задачи (inline) === */

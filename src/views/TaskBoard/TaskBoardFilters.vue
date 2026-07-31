@@ -518,7 +518,7 @@ onMounted(() => {
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: var(--text-color, #181818);
+  color: var(--text-primary, #181818);
   font: inherit;
   font-size: 14px;
   text-align: left;

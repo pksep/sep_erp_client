@@ -2,7 +2,7 @@
   <div class="task-comments">
     <YSwitch
       class="task-comments__switch"
-      theme="minor"
+      theme="secondary"
       :data-testid="`${props.dataTestid}-Switch`"
       :default-value="activeViewLabel"
       :items="viewLabels"

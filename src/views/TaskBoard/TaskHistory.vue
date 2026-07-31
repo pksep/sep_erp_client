@@ -896,7 +896,7 @@ watch(
 .task-history {
   width: 100%;
   min-width: 0;
-  color: var(--text-color, #181818);
+  color: var(--text-primary, #181818);
 }
 
 .task-history__state {
@@ -942,7 +942,7 @@ watch(
 .task-history__author {
   min-width: 0;
   overflow: hidden;
-  color: var(--text-color, #181818);
+  color: var(--text-primary, #181818);
   font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -970,7 +970,7 @@ watch(
   align-items: center;
   gap: 4px;
   margin: 0;
-  color: var(--text-color, #181818);
+  color: var(--text-primary, #181818);
   font-size: 13px;
   line-height: 18px;
 }
