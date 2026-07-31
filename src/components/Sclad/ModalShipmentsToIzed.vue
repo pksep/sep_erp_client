@@ -3818,12 +3818,12 @@ p {
 
 .modal-shipments-to-ized__head-row:first-child
   th.modal-shipments-to-ized__th[rowspan='2'] {
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .modal-shipments-to-ized__head-row_sub
   th.modal-shipments-to-ized__th:first-child {
-  border-left: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-table);
 }
 
 th.modal-shipments-to-ized__th {
