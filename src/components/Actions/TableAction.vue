@@ -718,4 +718,8 @@ const parseActionsHtml = (actions?: string[] | null): string => {
 :deep(.table-action__tooltip:has(.active-yui-kit) .tooltip-yui-kit__hint) {
   visibility: hidden;
 }
+
+.table-action .table-td :deep(mark) {
+  color: var(--text-primary);
+}
 </style>
