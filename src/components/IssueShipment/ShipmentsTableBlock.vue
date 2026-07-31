@@ -295,6 +295,7 @@ defineExpose({
 
 .shipments_filter__warehouse-readiness {
   --width: max-content;
+  --filter-padding: 11px 10px;
   flex-shrink: 0;
 }
 

@@ -2389,6 +2389,7 @@ onBeforeUnmount(async () => {
 
 .assembly__warehouse-readiness {
   --width: max-content;
+  --filter-padding: 11px 10px;
 }
 
 .assembly__filter-discontinued {

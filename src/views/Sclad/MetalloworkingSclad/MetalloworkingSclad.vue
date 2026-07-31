@@ -526,6 +526,7 @@ onUnmounted(() => {
 
 .metalloworking-sclad__warehouse-readiness {
   --width: max-content;
+  --filter-padding: 10.5px 10px;
   flex-shrink: 0;
 }
 
