@@ -6,6 +6,10 @@
     @close="closeModal"
   >
     <template #title> Полная спецификация </template>
+    <Loader
+      v-if="state.printLoader"
+      :data-testid="`${props.dataTestid}-PrintLoader`"
+    />
     <div :data-testid="`${props.dataTestid}-Content`">
       <div
         :id="`modal-complect-${props.id}`"
@@ -108,7 +112,8 @@
               size="small"
               type="primary"
               :data-testid="`${props.dataTestid}-HandlePrint`"
-              :disabled="state.loader"
+              :disabled="state.loader || state.printLoader"
+              :aria-busy="state.printLoader"
               @click="handlePrint"
             >
               <template #left-icon>
@@ -1033,7 +1038,7 @@ import { showMessage } from '@/utils';
 import { random } from 'lodash';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import { reactive, onMounted } from 'vue';
+import { nextTick, reactive, onMounted } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
@@ -1064,6 +1069,7 @@ const MATERIALS_TABLE_COLUMNS_COUNT = 3;
 const state = reactive({
   openModal: false,
   loader: false,
+  printLoader: false,
   parametrsCbed: null,
   isShowCbedModal: false,
   parametrsDetal: null,
@@ -1093,31 +1099,70 @@ const unmountCloseModal = (): void => {
 };
 
 /**
+ * Завершает состояние ожидания открытия системного окна печати.
+ */
+const stopPrintLoader = (): void => {
+  state.printLoader = false;
+};
+
+/**
+ * Дает браузеру отрисовать overlay до тяжелого клонирования DOM в print-js.
+ */
+const waitPrintLoaderRender = async (): Promise<void> => {
+  await nextTick();
+  await new Promise<void>(resolve => {
+    requestAnimationFrame(() => setTimeout(resolve));
+  });
+};
+
+/**
  * Открывает печать полной спецификации текущей модалки.
  */
-const handlePrint = (): void => {
-  // Передаем id контейнера, чтобы print-js забрал только содержимое спецификации.
-  print({
-    printable: `modal-complect-${props.id}`,
-    type: 'html',
-    targetStyles: ['*'],
-    scanStyles: true,
-    documentTitle: 'Полная спецификация',
-    ignoreElements: ['print-button'],
-    font_size: '10pt',
-    maxWidth: 9999,
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
+const handlePrint = async (): Promise<void> => {
+  if (state.printLoader) return;
+
+  const printable = `modal-complect-${props.id}`;
+
+  if (!document.getElementById(printable)) {
+    showMessage('', 'Не найден блок для печати', 'w');
+    return;
+  }
+
+  state.printLoader = true;
+  await waitPrintLoaderRender();
+
+  try {
+    // Передаем id контейнера, чтобы print-js забрал только содержимое спецификации.
+    print({
+      printable,
+      type: 'html',
+      targetStyles: ['*'],
+      scanStyles: true,
+      documentTitle: 'Полная спецификация',
+      ignoreElements: ['print-button'],
+      font_size: '10pt',
+      maxWidth: 9999,
+      onLoadingEnd: stopPrintLoader,
+      onError: () => {
+        stopPrintLoader();
+        showMessage('', 'Не удалось открыть окно печати', 'e');
+      },
+      style: `
+        @media print {
+          * {
+            overflow: visible !important;
+            height: auto !important;
+          }
+          body {
+            zoom: 0.8;
+          }
         }
-        body {
-          zoom: 0.8;
-        }
-      }
-    `
-  });
+      `
+    });
+  } catch (error) {
+    stopPrintLoader();
+    showMessage('', 'Не удалось открыть окно печати', 'e');
+  }
 };
 
 /**
