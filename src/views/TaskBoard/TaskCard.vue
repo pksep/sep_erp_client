@@ -147,7 +147,7 @@ const assignees = computed(() =>
 
 .task-card__number {
   font-size: 12px;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 .task-card__avatars {
@@ -173,7 +173,7 @@ const assignees = computed(() =>
 .task-card__avatar-count {
   font-size: 8px;
   font-weight: 600;
-  color: #757d8a;
+  color: var(--text-secondary);
   margin-left: 1px;
 }
 
@@ -215,7 +215,7 @@ const assignees = computed(() =>
   min-width: 20px;
   padding: 0 4px;
   border-radius: 5px;
-  background: var(--surface-overlay, #f8f9fd);
+  background: var(--surface-input-secondary, #f8f9fd);
   border: none;
   gap: 2px;
   align-items: center;
@@ -236,13 +236,13 @@ const assignees = computed(() =>
   font-weight: 400;
   padding: 0 2px;
   background: none;
-  color: #b8b8b8;
+  color: var(--text-disabled);
   line-height: 20px;
 }
 
 .task-card__priority-dash {
   font-size: 12px;
-  color: #b8b8b8;
+  color: var(--text-disabled);
   line-height: 20px;
 }
 
@@ -287,7 +287,7 @@ const assignees = computed(() =>
   font-size: 10px;
   padding: 0;
   background: none;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 /* === Дата (компакт) === */
@@ -301,9 +301,9 @@ const assignees = computed(() =>
   border-radius: 5px;
   font-size: 11px;
   gap: 4px;
-  border: 0.5px solid #e7e7e7;
+  border: 0.5px solid var(--border-table);
   background: transparent;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 .task-card__date :deep(.date-picker-yui-kit__header-btn:hover) {

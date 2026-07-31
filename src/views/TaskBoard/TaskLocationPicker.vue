@@ -79,9 +79,9 @@ const emit = defineEmits<{
   max-width: 100%;
   height: 34px;
   margin-left: 0;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
-  background: var(--white, #fff);
+  background: var(--surface-overlay, #fff);
 }
 
 .task-location-picker__segment {
@@ -104,7 +104,7 @@ const emit = defineEmits<{
 }
 
 .task-location-picker__segment :deep(.filter__header:hover) {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
 }
 
 .task-location-picker__segment :deep(.filter__header-title:empty) {
@@ -128,13 +128,13 @@ const emit = defineEmits<{
 
 .task-location-picker__separator {
   flex: 0 0 auto;
-  color: #b8b8b8;
-  font-size: 16px;
+  color: var(--text-secondary);
+  font-size: 24px;
   line-height: 1;
   user-select: none;
 }
 
 .task-location-picker:focus-within {
-  border-color: var(--primary-color, #407bff);
+  border-color: var(--text-brand, #407bff);
 }
 </style>

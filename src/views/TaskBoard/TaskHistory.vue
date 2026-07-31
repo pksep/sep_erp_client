@@ -910,7 +910,7 @@ watch(
   border: 1px dashed var(--border-color, #e8e8e8);
   border-radius: 8px;
   background: var(--background-light-color, #f8f8f8);
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   font-size: 14px;
   text-align: center;
 }
@@ -952,7 +952,7 @@ watch(
 .task-history__time {
   flex: 0 0 auto;
   margin-left: 4px;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   font-size: 12px;
   white-space: nowrap;
 }

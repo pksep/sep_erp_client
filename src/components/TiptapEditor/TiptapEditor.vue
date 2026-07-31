@@ -829,7 +829,7 @@ onBeforeUnmount(() => {
   float: left;
   height: 0;
   pointer-events: none;
-  color: #b8b8b8;
+  color: var(--text-disabled);
 }
 
 .tiptap-editor__content :deep(.tiptap code) {
@@ -941,7 +941,7 @@ onBeforeUnmount(() => {
   border: none;
   border-radius: 4px;
   background: transparent;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   font-size: 16px;
   font-weight: 700;
   line-height: 1;
