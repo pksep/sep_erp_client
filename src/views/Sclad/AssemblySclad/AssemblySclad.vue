@@ -63,6 +63,20 @@
             @change="value => selectTypeFilter('selectType', value)"
           />
 
+          <Chip
+            class="assembly__warehouse-readiness"
+            data-testid="AssemblySclad-Filters-WarehouseReadinessDate"
+            name="warehouseReadinessDateFilter"
+            :model-value="
+              state.warehouseReadinessDateFilter ===
+              WarehouseReadinessDateFilterEnum.requiredDateMismatch
+            "
+            :value="true"
+            @update:model-value="selectWarehouseReadinessDateFilter"
+          >
+            Несоответствие требуемой дате
+          </Chip>
+
           <YBaseFilter
             v-model="state.choosenUsers"
             data-tour-id="Assembly-ExecutorFilter"
@@ -920,6 +934,10 @@
                     class="center link"
                     data-testid="OperationTable-tdWearhouseReadyDate"
                     :class="{
+                      'assembly-sclad__td_warehouse-readiness-date_attention':
+                        isWarehouseReadinessDateNeedsAttention(
+                          assemble.warehouseReadinessDate
+                        ),
                       'no-print': !state.checkColumns.has('warehouseReadyDate')
                     }"
                     @click.stop="openWorkers(assemble)"
@@ -1293,11 +1311,18 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import {
+  getWarehouseReadinessDateFilter,
+  getWarehouseReadinessDateFilterByActiveState,
+  getWarehouseReadinessDateFilterQuery,
+  WarehouseReadinessDateFilterEnum
+} from '@/utils/filters/warehouse-readiness-date-filter';
 import { isClientError } from '@pksep/reqi';
 import useAssemble from '@/api/assemble';
 import useSignal from '@/extensions/use-signal';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import type { LocationQueryValue } from 'vue-router';
+import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1342,6 +1367,8 @@ const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 const { fetchAssembleScladPagination } = useAssemble();
 const { signal, createUpdateDataSignal } = useSignal();
+const { isWarehouseReadinessDateNeedsAttention } =
+  useWarehouseReadinessDateAttention();
 
 const { setQueries } = useFilters();
 
@@ -1360,6 +1387,7 @@ const props = withDefaults(
     sortType?: AssembleIzdEnum;
     userId?: string;
     isDiscontinued?: LocationQueryValue;
+    warehouseReadinessDateFilter?: LocationQueryValue;
   }>(),
   {
     sortType: AssembleIzdEnum.all,
@@ -1416,6 +1444,9 @@ const state = reactive({
   productIds: [],
 
   sortReadiness: SortReadinesEnum.any,
+  warehouseReadinessDateFilter: getWarehouseReadinessDateFilter(
+    props.warehouseReadinessDateFilter
+  ),
   isDiscontinued: getQueryBoolean(props.isDiscontinued),
 
   userInitials: [],
@@ -1845,6 +1876,16 @@ const selectTypeFilter = (
   }
 };
 
+/**
+ * Переключает фильтр несоответствия требуемой складской дате.
+ * @param isActive Новое состояние Chip.
+ */
+const selectWarehouseReadinessDateFilter = (isActive: boolean): void => {
+  // Преобразуем булево состояние Chip в значение, которое понимают API и URL.
+  state.warehouseReadinessDateFilter =
+    getWarehouseReadinessDateFilterByActiveState(isActive);
+};
+
 const getShipments = async (shipmentsId: number) => {
   const entityIds = {
     cbed: [],
@@ -1984,6 +2025,7 @@ watch(
     () => state.sortTypeValue,
     () => state.userIds,
     () => state.sortReadiness,
+    () => state.warehouseReadinessDateFilter,
     () => state.byParents,
     () => state.sortedThColumns,
     () => state.isDiscontinued
@@ -2073,6 +2115,7 @@ const updateData = async () => {
         responsibleUserId: state.userIds,
         searchString: state.searchString,
         sort: getSortItemsForRequest(),
+        warehouseReadinessDateFilter: state.warehouseReadinessDateFilter,
         isDiscontinued: state.isDiscontinued
       },
       currentSignal
@@ -2196,6 +2239,9 @@ const setPath = (): void => {
         : undefined,
     sortType: state.sortTypeValue,
     userId: state.choosenUsers?.length ? state.choosenUsers[0] : undefined,
+    warehouseReadinessDateFilter: getWarehouseReadinessDateFilterQuery(
+      state.warehouseReadinessDateFilter
+    ),
     isDiscontinued: setQueryBoolean(state.isDiscontinued)
   };
   setQueries(query);
@@ -2346,6 +2392,10 @@ onBeforeUnmount(async () => {
   --filter-padding: 11px 10px;
 }
 
+.assembly__warehouse-readiness {
+  align-self: center;
+}
+
 .assembly__filter-discontinued {
   align-self: center;
 }
@@ -2359,6 +2409,8 @@ td.assembly__td-type {
 
 .order-filter-wrapper__filters {
   display: grid;
+  height: 44px;
+  align-items: center;
   grid-auto-flow: column dense;
   grid-column: filters;
   justify-content: start;
@@ -2491,6 +2543,11 @@ td.assembly__td-name {
 
 .assembly-sclad__td_start-time {
   position: relative;
+}
+
+.assembly-sclad__td_warehouse-readiness-date_attention {
+  background-color: var(--table-surface-ban);
+  color: var(--status-errorDark);
 }
 
 .assembly-sclad__icon_time {
