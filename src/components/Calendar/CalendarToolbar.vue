@@ -130,7 +130,7 @@
         position="bottom-right"
         type="blue"
         :hint="selectedUsersTooltip"
-        :is-can-show="selectedUserKeys.length > 1"
+        :is-can-show="selectedUserKeys.length > 0"
       >
         <YBaseFilter
           v-model="selectedUserModel"
