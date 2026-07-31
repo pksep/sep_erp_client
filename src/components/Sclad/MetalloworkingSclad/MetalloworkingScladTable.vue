@@ -592,6 +592,10 @@
             :class="{
               'metalloworking-sclad-table__td_selected':
                 props.selectedColumns.has('warehouseReadinessDate'),
+              'metalloworking-sclad-table__td_warehouse-readiness-date_attention':
+                isWarehouseReadinessDateNeedsAttention(
+                  item.warehouseReadinessDateValue
+                ),
               'no-print': !props.selectedColumns.has('warehouseReadinessDate')
             }"
             :data-testid="`${props.dataTestid}-Row${idx}-warehouseReadinessDate`"
@@ -775,6 +779,7 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -789,6 +794,9 @@ const ModalOperationPathMetaloworking = defineAsyncComponent(
 const ModalNeedShipmentsToSclad = defineAsyncComponent(
   () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
 );
+
+const { isWarehouseReadinessDateNeedsAttention } =
+  useWarehouseReadinessDateAttention();
 const ModalWorkersForIzd = defineAsyncComponent(
   () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
 );
@@ -1163,6 +1171,11 @@ th.metalloworking-sclad-table__th_selected {
   --td-vertical-padding: 2px;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.metalloworking-sclad-table__td_warehouse-readiness-date_attention {
+  background-color: var(--table-surface-ban);
+  color: var(--status-errorDark);
 }
 
 td.metalloworking-sclad-table__td_name {

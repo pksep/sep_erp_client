@@ -63,22 +63,19 @@
               @click="unmountClickExecuterFilter"
             />
 
-            <YBaseFilter
+            <Chip
               class="metalloworking-sclad__warehouse-readiness"
               data-testid="MetalloworkingSclad-Filters-WarehouseReadinessDate"
-              default-option="Все"
-              title="План. готовн. склада: "
-              is-posible-to-clear
-              is-search
+              name="warehouseReadinessDateFilter"
               :model-value="
                 stateMetalloworkinTable.warehouseReadinessDateFilter ===
-                WarehouseReadinessDateFilterEnum.all
-                  ? ''
-                  : stateMetalloworkinTable.warehouseReadinessDateFilter
+                WarehouseReadinessDateFilterEnum.requiredDateMismatch
               "
-              :options="warehouseReadinessDateFilterOptions"
-              @change="unmountWarehouseReadinessDateFilter"
-            />
+              :value="true"
+              @update:model-value="unmountWarehouseReadinessDateFilter"
+            >
+              Несоответствие требуемой дате
+            </Chip>
 
             <Chip
               v-model="stateMetalloworkinTable.isDiscontinued"
@@ -256,9 +253,8 @@ import { showMessage } from '@/utils';
 import Chip from '@/UI/Chips/Chip.vue';
 import type { LocationQueryValue } from 'vue-router';
 import {
-  getWarehouseReadinessDateFilter,
-  WarehouseReadinessDateFilterEnum,
-  warehouseReadinessDateFilterOptions
+  getWarehouseReadinessDateFilterByActiveState,
+  WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 
 const ModalUsersList = defineAsyncComponent(
@@ -390,15 +386,13 @@ const unmountClickExecuterFilter = (): void => {
 };
 
 /**
- * Применяет выбранный вариант фильтра по плановой готовности склада.
- * @param value Значение, которое вернул одновыборный YBaseFilter.
+ * Переключает фильтр несоответствия требуемой складской дате.
+ * @param isActive Новое состояние Chip.
  */
-const unmountWarehouseReadinessDateFilter = (
-  value: string | string[]
-): void => {
-  // Нормализуем значение компонента к общему контракту фильтра.
+const unmountWarehouseReadinessDateFilter = (isActive: boolean): void => {
+  // Преобразуем булево состояние Chip в значение, которое понимают API и URL.
   stateMetalloworkinTable.warehouseReadinessDateFilter =
-    getWarehouseReadinessDateFilter(value);
+    getWarehouseReadinessDateFilterByActiveState(isActive);
 };
 
 const unmountSelectExecuters = (value: TCroppedUser): void => {

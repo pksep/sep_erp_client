@@ -63,22 +63,19 @@
             @change="value => selectTypeFilter('selectType', value)"
           />
 
-          <YBaseFilter
+          <Chip
             class="assembly__warehouse-readiness"
             data-testid="AssemblySclad-Filters-WarehouseReadinessDate"
-            default-option="Все"
-            title="План. готовн. склада: "
-            is-posible-to-clear
-            is-search
+            name="warehouseReadinessDateFilter"
             :model-value="
               state.warehouseReadinessDateFilter ===
-              WarehouseReadinessDateFilterEnum.all
-                ? ''
-                : state.warehouseReadinessDateFilter
+              WarehouseReadinessDateFilterEnum.requiredDateMismatch
             "
-            :options="warehouseReadinessDateFilterOptions"
-            @change="selectWarehouseReadinessDateFilter"
-          />
+            :value="true"
+            @update:model-value="selectWarehouseReadinessDateFilter"
+          >
+            Несоответствие требуемой дате
+          </Chip>
 
           <YBaseFilter
             v-model="state.choosenUsers"
@@ -937,6 +934,10 @@
                     class="center link"
                     data-testid="OperationTable-tdWearhouseReadyDate"
                     :class="{
+                      'assembly-sclad__td_warehouse-readiness-date_attention':
+                        isWarehouseReadinessDateNeedsAttention(
+                          assemble.warehouseReadinessDate
+                        ),
                       'no-print': !state.checkColumns.has('warehouseReadyDate')
                     }"
                     @click.stop="openWorkers(assemble)"
@@ -1312,15 +1313,16 @@ import {
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import {
   getWarehouseReadinessDateFilter,
+  getWarehouseReadinessDateFilterByActiveState,
   getWarehouseReadinessDateFilterQuery,
-  WarehouseReadinessDateFilterEnum,
-  warehouseReadinessDateFilterOptions
+  WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 import { isClientError } from '@pksep/reqi';
 import useAssemble from '@/api/assemble';
 import useSignal from '@/extensions/use-signal';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import type { LocationQueryValue } from 'vue-router';
+import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1365,6 +1367,8 @@ const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 const { fetchAssembleScladPagination } = useAssemble();
 const { signal, createUpdateDataSignal } = useSignal();
+const { isWarehouseReadinessDateNeedsAttention } =
+  useWarehouseReadinessDateAttention();
 
 const { setQueries } = useFilters();
 
@@ -1873,12 +1877,13 @@ const selectTypeFilter = (
 };
 
 /**
- * Применяет выбранный вариант фильтра по плановой готовности склада.
- * @param value Значение, которое вернул одновыборный YBaseFilter.
+ * Переключает фильтр несоответствия требуемой складской дате.
+ * @param isActive Новое состояние Chip.
  */
-const selectWarehouseReadinessDateFilter = (value: string | string[]): void => {
-  // Нормализуем значение компонента к общему контракту фильтра.
-  state.warehouseReadinessDateFilter = getWarehouseReadinessDateFilter(value);
+const selectWarehouseReadinessDateFilter = (isActive: boolean): void => {
+  // Преобразуем булево состояние Chip в значение, которое понимают API и URL.
+  state.warehouseReadinessDateFilter =
+    getWarehouseReadinessDateFilterByActiveState(isActive);
 };
 
 const getShipments = async (shipmentsId: number) => {
@@ -2388,8 +2393,7 @@ onBeforeUnmount(async () => {
 }
 
 .assembly__warehouse-readiness {
-  --width: max-content;
-  --filter-padding: 11px 10px;
+  align-self: center;
 }
 
 .assembly__filter-discontinued {
@@ -2540,6 +2544,11 @@ td.assembly__td-name {
 
 .assembly-sclad__td_start-time {
   position: relative;
+}
+
+.assembly-sclad__td_warehouse-readiness-date_attention {
+  background-color: var(--table-surface-ban);
+  color: var(--status-errorDark);
 }
 
 .assembly-sclad__icon_time {

@@ -1,32 +1,21 @@
-import type { OptionsObject } from '@pksep/yui';
-
 /** Варианты фильтра по дате плановой готовности склада. */
 export enum WarehouseReadinessDateFilterEnum {
   all = 'all',
-  beforeCurrentDate = 'beforeCurrentDate',
-  afterCurrentDate = 'afterCurrentDate',
-  noDate = 'noDate'
+  requiredDateMismatch = 'requiredDateMismatch'
 }
 
-/** Готовые варианты для существующего компонента YBaseFilter. */
-export const warehouseReadinessDateFilterOptions: OptionsObject[] = [
-  {
-    key: WarehouseReadinessDateFilterEnum.all,
-    value: 'Все'
-  },
-  {
-    key: WarehouseReadinessDateFilterEnum.beforeCurrentDate,
-    value: 'Дата раньше текущей'
-  },
-  {
-    key: WarehouseReadinessDateFilterEnum.afterCurrentDate,
-    value: 'Дата позже текущей'
-  },
-  {
-    key: WarehouseReadinessDateFilterEnum.noDate,
-    value: 'Нет проставленной даты'
-  }
-];
+/**
+ * Преобразует состояние Chip в контракт фильтра для API и query-параметра.
+ * @param isActive Признак выбранного фильтра несоответствия требуемой дате.
+ */
+export const getWarehouseReadinessDateFilterByActiveState = (
+  isActive: boolean
+): WarehouseReadinessDateFilterEnum => {
+  // Выключенный Chip сохраняет прежнее значение по умолчанию «Все».
+  return isActive
+    ? WarehouseReadinessDateFilterEnum.requiredDateMismatch
+    : WarehouseReadinessDateFilterEnum.all;
+};
 
 /**
  * Нормализует значение route-query и отбрасывает неизвестные варианты.

@@ -479,6 +479,7 @@ const useMetalloworkinScladTable = (options?: {
       calculatedNeedTime: item.calculateNeedsTime || '',
       complectataionReadiness: item.childrenCalculateNeedsTime || '',
       delayProduction: item.productionDelay || 0,
+      warehouseReadinessDateValue: item?.warehouseReadinessDate || null,
       warehouseReadinessDate: getLocalDate(item?.warehouseReadinessDate, '-')
     };
   };

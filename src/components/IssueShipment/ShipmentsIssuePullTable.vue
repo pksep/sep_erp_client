@@ -829,7 +829,6 @@ import {
   computed,
   watch,
   onMounted,
-  onUnmounted,
   nextTick,
   ref,
   defineAsyncComponent
@@ -859,6 +858,7 @@ import type { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import type { TCalculatedNeedTimeWarehouseReadinessDelaySortField } from '@/utils/interface/sorting';
 import PlannedDateLink from '@/UI/Table/PlannedDateLink.vue';
 import { WarehouseReadinessDateFilterEnum } from '@/utils/filters/warehouse-readiness-date-filter';
+import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -989,42 +989,8 @@ const state = reactive({
 });
 
 const rawShipments = ref<ModelShipments[]>([]);
-const currentTimestamp = ref(Date.now());
-const MINUTE_IN_MILLISECONDS = 60_000;
-let currentTimeRefreshTimer: number | null = null;
-
-/**
- * Проверяет, нужно ли подсветить ячейку плановой готовности склада.
- * @param date Плановая дата готовности склада из строки задачи на отгрузку.
- */
-const isWarehouseReadinessDateNeedsAttention = (
-  date: string | Date | null | undefined
-): boolean => {
-  // Отсутствующая дата требует внимания и всегда подсвечивается.
-  if (!date) return true;
-
-  // Некорректное значение обрабатываем как непроставленную дату.
-  const timestamp = new Date(date).getTime();
-  if (!Number.isFinite(timestamp)) return true;
-
-  // Равенство тоже считается наступившим сроком: 12:00 подсвечивается уже в 12:00.
-  return timestamp <= currentTimestamp.value;
-};
-
-/** Обновляет текущее время в начале каждой минуты для реактивной подсветки ячеек. */
-const scheduleCurrentTimeRefresh = (): void => {
-  // Фиксируем актуальное время и запускаем ближайшее обновление на границе минуты.
-  currentTimestamp.value = Date.now();
-  const millisecondsUntilNextMinute =
-    MINUTE_IN_MILLISECONDS -
-    (currentTimestamp.value % MINUTE_IN_MILLISECONDS) +
-    50;
-
-  currentTimeRefreshTimer = window.setTimeout(
-    scheduleCurrentTimeRefresh,
-    millisecondsUntilNextMinute
-  );
-};
+const { isWarehouseReadinessDateNeedsAttention } =
+  useWarehouseReadinessDateAttention();
 
 const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
@@ -1527,8 +1493,6 @@ const checkShipments = (shipment: ModelShipments) => {
 };
 
 onMounted(async () => {
-  scheduleCurrentTimeRefresh();
-
   rawShipments.value = props.shipments
     ? props.shipments?.filter(
         sh =>
@@ -1548,13 +1512,6 @@ onMounted(async () => {
     clearShipments();
     state.loader = true;
     await updateData();
-  }
-});
-
-onUnmounted(() => {
-  // Освобождаем таймер вместе с таблицей, чтобы не оставлять фоновые обновления.
-  if (currentTimeRefreshTimer !== null) {
-    window.clearTimeout(currentTimeRefreshTimer);
   }
 });
 
@@ -1643,6 +1600,12 @@ div.shipments-content {
 
 .shipments-content__td_warehouse-readiness-date_attention {
   background-color: var(--table-surface-ban);
+  color: var(--status-errorDark);
+}
+
+.shipments-content__td_warehouse-readiness-date_attention
+  :deep(.delivery-planned-date-link__text) {
+  color: var(--status-errorDark);
 }
 
 .shipments-table__search {

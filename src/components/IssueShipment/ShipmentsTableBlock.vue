@@ -30,23 +30,20 @@
         @clear="clearSelectedBuyer"
         @click="state.showBuyersModal = true"
       />
-      <YBaseFilter
+      <Chip
         v-if="props.isSclad"
         class="shipments_filter__warehouse-readiness"
-        default-option="Все"
-        title="План. готовн. склада: "
-        is-posible-to-clear
-        is-search
+        name="warehouseReadinessDateFilter"
         :data-testid="`${props.dataTestid}-WarehouseReadinessDateFilter`"
         :model-value="
           state.warehouseReadinessDateFilter ===
-          WarehouseReadinessDateFilterEnum.all
-            ? ''
-            : state.warehouseReadinessDateFilter
+          WarehouseReadinessDateFilterEnum.requiredDateMismatch
         "
-        :options="warehouseReadinessDateFilterOptions"
-        @change="unmountWarehouseReadinessDateFilter"
-      />
+        :value="true"
+        @update:model-value="unmountWarehouseReadinessDateFilter"
+      >
+        Несоответствие требуемой дате
+      </Chip>
       <YButton
         data-tour-id="IssueShipment-Filters-Clear"
         size="small"
@@ -127,10 +124,10 @@ import ShipmentsIssuePullTable from '@/components/IssueShipment/ShipmentsIssuePu
 import useCompany from '@/api/company';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
+import Chip from '@/UI/Chips/Chip.vue';
 import {
-  getWarehouseReadinessDateFilter,
-  WarehouseReadinessDateFilterEnum,
-  warehouseReadinessDateFilterOptions
+  getWarehouseReadinessDateFilterByActiveState,
+  WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 
 const emit = defineEmits<IShipmentsTableBlockEmit>();
@@ -209,14 +206,13 @@ const clearSelectedBuyer = () => {
 };
 
 /**
- * Применяет выбранный вариант фильтра по плановой готовности склада.
- * @param value Значение, которое вернул одновыборный YBaseFilter.
+ * Переключает фильтр несоответствия требуемой складской дате.
+ * @param isActive Новое состояние Chip.
  */
-const unmountWarehouseReadinessDateFilter = (
-  value: string | string[]
-): void => {
-  // Нормализуем значение компонента к общему контракту фильтра.
-  state.warehouseReadinessDateFilter = getWarehouseReadinessDateFilter(value);
+const unmountWarehouseReadinessDateFilter = (isActive: boolean): void => {
+  // Преобразуем булево состояние Chip в значение, которое понимают API и URL.
+  state.warehouseReadinessDateFilter =
+    getWarehouseReadinessDateFilterByActiveState(isActive);
   emit(
     'unmount-warehouse-readiness-date-filter',
     state.warehouseReadinessDateFilter
@@ -294,8 +290,7 @@ defineExpose({
 }
 
 .shipments_filter__warehouse-readiness {
-  --width: max-content;
-  --filter-padding: 11px 10px;
+  align-self: center;
   flex-shrink: 0;
 }
 

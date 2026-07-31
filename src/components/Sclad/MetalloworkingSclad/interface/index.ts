@@ -40,6 +40,7 @@ export interface IMetalloworkingScladExtensionTableItem
   extends Omit<IMetalloworkingScladTableItem, 'number'> {
   id: number;
   entityId: number;
+  warehouseReadinessDateValue: string | null;
   description: string;
   attention: boolean;
   discontinued: boolean;
