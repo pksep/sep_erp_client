@@ -1064,6 +1064,7 @@
               </YTable>
 
               <div
+                v-if="!state.isStockOrdersFetchError"
                 class="modal-shipments-to-ized__counts"
                 data-testid="ModalShipmentsToIzed-ScladTotal"
               >
@@ -1763,7 +1764,6 @@ import {
   PlanningOrderAccordionNode,
   PromisePoolService
 } from '@pksep/zod-shared';
-import { useProductionTaskStore } from '@/stores/production-task';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useAuthStore } from '@/stores/auth';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
@@ -1818,15 +1818,16 @@ const { fetchGetRelativesStairs } = useNeo4j();
 const { fetchGetPlanningOrderDocuments } = usePlanning();
 
 const { fetchGetShipmentItemsByEntity } = useShipments();
-const { fetchOrdersSummaryByEntity, fetchProductionTasksByEntity } =
-  useProductionTask();
+const {
+  fetchOrdersSummaryByEntity,
+  fetchProductionTasksByEntity,
+  fetchProductionTasksByFirstLevelParents
+} = useProductionTask();
 
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {
   open: undefined
 });
 const emit = defineEmits<IModalShipmentsToIzedEmit>();
-
-const productionTaskStore = useProductionTaskStore();
 
 const newState = reactive<{
   shipmentItems: ITableShipmentOrderParentItem[];
@@ -3013,7 +3014,7 @@ const loadParentProductionTasks = async (): Promise<void> => {
     // Оба запроса выполняются только при первом раскрытии таблицы.
     const [parentProductionTasks, relativesProductionTasks] = await Promise.all(
       [
-        productionTaskStore.fetchByFirstLevelParents({
+        fetchProductionTasksByFirstLevelParents({
           entityId: props.id,
           entityType: props.type as EntityTypes
         }),

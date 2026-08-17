@@ -219,6 +219,32 @@ const useProductionTask = () => {
   };
 
   /**
+   * Возвращает производственные задания непосредственных родителей сущности.
+   * @param data Тип и идентификатор дочерней производственной сущности.
+   * @returns Список производственных заданий родителей первого уровня.
+   */
+  const fetchProductionTasksByFirstLevelParents = async (
+    data: ProductionTaskByEntityDtoZodType
+  ): Promise<IProductionTaskByEntity[]> => {
+    // Преобразуем параметры дочерней сущности в строку запроса.
+    const query = new URLSearchParams({
+      entityId: String(data.entityId),
+      entityType: String(data.entityType)
+    });
+
+    // Загружаем ПЗ непосредственных родителей через единый HTTP-клиент.
+    const response = await serverApi.get(
+      `/production-task/by-entity-first-level-parents?${query.toString()}`,
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем типизированный список родительских ПЗ.
+    return response;
+  };
+
+  /**
    * Меняет оборудование в задаче у позиции
    * @param opertionPosId
    * @param equipmentId
@@ -558,6 +584,7 @@ const useProductionTask = () => {
     fetchPlanForProductionTask,
     fetchProductionTaskById,
     fetchProductionTasksByEntity,
+    fetchProductionTasksByFirstLevelParents,
     fetchGetProductionTaskPagination,
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,
