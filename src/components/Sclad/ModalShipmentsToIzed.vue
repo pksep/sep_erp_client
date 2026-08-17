@@ -742,12 +742,18 @@
             data-testid="ModalShipmentsToIzed-Demand"
           >
             <template
-              v-if="newState.demandItems.length || state.isDemandItemsLoading"
+              v-if="
+                newState.demandItems.length ||
+                state.isDemandItemsLoading ||
+                state.isDemandItemsFetchError
+              "
             >
               <TableDemandOrder
+                :is-fetch-error="state.isDemandItemsFetchError"
                 :is-loading="state.isDemandItemsLoading"
                 :items="newState.demandItems"
                 :target-entity-type="props.type as IzdType"
+                @error-handler="handleDemandToggle(true)"
               />
             </template>
 
@@ -770,13 +776,17 @@
           <div class="modal-shipments-to-ized__block">
             <template
               v-if="
-                state.isShipmentItemsLoading || newState.shipmentItems.length
+                state.isShipmentItemsLoading ||
+                newState.shipmentItems.length ||
+                state.isShipmentItemsFetchError
               "
             >
               <TableShipmentOrderParent
+                :is-fetch-error="state.isShipmentItemsFetchError"
                 :is-loading="state.isShipmentItemsLoading"
                 :items="newState.shipmentItems"
                 :loading-children-ids="state.loadingShipmentChildrenIds"
+                @error-handler="handleCustomerOrdersToggle(true)"
                 @load-childrens="handleLoadShipmentsChildren"
               />
 
@@ -814,13 +824,16 @@
             <template
               v-if="
                 state.isStockOrderParentItemsLoading ||
-                newState.stockOrderParentItems.length
+                newState.stockOrderParentItems.length ||
+                state.isStockOrderParentItemsFetchError
               "
             >
               <TableStockOrderParent
+                :is-fetch-error="state.isStockOrderParentItemsFetchError"
                 :is-loading="state.isStockOrderParentItemsLoading"
                 :items="newState.stockOrderParentItems"
                 :loading-children-ids="state.loadingStockOrderChildrenIds"
+                @error-handler="handleParentStockOrdersToggle(true)"
                 @load-childrens="handleLoadStockOrderChildren"
                 @unmount-change-stock-order-item="
                   unnmountChangeStockOrderItemParent
@@ -882,8 +895,16 @@
               {{ $tt('orderList.summary.loading') }}
             </span>
 
-            <template v-else-if="state.stockOrders.length">
-              <YTable data-testid="ModalShipmentsToIzed-Table-Sclad">
+            <template
+              v-else-if="
+                state.stockOrders.length || state.isStockOrdersFetchError
+              "
+            >
+              <YTable
+                data-testid="ModalShipmentsToIzed-Table-Sclad"
+                :is-error="state.isStockOrdersFetchError"
+                @error-handler="handleStockOrdersToggle(true)"
+              >
                 <template #colspan>
                   <!-- № Заказа -->
                   <col style="width: clamp(300px, 680px, 100%)" />
@@ -1093,8 +1114,13 @@
             </span>
 
             <YTable
-              v-else-if="state.parentProductionTasks.length"
+              v-else-if="
+                state.parentProductionTasks.length ||
+                state.isParentProductionTasksFetchError
+              "
               data-testid="ModalShipmentsToIzed-ParentProductionTask-Table"
+              :is-error="state.isParentProductionTasksFetchError"
+              @error-handler="handleParentProductionTasksToggle(true)"
             >
               <template #colspan>
                 <col style="width: 100px" />
@@ -1320,8 +1346,13 @@
             </span>
 
             <YTable
-              v-else-if="state.productionTasks.length"
+              v-else-if="
+                state.productionTasks.length ||
+                state.isProductionTasksFetchError
+              "
               data-testid="ModalShipmentsToIzed-ProductionTask-Table"
+              :is-error="state.isProductionTasksFetchError"
+              @error-handler="handleProductionTasksToggle(true)"
             >
               <template #colspan>
                 <col style="width: clamp(100px, 635px, 100%)" />
@@ -1447,8 +1478,16 @@
               {{ $tt('orderList.summary.loading') }}
             </span>
 
-            <template v-else-if="state.deliveriesList.length">
-              <YTable data-testid="ModalShipmentsToIzed-DeliveryList-Table">
+            <template
+              v-else-if="
+                state.deliveriesList.length || state.isDeliveriesFetchError
+              "
+            >
+              <YTable
+                data-testid="ModalShipmentsToIzed-DeliveryList-Table"
+                :is-error="state.isDeliveriesFetchError"
+                @error-handler="handleDeliveriesToggle(true)"
+              >
                 <template #colspan>
                   <!-- № Заказа -->
                   <col style="width: clamp(100px, 430px, 100%)" />
@@ -1837,11 +1876,17 @@ const state = reactive({
   loader: true,
   isMainFetchError: false,
   isShipmentItemsLoading: false,
+  isShipmentItemsFetchError: false,
   isDemandItemsLoading: false,
+  isDemandItemsFetchError: false,
   isStockOrdersLoading: false,
+  isStockOrdersFetchError: false,
   isParentProductionTasksLoading: false,
+  isParentProductionTasksFetchError: false,
   isProductionTasksLoading: false,
+  isProductionTasksFetchError: false,
   isDeliveriesLoading: false,
+  isDeliveriesFetchError: false,
   isShipmentItemsLoaded: false,
   isDemandItemsLoaded: false,
   isStockOrderParentItemsLoaded: false,
@@ -1852,6 +1897,7 @@ const state = reactive({
   isRelativesStairsLoaded: false,
   loadingShipmentChildrenIds: [] as Array<string | number>,
   isStockOrderParentItemsLoading: false,
+  isStockOrderParentItemsFetchError: false,
   loadingStockOrderChildrenIds: [] as Array<string | number>,
 
   izdels: null,
@@ -3043,9 +3089,18 @@ const handleCustomerOrdersToggle = async (isOpen: boolean): Promise<void> => {
   if (!isOpen || state.isShipmentItemsLoaded || state.isShipmentItemsLoading)
     return;
 
+  // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
+  state.isShipmentItemsFetchError = false;
+
   try {
+    // Загружаем заказы покупателей для раскрытого аккордеона.
     await loadParentOrderItems('shipments');
   } catch (error) {
+    // Отменённый запрос не переводит таблицу в состояние ошибки.
+    if (isAbortError(error)) return;
+    // Показываем состояние ошибки непосредственно в таблице.
+    state.isShipmentItemsFetchError = true;
+    // Сохраняем существующую обработку текста клиентской ошибки.
     showLazyTableLoadError(error);
   }
 };
@@ -3056,11 +3111,18 @@ const handleDemandToggle = async (isOpen: boolean): Promise<void> => {
   if (!isOpen || state.isDemandItemsLoaded || state.isDemandItemsLoading)
     return;
 
+  // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
+  state.isDemandItemsFetchError = false;
+
   try {
     // Загружаем потребность после явного раскрытия аккордеона пользователем.
     await loadParentOrderItems('demand');
   } catch (error) {
-    // Показываем унифицированную ошибку ленивой загрузки таблицы.
+    // Отменённый запрос не переводит таблицу в состояние ошибки.
+    if (isAbortError(error)) return;
+    // Показываем состояние ошибки непосредственно в таблице.
+    state.isDemandItemsFetchError = true;
+    // Сохраняем существующую обработку текста клиентской ошибки.
     showLazyTableLoadError(error);
   }
 };
@@ -3076,9 +3138,18 @@ const handleParentStockOrdersToggle = async (
   )
     return;
 
+  // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
+  state.isStockOrderParentItemsFetchError = false;
+
   try {
+    // Загружаем родительские заказы склада для раскрытого аккордеона.
     await loadParentOrderItems('stockOrders');
   } catch (error) {
+    // Отменённый запрос не переводит таблицу в состояние ошибки.
+    if (isAbortError(error)) return;
+    // Показываем состояние ошибки непосредственно в таблице.
+    state.isStockOrderParentItemsFetchError = true;
+    // Сохраняем существующую обработку текста клиентской ошибки.
     showLazyTableLoadError(error);
   }
 };
@@ -3088,9 +3159,18 @@ const handleStockOrdersToggle = async (isOpen: boolean): Promise<void> => {
   if (!isOpen || state.isStockOrdersLoaded || state.isStockOrdersLoading)
     return;
 
+  // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
+  state.isStockOrdersFetchError = false;
+
   try {
+    // Загружаем складские заказы для раскрытого аккордеона.
     await loadStockOrders();
   } catch (error) {
+    // Отменённый запрос не переводит таблицу в состояние ошибки.
+    if (isAbortError(error)) return;
+    // Показываем состояние ошибки непосредственно в таблице.
+    state.isStockOrdersFetchError = true;
+    // Сохраняем существующую обработку текста клиентской ошибки.
     showLazyTableLoadError(error);
   }
 };
@@ -3106,9 +3186,18 @@ const handleParentProductionTasksToggle = async (
   )
     return;
 
+  // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
+  state.isParentProductionTasksFetchError = false;
+
   try {
+    // Загружаем родительские ПЗ для раскрытого аккордеона.
     await loadParentProductionTasks();
   } catch (error) {
+    // Отменённый запрос не переводит таблицу в состояние ошибки.
+    if (isAbortError(error)) return;
+    // Показываем состояние ошибки непосредственно в таблице.
+    state.isParentProductionTasksFetchError = true;
+    // Сохраняем существующую обработку текста клиентской ошибки.
     showLazyTableLoadError(error);
   }
 };
@@ -3122,9 +3211,18 @@ const handleProductionTasksToggle = async (isOpen: boolean): Promise<void> => {
   )
     return;
 
+  // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
+  state.isProductionTasksFetchError = false;
+
   try {
+    // Загружаем ПЗ текущей сущности для раскрытого аккордеона.
     await loadProductionTasks();
   } catch (error) {
+    // Отменённый запрос не переводит таблицу в состояние ошибки.
+    if (isAbortError(error)) return;
+    // Показываем состояние ошибки непосредственно в таблице.
+    state.isProductionTasksFetchError = true;
+    // Сохраняем существующую обработку текста клиентской ошибки.
     showLazyTableLoadError(error);
   }
 };
@@ -3133,9 +3231,18 @@ const handleProductionTasksToggle = async (isOpen: boolean): Promise<void> => {
 const handleDeliveriesToggle = async (isOpen: boolean): Promise<void> => {
   if (!isOpen || state.isDeliveriesLoaded || state.isDeliveriesLoading) return;
 
+  // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
+  state.isDeliveriesFetchError = false;
+
   try {
+    // Загружаем поставки для раскрытого аккордеона.
     await loadDeliveries();
   } catch (error) {
+    // Отменённый запрос не переводит таблицу в состояние ошибки.
+    if (isAbortError(error)) return;
+    // Показываем состояние ошибки непосредственно в таблице.
+    state.isDeliveriesFetchError = true;
+    // Сохраняем существующую обработку текста клиентской ошибки.
     showLazyTableLoadError(error);
   }
 };
@@ -3289,9 +3396,13 @@ const reset = (): void => {
   state.ordersSummaryTotals = getEmptyOrdersSummaryTotals();
   state.isOrdersSummaryLoading = false;
   state.isStockOrdersLoading = false;
+  state.isStockOrdersFetchError = false;
   state.isParentProductionTasksLoading = false;
+  state.isParentProductionTasksFetchError = false;
   state.isProductionTasksLoading = false;
+  state.isProductionTasksFetchError = false;
   state.isDeliveriesLoading = false;
+  state.isDeliveriesFetchError = false;
   state.isShipmentItemsLoaded = false;
   state.isDemandItemsLoaded = false;
   state.isStockOrderParentItemsLoaded = false;
@@ -3320,14 +3431,23 @@ const reset = (): void => {
   // Сбрасываем loader строк заказов покупателя.
   state.isShipmentItemsLoading = false;
 
+  // Сбрасываем ошибку таблицы заказов покупателя.
+  state.isShipmentItemsFetchError = false;
+
   // Очищаем список строк, для которых грузятся дочерние заказы покупателя.
   state.loadingShipmentChildrenIds = [];
 
   // Сбрасываем loader родительских заказов склада.
   state.isStockOrderParentItemsLoading = false;
 
+  // Сбрасываем ошибку таблицы родительских заказов склада.
+  state.isStockOrderParentItemsFetchError = false;
+
   // Сбрасываем loader потребности.
   state.isDemandItemsLoading = false;
+
+  // Сбрасываем ошибку таблицы потребности.
+  state.isDemandItemsFetchError = false;
 
   // Очищаем список строк, для которых грузятся дочерние заказы склада.
   state.loadingStockOrderChildrenIds = [];
