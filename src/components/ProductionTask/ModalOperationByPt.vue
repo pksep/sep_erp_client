@@ -2,10 +2,12 @@
   <ModalRight
     class="modal-operation-by-pt"
     :data-testid
+    :is-error="stateOperationByPt.isFetchError"
     :loader="state.loader"
     :open
     @unmount-close="$emit('unmount-close')"
     @unmount-end-animation="$emit('unmount-end-animation')"
+    @unmount-refresh="init"
     @unmount-unmounted="$emit('unmount-unmounted')"
   >
     <template #title>ПЗ по операциям</template>

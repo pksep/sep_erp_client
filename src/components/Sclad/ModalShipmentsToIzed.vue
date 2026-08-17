@@ -7,7 +7,7 @@
     :is-error="state.isMainFetchError"
     :loader="state.loader"
     :open="state.openModal"
-    @close="destroyModalF"
+    @unmount-close="destroyModalF"
     @unmount-refresh="computedShipments"
     @unmount-support="startTour"
   >
@@ -3165,6 +3165,7 @@ const computedShipments = async (): Promise<void> => {
     state.izdels = previousEntity;
     // Отменённый запрос не отображаем как ошибку.
     if (isAbortError(error)) return;
+    state.loader = false;
     state.isMainFetchError = true;
     // Сообщение показываем только для клиентской ошибки.
     if (isClientError(error)) {

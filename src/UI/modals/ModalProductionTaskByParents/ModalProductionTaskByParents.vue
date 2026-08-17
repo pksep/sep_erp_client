@@ -2,10 +2,12 @@
   <ModalRight
     class="modal-production-task-by-parents"
     :data-testid
+    :is-error="state.isFetchError"
     :loader="state.loader"
     :open
     @unmount-close="unmountClose"
     @unmount-end-animation="$emit('unmount-end-animation')"
+    @unmount-refresh="init"
     @unmount-unmounted="$emit('unmount-unmounted')"
   >
     <template #title>ПЗ по родителям</template>
@@ -349,7 +351,7 @@ watch(
 
 <style scoped>
 .modal-production-task-by-parents {
-  max-width: 970px;
+  max-width: 975px;
   color: var(--text-color);
 }
 .modal-production-task-by-parents__content,
