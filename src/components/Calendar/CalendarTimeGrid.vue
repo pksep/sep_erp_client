@@ -112,13 +112,13 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   top: 0;
   z-index: 20;
   background: var(--surface-overlay);
-  border-bottom: 1px solid var(--border-table);
+  border-bottom: 2px solid var(--border-table);
 }
 
 .calendar-grid__corner {
   left: 0;
   z-index: 21;
-  border-right: 1px solid var(--border-table);
+  border-right: 2px solid var(--border-table);
 }
 
 .calendar-grid__day-head {
@@ -132,7 +132,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   min-height: 40px;
   padding: 5px 6px;
   gap: 4px;
-  border-right: 1px solid var(--border-table);
+  border-right: 2px solid var(--border-table);
   font-family: 'Inter', sans-serif;
   letter-spacing: 0;
 }
@@ -182,8 +182,8 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-grid__day-head.today strong {
-  color: var(--surface-overlay);
-  background: #77a6ff;
+  color: var(--text-on-brand);
+  background: var(--action-primary-bg);
 }
 
 .calendar-grid--day .calendar-grid__day-head {
@@ -204,7 +204,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   display: flex;
   flex-direction: column;
   background: var(--surface-overlay);
-  border-right: 1px solid var(--border-table);
+  border-right: 2px solid var(--border-table);
 }
 
 .calendar-grid__time {
@@ -216,7 +216,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   height: var(--calendar-grid-slot-height);
   padding: 0;
   color: var(--text-primary);
-  border-bottom: 1px solid var(--border-table);
+  border-bottom: 2px solid var(--border-table);
   font-family: 'Inter', sans-serif;
   font-size: 14px;
   font-weight: 400;
@@ -229,7 +229,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   min-width: 206px;
   height: var(--calendar-grid-day-height);
   background: var(--surface-overlay);
-  border-right: 1px solid var(--border-table);
+  border-right: 2px solid var(--border-table);
 }
 
 .calendar-grid__day.today {
@@ -239,7 +239,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 .calendar-grid__line {
   box-sizing: border-box;
   height: var(--calendar-grid-slot-height);
-  border-bottom: 1px solid var(--border-table);
+  border-bottom: 2px solid var(--border-table);
 }
 
 .calendar-grid__now {
