@@ -178,7 +178,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-grid__day-head.today {
-  background: #ecf3ff;
+  background: var(--action-secondary-pressed-bg);
 }
 
 .calendar-grid__day-head.today strong {

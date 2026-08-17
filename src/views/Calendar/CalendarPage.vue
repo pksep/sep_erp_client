@@ -2115,7 +2115,6 @@ function isSameDay(left: Date, right: Date): boolean {
   min-height: 40px;
   justify-content: center;
   padding: 0;
-  background: #6690ff;
   border: none;
   border-radius: 0;
 }
@@ -2974,7 +2973,6 @@ function isSameDay(left: Date, right: Date): boolean {
   height: 20px;
   min-height: 20px;
   padding: 0;
-  color: #b8b8b8;
   background: transparent;
   border: none;
   border-radius: 0;
@@ -2982,12 +2980,10 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__header-button:hover {
-  color: #757d8a;
   background: transparent;
 }
 
 .calendar-meeting-form__header-button:disabled {
-  color: #b8b8b8;
   cursor: default;
 }
 

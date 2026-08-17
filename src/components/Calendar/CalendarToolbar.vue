@@ -39,7 +39,7 @@
         class="calendar-toolbar__today"
         data-tour-id="Calendar-Today"
         :size="SizesEnum.little"
-        :type="ButtonTypeEnum.secondary"
+        :type="ButtonTypeEnum.outline"
         @click="emit('today')"
       >
         Сегодня
@@ -48,7 +48,7 @@
         class="calendar-icon-button"
         data-tour-id="Calendar-PreviousPeriod"
         :size="SizesEnum.little"
-        :type="ButtonTypeEnum.minor"
+        :type="ButtonTypeEnum.outline"
         @click="emit('shift', -1)"
       >
         <svg
@@ -77,7 +77,7 @@
         class="calendar-icon-button"
         data-tour-id="Calendar-NextPeriod"
         :size="SizesEnum.little"
-        :type="ButtonTypeEnum.minor"
+        :type="ButtonTypeEnum.outline"
         @click="emit('shift', 1)"
       >
         <svg
@@ -335,15 +335,9 @@ const userOptionsWithSelection = computed(() =>
   gap: 5px;
   color: var(--text-primary);
   background: var(--surface-overlay);
-  border: 1px solid #9cbeff;
+  border: 1px solid var(--border-hover);
   border-radius: 5px;
   box-shadow: none;
-}
-
-.calendar-toolbar__select--view :deep(.select-list-yui-kit__current:hover),
-.calendar-toolbar__select--view
-  :deep(.select-list-yui-kit__current.active-yui-kit) {
-  border-color: #9cbeff;
 }
 
 .calendar-toolbar__select--view :deep(.dropdown-yui-kit__text) {
@@ -393,7 +387,6 @@ const userOptionsWithSelection = computed(() =>
   margin: 0;
   padding: 3px 10px;
   color: var(--text-primary);
-  background: transparent;
   border-radius: 5px;
   font-size: 14px;
   font-weight: 400;
@@ -402,13 +395,6 @@ const userOptionsWithSelection = computed(() =>
 
 .calendar-toolbar__select--view :deep(.select-list-yui-kit__item:first-child) {
   margin-top: 0;
-}
-
-.calendar-toolbar__select--view :deep(.select-list-yui-kit__item:hover),
-.calendar-toolbar__select--view :deep(.select-list-yui-kit__item.active),
-.calendar-toolbar__select--view
-  :deep(.select-list-yui-kit__item.active-yui-kit) {
-  background: #edf3ff;
 }
 
 .calendar-toolbar__select--view :deep(.options__item) {
@@ -683,15 +669,8 @@ const userOptionsWithSelection = computed(() =>
   padding: 0;
   gap: 0;
   color: var(--text-primary);
-  background: var(--white);
-  border: 1px solid #9cbeff;
   border-radius: 5px;
   box-shadow: none;
-}
-
-.calendar-icon-button:hover {
-  background: var(--white);
-  border-color: #9cbeff;
 }
 
 .calendar-icon-button__svg {
@@ -708,19 +687,11 @@ const userOptionsWithSelection = computed(() =>
   min-height: 40px;
   padding: 0;
   color: var(--text-primary);
-  background: var(--white);
-  border: 1px solid #9cbeff;
   border-radius: 5px;
   box-shadow: none;
   font-size: 14px;
   font-weight: 500;
   line-height: 17px;
-}
-
-.calendar-toolbar__today:hover {
-  color: var(--text-primary);
-  background: var(--white);
-  border-color: #9cbeff;
 }
 
 .calendar-create {
@@ -734,30 +705,19 @@ const userOptionsWithSelection = computed(() =>
   min-height: 40px;
   padding: 0;
   gap: 8px;
-  color: var(--white);
-  background: #6690ff;
   border: none;
   border-radius: 5px;
   box-shadow: none;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 17px;
-}
-
-.calendar-create__button:hover {
-  background: #5485f5;
 }
 
 .calendar-create__button :deep(span) {
   display: flex;
   align-items: center;
-  color: var(--white);
 }
 
 .calendar-create__button :deep(.icon-yui-kit) {
   width: 16px;
   height: 16px;
-  color: var(--white);
 }
 
 @media (max-width: 820px) {
