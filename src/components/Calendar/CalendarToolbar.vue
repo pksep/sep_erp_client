@@ -61,13 +61,13 @@
         >
           <path
             d="M12.6666 8H3.33331"
-            stroke="#181818"
+            stroke="var(--text-primary)"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
           <path
             d="M7.99998 12.6667L3.33331 8.00001L7.99998 3.33334"
-            stroke="#181818"
+            stroke="var(--text-primary)"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
@@ -90,13 +90,13 @@
         >
           <path
             d="M3.3334 8H12.6667"
-            stroke="#181818"
+            stroke="var(--text-primary)"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
           <path
             d="M8.00002 12.6667L12.6667 8.00001L8.00002 3.33334"
-            stroke="#181818"
+            stroke="var(--text-primary)"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
@@ -234,7 +234,7 @@ const userOptionsWithSelection = computed(() =>
 }
 
 .calendar-toolbar__period--month strong {
-  color: #181818;
+  color: var(--text-primary);
   font-weight: 700;
 }
 
@@ -295,7 +295,7 @@ const userOptionsWithSelection = computed(() =>
   max-width: none;
   height: 40px;
   min-height: 40px;
-  color: #181818;
+  color: var(--text-primary);
   background: var(--white);
   border: 1px solid #9cbeff;
   border-radius: 5px;
@@ -333,8 +333,8 @@ const userOptionsWithSelection = computed(() =>
   min-height: 40px;
   padding: 0 14px 0 10px;
   gap: 5px;
-  color: #181818;
-  background: #ffffff;
+  color: var(--text-primary);
+  background: var(--surface-overlay);
   border: 1px solid #9cbeff;
   border-radius: 5px;
   box-shadow: none;
@@ -352,7 +352,7 @@ const userOptionsWithSelection = computed(() =>
   min-width: 0;
   height: 17px;
   padding: 0;
-  color: #181818;
+  color: var(--text-primary);
   font-family: 'Inter', sans-serif;
   font-size: 14px;
   font-weight: 400;
@@ -364,7 +364,7 @@ const userOptionsWithSelection = computed(() =>
 .calendar-toolbar__select--view :deep(.select-list-yui-kit__current svg) {
   width: 16px;
   height: 16px;
-  color: #181818;
+  color: var(--text-primary);
 }
 
 .calendar-toolbar__select--view :deep(.select-list-yui-kit__list) {
@@ -378,7 +378,7 @@ const userOptionsWithSelection = computed(() =>
   padding: 10px 5px;
   gap: 5px;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--surface-overlay);
   border: 1px solid #9cbeff;
   border-radius: 5px;
   box-shadow: none;
@@ -392,7 +392,7 @@ const userOptionsWithSelection = computed(() =>
   min-height: 30px;
   margin: 0;
   padding: 3px 10px;
-  color: #181818;
+  color: var(--text-primary);
   background: transparent;
   border-radius: 5px;
   font-size: 14px;
@@ -447,14 +447,14 @@ const userOptionsWithSelection = computed(() =>
 }
 
 .calendar-toolbar__select :deep(.filter__header-title) {
-  color: #181818;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 500;
   line-height: 17px;
 }
 
 .calendar-toolbar__select :deep(.filter__header-title__active) {
-  color: #181818;
+  color: var(--text-primary);
 }
 
 .calendar-toolbar__select :deep(.filter__header-tooltip) {
@@ -463,7 +463,7 @@ const userOptionsWithSelection = computed(() =>
 }
 
 .calendar-toolbar__select :deep(.badges-text) {
-  color: #181818;
+  color: var(--text-primary);
   font-size: 12px;
   font-weight: 700;
   line-height: 15px;
@@ -480,7 +480,7 @@ const userOptionsWithSelection = computed(() =>
   justify-content: center;
   min-height: 26px;
   padding: 5px 9px;
-  color: #181818;
+  color: var(--text-primary);
   background: #f2f4f7;
   border-radius: 5px;
 }
@@ -497,7 +497,7 @@ const userOptionsWithSelection = computed(() =>
 
 .calendar-toolbar__select :deep(.blue-yui-kit span),
 .calendar-toolbar__select :deep(.blue-yui-kit .badges-text) {
-  color: #181818;
+  color: var(--text-primary);
 }
 
 .calendar-toolbar__select--project :deep(.filter__header) {
@@ -508,7 +508,7 @@ const userOptionsWithSelection = computed(() =>
   min-height: 40px;
   padding: 12px 10px;
   gap: 5px;
-  background: #ffffff;
+  background: var(--surface-overlay);
   border: 1px solid #e7e7e7;
   border-radius: 5px;
   box-shadow: none;
@@ -583,7 +583,7 @@ const userOptionsWithSelection = computed(() =>
   min-height: 40px;
   padding: 10px;
   gap: 5px;
-  background: #ffffff;
+  background: var(--surface-overlay);
   border: 1px solid #e7e7e7;
   border-radius: 5px;
   box-shadow: none;
@@ -682,7 +682,7 @@ const userOptionsWithSelection = computed(() =>
   min-height: 40px;
   padding: 0;
   gap: 0;
-  color: #181818;
+  color: var(--text-primary);
   background: var(--white);
   border: 1px solid #9cbeff;
   border-radius: 5px;
@@ -707,7 +707,7 @@ const userOptionsWithSelection = computed(() =>
   height: 40px;
   min-height: 40px;
   padding: 0;
-  color: #181818;
+  color: var(--text-primary);
   background: var(--white);
   border: 1px solid #9cbeff;
   border-radius: 5px;
@@ -718,7 +718,7 @@ const userOptionsWithSelection = computed(() =>
 }
 
 .calendar-toolbar__today:hover {
-  color: #181818;
+  color: var(--text-primary);
   background: var(--white);
   border-color: #9cbeff;
 }

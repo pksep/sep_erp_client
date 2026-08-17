@@ -81,7 +81,7 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   margin: 0;
   padding: 0;
   overflow-x: visible;
-  background: #ffffff;
+  background: var(--surface-overlay);
 }
 
 .calendar-month__inner {
@@ -100,7 +100,7 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #181818;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 700;
   line-height: 17px;
@@ -111,7 +111,7 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   grid-template-columns: repeat(7, minmax(128px, 1fr));
   grid-template-rows: repeat(6, 102px);
   overflow: hidden;
-  background: #ffffff;
+  background: var(--surface-overlay);
   border: 1px solid #e7e7e7;
   border-radius: 10px;
 }
@@ -119,7 +119,7 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
 .calendar-month__day {
   min-width: 0;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--surface-overlay);
 }
 
 .calendar-month__day:not(:nth-child(7n)) {
@@ -141,7 +141,7 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   width: 20px;
   height: 20px;
   margin: 0 auto;
-  color: #181818;
+  color: var(--text-primary);
   border-radius: 50%;
   font-size: 14px;
   font-weight: 700;
@@ -154,7 +154,7 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
 }
 
 .calendar-month__date.today {
-  color: #ffffff;
+  color: var(--surface-overlay);
   background: #77a6ff;
   font-weight: 400;
 }
@@ -249,7 +249,7 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: #181818;
+  color: var(--text-primary);
   font-size: 12px;
   font-weight: 400;
   line-height: 15px;

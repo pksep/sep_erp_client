@@ -103,7 +103,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   grid-template-rows: minmax(40px, auto) auto;
   overflow: auto;
   overscroll-behavior: contain;
-  background: #ffffff;
+  background: var(--surface-overlay);
 }
 
 .calendar-grid__corner,
@@ -111,7 +111,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   position: sticky;
   top: 0;
   z-index: 20;
-  background: #ffffff;
+  background: var(--surface-overlay);
   border-bottom: 1px solid #e7e7e7;
 }
 
@@ -152,7 +152,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   justify-content: center;
   width: 19px;
   height: 17px;
-  color: #181818;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 600;
   line-height: 17px;
@@ -169,7 +169,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   min-width: 26px;
   height: 23px;
   padding: 2px;
-  color: #181818;
+  color: var(--text-primary);
   border-radius: 100px;
   font-size: 16px;
   font-weight: 600;
@@ -182,7 +182,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-grid__day-head.today strong {
-  color: #ffffff;
+  color: var(--surface-overlay);
   background: #77a6ff;
 }
 
@@ -203,7 +203,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   grid-column: 1;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
+  background: var(--surface-overlay);
   border-right: 1px solid #e7e7e7;
 }
 
@@ -215,7 +215,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   justify-content: center;
   height: var(--calendar-grid-slot-height);
   padding: 0;
-  color: #181818;
+  color: var(--text-primary);
   border-bottom: 1px solid #e7e7e7;
   font-family: 'Inter', sans-serif;
   font-size: 14px;
@@ -228,12 +228,12 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   position: relative;
   min-width: 206px;
   height: var(--calendar-grid-day-height);
-  background: #ffffff;
+  background: var(--surface-overlay);
   border-right: 1px solid #e7e7e7;
 }
 
 .calendar-grid__day.today {
-  background: #ffffff;
+  background: var(--surface-overlay);
 }
 
 .calendar-grid__line {
@@ -344,7 +344,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   width: 100%;
   min-width: 0;
   overflow: hidden;
-  color: #181818;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
@@ -446,7 +446,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 .calendar-event--stacked strong {
   flex: 1;
   min-width: 0;
-  color: #181818;
+  color: var(--text-primary);
   font-size: 12px;
   font-weight: 400;
   line-height: 15px;

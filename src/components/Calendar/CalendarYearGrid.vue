@@ -138,7 +138,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   column-gap: 0;
   row-gap: 20px;
   overflow-x: visible;
-  background: #ffffff;
+  background: var(--surface-overlay);
 }
 
 .calendar-year__month {
@@ -161,7 +161,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   width: 100%;
   height: 19px;
   margin: 0;
-  color: #181818;
+  color: var(--text-primary);
   font-family: 'Inter', sans-serif;
   font-size: 16px;
   font-style: normal;
@@ -229,7 +229,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   width: 40px;
   height: 40px;
   padding: 8px;
-  color: #181818;
+  color: var(--text-primary);
   background: #f8f9fd;
   border: none;
   border-radius: 0;
@@ -304,7 +304,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   flex-direction: column;
   gap: 10px;
   padding: 15px;
-  background: #ffffff;
+  background: var(--surface-overlay);
   border: 1px solid #9cbeff;
   border-radius: 15px;
   box-shadow: 0 4px 9.8px #0000000d;
@@ -319,7 +319,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
 }
 
 .calendar-year-popover__title {
-  color: #181818;
+  color: var(--text-primary);
   font-family: 'Inter', sans-serif;
   font-size: 16px;
   font-weight: 700;
@@ -335,21 +335,21 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   min-height: 16px;
   max-height: 16px;
   padding: 0;
-  color: #181818;
+  color: var(--text-primary);
   background: transparent;
   border: none;
   border-radius: 0;
 }
 
 .calendar-year-popover__close:hover {
-  color: #181818;
+  color: var(--text-primary);
   background: transparent;
 }
 
 .calendar-year-popover__close :deep(.icon-yui-kit) {
   width: 16px;
   height: 16px;
-  color: #181818;
+  color: var(--text-primary);
 }
 
 .calendar-year-popover__events {
@@ -438,7 +438,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: #181818;
+  color: var(--text-primary);
   font-size: 12px;
   font-weight: 400;
   line-height: 15px;

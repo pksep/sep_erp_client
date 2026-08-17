@@ -1744,8 +1744,8 @@ function isSameDay(left: Date, right: Date): boolean {
   min-width: 0;
   padding: 0 30px 30px;
   overflow: hidden;
-  background: var(--white);
-  border: 1px solid var(--border-color);
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-table);
   border-radius: 8px;
 }
 
@@ -1757,8 +1757,7 @@ function isSameDay(left: Date, right: Date): boolean {
   justify-content: space-between;
   min-height: 72px;
   padding: 12px;
-  background: var(--white);
-  border-bottom: 1px solid var(--border-color);
+  background: var(--surface-overlay);
 }
 
 .calendar-toolbar__actions {
@@ -1787,7 +1786,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-toolbar__period--month strong {
-  color: #181818;
+  color: var(--text-primary);
   font-weight: 700;
 }
 
@@ -1821,7 +1820,7 @@ function isSameDay(left: Date, right: Date): boolean {
   background: var(--white);
   border: 1px solid var(--border-hover);
   border-radius: 5px;
-  color: #181818;
+  color: var(--text-primary);
   gap: 6px;
   box-shadow: 0 1px 2px #1018280a;
   transition:
@@ -1856,8 +1855,8 @@ function isSameDay(left: Date, right: Date): boolean {
   min-height: 40px;
   padding: 0 14px;
   gap: 5px;
-  color: #181818;
-  background: #ffffff;
+  color: var(--text-primary);
+  background: var(--surface-overlay);
   border: 1px solid var(--border-hover);
   border-radius: 5px;
   box-shadow: none;
@@ -1874,7 +1873,7 @@ function isSameDay(left: Date, right: Date): boolean {
   width: 35px;
   height: 17px;
   padding: 0;
-  color: #181818;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
@@ -1883,7 +1882,7 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-toolbar__select--view :deep(.select-list-yui-kit__current svg) {
   width: 16px;
   height: 16px;
-  color: #181818;
+  color: var(--text-primary);
 }
 
 .calendar-toolbar__select--view :deep(.select-list-yui-kit__list) {
@@ -1896,7 +1895,7 @@ function isSameDay(left: Date, right: Date): boolean {
   margin-top: 5px;
   padding: 10px 5px;
   gap: 5px;
-  background: #ffffff;
+  background: var(--surface-overlay);
   border: 1px solid var(--border-hover);
   border-radius: 5px;
   box-shadow: none;
@@ -1911,7 +1910,7 @@ function isSameDay(left: Date, right: Date): boolean {
   min-height: 30px;
   margin: 0;
   padding: 3px 10px;
-  color: #181818;
+  color: var(--text-primary);
   background: transparent;
   border-radius: 5px;
   font-size: 14px;
@@ -1948,14 +1947,14 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-toolbar__select :deep(.filter__header-title) {
-  color: #181818;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 500;
   line-height: 17px;
 }
 
 .calendar-toolbar__select :deep(.filter__header-title__active) {
-  color: #181818;
+  color: var(--text-primary);
 }
 
 .calendar-toolbar__select :deep(.filter__header-tooltip) {
@@ -1964,7 +1963,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-toolbar__select :deep(.badges-text) {
-  color: #181818;
+  color: var(--text-primary);
   font-size: 12px;
   font-weight: 700;
   line-height: 15px;
@@ -1981,7 +1980,7 @@ function isSameDay(left: Date, right: Date): boolean {
   justify-content: center;
   min-height: 26px;
   padding: 5px 9px;
-  color: #181818;
+  color: var(--text-primary);
   background: #f2f4f7;
   border-radius: 5px;
 }
@@ -1998,7 +1997,7 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-toolbar__select :deep(.blue-yui-kit span),
 .calendar-toolbar__select :deep(.blue-yui-kit .badges-text) {
-  color: #181818;
+  color: var(--text-primary);
 }
 
 .calendar-toolbar__select--project :deep(.filter__header) {
@@ -2008,7 +2007,7 @@ function isSameDay(left: Date, right: Date): boolean {
   height: 40px;
   padding: 12px 10px;
   gap: 5px;
-  background: #ffffff;
+  background: var(--surface-overlay);
   border: 1px solid var(--border-table);
   border-radius: 5px;
   box-shadow: none;
@@ -2064,7 +2063,7 @@ function isSameDay(left: Date, right: Date): boolean {
   min-height: 40px;
   padding: 0;
   justify-content: center;
-  color: #181818;
+  color: var(--text-primary);
   background: var(--white);
   border: 1px solid var(--border-hover);
   border-radius: 5px;
@@ -2090,7 +2089,7 @@ function isSameDay(left: Date, right: Date): boolean {
   min-height: 40px;
   justify-content: center;
   padding: 0;
-  color: #181818;
+  color: var(--text-primary);
   background: var(--white);
   border: 1px solid var(--border-hover);
   border-radius: 5px;
@@ -2101,7 +2100,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-toolbar__today:hover {
-  color: #181818;
+  color: var(--text-primary);
   background: var(--white);
   border-color: var(--border-hover);
 }
@@ -2263,7 +2262,7 @@ function isSameDay(left: Date, right: Date): boolean {
   height: 33px;
   padding: 8px 16px;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--surface-overlay);
   border: 1px solid var(--border-table);
   border-radius: 10px;
 }
@@ -2271,7 +2270,7 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-month__day {
   min-width: 0;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--surface-overlay);
 }
 
 .calendar-month__day:not(:nth-child(7n)) {
@@ -2293,7 +2292,7 @@ function isSameDay(left: Date, right: Date): boolean {
   width: 20px;
   height: 20px;
   margin: 0 auto;
-  color: #181818;
+  color: var(--text-primary);
   border-radius: 50%;
   font-size: 14px;
   font-weight: 700;
@@ -2306,7 +2305,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-month__date.today {
-  color: #ffffff;
+  color: var(--surface-overlay);
   background: #262a38;
   border-radius: 8px;
   cursor: pointer;
@@ -2418,7 +2417,7 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-create-option {
   width: 220px;
   height: 140px;
-  color: #181818;
+  color: var(--text-primary);
   text-align: left;
   --font-size: 14px;
 }
@@ -2431,7 +2430,7 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-create-option__content {
   display: block;
-  color: #181818;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
@@ -2442,15 +2441,15 @@ function isSameDay(left: Date, right: Date): boolean {
   flex-direction: column;
   width: 100%;
   min-height: 683px;
-  color: #181818;
-  background: #ffffff;
+  color: var(--text-primary);
+  background: var(--surface-overlay);
 }
 
 .calendar-meeting-form__title {
   width: 100%;
   margin: 0 0 17px;
   padding: 4px 0 0;
-  color: #181818;
+  color: var(--text-primary);
   background: transparent;
   border: none;
   outline: none;
@@ -2622,7 +2621,7 @@ function isSameDay(left: Date, right: Date): boolean {
   margin-left: auto;
   padding: 2px;
   color: var(--text-secondary);
-  background: #ffffff;
+  background: var(--surface-overlay);
   border: none;
   border-radius: 5px;
   cursor: pointer;
@@ -2696,7 +2695,7 @@ function isSameDay(left: Date, right: Date): boolean {
   height: 24px;
   margin-left: auto;
   padding: 4px;
-  color: #181818;
+  color: var(--text-primary);
 }
 
 .calendar-meeting-form__participants-tooltip {
@@ -2760,7 +2759,7 @@ function isSameDay(left: Date, right: Date): boolean {
   width: 20px;
   height: 20px;
   color: var(--text-secondary);
-  background: #ffffff;
+  background: var(--surface-overlay);
   border-radius: 5px;
 }
 
@@ -2859,7 +2858,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__call-input :deep(.input-yui-kit__input) {
-  color: #181818;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
@@ -2891,7 +2890,7 @@ function isSameDay(left: Date, right: Date): boolean {
   height: 100%;
   min-height: 364px;
   display: block;
-  background: #ffffff;
+  background: var(--surface-overlay);
 }
 
 .calendar-meeting-form__description :deep(.input-yui-kit::before) {
@@ -2903,8 +2902,8 @@ function isSameDay(left: Date, right: Date): boolean {
   height: 100%;
   min-height: 364px;
   padding: 20px 15px;
-  color: #181818;
-  background: #ffffff;
+  color: var(--text-primary);
+  background: var(--surface-overlay);
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
@@ -3034,8 +3033,8 @@ function isSameDay(left: Date, right: Date): boolean {
   width: 94px;
   min-width: 94px;
   max-width: 94px;
-  color: #181818;
-  background: #ffffff;
+  color: var(--text-primary);
+  background: var(--surface-overlay);
   border: 1px solid var(--border-hover);
 }
 
@@ -3044,7 +3043,7 @@ function isSameDay(left: Date, right: Date): boolean {
   width: 100px;
   min-width: 100px;
   max-width: 100px;
-  color: #ffffff;
+  color: var(--surface-overlay);
   background: #77a6ff;
   border: none;
 }
