@@ -28,7 +28,8 @@ import {
   OrdersSummaryByEntityRowZodType,
   ModelAssemble,
   ModelMetaloworking,
-  PlanForProductionTaskDtoZodType
+  PlanForProductionTaskDtoZodType,
+  ProductionTaskByEntityDtoZodType
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -39,6 +40,7 @@ import {
 } from '@/api/interface/interface';
 import { IRangeForDatePicker } from '@pksep/yui';
 import { UpdateProductionTaskREsponsibleDtoZodType } from '@pksep/zod-shared/dist/production-tasks/dto/update-responsible.dto';
+import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 
 export type IOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType & {
   shipmentWarehouseReadinessDate?: string | Date | null;
@@ -188,6 +190,32 @@ const useProductionTask = () => {
     );
 
     return response || null;
+  };
+
+  /**
+   * Возвращает производственные задания, связанные с выбранной сущностью.
+   * @param data Тип и идентификатор производственной сущности.
+   * @returns Список производственных заданий выбранной сущности.
+   */
+  const fetchProductionTasksByEntity = async (
+    data: ProductionTaskByEntityDtoZodType
+  ): Promise<IProductionTaskByEntity[]> => {
+    // Преобразуем параметры сущности в строку запроса для GET endpoint.
+    const query = new URLSearchParams({
+      entityId: String(data.entityId),
+      entityType: String(data.entityType)
+    });
+
+    // Передаем параметры сущности через единый HTTP-клиент приложения.
+    const response = await serverApi.get(
+      `/production-task/by-entity?${query.toString()}`,
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем типизированный список для отображения в таблице.
+    return response;
   };
 
   /**
@@ -529,6 +557,7 @@ const useProductionTask = () => {
   return {
     fetchPlanForProductionTask,
     fetchProductionTaskById,
+    fetchProductionTasksByEntity,
     fetchGetProductionTaskPagination,
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,

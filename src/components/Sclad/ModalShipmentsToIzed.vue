@@ -1740,7 +1740,7 @@ import {
   IModalShipmentsToIzedEmit,
   IModalShipmentsToIzedProps
 } from '@/components/Sclad/interfaces/interfaces';
-import type { IProductionTaskByEntity } from '@/stores/interfaces/production-task/production-task-by-entity.interface';
+import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import type { IRelativesProductionTaskResponse } from '@/api/interface/relatives-production-task.interface';
 import type {
   TModalShipmentsToIzedLazyTable,
@@ -1818,7 +1818,8 @@ const { fetchGetRelativesStairs } = useNeo4j();
 const { fetchGetPlanningOrderDocuments } = usePlanning();
 
 const { fetchGetShipmentItemsByEntity } = useShipments();
-const { fetchOrdersSummaryByEntity } = useProductionTask();
+const { fetchOrdersSummaryByEntity, fetchProductionTasksByEntity } =
+  useProductionTask();
 
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {
   open: undefined
@@ -3055,7 +3056,7 @@ const loadProductionTasks = async (): Promise<void> => {
     state.productionTasks =
       props.type === EntityTypes.material
         ? []
-        : (await productionTaskStore.fetchByEntity({
+        : (await fetchProductionTasksByEntity({
             entityId: props.id,
             entityType: props.type as EntityTypes
           })) || [];

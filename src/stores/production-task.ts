@@ -2,7 +2,7 @@ import Req, { Reqi } from '@/utils/req';
 import useProductionTask from '@/api/production-task';
 import { defineStore } from 'pinia';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
-import type { IProductionTaskByEntity } from '@/stores/interfaces/production-task/production-task-by-entity.interface';
+import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import {
   ChangeDueDateDto,
   CreateProductionTaskDtoZodType,
