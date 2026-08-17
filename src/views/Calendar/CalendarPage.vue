@@ -1745,8 +1745,6 @@ function isSameDay(left: Date, right: Date): boolean {
   padding: 0 30px 30px;
   overflow: hidden;
   background: var(--white);
-<<<<<<< Updated upstream
-=======
   border: 1px solid var(--border-color);
   border-radius: 8px;
 }
@@ -2119,7 +2117,6 @@ function isSameDay(left: Date, right: Date): boolean {
   justify-content: center;
   padding: 0;
   background: #6690ff;
->>>>>>> Stashed changes
   border: none;
   border-radius: 0;
 }
@@ -2130,9 +2127,6 @@ function isSameDay(left: Date, right: Date): boolean {
   overflow-y: hidden;
 }
 
-<<<<<<< Updated upstream
-:global(.calendar-event-tooltip__hint.tooltip-yui-kit__hint) {
-=======
 .calendar-grid__corner,
 .calendar-grid__day-head {
   position: sticky;
@@ -2262,7 +2256,6 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-event--stacked {
   right: 0;
   left: 0;
->>>>>>> Stashed changes
   box-sizing: border-box;
   z-index: 1000;
   width: min(326px, calc(100vw - 16px));
@@ -2270,8 +2263,6 @@ function isSameDay(left: Date, right: Date): boolean {
   height: 33px;
   padding: 8px 16px;
   overflow: hidden;
-<<<<<<< Updated upstream
-=======
   background: #ffffff;
   border: 1px solid var(--border-table);
   border-radius: 10px;
@@ -2315,18 +2306,9 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-month__date.today {
->>>>>>> Stashed changes
   color: #ffffff;
   background: #262a38;
   border-radius: 8px;
-<<<<<<< Updated upstream
-  filter: none;
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 17px;
-  letter-spacing: 0;
-=======
   cursor: pointer;
 }
 
@@ -2357,7 +2339,6 @@ function isSameDay(left: Date, right: Date): boolean {
   color: var(--text-primary);
   border-radius: 5px;
   font-size: 12px;
->>>>>>> Stashed changes
   text-overflow: ellipsis;
   white-space: nowrap;
 }
