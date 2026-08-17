@@ -470,7 +470,7 @@ onUnmounted(() => {
 }
 
 .board-user-filter__avatar-trigger:focus-visible {
-  outline: 2px solid var(--border-primary-color, #9cbeff);
+  outline: 2px solid var(--border-hover, var(--border-hover));
   outline-offset: 2px;
   border-radius: 5px;
 }
@@ -484,7 +484,7 @@ onUnmounted(() => {
   justify-content: center;
   border-radius: 5px;
   background: var(--background-light-color, #f0f0f5);
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   font-size: 8px;
   font-weight: 700;
   line-height: 1;
@@ -506,7 +506,7 @@ onUnmounted(() => {
   overflow-y: auto;
   border: 0;
   border-radius: 5px;
-  background: var(--white, #fff);
+  background: var(--surface-overlay, #fff);
   box-shadow: 0 4px 9.8px 0 #0000000d;
   font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
   list-style: none;
@@ -542,7 +542,7 @@ onUnmounted(() => {
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: var(--text-color, #181818);
+  color: var(--text-primary, #181818);
   font: inherit;
   font-size: 14px;
   text-align: left;
@@ -552,11 +552,11 @@ onUnmounted(() => {
 
 .board-user-filter__option-button:hover,
 .board-user-filter__option-button:focus-visible {
-  background: var(--primary-pressed-light-color, #eef4ff);
+  background: var(--action-secondary-hover-bg, #eef4ff);
 }
 
 .board-user-filter__option-button:focus-visible {
-  outline: 2px solid var(--border-primary-color, #9cbeff);
+  outline: 2px solid var(--border-hover, var(--border-hover));
   outline-offset: -2px;
 }
 
@@ -575,14 +575,14 @@ onUnmounted(() => {
 }
 
 .board-user-filter__option-name {
-  color: var(--text-color, #181818);
+  color: var(--text-primary, #181818);
   font-size: 14px;
   font-weight: 400;
   line-height: 18px;
 }
 
 .board-user-filter__option-hint {
-  color: var(--text-grey, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   font-size: 12px;
   font-weight: 400;
   line-height: 16px;
@@ -611,7 +611,7 @@ onUnmounted(() => {
 
 .board-user-filter__empty {
   padding: 12px 10px;
-  color: var(--text-grey, #757d8a);
+  color: var(--text-grey, var(--text-secondary));
   font-size: 14px;
   text-align: center;
 }

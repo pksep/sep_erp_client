@@ -382,7 +382,7 @@ defineExpose({
 }
 
 .base-pagination-table__alias-text {
-  color: #757d8a;
+  color: var(--text-secondary);
   font-size: 14px;
 }
 

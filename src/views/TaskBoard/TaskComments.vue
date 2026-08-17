@@ -2,6 +2,7 @@
   <div class="task-comments">
     <YSwitch
       class="task-comments__switch"
+      theme="secondary"
       :data-testid="`${props.dataTestid}-Switch`"
       :default-value="activeViewLabel"
       :items="viewLabels"
@@ -103,10 +104,6 @@ const handleViewChange = (item: ISwitchEmitItem<string>): void => {
   margin-bottom: 16px;
 }
 
-.task-comments__switch.switch-yui-kit-list_default {
-  background-color: var(--background-light-color);
-}
-
 .task-comments__content {
   flex: 1 1 auto;
   min-width: 0;
@@ -120,7 +117,7 @@ const handleViewChange = (item: ISwitchEmitItem<string>): void => {
   min-height: 160px;
   border: 1px dashed var(--border-table, #e8e8e8);
   border-radius: 8px;
-  color: #757d8a;
+  color: var(--text-secondary);
   font-size: 14px;
   text-align: center;
   padding: 16px;

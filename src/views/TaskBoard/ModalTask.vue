@@ -19,14 +19,19 @@
             position="bottom-center"
             size="small"
           >
-            <button
+            <YButton
               class="task-modal__expand-btn"
-              type="button"
+              type="secondary"
               :data-testid="`${props.dataTestid}-ExpandBtn`"
               @click="toggleExpanded"
             >
-              <YIcon color="#b8b8b8" name="sidebar" :height="24" :width="24" />
-            </button>
+              <YIcon
+                color="var(--text-disabled)"
+                name="sidebar"
+                :height="24"
+                :width="24"
+              />
+            </YButton>
           </YTooltip>
           <YTooltip
             v-if="parentTask"
@@ -55,49 +60,49 @@
               position="bottom-center"
               size="small"
             >
-              <button
+              <YButton
                 class="task-modal__header-action"
-                type="button"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-DetachBtn`"
                 @click.stop="emit('detach-subtask', props.task!.id)"
               >
                 <YIcon
-                  color="#b8b8b8"
+                  color="var(--text-disabled)"
                   name="git-pull-request"
                   :height="24"
                   :width="24"
                 />
-              </button>
+              </YButton>
             </YTooltip>
             <YTooltip hint="Поделиться" position="bottom-center" size="small">
-              <button
+              <YButton
                 class="task-modal__header-action"
-                type="button"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-LinkBtn`"
                 @click.stop="copyTaskLink"
               >
                 <YIcon
-                  color="#b8b8b8"
+                  color="var(--text-disabled)"
                   name="external-link"
                   :height="24"
                   :width="24"
                 />
-              </button>
+              </YButton>
             </YTooltip>
             <YTooltip hint="Удалить" position="bottom-center" size="small">
-              <button
+              <YButton
                 class="task-modal__header-action"
-                type="button"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-DeleteBtn`"
                 @click.stop="emit('unmount-delete', state.taskNumber)"
               >
                 <YIcon
-                  color="#b8b8b8"
+                  color="var(--text-disabled)"
                   name="delete-small"
                   :height="24"
                   :width="24"
                 />
-              </button>
+              </YButton>
             </YTooltip>
           </div>
         </div>
@@ -127,7 +132,7 @@
                 <div class="task-modal__attr-row">
                   <div class="task-modal__attr-label">
                     <YIcon
-                      color="#757D8A"
+                      color="var(--text-secondary)"
                       name="project"
                       :height="16"
                       :width="16"
@@ -154,7 +159,7 @@
                 <div class="task-modal__attr-row">
                   <div class="task-modal__attr-label">
                     <YIcon
-                      color="#757D8A"
+                      color="var(--text-secondary)"
                       name="task-status"
                       :height="16"
                       :width="16"
@@ -183,7 +188,7 @@
                 <div class="task-modal__attr-row">
                   <div class="task-modal__attr-label">
                     <YIcon
-                      color="#757D8A"
+                      color="var(--text-secondary)"
                       name="task-priority"
                       :height="16"
                       :width="16"
@@ -199,7 +204,7 @@
                 <div class="task-modal__attr-row">
                   <div class="task-modal__attr-label">
                     <YIcon
-                      color="#757D8A"
+                      color="var(--text-secondary)"
                       name="task-assignees"
                       :height="16"
                       :width="16"
@@ -218,7 +223,7 @@
                 <div class="task-modal__attr-row">
                   <div class="task-modal__attr-label">
                     <YIcon
-                      color="#757D8A"
+                      color="var(--text-secondary)"
                       name="task-tags"
                       :height="16"
                       :width="16"
@@ -235,7 +240,7 @@
                 <div class="task-modal__attr-row">
                   <div class="task-modal__attr-label">
                     <YIcon
-                      color="#757D8A"
+                      color="var(--text-secondary)"
                       name="task-due-date"
                       :height="16"
                       :width="16"
@@ -1110,12 +1115,6 @@ watch(
   width: clamp(900px, 70vw, 1200px);
 }
 
-/* Нижняя панель всегда перекрывает текст и выделение редактора. */
-.task-modal :deep(.modal-right__bottom) {
-  z-index: 400;
-  background-color: var(--white, #fff);
-}
-
 /* === Body === */
 .task-modal__body {
   display: flex;
@@ -1159,7 +1158,7 @@ watch(
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  border-left: 1px solid #e7e7e7;
+  border-left: 1px solid var(--border-table);
   padding-left: 20px;
   padding-top: 20px;
   overflow-y: auto;
@@ -1177,13 +1176,13 @@ watch(
 
 .task-modal__divider {
   border: none;
-  border-top: 1px solid #e7e7e7;
+  border-top: 1px solid var(--border-table);
   margin: 0;
 }
 
 .task-modal__number-text {
   font-size: 14px;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 .task-modal__header-actions {
@@ -1194,6 +1193,8 @@ watch(
 }
 
 .task-modal__header-action {
+  width: 42px;
+  min-height: 40px;
   background: none;
   border: none;
   cursor: pointer;
@@ -1203,13 +1204,11 @@ watch(
   align-items: center;
   justify-content: center;
   transition: background 0.15s;
-}
-
-.task-modal__header-action:hover {
-  background: var(--table-surface-hover, #f2f7ff);
 }
 
 .task-modal__expand-btn {
+  width: 42px;
+  min-height: 40px;
   background: none;
   border: none;
   cursor: pointer;
@@ -1219,10 +1218,6 @@ watch(
   align-items: center;
   justify-content: center;
   transition: background 0.15s;
-}
-
-.task-modal__expand-btn:hover {
-  background: var(--table-surface-hover, #f2f7ff);
 }
 
 /* === Номер родительской задачи (inline) === */
@@ -1240,7 +1235,7 @@ watch(
 
 .task-modal__number-separator {
   font-size: 14px;
-  color: #b8b8b8;
+  color: var(--text-disabled);
   margin: 0;
 }
 
@@ -1251,11 +1246,11 @@ watch(
 
 .task-modal__attributes {
   padding-top: 20px;
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 1px solid var(--border-table);
 }
 
 .task-modal__description {
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 1px solid var(--border-table);
   flex: 1;
   min-height: 180px;
   position: relative;
@@ -1302,7 +1297,7 @@ watch(
 }
 
 .task-modal__title-input::placeholder {
-  color: #b8b8b8;
+  color: var(--text-disabled);
 }
 
 /* === Атрибуты === */
@@ -1326,7 +1321,7 @@ watch(
   gap: 8px;
   font-size: 14px;
   font-weight: bold;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 .task-modal__attr-value {
@@ -1342,7 +1337,7 @@ watch(
 }
 
 .task-modal__attr-value--empty {
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 .task-modal__attr-value:hover {
@@ -1359,7 +1354,7 @@ watch(
 
 .task-modal__attr-date-text {
   font-size: 13px;
-  color: #b8b8b8;
+  color: var(--text-disabled);
   letter-spacing: 1px;
 }
 
@@ -1379,7 +1374,7 @@ watch(
 
 .task-modal__compact-filter :deep(.filter__header) {
   height: 34px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
 }
 
@@ -1406,7 +1401,7 @@ watch(
 .task-modal__approval-tag :deep(.filter-yui-kit__wrapper) {
   height: 34px;
   padding: 7px 10px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
   gap: 5px;
 }
@@ -1468,7 +1463,7 @@ watch(
 
 .task-modal__due-date :deep(.date-picker-yui-kit__header-btn) {
   --header-padding: 7px 10px;
-  --border: #e7e7e7;
+  --border: var(--border-table);
   padding-left: 10px;
   height: 34px;
   box-sizing: border-box;
@@ -1523,13 +1518,13 @@ watch(
 .task-modal__subtasks-title {
   font-size: 14px;
   font-weight: bold;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 .task-modal__subtasks-count {
   font-size: 14px;
   font-weight: bold;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 .task-modal__subtasks-list {
@@ -1564,7 +1559,7 @@ watch(
 .task-modal__subtask-number {
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-secondary, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   flex-shrink: 0;
 }
 
@@ -1618,7 +1613,7 @@ watch(
   font-weight: 400;
   padding: 0 2px;
   background: none;
-  color: #b8b8b8;
+  color: var(--text-disabled);
   line-height: 20px;
 }
 
@@ -1668,7 +1663,7 @@ watch(
   font-size: 10px;
   padding: 0;
   background: none;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 /* === Дата (компакт, как в TaskCard) === */
@@ -1678,9 +1673,9 @@ watch(
   border-radius: 5px;
   font-size: 11px;
   gap: 4px;
-  border: 0.5px solid #e7e7e7;
+  border: 0.5px solid var(--border-table);
   background: transparent;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 .task-modal__subtask-ctrl :deep(.date-picker-yui-kit__header-btn:hover) {
@@ -1739,7 +1734,7 @@ watch(
   height: 22px;
   border-radius: 50%;
   background: var(--background-light-color, #f0f0f5);
-  color: var(--text-secondary, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   font-size: 9px;
   font-weight: 700;
   display: flex;

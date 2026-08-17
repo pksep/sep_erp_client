@@ -401,7 +401,7 @@ onMounted(() => {
   padding: 5px;
   box-sizing: border-box;
   border-radius: 5px;
-  background: var(--white, #fff);
+  background: var(--surface-overlay);
 }
 
 .task-board-filters__control {
@@ -449,14 +449,14 @@ onMounted(() => {
   padding: 8px;
   justify-content: center;
   border: 0;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
 }
 
 .task-board-filters__settings.button-yui-kit:focus-visible,
 .task-board-filters__add-filter-button:focus-visible,
 .task-board-filters__remove-filter:focus-visible,
 .task-board-filters__add-option:focus-visible {
-  outline: 2px solid var(--border-primary-color, #9cbeff);
+  outline: 2px solid var(--border-hover, var(--border-hover));
   outline-offset: -2px;
 }
 
@@ -467,7 +467,6 @@ onMounted(() => {
 
 .task-board-filters__search :deep(.search-yui-kit__dropdown) {
   border-radius: 5px;
-  background: var(--background-light-color, #f8f9fd);
 }
 
 .task-board-filters__add-filter {
@@ -483,20 +482,21 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid var(--border-color, #e7e7e7);
+  border: 1px solid var(--border-table, #e7e7e7);
   border-radius: 10px;
   background: transparent;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   font: inherit;
   font-size: 14px;
   line-height: 18px;
   white-space: nowrap;
+  transition: all 0.2s ease;
   cursor: pointer;
 }
 
 .task-board-filters__add-filter-button:hover,
 .task-board-filters__add-filter-button[aria-expanded='true'] {
-  border-color: var(--border-primary-color, #9cbeff);
+  border-color: var(--border-hover, var(--border-hover));
 }
 
 .task-board-filters__add-filter :deep(.select-list-yui-kit__list) {
@@ -518,7 +518,7 @@ onMounted(() => {
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: var(--text-color, #181818);
+  color: var(--text-primary, #181818);
   font: inherit;
   font-size: 14px;
   text-align: left;
@@ -531,7 +531,7 @@ onMounted(() => {
 
 .task-board-filters__add-empty {
   padding: 10px;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   font-size: 13px;
   white-space: nowrap;
 }
@@ -577,7 +577,7 @@ onMounted(() => {
   border: 0;
   border-radius: 4px;
   background: transparent;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   cursor: pointer;
 }
 
