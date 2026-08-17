@@ -188,7 +188,12 @@
 
           <!-- Тип -->
           <YTableTd data-testid="ResultWork-TbodyRow-Type">
-            {{ mark.entityType ? $tt(`entityNames.${mark.entityType}`) : '-' }}
+            <div class="result-work__wrapper">
+              <YBadges
+                type="contrast-blue"
+                :text="ProductTypeEnum[mark.entityType]"
+              />
+            </div>
           </YTableTd>
 
           <!-- Обозначение -->
@@ -384,6 +389,7 @@ import usePopover from '@/extensions/popover/use-popover';
 import { resultWorkItems } from '@/components/ResultWork/result-work-items';
 import { ITableItemPopover } from '@/UI/interfaces/interfaces';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { ProductTypeEnum } from '@/utils/enums';
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
