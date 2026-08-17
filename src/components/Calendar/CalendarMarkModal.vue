@@ -409,7 +409,7 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   height: 50px;
   flex: 0 0 50px;
   color: #757d8a;
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 1px solid var(--border-table);
   font:
     400 16px/20px 'Inter',
     sans-serif;
@@ -530,7 +530,7 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   padding: 6px 9px;
   gap: 5px;
   background: #fff;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
 }
 
@@ -660,7 +660,7 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   width: var(--calendar-mark-participants-width);
   height: 34px;
   padding: 6px 9px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
 }
 
@@ -738,7 +738,7 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   height: 34px;
   padding: 0 7px;
   gap: 0;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
   white-space: nowrap;
 }
@@ -847,8 +847,8 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   color: var(--text-primary);
   background: #fff;
   border: 0;
-  border-top: 1px solid #e7e7e7;
-  border-bottom: 1px solid #e7e7e7;
+  border-top: 1px solid var(--border-table);
+  border-bottom: 1px solid var(--border-table);
   border-radius: 0;
   outline: 0;
   font:

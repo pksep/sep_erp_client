@@ -112,7 +112,7 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   grid-template-rows: repeat(6, 102px);
   overflow: hidden;
   background: var(--surface-overlay);
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
 }
 
@@ -123,11 +123,11 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
 }
 
 .calendar-month__day:not(:nth-child(7n)) {
-  border-right: 1px solid #e7e7e7;
+  border-right: 1px solid var(--border-table);
 }
 
 .calendar-month__day:not(:nth-last-child(-n + 7)) {
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 1px solid var(--border-table);
 }
 
 .calendar-month__day.weekend {
