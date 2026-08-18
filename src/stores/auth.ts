@@ -55,9 +55,17 @@ export const useAuthStore = defineStore('auth', {
 
       if (auth.id) {
         this.updateAuth({ auth }, data.saveSession);
+
+        const permissionsStore = usePermissionsStore();
         const tableStore = useTablesStore();
+
+        permissionsStore.clearPermissions();
         tableStore.clearConfigTables();
-        tableStore.getConfigTables();
+
+        await Promise.all([
+          permissionsStore.loadPermissions(true),
+          tableStore.getConfigTables()
+        ]);
       }
 
       return res;
