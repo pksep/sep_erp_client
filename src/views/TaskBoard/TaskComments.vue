@@ -23,33 +23,37 @@
       </div>
 
       <!-- Для комментариев задачи используется общий ActionEntityTypes.tasks. -->
-      <CommentsPanel
-        v-else-if="state.activeView === 'comments'"
-        class="task-comments__panel"
-        :data-testid="props.dataTestid"
-        :entity-id="props.taskId"
-        :entity-type="ActionEntityTypes.tasks"
-      />
+      <KeepAlive v-else>
+        <CommentsPanel
+          v-if="state.activeView === 'comments'"
+          class="task-comments__panel"
+          :data-testid="props.dataTestid"
+          :entity-id="props.taskId"
+          :entity-type="ActionEntityTypes.tasks"
+        />
 
-      <TaskHistory
-        v-else
-        :board-id="props.boardId"
-        :data-testid="`${props.dataTestid}-History`"
-        :project-id="props.projectId"
-        :tags="props.tags"
-        :task-id="props.taskId"
-        :users="props.users"
-      />
+        <TaskHistory
+          v-else
+          :board-id="props.boardId"
+          :data-testid="`${props.dataTestid}-History`"
+          :project-id="props.projectId"
+          :tags="props.tags"
+          :task-id="props.taskId"
+          :users="props.users"
+        />
+      </KeepAlive>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ActionEntityTypes } from '@pksep/zod-shared';
-import { computed, reactive } from 'vue';
+import { computed, onUnmounted, reactive, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import CommentsPanel from '@/components/Comments/CommentsPanel.vue';
 import TaskHistory from '@/views/TaskBoard/TaskHistory.vue';
 import type { ISwitchEmitItem } from '@/extensions/interface/interface';
+import { useCommentEntityStore } from '@/stores/comment-entity';
 import type {
   ITaskCommentsProps,
   TTaskCommentsView
@@ -66,9 +70,13 @@ const props = withDefaults(defineProps<ITaskCommentsProps>(), {
   users: () => []
 });
 
+const COMMENTS_REFRESH_INTERVAL_MS = 3000;
 const COMMENTS_LABEL = 'Комментарии';
 const HISTORY_LABEL = 'История';
 const viewLabels = [COMMENTS_LABEL, HISTORY_LABEL];
+const route = useRoute();
+const commentEntityStore = useCommentEntityStore();
+let commentsRefreshTimer: ReturnType<typeof setTimeout> | null = null;
 
 const state = reactive({
   activeView: 'comments' as TTaskCommentsView
@@ -78,6 +86,66 @@ const activeViewLabel = computed(() =>
   state.activeView === 'comments' ? COMMENTS_LABEL : HISTORY_LABEL
 );
 
+/** Останавливает запланированное фоновое обновление комментариев. */
+const stopCommentsRefresh = (): void => {
+  // Повторная остановка безопасна при смене задачи и размонтировании компонента.
+  if (!commentsRefreshTimer) return;
+
+  clearTimeout(commentsRefreshTimer);
+  commentsRefreshTimer = null;
+};
+
+/** Проверяет, относится ли панель к задаче, открытой поверх остальных модалок. */
+const isCurrentTaskComments = (): boolean => {
+  // Query-параметр содержит id верхней задачи или подзадачи в текущем стеке.
+  return Number(route.query.task) === props.taskId;
+};
+
+/** Фоново получает новые комментарии и планирует следующий запрос. */
+const refreshComments = async (): Promise<void> => {
+  // Историю, закрытую задачу и скрытую родительскую модалку не опрашиваем.
+  if (
+    !props.taskId ||
+    state.activeView !== 'comments' ||
+    !isCurrentTaskComments()
+  ) {
+    return;
+  }
+
+  try {
+    // В неактивной вкладке браузера пропускаем сеть до следующего интервала.
+    if (!document.hidden) {
+      await commentEntityStore.refreshCommentEntities({
+        entityId: props.taskId,
+        entityType: ActionEntityTypes.tasks,
+        page: 0
+      });
+    }
+  } catch {
+    // Временный сетевой сбой не ломает уже загруженный список комментариев.
+  } finally {
+    scheduleCommentsRefresh();
+  }
+};
+
+/** Планирует один следующий запрос, исключая параллельные обновления. */
+const scheduleCommentsRefresh = (): void => {
+  // При изменении режима старый таймер всегда заменяется новым.
+  stopCommentsRefresh();
+
+  if (
+    !props.taskId ||
+    state.activeView !== 'comments' ||
+    !isCurrentTaskComments()
+  ) {
+    return;
+  }
+
+  commentsRefreshTimer = setTimeout(() => {
+    void refreshComments();
+  }, COMMENTS_REFRESH_INTERVAL_MS);
+};
+
 /**
  * Переключает содержимое между комментариями и историей.
  */
@@ -85,6 +153,20 @@ const handleViewChange = (item: ISwitchEmitItem<string>): void => {
   // YSwitch возвращает выбранную текстовую подпись.
   state.activeView = item.value === HISTORY_LABEL ? 'history' : 'comments';
 };
+
+watch(
+  () => [props.taskId, state.activeView, route.query.task],
+  () => {
+    // Любая смена активной задачи или вкладки пересоздаёт единственный таймер.
+    scheduleCommentsRefresh();
+  },
+  { immediate: true }
+);
+
+onUnmounted(() => {
+  // После закрытия задачи фоновые запросы больше не нужны.
+  stopCommentsRefresh();
+});
 </script>
 
 <style scoped>

@@ -9,8 +9,7 @@
       class="task-history__state"
       :data-testid="`${props.dataTestid}-Loading`"
     >
-      <YLoader />
-      <span>Загружаем историю</span>
+      <MiniLoader />
     </div>
 
     <div
@@ -102,6 +101,7 @@
 import { BadgesTypeEnum } from '@pksep/yui';
 import { reactive, watch } from 'vue';
 import useBoardApi from '@/api/board';
+import MiniLoader from '@/UI/MiniLoader.vue';
 import BoardUserAvatar from '@/views/TaskBoard/BoardUserAvatar.vue';
 import type {
   ITaskHistoryChange,

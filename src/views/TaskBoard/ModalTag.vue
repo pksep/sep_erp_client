@@ -58,6 +58,7 @@
             v-model="state.form.description"
             maxlength="300"
             placeholder="Введите описание"
+            type="minor"
             :data-testid="`${props.dataTestid}-DescriptionTextarea`"
           />
         </div>

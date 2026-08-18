@@ -106,8 +106,9 @@
           <YTextarea
             v-model="state.form.description"
             maxlength="500"
+            placeholder="Введите описание проекта"
+            type="minor"
             :data-testid="`${props.dataTestid}-DescriptionTextarea`"
-            :placeholder="isEditMode ? '' : 'Введите описание'"
           />
         </div>
       </section>

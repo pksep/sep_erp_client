@@ -11,8 +11,13 @@
       default-option="Проект"
       title=""
       is-search
+      :class="{
+        'task-location-picker__segment--locked': props.projectDisabled
+      }"
       :data-testid="`${props.dataTestid}-Project`"
-      :disabled="props.disabled || props.isProjectsLoading"
+      :disabled="
+        props.disabled || props.projectDisabled || props.isProjectsLoading
+      "
       :options="props.projectOptions"
       @change="emit('select-project', $event)"
     />
@@ -25,8 +30,16 @@
       default-option="Доска"
       title=""
       is-search
+      :class="{
+        'task-location-picker__segment--locked': props.boardDisabled
+      }"
       :data-testid="`${props.dataTestid}-Board`"
-      :disabled="props.disabled || !projectId || props.isBoardsLoading"
+      :disabled="
+        props.disabled ||
+        props.boardDisabled ||
+        !projectId ||
+        props.isBoardsLoading
+      "
       :options="props.boardOptions"
       @change="emit('select-board', $event)"
     />
@@ -40,7 +53,12 @@
       title=""
       is-search
       :data-testid="`${props.dataTestid}-Column`"
-      :disabled="props.disabled || !boardId || props.isColumnsLoading"
+      :disabled="
+        props.disabled ||
+        props.columnDisabled ||
+        !boardId ||
+        props.isColumnsLoading
+      "
       :options="props.columnOptions"
     />
   </div>
@@ -53,6 +71,9 @@ defineOptions({ name: 'TaskLocationPicker' });
 
 const props = withDefaults(defineProps<ITaskLocationPickerProps>(), {
   disabled: false,
+  projectDisabled: false,
+  boardDisabled: false,
+  columnDisabled: false,
   isProjectsLoading: false,
   isBoardsLoading: false,
   isColumnsLoading: false,
@@ -107,6 +128,12 @@ const emit = defineEmits<{
   background: var(--table-surface-hover, #f2f7ff);
 }
 
+.task-location-picker__segment--locked
+  :deep(.select-list-yui-kit__current.disabled-yui-kit) {
+  background-color: transparent;
+  color: var(--text-secondary);
+}
+
 .task-location-picker__segment :deep(.filter__header-title:empty) {
   display: none;
 }
@@ -121,8 +148,6 @@ const emit = defineEmits<{
 }
 
 .task-location-picker__segment :deep(.filter__options) {
-  right: 0;
-  left: auto;
   width: min(280px, calc(100vw - 32px));
 }
 
