@@ -43,13 +43,13 @@
         >
           <a
             class="menu__link"
+            :aria-disabled="!canOpen(item)"
             :class="{
               'menu__list-item_active':
                 item.name === 'main' ? isExactActive : isActive,
               menu__link_disabled: !canOpen(item)
             }"
             :href="canOpen(item) ? href : undefined"
-            :aria-disabled="!canOpen(item)"
             :tabindex="canOpen(item) ? 0 : -1"
             @click="event => handleMenuClick(event, navigate, item)"
           >
@@ -62,9 +62,7 @@
                 hint-class="menu__list-item__tooltip"
                 position="left-center"
                 type="white"
-                :hint="
-                  canOpen(item) ? $tt(item.label) : 'Недостаточно прав'
-                "
+                :hint="canOpen(item) ? $tt(item.label) : 'Недостаточно прав'"
                 :is-can-show="state.isCollapsed || !canOpen(item)"
               >
                 <svg
@@ -143,10 +141,7 @@ interface IMenuLeft {
 }
 
 import { computed, reactive } from 'vue';
-import {
-  IMenuItem,
-  useMenuItems
-} from '@/extensions/items/use-menu-items';
+import { IMenuItem, useMenuItems } from '@/extensions/items/use-menu-items';
 import { useGlobalStore } from '@/stores/global';
 import SantaHat from '@/UI/Holidays/SantaHat.vue';
 import { usePermissionsStore } from '@/stores/permissions';

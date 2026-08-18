@@ -313,8 +313,7 @@ const permissionResourceByEntity = {
 
 const selectedPermissionResource = computed(
   () =>
-    permissionResourceByEntity[stateSelect.selected?.type] ||
-    'catalog.products'
+    permissionResourceByEntity[stateSelect.selected?.type] || 'catalog.products'
 );
 
 const state = reactive({

@@ -544,8 +544,8 @@
             <AttachFileComponent
               v-model="state.entity.documents"
               data-testid="CreatorMaterial-Layout-Right-Media-Attach"
-              editable
               permission-resource="files.attachments.material"
+              editable
             />
           </section>
         </div>
@@ -563,8 +563,8 @@
       <ModalBaseFiles
         v-if="state.modals.fileModal"
         data-testid="CreatorMaterial-Layout-ModalBaseFiles"
-        :fileArrModal="state.entity.documents"
         permission-resource="files.attachments.material"
+        :fileArrModal="state.entity.documents"
         :search="state.entity.designation"
         @close="unmountCloseModal"
         @unmount="unmountFileModal"

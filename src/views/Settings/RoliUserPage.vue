@@ -47,7 +47,10 @@
           />
         </div>
 
-        <div v-if="!state.loader && catalogGroups.length === 0" class="roli-user-page__empty">
+        <div
+          v-if="!state.loader && catalogGroups.length === 0"
+          class="roli-user-page__empty"
+        >
           Каталог разрешений пока не содержит доступных разделов.
         </div>
       </div>
@@ -68,19 +71,12 @@ import {
   IRolePermissionsResponse
 } from '@/stores/interfaces/permissions/interface';
 import { showMessage } from '@/utils';
-import {
-  IFlatPermissionResource
-} from '@/components/RoliUser/interface/interface';
+import { IFlatPermissionResource } from '@/components/RoliUser/interface/interface';
 import {
   IPermissionCatalogGroup,
   IRolePermissionPageState
 } from '@/views/Settings/interface';
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  reactive
-} from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive } from 'vue';
 
 defineOptions({
   name: 'RoliUserPage'

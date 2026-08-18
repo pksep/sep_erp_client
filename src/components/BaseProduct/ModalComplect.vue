@@ -111,9 +111,9 @@
               class="no-print print-button"
               size="small"
               type="primary"
+              :aria-busy="state.printLoader"
               :data-testid="`${props.dataTestid}-HandlePrint`"
               :disabled="state.loader || state.printLoader"
-              :aria-busy="state.printLoader"
               @click="handlePrint"
             >
               <template #left-icon>

@@ -48,6 +48,7 @@
                 v-slot="{ href, navigate }"
               >
                 <a
+                  :aria-disabled="!hasMenuItemAccess(item)"
                   :class="[
                     'sclad-page__submenu-item',
                     {
@@ -61,7 +62,6 @@
                   ]"
                   :data-testid="item.dataTestid"
                   :href="hasMenuItemAccess(item) ? href : undefined"
-                  :aria-disabled="!hasMenuItemAccess(item)"
                   :tabindex="hasMenuItemAccess(item) ? 0 : -1"
                   :title="
                     hasMenuItemAccess(item) ? undefined : 'Недостаточно прав'

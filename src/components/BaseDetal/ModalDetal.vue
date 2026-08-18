@@ -154,10 +154,10 @@
         />
         <TableDocument
           class="short-information__document"
+          permission-resource="files.attachments.detal"
           :change-slide="changeSlide"
           :data-testid="`${props.dataTestid}-TableDocument`"
           :documents="state.getOneSelectDetal.documents"
-          permission-resource="files.attachments.detal"
         />
         <div
           class="short-information__category"

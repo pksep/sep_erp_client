@@ -81,9 +81,9 @@
       <TableDocument
         v-if="state.getOneNameInstrument?.documents?.length"
         class="short-information__document"
+        permission-resource="files.attachments.instrument"
         :change-slide="changeSlide"
         :documents="state.getOneNameInstrument.documents"
-        permission-resource="files.attachments.instrument"
       />
       <div
         v-if="state.getOneNameInstrument?.companies?.length"

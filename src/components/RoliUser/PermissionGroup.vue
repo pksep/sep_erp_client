@@ -75,7 +75,10 @@ import {
   IPermissionGroupEmit,
   IPermissionGroupProps
 } from '@/components/RoliUser/interface/interface';
-import { IPermissionCatalogItem, TPermissionAction } from '@/stores/interfaces/permissions/interface';
+import {
+  IPermissionCatalogItem,
+  TPermissionAction
+} from '@/stores/interfaces/permissions/interface';
 import AccordionButton from '@/UI/AccordionButton.vue';
 import { reactive } from 'vue';
 
@@ -210,7 +213,11 @@ const getResourceIndent = (depth: number): Record<string, string> => {
   color: var(--gray-500);
   font-weight: 700;
   text-align: left;
-  background: color-mix(in srgb, var(--surface-overlay) 92%, var(--border-table));
+  background: color-mix(
+    in srgb,
+    var(--surface-overlay) 92%,
+    var(--border-table)
+  );
 }
 
 .permission-group__not-applicable {

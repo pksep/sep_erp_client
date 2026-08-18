@@ -5,11 +5,8 @@ import {
 } from '@/stores/interfaces/permissions/interface';
 import { defineStore } from 'pinia';
 
-const {
-  getPermissionCatalog,
-  getRolePermissions,
-  updateRolePermissions
-} = useAuthorizationApi();
+const { getPermissionCatalog, getRolePermissions, updateRolePermissions } =
+  useAuthorizationApi();
 
 export const useRolePermissionsStore = defineStore('role-permissions', {
   state: () => ({
@@ -35,7 +32,9 @@ export const useRolePermissionsStore = defineStore('role-permissions', {
     },
 
     /** Загружает актуальную версию и разрешения выбранной роли. */
-    async fetchRolePermissions(roleId: number): Promise<IRolePermissionsResponse> {
+    async fetchRolePermissions(
+      roleId: number
+    ): Promise<IRolePermissionsResponse> {
       // Выбранная роль заменяется атомарно после успешного ответа.
       this._selectedRole = await getRolePermissions(roleId);
       // Ответ нужен странице для заполнения переключателей.

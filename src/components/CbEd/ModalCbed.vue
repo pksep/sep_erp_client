@@ -154,10 +154,10 @@
         <TableDocument
           :key="state.selectedCbEd.id"
           class="short-information__document"
+          permission-resource="files.attachments.cbed"
           :change-slide="changeSlide"
           :data-testid="`${props.dataTestid}-TableDocument`"
           :documents="state.selectedCbEd.documents"
-          permission-resource="files.attachments.cbed"
         />
 
         <Specification
