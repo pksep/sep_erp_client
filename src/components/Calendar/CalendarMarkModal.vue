@@ -69,6 +69,7 @@
           <YFilterTag
             class="calendar-mark-form__type"
             data-testid="CalendarMarkModal-Type"
+            default-value="Не выбран"
             show-clear-button
             :class="{ 'calendar-mark-form__type--empty': !form.markType }"
             :max-show-count="1"
