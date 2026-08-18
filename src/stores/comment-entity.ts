@@ -20,6 +20,7 @@ type TUploadTarget = {
   objectName: string;
   putUrl?: string;
   uploadUrl?: string;
+  publicUrl?: string;
 };
 
 const MEDIA_DIMENSIONS_TIMEOUT_MS = 5000;
@@ -160,34 +161,40 @@ export const useCommentEntityStore = defineStore('comment-entity', {
             })
           })
         )
-      )) as TUploadTarget[];
+      )) as Array<TUploadTarget | null>;
+
+      const preparedUploads = presigned.map((item, index) => {
+        const file = files[index];
+        const uploadUrl = item?.uploadUrl || item?.putUrl;
+
+        if (!item?.objectName || !uploadUrl || !item.publicUrl) {
+          throw new Error(
+            `Не удалось подготовить загрузку файла «${file?.name || 'без имени'}»`
+          );
+        }
+
+        return { item, file, index, uploadUrl };
+      });
 
       await Promise.all(
-        presigned.map(async (item, index) => {
-          const file = files[index];
-          const uploadUrl = item.uploadUrl || item.putUrl;
-
-          if (!uploadUrl) {
-            throw new Error('Upload URL is missing');
-          }
-
+        preparedUploads.map(async ({ uploadUrl, file }) => {
           await this.uploadFileToMinio(uploadUrl, file);
         })
       );
 
-      return presigned.map((item, index) => ({
+      return preparedUploads.map(({ item, file, index }) => ({
         id: null,
         external_id: null,
         name: item.objectName,
-        original_name: files[index]?.name || item.objectName,
+        original_name: file?.name || item.objectName,
+        path: item.publicUrl,
         type:
-          files[index]?.type?.startsWith('image/') ||
-          files[index]?.type?.startsWith('video/')
+          file?.type?.startsWith('image/') || file?.type?.startsWith('video/')
             ? 'media'
             : 'file',
         width: dimensions[index]?.width ?? null,
         height: dimensions[index]?.height ?? null,
-        size: files[index]?.size ?? null,
+        size: file?.size ?? null,
         description: '',
         version: 1,
         ban: false,
@@ -312,6 +319,10 @@ export const useCommentEntityStore = defineStore('comment-entity', {
         method: 'post',
         body: JSON.stringify(data)
       });
+
+      if (!result) {
+        throw new Error('Не удалось создать комментарий');
+      }
 
       if (data.threadId) {
         this.pushCommentEntitiesReply(result, data.threadId);

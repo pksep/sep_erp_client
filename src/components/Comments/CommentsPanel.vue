@@ -34,6 +34,7 @@ import type { ICommentEditorSendPayload } from '@/components/Comments/interfaces
 import { getCommentEditorFiles } from '@/components/Comments/utils/comment-files';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import useSubmitLock from '@/extensions/actions/use-submit-lock';
+import { showMessage } from '@/utils';
 
 interface ICommentsPanelProps {
   entityId: number;
@@ -62,6 +63,21 @@ const state = reactive({
   )
 });
 
+/** Выполняет отправку комментария и показывает пользователю причину сбоя. */
+const runCommentSubmission = async (
+  action: () => Promise<void>
+): Promise<void> => {
+  try {
+    await runOnce(action);
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : 'Не удалось отправить комментарий';
+    showMessage('', message, 'e');
+  }
+};
+
 const resetPanelState = () => {
   state.page = 0;
   commentText.value = '';
@@ -74,7 +90,7 @@ const resetPanelState = () => {
  * @param files Выбранные пользователем файлы.
  */
 const handleAttachFiles = async (files: FileList): Promise<void> => {
-  await runOnce(async () => {
+  await runCommentSubmission(async () => {
     const documents = await commentEntityStore.uploadCommentDocuments(
       Array.from(files || [])
     );
@@ -96,7 +112,7 @@ const handleAttachFiles = async (files: FileList): Promise<void> => {
  * @param args Содержимое комментария, контекст ответа и вложения.
  */
 const handleSend = async (args: ICommentEditorSendPayload): Promise<void> => {
-  await runOnce(async () => {
+  await runCommentSubmission(async () => {
     // Обычные файлы и фото/видео приходят из редактора отдельными коллекциями.
     const documents = await commentEntityStore.uploadCommentDocuments(
       getCommentEditorFiles(args)
