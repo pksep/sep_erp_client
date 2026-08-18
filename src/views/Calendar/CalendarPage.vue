@@ -2280,10 +2280,6 @@ function isSameDay(left: Date, right: Date): boolean {
   border-bottom: 1px solid var(--border-table);
 }
 
-.calendar-month__day.weekend {
-  background: #f8f9fd;
-}
-
 .calendar-month__date {
   display: flex;
   align-items: center;

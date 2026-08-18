@@ -152,7 +152,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   height: auto;
   min-width: 358px;
   padding: 15px;
-  background: #f8f9fd;
+  background: var(--surface-input-secondary);
   border-radius: 10px;
 }
 
@@ -172,7 +172,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
 }
 
 .calendar-year__month--current h2 {
-  color: #77a6ff;
+  color: var(--text-brand);
 }
 
 .calendar-year__weekdays {
@@ -191,7 +191,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   justify-content: center;
   width: 40px;
   height: 40px;
-  color: #77a6ff;
+  color: var(--text-brand);
   font-family: 'Inter', sans-serif;
   font-size: 14px;
   font-style: normal;
@@ -230,7 +230,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   height: 40px;
   padding: 8px;
   color: var(--text-primary);
-  background: #f8f9fd;
+  background: var(--surface-input-secondary);
   border: none;
   border-radius: 0;
   cursor: default;
@@ -251,8 +251,8 @@ const emit = defineEmits<ICalendarYearGridEmits>();
 }
 
 .calendar-year__day--today {
-  color: #407bff;
-  background: #d6e4ff;
+  color: var(--text-link);
+  background: var(--surface-brand);
   border-radius: 20px;
   font-weight: 700;
 }
@@ -274,7 +274,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   display: block;
   width: 18px;
   height: 3px;
-  background: #407bff;
+  background: var(--text-link);
   border-radius: 2px;
   transform: translateX(-50%);
 }
@@ -385,7 +385,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
 
 .calendar-year-popover__events::-webkit-scrollbar-thumb {
   min-height: 22px;
-  background: #77a6ff;
+  background: var(--text-brand);
   background-clip: padding-box;
   border-left: 3px solid transparent;
   border-radius: 3px;
@@ -415,9 +415,9 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   gap: 8px;
   overflow: hidden;
   text-align: left;
-  background: #d6e4ff;
+  background: var(--surface-brand);
   border: none;
-  border-left: 2px solid #407bff;
+  border-left: 2px solid var(--text-link);
   border-radius: 0 10px 10px 0;
   cursor: pointer;
   font-family: 'Inter', sans-serif;
@@ -427,7 +427,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
 .calendar-year-popover__event span {
   flex: 0 0 69px;
   overflow: hidden;
-  color: #407bff;
+  color: var(--text-link);
   font-size: 12px;
   font-weight: 400;
   line-height: 15px;
