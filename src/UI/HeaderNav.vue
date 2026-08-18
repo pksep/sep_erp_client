@@ -392,7 +392,7 @@ onUnmounted(() => {
   font-size: 8.6px;
   line-height: 11px;
   text-transform: uppercase;
-  color: #9cbeff;
+  color: var(--border-hover);
   display: block;
 }
 

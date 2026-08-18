@@ -121,7 +121,7 @@ watch(
 
 .order-filter:hover,
 .order-filter_open {
-  border: 1px solid var(--border-primary-color);
+  border: 1px solid var(--border-hover);
 }
 
 .order-filter__header {

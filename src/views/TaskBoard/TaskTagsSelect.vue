@@ -55,7 +55,7 @@
                     @click.stop="toggleTag(tag.value)"
                   >
                     <YIcon
-                      color="#757D8A"
+                      color="var(--text-secondary)"
                       name="cross-large"
                       :height="10"
                       :width="10"
@@ -311,7 +311,7 @@ onUnmounted(() => {
   gap: 5px;
   height: 34px;
   padding: 7px 10px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
   background: var(--surface-overlay, #fff);
   cursor: pointer;
@@ -432,7 +432,7 @@ onUnmounted(() => {
   justify-content: center;
   border: none;
   background: transparent;
-  color: var(--text-secondary, #757d8a);
+  color: var(--text-secondary);
   cursor: pointer;
   padding: 0;
   transition: all 0.2s ease;

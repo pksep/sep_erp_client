@@ -300,7 +300,7 @@ button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   background: var(--surface-overlay);
   font-size: 14px;
   &:hover {
-    border-color: var(--border-primary-color);
+    border-color: var(--border-hover);
   }
   &:focus-visible,
   &:focus {
@@ -309,7 +309,7 @@ button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   &.active {
     cursor: pointer;
     color: var(--text-brand);
-    border-color: var(--border-primary-color);
+    border-color: var(--border-hover);
   }
 }
 

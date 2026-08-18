@@ -80,10 +80,10 @@ const projectUsers = computed(() => {
 
 .project-members-badge__trigger {
   padding: 2px 6px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 5px;
-  background-color: var(--white);
-  color: #757d8a;
+  background-color: var(--surface-overlay);
+  color: var(--text-secondary);
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -93,7 +93,7 @@ const projectUsers = computed(() => {
 }
 
 .project-members-badge__trigger:focus-visible {
-  outline: 2px solid var(--border-primary-color);
+  outline: 2px solid var(--border-hover);
   outline-offset: 2px;
 }
 
@@ -120,8 +120,9 @@ const projectUsers = computed(() => {
   gap: 5px;
   overflow: auto;
   border-radius: 5px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   box-shadow: 0 4px 9.8px #0000001c;
+  border: 0.5px solid var(--border-table);
 }
 
 .project-members-badge:hover .project-members-badge__popover,
@@ -136,7 +137,7 @@ const projectUsers = computed(() => {
   padding: 3px;
   align-items: center;
   border-radius: 5px;
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--surface-input-secondary);
 }
 
 .project-members-badge__option :deep(.base-yui-kit),
@@ -152,7 +153,7 @@ const projectUsers = computed(() => {
 
 .project-members-badge__empty {
   padding: 3px 6px;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   font-size: 12px;
   font-weight: 400;
 }

@@ -321,7 +321,7 @@ onBeforeUnmount(() => {
 
     &:hover,
     &.active-yui-kit {
-      color: var(--border-primary-color);
+      color: var(--border-hover);
     }
   }
 }
