@@ -377,7 +377,7 @@ onUnmounted(() => {
   position: fixed;
   top: 0;
   box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
-  z-index: 2000;
+  z-index: 10;
   background-color: var(--surface-input-primary);
   transition: all 0.3s ease;
 }
@@ -392,7 +392,7 @@ onUnmounted(() => {
   font-size: 8.6px;
   line-height: 11px;
   text-transform: uppercase;
-  color: #9cbeff;
+  color: var(--border-hover);
   display: block;
 }
 

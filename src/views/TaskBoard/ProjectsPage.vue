@@ -90,12 +90,7 @@
                 <div class="project-card__center">
                   <span class="project-card__new-text">
                     Новый проект
-                    <YIcon
-                      color="var(--text-primary)"
-                      name="plus"
-                      :height="14"
-                      :width="14"
-                    />
+                    <YIcon name="plus" :height="14" :width="14" />
                   </span>
                 </div>
               </div>
@@ -377,16 +372,16 @@ const handleDeleteProject = async (id: number) => {
   flex-direction: column;
   width: 250px;
   min-height: 140px;
-  background: #f8f9fd;
+  background: var(--surface-input-secondary);
   border-radius: 5px;
   border: 0.5px solid transparent;
   cursor: pointer;
-  transition: border-color 0.2s ease;
+  transition: all 0.2s ease;
   padding: 15px;
 }
 
 .project-card:hover {
-  border-color: var(--border-primary-color);
+  border-color: var(--border-hover);
 }
 
 /* Кнопка звёздочки */
@@ -472,7 +467,7 @@ const handleDeleteProject = async (id: number) => {
   width: 100%;
   margin-top: auto;
   padding-top: 8px;
-  border-top: 0.5px solid var(--neutral-border, #e7e7e7);
+  border-top: 0.5px solid var(--border-table);
   white-space: nowrap;
 }
 
@@ -481,39 +476,29 @@ const handleDeleteProject = async (id: number) => {
   font-weight: 700;
   color: var(--text-secondary);
   background-color: var(--surface-overlay);
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 5px;
   padding: 2px 6px;
 }
 
 .project-card__date {
   font-size: 11px;
-  color: var(--text-light-color);
+  color: var(--text-disabled);
 }
 
 /* === Карточка "Новый проект" === */
 .project-card--new {
-  background: #f8f9fd;
   justify-content: center;
   align-items: center;
 }
 
 .project-card--new:hover {
-  border-color: #9cbeff;
-}
-
-.project-card--new:hover .project-card__new-text {
-  color: #77a6ff;
-}
-
-.project-card--new:hover .project-card__new-text svg {
-  color: #77a6ff;
+  color: var(--text-brand);
 }
 
 .project-card__new-text {
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 6px;

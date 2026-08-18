@@ -9,8 +9,7 @@
       class="task-history__state"
       :data-testid="`${props.dataTestid}-Loading`"
     >
-      <YLoader />
-      <span>Загружаем историю</span>
+      <MiniLoader />
     </div>
 
     <div
@@ -102,6 +101,7 @@
 import { BadgesTypeEnum } from '@pksep/yui';
 import { reactive, watch } from 'vue';
 import useBoardApi from '@/api/board';
+import MiniLoader from '@/UI/MiniLoader.vue';
 import BoardUserAvatar from '@/views/TaskBoard/BoardUserAvatar.vue';
 import type {
   ITaskHistoryChange,
@@ -896,7 +896,7 @@ watch(
 .task-history {
   width: 100%;
   min-width: 0;
-  color: var(--text-color, #181818);
+  color: var(--text-primary, #181818);
 }
 
 .task-history__state {
@@ -910,7 +910,7 @@ watch(
   border: 1px dashed var(--border-color, #e8e8e8);
   border-radius: 8px;
   background: var(--background-light-color, #f8f8f8);
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   font-size: 14px;
   text-align: center;
 }
@@ -942,7 +942,7 @@ watch(
 .task-history__author {
   min-width: 0;
   overflow: hidden;
-  color: var(--text-color, #181818);
+  color: var(--text-primary, #181818);
   font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -952,7 +952,7 @@ watch(
 .task-history__time {
   flex: 0 0 auto;
   margin-left: 4px;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   font-size: 12px;
   white-space: nowrap;
 }
@@ -970,7 +970,7 @@ watch(
   align-items: center;
   gap: 4px;
   margin: 0;
-  color: var(--text-color, #181818);
+  color: var(--text-primary, #181818);
   font-size: 13px;
   line-height: 18px;
 }

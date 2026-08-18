@@ -927,7 +927,7 @@ onBeforeRouteUpdate(async () => {
 .complectaion__block {
   display: grid;
   justify-content: center;
-  border: 1px solid #9cbeff;
+  border: 1px solid var(--border-hover);
   padding: 11.5px;
   border-radius: 5px;
 

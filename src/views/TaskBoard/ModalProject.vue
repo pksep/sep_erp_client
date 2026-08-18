@@ -106,8 +106,9 @@
           <YTextarea
             v-model="state.form.description"
             maxlength="500"
+            placeholder="Введите описание проекта"
+            type="minor"
             :data-testid="`${props.dataTestid}-DescriptionTextarea`"
-            :placeholder="isEditMode ? '' : 'Введите описание'"
           />
         </div>
       </section>
@@ -318,7 +319,7 @@ const handleArchive = (): void => {
 
 /* === Теги === */
 const TAG_COLOR_BG_MAP: Record<string, string> = {
-  'var(--neutral-text, #757D8A)': '#E8E8E8',
+  'var(--neutral-text, var(--text-secondary))': '#E8E8E8',
   'var(--tag-pink, #FE3A8B)': '#FFE0EB',
   'var(--tag-purple, #793AFF)': '#EDE5FF',
   'var(--text-brand, #548CF6)': '#DBE4FF',
@@ -326,7 +327,7 @@ const TAG_COLOR_BG_MAP: Record<string, string> = {
   'var(--semantic-success, #0FBE3F)': '#D8F2DA',
   'var(--tag-orange, #FFCC00)': '#FFF3BF',
   'var(--semantic-error, #FF6868)': '#FFE0E0',
-  'var(--neutral-textLight, #B8B8B8)': '#F0F0F0',
+  'var(--neutral-textLight, var(--text-disabled))': '#F0F0F0',
   'var(--tag-pinkLight, #FEDAE9)': '#FFF0F5',
   'var(--tag-purpleLight, #D8C8FF)': '#F3EAFF',
   'var(--surface-overlay, #D6E4FF)': '#E8EEFF',
@@ -493,7 +494,7 @@ const handleDeleteTagFromModal = (value: string) => {
   justify-content: center;
   border: none;
   background: transparent;
-  color: var(--text-secondary, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   cursor: pointer;
   padding: 0;
   font-size: 10px;
@@ -512,7 +513,7 @@ const handleDeleteTagFromModal = (value: string) => {
   border: 1px dashed #ccc;
   border-radius: 5px;
   background: transparent;
-  color: var(--text-secondary, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;

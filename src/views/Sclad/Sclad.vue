@@ -336,7 +336,7 @@ onMounted(async () => {
 .sclad-page__menu-item_active {
   background: var(--action-secondary-hover-bg, #f2f7ff);
   color: var(--text-primary);
-  border: 0.5px solid var(--border-primary-color);
+  border: 0.5px solid var(--border-hover);
 }
 
 .sclad-page__menu-item_alert {

@@ -58,6 +58,7 @@
             v-model="state.form.description"
             maxlength="300"
             placeholder="Введите описание"
+            type="minor"
             :data-testid="`${props.dataTestid}-DescriptionTextarea`"
           />
         </div>
@@ -145,7 +146,11 @@ const emit = defineEmits<{
 const isEditMode = computed(() => !!props.tag);
 
 const TAG_COLORS: ColorItem[] = [
-  { var: 'var(--neutral-text, #757D8A)', dark: true, bg: '#E8E8E8' },
+  {
+    var: 'var(--neutral-text, var(--text-secondary))',
+    dark: true,
+    bg: '#E8E8E8'
+  },
   { var: 'var(--tag-pink, #FE3A8B)', dark: true, bg: '#FFE0EB' },
   { var: 'var(--tag-purple, #793AFF)', dark: true, bg: '#EDE5FF' },
   { var: 'var(--text-brand, #548CF6)', dark: true, bg: '#DBE4FF' },

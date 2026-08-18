@@ -926,6 +926,27 @@ export const useTaskBoardStore = defineStore('task_board', {
       }
 
       const previousColumnId = task.columnId;
+
+      // Подзадачи не участвуют в order верхнеуровневых карточек: для них
+      // оптимистично меняем только колонку и оставляем серверный порядок задач.
+      if (task.parentTaskId) {
+        if (previousColumnId === columnId) {
+          return { ok: true, message: '', data: cloneTask(task) };
+        }
+
+        task.columnId = columnId;
+        const result = await this.moveTask(taskId, columnId, task.order);
+        if (!result.ok) {
+          this.tasks = previousTasks;
+          return result;
+        }
+
+        if (result.data) {
+          this.applyTaskUpdated(result.data);
+        }
+        return result;
+      }
+
       task.columnId = columnId;
 
       const targetTasks = this.tasks

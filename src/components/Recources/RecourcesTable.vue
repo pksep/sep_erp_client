@@ -201,7 +201,7 @@ th.resources-table__th {
 }
 
 .resources-table__alias-text {
-  color: #757d8a;
+  color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.2;
 }
