@@ -17,7 +17,10 @@ const boardProductionRoute: RouteRecordRaw = {
     orderType: route.query.orderType,
     isReadnessToComplectation: route.query.isReadnessToComplectation
   }),
-  meta: { title: 'Онлайн табло по ПЗ' }
+  meta: {
+    title: 'Онлайн табло по ПЗ',
+    permission: { resource: 'production.board', action: 'view' }
+  }
 };
 
 export default boardProductionRoute;

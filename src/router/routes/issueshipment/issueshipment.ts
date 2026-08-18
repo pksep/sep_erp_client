@@ -5,6 +5,9 @@ const issueshipmentChildren: RouteRecordRaw[] = [
     path: '',
     name: 'issueshipment',
     component: () => import('@/views/IssueShipment/IssueShipment.vue'),
+    meta: {
+      permission: { resource: 'shipping.tasks', action: 'view' }
+    },
     props: route => ({
       q: route.query.q,
       rangeStart: route.query.rangeStart,
@@ -18,16 +21,23 @@ const issueshipmentChildren: RouteRecordRaw[] = [
     path: 'add/:edit/:parent/:id/',
     name: 'issueshipment-add-order',
     component: () => import('@/views/IssueShipment/AddOrder.vue'),
-    props: true,
-    meta: { parent: '/issueshipment', title: 'Создание заказа' }
+    meta: {
+      parent: '/issueshipment',
+      title: 'Создание заказа',
+      permission: { resource: 'shipping.tasks', action: 'create' }
+    },
+    props: true
   },
 
   {
     path: 'edit/:edit/:parent/:id/',
     name: 'issueshipment-edit-order',
     component: () => import('@/views/IssueShipment/AddOrder.vue'),
-    props: true,
-    meta: { title: 'Редактирование заказа' }
+    meta: {
+      title: 'Редактирование заказа',
+      permission: { resource: 'shipping.tasks', action: 'update' }
+    },
+    props: true
   }
 ];
 

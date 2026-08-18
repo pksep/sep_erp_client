@@ -20,6 +20,10 @@
           />
           <div data-testid="BaseFile-DnD">
             <div
+              v-permission-disabled="{
+                resource: 'files.library',
+                action: 'create'
+              }"
               class="base-file-page__dnd"
               data-testid="BaseFile-FileLoader"
               data-tour-id="BaseFile-FileLoader"
@@ -29,12 +33,12 @@
                 @unmount="unmount"
               />
             </div>
-            <div
-              v-if="state.hasAccess"
-              class="base-file-page__btns"
-              data-testid="BaseFile-Buttons"
-            >
+            <div class="base-file-page__btns" data-testid="BaseFile-Buttons">
               <YButton
+                v-permission-disabled="{
+                  resource: 'files.library',
+                  action: 'update'
+                }"
                 data-testid="BaseFile-Buttons-Edit"
                 data-tour-id="BaseFile-Buttons-Edit"
                 size="small"
@@ -59,9 +63,13 @@
                 </template>
                 Присвоить
               </YButton>
-              <template v-if="state.hasAccess">
+              <template>
                 <YButton
                   v-if="state.isBanCategory === FileCategory.ban"
+                  v-permission-disabled="{
+                    resource: 'files.library',
+                    action: 'archive'
+                  }"
                   data-testid="BaseFile-Buttons-ChangeBan"
                   data-tour-id="BaseFile-Buttons-ChangeBan"
                   size="small"
@@ -75,6 +83,10 @@
                 </YButton>
                 <YButton
                   v-if="state.isBanCategory !== FileCategory.ban"
+                  v-permission-disabled="{
+                    resource: 'files.library',
+                    action: 'archive'
+                  }"
                   data-testid="BaseFile-Buttons-Ban"
                   data-tour-id="BaseFile-Buttons-Ban"
                   size="small"

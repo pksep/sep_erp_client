@@ -5,6 +5,9 @@ const materialChildren: RouteRecordRaw[] = [
     path: '',
     name: 'basematerial',
     component: () => import('@/views/Materials/BaseMaterial.vue'),
+    meta: {
+      permission: { resource: 'catalog.materials', action: 'view' }
+    },
     props: route => ({
       // Выбранный раздел материалов
       materialInstans: route.query.materialInstans,
@@ -27,16 +30,22 @@ const materialChildren: RouteRecordRaw[] = [
     path: 'add',
     name: 'material-add',
     component: () => import('@/views/Materials/BaseMaterialAdd.vue'),
-    props: true,
-    meta: { title: 'Создание материала' }
+    meta: {
+      title: 'Создание материала',
+      permission: { resource: 'catalog.materials', action: 'create' }
+    },
+    props: true
   },
 
   {
     path: 'edit/:copy/:id',
     name: 'material-edit',
     component: () => import('@/views/Materials/BaseMaterialEdit.vue'),
-    props: true,
-    meta: { title: 'Редактирование материала' }
+    meta: {
+      title: 'Редактирование материала',
+      permission: { resource: 'catalog.materials', action: 'update' }
+    },
+    props: true
   }
 ];
 

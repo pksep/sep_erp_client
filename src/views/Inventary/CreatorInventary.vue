@@ -132,7 +132,11 @@
           </section>
           <section class="editor__media">
             <h3 class="editor__description-headings">Медиа файлы</h3>
-            <AttachFileComponent v-model="state.entity.documents" editable />
+            <AttachFileComponent
+              v-model="state.entity.documents"
+              editable
+              permission-resource="files.attachments.inventory"
+            />
           </section>
         </div>
       </div>
@@ -147,6 +151,7 @@
       <ModalBaseFiles
         v-if="state.modals.fileModal"
         :fileArrModal="state.entity.documents"
+        permission-resource="files.attachments.inventory"
         :search="state.entity.designation"
         @close="closeFileModal"
         @unmount="unmountFileModal"

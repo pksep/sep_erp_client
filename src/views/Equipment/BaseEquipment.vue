@@ -42,12 +42,12 @@
           :is-sorted-by-own="state.isSortedByOwn"
         />
 
-        <div
-          v-if="state.hasAcess"
-          class="action-btns"
-          data-testid="BaseEquipment-ActionsButtons"
-        >
+        <div class="action-btns" data-testid="BaseEquipment-ActionsButtons">
           <YButton
+            v-permission-disabled="{
+              resource: 'catalog.equipment',
+              action: 'create'
+            }"
             data-testid="BaseEquipment-ActionsButtons-Add"
             data-tour-id="BaseEquipment-CreateBtn"
             size="small"
@@ -66,6 +66,10 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="{
+              resource: 'catalog.equipment',
+              action: 'create'
+            }"
             data-testid="BaseEquipment-ActionsButtons-Copy"
             data-tour-id="BaseEquipment-CreateCopyBtn"
             size="small"
@@ -93,6 +97,10 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="{
+              resource: 'catalog.equipment',
+              action: 'update'
+            }"
             data-testid="BaseEquipment-ActionsButtons-Edit"
             data-tour-id="BaseEquipment-EditBtn"
             size="small"
@@ -120,6 +128,10 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="{
+              resource: 'catalog.equipment',
+              action: 'archive'
+            }"
             data-testid="BaseEquipment-ActionsButtons-Archive"
             data-tour-id="BaseEquipment-ArchiveBtn"
             size="small"

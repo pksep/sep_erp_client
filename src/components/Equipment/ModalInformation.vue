@@ -81,6 +81,7 @@
         class="short-information__document"
         :change-slide="changeSlide"
         :documents="state.equipment.documents"
+        permission-resource="files.attachments.equipment"
       />
       <div
         v-if="state.equipment?.companies?.length"

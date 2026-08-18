@@ -159,6 +159,7 @@
             :change-slide="changeSlide"
             :data-testid="`${props.dataTestid}-TableDocument`"
             :documents="state.selectedProduct.documents"
+            permission-resource="files.attachments.product"
           />
 
           <Specification

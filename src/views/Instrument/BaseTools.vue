@@ -4,8 +4,12 @@
 
     <template #default>
       <TableInstrumentList />
-      <div v-if="state.hasAcess" class="action-btns">
+      <div class="action-btns">
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.tools',
+            action: 'create'
+          }"
           data-tour-id="BaseTools-CreateBtn"
           size="small"
           @click="$router.push({ name: 'instrument-add' })"
@@ -16,6 +20,10 @@
           Создать
         </YButton>
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.tools',
+            action: 'create'
+          }"
           data-tour-id="BaseTools-CreateCopyBtn"
           size="small"
           :disabled="!state.getOneNameInstrument"
@@ -35,6 +43,10 @@
           Создать копированием
         </YButton>
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.tools',
+            action: 'update'
+          }"
           data-tour-id="BaseTools-EditBtn"
           size="small"
           :disabled="!state.getOneNameInstrument"
@@ -54,6 +66,10 @@
           Редактировать
         </YButton>
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.tools',
+            action: 'archive'
+          }"
           data-tour-id="BaseTools-ArchiveBtn"
           size="small"
           :disabled="!state.getOneNameInstrument"

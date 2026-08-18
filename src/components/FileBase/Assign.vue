@@ -1,6 +1,5 @@
 <template>
   <BaseModal
-    v-if="state.hasAcess"
     class="assign"
     position="center"
     :data-testid="props.dataTestid"
@@ -13,6 +12,10 @@
       <section class="assign__section">
         <template v-for="buttonItem of buttons" :key="buttonItem?.testid">
           <button
+            v-permission-disabled="{
+              resource: buttonItem.permissionResource,
+              action: 'attach'
+            }"
             :class="[
               'assign__section-button',
               {
@@ -95,7 +98,6 @@
 </template>
 <script setup lang="ts">
 import {
-  computed,
   defineAsyncComponent,
   onBeforeMount,
   onMounted,
@@ -105,7 +107,6 @@ import {
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 
-import { useAuthStore } from '@/stores/auth';
 import { useAssignButtons } from '@/extensions/items/use-assign';
 
 import {
@@ -155,22 +156,23 @@ const ModalListCompany = defineAsyncComponent(
 );
 
 const { attachFileByIdToEntity } = useDocuments();
-const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IAssignProps>(), {});
 
 const emits = defineEmits(['close']);
 
-const files = defineModel<ModelDocuments & { companies: ModelCompany[] }>();
+type AssignableDocument = ModelDocuments & {
+  companies: ModelCompany[];
+  users: ModelUser[];
+};
+
+const files = defineModel<AssignableDocument>();
 
 const state = reactive({
   openDialog: false,
   show: {},
   key: {},
-  files: [],
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseFile', 'changeEverything')
-  )
+  files: {} as AssignableDocument
 });
 
 const addingFileTo = (key: string) => {

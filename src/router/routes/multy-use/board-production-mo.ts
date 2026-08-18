@@ -17,7 +17,10 @@ const boardProductionMORoute: RouteRecordRaw = {
     orderType: route.query.orderType,
     isReadnessToComplectation: route.query.isReadnessToComplectation
   }),
-  meta: { title: 'Онлайн табло для МО по ПЗ Сборки' }
+  meta: {
+    title: 'Онлайн табло для МО по ПЗ Сборки',
+    permission: { resource: 'production.board-metalworking', action: 'view' }
+  }
 };
 
 export default boardProductionMORoute;

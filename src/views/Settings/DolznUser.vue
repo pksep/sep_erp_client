@@ -42,18 +42,27 @@
             <template #default>Редактировать</template>
           </YButton>
 
-          <YButton
-            class="dolzn-user__button"
-            size="small"
-            :disabled="!state.isCanChange"
-            @click="handleDelete"
+          <span
+            class="dolzn-user__archive-control"
+            :title="archiveDisabledReason"
           >
-            <template #left-icon>
-              <YIcon name="archive" :height="16" :width="16" />
-            </template>
+            <YButton
+              v-permission-disabled="{
+                resource: 'settings.roles',
+                action: 'archive'
+              }"
+              class="dolzn-user__button"
+              size="small"
+              :disabled="!state.isCanArchive"
+              @click="handleArchive"
+            >
+              <template #left-icon>
+                <YIcon name="archive" :height="16" :width="16" />
+              </template>
 
-            <template #default>Архив</template>
-          </YButton>
+              <template #default>Архив</template>
+            </YButton>
+          </span>
         </div>
       </div>
 
@@ -67,7 +76,7 @@
       <ModalConfirm
         :open="state.isShowConfirm"
         @unmount-close="hideModal"
-        @unmount-confirm="deleteRole"
+        @unmount-confirm="archiveRole"
       >
         <template #title>Архив</template>
 
@@ -106,7 +115,7 @@ const {
   createRole,
   updateRole,
   fetchRoles,
-  deleteRole,
+  archiveRole,
   handleChoose: composableHandleChoose
 } = useDolznUser();
 
@@ -119,6 +128,7 @@ const state = reactive<{
 
   hasAcess: ComputedRef<boolean>;
   isCanChange: ComputedRef<boolean>;
+  isCanArchive: ComputedRef<boolean>;
 }>({
   isShowConfirm: false,
   isShowModal: false,
@@ -134,7 +144,22 @@ const state = reactive<{
       true
     )
   ),
-  isCanChange: computed(() => state.hasAcess && Boolean(choosedRole.value))
+  isCanChange: computed(() => state.hasAcess && Boolean(choosedRole.value)),
+  isCanArchive: computed(
+    () => Boolean(choosedRole.value) && !choosedRole.value?.is_system
+  )
+});
+
+/** Объясняет бизнес-причину недоступности архивирования роли. */
+const archiveDisabledReason = computed(() => {
+  // Без выбранной строки действие неприменимо.
+  if (!choosedRole.value) return 'Выберите роль';
+  // Администратор является постоянной системной ролью.
+  if (choosedRole.value.is_system) {
+    return 'Системную роль «Администратор» нельзя архивировать';
+  }
+  // Разрешённая обычная роль не требует дополнительной подсказки.
+  return undefined;
 });
 
 const parametrs = computed<{
@@ -174,7 +199,7 @@ const handleCreate = (): void => {
   (state.type = ActionsEnum.create), showModalRoles();
 };
 
-const handleDelete = (): void => {
+const handleArchive = (): void => {
   showConfirm();
 };
 

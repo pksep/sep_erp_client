@@ -8,6 +8,9 @@ const assemblescladChildren: RouteRecordRaw[] = [
     path: '',
     name: 'assemblysclad',
     component: () => import('@/views/Sclad/AssemblySclad/AssemblySclad.vue'),
+    meta: {
+      permission: { resource: 'warehouse.assembly-orders', action: 'view' }
+    },
     props: route => ({
       q: route.query.q,
       parentIds: route.query.parentIds,
@@ -20,13 +23,25 @@ const assemblescladChildren: RouteRecordRaw[] = [
     })
   },
 
-  getMultyRoute(operationAssemblyRoute, 'assemblysclad-operation-assembly')
+  {
+    ...getMultyRoute(
+      operationAssemblyRoute,
+      'assemblysclad-operation-assembly'
+    ),
+    meta: {
+      ...operationAssemblyRoute.meta,
+      permission: { resource: 'warehouse.assembly-orders', action: 'view' }
+    }
+  }
 ];
 
 const assemblescladRoute: RouteRecordRaw = {
   path: 'assemblesclad',
   children: assemblescladChildren,
-  meta: { title: $tt('views.assemblySclad.title') }
+  meta: {
+    title: $tt('views.assemblySclad.title'),
+    permission: { resource: 'warehouse.assembly-orders', action: 'view' }
+  }
 };
 
 export default assemblescladRoute;

@@ -5,6 +5,9 @@ const instrumentChildren: RouteRecordRaw[] = [
     path: '',
     name: 'basetools',
     component: () => import('@/views/Instrument/BaseTools.vue'),
+    meta: {
+      permission: { resource: 'catalog.tools', action: 'view' }
+    },
     props: route => ({
       // Выбранный раздел инструмента
       toolsInstance: route.query.toolsInstance,
@@ -27,16 +30,22 @@ const instrumentChildren: RouteRecordRaw[] = [
     path: 'edit/:copy/:id',
     name: 'instrument-edit',
     component: () => import('@/views/Instrument/BaseInstrumentEdit.vue'),
-    props: true,
-    meta: { title: 'Редактирование инструмента и оснастки' }
+    meta: {
+      title: 'Редактирование инструмента и оснастки',
+      permission: { resource: 'catalog.tools', action: 'update' }
+    },
+    props: true
   },
 
   {
     path: 'add',
     name: 'instrument-add',
     component: () => import('@/views/Instrument/BaseInstrumentAdd.vue'),
-    props: true,
-    meta: { title: 'Создание инструмента и оснастки' }
+    meta: {
+      title: 'Создание инструмента и оснастки',
+      permission: { resource: 'catalog.tools', action: 'create' }
+    },
+    props: true
   }
 ];
 

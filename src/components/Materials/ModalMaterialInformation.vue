@@ -118,6 +118,7 @@
         class="short-information__document"
         :change-slide="changeSlide"
         :documents="state.getOneMaterial.documents"
+        permission-resource="files.attachments.material"
       />
       <div
         v-if="state.getOneMaterial.companies?.length"

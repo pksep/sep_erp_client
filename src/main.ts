@@ -18,6 +18,7 @@ import '@fontsource-variable/inter';
 import { isServerError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 import vNumberColored from '@/utils/directives/v-number-colored';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 
 // @ts-ignore
 const app = createApp(App);
@@ -75,4 +76,5 @@ app
   // @ts-ignore
   .component('Pagination', Pagination)
   .directive('numberColored', vNumberColored)
+  .directive('permissionDisabled', vPermissionDisabled)
   .mount('#app');

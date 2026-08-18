@@ -4,8 +4,12 @@
 
     <template #default>
       <TableInventaryList />
-      <div v-if="state.hasAcess" class="action-btns">
+      <div class="action-btns">
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.inventory',
+            action: 'create'
+          }"
           data-tour-id="BaseInventary-CreateBtn"
           size="small"
           type="primary"
@@ -17,6 +21,10 @@
           Создать
         </YButton>
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.inventory',
+            action: 'create'
+          }"
           data-tour-id="BaseInventary-CreateCopyBtn"
           size="small"
           type="primary"
@@ -34,6 +42,10 @@
           Создать копированием
         </YButton>
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.inventory',
+            action: 'update'
+          }"
           data-tour-id="BaseInventary-EditBtn"
           size="small"
           type="primary"
@@ -51,6 +63,10 @@
           Редактировать
         </YButton>
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.inventory',
+            action: 'archive'
+          }"
           data-tour-id="BaseInventary-ArchiveBtn"
           size="small"
           type="primary"

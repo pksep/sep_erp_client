@@ -143,7 +143,9 @@ const state = reactive<{
   nameInstrument: '',
   instanceType:
     props.parametrs?.data?.instance_type || InstansTypeInstrument.tools,
-  hasAcess: authStore.hasRoleAccess('baseTools', 'changeEverything'),
+  hasAcess: computed(() =>
+    authStore.hasRoleAccess('baseTools', 'changeEverything')
+  ),
   labelAction: computed(() => {
     let label: 'Создание' | 'Редактирование' = 'Создание';
     if (props.parametrs?.type !== ActionsEnum.create) label = 'Редактирование';

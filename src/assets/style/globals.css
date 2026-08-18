@@ -22,3 +22,57 @@ td.td-popover {
 .table-row.active {
   background-color: var(--action-secondary-pressed-bg);
 }
+
+.permission-disabled:not(.button-yui-kit) {
+  cursor: not-allowed !important;
+  opacity: 0.65;
+}
+
+.permission-role-tooltip {
+  position: fixed;
+  z-index: 20;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: var(--tooltip-padding, 8px 16px);
+  border-radius: 4px;
+  background: var(--tooltip-background-color,
+      var(--tooltip-neutral-bg, #262a38));
+  color: var(--tooltip-color, var(--text-white, #fff));
+  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+  font-size: var(--tooltip-font-size, 14px);
+  font-weight: 400;
+  line-height: initial;
+  white-space: pre-line;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: auto;
+  filter: drop-shadow(2px 2px 2px rgb(0 0 0 / 16%));
+  pointer-events: none;
+  opacity: 0;
+  transition: var(--tooltip-transition, opacity 0.3s ease);
+}
+
+.permission-role-tooltip_visible {
+  opacity: 1;
+}
+
+.permission-role-tooltip::after {
+  content: '';
+  position: absolute;
+  left: var(--permission-tooltip-arrow-left, 50%);
+  border: 6px solid transparent;
+  transform: translateX(-50%);
+}
+
+.permission-role-tooltip[data-placement='top']::after {
+  top: 100%;
+  border-top-color: var(--tooltip-background-color,
+      var(--tooltip-neutral-bg, #262a38));
+}
+
+.permission-role-tooltip[data-placement='bottom']::after {
+  bottom: 100%;
+  border-bottom-color: var(--tooltip-background-color,
+      var(--tooltip-neutral-bg, #262a38));
+}

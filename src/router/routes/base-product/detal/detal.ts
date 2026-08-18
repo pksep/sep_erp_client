@@ -5,15 +5,21 @@ const detalChildren: RouteRecordRaw[] = [
     path: 'edit/:copy/:id',
     name: 'detal-edit',
     component: () => import('@/views/Detal/EditDetal.vue'),
-    props: true,
-    meta: { title: 'Редактирование детали' }
+    meta: {
+      title: 'Редактирование детали',
+      permission: { resource: 'catalog.detals', action: 'update' }
+    },
+    props: true
   },
 
   {
     path: 'add',
     name: 'detal-add',
     component: () => import('@/views/Detal/AddDetal.vue'),
-    meta: { title: 'Создание детали' }
+    meta: {
+      title: 'Создание детали',
+      permission: { resource: 'catalog.detals', action: 'create' }
+    }
   }
 ];
 

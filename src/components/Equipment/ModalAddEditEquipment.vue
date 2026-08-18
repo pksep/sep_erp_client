@@ -107,7 +107,9 @@ const state = reactive<{
 }>({
   hashObjet: {},
   nameEquipment: '',
-  hasAcess: authStore.hasRoleAccess('baseEquipment', 'changeEverything'),
+  hasAcess: computed(() =>
+    authStore.hasRoleAccess('baseEquipment', 'changeEverything')
+  ),
   labelAction: computed(() => {
     let label: 'Создание' | 'Редактирование' = 'Создание';
     if (props.parametrs?.type !== 'create') label = 'Редактирование';

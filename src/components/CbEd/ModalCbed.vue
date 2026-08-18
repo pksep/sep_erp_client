@@ -157,6 +157,7 @@
           :change-slide="changeSlide"
           :data-testid="`${props.dataTestid}-TableDocument`"
           :documents="state.selectedCbEd.documents"
+          permission-resource="files.attachments.cbed"
         />
 
         <Specification

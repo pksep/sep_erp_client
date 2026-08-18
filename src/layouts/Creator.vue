@@ -258,6 +258,7 @@
               v-model="state.entity.documents"
               type="secondary"
               editable
+              :permission-resource="attachmentPermissionResource"
               :ava-path="state.entity.avaPath"
               :data-testid="`${props.dataTestid}-FileComponent`"
             />
@@ -293,6 +294,7 @@
         :key="state.parametrs.fileKey"
         :data-testid="`${props.dataTestid}-ModalBaseFiles`"
         :file-arr-modal="state.entity.documents"
+        :permission-resource="attachmentPermissionResource"
         :search="state.entity.designation"
         @unmount="unmountFileModal"
       />
@@ -361,6 +363,10 @@ const route = useRoute();
 const props = withDefaults(defineProps<ICreatorProps>(), {
   dataTestid: 'Creator'
 });
+
+const attachmentPermissionResource = computed(
+  () => `files.attachments.${props.is}`
+);
 
 const state = reactive({
   entity: {

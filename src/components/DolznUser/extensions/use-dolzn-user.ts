@@ -51,14 +51,27 @@ const useDolznUser = () => {
     await rolesStore.fetchRoles();
   };
 
-  const deleteRole = async (): Promise<void> => {
-    const res = await rolesStore.removeRole(choosedRole.value.id);
+  /** Архивирует выбранную несистемную роль. */
+  const archiveRole = async (): Promise<void> => {
+    // Повторная проверка исключает программный вызов без выбранной роли.
+    if (!choosedRole.value) {
+      showMessage('', 'Выберите роль', 'w');
+      return;
+    }
+
+    // Интерфейс не должен отправлять запрос архивирования системной роли.
+    if (choosedRole.value.is_system) {
+      showMessage('', 'Системную роль «Администратор» нельзя архивировать', 'w');
+      return;
+    }
+
+    const res = await rolesStore.archiveRole(choosedRole.value.id);
 
     if (res) {
       choosedRole.value = null;
-      showMessage('', 'Пользователь удален', 's');
+      showMessage('', 'Роль перенесена в архив', 's');
     } else {
-      showMessage('', 'Ошибка удаления пользователя', 'e');
+      showMessage('', 'Не удалось архивировать роль', 'e');
     }
   };
 
@@ -70,7 +83,7 @@ const useDolznUser = () => {
     updateRole,
     createRole,
     fetchRoles,
-    deleteRole
+    archiveRole
   };
 };
 

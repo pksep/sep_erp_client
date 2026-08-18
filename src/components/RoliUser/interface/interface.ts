@@ -1,20 +1,27 @@
-import { IAccess, IGroupAccess } from '@/stores/interfaces/roles/interface';
+import {
+  IPermissionCatalogItem,
+  TPermissionAction
+} from '@/stores/interfaces/permissions/interface';
 
-export interface IAbilityAccordionProps {
-  access: IGroupAccess;
+export interface IFlatPermissionResource {
+  resource: IPermissionCatalogItem;
+  depth: number;
+}
+
+export interface IPermissionGroupProps {
+  title: string;
+  resources: IFlatPermissionResource[];
+  selectedPermissionIds: number[];
+  disabled?: boolean;
+  disabledReason?: string;
   firstOpen?: boolean;
-  isChangeAll?: boolean;
 }
 
-export interface IAbilityAccordionEmit {
-  (e: 'unmount-change', ability: IGroupAccess): void;
+export interface IPermissionGroupEmit {
+  (e: 'toggle-permission', permissionId: number, enabled: boolean): void;
 }
 
-export interface IAbilityCellProps {
-  ability: IAccess;
-  isChangeAll?: boolean;
-}
-
-export interface IAbilityCellEmit {
-  (e: 'unmount-change', ability: IAccess): void;
+export interface IPermissionActionColumn {
+  action: TPermissionAction;
+  title: string;
 }

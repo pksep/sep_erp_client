@@ -34,89 +34,99 @@
     </div>
 
     <ul class="menu__list" data-testid="LeftMenu-List">
-      <template
-        v-for="(item, inx) in menuItems.filter(
-          entity =>
-            !entity.accessKey || state.hasAccess(entity.accessKey, 'read')
-        )"
-        :key="inx"
-      >
+      <template v-for="(item, inx) in menuItems" :key="inx">
         <router-link
           v-if="!!item.name"
-          :active-class="item.name === 'main' ? '' : 'menu__list-item_active'"
-          :exact-active-class="
-            item.name === 'main' ? 'menu__list-item_active' : ''
-          "
+          custom
           :to="{ name: item.name }"
+          v-slot="{ href, navigate, isActive, isExactActive }"
         >
-          <li class="menu__list-item" :data-testid="`LeftMenu-List-Item${inx}`">
-            <YTooltip
-              class="center_block"
-              hint-class="menu__list-item__tooltip"
-              position="left-center"
-              type="white"
-              :hint="$tt(item.label)"
-              :is-can-show="state.isCollapsed"
+          <a
+            class="menu__link"
+            :class="{
+              'menu__list-item_active':
+                item.name === 'main' ? isExactActive : isActive,
+              menu__link_disabled: !canOpen(item)
+            }"
+            :href="canOpen(item) ? href : undefined"
+            :aria-disabled="!canOpen(item)"
+            :tabindex="canOpen(item) ? 0 : -1"
+            @click="event => handleMenuClick(event, navigate, item)"
+          >
+            <li
+              class="menu__list-item"
+              :data-testid="`LeftMenu-List-Item${inx}`"
             >
-              <svg
-                v-if="item.name === 'calendar'"
-                class="menu__list-icon menu__list-calendar-icon icon-yui-kit"
-                data-testid="LeftMenu-List-ItemIcon"
-                fill="none"
-                height="24"
-                viewBox="0 0 24 24"
-                width="24"
-                xmlns="http://www.w3.org/2000/svg"
+              <YTooltip
+                class="center_block"
+                hint-class="menu__list-item__tooltip"
+                position="left-center"
+                type="white"
+                :hint="
+                  canOpen(item) ? $tt(item.label) : 'Недостаточно прав'
+                "
+                :is-can-show="state.isCollapsed || !canOpen(item)"
               >
-                <path
-                  d="M19 5H5C3.89543 5 3 5.79594 3 6.77778V19.2222C3 20.2041 3.89543 21 5 21H19C20.1046 21 21 20.2041 21 19.2222V6.77778C21 5.79594 20.1046 5 19 5Z"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+                <svg
+                  v-if="item.name === 'calendar'"
+                  class="menu__list-icon menu__list-calendar-icon icon-yui-kit"
+                  data-testid="LeftMenu-List-ItemIcon"
+                  fill="none"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M19 5H5C3.89543 5 3 5.79594 3 6.77778V19.2222C3 20.2041 3.89543 21 5 21H19C20.1046 21 21 20.2041 21 19.2222V6.77778C21 5.79594 20.1046 5 19 5Z"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M16 3V7"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M8 3V7"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M3 11H21"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <YIcon
+                  v-else
+                  data-testid="LeftMenu-List-ItemIcon"
+                  :class="['menu__list-icon']"
+                  :name="item.icon"
                 />
-                <path
-                  d="M16 3V7"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <path
-                  d="M8 3V7"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <path
-                  d="M3 11H21"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-              <YIcon
-                v-else
-                data-testid="LeftMenu-List-ItemIcon"
-                :class="['menu__list-icon']"
-                :name="item.icon"
-              />
-            </YTooltip>
+              </YTooltip>
 
-            <span class="text-item" data-testid="LeftMenu-List-ItemText">
-              <span class="menu__list-label">
-                <span>{{ $tt(item.label) }}</span>
-                <YBadges
-                  v-if="
-                    ['projects', 'calendar'].includes(item.name) &&
-                    !state.isCollapsed
-                  "
-                  class="menu__beta-badge"
-                  text="BETA"
-                  type="blue"
-                  disabled
-                />
+              <span class="text-item" data-testid="LeftMenu-List-ItemText">
+                <span class="menu__list-label">
+                  <span>{{ $tt(item.label) }}</span>
+                  <YBadges
+                    v-if="
+                      ['projects', 'calendar'].includes(item.name) &&
+                      !state.isCollapsed
+                    "
+                    class="menu__beta-badge"
+                    text="BETA"
+                    type="blue"
+                    disabled
+                  />
+                </span>
               </span>
-            </span>
-          </li>
+            </li>
+          </a>
         </router-link>
         <div v-else-if="!state.isCollapsed" class="menu__list-group-label">
           {{ $tt(item.label) }}
@@ -132,13 +142,16 @@ interface IMenuLeft {
   activeMenu: string;
 }
 
-import { useAuthStore } from '@/stores/auth';
 import { computed, reactive } from 'vue';
-import { useMenuItems } from '@/extensions/items/use-menu-items';
+import {
+  IMenuItem,
+  useMenuItems
+} from '@/extensions/items/use-menu-items';
 import { useGlobalStore } from '@/stores/global';
 import SantaHat from '@/UI/Holidays/SantaHat.vue';
+import { usePermissionsStore } from '@/stores/permissions';
 
-const storeAuth = useAuthStore();
+const permissionsStore = usePermissionsStore();
 
 const menuItems = useMenuItems;
 const globalStore = useGlobalStore();
@@ -148,9 +161,29 @@ withDefaults(defineProps<IMenuLeft>(), {
 });
 
 const state = reactive({
-  hasAccess: computed(() => storeAuth.hasRoleAccess),
   isCollapsed: computed(() => globalStore.getCollapsedMenu)
 });
+
+/** Проверяет разрешение пункта меню по нормализованной матрице. */
+const canOpen = (item: IMenuItem): boolean => {
+  // Непокрытый пункт остаётся доступным по правилу совместимости.
+  return permissionsStore.canRequirement(item.permission);
+};
+
+/** Не позволяет отключённому пункту выполнить переход. */
+const handleMenuClick = (
+  event: MouseEvent,
+  navigate: (event?: MouseEvent) => void,
+  item: IMenuItem
+): void => {
+  if (!canOpen(item)) {
+    event.preventDefault();
+    event.stopPropagation();
+    return;
+  }
+
+  navigate(event);
+};
 </script>
 
 <style scoped>
@@ -192,6 +225,15 @@ ul.menu__list {
   color: var(--text-primary);
   transition: all 0.3s ease;
   flex-shrink: 0;
+}
+
+.menu__link_disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.menu__link_disabled .menu__list-item {
+  cursor: not-allowed;
 }
 
 .menu__list-item_active {

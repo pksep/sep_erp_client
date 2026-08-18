@@ -2,6 +2,7 @@ import useTablesStore from '@/stores/tables';
 import serverApi from '@/utils/api/server-api';
 import { defineStore } from 'pinia';
 import Cookies from 'universal-cookie';
+import { usePermissionsStore } from '@/stores/permissions';
 
 interface ILoginAuthData {
   tabel: string;
@@ -22,20 +23,21 @@ export const useAuthStore = defineStore('auth', {
     _auth: localStorage.getItem('auth')
       ? JSON.parse(localStorage.getItem('auth'))
       : null,
-    _roleAccesses: null,
     _sessionHistory: null
   }),
   getters: {
     getAuth: state => state._auth,
-    getRoleAccesses: state => state._roleAccesses,
     hasRoleAccess:
-      state =>
+      () =>
       (relativeItem, acessType, childItem?, isChild = false) => {
-        return isChild
-          ? state._roleAccesses?.accesses?.[relativeItem]?.childrens[
-              childItem
-            ]?.[acessType]
-          : state._roleAccesses?.accesses?.[relativeItem]?.[acessType];
+        // Старые потребители временно переводятся на новую матрицу централизованно.
+        const permissionsStore = usePermissionsStore();
+        return permissionsStore.canLegacyRoleAccess(
+          relativeItem,
+          acessType,
+          childItem,
+          isChild
+        );
       },
     getSessionHistory: state => state._sessionHistory
   },
@@ -60,17 +62,8 @@ export const useAuthStore = defineStore('auth', {
 
       return res;
     },
-    async loadRoleAccesses(): Promise<void> {
-      if (this._auth && this._auth.role && this._auth.role.id) {
-        const result = await serverApi.get(`/roles/one/${this._auth.role.id}`, {
-          parsed: true
-        });
-
-        this.setRoleAccesses(result);
-      }
-    },
     updateAuth({ auth }, saveSession = false): void {
-      if (!auth?.role || !auth?.role?.accesses) {
+      if (!auth?.role) {
         this.unAuth();
         return;
       }
@@ -82,11 +75,6 @@ export const useAuthStore = defineStore('auth', {
         ...auth,
         token: auth.token || this._auth?.token || null
       };
-
-      this.setRoleAccesses({
-        ...normalizedAuth.role,
-        accesses: normalizedAuth.role.accesses
-      });
 
       this._auth = normalizedAuth;
       localStorage.setItem('auth', JSON.stringify(normalizedAuth));
@@ -128,13 +116,11 @@ export const useAuthStore = defineStore('auth', {
     },
     unAuth(): void {
       this._auth = null;
-      this._roleAccesses = null;
       localStorage.removeItem('auth');
       const tableStore = useTablesStore();
       tableStore.clearConfigTables();
-    },
-    setRoleAccesses(role): void {
-      this._roleAccesses = role;
+      const permissionsStore = usePermissionsStore();
+      permissionsStore.clearPermissions();
     },
     removeSession(id: number): void {
       this._sessionHistory = null;

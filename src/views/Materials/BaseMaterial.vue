@@ -4,8 +4,12 @@
 
     <template #default>
       <MaterialTableList light @unmount-set="unmountSetMaterial" />
-      <div v-if="state.hasAcess" class="action-btns">
+      <div class="action-btns">
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.materials',
+            action: 'create'
+          }"
           data-tour-id="BaseMaterials-CreateBtn"
           size="small"
           type="primary"
@@ -17,6 +21,10 @@
           Создать
         </YButton>
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.materials',
+            action: 'create'
+          }"
           data-tour-id="BaseMaterials-CreateCopyBtn"
           size="small"
           type="primary"
@@ -37,6 +45,10 @@
           Создать копированием
         </YButton>
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.materials',
+            action: 'update'
+          }"
           data-tour-id="BaseMaterials-EditBtn"
           size="small"
           type="primary"
@@ -57,6 +69,10 @@
           Редактировать
         </YButton>
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.materials',
+            action: 'archive'
+          }"
           data-tour-id="BaseMaterials-ArchiveBtn"
           size="small"
           type="primary"

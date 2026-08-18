@@ -283,6 +283,7 @@
             <AttachFileComponent
               v-model="state.entity.documents"
               editable
+              permission-resource="files.attachments.equipment"
               :data-testid="`${dataTestid}-Layout-Right-Media-AttachFile`"
             />
           </section>
@@ -303,6 +304,7 @@
         v-if="state.modals.fileModal"
         :data-testid="`${dataTestid}-ModalBaseFiles`"
         :fileArrModal="state.entity.documents"
+        permission-resource="files.attachments.equipment"
         :search="state.entity.designation"
         @close="closeFileModal"
         @unmount="unmountFileModal"

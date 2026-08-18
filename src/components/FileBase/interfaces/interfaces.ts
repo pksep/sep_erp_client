@@ -46,6 +46,8 @@ export interface IModalAddFileEmit {
 
 export interface IModalBaseFilesProps extends IDataTestidProp {
   fileArrModal: ModelDocuments[];
+  /** Контекстное разрешение вида files.attachments.product. */
+  permissionResource?: string;
 }
 
 export interface IModalOpenFileProps extends IDataTestidProp {
@@ -76,6 +78,8 @@ export interface ITableDocumentProps extends IDataTestidProp {
   changeSlide?: (id: number) => void;
   showAll?: boolean;
   searchData?: string;
+  /** Контекстное разрешение вида files.attachments.product. */
+  permissionResource?: string;
 }
 
 export interface IPropsFileWindow extends IDataTestidProp {

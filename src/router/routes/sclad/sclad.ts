@@ -13,7 +13,8 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'comingsclad',
     component: () => import('@/views/Sclad/ComingToSclad/ComingToSclad.vue'),
     meta: {
-      title: 'Приход на склад от поставщиков и производства'
+      title: 'Приход на склад от поставщиков и производства',
+      permission: { resource: 'warehouse.receipts', action: 'view' }
     },
     props: route => ({
       // Фильтры
@@ -33,7 +34,10 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'consumptionsclad',
     component: () =>
       import('@/views/Sclad/ConsumptionSclad/ConsumptionSclad.vue'),
-    meta: { title: 'Расход со склада' },
+    meta: {
+      title: 'Расход со склада',
+      permission: { resource: 'warehouse.consumption', action: 'view' }
+    },
     props: route => ({
       // Поисковая строка
       q: route.query.q,
@@ -50,7 +54,10 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'cuttinglist',
     name: 'cuttinglist',
     component: () => import('@/views/Sclad/CuttingList/CuttingList.vue'),
-    meta: { title: 'Резка листа' },
+    meta: {
+      title: 'Резка листа',
+      permission: { resource: 'warehouse.cutting-sheet', action: 'view' }
+    },
     props: route => ({
       q: route.query.q,
       status: route.query.status,
@@ -64,7 +71,13 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'complectmetall',
     name: 'complectmetall',
     component: () => import('@/views/Sclad/ComplectMetall/ComplectMetall.vue'),
-    meta: { title: 'Комплектация металлообработки' }
+    meta: {
+      title: 'Комплектация металлообработки',
+      permission: {
+        resource: 'warehouse.metalworking-completion',
+        action: 'view'
+      }
+    }
   },
 
   {
@@ -79,14 +92,20 @@ const scaldChildren: RouteRecordRaw[] = [
       orderId: route.query.orderId,
       listType: route.query.listType
     }),
-    meta: { title: 'Скомплектованные наборы' }
+    meta: {
+      title: 'Скомплектованные наборы',
+      permission: { resource: 'warehouse.completed-kits', action: 'view' }
+    }
   },
 
   {
     path: 'cuttingcircle',
     name: 'cuttingcircle',
     component: () => import('@/views/Sclad/CuttingCircle/CuttingCircle.vue'),
-    meta: { title: 'Резка круга профиля' },
+    meta: {
+      title: 'Резка круга профиля',
+      permission: { resource: 'warehouse.cutting-profile', action: 'view' }
+    },
     props: route => ({
       q: route.query.q,
       status: route.query.status,
@@ -100,7 +119,10 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'ostatokprod',
     name: 'ostatokprod',
     component: () => import('@/views/Sclad/OstatkPCBD/OstatkPCBD.vue'),
-    meta: { title: $tt('views.ostatkiPCBD.title') },
+    meta: {
+      title: $tt('views.ostatkiPCBD.title'),
+      permission: { resource: 'warehouse.product-residuals', action: 'view' }
+    },
     props: route => ({
       // Поисковая строка по продукции
       qProduct: route.query.qProduct,
@@ -115,7 +137,10 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'ordertoway',
     name: 'ordertoway',
     component: () => import('@/views/Sclad/OrderToWay/OrderToWay.vue'),
-    meta: { title: 'Заказано/в пути' },
+    meta: {
+      title: 'Заказано/в пути',
+      permission: { resource: 'warehouse.ordered-in-transit', action: 'view' }
+    },
     props: route => ({
       // Фильтры
       // Поисковая строка
@@ -136,7 +161,10 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'issuetopull',
     name: 'issuetopull',
     component: () => import('@/views/Sclad/IssueToPull/IssueToPull.vue'),
-    meta: { title: 'Склад: Задачи на отгрузку' },
+    meta: {
+      title: 'Склад: Задачи на отгрузку',
+      permission: { resource: 'warehouse.shipping-tasks', action: 'view' }
+    },
     props: route => ({
       // Поисковая строка
       q: route.query.q,
@@ -158,7 +186,10 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'completcbed',
     component: () =>
       import('@/views/Sclad/Complect/CompletCbed/CompletCbed.vue'),
-    meta: { title: 'Комплектация сборок на план' },
+    meta: {
+      title: 'Комплектация сборок на план',
+      permission: { resource: 'warehouse.cbed-completion', action: 'view' }
+    },
     props: route => ({
       // Фильтры
       // Поисковая строка
@@ -183,7 +214,10 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'complectizd',
     component: () =>
       import('@/views/Sclad/Complect/ComplectIzd/ComplectIzd.vue'),
-    meta: { title: 'Комплектация изделий на план' },
+    meta: {
+      title: 'Комплектация изделий на план',
+      permission: { resource: 'warehouse.product-completion', action: 'view' }
+    },
     props: route => ({
       // Фильтры
       // Поисковая строка
@@ -204,7 +238,10 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'ordersuppliers',
     name: 'ordersuppliers',
     component: () => import('@/views/Sclad/OrderSuppliers/OrderSuppliers.vue'),
-    meta: { title: 'Заказаны у поставщиков' },
+    meta: {
+      title: 'Заказаны у поставщиков',
+      permission: { resource: 'warehouse.supplier-orders', action: 'view' }
+    },
     props: route => ({
       // Фильтры
       // Поисковая строка
@@ -224,7 +261,10 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'deficitcbed',
     name: 'deficitcbed',
     component: () => import('@/views/Sclad/DeficitCbed/DeficitCbed.vue'),
-    meta: { title: 'Дефицит сборочных единиц' },
+    meta: {
+      title: 'Дефицит сборочных единиц',
+      permission: { resource: 'warehouse.cbed-deficit', action: 'view' }
+    },
     props: route => ({
       // Фильтры
       // Поисковая строка
@@ -248,7 +288,10 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'deficitizd',
     name: 'deficitizd',
     component: () => import('@/views/Sclad/DeficitIzd/DeficitIzd.vue'),
-    meta: { title: 'Дефицит продукции' },
+    meta: {
+      title: 'Дефицит продукции',
+      permission: { resource: 'warehouse.product-deficit', action: 'view' }
+    },
     props: route => ({
       // Фильтры
       // Поисковая строка
@@ -273,7 +316,10 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'deficitmaterial',
     component: () =>
       import('@/views/Sclad/DeficitMaterial/DeficitMaterial.vue'),
-    meta: { title: 'Дефицит материалов' },
+    meta: {
+      title: 'Дефицит материалов',
+      permission: { resource: 'warehouse.material-deficit', action: 'view' }
+    },
     props: route => ({
       // Фильтры
       // Поисковая строка
@@ -306,7 +352,10 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'deficitdetal',
     name: 'deficitdetal',
     component: () => import('@/views/Sclad/DeficitDetal/DeficitDetal.vue'),
-    meta: { title: 'Дефицит деталей' },
+    meta: {
+      title: 'Дефицит деталей',
+      permission: { resource: 'warehouse.detal-deficit', action: 'view' }
+    },
     props: route => ({
       // Фильтры
       // Поисковая строка
@@ -330,7 +379,10 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'ordercomplit',
     name: 'ordercomplit',
     component: () => import('@/views/Sclad/OrderComplit/OrderComplit.vue'),
-    meta: { title: 'Отгруженные заказы' },
+    meta: {
+      title: 'Отгруженные заказы',
+      permission: { resource: 'warehouse.shipped-orders', action: 'view' }
+    },
     props: route => ({
       // Поисковая строка
       q: route.query.q,
@@ -345,7 +397,10 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'revision/:entityType/:entityId',
     name: 'revision',
     component: () => import('@/views/Sclad/Revision/Revision.vue'),
-    meta: { title: 'Ревизия' },
+    meta: {
+      title: 'Ревизия',
+      permission: { resource: 'warehouse.revision', action: 'view' }
+    },
     props: route => ({
       q: route.query.q,
       historyQ: route.query.historyQ,
@@ -357,7 +412,10 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'movement-object',
     name: 'movement-object',
     component: () => import('@/views/Sclad/MovementObject/MovementObject.vue'),
-    meta: { title: $tt('views.movement.title') },
+    meta: {
+      title: $tt('views.movement.title'),
+      permission: { resource: 'warehouse.movement', action: 'view' }
+    },
     props: route => ({
       parentIds: route.query.parentIds,
       rangeStart: route.query.rangeStart,
@@ -368,7 +426,10 @@ const scaldChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'sclad',
-    component: () => import('@/views/Sclad/Sclad.vue')
+    component: () => import('@/views/Sclad/Sclad.vue'),
+    meta: {
+      permission: { resource: 'warehouse.overview', action: 'view' }
+    }
   },
 
   rackRoute,
@@ -382,7 +443,10 @@ const scaldChildren: RouteRecordRaw[] = [
 const scladRoute: RouteRecordRaw = {
   path: '/sclad',
   children: scaldChildren,
-  meta: { title: 'Склад' }
+  meta: {
+    title: 'Склад',
+    permission: { resource: 'warehouse.overview', action: 'view' }
+  }
 };
 
 export default scladRoute;

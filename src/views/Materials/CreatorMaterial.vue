@@ -545,6 +545,7 @@
               v-model="state.entity.documents"
               data-testid="CreatorMaterial-Layout-Right-Media-Attach"
               editable
+              permission-resource="files.attachments.material"
             />
           </section>
         </div>
@@ -563,6 +564,7 @@
         v-if="state.modals.fileModal"
         data-testid="CreatorMaterial-Layout-ModalBaseFiles"
         :fileArrModal="state.entity.documents"
+        permission-resource="files.attachments.material"
         :search="state.entity.designation"
         @close="unmountCloseModal"
         @unmount="unmountFileModal"

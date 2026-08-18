@@ -8,6 +8,9 @@ const baseProductChildren: RouteRecordRaw[] = [
     path: '',
     name: 'baseproduct',
     component: () => import('@/views/Product/BaseProducts.vue'),
+    meta: {
+      permission: { resource: 'catalog.products', action: 'view' }
+    },
     props: route => ({
       // Фильтр изделий по отметке
       productAttention: route.query.productAttention,

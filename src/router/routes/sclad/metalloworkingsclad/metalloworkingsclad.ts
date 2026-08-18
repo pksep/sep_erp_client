@@ -8,19 +8,37 @@ const metalloworkinscladChildren: RouteRecordRaw[] = [
     name: 'metalloworkingsclad',
     component: () =>
       import('@/views/Sclad/MetalloworkingSclad/MetalloworkingSclad.vue'),
+    meta: {
+      permission: { resource: 'warehouse.metalworking-orders', action: 'view' }
+    },
     props: route => ({
       isDiscontinued: route.query.isDiscontinued,
       warehouseReadinessDateFilter: route.query.warehouseReadinessDateFilter
     })
   },
 
-  getMultyRoute(operationMetallRoute, 'metalloworkingsclad-operation-metall')
+  {
+    ...getMultyRoute(
+      operationMetallRoute,
+      'metalloworkingsclad-operation-metall'
+    ),
+    meta: {
+      ...operationMetallRoute.meta,
+      permission: {
+        resource: 'warehouse.metalworking-orders',
+        action: 'view'
+      }
+    }
+  }
 ];
 
 const metalloworkingscladRoute: RouteRecordRaw = {
   path: 'metalloworkingsclad',
   children: metalloworkinscladChildren,
-  meta: { title: 'Заказ склада на металлообработку' }
+  meta: {
+    title: 'Заказ склада на металлообработку',
+    permission: { resource: 'warehouse.metalworking-orders', action: 'view' }
+  }
 };
 
 export default metalloworkingscladRoute;

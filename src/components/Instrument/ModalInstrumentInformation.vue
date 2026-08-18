@@ -83,6 +83,7 @@
         class="short-information__document"
         :change-slide="changeSlide"
         :documents="state.getOneNameInstrument.documents"
+        permission-resource="files.attachments.instrument"
       />
       <div
         v-if="state.getOneNameInstrument?.companies?.length"
