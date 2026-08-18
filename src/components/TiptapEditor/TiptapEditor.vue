@@ -126,7 +126,7 @@ const props = withDefaults(
     placeholder?: string;
     editable?: boolean;
     dataTestid?: string;
-    /** Функция загрузки файла на сервер. Возвращает URL. Если не передана — используется base64. */
+    /** Функция прямой загрузки файла в облачное хранилище. Возвращает постоянный URL. */
     uploadFn?: (file: File) => Promise<string>;
   }>(),
   {
@@ -140,12 +140,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
+  (e: 'uploading-change', value: boolean): void;
 }>();
 
 // === Refs ===
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const tableToolbarRef = ref<HTMLDivElement | null>(null);
 const isDragOver = ref(false);
+let activeUploadBatches = 0;
 
 type TableToolbarCommand =
   | 'addRowBefore'
@@ -370,23 +372,13 @@ const handleSlashKeydown = (event: KeyboardEvent): boolean => {
 // ==========================================================================
 const isImageType = (type: string) => type.startsWith('image/');
 
-const fileToBase64 = (file: File): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-};
-
+/** Возвращает постоянный URL файла после обязательной загрузки в хранилище. */
 const getFileUrl = async (file: File): Promise<string> => {
-  if (props.uploadFn) {
-    return props.uploadFn(file);
+  if (!props.uploadFn) {
+    throw new Error('Загрузка файлов в облачное хранилище не настроена');
   }
-  if (isImageType(file.type)) {
-    return fileToBase64(file);
-  }
-  return URL.createObjectURL(file);
+
+  return props.uploadFn(file);
 };
 
 const triggerFileInput = () => {
@@ -396,23 +388,39 @@ const triggerFileInput = () => {
 // handleFiles ссылается на editor — но вызывается лениво (callback),
 // editor.value гарантированно доступен к моменту вызова.
 const handleFiles = async (files: File[]) => {
-  if (!editor.value) return;
+  if (!editor.value || !files.length) return;
 
-  for (const file of files) {
-    const url = await getFileUrl(file);
+  activeUploadBatches += 1;
+  emit('uploading-change', true);
 
-    if (isImageType(file.type)) {
-      editor.value.chain().focus().setImage({ src: url, alt: file.name }).run();
-    } else {
-      (editor.value.chain().focus() as any)
-        .setFileAttachment({
-          src: url,
-          fileName: file.name,
-          fileSize: file.size,
-          mimeType: file.type
-        })
-        .run();
+  try {
+    for (const file of files) {
+      try {
+        const url = await getFileUrl(file);
+
+        if (isImageType(file.type)) {
+          editor.value
+            .chain()
+            .focus()
+            .setImage({ src: url, alt: file.name })
+            .run();
+        } else {
+          (editor.value.chain().focus() as any)
+            .setFileAttachment({
+              src: url,
+              fileName: file.name,
+              fileSize: file.size,
+              mimeType: file.type
+            })
+            .run();
+        }
+      } catch {
+        // Ошибку показывает владелец uploadFn; временную ссылку в документ не вставляем.
+      }
     }
+  } finally {
+    activeUploadBatches = Math.max(0, activeUploadBatches - 1);
+    emit('uploading-change', activeUploadBatches > 0);
   }
 };
 
