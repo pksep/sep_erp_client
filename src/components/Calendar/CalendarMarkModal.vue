@@ -425,7 +425,7 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   width: 20px;
   height: 20px;
   padding: 0;
-  color: #b8b8b8;
+  color: var(--text-disabled);
   background: transparent;
   border: 0;
 }
