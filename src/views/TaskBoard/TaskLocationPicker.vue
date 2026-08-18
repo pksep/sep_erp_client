@@ -11,8 +11,13 @@
       default-option="Проект"
       title=""
       is-search
+      :class="{
+        'task-location-picker__segment--locked': props.projectDisabled
+      }"
       :data-testid="`${props.dataTestid}-Project`"
-      :disabled="props.disabled || props.isProjectsLoading"
+      :disabled="
+        props.disabled || props.projectDisabled || props.isProjectsLoading
+      "
       :options="props.projectOptions"
       @change="emit('select-project', $event)"
     />
@@ -25,8 +30,16 @@
       default-option="Доска"
       title=""
       is-search
+      :class="{
+        'task-location-picker__segment--locked': props.boardDisabled
+      }"
       :data-testid="`${props.dataTestid}-Board`"
-      :disabled="props.disabled || !projectId || props.isBoardsLoading"
+      :disabled="
+        props.disabled ||
+        props.boardDisabled ||
+        !projectId ||
+        props.isBoardsLoading
+      "
       :options="props.boardOptions"
       @change="emit('select-board', $event)"
     />
@@ -40,7 +53,12 @@
       title=""
       is-search
       :data-testid="`${props.dataTestid}-Column`"
-      :disabled="props.disabled || !boardId || props.isColumnsLoading"
+      :disabled="
+        props.disabled ||
+        props.columnDisabled ||
+        !boardId ||
+        props.isColumnsLoading
+      "
       :options="props.columnOptions"
     />
   </div>
@@ -53,6 +71,9 @@ defineOptions({ name: 'TaskLocationPicker' });
 
 const props = withDefaults(defineProps<ITaskLocationPickerProps>(), {
   disabled: false,
+  projectDisabled: false,
+  boardDisabled: false,
+  columnDisabled: false,
   isProjectsLoading: false,
   isBoardsLoading: false,
   isColumnsLoading: false,
@@ -79,9 +100,9 @@ const emit = defineEmits<{
   max-width: 100%;
   height: 34px;
   margin-left: 0;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
-  background: var(--white, #fff);
+  background: var(--surface-overlay, #fff);
 }
 
 .task-location-picker__segment {
@@ -104,7 +125,13 @@ const emit = defineEmits<{
 }
 
 .task-location-picker__segment :deep(.filter__header:hover) {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
+}
+
+.task-location-picker__segment--locked
+  :deep(.select-list-yui-kit__current.disabled-yui-kit) {
+  background-color: transparent;
+  color: var(--text-secondary);
 }
 
 .task-location-picker__segment :deep(.filter__header-title:empty) {
@@ -121,20 +148,18 @@ const emit = defineEmits<{
 }
 
 .task-location-picker__segment :deep(.filter__options) {
-  right: 0;
-  left: auto;
   width: min(280px, calc(100vw - 32px));
 }
 
 .task-location-picker__separator {
   flex: 0 0 auto;
-  color: #b8b8b8;
-  font-size: 16px;
+  color: var(--text-secondary);
+  font-size: 24px;
   line-height: 1;
   user-select: none;
 }
 
 .task-location-picker:focus-within {
-  border-color: var(--primary-color, #407bff);
+  border-color: var(--text-brand, #407bff);
 }
 </style>

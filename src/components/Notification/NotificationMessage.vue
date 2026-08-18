@@ -739,7 +739,7 @@ watch(
 }
 
 .modal-notification-date-text {
-  color: #757d8a;
+  color: var(--text-secondary);
   font-size: 14px;
 }
 

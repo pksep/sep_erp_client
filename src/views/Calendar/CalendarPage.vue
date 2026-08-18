@@ -346,7 +346,7 @@
             <div class="calendar-meeting-form__attribute">
               <div class="calendar-meeting-form__label">
                 <YIcon
-                  color="#757D8A"
+                  color="var(--text-secondary)"
                   name="calendar"
                   :height="16"
                   :width="16"
@@ -364,7 +364,12 @@
 
             <div class="calendar-meeting-form__attribute">
               <div class="calendar-meeting-form__label">
-                <YIcon color="#757D8A" name="time" :height="16" :width="16" />
+                <YIcon
+                  color="var(--text-secondary)"
+                  name="time"
+                  :height="16"
+                  :width="16"
+                />
                 <span>Время</span>
               </div>
               <div
@@ -408,7 +413,7 @@
             <div class="calendar-meeting-form__attribute">
               <div class="calendar-meeting-form__label">
                 <YIcon
-                  color="#757D8A"
+                  color="var(--text-secondary)"
                   name="task-assignees"
                   :height="16"
                   :width="16"
@@ -1740,6 +1745,378 @@ function isSameDay(left: Date, right: Date): boolean {
   padding: 0 30px 30px;
   overflow: hidden;
   background: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  padding: 12px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.calendar-toolbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.calendar-toolbar__period {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+  margin-left: 2px;
+  white-space: nowrap;
+}
+
+.calendar-toolbar__period--month {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.calendar-toolbar__period--month strong {
+  color: #181818;
+  font-weight: 700;
+}
+
+.calendar-toolbar__period--month span {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.calendar-workspace--month .calendar-toolbar {
+  padding-right: 18px;
+  padding-left: 18px;
+  border-bottom: none;
+}
+
+.calendar-workspace--month .calendar-toolbar__period {
+  margin-left: 0;
+}
+
+.calendar-toolbar__select {
+  --filter-padding: 0 12px;
+  height: 40px;
+}
+
+.calendar-toolbar__select :deep(.filter__header) {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  height: 40px;
+  width: 100%;
+  max-width: none;
+  background: var(--white);
+  border: 1px solid var(--border-hover);
+  border-radius: 5px;
+  color: #181818;
+  gap: 6px;
+  box-shadow: 0 1px 2px #1018280a;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.calendar-toolbar__select--view {
+  --width: 111px;
+  width: 111px;
+}
+
+.calendar-toolbar__select--view :deep(.filter__header) {
+  justify-content: center;
+}
+
+.calendar-toolbar__select--view :deep(.filter__header-title:empty) {
+  display: none;
+}
+
+.calendar-toolbar__select--view :deep(.filter__header-tooltip) {
+  margin: 0 auto;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__current) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 111px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 14px;
+  gap: 5px;
+  color: #181818;
+  background: #ffffff;
+  border: 1px solid var(--border-hover);
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__current:hover),
+.calendar-toolbar__select--view
+  :deep(.select-list-yui-kit__current.active-yui-kit) {
+  border-color: var(--border-hover);
+}
+
+.calendar-toolbar__select--view :deep(.dropdown-yui-kit__text) {
+  flex: none;
+  width: 35px;
+  height: 17px;
+  padding: 0;
+  color: #181818;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__current svg) {
+  width: 16px;
+  height: 16px;
+  color: #181818;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__list) {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 111px;
+  max-height: none;
+  margin-top: 5px;
+  padding: 10px 5px;
+  gap: 5px;
+  background: #ffffff;
+  border: 1px solid var(--border-hover);
+  border-radius: 5px;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__item) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 30px;
+  margin: 0;
+  padding: 3px 10px;
+  color: #181818;
+  background: transparent;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__item:first-child) {
+  margin-top: 0;
+}
+
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__item:hover),
+.calendar-toolbar__select--view :deep(.select-list-yui-kit__item.active),
+.calendar-toolbar__select--view
+  :deep(.select-list-yui-kit__item.active-yui-kit) {
+  background: #edf3ff;
+}
+
+.calendar-toolbar__select--view :deep(.options__item) {
+  width: 100%;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-toolbar__select--project {
+  width: 112px;
+  height: 40px;
+}
+
+.calendar-toolbar__select :deep(.filter__header:hover) {
+  border-color: var(--border-hover);
+}
+
+.calendar-toolbar__select :deep(.filter__header-title) {
+  color: #181818;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+.calendar-toolbar__select :deep(.filter__header-title__active) {
+  color: #181818;
+}
+
+.calendar-toolbar__select :deep(.filter__header-tooltip) {
+  display: flex;
+  align-items: center;
+}
+
+.calendar-toolbar__select :deep(.badges-text) {
+  color: #181818;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 15px;
+}
+
+.calendar-toolbar__select :deep(.base-yui-kit) {
+  max-width: none;
+  border-radius: 5px;
+}
+
+.calendar-toolbar__select :deep(.base-yui-kit span) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 5px 9px;
+  color: #181818;
+  background: #f2f4f7;
+  border-radius: 5px;
+}
+
+.calendar-toolbar__select--view :deep(.base-yui-kit span) {
+  min-width: 70px;
+  min-height: 30px;
+  padding: 7px 12px;
+}
+
+.calendar-toolbar__select :deep(.blue-yui-kit span) {
+  background: #f2f4f7;
+}
+
+.calendar-toolbar__select :deep(.blue-yui-kit span),
+.calendar-toolbar__select :deep(.blue-yui-kit .badges-text) {
+  color: #181818;
+}
+
+.calendar-toolbar__select--project :deep(.filter__header) {
+  box-sizing: border-box;
+  justify-content: flex-start;
+  min-height: 40px;
+  height: 40px;
+  padding: 12px 10px;
+  gap: 5px;
+  background: #ffffff;
+  border: 1px solid var(--border-table);
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+.calendar-toolbar__select--project :deep(.filter__header:hover) {
+  border-color: var(--border-table);
+}
+
+.calendar-toolbar__select--project :deep(.filter__header-title),
+.calendar-toolbar__select--project :deep(.filter__header-title__active) {
+  width: 54px;
+  height: 17px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.calendar-toolbar__select--project :deep(.filter__header-tooltip) {
+  flex: none;
+}
+
+.calendar-toolbar__select--project :deep(.base-yui-kit) {
+  flex: none;
+}
+
+.calendar-toolbar__select--project :deep(.base-yui-kit span),
+.calendar-toolbar__select--project :deep(.blue-yui-kit span) {
+  width: 33px;
+  min-width: 33px;
+  height: 20px;
+  min-height: 20px;
+  padding: 2px 5px;
+  gap: 10px;
+  background: var(--border-table);
+  border-radius: 5px;
+}
+
+.calendar-toolbar__select--project :deep(.badges-text),
+.calendar-toolbar__select--project :deep(.blue-yui-kit .badges-text) {
+  width: 23px;
+  height: 15px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 15px;
+}
+
+.calendar-icon-button {
+  width: 42px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  justify-content: center;
+  color: #181818;
+  background: var(--white);
+  border: 1px solid var(--border-hover);
+  border-radius: 5px;
+  box-shadow: none;
+  gap: 0;
+}
+
+.calendar-icon-button:hover {
+  background: var(--white);
+  border-color: var(--border-hover);
+}
+
+.calendar-icon-button__svg {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.calendar-toolbar__today {
+  width: 80px;
+  height: 40px;
+  min-height: 40px;
+  justify-content: center;
+  padding: 0;
+  color: #181818;
+  background: var(--white);
+  border: 1px solid var(--border-hover);
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 17px;
+  box-shadow: none;
+}
+
+.calendar-toolbar__today:hover {
+  color: #181818;
+  background: var(--white);
+  border-color: var(--border-hover);
+}
+
+.calendar-create {
+  position: relative;
+}
+
+.calendar-create__button {
+  width: 110px;
+  height: 40px;
+  min-height: 40px;
+  justify-content: center;
+  padding: 0;
+  background: #6690ff;
   border: none;
   border-radius: 0;
 }
@@ -1750,7 +2127,135 @@ function isSameDay(left: Date, right: Date): boolean {
   overflow-y: hidden;
 }
 
-:global(.calendar-event-tooltip__hint.tooltip-yui-kit__hint) {
+.calendar-grid__corner,
+.calendar-grid__day-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--white);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.calendar-grid__corner {
+  left: 0;
+  z-index: 5;
+  border-right: 1px solid var(--border-color);
+}
+
+.calendar-grid__day-head {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 10px;
+  border-right: 1px solid var(--border-color);
+}
+
+.calendar-grid__day-head span {
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.calendar-grid__day-head strong {
+  color: var(--text-primary);
+  font-size: 20px;
+}
+
+.calendar-grid__day-head.today strong {
+  color: var(--text-primary);
+}
+
+.calendar-grid__times {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border-right: 1px solid var(--border-color);
+}
+
+.calendar-grid__time {
+  height: 72px;
+  padding: 8px 8px 0 0;
+  color: var(--text-light-color);
+  font-size: 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.calendar-grid__day {
+  position: relative;
+  min-width: 120px;
+  height: 864px;
+  border-right: 1px solid var(--border-color);
+  background: var(--white);
+}
+
+.calendar-grid__day.today {
+  background: #fbfdff;
+}
+
+.calendar-grid__line {
+  height: 72px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.calendar-grid__now {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 2px;
+  background: #ff4d4f;
+}
+
+.calendar-event {
+  position: absolute;
+  right: 6px;
+  left: 6px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px #0000000d;
+}
+
+.calendar-event span,
+.calendar-event small {
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.calendar-event strong {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+}
+
+.calendar-event--meeting {
+  background: #eaf2ff;
+  border-color: #bcd3ff;
+}
+
+.calendar-event--board_task {
+  background: #f0eafd;
+  border-color: #d9c8fb;
+}
+
+.calendar-event--stacked {
+  right: 0;
+  left: 0;
   box-sizing: border-box;
   z-index: 1000;
   width: min(326px, calc(100vw - 16px));
@@ -1758,15 +2263,82 @@ function isSameDay(left: Date, right: Date): boolean {
   height: 33px;
   padding: 8px 16px;
   overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--border-table);
+  border-radius: 10px;
+}
+
+.calendar-month__day {
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.calendar-month__day:not(:nth-child(7n)) {
+  border-right: 1px solid var(--border-table);
+}
+
+.calendar-month__day:not(:nth-last-child(-n + 7)) {
+  border-bottom: 1px solid var(--border-table);
+}
+
+.calendar-month__day.weekend {
+  background: #f8f9fd;
+}
+
+.calendar-month__date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 auto;
+  color: #181818;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.calendar-month__day.outside .calendar-month__date {
+  color: var(--text-disabled);
+  font-weight: 400;
+}
+
+.calendar-month__date.today {
   color: #ffffff;
   background: #262a38;
   border-radius: 8px;
-  filter: none;
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 17px;
-  letter-spacing: 0;
+  cursor: pointer;
+}
+
+.calendar-year__month:hover {
+  border-color: var(--border-hover);
+}
+
+.calendar-year__month strong {
+  color: var(--text-primary);
+  font-size: 15px;
+  text-transform: capitalize;
+}
+
+.calendar-year__month span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.calendar-year__events {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.calendar-year__event {
+  overflow: hidden;
+  padding: 5px 7px;
+  color: var(--text-primary);
+  border-radius: 5px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1781,7 +2353,7 @@ function isSameDay(left: Date, right: Date): boolean {
   right: 16px;
   bottom: 16px;
   padding: 8px 12px;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   background: var(--white);
   border: 1px solid var(--border-color);
   border-radius: 6px;
@@ -1889,7 +2461,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__title::placeholder {
-  color: #b8b8b8;
+  color: var(--text-disabled);
   opacity: 1;
 }
 
@@ -1898,7 +2470,7 @@ function isSameDay(left: Date, right: Date): boolean {
   flex-direction: column;
   gap: 5px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 1px solid var(--border-table);
 }
 
 .calendar-meeting-form__attribute {
@@ -1914,7 +2486,7 @@ function isSameDay(left: Date, right: Date): boolean {
   flex: none;
   align-items: center;
   gap: 8px;
-  color: #757d8a;
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 700;
   line-height: 17px;
@@ -1984,7 +2556,7 @@ function isSameDay(left: Date, right: Date): boolean {
   height: 34px;
   margin-left: auto;
   padding: 0 6px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
 }
 
@@ -2025,14 +2597,14 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-meeting-form__time-dash {
   margin: 0 5px 0 6px;
-  color: #757d8a;
+  color: var(--text-secondary);
   font-size: 14px;
   line-height: 17px;
 }
 
 .calendar-meeting-form__time-range :deep(.time-picker-select-content > span) {
   flex: none;
-  color: #757d8a;
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
@@ -2049,7 +2621,7 @@ function isSameDay(left: Date, right: Date): boolean {
   max-height: 20px;
   margin-left: auto;
   padding: 2px;
-  color: #757d8a;
+  color: var(--text-secondary);
   background: #ffffff;
   border: none;
   border-radius: 5px;
@@ -2148,7 +2720,7 @@ function isSameDay(left: Date, right: Date): boolean {
   width: var(--calendar-meeting-participants-width);
   height: 34px;
   padding: 6px 9px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
 }
 
@@ -2159,7 +2731,7 @@ function isSameDay(left: Date, right: Date): boolean {
   width: 75px;
   height: 20px;
   padding: 2px 5px;
-  background: #e7e7e7;
+  background: var(--border-table);
 }
 
 .calendar-meeting-form__participants
@@ -2177,7 +2749,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__participants :deep(.filter__count) {
-  color: #757d8a;
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 400;
   line-height: 18px;
@@ -2187,7 +2759,7 @@ function isSameDay(left: Date, right: Date): boolean {
   flex: none;
   width: 20px;
   height: 20px;
-  color: #757d8a;
+  color: var(--text-secondary);
   background: #ffffff;
   border-radius: 5px;
 }
@@ -2217,7 +2789,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__section {
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 1px solid var(--border-table);
 }
 
 .calendar-meeting-form__call {
@@ -2263,7 +2835,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__call label {
-  color: #757d8a;
+  color: var(--text-secondary);
   font-family: 'Inter', sans-serif;
   font-size: 14px;
   font-weight: 600;
@@ -2310,7 +2882,7 @@ function isSameDay(left: Date, right: Date): boolean {
   left: 0;
   z-index: 1;
   height: 1px;
-  background: #e7e7e7;
+  background: var(--border-table);
   content: '';
   pointer-events: none;
 }
@@ -2339,7 +2911,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__description :deep(.input-yui-kit__input::placeholder) {
-  color: #b8b8b8;
+  color: var(--text-disabled);
   opacity: 1;
 }
 
@@ -2464,7 +3036,7 @@ function isSameDay(left: Date, right: Date): boolean {
   max-width: 94px;
   color: #181818;
   background: #ffffff;
-  border: 1px solid #9cbeff;
+  border: 1px solid var(--border-hover);
 }
 
 .calendar-meeting-form__actions-main
@@ -2479,7 +3051,7 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-meeting-form__actions-main
   :deep(.calendar-meeting-form__submit-button:disabled) {
-  color: #757d8a;
+  color: var(--text-secondary);
   background: #f5f5f5;
   border: none;
 }
