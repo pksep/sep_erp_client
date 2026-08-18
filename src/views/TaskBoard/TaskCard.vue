@@ -264,19 +264,14 @@ const assignees = computed(() =>
 }
 
 .task-card__tags :deep(.tags-select__trigger > .tags-select__badge) {
-  padding: 0;
-  font-size: 10px;
+  padding: 2px 6px 3px;
+  font-size: 12px;
   font-weight: 700;
-  border-radius: 3px;
-  background: none !important;
+  border-radius: 5px;
 }
 
 .task-card__tags :deep(.tags-select__trigger .tags-select__count) {
-  font-size: 10px;
-}
-
-.task-card__tags :deep(.tags-select__count) {
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .task-card__tags :deep(.tags-select__clear) {

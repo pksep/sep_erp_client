@@ -3,7 +3,11 @@ import type {
   IBoardUserOption
 } from '@/stores/task-board-projects';
 
-export type TTaskBoardOptionalFilter = 'assignee' | 'priority' | 'tag';
+export type TTaskBoardOptionalFilter =
+  | 'assignee'
+  | 'priority'
+  | 'tag'
+  | 'subtasks';
 
 export interface ITaskBoardSelectOption {
   key: string;
@@ -30,6 +34,7 @@ export interface ITaskBoardFilterValues {
   assigneeIds: string[];
   priorities: string[];
   tagIds: string[];
+  showSubtasks: boolean;
 }
 
 export interface ITaskBoardStoredFilterValues {
@@ -38,4 +43,5 @@ export interface ITaskBoardStoredFilterValues {
   assigneeIds: string[];
   priorities: string[];
   tagIds: string[];
+  showSubtasks: boolean;
 }

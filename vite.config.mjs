@@ -23,11 +23,13 @@ export default defineConfig(({ mode }) => {
       outDir: 'build'
     },
     server: {
+      host: '127.0.0.1',
       port: 8080,
       proxy: {
         '/board-api': {
           target: boardProxyTarget,
           changeOrigin: true,
+          ws: true,
           rewrite: path =>
             rewriteBoardApiToLocal
               ? path.replace(/^\/board-api/, '/api')
@@ -37,7 +39,7 @@ export default defineConfig(({ mode }) => {
         '/dev-erp-api': {
           target: devErpTarget,
           changeOrigin: true,
-          rewrite: path => path.replace(/^\/dev-erp-api/, '/api'),
+          rewrite: path => path.replace(/^\/dev-erp-api(?:\/api)?/, '/api'),
           configure(proxy) {
             proxy.on('proxyReq', (proxyRequest, request) => {
               const isDevLogin =

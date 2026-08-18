@@ -139,7 +139,10 @@
             </button>
           </div>
 
-          <div v-else class="task-board-filters__optional-filter">
+          <div
+            v-else-if="activeFilter === 'tag'"
+            class="task-board-filters__optional-filter"
+          >
             <YBaseFilter
               v-model="tagIdsModel"
               class="task-board-filters__filter"
@@ -154,6 +157,25 @@
               class="task-board-filters__remove-filter"
               type="button"
               @click="removeFilter('tag')"
+            >
+              <YIcon height="16" name="cross-large" width="16" />
+            </button>
+          </div>
+
+          <div v-else class="task-board-filters__optional-filter">
+            <YBaseFilter
+              v-model="showSubtasksValue"
+              class="task-board-filters__filter task-board-filters__filter--subtasks"
+              default-option="Нет"
+              title="Подзадачи:"
+              :data-testid="`${props.dataTestid}-Subtasks`"
+              :options="subtaskVisibilityOptions"
+            />
+            <button
+              aria-label="Убрать фильтр «Подзадачи»"
+              class="task-board-filters__remove-filter"
+              type="button"
+              @click="removeFilter('subtasks')"
             >
               <YIcon height="16" name="cross-large" width="16" />
             </button>
@@ -199,18 +221,26 @@ const prioritiesModel = defineModel<string[]>('priorities', {
   required: true
 });
 const tagIdsModel = defineModel<string[]>('tagIds', { required: true });
+const showSubtasksModel = defineModel<boolean>('showSubtasks', {
+  required: true
+});
 
 const addFilterOptionsId = `task-board-add-filter-options-${useId()}`;
 const optionalFilters: ITaskBoardFilterDefinition[] = [
   { key: 'assignee', label: 'Исполнитель' },
   { key: 'priority', label: 'Приоритет' },
-  { key: 'tag', label: 'Тег' }
+  { key: 'tag', label: 'Тег' },
+  { key: 'subtasks', label: 'Подзадачи' }
 ];
 const priorityOptions: ITaskBoardSelectOption[] = [
   { key: 'low', value: 'Низкий' },
   { key: 'medium', value: 'Средний' },
   { key: 'high', value: 'Высокий' },
   { key: 'urgent', value: 'Наивысший' }
+];
+const subtaskVisibilityOptions: ITaskBoardSelectOption[] = [
+  { key: 'yes', value: 'Да' },
+  { key: 'no', value: 'Нет' }
 ];
 const TASK_BOARD_FILTERS_STORAGE_PREFIX = 'task-board-filters:';
 const priorityKeys = new Set(priorityOptions.map(option => option.key));
@@ -224,6 +254,14 @@ const state = reactive({
 const availableFilters = computed(() =>
   optionalFilters.filter(filter => !state.activeFilters.includes(filter.key))
 );
+
+/** Преобразует boolean-состояние в строковый ключ однозначного YBaseFilter. */
+const showSubtasksValue = computed({
+  get: (): string => (showSubtasksModel.value ? 'yes' : 'no'),
+  set: (value: string): void => {
+    showSubtasksModel.value = value === 'yes';
+  }
+});
 
 const tagOptions = computed<ITaskBoardSelectOption[]>(() =>
   props.tags.map(tag => ({
@@ -261,7 +299,8 @@ const createEmptyStoredFilters = (): ITaskBoardStoredFilterValues => ({
   activeFilters: [],
   assigneeIds: [],
   priorities: [],
-  tagIds: []
+  tagIds: [],
+  showSubtasks: false
 });
 
 /** Читает и проверяет сохранённые фильтры проекта из браузера. */
@@ -288,7 +327,9 @@ const readStoredFilters = (projectId: string): ITaskBoardStoredFilterValues => {
       priorities: normalizeStoredStringArray(parsed.priorities).filter(value =>
         priorityKeys.has(value)
       ),
-      tagIds: normalizeStoredStringArray(parsed.tagIds)
+      tagIds: normalizeStoredStringArray(parsed.tagIds),
+      showSubtasks:
+        activeFilters.includes('subtasks') && parsed.showSubtasks === true
     };
   } catch {
     return createEmptyStoredFilters();
@@ -303,6 +344,7 @@ const restoreStoredFilters = (projectId: string): void => {
   assigneeIdsModel.value = storedFilters.assigneeIds;
   prioritiesModel.value = storedFilters.priorities;
   tagIdsModel.value = storedFilters.tagIds;
+  showSubtasksModel.value = storedFilters.showSubtasks;
 };
 
 /** Сохраняет выбранные фильтры текущего проекта только в браузере. */
@@ -314,7 +356,8 @@ const saveStoredFilters = (): void => {
     activeFilters: state.activeFilters,
     assigneeIds: assigneeIdsModel.value,
     priorities: prioritiesModel.value,
-    tagIds: tagIdsModel.value
+    tagIds: tagIdsModel.value,
+    showSubtasks: showSubtasksModel.value
   };
 
   try {
@@ -353,6 +396,7 @@ const removeFilter = (filter: TTaskBoardOptionalFilter): void => {
   if (filter === 'assignee') assigneeIdsModel.value = [];
   if (filter === 'priority') prioritiesModel.value = [];
   if (filter === 'tag') tagIdsModel.value = [];
+  if (filter === 'subtasks') showSubtasksModel.value = false;
 };
 
 /** Передаёт родителю новый проект после одиночного выбора. */
@@ -370,6 +414,7 @@ watch(
     assigneeIdsModel,
     prioritiesModel,
     tagIdsModel,
+    showSubtasksModel,
     () => state.activeFilters
   ],
   saveStoredFilters,
@@ -552,6 +597,13 @@ onMounted(() => {
   min-height: 40px;
   box-sizing: border-box;
   border-radius: 10px;
+}
+
+.task-board-filters__filter--subtasks :deep(.filter__options) {
+  box-sizing: border-box;
+  width: 90px;
+  min-width: 0;
+  max-width: 90px;
 }
 
 .task-board-filters__optional-filter {

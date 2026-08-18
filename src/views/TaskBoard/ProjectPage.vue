@@ -13,6 +13,7 @@
         v-model:priorities="filterState.priorities"
         v-model:project-id="filterState.projectId"
         v-model:search="filterState.search"
+        v-model:show-subtasks="filterState.showSubtasks"
         v-model:tag-ids="filterState.tagIds"
         :can-edit-project="canEditCurrentProject"
         :project-options="projectOptions"
@@ -580,7 +581,8 @@ const filterState = reactive<ITaskBoardFilterValues>({
   projectId: String(projectId.value),
   assigneeIds: [],
   priorities: [],
-  tagIds: []
+  tagIds: [],
+  showSubtasks: false
 });
 
 /**
@@ -819,9 +821,21 @@ const matchesTaskFilters = (task: ITaskBoardTask): boolean => {
   return true;
 };
 
-/** Возвращает отфильтрованные задачи выбранной колонки. */
-const getVisibleColumnTasks = (columnId: number): ITaskBoardTask[] =>
-  getColumnTasks(columnId).filter(matchesTaskFilters);
+/**
+ * Возвращает карточки выбранной колонки с учётом режима показа подзадач.
+ * Подзадачи идут после упорядоченных верхнеуровневых задач, потому что их
+ * собственный order не участвует в ручной сортировке канбана.
+ */
+const getVisibleColumnTasks = (columnId: number): ITaskBoardTask[] => {
+  const columnTasks = getColumnTasks(columnId);
+  const columnSubtasks = filterState.showSubtasks
+    ? tasks.value
+        .filter(task => task.columnId === columnId && task.parentTaskId)
+        .sort((left, right) => left.taskNumber - right.taskNumber)
+    : [];
+
+  return [...columnTasks, ...columnSubtasks].filter(matchesTaskFilters);
+};
 
 const boardColumns = computed(() => taskBoardStore.boardColumns);
 
@@ -1799,6 +1813,9 @@ const handleSaveSubtask = async (payload: ITaskSavePayload): Promise<void> => {
   };
 
   const draftContext = getSubtaskDraftContext();
+  const editingSubtaskId = state.subtaskEditingTask?.id ?? null;
+  const previousColumnId = state.subtaskEditingTask?.columnId ?? null;
+  const targetColumnId = payload.location.columnId || previousColumnId;
 
   try {
     const result = state.subtaskEditingTask
@@ -1814,6 +1831,28 @@ const handleSaveSubtask = async (payload: ITaskSavePayload): Promise<void> => {
     if (!result.ok) {
       showError(result.message);
       return;
+    }
+
+    if (
+      editingSubtaskId &&
+      targetColumnId &&
+      previousColumnId !== targetColumnId
+    ) {
+      const moveResult = await taskBoardStore.moveTaskOptimistic(
+        editingSubtaskId,
+        targetColumnId,
+        0
+      );
+      if (!moveResult.ok) {
+        showError(moveResult.message);
+        return;
+      }
+    }
+
+    if (payload.locationFallbackUsed) {
+      showWarning(
+        'Колонка выбрана не полностью. Расположение подзадачи не изменилось.'
+      );
     }
 
     state.pendingParentTaskId = null;
@@ -2307,13 +2346,50 @@ const confirmDeleteTask = async () => {
     border-color 0.15s;
 }
 
-.board-column__body {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+.board-column__body::-webkit-scrollbar {
+  width: 3px;
 }
 
-.board-column__body::-webkit-scrollbar {
-  display: none;
+.board-column__body::-webkit-scrollbar-button,
+.board-column__body::-webkit-scrollbar-button:single-button,
+.board-column__body::-webkit-scrollbar-button:vertical:decrement,
+.board-column__body::-webkit-scrollbar-button:vertical:increment {
+  display: none !important;
+  width: 0;
+  height: 0;
+  border: 0;
+  background: transparent;
+  -webkit-appearance: none;
+}
+
+.board-column__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.board-column__body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(117, 125, 138, 0.2);
+  background: color-mix(
+    in srgb,
+    var(--text-light-color, #b8b8b8) 28%,
+    transparent
+  );
+}
+
+.board-column__body::-webkit-scrollbar-thumb:hover {
+  background: rgba(117, 125, 138, 0.25);
+  background: color-mix(
+    in srgb,
+    var(--text-light-color, #b8b8b8) 35%,
+    transparent
+  );
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .board-column__body {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(117, 125, 138, 0.25) transparent;
+  }
 }
 
 .board-column__body:empty {
