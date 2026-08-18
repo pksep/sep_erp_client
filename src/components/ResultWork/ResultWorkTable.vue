@@ -191,6 +191,7 @@
             <div class="result-work__wrapper">
               <YBadges
                 type="contrast-blue"
+                disabled
                 :text="ProductTypeEnum[mark.entityType]"
               />
             </div>
