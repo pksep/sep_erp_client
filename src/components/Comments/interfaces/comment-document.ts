@@ -16,3 +16,5 @@ export interface ICommentDocument {
   hash?: string;
   responsible_user_id?: number | null;
 }
+
+export type TCommentDocumentKind = 'image' | 'video' | 'file';

@@ -272,34 +272,86 @@ const slashMenu = reactive({
   slashPos: null as number | null
 });
 
-const closeSlashMenu = () => {
+const SLASH_MENU_MAX_WIDTH_PX = 280;
+const SLASH_MENU_VIEWPORT_GAP_PX = 8;
+const SLASH_MENU_ITEM_HEIGHT_PX = 36;
+const SLASH_MENU_VERTICAL_PADDING_PX = 16;
+
+/** Закрывает меню команд и очищает контекст введённого slash-запроса. */
+const closeSlashMenu = (): void => {
+  // Сброс позиции исключает перехват Enter после перемещения курсора.
   slashMenu.visible = false;
   slashMenu.query = '';
   slashMenu.slashPos = null;
 };
 
-// handleSlashKeydown — вызывается из editorProps.handleKeyDown
+/** Возвращает запрос после `/`, только если курсор всё ещё находится рядом с ним. */
+const getActiveSlashQuery = (): string | null => {
+  // Без открытого редактора и сохранённой позиции валидировать меню невозможно.
+  if (!editor.value || slashMenu.slashPos === null) return null;
+
+  const { doc, selection } = editor.value.state;
+  const { $from, empty, from } = selection;
+
+  // Меню относится только к одному курсору внутри текущего текстового блока.
+  if (!empty || from <= slashMenu.slashPos) return null;
+  if (slashMenu.slashPos < $from.start() || slashMenu.slashPos >= $from.end()) {
+    return null;
+  }
+
+  const slash = doc.textBetween(
+    slashMenu.slashPos,
+    slashMenu.slashPos + 1,
+    '',
+    ''
+  );
+  if (slash !== '/') return null;
+
+  const query = doc.textBetween(slashMenu.slashPos + 1, from, '\n', '\n');
+
+  // Пробел, новый slash или inline-объект заканчивает ввод команды.
+  if (/[\s/\uFFFC]/u.test(query)) return null;
+
+  return query;
+};
+
+/** Обрабатывает клавиши только для актуального открытого slash-меню. */
 const handleSlashKeydown = (event: KeyboardEvent): boolean => {
   if (!slashMenu.visible) return false;
 
+  // Если курсор ушёл от slash-запроса, возвращаем Enter штатному редактору.
+  const query = getActiveSlashQuery();
+  if (query === null) {
+    closeSlashMenu();
+    return false;
+  }
+
+  slashMenu.query = query;
+  const items = filteredSlashItems.value;
+  if (!items.length) {
+    closeSlashMenu();
+    return false;
+  }
+
   if (event.key === 'ArrowDown') {
     event.preventDefault();
-    const items = filteredSlashItems.value;
-    if (items.length)
-      slashMenu.activeIndex = (slashMenu.activeIndex + 1) % items.length;
+    slashMenu.activeIndex = (slashMenu.activeIndex + 1) % items.length;
     return true;
   }
   if (event.key === 'ArrowUp') {
     event.preventDefault();
-    const items = filteredSlashItems.value;
-    if (items.length)
-      slashMenu.activeIndex =
-        (slashMenu.activeIndex - 1 + items.length) % items.length;
+    slashMenu.activeIndex =
+      (slashMenu.activeIndex - 1 + items.length) % items.length;
     return true;
   }
-  if (event.key === 'Enter') {
+  if (
+    event.key === 'Enter' &&
+    !event.shiftKey &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey
+  ) {
     event.preventDefault();
-    const items = filteredSlashItems.value;
     if (items[slashMenu.activeIndex]) {
       executeSlashItem(items[slashMenu.activeIndex]);
     }
@@ -446,7 +498,9 @@ const filteredSlashItems = computed(() => {
   return slashItems.filter(item => item.label.toLowerCase().includes(q));
 });
 
-const openSlashMenu = () => {
+/** Открывает меню рядом с курсором и удерживает его внутри viewport. */
+const openSlashMenu = (slashPos: number): void => {
+  // Координаты Tiptap приходят относительно окна, а меню позиционируется в редакторе.
   if (!editor.value) return;
   const view = editor.value.view;
   const { from } = view.state.selection;
@@ -454,14 +508,32 @@ const openSlashMenu = () => {
   const editorEl = view.dom.closest('.tiptap-editor');
   if (editorEl) {
     const rect = editorEl.getBoundingClientRect();
+    const menuHeight =
+      slashItems.length * SLASH_MENU_ITEM_HEIGHT_PX +
+      SLASH_MENU_VERTICAL_PADDING_PX;
+    const viewportLeft = Math.min(
+      Math.max(coords.left, SLASH_MENU_VIEWPORT_GAP_PX),
+      Math.max(
+        SLASH_MENU_VIEWPORT_GAP_PX,
+        window.innerWidth - SLASH_MENU_MAX_WIDTH_PX - SLASH_MENU_VIEWPORT_GAP_PX
+      )
+    );
+    const shouldOpenAbove =
+      coords.bottom + menuHeight + SLASH_MENU_VIEWPORT_GAP_PX >
+        window.innerHeight &&
+      coords.top - menuHeight >= SLASH_MENU_VIEWPORT_GAP_PX;
+
     slashMenu.style = {
-      top: `${coords.bottom - rect.top + 4}px`,
-      left: `${coords.left - rect.left}px`
+      top: `${
+        (shouldOpenAbove ? coords.top - menuHeight : coords.bottom + 4) -
+        rect.top
+      }px`,
+      left: `${viewportLeft - rect.left}px`
     };
   }
   slashMenu.visible = true;
   slashMenu.activeIndex = 0;
-  slashMenu.slashPos = from - 1;
+  slashMenu.slashPos = slashPos;
 };
 
 const deleteSlashQuery = () => {
@@ -490,36 +562,42 @@ const executeSlashItemByIndex = (index: number) => {
   }
 };
 
-const checkSlashTrigger = () => {
+/** Проверяет текущий текстовый блок и синхронизирует состояние slash-меню. */
+const checkSlashTrigger = (): void => {
+  // Проверка выполняется после транзакции, когда slash уже находится в документе.
   if (!editor.value) return;
   const { state } = editor.value;
-  const { from } = state.selection;
-  const textBefore = state.doc.textBetween(Math.max(0, from - 20), from, '\n');
+  const { $from, empty, from } = state.selection;
 
   if (slashMenu.visible && slashMenu.slashPos !== null) {
-    const queryStart = slashMenu.slashPos + 1;
-    if (from >= queryStart) {
-      slashMenu.query = state.doc.textBetween(queryStart, from, '');
-    }
-    const charAtSlash =
-      from > slashMenu.slashPos
-        ? state.doc.textBetween(slashMenu.slashPos, slashMenu.slashPos + 1, '')
-        : '';
-    if (charAtSlash !== '/') {
+    const query = getActiveSlashQuery();
+
+    if (query === null) {
       closeSlashMenu();
+      return;
     }
+
+    slashMenu.query = query;
+    if (!filteredSlashItems.value.length) closeSlashMenu();
     return;
   }
+
+  // Открываем меню только для одиночного курсора внутри редактируемого блока.
+  if (!empty) return;
+  const textBefore = $from.parent.textBetween(
+    0,
+    $from.parentOffset,
+    '\n',
+    '\n'
+  );
 
   if (textBefore.endsWith('/')) {
     const charBeforeSlash =
       textBefore.length > 1 ? textBefore[textBefore.length - 2] : '';
-    if (
-      !charBeforeSlash ||
-      charBeforeSlash === ' ' ||
-      charBeforeSlash === '\n'
-    ) {
-      openSlashMenu();
+
+    // Slash-команда доступна в начале строки и после любого пробельного символа.
+    if (!charBeforeSlash || /\s/u.test(charBeforeSlash)) {
+      openSlashMenu(from - 1);
     }
   }
 };
@@ -688,6 +766,8 @@ const editor = useEditor({
     updateTableToolbar();
   },
   onSelectionUpdate: () => {
+    // Перемещение курсора немедленно закрывает меню от старого slash-запроса.
+    if (slashMenu.visible) checkSlashTrigger();
     updateTableToolbar();
   },
   onFocus: () => {

@@ -10,10 +10,27 @@
         :key="getDocumentKey(document)"
         class="comment-attachments__media-item"
         type="button"
+        :class="{
+          'comment-attachments__media-item--video':
+            getDocumentKind(document) === 'video'
+        }"
         :style="getMediaStyle(document)"
-        @click="openDocument(document)"
+        @click="handleMediaClick(document)"
       >
+        <video
+          v-if="getDocumentKind(document) === 'video'"
+          class="comment-attachments__media-video"
+          preload="metadata"
+          controls
+          playsinline
+          :aria-label="document.original_name || document.name"
+          :src="document.path"
+          @click.stop
+        >
+          Ваш браузер не поддерживает просмотр этого видео.
+        </video>
         <img
+          v-else
           class="comment-attachments__media-image"
           loading="lazy"
           :alt="document.original_name || document.name"
@@ -48,7 +65,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { ICommentDocument } from './interfaces/comment-document';
+import type {
+  ICommentDocument,
+  TCommentDocumentKind
+} from './interfaces/comment-document';
 
 const props = defineProps<{
   documents?: ICommentDocument[] | null;
@@ -58,20 +78,82 @@ const visibleDocuments = computed(() =>
   (props.documents || []).filter(document => !document.ban)
 );
 
+const IMAGE_EXTENSIONS = new Set([
+  'avif',
+  'bmp',
+  'gif',
+  'heic',
+  'heif',
+  'jpeg',
+  'jpg',
+  'png',
+  'svg',
+  'webp'
+]);
+const VIDEO_EXTENSIONS = new Set([
+  'avi',
+  'm4v',
+  'mkv',
+  'mov',
+  'mp4',
+  'mpeg',
+  'mpg',
+  'ogv',
+  'webm'
+]);
+
+/** Возвращает расширение из исходного имени, сохранённого имени или URL. */
+const getDocumentExtension = (document: ICommentDocument): string => {
+  // Query-параметры публичной ссылки не относятся к расширению файла.
+  const source = document.original_name || document.name || document.path || '';
+  const cleanSource = source.split(/[?#]/, 1)[0];
+  const lastDot = cleanSource.lastIndexOf('.');
+
+  return lastDot === -1 ? '' : cleanSource.slice(lastDot + 1).toLowerCase();
+};
+
+/** Определяет способ отображения вложения с поддержкой старых записей. */
+const getDocumentKind = (document: ICommentDocument): TCommentDocumentKind => {
+  // В старых комментариях видео могло сохраниться как file, поэтому проверяем имя.
+  const extension = getDocumentExtension(document);
+  const type = document.type?.toLowerCase() || '';
+
+  if (type.startsWith('video/') || type === 'video') return 'video';
+  if (VIDEO_EXTENSIONS.has(extension)) return 'video';
+  if (type.startsWith('image/') || type === 'image') return 'image';
+  if (type === 'media' || IMAGE_EXTENSIONS.has(extension)) return 'image';
+
+  return 'file';
+};
+
 const mediaDocuments = computed(() =>
-  visibleDocuments.value.filter(document => document.type === 'media')
+  visibleDocuments.value.filter(
+    document => getDocumentKind(document) !== 'file'
+  )
 );
 
 const fileDocuments = computed(() =>
-  visibleDocuments.value.filter(document => document.type !== 'media')
+  visibleDocuments.value.filter(
+    document => getDocumentKind(document) === 'file'
+  )
 );
 
+/** Формирует стабильный Vue-ключ даже для ещё не зарегистрированного документа. */
 const getDocumentKey = (document: ICommentDocument): string =>
   String(document.id ?? document.external_id ?? document.path ?? document.name);
 
+/** Открывает исходный файл в отдельной вкладке. */
 const openDocument = (document: ICommentDocument): void => {
+  // Без публичного пути переход выполнять нельзя.
   if (!document.path) return;
   window.open(document.path, '_blank', 'noopener,noreferrer');
+};
+
+/** Открывает изображение, не перехватывая управление встроенным видеоплеером. */
+const handleMediaClick = (document: ICommentDocument): void => {
+  // Для видео пользователь взаимодействует с нативными кнопками воспроизведения.
+  if (getDocumentKind(document) === 'video') return;
+  openDocument(document);
 };
 
 // const getFormatFileSize = (bytes?: number): string => {
@@ -84,7 +166,9 @@ const openDocument = (document: ICommentDocument): void => {
 //   return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`;
 // };
 
+/** Сокращает длинное имя файла, сохраняя видимым его расширение. */
 const getShortName = (name: string): string => {
+  // Пустое имя не требует форматирования.
   if (!name) return '';
 
   const lastDot = name.lastIndexOf('.');
@@ -98,7 +182,9 @@ const getShortName = (name: string): string => {
   return `${base.slice(0, 12)} ... ${ext}`;
 };
 
+/** Сохраняет исходные пропорции медиа, если сервер вернул размеры. */
 const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
+  // Для старых вложений размеры могли не сохраняться.
   if (!document.width || !document.height) {
     return {};
   }
@@ -134,12 +220,27 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   min-height: 120px;
 }
 
-.comment-attachments__media-image {
+.comment-attachments__media-item--video {
+  cursor: default;
+}
+
+.comment-attachments__media-image,
+.comment-attachments__media-video {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
   background: var(--surface-input-secondary);
+}
+
+.comment-attachments__media-image {
+  object-fit: cover;
+}
+
+.comment-attachments__media-video {
+  min-width: 220px;
+  min-height: 120px;
+  max-height: 360px;
+  object-fit: contain;
 }
 
 .comment-attachments__files {

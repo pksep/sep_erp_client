@@ -106,7 +106,7 @@
         v-model="commentText"
         active-attach-file
         @unmount-attach-file="handleAttachFiles"
-        @unmount-send="newVal => sendReply(newVal.content)"
+        @unmount-send="handleEditorReply"
       />
     </div>
 
@@ -152,7 +152,11 @@ import { useCommentEntityStore } from '@/stores/comment-entity';
 import { ModelComment } from '@pksep/zod-shared';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import CommentAttachments from '@/components/Comments/CommentAttachments.vue';
-import { ICommentItemEmit } from './interfaces/interfaces';
+import type {
+  ICommentEditorSendPayload,
+  ICommentItemEmit
+} from './interfaces/interfaces';
+import { getCommentEditorFiles } from './utils/comment-files';
 import { useAuthStore } from '@/stores/auth';
 import useSubmitLock from '@/extensions/actions/use-submit-lock';
 
@@ -213,6 +217,12 @@ const toggleShowButton = async (threadId: string): Promise<void> => {
 
 const handleAttachFiles = async (files: FileList): Promise<void> => {
   await sendReply(commentText.value, undefined, Array.from(files || []));
+};
+
+/** Передаёт ответ вместе с обеими группами вложений из редактора. */
+const handleEditorReply = (payload: ICommentEditorSendPayload): void => {
+  // Фото и видео не должны теряться из-за отдельного поля mediaFiles.
+  sendReply(payload.content || '', undefined, getCommentEditorFiles(payload));
 };
 
 const sendReply = (

@@ -22,6 +22,8 @@ type TUploadTarget = {
   uploadUrl?: string;
 };
 
+const MEDIA_DIMENSIONS_TIMEOUT_MS = 5000;
+
 export const useCommentEntityStore = defineStore('comment-entity', {
   state: () => ({
     _commentEntities: [],
@@ -34,32 +36,72 @@ export const useCommentEntityStore = defineStore('comment-entity', {
     getLoading: state => state._loading
   },
   actions: {
-    async getImageDimensions(file: File): Promise<{
+    /**
+     * Получает размеры изображения или видео для корректной пропорции превью.
+     * @param file Локальный медиафайл до отправки в хранилище.
+     */
+    async getMediaDimensions(file: File): Promise<{
       width: number | null;
       height: number | null;
     }> {
-      if (!file.type.startsWith('image/')) {
+      // Обычным документам размеры для интерфейса не требуются.
+      if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
         return { width: null, height: null };
       }
 
       return new Promise(resolve => {
-        const image = new Image();
+        // Для фото браузер получает естественный размер через Image.
+        if (file.type.startsWith('image/')) {
+          const image = new Image();
+          const objectUrl = URL.createObjectURL(file);
+
+          image.onload = () => {
+            resolve({
+              width: image.naturalWidth || null,
+              height: image.naturalHeight || null
+            });
+            URL.revokeObjectURL(objectUrl);
+          };
+
+          image.onerror = () => {
+            resolve({ width: null, height: null });
+            URL.revokeObjectURL(objectUrl);
+          };
+
+          image.src = objectUrl;
+          return;
+        }
+
+        // Для ролика достаточно загрузить метаданные без скачивания всего файла.
+        const video = document.createElement('video');
         const objectUrl = URL.createObjectURL(file);
+        let isSettled = false;
 
-        image.onload = () => {
-          resolve({
-            width: image.naturalWidth || null,
-            height: image.naturalHeight || null
-          });
+        /** Завершает чтение метаданных и освобождает временный URL. */
+        const finish = (width: number | null, height: number | null): void => {
+          // Одновременно может сработать только одно из событий или таймер.
+          if (isSettled) return;
+
+          isSettled = true;
+          clearTimeout(timeoutId);
+          video.removeAttribute('src');
+          video.load();
           URL.revokeObjectURL(objectUrl);
+          resolve({ width, height });
         };
 
-        image.onerror = () => {
-          resolve({ width: null, height: null });
-          URL.revokeObjectURL(objectUrl);
-        };
+        const timeoutId = window.setTimeout(() => {
+          finish(null, null);
+        }, MEDIA_DIMENSIONS_TIMEOUT_MS);
 
-        image.src = objectUrl;
+        video.preload = 'metadata';
+        video.onloadedmetadata = () => {
+          finish(video.videoWidth || null, video.videoHeight || null);
+        };
+        video.onerror = () => {
+          finish(null, null);
+        };
+        video.src = objectUrl;
       });
     },
 
@@ -100,7 +142,7 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       if (!files.length) return [];
 
       const dimensions = await Promise.all(
-        files.map(file => this.getImageDimensions(file))
+        files.map(file => this.getMediaDimensions(file))
       );
 
       const presigned = (await Promise.all(
@@ -138,7 +180,11 @@ export const useCommentEntityStore = defineStore('comment-entity', {
         external_id: null,
         name: item.objectName,
         original_name: files[index]?.name || item.objectName,
-        type: files[index]?.type?.startsWith('image/') ? 'media' : 'file',
+        type:
+          files[index]?.type?.startsWith('image/') ||
+          files[index]?.type?.startsWith('video/')
+            ? 'media'
+            : 'file',
         width: dimensions[index]?.width ?? null,
         height: dimensions[index]?.height ?? null,
         size: files[index]?.size ?? null,
