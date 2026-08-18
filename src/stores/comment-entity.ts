@@ -213,6 +213,39 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       return result;
     },
 
+    /**
+     * Обновляет свежую страницу комментариев, не удаляя ранее загруженные страницы.
+     */
+    async refreshCommentEntities(
+      data: ThreadEntityPaginationDtoType
+    ): Promise<IPaginationReturnData<ModelComment>> {
+      // Фоновый запрос не включает общий loader, чтобы список не мигал при синхронизации.
+      const result = await Reqi(
+        `api/comments/by-entity/${data.entityType}/${data.entityId}`,
+        { query: { page: 0 } }
+      );
+
+      // Свежие ветки заменяют свои локальные версии, включая новые ответы.
+      const refreshedComments = result.rows
+        .map(comment => this.normalizeComment(comment, { reversedByCss: true }))
+        .filter(Boolean) as ModelComment[];
+      const refreshedThreadIds = new Set(
+        refreshedComments.map(comment => comment.thread_id)
+      );
+
+      // Ветки из ранее загруженных страниц остаются доступными после обновления.
+      const preservedComments = this._commentEntities.filter(
+        comment => !refreshedThreadIds.has(comment.thread_id)
+      );
+      this._commentEntities = this.sortComments(
+        [...preservedComments, ...refreshedComments],
+        { reversedByCss: true }
+      );
+      this._commentEntitiesCount = result.count;
+
+      return result;
+    },
+
     async fetchOneThread(id: string): Promise<ModelComment> {
       this._loading = true;
       const result = await Reqi(`api/comments/by-thread/${id}`);

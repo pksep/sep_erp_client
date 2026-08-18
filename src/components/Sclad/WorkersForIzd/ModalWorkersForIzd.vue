@@ -306,7 +306,7 @@ watch(
 
 <style scoped>
 .modal-workers-for-izd {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-workers-for-izd__content,
@@ -330,7 +330,7 @@ watch(
 }
 
 .modal-workers-for-izd__label-title {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-workers-for-izd__label-value {

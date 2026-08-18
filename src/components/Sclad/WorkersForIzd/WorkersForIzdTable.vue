@@ -300,10 +300,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.workers-for-izd-table {
-}
 th.workers-for-izd-table__th {
-  line-height: 120%;
   height: 66px;
 }
 
@@ -312,27 +309,13 @@ th.workers-for-izd-table__th {
   justify-content: center;
 }
 
-.workers-for-izd-table__td {
-}
-
 .workers-for-izd-table__input {
   width: 100%;
-}
-
-.minor {
-}
-.workers-for-izd-table {
-}
-.workers-for-izd-table__head-row {
 }
 
 :deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
   padding: 0;
   min-height: fit-content;
-}
-
-th.workers-for-izd-table__th {
-  line-height: 120%;
 }
 
 .workers-for-izd-table__th_checkbox {

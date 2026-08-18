@@ -19,14 +19,19 @@
             position="bottom-center"
             size="small"
           >
-            <button
+            <YButton
               class="task-modal__expand-btn"
-              type="button"
+              type="secondary"
               :data-testid="`${props.dataTestid}-ExpandBtn`"
               @click="toggleExpanded"
             >
-              <YIcon color="#b8b8b8" name="sidebar" :height="24" :width="24" />
-            </button>
+              <YIcon
+                color="var(--text-disabled)"
+                name="sidebar"
+                :height="24"
+                :width="24"
+              />
+            </YButton>
           </YTooltip>
           <YTooltip
             v-if="parentTask"
@@ -55,49 +60,49 @@
               position="bottom-center"
               size="small"
             >
-              <button
+              <YButton
                 class="task-modal__header-action"
-                type="button"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-DetachBtn`"
                 @click.stop="emit('detach-subtask', props.task!.id)"
               >
                 <YIcon
-                  color="#b8b8b8"
+                  color="var(--text-disabled)"
                   name="git-pull-request"
                   :height="24"
                   :width="24"
                 />
-              </button>
+              </YButton>
             </YTooltip>
             <YTooltip hint="Поделиться" position="bottom-center" size="small">
-              <button
+              <YButton
                 class="task-modal__header-action"
-                type="button"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-LinkBtn`"
                 @click.stop="copyTaskLink"
               >
                 <YIcon
-                  color="#b8b8b8"
+                  color="var(--text-disabled)"
                   name="external-link"
                   :height="24"
                   :width="24"
                 />
-              </button>
+              </YButton>
             </YTooltip>
             <YTooltip hint="Удалить" position="bottom-center" size="small">
-              <button
+              <YButton
                 class="task-modal__header-action"
-                type="button"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-DeleteBtn`"
                 @click.stop="emit('unmount-delete', state.taskNumber)"
               >
                 <YIcon
-                  color="#b8b8b8"
+                  color="var(--text-disabled)"
                   name="delete-small"
                   :height="24"
                   :width="24"
                 />
-              </button>
+              </YButton>
             </YTooltip>
           </div>
         </div>
@@ -115,6 +120,7 @@
             <section class="task-modal__section task-modal__attributes">
               <!-- Наименование задачи -->
               <input
+                ref="titleInputRef"
                 v-model="state.form.title"
                 class="task-modal__title-input"
                 maxlength="255"
@@ -127,7 +133,7 @@
                 <div class="task-modal__attr-row">
                   <div class="task-modal__attr-label">
                     <YIcon
-                      color="#757D8A"
+                      color="var(--text-secondary)"
                       name="project"
                       :height="16"
                       :width="16"
@@ -138,6 +144,7 @@
                     v-model:board-id="locationState.boardId"
                     v-model:column-id="locationState.columnId"
                     v-model:project-id="locationState.projectId"
+                    :board-disabled="shouldLockProjectAndBoard"
                     :board-options="locationState.boards"
                     :column-options="locationState.columns"
                     :data-testid="`${props.dataTestid}-LocationPicker`"
@@ -145,6 +152,7 @@
                     :is-boards-loading="locationState.isBoardsLoading"
                     :is-columns-loading="locationState.isColumnsLoading"
                     :is-projects-loading="locationState.isProjectsLoading"
+                    :project-disabled="shouldLockProjectAndBoard"
                     :project-options="locationState.projects"
                     @select-board="handleLocationBoardChange"
                     @select-project="handleLocationProjectChange"
@@ -154,7 +162,7 @@
                 <div class="task-modal__attr-row">
                   <div class="task-modal__attr-label">
                     <YIcon
-                      color="#757D8A"
+                      color="var(--text-secondary)"
                       name="task-status"
                       :height="16"
                       :width="16"
@@ -183,7 +191,7 @@
                 <div class="task-modal__attr-row">
                   <div class="task-modal__attr-label">
                     <YIcon
-                      color="#757D8A"
+                      color="var(--text-secondary)"
                       name="task-priority"
                       :height="16"
                       :width="16"
@@ -199,7 +207,7 @@
                 <div class="task-modal__attr-row">
                   <div class="task-modal__attr-label">
                     <YIcon
-                      color="#757D8A"
+                      color="var(--text-secondary)"
                       name="task-assignees"
                       :height="16"
                       :width="16"
@@ -218,7 +226,7 @@
                 <div class="task-modal__attr-row">
                   <div class="task-modal__attr-label">
                     <YIcon
-                      color="#757D8A"
+                      color="var(--text-secondary)"
                       name="task-tags"
                       :height="16"
                       :width="16"
@@ -235,7 +243,7 @@
                 <div class="task-modal__attr-row">
                   <div class="task-modal__attr-label">
                     <YIcon
-                      color="#757D8A"
+                      color="var(--text-secondary)"
                       name="task-due-date"
                       :height="16"
                       :width="16"
@@ -332,6 +340,7 @@
                       class="task-modal__subtask-ctrl"
                     >
                       <TaskTagsSelect
+                        fixed-dropdown
                         :model-value="sub.tags"
                         :options="tagOptions"
                         @update:model-value="
@@ -361,31 +370,42 @@
 
             <!-- === Секция 3: Комментарии (вертикальный режим) === -->
             <section
-              v-if="!state.isExpanded"
+              v-show="!state.isExpanded"
               class="task-modal__section task-modal__comments-section"
             >
-              <TaskComments
-                :board-id="props.boardId"
-                :data-testid="`${props.dataTestid}-Comments`"
-                :project-id="props.projectId"
-                :tags="props.tagOptions"
-                :task-id="props.task?.id"
-                :users="props.users"
-              />
+              <div
+                ref="compactCommentsTarget"
+                class="task-modal__comments-target"
+              ></div>
             </section>
           </div>
 
           <!-- Правая колонка (только в expanded) -->
-          <div v-if="state.isExpanded" class="task-modal__right">
+          <div v-show="state.isExpanded" class="task-modal__right">
+            <div
+              ref="expandedCommentsTarget"
+              class="task-modal__comments-target"
+            ></div>
+          </div>
+
+          <Teleport
+            v-if="props.open && activeCommentsTarget"
+            :to="activeCommentsTarget"
+          >
             <TaskComments
+              :key="props.task?.id ?? 'draft'"
               :board-id="props.boardId"
-              :data-testid="`${props.dataTestid}-CommentsExpanded`"
+              :data-testid="
+                state.isExpanded
+                  ? `${props.dataTestid}-CommentsExpanded`
+                  : `${props.dataTestid}-Comments`
+              "
               :project-id="props.projectId"
               :tags="props.tagOptions"
               :task-id="props.task?.id"
               :users="props.users"
             />
-          </div>
+          </Teleport>
         </div>
       </div>
     </template>
@@ -414,7 +434,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, reactive, watch } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ModalRight from '@/UI/ModalRight.vue';
 import TiptapEditor from '@/components/TiptapEditor/TiptapEditor.vue';
@@ -585,8 +605,26 @@ const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
 const usersOptions = computed(() => props.users);
 const boardApi = useBoardApi();
 const hasPersistedTask = computed(() => Boolean(props.task?.id));
+const canChangeSubtaskColumn = computed(
+  () => Boolean(props.task?.id) && Boolean(props.task?.parentTaskId)
+);
+/** Определяет создание задачи из уже выбранной колонки доски. */
+const isCreatingTaskAtFixedLocation = computed(
+  () =>
+    props.draftKind === 'task' &&
+    !hasPersistedTask.value &&
+    Boolean(props.projectId) &&
+    Boolean(props.boardId)
+);
+
+/** Блокирует изменение проекта и доски там, где доступен только выбор колонки. */
+const shouldLockProjectAndBoard = computed(
+  () => canChangeSubtaskColumn.value || isCreatingTaskAtFixedLocation.value
+);
 const canChangeLocation = computed(
-  () => props.draftKind === 'task' && !props.task?.parentTaskId
+  () =>
+    (props.draftKind === 'task' && !props.task?.parentTaskId) ||
+    canChangeSubtaskColumn.value
 );
 const canCreateSubtasks = computed(
   () => Boolean(props.task?.id) && !props.task?.parentTaskId
@@ -626,6 +664,26 @@ const state = reactive({
     tags: [] as string[]
   }
 });
+const titleInputRef = ref<HTMLInputElement | null>(null);
+const compactCommentsTarget = ref<HTMLElement | null>(null);
+const expandedCommentsTarget = ref<HTMLElement | null>(null);
+
+/** Возвращает контейнер комментариев для текущего режима без пересоздания раздела. */
+const activeCommentsTarget = computed(() =>
+  state.isExpanded ? expandedCommentsTarget.value : compactCommentsTarget.value
+);
+
+/** Устанавливает курсор в конец заголовка только при создании задачи. */
+const focusCreateTaskTitle = async (): Promise<void> => {
+  if (!props.open || props.task) return;
+
+  await nextTick();
+  if (!props.open || props.task || !titleInputRef.value) return;
+
+  titleInputRef.value.focus({ preventScroll: true });
+  const cursorPosition = titleInputRef.value.value.length;
+  titleInputRef.value.setSelectionRange(cursorPosition, cursorPosition);
+};
 
 /**
  * Обновляет описание и отмечает только пользовательское изменение редактора.
@@ -966,6 +1024,7 @@ watch(
       // ignore draft restore errors
     } finally {
       isHydratingDraft = false;
+      await focusCreateTaskTitle();
     }
   },
   { immediate: true }
@@ -1100,20 +1159,25 @@ watch(
 </script>
 
 <style scoped>
+.task-modal {
+  --task-modal-main-content-width: 750px;
+  --task-modal-expanded-comments-width: clamp(420px, calc(35vw - 30px), 570px);
+}
+
 /* === Ширина модала (как у доски) === */
 .task-modal :deep(.modal-yui-kit__modal-content) {
-  width: 666px;
+  width: min(calc(var(--task-modal-main-content-width) + 30px + 30px), 100vw);
 }
 
 /* === Расширенный модал === */
 .task-modal.task-modal--expanded :deep(.modal-yui-kit__modal-content) {
-  width: clamp(900px, 70vw, 1200px);
-}
-
-/* Нижняя панель всегда перекрывает текст и выделение редактора. */
-.task-modal :deep(.modal-right__bottom) {
-  z-index: 400;
-  background-color: var(--white, #fff);
+  width: min(
+    calc(
+      var(--task-modal-main-content-width) + 20px +
+        var(--task-modal-expanded-comments-width) + 30px + 30px
+    ),
+    100vw
+  );
 }
 
 /* === Body === */
@@ -1146,6 +1210,8 @@ watch(
 }
 
 .task-modal__columns--expanded .task-modal__left {
+  box-sizing: border-box;
+  flex: 0 1 calc(var(--task-modal-main-content-width) + 20px);
   padding-right: 20px;
 }
 
@@ -1155,11 +1221,12 @@ watch(
 }
 
 .task-modal__right {
-  width: 50%;
-  flex-shrink: 0;
+  box-sizing: border-box;
+  width: auto;
+  flex: 0 1 var(--task-modal-expanded-comments-width);
   display: flex;
   flex-direction: column;
-  border-left: 1px solid #e7e7e7;
+  border-left: 1px solid var(--border-table);
   padding-left: 20px;
   padding-top: 20px;
   overflow-y: auto;
@@ -1177,13 +1244,13 @@ watch(
 
 .task-modal__divider {
   border: none;
-  border-top: 1px solid #e7e7e7;
+  border-top: 1px solid var(--border-table);
   margin: 0;
 }
 
 .task-modal__number-text {
   font-size: 14px;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 .task-modal__header-actions {
@@ -1194,6 +1261,8 @@ watch(
 }
 
 .task-modal__header-action {
+  width: 42px;
+  min-height: 40px;
   background: none;
   border: none;
   cursor: pointer;
@@ -1203,13 +1272,11 @@ watch(
   align-items: center;
   justify-content: center;
   transition: background 0.15s;
-}
-
-.task-modal__header-action:hover {
-  background: var(--primary-hoverLight, #f2f7ff);
 }
 
 .task-modal__expand-btn {
+  width: 42px;
+  min-height: 40px;
   background: none;
   border: none;
   cursor: pointer;
@@ -1219,17 +1286,13 @@ watch(
   align-items: center;
   justify-content: center;
   transition: background 0.15s;
-}
-
-.task-modal__expand-btn:hover {
-  background: var(--primary-hoverLight, #f2f7ff);
 }
 
 /* === Номер родительской задачи (inline) === */
 .task-modal__parent-number {
   font-size: 14px;
   font-weight: 600;
-  color: var(--primary-color, #407bff);
+  color: var(--text-brand, #407bff);
   cursor: pointer;
   transition: opacity 0.15s;
 }
@@ -1240,7 +1303,7 @@ watch(
 
 .task-modal__number-separator {
   font-size: 14px;
-  color: #b8b8b8;
+  color: var(--text-disabled);
   margin: 0;
 }
 
@@ -1251,11 +1314,11 @@ watch(
 
 .task-modal__attributes {
   padding-top: 20px;
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 1px solid var(--border-table);
 }
 
 .task-modal__description {
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 1px solid var(--border-table);
   flex: 1;
   min-height: 180px;
   position: relative;
@@ -1268,6 +1331,10 @@ watch(
   z-index: 1;
   min-width: 0;
   overflow-x: hidden;
+}
+
+.task-modal__comments-target {
+  display: contents;
 }
 
 /* В обычном режиме список растёт по контенту и прокручивается вместе с левой колонкой. */
@@ -1294,7 +1361,7 @@ watch(
   outline: none;
   font-size: 20px;
   font-weight: 400;
-  color: var(--text-black);
+  color: var(--text-primary);
   padding: 0;
   margin-bottom: 12px;
   background: transparent;
@@ -1302,7 +1369,7 @@ watch(
 }
 
 .task-modal__title-input::placeholder {
-  color: #b8b8b8;
+  color: var(--text-disabled);
 }
 
 /* === Атрибуты === */
@@ -1326,12 +1393,12 @@ watch(
   gap: 8px;
   font-size: 14px;
   font-weight: bold;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 .task-modal__attr-value {
   background: none;
-  border: 1px solid var(--border-color, #e8e8e8);
+  border: 1px solid var(--border-table, #e8e8e8);
   border-radius: 5px;
   padding: 4px 12px;
   font-size: 13px;
@@ -1342,12 +1409,12 @@ watch(
 }
 
 .task-modal__attr-value--empty {
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 .task-modal__attr-value:hover {
-  background: var(--primary-hoverLight, #f2f7ff);
-  border-color: var(--primary-color);
+  background: var(--table-surface-hover, #f2f7ff);
+  border-color: var(--text-brand);
 }
 
 /* === Дата === */
@@ -1359,7 +1426,7 @@ watch(
 
 .task-modal__attr-date-text {
   font-size: 13px;
-  color: #b8b8b8;
+  color: var(--text-disabled);
   letter-spacing: 1px;
 }
 
@@ -1379,7 +1446,7 @@ watch(
 
 .task-modal__compact-filter :deep(.filter__header) {
   height: 34px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
 }
 
@@ -1388,8 +1455,14 @@ watch(
 }
 
 .task-modal__compact-filter :deep(.filter__header:hover) {
+  background: var(--table-surface-hover, #f2f7ff);
   border-color: transparent;
-  background: var(--primary-hoverLight, #f2f7ff);
+}
+
+.task-modal__compact-filter
+  :deep(.filter__options-badge.default-yui-kit span.badges-text) {
+  color: var(--text-secondary);
+  background-color: var(--surface-input-secondary);
 }
 
 .task-modal__compact-filter :deep(.filter__values) {
@@ -1406,13 +1479,13 @@ watch(
 .task-modal__approval-tag :deep(.filter-yui-kit__wrapper) {
   height: 34px;
   padding: 7px 10px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
   gap: 5px;
 }
 
 .task-modal__approval-tag :deep(.filter-yui-kit__wrapper:hover) {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
 }
 
 .task-modal__approval-tag :deep(.filter-yui-kit__select-wrapper) {
@@ -1453,8 +1526,8 @@ watch(
 .task-modal__approval-tag :deep(.filter-yui-kit__wrapper > span) {
   font-size: 12px;
   font-weight: 700;
-  color: var(--text-neutral-color);
-  background-color: var(--background-light-color);
+  color: var(--text-secondary);
+  background-color: var(--surface-input-secondary);
   padding: 2px 6px 3px 6px;
   border-radius: 5px;
   line-height: normal;
@@ -1468,7 +1541,7 @@ watch(
 
 .task-modal__due-date :deep(.date-picker-yui-kit__header-btn) {
   --header-padding: 7px 10px;
-  --border: #e7e7e7;
+  --border: var(--border-table);
   padding-left: 10px;
   height: 34px;
   box-sizing: border-box;
@@ -1480,7 +1553,7 @@ watch(
 }
 
 .task-modal__due-date :deep(.date-picker-yui-kit__header-btn:hover) {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
 }
 
 .task-modal__due-date :deep(.date-picker-yui-kit__wrapper) {
@@ -1523,13 +1596,13 @@ watch(
 .task-modal__subtasks-title {
   font-size: 14px;
   font-weight: bold;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 .task-modal__subtasks-count {
   font-size: 14px;
   font-weight: bold;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 .task-modal__subtasks-list {
@@ -1564,13 +1637,13 @@ watch(
 .task-modal__subtask-number {
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   flex-shrink: 0;
 }
 
 .task-modal__subtask-name {
   font-size: 13px;
-  color: var(--text-black, #333);
+  color: var(--text-primary, #333);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1596,7 +1669,7 @@ watch(
   min-width: 20px;
   padding: 0 4px;
   border-radius: 5px;
-  background: var(--primary-backgroundLight, #f8f9fd);
+  background: var(--surface-overlay, #f8f9fd);
   border: none;
   gap: 2px;
   align-items: center;
@@ -1618,46 +1691,30 @@ watch(
   font-weight: 400;
   padding: 0 2px;
   background: none;
-  color: #b8b8b8;
+  color: var(--text-disabled);
   line-height: 20px;
 }
 
 /* === Теги (компакт, как в TaskCard) === */
-.task-modal__subtask-ctrl :deep(.tags-select) {
-  max-width: 100px;
-}
-
 .task-modal__subtask-ctrl :deep(.tags-select__trigger) {
   height: 20px;
   padding: 0 4px;
   border-radius: 5px;
-  background: var(--primary-backgroundLight, #f8f9fd);
+  background: var(--surface-overlay, #f8f9fd);
   border: none;
   gap: 3px;
   min-height: auto;
-  max-width: 100px;
-  overflow: hidden;
 }
 
 .task-modal__subtask-ctrl :deep(.tags-select__trigger > .tags-select__badge) {
-  padding: 0;
-  font-size: 10px;
+  padding: 2px 6px 3px;
+  font-size: 12px;
   font-weight: 700;
-  border-radius: 3px;
-  background: none !important;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 50px;
-  display: inline-block;
+  border-radius: 5px;
 }
 
 .task-modal__subtask-ctrl :deep(.tags-select__trigger .tags-select__count) {
-  font-size: 10px;
-}
-
-.task-modal__subtask-ctrl :deep(.tags-select__count) {
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .task-modal__subtask-ctrl :deep(.tags-select__clear) {
@@ -1668,7 +1725,7 @@ watch(
   font-size: 10px;
   padding: 0;
   background: none;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 /* === Дата (компакт, как в TaskCard) === */
@@ -1678,13 +1735,13 @@ watch(
   border-radius: 5px;
   font-size: 11px;
   gap: 4px;
-  border: 0.5px solid #e7e7e7;
+  border: 0.5px solid var(--border-table);
   background: transparent;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 .task-modal__subtask-ctrl :deep(.date-picker-yui-kit__header-btn:hover) {
-  background: var(--primary-hover-light-color, #f5f5f5);
+  background: var(--table-surface-hover, #f5f5f5);
 }
 
 .task-modal__subtask-ctrl
@@ -1719,14 +1776,14 @@ watch(
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--primary-background, #d6e4ff);
-  color: var(--primary-color, #407bff);
+  background: var(--surface-overlay, #d6e4ff);
+  color: var(--text-brand, #407bff);
   font-size: 9px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--white, #fff);
+  border: 1.5px solid var(--surface-overlay, #fff);
   margin-left: -4px;
 }
 
@@ -1739,13 +1796,13 @@ watch(
   height: 22px;
   border-radius: 50%;
   background: var(--background-light-color, #f0f0f5);
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   font-size: 9px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--white, #fff);
+  border: 1.5px solid var(--surface-overlay, #fff);
   margin-left: -4px;
 }
 
@@ -1786,8 +1843,9 @@ watch(
   z-index: 200;
 }
 
-.task-modal__description:has(.tiptap-editor__slash-menu),
-.task-modal__description:has(.tiptap-editor__bubble-menu) {
+.task-modal__description:has(.content-editor-slash-menu),
+.task-modal__description:has(.formatting-toolbar),
+.task-modal__description:has(.tiptap-editor__table-toolbar) {
   z-index: 300;
 }
 
@@ -1795,48 +1853,42 @@ watch(
 .task-modal .modal-yui-kit__modal-content:has(.priority-select__dropdown),
 .task-modal .modal-yui-kit__modal-content:has(.tags-select__dropdown),
 .task-modal .modal-yui-kit__modal-content:has(.popover-content.popover-show),
-.task-modal .modal-yui-kit__modal-content:has(.tiptap-editor__slash-menu),
-.task-modal .modal-yui-kit__modal-content:has(.tiptap-editor__bubble-menu) {
+.task-modal .modal-yui-kit__modal-content:has(.content-editor-slash-menu) {
   overflow: visible !important;
 }
 
 .task-modal .modal-right__content:has(.priority-select__dropdown),
 .task-modal .modal-right__content:has(.tags-select__dropdown),
 .task-modal .modal-right__content:has(.popover-content.popover-show),
-.task-modal .modal-right__content:has(.tiptap-editor__slash-menu),
-.task-modal .modal-right__content:has(.tiptap-editor__bubble-menu) {
+.task-modal .modal-right__content:has(.content-editor-slash-menu) {
   overflow: visible !important;
 }
 
 .task-modal .modal-right__main:has(.priority-select__dropdown),
 .task-modal .modal-right__main:has(.tags-select__dropdown),
 .task-modal .modal-right__main:has(.popover-content.popover-show),
-.task-modal .modal-right__main:has(.tiptap-editor__slash-menu),
-.task-modal .modal-right__main:has(.tiptap-editor__bubble-menu) {
+.task-modal .modal-right__main:has(.content-editor-slash-menu) {
   overflow: visible !important;
 }
 
 .task-modal__body:has(.priority-select__dropdown),
 .task-modal__body:has(.tags-select__dropdown),
 .task-modal__body:has(.popover-content.popover-show),
-.task-modal__body:has(.tiptap-editor__slash-menu),
-.task-modal__body:has(.tiptap-editor__bubble-menu) {
+.task-modal__body:has(.content-editor-slash-menu) {
   overflow: visible !important;
 }
 
 .task-modal__columns:has(.priority-select__dropdown),
 .task-modal__columns:has(.tags-select__dropdown),
 .task-modal__columns:has(.popover-content.popover-show),
-.task-modal__columns:has(.tiptap-editor__slash-menu),
-.task-modal__columns:has(.tiptap-editor__bubble-menu) {
+.task-modal__columns:has(.content-editor-slash-menu) {
   overflow: visible !important;
 }
 
 .task-modal__left:has(.priority-select__dropdown),
 .task-modal__left:has(.tags-select__dropdown),
 .task-modal__left:has(.popover-content.popover-show),
-.task-modal__left:has(.tiptap-editor__slash-menu),
-.task-modal__left:has(.tiptap-editor__bubble-menu) {
+.task-modal__left:has(.content-editor-slash-menu) {
   overflow: visible !important;
 }
 

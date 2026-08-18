@@ -323,7 +323,6 @@ const handleClickName = (item: IOrderSuppliersItem): void => {
 <style scoped>
 th.order-suppliers-table__th {
   --th-horizontal-padding: 2px;
-  line-height: 120%;
   height: 66px;
 }
 .order-suppliers-table__th_number {
@@ -364,7 +363,7 @@ th.order-suppliers-table__th {
 }
 
 .order-suppliers-table__td_link {
-  color: var(--link-color);
+  color: var(--text-link);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;

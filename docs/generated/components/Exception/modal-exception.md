@@ -21,4 +21,4 @@
 ---
 ### Технические детали
 **Тип:** `Modal`
-**Исходный файл:** `src/components/Exception/modal-exception.tour.ts`
+**Исходный файл:** `src/components\Exception\modal-exception.tour.ts`

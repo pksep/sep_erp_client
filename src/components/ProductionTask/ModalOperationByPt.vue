@@ -1084,19 +1084,7 @@ watch(
 
 .modal-operation-by-pt__block-title {
   font-size: 18px;
-  color: var(--text-color);
-}
-
-.modal-operation-by-pt__label-wrapper {
-}
-
-.modal-operation-by-pt__label {
-}
-
-.modal-operation-by-pt__value {
-}
-
-.modal-operation-by-pt__copy {
+  color: var(--text-primary);
 }
 
 .modal-operation-by-pt__table {
@@ -1108,22 +1096,12 @@ watch(
   justify-content: center;
 }
 
-.modal-operation-by-pt__button {
-}
-
-.modal-operation-by-pt {
-}
-
-.modal-operation-by-pt__head-row {
-}
-
 .modal-operation-by-pt__table_operation {
   width: 100%;
   max-width: 1080px;
 }
 
 th.modal-operation-by-pt__th {
-  line-height: 100%;
   height: 66px;
   hyphens: auto;
   overflow-wrap: anywhere;
@@ -1154,9 +1132,6 @@ th.modal-operation-by-pt__th {
 
 .modal-operation-by-pt__th_plan-time-before {
   width: 100px;
-}
-
-.modal-operation-by-pt__row {
 }
 
 .modal-operation-by-pt__td {

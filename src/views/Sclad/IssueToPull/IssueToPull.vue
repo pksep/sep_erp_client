@@ -11,11 +11,15 @@
       :range="state.range"
       :search-string="state.q"
       :shipment-status="state.status"
+      :warehouse-readiness-date-filter="state.warehouseReadinessDateFilter"
       @unmount-buyer-id="unmountBuyerId"
       @unmount-range="unmountRange"
       @unmount-search="unmountSearch"
       @unmount-select-shipment="unmountSelectShipment"
       @unmount-shipment-status="unmountShipmentStatus"
+      @unmount-warehouse-readiness-date-filter="
+        unmountWarehouseReadinessDateFilter
+      "
     />
     <div
       id="action-buttons"
@@ -82,6 +86,11 @@ import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import print from 'print-js';
 import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@pksep/yui';
+import {
+  getWarehouseReadinessDateFilter,
+  getWarehouseReadinessDateFilterQuery,
+  WarehouseReadinessDateFilterEnum
+} from '@/utils/filters/warehouse-readiness-date-filter';
 
 const props = defineProps<{
   q?: string;
@@ -89,6 +98,7 @@ const props = defineProps<{
   rangeEnd?: string | null;
   buyerId?: string;
   status?: statusShipment | statusShipment[];
+  warehouseReadinessDateFilter?: string | string[];
 }>();
 
 const authStore = useAuthStore();
@@ -112,6 +122,9 @@ const state = reactive({
     end: props.rangeEnd ? new Date(props.rangeEnd) : null
   },
   status: initialStatus,
+  warehouseReadinessDateFilter: getWarehouseReadinessDateFilter(
+    props.warehouseReadinessDateFilter
+  ),
   hasAccess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
   ),
@@ -128,7 +141,10 @@ const syncQueries = (): void => {
     buyerId: state.buyerId ? String(state.buyerId) : undefined,
     rangeStart: state.range.start?.toISOString() || undefined,
     rangeEnd: state.range.end?.toISOString() || undefined,
-    status: state.status.length ? state.status : undefined
+    status: state.status.length ? state.status : undefined,
+    warehouseReadinessDateFilter: getWarehouseReadinessDateFilterQuery(
+      state.warehouseReadinessDateFilter
+    )
   });
 };
 
@@ -153,6 +169,18 @@ const unmountRange = (value: IRangeForDatePicker): void => {
 
 const unmountShipmentStatus = (value: statusShipment[]): void => {
   state.status = value;
+  syncQueries();
+};
+
+/**
+ * Сохраняет фильтр плановой готовности склада и синхронизирует URL.
+ * @param value Выбранный вариант фильтра.
+ */
+const unmountWarehouseReadinessDateFilter = (
+  value: WarehouseReadinessDateFilterEnum
+): void => {
+  // Значение передаётся обратно в блок таблицы через реактивный state.
+  state.warehouseReadinessDateFilter = value;
   syncQueries();
 };
 
@@ -203,7 +231,7 @@ const openShipment = () => {
   justify-content: end;
   gap: 10px;
   height: 60px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding: 10px;
   box-shadow: 0 0 22px 0 #00000008;
   border-radius: 10px;

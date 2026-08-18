@@ -1524,7 +1524,6 @@ onMounted(() => {
 th.metalloworking-table__th {
   --th-horizontal-padding: 3px;
   height: 66px;
-  line-height: 100%;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -1586,7 +1585,7 @@ th.metalloworking-table__th_time {
 }
 
 th.metalloworking-table__th_selected {
-  background-color: var(--background-primary-color);
+  background-color: var(----table-surface-accent);
 }
 
 .metalloworking-table__wrapper {
@@ -1607,10 +1606,6 @@ th.metalloworking-table__th_selected {
 
 .metalloworking-table__search {
   max-width: 580px;
-}
-
-.metalloworking-table__row:nth-child(2n) {
-  background-color: var(--background-light-color);
 }
 
 .metalloworking-table__td {
@@ -1637,7 +1632,7 @@ th.metalloworking-table__th_selected {
 }
 
 .metalloworking-table__icon_not-exist {
-  color: var(--text-color);
+  color: var(--text-primary);
   position: absolute;
   right: 8px;
   bottom: 8px;

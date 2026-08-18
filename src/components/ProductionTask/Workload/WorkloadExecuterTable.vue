@@ -205,12 +205,9 @@ const handleClickOnExecuter = (id: number): void => {
 .workload-executer-table {
   --td-vertical-padding: 5.5px;
 }
-.workload-executer-table__head-row {
-}
 
 th.workload-executer-table__th {
   height: 66px;
-  line-height: 100%;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -224,7 +221,7 @@ th.workload-executer-table__th {
   position: sticky;
   left: 50px;
   width: 160px;
-  border-right: 0.5px solid var(--border-color);
+  border-right: 0.5px solid var(--border-table);
 }
 
 .workload-executer-table__th_debt {
@@ -236,10 +233,7 @@ th.workload-executer-table__th {
 }
 
 .workload-executer-table__th_past {
-  background-color: var(--ban-color);
-}
-
-.workload-executer-table__row {
+  background-color: var(--table-surface-ban);
 }
 
 .workload-executer-table__td {
@@ -250,14 +244,14 @@ th.workload-executer-table__th {
 .workload-executer-table__td:first-child {
   position: sticky;
   left: 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .workload-executer-table__td:nth-child(2) {
   position: sticky;
   left: 50px;
-  border-right: 0.5px solid var(--border-color);
-  background-color: var(--white);
+  border-right: 0.5px solid var(--border-table);
+  background-color: var(--surface-overlay);
 }
 
 .workload-executer-table__row:hover
@@ -265,13 +259,17 @@ th.workload-executer-table__th {
     .workload-executer-table__td:first-child,
     .workload-executer-table__td:nth-child(2)
   ) {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .workload-executer-table__td_green {
-  background-color: var(--positive-color);
+  background-color: var(--table-surface-green);
 }
 .workload-executer-table__td_red {
-  background-color: var(--ban-active-color);
+  background-color: var(--table-surface-banActive);
+}
+
+.workload-executer-table__td_red.color_red {
+  color: var(--status-errorDark);
 }
 </style>

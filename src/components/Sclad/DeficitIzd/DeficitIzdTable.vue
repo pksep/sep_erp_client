@@ -694,7 +694,7 @@ onMounted(() => {
 
 <style scoped>
 .deficit-izd-table {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .deficit-izd-table__th_checkbox {
@@ -761,7 +761,6 @@ onMounted(() => {
 }
 
 th.deficit-izd-table__th {
-  line-height: 100%;
   height: 66px;
   hyphens: auto;
   overflow-wrap: anywhere;
@@ -788,10 +787,6 @@ div.deficit-izd-table__search {
   height: 40px !important;
 }
 
-.deficit-izd-table__row:hover {
-  background-color: var(--primary-pressed-light-color);
-}
-
 .deficit-izd-table__td {
   hyphens: auto;
   position: relative;
@@ -806,11 +801,11 @@ div.deficit-izd-table__search {
 }
 
 .deficit-izd-table__td_deficit {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .deficit-izd-table__link {
-  color: var(--link-color);
+  color: var(--text-link);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
@@ -827,7 +822,6 @@ div.deficit-izd-table__search {
 
 fieldset.deficit-izd-table__input.input-yui-kit {
   width: 100%;
-  background-color: var(--primary-hover-light-color);
 }
 
 :deep(.popover-yui-kit__options__item) {

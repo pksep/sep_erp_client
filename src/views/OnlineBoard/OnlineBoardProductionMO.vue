@@ -937,7 +937,7 @@ onUnmounted(() => {
 }
 
 .content-block {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding: 15px;
   border-radius: 5px;
   overflow: auto;

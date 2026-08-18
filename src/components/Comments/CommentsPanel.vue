@@ -193,7 +193,6 @@ onMounted(async () => {
 }
 
 .modal-comment__input {
-  background-color: var(--white);
   width: 100%;
   min-width: 0;
 }

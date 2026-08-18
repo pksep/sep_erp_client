@@ -272,7 +272,7 @@ h3.ostatkipcbd-table__title {
   justify-self: center;
   margin-top: 15px;
   font-size: 16px;
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 td.ostatkipcbd-table__body-center {
@@ -281,19 +281,16 @@ td.ostatkipcbd-table__body-center {
 
 .ostatkipcbd-table {
   width: 100%;
-  background: var(--white);
+  background: var(--surface-overlay);
   display: grid;
   align-content: start;
   gap: 15px;
   border-radius: 5px;
-  & th {
-    line-height: 100%;
-  }
 }
 
 .ostatkipcbd-table__table {
   & :deep(.table__head) {
-    background-color: var(--white);
+    background-color: var(--surface-overlay);
   }
   & th,
   td {
@@ -325,7 +322,7 @@ td.ostatkipcbd-table__body-center {
     width: 90px;
   }
   & td.table-yui-kit__td-search {
-    border-bottom: 0.5px solid var(--border-color);
+    border-bottom: 0.5px solid var(--border-table);
   }
 }
 

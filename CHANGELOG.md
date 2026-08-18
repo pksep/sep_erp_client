@@ -1,3 +1,10 @@
+## [1.5.1](https://github.com/pksep/sep_erp_client/compare/v1.5.0...v1.5.1) (2026-06-04)
+
+
+### Bug Fixes
+
+* link for download chat in IOS ([006685f](https://github.com/pksep/sep_erp_client/commit/006685f9c8e16b683591916099a0c1f7f446a23b))
+
 # [1.5.0](https://github.com/pksep/sep_erp_client/compare/v1.4.0...v1.5.0) (2026-05-06)
 
 

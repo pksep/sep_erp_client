@@ -746,7 +746,7 @@ watch(
           align-self: flex-start;
           box-sizing: border-box;
           padding: 15px;
-          background-color: var(--background-light-color);
+          background-color: var(--surface-input-secondary);
           border-radius: 10px;
 
           :deep(table.table-yui-kit th.table-yui-kit__th:nth-child(1)),
@@ -770,7 +770,7 @@ watch(
           align-self: flex-start;
           box-sizing: border-box;
           padding: 15px;
-          background-color: var(--background-light-color);
+          background-color: var(--surface-input-secondary);
           border-radius: 10px;
 
           & .attach-file-component {
@@ -792,7 +792,7 @@ watch(
       & .attachments-section {
         padding: 20px;
         border-radius: 5px;
-        background-color: var(--background-light-color);
+        background-color: var(--surface-input-secondary);
         display: grid;
         gap: 20px;
 
@@ -810,8 +810,8 @@ watch(
             font-weight: 700;
             font-size: 12px;
             line-height: 0;
-            color: var(--text-neutral-color);
-            background-color: var(--border-color);
+            color: var(--text-secondary);
+            background-color: var(--border-table);
             width: 24px;
             height: 22px;
             border-radius: 5px;
@@ -855,7 +855,7 @@ watch(
 
   & .table-section {
     margin-top: 20px;
-    background-color: var(--background-light-color);
+    background-color: var(--surface-input-secondary);
     border-radius: 5px;
     padding: 15px;
 
@@ -868,7 +868,6 @@ watch(
       font-weight: 400;
       font-size: 18px;
       line-height: 21.78px;
-      color: #181818;
     }
 
     & .shipments-content {
@@ -883,7 +882,7 @@ watch(
   }
 
   :deep(.description-section .input-yui-kit) {
-    --white: var(--background-light-color);
+    --surface-overlay: var(--surface-input-secondary);
   }
 }
 
@@ -891,7 +890,7 @@ watch(
   display: grid;
   place-content: center;
   grid-auto-flow: column;
-  background: var(--white);
+  background: var(--surface-overlay);
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;

@@ -33,6 +33,7 @@
         v-bind="context"
         @click="(val: any) => transitions(val)"
         @language-switch="languageSwitch"
+        @theme-change="themeChange"
         @unmount-qr-auth="unmountQrAuth"
       />
     </div>
@@ -69,6 +70,7 @@
 import { computed, reactive, ref, watch, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useNotificationStore } from '@/stores/erp-notifications';
+import { useThemeStore } from '@/stores/theme';
 import { useRouter } from 'vue-router';
 import i18n from '@/langs/config';
 import { $tt } from '@/utils/translate';
@@ -85,6 +87,7 @@ import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
 const router = useRouter();
 const authStore = useAuthStore();
 const notificationStore = useNotificationStore();
+const themeStore = useThemeStore();
 const { getLoadFile } = useFile();
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;
@@ -92,7 +95,6 @@ const isNotificationPushVisible = ref(false);
 const pushNotifications = computed(
   () => notificationStore.getPushNotifications
 );
-
 const buildChatUrl = (token?: string): string => {
   if (!CHAT_URL) return '';
 
@@ -166,6 +168,7 @@ const context = computed(() => ({
     ],
     defaultValue: i18n.global.locale.value
   },
+  isBlackTheme: themeStore.isDarkTheme,
   closeAfterClick: true
 }));
 
@@ -196,6 +199,16 @@ const transitions = (options: string): void => {
 const languageSwitch = (lang: typeof i18n.global.locale): void => {
   i18n.global.locale.value = lang.value;
   document.documentElement.lang = i18n.global.locale.value;
+};
+
+/**
+ * Передает новое состояние цветовой схемы в store темы.
+ *
+ * @param isDarkTheme - Признак включения темной темы из YUserMenu.
+ */
+const themeChange = (isDarkTheme: boolean): void => {
+  // Централизованно обновляем состояние, DOM-класс и сохраненное значение темы.
+  themeStore.setTheme(isDarkTheme);
 };
 
 /**
@@ -364,8 +377,9 @@ onUnmounted(() => {
   position: fixed;
   top: 0;
   box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
-  z-index: 5;
-  background-color: var(--white);
+  z-index: 10;
+  background-color: var(--surface-input-primary);
+  transition: all 0.3s ease;
 }
 
 .logo__text {
@@ -378,7 +392,7 @@ onUnmounted(() => {
   font-size: 8.6px;
   line-height: 11px;
   text-transform: uppercase;
-  color: #9cbeff;
+  color: var(--border-hover);
   display: block;
 }
 
@@ -394,7 +408,7 @@ onUnmounted(() => {
 }
 
 .header__icon {
-  color: var(--text-light-color);
+  color: var(--text-disabled);
   &.notification {
     margin-right: 5px;
     position: relative;
@@ -405,7 +419,7 @@ onUnmounted(() => {
   position: absolute;
   top: -4px;
   right: -4px;
-  background-color: var(--link-color);
+  background-color: var(--text-link);
   color: white;
   font-size: 10px;
   font-weight: bold;
@@ -416,12 +430,12 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   padding: 0 4px;
-  border: 1.5px solid var(--white);
+  border: 1.5px solid var(--surface-overlay);
 }
 
 .header__icon:hover,
 .header__icon--active {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .chat-button__container {

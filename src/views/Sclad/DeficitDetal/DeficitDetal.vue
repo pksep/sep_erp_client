@@ -365,7 +365,7 @@ th {
 
 .deficit-detal__table {
   padding: 10px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   grid-area: table;
   overflow: auto;
   width: 100%;

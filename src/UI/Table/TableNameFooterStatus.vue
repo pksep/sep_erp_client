@@ -144,7 +144,7 @@ const isShowOperations = computed(
 .table-name-footer-status__tooltip {
   display: flex;
   justify-content: center;
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .table-name-footer-status__action {
@@ -171,12 +171,12 @@ const isShowOperations = computed(
 
 .table-name-footer-status__action_readiness {
   cursor: default;
-  color: var(--text-color);
+  color: var(--text-primary);
   text-decoration: none !important;
 }
 
 .table-name-footer-status__icon {
-  color: var(--link-color);
+  color: var(--text-link);
 }
 
 .table-name-footer-status__value {
@@ -188,7 +188,7 @@ const isShowOperations = computed(
 }
 
 .table-name-footer-status__storage-icon {
-  color: var(--link-color);
+  color: var(--text-link);
 }
 
 .table-name-footer-status__progress {

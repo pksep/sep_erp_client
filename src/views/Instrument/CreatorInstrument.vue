@@ -11,7 +11,7 @@
                 <span>Наименование: </span>
                 <YInput
                   v-model="state.entity.name"
-                  class="initial editor__information-input"
+                  class="secondary editor__information-input"
                   placeholder="Введите наименование"
                 />
               </div>
@@ -48,7 +48,7 @@
               <h3 class="editor__headings">Выбор типа и подтипа</h3>
               <YButton
                 size="small"
-                type="ghost"
+                type="secondary"
                 :disabled="!state.entity.parentId && !state.editedParent"
                 @click="handleChangeParent"
               >
@@ -57,6 +57,7 @@
             </div>
             <div>
               <DynamicComponentTableNew
+                class="creator-instrument__table"
                 :items="getRootParentItems"
                 :selected-item-id="state.entity.rootParentId"
                 :title="'Тип (инструмента или оснастки)'"
@@ -64,6 +65,7 @@
                 @search="serhType"
               />
               <DynamicComponentTableNew
+                class="creator-instrument__table"
                 :items="getParentItems"
                 :selected-item-id="state.entity.parentId"
                 :title="'Подтип'"
@@ -75,13 +77,15 @@
           <section class="editor__additional">
             <div class="editor__parameters">
               <h3 class="editor__headings">Параметры</h3>
-              <div>
+              <div class="editor__rows">
                 <span>Ответственный:</span>
+
                 <YBaseFilter
                   v-model="defaultOptionResponsible"
                   class="editor__information-responsible"
                   default-option="Не выбран"
                   title="Ответственный:"
+                  is-posible-to-clear
                   is-search
                   :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
@@ -91,7 +95,7 @@
                 <span>Срок поставки в днях:</span>
                 <YInputNumber
                   v-model="state.entity.deliveryTime"
-                  class="editor__parameters__input initial"
+                  class="editor__parameters__input minor"
                   :min="0"
                 />
               </div>
@@ -99,7 +103,7 @@
                 <span>Среднестатистическое мес. потребление: </span>
                 <YInputNumber
                   v-model="state.entity.mountUsed"
-                  class="editor__parameters__input initial"
+                  class="editor__parameters__input minor"
                   :min="0"
                 />
               </div>
@@ -107,7 +111,7 @@
                 <span>Минимальный остаток на складе: </span>
                 <YInputNumber
                   v-model="state.entity.min_remaining"
-                  class="editor__parameters__input initial"
+                  class="editor__parameters__input minor"
                   :min="0"
                 />
               </div>
@@ -115,39 +119,43 @@
 
             <div class="editor__providers">
               <h3 class="editor__headings">Поставщики</h3>
-              <YTableSimple
+              <YTable
                 v-if="state.entity.providers.length > 0"
                 class="table-yui-kit"
               >
-                <thead class="table-yui-kit__thead">
-                  <tr class="table-yui-kit__tr">
-                    <th class="table-yui-kit__th colored" width="193">ИНН</th>
-                    <th class="table-yui-kit__th colored" width="275">
+                <template #head>
+                  <YHeadTableRow class="table-yui-kit__tr">
+                    <YTableTh class="table-yui-kit__th" width="193">
+                      ИНН
+                    </YTableTh>
+                    <YTableTh class="table-yui-kit__th" width="275">
                       Наименование
-                    </th>
-                    <th class="table-yui-kit__th colored" width="50"></th>
-                  </tr>
-                </thead>
-                <tbody class="table-yui-kit__tbody">
-                  <tr
+                    </YTableTh>
+                    <YTableTh class="table-yui-kit__th" width="50" />
+                  </YHeadTableRow>
+                </template>
+                <template #body>
+                  <YTableRow
                     v-for="provider of state.entity.providers"
                     :key="provider.id"
                     class="table-yui-kit__tr"
                   >
-                    <td class="table-yui-kit__td">{{ provider.inn }}</td>
-                    <td class="table-yui-kit__td">{{ provider.name }}</td>
-                    <td class="table-yui-kit__td small center">
-                      <YButton
-                        size="small"
-                        type="ghost"
-                        @click="unselectProvider(provider.id)"
-                      >
-                        <YIcon name="delete-small" />
-                      </YButton>
-                    </td>
-                  </tr>
-                </tbody>
-              </YTableSimple>
+                    <YTableTd class="table-yui-kit__td">
+                      {{ provider.inn }}
+                    </YTableTd>
+
+                    <YTableTd class="table-yui-kit__td">
+                      {{ provider.name }}
+                    </YTableTd>
+
+                    <YTableTd class="table-yui-kit__td small center">
+                      <div class="creator-instrument__wrapper">
+                        <IconButton @click="unselectProvider(provider.id)" />
+                      </div>
+                    </YTableTd>
+                  </YTableRow>
+                </template>
+              </YTable>
               <div
                 v-if="state.hasAccess"
                 :class="{ 'justify-end': state.entity.providers.length > 0 }"
@@ -244,6 +252,7 @@ import type { ModelInstrument, ModelUser } from '@pksep/zod-shared';
 import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import type { OptionsObject } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import IconButton from '@/UI/Button/IconButton.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -504,7 +513,7 @@ onMounted(async () => {
 }
 
 .editor__additional {
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 15px;
   min-height: calc(60vh + 54px);
 
@@ -527,11 +536,10 @@ onMounted(async () => {
         font-size: 16px;
         font-weight: 400;
         line-height: 19.36px;
-        color: var(--text-neutral-color);
+        color: var(--text-secondary);
       }
 
       & .editor__parameters__input {
-        --background: var(--primary-hover-light-color);
         width: 132px;
       }
     }
@@ -542,44 +550,14 @@ onMounted(async () => {
     display: grid;
     gap: 10px;
 
-    & > table.table-yui-kit {
-      overflow: hidden;
-      & .table-yui-kit__tr {
-        height: 40px;
-
-        & .table-yui-kit__th {
-          padding-block: 10px;
-        }
-
-        & td.table-yui-kit__td {
-          padding: 3px 8px;
-          text-align: left;
-
-          &.small {
-            padding-block: 0;
-          }
-
-          &.center {
-            display: flex;
-            justify-content: center;
-          }
-
-          & button.button-yui-kit {
-            padding: 2px;
-            margin: 0;
-
-            & .icon-yui-kit {
-              color: var(--color, var(--error-color));
-            }
-          }
-        }
-      }
-    }
-
     & > div {
       display: flex;
     }
   }
+}
+
+.table-yui-kit__th {
+  height: 40px;
 }
 
 .justify-end {
@@ -601,7 +579,7 @@ onMounted(async () => {
     margin: 0;
   }
 
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 15px;
   min-height: calc(60vh + 54px);
 
@@ -629,7 +607,6 @@ onMounted(async () => {
 
 .editor__media__dnd {
   height: 64px;
-  background: var(--background-light-color) !important;
   border-radius: 5px;
 }
 
@@ -675,7 +652,7 @@ onMounted(async () => {
       align-content: start;
       padding: 15px;
       gap: 10px;
-      background: var(--white);
+      background: var(--surface-overlay);
       min-height: 60vh;
     }
   }
@@ -686,7 +663,7 @@ onMounted(async () => {
   display: grid;
   row-gap: 15px;
   padding: 20px;
-  background: var(--white);
+  background: var(--surface-overlay);
 }
 
 .editor__information-top {
@@ -723,8 +700,7 @@ onMounted(async () => {
 }
 
 .editor__information-responsible {
-  display: flex;
-  justify-content: right;
+  width: max-content;
 
   & :deep(.filter__header) {
     max-height: 44px;
@@ -737,7 +713,6 @@ onMounted(async () => {
 
 .editor__information-input {
   margin: 0;
-  --background: var(--background-light-color) !important;
   width: 520px;
 }
 
@@ -764,12 +739,8 @@ onMounted(async () => {
   margin: 0;
 }
 
-:global(.dnd-yui-kit) {
-  --background: var(--background-light-color) !important;
-}
-
 .editor__information-accessory {
-  --background: var(--white);
+  --background: var(--surface-overlay);
 
   &:deep(.dialog-yui-kit__dialog-content) {
     display: block !important;
@@ -787,5 +758,24 @@ onMounted(async () => {
   .editor__information-attention {
     padding-top: 0;
   }
+}
+
+.creator-instrument__table :deep(.table-yui-kit) {
+  height: calc(100vh - 466px);
+}
+
+.creator-instrument__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+button.creator-instrument__button_delete {
+  padding: 2px;
+  color: var(--status-errorDark);
+}
+
+.editor__rows {
+  display: flex;
+  justify-content: space-between;
 }
 </style>

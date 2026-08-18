@@ -353,17 +353,13 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.table-equipment-by-production-task {
-  color: var(--text-color);
-}
-
 .table-equipment-by-production-task__head-row
   .table-equipment-by-production-task__th {
   height: 30px;
 }
 
 .table-equipment-by-production-task__head-row_sub {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .table-equipment-by-production-task__head-row_sub
@@ -373,22 +369,18 @@ onMounted(() => {
 
 .table-equipment-by-production-task__head-row_sub
   .table-equipment-by-production-task__th:first-child {
-  border-left: 0.5px solid var(--border-color);
-}
-
-th.table-equipment-by-production-task__th {
-  line-height: 120%;
+  border-left: 0.5px solid var(--border-table);
 }
 
 th.table-equipment-by-production-task__th_popover,
 th.table-equipment-by-production-task__th_name,
 th.table-equipment-by-production-task__th_operations {
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .table-equipment-by-production-task__row_operation
   .table-equipment-by-production-task__td:first-child {
-  border-left: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-table);
 }
 
 .table-equipment-by-production-task__row_operation:nth-child(2)
@@ -410,8 +402,5 @@ th.table-equipment-by-production-task__th_operations {
 .table-equipment-by-production-task__wrapper {
   display: flex;
   justify-content: center;
-}
-
-.table-equipment-by-production-task__popover {
 }
 </style>

@@ -175,7 +175,7 @@
                   <YInput
                     v-if="state.isEdit"
                     v-model="state.entity.name"
-                    class="initial"
+                    class="initial short-information__information-input minor"
                     placeholder="Введите Наименование"
                     :data-testid="`${props.dataTestid}-Name-Input`"
                   />
@@ -196,7 +196,7 @@
                   <YInput
                     v-if="state.isEdit"
                     v-model="state.entity.inn"
-                    class="initial"
+                    class="initial short-information__information-input minor"
                     placeholder="Введите ИНН"
                     :data-testid="`${props.dataTestid}-Inn-Input`"
                   />
@@ -219,7 +219,7 @@
                   <YInput
                     v-if="state.isEdit"
                     v-model="state.entity.cpp"
-                    class="initial"
+                    class="initial short-information__information-input minor"
                     placeholder="Введите КПП"
                     :data-testid="`${props.dataTestid}-Kpp-Input`"
                   />
@@ -306,6 +306,9 @@
           />
         </div>
       </div>
+    </div>
+
+    <template #bottom>
       <div
         v-if="!state.isEdit"
         class="company-modal__buttons no-print"
@@ -369,7 +372,7 @@
           >Архив</YButton
         >
       </div>
-    </div>
+    </template>
 
     <ModalConfirm
       :open="state.deliveryBanDialogOpen"
@@ -781,7 +784,7 @@ h4 {
 
               & .company-modal-content__inputs__attention__label {
                 font-size: 16px;
-                color: var(--text-black);
+                color: var(--text-primary);
                 margin: 0;
                 font-weight: normal;
               }
@@ -796,7 +799,6 @@ h4 {
             margin-top: 7px;
             margin-bottom: 20px;
             height: 136px;
-            --background: var(--background-light-color);
           }
         }
 
@@ -807,6 +809,7 @@ h4 {
 
           & .short-information__information-title {
             font-size: 16px;
+            min-height: 32px;
           }
 
           & .short-information__information-text span {
@@ -843,25 +846,18 @@ h4 {
         }
       }
     }
+  }
+}
 
-    & .company-modal__buttons {
-      box-shadow: 0 0 22px 0 #00000012;
-      background-color: var(--white);
-      padding: 15px;
-      border-radius: 10px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 20px;
-      position: sticky;
-      bottom: 30px;
-      z-index: 10;
+.company-modal__buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
 
-      & .position-right {
-        position: absolute;
-        right: 15px;
-      }
-    }
+  & .position-right {
+    position: absolute;
+    right: 15px;
   }
 }
 
@@ -869,13 +865,12 @@ h4 {
   margin-top: 44px;
   grid-auto-flow: row;
   justify-content: normal;
-  background-color: var(--background-light-color);
+  background-color: var(--surface-input-secondary);
   border-radius: 8px;
   padding: 15px 20px;
   gap: 5px;
   width: 100%;
   min-height: 118px;
-  line-height: 32px;
 
   & > div {
     display: flex;
@@ -901,7 +896,6 @@ h4 {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--background-light-color);
 }
 
 :deep(.company-modal-content__inputs fieldset.input-yui-kit) {
@@ -917,5 +911,13 @@ h4 {
 
 :deep(.company-modal-content__info__left__textarea .input-yui-kit__input) {
   height: 118px !important;
+}
+
+.company-modal-content__attachment {
+  margin-top: 20px;
+}
+
+.short-information__information-input {
+  background-color: var(--table-surface);
 }
 </style>

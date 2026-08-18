@@ -17,6 +17,7 @@ import {
   ModelAssembleKit,
   UpdateAssembleKitDtoZodType
 } from '@pksep/zod-shared';
+import type { TWithWarehouseReadinessDateFilter } from '@/utils/interface/warehouse-readiness-date-filter';
 
 const useAssemble = () => {
   const fetchAssembleByIzdIdLight = async (
@@ -92,7 +93,7 @@ const useAssemble = () => {
    * @returns Страница складских сборок.
    */
   const fetchAssembleScladPagination = async (
-    data: GetAssembleScladPaginationDtoZodType,
+    data: TWithWarehouseReadinessDateFilter<GetAssembleScladPaginationDtoZodType>,
     signal?: AbortSignal
   ): Promise<IPaginationReturnData<ModelAssemble>> => {
     // Передаем signal только для вызовов, которым нужна отмена запроса.

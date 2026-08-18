@@ -106,8 +106,9 @@
           <YTextarea
             v-model="state.form.description"
             maxlength="500"
+            placeholder="Введите описание проекта"
+            type="minor"
             :data-testid="`${props.dataTestid}-DescriptionTextarea`"
-            :placeholder="isEditMode ? '' : 'Введите описание'"
           />
         </div>
       </section>
@@ -318,18 +319,18 @@ const handleArchive = (): void => {
 
 /* === Теги === */
 const TAG_COLOR_BG_MAP: Record<string, string> = {
-  'var(--neutral-text, #757D8A)': '#E8E8E8',
+  'var(--neutral-text, var(--text-secondary))': '#E8E8E8',
   'var(--tag-pink, #FE3A8B)': '#FFE0EB',
   'var(--tag-purple, #793AFF)': '#EDE5FF',
-  'var(--primary-active, #548CF6)': '#DBE4FF',
+  'var(--text-brand, #548CF6)': '#DBE4FF',
   'var(--tag-blue, #3AD8FF)': '#D4F4F9',
   'var(--semantic-success, #0FBE3F)': '#D8F2DA',
   'var(--tag-orange, #FFCC00)': '#FFF3BF',
   'var(--semantic-error, #FF6868)': '#FFE0E0',
-  'var(--neutral-textLight, #B8B8B8)': '#F0F0F0',
+  'var(--neutral-textLight, var(--text-disabled))': '#F0F0F0',
   'var(--tag-pinkLight, #FEDAE9)': '#FFF0F5',
   'var(--tag-purpleLight, #D8C8FF)': '#F3EAFF',
-  'var(--primary-background, #D6E4FF)': '#E8EEFF',
+  'var(--surface-overlay, #D6E4FF)': '#E8EEFF',
   'var(--tag-blueLight, #C8F8FF)': '#E8FDFF',
   'var(--table-green, #D8F2DA)': '#EAFBEC',
   'var(--table-avaActive, #FFEBC1)': '#FFF8E8',
@@ -434,7 +435,6 @@ const handleDeleteTagFromModal = (value: string) => {
 :deep(fieldset.input-yui-kit textarea.input-yui-kit__input) {
   border: 0;
   border-radius: 5px;
-  background: var(--background-light-color);
   font-size: 14px;
   line-height: 21px;
   padding: 10px 15px;
@@ -449,7 +449,7 @@ const handleDeleteTagFromModal = (value: string) => {
 }
 
 :deep(fieldset.input-yui-kit.pressed)::before {
-  border: 1px solid var(--primary-color);
+  border: 1px solid var(--text-brand);
   border-radius: 5px;
 }
 
@@ -467,7 +467,7 @@ const handleDeleteTagFromModal = (value: string) => {
   gap: 3px;
   padding: 3px;
   border-radius: 5px;
-  background-color: var(--primary-hover-light-color, #eef4ff);
+  background-color: var(--surface-overlay, #eef4ff);
   cursor: pointer;
   transition: opacity 0.15s;
 }
@@ -494,7 +494,7 @@ const handleDeleteTagFromModal = (value: string) => {
   justify-content: center;
   border: none;
   background: transparent;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   cursor: pointer;
   padding: 0;
   font-size: 10px;
@@ -502,7 +502,7 @@ const handleDeleteTagFromModal = (value: string) => {
 }
 
 .project-modal__tag-remove:hover {
-  color: var(--primary-color, #3b82f6);
+  color: var(--text-brand, #3b82f6);
 }
 
 .project-modal__tag-add {
@@ -513,7 +513,7 @@ const handleDeleteTagFromModal = (value: string) => {
   border: 1px dashed #ccc;
   border-radius: 5px;
   background: transparent;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -521,7 +521,7 @@ const handleDeleteTagFromModal = (value: string) => {
 }
 
 .project-modal__tag-add:hover {
-  border-color: var(--primary-color);
-  color: var(--primary-color);
+  border-color: var(--text-brand);
+  color: var(--text-brand);
 }
 </style>

@@ -1,11 +1,17 @@
 import { defineStore } from 'pinia';
+import { useAuthStore } from '@/stores/auth';
 import useCalendarApi, {
   CalendarEventType,
+  CalendarMarkType,
   ICalendarActionResult,
+  ICalendarComment,
   ICalendarEvent,
   ICalendarEventsParams,
+  ICalendarHistoryItem,
   ICalendarPreference,
   ICalendarUser,
+  ICreateCalendarCommentPayload,
+  ICreateMarkPayload,
   ICreateMeetingPayload,
   IUpsertTaskRefPayload,
   extractCalendarApiError
@@ -21,8 +27,11 @@ interface ICalendarState {
   loading: boolean;
   usersLoading: boolean;
   selectedEventId: string | null;
+  commentsByEvent: Record<string, ICalendarComment[]>;
+  historyByEvent: Record<string, ICalendarHistoryItem[]>;
   filters: {
     types: CalendarEventType[];
+    markTypes: CalendarMarkType[];
     userIds: number[];
     projectIds: number[];
   };
@@ -51,8 +60,11 @@ export const useCalendarStore = defineStore('calendar', {
     loading: false,
     usersLoading: false,
     selectedEventId: null,
+    commentsByEvent: {},
+    historyByEvent: {},
     filters: {
-      types: ['meeting', 'board_task'],
+      types: ['meeting', 'board_task', 'mark'],
+      markTypes: [],
       userIds: [],
       projectIds: []
     }
@@ -86,7 +98,7 @@ export const useCalendarStore = defineStore('calendar', {
       return state.users.map(user => ({
         key: String(user.id),
         value: user.login || user.initial || `Пользователь ${user.id}`,
-        hint: user.login || user.initial || `Пользователь ${user.id}`
+        hint: user.initial || user.login || `Пользователь ${user.id}`
       }));
     }
   },
@@ -97,7 +109,13 @@ export const useCalendarStore = defineStore('calendar', {
     },
 
     setTypes(types: CalendarEventType[]) {
-      this.filters.types = types.length ? types : ['meeting', 'board_task'];
+      this.filters.types = types.length
+        ? types
+        : ['meeting', 'board_task', 'mark'];
+    },
+
+    setMarkTypes(markTypes: CalendarMarkType[]) {
+      this.filters.markTypes = markTypes;
     },
 
     setUserIds(userIds: number[]) {
@@ -174,6 +192,7 @@ export const useCalendarStore = defineStore('calendar', {
         from: range?.from || this.weekStart.toISOString(),
         to: range?.to || this.weekEnd.toISOString(),
         types: this.filters.types,
+        markTypes: this.filters.markTypes,
         userIds: this.filters.userIds,
         projectIds: this.filters.projectIds
       });
@@ -200,6 +219,28 @@ export const useCalendarStore = defineStore('calendar', {
       };
     },
 
+    async loadEvent(
+      eventId: string
+    ): Promise<ICalendarActionResult<ICalendarEvent>> {
+      const result = await calendarApi.fetchEvent(eventId);
+      if (!result.ok) {
+        return {
+          ok: false,
+          message: extractCalendarApiError(
+            result.data,
+            'Не удалось загрузить событие календаря'
+          )
+        };
+      }
+
+      this.applyEventForCurrentUser(result.data);
+      return {
+        ok: true,
+        message: 'Событие загружено',
+        data: result.data
+      };
+    },
+
     async createMeeting(
       body: ICreateMeetingPayload
     ): Promise<ICalendarActionResult<ICalendarEvent>> {
@@ -215,7 +256,7 @@ export const useCalendarStore = defineStore('calendar', {
         };
       }
 
-      this.applyEvent(result.data);
+      this.applyEventForCurrentUser(result.data);
       return { ok: true, message: 'Встреча создана', data: result.data };
     },
 
@@ -234,7 +275,7 @@ export const useCalendarStore = defineStore('calendar', {
         };
       }
 
-      this.applyEvent(result.data);
+      this.applyEventForCurrentUser(result.data);
       return {
         ok: true,
         message: 'Задача добавлена в календарь',
@@ -258,7 +299,7 @@ export const useCalendarStore = defineStore('calendar', {
         };
       }
 
-      this.applyEvent(result.data);
+      this.applyEventForCurrentUser(result.data);
       return { ok: true, message: 'Встреча обновлена', data: result.data };
     },
 
@@ -279,6 +320,125 @@ export const useCalendarStore = defineStore('calendar', {
       return { ok: true, message: 'Встреча удалена' };
     },
 
+    async createMark(
+      body: ICreateMarkPayload
+    ): Promise<ICalendarActionResult<ICalendarEvent>> {
+      const result = await calendarApi.createMark(body);
+
+      if (!result.ok) {
+        return {
+          ok: false,
+          message: extractCalendarApiError(
+            result.data,
+            'Не удалось создать отметку'
+          )
+        };
+      }
+
+      this.applyEventForCurrentUser(result.data);
+      return { ok: true, message: 'Отметка создана', data: result.data };
+    },
+
+    async updateMark(
+      id: string,
+      body: Partial<ICreateMarkPayload>
+    ): Promise<ICalendarActionResult<ICalendarEvent>> {
+      const result = await calendarApi.updateMark(id, body);
+
+      if (!result.ok) {
+        return {
+          ok: false,
+          message: extractCalendarApiError(
+            result.data,
+            'Не удалось обновить отметку'
+          )
+        };
+      }
+
+      this.applyEventForCurrentUser(result.data);
+      return { ok: true, message: 'Отметка обновлена', data: result.data };
+    },
+
+    async deleteMark(id: string): Promise<ICalendarActionResult> {
+      const result = await calendarApi.deleteMark(id);
+
+      if (!result.ok) {
+        return {
+          ok: false,
+          message: extractCalendarApiError(
+            result.data,
+            'Не удалось удалить отметку'
+          )
+        };
+      }
+
+      this.removeEvent(id);
+      return { ok: true, message: 'Отметка удалена' };
+    },
+
+    async loadComments(
+      eventId: string
+    ): Promise<ICalendarActionResult<ICalendarComment[]>> {
+      const result = await calendarApi.fetchComments(eventId);
+      if (!result.ok) {
+        return {
+          ok: false,
+          message: extractCalendarApiError(
+            result.data,
+            'Не удалось загрузить комментарии'
+          )
+        };
+      }
+
+      this.commentsByEvent[eventId] = result.data || [];
+      return {
+        ok: true,
+        message: 'Комментарии загружены',
+        data: this.commentsByEvent[eventId]
+      };
+    },
+
+    async createComment(
+      eventId: string,
+      body: ICreateCalendarCommentPayload
+    ): Promise<ICalendarActionResult<ICalendarComment>> {
+      const result = await calendarApi.createComment(eventId, body);
+      if (!result.ok) {
+        return {
+          ok: false,
+          message: extractCalendarApiError(
+            result.data,
+            'Не удалось добавить комментарий'
+          )
+        };
+      }
+
+      this.applyComment(eventId, result.data);
+      return { ok: true, message: 'Комментарий добавлен', data: result.data };
+    },
+
+    async loadHistory(
+      eventId: string
+    ): Promise<ICalendarActionResult<ICalendarHistoryItem[]>> {
+      const result = await calendarApi.fetchHistory(eventId);
+      if (!result.ok) {
+        return {
+          ok: false,
+          message: extractCalendarApiError(
+            result.data,
+            'Не удалось загрузить историю'
+          )
+        };
+      }
+
+      this.historyByEvent[eventId] = result.data || [];
+      return {
+        ok: true,
+        message: 'История загружена',
+        data: this.historyByEvent[eventId]
+      };
+    },
+
     applyEvent(event: ICalendarEvent) {
       const eventIndex = this.events.findIndex(item => item.id === event.id);
       if (eventIndex === -1) {
@@ -292,11 +452,64 @@ export const useCalendarStore = defineStore('calendar', {
       this.events[eventIndex] = event;
     },
 
+    applyEventForCurrentUser(event: ICalendarEvent) {
+      const auth = useAuthStore().getAuth;
+      const currentUserId = Number(auth?.id);
+      const isAdmin = Number(auth?.role?.id || auth?.rolesId) === 1;
+      const relatedUserIds = new Set([
+        event.ownerUserId,
+        event.createdByUserId,
+        ...event.participants.map(participant => participant.userId)
+      ]);
+      const selectedUserIds = this.filters.userIds;
+      const matchesEmployeeFilter = selectedUserIds.length
+        ? selectedUserIds.some(userId => relatedUserIds.has(userId))
+        : relatedUserIds.has(currentUserId);
+      const matchesType = this.filters.types.includes(event.type);
+      const matchesMarkType =
+        event.type !== 'mark' ||
+        !this.filters.markTypes.length ||
+        (event.markType !== null &&
+          this.filters.markTypes.includes(event.markType));
+      const matchesProject =
+        event.type === 'mark' ||
+        !this.filters.projectIds.length ||
+        event.externalRefs.some(ref =>
+          this.filters.projectIds.includes(Number(ref.payload?.projectId))
+        );
+
+      if (
+        !matchesEmployeeFilter ||
+        (!isAdmin && !relatedUserIds.has(currentUserId)) ||
+        !matchesType ||
+        !matchesMarkType ||
+        !matchesProject
+      ) {
+        this.removeEvent(event.id);
+        return;
+      }
+
+      this.applyEvent(event);
+    },
+
+    applyComment(eventId: string, comment: ICalendarComment) {
+      const comments = this.commentsByEvent[eventId] || [];
+      const commentIndex = comments.findIndex(item => item.id === comment.id);
+      if (commentIndex === -1) {
+        this.commentsByEvent[eventId] = [...comments, comment];
+        return;
+      }
+
+      comments[commentIndex] = comment;
+    },
+
     removeEvent(id: string) {
       this.events = this.events.filter(event => event.id !== id);
       if (this.selectedEventId === id) {
         this.selectedEventId = null;
       }
+      delete this.commentsByEvent[id];
+      delete this.historyByEvent[id];
     }
   }
 });

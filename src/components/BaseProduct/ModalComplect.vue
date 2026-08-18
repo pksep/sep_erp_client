@@ -5,19 +5,17 @@
     :open="state.openModal"
     @close="closeModal"
   >
+    <template #title> Полная спецификация </template>
+    <Loader
+      v-if="state.printLoader"
+      :data-testid="`${props.dataTestid}-PrintLoader`"
+    />
     <div :data-testid="`${props.dataTestid}-Content`">
       <div
         :id="`modal-complect-${props.id}`"
-        class="modal-complect"
+        class="modal-complect__content"
         :data-testid="`${props.dataTestid}-ModalComplect`"
       >
-        <h3
-          class="modal-complect__title"
-          :data-testid="`${props.dataTestid}-${props.dataTestid}-Title`"
-        >
-          Полная спецификация
-        </h3>
-
         <div class="head_block" :data-testid="`${props.dataTestid}-HeadBlock`">
           <BaseImage
             class="modal-complect__image"
@@ -113,8 +111,9 @@
               class="no-print print-button"
               size="small"
               type="primary"
+              :aria-busy="state.printLoader"
               :data-testid="`${props.dataTestid}-HandlePrint`"
-              :disabled="state.loader"
+              :disabled="state.loader || state.printLoader"
               @click="handlePrint"
             >
               <template #left-icon>
@@ -1039,7 +1038,7 @@ import { showMessage } from '@/utils';
 import { random } from 'lodash';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import { reactive, onMounted } from 'vue';
+import { nextTick, reactive, onMounted } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
@@ -1070,6 +1069,7 @@ const MATERIALS_TABLE_COLUMNS_COUNT = 3;
 const state = reactive({
   openModal: false,
   loader: false,
+  printLoader: false,
   parametrsCbed: null,
   isShowCbedModal: false,
   parametrsDetal: null,
@@ -1099,31 +1099,70 @@ const unmountCloseModal = (): void => {
 };
 
 /**
+ * Завершает состояние ожидания открытия системного окна печати.
+ */
+const stopPrintLoader = (): void => {
+  state.printLoader = false;
+};
+
+/**
+ * Дает браузеру отрисовать overlay до тяжелого клонирования DOM в print-js.
+ */
+const waitPrintLoaderRender = async (): Promise<void> => {
+  await nextTick();
+  await new Promise<void>(resolve => {
+    requestAnimationFrame(() => setTimeout(resolve));
+  });
+};
+
+/**
  * Открывает печать полной спецификации текущей модалки.
  */
-const handlePrint = (): void => {
-  // Передаем id контейнера, чтобы print-js забрал только содержимое спецификации.
-  print({
-    printable: `modal-complect-${props.id}`,
-    type: 'html',
-    targetStyles: ['*'],
-    scanStyles: true,
-    documentTitle: 'Полная спецификация',
-    ignoreElements: ['print-button'],
-    font_size: '10pt',
-    maxWidth: 9999,
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
+const handlePrint = async (): Promise<void> => {
+  if (state.printLoader) return;
+
+  const printable = `modal-complect-${props.id}`;
+
+  if (!document.getElementById(printable)) {
+    showMessage('', 'Не найден блок для печати', 'w');
+    return;
+  }
+
+  state.printLoader = true;
+  await waitPrintLoaderRender();
+
+  try {
+    // Передаем id контейнера, чтобы print-js забрал только содержимое спецификации.
+    print({
+      printable,
+      type: 'html',
+      targetStyles: ['*'],
+      scanStyles: true,
+      documentTitle: 'Полная спецификация',
+      ignoreElements: ['print-button'],
+      font_size: '10pt',
+      maxWidth: 9999,
+      onLoadingEnd: stopPrintLoader,
+      onError: () => {
+        stopPrintLoader();
+        showMessage('', 'Не удалось открыть окно печати', 'e');
+      },
+      style: `
+        @media print {
+          * {
+            overflow: visible !important;
+            height: auto !important;
+          }
+          body {
+            zoom: 0.8;
+          }
         }
-        body {
-          zoom: 0.8;
-        }
-      }
-    `
-  });
+      `
+    });
+  } catch (error) {
+    stopPrintLoader();
+    showMessage('', 'Не удалось открыть окно печати', 'e');
+  }
 };
 
 /**
@@ -1423,6 +1462,12 @@ onMounted(async () => {
   margin: 0;
 }
 
+.modal-complect__content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 .head_block {
   display: flex;
   gap: 30px;
@@ -1440,7 +1485,7 @@ onMounted(async () => {
     margin-bottom: 10px;
 
     & > span {
-      color: var(--primary-color);
+      color: var(--text-brand);
     }
 
     & h3 {
@@ -1463,7 +1508,6 @@ onMounted(async () => {
 }
 
 .modal_complect_accordion {
-  background-color: var(--background-light-color) !important;
   margin-top: 20px;
 
   &.disabled {
@@ -1483,10 +1527,6 @@ onMounted(async () => {
     }
   }
 
-  & :deep(.accordion-yui-kit__summary, .modal_complect_accordion__content) {
-    background-color: var(--background-light-color);
-  }
-
   h3 {
     margin: 0;
     text-align: center;
@@ -1498,6 +1538,58 @@ onMounted(async () => {
   .modal_complect_accordion__content {
     width: 100%;
     padding: 0 15px;
+
+    & table {
+      width: 100%;
+      overflow: hidden;
+
+      & thead {
+        position: static;
+
+        & th {
+          font-size: 14px;
+          height: 66px;
+        }
+      }
+
+      & tr {
+        background: var(--surface-overlay);
+
+        td {
+          &.small-padding {
+            padding: 8px;
+          }
+
+          &.extra-small-padding {
+            padding: 3.9px;
+          }
+
+          & > div {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+          }
+        }
+
+        & > td.left {
+          text-align: left;
+        }
+
+        & :deep(.table-yui-kit__th) {
+          border-radius: 0;
+        }
+
+        &:hover {
+          background: var(--table-surface-hover);
+
+          & :deep(.table-yui-kit__tr),
+          & :deep(.table-yui-kit__tr),
+          & :deep(.table-yui-kit__tr td) {
+            background-color: var(--surface-overlay);
+          }
+        }
+      }
+    }
   }
 }
 
@@ -1513,7 +1605,7 @@ onMounted(async () => {
 }
 
 .modal-complect-table :deep(.head-table-row) {
-  background: var(--white);
+  background: var(--surface-overlay);
 }
 
 .modal-complect-table th {

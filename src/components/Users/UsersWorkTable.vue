@@ -158,7 +158,6 @@ const unmountRefresh = (): void => {
 <style scoped>
 .users-work-table {
   height: 426px;
-  color: #181818;
 }
 
 .users-work-table__col:first-child,
@@ -183,18 +182,6 @@ const unmountRefresh = (): void => {
 .users-work-table__th {
   --th-horizontal-padding: 2px;
   --th-vertical-padding: 26px;
-}
-
-:deep(.users-work-table__th.table-th) {
-  line-height: 14px;
-}
-
-.users-work-table__row:nth-child(2n) {
-  background-color: var(--background-light-color);
-}
-
-.users-work-table__row:hover {
-  background-color: var(--primary-hover-light-color);
 }
 
 .users-work-table__th,

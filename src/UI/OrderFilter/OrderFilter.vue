@@ -111,17 +111,17 @@ watch(
 
   padding: 10px 0;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   border-radius: 10px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-table);
 
   transition: all 0.2s ease;
 }
 
 .order-filter:hover,
 .order-filter_open {
-  border: 1px solid var(--border-primary-color);
+  border: 1px solid var(--border-hover);
 }
 
 .order-filter__header {
@@ -131,7 +131,7 @@ watch(
   gap: 5px;
   align-items: center;
 
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
 
   cursor: pointer;
 
@@ -142,7 +142,7 @@ watch(
   font-size: 14px;
 }
 .order-filter_open .order-filter__header {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .order-filter__label {
@@ -153,7 +153,7 @@ watch(
 }
 
 .order-filter__arrow {
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   stroke-width: 1.5px;
 }
 
@@ -164,7 +164,7 @@ watch(
 .order-filter__delimitr {
   margin: 0 10px;
   height: 1px;
-  background-color: var(--border-color);
+  background-color: var(--border-table);
 }
 
 .order-filter__settings {

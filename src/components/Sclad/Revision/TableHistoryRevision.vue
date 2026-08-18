@@ -313,11 +313,11 @@ defineExpose({
   display: grid;
   justify-items: center;
   align-content: start;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding: 12px;
   gap: 10px;
   & h4 {
-    color: var(--primary-color);
+    color: var(--text-brand);
     margin: 0;
   }
 }
@@ -326,9 +326,6 @@ defineExpose({
   height: calc(100vh - 312px);
   --th-vertical-padding: 16px;
   --th-horizontal-padding: 8px;
-  & th {
-    line-height: inherit;
-  }
 }
 
 .revision__history__table-pagination td {

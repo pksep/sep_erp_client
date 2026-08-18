@@ -175,7 +175,6 @@ onMounted(async () => {
 }
 
 :deep(.switch) {
-  --white: var(--background-light-color);
   margin-top: 0;
 }
 

@@ -2205,7 +2205,7 @@ const unmountPrint = (): void => {
         }
 
         body .link {
-          color: black !important;
+
           text-decoration:none !important;
         }
 
@@ -2324,7 +2324,7 @@ td.assembly__td-type {
   gap: 10px;
 
   padding: 10px;
-  background: var(--white);
+  background: var(--surface-overlay);
   overflow-x: hidden;
   max-width: calc(100vw - 265px - var(--offset));
   height: calc(100vh - 330px);
@@ -2368,7 +2368,7 @@ td.assembly__td-type {
 
 .assembly-table {
   th.assembly__table-checked {
-    background-color: var(--primary-hover-light-color);
+    background-color: var(--table-surface-accent);
   }
 }
 
@@ -2441,7 +2441,6 @@ th.assembly__table-timeComplete {
 }
 
 th.assembly__table-th {
-  line-height: 17px;
   hyphens: auto;
   overflow-wrap: anywhere;
 
@@ -2488,7 +2487,7 @@ td.assembly__td--long-names {
 
 .filter-yui-kit.assembly__readines {
   & :deep(.filter-yui-kit__wrapper.active-yui-kit) {
-    border-color: var(--border-color);
+    border-color: var(--border-table);
   }
 }
 
@@ -2514,7 +2513,7 @@ button.assembly__button {
 }
 
 .assembly-template__icon_not-exist {
-  color: var(--text-color);
+  color: var(--text-primary);
   position: absolute;
   right: 8px;
   bottom: 8px;

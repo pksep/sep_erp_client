@@ -272,7 +272,7 @@ onMounted(async () => {
   height: max(calc(100vh - 273px), 300px);
   gap: 10px;
   padding: 12px 3px 12px 12px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
 }
 

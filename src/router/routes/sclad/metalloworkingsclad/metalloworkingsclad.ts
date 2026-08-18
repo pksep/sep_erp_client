@@ -9,7 +9,8 @@ const metalloworkinscladChildren: RouteRecordRaw[] = [
     component: () =>
       import('@/views/Sclad/MetalloworkingSclad/MetalloworkingSclad.vue'),
     props: route => ({
-      isDiscontinued: route.query.isDiscontinued
+      isDiscontinued: route.query.isDiscontinued,
+      warehouseReadinessDateFilter: route.query.warehouseReadinessDateFilter
     })
   },
 

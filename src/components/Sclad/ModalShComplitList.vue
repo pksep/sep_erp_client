@@ -306,7 +306,7 @@ watch(
   letter-spacing: 0;
 
   & span {
-    color: var(--primary-color);
+    color: var(--text-brand);
   }
 }
 
@@ -315,11 +315,11 @@ watch(
 }
 
 .border-left {
-  border-left: 0.5px solid var(--border-color) !important;
+  border-left: 0.5px solid var(--border-table) !important;
 }
 
 .border-top {
-  border-top: 0.5px solid var(--border-color) !important;
+  border-top: 0.5px solid var(--border-table) !important;
 }
 
 .modal-sh-complit-list__table td {
@@ -336,7 +336,6 @@ watch(
 }
 
 .blue-title {
-  line-height: 100% !important;
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 </style>

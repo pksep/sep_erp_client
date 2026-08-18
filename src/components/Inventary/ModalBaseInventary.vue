@@ -62,5 +62,3 @@ const closeModal = (): void => {
   emits('unmount-close');
 };
 </script>
-
-<style scoped></style>

@@ -35,6 +35,11 @@ import useSignal from '@/extensions/use-signal';
 import useMetalloworking from '@/api/metalloworking';
 import type { LocationQueryValue } from 'vue-router';
 import { isClientError } from '@pksep/reqi';
+import {
+  getWarehouseReadinessDateFilter,
+  getWarehouseReadinessDateFilterQuery,
+  WarehouseReadinessDateFilterEnum
+} from '@/utils/filters/warehouse-readiness-date-filter';
 
 const useMetalloworkinScladTable = (options?: {
   decorators?: IExtensionDecorators & {
@@ -42,6 +47,7 @@ const useMetalloworkinScladTable = (options?: {
   };
   filters?: {
     isDiscontinued?: LocationQueryValue;
+    warehouseReadinessDateFilter?: LocationQueryValue;
   };
 }) => {
   const { fetchPagination, deleteMetalloworking } = useMetalloworking();
@@ -76,6 +82,7 @@ const useMetalloworkinScladTable = (options?: {
     loader: boolean;
     isErrorFetch: boolean;
     isPaginating: boolean;
+    warehouseReadinessDateFilter: WarehouseReadinessDateFilterEnum;
     sortedThColumns: ITableSortThItem<ProductionPlanSortField>[];
     isDiscontinued: boolean;
   }>({
@@ -159,6 +166,9 @@ const useMetalloworkinScladTable = (options?: {
     loader: false,
     isErrorFetch: false,
     isPaginating: false,
+    warehouseReadinessDateFilter: getWarehouseReadinessDateFilter(
+      options?.filters?.warehouseReadinessDateFilter
+    ),
     isDiscontinued: options?.filters?.isDiscontinued
       ? getQueryBoolean(options.filters.isDiscontinued)
       : false,
@@ -180,6 +190,19 @@ const useMetalloworkinScladTable = (options?: {
 
   const unmountUpdateByDetalId = async (detalId: number): Promise<void> => {
     const item = state.items.find(item => item.entityId === detalId);
+
+    if (!item) return;
+
+    if (
+      state.warehouseReadinessDateFilter !==
+      WarehouseReadinessDateFilterEnum.all
+    ) {
+      // Повторно применяем фильтр после изменения вычисляемой складской даты.
+      clearPagination();
+      state.loader = true;
+      await fetchOrderPagination();
+      return;
+    }
 
     let orderIds = [];
 
@@ -211,6 +234,7 @@ const useMetalloworkinScladTable = (options?: {
         sort: state.sortedThColumns.filter(
           column => column.sortDesc !== undefined
         ),
+        warehouseReadinessDateFilter: state.warehouseReadinessDateFilter,
         metalloworkingID: item.id,
         isDiscontinued: state.isDiscontinued
       },
@@ -236,6 +260,7 @@ const useMetalloworkinScladTable = (options?: {
       () => state.usersId,
       () => state.byParents,
       () => state.sortedThColumns,
+      () => state.warehouseReadinessDateFilter,
       () => state.isDiscontinued
     ],
     async () => {
@@ -272,7 +297,10 @@ const useMetalloworkinScladTable = (options?: {
   const setPath = (): void => {
     // Неактивный фильтр удаляется из адресной строки.
     setQueries({
-      isDiscontinued: setQueryBoolean(state.isDiscontinued)
+      isDiscontinued: setQueryBoolean(state.isDiscontinued),
+      warehouseReadinessDateFilter: getWarehouseReadinessDateFilterQuery(
+        state.warehouseReadinessDateFilter
+      )
     });
   };
 
@@ -318,6 +346,7 @@ const useMetalloworkinScladTable = (options?: {
             sort: state.sortedThColumns.filter(
               column => column.sortDesc !== undefined
             ),
+            warehouseReadinessDateFilter: state.warehouseReadinessDateFilter,
             isDiscontinued: state.isDiscontinued
           },
           currentSignal
@@ -473,6 +502,7 @@ const useMetalloworkinScladTable = (options?: {
       calculatedNeedTime: item.calculateNeedsTime || '',
       complectataionReadiness: item.childrenCalculateNeedsTime || '',
       delayProduction: item.productionDelay || 0,
+      warehouseReadinessDateValue: item?.warehouseReadinessDate || null,
       warehouseReadinessDate: getLocalDate(item?.warehouseReadinessDate, '-')
     };
   };
@@ -639,7 +669,7 @@ const useMetalloworkinScladTable = (options?: {
         }
 
         body .link {
-          color: black !important;
+
           text-decoration:none !important;
         }
 

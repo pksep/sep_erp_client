@@ -3,7 +3,11 @@
     <template #title> {{ $tt('leftMenu.projects') }} </template>
 
     <template #default>
-      <div class="projects-page" data-testid="ProjectsPage-Main">
+      <Loader
+        v-if="state.isProjectsLoading"
+        data-testid="ProjectsPage-Loader"
+      />
+      <div v-else class="projects-page" data-testid="ProjectsPage-Main">
         <!-- Избранное -->
         <section
           v-if="favoriteProjects.length"
@@ -37,7 +41,7 @@
                   @click.stop="openEditModal(project)"
                 >
                   <YIcon
-                    color="var(--text-neutral-color)"
+                    color="var(--text-secondary)"
                     name="editing"
                     :height="14"
                     :width="14"
@@ -86,12 +90,7 @@
                 <div class="project-card__center">
                   <span class="project-card__new-text">
                     Новый проект
-                    <YIcon
-                      color="var(--text-black)"
-                      name="plus"
-                      :height="14"
-                      :width="14"
-                    />
+                    <YIcon name="plus" :height="14" :width="14" />
                   </span>
                 </div>
               </div>
@@ -130,7 +129,7 @@
                   @click.stop="openEditModal(project)"
                 >
                   <YIcon
-                    color="var(--text-neutral-color)"
+                    color="var(--text-secondary)"
                     name="editing"
                     :height="14"
                     :width="14"
@@ -186,6 +185,7 @@ import { onMounted, reactive } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import Loader from '@/UI/Loader.vue';
 import ModalProject from '@/views/TaskBoard/ModalProject.vue';
 import ProjectMembersBadge from '@/views/TaskBoard/ProjectMembersBadge.vue';
 import type { TagItem } from '@/views/TaskBoard/ModalProject.vue';
@@ -206,6 +206,7 @@ const router = useRouter();
 const state = reactive({
   isModalOpen: false,
   isProjectSaving: false,
+  isProjectsLoading: true,
   isUsersLoading: true,
   usersLoadError: '',
   editingProject: null as null | {
@@ -220,9 +221,13 @@ const state = reactive({
 });
 
 onMounted(async () => {
-  const projectsResult = await taskBoardProjectsStore.fetchProjects();
-  if (!projectsResult.ok) {
-    showError(projectsResult.message);
+  try {
+    const projectsResult = await taskBoardProjectsStore.fetchProjects();
+    if (!projectsResult.ok) {
+      showError(projectsResult.message);
+    }
+  } finally {
+    state.isProjectsLoading = false;
   }
 
   const usersResult = await taskBoardProjectsStore.loadUsers();
@@ -341,14 +346,14 @@ const handleDeleteProject = async (id: number) => {
 .projects-section__title {
   font-size: 14px;
   font-weight: 400;
-  color: var(--text-black);
+  color: var(--text-primary);
   margin-top: 0;
   margin-bottom: 12px;
 }
 
 /* Белый блок-контейнер */
 .projects-section__body {
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 15px;
   border-radius: 10px;
 }
@@ -367,16 +372,16 @@ const handleDeleteProject = async (id: number) => {
   flex-direction: column;
   width: 250px;
   min-height: 140px;
-  background: #f8f9fd;
+  background: var(--surface-input-secondary);
   border-radius: 5px;
   border: 0.5px solid transparent;
   cursor: pointer;
-  transition: border-color 0.2s ease;
+  transition: all 0.2s ease;
   padding: 15px;
 }
 
 .project-card:hover {
-  border-color: var(--border-primary-color);
+  border-color: var(--border-hover);
 }
 
 /* Кнопка звёздочки */
@@ -442,7 +447,7 @@ const handleDeleteProject = async (id: number) => {
 .project-card__name {
   font-size: 14px;
   font-weight: 700;
-  color: var(--text-black);
+  color: var(--text-primary);
   text-align: center;
   line-height: 1.3;
   max-width: 200px;
@@ -462,38 +467,38 @@ const handleDeleteProject = async (id: number) => {
   width: 100%;
   margin-top: auto;
   padding-top: 8px;
-  border-top: 0.5px solid var(--neutral-border, #e7e7e7);
+  border-top: 0.5px solid var(--border-table);
   white-space: nowrap;
+}
+
+.project-card__members {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background-color: var(--surface-overlay);
+  border: 1px solid var(--border-table);
+  border-radius: 5px;
+  padding: 2px 6px;
 }
 
 .project-card__date {
   font-size: 11px;
-  color: var(--text-light-color);
+  color: var(--text-disabled);
 }
 
 /* === Карточка "Новый проект" === */
 .project-card--new {
-  background: #f8f9fd;
   justify-content: center;
   align-items: center;
 }
 
 .project-card--new:hover {
-  border-color: #9cbeff;
-}
-
-.project-card--new:hover .project-card__new-text {
-  color: #77a6ff;
-}
-
-.project-card--new:hover .project-card__new-text svg {
-  color: #77a6ff;
+  color: var(--text-brand);
 }
 
 .project-card__new-text {
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-black);
   display: flex;
   align-items: center;
   gap: 6px;

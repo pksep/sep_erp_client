@@ -191,6 +191,8 @@ export interface IFileLoaderProps extends IDropZoneProps, IDataTestidProp {
   typeGetFile?: string;
   singleFileMode?: boolean;
   title?: string;
+
+  type?: 'primary' | 'secondary';
 }
 
 export interface IDynamicComponentTableProps extends IDataTestidProp {

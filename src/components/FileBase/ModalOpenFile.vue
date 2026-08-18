@@ -762,12 +762,12 @@ section.file-modal__content {
   justify-content: start;
 
   & .file-modal__content__file-name__title {
-    color: var(--text-neutral-color);
+    color: var(--text-secondary);
     font-size: 18px;
   }
 
   & .file-modal__content__file-name__content {
-    color: var(--text-black);
+    color: var(--text-primary);
     width: 630px;
     overflow: hidden;
     white-space: nowrap;
@@ -790,7 +790,7 @@ section.file-modal__content {
   }
 
   :deep(.secondary-yui-kit) {
-    background-color: var(--white);
+    background-color: var(--surface-overlay);
   }
 }
 
@@ -805,7 +805,7 @@ section.file-modal__content {
   gap: 10px;
   padding: 10px 25px 25px 25px;
   border-radius: 15px;
-  background-color: var(--background-light-color);
+  background-color: var(--surface-input-secondary);
 
   & .file-modal__info__editing {
     justify-self: end;
@@ -849,11 +849,11 @@ section.file-modal__content {
     margin: 0;
 
     &:not(.file-modal__info__block__parameters__label_black) {
-      color: var(--text-neutral-color);
+      color: var(--text-secondary);
     }
 
     &.file-modal__info__block__parameters__label_black {
-      color: var(--text-black);
+      color: var(--text-primary);
       align-self: start;
     }
 
@@ -862,7 +862,7 @@ section.file-modal__content {
   }
 
   & .file-modal__info__block__parameters__span {
-    color: var(--text-black);
+    color: var(--text-primary);
   }
 }
 
@@ -898,16 +898,12 @@ section.file-modal__content {
   padding: 20px;
 }
 
-:deep(fieldset.input-yui-kit:disabled .input-yui-kit__input) {
-  background-color: white !important;
-}
-
 :deep(.file-modal__info__block__parameters__responsible .filter__options) {
   max-height: 176px;
 }
 
 .editor__information-accessory {
-  --background: var(--white);
+  --background: var(--surface-overlay);
 
   &:deep(.dialog-yui-kit__dialog-content) {
     display: block !important;

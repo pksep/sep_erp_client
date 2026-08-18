@@ -28,7 +28,7 @@ const emits = defineEmits(['click']);
   & .reset-button-component__button {
     min-height: 32px;
     padding: 7px;
-    background-color: var(--white);
+    background-color: var(--surface-overlay);
   }
 }
 </style>

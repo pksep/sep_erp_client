@@ -547,7 +547,7 @@ const changeSlide = (id: number): void => {
 @import url('@/assets/style/short-information.css');
 
 .short-information__characteristic_har:not(:last-child) {
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .short-information__characteristic-title {

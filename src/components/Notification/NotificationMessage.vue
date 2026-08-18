@@ -181,6 +181,7 @@ const READ_COLLAPSED_NOTIFICATION_MAX_HEIGHT = 147;
 const UNREAD_COLLAPSED_NOTIFICATION_MAX_HEIGHT = 190;
 const COLLAPSED_DESCRIPTION_LINES_COUNT = 1;
 const COLLAPSED_DESCRIPTION_HEIGHT_SAFE_OFFSET = 2;
+const COLLAPSED_DESCRIPTION_WIDTH_TOLERANCE = 1;
 
 const isExpanded = ref(false);
 const isOverflowing = ref(false);
@@ -332,6 +333,62 @@ const getCollapsedTextHeight = (
   return getSafeCollapsedHeight(getTextLineHeight(element), availableHeight);
 };
 
+const hasInlineOverflow = (
+  element: HTMLElement,
+  availableWidth: number
+): boolean => {
+  return (
+    Math.ceil(element.getBoundingClientRect().width) >
+    Math.ceil(availableWidth) + COLLAPSED_DESCRIPTION_WIDTH_TOLERANCE
+  );
+};
+
+const hasRenderedOverflow = (element: HTMLElement): boolean => {
+  return (
+    Math.ceil(element.scrollWidth) >
+      Math.ceil(element.clientWidth) + COLLAPSED_DESCRIPTION_WIDTH_TOLERANCE ||
+    Math.ceil(element.scrollHeight) > Math.ceil(element.clientHeight)
+  );
+};
+
+const getTextWidthByCanvas = (element: HTMLElement): number => {
+  const text = element.textContent?.trim();
+
+  if (!text) {
+    return 0;
+  }
+
+  const styles = getComputedStyle(element);
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+
+  if (!context) {
+    return 0;
+  }
+
+  context.font = styles.font;
+
+  return context.measureText(text).width;
+};
+
+const hasMeasuredTextOverflow = (
+  element: HTMLElement,
+  availableWidth: number
+): boolean => {
+  return (
+    Math.ceil(getTextWidthByCanvas(element)) >
+    Math.ceil(availableWidth) + COLLAPSED_DESCRIPTION_WIDTH_TOLERANCE
+  );
+};
+
+const checkOverflowAfterFontsLoaded = (): void => {
+  if (!document.fonts) {
+    return;
+  }
+
+  void document.fonts.ready.then(checkOverflow);
+};
+
 /**
  * Проверяет переполнение обычного текстового сообщения
  * именно в collapsed-состоянии одной строки.
@@ -341,6 +398,13 @@ const hasCollapsedDescriptionOverflow = (element: HTMLElement): boolean => {
 
   if (!elementWidth) {
     return false;
+  }
+
+  if (
+    hasRenderedOverflow(element) ||
+    hasMeasuredTextOverflow(element, elementWidth)
+  ) {
+    return true;
   }
 
   const collapsedDescriptionClone = element.cloneNode(true) as HTMLElement;
@@ -353,18 +417,30 @@ const hasCollapsedDescriptionOverflow = (element: HTMLElement): boolean => {
   collapsedDescriptionClone.style.left = '-9999px';
   collapsedDescriptionClone.style.visibility = 'hidden';
   collapsedDescriptionClone.style.pointerEvents = 'none';
-  collapsedDescriptionClone.style.width = `${elementWidth}px`;
-  collapsedDescriptionClone.style.maxWidth = `${elementWidth}px`;
+  collapsedDescriptionClone.style.display = 'inline-block';
+  collapsedDescriptionClone.style.width = 'auto';
+  collapsedDescriptionClone.style.maxWidth = 'none';
   collapsedDescriptionClone.style.maxHeight = 'none';
   collapsedDescriptionClone.style.overflow = 'visible';
-  collapsedDescriptionClone.style.whiteSpace = 'normal';
+  collapsedDescriptionClone.style.whiteSpace = 'nowrap';
   collapsedDescriptionClone.style.textOverflow = 'clip';
 
   document.body.appendChild(collapsedDescriptionClone);
 
+  const hasCollapsedInlineOverflow = hasInlineOverflow(
+    collapsedDescriptionClone,
+    elementWidth
+  );
+
+  collapsedDescriptionClone.style.display = 'block';
+  collapsedDescriptionClone.style.width = `${elementWidth}px`;
+  collapsedDescriptionClone.style.maxWidth = `${elementWidth}px`;
+  collapsedDescriptionClone.style.whiteSpace = 'normal';
+
   const renderedLineRects = getRenderedLineRects(collapsedDescriptionClone);
 
   const hasOverflow =
+    hasCollapsedInlineOverflow ||
     renderedLineRects.length > COLLAPSED_DESCRIPTION_LINES_COUNT;
 
   collapsedDescriptionClone.remove();
@@ -546,7 +622,11 @@ const formatUserName = (fullName?: string): string | null => {
   return initials ? `${surname} ${initials}` : surname;
 };
 
-onMounted(checkOverflow);
+onMounted(() => {
+  checkOverflow();
+  window.requestAnimationFrame(checkOverflow);
+  checkOverflowAfterFontsLoaded();
+});
 
 watch(
   () => [
@@ -570,13 +650,13 @@ watch(
   flex-direction: column;
   padding: 15px;
   width: 527px;
-  background: var(--white);
+  background: var(--surface-overlay);
   border-radius: 10px;
   flex: none;
   order: 1;
   flex-grow: 0;
   cursor: pointer;
-  border: 0.5px solid var(--border-color);
+  border: 0.5px solid var(--border-table);
   overflow: hidden;
   overflow-wrap: anywhere;
   gap: 10px;
@@ -592,8 +672,8 @@ watch(
 }
 
 .modal-notification--unread {
-  background: var(--background-light-color);
-  border: 1px solid var(--primary-color);
+  background: var(--surface-input-secondary);
+  border: 1px solid var(--text-brand);
   min-height: 147px;
   max-height: 190px;
 }
@@ -652,14 +732,14 @@ watch(
 .modal-notification-author-name {
   display: block;
   font-weight: 600;
-  color: var(--text-color);
+  color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .modal-notification-date-text {
-  color: #757d8a;
+  color: var(--text-secondary);
   font-size: 14px;
 }
 
@@ -718,15 +798,15 @@ watch(
 }
 
 .modal-notification-title-text :deep(mark) {
-  background: var(--primary-hover-light-color);
-  color: var(--primary-color);
+  background: var(--table-surface);
+  color: var(--text-brand);
   padding: 0 4px;
   border-radius: 4px;
   cursor: pointer;
 }
 
 .modal-notification-title-text :deep(mark:hover) {
-  background: var(--primary-hover-color);
+  background: var(--table-surface-hover);
 }
 
 .modal-notification-title-text--create,
@@ -744,13 +824,13 @@ watch(
 .modal-notification-title-text--ban,
 .modal-notification-title-text--ban:deep(mark.link),
 .modal-notification-icon--ban {
-  color: var(--error-dark-color) !important;
+  color: var(--status-errorDark) !important;
   background-color: var(----background-primary-color);
 }
 .modal-notification-title-text--info,
 .modal-notification-title-text--ban:deep(mark.info),
 .modal-notification-icon--info {
-  color: var(--primary-color) !important;
+  color: var(--text-brand) !important;
   background-color: var(----background-primary-color);
 }
 
@@ -825,7 +905,7 @@ watch(
   vertical-align: top;
   padding: 2px 5px 4px;
   border-radius: 5px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-notification-diff-preview__value--before {
@@ -842,7 +922,7 @@ watch(
 }
 
 .modal-notification-expand-btn {
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -854,7 +934,7 @@ watch(
 }
 
 .modal-notification-expand-btn:hover {
-  color: var(--primary-hover-color);
+  color: var(--table-surface-hover);
 }
 
 .modal-notification-action-button-wrapper {
@@ -866,9 +946,9 @@ watch(
   all: unset;
   font-weight: 500;
   font-size: 14px;
-  color: var(--primary-color);
+  color: var(--text-brand);
   padding: 6px 12px;
-  border: 1px solid var(--primary-color);
+  border: 1px solid var(--text-brand);
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -876,8 +956,8 @@ watch(
 }
 
 .modal-notification-action-button:hover {
-  background: var(--primary-color);
-  color: var(--white);
+  background: var(--text-brand);
+  color: var(--surface-overlay);
 }
 
 .modal-notification-chevron-overlay {
@@ -894,8 +974,8 @@ watch(
   height: 22px;
   padding: 3px;
   border-radius: 6px;
-  color: var(--text-color);
-  background: #f5f5f5;
+  color: var(--text-primary);
+  background: var(--action-disabled-bg);
   cursor: pointer;
   z-index: 4;
 }

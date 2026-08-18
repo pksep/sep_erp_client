@@ -1,33 +1,35 @@
 <template>
-  <YTableSimple
+  <YTable
     class="parent-filter__table"
     :data-testid="`${props.dataTestid}-Table`"
   >
     <template #head>
-      <YHeadTableRowNew
+      <YHeadTableRow
         class="parent-filter-table__header-row"
         :data-testid="`${props.dataTestid}-Thead-TableRow`"
       >
         <YTableTh
-          class="parent-filter-table__header-designation"
+          class="parent-filter-table__th parent-filter-table__header-designation"
           :data-testid="`${props.dataTestid}-Thead-Designation`"
           >{{ $tt('parentFilter.table.designation') }}
         </YTableTh>
+
         <YTableTh
-          class="parent-filter-table__header-name"
+          class="parent-filter-table__th parent-filter-table__header-name"
           :data-testid="`${props.dataTestid}-Thead-Name`"
           >{{ $tt('parentFilter.table.name') }}</YTableTh
         >
+
         <YTableTh
-          class="parent-filter-table__header-remove"
+          class="parent-filter-table__th parent-filter-table__header-remove"
           :data-testid="`${props.dataTestid}-Thead-Remove`"
         />
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #body>
       <template v-for="[title, model] in state.tableItems" :key="title">
-        <YTableRowNew
+        <YTableRow
           v-if="model.entities.length > 0"
           :data-testid="`${props.dataTestid}-Tbody-TableRowTitleProduct`"
         >
@@ -38,8 +40,8 @@
           >
             {{ $tt(title) }}
           </YTableTd>
-        </YTableRowNew>
-        <YTableRowNew
+        </YTableRow>
+        <YTableRow
           v-for="item in model.entities"
           :key="item.id"
           :data-testid="`${props.dataTestid}-Tbody-TableRowProduct`"
@@ -53,15 +55,12 @@
             class="parent-filter__table-td__name"
             :data-testid="`${props.dataTestid}-Tbody-NameProduct`"
           >
-            {{ item?.name }}
-            <AlertTriangle
-              v-if="item.attention"
-              class="parent-filter__table-td__name-attention"
-            />
-            <DiscontinuedIcon
-              v-if="item.discontinued"
-              class="parent-filter__table-td__name-discontuned"
-            />
+            <TableNameCell
+              :attention="item.attention"
+              :discontinued="item.discontinued"
+            >
+              {{ item?.name }}
+            </TableNameCell>
           </YTableTd>
           <YTableTd :data-testid="`${props.dataTestid}-Tbody-RemoveProduct`">
             <YButton
@@ -74,10 +73,10 @@
               <YIcon height="24" name="delete-small" width="24" />
             </YButton>
           </YTableTd>
-        </YTableRowNew>
+        </YTableRow>
       </template>
     </template>
-  </YTableSimple>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -88,9 +87,8 @@ import type {
   EntriesEntityType,
   IParentFilterTableEmits
 } from './interfaces/parent-filter';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { EntityTypes } from '@pksep/zod-shared';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 const props = withDefaults(defineProps<IParentTableItems>(), {
   dataTestid: 'ParentFilter-Table',
@@ -149,34 +147,21 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-table.simple-table-yui-kit.parent-filter__table {
-  --th-vertical-padding: 7.5px;
-  --th-horizontal-padding: 7px;
-  --td-vertical-padding: 5px;
-  --td-horizontal-padding: 5px;
+.parent-filter__table {
+  width: min-content;
   --border-radius: 10px;
   font-size: 12px;
 
-  & th.table-th {
-    line-height: 100%;
-  }
-
   & th.parent-filter-table__header-designation {
-    width: 110px;
-    line-height: 100%;
+    width: 240px;
   }
 
   & th.parent-filter-table__header-remove {
-    width: 30px;
-    line-height: 100%;
+    width: 34px;
   }
 
-  & td.parent-filter-table__sub-header-title {
-    --td-vertical-padding: 2.5px;
-    --td-font-size: 12px;
-    color: var(--primary-color);
-    font-weight: bold;
-    text-align: center;
+  & .parent-filter-table__header-name {
+    width: 280px;
   }
 
   & td.table-td.parent-filter__table-td__name {
@@ -199,12 +184,24 @@ table.simple-table-yui-kit.parent-filter__table {
   }
 }
 
+td.parent-filter-table__sub-header-title {
+  height: 30px;
+  --td-font-size: 16px;
+  color: var(--text-brand);
+  font-weight: bold;
+  text-align: center;
+}
+
 button.button-yui-kit.remove-button {
   padding: 1px;
   margin-left: -2px;
 
   & .icon-yui-kit {
-    color: var(--color, var(--error-color));
+    color: var(--color, var(--status-error));
   }
+}
+
+.parent-filter-table__th {
+  height: 40px;
 }
 </style>

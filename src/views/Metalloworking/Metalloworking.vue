@@ -549,9 +549,6 @@ onBeforeUnmount(async () => {
   width: var(--width);
 }
 
-.metalloworking__type {
-}
-
 .metalloworking__executor {
   --width: max-width;
   --filter-padding: 10.5px 10px;
@@ -567,7 +564,7 @@ onBeforeUnmount(async () => {
   overflow: auto;
   height: calc(100vh - 330px);
   padding: 10px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
   scrollbar-width: none;
 }
@@ -588,7 +585,7 @@ onBeforeUnmount(async () => {
 }
 
 .metalloworking__chip {
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   max-height: 44px;
   padding: 9px;
 }

@@ -411,7 +411,7 @@ onUnmounted(() => {
 
 .deficit-material__recources-label {
   font-size: 14px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .deficit-material__main {
@@ -436,13 +436,13 @@ onUnmounted(() => {
 
   flex-shrink: 0;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
 }
 
 .deficit-material__table-wrapper {
   overflow: auto;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   padding: 10px;
   border-radius: 10px;
 }

@@ -246,7 +246,7 @@ const handleEntityClick = (payload: {
 .diff-value--after {
   padding: 2px 5px;
   border-radius: 5px;
-  color: var(--text-color);
+  color: var(--text-primary);
   min-width: 0;
 }
 

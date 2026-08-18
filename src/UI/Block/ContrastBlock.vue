@@ -13,7 +13,13 @@ defineOptions({
 <style scoped>
 .contrast-block {
   padding: 15px;
-  border-radius: 5px;
-  background-color: var(--background-light-color);
+  border-radius: 10px;
+  background-color: var(--surface-input-secondary);
+  border: 0.5px solid transparent;
+}
+
+:is([data-theme='dark'], .theme-dark) .contrast-block {
+  background-color: var(--surface-input-secondary);
+  border: 0.5px solid var(--border-table);
 }
 </style>

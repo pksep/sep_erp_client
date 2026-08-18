@@ -934,7 +934,7 @@ onUnmounted(() => {
   padding: 30px;
   display: grid;
   gap: 15px;
-  background-color: var(--background-light-color);
+  background-color: var(--surface-input-secondary);
 
   & > div {
     display: flex;
@@ -981,8 +981,6 @@ table.table-yui-kit {
   overflow: hidden;
   width: 100%;
 
-  color: #1d2433;
-
   & td.table-yui-kit__td {
     text-align: left;
   }
@@ -1021,10 +1019,6 @@ table.table-yui-kit {
   flex-direction: column;
 
   gap: 30px;
-}
-
-.modal-add-operation__textarea {
-  --background: var(--background-light-color) !important;
 }
 
 .modal-add-operation__recources {
@@ -1104,5 +1098,9 @@ th.modal-add-operation__th {
 .modal-add-operation__skeleton-label {
   width: 15ch;
   height: 1lh;
+}
+
+.modal-add-operation__td {
+  height: 40px;
 }
 </style>

@@ -130,7 +130,7 @@ table th.table-th-sort {
 }
 
 .table-th-sort__icon {
-  color: var(--primary-color);
+  color: var(--text-brand);
   transition: color 0.2s ease;
 
   cursor: pointer;

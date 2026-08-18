@@ -166,7 +166,7 @@ onMounted(async () => {
 
 .diff-sclad__main {
   padding: 20px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   display: flex;
   gap: 25px;
   border-radius: 5px;
@@ -176,15 +176,9 @@ onMounted(async () => {
   gap: 10px;
 }
 
-.diff-sclad__attr-title {
-  color: #181818;
-}
-
 .diff-sclad__input {
   min-width: 300px;
   width: 100%;
-
-  background-color: var(--background-light-color);
 }
 
 .diff-sclad__button {

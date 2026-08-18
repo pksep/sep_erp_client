@@ -209,9 +209,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.order-to-way {
-}
-
 .order-to-way__content,
 .order-to-way__main,
 .order-to-way__table-wrapper {
@@ -226,7 +223,7 @@ onUnmounted(() => {
 
 .order-to-way__table-wrapper {
   padding: 12px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .order-to-way__table {

@@ -36,4 +36,4 @@
 ---
 ### Технические детали
 **Тип:** `Страница`
-**Исходный файл:** `src/views/Settings/exception.tour.ts`
+**Исходный файл:** `src/views\Settings\exception.tour.ts`

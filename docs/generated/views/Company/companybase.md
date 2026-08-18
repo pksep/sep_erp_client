@@ -29,4 +29,4 @@
 ---
 ### Технические детали
 **Тип:** `Страница`
-**Исходный файл:** `src/views/Company/companybase.tour.ts`
+**Исходный файл:** `src/views\Company\companybase.tour.ts`

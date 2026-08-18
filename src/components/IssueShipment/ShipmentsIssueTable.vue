@@ -1054,31 +1054,12 @@ div.shipments-content {
     height: fit-content;
     height: calc(100vh - 318px);
   }
-
-  &:not(:has(.is-sclad)):not(:has(.in-modal)) {
-    height: calc(100vh - 290px);
-    background-color: var(--white);
-    border-radius: 10px;
-
-    .shipments-table {
-      height: calc(100vh - 300px);
-    }
-  }
-
-  & .is-sclad {
-    & .table-section {
-      background-color: var(--white);
-      border-radius: 10px;
-    }
-  }
 }
 
 .shipments-table {
   height: calc(100vh - 320px);
-  color: var(--text-color);
 
   & th {
-    line-height: 18px;
     height: 66px;
     hyphens: auto;
     overflow-wrap: anywhere;
@@ -1102,7 +1083,7 @@ div.shipments-content {
   }
 
   & .icon-yui-kit.red5 {
-    color: var(--color, var(--error-color));
+    color: var(--color, var(--status-error));
   }
 }
 
@@ -1146,34 +1127,8 @@ div.shipments-content {
   height: 32px;
 }
 
-:deep(.badge .badges-text) {
-  padding: 2px 4px 4px 5px;
-}
-
 td.calendar__td {
   hyphens: auto;
-}
-
-.shipments-content__th_complete,
-.shipments-content__th_remain,
-.shipments-content__th_required,
-.shipments-content__cell_time-on-assembly,
-.shipments-content__cell_time-on-work,
-.shipments-content__cell_total-time {
-  position: sticky;
-  width: 100px;
-}
-
-.table-yui-kit__cell_time-on-mo,
-.table-yui-kit__cell_time-on-assembly,
-.table-yui-kit__cell_total-time {
-  position: sticky;
-}
-
-.shipments-content__cell_total-time,
-.shipments-content__cell_time-on-assembly,
-.shipments-content__cell_time-on-work {
-  background-color: var(--white);
 }
 
 .shipments-content__th_remain,
@@ -1191,21 +1146,9 @@ td.calendar__td {
   right: 200px;
 }
 
-td:is(
-    .table-yui-kit__cell_time-on-assembly,
-    .table-yui-kit__cell_time-on-mo,
-    .table-yui-kit__cell_total-time
-  ) {
-  background-color: var(--white);
-}
-
 .table-yui-kit__tr_total {
   position: sticky;
   bottom: 0;
-}
-
-.table-yui-kit__tr_total td {
-  background-color: var(--white);
 }
 
 .table-yui-kit__td_result {

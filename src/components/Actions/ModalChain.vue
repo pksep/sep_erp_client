@@ -230,19 +230,23 @@ onMounted(async () => {
 @import url('https://cdn.jsdelivr.net/npm/@vue-flow/node-resizer@latest/dist/style.css');
 
 .short-information__characteristic_har:not(:last-child) {
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .interaction-flow {
   height: 600px;
   width: 100%;
-  background-color: #f8f8f8;
+  background-color: var(--action-disabled-bg);
 }
 
 .modal-chain {
   width: 1124px;
   height: 100%;
   overflow-y: scroll;
+
+  --vf-node-color: var(--text-primary);
+  --vf-node-bg: var(--surface-overlay);
+  --vf-node-text: var(--text-primary);
 }
 
 .short-information__characteristic-table {
@@ -250,6 +254,10 @@ onMounted(async () => {
 }
 
 .modal-chain-action__information-title {
-  color: var(--primary-color);
+  color: var(--text-brand);
+}
+
+:deep(.block-number) {
+  color: var(--text-secondary);
 }
 </style>

@@ -718,7 +718,7 @@ watch(
 
 <style scoped>
 .modal-history-action__information-title {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-history-action__information {

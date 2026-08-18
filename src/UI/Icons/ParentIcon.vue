@@ -21,6 +21,6 @@ const tooltipStorage = computed(() => `Сущность является род�
 .parent-icon__tooltip {
   display: flex;
   justify-content: center;
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 </style>

@@ -1,7 +1,7 @@
 <template>
-  <YTableNew class="uthet-work-time-table">
+  <YTable class="uthet-work-time-table">
     <template #head>
-      <YHeadTableRowNew class="uthet-work-time-table">
+      <YHeadTableRow class="uthet-work-time-table">
         <YTableTh class="uthet-work-time-table__th uthet-work-time-table__cell"
           >№</YTableTh
         >
@@ -17,11 +17,11 @@
         <YTableTh class="uthet-work-time-table__th uthet-work-time-table__cell">
           {{ $tt('uthetWorkTime.table.headers.workHours') }}
         </YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #body>
-      <YTableRowNew
+      <YTableRow
         v-for="(month, idx) in state.months"
         :key="idx"
         class="uthet-work-time-table__row"
@@ -45,9 +45,9 @@
         <YTableTd class="uthet-work-time-table__td uthet-work-time-table__cell">
           {{ idx + 198 }}
         </YTableTd>
-      </YTableRowNew>
+      </YTableRow>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -66,9 +66,8 @@ const state = reactive<{
 </script>
 
 <style scoped>
-.uthet-work-time-table {
-  background-color: transparent;
-  color: #181818;
+.uthet-work-time-table__cell {
+  height: 40px;
 }
 
 .uthet-work-time-table__cell:first-child {
@@ -82,10 +81,6 @@ const state = reactive<{
 .uthet-work-time-table__cell:nth-child(3),
 .uthet-work-time-table__cell:nth-child(4) {
   width: 200px;
-}
-
-.uthet-work-time-table__row {
-  background-color: var(--white);
 }
 
 .uthet-work-time-table__td_center {

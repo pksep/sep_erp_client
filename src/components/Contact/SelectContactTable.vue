@@ -285,7 +285,7 @@ watch(
 
 .select_contact_table {
   margin-top: 15px;
-  background-color: var(--background-light-color);
+  background-color: var(--table-surface);
   border-radius: 5px;
   padding: 12px;
 }
@@ -294,8 +294,7 @@ watch(
   --th-vertical-padding: 11.25px;
   --td-vertical-padding: 10px;
   --td-horizontal-padding: 8px;
-  & th.table-th,
-  td.table-td {
+  & td.table-td {
     line-height: 100%;
   }
   & th.select_contact_table__th-checkbox {

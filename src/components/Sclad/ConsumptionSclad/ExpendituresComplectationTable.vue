@@ -130,7 +130,6 @@ withDefaults(defineProps<IExpendituresComplectationProps>(), {
 
 <style scoped>
 th.expenditures-complectation-table__th {
-  line-height: 100%;
   height: 66px;
 }
 .expenditures-complectation-table__th_number {
@@ -163,8 +162,6 @@ th.expenditures-complectation-table__th {
   display: flex;
   justify-content: space-between;
   gap: 5px;
-}
-.expenditures-complectation-table__name {
 }
 
 .expenditures-complectation-table__icons {

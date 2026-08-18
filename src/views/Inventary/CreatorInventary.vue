@@ -12,7 +12,7 @@
                 <span>Наименование: </span>
                 <YInput
                   v-model="state.entity.name"
-                  class="initial editor__information-input"
+                  class="secondary editor__information-input"
                   placeholder="Введите наименование"
                 />
               </div>
@@ -42,7 +42,7 @@
               <h3 class="editor__headings">Выбор типа и подтипа</h3>
               <YButton
                 size="small"
-                type="ghost"
+                type="secondary"
                 :disabled="!state.entity.parentId && !state.editedParent"
                 @click="handleChangeParent"
               >
@@ -51,6 +51,7 @@
             </div>
             <div>
               <DynamicComponentTableNew
+                class="creator-inventary__table"
                 :items="getRootParentItems"
                 :selected-item-id="state.entity.rootParentId"
                 :title="'Тип (инструмента или оснастки)'"
@@ -58,6 +59,7 @@
                 @search="serhType"
               />
               <DynamicComponentTableNew
+                class="creator-inventary__table"
                 :items="getParentItems"
                 :selected-item-id="state.entity.parentId"
                 :title="'Подтип'"
@@ -69,13 +71,14 @@
           <section class="editor__additional">
             <div class="editor__parameters">
               <h3 class="editor__headings">Параметры</h3>
-              <div>
+              <div class="editor__row">
                 <span>Ответственный:</span>
                 <YBaseFilter
                   v-model="defaultOptionResponsible"
                   class="editor__information-responsible"
                   default-option="Не выбран"
                   title="Ответственный:"
+                  is-posible-to-clear
                   is-search
                   :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
@@ -85,7 +88,7 @@
                 <span>Срок поставки в днях:</span>
                 <YInputNumber
                   v-model="state.entity.deliveryTime"
-                  class="editor__parameters__input initial"
+                  class="editor__parameters__input minor"
                   :min="0"
                 />
               </div>
@@ -93,7 +96,7 @@
                 <span>Среднестатистическое мес. потребление: </span>
                 <YInputNumber
                   v-model="state.entity.mountUsed"
-                  class="editor__parameters__input initial"
+                  class="editor__parameters__input minor"
                   :min="0"
                 />
               </div>
@@ -101,7 +104,7 @@
                 <span>Минимальный остаток на складе: </span>
                 <YInputNumber
                   v-model="state.entity.minRemaining"
-                  class="editor__parameters__input initial"
+                  class="editor__parameters__input minor"
                   :min="0"
                 />
               </div>
@@ -421,7 +424,7 @@ onMounted(async () => {
 }
 
 .editor__additional {
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 15px;
   min-height: calc(60vh + 54px);
 
@@ -444,11 +447,10 @@ onMounted(async () => {
         font-size: 16px;
         font-weight: 400;
         line-height: 19.36px;
-        color: var(--text-neutral-color);
+        color: var(--text-secondary);
       }
 
       & .editor__parameters__input {
-        --background: var(--primary-hover-light-color);
         width: 132px;
       }
     }
@@ -470,7 +472,7 @@ onMounted(async () => {
     margin: 0;
   }
 
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 15px;
   min-height: calc(60vh + 54px);
 
@@ -533,7 +535,7 @@ onMounted(async () => {
       display: grid;
       align-content: start;
       padding: 15px;
-      background: var(--white);
+      background: var(--surface-overlay);
       min-height: 60vh;
     }
   }
@@ -544,7 +546,7 @@ onMounted(async () => {
   display: grid;
   row-gap: 15px;
   padding: 20px;
-  background: var(--white);
+  background: var(--surface-overlay);
 }
 
 .editor__information-top {
@@ -570,7 +572,7 @@ onMounted(async () => {
 
 .editor__information-attention__label {
   font-size: 16px;
-  color: var(--text-black);
+  color: var(--text-primary);
   margin: 0;
   font-weight: normal;
 }
@@ -580,10 +582,13 @@ onMounted(async () => {
   margin-right: 0;
 }
 
-.editor__information-responsible {
+.editor__row {
   display: flex;
-  justify-content: right;
+  justify-content: space-between;
+}
 
+.editor__information-responsible {
+  width: max-content;
   & :deep(.filter__header) {
     max-height: 44px;
   }
@@ -595,7 +600,6 @@ onMounted(async () => {
 
 .editor__information-input {
   margin: 0;
-  --background: var(--background-light-color) !important;
   width: 520px;
 }
 
@@ -622,13 +626,13 @@ onMounted(async () => {
   margin: 0;
 }
 
-:global(.dnd-yui-kit) {
-  --background: var(--background-light-color) !important;
-}
-
 @media (width <= 1662px) {
   .editor__information-attention {
     padding-top: 0;
   }
+}
+
+.creator-inventary__table :deep(.table-yui-kit) {
+  height: calc(100vh - 466px);
 }
 </style>

@@ -1343,7 +1343,7 @@ onMounted(() => {
 }
 
 .table-complect__head-row:nth-child(2) > *:first-child {
-  border-left: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-table);
 }
 
 .table-complect__head-row:nth-child(2) > * {
@@ -1407,7 +1407,7 @@ th.table-complect__th {
   --th-vertical-padding: 5px;
   --th-horizontal-padding: 5px;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 .table-complect__th_required-time,
 .table-complect__th_estimate-date,
@@ -1463,7 +1463,7 @@ th.table-complect__th_date-shipment {
 }
 
 .table-complect__row_kit > *:first-child {
-  border-left: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-table);
 }
 
 .table-complect__td {
@@ -1501,9 +1501,14 @@ td.table-complect__td_name {
 }
 
 .table-complect__row_danger > td {
-  background-color: var(--ban-active-color);
-  border-left: 0.5px solid var(--border-color);
-  border-top: 0.5px solid var(--border-color);
+  background-color: var(--table-surface-ban);
+  border-left: 0.5px solid var(--border-table);
+  border-top: 0.5px solid var(--border-table);
+  transition: all 0.2s ease;
+}
+
+.table-complect__row_danger:hover > td {
+  background-color: var(--table-surface-banActive);
 }
 
 .table-complect__row.table-complect__row_danger:last-child > * {
@@ -1512,11 +1517,11 @@ td.table-complect__td_name {
 
 :is(.table-complect__row:last-child, .table-complect__row:nth-last-child(2))
   td {
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .table-complect__head-row_kits {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .comment-content {
@@ -1529,7 +1534,7 @@ td.table-complect__td_name {
   position: absolute;
   bottom: 8px;
   right: 8px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .table-complect__icon_time {

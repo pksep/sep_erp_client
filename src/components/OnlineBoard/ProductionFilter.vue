@@ -155,15 +155,15 @@ onMounted(async () => {
   z-index: 9;
   width: 410px;
   padding: 9px 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-table);
   transition: all 0.2s ease;
 }
 
 .production-filter:hover,
 .production-filter_open {
-  border: 1px solid var(--border-primary-color);
+  border: 1px solid var(--border-hover);
 }
 
 .production-filter__header {
@@ -172,14 +172,14 @@ onMounted(async () => {
   display: flex;
   gap: 5px;
   align-items: center;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.2s ease;
   user-select: none;
   font-size: 14px;
 }
 .production-filter_open .production-filter__header {
-  color: var(--primary-color);
+  color: var(--text-primary);
 }
 
 .production-filter__label {
@@ -190,7 +190,7 @@ onMounted(async () => {
 }
 
 .production-filter__arrow {
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   stroke-width: 1.5px;
 }
 
@@ -201,7 +201,7 @@ onMounted(async () => {
 .production-filter__delimitr {
   margin: 0 10px;
   height: 1px;
-  background-color: var(--border-color);
+  background-color: var(--border-table);
 }
 
 .production-filter__settings {
@@ -228,10 +228,10 @@ onMounted(async () => {
 
   p {
     font-size: 12px;
-    color: var(--text-color);
+    color: var(--text-primary);
     margin: 7px 0 0;
     & > span {
-      color: var(--error-dark-color);
+      color: var(--status-errorDark);
     }
   }
 }

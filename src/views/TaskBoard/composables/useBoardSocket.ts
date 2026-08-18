@@ -3,6 +3,8 @@ import { io, Socket } from 'socket.io-client';
 import type { ITaskRelocatedEvent } from '@/views/TaskBoard/interface/task-location';
 
 const BOARD_WS_URL = '/board';
+const BOARD_SOCKET_PATH =
+  import.meta.env.VITE_BOARD_SOCKET_PATH?.trim() || '/board-api/socket.io';
 
 /**
  * Composable для подключения к WebSocket канбан-доски.
@@ -17,7 +19,7 @@ export function useBoardSocket() {
     if (socket.value?.connected) return;
 
     socket.value = io(BOARD_WS_URL, {
-      transports: ['websocket'],
+      path: BOARD_SOCKET_PATH,
       withCredentials: true,
       reconnectionAttempts: 5,
       reconnectionDelay: 2000

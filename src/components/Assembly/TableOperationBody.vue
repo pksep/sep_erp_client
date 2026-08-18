@@ -315,7 +315,7 @@ const unmountPrint = (): void => {
         }
 
         body .link {
-          color: black !important;
+
           text-decoration:none !important;
         }
 

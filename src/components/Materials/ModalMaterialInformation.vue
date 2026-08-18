@@ -335,7 +335,6 @@ watch(
 }
 
 .short-information__aliases-count {
-  color: #181818;
   font-size: 18px;
 }
 

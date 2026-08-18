@@ -223,17 +223,16 @@ const handleDoubleClickRow = (userId: number): void => {
 th.table-production-result-work__th {
   --th-horizontal-padding: 4px;
   height: 66px;
-  line-height: 100%;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
 .result-row {
   position: sticky;
   bottom: 0;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   & .result-row-title {
-    color: var(--text-color);
+    color: var(--text-primary);
     font-weight: 700;
   }
 }

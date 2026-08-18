@@ -75,7 +75,7 @@ onUnmounted(() => {
 fieldset.modal-description__textarea.input-yui-kit
   :deep(textarea.input-yui-kit__input) {
   height: 118px;
-  color: var(--text-black);
+  color: var(--text-primary);
   font-size: 16px;
 }
 </style>

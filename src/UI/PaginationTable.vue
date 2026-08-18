@@ -4,91 +4,42 @@
       class="base-pagination-table__wrapper"
       :data-testid="`${props.dataTestid}-Wrapper`"
     >
-      <div
-        class="table-yui-kit__border"
-        :data-testid="`${props.dataTestid}-Table-Box`"
+      <YTable
+        ref="table"
+        class="table-yui-kit"
+        is-show-vertical-scroll
+        :data-testid="`${props.dataTestid}-Table`"
+        @unmount-scroll="callPagination"
       >
-        <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
-          <thead
-            class="table-yui-kit__thead"
-            :data-testid="`${props.dataTestid}-Table-Thead`"
+        <template #head>
+          <YHeadTableRow
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-Thead-TableRow`"
           >
-            <tr
-              class="table-yui-kit__tr"
-              :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            <YTableTh
+              class="table-yui-kit__th colored"
+              :data-testid="`${props.dataTestid}-Thead-Title`"
             >
-              <th
-                class="table-yui-kit__th colored"
-                :data-testid="`${props.dataTestid}-Thead-Title`"
-              >
-                {{ title }}
-              </th>
-            </tr>
-            <tr
-              class="table-yui-kit__tr"
-              :data-testid="`${props.dataTestid}-TableRow-Search`"
-            >
-              <td
-                class="table-yui-kit__td table-yui-kit__td-search"
-                :data-testid="`${props.dataTestid}-Search`"
-              >
-                <YSearch
-                  v-model="state.searchString"
-                  placeholder="Поиск по наименованию"
-                  show-history
-                  :data-testid="`${props.dataTestid}-SearchInput`"
-                  @enter="handleSearch"
-                />
-              </td>
-            </tr>
-          </thead>
-          <tbody
-            ref="scroll"
-            class="table-yui-kit__tbody"
-            :data-testid="`${props.dataTestid}-Tbody`"
-            @scroll="e => nextTick(() => callPagination(e))"
-          >
-            <template v-if="isLoading">
-              <YTableRow
-                v-for="l in 25"
-                :key="l"
-                class="pagination-table__row table-yui-kit__tr"
-              >
-                <YTableTd
-                  v-for="i in 1"
-                  :key="i"
-                  class="pagination-table__td table-yui-kit__td"
-                >
-                  <YSkeleton class="pagination-table__skeleton" />
-                </YTableTd>
-              </YTableRow>
-            </template>
+              {{ title }}
+            </YTableTh>
+          </YHeadTableRow>
+        </template>
 
-            <template v-else> </template>
-            <tr
-              v-for="mat in items"
-              :key="mat.id"
-              :class="[
-                'table-yui-kit__tr',
-                { active: isActiveRow(mat).value },
-                { passive: isPassiveRow(mat).value }
-              ]"
-              :data-testid="`${props.dataTestid}-Tbody-TableRow`"
-              @click="() => handleClick(mat, type)"
-              @dblclick.stop="dbHandle(mat.id)"
-            >
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Tbody-Title`"
-              >
-                {{ mat.name }}
+        <template #search>
+          <YSearch
+            v-model="state.searchString"
+            placeholder="Поиск по наименованию"
+            show-history
+            :data-testid="`${props.dataTestid}-SearchInput`"
+            @enter="handleSearch"
+          />
+        </template>
 
-                <AlertTriangle v-if="mat?.attention" :text="mat?.description" />
-              </td>
-            </tr>
-
+        <template #body>
+          <template v-if="isLoading">
             <YTableRow
-              v-if="isPaginating"
+              v-for="l in 25"
+              :key="l"
               class="pagination-table__row table-yui-kit__tr"
             >
               <YTableTd
@@ -99,14 +50,45 @@
                 <YSkeleton class="pagination-table__skeleton" />
               </YTableTd>
             </YTableRow>
+          </template>
 
-            <tr
-              class="table-yui-kit__empty"
-              :data-testid="`${props.dataTestid}-TableRow-Empty`"
-            ></tr>
-          </tbody>
-        </table>
-      </div>
+          <template v-else> </template>
+          <YTableRow
+            v-for="mat in items"
+            :key="mat.id"
+            :class="[
+              'table-yui-kit__tr',
+              { active: isActiveRow(mat).value },
+              { passive: isPassiveRow(mat).value }
+            ]"
+            :data-testid="`${props.dataTestid}-Tbody-TableRow`"
+            @click="() => handleClick(mat, type)"
+            @dblclick.stop="dbHandle(mat.id)"
+          >
+            <YTableTd
+              class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-Tbody-Title`"
+            >
+              {{ mat.name }}
+
+              <AlertTriangle v-if="mat?.attention" :text="mat?.description" />
+            </YTableTd>
+          </YTableRow>
+
+          <YTableRow
+            v-if="isPaginating"
+            class="pagination-table__row table-yui-kit__tr"
+          >
+            <YTableTd
+              v-for="i in 1"
+              :key="i"
+              class="pagination-table__td table-yui-kit__td"
+            >
+              <YSkeleton class="pagination-table__skeleton" />
+            </YTableTd>
+          </YTableRow>
+        </template>
+      </YTable>
     </div>
   </div>
 </template>
@@ -114,11 +96,10 @@
 import {
   onMounted,
   reactive,
-  ref,
   toRefs,
   watch,
-  nextTick,
-  computed
+  computed,
+  useTemplateRef
 } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
@@ -152,7 +133,7 @@ const state = reactive({
   isTableScrolling: false
 });
 
-const scroll = ref<HTMLElement | null>(null);
+const table = useTemplateRef('table');
 
 const { items, type, title, count, instans, subTypeId, typeId, itemId } =
   toRefs(props);
@@ -210,8 +191,9 @@ const clearSelectedTypes = (): void => {
 };
 
 const scrollToTop = (): void => {
-  if (!scroll.value) return;
-  scroll.value.scrollTop = 0;
+  if (table.value) {
+    (table.value as unknown as { scrollToTop: () => void }).scrollToTop();
+  }
 };
 
 const clearFilters = async () => {
@@ -241,16 +223,14 @@ const paginationFetch = async () => {
 };
 
 const callPagination = (event: Event): void => {
-  if (scroll.value.scrollTop > 0) {
-    handleScroll({
-      event,
-      fetchFunction: paginationFetch,
-      itemsCount: count.value,
-      itemsLength: items.value.length,
-      state: state,
-      scrollElement: `.${type.value}`
-    });
-  }
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: count.value,
+    itemsLength: items.value.length,
+    state: state,
+    scrollElement: `.${type.value}`
+  });
 };
 
 const handleSearch = async (): Promise<void> => {
@@ -316,12 +296,10 @@ defineExpose({
 });
 </script>
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 .base-pagination-table {
   display: grid;
   justify-items: center;
-  background: var(--background, var(--white));
+  background: var(--background, var(--surface-overlay));
   border-radius: 10px;
   align-content: start;
 }
@@ -329,7 +307,7 @@ defineExpose({
 .base-pagination-table__heading {
   display: grid;
   justify-items: center;
-  background: var(--background, var(--white));
+  background: var(--background, var(--surface-overlay));
   width: 100%;
   z-index: 1;
 }
@@ -340,7 +318,7 @@ div.table-yui-kit__border {
 
 table.table-yui-kit tr.table-yui-kit__tr {
   & td.table-yui-kit__td-search {
-    border-bottom: 0.5px solid var(--border-color);
+    border-bottom: 0.5px solid var(--border-table);
   }
 }
 
@@ -351,19 +329,16 @@ table.table-yui-kit tr.table-yui-kit__tr {
 .pagination-tables__table {
   width: 28.3vw;
   border-radius: 10px;
-  background: white;
   overflow-y: auto;
   height: 58vh;
 }
 
-table.table-yui-kit th.table-yui-kit__th {
+.table-yui-kit__th {
   height: 66px;
-  color: #1d2433;
   font-size: 14px;
 }
 
 table.table-yui-kit > tbody {
-  margin-bottom: 10px;
   --offset-height: calc(var(--offset, 0px) - 85px);
 }
 
@@ -371,17 +346,19 @@ table.table-yui-kit > tbody > tr.table-yui-kit__tr {
   cursor: pointer;
 }
 
-div.table-yui-kit__border {
-  margin: 12px;
-  overflow: visible;
-  box-sizing: content-box;
-}
-
 th.table-yui-kit__th {
   border-radius: 15px 15px 0 0 !important;
 }
 
+.table-yui-kit__td {
+  height: 40px;
+}
+
 .pagination-table__skeleton {
   min-height: 1lh;
+}
+
+.base-pagination-table__wrapper {
+  padding: 9px 0px 9px 9px;
 }
 </style>

@@ -240,7 +240,7 @@ onMounted(async () => {
 }
 
 .modal-list-user__section-title {
-  color: var(--text-color);
+  color: var(--text-primary);
   margin: 0;
   font-size: 20px;
   font-weight: bold;
@@ -254,7 +254,6 @@ onMounted(async () => {
   gap: 20px;
 }
 :deep(.table-yui-kit__th) {
-  color: #181818;
 }
 
 table.table-yui-kit {
@@ -278,7 +277,7 @@ table.table-yui-kit td.modal-list-user__table__td {
     padding: 2px;
     min-height: 22px;
     & .icon-yui-kit {
-      color: var(--color, var(--error-color));
+      color: var(--color, var(--status-error));
     }
   }
   & .disabled-yui-kit {
@@ -301,6 +300,5 @@ table.table-yui-kit
 }
 
 .modal-list-user__section-content .table-yui-kit {
-  color: #181818;
 }
 </style>

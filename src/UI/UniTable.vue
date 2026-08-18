@@ -113,7 +113,13 @@
                   "
                 >
                   <div class="uni-table__name-cell">
-                    <span>{{ item[entity.label] }}</span>
+                    <span
+                      :class="{
+                        'uni-table__cell-link': isLinkCell(entity.label)
+                      }"
+                    >
+                      {{ item[entity.label] }}
+                    </span>
                     <div
                       v-if="getItemAliases(item).length"
                       class="uni-table__aliases"
@@ -127,6 +133,11 @@
                       </span>
                     </div>
                   </div>
+                </template>
+                <template v-else-if="isLinkCell(entity.label)">
+                  <span class="uni-table__cell-link">
+                    {{ item[entity.label] }}
+                  </span>
                 </template>
                 <template v-else>
                   {{ item[entity.label] }}
@@ -167,7 +178,6 @@ import { computed } from 'vue';
 
 const props = withDefaults(defineProps<IUniTableProps<T>>(), {
   dataTestid: `UniTable`,
-  isErrorFetch: false,
   isLoading: false,
   isPaginating: false
 });
@@ -193,6 +203,10 @@ const skeletonColumnsCount = computed(() => {
   // Количество skeleton-колонок должно совпадать с количеством заголовков.
   return Math.max(props.data.header?.length || 0, 1);
 });
+
+const isLinkCell = (label: string): boolean => {
+  return props.linkCellLabels?.includes(label) || false;
+};
 
 const getItemAliases = (item: T) => {
   if (props.data.type !== ActionEntityTypes.material) return [];
@@ -235,16 +249,16 @@ const unmountScroll = (event: Event): void => {
   emits('unmount-scroll', event);
 };
 
+const unmountSearch = (str: string): void => {
+  emits('unmount-search', str);
+};
+
 /**
  * Запрашивает повторную загрузку данных у компонента-владельца запроса.
  */
 const unmountRefresh = (): void => {
   // Внешний компонент повторяет запрос с текущими параметрами таблицы.
   emits('unmount-refresh');
-};
-
-const unmountSearch = (str: string): void => {
-  emits('unmount-search', str);
 };
 
 const unmountSelect = (): void => {
@@ -271,8 +285,8 @@ const handleSelect = (id: number): void => {
 
 <style scoped>
 .uni-table__wrapper {
-  color: var(--text-black);
-  background-color: var(--white);
+  color: var(--text-primary);
+  background-color: var(--surface-overlay);
 }
 
 .uni-table__checkbox {
@@ -296,6 +310,13 @@ const handleSelect = (id: number): void => {
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
+}
+
+.uni-table__cell-link {
+  color: var(--text-link);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .uni-table__aliases {

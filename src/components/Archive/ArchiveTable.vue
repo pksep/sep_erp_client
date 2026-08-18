@@ -23,6 +23,8 @@
       }"
       :is-error-fetch="props.isErrorFetch"
       :is-loading="props.isLoading"
+      :link-cell-labels="linkCellLabels"
+      @unmount-click="handleClickRow"
       @unmount-refresh="unmountRefreshTable"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
@@ -89,7 +91,13 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { onUnmounted, watch, onMounted, defineAsyncComponent } from 'vue';
+import {
+  onUnmounted,
+  watch,
+  onMounted,
+  defineAsyncComponent,
+  computed
+} from 'vue';
 import { useArchiveTable } from './extenstions/use-archive-folder';
 
 import type {
@@ -127,13 +135,28 @@ const props = withDefaults(defineProps<IArchiveTableProps<T>>(), {
   isLoading: false
 });
 
-const { state, closeModal, processTableData } = useArchiveTable({
+const { state, closeModal, processTableData, openModal } = useArchiveTable({
   filters: {
     searchString: props.searchValue
   }
 });
 
 const emits = defineEmits<IArchiveTableEmits>();
+
+const typesWithShortInformation = new Set<ActionEntityTypes>([
+  ActionEntityTypes.product,
+  ActionEntityTypes.cbed,
+  ActionEntityTypes.detal,
+  ActionEntityTypes.material
+]);
+
+const linkCellLabels = computed(() => {
+  if (!props.data?.type || !typesWithShortInformation.has(props.data.type)) {
+    return [];
+  }
+
+  return ['name'];
+});
 
 const clearState = (): void => {
   state.parameter = null;
@@ -156,6 +179,17 @@ const unmountRefreshTable = (): void => {
   // Родитель повторяет запрос для выбранной категории и текущего поиска.
   emits('unmount-refresh');
 };
+const handleClickRow = (item: { id?: number }): void => {
+  if (!props.data?.type || !typesWithShortInformation.has(props.data.type)) {
+    return;
+  }
+
+  if (!item?.id) {
+    return;
+  }
+
+  openModal({ id: item.id });
+};
 
 watch(
   () => props.data,
@@ -176,6 +210,23 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.archive-table,
+.archive-table__table {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+:deep(.uni-table__table) {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+}
+
+.archive-table__data-items {
+  display: flex;
+  background-color: var(--surface-overlay);
+}
 .archive-table__data-items {
   display: flex;
   background-color: var(--white);
@@ -185,11 +236,11 @@ onMounted(() => {
   gap: 10px;
 
   & .data-items__count {
-    color: black;
+    color: var(--text-primary);
   }
 
   & span {
-    color: var(--text-neutral-color);
+    color: var(--text-secondary);
     font-size: 16px;
   }
 }
@@ -201,10 +252,10 @@ onMounted(() => {
   display: grid;
   align-content: start;
   justify-items: center;
-  height: calc(100vh - 269px);
+  height: calc(100vh - 268px);
   gap: 15px;
-  color: var(--text-black);
-  background-color: var(--white);
+  color: var(--text-primary);
+  background-color: var(--surface-overlay);
 }
 
 h3.archive-table__title {

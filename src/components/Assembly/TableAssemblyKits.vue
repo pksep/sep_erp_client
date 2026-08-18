@@ -224,13 +224,10 @@ const handleClickName = (item: ITableAssemblyKitItem): void => {
 
 <style scoped>
 .table-assembly-kits {
-  color: var(--text-color);
-}
-.table-assembly-kits__head-row {
+  color: var(--text-primary);
 }
 
 th.table-assembly-kits__th {
-  line-height: 100%;
   height: 66px;
   --th-horizontal-padding: 5px;
 }
@@ -273,7 +270,7 @@ th.table-assembly-kits__th {
   border-bottom: 0.5px solid transparent;
 }
 .table-assembly-kits__row_kits .table-assembly-kits__td:first-child {
-  border-left: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-table);
 }
 
 .table-assembly-kits__td {
@@ -283,11 +280,5 @@ th.table-assembly-kits__th {
 .table-assembly-kits__wrapper {
   display: flex;
   justify-content: center;
-}
-
-.table-assembly-kits__badges {
-}
-
-.center {
 }
 </style>

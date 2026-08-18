@@ -407,11 +407,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.delivery-choosed-table {
-}
-.delivery-choosed-table__head-row {
-}
-
 th.delivery-choosed-table__th {
   height: 66px;
 }
@@ -447,9 +442,6 @@ th.delivery-choosed-table__th {
   width: 50px;
 }
 
-.delivery-choosed-table__row {
-}
-
 .delivery-choosed-table__td {
   --td-vertical-padding: 4px;
   hyphens: auto;
@@ -482,7 +474,7 @@ fieldset.input-yui-kit.delivery-choosed-table__input {
 }
 
 .delivery-choosed-table__icon {
-  color: var(--error-color);
+  color: var(--status-error);
 }
 
 .delivery-choosed-table__dropdown {

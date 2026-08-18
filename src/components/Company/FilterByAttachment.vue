@@ -52,13 +52,13 @@
     </template>
 
     <template #options>
-      <YTableSimple
+      <YTable
         v-if="hasSelectedItems"
         class="parent-filter__table"
         data-testid="FilterByAttachment-Table"
       >
         <template #head>
-          <YHeadTableRowNew>
+          <YHeadTableRow>
             <YTableTh data-testid="FilterByAttachment-Table-Head-Name">
               Наименование
             </YTableTh>
@@ -67,7 +67,7 @@
               class="parent-filter__th-remove"
               data-testid="FilterByAttachment-Table-Head-Remove"
             />
-          </YHeadTableRowNew>
+          </YHeadTableRow>
         </template>
 
         <template #body>
@@ -75,16 +75,16 @@
             v-for="attachment in state.attachmentDialogElements"
             :key="attachment.is"
           >
-            <YTableRowNew
+            <YTableRow
               v-if="state.obj[attachment.is].length"
               data-testid="FilterByAttachment-Table-Row-Category"
             >
               <YTableTd class="parent-filter__sub-header" colspan="2">
                 {{ attachment.title }}
               </YTableTd>
-            </YTableRowNew>
+            </YTableRow>
 
-            <YTableRowNew
+            <YTableRow
               v-for="(item, i) in state.obj[attachment.is]"
               :key="item.id"
               data-testid="FilterByAttachment-Table-Row-Item"
@@ -94,20 +94,22 @@
               </YTableTd>
 
               <YTableTd class="parent-filter__td">
-                <YButton
-                  class="remove-button"
-                  data-testid="FilterByAttachment-Table-Button-Remove"
-                  size="little"
-                  type="ghost"
-                  @click="deleteAttachment(i, attachment.is)"
-                >
-                  <YIcon height="24" name="delete-small" width="24" />
-                </YButton>
+                <div class="parent-filter__wrapper">
+                  <YButton
+                    class="remove-button"
+                    data-testid="FilterByAttachment-Table-Button-Remove"
+                    size="little"
+                    type="ghost"
+                    @click="deleteAttachment(i, attachment.is)"
+                  >
+                    <YIcon height="24" name="delete-small" width="24" />
+                  </YButton>
+                </div>
               </YTableTd>
-            </YTableRowNew>
+            </YTableRow>
           </template>
         </template>
-      </YTableSimple>
+      </YTable>
 
       <span
         v-else
@@ -434,7 +436,7 @@ watch(
 }
 
 .parent-filter__description .red {
-  color: var(--error-color);
+  color: var(--status-error);
 }
 
 .parent-filter__table {
@@ -453,7 +455,7 @@ watch(
 .parent-filter__sub-header {
   --td-vertical-padding: 2.5px;
   font-size: 12px;
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-weight: bold;
   text-align: center;
 }
@@ -465,10 +467,14 @@ watch(
 
 .remove-button {
   padding: 1px;
-  margin-left: -7px;
 }
 
 .remove-button :deep(.icon-yui-kit) {
-  color: var(--color, var(--error-color));
+  color: var(--color, var(--status-error));
+}
+
+.parent-filter__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

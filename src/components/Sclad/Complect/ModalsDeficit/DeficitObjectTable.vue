@@ -264,11 +264,10 @@ const getRoute = (): RouteLocationResolvedGeneric =>
 
 <style scoped>
 .deficit-object-table {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 th.deficit-object-table__th {
-  line-height: 100%;
   height: 66px;
 }
 .deficit-object-table__th_image {

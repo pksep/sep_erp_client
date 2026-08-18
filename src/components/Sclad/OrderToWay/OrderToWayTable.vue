@@ -401,15 +401,11 @@ th.order-to-way-table__th {
   transition: all 0.2s ease;
 }
 
-.order-to-way-table__row:hover {
-  background-color: var(--primary-pressed-light-color);
-}
-
 .order-to-way-table__td {
   height: 40px;
 }
 .order-to-way-table__td_link {
-  color: var(--link-color);
+  color: var(--text-link);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;

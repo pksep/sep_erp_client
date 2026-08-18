@@ -568,19 +568,10 @@ defineOptions({
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 const props = withDefaults(defineProps<IDeficitMaterialTableProps>(), {
-  dataTestid: 'DeficitMaterialTable',
-  isErrorFetch: false
+  dataTestid: 'DeficitMaterialTable'
 });
 
 const emits = defineEmits<IDeficitMaterialTableEmit>();
-
-/**
- * Запрашивает повторную загрузку дефицита материалов у родительского экрана.
- */
-const unmountRefreshTable = (): void => {
-  // Родитель повторяет запрос с текущими параметрами таблицы.
-  emits('unmount-refresh');
-};
 
 const state = reactive<{
   items: IDeficitMaterialItemWithActions[];
@@ -727,6 +718,14 @@ const setAllSelect = (): void => {
 };
 
 /**
+ * Запрашивает повторную загрузку дефицита материалов у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими параметрами таблицы.
+  emits('unmount-refresh');
+};
+
+/**
  * Обрабатывает изменения input
  * @param item
  * @param value
@@ -784,13 +783,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.deficit-material-table {
-}
-.deficit-material-table__head-row {
-}
-
 th.deficit-material-table__th {
-  line-height: 100%;
   height: 66px;
   hyphens: auto;
   overflow-wrap: anywhere;
@@ -867,12 +860,6 @@ th.deficit-material-table__th {
   width: 80px;
 }
 
-.deficit-material-table__checkbox {
-}
-
-.deficit-material-table__row {
-}
-
 .deficit-material-table__row_item:first-child:has(
     + .deficit-material-table__row_unit
   )
@@ -882,17 +869,14 @@ th.deficit-material-table__th {
 }
 
 .deficit-material-table__row_unit .deficit-material-table__td {
-  border-left: 0.5px var(--border-color) solid;
+  border-left: 0.5px var(--border-table) solid;
 }
 
 .deficit-material-table__row_item:has(
     + .deficit-material-table__row_unit:last-child
   )
   .deficit-material-table__td {
-  border-bottom: 0.5px var(--border-color) solid;
-}
-
-.deficit-material-table__td {
+  border-bottom: 0.5px var(--border-table) solid;
 }
 
 .deficit-material-table__td_name {
@@ -931,18 +915,12 @@ th.deficit-material-table__th {
 }
 
 .deficit-material-table__td_deficit {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .deficit-material-table__wrapper {
   display: flex;
   justify-content: center;
-}
-
-.deficit-material-table__popover {
-}
-
-.deficit-material-table__badges {
 }
 
 .deficit-material-table__input {

@@ -34,8 +34,9 @@
         @change="handleSwitch"
       />
 
-      <div class="create-production-task__table">
+      <div class="create-production-task__table-wrapper">
         <CommonTable
+          class="create-production-task__table"
           :data-testid="`CreateProductionTask-CommonTable-${state.productionOperationType}`"
           :is-error-fetch="state.isErrorFetch"
           :is-loading="state.isLoading"
@@ -170,13 +171,13 @@ const handleAddPositionsWithEmit = (): void => {
 .create-production-task {
   --height: calc(100vh - 170px);
   padding: 15px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   border-radius: 10px;
   height: var(--height);
 
   & .create-production-task__content {
     padding: 10px;
-    background-color: var(--blue15);
+    background-color: var(--surface-input-secondary);
     border-radius: 10px;
     height: calc(var(--height) - 226px);
 
@@ -209,7 +210,6 @@ const handleAddPositionsWithEmit = (): void => {
   font-weight: 400;
   line-height: 100%;
   letter-spacing: 0;
-  color: #181818;
 }
 
 .header-block {
@@ -231,8 +231,11 @@ const handleAddPositionsWithEmit = (): void => {
   height: calc(var(--height) - 295px);
 }
 
-:deep(.create-production-task__table .table-th) {
-  line-height: 18px;
+.create-production-task__table {
+  --table-background-color: var(--surface-input-secondary);
+}
+
+:deep(.create-production-task__table-wrapper .table-th) {
   height: 66px;
 }
 

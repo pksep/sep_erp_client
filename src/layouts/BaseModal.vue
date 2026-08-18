@@ -53,7 +53,7 @@
               class="table-yui-kit__thead"
               :data-testid="`${props.dataTestid}-Thead`"
             >
-              <tr
+              <YHeadTableRow
                 class="table-yui-kit__tr"
                 :data-testid="`${props.dataTestid}-Thead-TableRow`"
               >
@@ -69,16 +69,16 @@
                     {{ $tt(`baseModal.boxTable.${item.label}`) }}
                   </YTableTh>
                 </template>
-              </tr>
+              </YHeadTableRow>
             </thead>
             <tbody class="table-yui-kit__tbody">
-              <tr
+              <YTableRow
                 v-for="item of state.list"
                 :key="item.id"
                 class="table-yui-kit__tr"
                 :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
               >
-                <td
+                <YTableTd
                   v-if="boxFileds('designation')"
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-Designation`"
@@ -95,8 +95,9 @@
                     type="text"
                     :data-testid="`${props.dataTestid}-Designation-Input`"
                   />
-                </td>
-                <td
+                </YTableTd>
+
+                <YTableTd
                   v-if="boxFileds('name')"
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-Name`"
@@ -107,8 +108,9 @@
                     :text="item?.description"
                   />
                   <DiscontinuedIcon v-if="item.discontinued" />
-                </td>
-                <td
+                </YTableTd>
+
+                <YTableTd
                   v-if="boxFileds('ez')"
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-Unit`"
@@ -123,8 +125,9 @@
                   />
 
                   <span v-else>{{ getUnitShorName(item.measureId || 1) }}</span>
-                </td>
-                <td
+                </YTableTd>
+
+                <YTableTd
                   v-if="boxFileds('number')"
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-Number`"
@@ -138,8 +141,9 @@
                     :model-value="item.quantity"
                     @update:model-value="value => changeKolvo(value, item)"
                   />
-                </td>
-                <td
+                </YTableTd>
+
+                <YTableTd
                   v-if="boxFileds('remove')"
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-Remove`"
@@ -152,8 +156,8 @@
                   >
                     <YIcon name="delete-small" />
                   </YButton>
-                </td>
-              </tr>
+                </YTableTd>
+              </YTableRow>
             </tbody>
           </table>
         </div>
@@ -506,23 +510,19 @@ onMounted(async () => {});
 .base-modal__section__tables {
   display: flex;
   column-gap: 10px;
-  & :deep(.data-items) {
-    --primary: var(--background-light-color);
-  }
+
   & :deep(div.tables) {
     gap: 10px;
   }
   & :deep(div.table-yui-kit__border) {
     --width: inherit;
   }
-  & :deep(.base-pagination-table) {
-    --background: var(--background-light-color);
-  }
+
   & :deep(.table-yui-kit__tr) {
-    --background: var(--white);
+    /* --background: var(--surface-overlay); */
   }
   & :deep(table.table-yui-kit) {
-    background: var(--white);
+    /* background: var(--surface-overlay); */
   }
 }
 
@@ -530,8 +530,7 @@ table {
   th.table-th {
     border: none;
     border-top: 0;
-    border-right: 0.5px solid var(--border-color);
-    line-height: 100%;
+    border-right: 0.5px solid var(--border-table);
     height: 40px;
   }
   th.base-modal__table-designation {
@@ -568,7 +567,7 @@ table {
   display: grid;
   place-content: center;
   grid-auto-flow: column;
-  background: var(--white);
+  background: var(--surface-overlay);
   box-shadow: 0px 0px 22px 0px #00000012;
   padding: 15px;
   gap: 20px;
@@ -582,8 +581,7 @@ table {
 .table-input {
   width: 100%;
   font-size: 14px;
-  max-height: 30px;
-  --background: var(--background-light-color);
+  height: 30px;
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
     padding-block: 5px;
@@ -620,13 +618,13 @@ table.table-yui-kit td.table-yui-kit__td {
     margin-left: -2px;
     min-height: 34px;
     & .icon-yui-kit {
-      color: var(--color, var(--error-color));
+      color: var(--color, var(--status-error));
     }
   }
   & .disabled-yui-kit {
     background-color: transparent;
     & .icon-yui-kit {
-      --color: var(--text-light-color);
+      --color: var(--text-disabled);
     }
   }
 }

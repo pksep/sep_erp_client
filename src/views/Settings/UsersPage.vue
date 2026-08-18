@@ -533,12 +533,12 @@ onUnmounted(() => {
   gap: 15px;
 
   border-radius: 5px;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .users-page__list-title {
   align-self: center;
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-weight: 700;
 }
 

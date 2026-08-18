@@ -190,7 +190,7 @@ onMounted(() => {
   padding: 30px;
   gap: 30px;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 
   border-radius: 15px;
 }
@@ -208,7 +208,6 @@ onMounted(() => {
 
 .modal-cropped-avatar__title {
   align-self: center;
-  color: #181818;
 
   font-size: 20px;
   font-weight: 700;

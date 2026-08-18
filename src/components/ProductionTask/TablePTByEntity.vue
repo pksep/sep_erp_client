@@ -314,13 +314,7 @@ const handleClickOnStartTime = (item: ITablePTByEntityTask): void => {
 </script>
 
 <style scoped>
-.table-pt-by-entity {
-}
-.table-pt-by-entity__head-row {
-}
-
 th.table-pt-by-entity__th {
-  line-height: 100%;
   hyphens: auto;
   height: 66px;
 }
@@ -368,7 +362,7 @@ th.table-pt-by-entity__th {
 }
 
 .table-pt-by-entity__row_entity .table-pt-by-entity__td:first-child {
-  border-left: 0.5px var(--border-color) solid;
+  border-left: 0.5px var(--border-table) solid;
 }
 
 .table-pt-by-entity__row_entity:last-child .table-pt-by-entity__td {
@@ -381,7 +375,7 @@ th.table-pt-by-entity__th {
 }
 
 .table-pt-by-entity__td_deficit {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .table-pt-by-entity__wrapper {

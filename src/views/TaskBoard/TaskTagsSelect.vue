@@ -17,35 +17,54 @@
         >
           {{ selectedTags[0].label }}
         </span>
-        <span v-if="selectedTags.length > 1" class="tags-select__count-wrap">
+        <span
+          v-if="selectedTags.length > 1"
+          ref="miniOptionsAnchorRef"
+          class="tags-select__count-wrap"
+          @mouseenter="showFixedMiniOptions"
+          @mouseleave="scheduleFixedMiniOptionsClose"
+        >
           <span class="tags-select__count">+{{ selectedTags.length - 1 }}</span>
-          <div class="tags-select__mini-options">
-            <div class="tags-select__mini-options-inner">
-              <div
-                v-for="tag in selectedTags.slice(1)"
-                :key="tag.value"
-                class="tags-select__mini-item"
-              >
-                <span
-                  class="tags-select__tag-badge"
-                  :style="{ color: tag.color, backgroundColor: tag.bg }"
+          <Teleport to="body" :disabled="!props.fixedDropdown">
+            <div
+              v-show="!props.fixedDropdown || state.isMiniOptionsOpen"
+              ref="miniOptionsRef"
+              class="tags-select__mini-options"
+              :class="{
+                'tags-select__mini-options--fixed': props.fixedDropdown
+              }"
+              :style="props.fixedDropdown ? fixedMiniOptionsStyle : undefined"
+              @click.stop
+              @mouseenter="cancelFixedMiniOptionsClose"
+              @mouseleave="scheduleFixedMiniOptionsClose"
+            >
+              <div class="tags-select__mini-options-inner">
+                <div
+                  v-for="tag in selectedTags.slice(1)"
+                  :key="tag.value"
+                  class="tags-select__mini-item"
                 >
-                  {{ tag.label }}
-                </span>
-                <span
-                  class="tags-select__mini-remove"
-                  @click.stop="toggleTag(tag.value)"
-                >
-                  <YIcon
-                    color="#757D8A"
-                    name="cross-large"
-                    :height="10"
-                    :width="10"
-                  />
-                </span>
+                  <span
+                    class="tags-select__tag-badge"
+                    :style="{ color: tag.color, backgroundColor: tag.bg }"
+                  >
+                    {{ tag.label }}
+                  </span>
+                  <span
+                    class="tags-select__mini-remove"
+                    @click.stop="toggleTag(tag.value)"
+                  >
+                    <YIcon
+                      color="var(--text-secondary)"
+                      name="cross-large"
+                      :height="10"
+                      :width="10"
+                    />
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
+          </Teleport>
         </span>
         <span
           class="tags-select__clear"
@@ -121,13 +140,21 @@ const emit = defineEmits<{
 }>();
 
 const wrapperRef = ref<HTMLElement | null>(null);
-const state = reactive({ isOpen: false });
+const miniOptionsAnchorRef = ref<HTMLElement | null>(null);
+const miniOptionsRef = ref<HTMLElement | null>(null);
+const state = reactive({
+  isOpen: false,
+  isMiniOptionsOpen: false,
+  miniOptionsTop: 0,
+  miniOptionsLeft: 0
+});
 
 const selectedTags = computed(() =>
   props.options.filter(t => props.modelValue.includes(t.value))
 );
 
 const toggle = () => {
+  closeFixedMiniOptions();
   if (!state.isOpen) {
     document.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   }
@@ -145,6 +172,10 @@ const fixedStyle = computed(() => ({
   right: 'auto',
   zIndex: 9999
 }));
+const fixedMiniOptionsStyle = computed(() => ({
+  top: `${state.miniOptionsTop}px`,
+  left: `${state.miniOptionsLeft}px`
+}));
 const updateFixedPos = () => {
   if (!wrapperRef.value) return;
   const rect = wrapperRef.value.getBoundingClientRect();
@@ -152,15 +183,105 @@ const updateFixedPos = () => {
   fixedPos.left = `${rect.left}px`;
 };
 
+const FIXED_MINI_OPTIONS_CLOSE_DELAY_MS = 120;
+let fixedMiniOptionsCloseTimer: ReturnType<typeof setTimeout> | null = null;
+let hasFixedMiniOptionsViewportListeners = false;
+
+const updateFixedMiniOptionsPosition = () => {
+  if (!miniOptionsAnchorRef.value || !miniOptionsRef.value) return;
+
+  const viewportGap = 10;
+  const overlayGap = 5;
+  const anchorRect = miniOptionsAnchorRef.value.getBoundingClientRect();
+  const overlayRect = miniOptionsRef.value.getBoundingClientRect();
+  const preferredLeft = anchorRect.right - overlayRect.width;
+  const maxLeft = Math.max(
+    viewportGap,
+    window.innerWidth - overlayRect.width - viewportGap
+  );
+
+  state.miniOptionsLeft = Math.min(
+    Math.max(viewportGap, preferredLeft),
+    maxLeft
+  );
+
+  const preferredTop = anchorRect.bottom;
+  state.miniOptionsTop =
+    preferredTop + overlayRect.height <= window.innerHeight - viewportGap
+      ? preferredTop
+      : Math.max(viewportGap, anchorRect.top - overlayRect.height - overlayGap);
+};
+
+const handleFixedMiniOptionsViewportChange = () => {
+  if (state.isMiniOptionsOpen) {
+    updateFixedMiniOptionsPosition();
+  }
+};
+
+const addFixedMiniOptionsViewportListeners = () => {
+  if (hasFixedMiniOptionsViewportListeners) return;
+
+  window.addEventListener('resize', handleFixedMiniOptionsViewportChange);
+  window.addEventListener('scroll', handleFixedMiniOptionsViewportChange, true);
+  hasFixedMiniOptionsViewportListeners = true;
+};
+
+const removeFixedMiniOptionsViewportListeners = () => {
+  if (!hasFixedMiniOptionsViewportListeners) return;
+
+  window.removeEventListener('resize', handleFixedMiniOptionsViewportChange);
+  window.removeEventListener(
+    'scroll',
+    handleFixedMiniOptionsViewportChange,
+    true
+  );
+  hasFixedMiniOptionsViewportListeners = false;
+};
+
+const cancelFixedMiniOptionsClose = () => {
+  if (!fixedMiniOptionsCloseTimer) return;
+
+  clearTimeout(fixedMiniOptionsCloseTimer);
+  fixedMiniOptionsCloseTimer = null;
+};
+
+const closeFixedMiniOptions = () => {
+  cancelFixedMiniOptionsClose();
+  state.isMiniOptionsOpen = false;
+  removeFixedMiniOptionsViewportListeners();
+};
+
+const showFixedMiniOptions = () => {
+  if (!props.fixedDropdown) return;
+
+  cancelFixedMiniOptionsClose();
+  state.isMiniOptionsOpen = true;
+  addFixedMiniOptionsViewportListeners();
+  nextTick(updateFixedMiniOptionsPosition);
+};
+
+const scheduleFixedMiniOptionsClose = () => {
+  if (!props.fixedDropdown) return;
+
+  cancelFixedMiniOptionsClose();
+  fixedMiniOptionsCloseTimer = setTimeout(
+    closeFixedMiniOptions,
+    FIXED_MINI_OPTIONS_CLOSE_DELAY_MS
+  );
+};
+
 const toggleTag = (value: string) => {
   const current = [...props.modelValue];
   const idx = current.indexOf(value);
-  if (idx >= 0) current.splice(idx, 1);
-  else current.push(value);
+  if (idx >= 0) {
+    current.splice(idx, 1);
+    if (current.length <= 1) closeFixedMiniOptions();
+  } else current.push(value);
   emit('update:modelValue', current);
 };
 
 const clearAll = () => {
+  closeFixedMiniOptions();
   emit('update:modelValue', []);
 };
 
@@ -171,7 +292,10 @@ const handleClickOutside = (e: MouseEvent) => {
 };
 
 onMounted(() => document.addEventListener('click', handleClickOutside));
-onUnmounted(() => document.removeEventListener('click', handleClickOutside));
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside);
+  closeFixedMiniOptions();
+});
 </script>
 
 <style scoped>
@@ -187,24 +311,24 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   gap: 5px;
   height: 34px;
   padding: 7px 10px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
-  background: var(--white, #fff);
+  background: var(--surface-overlay, #fff);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .tags-select__trigger:hover,
 .tags-select__trigger--active {
-  background: var(--primary-hoverLight, #f2f7ff);
+  background: var(--table-surface-hover, #f2f7ff);
   border-color: transparent;
 }
 
 .tags-select__placeholder {
   font-size: 12px;
   font-weight: 700;
-  color: var(--text-neutral-color);
-  background-color: var(--background-light-color);
+  color: var(--text-secondary);
+  background-color: var(--surface-input-secondary);
   padding: 2px 6px 3px 6px;
   border-radius: 5px;
 }
@@ -237,6 +361,15 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   padding-top: 5px;
 }
 
+.tags-select__mini-options--fixed {
+  position: fixed;
+  right: auto;
+  display: flex;
+  max-width: min(230px, calc(100vw - 20px));
+  max-height: min(180px, calc(100vh - 20px));
+  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+}
+
 .tags-select__mini-options::after {
   content: '';
   position: absolute;
@@ -247,7 +380,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
 }
 
 .tags-select__mini-options-inner {
-  background-color: var(--white, #fff);
+  background-color: var(--surface-overlay, #fff);
   border-radius: 5px;
   box-shadow: 0 4px 9.8px 0 rgba(0, 0, 0, 0.11);
   padding: 5px;
@@ -256,6 +389,13 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   gap: 5px;
   align-items: flex-start;
   cursor: default;
+}
+
+.tags-select__mini-options--fixed .tags-select__mini-options-inner {
+  max-width: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
+  overflow: auto;
 }
 
 .tags-select__count-wrap:hover .tags-select__mini-options {
@@ -268,7 +408,19 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   gap: 3px;
   padding: 3px;
   border-radius: 5px;
-  background-color: var(--primary-hover-light-color, #eef4ff);
+  background-color: var(--table-surface-hover, #eef4ff);
+}
+
+.tags-select__mini-options--fixed .tags-select__mini-item {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.tags-select__mini-options--fixed .tags-select__tag-badge {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tags-select__mini-remove {
@@ -280,14 +432,14 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   justify-content: center;
   border: none;
   background: transparent;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary);
   cursor: pointer;
   padding: 0;
   transition: all 0.2s ease;
 }
 
 .tags-select__mini-remove:hover {
-  color: var(--primary-color, #3b82f6);
+  color: var(--text-brand, #3b82f6);
 }
 
 .tags-select__clear {
@@ -315,7 +467,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   top: calc(100% + 5px);
   right: 0;
   z-index: 9999;
-  background: var(--white, #fff);
+  background: var(--surface-overlay, #fff);
   border-radius: 10px;
   box-shadow: 0 4px 9.8px 0 rgba(0, 0, 0, 0.08);
   padding: 8px;
@@ -344,7 +496,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
 }
 
 .tags-select__item--active {
-  background: var(--primary-hover-light-color, #eef4ff);
+  background: var(--table-surface-hover, #eef4ff);
 }
 
 .tags-select__tag-badge {

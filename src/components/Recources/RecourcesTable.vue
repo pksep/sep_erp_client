@@ -167,7 +167,6 @@ onMounted(() => {
 
 <style scoped>
 th.resources-table__th {
-  line-height: 100%;
   height: 60px;
 }
 
@@ -175,11 +174,6 @@ th.resources-table__th {
   height: 40px;
   hyphens: auto;
   overflow-wrap: anywhere;
-}
-
-.resources-table__td_content {
-  display: grid;
-  gap: 6px;
 }
 
 .resources-table__name {
@@ -207,7 +201,7 @@ th.resources-table__th {
 }
 
 .resources-table__alias-text {
-  color: #757d8a;
+  color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.2;
 }

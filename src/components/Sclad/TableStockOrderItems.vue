@@ -540,13 +540,12 @@ onMounted(() => {
 }
 
 .table-stock-order-items .table-stock-order-items__th {
-  line-height: 100%;
   height: 66px;
   --th-horizontal-padding: 8px;
 }
 
 .table-stock-order-items__th.table-stock-order-items__th_search {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   height: 50px;
   --th-vertical-padding: 0px;
 }

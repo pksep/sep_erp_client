@@ -468,7 +468,6 @@ onUnmounted(() => {
 }
 
 th.coming-provider-table__th {
-  line-height: 100%;
   height: 66px;
 }
 
@@ -502,7 +501,7 @@ th.coming-provider-table__th {
 }
 
 .coming-provider-table__name-link {
-  color: var(--primary-color);
+  color: var(--text-brand);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;

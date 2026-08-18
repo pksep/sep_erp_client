@@ -846,7 +846,7 @@ export default {
       customerOrder: 'Заказы покупателей',
       storageOrder: 'Заказы склада',
       parentStorageOrder: 'Заказы склада родителей',
-      parentProductionTasks: 'ПЗ родителей',
+      parentProductionTasks: 'ПЗ сборки родителей',
       productionTasks: 'Производственные задания',
       deliveries: 'Поставки'
     },
@@ -859,7 +859,7 @@ export default {
         firstPlanReadyDate: 'Дата требуемой готовности по ПЗ',
         positionNumber: '№',
         parentPTNumber: '№ ПЗ по родителю',
-        parentPTQuantity: 'Кол-во на заказ по ПЗ',
+        parentPTQuantity: 'Кол-во на заказ по ПЗ родителя',
         parentPTNeed: 'Потребность по ПЗ',
         customerOrderNumber: '№ Заказа покупателя (ЗП)',
         quantityByCustomerOrder: 'Кол-во на заказ по ЗП',
@@ -873,6 +873,7 @@ export default {
         customerOrderRequiredReadyDate: 'Требуемое время готовности по ЗП',
         warehouseReadinessDate: 'Дата требуемой готовности',
         deficitWithPlannedIncoming: 'Дефицит с план. приходом',
+        plannedIncoming: 'Планируемый приход',
         deficit: 'Дефицит'
       }
     },

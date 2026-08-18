@@ -58,5 +58,3 @@ const handleChange = (
   emit('change', value);
 };
 </script>
-
-<style scoped></style>

@@ -1,250 +1,82 @@
 <template>
-  <BasePage data-testid="CalendarPage">
+  <BasePage
+    class="calendar-base-page"
+    data-testid="CalendarPage"
+    @unmount-support="startThisTour"
+  >
     <template #title>{{ $tt('leftMenu.calendar') }}</template>
 
     <template #default>
       <div class="calendar-page">
         <section
           class="calendar-workspace"
+          data-tour-id="Calendar-Workspace"
           :class="`calendar-workspace--${currentViewMode}`"
+          @wheel.ctrl.prevent="onCalendarZoomWheel"
         >
-          <header class="calendar-toolbar">
-            <div
-              v-if="currentViewMode === 'month'"
-              class="calendar-toolbar__period calendar-toolbar__period--month"
-            >
-              <strong>{{ selectedMonthName }}</strong>
-              <span>{{ selectedMonthYear }}</span>
-            </div>
-            <div v-else class="calendar-toolbar__period">{{ periodLabel }}</div>
+          <CalendarToolbar
+            v-model:selected-project-key="selectedProjectKey"
+            v-model:selected-user-keys="selectedUserKeys"
+            :current-view-mode="currentViewMode"
+            :project-options="projectOptions"
+            :selected-month-name="selectedMonthName"
+            :selected-month-year="selectedMonthYear"
+            :selected-view-mode-label="selectedViewModeLabel"
+            :show-user-filter="isAdmin"
+            :user-options="calendarStore.userOptions"
+            :view-mode-options="viewModeOptions"
+            @create="state.createModalOpen = true"
+            @project-change="reloadWithProjectFilter"
+            @shift="shiftPeriod"
+            @today="goToday"
+            @user-change="reloadWithUserFilter"
+            @view-mode-change="onViewModeChange"
+          />
 
-            <div class="calendar-toolbar__actions">
-              <div class="calendar-create">
-                <YButton
-                  class="calendar-create__button"
-                  :size="SizesEnum.small"
-                  :type="ButtonTypeEnum.primary"
-                  @click="state.createModalOpen = true"
-                >
-                  <template #left-icon>
-                    <YIcon name="plus" :height="16" :width="16" />
-                  </template>
-                  Создать
-                </YButton>
-              </div>
-
-              <YButton
-                class="calendar-toolbar__today"
-                :size="SizesEnum.little"
-                :type="ButtonTypeEnum.secondary"
-                @click="goToday"
-              >
-                Сегодня
-              </YButton>
-              <YButton
-                class="calendar-icon-button"
-                :size="SizesEnum.little"
-                :type="ButtonTypeEnum.minor"
-                @click="shiftPeriod(-1)"
-              >
-                <svg
-                  class="calendar-icon-button__svg"
-                  fill="none"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  width="16"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M12.6666 8H3.33331"
-                    stroke="#181818"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                  <path
-                    d="M7.99998 12.6667L3.33331 8.00001L7.99998 3.33334"
-                    stroke="#181818"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </YButton>
-              <YButton
-                class="calendar-icon-button"
-                :size="SizesEnum.little"
-                :type="ButtonTypeEnum.minor"
-                @click="shiftPeriod(1)"
-              >
-                <svg
-                  class="calendar-icon-button__svg"
-                  fill="none"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  width="16"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M3.3334 8H12.6667"
-                    stroke="#181818"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                  <path
-                    d="M8.00002 12.6667L12.6667 8.00001L8.00002 3.33334"
-                    stroke="#181818"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </YButton>
-              <YDropdown
-                class="calendar-toolbar__select calendar-toolbar__select--view"
-                :default-option="selectedViewModeLabel"
-                :options="viewModeOptions"
-                @change="onViewModeChange"
-              />
-              <YBaseFilter
-                v-model="selectedProjectKey"
-                class="calendar-toolbar__select calendar-toolbar__select--project"
-                default-option="Все"
-                title="Проект:"
-                is-posible-to-clear
-                is-search
-                :options="projectOptions"
-                @change="reloadWithFilters"
-              />
-            </div>
-          </header>
-
-          <div
+          <CalendarTimeGrid
             v-if="currentViewMode === 'day' || currentViewMode === 'week'"
-            class="calendar-grid"
-            :style="calendarGridStyle"
-          >
-            <div class="calendar-grid__corner" />
-            <div
-              v-for="day in visibleDays"
-              :key="day.toISOString()"
-              class="calendar-grid__day-head"
-              :class="{ today: isToday(day) }"
-            >
-              <span>{{ weekdayLabel(day) }}</span>
-              <strong>{{ day.getDate() }}</strong>
-            </div>
+            ref="calendarGridRef"
+            data-tour-id="Calendar-Grid"
+            :current-time-style="currentTimeStyle"
+            :event-layouts-for-day="eventLayoutsForDay"
+            :format-event-time="formatEventTime"
+            :grid-style="calendarGridStyle"
+            :is-today="isToday"
+            :participant-label="participantLabel"
+            :time-slots="timeSlots"
+            :view-mode="currentViewMode"
+            :visible-days="visibleDays"
+            :weekday-label="weekdayLabel"
+            @open-event="openEvent"
+          />
 
-            <div class="calendar-grid__times">
-              <div
-                v-for="slot in timeSlots"
-                :key="slot"
-                class="calendar-grid__time"
-              >
-                {{ slot }}
-              </div>
-            </div>
+          <CalendarMonthGrid
+            v-else-if="currentViewMode === 'month'"
+            data-tour-id="Calendar-Grid"
+            :events-for-day="monthEventsForDay"
+            :format-event-time="formatEventTime"
+            :is-outside-selected-month="isOutsideSelectedMonth"
+            :is-today="isToday"
+            :is-weekend="isWeekend"
+            :visible-days="visibleMonthDays"
+            :weekdays="monthWeekdays"
+            @open-event="openEvent"
+          />
 
-            <div
-              v-for="day in visibleDays"
-              :key="`body-${day.toISOString()}`"
-              class="calendar-grid__day"
-              :class="{ today: isToday(day) }"
-            >
-              <div
-                v-for="slot in timeSlots"
-                :key="slot"
-                class="calendar-grid__line"
-              />
-              <div
-                v-if="isToday(day)"
-                class="calendar-grid__now"
-                :style="currentTimeStyle"
-              />
-              <button
-                v-for="item in eventLayoutsForDay(day)"
-                :key="item.event.id"
-                class="calendar-event"
-                :class="[
-                  `calendar-event--${item.event.type}`,
-                  { 'calendar-event--stacked': item.stacked }
-                ]"
-                :style="item.style"
-                @click="openEvent(item.event)"
-              >
-                <span>{{ formatEventTime(item.event) }}</span>
-                <strong>{{ item.event.title }}</strong>
-                <small>{{ participantLabel(item.event) }}</small>
-              </button>
-            </div>
-          </div>
-
-          <div v-else-if="currentViewMode === 'month'" class="calendar-month">
-            <div class="calendar-month__inner">
-              <div class="calendar-month__weekdays">
-                <div
-                  v-for="(weekday, index) in monthWeekdays"
-                  :key="weekday"
-                  class="calendar-month__weekday"
-                  :class="{ weekend: index > 4 }"
-                >
-                  {{ weekday }}
-                </div>
-              </div>
-
-              <div class="calendar-month__grid">
-                <div
-                  v-for="day in visibleMonthDays"
-                  :key="day.toISOString()"
-                  class="calendar-month__day"
-                  :class="{
-                    weekend: isWeekend(day),
-                    outside: isOutsideSelectedMonth(day)
-                  }"
-                >
-                  <div
-                    class="calendar-month__date"
-                    :class="{ today: isToday(day) }"
-                  >
-                    {{ day.getDate() }}
-                  </div>
-
-                  <div class="calendar-month__events">
-                    <button
-                      v-for="event in monthEventsForDay(day)"
-                      :key="event.id"
-                      class="calendar-month__event"
-                      type="button"
-                      :class="`calendar-month__event--${event.type}`"
-                      @click="openEvent(event)"
-                    >
-                      <span>{{ formatEventTime(event) }}</span>
-                      <strong>{{ event.title }}</strong>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div v-else class="calendar-year">
-            <button
-              v-for="month in visibleMonths"
-              :key="month.toISOString()"
-              class="calendar-year__month"
-              @click="openMonth(month)"
-            >
-              <strong>{{ monthLabel(month) }}</strong>
-              <span>{{ eventsForMonth(month).length }} событий</span>
-              <div class="calendar-year__events">
-                <div
-                  v-for="event in eventsForMonth(month).slice(0, 3)"
-                  :key="event.id"
-                  class="calendar-year__event"
-                  :class="`calendar-year__event--${event.type}`"
-                >
-                  {{ event.title }}
-                </div>
-              </div>
-            </button>
-          </div>
+          <CalendarYearGrid
+            v-else
+            data-tour-id="Calendar-Grid"
+            :active-popover-date-key="state.yearPopoverDateKey"
+            :format-event-time="formatEventTime"
+            :months="yearCalendarMonths"
+            :weekdays="yearWeekdays"
+            :year-day-aria-label="yearDayAriaLabel"
+            :year-day-popover-title="yearDayPopoverTitle"
+            @close-day="closeYearDayPopover"
+            @close-popover="closeYearDayPopoverByButton"
+            @open-event="openYearPopoverEvent"
+            @toggle-day="toggleYearDayPopover"
+          />
 
           <div v-if="calendarStore.loading" class="calendar-loading">
             Загрузка календаря...
@@ -255,8 +87,8 @@
       <YDialog
         class="calendar-create-dialog"
         height="260px"
-        width="540px"
         :open="state.createModalOpen"
+        :width="isBoardTaskCreationEnabled ? '760px' : '540px'"
         @close="closeCreateModal"
       >
         <div class="calendar-create-options">
@@ -345,6 +177,39 @@
               Встреча<br />в SEP:ЧАТ
             </span>
           </YCard>
+
+          <YCard
+            class="calendar-create-option"
+            role="button"
+            tabindex="0"
+            @click="startCreateMark"
+            @keydown.enter="startCreateMark"
+            @keydown.space.prevent="startCreateMark"
+          >
+            <template #left>
+              <svg
+                aria-hidden="true"
+                class="calendar-create-option__icon"
+                fill="none"
+                height="40"
+                viewBox="0 0 40 40"
+                width="40"
+              >
+                <path
+                  d="M20 33.333c7.364 0 13.333-5.97 13.333-13.333S27.364 6.667 20 6.667 6.667 12.636 6.667 20 12.636 33.333 20 33.333Z"
+                  stroke="#77A6FF"
+                  stroke-width="1.708"
+                />
+                <path
+                  d="M20 13.333v7.5M20 26.667h.013"
+                  stroke="#77A6FF"
+                  stroke-linecap="round"
+                  stroke-width="1.95"
+                />
+              </svg>
+            </template>
+            <span class="calendar-create-option__content">Отметка</span>
+          </YCard>
         </div>
       </YDialog>
 
@@ -356,7 +221,9 @@
           'calendar-meeting-modal--time-empty':
             !state.form.startAt && !state.form.endAt,
           'calendar-meeting-modal--participants-empty':
-            !state.form.participantKeys.length
+            !state.form.participantKeys.length,
+          'calendar-meeting-modal--participants-single':
+            state.form.participantKeys.length === 1
         }"
         :open="state.meetingModalOpen"
         @unmount-close="closeMeetingModal"
@@ -367,18 +234,119 @@
           novalidate
           @submit.prevent
         >
+          <div class="calendar-meeting-form__header">
+            <span
+              v-if="!state.editingEventId"
+              class="calendar-meeting-form__header-title"
+              data-testid="CalendarPage-MeetingModal-Header-Title"
+            >
+              Создание встречи
+            </span>
+
+            <div
+              v-if="state.editingEventId"
+              class="calendar-meeting-form__header-actions"
+            >
+              <YTooltip
+                class="calendar-meeting-form__header-tooltip"
+                hint="Копировать ссылку"
+                position="top-right"
+              >
+                <button
+                  aria-label="Копировать ссылку на встречу"
+                  class="calendar-meeting-form__header-button"
+                  data-testid="CalendarPage-MeetingModal-EventLink-Copy"
+                  type="button"
+                  @click="copyMeetingLink"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    height="20"
+                    viewBox="449 10 20 20"
+                    width="20"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M457.105 20.6066C457.48 21.111 457.958 21.5284 458.507 21.8305C459.056 22.1325 459.663 22.3121 460.287 22.3571C460.911 22.4021 461.537 22.3115 462.123 22.0913C462.71 21.8711 463.242 21.5266 463.684 21.0811L466.302 18.4452C467.096 17.6166 467.536 16.5069 467.526 15.355C467.516 14.2031 467.057 13.1013 466.248 12.2867C465.44 11.4722 464.345 11.0102 463.202 11.0002C462.058 10.9902 460.956 11.433 460.133 12.2332L458.632 13.7357"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.69453"
+                    />
+                    <path
+                      d="M460.895 19.3931C460.52 18.8887 460.042 18.4713 459.493 18.1692C458.944 17.8672 458.337 17.6876 457.713 17.6426C457.089 17.5976 456.463 17.6882 455.876 17.9084C455.29 18.1286 454.758 18.4731 454.316 18.9186L451.698 21.5545C450.904 22.3831 450.464 23.4928 450.474 24.6447C450.484 25.7966 450.943 26.8984 451.751 27.713C452.56 28.5275 453.654 28.9895 454.798 28.9995C455.942 29.0095 457.044 28.5667 457.867 27.7665L459.359 26.264"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.69453"
+                    />
+                  </svg>
+                </button>
+              </YTooltip>
+
+              <button
+                aria-label="Удалить встречу"
+                class="calendar-meeting-form__header-button"
+                data-testid="CalendarPage-MeetingModal-Delete"
+                type="button"
+                @click="deleteMeeting"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="20"
+                  viewBox="496 10 20 20"
+                  width="20"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M498.5 15H499.778H513.5"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                  />
+                  <path
+                    d="M512 15V26.3C512 26.7509 511.819 27.1833 511.498 27.5021C511.176 27.8209 510.74 28 510.286 28H501.714C501.26 28 500.824 27.8209 500.502 27.5021C500.181 27.1833 500 26.7509 500 26.3V15M502.571 14.4V12.7C502.571 12.2491 502.752 11.8167 503.074 11.4979C503.395 11.1791 503.831 11 504.286 11H507.714C508.169 11 508.605 11.1791 508.926 11.4979C509.248 11.8167 509.429 12.2491 509.429 12.7V14.4"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                  />
+                  <path
+                    d="M504 19V24"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                  />
+                  <path
+                    d="M508 19V24"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
           <input
             v-model="state.form.title"
             class="calendar-meeting-form__title"
             data-testid="CalendarPage-MeetingModal-Title"
             placeholder="Наименование встречи"
+            :maxlength="MEETING_TITLE_MAX_LENGTH"
+            @beforeinput="onMeetingTitleBeforeInput"
+            @input="onMeetingTitleInput"
           />
 
           <div class="calendar-meeting-form__attributes">
             <div class="calendar-meeting-form__attribute">
               <div class="calendar-meeting-form__label">
                 <YIcon
-                  color="#757D8A"
+                  color="var(--text-secondary)"
                   name="calendar"
                   :height="16"
                   :width="16"
@@ -396,7 +364,12 @@
 
             <div class="calendar-meeting-form__attribute">
               <div class="calendar-meeting-form__label">
-                <YIcon color="#757D8A" name="time" :height="16" :width="16" />
+                <YIcon
+                  color="var(--text-secondary)"
+                  name="time"
+                  :height="16"
+                  :width="16"
+                />
                 <span>Время</span>
               </div>
               <div
@@ -423,44 +396,88 @@
                     value => onFormTimePicked('endAt', value)
                   "
                 />
-                <button
+                <YButton
                   v-if="state.form.startAt || state.form.endAt"
                   aria-label="Очистить время"
                   class="calendar-meeting-form__time-clear"
-                  type="button"
+                  data-testid="CalendarPage-MeetingModal-Time-Clear"
+                  :size="SizesEnum.little"
+                  :type="ButtonTypeEnum.ghost"
                   @click="clearMeetingTime"
                 >
                   <YIcon name="cross-large" :height="16" :width="16" />
-                </button>
+                </YButton>
               </div>
             </div>
 
             <div class="calendar-meeting-form__attribute">
               <div class="calendar-meeting-form__label">
                 <YIcon
-                  color="#757D8A"
+                  color="var(--text-secondary)"
                   name="task-assignees"
                   :height="16"
                   :width="16"
                 />
                 <span>Участники</span>
               </div>
-              <YBaseFilter
-                v-model="state.form.participantKeys"
-                class="calendar-meeting-form__participants"
-                default-option="Не выбран"
-                is-posible-to-clear
-                is-search
-                is-show-mini-options
-                :options="calendarStore.userOptions"
-              />
+              <YTooltip
+                class="calendar-meeting-form__participants-tooltip"
+                data-testid="CalendarPage-MeetingModal-ParticipantsTooltip"
+                position="bottom-right"
+                type="blue"
+                :hint="meetingParticipantsTooltip"
+                :is-can-show="state.form.participantKeys.length > 0"
+              >
+                <YBaseFilter
+                  v-model="state.form.participantKeys"
+                  class="calendar-meeting-form__participants"
+                  default-option="Не выбран"
+                  is-posible-to-clear
+                  is-search
+                  is-show-mini-options
+                  :options="meetingUserOptions"
+                />
+              </YTooltip>
             </div>
           </div>
 
           <div
             class="calendar-meeting-form__section calendar-meeting-form__call"
           >
-            <label for="calendar-meeting-call-url">Ссылка на звонок:</label>
+            <div class="calendar-meeting-form__call-header">
+              <label for="calendar-meeting-call-url">Ссылка на звонок:</label>
+              <YTooltip
+                v-if="state.editingEventId && state.form.callUrl.trim()"
+                class="calendar-meeting-form__call-copy-tooltip"
+                hint="Копировать ссылку на звонок"
+                position="top-right"
+              >
+                <button
+                  aria-label="Копировать ссылку на звонок"
+                  class="calendar-meeting-form__call-copy"
+                  data-testid="CalendarPage-MeetingModal-CallUrl-Copy"
+                  type="button"
+                  @click="copyMeetingCallUrl"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    width="24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M5.7 14.7H4.8C4.323 14.7 3.865 14.51 3.527 14.173C3.19 13.835 3 13.377 3 12.9V4.8C3 4.323 3.19 3.865 3.527 3.527C3.865 3.19 4.323 3 4.8 3H12.9C13.377 3 13.835 3.19 14.173 3.527C14.51 3.865 14.7 4.323 14.7 4.8V5.7M11.1 9.3H19.2C20.194 9.3 21 10.106 21 11.1V19.2C21 20.194 20.194 21 19.2 21H11.1C10.106 21 9.3 20.194 9.3 19.2V11.1C9.3 10.106 10.106 9.3 11.1 9.3Z"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                    />
+                  </svg>
+                </button>
+              </YTooltip>
+            </div>
             <YInput
               id="calendar-meeting-call-url"
               v-model="state.form.callUrl"
@@ -484,14 +501,6 @@
 
         <template #bottom>
           <div class="calendar-meeting-form__actions">
-            <YButton
-              v-if="state.editingEventId"
-              :size="SizesEnum.medium"
-              :type="ButtonTypeEnum.reject"
-              @click="deleteMeeting"
-            >
-              Удалить
-            </YButton>
             <div class="calendar-meeting-form__actions-main">
               <YButton
                 class="calendar-meeting-form__cancel-button"
@@ -515,6 +524,15 @@
         </template>
       </ModalRight>
 
+      <CalendarMarkModal
+        :event="editingMarkEvent"
+        :open="state.markModalOpen"
+        :users="calendarStore.users"
+        @close="closeMarkModal"
+        @delete="deleteMark"
+        @save="saveMark"
+      />
+
       <ModalTask
         data-testid="ProjectPage-CreateTaskModal"
         draft-kind="task"
@@ -533,12 +551,33 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import { ICalendarEvent } from '@/api/calendar';
+import { localizeCalendarError } from '@/api/calendar';
+import type { ICalendarEvent } from '@/api/calendar';
+import CalendarMonthGrid from '@/components/Calendar/CalendarMonthGrid.vue';
+import CalendarTimeGrid from '@/components/Calendar/CalendarTimeGrid.vue';
+import CalendarToolbar from '@/components/Calendar/CalendarToolbar.vue';
+import CalendarYearGrid from '@/components/Calendar/CalendarYearGrid.vue';
+import CalendarMarkModal from '@/components/Calendar/CalendarMarkModal.vue';
+import type { ICalendarMarkSubmitPayload } from '@/components/Calendar/interfaces/calendar-mark';
+import {
+  clearCalendarEventId,
+  createCalendarEventLink,
+  getCalendarEventId
+} from '@/components/Calendar/utils/calendar-event-link';
+import type {
+  CalendarViewMode,
+  ICalendarEventLayout,
+  ICalendarEventLayoutCandidate,
+  ICalendarTimeGridExpose,
+  IYearCalendarDay,
+  IYearCalendarMonth
+} from '@/views/Calendar/interfaces/calendar';
 import { useCalendarStore } from '@/stores/calendar';
+import { useAuthStore } from '@/stores/auth';
 import { useTaskBoardStore } from '@/stores/task-board';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import { useCalendarSocket } from '@/views/Calendar/composables/useCalendarSocket';
@@ -547,26 +586,45 @@ import ModalTask, {
   type ITaskSavePayload
 } from '@/views/TaskBoard/ModalTask.vue';
 import { deleteTaskDraft } from '@/views/TaskBoard/composables/useTaskDrafts';
+import { showMessage } from '@/utils';
+import { copyToClipboard } from '@/utils/copy-to-clipboard';
+import { useTour } from '@/extensions/use-tour';
+import { calendarTour } from '@/views/Calendar/calendar.tour';
+import { layoutCalendarEventColumns } from '@/components/Calendar/utils/calendar-time-grid-layout';
+import {
+  getSelectedCalendarUsersTooltip,
+  withSelectedCalendarUsers
+} from '@/components/Calendar/utils/calendar-user-options';
+import { floatingCalendarDateFromIso } from '@/utils/date/floating-calendar-date';
 
-const DAY_START_HOUR = 8;
-const DAY_END_HOUR = 20;
-const SLOT_HEIGHT = 72;
+const DAY_START_HOUR = 0;
+const DAY_END_HOUR = 24;
+const DEFAULT_VISIBLE_HOUR = 8;
+const MARK_DISPLAY_START_HOUR = 8;
+const MARK_DISPLAY_DURATION_MINUTES = 60;
+const GRID_TIME_COLUMN_WIDTH = 73;
+const GRID_DAY_MIN_WIDTH = 206;
+const SLOT_HEIGHT = 64;
+const YEAR_CALENDAR_CELLS = 42;
+const MEETING_TITLE_MAX_LENGTH = 300;
+const MEETING_TITLE_LIMIT_WARNING_DELAY_MS = 1500;
+const CALENDAR_ZOOM_WHEEL_COOLDOWN_MS = 300;
+const CALENDAR_ZOOM_MODES: CalendarViewMode[] = [
+  'year',
+  'month',
+  'week',
+  'day'
+];
 const isBoardTaskCreationEnabled =
   import.meta.env.VITE_CALENDAR_BOARD_TASK_CREATION_ENABLED === 'true';
 
-type CalendarViewMode = 'day' | 'week' | 'month' | 'year';
-
-interface ICalendarEventLayout {
-  event: ICalendarEvent;
-  stacked: boolean;
-  style: Record<string, string>;
-}
-
 const calendarStore = useCalendarStore();
+const authStore = useAuthStore();
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const notificationsStore = useNotificationsStore();
 const calendarSocket = useCalendarSocket();
+const { startThisTour } = useTour('calendar-tour', calendarTour);
 
 const viewModeOptions = [
   { key: 'day', value: 'День' },
@@ -575,9 +633,15 @@ const viewModeOptions = [
   { key: 'year', value: 'Год' }
 ];
 const monthWeekdays = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'];
+const yearWeekdays = ['П', 'В', 'С', 'Ч', 'П', 'С', 'В'];
 
 const selectedProjectKey = ref('');
+const selectedUserKeys = ref<string[]>([]);
+const calendarGridRef = ref<ICalendarTimeGridExpose | null>(null);
 const selectedViewModeKey = ref<CalendarViewMode>('week');
+const deepLinkedEvent = ref<ICalendarEvent | null>(null);
+let lastMeetingTitleLimitWarningAt = 0;
+let lastCalendarZoomWheelAt = 0;
 
 const selectedViewModeLabel = computed(() => {
   return (
@@ -589,10 +653,13 @@ const selectedViewModeLabel = computed(() => {
 const state = reactive({
   createModalOpen: false,
   meetingModalOpen: false,
+  markModalOpen: false,
   taskModalOpen: false,
   taskProjectId: null as number | null,
   taskColumnId: null as number | null,
   editingEventId: null as string | null,
+  editingMarkEventId: null as string | null,
+  yearPopoverDateKey: null as string | null,
   timePickerResetKey: 0,
   form: {
     title: '',
@@ -605,15 +672,39 @@ const state = reactive({
   }
 });
 
+const editingMarkEvent = computed(
+  () =>
+    calendarStore.events.find(event => event.id === state.editingMarkEventId) ||
+    (deepLinkedEvent.value?.id === state.editingMarkEventId
+      ? deepLinkedEvent.value
+      : null) ||
+    null
+);
+
 const isMeetingFormValid = computed(
   () =>
     Boolean(state.form.title.trim()) &&
+    state.form.title.trim().length <= MEETING_TITLE_MAX_LENGTH &&
     Boolean(state.form.date) &&
     Boolean(state.form.startAt) &&
     Boolean(state.form.endAt) &&
     isMeetingTimeRangeValid(state.form.startAt, state.form.endAt) &&
     state.form.participantKeys.length > 0 &&
     Boolean(state.form.callUrl.trim())
+);
+
+const meetingUserOptions = computed(() =>
+  withSelectedCalendarUsers(
+    calendarStore.userOptions,
+    state.form.participantKeys
+  )
+);
+
+const meetingParticipantsTooltip = computed(() =>
+  getSelectedCalendarUsersTooltip(
+    calendarStore.userOptions,
+    state.form.participantKeys
+  )
 );
 
 const timeSlots = computed(() =>
@@ -624,6 +715,10 @@ const timeSlots = computed(() =>
 
 const currentViewMode = computed<CalendarViewMode>(
   () => selectedViewModeKey.value || 'week'
+);
+
+const isAdmin = computed(
+  () => Number(authStore.getAuth?.role?.id || authStore.getAuth?.rolesId) === 1
 );
 
 const projectOptions = computed(() =>
@@ -654,7 +749,7 @@ const selectedMonthName = computed(() => {
   const month = calendarStore.selectedDate.toLocaleDateString('ru-RU', {
     month: 'long'
   });
-  return `${month.charAt(0).toUpperCase()}${month.slice(1)}`;
+  return capitalizeFirstLetter(month);
 });
 
 const selectedMonthYear = computed(() =>
@@ -670,35 +765,30 @@ const visibleMonths = computed(() =>
   })
 );
 
+const yearCalendarMonths = computed<IYearCalendarMonth[]>(() => {
+  const today = new Date();
+
+  return visibleMonths.value.map(month => ({
+    date: month,
+    key: `${month.getFullYear()}-${month.getMonth()}`,
+    label: capitalizeFirstLetter(monthLabel(month)),
+    isCurrent:
+      month.getFullYear() === today.getFullYear() &&
+      month.getMonth() === today.getMonth(),
+    days: yearDaysForMonth(month)
+  }));
+});
+
 const calendarGridStyle = computed(() => ({
-  gridTemplateColumns: `64px repeat(${visibleDays.value.length}, minmax(120px, 1fr))`
+  gridTemplateColumns:
+    currentViewMode.value === 'day'
+      ? `${GRID_TIME_COLUMN_WIDTH}px minmax(0, 1fr)`
+      : `${GRID_TIME_COLUMN_WIDTH}px repeat(${visibleDays.value.length}, minmax(${GRID_DAY_MIN_WIDTH}px, 1fr))`,
+  '--calendar-grid-day-height': `${timeSlots.value.length * SLOT_HEIGHT}px`,
+  '--calendar-grid-slot-height': `${SLOT_HEIGHT}px`
 }));
 
 const viewRange = computed(() => getViewRange(calendarStore.selectedDate));
-
-const periodLabel = computed(() => {
-  const start = viewRange.value.from;
-  const end = new Date(viewRange.value.to);
-  end.setDate(end.getDate() - 1);
-
-  if (currentViewMode.value === 'day') {
-    return start.toLocaleDateString('ru-RU', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    });
-  }
-
-  if (currentViewMode.value === 'month') {
-    return `${selectedMonthName.value} ${selectedMonthYear.value}`;
-  }
-
-  if (currentViewMode.value === 'year') {
-    return String(start.getFullYear());
-  }
-
-  return `${formatShortDate(start)} - ${formatShortDate(end)}`;
-});
 
 const currentTimeStyle = computed(() => {
   const now = new Date();
@@ -708,15 +798,44 @@ const currentTimeStyle = computed(() => {
 });
 
 onMounted(async () => {
+  scrollCalendarToWorkday();
   await Promise.all([
     calendarStore.loadInitialData(),
     taskBoardProjectsStore.fetchProjects()
   ]);
+  await openDeepLinkedEvent();
   calendarSocket.connect();
-  calendarSocket.onEventCreated(calendarStore.applyEvent);
-  calendarSocket.onEventUpdated(calendarStore.applyEvent);
+  calendarSocket.onEventCreated(calendarStore.applyEventForCurrentUser);
+  calendarSocket.onEventUpdated(calendarStore.applyEventForCurrentUser);
   calendarSocket.onEventDeleted(data => calendarStore.removeEvent(data.id));
+  calendarSocket.onCommentCreated(data =>
+    calendarStore.applyComment(data.eventId, data.comment)
+  );
 });
+
+/** Открывает событие из ссылки после загрузки начального состояния календаря. */
+async function openDeepLinkedEvent(): Promise<void> {
+  const eventId = getCalendarEventId();
+  if (!eventId) return;
+
+  const result = await calendarStore.loadEvent(eventId);
+  if (!result.ok || !result.data) {
+    notifyError(result.message, 'Не удалось открыть событие по ссылке');
+    return;
+  }
+
+  calendarStore.setSelectedDate(eventBoundaryDate(result.data, 'startAt'));
+  await reloadEvents();
+  deepLinkedEvent.value = result.data;
+  openEvent(result.data);
+}
+
+function scrollCalendarToWorkday() {
+  if (!calendarGridRef.value) return;
+  calendarGridRef.value.scrollToOffset(
+    (DEFAULT_VISIBLE_HOUR - DAY_START_HOUR) * SLOT_HEIGHT
+  );
+}
 
 function notify(title: string, message: string, type: 's' | 'e' = 's') {
   notificationsStore.addUserActionNotified({
@@ -727,7 +846,11 @@ function notify(title: string, message: string, type: 's' | 'e' = 's') {
   });
 }
 
-async function reloadWithFilters() {
+function notifyError(message: unknown, fallback: string) {
+  notify('Ошибка', localizeCalendarError(message, fallback), 'e');
+}
+
+async function reloadWithProjectFilter() {
   calendarStore.setProjectIds(
     selectedProjectKey.value ? [Number(selectedProjectKey.value)] : []
   );
@@ -735,7 +858,18 @@ async function reloadWithFilters() {
     from: viewRange.value.from.toISOString(),
     to: viewRange.value.to.toISOString()
   });
-  if (!result.ok) notify('Ошибка', result.message, 'e');
+  if (!result.ok) {
+    notifyError(result.message, 'Не удалось обновить события календаря');
+  }
+}
+
+async function reloadWithUserFilter() {
+  calendarStore.setUserIds(
+    selectedUserKeys.value
+      .map(Number)
+      .filter(userId => Number.isInteger(userId) && userId > 0)
+  );
+  await reloadEvents();
 }
 
 async function reloadEvents() {
@@ -743,7 +877,76 @@ async function reloadEvents() {
     from: viewRange.value.from.toISOString(),
     to: viewRange.value.to.toISOString()
   });
-  if (!result.ok) notify('Ошибка', result.message, 'e');
+  if (!result.ok) {
+    notifyError(result.message, 'Не удалось загрузить события календаря');
+  }
+}
+
+function limitMeetingTitle(title: string) {
+  return title.slice(0, MEETING_TITLE_MAX_LENGTH);
+}
+
+function notifyMeetingTitleLimitExceeded() {
+  const now = Date.now();
+  if (
+    now - lastMeetingTitleLimitWarningAt <
+    MEETING_TITLE_LIMIT_WARNING_DELAY_MS
+  ) {
+    return;
+  }
+
+  lastMeetingTitleLimitWarningAt = now;
+  showMessage(
+    '',
+    `Название встречи не может быть длиннее ${MEETING_TITLE_MAX_LENGTH} символов`,
+    'w'
+  );
+}
+
+function onMeetingTitleBeforeInput(event: InputEvent) {
+  if (
+    event.isComposing ||
+    event.inputType.startsWith('delete') ||
+    event.inputType.startsWith('history')
+  ) {
+    return;
+  }
+
+  const input = event.target as HTMLInputElement;
+  const insertText = event.data ?? event.dataTransfer?.getData('text') ?? '';
+  const selectionStart = input.selectionStart ?? input.value.length;
+  const selectionEnd = input.selectionEnd ?? selectionStart;
+  const selectedLength = Math.max(0, selectionEnd - selectionStart);
+
+  if (!insertText && input.value.length < MEETING_TITLE_MAX_LENGTH) {
+    return;
+  }
+
+  const nextLength = input.value.length - selectedLength + insertText.length;
+  if (nextLength > MEETING_TITLE_MAX_LENGTH) {
+    notifyMeetingTitleLimitExceeded();
+  }
+}
+
+function onMeetingTitleInput(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const limitedTitle = limitMeetingTitle(input.value);
+
+  if (input.value !== limitedTitle) {
+    notifyMeetingTitleLimitExceeded();
+    input.value = limitedTitle;
+  }
+
+  state.form.title = limitedTitle;
+}
+
+function isValidMeetingCallUrl(callUrl: string) {
+  try {
+    const url = new URL(callUrl);
+    return ['http:', 'https:'].includes(url.protocol) && Boolean(url.hostname);
+  } catch {
+    return false;
+  }
 }
 
 function onFormDatePicked(date: Date | null) {
@@ -793,6 +996,7 @@ function clearMeetingTime() {
 }
 
 function shiftPeriod(direction: -1 | 1) {
+  closeYearDayPopover();
   const date = new Date(calendarStore.selectedDate);
 
   if (currentViewMode.value === 'day') {
@@ -809,12 +1013,38 @@ function shiftPeriod(direction: -1 | 1) {
   reloadEvents();
 }
 
-function onViewModeChange(mode: string) {
+async function onViewModeChange(mode: string) {
+  closeYearDayPopover();
   selectedViewModeKey.value = mode as CalendarViewMode;
   reloadEvents();
+  await nextTick();
+  scrollCalendarToWorkday();
+}
+
+function onCalendarZoomWheel(event: WheelEvent): void {
+  if (!event.deltaY) return;
+
+  const now = Date.now();
+  if (now - lastCalendarZoomWheelAt < CALENDAR_ZOOM_WHEEL_COOLDOWN_MS) {
+    return;
+  }
+
+  const currentModeIndex = CALENDAR_ZOOM_MODES.indexOf(currentViewMode.value);
+  const direction = event.deltaY < 0 ? 1 : -1;
+  const nextModeIndex = Math.max(
+    0,
+    Math.min(CALENDAR_ZOOM_MODES.length - 1, currentModeIndex + direction)
+  );
+
+  const nextMode = CALENDAR_ZOOM_MODES[nextModeIndex];
+  if (!nextMode || nextMode === currentViewMode.value) return;
+
+  lastCalendarZoomWheelAt = now;
+  void onViewModeChange(nextMode);
 }
 
 function goToday() {
+  closeYearDayPopover();
   calendarStore.setSelectedDate(new Date());
   reloadEvents();
 }
@@ -833,6 +1063,13 @@ function startCreateMeeting() {
     participantKeys: []
   };
   state.meetingModalOpen = true;
+}
+
+/** Открывает чистую форму создания отметки. */
+function startCreateMark(): void {
+  state.createModalOpen = false;
+  state.editingMarkEventId = null;
+  state.markModalOpen = true;
 }
 
 /** Возвращает выбранный проект или единственный доступный проект. */
@@ -875,13 +1112,13 @@ async function openProjectsForTask() {
   );
 
   if (failedResult) {
-    notify('Ошибка', failedResult.message, 'e');
+    notifyError(failedResult.message, 'Не удалось загрузить данные проекта');
     return;
   }
 
   const boardsResult = await taskBoardStore.loadBoards(projectId);
   if (!boardsResult.ok) {
-    notify('Ошибка', boardsResult.message, 'e');
+    notifyError(boardsResult.message, 'Не удалось загрузить доски проекта');
     return;
   }
 
@@ -972,7 +1209,7 @@ async function handleCreateBoardTask(payload: ITaskSavePayload) {
   });
 
   if (!taskResult.ok || !taskResult.data) {
-    notify('Ошибка', taskResult.message || 'Не удалось создать задачу', 'e');
+    notifyError(taskResult.message, 'Не удалось создать задачу');
     return;
   }
 
@@ -1003,9 +1240,13 @@ async function handleCreateBoardTask(payload: ITaskSavePayload) {
   closeTaskModal();
 
   if (!calendarResult.ok) {
+    const calendarError = localizeCalendarError(
+      calendarResult.message,
+      'не удалось связаться с сервисом календаря'
+    );
     notify(
       'Задача создана',
-      `Задача сохранена в доске, но не добавлена в календарь: ${calendarResult.message}`,
+      `Задача сохранена в доске, но не добавлена в календарь: ${calendarError}`,
       'e'
     );
     return;
@@ -1018,21 +1259,95 @@ function openEvent(event: ICalendarEvent) {
   calendarStore.setSelectedEvent(event.id);
   if (event.type === 'meeting') {
     openMeetingModal(event);
+    return;
   }
+  if (event.type === 'mark') {
+    openMarkModal(event);
+  }
+}
+
+/** Открывает выбранную отметку для редактирования. */
+function openMarkModal(event: ICalendarEvent): void {
+  state.editingMarkEventId = event.id;
+  state.markModalOpen = true;
+}
+
+/** Закрывает форму отметки и очищает выбранное событие. */
+function closeMarkModal(): void {
+  state.markModalOpen = false;
+  state.editingMarkEventId = null;
+  deepLinkedEvent.value = null;
+  calendarStore.setSelectedEvent(null);
+  clearCalendarEventId();
+}
+
+/** Создаёт или обновляет отметку. */
+async function saveMark(payload: ICalendarMarkSubmitPayload): Promise<void> {
+  const result = state.editingMarkEventId
+    ? await calendarStore.updateMark(state.editingMarkEventId, payload)
+    : await calendarStore.createMark(payload);
+
+  if (!result.ok) {
+    notifyError(result.message, 'Не удалось сохранить отметку');
+    return;
+  }
+
+  notify('Успешно', result.message);
+  closeMarkModal();
+}
+
+/** Удаляет открытую отметку. */
+async function deleteMark(eventId: string): Promise<void> {
+  const result = await calendarStore.deleteMark(eventId);
+  if (!result.ok) {
+    notifyError(result.message, 'Не удалось удалить отметку');
+    return;
+  }
+  notify('Успешно', result.message);
+  closeMarkModal();
+}
+
+function toggleYearDayPopover(dateKey: string) {
+  state.yearPopoverDateKey =
+    state.yearPopoverDateKey === dateKey ? null : dateKey;
+}
+
+function closeYearDayPopover(dateKey?: string) {
+  if (dateKey && state.yearPopoverDateKey !== dateKey) return;
+  state.yearPopoverDateKey = null;
+}
+
+function closeYearDayPopoverByButton() {
+  closeYearDayPopover();
+
+  requestAnimationFrame(() => {
+    document.documentElement.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        view: window
+      })
+    );
+  });
+}
+
+function openYearPopoverEvent(event: ICalendarEvent) {
+  closeYearDayPopover();
+  openEvent(event);
 }
 
 function openMeetingModal(event: ICalendarEvent) {
   state.editingEventId = event.id;
   state.form = {
-    title: event.title,
+    title: limitMeetingTitle(event.title),
     description: event.description || '',
     callUrl: event.callUrl || '',
     date: new Date(event.startAt),
     startAt: new Date(event.startAt).toISOString(),
     endAt: new Date(event.endAt).toISOString(),
-    participantKeys: event.participants
-      .filter(participant => !participant.isOrganizer)
-      .map(participant => String(participant.userId))
+    participantKeys: event.participants.map(participant =>
+      String(participant.userId)
+    )
   };
   state.meetingModalOpen = true;
 }
@@ -1040,17 +1355,52 @@ function openMeetingModal(event: ICalendarEvent) {
 function closeMeetingModal() {
   state.meetingModalOpen = false;
   state.editingEventId = null;
+  deepLinkedEvent.value = null;
+  calendarStore.setSelectedEvent(null);
+  clearCalendarEventId();
+}
+
+/** Копирует ссылку, открывающую текущую встречу. */
+async function copyMeetingLink(): Promise<void> {
+  if (!state.editingEventId) return;
+  await copyToClipboard(
+    createCalendarEventLink(state.editingEventId),
+    'Ссылка на встречу',
+    'скопирована'
+  );
+}
+
+/** Копирует указанную для встречи ссылку на звонок. */
+async function copyMeetingCallUrl(): Promise<void> {
+  // Убираем случайные пробелы, чтобы в буфер попадал готовый URL.
+  const callUrl = state.form.callUrl.trim();
+  // Не запускаем копирование для пустого значения из устаревшей встречи.
+  if (!callUrl) return;
+
+  // Используем общий helper, чтобы сохранить стандартное уведомление интерфейса.
+  await copyToClipboard(callUrl, 'Ссылка на звонок', 'скопирована');
 }
 
 async function saveMeeting() {
   if (!isMeetingFormValid.value) return;
 
+  const title = limitMeetingTitle(state.form.title.trim());
+  const callUrl = state.form.callUrl.trim();
+  if (!isValidMeetingCallUrl(callUrl)) {
+    showMessage(
+      '',
+      'Укажите корректную ссылку на звонок. Ссылка должна начинаться с http:// или https://',
+      'w'
+    );
+    return;
+  }
+
   const payload = {
-    title: state.form.title.trim(),
+    title,
     description: state.form.description.trim() || undefined,
     startAt: state.form.startAt,
     endAt: state.form.endAt,
-    callUrl: state.form.callUrl.trim() || undefined,
+    callUrl,
     participantUserIds: state.form.participantKeys.map(Number).filter(Boolean)
   };
 
@@ -1059,7 +1409,7 @@ async function saveMeeting() {
     : await calendarStore.createMeeting(payload);
 
   if (!result.ok) {
-    notify('Ошибка', result.message, 'e');
+    notifyError(result.message, 'Не удалось сохранить встречу');
     return;
   }
 
@@ -1071,23 +1421,36 @@ async function deleteMeeting() {
   if (!state.editingEventId) return;
   const result = await calendarStore.deleteMeeting(state.editingEventId);
   if (!result.ok) {
-    notify('Ошибка', result.message, 'e');
+    notifyError(result.message, 'Не удалось удалить встречу');
     return;
   }
   notify('Успешно', result.message);
   closeMeetingModal();
 }
 
-function openMonth(month: Date) {
-  calendarStore.setSelectedDate(month);
-  selectedViewModeKey.value = 'month';
-  reloadEvents();
+function eventsForDay(day: Date): ICalendarEvent[] {
+  const dayStart = startOfDay(day);
+  const dayEnd = new Date(dayStart);
+  dayEnd.setDate(dayEnd.getDate() + 1);
+  return calendarStore.events.filter(event => {
+    const eventStart = eventBoundaryDate(event, 'startAt');
+    const eventEnd = eventBoundaryDate(event, 'endAt');
+    return eventStart < dayEnd && eventEnd > dayStart;
+  });
 }
 
-function eventsForDay(day: Date): ICalendarEvent[] {
-  return calendarStore.events.filter(event =>
-    isSameDay(new Date(event.startAt), day)
-  );
+/** Возвращает границу события, сохраняя плавающую календарную дату отметки. */
+function eventBoundaryDate(
+  event: ICalendarEvent,
+  boundary: 'startAt' | 'endAt'
+): Date {
+  // У отметок ISO-дата является календарным днём, а не абсолютным временем.
+  if (event.type === 'mark') {
+    return floatingCalendarDateFromIso(event[boundary]);
+  }
+
+  // Встречи и задачи продолжают учитывать часовой пояс как раньше.
+  return new Date(event[boundary]);
 }
 
 function compareEventsByTime(
@@ -1095,11 +1458,13 @@ function compareEventsByTime(
   right: ICalendarEvent
 ): number {
   const startDifference =
-    new Date(left.startAt).getTime() - new Date(right.startAt).getTime();
+    eventBoundaryDate(left, 'startAt').getTime() -
+    eventBoundaryDate(right, 'startAt').getTime();
   if (startDifference !== 0) return startDifference;
 
   const endDifference =
-    new Date(left.endAt).getTime() - new Date(right.endAt).getTime();
+    eventBoundaryDate(left, 'endAt').getTime() -
+    eventBoundaryDate(right, 'endAt').getTime();
   return endDifference || left.id.localeCompare(right.id);
 }
 
@@ -1107,19 +1472,55 @@ function monthEventsForDay(day: Date): ICalendarEvent[] {
   return [...eventsForDay(day)].sort(compareEventsByTime);
 }
 
-function eventsForMonth(month: Date): ICalendarEvent[] {
-  return calendarStore.events.filter(event => {
-    const start = new Date(event.startAt);
-    return (
-      start.getFullYear() === month.getFullYear() &&
-      start.getMonth() === month.getMonth()
-    );
+/** Формирует фиксированную шестинедельную сетку месяца для годового режима. */
+function yearDaysForMonth(month: Date): IYearCalendarDay[] {
+  // Определяем смещение первого дня месяца относительно понедельника.
+  const firstDay = new Date(month.getFullYear(), month.getMonth(), 1);
+  const mondayOffset = (firstDay.getDay() + 6) % 7;
+  // Всегда отображаем шесть недель, включая даты соседних месяцев.
+  const cellsCount = YEAR_CALENDAR_CELLS;
+  const gridStart = new Date(firstDay);
+  gridStart.setDate(gridStart.getDate() - mondayOffset);
+
+  return Array.from({ length: cellsCount }, (_, index) => {
+    const date = new Date(gridStart);
+    date.setDate(gridStart.getDate() + index);
+    const isOutside = date.getMonth() !== month.getMonth();
+    const events = isOutside
+      ? []
+      : [...eventsForDay(date)].sort(compareEventsByTime);
+
+    return {
+      date,
+      key: localDateKey(date),
+      isOutside,
+      isToday: !isOutside && isToday(date),
+      events
+    };
   });
 }
 
-function eventStyle(event: ICalendarEvent) {
-  const start = new Date(event.startAt);
-  const end = new Date(event.endAt);
+/** Возвращает визуальный интервал события внутри дневной временной сетки. */
+function eventDisplayRange(event: ICalendarEvent, day: Date) {
+  if (event.type !== 'mark') {
+    return {
+      start: new Date(event.startAt),
+      end: new Date(event.endAt)
+    };
+  }
+
+  const start = startOfDay(day);
+  start.setHours(MARK_DISPLAY_START_HOUR, 0, 0, 0);
+  const end = new Date(
+    start.getTime() + MARK_DISPLAY_DURATION_MINUTES * 60 * 1000
+  );
+
+  return { start, end };
+}
+
+/** Формирует размеры и вертикальную позицию события во временной сетке. */
+function eventStyle(event: ICalendarEvent, day: Date) {
+  const { start, end } = eventDisplayRange(event, day);
   const duration = Math.max(30, (end.getTime() - start.getTime()) / 60000);
   return {
     top: `${getMinutesOffset(start) * (SLOT_HEIGHT / 60)}px`,
@@ -1128,64 +1529,30 @@ function eventStyle(event: ICalendarEvent) {
 }
 
 function eventLayoutsForDay(day: Date): ICalendarEventLayout[] {
-  const events = [...eventsForDay(day)].sort(compareEventsByTime);
-  const layouts: ICalendarEventLayout[] = [];
-  let overlapGroup: ICalendarEvent[] = [];
-  let overlapGroupEnd = Number.NEGATIVE_INFINITY;
-  let occupiedUntil = 0;
-
-  const appendOverlapGroup = () => {
-    if (!overlapGroup.length) return;
-
-    if (overlapGroup.length === 1) {
-      const [event] = overlapGroup;
-      const style = eventStyle(event);
-      const naturalTop = Number.parseFloat(style.top);
-      const height = Number.parseFloat(style.height);
-      const top = Math.max(naturalTop, occupiedUntil);
-      layouts.push({
+  const candidates: ICalendarEventLayoutCandidate[] = eventsForDay(day)
+    .filter(event => event.type === 'mark' || !event.allDay)
+    .map(event => {
+      const range = eventDisplayRange(event, day);
+      return {
         event,
-        stacked: false,
-        style: { ...style, top: `${top}px` }
-      });
-      occupiedUntil = top + height + 4;
-    } else {
-      const naturalGroupTop =
-        getMinutesOffset(new Date(overlapGroup[0].startAt)) *
-        (SLOT_HEIGHT / 60);
-      const groupTop = Math.max(naturalGroupTop, occupiedUntil);
+        start: range.start.getTime(),
+        end: range.end.getTime()
+      };
+    });
 
-      overlapGroup.forEach((event, index) => {
-        layouts.push({
-          event,
-          stacked: true,
-          style: {
-            top: `${groupTop + index * 20}px`,
-            height: '19px'
-          }
-        });
-      });
-      occupiedUntil = groupTop + overlapGroup.length * 20;
-    }
-
-    overlapGroup = [];
-    overlapGroupEnd = Number.NEGATIVE_INFINITY;
-  };
-
-  events.forEach(event => {
-    const eventStart = new Date(event.startAt).getTime();
-    const eventEnd = new Date(event.endAt).getTime();
-
-    if (overlapGroup.length && eventStart >= overlapGroupEnd) {
-      appendOverlapGroup();
-    }
-
-    overlapGroup.push(event);
-    overlapGroupEnd = Math.max(overlapGroupEnd, eventEnd);
+  return layoutCalendarEventColumns(candidates).map(layout => {
+    const columnWidth = 100 / layout.columnCount;
+    return {
+      event: layout.event,
+      stacked: false,
+      style: {
+        ...eventStyle(layout.event, day),
+        left: `${layout.columnIndex * columnWidth}%`,
+        width: `${layout.columnSpan * columnWidth}%`,
+        zIndex: 4 + layout.layer
+      }
+    };
   });
-
-  appendOverlapGroup();
-  return layouts;
 }
 
 function getMinutesOffset(date: Date): number {
@@ -1213,11 +1580,38 @@ function isMeetingTimeRangeValid(startAt: string, endAt: string): boolean {
   return startMinutes <= endMinutes;
 }
 
-function formatShortDate(date: Date): string {
-  return date.toLocaleDateString('ru-RU', {
+function localDateKey(date: Date): string {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0')
+  ].join('-');
+}
+
+function capitalizeFirstLetter(value: string): string {
+  return `${value.charAt(0).toUpperCase()}${value.slice(1)}`;
+}
+
+function yearDayPopoverTitle(date: Date): string {
+  const dateLabel = date.toLocaleDateString('ru-RU', {
     day: 'numeric',
-    month: 'short'
+    month: 'long'
   });
+  const weekday = date
+    .toLocaleDateString('ru-RU', { weekday: 'short' })
+    .replace('.', '')
+    .toUpperCase();
+  return `${dateLabel} ${weekday}`;
+}
+
+function yearDayAriaLabel(day: IYearCalendarDay): string {
+  const dateLabel = day.date.toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+  if (!day.events.length) return dateLabel;
+  return `${dateLabel}, событий: ${day.events.length}`;
 }
 
 function monthLabel(date: Date): string {
@@ -1278,6 +1672,7 @@ function weekdayLabel(date: Date): string {
 }
 
 function formatEventTime(event: ICalendarEvent): string {
+  if (event.type === 'mark') return '';
   return `${formatTime(event.startAt)}-${formatTime(event.endAt)}`;
 }
 
@@ -1290,6 +1685,12 @@ function formatTime(value: string): string {
 
 function participantLabel(event: ICalendarEvent): string {
   if (event.type === 'board_task') return 'SEP:Проекты';
+  if (event.type === 'mark') {
+    const user = calendarStore.users.find(
+      item => item.id === event.ownerUserId
+    );
+    return user?.initial || user?.login || 'Сотрудник';
+  }
   const count = event.participants.length;
   if (!count) return 'Без участников';
   return `${count} участн.`;
@@ -1321,13 +1722,27 @@ function isSameDay(left: Date, right: Date): boolean {
 </script>
 
 <style scoped>
+.calendar-base-page :deep(.base-page__title) {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 20px 0 15px;
+}
+
 .calendar-page {
+  box-sizing: border-box;
+  width: 100%;
   min-height: calc(100vh - 120px);
+  padding-top: 10px;
 }
 
 .calendar-workspace {
+  --calendar-year-content-width: 1575px;
+  --calendar-month-content-width: 896px;
   position: relative;
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
+  padding: 0 30px 30px;
   overflow: hidden;
   background: var(--white);
   border: 1px solid var(--border-color);
@@ -1355,7 +1770,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-toolbar__period {
-  color: var(--text-black);
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 700;
   line-height: 16px;
@@ -1377,7 +1792,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-toolbar__period--month span {
-  color: #757d8a;
+  color: var(--text-secondary);
   font-weight: 400;
 }
 
@@ -1404,7 +1819,7 @@ function isSameDay(left: Date, right: Date): boolean {
   width: 100%;
   max-width: none;
   background: var(--white);
-  border: 1px solid #9cbeff;
+  border: 1px solid var(--border-hover);
   border-radius: 5px;
   color: #181818;
   gap: 6px;
@@ -1443,7 +1858,7 @@ function isSameDay(left: Date, right: Date): boolean {
   gap: 5px;
   color: #181818;
   background: #ffffff;
-  border: 1px solid #9cbeff;
+  border: 1px solid var(--border-hover);
   border-radius: 5px;
   box-shadow: none;
 }
@@ -1451,7 +1866,7 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-toolbar__select--view :deep(.select-list-yui-kit__current:hover),
 .calendar-toolbar__select--view
   :deep(.select-list-yui-kit__current.active-yui-kit) {
-  border-color: #9cbeff;
+  border-color: var(--border-hover);
 }
 
 .calendar-toolbar__select--view :deep(.dropdown-yui-kit__text) {
@@ -1482,7 +1897,7 @@ function isSameDay(left: Date, right: Date): boolean {
   padding: 10px 5px;
   gap: 5px;
   background: #ffffff;
-  border: 1px solid #9cbeff;
+  border: 1px solid var(--border-hover);
   border-radius: 5px;
   box-shadow: none;
   overflow: hidden;
@@ -1529,7 +1944,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-toolbar__select :deep(.filter__header:hover) {
-  border-color: #9cbeff;
+  border-color: var(--border-hover);
 }
 
 .calendar-toolbar__select :deep(.filter__header-title) {
@@ -1594,20 +2009,20 @@ function isSameDay(left: Date, right: Date): boolean {
   padding: 12px 10px;
   gap: 5px;
   background: #ffffff;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 5px;
   box-shadow: none;
 }
 
 .calendar-toolbar__select--project :deep(.filter__header:hover) {
-  border-color: #e7e7e7;
+  border-color: var(--border-table);
 }
 
 .calendar-toolbar__select--project :deep(.filter__header-title),
 .calendar-toolbar__select--project :deep(.filter__header-title__active) {
   width: 54px;
   height: 17px;
-  color: #757d8a;
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
@@ -1629,7 +2044,7 @@ function isSameDay(left: Date, right: Date): boolean {
   min-height: 20px;
   padding: 2px 5px;
   gap: 10px;
-  background: #e7e7e7;
+  background: var(--border-table);
   border-radius: 5px;
 }
 
@@ -1637,7 +2052,7 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-toolbar__select--project :deep(.blue-yui-kit .badges-text) {
   width: 23px;
   height: 15px;
-  color: #757d8a;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 700;
   line-height: 15px;
@@ -1651,7 +2066,7 @@ function isSameDay(left: Date, right: Date): boolean {
   justify-content: center;
   color: #181818;
   background: var(--white);
-  border: 1px solid #9cbeff;
+  border: 1px solid var(--border-hover);
   border-radius: 5px;
   box-shadow: none;
   gap: 0;
@@ -1659,7 +2074,7 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-icon-button:hover {
   background: var(--white);
-  border-color: #9cbeff;
+  border-color: var(--border-hover);
 }
 
 .calendar-icon-button__svg {
@@ -1677,7 +2092,7 @@ function isSameDay(left: Date, right: Date): boolean {
   padding: 0;
   color: #181818;
   background: var(--white);
-  border: 1px solid #9cbeff;
+  border: 1px solid var(--border-hover);
   border-radius: 5px;
   font-size: 14px;
   font-weight: 500;
@@ -1688,7 +2103,7 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-toolbar__today:hover {
   color: #181818;
   background: var(--white);
-  border-color: #9cbeff;
+  border-color: var(--border-hover);
 }
 
 .calendar-create {
@@ -1703,35 +2118,13 @@ function isSameDay(left: Date, right: Date): boolean {
   padding: 0;
   background: #6690ff;
   border: none;
-  border-radius: 5px;
-  color: var(--white);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 17px;
-  gap: 8px;
-  box-shadow: none;
+  border-radius: 0;
 }
 
-.calendar-create__button:hover {
-  background: #5485f5;
-}
-
-.calendar-create__button :deep(span) {
-  display: flex;
-  align-items: center;
-  color: var(--white);
-}
-
-.calendar-create__button :deep(.icon-yui-kit) {
-  width: 16px;
-  height: 16px;
-  color: var(--white);
-}
-
-.calendar-grid {
-  display: grid;
-  grid-template-rows: 62px auto;
+.calendar-workspace--month,
+.calendar-workspace--year {
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .calendar-grid__corner,
@@ -1759,18 +2152,18 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-grid__day-head span {
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   font-size: 12px;
   text-transform: uppercase;
 }
 
 .calendar-grid__day-head strong {
-  color: var(--text-black);
+  color: var(--text-primary);
   font-size: 20px;
 }
 
 .calendar-grid__day-head.today strong {
-  color: var(--primary-color);
+  color: var(--text-primary);
 }
 
 .calendar-grid__times {
@@ -1844,7 +2237,7 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-event strong {
   overflow: hidden;
-  color: var(--text-black);
+  color: var(--text-primary);
   font-size: 12px;
   line-height: 16px;
   text-overflow: ellipsis;
@@ -1864,75 +2257,14 @@ function isSameDay(left: Date, right: Date): boolean {
   right: 0;
   left: 0;
   box-sizing: border-box;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  min-height: 19px;
-  padding: 2px 5px;
-  background: #d6e4ff;
-  border: none;
-  border-radius: 0 10px 10px 0;
-  box-shadow: none;
-}
-
-.calendar-event--stacked span {
-  flex: none;
-  color: #407bff;
-  font-size: 12px;
-  line-height: 15px;
-  white-space: nowrap;
-}
-
-.calendar-event--stacked strong {
-  flex: 1;
-  min-width: 0;
-  color: #181818;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 15px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.calendar-event--stacked small {
-  display: none;
-}
-
-.calendar-month {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 0 18px 18px;
-  overflow-x: auto;
-  background: #ffffff;
-}
-
-.calendar-month__inner {
-  min-width: 896px;
-}
-
-.calendar-month__weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(128px, 1fr));
-  height: 34px;
-}
-
-.calendar-month__weekday {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #181818;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 17px;
-}
-
-.calendar-month__grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(128px, 1fr));
-  grid-template-rows: repeat(6, 102px);
+  z-index: 1000;
+  width: min(326px, calc(100vw - 16px));
+  max-width: min(326px, calc(100vw - 16px));
+  height: 33px;
+  padding: 8px 16px;
   overflow: hidden;
   background: #ffffff;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
 }
 
@@ -1943,11 +2275,11 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-month__day:not(:nth-child(7n)) {
-  border-right: 1px solid #e7e7e7;
+  border-right: 1px solid var(--border-table);
 }
 
 .calendar-month__day:not(:nth-last-child(-n + 7)) {
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 1px solid var(--border-table);
 }
 
 .calendar-month__day.weekend {
@@ -1969,147 +2301,29 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-month__day.outside .calendar-month__date {
-  color: #b8b8b8;
+  color: var(--text-disabled);
   font-weight: 400;
 }
 
 .calendar-month__date.today {
   color: #ffffff;
-  background: #77a6ff;
-  font-weight: 400;
-}
-
-.calendar-month__events {
-  display: flex;
-  height: 80px;
-  flex-direction: column;
-  gap: 1px;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-.calendar-month__events::-webkit-scrollbar {
-  width: 6px;
-}
-
-.calendar-month__events::-webkit-scrollbar-button {
-  width: 0;
-  height: 0;
-}
-
-.calendar-month__events::-webkit-scrollbar-track {
-  background: linear-gradient(
-    to right,
-    transparent 0,
-    transparent 3px,
-    #f5f5f5 3px,
-    #f5f5f5 6px
-  );
-  border-radius: 3px;
-}
-
-.calendar-month__events::-webkit-scrollbar-thumb {
-  min-height: 22px;
-  background: #77a6ff;
-  background-clip: padding-box;
-  border-left: 3px solid transparent;
-  border-radius: 3px;
-}
-
-.calendar-month__event {
-  display: flex;
-  flex: 0 0 19px;
-  align-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  height: 19px;
-  min-height: 19px;
-  gap: 8px;
-  padding: 2px 5px;
-  overflow: hidden;
-  text-align: left;
-  background: #d6e4ff;
-  border: none;
-  border-radius: 0 10px 10px 0;
-  cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  letter-spacing: 0;
-}
-
-.calendar-month__event--meeting {
-  padding-left: 3px;
-  background: #d6e4ff;
-  border-left: 2px solid #407bff;
-}
-
-.calendar-month__event span {
-  flex: 0 0 69px;
-  width: 69px;
-  overflow: hidden;
-  color: #407bff;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 15px;
-  white-space: nowrap;
-}
-
-.calendar-month__event strong {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  color: #181818;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 15px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.calendar-month__event--board_task {
-  background: #f0eafd;
-}
-
-.calendar-month__event--board_task span {
-  color: #793aff;
-}
-
-.calendar-month__event:hover {
-  filter: brightness(0.98);
-}
-
-.calendar-year {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
-  padding: 12px;
-  background: #f8f9fd;
-}
-
-.calendar-year__month {
-  display: flex;
-  min-height: 148px;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  text-align: left;
-  background: var(--white);
-  border: 1px solid var(--border-color);
+  background: #262a38;
   border-radius: 8px;
   cursor: pointer;
 }
 
 .calendar-year__month:hover {
-  border-color: var(--border-primary-color);
+  border-color: var(--border-hover);
 }
 
 .calendar-year__month strong {
-  color: var(--text-black);
+  color: var(--text-primary);
   font-size: 15px;
   text-transform: capitalize;
 }
 
 .calendar-year__month span {
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
@@ -2122,19 +2336,16 @@ function isSameDay(left: Date, right: Date): boolean {
 .calendar-year__event {
   overflow: hidden;
   padding: 5px 7px;
-  color: var(--text-black);
+  color: var(--text-primary);
   border-radius: 5px;
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.calendar-year__event--meeting {
-  background: #eaf2ff;
-}
-
-.calendar-year__event--board_task {
-  background: #f0eafd;
+:global(.calendar-event-tooltip__hint.tooltip-yui-kit__hint::before) {
+  width: 18px;
+  height: 11px;
 }
 
 .calendar-loading {
@@ -2142,7 +2353,7 @@ function isSameDay(left: Date, right: Date): boolean {
   right: 16px;
   bottom: 16px;
   padding: 8px 12px;
-  color: var(--text-neutral-color);
+  color: var(--text-secondary);
   background: var(--white);
   border: 1px solid var(--border-color);
   border-radius: 6px;
@@ -2168,6 +2379,10 @@ function isSameDay(left: Date, right: Date): boolean {
   --calendar-meeting-participants-width: 95px;
 }
 
+.calendar-meeting-modal--participants-single {
+  --calendar-meeting-participants-width: 125px;
+}
+
 .calendar-meeting-modal :deep(.modal-yui-kit__modal-content) {
   width: min(587px, 100vw) !important;
   min-width: min(587px, 100vw);
@@ -2180,6 +2395,15 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-meeting-modal :deep(.modal-right__main) {
   gap: 0;
+}
+
+.calendar-create-dialog.dialog-yui-kit[open]::backdrop {
+  background-color: #262a38;
+  opacity: 0.4;
+}
+
+.calendar-create-dialog.dialog-yui-kit {
+  background: #f2f7ff;
 }
 
 .calendar-create-options {
@@ -2237,7 +2461,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__title::placeholder {
-  color: #b8b8b8;
+  color: var(--text-disabled);
   opacity: 1;
 }
 
@@ -2246,7 +2470,7 @@ function isSameDay(left: Date, right: Date): boolean {
   flex-direction: column;
   gap: 5px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 1px solid var(--border-table);
 }
 
 .calendar-meeting-form__attribute {
@@ -2262,7 +2486,7 @@ function isSameDay(left: Date, right: Date): boolean {
   flex: none;
   align-items: center;
   gap: 8px;
-  color: #757d8a;
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 700;
   line-height: 17px;
@@ -2332,7 +2556,7 @@ function isSameDay(left: Date, right: Date): boolean {
   height: 34px;
   margin-left: auto;
   padding: 0 6px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
 }
 
@@ -2373,14 +2597,14 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-meeting-form__time-dash {
   margin: 0 5px 0 6px;
-  color: #757d8a;
+  color: var(--text-secondary);
   font-size: 14px;
   line-height: 17px;
 }
 
 .calendar-meeting-form__time-range :deep(.time-picker-select-content > span) {
   flex: none;
-  color: #757d8a;
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
@@ -2390,10 +2614,14 @@ function isSameDay(left: Date, right: Date): boolean {
   align-items: center;
   justify-content: center;
   width: 20px;
+  min-width: 20px;
+  max-width: 20px;
   height: 20px;
+  min-height: 20px;
+  max-height: 20px;
   margin-left: auto;
   padding: 2px;
-  color: #757d8a;
+  color: var(--text-secondary);
   background: #ffffff;
   border: none;
   border-radius: 5px;
@@ -2471,10 +2699,16 @@ function isSameDay(left: Date, right: Date): boolean {
   color: #181818;
 }
 
+.calendar-meeting-form__participants-tooltip {
+  width: var(--calendar-meeting-participants-width);
+  height: 34px;
+  margin-left: auto;
+}
+
 .calendar-meeting-form__participants {
   --filter-padding: 7px 10px;
   width: var(--calendar-meeting-participants-width);
-  margin-left: auto;
+  margin-left: 0;
 }
 
 .calendar-meeting-form__participants :deep(.select-list-yui-kit) {
@@ -2486,7 +2720,7 @@ function isSameDay(left: Date, right: Date): boolean {
   width: var(--calendar-meeting-participants-width);
   height: 34px;
   padding: 6px 9px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--border-table);
   border-radius: 10px;
 }
 
@@ -2497,7 +2731,7 @@ function isSameDay(left: Date, right: Date): boolean {
   width: 75px;
   height: 20px;
   padding: 2px 5px;
-  background: #e7e7e7;
+  background: var(--border-table);
 }
 
 .calendar-meeting-form__participants
@@ -2515,7 +2749,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__participants :deep(.filter__count) {
-  color: #757d8a;
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 400;
   line-height: 18px;
@@ -2525,7 +2759,7 @@ function isSameDay(left: Date, right: Date): boolean {
   flex: none;
   width: 20px;
   height: 20px;
-  color: #757d8a;
+  color: var(--text-secondary);
   background: #ffffff;
   border-radius: 5px;
 }
@@ -2555,18 +2789,53 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__section {
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 1px solid var(--border-table);
 }
 
 .calendar-meeting-form__call {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 5px;
   padding: 10px 0 14px;
 }
 
-.calendar-meeting-form__call label {
+.calendar-meeting-form__call-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 24px;
+}
+
+.calendar-meeting-form__call-copy-tooltip,
+.calendar-meeting-form__call-copy {
+  display: flex;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.calendar-meeting-form__call-copy {
+  padding: 0;
   color: #757d8a;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.calendar-meeting-form__call-copy:hover {
+  color: #407bff;
+}
+
+.calendar-meeting-form__call-copy svg {
+  display: block;
+  flex: none;
+}
+
+.calendar-meeting-form__call label {
+  color: var(--text-secondary);
   font-family: 'Inter', sans-serif;
   font-size: 14px;
   font-weight: 600;
@@ -2613,7 +2882,7 @@ function isSameDay(left: Date, right: Date): boolean {
   left: 0;
   z-index: 1;
   height: 1px;
-  background: #e7e7e7;
+  background: var(--border-table);
   content: '';
   pointer-events: none;
 }
@@ -2642,8 +2911,92 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-meeting-form__description :deep(.input-yui-kit__input::placeholder) {
-  color: #b8b8b8;
+  color: var(--text-disabled);
   opacity: 1;
+}
+
+.calendar-meeting-form__header {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  flex: 0 0 50px;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  height: 50px;
+  padding: 10px 11px 19px 0;
+}
+
+.calendar-meeting-form__header::after {
+  position: absolute;
+  right: 0.5px;
+  bottom: 0;
+  left: 0.5px;
+  height: 1px;
+  background: #e7e7e7;
+  border-radius: 1px;
+  content: '';
+}
+
+.calendar-meeting-form__header + .calendar-meeting-form__title {
+  margin-top: 15px;
+}
+
+.calendar-meeting-form__header-title {
+  color: #757d8a;
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.calendar-meeting-form__header-actions {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 27px;
+}
+
+.calendar-meeting-form__header-tooltip {
+  display: flex;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.calendar-meeting-form__header-button {
+  display: flex;
+  box-sizing: border-box;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  color: #b8b8b8;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.calendar-meeting-form__header-button:hover {
+  color: #757d8a;
+  background: transparent;
+}
+
+.calendar-meeting-form__header-button:disabled {
+  color: #b8b8b8;
+  cursor: default;
+}
+
+.calendar-meeting-form__header-button svg {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
 }
 
 .calendar-meeting-form__actions {
@@ -2661,7 +3014,7 @@ function isSameDay(left: Date, right: Date): boolean {
   gap: 20px;
 }
 
-.calendar-meeting-form__actions-main :deep(.button-yui-kit) {
+.calendar-meeting-form__actions :deep(.button-yui-kit) {
   box-sizing: border-box;
   justify-content: center;
   height: 50px;
@@ -2683,7 +3036,7 @@ function isSameDay(left: Date, right: Date): boolean {
   max-width: 94px;
   color: #181818;
   background: #ffffff;
-  border: 1px solid #9cbeff;
+  border: 1px solid var(--border-hover);
 }
 
 .calendar-meeting-form__actions-main
@@ -2698,16 +3051,14 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-meeting-form__actions-main
   :deep(.calendar-meeting-form__submit-button:disabled) {
-  color: #757d8a;
+  color: var(--text-secondary);
   background: #f5f5f5;
   border: none;
 }
 
 @media (max-width: 820px) {
-  .calendar-toolbar__actions {
-    justify-content: flex-start;
-    flex-wrap: wrap;
-    margin-left: 0;
+  .calendar-workspace {
+    padding: 0 20px 20px;
   }
 
   .calendar-meeting-modal :deep(.modal-right__content) {

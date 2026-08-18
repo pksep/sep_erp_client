@@ -10,11 +10,11 @@
 }
 
 :root {
-  --accordion-button-background-color: var(--background-light-color);
-  --accordion-button-color: var(--text-color);
-  --accordion-button-hover-background-color: var(--primary-pressed-light-color);
-  --accordion-button-active-background-color: var(--primary-pressed-light-color);
-  --accordion-button-active-color: var(--primary-color);
+  --accordion-button-background-color: var(--surface-overlay);
+  --accordion-button-color: var(--text-primary);
+  --accordion-button-hover-background-color: var(--action-secondary-pressed-bg);
+  --accordion-button-active-background-color: var(--action-secondary-pressed-bg);
+  --accordion-button-active-color: var(--text-brand);
   --size-accordion-button: 60px;
 
   --th-vertical-padding: 2px;
@@ -23,8 +23,10 @@
 
 body {
   margin: 0px;
-  background-color: var(--background, var(--background-light-color));
+  background-color: var(--background, var(--surface-main));
+  transition: background-color 0.3s ease;
   overflow-x: auto;
+  color: var(--text-primary);
 }
 
 @media (min-width: 1025px) {
@@ -108,7 +110,7 @@ input[type='range'] {
 
 .label {
   cursor: pointer;
-  color: black;
+
 }
 
 .width-300 {
@@ -221,7 +223,7 @@ input[type='range'] {
 
 .link {
   cursor: pointer;
-  color: var(--link-color) !important;
+  color: var(--text-link);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;
@@ -289,20 +291,20 @@ input[type='range'] {
 }
 
 .work_operation {
-  background-color: var(--orange-light-color);
+  background-color: var(--status-warning);
 }
 
 .success_operation {
-  background-color: var(--positive-color);
+  background-color: var(--status-success);
   padding: 2px;
 }
 
 .process_operation {
-  background-color: var(--primary-pressed-light-color);
+  background-color: var(--table-surface-hover);
 }
 
 .delete_operation {
-  background-color: var(--error-light-color);
+  background-color: var(--status-error);
 }
 
 .checkbox_block:hover {
@@ -425,7 +427,7 @@ table th {
 }
 
 .header_block label {
-  color: black;
+
   font-size: 14px;
 }
 
@@ -646,7 +648,7 @@ textarea.input-yui-kit__input {
   outline: none;
   position: relative;
   cursor: pointer;
-  color: black;
+
 
   box-shadow:
     0 2px #b2b1b1,
@@ -857,7 +859,7 @@ textarea.input-yui-kit__input {
 }
 
 .td-row-all {
-  background: var(--primary-pressed-light-color);
+  background: var(--action-secondary-pressed-bg);
 }
 
 .left-block-modal {
@@ -1158,7 +1160,7 @@ div.content-modal-right-menu {
 }
 
 .btn_file {
-  color: black;
+
   background: #d3d3d3;
   padding: 6px;
   font-weight: normal;
@@ -1229,7 +1231,7 @@ div.content-modal-right-menu {
 .label {
   margin: 0px;
   padding: 0px;
-  color: black;
+
   font-size: 14px;
   cursor: pointer;
 }
@@ -1289,7 +1291,7 @@ div.content-modal-right-menu {
 }
 
 .color_red {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .color_green {
@@ -1386,11 +1388,11 @@ button.button-yui-kit.small {
 td.table-yui-kit__td-search {
   padding: 5px !important;
   overflow: visible !important;
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 table.table-yui-kit tr.table-yui-kit__tr:has(td.table-yui-kit__td-search):hover {
-  --background: var(--white);
+  --background: var(--surface-overlay);
   background: var(--background) !important;
 }
 
@@ -1437,7 +1439,7 @@ input.input-yui-kit {
 .discontinued-block {
   float: right;
   position: static !important;
-  color: var(--error-color);
+  color: var(--status-error);
   width: 16px;
   height: 16px;
   vertical-align: middle;
@@ -1452,7 +1454,7 @@ input.input-yui-kit {
 }
 
 .date-picker-yui-kit .vc-day-content {
-  --vc-highlight-solid-content-color: var(--primary-color) !important;
+  --vc-highlight-solid-content-color: var(--text-brand) !important;
 }
 
 .vc-nav-container .vc-nav-item:not(.is-active, :hover) {
@@ -1462,7 +1464,7 @@ input.input-yui-kit {
 .vc-nav-container .vc-focus:is(:focus, :focus-within) {
   box-shadow: none;
   background: var(--primary-pressed-light-color);
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 */
 
@@ -1475,7 +1477,7 @@ details.accordion-yui-kit summary.accordion-yui-kit__summary {
 }
 
 table.table-yui-kit th.table-yui-kit__th {
-  color: #1d2433;
+  color: var(--text-primary);
   font-size: 14px;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -1511,7 +1513,7 @@ table.table-yui-kit td {
   border: none;
   border-collapse: separate;
   border-spacing: 0;
-  color: var(--white);
+  color: var(--surface-overlay);
   font-size: 14px;
 }
 
@@ -1523,20 +1525,22 @@ table.table-yui-kit td {
 
 .tooltip-table__th {
   font-weight: 700;
-  background-color: #373d51;
+  background-color: var(--tooltip-table-background-color);
+  color: var(--text-white);
 }
 
 .tooltip-table__th,
 .tooltip-table__td {
   border: none;
-  border-left: 0.5px solid var(--white);
+  border-left: 0.5px solid var(--text-white);
   padding: 8px 11.5px;
   height: 40px;
 }
 
 .tooltip-table__td {
   background-color: var(--tooltip-background-color);
-  border-bottom: 0.5px solid var(--white);
+  border-bottom: 0.5px solid var(--text-white);
+  color: var(--text-white);
 }
 
 .tooltip-table__th:first-child,
@@ -1549,7 +1553,7 @@ table.table-yui-kit td {
 }
 
 .link {
-  color: var(--link-color);
+  color: var(--text-link);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;
@@ -1557,7 +1561,7 @@ table.table-yui-kit td {
 
 @media print {
   .link {
-    color: var(--text-color);
+    color: var(--text-primary);
     text-decoration: none;
   }
 }
@@ -1580,5 +1584,17 @@ mark {
 }
 
 th.table-th.selected-th {
-  background-color: var(--background-primary-color);
+  background-color: var(--table-surface-accent);
+}
+
+button {
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+}
+
+h3 {
+  font-weight: 400;
 }

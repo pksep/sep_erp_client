@@ -637,8 +637,7 @@ const parseActionsHtml = (actions?: string[] | null): string => {
 .table-action {
   padding: 15px 6px 15px 15px;
   border-radius: 5px;
-  color: #181818;
-  background-color: white;
+  background-color: var(--surface-overlay);
   align-self: flex-start;
 }
 
@@ -647,11 +646,7 @@ const parseActionsHtml = (actions?: string[] | null): string => {
 }
 
 .table-action__th {
-  --th-vertical-padding: 25.5px;
-  --th-horizontal-padding: 0px;
-}
-:deep(.table-action__th.table-th) {
-  line-height: 100%;
+  height: 66px;
 }
 
 .table-action__th:first-child {
@@ -733,5 +728,9 @@ const parseActionsHtml = (actions?: string[] | null): string => {
 
 :deep(.table-action__tooltip:has(.active-yui-kit) .tooltip-yui-kit__hint) {
   visibility: hidden;
+}
+
+.table-action .table-td :deep(mark) {
+  color: var(--text-primary);
 }
 </style>

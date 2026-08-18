@@ -32,7 +32,7 @@
                 </span>
                 <YInput
                   v-model="state.entity.articl"
-                  class="initial editor__information-input"
+                  class="initial editor__information-input secondary"
                   placeholder="Введите артикул"
                   :data-testid="`${props.dataTestid}-Article-Input`"
                 />
@@ -46,7 +46,7 @@
                 </span>
                 <YInput
                   v-model="state.entity.designation"
-                  class="initial editor__information-input"
+                  class="initial editor__information-input secondary"
                   placeholder="Введите обозначение"
                   :data-testid="`${props.dataTestid}-Designation-Input`"
                 />
@@ -60,7 +60,7 @@
                 </span>
                 <YInput
                   v-model="state.entity.name"
-                  class="initial editor__information-input"
+                  class="initial editor__information-input secondary"
                   placeholder="Введите наименование"
                   :data-testid="`${props.dataTestid}-Information-Input`"
                 />
@@ -165,6 +165,7 @@
               :key="state.entity.id"
               data-testid="Editor-Specification"
               :disabled="props.action !== ActionsEnum.update"
+              :is-demonstration="props.action == ActionsEnum.create"
               :izd="state.entity"
               :table-specification="state.tableSpecification"
               :type="props.is"
@@ -255,6 +256,7 @@
 
             <AttachFileComponent
               v-model="state.entity.documents"
+              type="secondary"
               editable
               :ava-path="state.entity.avaPath"
               :data-testid="`${props.dataTestid}-FileComponent`"
@@ -919,7 +921,7 @@ onBeforeRouteUpdate(async () => {
 .complectaion__block {
   display: grid;
   justify-content: center;
-  border: 1px solid #9cbeff;
+  border: 1px solid var(--border-hover);
   padding: 11.5px;
   border-radius: 5px;
 
@@ -929,7 +931,7 @@ onBeforeRouteUpdate(async () => {
 }
 
 .editor__characteristic {
-  background: var(--white);
+  background: var(--surface-overlay);
   padding: 15px;
   display: grid;
   align-content: start;
@@ -965,7 +967,7 @@ onBeforeRouteUpdate(async () => {
 
 .editor__specification-media__dnd {
   height: 64px;
-  background: var(--background-light-color) !important;
+  background: var(--surface-input-secondary) !important;
   border-radius: 5px;
 }
 
@@ -1014,7 +1016,7 @@ onBeforeRouteUpdate(async () => {
       align-content: start;
       padding: 15px;
       gap: 10px;
-      background: var(--white);
+      background: var(--surface-overlay);
       min-height: 60vh;
     }
   }
@@ -1025,7 +1027,7 @@ onBeforeRouteUpdate(async () => {
   display: grid;
   row-gap: 15px;
   padding: 20px;
-  background: var(--white);
+  background: var(--surface-overlay);
 }
 
 .editor__information-top {
@@ -1078,7 +1080,7 @@ onBeforeRouteUpdate(async () => {
 
 .editor__information-attention__label {
   font-size: 16px;
-  color: var(--text-black);
+  color: var(--text-primary);
   margin: 0;
   font-weight: normal;
 }
@@ -1099,7 +1101,6 @@ onBeforeRouteUpdate(async () => {
 }
 
 .editor__information-input {
-  --background: var(--background-light-color) !important;
   width: 261px;
 }
 
@@ -1121,7 +1122,7 @@ onBeforeRouteUpdate(async () => {
 }
 
 :global(.dnd-yui-kit) {
-  --background: var(--background-light-color) !important;
+  --background: var(--surface-input-secondary) !important;
 }
 
 .editor__information-input,

@@ -23,6 +23,7 @@ export interface IUniTableProps<T extends { styleClass?: ClassValue }>
   };
   translationPrefix?: string;
   dataTourId?: string;
+  linkCellLabels?: string[];
 }
 
 export interface IUniTableEmits<T> extends ITableRefreshEmit {

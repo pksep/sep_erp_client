@@ -1,80 +1,74 @@
 <template>
   <div class="attach-provider-component" :data-testid>
-    <YTableSimple
+    <YTable
       v-if="state.entity.providers.length > 0"
       class="table-yui-kit"
       :data-testid="`${dataTestid}-Table`"
     >
-      <thead
-        class="table-yui-kit__thead"
-        :data-testid="`${dataTestid}-Element-Table-Thead`"
-      >
-        <tr
+      <template #head>
+        <YHeadTableRow
           class="table-yui-kit__tr"
           :data-testid="`${dataTestid}-Element-Thead-TableRow`"
         >
-          <th
-            class="table-yui-kit__th colored"
+          <YTableTh
+            class="table-yui-kit__th"
             width="192"
             :data-testid="`${dataTestid}-Element-Thead-ThInn`"
           >
             ИНН
-          </th>
+          </YTableTh>
 
-          <th
-            class="table-yui-kit__th colored"
+          <YTableTh
+            class="table-yui-kit__th"
             width="272"
             :data-testid="`${dataTestid}-Element-Thead-ThName`"
           >
             Наименование
-          </th>
+          </YTableTh>
 
-          <th
-            class="table-yui-kit__th colored"
+          <YTableTh
+            class="table-yui-kit__th"
             width="50"
             :data-testid="`${dataTestid}-Element-Thead-ThDelete`"
-          ></th>
-        </tr>
-      </thead>
+          />
+        </YHeadTableRow>
+      </template>
 
-      <tbody class="table-yui-kit__tbody" :data-testid="`${dataTestid}-Tbody`">
-        <tr
+      <template #body>
+        <YTableRow
           v-for="(provider, i) of state.entity.providers"
           :key="provider.id"
           class="table-yui-kit__tr"
           :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${provider.id}`"
         >
-          <td
+          <YTableTd
             class="table-yui-kit__td"
             :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${provider.id}-TdInn`"
           >
             {{ provider.inn }}
-          </td>
+          </YTableTd>
 
-          <td
+          <YTableTd
             class="table-yui-kit__td"
             :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${provider.id}-TdName`"
           >
             {{ provider.name }}
-          </td>
+          </YTableTd>
 
-          <td
+          <YTableTd
             class="table-yui-kit__td small center"
             :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${provider.id}-TdDelete`"
           >
-            <YButton
-              class="table-yui-kit__td__delete-button"
-              size="small"
-              type="ghost"
-              :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${provider.id}-TdDelete-Button`"
-              @click="deleteProvider(i)"
-            >
-              <YIcon name="delete-small" />
-            </YButton>
-          </td>
-        </tr>
-      </tbody>
-    </YTableSimple>
+            <div class="attach-providers-component__wrapper">
+              <IconButton
+                :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${provider.id}-TdDelete-Button`"
+                @click="deleteProvider(i)"
+              />
+            </div>
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </YTable>
 
     <YButton
       v-if="state.isEdit"
@@ -106,6 +100,7 @@
 import { onMounted, reactive, watch } from 'vue';
 import { IAttachProviderComponent } from '@/components/BaseProvider/interfaces/interfaces';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
+import IconButton from '@/UI/Button/IconButton.vue';
 
 const props = withDefaults(defineProps<IAttachProviderComponent>(), {
   editable: false,
@@ -159,18 +154,16 @@ const deleteProvider = (index: number): void => {
       }
 
       & .table-yui-kit__td__delete-button {
-        padding: 0 4px;
-        min-height: 24px;
-        background-color: transparent;
+        padding: 2px;
 
         & .icon-yui-kit {
-          color: var(--error-dark-color);
+          color: var(--status-errorDark);
         }
 
         &.disabled-yui-kit {
           &:hover .icon-yui-kit,
           & .icon-yui-kit {
-            color: var(--border-color);
+            color: var(--border-table);
           }
         }
       }
@@ -192,10 +185,9 @@ const deleteProvider = (index: number): void => {
       }
 
       & th {
+        height: 40px;
         font-size: 14px;
         font-weight: 700;
-        line-height: 16.94px;
-        color: #1d2433;
         text-align: center;
       }
 
@@ -204,7 +196,6 @@ const deleteProvider = (index: number): void => {
         font-weight: 400;
         line-height: 19.36px;
         text-align: left;
-        color: #181818;
 
         &.center {
           text-align: center;
@@ -234,7 +225,7 @@ const deleteProvider = (index: number): void => {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--background-light-color);
+  --background: var(--surface-input-secondary);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {
@@ -248,5 +239,14 @@ const deleteProvider = (index: number): void => {
 
 :deep(.table-yui-kit__tbody .select-list-yui-kit__current) {
   height: 30px;
+}
+
+.table-yui-kit__th {
+  height: 40px;
+}
+
+.attach-providers-component__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

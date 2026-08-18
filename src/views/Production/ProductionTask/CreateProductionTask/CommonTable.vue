@@ -1168,7 +1168,7 @@ th.common-table__th {
 }
 
 .common-table__td_deficit {
-  color: var(--error-dark-color);
+  color: var(--status-errorDark);
 }
 
 .common-table__tooltip {

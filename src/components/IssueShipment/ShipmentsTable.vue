@@ -990,10 +990,9 @@ defineExpose({
 <style scoped>
 .shipments-table {
   max-height: calc(100vh - 320px);
-  color: var(--text-color);
+  color: var(--text-primary);
 
   & th {
-    line-height: 18px;
     height: 66px;
     hyphens: auto;
     overflow-wrap: anywhere;
@@ -1017,7 +1016,7 @@ defineExpose({
   }
 
   & .icon-yui-kit.red5 {
-    color: var(--color, var(--error-color));
+    color: var(--color, var(--status-error));
   }
 }
 
@@ -1086,7 +1085,7 @@ td.calendar__td {
 .shipments-content__cell_total-time,
 .shipments-content__cell_time-on-assembly,
 .shipments-content__cell_time-on-work {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .shipments-content__th_remain,
@@ -1117,7 +1116,7 @@ td:is(
     .table-yui-kit__cell_time-on-mo,
     .table-yui-kit__cell_total-time
   ) {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .table-yui-kit__tr_total {
@@ -1126,7 +1125,7 @@ td:is(
 }
 
 .table-yui-kit__tr_total td {
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .table-yui-kit__td_result {

@@ -53,7 +53,7 @@
           >
             Характеристики
           </div>
-          <YTableNew
+          <YTable
             class="modal-subtype__table"
             data-testid="ModalSubtype-Content-Characters-Table"
           >
@@ -126,7 +126,7 @@
                 </YTableTd>
               </YTableRowNew>
             </template>
-          </YTableNew>
+          </YTable>
         </div>
       </div>
     </template>
@@ -303,11 +303,11 @@ const setData = () => {
   gap: 10px;
 }
 .modal-subtype__row {
-  --text-color: #1d2433;
+  --text-primary: #1d2433;
 }
 
 .modal-subtype__row_disabled {
-  --text-color: var(--text-neutral-color);
+  --text-primary: var(--text-secondary);
 }
 
 .modal-subtype__row_disabled .modal-subtype__td {
@@ -319,7 +319,6 @@ const setData = () => {
 .modal-subtype .modal-subtype__th {
   --th-horizontal-padding: 8px;
   --th-vertical-padding: 11px;
-  line-height: 17px;
 }
 
 .modal-subtype__td_input {
@@ -333,7 +332,7 @@ const setData = () => {
   --td-vertical-padding: 4.5px;
 }
 .modal-subtype__td {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-subtype__wrapper-checkbox {
@@ -376,18 +375,16 @@ const setData = () => {
 }
 .modal-subtype__characters-title {
   font-size: 18px;
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 
 .modal-subtype__span {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-subtype .modal-subtype__input {
   width: 100%;
   margin: 0;
-
-  background-color: var(--primary-hover-light-color);
 }
 .modal-subtype__buttons {
   display: flex;

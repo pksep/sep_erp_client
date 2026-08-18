@@ -480,18 +480,12 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.table-user-by-production-task {
-  color: var(--text-color);
-}
-.table-user-by-production-task__head-row {
-}
-
 .table-user-by-production-task__head-row .table-user-by-production-task__th {
   height: 30px;
 }
 
 .table-user-by-production-task__head-row_sub {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .table-user-by-production-task__head-row_sub
@@ -501,18 +495,14 @@ onMounted(() => {
 
 .table-user-by-production-task__head-row_sub
   .table-user-by-production-task__th:first-child {
-  border-left: 0.5px solid var(--border-color);
-}
-
-th.table-user-by-production-task__th {
-  line-height: 120%;
+  border-left: 0.5px solid var(--border-table);
 }
 
 th.table-user-by-production-task__th_popover,
 th.table-user-by-production-task__th_tabel-number,
 th.table-user-by-production-task__th_name,
 th.table-user-by-production-task__th_operations {
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .table-user-by-production-task__th_popover {
@@ -548,12 +538,9 @@ th.table-user-by-production-task__th_operations {
   /* width: 60px; */
 }
 
-.table-user-by-production-task__row {
-}
-
 .table-user-by-production-task__row_operation
   .table-user-by-production-task__td:first-child {
-  border-left: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-table);
 }
 
 .table-user-by-production-task__row_operation:nth-child(2)
@@ -575,9 +562,6 @@ th.table-user-by-production-task__th_operations {
 .table-user-by-production-task__wrapper {
   display: flex;
   justify-content: center;
-}
-
-.table-user-by-production-task__popover {
 }
 
 div.table-user-by-production-task__tooltip {

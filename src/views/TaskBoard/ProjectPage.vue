@@ -13,11 +13,12 @@
         v-model:priorities="filterState.priorities"
         v-model:project-id="filterState.projectId"
         v-model:search="filterState.search"
+        v-model:show-subtasks="filterState.showSubtasks"
         v-model:tag-ids="filterState.tagIds"
         :can-edit-project="canEditCurrentProject"
         :project-options="projectOptions"
         :tags="projectTags"
-        :users="usersOptions"
+        :users="taskUsersOptions"
         @open-project-settings="openProjectSettings"
         @project-change="changeProject"
       />
@@ -112,7 +113,7 @@
                       @click.stop="openEditBoard(board)"
                     >
                       <YIcon
-                        color="var(--text-neutral-color)"
+                        color="var(--text-secondary)"
                         name="editing"
                         :height="16"
                         :width="16"
@@ -189,42 +190,48 @@
                 col.color ? { borderBottom: `3px solid ${col.color}` } : {}
               "
             >
-              <!-- Иконка перетаскивания -->
-              <YIcon
-                class="board-column__drag"
-                name="move"
-                :height="24"
-                :width="24"
-                @mousedown="state.canDrag = true"
-                @mouseup="state.canDrag = false"
-              />
-              <!-- Название -->
-              <input
-                v-if="state.editingColumnId === col.id"
-                ref="editColumnInput"
-                class="board-column__title-input"
-                :value="col.title"
-                @blur="
-                  saveColumnTitle(
-                    col.id,
-                    ($event.target as HTMLInputElement).value
-                  )
-                "
-                @click.stop
-                @keydown.enter="($event.target as HTMLInputElement).blur()"
-              />
-              <span
-                v-else
-                class="board-column__title"
-                @click="state.editingColumnId = col.id"
-              >
-                {{ col.title }}
-              </span>
+              <div class="board-column__header-info">
+                <!-- Иконка перетаскивания -->
+                <YIcon
+                  class="board-column__drag"
+                  name="move"
+                  :height="24"
+                  :width="24"
+                  @mousedown="state.canDrag = true"
+                  @mouseup="state.canDrag = false"
+                />
+
+                <div class="board-column__actions">
+                  <!-- Название -->
+                  <input
+                    v-if="state.editingColumnId === col.id"
+                    ref="editColumnInput"
+                    class="board-column__title-input"
+                    :value="col.title"
+                    @blur="
+                      saveColumnTitle(
+                        col.id,
+                        ($event.target as HTMLInputElement).value
+                      )
+                    "
+                    @click.stop
+                    @keydown.enter="($event.target as HTMLInputElement).blur()"
+                  />
+                  <p
+                    v-else
+                    class="board-column__title"
+                    @click="state.editingColumnId = col.id"
+                  >
+                    {{ col.title }}
+
+                    <span class="board-column__tasks-count">
+                      {{ getVisibleColumnTasks(col.id).length }}
+                    </span>
+                  </p>
+                </div>
+              </div>
               <!-- Кнопки справа -->
               <div class="board-column__actions">
-                <span class="board-column__tasks-count">
-                  {{ getVisibleColumnTasks(col.id).length }}
-                </span>
                 <button
                   class="board-column__action-btn"
                   data-testid="ProjectPage-ColumnMenu"
@@ -311,7 +318,7 @@
                   :prefix="projectPrefix"
                   :tag-options="tagOptions"
                   :task="task"
-                  :users="usersOptions"
+                  :users="taskUsersOptions"
                   @click="openEditTask(task)"
                   @dragend="onTaskDragEnd"
                   @dragstart.stop="onTaskDragStart(task, $event)"
@@ -445,7 +452,7 @@
     :project-id="projectId"
     :tag-options="projectTags"
     :task="state.editingTask"
-    :users="usersOptions"
+    :users="taskUsersOptions"
     @create-subtask="createSubtask"
     @detach-subtask="askDetachTask"
     @open-parent="openParentTask"
@@ -470,7 +477,7 @@
     :project-id="projectId"
     :tag-options="projectTags"
     :task="state.subtaskEditingTask"
-    :users="usersOptions"
+    :users="taskUsersOptions"
     @create-subtask="createSubtask"
     @detach-subtask="askDetachTask"
     @open-parent="openParentTask"
@@ -546,6 +553,10 @@ const projectId = computed(() => Number(route.params.id));
 const currentProject = computed(() =>
   projects.value.find(project => project.id === projectId.value)
 );
+const taskUsersOptions = computed(() => {
+  const memberIds = new Set(currentProject.value?.membersIds || []);
+  return usersOptions.value.filter(user => memberIds.has(user.key));
+});
 const projectTitle = computed(
   () => currentProject.value?.title || (route.query.title as string) || 'Проект'
 );
@@ -576,7 +587,8 @@ const filterState = reactive<ITaskBoardFilterValues>({
   projectId: String(projectId.value),
   assigneeIds: [],
   priorities: [],
-  tagIds: []
+  tagIds: [],
+  showSubtasks: false
 });
 
 /**
@@ -622,19 +634,19 @@ let taskLinkRequestId = 0;
 // Палитра цветов из дизайн-системы
 const COLUMN_COLORS: { var: string; dark: boolean }[] = [
   // Яркие (тёмные — белая галочка)
-  { var: 'var(--neutral-text, #757D8A)', dark: true },
+  { var: 'var(--neutral-text, var(--text-secondary))', dark: true },
   { var: 'var(--tag-pink, #FE3A8B)', dark: true },
   { var: 'var(--tag-purple, #793AFF)', dark: true },
-  { var: 'var(--primary-active, #548CF6)', dark: true },
+  { var: 'var(--text-brand, #548CF6)', dark: true },
   { var: 'var(--tag-blue, #3AD8FF)', dark: true },
   { var: 'var(--semantic-success, #0FBE3F)', dark: true },
   { var: 'var(--tag-orange, #FFCC00)', dark: false },
   { var: 'var(--semantic-error, #FF6868)', dark: true },
   // Светлые (тёмная галочка)
-  { var: 'var(--neutral-textLight, #B8B8B8)', dark: false },
+  { var: 'var(--neutral-textLight, var(--text-disabled))', dark: false },
   { var: 'var(--tag-pinkLight, #FEDAE9)', dark: false },
   { var: 'var(--tag-purpleLight, #D8C8FF)', dark: false },
-  { var: 'var(--primary-background, #D6E4FF)', dark: false },
+  { var: 'var(--surface-overlay, #D6E4FF)', dark: false },
   { var: 'var(--tag-blueLight, #C8F8FF)', dark: false },
   { var: 'var(--table-green, #D8F2DA)', dark: false },
   { var: 'var(--table-avaActive, #FFEBC1)', dark: false },
@@ -815,9 +827,21 @@ const matchesTaskFilters = (task: ITaskBoardTask): boolean => {
   return true;
 };
 
-/** Возвращает отфильтрованные задачи выбранной колонки. */
-const getVisibleColumnTasks = (columnId: number): ITaskBoardTask[] =>
-  getColumnTasks(columnId).filter(matchesTaskFilters);
+/**
+ * Возвращает карточки выбранной колонки с учётом режима показа подзадач.
+ * Подзадачи идут после упорядоченных верхнеуровневых задач, потому что их
+ * собственный order не участвует в ручной сортировке канбана.
+ */
+const getVisibleColumnTasks = (columnId: number): ITaskBoardTask[] => {
+  const columnTasks = getColumnTasks(columnId);
+  const columnSubtasks = filterState.showSubtasks
+    ? tasks.value
+        .filter(task => task.columnId === columnId && task.parentTaskId)
+        .sort((left, right) => left.taskNumber - right.taskNumber)
+    : [];
+
+  return [...columnTasks, ...columnSubtasks].filter(matchesTaskFilters);
+};
 
 const boardColumns = computed(() => taskBoardStore.boardColumns);
 
@@ -1795,6 +1819,9 @@ const handleSaveSubtask = async (payload: ITaskSavePayload): Promise<void> => {
   };
 
   const draftContext = getSubtaskDraftContext();
+  const editingSubtaskId = state.subtaskEditingTask?.id ?? null;
+  const previousColumnId = state.subtaskEditingTask?.columnId ?? null;
+  const targetColumnId = payload.location.columnId || previousColumnId;
 
   try {
     const result = state.subtaskEditingTask
@@ -1810,6 +1837,28 @@ const handleSaveSubtask = async (payload: ITaskSavePayload): Promise<void> => {
     if (!result.ok) {
       showError(result.message);
       return;
+    }
+
+    if (
+      editingSubtaskId &&
+      targetColumnId &&
+      previousColumnId !== targetColumnId
+    ) {
+      const moveResult = await taskBoardStore.moveTaskOptimistic(
+        editingSubtaskId,
+        targetColumnId,
+        0
+      );
+      if (!moveResult.ok) {
+        showError(moveResult.message);
+        return;
+      }
+    }
+
+    if (payload.locationFallbackUsed) {
+      showWarning(
+        'Колонка выбрана не полностью. Расположение подзадачи не изменилось.'
+      );
     }
 
     state.pendingParentTaskId = null;
@@ -1913,6 +1962,11 @@ const confirmDeleteTask = async () => {
 </script>
 
 <style scoped>
+:global(html:has(.project-page)),
+:global(body:has(.project-page)) {
+  overflow: hidden;
+}
+
 /* Основной контент */
 .project-page {
   display: flex;
@@ -1930,10 +1984,19 @@ const confirmDeleteTask = async () => {
   gap: 12px;
   align-items: flex-start;
   height: 100%;
+  margin-inline-end: -25px;
   overflow-x: auto;
   padding-bottom: 4px;
   position: relative;
   z-index: 2;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.project-page__columns::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 .project-page__content-wrap {
@@ -1943,7 +2006,7 @@ const confirmDeleteTask = async () => {
   min-height: 0;
   position: relative;
   z-index: 1;
-  background: var(--white);
+  background: var(--surface-overlay);
   border-radius: 5px;
   transition: width 0.25s ease;
 }
@@ -1956,7 +2019,7 @@ const confirmDeleteTask = async () => {
   width: 100%;
   flex-shrink: 0;
   box-sizing: border-box;
-  background: var(--white);
+  background: var(--surface-input-primary);
   border-radius: 5px;
   padding: 10px;
   display: flex;
@@ -1997,17 +2060,20 @@ const confirmDeleteTask = async () => {
   height: 20px;
   box-shadow: 0 0 22px 0 #00000012;
   border-radius: 50%;
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
   cursor: pointer;
   border: none;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 4;
+  transition: all 0.2s ease;
+  background-color: var(--surface-overlay);
+  color: var(--text-primary);
 }
 
 .project-page__collapse-button:hover {
-  background: #f8f9fd;
+  background: var(--table-surface-hover);
 }
 
 /* Тулбар с кнопкой */
@@ -2067,10 +2133,10 @@ const confirmDeleteTask = async () => {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
   width: 100%;
   height: 65px;
-  background: #f8f9fd;
+  background: var(--surface-input-secondary);
   border-radius: 5px;
   border: 1px solid transparent;
   padding: 10px;
@@ -2087,11 +2153,11 @@ const confirmDeleteTask = async () => {
 }
 
 .board-item:hover {
-  border-color: #9cbeff;
+  border-color: var(--border-hover);
 }
 
 .board-item--active {
-  border-color: #9cbeff;
+  border-color: var(--border-hover);
 }
 
 .board-item--drag-over {
@@ -2121,8 +2187,8 @@ const confirmDeleteTask = async () => {
   width: 25px;
   height: 20px;
   border-radius: 5px;
-  background: #d6e4ff;
-  color: #407bff;
+  background: var(--surface-brand);
+  color: var(--text-link);
   font-size: 10px;
   font-weight: 700;
   display: flex;
@@ -2138,7 +2204,7 @@ const confirmDeleteTask = async () => {
   flex: 1;
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-black);
+  color: var(--text-primary);
 }
 
 .board-item__menu-btn {
@@ -2163,7 +2229,7 @@ const confirmDeleteTask = async () => {
 }
 
 .board-item__menu-btn:hover {
-  background: var(--background-light-color);
+  background: var(--surface-input-secondary);
 }
 
 /* Футер карточки */
@@ -2171,20 +2237,19 @@ const confirmDeleteTask = async () => {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding-left: 33px;
 }
 
 .board-item__date {
   font-size: 12px;
-  color: var(--text-black);
-  background: var(--white);
+  color: var(--text-primary);
+  background: var(--surface-overlay);
   border-radius: 5px;
   padding: 2px 4px;
 }
 
 .board-item__tasks {
   font-size: 12px;
-  color: #757d8a;
+  color: var(--text-secondary);
 }
 
 /* Пустое состояние */
@@ -2207,14 +2272,14 @@ const confirmDeleteTask = async () => {
   margin-bottom: 6px;
   align-items: center;
   justify-content: center;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9));
   opacity: 0.28;
 }
 
 .project-page__empty-title {
   margin: 0;
-  color: var(--text-neutral-color, #757d8a);
+  color: var(--text-secondary, var(--text-secondary));
   font-size: 18px;
   font-weight: 500;
   line-height: 24px;
@@ -2228,8 +2293,8 @@ const confirmDeleteTask = async () => {
 .project-page__empty-description {
   max-width: 360px;
   margin: 0;
-  color: var(--text-neutral-color, #757d8a);
   font-size: 14px;
+  color: var(--text-secondary);
   line-height: 20px;
   opacity: 0.62;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -2256,20 +2321,26 @@ const confirmDeleteTask = async () => {
 }
 
 .board-column--drag-over > .board-column__header {
-  outline: 2px solid #9cbeff;
+  outline: 2px solid var(--border-hover);
   outline-offset: 2px;
 }
 
 .board-column__header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
   height: 50px;
-  background: var(--white);
+  background: var(--surface-overlay);
   border-radius: 5px;
   padding: 0 10px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.board-column__header-info {
+  display: flex;
+  gap: 8px;
 }
 
 .board-column__body {
@@ -2289,13 +2360,50 @@ const confirmDeleteTask = async () => {
     border-color 0.15s;
 }
 
-.board-column__body {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+.board-column__body::-webkit-scrollbar {
+  width: 3px;
 }
 
-.board-column__body::-webkit-scrollbar {
-  display: none;
+.board-column__body::-webkit-scrollbar-button,
+.board-column__body::-webkit-scrollbar-button:single-button,
+.board-column__body::-webkit-scrollbar-button:vertical:decrement,
+.board-column__body::-webkit-scrollbar-button:vertical:increment {
+  display: none !important;
+  width: 0;
+  height: 0;
+  border: 0;
+  background: transparent;
+  -webkit-appearance: none;
+}
+
+.board-column__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.board-column__body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(117, 125, 138, 0.2);
+  background: color-mix(
+    in srgb,
+    var(--text-light-color, #b8b8b8) 28%,
+    transparent
+  );
+}
+
+.board-column__body::-webkit-scrollbar-thumb:hover {
+  background: rgba(117, 125, 138, 0.25);
+  background: color-mix(
+    in srgb,
+    var(--text-light-color, #b8b8b8) 35%,
+    transparent
+  );
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .board-column__body {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(117, 125, 138, 0.25) transparent;
+  }
 }
 
 .board-column__body:empty {
@@ -2304,7 +2412,7 @@ const confirmDeleteTask = async () => {
 
 .board-column__body--drag-over {
   background: rgba(156, 190, 255, 0.12);
-  border-color: #9cbeff;
+  border-color: var(--border-hover);
 }
 
 /* Обёртка карточки для DnD */
@@ -2319,7 +2427,7 @@ const confirmDeleteTask = async () => {
   left: 0;
   right: 0;
   height: 3px;
-  background: #9cbeff;
+  background: var(--border-hover);
   border-radius: 2px;
   z-index: 5;
 }
@@ -2331,13 +2439,13 @@ const confirmDeleteTask = async () => {
   left: 0;
   right: 0;
   height: 3px;
-  background: #9cbeff;
+  background: var(--border-hover);
   border-radius: 2px;
   z-index: 5;
 }
 
 .board-column__drag {
-  color: #b8b8b8;
+  color: var(--text-disabled);
   cursor: grab;
   flex-shrink: 0;
 
@@ -2350,7 +2458,7 @@ const confirmDeleteTask = async () => {
   flex: 1;
   font-size: 14px;
   font-weight: 400;
-  color: var(--text-black);
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2364,8 +2472,8 @@ const confirmDeleteTask = async () => {
   flex: 1;
   font-size: 14px;
   font-weight: 400;
-  color: var(--text-black);
-  border: 1px solid var(--primary-active, #548cf6);
+  color: var(--text-primary);
+  border: 1px solid var(--text-brand, #548cf6);
   outline: none;
   background: transparent;
   padding: 7px 4px;
@@ -2382,16 +2490,7 @@ const confirmDeleteTask = async () => {
 }
 
 .board-column__tasks-count {
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 10px;
-  background: #f3f5fa;
-  color: #757d8a;
-  font-size: 12px;
-  line-height: 20px;
-  text-align: center;
-  box-sizing: border-box;
+  color: var(--text-disabled);
 }
 
 .board-column__action-btn {
@@ -2405,14 +2504,14 @@ const confirmDeleteTask = async () => {
   align-items: center;
   justify-content: center;
   border-radius: 4px;
-  color: #b8b8b8;
+  color: var(--text-disabled);
   transition:
     background 0.15s,
     color 0.15s;
 
   &:hover {
-    background: var(--background-light-color);
-    color: var(--primary-color);
+    background: var(--surface-input-secondary);
+    color: var(--text-brand);
   }
 }
 
@@ -2424,13 +2523,13 @@ const confirmDeleteTask = async () => {
   width: 100%;
   height: 50px;
   border-radius: 5px;
-  border: 1px dashed #b8b8b8;
+  border: 1px dashed var(--text-disabled);
   background: transparent;
   padding: 13px 15px;
   cursor: pointer;
-  font-size: 14px;
   font-weight: 700;
-  color: #b8b8b8;
+  font-size: 14px;
+  color: var(--text-disabled);
   transition:
     background 0.15s,
     border-color 0.15s,
@@ -2439,9 +2538,9 @@ const confirmDeleteTask = async () => {
 }
 
 .board-column__add-btn:hover {
-  background: var(--white);
-  border-color: #9cbeff;
-  color: #9cbeff;
+  background: var(--surface-overlay);
+  border-color: var(--border-hover);
+  color: var(--border-hover);
 }
 
 .board-column__add-icon {
@@ -2454,19 +2553,19 @@ const confirmDeleteTask = async () => {
   width: 100%;
   height: 50px;
   border-radius: 5px;
-  border: 1px solid #9cbeff;
-  background: var(--white);
+  border: 1px solid var(--border-hover);
+  background: var(--surface-overlay);
   padding: 13px 15px;
   font-size: 14px;
   font-weight: 700;
-  color: var(--text-black);
+  color: var(--text-primary);
   outline: none;
   box-sizing: border-box;
-  caret-color: var(--primary-color);
+  caret-color: var(--text-brand);
 }
 
 .board-column__add-input::placeholder {
-  color: #b8b8b8;
+  color: var(--text-disabled);
   font-weight: 400;
 }
 
@@ -2474,7 +2573,7 @@ const confirmDeleteTask = async () => {
 .column-popover {
   position: relative;
   z-index: 100;
-  background: var(--white);
+  background: var(--surface-overlay);
   border: none;
   border-radius: 8px;
   padding: 12px;
@@ -2484,7 +2583,7 @@ const confirmDeleteTask = async () => {
 
 .column-popover__section-title {
   font-size: 13px;
-  color: #757d8a;
+  color: var(--text-secondary);
   margin-bottom: 10px;
 }
 
@@ -2519,7 +2618,7 @@ const confirmDeleteTask = async () => {
 
 .column-popover__divider {
   border: none;
-  border-top: 1px solid var(--border-color, #e8e8e8);
+  border-top: 1px solid var(--border-table, #e8e8e8);
   margin: 0 0 10px;
 }
 </style>

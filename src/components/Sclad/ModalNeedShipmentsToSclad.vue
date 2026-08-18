@@ -507,7 +507,7 @@ watch(
 
 <style scoped>
 .modal-need-shipments-to-sclad {
-  color: var(--text-color);
+  color: var(--text-primary);
 }
 .modal-need-shipments-to-sclad__content,
 .modal-need-shipments-to-sclad__block {
@@ -525,7 +525,7 @@ watch(
 }
 
 .modal-need-shipments-to-sclad__label-title {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-need-shipments-to-sclad__copy {
@@ -538,12 +538,12 @@ watch(
 
 .modal-need-shipments-to-sclad__head-row:first-child
   th.modal-need-shipments-to-sclad__th[rowspan='2'] {
-  border-bottom: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-table);
 }
 
 .modal-need-shipments-to-sclad__head-row:first-child {
-  background-color: var(--border-color);
-  border: 0.5px solid var(--border-color);
+  background-color: var(--border-table);
+  border: 0.5px solid var(--border-table);
 }
 .modal-need-shipments-to-sclad__table {
   --border-radius: 11px;
@@ -559,7 +559,7 @@ watch(
 }
 
 .modal-need-shipments-to-sclad__head-row:nth-child(2) {
-  color: var(--primary-color);
+  color: var(--text-brand);
 }
 
 .modal-need-shipments-to-sclad__head-row:nth-child(2)
@@ -569,7 +569,6 @@ watch(
 
 th.modal-need-shipments-to-sclad__th {
   height: 30px;
-  line-height: 100%;
 }
 .modal-need-shipments-to-sclad__th_number {
   width: 50px;
@@ -604,7 +603,7 @@ th.modal-need-shipments-to-sclad__th {
 }
 
 .modal-need-shipments-to-sclad th.modal-need-shipments-to-sclad__th_zp {
-  border-left: 0.5px solid var(--border-color);
+  border-left: 0.5px solid var(--border-table);
 }
 
 .modal-need-shipments-to-sclad__td {
@@ -619,7 +618,7 @@ th.modal-need-shipments-to-sclad__th {
 }
 
 .modal-need-shipments-to-sclad__info {
-  color: var(--primary-color);
+  color: var(--text-brand);
   font-weight: 700;
 }
 

@@ -45,17 +45,18 @@ defineEmits<IBaseTitleEmit>();
   font-size: var(--base-title-font-size, 18px);
   line-height: 100%;
   letter-spacing: 0;
-  color: #181818;
+  color: var(--text-primary);
+  transition: all 0.3s ease;
 }
 
 .base-title__icon {
-  color: var(--primary-color);
-  transition: all 0.2s ease;
+  color: var(--text-brand);
+  transition: all 0.3s ease;
   cursor: pointer;
 }
 
 .base-title__icon:hover,
 .base-title__icon:active {
-  color: var(--primary-pressed-color);
+  color: var(--text-link);
 }
 </style>

@@ -244,7 +244,8 @@ onMounted(() => {
   width: 100%;
   bottom: var(--modal-right-vertical-padding);
 
-  background-color: var(--white);
+  background-color: var(--surface-input-primary);
+  border: 0.5px solid var(--border-table);
 
   border-radius: 10px;
   box-shadow: 0 0 22px 0 rgba(0, 0, 0, 0.07);
@@ -280,7 +281,7 @@ onMounted(() => {
   justify-content: center;
   border-radius: 16px;
 
-  background-color: var(--white);
+  background-color: var(--surface-overlay);
 }
 
 .modal-right__error-main {
