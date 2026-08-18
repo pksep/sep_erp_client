@@ -84,7 +84,7 @@
         </section>
       </div>
 
-      <YDialog
+      <BaseModal
         class="calendar-create-dialog"
         height="260px"
         :open="state.createModalOpen"
@@ -211,7 +211,7 @@
             <span class="calendar-create-option__content">Отметка</span>
           </YCard>
         </div>
-      </YDialog>
+      </BaseModal>
 
       <ModalRight
         class="calendar-meeting-modal"
@@ -596,6 +596,7 @@ import {
   withSelectedCalendarUsers
 } from '@/components/Calendar/utils/calendar-user-options';
 import { floatingCalendarDateFromIso } from '@/utils/date/floating-calendar-date';
+import BaseModal from '@/UI/Modal/BaseModal.vue';
 
 const DAY_START_HOUR = 0;
 const DAY_END_HOUR = 24;
@@ -2391,13 +2392,8 @@ function isSameDay(left: Date, right: Date): boolean {
   gap: 0;
 }
 
-.calendar-create-dialog.dialog-yui-kit[open]::backdrop {
-  background-color: #262a38;
-  opacity: 0.4;
-}
-
-.calendar-create-dialog.dialog-yui-kit {
-  background: #f2f7ff;
+.calendar-create-dialog {
+  background-color: var(--table-surface-header);
 }
 
 .calendar-create-options {
@@ -3035,16 +3031,6 @@ function isSameDay(left: Date, right: Date): boolean {
   width: 100px;
   min-width: 100px;
   max-width: 100px;
-  color: var(--surface-overlay);
-  background: #77a6ff;
-  border: none;
-}
-
-.calendar-meeting-form__actions-main
-  :deep(.calendar-meeting-form__submit-button:disabled) {
-  color: var(--text-secondary);
-  background: #f5f5f5;
-  border: none;
 }
 
 @media (max-width: 820px) {

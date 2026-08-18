@@ -299,7 +299,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-event {
-  --calendar-event-accent: #407bff;
+  --calendar-event-accent: transparent;
   position: absolute;
   right: 0;
   left: 0;
@@ -314,7 +314,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   gap: 5px;
   overflow: hidden;
   text-align: left;
-  background: #d6e4ff;
+  background: var(--tag-blue-bg);
   border: 1px solid var(--calendar-event-accent);
   border-left-width: 4px;
   border-radius: 0 10px 10px 0;
@@ -330,7 +330,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   width: 100%;
   height: 17px;
   overflow: hidden;
-  color: #407bff;
+  color: var(--calendar-link-stroke);
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
@@ -344,7 +344,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   width: 100%;
   min-width: 0;
   overflow: hidden;
-  color: var(--text-primary);
+  color: var(--text-black);
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
@@ -357,66 +357,50 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-event--meeting {
-  background: #d6e4ff;
+  --calendar-event-accent: var(--calendar-link-stroke);
+  background: var(--tag-blue-bg);
 }
 
 .calendar-event--board_task {
-  --calendar-event-accent: #793aff;
   background: #f0eafd;
 }
 
 .calendar-event--board_task span {
-  color: #793aff;
+  color: var(--calendar-purple-stroke);
 }
 
 .calendar-event--mark {
-  --calendar-event-accent: #0fbe3f;
+  --calendar-event-accent: transparent;
   gap: 0;
-  background: #d8f2da;
 }
 
 .calendar-event--mark span {
   display: none;
 }
 
-.calendar-event--mark strong {
-  color: #0fbe3f;
-}
-
 .calendar-event--mark-holiday {
-  --calendar-event-accent: #ff6868;
-  background: #ffefee;
-}
-
-.calendar-event--mark-holiday strong {
-  color: #ff6868;
+  --calendar-event-accent: var(--status-error);
+  background: var(--tag-redLight-bg);
 }
 
 .calendar-event--mark-day_off {
-  --calendar-event-accent: #3ad8ff;
-  background: #c8f8ff;
-}
-
-.calendar-event--mark-day_off strong {
-  color: #3ad8ff;
+  --calendar-event-accent: var(--calendar-blue-stroke);
+  background: var(--tag-blueLight-bg);
 }
 
 .calendar-event--mark-sick_leave {
-  --calendar-event-accent: #ffb833;
-  background: #ffebc1;
-}
-
-.calendar-event--mark-sick_leave strong {
-  color: #ffb833;
+  --calendar-event-accent: var(--status-warning);
+  background: var(--tag-orange-bg);
 }
 
 .calendar-event--mark-shortened_day {
-  --calendar-event-accent: #fe3a8b;
-  background: #fedae9;
+  --calendar-event-accent: var(--calendar-pink-stroke);
+  background: var(--tag-pink-bg);
 }
 
-.calendar-event--mark-shortened_day strong {
-  color: #fe3a8b;
+.calendar-event--mark-vacation {
+  --calendar-event-accent: var(--status-success);
+  background: var(--tag-green-bg);
 }
 
 .calendar-event--stacked {
@@ -428,7 +412,6 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   min-height: 19px;
   padding: 2px 5px;
   gap: 8px;
-  background: #d6e4ff;
   border: 1px solid var(--calendar-event-accent);
   border-left-width: 4px;
   border-radius: 0 10px 10px 0;
@@ -437,7 +420,6 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 
 .calendar-event--stacked span {
   flex: none;
-  color: #407bff;
   font-size: 12px;
   line-height: 15px;
   white-space: nowrap;
@@ -446,7 +428,6 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 .calendar-event--stacked strong {
   flex: 1;
   min-width: 0;
-  color: var(--text-primary);
   font-size: 12px;
   font-weight: 400;
   line-height: 15px;

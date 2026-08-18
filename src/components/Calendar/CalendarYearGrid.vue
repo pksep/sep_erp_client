@@ -387,7 +387,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   min-height: 22px;
   background: var(--text-brand);
   background-clip: padding-box;
-  border-left: 3px solid transparent;
+  border: 3px solid transparent;
   border-radius: 3px;
 }
 
@@ -415,9 +415,10 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   gap: 8px;
   overflow: hidden;
   text-align: left;
-  background: var(--surface-brand);
+  background: var(--tag-blue-bg);
   border: none;
-  border-left: 2px solid var(--text-link);
+  border: 1px solid transparent;
+  border-left: 2px solid transparent;
   border-radius: 0 10px 10px 0;
   cursor: pointer;
   font-family: 'Inter', sans-serif;
@@ -427,7 +428,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
 .calendar-year-popover__event span {
   flex: 0 0 69px;
   overflow: hidden;
-  color: var(--text-link);
+  color: var(--calendar-link-stroke);
   font-size: 12px;
   font-weight: 400;
   line-height: 15px;
@@ -438,7 +439,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: var(--text-primary);
+  color: var(--text-black);
   font-size: 12px;
   font-weight: 400;
   line-height: 15px;
@@ -446,51 +447,46 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   white-space: nowrap;
 }
 
+.calendar-year-popover__event--meeting {
+  background: var(--tag-blue-bg);
+  border-color: var(--calendar-link-stroke);
+}
+
 .calendar-year-popover__event--board_task {
   background: #f0eafd;
-  border-left-color: #793aff;
 }
 
 .calendar-year-popover__event--board_task span {
-  color: #793aff;
+  color: var(--calendar-purple-stroke);
 }
 
 .calendar-year-popover__event--mark {
   padding-left: 3px;
-  background: #d8f2da;
-  border-left-color: #0fbe3f;
+  border-color: transparent;
 }
 
 .calendar-year-popover__event--mark strong {
-  color: #0fbe3f;
   font-weight: 500;
 }
 .calendar-year-popover__event--mark-holiday {
-  background: #ffefee;
-  border-left-color: #ff6868;
-}
-.calendar-year-popover__event--mark-holiday strong {
-  color: #ff6868;
+  background: var(--tag-redLight-bg);
+  border-color: var(--status-error);
 }
 .calendar-year-popover__event--mark-day_off {
-  background: #c8f8ff;
-  border-left-color: #3ad8ff;
-}
-.calendar-year-popover__event--mark-day_off strong {
-  color: #3ad8ff;
+  background: var(--tag-blueLight-bg);
+  border-color: var(--calendar-blue-stroke);
 }
 .calendar-year-popover__event--mark-sick_leave {
-  background: #ffebc1;
-  border-left-color: #ffb833;
-}
-.calendar-year-popover__event--mark-sick_leave strong {
-  color: #ffb833;
+  background: var(--tag-orange-bg);
+  border-color: var(--status-warning);
 }
 .calendar-year-popover__event--mark-shortened_day {
-  background: #fedae9;
-  border-left-color: #fe3a8b;
+  background: var(--tag-pink-bg);
+  border-color: var(--calendar-pink-stroke);
 }
-.calendar-year-popover__event--mark-shortened_day strong {
-  color: #fe3a8b;
+
+.calendar-year-popover__event--mark-vacation {
+  background: var(--tag-green-bg);
+  border-color: var(--status-success);
 }
 </style>

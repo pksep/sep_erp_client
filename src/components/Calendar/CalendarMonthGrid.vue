@@ -260,7 +260,7 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
 }
 
 .calendar-month__event--board_task span {
-  color: #793aff;
+  color: var(--calendar-purple-stroke);
 }
 
 .calendar-month__event--mark {
