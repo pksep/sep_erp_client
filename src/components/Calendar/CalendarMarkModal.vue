@@ -81,12 +81,7 @@
 
         <div class="calendar-mark-field">
           <div class="calendar-mark-field__label">
-            <YIcon
-              color="#757D8A"
-              name="task-assignees"
-              :height="16"
-              :width="16"
-            />
+            <YIcon name="task-assignees" :height="16" :width="16" />
             <span>Участники</span>
           </div>
           <YTooltip
@@ -408,7 +403,7 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   justify-content: space-between;
   height: 50px;
   flex: 0 0 50px;
-  color: #757d8a;
+  color: var(--text-secondary);
   border-bottom: 1px solid var(--border-table);
   font:
     400 16px/20px 'Inter',
@@ -514,23 +509,10 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   transform: translate(-50%, -50%) rotate(90deg);
 }
 
-.calendar-mark-form__type {
-  position: relative;
-  width: max-content;
-  min-width: 95px;
-  min-height: 34px;
-}
-
 .calendar-mark-form__type :deep(.filter-yui-kit__wrapper) {
-  box-sizing: border-box;
-  width: max-content;
-  min-width: 95px;
   height: 34px;
   padding: 6px 9px;
   gap: 5px;
-  background: #fff;
-  border: 1px solid var(--border-table);
-  border-radius: 10px;
 }
 
 .calendar-mark-form__type :deep(.filter-yui-kit__wrapper > .icon-yui-kit) {
@@ -544,59 +526,6 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   font-size: 12px;
   font-weight: 700;
   line-height: 15px;
-}
-
-.calendar-mark-form__type :deep(.green-yui-kit .badges-text) {
-  color: #0fbe3f;
-  background: #d8f2da;
-}
-
-.calendar-mark-form__type :deep(.red-yui-kit .badges-text) {
-  color: #ff6868;
-  background: #ffefee;
-}
-
-.calendar-mark-form__type :deep(.light-blue-yui-kit .badges-text) {
-  color: #3ad8ff;
-  background: #c8f8ff;
-}
-
-.calendar-mark-form__type :deep(.orange-yui-kit .badges-text) {
-  color: #ffb833;
-  background: #ffebc1;
-}
-
-.calendar-mark-form__type :deep(.pink-yui-kit .badges-text) {
-  color: #fe3a8b;
-  background: #fedae9;
-}
-
-.calendar-mark-form__type--empty :deep(.default-yui-kit .badges-text) {
-  box-sizing: border-box;
-  justify-content: center;
-  width: 75px;
-  min-width: 75px;
-  height: 20px;
-  padding: 2px 5px;
-  gap: 0;
-  color: #757d8a;
-  background: #e7e7e7;
-  font-size: 0;
-}
-
-.calendar-mark-form__type--empty :deep(.default-yui-kit .badges-text::after) {
-  content: 'Не выбран';
-  font-size: 12px;
-  line-height: 15px;
-  white-space: nowrap;
-}
-
-.calendar-mark-form__type :deep(.filter-yui-kit__close) {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  color: #757d8a;
-  background: #fff;
 }
 
 .calendar-mark-form__type :deep(.filter-yui-kit__select-wrapper) {
@@ -630,37 +559,17 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
 }
 
 .calendar-mark-form__employee-tooltip {
-  --calendar-mark-participants-width: 150px;
-  width: var(--calendar-mark-participants-width);
   height: 34px;
   margin-left: auto;
 }
 
-.calendar-mark-form__employee-tooltip--empty {
-  --calendar-mark-participants-width: 95px;
-}
-
-.calendar-mark-form__employee-tooltip--single {
-  --calendar-mark-participants-width: 125px;
-}
-
 .calendar-mark-form__employee {
   --filter-padding: 6px 9px;
-  width: var(--calendar-mark-participants-width);
   margin-left: 0;
 }
 
 .calendar-mark-form__employee :deep(.select-list-yui-kit) {
   --width: fit-content;
-}
-
-.calendar-mark-form__employee :deep(.filter__header) {
-  box-sizing: border-box;
-  width: var(--calendar-mark-participants-width);
-  height: 34px;
-  padding: 6px 9px;
-  border: 1px solid var(--border-table);
-  border-radius: 10px;
 }
 
 .calendar-mark-form__employee
@@ -670,26 +579,20 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   width: 75px;
   height: 20px;
   padding: 2px 5px;
-  color: #757d8a;
-  background: #e7e7e7;
 }
 
 .calendar-mark-form__employee
   :deep(.filter__header .base-yui-kit.blue-yui-kit span) {
   box-sizing: border-box;
   justify-content: center;
-  width: 82px;
   height: 20px;
   padding: 2px 5px;
-  color: #407bff;
-  background: #d6e4ff;
   font-size: 12px;
   font-weight: 700;
   line-height: 15px;
 }
 
 .calendar-mark-form__employee :deep(.filter__count) {
-  color: #757d8a;
   font-size: 14px;
   font-weight: 400;
   line-height: 18px;
@@ -699,18 +602,11 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
   flex: none;
   width: 20px;
   height: 20px;
-  color: #757d8a;
-  background: #fff;
   border-radius: 5px;
 }
 
 .calendar-mark-form__employee :deep(.filter__header-title:empty) {
   display: none;
-}
-
-.calendar-mark-form__employee :deep(.filter__header:hover) {
-  background: #f2f7ff;
-  border-color: transparent;
 }
 
 .calendar-mark-form__employee :deep(.filter__values),

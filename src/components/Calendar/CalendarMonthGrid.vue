@@ -217,7 +217,7 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   overflow: hidden;
   text-align: left;
   background: #d6e4ff;
-  border: none;
+  border: solid 0.5px transparent;
   border-radius: 0 10px 10px 0;
   cursor: pointer;
   font-family: 'Inter', sans-serif;
@@ -245,7 +245,8 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: var(--text-primary);
+  color: var(--text-black);
+
   font-size: 12px;
   font-weight: 400;
   line-height: 15px;
@@ -263,41 +264,32 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
 
 .calendar-month__event--mark {
   padding-left: 5px;
-  background: #d8f2da;
-  border-left: 2px solid #0fbe3f;
+  border-left: 2px solid transparent;
 }
 
 .calendar-month__event--mark strong {
-  color: #0fbe3f;
   font-weight: 500;
 }
 .calendar-month__event--mark-holiday {
-  background: #ffefee;
-  border-left-color: #ff6868;
-}
-.calendar-month__event--mark-holiday strong {
-  color: #ff6868;
+  background: var(--tag-redLight-bg);
+  border-color: var(--status-error);
 }
 .calendar-month__event--mark-day_off {
   background: #c8f8ff;
-  border-left-color: #3ad8ff;
-}
-.calendar-month__event--mark-day_off strong {
-  color: #3ad8ff;
+  border-color: #3ad8ff;
 }
 .calendar-month__event--mark-sick_leave {
   background: #ffebc1;
-  border-left-color: #ffb833;
-}
-.calendar-month__event--mark-sick_leave strong {
-  color: #ffb833;
+  border-color: #ffb833;
 }
 .calendar-month__event--mark-shortened_day {
   background: #fedae9;
-  border-left-color: #fe3a8b;
+  border-color: #fe3a8b;
 }
-.calendar-month__event--mark-shortened_day strong {
-  color: #fe3a8b;
+
+.calendar-month__event--mark-vacation {
+  background-color: var(--tag-green-bg);
+  border-color: var(--status-success);
 }
 
 .calendar-month__event:hover {
