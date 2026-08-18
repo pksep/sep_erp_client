@@ -140,7 +140,7 @@
         </div>
       </div>
 
-      <textarea
+      <YTextarea
         v-model="form.description"
         class="calendar-mark-form__description"
         maxlength="5000"
@@ -449,9 +449,8 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
     sans-serif;
 }
 
-.calendar-mark-form__title::placeholder,
-.calendar-mark-form__description::placeholder {
-  color: #b8b8b8;
+.calendar-mark-form__title::placeholder {
+  color: var(--text-disabled);
 }
 
 .calendar-mark-form__fields {
@@ -837,23 +836,14 @@ watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
 }
 
 .calendar-mark-form__description {
-  box-sizing: border-box;
   width: 100%;
+
+  margin-top: 8px;
+}
+
+.calendar-mark-form__description :deep(textarea.input-yui-kit__input) {
   height: 362px;
   min-height: 362px;
-  margin-top: 8px;
-  padding: 20px 0;
-  resize: none;
-  color: var(--text-primary);
-  background: #fff;
-  border: 0;
-  border-top: 1px solid var(--border-table);
-  border-bottom: 1px solid var(--border-table);
-  border-radius: 0;
-  outline: 0;
-  font:
-    400 16px/20px 'Inter',
-    sans-serif;
 }
 
 .calendar-mark-form__footer {
