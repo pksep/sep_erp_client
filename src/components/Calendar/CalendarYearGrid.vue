@@ -247,7 +247,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
 }
 
 .calendar-year__day--outside {
-  color: #b8b8b8;
+  color: var(--text-disabled);
 }
 
 .calendar-year__day--today {

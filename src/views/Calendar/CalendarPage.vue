@@ -1236,7 +1236,6 @@ function isSameDay(left: Date, right: Date): boolean {
   width: 100%;
   min-width: 0;
   padding: 0 30px 30px;
-  overflow: hidden;
   background: var(--surface-overlay);
   border: 1px solid var(--border-table);
   border-radius: 8px;

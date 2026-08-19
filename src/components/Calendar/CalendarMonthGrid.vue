@@ -145,7 +145,7 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
 }
 
 .calendar-month__day.outside .calendar-month__date {
-  color: #b8b8b8;
+  color: var(--text-disabled);
   font-weight: 400;
 }
 
@@ -268,9 +268,6 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   border-left: 2px solid transparent;
 }
 
-.calendar-month__event--mark strong {
-  font-weight: 500;
-}
 .calendar-month__event--mark-holiday {
   background: var(--tag-redLight-bg);
   border-color: var(--status-error);

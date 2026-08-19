@@ -217,13 +217,13 @@ const userOptionsWithSelection = computed(() =>
 }
 
 .calendar-toolbar__period--month span {
-  color: #b8b8b8;
+  color: var(--text-disabled);
   font-weight: 700;
 }
 
 .calendar-toolbar__period--year {
   height: 29px;
-  color: #b8b8b8;
+  color: var(--text-disabled);
   font-family: 'Inter', sans-serif;
   font-size: 24px;
   font-weight: 700;
