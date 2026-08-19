@@ -55,9 +55,7 @@
           data-tour-id="BaseProducts-Table-Detal"
           :filter-params="state.filterParams"
           :list-detal="stateSelect.oneProductListDetal"
-          :refetch-data="
-            allowRefetch(stateSelect.oneProductListDetal, stateSelect.selected)
-          "
+          :refetch-data="canRefetchDetal()"
           :search-string="state.search.detal"
           :status="stateSelect.status.detal"
           @unmount-dbl-set="handleModalDetal"
@@ -357,6 +355,23 @@ const saveSearchQuery = (
   setQueries({
     [`${type}Q`]: setQueryString(searchString)
   });
+};
+
+/**
+ * Определяет, можно ли повторно запросить список деталей.
+ * @returns true для общего поиска и выбранной детали, false для пустого дочернего списка изделия или сборки.
+ */
+const canRefetchDetal = (): boolean => {
+  // Сохраняем общую проверку для поиска без выбора и непустых дочерних списков.
+  const isCommonRefetchAllowed = allowRefetch(
+    stateSelect.oneProductListDetal,
+    stateSelect.selected
+  );
+
+  // Разрешаем новый поиск после выбора строки детали, не меняя поведение изделий и сборок.
+  return (
+    isCommonRefetchAllowed || stateSelect.selected?.type === EntityTypes.detal
+  );
 };
 
 watch(
