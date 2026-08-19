@@ -40,7 +40,13 @@
                 <span class="calendar-year__day-value">
                   {{ day.date.getDate() }}
                 </span>
+                <YSkeleton
+                  v-if="isLoading"
+                  aria-hidden="true"
+                  class="calendar-year__day-skeleton"
+                />
                 <span
+                  v-else
                   aria-hidden="true"
                   class="calendar-year__day-event-indicator"
                 />
@@ -108,6 +114,11 @@
             <span class="calendar-year__day-value">
               {{ day.date.getDate() }}
             </span>
+            <YSkeleton
+              v-if="isLoading && !day.isOutside"
+              aria-hidden="true"
+              class="calendar-year__day-skeleton"
+            />
           </div>
         </template>
       </div>
@@ -269,16 +280,24 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   text-align: center;
 }
 
-.calendar-year__day-event-indicator {
+.calendar-year__day-event-indicator,
+.calendar-year__day-skeleton {
   position: absolute;
   top: 30px;
   left: 50%;
   display: block;
   width: 18px;
   height: 3px;
-  background: var(--text-link);
   border-radius: 2px;
   transform: translateX(-50%);
+}
+
+.calendar-year__day-event-indicator {
+  background: var(--text-link);
+}
+
+.calendar-year__day-skeleton {
+  min-height: 3px;
 }
 
 .calendar-year__day-popover :deep(.tooltip-yui-kit),
