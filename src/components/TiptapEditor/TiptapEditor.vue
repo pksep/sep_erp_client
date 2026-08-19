@@ -751,6 +751,42 @@ const handleTableToolbarViewportChange = () => {
   }
 };
 
+const TASK_EDITOR_TAB_SIZE = 4;
+const TASK_EDITOR_TAB_INDENT = '\u00A0'.repeat(TASK_EDITOR_TAB_SIZE);
+
+/**
+ * Обрабатывает Tab в обычном текстовом блоке, не перехватывая структурные блоки.
+ */
+const handleTextTab = (event: KeyboardEvent): boolean => {
+  // Остальные клавиши и Shift+Tab остаются штатным обработчикам Tiptap и браузера.
+  if (event.key !== 'Tab' || event.shiftKey || !editor.value) {
+    return false;
+  }
+
+  // Списки, таблицы и блоки кода имеют собственную семантику табуляции.
+  const usesStructuredTab = ['listItem', 'table', 'codeBlock'].some(nodeName =>
+    editor.value?.isActive(nodeName)
+  );
+  if (usesStructuredTab) {
+    return false;
+  }
+
+  // Нетекстовые узлы не должны получать пробельный отступ или терять фокус принудительно.
+  if (!editor.value.state.selection.$from.parent.isTextblock) {
+    return false;
+  }
+
+  // Блокируем переход фокуса и вставляем HTML-устойчивый отступ без удаления выделения.
+  event.preventDefault();
+  return editor.value.commands.command(({ state, tr, dispatch }) => {
+    if (dispatch) {
+      tr.insertText(TASK_EDITOR_TAB_INDENT, state.selection.from);
+    }
+
+    return true;
+  });
+};
+
 // ==========================================================================
 // Editor (все callback-функции определены выше — hoisting OK)
 // ==========================================================================
@@ -760,6 +796,10 @@ const editor = useEditor({
   extensions: [
     StarterKit.configure({
       // Link входит в StarterKit — настраиваем через configure
+      codeBlock: {
+        enableTabIndentation: true,
+        tabSize: TASK_EDITOR_TAB_SIZE
+      }
     }),
     Placeholder.configure({ placeholder: props.placeholder }),
     Image.configure({ allowBase64: true, inline: false }),
@@ -806,7 +846,8 @@ const editor = useEditor({
       return true;
     },
     handleKeyDown: (_view, event) => {
-      return handleSlashKeydown(event);
+      // Slash-меню получает приоритет, затем Tab обрабатывается по контексту блока.
+      return handleSlashKeydown(event) || handleTextTab(event);
     }
   }
 });
