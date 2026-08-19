@@ -1,5 +1,9 @@
 import boardApi from '@/utils/api/board-api';
 import type { ITaskHistoryPage } from '@/views/TaskBoard/interface/task-history';
+import type {
+  ICreateTaskContentUploadPayload,
+  ITaskContentUploadTicket
+} from '@/views/TaskBoard/interface/task-content-upload';
 
 export const BOARD_PAYLOAD_LIMIT_BYTES = 50 * 1024 * 1024;
 export const BOARD_PAYLOAD_LIMIT_LABEL = '50 МБ';
@@ -108,6 +112,8 @@ const useBoardApi = () => {
   const moveTask = (taskId: number, body: Record<string, unknown>) =>
     boardApi.patch<any>(`/tasks/${taskId}/move`, body);
   const deleteTask = (taskId: number) => boardApi.delete(`/tasks/${taskId}`);
+  const createTaskContentUpload = (body: ICreateTaskContentUploadPayload) =>
+    boardApi.post<ITaskContentUploadTicket>('/s3/presign', body);
 
   /**
    * Загружает страницу истории задачи с cursor-пагинацией.
@@ -160,6 +166,7 @@ const useBoardApi = () => {
     updateTask,
     moveTask,
     deleteTask,
+    createTaskContentUpload,
     fetchTaskHistory
   };
 };

@@ -20,7 +20,10 @@ type TUploadTarget = {
   objectName: string;
   putUrl?: string;
   uploadUrl?: string;
+  publicUrl?: string;
 };
+
+const MEDIA_DIMENSIONS_TIMEOUT_MS = 5000;
 
 export const useCommentEntityStore = defineStore('comment-entity', {
   state: () => ({
@@ -34,32 +37,85 @@ export const useCommentEntityStore = defineStore('comment-entity', {
     getLoading: state => state._loading
   },
   actions: {
-    async getImageDimensions(file: File): Promise<{
+    /**
+     * Получает размеры изображения или видео для корректной пропорции превью.
+     * @param file Локальный медиафайл до отправки в хранилище.
+     */
+    async getMediaDimensions(file: File): Promise<{
       width: number | null;
       height: number | null;
     }> {
-      if (!file.type.startsWith('image/')) {
+      // Обычным документам размеры для интерфейса не требуются.
+      if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
         return { width: null, height: null };
       }
 
       return new Promise(resolve => {
-        const image = new Image();
+        // Для фото браузер получает естественный размер через Image.
+        if (file.type.startsWith('image/')) {
+          const image = new Image();
+          const objectUrl = URL.createObjectURL(file);
+          let isSettled = false;
+
+          /** Завершает чтение изображения и освобождает временный URL. */
+          const finish = (width: number | null, height: number | null): void => {
+            // Поздние события после тайм-аута не должны повторно завершать Promise.
+            if (isSettled) return;
+
+            isSettled = true;
+            clearTimeout(timeoutId);
+            image.onload = null;
+            image.onerror = null;
+            URL.revokeObjectURL(objectUrl);
+            resolve({ width, height });
+          };
+
+          const timeoutId = window.setTimeout(() => {
+            finish(null, null);
+          }, MEDIA_DIMENSIONS_TIMEOUT_MS);
+
+          image.onload = () => {
+            finish(image.naturalWidth || null, image.naturalHeight || null);
+          };
+
+          image.onerror = () => {
+            finish(null, null);
+          };
+
+          image.src = objectUrl;
+          return;
+        }
+
+        // Для ролика достаточно загрузить метаданные без скачивания всего файла.
+        const video = document.createElement('video');
         const objectUrl = URL.createObjectURL(file);
+        let isSettled = false;
 
-        image.onload = () => {
-          resolve({
-            width: image.naturalWidth || null,
-            height: image.naturalHeight || null
-          });
+        /** Завершает чтение метаданных и освобождает временный URL. */
+        const finish = (width: number | null, height: number | null): void => {
+          // Одновременно может сработать только одно из событий или таймер.
+          if (isSettled) return;
+
+          isSettled = true;
+          clearTimeout(timeoutId);
+          video.removeAttribute('src');
+          video.load();
           URL.revokeObjectURL(objectUrl);
+          resolve({ width, height });
         };
 
-        image.onerror = () => {
-          resolve({ width: null, height: null });
-          URL.revokeObjectURL(objectUrl);
-        };
+        const timeoutId = window.setTimeout(() => {
+          finish(null, null);
+        }, MEDIA_DIMENSIONS_TIMEOUT_MS);
 
-        image.src = objectUrl;
+        video.preload = 'metadata';
+        video.onloadedmetadata = () => {
+          finish(video.videoWidth || null, video.videoHeight || null);
+        };
+        video.onerror = () => {
+          finish(null, null);
+        };
+        video.src = objectUrl;
       });
     },
 
@@ -94,13 +150,18 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       });
     },
 
+    /**
+     * Uploads comment attachments while reading optional media dimensions in parallel.
+     * @param files Files selected in the comment editor.
+     */
     async uploadCommentDocuments(
       files: File[] = []
     ): Promise<TCommentFileMetadata[]> {
       if (!files.length) return [];
 
-      const dimensions = await Promise.all(
-        files.map(file => this.getImageDimensions(file))
+      // Metadata is optional for rendering, so it must not delay the start of the upload.
+      const dimensionsPromise = Promise.all(
+        files.map(file => this.getMediaDimensions(file))
       );
 
       const presigned = (await Promise.all(
@@ -118,30 +179,43 @@ export const useCommentEntityStore = defineStore('comment-entity', {
             })
           })
         )
-      )) as TUploadTarget[];
+      )) as Array<TUploadTarget | null>;
+
+      const preparedUploads = presigned.map((item, index) => {
+        const file = files[index];
+        const uploadUrl = item?.uploadUrl || item?.putUrl;
+
+        if (!item?.objectName || !uploadUrl || !item.publicUrl) {
+          throw new Error(
+            `Не удалось подготовить загрузку файла «${file?.name || 'без имени'}»`
+          );
+        }
+
+        return { item, file, index, uploadUrl };
+      });
 
       await Promise.all(
-        presigned.map(async (item, index) => {
-          const file = files[index];
-          const uploadUrl = item.uploadUrl || item.putUrl;
-
-          if (!uploadUrl) {
-            throw new Error('Upload URL is missing');
-          }
-
+        preparedUploads.map(async ({ uploadUrl, file }) => {
           await this.uploadFileToMinio(uploadUrl, file);
         })
       );
 
-      return presigned.map((item, index) => ({
+      // Preserve the existing aspect-ratio metadata when the browser can read it.
+      const dimensions = await dimensionsPromise;
+
+      return preparedUploads.map(({ item, file, index }) => ({
         id: null,
         external_id: null,
         name: item.objectName,
-        original_name: files[index]?.name || item.objectName,
-        type: files[index]?.type?.startsWith('image/') ? 'media' : 'file',
+        original_name: file?.name || item.objectName,
+        path: item.publicUrl,
+        type:
+          file?.type?.startsWith('image/') || file?.type?.startsWith('video/')
+            ? 'media'
+            : 'file',
         width: dimensions[index]?.width ?? null,
         height: dimensions[index]?.height ?? null,
-        size: files[index]?.size ?? null,
+        size: file?.size ?? null,
         description: '',
         version: 1,
         ban: false,
@@ -266,6 +340,10 @@ export const useCommentEntityStore = defineStore('comment-entity', {
         method: 'post',
         body: JSON.stringify(data)
       });
+
+      if (!result) {
+        throw new Error('Не удалось создать комментарий');
+      }
 
       if (data.threadId) {
         this.pushCommentEntitiesReply(result, data.threadId);
