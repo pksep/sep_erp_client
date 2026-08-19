@@ -55,18 +55,31 @@ export const useCommentEntityStore = defineStore('comment-entity', {
         if (file.type.startsWith('image/')) {
           const image = new Image();
           const objectUrl = URL.createObjectURL(file);
+          let isSettled = false;
+
+          /** Завершает чтение изображения и освобождает временный URL. */
+          const finish = (width: number | null, height: number | null): void => {
+            // Поздние события после тайм-аута не должны повторно завершать Promise.
+            if (isSettled) return;
+
+            isSettled = true;
+            clearTimeout(timeoutId);
+            image.onload = null;
+            image.onerror = null;
+            URL.revokeObjectURL(objectUrl);
+            resolve({ width, height });
+          };
+
+          const timeoutId = window.setTimeout(() => {
+            finish(null, null);
+          }, MEDIA_DIMENSIONS_TIMEOUT_MS);
 
           image.onload = () => {
-            resolve({
-              width: image.naturalWidth || null,
-              height: image.naturalHeight || null
-            });
-            URL.revokeObjectURL(objectUrl);
+            finish(image.naturalWidth || null, image.naturalHeight || null);
           };
 
           image.onerror = () => {
-            resolve({ width: null, height: null });
-            URL.revokeObjectURL(objectUrl);
+            finish(null, null);
           };
 
           image.src = objectUrl;

@@ -5,11 +5,12 @@
     data-testid="CommentAttachments"
   >
     <div v-if="mediaDocuments.length" class="comment-attachments__media-flex">
-      <button
+      <component
         v-for="document in mediaDocuments"
         :key="getDocumentKey(document)"
+        :is="getDocumentKind(document) === 'video' ? 'div' : 'button'"
         class="comment-attachments__media-item"
-        type="button"
+        :type="getDocumentKind(document) === 'video' ? undefined : 'button'"
         :class="{
           'comment-attachments__media-item--video':
             getDocumentKind(document) === 'video'
@@ -36,7 +37,7 @@
           :alt="document.original_name || document.name"
           :src="document.path"
         />
-      </button>
+      </component>
     </div>
 
     <div v-if="fileDocuments.length" class="comment-attachments__files">
