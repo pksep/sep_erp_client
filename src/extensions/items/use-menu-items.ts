@@ -1,12 +1,5 @@
-import { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
+import type { IMenuItem } from '@/extensions/items/interface/menu-item.interface';
 import { BASE_PRODUCTS_VIEW_POLICY } from '@/utils/permissions/permission-policies';
-
-export interface IMenuItem {
-  name: string;
-  icon: string;
-  label: string;
-  permission?: TPermissionPolicy;
-}
 
 export const useMenuItems: IMenuItem[] = [
   {

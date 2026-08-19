@@ -136,12 +136,10 @@
 </template>
 
 <script setup lang="ts">
-interface IMenuLeft {
-  activeMenu: string;
-}
-
 import { computed, reactive } from 'vue';
-import { IMenuItem, useMenuItems } from '@/extensions/items/use-menu-items';
+import { useMenuItems } from '@/extensions/items/use-menu-items';
+import type { IMenuItem } from '@/extensions/items/interface/menu-item.interface';
+import type { IMenuLeftProps } from '@/components/interface/menu-left.interface';
 import { useGlobalStore } from '@/stores/global';
 import SantaHat from '@/UI/Holidays/SantaHat.vue';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -151,7 +149,7 @@ const permissionsStore = usePermissionsStore();
 const menuItems = useMenuItems;
 const globalStore = useGlobalStore();
 
-withDefaults(defineProps<IMenuLeft>(), {
+withDefaults(defineProps<IMenuLeftProps>(), {
   activeMenu: '/'
 });
 
