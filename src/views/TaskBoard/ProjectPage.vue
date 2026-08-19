@@ -2185,8 +2185,8 @@ const confirmDeleteTask = async () => {
 
 .board-item--collapsed .board-item__header {
   justify-content: center;
-  width: auto;
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
 }
 
 /* Аватар-буква */
