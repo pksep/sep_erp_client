@@ -2117,6 +2117,11 @@ const confirmDeleteTask = async () => {
   -ms-overflow-style: none;
 }
 
+.project-page__content--collapsed .project-page__boards {
+  align-self: center;
+  width: 40px;
+}
+
 .project-page__boards::-webkit-scrollbar {
   width: 0;
   height: 0;
@@ -2146,7 +2151,6 @@ const confirmDeleteTask = async () => {
 }
 
 .board-item--collapsed {
-  align-self: center;
   align-items: center;
   justify-content: center;
   width: 40px;
