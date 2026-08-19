@@ -24,12 +24,12 @@
       @unmount-shipment-status="unmountShipmentStatus"
     />
 
-    <div
-      v-if="state.hasAcess"
-      class="action-btns"
-      data-testid="IssueShipment-ActionsButtons"
-    >
+    <div class="action-btns" data-testid="IssueShipment-ActionsButtons">
       <YButton
+        v-permission-disabled="{
+          resource: 'shipping.tasks',
+          action: 'create'
+        }"
         class="action-btns__btn"
         data-testid="IssueShipment-ActionsButtons-AddOrder"
         data-tour-id="IssueShipment-Buttons-AddOrder"
@@ -49,6 +49,10 @@
       </YButton>
 
       <YButton
+        v-permission-disabled="{
+          resource: 'shipping.tasks',
+          action: 'update'
+        }"
         data-testid="IssueShipment-ActionsButtons-EditOrder"
         data-tour-id="IssueShipment-Buttons-EditOrder"
         size="small"
@@ -85,6 +89,10 @@
       </YButton>
 
       <YButton
+        v-permission-disabled="{
+          resource: 'shipping.tasks',
+          action: 'archive'
+        }"
         data-testid="IssueShipment-ActionsButtons-Archive"
         data-tour-id="IssueShipment-Buttons-Archive"
         size="small"
@@ -129,7 +137,6 @@
 <script setup lang="ts">
 import { computed, reactive, useTemplateRef } from 'vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
-import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import { useRouter } from 'vue-router';
@@ -156,7 +163,6 @@ const props = defineProps<{
 const router = useRouter();
 const shipmentsStore = useShipmentStore();
 const { deleteShipments } = useShipments();
-const authStore = useAuthStore();
 const { startThisTour } = useTour('issue-shipment-tour', issueShipmentTour);
 const { setQueries } = useFilters();
 const initialStatus = props.status
@@ -189,10 +195,7 @@ const state = reactive({
 
   loader: false,
   banDialog: false,
-  getShipments: computed(() => shipmentsStore.getShipments),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('issueShipments', 'changeEverything')
-  )
+  getShipments: computed(() => shipmentsStore.getShipments)
 });
 
 const shipmentTableBlockRef = useTemplateRef('shipmentTableBlock');

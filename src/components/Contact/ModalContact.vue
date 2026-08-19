@@ -143,6 +143,10 @@
           >
 
           <YButton
+            v-permission-disabled="{
+              resource: 'catalog.contacts',
+              action: 'update'
+            }"
             :data-testid="`${props.dataTestid}-Button-Edit`"
             @click="state.isEdit = true"
           >
@@ -166,6 +170,10 @@
             >Отменить</YButton
           >
           <YButton
+            v-permission-disabled="{
+              resource: 'catalog.contacts',
+              action: state.action === ActionsEnum.create ? 'create' : 'update'
+            }"
             :data-testid="`${props.dataTestid}-Button-Save`"
             @click="saveContact"
             >{{

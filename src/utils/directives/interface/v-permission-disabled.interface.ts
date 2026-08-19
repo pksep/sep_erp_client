@@ -9,7 +9,6 @@ export interface IPermissionDisabledState {
   value?: IPermissionDisabledDirectiveValue;
   denied: boolean;
   businessDisabled: boolean;
-  previousDisabledYuiClass: boolean;
   usesYuiDisabledClass: boolean;
   previousTitle: string | null;
   previousAriaDisabled: string | null;

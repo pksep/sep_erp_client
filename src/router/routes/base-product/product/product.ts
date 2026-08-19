@@ -7,7 +7,7 @@ const productChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Product/EditProduct.vue'),
     meta: {
       title: 'Редактирование изделия',
-      permission: { resource: 'catalog.products', action: 'update' }
+      permission: { resource: 'catalog.products', action: 'view' }
     }
   },
 
@@ -17,7 +17,7 @@ const productChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Product/CreateProduct.vue'),
     meta: {
       title: 'Создание изделия',
-      permission: { resource: 'catalog.products', action: 'create' }
+      permission: { resource: 'catalog.products', action: 'view' }
     }
   }
 ];

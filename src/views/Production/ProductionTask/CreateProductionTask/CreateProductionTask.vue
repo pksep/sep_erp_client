@@ -122,6 +122,10 @@
 
             <YButton
               v-if="!state.inModal"
+              v-permission-disabled="{
+                resource: 'production.tasks',
+                action: 'create'
+              }"
               class="create-production-task__button"
               data-testid="CreateProductionTaskFooter-SaveButton"
               size="small"
@@ -135,6 +139,10 @@
               class="create-production-task__action-buttons center_block"
             >
               <YButton
+                v-permission-disabled="{
+                  resource: 'production.tasks',
+                  action: 'create'
+                }"
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
                 type="outline"

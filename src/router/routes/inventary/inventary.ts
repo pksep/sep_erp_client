@@ -31,7 +31,7 @@ const inventaryChildren: RouteRecordRaw[] = [
     meta: {
       parent: '/inventary',
       title: 'Редактирование техники и инвентаря',
-      permission: { resource: 'catalog.inventory', action: 'update' }
+      permission: { resource: 'catalog.inventory', action: 'view' }
     },
     props: true
   },
@@ -43,7 +43,7 @@ const inventaryChildren: RouteRecordRaw[] = [
     meta: {
       parent: '/inventary',
       title: 'Создание техники и инвентаря',
-      permission: { resource: 'catalog.inventory', action: 'create' }
+      permission: { resource: 'catalog.inventory', action: 'view' }
     }
   }
 ];

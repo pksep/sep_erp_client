@@ -8,7 +8,7 @@ const cbedChildren: RouteRecordRaw[] = [
     meta: {
       parent: '/baseproduct',
       title: 'Редактирование сборочной единицы',
-      permission: { resource: 'catalog.cbeds', action: 'update' }
+      permission: { resource: 'catalog.cbeds', action: 'view' }
     }
   },
 
@@ -19,7 +19,7 @@ const cbedChildren: RouteRecordRaw[] = [
     meta: {
       parent: '/baseproduct',
       title: 'Создание сборочной единицы',
-      permission: { resource: 'catalog.cbeds', action: 'create' }
+      permission: { resource: 'catalog.cbeds', action: 'view' }
     }
   }
 ];

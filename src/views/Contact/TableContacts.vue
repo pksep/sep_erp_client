@@ -119,8 +119,14 @@
           </YTableTd>
 
           <YTableTd
+            v-permission-disabled="{
+              resource: 'catalog.companies',
+              action: 'view'
+            }"
             class="table-contacts__td"
-            @click.stop="viewCompany(contact.companies[0].id)"
+            @click.stop="
+              contact.companies[0] && viewCompany(contact.companies[0].id)
+            "
           >
             <ol v-if="contact.companies.length > 1">
               <li
@@ -216,6 +222,7 @@
         />
 
         <ModalCompany
+          v-if="canViewCompanies"
           :id="state.selectedCompanyId"
           :open="state.showCompanyModal"
           @close="closeCompanyModal"
@@ -243,6 +250,7 @@ import { IContactWithCompany } from '@/stores/interfaces/contacts';
 import { TableNew } from '@pksep/yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { usePermissionsStore } from '@/stores/permissions';
 
 const ModalContact = defineAsyncComponent(
   () => import('@/components/Contact/ModalContact.vue')
@@ -252,6 +260,10 @@ const ModalCompany = defineAsyncComponent(
 );
 
 const contactStore = useContactsStore();
+const permissionsStore = usePermissionsStore();
+const canViewCompanies = computed(() =>
+  permissionsStore.can('catalog.companies', 'view')
+);
 
 const emit = defineEmits(['select', 'unmount-search']);
 
@@ -327,7 +339,9 @@ const closeModal = () => {
   state.showModal = false;
 };
 
-const viewCompany = id => {
+const viewCompany = (id: number): void => {
+  if (!canViewCompanies.value) return;
+
   state.selectedCompanyId = id;
   state.showCompanyModal = true;
 };

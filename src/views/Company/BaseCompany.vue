@@ -29,6 +29,10 @@
           />
           <div class="base_company__content__buttons">
             <YButton
+              v-permission-disabled="{
+                resource: 'catalog.companies',
+                action: 'create'
+              }"
               data-tour-id="BaseCompany-Buttons-Create"
               size="small"
               type="primary"
@@ -40,6 +44,10 @@
               Создать
             </YButton>
             <YButton
+              v-permission-disabled="{
+                resource: 'catalog.companies',
+                action: 'archive'
+              }"
               data-tour-id="BaseCompany-Buttons-Archive"
               size="small"
               type="primary"

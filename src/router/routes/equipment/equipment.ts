@@ -24,7 +24,7 @@ const equipmentChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Equipment/BaseEquipmentEdit.vue'),
     meta: {
       title: 'Редактирование оборудования',
-      permission: { resource: 'catalog.equipment', action: 'update' }
+      permission: { resource: 'catalog.equipment', action: 'view' }
     },
     props: true
   },
@@ -35,7 +35,7 @@ const equipmentChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Equipment/BaseEquipmentAdd.vue'),
     meta: {
       title: 'Создание оборудования',
-      permission: { resource: 'catalog.equipment', action: 'create' }
+      permission: { resource: 'catalog.equipment', action: 'view' }
     }
   }
 ];

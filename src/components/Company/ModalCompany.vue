@@ -329,6 +329,10 @@
         </YButton>
         <YButton
           v-if="!props.viewOnly"
+          v-permission-disabled="{
+            resource: 'catalog.companies',
+            action: 'update'
+          }"
           class="position-right"
           type="outline"
           :data-testid="`${props.dataTestid}-Buttons-Edit`"
@@ -354,12 +358,20 @@
         >
 
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.companies',
+            action: state.action === ActionsEnum.create ? 'create' : 'update'
+          }"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Save`"
           @click="saveCompany"
           >Сохранить</YButton
         >
 
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.companies',
+            action: 'archive'
+          }"
           class="position-right"
           type="outline"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Remove`"
@@ -435,6 +447,7 @@ import ModalRight from '@/UI/ModalRight.vue';
 import printJS from 'print-js';
 import useDelivery from '@/api/delivery';
 import { showMessage } from '@/utils';
+import { usePermissionsStore } from '@/stores/permissions';
 
 const props = withDefaults(defineProps<IModalCompany>(), {
   viewOnly: false,
@@ -442,6 +455,7 @@ const props = withDefaults(defineProps<IModalCompany>(), {
 });
 
 const companyStore = useCompanyStore();
+const permissionsStore = usePermissionsStore();
 const { fetchBannedDelivery } = useDelivery();
 
 const state = reactive({
@@ -470,6 +484,13 @@ watch(
   () => props.open,
   async () => {
     if (!props.open) return;
+    if (!permissionsStore.can('catalog.companies', 'view')) {
+      state.entity = null;
+      state.isEdit = false;
+      closeModal();
+      return;
+    }
+
     if (props.id) {
       // Сначала загружаем базовую сущность, затем include,
       // чтобы поздний ответ первой ручки не перетер include-данные.

@@ -128,6 +128,20 @@ const getBusinessDisabled = (
     : element.hasAttribute('disabled');
 };
 
+/** Синхронизирует функциональное и визуальное disabled-состояние разрешённого элемента. */
+const applyBusinessDisabledState = (
+  element: HTMLElement,
+  state: IPermissionDisabledState
+): void => {
+  if (state.usesYuiDisabledClass) {
+    element.classList.toggle('disabled-yui-kit', state.businessDisabled);
+  }
+
+  if (supportsDisabled(element)) {
+    element.disabled = state.businessDisabled;
+  }
+};
+
 /** Применяет актуальное disabled-состояние к одному DOM-элементу. */
 const applyPermissionState = (element: HTMLElement): void => {
   // Состояние создаётся в mounted и обязательно существует до unmounted.
@@ -144,14 +158,16 @@ const applyPermissionState = (element: HTMLElement): void => {
     ? permissionsStore.can(state.value.resource, state.value.action)
     : true;
 
-  // Разрешённый и уже восстановленный элемент не требует повторной обработки.
-  if (allowed && !state.denied) return;
+  // После возврата права бизнес-disabled может продолжать меняться, например,
+  // при выборе другой строки таблицы. Визуальный класс должен следовать за ним.
+  if (allowed && !state.denied) {
+    applyBusinessDisabledState(element, state);
+    return;
+  }
 
   if (!allowed) {
     // Исходные атрибуты сохраняются только при первом переходе в denied.
     if (!state.denied) {
-      state.previousDisabledYuiClass =
-        element.classList.contains('disabled-yui-kit');
       state.previousTitle = element.getAttribute('title');
       state.previousAriaDisabled = element.getAttribute('aria-disabled');
       state.previousAriaDescription = element.getAttribute('aria-description');
@@ -194,16 +210,9 @@ const applyPermissionState = (element: HTMLElement): void => {
   element.removeAttribute('data-permission-disabled');
   element.classList.remove('permission-disabled');
 
-  if (state.usesYuiDisabledClass) {
-    if (state.previousDisabledYuiClass || state.businessDisabled) {
-      element.classList.add('disabled-yui-kit');
-    } else {
-      element.classList.remove('disabled-yui-kit');
-    }
-  }
-
-  // Нативный disabled возвращается к значению до ограничения разрешением.
-  if (supportsDisabled(element)) element.disabled = state.businessDisabled;
+  // Функциональное и визуальное состояние возвращаются к текущему значению,
+  // а не к значению на момент первоначального запрета роли.
+  applyBusinessDisabledState(element, state);
 };
 
 /** Глобальная директива блокирует элемент до выполнения его click-обработчика. */
@@ -241,7 +250,6 @@ const vPermissionDisabled: Directive<
       value: binding.value,
       denied: false,
       businessDisabled: getBusinessDisabled(element, vnode),
-      previousDisabledYuiClass: false,
       usesYuiDisabledClass: element.classList.contains('button-yui-kit'),
       previousTitle: null,
       previousAriaDisabled: null,

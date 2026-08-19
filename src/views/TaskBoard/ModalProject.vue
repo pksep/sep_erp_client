@@ -126,6 +126,10 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="{
+              resource: 'general.projects',
+              action: isEditMode ? 'update' : 'create'
+            }"
             :data-testid="`${props.dataTestid}-SaveBtn`"
             :disabled="props.isSaving"
             @click="handleSave"
@@ -136,6 +140,10 @@
 
         <YButton
           v-if="isEditMode"
+          v-permission-disabled="{
+            resource: 'general.projects',
+            action: 'archive'
+          }"
           class="project-modal__buttons-archive"
           type="outline"
           :data-testid="`${props.dataTestid}-ArchiveBtn`"

@@ -24,7 +24,7 @@ const issueshipmentChildren: RouteRecordRaw[] = [
     meta: {
       parent: '/issueshipment',
       title: 'Создание заказа',
-      permission: { resource: 'shipping.tasks', action: 'create' }
+      permission: { resource: 'shipping.tasks', action: 'view' }
     },
     props: true
   },
@@ -35,7 +35,7 @@ const issueshipmentChildren: RouteRecordRaw[] = [
     component: () => import('@/views/IssueShipment/AddOrder.vue'),
     meta: {
       title: 'Редактирование заказа',
-      permission: { resource: 'shipping.tasks', action: 'update' }
+      permission: { resource: 'shipping.tasks', action: 'view' }
     },
     props: true
   }

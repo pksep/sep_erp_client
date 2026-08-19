@@ -72,6 +72,10 @@
 
         <div data-testid="ProductionTask-ButtonControl-Right">
           <YButton
+            v-permission-disabled="{
+              resource: 'production.tasks',
+              action: 'create'
+            }"
             data-testid="ProductionTask-CreateButton"
             data-tour-id="ProductionTask-CreateButton"
             size="small"

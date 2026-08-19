@@ -222,7 +222,6 @@
       </template>
     </section>
     <div
-      v-if="state.hasAcess"
       class="basefile__modal-btns"
       :data-testid="`${props.dataTestid}-Buttons`"
     >
@@ -240,6 +239,10 @@
         :is-can-show="isOverCountLimitFiles"
       >
         <YButton
+          v-permission-disabled="{
+            resource: 'files.library',
+            action: 'create'
+          }"
           class="upload-btn"
           :data-testid="`${props.dataTestid}-Button-Upload`"
           :disabled="isOverCountLimitFiles"
@@ -267,7 +270,6 @@
  */
 
 import { computed, onMounted, reactive, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { FileType, photoPreloadUrl } from '@pksep/zod-shared';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
@@ -277,7 +279,6 @@ import useDocuments from '@/api/documents';
 import { isClientError } from '@pksep/reqi';
 
 const { checkNameUniq, pushDocuments } = useDocuments();
-const authStore = useAuthStore();
 
 const emit = defineEmits(['unmount', 'close']);
 const props = withDefaults(defineProps<IModalAddFileProps>(), {
@@ -301,10 +302,7 @@ const state = reactive({
   docType: '',
   arrItemsFile: [],
   selectedItem: null,
-  isShowSlideModal: false,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseFile', 'changeEverything')
-  )
+  isShowSlideModal: false
 });
 
 // Кол-во файлов

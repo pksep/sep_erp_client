@@ -32,7 +32,7 @@ const instrumentChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Instrument/BaseInstrumentEdit.vue'),
     meta: {
       title: 'Редактирование инструмента и оснастки',
-      permission: { resource: 'catalog.tools', action: 'update' }
+      permission: { resource: 'catalog.tools', action: 'view' }
     },
     props: true
   },
@@ -43,7 +43,7 @@ const instrumentChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Instrument/BaseInstrumentAdd.vue'),
     meta: {
       title: 'Создание инструмента и оснастки',
-      permission: { resource: 'catalog.tools', action: 'create' }
+      permission: { resource: 'catalog.tools', action: 'view' }
     },
     props: true
   }

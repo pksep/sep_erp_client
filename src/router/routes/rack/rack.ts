@@ -20,7 +20,7 @@ const rackChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Sclad/Racks/CreateRack.vue'),
     meta: {
       title: $tt('views.racks.createTitle'),
-      permission: { resource: 'warehouse.racks', action: 'create' }
+      permission: { resource: 'warehouse.racks', action: 'view' }
     }
   },
 
@@ -30,7 +30,7 @@ const rackChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Sclad/Racks/EditRack.vue'),
     meta: {
       title: $tt('views.racks.editTitle'),
-      permission: { resource: 'warehouse.racks', action: 'update' }
+      permission: { resource: 'warehouse.racks', action: 'view' }
     }
   }
 ];

@@ -15,10 +15,14 @@ import Unicon from '@/utils/unicons';
 import Ylibrary from '@pksep/yui';
 import '@pksep/yui/styles';
 import '@fontsource-variable/inter';
-import { isServerError } from '@pksep/reqi';
+import { isForbiddenError, isServerError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 import vNumberColored from '@/utils/directives/v-number-colored';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
+import {
+  installForbiddenInterceptor,
+  showForbiddenNotification
+} from '@/utils/api/forbidden-interceptor';
 
 // @ts-ignore
 const app = createApp(App);
@@ -39,6 +43,10 @@ app.config.warnHandler = (msg, instance, trace) => {
 // глобальная обработка ошибок
 // Сработает, если ошибка не была обработана в компоненте
 app.config.errorHandler = (err, instance, trace) => {
+  if (isForbiddenError(err)) {
+    showForbiddenNotification();
+  }
+
   // Если это ошибка с сервера 500 кода, то показываем сообщение
   if (isServerError(err)) {
     showMessage(
@@ -52,8 +60,10 @@ app.config.errorHandler = (err, instance, trace) => {
   console.error(instance?.$options?.__name, '|', trace, '\n', err);
 };
 
+app.use(piniaStore);
+installForbiddenInterceptor();
+
 app
-  .use(piniaStore)
   .use(i18n)
   .use(router)
   .use(Ylibrary)

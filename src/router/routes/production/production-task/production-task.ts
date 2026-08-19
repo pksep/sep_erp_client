@@ -28,7 +28,7 @@ const productionTaskChildren: RouteRecordRaw[] = [
       ),
     meta: {
       title: 'Создание производственного задания',
-      permission: { resource: 'production.tasks', action: 'create' }
+      permission: { resource: 'production.tasks', action: 'view' }
     }
   },
 

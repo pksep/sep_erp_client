@@ -32,7 +32,7 @@ const materialChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Materials/BaseMaterialAdd.vue'),
     meta: {
       title: 'Создание материала',
-      permission: { resource: 'catalog.materials', action: 'create' }
+      permission: { resource: 'catalog.materials', action: 'view' }
     },
     props: true
   },
@@ -43,7 +43,7 @@ const materialChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Materials/BaseMaterialEdit.vue'),
     meta: {
       title: 'Редактирование материала',
-      permission: { resource: 'catalog.materials', action: 'update' }
+      permission: { resource: 'catalog.materials', action: 'view' }
     },
     props: true
   }
