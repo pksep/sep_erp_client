@@ -27,34 +27,41 @@
           </div>
 
           <div class="calendar-month__events">
-            <YTooltip
-              v-for="event in eventsForDay(day)"
-              :key="event.id"
-              class="calendar-event-tooltip calendar-event-tooltip--month"
-              hint-class="calendar-event-tooltip__hint"
-              position="top-center"
-              size="small"
-              type="black"
-              :data-testid="`CalendarPage-Month-EventTooltip-${event.id}`"
-              :hint="event.title"
-              :hint-gap="0"
-            >
-              <button
-                class="calendar-month__event"
-                type="button"
-                :class="[
-                  `calendar-month__event--${event.type}`,
-                  event.markType &&
-                    `calendar-month__event--mark-${event.markType}`
-                ]"
-                @click="emit('open-event', event)"
+            <YSkeleton
+              v-if="props.isLoading"
+              class="calendar-month__skeleton"
+            />
+
+            <template v-else>
+              <YTooltip
+                v-for="event in eventsForDay(day)"
+                :key="event.id"
+                class="calendar-event-tooltip calendar-event-tooltip--month"
+                hint-class="calendar-event-tooltip__hint"
+                position="top-center"
+                size="small"
+                type="black"
+                :data-testid="`CalendarPage-Month-EventTooltip-${event.id}`"
+                :hint="event.title"
+                :hint-gap="0"
               >
-                <span v-if="event.type !== 'mark'">{{
-                  formatEventTime(event)
-                }}</span>
-                <strong>{{ event.title }}</strong>
-              </button>
-            </YTooltip>
+                <button
+                  class="calendar-month__event"
+                  type="button"
+                  :class="[
+                    `calendar-month__event--${event.type}`,
+                    event.markType &&
+                      `calendar-month__event--mark-${event.markType}`
+                  ]"
+                  @click="emit('open-event', event)"
+                >
+                  <span v-if="event.type !== 'mark'">{{
+                    formatEventTime(event)
+                  }}</span>
+                  <strong>{{ event.title }}</strong>
+                </button>
+              </YTooltip>
+            </template>
           </div>
         </div>
       </div>
@@ -68,7 +75,7 @@ import type {
   ICalendarMonthGridProps
 } from '@/views/Calendar/interfaces/calendar';
 
-defineProps<ICalendarMonthGridProps>();
+const props = defineProps<ICalendarMonthGridProps>();
 const emit = defineEmits<ICalendarMonthGridEmits>();
 </script>
 
@@ -204,21 +211,25 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   height: 19px;
 }
 
+.calendar-month__skeleton,
 .calendar-month__event {
-  display: flex;
-  box-sizing: border-box;
   flex: 0 0 19px;
-  align-items: center;
   width: 100%;
   height: 19px;
   min-height: 19px;
+  border-radius: 0 10px 10px 0;
+}
+
+.calendar-month__event {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
   padding: 2px 5px;
   gap: 8px;
   overflow: hidden;
   text-align: left;
   background: var(--tag-blue-bg);
   border: solid 0.5px transparent;
-  border-radius: 0 10px 10px 0;
   cursor: pointer;
   font-family: 'Inter', sans-serif;
   letter-spacing: 0;
@@ -292,5 +303,9 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
 
 .calendar-month__event:hover {
   filter: brightness(0.98);
+}
+
+.calendar-month__skeleton {
+  height: 19px;
 }
 </style>

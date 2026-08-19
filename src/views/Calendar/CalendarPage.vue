@@ -41,6 +41,7 @@
             :event-layouts-for-day="eventLayoutsForDay"
             :format-event-time="formatEventTime"
             :grid-style="calendarGridStyle"
+            :is-loading="calendarStore.loading"
             :is-today="isToday"
             :participant-label="participantLabel"
             :time-slots="timeSlots"
@@ -55,6 +56,7 @@
             data-tour-id="Calendar-Grid"
             :events-for-day="monthEventsForDay"
             :format-event-time="formatEventTime"
+            :is-loading="calendarStore.loading"
             :is-outside-selected-month="isOutsideSelectedMonth"
             :is-today="isToday"
             :is-weekend="isWeekend"
@@ -68,6 +70,7 @@
             data-tour-id="Calendar-Grid"
             :active-popover-date-key="state.yearPopoverDateKey"
             :format-event-time="formatEventTime"
+            :is-loading="calendarStore.loading"
             :months="yearCalendarMonths"
             :weekdays="yearWeekdays"
             :year-day-aria-label="yearDayAriaLabel"
@@ -77,10 +80,6 @@
             @open-event="openYearPopoverEvent"
             @toggle-day="toggleYearDayPopover"
           />
-
-          <div v-if="calendarStore.loading" class="calendar-loading">
-            Загрузка календаря...
-          </div>
         </section>
       </div>
 
@@ -1832,19 +1831,6 @@ function isSameDay(left: Date, right: Date): boolean {
 :global(.calendar-event-tooltip__hint.tooltip-yui-kit__hint::before) {
   width: 18px;
   height: 11px;
-}
-
-.calendar-loading {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  padding: 8px 12px;
-  color: var(--text-secondary);
-  background: var(--white);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  box-shadow: 0 4px 14px #0000000d;
-  font-size: 13px;
 }
 
 .calendar-create-dialog {

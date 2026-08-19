@@ -52,6 +52,7 @@
                 <strong class="calendar-year-popover__title">
                   {{ yearDayPopoverTitle(day.date) }}
                 </strong>
+
                 <button
                   aria-label="Закрыть"
                   class="calendar-year-popover__close"
@@ -62,6 +63,7 @@
                   <YIcon name="cross-small" :height="16" :width="16" />
                 </button>
               </div>
+
               <div class="calendar-year-popover__events">
                 <YTooltip
                   v-for="event in day.events"
