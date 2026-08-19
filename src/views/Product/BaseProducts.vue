@@ -41,9 +41,6 @@
           data-tour-id="BaseProducts-Table-Cbed"
           :filter-params="state.filterParams"
           :list-cbed="stateSelect.oneProductListCbed"
-          :refetch-data="
-            allowRefetch(stateSelect.oneProductListCbed, stateSelect.selected)
-          "
           :search-string="state.search.cbed"
           :status="stateSelect.status.cbed"
           @unmount-dbl-set="handleModalCbed"
@@ -55,7 +52,6 @@
           data-tour-id="BaseProducts-Table-Detal"
           :filter-params="state.filterParams"
           :list-detal="stateSelect.oneProductListDetal"
-          :refetch-data="canRefetchDetal()"
           :search-string="state.search.detal"
           :status="stateSelect.status.detal"
           @unmount-dbl-set="handleModalDetal"
@@ -210,7 +206,6 @@ import { EntityTypes } from '@pksep/zod-shared';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { baseProductsTour } from '@/views/Product/baseproducts.tour';
 
-import { allowRefetch } from '@/utils/helpers/base-product.utils';
 import useFilters from '@/extensions/filters/use-filter';
 import {
   getQueryBoolean,
@@ -355,23 +350,6 @@ const saveSearchQuery = (
   setQueries({
     [`${type}Q`]: setQueryString(searchString)
   });
-};
-
-/**
- * Определяет, можно ли повторно запросить список деталей.
- * @returns true для общего поиска и выбранной детали, false для пустого дочернего списка изделия или сборки.
- */
-const canRefetchDetal = (): boolean => {
-  // Сохраняем общую проверку для поиска без выбора и непустых дочерних списков.
-  const isCommonRefetchAllowed = allowRefetch(
-    stateSelect.oneProductListDetal,
-    stateSelect.selected
-  );
-
-  // Разрешаем новый поиск после выбора строки детали, не меняя поведение изделий и сборок.
-  return (
-    isCommonRefetchAllowed || stateSelect.selected?.type === EntityTypes.detal
-  );
 };
 
 watch(
