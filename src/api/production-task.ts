@@ -19,7 +19,6 @@ import {
   IgetTaskByOperations,
   CreateProductionOperationPosZodType,
   IzdType,
-  ActionEntityTypes,
   WorkloadByEntityDtoZodType,
   IWorkloadByEntityResponse,
   OnlineBoardWorkingDtoZodType,
@@ -391,25 +390,6 @@ const useProductionTask = () => {
     return response;
   };
 
-  const fetchGetRelativeDateForEntity = async (
-    id: number,
-    type: IzdType
-  ): Promise<{
-    relativeDate: Date | null;
-    relativeType: ActionEntityTypes | null;
-    relativeId: number | null;
-    productionOperationPositionsIds: number[];
-  }> => {
-    const response = await serverApi.get(
-      `/production-task/get/relative/date/${type}/${id}`,
-      {
-        parsed: true
-      }
-    );
-
-    return response;
-  };
-
   const fetchWorkloadByEntity = async (
     data: WorkloadByEntityDtoZodType
   ): Promise<IWorkloadByEntityResponse[]> => {
@@ -524,7 +504,6 @@ const useProductionTask = () => {
     fetchSetResponsibleToProductionTaskItem,
     fetchAddingProductionTaskPosition,
     fetchOrdersSummaryByEntity,
-    fetchGetRelativeDateForEntity,
     fetchWorkloadByEntity,
     fetchUpdateProductionTaskPositions,
     fetchOnlineBoard,
