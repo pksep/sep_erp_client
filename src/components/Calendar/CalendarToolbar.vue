@@ -123,29 +123,18 @@
         :options="projectOptions"
         @change="emit('project-change')"
       />
-      <YTooltip
-        v-if="showUserFilter"
-        class="calendar-toolbar__employee-tooltip"
-        data-testid="CalendarPage-UserFilter-SelectedUsersTooltip"
-        position="bottom-right"
-        type="blue"
-        :hint="selectedUsersTooltip"
-        :is-can-show="selectedUserKeys.length > 0"
-      >
-        <YBaseFilter
-          v-model="selectedUserModel"
-          class="calendar-toolbar__select calendar-toolbar__select--employee"
-          data-testid="CalendarPage-UserFilter"
-          data-tour-id="Calendar-UserFilter"
-          default-option="Не выбран"
-          title="Сотрудник:"
-          is-posible-to-clear
-          is-search
-          is-show-mini-options
-          :options="userOptionsWithSelection"
-          @change="emit('user-change')"
-        />
-      </YTooltip>
+      <YBaseFilter
+        v-model="selectedUserModel"
+        class="calendar-toolbar__select calendar-toolbar__select--employee"
+        data-testid="CalendarPage-UserFilter"
+        data-tour-id="Calendar-UserFilter"
+        default-option="Не выбран"
+        title="Сотрудник:"
+        is-posible-to-clear
+        is-search
+        :options="userOptionsWithSelection"
+        @change="emit('user-change')"
+      />
     </div>
   </header>
 </template>
@@ -171,16 +160,6 @@ const selectedUserModel = computed({
   get: () => props.selectedUserKeys,
   set: userKeys => emit('update:selectedUserKeys', userKeys)
 });
-
-const selectedUsersTooltip = computed(() =>
-  props.selectedUserKeys
-    .map(userKey => {
-      const user = props.userOptions.find(option => option.key === userKey);
-      return user?.hint || user?.value;
-    })
-    .filter(Boolean)
-    .join('\n')
-);
 
 const userOptionsWithSelection = computed(() =>
   withSelectedCalendarUsers(props.userOptions, props.selectedUserKeys)
@@ -315,10 +294,6 @@ const userOptionsWithSelection = computed(() =>
   display: none;
 }
 
-.calendar-toolbar__select--view :deep(.filter__header-tooltip) {
-  margin: 0 auto;
-}
-
 .calendar-toolbar__select--view :deep(.select-list-yui-kit__current) {
   box-sizing: border-box;
   display: flex;
@@ -419,38 +394,6 @@ const userOptionsWithSelection = computed(() =>
   height: 40px;
 }
 
-.calendar-toolbar__employee-tooltip {
-  width: 178px;
-  height: 40px;
-}
-
-.calendar-toolbar__select :deep(.filter__header:hover) {
-  border-color: #9cbeff;
-}
-
-.calendar-toolbar__select :deep(.filter__header-title) {
-  color: var(--text-primary);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 17px;
-}
-
-.calendar-toolbar__select :deep(.filter__header-title__active) {
-  color: var(--text-primary);
-}
-
-.calendar-toolbar__select :deep(.filter__header-tooltip) {
-  display: flex;
-  align-items: center;
-}
-
-.calendar-toolbar__select :deep(.badges-text) {
-  color: var(--text-primary);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 15px;
-}
-
 .calendar-toolbar__select :deep(.base-yui-kit) {
   max-width: none;
   border-radius: 5px;
@@ -460,38 +403,6 @@ const userOptionsWithSelection = computed(() =>
   min-width: 70px;
   min-height: 30px;
   padding: 7px 12px;
-}
-
-.calendar-toolbar__select--project :deep(.filter__header) {
-  box-sizing: border-box;
-  justify-content: flex-start;
-  overflow: hidden;
-  height: 40px;
-  min-height: 40px;
-  padding: 12px 10px;
-  gap: 5px;
-  border-radius: 5px;
-  box-shadow: none;
-}
-
-.calendar-toolbar__select--project :deep(.filter__header:hover) {
-  border-color: #e7e7e7;
-}
-
-.calendar-toolbar__select--project :deep(.filter__header-title),
-.calendar-toolbar__select--project :deep(.filter__header-title__active) {
-  width: 54px;
-  height: 17px;
-  color: #757d8a;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 17px;
-}
-
-.calendar-toolbar__select--project :deep(.filter__header-tooltip) {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
 }
 
 .calendar-toolbar__select--project :deep(.base-yui-kit) {
@@ -504,25 +415,6 @@ const userOptionsWithSelection = computed(() =>
 .calendar-toolbar__select--project :deep(.filter__cross) {
   --width: 16px;
   flex: 0 0 16px;
-}
-
-.calendar-toolbar__select--employee :deep(.filter__header) {
-  box-sizing: border-box;
-  justify-content: flex-start;
-  overflow: hidden;
-  width: 178px;
-  height: 40px;
-  min-height: 40px;
-  padding: 10px;
-  gap: 5px;
-  border-radius: 5px;
-  box-shadow: none;
-}
-
-.calendar-toolbar__select--employee :deep(.filter__header-tooltip) {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
 }
 
 .calendar-toolbar__select--employee :deep(.base-yui-kit) {
