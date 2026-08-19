@@ -55,9 +55,6 @@
           <p class="comment-attachments__file-name">
             {{ getShortName(document.original_name || document.name) }}
           </p>
-          <!-- <p class="comment-attachments__file-size">
-            {{ getFormatFileSize(document.size || 0) }}
-          </p> -->
         </div>
       </button>
     </div>
@@ -156,16 +153,6 @@ const handleMediaClick = (document: ICommentDocument): void => {
   if (getDocumentKind(document) === 'video') return;
   openDocument(document);
 };
-
-// const getFormatFileSize = (bytes?: number): string => {
-//   if (!bytes || bytes === 0) return '0 B';
-
-//   const k = 1024;
-//   const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB'];
-//   const i = Math.floor(Math.log(bytes) / Math.log(k));
-
-//   return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`;
-// };
 
 /** Сокращает длинное имя файла, сохраняя видимым его расширение. */
 const getShortName = (name: string): string => {
@@ -282,8 +269,7 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   min-width: 0;
 }
 
-.comment-attachments__file-name,
-.comment-attachments__file-size {
+.comment-attachments__file-name {
   margin: 0;
   color: var(--surface-overlay);
 }
@@ -297,9 +283,4 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   max-width: 100%;
 }
 
-.comment-attachments__file-size {
-  margin-top: 2px;
-  font-size: 12px;
-  line-height: 15px;
-}
 </style>
