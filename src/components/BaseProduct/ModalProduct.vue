@@ -588,27 +588,32 @@ watchEffect(() => {
 
 const updateProductForModal = async (): Promise<void> => {
   state.loader = true;
-  state.selectedProduct = await productStore.getAllProductById({
-    id: props.id,
-    modelsInclude: [ModuleInclude.document]
-  });
 
-  const { techProcesses } = await productStore.getOneProductTechProcess(
-    props.id
-  );
-  if (techProcesses) {
-    state.selectedProduct.techProcesses = techProcesses;
+  try {
+    state.selectedProduct = await productStore.getAllProductById({
+      id: props.id,
+      modelsInclude: [ModuleInclude.document]
+    });
+
+    const { techProcesses } = await productStore.getOneProductTechProcess(
+      props.id
+    );
+    if (techProcesses) {
+      state.selectedProduct.techProcesses = techProcesses;
+    }
+
+    if (state.selectedProduct.materialList)
+      state.materialList = state.selectedProduct.materialList;
+    if (state.selectedProduct.listPokDet)
+      state.listPokDet = state.selectedProduct.listPokDet;
+    if (state.selectedProduct.listDetal)
+      state.listDetal = state.selectedProduct.listDetal;
+    if (state.selectedProduct.listCbed)
+      state.listCbed = state.selectedProduct.listCbed;
+  } finally {
+    // Ошибка API, включая 403, не должна оставлять модалку в вечной загрузке.
+    state.loader = false;
   }
-
-  if (state.selectedProduct.materialList)
-    state.materialList = state.selectedProduct.materialList;
-  if (state.selectedProduct.listPokDet)
-    state.listPokDet = state.selectedProduct.listPokDet;
-  if (state.selectedProduct.listDetal)
-    state.listDetal = state.selectedProduct.listDetal;
-  if (state.selectedProduct.listCbed)
-    state.listCbed = state.selectedProduct.listCbed;
-  state.loader = false;
 };
 
 watch(
@@ -617,6 +622,7 @@ watch(
     if (props.open) {
       if (!props.id) {
         closeModal();
+        return;
       }
 
       await updateProductForModal();

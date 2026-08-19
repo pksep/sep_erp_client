@@ -1,4 +1,5 @@
 import { showMessage } from '@/utils/helpers/show-message';
+import type { TForbiddenAccessListener } from '@/utils/api/interface/forbidden-interceptor.interface';
 
 const FORBIDDEN_STATUS_CODE = 403;
 const FORBIDDEN_NOTIFICATION_DEBOUNCE_MS = 1000;
@@ -9,14 +10,30 @@ const FORBIDDEN_NOTIFICATION_MESSAGE =
 
 let isInstalled = false;
 let lastNotificationAt = 0;
+const forbiddenAccessListeners = new Set<TForbiddenAccessListener>();
+
+/** Подписывает интерфейс на единое событие отказа в доступе. */
+export const subscribeForbiddenAccess = (
+  listener: TForbiddenAccessListener
+): (() => void) => {
+  // Set не допускает повторную регистрацию одного обработчика.
+  forbiddenAccessListeners.add(listener);
+
+  // Возвращаем функцию безопасной очистки подписки при размонтировании.
+  return () => forbiddenAccessListeners.delete(listener);
+};
 
 /** Показывает единое уведомление и объединяет параллельные ответы 403. */
 export const showForbiddenNotification = (): void => {
   const now = Date.now();
 
+  // Каждый отказ завершает связанное состояние загрузки независимо от debounce.
+  forbiddenAccessListeners.forEach(listener => listener());
+
   if (now - lastNotificationAt < FORBIDDEN_NOTIFICATION_DEBOUNCE_MS) return;
 
   lastNotificationAt = now;
+
   showMessage(
     FORBIDDEN_NOTIFICATION_TITLE,
     FORBIDDEN_NOTIFICATION_MESSAGE,

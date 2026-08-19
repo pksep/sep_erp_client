@@ -425,7 +425,7 @@ const createTechProcess = () => {
   state.techProcessIsShow = true;
 };
 
-const setDetal = async _id => {
+const setDetal = async (_id: number): Promise<boolean> => {
   const getDetal = await detalStore.getOneDetal({
     id: _id,
     modelsInclude: [
@@ -435,11 +435,14 @@ const setDetal = async _id => {
       ModuleInclude.product
     ]
   });
-  if (isEmpty(getDetal)) return emits('unmount-close');
+  if (isEmpty(getDetal)) {
+    emits('unmount-close');
+    return false;
+  }
   state.getOneSelectDetal = getDetal;
 
   state.selectedDetal = getDetal;
-  state.loader = false;
+  return true;
 };
 
 const showTechProcess = () => {
@@ -458,23 +461,31 @@ watchEffect(() => {
 
 const updateDetalForModal = async (): Promise<void> => {
   state.loader = true;
-  detalStore.addOneSelectDetal(null);
-  await setDetal(props.id);
 
-  state.getOneSelectDetal.materials.forEach(element => {
-    if (element.id == state.getOneSelectDetal.mat_zag) state.mat_zag = element;
-  });
-  const prs = state.getOneSelectDetal.parametrs;
-  state.generateTime = (
-    Number(prs.preTime.znach) +
-    Number(prs.helperTime.znach) +
-    Number(prs.mainTime.znach)
-  ).toPrecision(4);
+  try {
+    detalStore.addOneSelectDetal(null);
+    const isDetalLoaded = await setDetal(props.id);
 
-  const { techProcesses } = await detalStore.getOneDetalTechProcess(props.id);
-  state.techProcess = techProcesses;
+    // После пустого ответа модалка закрывается без обращения к отсутствующим полям.
+    if (!isDetalLoaded) return;
 
-  state.loader = false;
+    state.getOneSelectDetal.materials.forEach(element => {
+      if (element.id == state.getOneSelectDetal.mat_zag)
+        state.mat_zag = element;
+    });
+    const prs = state.getOneSelectDetal.parametrs;
+    state.generateTime = (
+      Number(prs.preTime.znach) +
+      Number(prs.helperTime.znach) +
+      Number(prs.mainTime.znach)
+    ).toPrecision(4);
+
+    const { techProcesses } = await detalStore.getOneDetalTechProcess(props.id);
+    state.techProcess = techProcesses;
+  } finally {
+    // Ошибка API, включая 403, не должна оставлять модалку в вечной загрузке.
+    state.loader = false;
+  }
 };
 
 const resetState = (): void => {

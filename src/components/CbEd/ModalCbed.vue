@@ -594,11 +594,16 @@ const calculateProducitonTime = (operationTime: ProductionTimeType): number => {
 
 const openDrafts = async () => {
   state.loader = true;
-  const result = await cbedStore.openDraftsCbed(state.selectedCbEd.id);
-  if (result) {
-    window.open(`http://localhost:8082/draft/${result}`);
+
+  try {
+    const result = await cbedStore.openDraftsCbed(state.selectedCbEd.id);
+    if (result) {
+      window.open(`http://localhost:8082/draft/${result}`);
+    }
+  } finally {
+    // Любая ошибка открытия чертежа завершает состояние загрузки.
+    state.loader = false;
   }
-  state.loader = false;
 };
 
 const closeModal = (): void => {
@@ -607,28 +612,34 @@ const closeModal = (): void => {
 
 const updateCbedForModal = async (): Promise<void> => {
   state.loader = true;
-  state.selectedCbEd = await cbedStore.getOneCbEdById({
-    id: props.id,
-    modelsInclude: [
-      ModuleInclude.detal,
-      ModuleInclude.product,
-      ModuleInclude.document
-    ],
-    isExtension: false
-  });
-  const { techProcesses } = await cbedStore.getOneCbedTechProcess(props.id);
-  if (techProcesses) state.selectedCbEd.techProcesses = techProcesses;
 
-  state.loader = false;
-  if (isEmpty(state.selectedCbEd)) return closeModal();
+  try {
+    state.selectedCbEd = await cbedStore.getOneCbEdById({
+      id: props.id,
+      modelsInclude: [
+        ModuleInclude.detal,
+        ModuleInclude.product,
+        ModuleInclude.document
+      ],
+      isExtension: false
+    });
+    const { techProcesses } = await cbedStore.getOneCbedTechProcess(props.id);
+    if (techProcesses) state.selectedCbEd.techProcesses = techProcesses;
 
-  if (state.selectedCbEd.materialList)
-    state.materialList = state.selectedCbEd.materialList;
-  if (state.selectedCbEd.listPokDet)
-    state.listPokDet = state.selectedCbEd.listPokDet;
-  if (state.selectedCbEd.listDetal)
-    state.listDetal = state.selectedCbEd.listDetal;
-  if (state.selectedCbEd.listCbed) state.listCbed = state.selectedCbEd.listCbed;
+    if (isEmpty(state.selectedCbEd)) return closeModal();
+
+    if (state.selectedCbEd.materialList)
+      state.materialList = state.selectedCbEd.materialList;
+    if (state.selectedCbEd.listPokDet)
+      state.listPokDet = state.selectedCbEd.listPokDet;
+    if (state.selectedCbEd.listDetal)
+      state.listDetal = state.selectedCbEd.listDetal;
+    if (state.selectedCbEd.listCbed)
+      state.listCbed = state.selectedCbEd.listCbed;
+  } finally {
+    // Ошибка API, включая 403, не должна оставлять модалку в вечной загрузке.
+    state.loader = false;
+  }
 };
 
 const changeSlide = (id: number): void => {
