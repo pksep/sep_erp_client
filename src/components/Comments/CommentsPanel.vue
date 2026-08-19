@@ -30,9 +30,11 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { ActionEntityTypes, ModelComment } from '@pksep/zod-shared';
 import CommentsContent from '@/components/Comments/CommentsContent.vue';
-import { ICommentsUnmountReplyEmitParams } from '@/components/Comments/interfaces/interfaces';
+import type { ICommentEditorSendPayload } from '@/components/Comments/interfaces/interfaces';
+import { getCommentEditorFiles } from '@/components/Comments/utils/comment-files';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import useSubmitLock from '@/extensions/actions/use-submit-lock';
+import { showMessage } from '@/utils';
 
 interface ICommentsPanelProps {
   entityId: number;
@@ -61,6 +63,21 @@ const state = reactive({
   )
 });
 
+/** Выполняет отправку комментария и показывает пользователю причину сбоя. */
+const runCommentSubmission = async (
+  action: () => Promise<void>
+): Promise<void> => {
+  try {
+    await runOnce(action);
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : 'Не удалось отправить комментарий';
+    showMessage('', message, 'e');
+  }
+};
+
 const resetPanelState = () => {
   state.page = 0;
   commentText.value = '';
@@ -73,7 +90,7 @@ const resetPanelState = () => {
  * @param files Выбранные пользователем файлы.
  */
 const handleAttachFiles = async (files: FileList): Promise<void> => {
-  await runOnce(async () => {
+  await runCommentSubmission(async () => {
     const documents = await commentEntityStore.uploadCommentDocuments(
       Array.from(files || [])
     );
@@ -94,16 +111,15 @@ const handleAttachFiles = async (files: FileList): Promise<void> => {
  * Создаёт корневой комментарий или ответ с single-flight защитой.
  * @param args Содержимое комментария, контекст ответа и вложения.
  */
-const handleSend = async (
-  args: ICommentsUnmountReplyEmitParams
-): Promise<void> => {
-  await runOnce(async () => {
+const handleSend = async (args: ICommentEditorSendPayload): Promise<void> => {
+  await runCommentSubmission(async () => {
+    // Обычные файлы и фото/видео приходят из редактора отдельными коллекциями.
     const documents = await commentEntityStore.uploadCommentDocuments(
-      args.files || []
+      getCommentEditorFiles(args)
     );
 
     await commentEntityStore.createCommentEntity({
-      content: args.content,
+      content: args.content || '',
       entityId: props.entityId,
       entityType: props.entityType,
       threadId: args.threadId,

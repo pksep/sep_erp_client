@@ -267,7 +267,9 @@
                 placeholder="Описание задачи"
                 :data-testid="`${props.dataTestid}-Description`"
                 :model-value="state.form.description"
+                :upload-fn="uploadTaskContentFile"
                 @update:model-value="handleDescriptionUpdate"
+                @uploading-change="isTaskContentUploading = $event"
               />
             </section>
 
@@ -421,9 +423,11 @@
           Отменить
         </YButton>
         <YButton
-          :aria-busy="props.isSaving"
+          :aria-busy="props.isSaving || isTaskContentUploading"
           :data-testid="`${props.dataTestid}-SaveBtn`"
-          :disabled="props.isSaving || !state.form.title.trim()"
+          :disabled="
+            props.isSaving || isTaskContentUploading || !state.form.title.trim()
+          "
           @click="handleSave"
         >
           {{ props.task ? 'Сохранить' : 'Создать' }}
@@ -447,7 +451,7 @@ import type { TagOption } from '@/views/TaskBoard/TaskTagsSelect.vue';
 import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
-import useBoardApi from '@/api/board';
+import useBoardApi, { extractBoardApiError } from '@/api/board';
 import type {
   ITaskLocation,
   ITaskLocationOption
@@ -643,7 +647,53 @@ const approvalOptions = computed(() => [
 
 const tagOptions = computed(() => props.tagOptions);
 const route = useRoute();
-const { showError, showSuccess } = useBoardNotifications();
+const { showError, showSuccess, showWarning } = useBoardNotifications();
+const isTaskContentUploading = ref(false);
+
+/**
+ * Загружает файл описания напрямую в MinIO и возвращает постоянный публичный URL.
+ */
+const uploadTaskContentFile = async (file: File): Promise<string> => {
+  try {
+    // Board API выдаёт одноразовый адрес именно для бакета текущего сервиса.
+    const ticket = await boardApi.createTaskContentUpload({
+      fileName: file.name,
+      mimeType: file.type || 'application/octet-stream',
+      size: file.size
+    });
+
+    if (!ticket.ok || !ticket.data?.presignedUrl || !ticket.data?.publicUrl) {
+      throw new Error(
+        extractBoardApiError(
+          ticket.data,
+          `Не удалось подготовить загрузку файла «${file.name}»`
+        )
+      );
+    }
+
+    // Файл идёт из браузера сразу в MinIO, не проходя через board-сервер.
+    const uploadResponse = await fetch(ticket.data.presignedUrl, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': file.type || 'application/octet-stream'
+      },
+      body: file
+    });
+
+    if (!uploadResponse.ok) {
+      throw new Error(`Не удалось загрузить файл «${file.name}» в хранилище`);
+    }
+
+    return ticket.data.publicUrl;
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : `Не удалось загрузить файл «${file.name}»`;
+    showError(message);
+    throw error;
+  }
+};
 
 const DRAFT_SAVE_DEBOUNCE_MS = 800;
 
@@ -1078,6 +1128,11 @@ const copyTaskLink = async () => {
 
 /** Передаёт форму родителю только один раз за цикл сохранения. */
 const handleSave = (): void => {
+  if (isTaskContentUploading.value) {
+    showWarning('Дождитесь завершения загрузки файла');
+    return;
+  }
+
   if (props.isSaving || !state.form.title.trim()) return;
 
   if (draftSaveTimer) {
