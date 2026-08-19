@@ -1,10 +1,10 @@
 import 'vue-router';
-import { IPermissionRequirement } from '@/stores/interfaces/permissions/interface';
+import { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
 
 declare module 'vue-router' {
   interface RouteMeta {
     title?: string;
-    permission?: IPermissionRequirement;
+    permission?: TPermissionPolicy;
     public?: boolean;
     system?: boolean;
   }

@@ -1,7 +1,7 @@
 import useAuthorizationApi from '@/api/authorization';
 import {
-  IPermissionRequirement,
   IUserPermissionsResponse,
+  TPermissionPolicy,
   TPermissionAction
 } from '@/stores/interfaces/permissions/interface';
 import { defineStore } from 'pinia';
@@ -99,11 +99,22 @@ export const usePermissionsStore = defineStore('permissions', {
       },
     canRequirement:
       state =>
-      (permission?: IPermissionRequirement): boolean => {
+      (permission?: TPermissionPolicy): boolean => {
         // Отсутствие требования означает ещё не покрытую функциональность.
         if (!permission) return true;
         // Ошибка или незавершённая загрузка не выдаёт временный полный доступ.
         if (!state._available) return false;
+
+        // Для агрегированного экрана достаточно любого разрешения из политики.
+        if ('anyOf' in permission) {
+          return permission.anyOf.some(requirement =>
+            state._permissionKeys.includes(
+              `${requirement.resource}:${requirement.action}`
+            )
+          );
+        }
+
+        // Одиночное требование сохраняет прежнюю строгую проверку.
         return state._permissionKeys.includes(
           `${permission.resource}:${permission.action}`
         );

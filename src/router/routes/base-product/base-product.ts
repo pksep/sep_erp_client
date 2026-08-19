@@ -1,6 +1,7 @@
 import cbedRoute from '@/router/routes/base-product/cbed/cbed';
 import detalRoute from '@/router/routes/base-product/detal/detal';
 import productRoute from '@/router/routes/base-product/product/product';
+import { BASE_PRODUCTS_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import { RouteRecordRaw } from 'vue-router';
 
 const baseProductChildren: RouteRecordRaw[] = [
@@ -9,7 +10,7 @@ const baseProductChildren: RouteRecordRaw[] = [
     name: 'baseproduct',
     component: () => import('@/views/Product/BaseProducts.vue'),
     meta: {
-      permission: { resource: 'catalog.products', action: 'view' }
+      permission: BASE_PRODUCTS_VIEW_POLICY
     },
     props: route => ({
       // Фильтр изделий по отметке

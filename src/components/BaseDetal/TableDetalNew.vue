@@ -1,5 +1,12 @@
 <template>
-  <div>
+  <div
+    v-permission-disabled="{
+      resource: 'catalog.detals',
+      action: 'view',
+      reason:
+        'Таблица деталей недоступна: у текущей роли нет разрешения на просмотр деталей'
+    }"
+  >
     <BasePaginationTable
       ref="basePaginationTable"
       data-tour-id="BaseDetal-Table"
@@ -11,8 +18,10 @@
       :list-detal="props.listDetal"
       :refetch-data="props.refetchData"
       :search-string="props.searchString"
-      :total-items-count="detalStore.allDetalCount"
-      :with-operations-items-count="state.withOperationsDetalCount.length"
+      :total-items-count="canView ? detalStore.allDetalCount : 0"
+      :with-operations-items-count="
+        canView ? state.withOperationsDetalCount.length : 0
+      "
       @clear-all-items-mutation="detalStore.clearDetal()"
       @unmount-pagination="unmountPagination"
     >
@@ -118,8 +127,13 @@ import type { ModelDetal } from '@pksep/zod-shared';
 import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { usePermissionsStore } from '@/stores/permissions';
 
 const detalStore = useDetalStore();
+const permissionsStore = usePermissionsStore();
+
+// Закрытая таблица остаётся видимой, но не раскрывает данные и не вызывает API.
+const canView = computed(() => permissionsStore.can('catalog.detals', 'view'));
 
 const props = withDefaults(defineProps<ITableDetalProps>(), {
   light: false,
@@ -136,11 +150,13 @@ const state = reactive({
   isPaginating: false,
   withOperationsDetalCount: [],
   allDetal: computed(() =>
-    detalStore.allDetal.filter(item =>
-      props.idsToIgnore !== undefined
-        ? !props.idsToIgnore.includes(item.id)
-        : item
-    )
+    canView.value
+      ? detalStore.allDetal.filter(item =>
+          props.idsToIgnore !== undefined
+            ? !props.idsToIgnore.includes(item.id)
+            : item
+        )
+      : []
   ),
   unmountPaginationData: null
 });
@@ -152,6 +168,9 @@ const basePaginationTable = ref(null);
 watch(
   () => props.filterParams,
   async () => {
+    // Запрещённый просмотр не инициирует повторную загрузку по фильтру.
+    if (!canView.value) return;
+
     // Показываем полный скелетон, так как смена фильтра перезапрашивает таблицу с первой страницы.
     state.loader = true;
 
@@ -173,6 +192,9 @@ watch(
 );
 
 const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
+  // События внутреннего пагинатора не должны обходить ограничение просмотра.
+  if (!canView.value) return;
+
   // Пагинацией считаем только запросы страниц больше первой.
   const isPagination = data.page > 0;
 
@@ -209,6 +231,9 @@ const unmountDbClick = (detal: ModelDetal): void => {
 };
 
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
+  // Централизованно блокируем все повторные запросы закрытой таблицы.
+  if (!canView.value) return;
+
   if (!props.refetchData) {
     detalStore.clearDetal();
     return;
@@ -238,6 +263,9 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 };
 
 onMounted(async () => {
+  // Начальная загрузка выполняется только при наличии права просмотра деталей.
+  if (!canView.value) return;
+
   try {
     await detalStore.fetchAllDetalOperation({
       ...state.unmountPaginationData,

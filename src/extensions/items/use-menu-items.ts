@@ -1,10 +1,11 @@
-import { IPermissionRequirement } from '@/stores/interfaces/permissions/interface';
+import { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
+import { BASE_PRODUCTS_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 
 export interface IMenuItem {
   name: string;
   icon: string;
   label: string;
-  permission?: IPermissionRequirement;
+  permission?: TPermissionPolicy;
 }
 
 export const useMenuItems: IMenuItem[] = [
@@ -45,7 +46,7 @@ export const useMenuItems: IMenuItem[] = [
     name: 'baseproduct',
     icon: 'baseProduct',
     label: 'leftMenu.partsDatabase',
-    permission: { resource: 'catalog.products', action: 'view' }
+    permission: BASE_PRODUCTS_VIEW_POLICY
   },
   {
     name: 'basematerial',

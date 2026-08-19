@@ -11,6 +11,10 @@ export interface IPermissionRequirement {
   action: TPermissionAction;
 }
 
+export type TPermissionPolicy =
+  | IPermissionRequirement
+  | Readonly<{ anyOf: readonly IPermissionRequirement[] }>;
+
 export interface IEffectivePermission {
   permission_id: number;
   resource_code: string;
