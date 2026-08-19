@@ -137,12 +137,17 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       });
     },
 
+    /**
+     * Uploads comment attachments while reading optional media dimensions in parallel.
+     * @param files Files selected in the comment editor.
+     */
     async uploadCommentDocuments(
       files: File[] = []
     ): Promise<TCommentFileMetadata[]> {
       if (!files.length) return [];
 
-      const dimensions = await Promise.all(
+      // Metadata is optional for rendering, so it must not delay the start of the upload.
+      const dimensionsPromise = Promise.all(
         files.map(file => this.getMediaDimensions(file))
       );
 
@@ -181,6 +186,9 @@ export const useCommentEntityStore = defineStore('comment-entity', {
           await this.uploadFileToMinio(uploadUrl, file);
         })
       );
+
+      // Preserve the existing aspect-ratio metadata when the browser can read it.
+      const dimensions = await dimensionsPromise;
 
       return preparedUploads.map(({ item, file, index }) => ({
         id: null,
