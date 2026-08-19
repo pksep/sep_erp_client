@@ -3,8 +3,7 @@ import { useAuthStore } from '@/stores/auth';
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
 import { accessesFunction } from '@/utils/assets';
 
-let rolesLoaded = false;
-let authStore = null;
+let authStore: ReturnType<typeof useAuthStore> | null = null;
 
 const LOCAL_BOARD_ROUTE_NAMES = new Set(['main', 'projects', 'project']);
 
@@ -25,7 +24,6 @@ const restoreLocalBoardAccesses = (to: RouteLocationNormalized): void => {
   const cachedRole = authStore?.getAuth?.role;
   if (cachedRole?.accesses) {
     authStore.setRoleAccesses(cachedRole);
-    rolesLoaded = true;
   }
 };
 
@@ -36,8 +34,7 @@ const redirectToAuthorization = (
   to: RouteLocationNormalized,
   next: NavigationGuardNext
 ): void => {
-  // После очистки сессии следующая успешная авторизация должна загрузить роли заново.
-  rolesLoaded = false;
+  // Некорректная сессия не должна сохраняться между переходами.
   authStore?.unAuth();
 
   if (to.path === '/') {
@@ -64,13 +61,18 @@ const routesAcesses = async (
   // Локальная доска не должна блокироваться повторным запросом уже сохранённых прав.
   restoreLocalBoardAccesses(to);
 
-  if (!rolesLoaded) {
+  if (!authStore?.getRoleAccesses?.accesses) {
     try {
       await authStore.loadRoleAccesses();
-      rolesLoaded = true;
-    } catch {
-      // Ошибка обновления ролей означает, что текущую сессию нельзя продолжить безопасно.
-      redirectToAuthorization(to, next);
+    } catch (error) {
+      // Временная недоступность ERP API не означает, что сессия пользователя истекла.
+      console.error('Не удалось загрузить права пользователя:', error);
+      showMessage(
+        '',
+        'Не удалось проверить права доступа. Повторите попытку после восстановления соединения',
+        'e'
+      );
+      next(false);
       return;
     }
   }
