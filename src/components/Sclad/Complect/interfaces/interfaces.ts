@@ -1,4 +1,5 @@
 import { modelsInclude } from '@/components/IssueShipment/interfaces/interfaces';
+import type { IWaybillByStockOrder } from '@/api/interface/waybill.interface';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
   IzdType,
@@ -37,6 +38,12 @@ export interface IModalListWaybillForStockProps
   extends IYModal,
     IDataTestidProp {
   stockId: number | null | undefined;
+}
+
+export interface IModalListWaybillForStockState {
+  isFetchError: boolean;
+  loader: boolean;
+  waybils: IWaybillByStockOrder[];
 }
 
 export interface IModalDeficitForObjectProps extends IDataTestidProp {
