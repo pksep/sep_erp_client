@@ -31,46 +31,50 @@
         class="calendar-grid__day"
         :class="{ today: isToday(day) }"
       >
-        <div
-          v-for="slot in timeSlots"
-          :key="slot"
-          class="calendar-grid__line"
-        />
+        <div v-for="slot in timeSlots" :key="slot" class="calendar-grid__line">
+          <YSkeleton
+            v-if="isLoading"
+            aria-hidden="true"
+            class="calendar-grid__skeleton"
+          />
+        </div>
         <div
           v-if="isToday(day)"
           class="calendar-grid__now"
           :style="currentTimeStyle"
         />
-        <YTooltip
-          v-for="item in eventLayoutsForDay(day)"
-          :key="item.event.id"
-          class="calendar-event-tooltip calendar-event-tooltip--grid"
-          hint-class="calendar-event-tooltip__hint"
-          position="top-center"
-          size="small"
-          type="black"
-          :class="{ 'calendar-event-tooltip--stacked': item.stacked }"
-          :data-testid="`CalendarPage-EventTooltip-${item.event.id}`"
-          :hint="item.event.title"
-          :hint-gap="0"
-          :style="item.style"
-        >
-          <button
-            class="calendar-event"
-            :class="[
-              `calendar-event--${item.event.type}`,
-              item.event.type === 'mark'
-                ? `calendar-event--mark-${item.event.markType}`
-                : '',
-              { 'calendar-event--stacked': item.stacked }
-            ]"
-            @click="emit('open-event', item.event)"
+        <template v-if="!isLoading">
+          <YTooltip
+            v-for="item in eventLayoutsForDay(day)"
+            :key="item.event.id"
+            class="calendar-event-tooltip calendar-event-tooltip--grid"
+            hint-class="calendar-event-tooltip__hint"
+            position="top-center"
+            size="small"
+            type="black"
+            :class="{ 'calendar-event-tooltip--stacked': item.stacked }"
+            :data-testid="`CalendarPage-EventTooltip-${item.event.id}`"
+            :hint="item.event.title"
+            :hint-gap="0"
+            :style="item.style"
           >
-            <span>{{ formatEventTime(item.event) }}</span>
-            <strong>{{ item.event.title }}</strong>
-            <small>{{ participantLabel(item.event) }}</small>
-          </button>
-        </YTooltip>
+            <button
+              class="calendar-event"
+              :class="[
+                `calendar-event--${item.event.type}`,
+                item.event.type === 'mark'
+                  ? `calendar-event--mark-${item.event.markType}`
+                  : '',
+                { 'calendar-event--stacked': item.stacked }
+              ]"
+              @click="emit('open-event', item.event)"
+            >
+              <span>{{ formatEventTime(item.event) }}</span>
+              <strong>{{ item.event.title }}</strong>
+              <small>{{ participantLabel(item.event) }}</small>
+            </button>
+          </YTooltip>
+        </template>
       </div>
     </div>
   </YScrollWrapper>
@@ -245,9 +249,20 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-grid__line {
+  position: relative;
   box-sizing: border-box;
   height: var(--calendar-grid-slot-height);
   border-bottom: 2px solid var(--border-table);
+}
+
+.calendar-grid__skeleton {
+  position: absolute;
+  inset: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  min-height: 0;
+  border-radius: 8px;
+  border-radius: 0 10px 10px 0;
 }
 
 .calendar-grid__now {
