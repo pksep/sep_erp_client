@@ -93,6 +93,8 @@ export type TUsersBlockType = 'show' | 'edit' | 'create';
 export interface IUsersBlockProps {
   user?: IUserData;
   type?: TUsersBlockType;
+  isLoading?: boolean;
+  isFetchError?: boolean;
 }
 
 export interface IUsersBlockFiles {
@@ -104,6 +106,7 @@ export interface IUsersBlockFiles {
 export interface IUsersBlockEmit {
   (e: 'unmount-cancel'): void;
   (e: 'unmount-save', form: IUserForm, files?: IUsersBlockFiles);
+  (e: 'unmount-refresh'): void;
 }
 
 export interface IAvatarBlockProps {
