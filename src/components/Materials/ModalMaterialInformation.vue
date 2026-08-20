@@ -178,7 +178,7 @@ import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider
 import TableDocument from '@/components/FileBase/TableDocument.vue';
 import { computed, reactive, ref, watch, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
-import { useMaterialStore } from '@/stores/material';
+import useMaterials from '@/api/materials';
 import Accessory from '@/components/Accessory/Accessory.vue';
 import type {
   IModalMaterialInformationProps,
@@ -191,7 +191,8 @@ import { ActionEntityTypes, openInNewTab } from '@pksep/zod-shared';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 
-const materialStore = useMaterialStore();
+const { fetchMaterialById, fetchMaterialIncludes, fetchMaterialAliases } =
+  useMaterials();
 const router = useRouter();
 
 const emits = defineEmits<IModalMaterialInformationEmits>();
@@ -253,22 +254,18 @@ const loadMaterial = async (): Promise<void> => {
   state.loader = true;
   try {
     // Выполняем основной запрос модального окна.
-    const material = await materialStore.fetchGetOneMaterial({
-      id: props.id,
-      light: false
-    });
+    const material = await fetchMaterialById(props.id, false);
     if (!material) {
       state.isFetchError = true;
       return;
     }
 
     // Связанные данные применяем только к успешно загруженной сущности.
-    const { documents } = await materialStore.getIncludeForMaterial({
+    const { documents } = await fetchMaterialIncludes({
       id: props.id,
       includes: ['documents']
     });
-    const materialAliases =
-      (await materialStore.fetchMaterialAliases(props.id)) || [];
+    const materialAliases = (await fetchMaterialAliases(props.id)) || [];
 
     state.getOneMaterial = material;
     state.getOneMaterial.documents = documents ? documents : [];

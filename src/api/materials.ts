@@ -6,6 +6,7 @@ import type {
 import type { IRelativesProductionTaskResponse } from '@/api/interface/relatives-production-task.interface';
 import {
   CreateMaterialDtoZodType,
+  type GetMaterialIncludeDtoZodType,
   IResponseRowsPagination,
   ModelMaterial,
   ModelMaterialShipmentsResponse,
@@ -73,6 +74,23 @@ const useMaterials = () => {
         parsed: true
       }
     );
+    return result;
+  };
+
+  /**
+   * Возвращает связанные данные материала по списку включений.
+   * @param data идентификатор материала и список связанных данных
+   * @returns материал с запрошенными связанными данными
+   */
+  const fetchMaterialIncludes = async (
+    data: GetMaterialIncludeDtoZodType
+  ): Promise<ModelMaterial> => {
+    // Запрашиваем только связанные данные, перечисленные в DTO.
+    const result = await serverApi.post('/material/material/include', data, {
+      parsed: true
+    });
+
+    // Возвращаем распарсенный ответ без изменения его структуры.
     return result;
   };
 
@@ -236,6 +254,7 @@ const useMaterials = () => {
     fetchDeficitMaterial,
     fetchShipmentAndOrders,
     fetchMaterialById,
+    fetchMaterialIncludes,
     fetchMaterialAliases,
     createMaterialAlias,
     fetchGetRelativesProductionTask,

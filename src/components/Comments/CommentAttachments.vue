@@ -6,16 +6,16 @@
   >
     <div v-if="mediaDocuments.length" class="comment-attachments__media-flex">
       <component
+        :is="getDocumentKind(document) === 'video' ? 'div' : 'button'"
         v-for="document in mediaDocuments"
         :key="getDocumentKey(document)"
-        :is="getDocumentKind(document) === 'video' ? 'div' : 'button'"
         class="comment-attachments__media-item"
-        :type="getDocumentKind(document) === 'video' ? undefined : 'button'"
         :class="{
           'comment-attachments__media-item--video':
             getDocumentKind(document) === 'video'
         }"
         :style="getMediaStyle(document)"
+        :type="getDocumentKind(document) === 'video' ? undefined : 'button'"
         @click="handleMediaClick(document)"
       >
         <video
@@ -282,5 +282,4 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   text-overflow: ellipsis;
   max-width: 100%;
 }
-
 </style>
