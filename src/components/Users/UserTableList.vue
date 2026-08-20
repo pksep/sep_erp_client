@@ -20,13 +20,15 @@
           class="table-yui-kit__th colored user-table-list__th user-table-list__checkbox"
           data-testid="UserTableList-Thead-Checkbox"
         >
-          <YCheckbox
-            v-if="!props.getOne"
-            data-testid="UserTableList-Thead-InputCheckbox"
-            size="small"
-            :model-value="state.checkUserList.size === state.getUsers.length"
-            @change="checkAll"
-          />
+          <div class="user-table-list__wrapper">
+            <YCheckbox
+              v-if="!props.getOne"
+              data-testid="UserTableList-Thead-InputCheckbox"
+              size="small"
+              :model-value="state.checkUserList.size === state.getUsers.length"
+              @change="checkAll"
+            />
+          </div>
         </YTableTh>
 
         <YTableTh
@@ -366,5 +368,6 @@ table.table-yui-kit th.table-yui-kit__th {
 .user-table-list__wrapper {
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 </style>
