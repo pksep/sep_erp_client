@@ -4,6 +4,10 @@ import type {
   ICreateTaskContentUploadPayload,
   ITaskContentUploadTicket
 } from '@/views/TaskBoard/interface/task-content-upload';
+import type {
+  IBoardListPage,
+  IColumnTaskPageQuery
+} from '@/views/TaskBoard/interface/board-pagination';
 
 export const BOARD_PAYLOAD_LIMIT_BYTES = 50 * 1024 * 1024;
 export const BOARD_PAYLOAD_LIMIT_LABEL = '50 МБ';
@@ -82,6 +86,24 @@ const useBoardApi = () => {
     boardApi.get<any>(`/projects/${projectId}`);
   const fetchProjectBoards = (projectId: number) =>
     boardApi.get<any[]>(`/projects/${projectId}/boards`);
+
+  /** Загружает ограниченную часть списка досок проекта. */
+  const fetchProjectBoardsPage = (
+    projectId: number,
+    limit: number,
+    offset: number
+  ) => {
+    // Числовые параметры кодируем единообразно для прокси и прямого API.
+    const query = new URLSearchParams({
+      limit: String(limit),
+      offset: String(offset)
+    });
+
+    // Сервер дополнительно возвращает total и hasMore для бесконечного списка.
+    return boardApi.get<IBoardListPage<any>>(
+      `/projects/${projectId}/boards?${query.toString()}`
+    );
+  };
   const reorderBoards = (projectId: number, ids: number[]) =>
     boardApi.patch(`/projects/${projectId}/boards/reorder`, { ids });
 
@@ -96,6 +118,31 @@ const useBoardApi = () => {
     boardApi.get<any>(`/boards/${boardId}`);
   const fetchBoardTasks = (boardId: number) =>
     boardApi.get<any[]>(`/boards/${boardId}/tasks`);
+
+  /** Загружает одну страницу корневых задач конкретной колонки. */
+  const fetchColumnTasksPage = (
+    columnId: number,
+    options: IColumnTaskPageQuery
+  ) => {
+    // Offset считается по корневым карточкам; подзадачи приходят внутри родителя.
+    const query = new URLSearchParams({
+      limit: String(options.limit),
+      offset: String(options.offset)
+    });
+
+    // Пустую строку не отправляем, чтобы сервер использовал быстрый обычный список.
+    if (options.search?.trim()) {
+      query.set('search', options.search.trim());
+    }
+
+    // Каждая колонка может загружаться независимо от соседних.
+    return boardApi.get<IBoardListPage<any>>(
+      `/columns/${columnId}/tasks?${query.toString()}`
+    );
+  };
+
+  /** Загружает задачу по прямой ссылке независимо от текущей страницы списка. */
+  const fetchTask = (taskId: number) => boardApi.get<any>(`/tasks/${taskId}`);
 
   const createColumn = (boardId: number, body: Record<string, unknown>) =>
     boardApi.post<any>(`/boards/${boardId}/columns`, body);
@@ -116,7 +163,7 @@ const useBoardApi = () => {
     boardApi.patch<any>(`/tasks/${taskId}/move`, body);
   const deleteTask = (taskId: number) => boardApi.delete(`/tasks/${taskId}`);
   const createTaskContentUpload = (body: ICreateTaskContentUploadPayload) =>
-    boardApi.post<ITaskContentUploadTicket>('/s3/presign', body);
+    boardApi.post<ITaskContentUploadTicket>('/s3/presign', { ...body });
 
   /**
    * Загружает страницу истории задачи с cursor-пагинацией.
@@ -155,12 +202,15 @@ const useBoardApi = () => {
     deleteTag,
     fetchProjectInfo,
     fetchProjectBoards,
+    fetchProjectBoardsPage,
     reorderBoards,
     createBoard,
     updateBoard,
     deleteBoard,
     fetchBoard,
     fetchBoardTasks,
+    fetchColumnTasksPage,
+    fetchTask,
     createColumn,
     updateColumn,
     deleteColumn,
