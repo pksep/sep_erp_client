@@ -208,6 +208,7 @@ const userOptionsWithSelection = computed(() =>
   display: flex;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
   min-width: 0;
   margin-left: auto;
 }
@@ -727,6 +728,14 @@ const userOptionsWithSelection = computed(() =>
   position: relative;
 }
 
+.calendar-create,
+.calendar-icon-button,
+.calendar-toolbar__today,
+.calendar-toolbar__select,
+.calendar-toolbar__employee-tooltip {
+  flex-shrink: 0;
+}
+
 .calendar-create__button {
   justify-content: center;
   width: 110px;
@@ -735,7 +744,7 @@ const userOptionsWithSelection = computed(() =>
   padding: 0;
   gap: 8px;
   color: var(--white);
-  background: #6690ff;
+  background: #77a6ff;
   border: none;
   border-radius: 5px;
   box-shadow: none;
@@ -769,6 +778,37 @@ const userOptionsWithSelection = computed(() =>
     justify-content: flex-start;
     flex-wrap: wrap;
     margin-left: 0;
+  }
+}
+
+@container calendar-page (max-width: 820px) {
+  .calendar-toolbar:not(.calendar-toolbar--month):not(.calendar-toolbar--year) {
+    align-content: flex-start;
+    height: auto;
+  }
+
+  .calendar-toolbar:not(.calendar-toolbar--month):not(.calendar-toolbar--year)
+    .calendar-toolbar__period {
+    flex: 1 0 100%;
+  }
+
+  .calendar-toolbar:not(.calendar-toolbar--month):not(.calendar-toolbar--year)
+    .calendar-toolbar__actions {
+    flex-wrap: wrap;
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@container calendar-page (max-width: 480px) {
+  .calendar-toolbar:not(.calendar-toolbar--month):not(.calendar-toolbar--year)
+    .calendar-toolbar__employee-tooltip,
+  .calendar-toolbar:not(.calendar-toolbar--month):not(.calendar-toolbar--year)
+    .calendar-toolbar__select--employee,
+  .calendar-toolbar:not(.calendar-toolbar--month):not(.calendar-toolbar--year)
+    .calendar-toolbar__select--employee
+    :deep(.filter__header) {
+    width: 100%;
   }
 }
 </style>

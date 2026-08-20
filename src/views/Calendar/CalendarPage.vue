@@ -236,11 +236,10 @@
         >
           <div class="calendar-meeting-form__header">
             <span
-              v-if="!state.editingEventId"
               class="calendar-meeting-form__header-title"
               data-testid="CalendarPage-MeetingModal-Header-Title"
             >
-              Создание встречи
+              Встреча
             </span>
 
             <div
@@ -1733,6 +1732,7 @@ function isSameDay(left: Date, right: Date): boolean {
   width: 100%;
   min-height: calc(100vh - 120px);
   padding-top: 10px;
+  container: calendar-page / inline-size;
 }
 
 .calendar-workspace {
@@ -3077,6 +3077,18 @@ function isSameDay(left: Date, right: Date): boolean {
 
   .calendar-meeting-form__attribute {
     gap: 10px;
+  }
+}
+
+@container calendar-page (max-width: 820px) {
+  .calendar-workspace {
+    padding: 0 16px 16px;
+  }
+}
+
+@container calendar-page (max-width: 480px) {
+  .calendar-workspace {
+    padding: 0 12px 12px;
   }
 }
 </style>
