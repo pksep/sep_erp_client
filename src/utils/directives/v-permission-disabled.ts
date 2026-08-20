@@ -44,6 +44,13 @@ const hidePermissionTooltip = (owner?: HTMLElement): void => {
 /** Показывает тултип рядом с заблокированным элементом. */
 const showPermissionTooltip = (owner: HTMLElement, message: string): void => {
   const tooltip = getPermissionTooltip();
+  // Нативный dialog отображается в top layer браузера, поэтому подсказка
+  // должна находиться внутри него, иначе она останется под модальным окном.
+  const tooltipHost = owner.closest('dialog') || document.body;
+
+  // Единый tooltip переиспользуется между обычной страницей и модалками.
+  if (tooltip.parentElement !== tooltipHost) tooltipHost.append(tooltip);
+
   const ownerRect = owner.getBoundingClientRect();
 
   permissionTooltipOwner = owner;

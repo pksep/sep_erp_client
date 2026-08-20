@@ -70,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { onUnmounted, reactive, watch } from 'vue';
+import { computed, onUnmounted, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { IModalUserInfo } from './interfaces/interfaces';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
@@ -79,6 +79,8 @@ import AvatarBlock from './AvatarBlock.vue';
 import UserContactInfo from './UserContactInfo.vue';
 import UserRowInfo from './UserRowInfo.vue';
 import useUsers from '@/api/users';
+import { usePermissionsStore } from '@/stores/permissions';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const props = withDefaults(defineProps<IModalUserInfo>(), {
   dataTestid: 'ModalUser'
@@ -90,37 +92,55 @@ const state = reactive({
 });
 
 const { fetchGetUserById } = useUsers();
+const permissionsStore = usePermissionsStore();
+
+/** Определяет доступность подробной информации о сотрудниках. */
+const canViewEmployee = computed<boolean>(() =>
+  permissionsStore.can(
+    EMPLOYEES_VIEW_PERMISSION.resource,
+    EMPLOYEES_VIEW_PERMISSION.action
+  )
+);
+const emits = defineEmits<IYModalEmit>();
+
+/** Очищает чувствительные данные и закрывает модальное окно. */
+const closeModal = (): void => {
+  state.user = null;
+  emits('unmount-close');
+};
 
 watch(
   () => props.open,
   async () => {
     if (!props.open || !props.id) return;
+    // Модалка защищает все точки входа, даже если вызывающий компонент
+    // ещё не получил визуальное ограничение permission-disabled.
+    if (!canViewEmployee.value) {
+      closeModal();
+      return;
+    }
 
     state.loader = true;
 
-    state.user = await fetchGetUserById({
-      id: props.id,
-      attributes: [
-        'id',
-        'tabel',
-        'login',
-        'last_online',
-        'image',
-        'requisites'
-      ],
-      includes: ['role']
-    });
-
-    state.loader = false;
+    try {
+      state.user = await fetchGetUserById({
+        id: props.id,
+        attributes: [
+          'id',
+          'tabel',
+          'login',
+          'last_online',
+          'image',
+          'requisites'
+        ],
+        includes: ['role']
+      });
+    } finally {
+      // Loader завершается и при серверном запрете или сетевой ошибке.
+      state.loader = false;
+    }
   }
 );
-
-const emits = defineEmits<IYModalEmit>();
-
-const closeModal = () => {
-  state.user = null;
-  emits('unmount-close');
-};
 
 onUnmounted(() => {
   closeModal();

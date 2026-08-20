@@ -63,42 +63,40 @@
                 </template>
                 Присвоить
               </YButton>
-              <template>
-                <YButton
-                  v-if="state.isBanCategory === FileCategory.ban"
-                  v-permission-disabled="{
-                    resource: 'files.library',
-                    action: 'archive'
-                  }"
-                  data-testid="BaseFile-Buttons-ChangeBan"
-                  data-tour-id="BaseFile-Buttons-ChangeBan"
-                  size="small"
-                  :disabled="state.isDisabled"
-                  @click="changeBanned"
-                >
-                  <template v-slot:left-icon>
-                    <YIcon height="16" name="archive" width="16" />
-                  </template>
-                  Вернуть из архива
-                </YButton>
-                <YButton
-                  v-if="state.isBanCategory !== FileCategory.ban"
-                  v-permission-disabled="{
-                    resource: 'files.library',
-                    action: 'archive'
-                  }"
-                  data-testid="BaseFile-Buttons-Ban"
-                  data-tour-id="BaseFile-Buttons-Ban"
-                  size="small"
-                  :disabled="state.isDisabled"
-                  @click="changeBanned"
-                >
-                  <template v-slot:left-icon>
-                    <YIcon height="18" name="archive" width="18" />
-                  </template>
-                  Архив
-                </YButton>
-              </template>
+              <YButton
+                v-if="state.isBanCategory === FileCategory.ban"
+                v-permission-disabled="{
+                  resource: 'files.library',
+                  action: 'archive'
+                }"
+                data-testid="BaseFile-Buttons-ChangeBan"
+                data-tour-id="BaseFile-Buttons-ChangeBan"
+                size="small"
+                :disabled="state.isDisabled"
+                @click="changeBanned"
+              >
+                <template v-slot:left-icon>
+                  <YIcon height="16" name="archive" width="16" />
+                </template>
+                Вернуть из архива
+              </YButton>
+              <YButton
+                v-else
+                v-permission-disabled="{
+                  resource: 'files.library',
+                  action: 'archive'
+                }"
+                data-testid="BaseFile-Buttons-Ban"
+                data-tour-id="BaseFile-Buttons-Ban"
+                size="small"
+                :disabled="state.isDisabled"
+                @click="changeBanned"
+              >
+                <template v-slot:left-icon>
+                  <YIcon height="18" name="archive" width="18" />
+                </template>
+                Архив
+              </YButton>
             </div>
 
             <Assign

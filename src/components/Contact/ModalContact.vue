@@ -148,6 +148,7 @@
               action: 'update'
             }"
             :data-testid="`${props.dataTestid}-Button-Edit`"
+            :disabled="!canUpdateContact"
             @click="state.isEdit = true"
           >
             <template #left-icon>
@@ -210,10 +211,17 @@ import {
   CreateContactDtoZodType,
   UpdateCompanyDtoZodType
 } from '@pksep/zod-shared';
+import { usePermissionsStore } from '@/stores/permissions';
 
 const props = withDefaults(defineProps<IModalContact>(), {});
 
 const contactStore = useContactsStore();
+const permissionsStore = usePermissionsStore();
+
+/** Определяет доступность перехода к редактированию контакта. */
+const canUpdateContact = computed<boolean>(() =>
+  permissionsStore.can('catalog.contacts', 'update')
+);
 
 const primetchPlaceholder = computed(() =>
   state.isEdit ? 'Введите примечание' : 'Отсутствует'

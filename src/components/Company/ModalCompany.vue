@@ -336,6 +336,7 @@
           class="position-right"
           type="outline"
           :data-testid="`${props.dataTestid}-Buttons-Edit`"
+          :disabled="!canUpdateCompany"
           @click="state.isEdit = true"
         >
           <template v-slot:left-icon>
@@ -457,6 +458,11 @@ const props = withDefaults(defineProps<IModalCompany>(), {
 const companyStore = useCompanyStore();
 const permissionsStore = usePermissionsStore();
 const { fetchBannedDelivery } = useDelivery();
+
+/** Определяет доступность перехода к редактированию компании. */
+const canUpdateCompany = computed<boolean>(() =>
+  permissionsStore.can('catalog.companies', 'update')
+);
 
 const state = reactive({
   company: computed(() => companyStore.getOneCompany),
