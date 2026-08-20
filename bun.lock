@@ -8,7 +8,7 @@
         "@babel/eslint-parser": "^7.29.7",
         "@fontsource-variable/inter": "^5.3.0",
         "@pksep/reqi": "^0.0.26",
-        "@pksep/yui": "0.1.295",
+        "@pksep/yui": "0.1.301",
         "@pksep/zod-shared": "^0.0.557",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
@@ -73,6 +73,9 @@
         "vue-tsc": "^2.2.12"
       }
     }
+  },
+  "patchedDependencies": {
+    "@pksep/yui@0.1.295": "patches/@pksep%2Fyui@0.1.295.patch"
   },
   "packages": {
     "@actions/core": [
@@ -1376,7 +1379,7 @@
     ],
 
     "@pksep/yui": [
-      "@pksep/yui@0.1.295",
+      "@pksep/yui@0.1.301",
       "",
       {
         "dependencies": {
@@ -1401,7 +1404,7 @@
           "vue3-perfect-scrollbar": "^2.0.0"
         }
       },
-      "sha512-Y3v+dpmRHG+WnL3sKc6OqDVY9tV/YkPZui17j9AJd/owhbdxJPBgPH517PulegYMWI2xcACLELs6uNltzWigxw=="
+      "sha512-/h9YV2IaUDAraAlGGS2ErfSk5QzH+7BZyGxz6hTbKNxrrqw3kc1PgfOPtajGdKsHqxEOK/rkFqDmosFRKCwRYg=="
     ],
 
     "@pksep/zod-shared": [
@@ -2147,10 +2150,10 @@
     ],
 
     "@types/lodash": [
-      "@types/lodash@4.17.25",
+      "@types/lodash@4.17.24",
       "",
       {},
-      "sha512-+K1NIO8I+F9/wNulfVvu23QYd0Pe9/OCqRrim4NoYIf1VoEDL90Ve4ClzpyqBLc7NpGGWRvYNCKZ1BE/Jpf8dQ=="
+      "sha512-gIW7lQLZbue7lRSWEFql49QJJWThrTFFeIMJdp3eH4tKoxm1OvEPg02rm4wCCSHS0cL3/Fizimb35b7k8atwsQ=="
     ],
 
     "@types/node": [
@@ -3660,10 +3663,10 @@
     ],
 
     "core-js": [
-      "core-js@3.50.0",
+      "core-js@3.49.0",
       "",
       {},
-      "sha512-BRWgOLKkFeCgRudR6zrs8p9XJZcE14grzKMMssoYrk6krtuEZ7MTKPIY5RzOnqsEKIR9kst7wNzphttraT+Yqw=="
+      "sha512-es1U2+YTtzpwkxVLwAFdSpaIMyQaq0PBgm3YD1W3Qpsn1NAmO3KSgZfu+oGSWVu6NvLHoHCV/aYcsE5wiB7ALg=="
     ],
 
     "core-util-is": [
