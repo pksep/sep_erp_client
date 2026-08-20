@@ -63,15 +63,12 @@
             </TableNameCell>
           </YTableTd>
           <YTableTd :data-testid="`${props.dataTestid}-Tbody-RemoveProduct`">
-            <YButton
-              class="remove-button"
-              size="little"
-              type="ghost"
-              :data-testid="`${props.dataTestid}-Remove-Button`"
-              @click="deleteItem(item.id, item.type)"
-            >
-              <YIcon height="24" name="delete-small" width="24" />
-            </YButton>
+            <div class="parent-filter-table__wrapper">
+              <IconButton
+                :data-testid="`${props.dataTestid}-Remove-Button`"
+                @click="deleteItem(item.id, item.type)"
+              />
+            </div>
           </YTableTd>
         </YTableRow>
       </template>
@@ -89,6 +86,7 @@ import type {
 } from './interfaces/parent-filter';
 import { EntityTypes } from '@pksep/zod-shared';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import IconButton from '@/UI/Button/IconButton.vue';
 
 const props = withDefaults(defineProps<IParentTableItems>(), {
   dataTestid: 'ParentFilter-Table',
@@ -148,20 +146,20 @@ onUnmounted(() => {
 
 <style scoped>
 .parent-filter__table {
-  width: min-content;
+  width: 100%;
   --border-radius: 10px;
   font-size: 12px;
 
   & th.parent-filter-table__header-designation {
-    width: 240px;
+    width: 110px;
   }
 
   & th.parent-filter-table__header-remove {
-    width: 34px;
+    width: 30px;
   }
 
   & .parent-filter-table__header-name {
-    width: 280px;
+    width: Min(240px, 100%);
   }
 
   & td.table-td.parent-filter__table-td__name {
@@ -199,6 +197,11 @@ button.button-yui-kit.remove-button {
   & .icon-yui-kit {
     color: var(--color, var(--status-error));
   }
+}
+
+.parent-filter-table__wrapper {
+  display: flex;
+  justify-content: center;
 }
 
 .parent-filter-table__th {
