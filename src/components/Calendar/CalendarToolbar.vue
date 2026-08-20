@@ -390,7 +390,7 @@ const userOptionsWithSelection = computed(() =>
 }
 
 .calendar-toolbar__select--employee {
-  width: 178px;
+  width: 210px;
   height: 40px;
 }
 

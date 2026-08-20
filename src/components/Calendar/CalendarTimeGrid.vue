@@ -107,6 +107,8 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   height: calc(100vh - 270px);
   height: calc(100dvh - 270px);
   --scroll-track-margin-top: 40px;
+  --scroll-slot-border: transparent;
+  --scroll-border-radius: 0;
 }
 
 .calendar-grid {
