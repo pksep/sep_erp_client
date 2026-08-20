@@ -227,7 +227,7 @@ const handleAddPositionsWithEmit = (): void => {
   }
 }
 
-:deep(.create-production-task__table .scroll-wrapper) {
+.create-production-task__table {
   height: calc(var(--height) - 295px);
 }
 

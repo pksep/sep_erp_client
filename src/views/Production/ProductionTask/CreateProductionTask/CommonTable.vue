@@ -589,9 +589,8 @@
               <YTableTd class="center" data-testid="CommonTable-Row-MyQuantity">
                 <YInputNumber
                   v-model="item.myQuantity"
-                  class="minor"
+                  class="minor common-table__input"
                   size="small"
-                  style="width: 52px"
                   is-integer
                   :max="item.maxAvailable"
                   :min="0"
@@ -1203,5 +1202,9 @@ td.common-table__td-name {
   height: 86px;
   margin: 0 auto;
   width: 86px;
+}
+
+.common-table__input {
+  width: 100%;
 }
 </style>
