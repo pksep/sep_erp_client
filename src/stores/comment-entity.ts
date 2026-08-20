@@ -58,7 +58,10 @@ export const useCommentEntityStore = defineStore('comment-entity', {
           let isSettled = false;
 
           /** Завершает чтение изображения и освобождает временный URL. */
-          const finish = (width: number | null, height: number | null): void => {
+          const finish = (
+            width: number | null,
+            height: number | null
+          ): void => {
             // Поздние события после тайм-аута не должны повторно завершать Promise.
             if (isSettled) return;
 
