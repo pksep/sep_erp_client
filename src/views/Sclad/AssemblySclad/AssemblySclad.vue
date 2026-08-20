@@ -1773,14 +1773,27 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
     state.stockIds = ids;
   }
   state.loader = true;
-  for (const id of ids) {
-    const entity = await getShipments(id);
-    state.cbedIds = [...state.cbedIds, ...entity.cbed];
-    state.productIds = [...state.productIds, ...entity.product];
+  try {
+    for (const id of ids) {
+      const entity = await getShipments(id);
+      state.cbedIds = [...state.cbedIds, ...entity.cbed];
+      state.productIds = [...state.productIds, ...entity.product];
+    }
+    clearPaginationData();
+    setPath();
+    await updateData();
+  } catch (error) {
+    // Переключаем таблицу в состояние ошибки и сохраняем текущие строки.
+    state.isErrorFetch = true;
+
+    if (isClientError(error)) {
+      // Показываем серверную ошибку.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
-  clearPaginationData();
-  setPath();
-  await updateData();
 };
 
 const getOptionsPopover = computed(() => {

@@ -566,11 +566,17 @@ table {
   bottom: 30px;
   display: grid;
   place-content: center;
+  z-index: 3;
   grid-auto-flow: column;
   background: var(--surface-overlay);
   box-shadow: 0px 0px 22px 0px #00000012;
+  border-radius: 10px;
   padding: 15px;
   gap: 20px;
+}
+
+:is([data-theme='dark'], .theme-dark) .base-modal__section-button-return {
+  border: 0.5px solid var(--border-table);
 }
 
 .table-yui-kit__border {
