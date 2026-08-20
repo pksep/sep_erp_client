@@ -143,7 +143,16 @@
           :loading-children-ids="props.loadingChildrenIds"
           :prefix="idx + 1"
         >
-          <template #default="{ item, handleToggle, lvl, prefix, isOpen }">
+          <template
+            #default="{
+              item,
+              handleToggle,
+              lvl,
+              prefix,
+              isOpen,
+              countOpenRowspanByChildren
+            }"
+          >
             <!-- № -->
             <YTableTd
               class="table-stock-order-parent__td"
@@ -258,30 +267,36 @@
 
             <!-- Потребность на заказ -->
             <YTableTd
+              v-if="lvl === 1"
               class="table-stock-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-Demand`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickOnRow(item)"
             >
-              {{ item.demand }}
+              {{ item.relativeOrderMetrics?.demand ?? '-' }}
             </YTableTd>
 
             <!-- Оприходовано по заказу -->
             <YTableTd
+              v-if="lvl === 1"
               class="table-stock-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-ComingOrder`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickOnRow(item)"
             >
-              {{ item.comingOrder }}
+              {{ item.relativeOrderMetrics?.comingOrder ?? '-' }}
             </YTableTd>
 
             <!-- Дефицит на заказ -->
             <YTableTd
+              v-if="lvl === 1"
               v-number-colored
               class="table-stock-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-DeficitOnOrder`"
+              :rowspan="countOpenRowspanByChildren"
               @click="handleClickOnRow(item)"
             >
-              {{ item.deficitOnOrder }}
+              {{ item.relativeOrderMetrics?.deficitOnOrder ?? '-' }}
             </YTableTd>
           </template>
 
@@ -292,7 +307,7 @@
               class="table-stock-order-parent__row"
             >
               <YTableTd
-                v-for="cellIdx in SKELETON_COLUMNS_COUNT"
+                v-for="cellIdx in CHILDREN_LOADING_COLUMNS_COUNT"
                 :key="cellIdx"
                 class="table-stock-order-parent__td"
               >
@@ -409,6 +424,9 @@ const emit = defineEmits<ITableStockOrderParentEmit>();
 
 const SKELETON_COLUMNS_COUNT = 12;
 const IMAGE_SKELETON_COLUMN_INDEX = 4;
+const RELATIVE_ORDER_METRICS_COLUMNS_COUNT = 3;
+const CHILDREN_LOADING_COLUMNS_COUNT =
+  SKELETON_COLUMNS_COUNT - RELATIVE_ORDER_METRICS_COLUMNS_COUNT;
 
 const state = reactive<{
   loadedItem: Array<string | number>;

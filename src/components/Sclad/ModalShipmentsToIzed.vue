@@ -413,7 +413,12 @@
                       ]"
                       :rowspan="row.productionTaskRowspan"
                     >
-                      {{ getOrdersSummaryDisplayDate(row.planReadyDate, true) }}
+                      {{
+                        getOrdersSummaryDisplayDate(
+                          row.firstPlanReadyDate,
+                          true
+                        )
+                      }}
                     </YTableTd>
 
                     <YTableTd
@@ -1961,6 +1966,7 @@ import TableStockOrderParent from '@/components/modals/ModalShipmentToIzed/Table
 import TableShipmentOrderParent from '@/components/modals/ModalShipmentToIzed/TableShipmentOrderParent.vue';
 import TableDemandOrder from '@/components/modals/ModalShipmentToIzed/TableDemandOrder.vue';
 import {
+  IStockOrderParentMetrics,
   ITableDemandOrderItem,
   ITableShipmentOrderParentItem,
   ITableStockOrderParentItem
@@ -2387,16 +2393,49 @@ const getOrdersSummaryGroupId = (
     : row.shipmentId;
 };
 
+/**
+ * Возвращает номер ПЗ как единый ключ его визуальной группы.
+ */
 const getOrdersSummaryProductionTaskGroupId = (
   row: TOrdersSummaryByEntityRow
-): string | null => {
+): number | null => {
+  // Строки без ПЗ должны оставаться самостоятельными строками таблицы.
   if (!row.productionTaskId) return null;
 
-  return [
-    row.productionTaskId,
-    row.planReadyDate || 'without-date',
-    getOrdersSummaryGroupId(row) || 'without-order'
-  ].join('-');
+  // Дата и связанный заказ не разделяют строки одного и того же ПЗ.
+  return row.productionTaskId;
+};
+
+/**
+ * Находит самую раннюю корректную дату требуемой готовности среди строк ПЗ.
+ */
+const getEarliestOrdersSummaryPlanReadyDate = (
+  rows: TOrdersSummaryByEntityRow[]
+): TOrdersSummaryByEntityRow['planReadyDate'] => {
+  // Храним исходное значение, чтобы не менять формат данных из API.
+  let earliestDate: TOrdersSummaryByEntityRow['planReadyDate'] = null;
+  let earliestTimestamp = Number.POSITIVE_INFINITY;
+
+  rows.forEach(row => {
+    // Пустая дата не участвует в выборе минимального значения.
+    if (!row.planReadyDate) return;
+
+    const currentTimestamp = new Date(row.planReadyDate).getTime();
+
+    // Некорректную дату пропускаем, а более позднюю не подменяем.
+    if (
+      Number.isNaN(currentTimestamp) ||
+      currentTimestamp >= earliestTimestamp
+    ) {
+      return;
+    }
+
+    // Запоминаем самое раннее найденное значение и его timestamp.
+    earliestDate = row.planReadyDate;
+    earliestTimestamp = currentTimestamp;
+  });
+
+  return earliestDate;
 };
 
 const getOrdersSummaryGroupQuantity = (
@@ -2506,6 +2545,9 @@ const getOrdersSummaryStockReadinessDate = (
   row: TOrdersSummaryByEntityRow
 ): string | Date | null => row.stockReadinessDate || null;
 
+/**
+ * Формирует строки сводной таблицы и метаданные объединённых ячеек.
+ */
 const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
   const result: TOrdersSummaryTableRow[] = [];
   const rows = state.ordersSummaryByProductionTask || [];
@@ -2521,6 +2563,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         isProductionTaskZeroDeficitGroup:
           isZeroDeficitOrdersSummaryRow(currentRow),
         totalQuantityByProductionTask: currentRow.quantityByProductionTask,
+        firstPlanReadyDate: currentRow.planReadyDate,
         positionRowspan: 1,
         isPositionGroupStart: true,
         isPositionZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
@@ -2547,7 +2590,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       continue;
     }
 
-    const groupRows: TOrdersSummaryTableRow[] = [currentRow];
+    const groupRows: TOrdersSummaryByEntityRow[] = [currentRow];
     const currentProductionTaskGroupId =
       getOrdersSummaryProductionTaskGroupId(currentRow);
     let nextIndex = index + 1;
@@ -2565,6 +2608,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       (sum, row) => sum + Number(row.quantityByProductionTask || 0),
       0
     );
+    const firstPlanReadyDate = getEarliestOrdersSummaryPlanReadyDate(groupRows);
 
     groupRows.forEach((row, groupIndex) => {
       result.push({
@@ -2575,6 +2619,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
           isZeroDeficitOrdersSummaryRow
         ),
         totalQuantityByProductionTask,
+        firstPlanReadyDate,
         positionRowspan: 1,
         isPositionGroupStart: true,
         isPositionZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
@@ -3066,12 +3111,56 @@ const getShipmentParentItem = (
   };
 };
 
+/** Возвращает три показателя складского заказа для относительной ветки. */
+const getStockOrderParentMetrics = (item: any): IStockOrderParentMetrics => {
+  // Приводим каждое значение к числу, чтобы сохранить нули и избежать NaN.
+  return {
+    demand: Number(item.needForOrder || 0),
+    comingOrder: Number(item.count_create || 0),
+    deficitOnOrder: Number(item.deficitForOrder || 0)
+  };
+};
+
+/** Суммирует показатели всех заказов, найденных в относительной ветке. */
+const sumStockOrderParentMetrics = (items: any[]): IStockOrderParentMetrics => {
+  // Складываем только три колонки, которые объединяются на первом уровне.
+  return items.reduce<IStockOrderParentMetrics>(
+    (total, item) => {
+      const metrics = getStockOrderParentMetrics(item);
+
+      // Добавляем показатели очередной строки к общему значению ветки.
+      return {
+        demand: total.demand + metrics.demand,
+        comingOrder: total.comingOrder + metrics.comingOrder,
+        deficitOnOrder: total.deficitOnOrder + metrics.deficitOnOrder
+      };
+    },
+    { demand: 0, comingOrder: 0, deficitOnOrder: 0 }
+  );
+};
+
+/** Находит все узлы дерева, непосредственно связанные с текущей сущностью. */
+const getRelativeStockOrderNodes = (
+  node: Neo4jRelativesStairs
+): Neo4jRelativesStairs[] => {
+  // Узел с isRelative завершает нужную часть своей ветки.
+  if (node.isRelative) return [node];
+
+  // Продолжаем поиск по всем дочерним направлениям дерева.
+  return node.childrens.flatMap(getRelativeStockOrderNodes);
+};
+
+/**
+ * Преобразует складской заказ родителя в строку древовидной таблицы.
+ */
 const getStockOrderParentItem = (
   item: any,
   isRelative: boolean,
   neo4jChildrens?: Neo4jRelativesStairs[],
-  parentLoadedId?: string | number
+  parentLoadedId?: string | number,
+  relativeOrderMetrics?: IStockOrderParentMetrics | null
 ): ITableStockOrderParentItem => {
+  // Сохраняем данные заказа и заранее рассчитанные показатели ветки.
   return {
     id: item.id,
     loadedId: `${parentLoadedId ? `${parentLoadedId}-` : ''}${item.id}-${item.entityId}-${item.stock_order_id}`,
@@ -3094,7 +3183,10 @@ const getStockOrderParentItem = (
     neo4jChildrens: neo4jChildrens || [],
     stockOrderId: item.stock_order_id,
     entityId: item.entityId,
-    isRelative
+    isRelative,
+    relativeOrderMetrics:
+      relativeOrderMetrics ??
+      (isRelative ? getStockOrderParentMetrics(item) : null)
   };
 };
 
@@ -3277,18 +3369,37 @@ const loadParentOrderItems = async (
     if (table === 'stockOrders' && props.type !== IzdType.product)
       for (const stockOrderElement of newState.neo4jItems.stockOrders) {
         const storageFunc = async () => {
-          // Загружаем заказы склада для текущего родственного элемента.
-          const result = await fetchGetStockOrderItems(
-            asignType[stockOrderElement.itemType],
-            stockOrderElement.itemId
+          // Находим непосредственных родителей текущей сущности в этой ветке.
+          const relativeNodes = getRelativeStockOrderNodes(stockOrderElement);
+          const relativeDescendants = relativeNodes.filter(
+            node =>
+              node.itemId !== stockOrderElement.itemId ||
+              node.itemType !== stockOrderElement.itemType
           );
+
+          // Загружаем первый уровень и показатели относительной ветки параллельно.
+          const [result, ...relativeOrdersByNode] = await Promise.all([
+            fetchGetStockOrderItems(
+              asignType[stockOrderElement.itemType],
+              stockOrderElement.itemId
+            ),
+            ...relativeDescendants.map(node =>
+              fetchGetStockOrderItems(asignType[node.itemType], node.itemId)
+            )
+          ]);
+          const relativeOrders = relativeOrdersByNode.flat();
+          const relativeOrderMetrics = relativeOrders.length
+            ? sumStockOrderParentMetrics(relativeOrders)
+            : null;
 
           // Преобразуем каждый заказ склада в строку таблицы.
           for (const order of result) {
             const transformOrder = getStockOrderParentItem(
               order,
               stockOrderElement.isRelative,
-              stockOrderElement.childrens
+              stockOrderElement.childrens,
+              undefined,
+              relativeOrderMetrics
             );
 
             // Добавляем строку заказа склада в таблицу.
