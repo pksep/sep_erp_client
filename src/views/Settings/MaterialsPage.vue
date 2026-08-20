@@ -113,7 +113,7 @@
             class="materials-page__button"
             data-testid="MaterialsPage-Content-Buttons-Button-3"
             size="small"
-            :disabled="isTypeMaterialId && isSubtypeId"
+            :disabled="isEditDisabled"
             @click="editMat()"
           >
             <template #left-icon>
@@ -132,7 +132,7 @@
             class="materials-page__button"
             data-testid="MaterialsPage-Content-Buttons-Button-4"
             size="small"
-            :disabled="isTypeMaterialId && isSubtypeId"
+            :disabled="isEditDisabled"
             @click="showConfirmRemove"
           >
             <template #left-icon>
@@ -204,12 +204,11 @@
 </template>
 <script setup lang="ts">
 import { isEqual, random } from 'lodash';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import type { LocationQueryValue } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import { useMaterialStore } from '@/stores/material';
 import { InstansMaterial } from '@pksep/zod-shared';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -243,8 +242,18 @@ defineProps<{
   settingsMaterialSubtypeQ?: QueryProp;
 }>();
 
-const materialStore = useMaterialStore();
-const { fetchUpdatedSubtypeMaterial } = useMaterials();
+const {
+  fetchAllTypeMaterialPagination,
+  fetchAllSubtypeMaterialPagination,
+  fetchGetOneTypeMaterial,
+  fetchGetOneSubtypeMaterial,
+  fetchCreateTypeMaterial,
+  fetchCreateSubtypeMaterial,
+  fetchUpdateTypeMaterial,
+  fetchUpdatedSubtypeMaterial,
+  fetchDeleteTypeMaterial,
+  fetchDeleteSubtypeMaterial
+} = useMaterials();
 const authStore = useAuthStore();
 const route = useRoute();
 const { setQueries } = useFilters();
@@ -280,16 +289,15 @@ const state = reactive({
   },
   dataToUpdate: null,
   nameDeleteElement: '',
+  isSelectionFetchError: false,
   typeEntity: MaterialTypeEnity.TYPE, // SUBTYPE
   selectInstance: null,
   instance: null,
   typeMaterialId: getQueryNumber(route.query.settingsMaterialTypeId, null),
-  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
-  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
-  getSubtypeMaterialsCount: computed(
-    () => materialStore.getSubtypeMaterialsCount
-  ),
-  getMaterialTypesCount: computed(() => materialStore.getMaterialTypesCount),
+  allTypeMaterials: [] as ITypeMaterial[],
+  allSubTypeMaterial: [] as ISubtypeMaterial[],
+  getSubtypeMaterialsCount: 0,
+  getMaterialTypesCount: 0,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'material', true)
   ),
@@ -301,6 +309,27 @@ const isTypeMaterialId = computed<boolean>(() =>
   Boolean(!state.typeMaterialId)
 );
 const isSubtypeId = computed<boolean>(() => Boolean(!state.subtypeId));
+const isEditDisabled = computed<boolean>(
+  () =>
+    (isTypeMaterialId.value && isSubtypeId.value) || state.isSelectionFetchError
+);
+
+/** Обрабатывает штатные ошибки API-запросов страницы материалов. */
+const handleKnownRequestError = (error: unknown): boolean => {
+  if (isAbortError(error)) {
+    // Отменённый запрос не отображаем как ошибку интерфейса.
+    return true;
+  }
+
+  if (isClientError(error)) {
+    // Показываем сообщение только для клиентской ошибки.
+    showMessage('', error.message, 'e');
+    return true;
+  }
+
+  // Неизвестная ошибка должна быть обработана вызывающей функцией.
+  return false;
+};
 
 const normalizeTypeCharacteristics = (
   characteristics?: Partial<TItemCharacteristics> | null
@@ -386,33 +415,66 @@ const hasSubtypeMaterialChanges = (
   );
 };
 
+/** Подтверждает и отправляет изменение типа или подтипа материала. */
 const unmountUpdate = async (): Promise<void> => {
+  // Закрываем подтверждение и включаем loader операции обновления.
   state.isShowConfirmEdit = false;
-  if (state.typeEntity === MaterialTypeEnity.TYPE) {
-    await materialStore.updateTypeMaterial(state.dataToUpdate);
-    const newValue = state.allTypeMaterials.find(
-      type => type.name === state.dataToUpdate.name
-    );
+  state.loader = true;
 
-    state.type = newValue ? newValue : state.selectInstance;
-    showMessage('', 'Тип обновлен успешно', 's');
-  } else if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
-    try {
+  try {
+    if (state.typeEntity === MaterialTypeEnity.TYPE) {
+      // Обновляем тип материала напрямую через API.
+      const updatedType = await fetchUpdateTypeMaterial(state.dataToUpdate);
+      // Приводим ответ API к локальному типу строки страницы.
+      const localUpdatedType = updatedType as unknown as ITypeMaterial;
+
+      // Заменяем обновлённый тип в локальном списке таблицы.
+      state.allTypeMaterials = state.allTypeMaterials.map(type =>
+        type.id === localUpdatedType.id ? localUpdatedType : type
+      );
+      // Сохраняем обновлённый объект как текущий выбор.
+      state.type = localUpdatedType;
+      // Показываем успешное сообщение только после ответа сервера.
+      showMessage('', 'Тип обновлен успешно', 's');
+    } else if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
+      // Обновляем подтип материала напрямую через API.
       await fetchUpdatedSubtypeMaterial(state.dataToUpdate);
-      state.subtype = await materialStore.getOneSubType(state.subtypeId);
-      showMessage('', 'Подтип обновлен успешно', 's');
-    } catch (error) {
-      if (isClientError(error)) {
-        showMessage('', error.message, 'e');
-        return;
+
+      if (state.subtypeId) {
+        // Получаем полную актуальную модель выбранного подтипа.
+        const updatedSubtype = await fetchGetOneSubtypeMaterial(
+          state.subtypeId
+        );
+        // Приводим ответ API к локальному типу строки страницы.
+        const localUpdatedSubtype =
+          updatedSubtype as unknown as ISubtypeMaterial;
+
+        // Заменяем обновлённый подтип в локальном списке таблицы.
+        state.allSubTypeMaterial = state.allSubTypeMaterial.map(subtype =>
+          subtype.id === localUpdatedSubtype.id ? localUpdatedSubtype : subtype
+        );
+        // Сохраняем обновлённый объект как текущий выбор.
+        state.subtype = localUpdatedSubtype;
       }
 
-      throw error;
+      // Показываем успешное сообщение только после ответа сервера.
+      showMessage('', 'Подтип обновлен успешно', 's');
     }
+
+    // Очищаем временные данные после успешного обновления.
+    state.dataToUpdate = null;
+  } catch (error) {
+    if (handleKnownRequestError(error)) return;
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
+  } finally {
+    // Снимаем loader после любого результата обновления.
+    state.loader = false;
   }
-  state.dataToUpdate = null;
 };
 
+/** Обрабатывает данные формы создания или редактирования материала. */
 const unmount = async (res): Promise<void> => {
   if (!res) return;
 
@@ -420,65 +482,92 @@ const unmount = async (res): Promise<void> => {
     name: res.name
   };
 
-  // Сохраняем/Обновляем ТИП
-  if (state.typeEntity === MaterialTypeEnity.TYPE) {
-    state.dataToUpdate.characteristics = res?.characteristics;
-    state.dataToUpdate.workpieceMassFormulaKey =
-      res?.workpieceMassFormulaKey || null;
+  try {
+    // Сохраняем/Обновляем ТИП.
+    if (state.typeEntity === MaterialTypeEnity.TYPE) {
+      state.dataToUpdate.characteristics = res?.characteristics;
+      state.dataToUpdate.workpieceMassFormulaKey =
+        res?.workpieceMassFormulaKey || null;
 
-    state.dataToUpdate.instance_type = state.instance;
-    if (res?.typeMaterial) {
-      if (
-        !hasTypeMaterialChanges(res.typeMaterial, {
-          name: res.name,
-          characteristics: res.characteristics,
-          workpieceMassFormulaKey: res.workpieceMassFormulaKey || null
-        })
-      ) {
-        state.dataToUpdate = null;
-        return;
+      state.dataToUpdate.instance_type = state.instance;
+      if (res?.typeMaterial) {
+        if (
+          !hasTypeMaterialChanges(res.typeMaterial, {
+            name: res.name,
+            characteristics: res.characteristics,
+            workpieceMassFormulaKey: res.workpieceMassFormulaKey || null
+          })
+        ) {
+          // Не отправляем запрос при отсутствии фактических изменений.
+          state.dataToUpdate = null;
+          return;
+        }
+
+        // Сохраняем идентификатор и показываем подтверждение изменения.
+        state.dataToUpdate.id = res.typeMaterial?.id;
+        state.isShowConfirmEdit = true;
+      } else {
+        // Показываем loader на время создания типа материала.
+        state.loader = true;
+        // Создаём тип материала напрямую через API.
+        const createdType = await fetchCreateTypeMaterial(state.dataToUpdate);
+        // Добавляем созданный тип в локальный список таблицы.
+        state.allTypeMaterials.push(createdType as unknown as ITypeMaterial);
+        // Показываем успешное сообщение только после ответа сервера.
+        showMessage('', 'Тип создался успешно', 's');
       }
-
-      state.loader = true;
-      state.dataToUpdate.id = res.typeMaterial?.id;
-      state.isShowConfirmEdit = true;
-    } else {
-      state.loader = true;
-      showMessage('', 'Тип создался успешно', 's');
-      await materialStore.createMaterialType(state.dataToUpdate);
     }
-  }
 
-  // Сохраняем/Обновляем ПОДТИП
-  if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
-    state.dataToUpdate.density = +res.density;
-    state.dataToUpdate.instance_type = state.instance;
+    // Сохраняем/Обновляем ПОДТИП.
+    if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
+      state.dataToUpdate.density = +res.density;
+      state.dataToUpdate.instance_type = state.instance;
 
-    state.dataToUpdate.parentMaterialIds = res.typeIds;
+      state.dataToUpdate.parentMaterialIds = res.typeIds;
 
-    if (res?.typeMaterial) {
-      if (
-        !hasSubtypeMaterialChanges(res.typeMaterial, {
-          name: res.name,
-          density: +res.density,
-          typeIds: res.typeIds
-        })
-      ) {
-        state.dataToUpdate = null;
-        return;
+      if (res?.typeMaterial) {
+        if (
+          !hasSubtypeMaterialChanges(res.typeMaterial, {
+            name: res.name,
+            density: +res.density,
+            typeIds: res.typeIds
+          })
+        ) {
+          // Не отправляем запрос при отсутствии фактических изменений.
+          state.dataToUpdate = null;
+          return;
+        }
+
+        // Сохраняем идентификатор и показываем подтверждение изменения.
+        state.dataToUpdate.id = res.typeMaterial?.id;
+        state.isShowConfirmEdit = true;
+      } else {
+        // Показываем loader на время создания подтипа материала.
+        state.loader = true;
+        // Создаём подтип материала напрямую через API.
+        const createdSubtype = await fetchCreateSubtypeMaterial(
+          state.dataToUpdate
+        );
+        // Добавляем созданный подтип в локальный список таблицы.
+        state.allSubTypeMaterial.push(
+          createdSubtype as unknown as ISubtypeMaterial
+        );
+        // Показываем успешное сообщение только после ответа сервера.
+        showMessage('', 'Подтип создался успешно', 's');
       }
-
-      state.loader = true;
-      state.dataToUpdate.id = res.typeMaterial?.id;
-      state.isShowConfirmEdit = true;
-    } else {
-      state.loader = true;
-      showMessage('', 'Подтип создался успешно', 's');
-      await materialStore.createSubType(state.dataToUpdate);
     }
-  }
 
-  state.loader = false;
+    // Очищаем временные данные после успешного создания.
+    if (!state.isShowConfirmEdit) state.dataToUpdate = null;
+  } catch (error) {
+    if (handleKnownRequestError(error)) return;
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
+  } finally {
+    // Снимаем loader после любого результата запроса формы.
+    state.loader = false;
+  }
 };
 
 const paginationFunction = {
@@ -497,7 +586,20 @@ const paginationFunction = {
 
     await updateTableData('type', data, async () => {
       // Загружаем типы материалов с текущими параметрами пагинации.
-      await materialStore.fetchAllTypeMaterialPagination(data);
+      const result = await fetchAllTypeMaterialPagination(data);
+      // Преобразуем ответ API в локальный тип строк таблицы.
+      const rows = result.rows as unknown as ITypeMaterial[];
+
+      if (data.page === 0) {
+        // Первая страница полностью заменяет локальные строки таблицы.
+        state.allTypeMaterials = rows;
+      } else {
+        // Следующие страницы добавляются к уже загруженным строкам.
+        state.allTypeMaterials = state.allTypeMaterials.concat(rows);
+      }
+
+      // Сохраняем общее количество типов материалов локально.
+      state.getMaterialTypesCount = result.count;
     });
   },
   /**
@@ -515,7 +617,21 @@ const paginationFunction = {
 
     await updateTableData('subType', data, async () => {
       // Загружаем подтипы материалов с текущими параметрами пагинации.
-      await materialStore.fetchAllSubtypeMaterialPagination(data);
+      const result = await fetchAllSubtypeMaterialPagination(data);
+      // Преобразуем ответ API в локальный тип строк таблицы.
+      const rows = result.rows as unknown as ISubtypeMaterial[];
+
+      if (data.page === 0) {
+        // Первая страница полностью заменяет локальные строки таблицы.
+        state.allSubTypeMaterial = rows;
+      } else {
+        // Следующие страницы добавляются к уже загруженным строкам.
+        state.allSubTypeMaterial = state.allSubTypeMaterial.concat(rows);
+      }
+
+      // Сохраняем общее количество подтипов с прежней нормализацией пустого ответа.
+      state.getSubtypeMaterialsCount =
+        result.count === 0 ? rows.length : result.count;
     });
   }
 };
@@ -575,9 +691,23 @@ const updateTableData = async (
   try {
     // Выполняем переданный запрос данных.
     await callback();
-  } catch {
+  } catch (error) {
+    if (isAbortError(error)) {
+      // Отменённый запрос не отображаем как ошибку таблицы.
+      return;
+    }
+
     // Показываем ошибку нужной таблицы, сохраняя текущие строки.
     state.tableLoaders[key].isErrorFetch = true;
+
+    if (isClientError(error)) {
+      // Показываем сообщение только для клиентской ошибки.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
   } finally {
     // Снимаем skeleton даже если запрос завершился ошибкой.
     stopTableLoading(key, isPaginating);
@@ -585,11 +715,13 @@ const updateTableData = async (
 };
 
 const clearSubtypeMaterial = (): void => {
-  materialStore.clearSubtypeMaterial();
+  // Очищаем локальные строки подтипов перед новой последовательностью загрузки.
+  state.allSubTypeMaterial = [];
 };
 
 const clearTypeMaterial = (): void => {
-  materialStore.clearTypeMaterial();
+  // Очищаем локальные строки типов перед новой последовательностью загрузки.
+  state.allTypeMaterials = [];
 };
 
 const createMat = async (
@@ -622,7 +754,14 @@ const showConfirmRemove = (): void => {
   state.isShowConfirm = true;
 };
 
+/** Открывает редактирование успешно загруженного типа или подтипа. */
 const editMat = async (): Promise<void> => {
+  if (isEditDisabled.value) {
+    // Не открываем форму по отсутствующим или ошибочно загруженным данным.
+    return;
+  }
+
+  // Определяем вид выбранной сущности для подходящей модалки.
   const typeMat = state.subtypeId
     ? MaterialTypeEnity.SUBTYPE
     : MaterialTypeEnity.TYPE;
@@ -653,36 +792,80 @@ const closeModalEdit = (): void => {
   state.isShowConfirmEdit = false;
 };
 
+/** Загружает выбранный тип или подтип материала напрямую через API. */
 const clickMat = async (parametrs: {
   id: number;
   type: string;
 }): Promise<void> => {
+  // Новый выбор сбрасывает ошибку предыдущей попытки.
+  state.isSelectionFetchError = false;
+
   if (parametrs.type === PaginationTableTypes.type) {
-    if (state.typeMaterialId === parametrs.id) {
-      state.typeMaterialId = null;
-      state.type = null;
-    } else {
-      state.typeMaterialId = parametrs.id;
-      state.type = await materialStore.getOneTypeMaterial(state.typeMaterialId);
-    }
+    // Определяем, снимает ли повторный клик текущий выбор.
+    const isDeselecting = state.typeMaterialId === parametrs.id;
+    // Сохраняем новый идентификатор или снимаем выбор типа материала.
+    state.typeMaterialId = isDeselecting ? null : parametrs.id;
+    // Исключаем использование предыдущего объекта при смене выбора.
+    state.type = null;
+    // Выбор типа всегда сбрасывает ранее выбранный подтип.
     state.subtypeId = null;
     state.subtype = null;
-    selectedObjectRef.value.clearFilters();
+    // Обновляем связанную таблицу подтипов с первой страницы.
+    selectedObjectRef.value?.clearFilters();
 
-    // Выбор типа влияет на список подтипов, поэтому сохраненный подтип очищается.
+    // Синхронизируем query до запроса, чтобы старый подтип не восстановился после ошибки.
     setQueries({
       settingsMaterialTypeId: setQueryNumber(state.typeMaterialId),
       settingsMaterialSubtypeId: undefined
     });
+
+    if (state.typeMaterialId) {
+      try {
+        // Загружаем полную модель выбранного типа напрямую через API.
+        const selectedType = await fetchGetOneTypeMaterial(
+          state.typeMaterialId
+        );
+        // Сохраняем успешно загруженный объект локально.
+        state.type = selectedType as unknown as ITypeMaterial;
+      } catch (error) {
+        // Блокируем редактирование выбранной строки после ошибки запроса.
+        state.isSelectionFetchError = true;
+
+        if (handleKnownRequestError(error)) return;
+
+        // Неизвестную ошибку передаём глобальному обработчику.
+        throw error;
+      }
+    }
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
     if (state.subtypeId === parametrs.id) {
+      // Повторный клик снимает выбор подтипа материала.
       state.subtypeId = null;
       state.subtype = null;
     } else {
+      // Сохраняем выбранный идентификатор до выполнения запроса.
       state.subtypeId = parametrs.id;
-      state.subtype = await materialStore.getOneSubType(state.subtypeId);
+      // Исключаем редактирование предыдущего объекта во время нового запроса.
+      state.subtype = null;
+
+      try {
+        // Загружаем полную модель выбранного подтипа напрямую через API.
+        const selectedSubtype = await fetchGetOneSubtypeMaterial(
+          state.subtypeId
+        );
+        // Сохраняем успешно загруженный объект локально.
+        state.subtype = selectedSubtype as unknown as ISubtypeMaterial;
+      } catch (error) {
+        // Блокируем редактирование выбранной строки после ошибки запроса.
+        state.isSelectionFetchError = true;
+
+        if (handleKnownRequestError(error)) return;
+
+        // Неизвестную ошибку передаём глобальному обработчику.
+        throw error;
+      }
     }
 
     // Сохраняем выбранный подтип отдельно от выбранного типа.
@@ -703,38 +886,72 @@ const unmountUpdateTypeInSubtype = (): void => {
   });
 };
 
-const removeItem = (): void => {
+/** Перемещает выбранный тип или подтип материала в архив. */
+const removeItem = async (): Promise<void> => {
+  // Определяем вид выбранной сущности по текущему локальному выбору.
   const type = state.subtypeId
     ? MaterialTypeEnity.SUBTYPE
     : MaterialTypeEnity.TYPE;
 
-  if (type == MaterialTypeEnity.TYPE) {
-    if (!state.typeMaterialId) return;
-    materialStore.removeMaterialType(state.typeMaterialId);
-    state.typeMaterialId = null;
-    state.type = null;
+  try {
+    if (type === MaterialTypeEnity.TYPE) {
+      if (!state.typeMaterialId) return;
 
-    // После переноса в архив выбранный тип больше не должен оставаться в URL.
-    setQueries({
-      settingsMaterialTypeId: undefined,
-      settingsMaterialSubtypeId: undefined
-    });
-  } else if (type === MaterialTypeEnity.SUBTYPE) {
-    if (!state.subtypeId) return null;
-    materialStore.deleteSubtype(state.subtypeId);
-    state.subtypeId = null;
-    state.subtype = null;
+      // Сохраняем идентификатор до асинхронного запроса архивирования.
+      const typeMaterialId = state.typeMaterialId;
+      // Архивируем тип материала напрямую через API.
+      await fetchDeleteTypeMaterial(typeMaterialId);
+      // Удаляем строку из локальной таблицы только после успешного ответа.
+      state.allTypeMaterials = state.allTypeMaterials.filter(
+        item => item.id !== typeMaterialId
+      );
+      // Сбрасываем локальный выбор архивированного типа.
+      state.typeMaterialId = null;
+      state.type = null;
+      state.subtypeId = null;
+      state.subtype = null;
 
-    // После переноса в архив выбранный подтип больше не должен оставаться в URL.
-    setQueries({
-      settingsMaterialSubtypeId: undefined
-    });
+      // После переноса в архив выбранный тип больше не должен оставаться в URL.
+      setQueries({
+        settingsMaterialTypeId: undefined,
+        settingsMaterialSubtypeId: undefined
+      });
+    } else if (type === MaterialTypeEnity.SUBTYPE) {
+      if (!state.subtypeId) return;
+
+      // Сохраняем идентификатор до асинхронного запроса архивирования.
+      const subtypeMaterialId = state.subtypeId;
+      // Архивируем подтип материала напрямую через API.
+      await fetchDeleteSubtypeMaterial(subtypeMaterialId);
+      // Удаляем строку из локальной таблицы только после успешного ответа.
+      state.allSubTypeMaterial = state.allSubTypeMaterial.filter(
+        item => item.id !== subtypeMaterialId
+      );
+      // Сбрасываем локальный выбор архивированного подтипа.
+      state.subtypeId = null;
+      state.subtype = null;
+
+      // После переноса в архив выбранный подтип больше не должен оставаться в URL.
+      setQueries({
+        settingsMaterialSubtypeId: undefined
+      });
+    }
+
+    // Успешное архивирование снимает блокировку редактирования.
+    state.isSelectionFetchError = false;
+    // Закрываем подтверждение после успешного запроса.
+    closeModal();
+  } catch (error) {
+    if (handleKnownRequestError(error)) return;
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
   }
-
-  closeModal();
 };
 
+/** Инициализирует заголовок страницы и восстанавливает выбранные объекты. */
 onMounted(async () => {
+  // Определяем заголовок страницы по типу базы материалов.
   const { instance } = route.params;
   if (Number(instance) === InstansMaterial.parts)
     state.titlePage = 'Базы материалов; материалы для заготовок';
@@ -744,15 +961,31 @@ onMounted(async () => {
     state.titlePage = 'Базы материалов; расходные материалы';
 
   state.instance = Number(instance);
+  // Перед восстановлением выбора сбрасываем прошлую ошибку запроса.
+  state.isSelectionFetchError = false;
 
-  // Восстанавливаем объекты выбранных строк, чтобы действия редактирования и архива работали после обновления страницы.
-  if (state.typeMaterialId) {
-    state.type = await materialStore.getOneTypeMaterial(state.typeMaterialId);
-  }
+  try {
+    // Восстанавливаем объект выбранного типа после обновления страницы.
+    if (state.typeMaterialId) {
+      const selectedType = await fetchGetOneTypeMaterial(state.typeMaterialId);
+      // Сохраняем успешно восстановленный тип локально.
+      state.type = selectedType as unknown as ITypeMaterial;
+    }
 
-  // Подтип подгружается отдельно, потому что в query хранится только id.
-  if (state.subtypeId) {
-    state.subtype = await materialStore.getOneSubType(state.subtypeId);
+    // Подтип подгружается отдельно, потому что в query хранится только id.
+    if (state.subtypeId) {
+      const selectedSubtype = await fetchGetOneSubtypeMaterial(state.subtypeId);
+      // Сохраняем успешно восстановленный подтип локально.
+      state.subtype = selectedSubtype as unknown as ISubtypeMaterial;
+    }
+  } catch (error) {
+    // Блокируем редактирование, если восстановить выбранный объект не удалось.
+    state.isSelectionFetchError = true;
+
+    if (handleKnownRequestError(error)) return;
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
   }
 });
 </script>
