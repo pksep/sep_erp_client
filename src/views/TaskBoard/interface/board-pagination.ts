@@ -1,0 +1,39 @@
+/** Унифицированная страница элементов, возвращаемая Board API. */
+export interface IBoardListPage<T> {
+  items: T[];
+  total: number;
+  limit: number;
+  offset: number;
+  hasMore: boolean;
+}
+
+/** Параметры порционной загрузки задач отдельной колонки. */
+export interface IColumnTaskPageQuery {
+  limit: number;
+  offset: number;
+  search?: string;
+}
+
+/** Состояние уже загруженной части задач одной колонки. */
+export interface IColumnTaskPageState {
+  total: number;
+  loaded: number;
+  hasMore: boolean;
+  isLoading: boolean;
+  initialized: boolean;
+  requestId: number;
+}
+
+/** Результат поиска задачи по прямой ссылке вместе с её доской и иерархией. */
+export interface IBoardTaskLookup<T> {
+  task: T;
+  tasks: T[];
+  boardId: number;
+}
+
+/** Видимое пользователю состояние realtime-соединения доски. */
+export type TBoardConnectionState =
+  | 'connecting'
+  | 'connected'
+  | 'reconnecting'
+  | 'disconnected';
