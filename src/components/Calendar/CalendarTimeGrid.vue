@@ -110,14 +110,14 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 .calendar-grid__day-head {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 8;
   background: #ffffff;
   border-bottom: 1px solid #e7e7e7;
 }
 
 .calendar-grid__corner {
   left: 0;
-  z-index: 21;
+  z-index: 9;
   border-right: 1px solid #e7e7e7;
 }
 
@@ -199,7 +199,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 .calendar-grid__times {
   position: sticky;
   left: 0;
-  z-index: 10;
+  z-index: 7;
   grid-column: 1;
   display: flex;
   flex-direction: column;

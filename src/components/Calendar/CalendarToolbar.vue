@@ -746,19 +746,25 @@ const userOptionsWithSelection = computed(() =>
   line-height: 17px;
 }
 
-.calendar-create__button:hover {
+.calendar-create__button:not(.disabled-yui-kit):hover {
   background: #5485f5;
 }
 
 .calendar-create__button :deep(span) {
   display: flex;
   align-items: center;
+}
+
+.calendar-create__button:not(.disabled-yui-kit) :deep(span) {
   color: var(--white);
 }
 
 .calendar-create__button :deep(.icon-yui-kit) {
   width: 16px;
   height: 16px;
+}
+
+.calendar-create__button:not(.disabled-yui-kit) :deep(.icon-yui-kit) {
   color: var(--white);
 }
 
