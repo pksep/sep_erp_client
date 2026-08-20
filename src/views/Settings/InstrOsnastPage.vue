@@ -100,7 +100,7 @@
             class="instr-osnast-page__button"
             data-testid="InstOsnastPage-Content-Buttons-Button-3"
             size="small"
-            :disabled="!state.typeId && !state.subTypeId"
+            :disabled="isActionDisabled"
             @click="edit()"
           >
             <template #left-icon>
@@ -119,7 +119,7 @@
             class="instr-osnast-page__button"
             data-testid="InstOsnastPage-Content-Buttons-Button-4"
             size="small"
-            :disabled="!state.typeId && !state.subTypeId"
+            :disabled="isActionDisabled"
             @click="unmountsShowConfirmRemove"
           >
             <template #left-icon>
@@ -166,14 +166,17 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import type { LocationQueryValue } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import { useInstrumentStore } from '@/stores/instrument';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import PaginationTableNew from '@/UI/PaginationTableNew.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { IModalInstrumentActionDto } from '@/components/Instrument/interfaces/interfaces';
 import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrument.vue';
-import { TypeSubTypeEntities } from '@pksep/zod-shared';
+import {
+  ModelInstrument,
+  ModelPInstrument,
+  TypeSubTypeEntities
+} from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import useFilters from '@/extensions/filters/use-filter';
 import {
@@ -183,6 +186,9 @@ import {
   setQueryString
 } from '@/extensions/filters/query-filter-utils';
 import type { TSettingsPaginationTableKey } from '@/views/Settings/interface';
+import useInstrument from '@/api/instrument';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 
 type QueryProp = LocationQueryValue | LocationQueryValue[];
 
@@ -193,7 +199,18 @@ defineProps<{
   settingsInstrumentSubtypeQ?: QueryProp;
 }>();
 
-const instrumentStore = useInstrumentStore();
+const {
+  fetchTypeInstrumentPagination: fetchTypeInstrumentPaginationApi,
+  fetchSubtypeInstrumentPagination: fetchSubtypeInstrumentPaginationApi,
+  fetchOneInstrumentType,
+  fetchOneInstrumentSubtype,
+  fetchCreateInstrumentType,
+  fetchUpdateInstrumentType,
+  fetchCreateInstrumentSubtype,
+  fetchUpdateInstrumentSubtype,
+  fetchDeleteInstrumentType,
+  fetchDeleteInstrumentSubtype
+} = useInstrument();
 const authStore = useAuthStore();
 const route = useRoute();
 const { setQueries } = useFilters();
@@ -201,8 +218,9 @@ const state = reactive({
   showIs: false,
   parametrs: null,
   keyModals: random(20, 999),
-  instrumentType: null,
-  instrumentSubtype: null,
+  instrumentType: null as ModelInstrument | null,
+  instrumentSubtype: null as ModelPInstrument | null,
+  isSelectionFetchError: false,
   tableLoaders: {
     type: {
       isLoading: false,
@@ -219,14 +237,10 @@ const state = reactive({
   subTypeId: getQueryNumber(route.query.settingsInstrumentSubtypeId, null),
   typeSearchString: getQueryString(route.query.settingsInstrumentTypeQ),
   subtypeSearchString: getQueryString(route.query.settingsInstrumentSubtypeQ),
-  allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
-  allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
-  allTypeInstrumentCount: computed(
-    () => instrumentStore.allTypeInstrumentCount
-  ),
-  allSubtypeInstrumentCount: computed(
-    () => instrumentStore.allSubtypeInstrumentCount
-  ),
+  allTypeInstrument: [] as ModelInstrument[],
+  allSubtypeInstrument: [] as ModelPInstrument[],
+  allTypeInstrumentCount: 0,
+  allSubtypeInstrumentCount: 0,
   isShowConfirm: false,
   choosenItemLabel: computed(
     () => state.instrumentSubtype?.name || state.instrumentType?.name || ''
@@ -243,6 +257,26 @@ const state = reactive({
 
 const subtypeInstrumentRef = ref(null);
 const typeInstrumentRef = ref(null);
+const isActionDisabled = computed<boolean>(
+  () => (!state.typeId && !state.subTypeId) || state.isSelectionFetchError
+);
+
+/** Обрабатывает штатные ошибки запросов инструмента и оснастки. */
+const handleKnownInstrumentError = (error: unknown): boolean => {
+  if (isAbortError(error)) {
+    // Отменённый запрос не отображаем как ошибку интерфейса.
+    return true;
+  }
+
+  if (isClientError(error)) {
+    // Показываем сообщение только для клиентской ошибки.
+    showMessage('', error.message, 'e');
+    return true;
+  }
+
+  // Неизвестную ошибку должен обработать вызывающий сценарий.
+  return false;
+};
 
 /**
  * Загружает типы инструмента и сохраняет строку поиска в query.
@@ -259,7 +293,19 @@ const fetchTypeInstrumentPagination = async (data: any): Promise<void> => {
 
   await updateTableData('type', data, async () => {
     // Загружаем типы инструмента с текущими параметрами пагинации.
-    await instrumentStore.fetchAllTypeInstrumentPagination(data);
+    const result = await fetchTypeInstrumentPaginationApi(data);
+
+    if (data.page === 0) {
+      // Первая страница полностью заменяет локальные строки типов.
+      state.allTypeInstrument = result.rows;
+      state.allTypeInstrumentCount = result.count;
+    } else if (result.rows.length) {
+      // Непустые следующие страницы добавляем к локальному списку.
+      state.allTypeInstrument = state.allTypeInstrument.concat(result.rows);
+    } else {
+      // Пустая следующая страница ограничивает count фактической длиной.
+      state.allTypeInstrumentCount = state.allTypeInstrument.length;
+    }
   });
 };
 
@@ -278,7 +324,21 @@ const fetchSubtypeInstrumentPagination = async (data: any): Promise<void> => {
 
   await updateTableData('subType', data, async () => {
     // Загружаем подтипы инструмента с текущими параметрами пагинации.
-    await instrumentStore.fetchAllSubtypeInstrumentPagination(data);
+    const result = await fetchSubtypeInstrumentPaginationApi(data);
+
+    if (data.page === 0) {
+      // Первая страница полностью заменяет локальные строки подтипов.
+      state.allSubtypeInstrument = result.rows;
+      state.allSubtypeInstrumentCount = result.count;
+    } else if (result.rows.length) {
+      // Непустые следующие страницы добавляем к локальному списку.
+      state.allSubtypeInstrument = state.allSubtypeInstrument.concat(
+        result.rows
+      );
+    } else {
+      // Пустая следующая страница ограничивает count фактической длиной.
+      state.allSubtypeInstrumentCount = state.allSubtypeInstrument.length;
+    }
   });
 };
 
@@ -340,9 +400,23 @@ const updateTableData = async (
   try {
     // Выполняем переданный запрос данных.
     await callback();
-  } catch {
+  } catch (error) {
+    if (isAbortError(error)) {
+      // Отменённый запрос не отображаем как ошибку таблицы.
+      return;
+    }
+
     // Показываем ошибку нужной таблицы, сохраняя текущие строки.
     state.tableLoaders[key].isErrorFetch = true;
+
+    if (isClientError(error)) {
+      // Показываем сообщение только для клиентской ошибки.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
   } finally {
     // Снимаем skeleton даже если запрос завершился ошибкой.
     stopTableLoading(key, isPaginating);
@@ -356,44 +430,87 @@ const unmountsDebounceSubtypeFetch = debounce(
   200
 );
 
+/** Создаёт или обновляет тип либо подтип инструмента через API. */
 const unmount = async (res: IModalInstrumentActionDto): Promise<void> => {
-  if (res.type === TypeSubTypeEntities.type) {
-    if (res.action == ActionsEnum.update) {
-      await instrumentStore.updateTInstrument({
-        id: state.typeId,
-        name: res.name,
-        instance_type: res.instance_type
-      });
+  try {
+    if (res.type === TypeSubTypeEntities.type) {
+      if (res.action === ActionsEnum.update) {
+        if (!state.typeId) return;
 
-      state.instrumentType = await instrumentStore.getOneInstrumentType(
-        state.typeId
-      );
+        // Обновляем выбранный тип напрямую через API.
+        await fetchUpdateInstrumentType({
+          id: state.typeId,
+          name: res.name,
+          instance_type: res.instance_type
+        });
+
+        // Получаем полную актуальную модель обновлённого типа.
+        state.instrumentType = await fetchOneInstrumentType(state.typeId);
+        // Заменяем обновлённую строку в локальной таблице.
+        state.allTypeInstrument = state.allTypeInstrument.map(item =>
+          item.id === state.typeId ? state.instrumentType : item
+        );
+        // Показываем успех только после ответа сервера.
+        showMessage('', 'Тип успешно обновлен', 's');
+      }
+
+      if (res.action === ActionsEnum.create) {
+        // Создаём тип напрямую через API.
+        const createdType = await fetchCreateInstrumentType({
+          name: res.name,
+          instanceType: res.instance_type
+        });
+        // Добавляем созданный тип в локальную таблицу.
+        state.allTypeInstrument.push(createdType);
+        // Показываем успех только после ответа сервера.
+        showMessage('', 'Тип успешно создан', 's');
+      }
     }
 
-    if (res.action == ActionsEnum.create)
-      await instrumentStore.addNewTInstrument({
-        name: res.name,
-        instanceType: res.instance_type
-      });
-  }
+    if (res.type === TypeSubTypeEntities.subtype) {
+      if (res.action === ActionsEnum.create) {
+        if (!state.typeId) return;
 
-  if (res.type === TypeSubTypeEntities.subtype) {
-    if (res.action == ActionsEnum.create)
-      await instrumentStore.addNewPTInstrument({
-        name: res.name,
-        parentId: state.typeId
-      });
+        // Создаём подтип напрямую через API.
+        const createdSubtype = await fetchCreateInstrumentSubtype({
+          name: res.name,
+          parentId: state.typeId
+        });
+        // Добавляем созданный подтип в локальную таблицу.
+        state.allSubtypeInstrument.push(createdSubtype);
+        // Показываем успех только после ответа сервера.
+        showMessage('', 'Подтип успешно создан', 's');
+      }
 
-    if (res.action == ActionsEnum.update) {
-      await instrumentStore.updatePTInstryment({
-        id: state.subTypeId,
-        name: res.name
-      });
+      if (res.action === ActionsEnum.update) {
+        if (!state.subTypeId) return;
 
-      state.instrumentSubtype = await instrumentStore.getOneInstrumentSubType(
-        state.subTypeId
-      );
+        // Обновляем выбранный подтип напрямую через API.
+        await fetchUpdateInstrumentSubtype({
+          id: state.subTypeId,
+          name: res.name
+        });
+
+        // Получаем полную актуальную модель обновлённого подтипа.
+        state.instrumentSubtype = await fetchOneInstrumentSubtype(
+          state.subTypeId
+        );
+        // Заменяем обновлённую строку в локальной таблице.
+        state.allSubtypeInstrument = state.allSubtypeInstrument.map(item =>
+          item.id === state.subTypeId ? state.instrumentSubtype : item
+        );
+        // Показываем успех только после ответа сервера.
+        showMessage('', 'Подтип успешно обновлен', 's');
+      }
     }
+
+    // Успешная операция снимает блокировку действий выбранного элемента.
+    state.isSelectionFetchError = false;
+  } catch (error) {
+    if (handleKnownInstrumentError(error)) return;
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
   }
 };
 
@@ -402,56 +519,97 @@ const unmountsModal = (): void => {
   state.isShowConfirm = false;
 };
 
+/** Открывает подтверждение архивирования доступного выбранного элемента. */
 const unmountsShowConfirmRemove = (): void => {
+  if (isActionDisabled.value) return;
+
   state.isShowConfirm = true;
 };
+/** Очищает локальные данные таблицы подтипов инструмента. */
 const unmountsClearSubtypeInstrument = (): void => {
-  instrumentStore.clearSubtypeInstrument();
+  // Очищаем локальную таблицу и count подтипов.
+  state.allSubtypeInstrument = [];
+  state.allSubtypeInstrumentCount = 0;
 };
+/** Очищает локальные данные таблицы типов инструмента. */
 const unmountsClearTypeInstrument = (): void => {
-  instrumentStore.clearTypeInstrument();
+  // Очищаем локальную таблицу и count типов.
+  state.allTypeInstrument = [];
+  state.allTypeInstrumentCount = 0;
 };
 
+/** Загружает выбранный тип или подтип инструмента напрямую через API. */
 const clickItem = async (parametrs: {
   id: number;
   type: string;
 }): Promise<void> => {
+  // Новый выбор сбрасывает ошибку предыдущей попытки.
+  state.isSelectionFetchError = false;
+
   if (parametrs.type === PaginationTableTypes.type) {
-    if (state.typeId === parametrs.id) {
-      state.typeId = null;
-      state.instrumentType = null;
-    } else {
-      state.typeId = parametrs.id;
-      state.instrumentType = await instrumentStore.getOneInstrumentType(
-        parametrs.id
-      );
-    }
-    subtypeInstrumentRef.value.clearFilters();
+    // Определяем повторный клик по текущей строке.
+    const isDeselecting = state.typeId === parametrs.id;
+    // Сохраняем новый идентификатор или снимаем выбор типа.
+    state.typeId = isDeselecting ? null : parametrs.id;
+    // Исключаем использование предыдущей модели во время запроса.
+    state.instrumentType = null;
+    // Выбор типа всегда очищает зависимый подтип.
     state.subTypeId = null;
     state.instrumentSubtype = null;
+    // Перезагружаем связанную таблицу подтипов с первой страницы.
+    subtypeInstrumentRef.value?.clearFilters();
 
     // Выбор типа влияет на список подтипов, поэтому сохраненный подтип очищается.
     setQueries({
       settingsInstrumentTypeId: setQueryNumber(state.typeId),
       settingsInstrumentSubtypeId: undefined
     });
+
+    if (state.typeId) {
+      try {
+        // Загружаем полную модель выбранного типа напрямую через API.
+        state.instrumentType = await fetchOneInstrumentType(state.typeId);
+      } catch (error) {
+        // Ошибка выбранного элемента блокирует редактирование и архивирование.
+        state.isSelectionFetchError = true;
+
+        if (handleKnownInstrumentError(error)) return;
+
+        // Неизвестную ошибку передаём глобальному обработчику.
+        throw error;
+      }
+    }
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
-    if (state.subTypeId === parametrs.id) {
-      state.subTypeId = null;
-      state.instrumentSubtype = null;
-    } else {
-      state.subTypeId = parametrs.id;
-      state.instrumentSubtype = await instrumentStore.getOneInstrumentSubType(
-        state.subTypeId
-      );
-    }
+    // Определяем повторный клик по текущей строке.
+    const isDeselecting = state.subTypeId === parametrs.id;
+    // Сохраняем новый идентификатор или снимаем выбор подтипа.
+    state.subTypeId = isDeselecting ? null : parametrs.id;
+    // Исключаем использование предыдущей модели во время запроса.
+    state.instrumentSubtype = null;
 
     // Сохраняем выбранный подтип отдельно от выбранного типа.
     setQueries({
       settingsInstrumentSubtypeId: setQueryNumber(state.subTypeId)
     });
+
+    if (state.subTypeId) {
+      try {
+        // Загружаем полную модель выбранного подтипа напрямую через API.
+        state.instrumentSubtype = await fetchOneInstrumentSubtype(
+          state.subTypeId
+        );
+      } catch (error) {
+        // Ошибка выбранного элемента блокирует редактирование и архивирование.
+        state.isSelectionFetchError = true;
+
+        if (handleKnownInstrumentError(error)) return;
+
+        // Неизвестную ошибку передаём глобальному обработчику.
+        throw error;
+      }
+    }
   }
 };
 
@@ -472,7 +630,10 @@ const create = (instrument): void => {
   state.showIs = true;
 };
 
+/** Открывает редактирование успешно загруженного типа или подтипа. */
 const edit = (): void => {
+  if (isActionDisabled.value) return;
+
   let instrument: TypeSubTypeEntities = TypeSubTypeEntities.type;
   if (state.subTypeId) instrument = TypeSubTypeEntities.subtype;
 
@@ -504,41 +665,77 @@ const edit = (): void => {
   state.showIs = true;
 };
 
+/** Перемещает выбранный тип или подтип инструмента в архив. */
 const remove = async (): Promise<void> => {
+  if (isActionDisabled.value) return;
+
   const type = state.subTypeId
     ? TypeSubTypeEntities.subtype
     : TypeSubTypeEntities.type;
 
-  if (type === TypeSubTypeEntities.type && state.typeId) {
-    const res = await instrumentStore.banTInstrumen(state.typeId);
+  try {
+    if (type === TypeSubTypeEntities.type && state.typeId) {
+      // Сохраняем идентификатор до асинхронного запроса.
+      const typeId = state.typeId;
+      // Архивируем выбранный тип напрямую через API.
+      const result = await fetchDeleteInstrumentType(typeId);
 
-    if (res) {
-      state.typeId = null;
-      state.instrumentType = null;
+      if (result) {
+        // Удаляем архивированный тип из локальной таблицы.
+        state.allTypeInstrument = state.allTypeInstrument.filter(
+          item => item.id !== typeId
+        );
+        // Очищаем выбранный тип и зависимый подтип.
+        state.subTypeId = null;
+        state.instrumentSubtype = null;
+        state.typeId = null;
+        state.instrumentType = null;
 
-      // После архивации выбранный тип и зависящий от него подтип очищаются из URL.
-      setQueries({
-        settingsInstrumentTypeId: undefined,
-        settingsInstrumentSubtypeId: undefined
-      });
+        // После архивации выбранный тип и зависящий от него подтип очищаются из URL.
+        setQueries({
+          settingsInstrumentTypeId: undefined,
+          settingsInstrumentSubtypeId: undefined
+        });
+      }
     }
-  }
-  if (type === TypeSubTypeEntities.subtype && state.subTypeId) {
-    const res = await instrumentStore.banPTInstrumen(state.subTypeId);
+    if (type === TypeSubTypeEntities.subtype && state.subTypeId) {
+      // Сохраняем идентификатор до асинхронного запроса.
+      const subtypeId = state.subTypeId;
+      // Архивируем выбранный подтип напрямую через API.
+      const result = await fetchDeleteInstrumentSubtype(subtypeId);
 
-    if (res) {
-      state.subTypeId = null;
-      state.instrumentSubtype = null;
+      if (result) {
+        // Удаляем архивированный подтип из локальной таблицы.
+        state.allSubtypeInstrument = state.allSubtypeInstrument.filter(
+          item => item.id !== subtypeId
+        );
+        // Очищаем выбранный подтип.
+        state.subTypeId = null;
+        state.instrumentSubtype = null;
 
-      // После архивации выбранный подтип очищается из URL.
-      setQueries({
-        settingsInstrumentSubtypeId: undefined
-      });
+        // После архивации выбранный подтип очищается из URL.
+        setQueries({
+          settingsInstrumentSubtypeId: undefined
+        });
+      }
     }
+
+    // Успешная архивация снимает ошибку выбранного элемента.
+    state.isSelectionFetchError = false;
+  } catch (error) {
+    if (handleKnownInstrumentError(error)) return;
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
+  } finally {
+    // Закрываем confirm после любого результата запроса.
+    state.isShowConfirm = false;
   }
 };
 
+/** Загружает таблицы и восстанавливает выбранные элементы страницы. */
 onMounted(async () => {
+  // Загружаем первую страницу типов с сохранённым поиском.
   await fetchTypeInstrumentPagination({
     page: 0,
     searchString: state.typeSearchString
@@ -548,19 +745,29 @@ onMounted(async () => {
     searchString: state.subtypeSearchString,
     typeId: state.typeId
   });
+  // Перед восстановлением выбора сбрасываем предыдущую ошибку элемента.
+  state.isSelectionFetchError = false;
 
-  // Восстанавливаем выбранный тип, чтобы редактирование и архив работали после обновления страницы.
-  if (state.typeId) {
-    state.instrumentType = await instrumentStore.getOneInstrumentType(
-      state.typeId
-    );
-  }
+  try {
+    // Восстанавливаем выбранный тип, чтобы действия работали после обновления страницы.
+    if (state.typeId) {
+      state.instrumentType = await fetchOneInstrumentType(state.typeId);
+    }
 
-  // Восстанавливаем выбранный подтип отдельно, потому что в query хранится только id.
-  if (state.subTypeId) {
-    state.instrumentSubtype = await instrumentStore.getOneInstrumentSubType(
-      state.subTypeId
-    );
+    // Восстанавливаем выбранный подтип отдельно, потому что в query хранится только id.
+    if (state.subTypeId) {
+      state.instrumentSubtype = await fetchOneInstrumentSubtype(
+        state.subTypeId
+      );
+    }
+  } catch (error) {
+    // Ошибка восстановления выбранного элемента блокирует обе кнопки действий.
+    state.isSelectionFetchError = true;
+
+    if (handleKnownInstrumentError(error)) return;
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
   }
 });
 </script>

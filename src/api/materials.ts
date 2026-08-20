@@ -5,6 +5,7 @@ import type {
 } from '@/api/interface/interface';
 import type { IRelativesProductionTaskResponse } from '@/api/interface/relatives-production-task.interface';
 import {
+  CheckNameUniqueMaterialDtoZodType,
   CreateMaterialDtoZodType,
   type GetMaterialIncludeDtoZodType,
   IResponseRowsPagination,
@@ -396,6 +397,19 @@ const useMaterials = () => {
       return result;
     };
 
+  /** Проверяет уникальность наименования типа или подтипа материала. */
+  const fetchCheckMaterialNameExisting = async (
+    data: CheckNameUniqueMaterialDtoZodType
+  ): Promise<number> => {
+    // Отправляем параметры проверки напрямую в API без сохранения в store.
+    const result = await serverApi.post('/material/name/unique', data, {
+      parsed: true
+    });
+
+    // Возвращаем результат проверки вызывающей модалке.
+    return result;
+  };
+
   return {
     fetchDeficitMaterial,
     fetchShipmentAndOrders,
@@ -417,7 +431,8 @@ const useMaterials = () => {
     fetchCreateOrUpdateMaterial,
     fetchActiveDeliveriesInfo,
     fetchMeasurementCoefficientRestrictionsInfo,
-    fetchWorkpieceMassSettings
+    fetchWorkpieceMassSettings,
+    fetchCheckMaterialNameExisting
   };
 };
 
