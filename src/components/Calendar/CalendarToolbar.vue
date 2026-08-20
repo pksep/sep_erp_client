@@ -22,6 +22,7 @@
     <div class="calendar-toolbar__actions">
       <div class="calendar-create">
         <YButton
+          v-permission-disabled="CALENDAR_PERMISSIONS.create"
           class="calendar-create__button"
           data-tour-id="Calendar-Create"
           :size="SizesEnum.small"
@@ -158,6 +159,7 @@ import type {
   ICalendarToolbarProps
 } from '@/views/Calendar/interfaces/calendar';
 import { withSelectedCalendarUsers } from '@/components/Calendar/utils/calendar-user-options';
+import { CALENDAR_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const props = defineProps<ICalendarToolbarProps>();
 const emit = defineEmits<ICalendarToolbarEmits>();

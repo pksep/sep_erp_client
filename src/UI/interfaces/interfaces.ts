@@ -5,9 +5,11 @@ import {
   ActionEntityTypes,
   EnumCompanyType,
   ModelComment,
+  ModuleIncludeForDocumentEnum,
   ProductionPlanSortField
 } from '@pksep/zod-shared';
 import { IComment } from '@/components/Sclad/Complect/interfaces/interfaces';
+import type { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
 import { VNodeChild } from 'vue';
 
 type listItem = {
@@ -182,6 +184,8 @@ export interface IDropZoneProps {
 }
 
 export interface IFileLoaderProps extends IDropZoneProps, IDataTestidProp {
+  attachmentEntityType?: ModuleIncludeForDocumentEnum;
+  uploadPermission?: TPermissionPolicy;
   typeGetFile?: string;
   singleFileMode?: boolean;
   title?: string;

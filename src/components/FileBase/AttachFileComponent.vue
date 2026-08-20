@@ -36,14 +36,16 @@
         :data-testid="`${props.dataTestid}-DragAndDrop-Wrapper`"
       >
         <FileLoader
+          :attachment-entity-type="attachmentEntityType"
           :data-testid="`${props.dataTestid}-DragAndDrop`"
           :type="props.type"
+          :upload-permission="attachPermission"
           @unmount="fileUnmount"
         />
       </div>
       <YButton
         v-if="state.isEdit"
-        v-permission-disabled="attachPermission"
+        v-permission-disabled="addFromLibraryPermission"
         class="attach-file-component__btn no-print"
         size="small"
         :data-testid="`${props.dataTestid}-AddFileButton`"
@@ -74,6 +76,10 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles.vue';
 import { ModelDocuments } from '@pksep/zod-shared';
 import type { IAttachFileComponent } from '@/components/Contact/interfaces/interface';
 import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
+import {
+  getAddFromFileLibraryPolicy,
+  getDocumentEntityTypeByPermissionResource
+} from '@/utils/permissions/permission-policies';
 
 const props = withDefaults(defineProps<IAttachFileComponent>(), {
   editable: false,
@@ -103,6 +109,14 @@ const attachPermission = computed<
   props.permissionResource
     ? { resource: props.permissionResource, action: 'attach' }
     : undefined
+);
+
+const attachmentEntityType = computed(() =>
+  getDocumentEntityTypeByPermissionResource(props.permissionResource)
+);
+
+const addFromLibraryPermission = computed(() =>
+  getAddFromFileLibraryPolicy(props.permissionResource)
 );
 
 const mediaSliderRef = ref(null);

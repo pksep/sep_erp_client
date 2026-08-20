@@ -61,6 +61,7 @@
               size="small"
             >
               <YButton
+                v-permission-disabled="PROJECTS_PERMISSIONS.update"
                 class="task-modal__header-action"
                 type="secondary"
                 :data-testid="`${props.dataTestid}-DetachBtn`"
@@ -89,8 +90,9 @@
                 />
               </YButton>
             </YTooltip>
-            <YTooltip hint="Удалить" position="bottom-center" size="small">
+            <YTooltip hint="В архив" position="bottom-center" size="small">
               <YButton
+                v-permission-disabled="PROJECTS_PERMISSIONS.archive"
                 class="task-modal__header-action"
                 type="secondary"
                 :data-testid="`${props.dataTestid}-DeleteBtn`"
@@ -287,6 +289,7 @@
                 </div>
                 <YButton
                   v-if="canCreateSubtasks"
+                  v-permission-disabled="PROJECTS_PERMISSIONS.create"
                   class="task-modal__add-subtask-btn"
                   size="small"
                   type="primary"
@@ -326,6 +329,7 @@
                     <!-- Приоритет -->
                     <div class="task-modal__subtask-ctrl">
                       <TaskPrioritySelect
+                        v-permission-disabled="PROJECTS_PERMISSIONS.update"
                         :model-value="sub.priority"
                         :placeholder="sub.priority ? '' : '—'"
                         @update:model-value="
@@ -340,6 +344,7 @@
                       class="task-modal__subtask-ctrl"
                     >
                       <TaskTagsSelect
+                        v-permission-disabled="PROJECTS_PERMISSIONS.update"
                         fixed-dropdown
                         :model-value="sub.tags"
                         :options="tagOptions"
@@ -356,6 +361,7 @@
                       @click="handleCalendarOpen"
                     >
                       <YCalendar
+                        v-permission-disabled="PROJECTS_PERMISSIONS.update"
                         is-small
                         :set-date="sub.dueDate"
                         @change="
@@ -421,6 +427,7 @@
           Отменить
         </YButton>
         <YButton
+          v-permission-disabled="taskSavePermission"
           :aria-busy="props.isSaving"
           :data-testid="`${props.dataTestid}-SaveBtn`"
           :disabled="props.isSaving || !state.form.title.trim()"
@@ -458,6 +465,7 @@ import {
   loadTaskDraft,
   saveTaskDraft
 } from '@/views/TaskBoard/composables/useTaskDrafts';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 defineOptions({ name: 'ModalTask' });
 
@@ -605,6 +613,12 @@ const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
 const usersOptions = computed(() => props.users);
 const boardApi = useBoardApi();
 const hasPersistedTask = computed(() => Boolean(props.task?.id));
+/** Право сохранения зависит от режима создания или редактирования задачи. */
+const taskSavePermission = computed(() =>
+  hasPersistedTask.value
+    ? PROJECTS_PERMISSIONS.update
+    : PROJECTS_PERMISSIONS.create
+);
 const canChangeSubtaskColumn = computed(
   () => Boolean(props.task?.id) && Boolean(props.task?.parentTaskId)
 );

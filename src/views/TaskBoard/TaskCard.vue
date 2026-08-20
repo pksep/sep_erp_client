@@ -6,6 +6,7 @@
       <BoardUserFilter
         v-if="assignees.length"
         v-model="assigneeIdsModel"
+        v-permission-disabled="PROJECTS_PERMISSIONS.update"
         data-testid="TaskCard-Assignees"
         variant="task-card"
         :options="users"
@@ -21,6 +22,7 @@
         <!-- Приоритет -->
         <div class="task-card__priority" @click.stop>
           <TaskPrioritySelect
+            v-permission-disabled="PROJECTS_PERMISSIONS.update"
             fixed-dropdown
             :model-value="task.priority"
             :placeholder="task.priority ? '' : '—'"
@@ -31,6 +33,7 @@
         <!-- Теги (только если есть выбранные) -->
         <div v-if="task.tags.length" class="task-card__tags" @click.stop>
           <TaskTagsSelect
+            v-permission-disabled="PROJECTS_PERMISSIONS.update"
             fixed-dropdown
             :model-value="task.tags"
             :options="tagOptions"
@@ -42,6 +45,7 @@
       <!-- Дата -->
       <div v-if="task.dueDate" class="task-card__date" @click.stop>
         <YCalendar
+          v-permission-disabled="PROJECTS_PERMISSIONS.update"
           is-small
           :set-date="task.dueDate"
           @change="val => $emit('update:dueDate', val)"
@@ -57,6 +61,7 @@ import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 export interface ITask {
   id: number;

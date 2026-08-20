@@ -13,7 +13,8 @@ export interface IPermissionRequirement {
 
 export type TPermissionPolicy =
   | IPermissionRequirement
-  | Readonly<{ anyOf: readonly IPermissionRequirement[] }>;
+  | Readonly<{ anyOf: readonly IPermissionRequirement[] }>
+  | Readonly<{ allOf: readonly IPermissionRequirement[] }>;
 
 export interface IEffectivePermission {
   permission_id: number;

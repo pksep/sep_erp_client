@@ -94,6 +94,7 @@
         <div class="calendar-create-options">
           <YCard
             v-if="isBoardTaskCreationEnabled"
+            v-permission-disabled="CALENDAR_BOARD_TASK_CREATE_POLICY"
             class="calendar-create-option"
             role="button"
             tabindex="0"
@@ -141,6 +142,7 @@
           </YCard>
 
           <YCard
+            v-permission-disabled="CALENDAR_PERMISSIONS.create"
             class="calendar-create-option"
             role="button"
             tabindex="0"
@@ -179,6 +181,7 @@
           </YCard>
 
           <YCard
+            v-permission-disabled="CALENDAR_PERMISSIONS.create"
             class="calendar-create-option"
             role="button"
             tabindex="0"
@@ -286,7 +289,8 @@
               </YTooltip>
 
               <button
-                aria-label="Удалить встречу"
+                v-permission-disabled="CALENDAR_PERMISSIONS.archive"
+                aria-label="Архивировать встречу"
                 class="calendar-meeting-form__header-button"
                 data-testid="CalendarPage-MeetingModal-Delete"
                 type="button"
@@ -511,6 +515,7 @@
                 Отменить
               </YButton>
               <YButton
+                v-permission-disabled="meetingSavePermission"
                 class="calendar-meeting-form__submit-button"
                 :disabled="!isMeetingFormValid"
                 :size="SizesEnum.medium"
@@ -580,6 +585,7 @@ import { useCalendarStore } from '@/stores/calendar';
 import { useAuthStore } from '@/stores/auth';
 import { useTaskBoardStore } from '@/stores/task-board';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useCalendarSocket } from '@/views/Calendar/composables/useCalendarSocket';
 import { useNotificationsStore } from '@/stores/notifications';
 import ModalTask, {
@@ -596,6 +602,11 @@ import {
   withSelectedCalendarUsers
 } from '@/components/Calendar/utils/calendar-user-options';
 import { floatingCalendarDateFromIso } from '@/utils/date/floating-calendar-date';
+import {
+  CALENDAR_BOARD_TASK_CREATE_POLICY,
+  CALENDAR_PERMISSIONS,
+  PROJECTS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 const DAY_START_HOUR = 0;
 const DAY_END_HOUR = 24;
@@ -622,6 +633,7 @@ const calendarStore = useCalendarStore();
 const authStore = useAuthStore();
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
+const permissionsStore = usePermissionsStore();
 const notificationsStore = useNotificationsStore();
 const calendarSocket = useCalendarSocket();
 const { startThisTour } = useTour('calendar-tour', calendarTour);
@@ -691,6 +703,13 @@ const isMeetingFormValid = computed(
     isMeetingTimeRangeValid(state.form.startAt, state.form.endAt) &&
     state.form.participantKeys.length > 0 &&
     Boolean(state.form.callUrl.trim())
+);
+
+/** Право сохранения зависит от режима создания или редактирования встречи. */
+const meetingSavePermission = computed(() =>
+  state.editingEventId
+    ? CALENDAR_PERMISSIONS.update
+    : CALENDAR_PERMISSIONS.create
 );
 
 const meetingUserOptions = computed(() =>
@@ -801,7 +820,11 @@ onMounted(async () => {
   scrollCalendarToWorkday();
   await Promise.all([
     calendarStore.loadInitialData(),
-    taskBoardProjectsStore.fetchProjects()
+    // Проекты нужны только включённому сценарию создания Board-задачи.
+    isBoardTaskCreationEnabled &&
+    permissionsStore.canRequirement(PROJECTS_PERMISSIONS.view)
+      ? taskBoardProjectsStore.fetchProjects()
+      : Promise.resolve()
   ]);
   await openDeepLinkedEvent();
   calendarSocket.connect();
@@ -1296,11 +1319,11 @@ async function saveMark(payload: ICalendarMarkSubmitPayload): Promise<void> {
   closeMarkModal();
 }
 
-/** Удаляет открытую отметку. */
+/** Архивирует открытую отметку. */
 async function deleteMark(eventId: string): Promise<void> {
   const result = await calendarStore.deleteMark(eventId);
   if (!result.ok) {
-    notifyError(result.message, 'Не удалось удалить отметку');
+    notifyError(result.message, 'Не удалось архивировать отметку');
     return;
   }
   notify('Успешно', result.message);
@@ -1421,7 +1444,7 @@ async function deleteMeeting() {
   if (!state.editingEventId) return;
   const result = await calendarStore.deleteMeeting(state.editingEventId);
   if (!result.ok) {
-    notifyError(result.message, 'Не удалось удалить встречу');
+    notifyError(result.message, 'Не удалось архивировать встречу');
     return;
   }
   notify('Успешно', result.message);

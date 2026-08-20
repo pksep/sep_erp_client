@@ -33,7 +33,8 @@
             </svg>
           </button>
           <button
-            aria-label="Удалить отметку"
+            v-permission-disabled="CALENDAR_PERMISSIONS.archive"
+            aria-label="Архивировать отметку"
             class="calendar-mark-form__toolbar-button"
             type="button"
             @click="emit('delete', event.id)"
@@ -159,6 +160,7 @@
           Отменить
         </YButton>
         <YButton
+          v-permission-disabled="markSavePermission"
           class="calendar-mark-form__submit"
           :disabled="!isFormValid"
           :size="SizesEnum.medium"
@@ -197,6 +199,7 @@ import {
   floatingCalendarDateFromIso,
   floatingCalendarDateToIso
 } from '@/utils/date/floating-calendar-date';
+import { CALENDAR_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const props = defineProps<ICalendarMarkModalProps>();
 const emit = defineEmits<ICalendarMarkModalEmits>();
@@ -235,6 +238,11 @@ const isFormValid = computed(() => {
   if (!form.startDate || !form.endDate) return false;
   return startOfLocalDay(form.startDate) <= startOfLocalDay(form.endDate);
 });
+
+/** Право сохранения отметки зависит от наличия редактируемого события. */
+const markSavePermission = computed(() =>
+  props.event ? CALENDAR_PERMISSIONS.update : CALENDAR_PERMISSIONS.create
+);
 
 /** Создаёт чистое состояние формы отметки. */
 function createEmptyForm(): ICalendarMarkForm {

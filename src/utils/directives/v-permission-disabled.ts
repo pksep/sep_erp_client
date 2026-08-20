@@ -162,7 +162,7 @@ const applyPermissionState = (element: HTMLElement): void => {
   // Отсутствие требования означает, что функциональность ещё не подключена
   // к новой системе и по правилу совместимости остаётся доступной.
   const allowed = state.value
-    ? permissionsStore.can(state.value.resource, state.value.action)
+    ? permissionsStore.canRequirement(state.value)
     : true;
 
   // После возврата права бизнес-disabled может продолжать меняться, например,

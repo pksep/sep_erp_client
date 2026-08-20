@@ -12,7 +12,7 @@
       <div class="modal-files-main">
         <h3 :data-testid="`${props.dataTestid}-Files-Title`">База файлов</h3>
 
-        <div v-permission-disabled="attachPermission">
+        <div v-permission-disabled="FILE_LIBRARY_VIEW_PERMISSION">
           <FileWindow
             in-modal
             :data-testid="`${props.dataTestid}-FileWindow`"
@@ -136,6 +136,7 @@
             Отменить</YButton
           >
           <YButton
+            v-permission-disabled="attachPermission"
             :data-testid="`${props.dataTestid}-FooterButtons-AddButton`"
             :disabled="
               JSON.stringify(props.fileArrModal) ===
@@ -174,6 +175,7 @@ import { ModelDocuments } from '@pksep/zod-shared';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
+import { FILE_LIBRARY_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const authStore = useAuthStore();
 const { fetchFileById } = useDocuments();

@@ -1,9 +1,7 @@
-import { IPermissionRequirement } from '@/stores/interfaces/permissions/interface';
+import type { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
 
-export interface IPermissionDisabledDirectiveValue
-  extends IPermissionRequirement {
-  reason?: string;
-}
+export type IPermissionDisabledDirectiveValue = TPermissionPolicy &
+  Readonly<{ reason?: string }>;
 
 export interface IPermissionDisabledState {
   value?: IPermissionDisabledDirectiveValue;

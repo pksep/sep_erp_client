@@ -239,10 +239,9 @@
         :is-can-show="isOverCountLimitFiles"
       >
         <YButton
-          v-permission-disabled="{
-            resource: 'files.library',
-            action: 'create'
-          }"
+          v-permission-disabled="
+            props.uploadPermission || FILE_LIBRARY_CREATE_PERMISSION
+          "
           class="upload-btn"
           :data-testid="`${props.dataTestid}-Button-Upload`"
           :disabled="isOverCountLimitFiles"
@@ -277,6 +276,7 @@ import type { IModalAddFileProps } from '@/components/FileBase/interfaces/interf
 import BaseImage from '@/UI/Files/BaseImage.vue';
 import useDocuments from '@/api/documents';
 import { isClientError } from '@pksep/reqi';
+import { FILE_LIBRARY_CREATE_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const { checkNameUniq, pushDocuments } = useDocuments();
 
@@ -363,7 +363,9 @@ const checkUniqueName = debounce(async (): Promise<void> => {
     const pormises = [];
     for (const fileName of uniqueNames) {
       const checkFuncPromise = async (): Promise<void> => {
-        const id = Number(await checkNameUniq(fileName));
+        const id = Number(
+          await checkNameUniq(fileName, props.attachmentEntityType)
+        );
         resultsMap.set(fileName, id);
       };
 
@@ -445,7 +447,7 @@ const addFiles = async (getFormData = 'pushfile') => {
   }
 
   try {
-    const res = await pushDocuments(formData);
+    const res = await pushDocuments(formData, props.attachmentEntityType);
 
     showMessage('', 'Файлы успешно загружены', 's');
 
@@ -494,7 +496,10 @@ const mountAddFile = async (): Promise<void> => {
 
     for (const doc of arr) {
       const index = arr.indexOf(doc);
-      const oldProductId = await checkNameUniq(doc.name);
+      const oldProductId = await checkNameUniq(
+        doc.name,
+        props.attachmentEntityType
+      );
       arr[index].isUnique = oldProductId !== 0;
 
       // Оборачиваем в промис, потому что функция photoPreloadUrl использует не callback не отслеживаем

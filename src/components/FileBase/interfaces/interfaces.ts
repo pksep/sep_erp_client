@@ -1,4 +1,6 @@
 import type { ModelDocuments } from '@pksep/zod-shared';
+import type { ModuleIncludeForDocumentEnum } from '@pksep/zod-shared';
+import type { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
 import type { ClassValue, IDataTestidProp } from '@/utils/types/types';
 import { IUniTableEmits, IUniTableProps } from '@/UI/interfaces/uni-table';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
@@ -35,8 +37,10 @@ export interface IMiniTableProps extends IDataTestidProp {
 }
 
 export interface IModalAddFileProps extends IDataTestidProp {
+  attachmentEntityType?: ModuleIncludeForDocumentEnum;
   parametrs: any;
   open?: boolean;
+  uploadPermission?: TPermissionPolicy;
 }
 
 export interface IModalAddFileEmit {

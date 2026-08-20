@@ -311,13 +311,13 @@ export const useCalendarStore = defineStore('calendar', {
           ok: false,
           message: extractCalendarApiError(
             result.data,
-            'Не удалось удалить встречу'
+            'Не удалось архивировать встречу'
           )
         };
       }
 
       this.removeEvent(id);
-      return { ok: true, message: 'Встреча удалена' };
+      return { ok: true, message: 'Встреча перенесена в архив' };
     },
 
     async createMark(
@@ -367,13 +367,13 @@ export const useCalendarStore = defineStore('calendar', {
           ok: false,
           message: extractCalendarApiError(
             result.data,
-            'Не удалось удалить отметку'
+            'Не удалось архивировать отметку'
           )
         };
       }
 
       this.removeEvent(id);
-      return { ok: true, message: 'Отметка удалена' };
+      return { ok: true, message: 'Отметка перенесена в архив' };
     },
 
     async loadComments(

@@ -9,9 +9,11 @@
 
   <ModalAddFile
     v-if="state.openAddFile"
+    :attachment-entity-type="props.attachmentEntityType"
     :data-testid="`${props.dataTestid}-ModalAddFile`"
     :open="state.openAddFile"
     :parametrs="state.docFiles"
+    :upload-permission="props.uploadPermission"
     @close="closeModal"
     @unmount="unmount"
   />
@@ -43,9 +45,12 @@ const state = reactive({
   openAddFile: false
 });
 
-const unmount = (res: any) => emits('unmount', res);
+/** Передаёт результат загрузки родительскому файловому редактору. */
+const unmount = (res: any): void => emits('unmount', res);
 
-const fileDropped = (data: File[]) => {
+/** Открывает подготовку файлов после выбора или drag-and-drop. */
+const fileDropped = (data: File[]): void => {
+  // Создаём новый массив, чтобы watcher гарантированно увидел изменение.
   state.docFiles = [...data];
 };
 
@@ -57,6 +62,7 @@ watch(
 );
 
 const closeModal = (): void => {
+  // Закрытие не удаляет уже переданный родителю результат загрузки.
   state.openAddFile = false;
 };
 </script>

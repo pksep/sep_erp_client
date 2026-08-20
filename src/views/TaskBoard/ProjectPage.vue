@@ -64,6 +64,7 @@
               }"
             >
               <YButton
+                v-permission-disabled="PROJECTS_PERMISSIONS.create"
                 class="project-page__add-board-button"
                 data-testid="ProjectPage-AddBoardBtn"
                 size="small"
@@ -93,7 +94,7 @@
                   'board-item--active': selectedBoardId === board.id,
                   'board-item--drag-over': state.boardDropIndex === idx
                 }"
-                :draggable="!state.isBoardsPanelCollapsed"
+                :draggable="!state.isBoardsPanelCollapsed && canUpdateProjects"
                 @click="selectBoard(board.id)"
                 @dragend="onBoardDragEnd"
                 @dragleave="onBoardDragLeave"
@@ -108,6 +109,7 @@
                   <template v-if="!state.isBoardsPanelCollapsed">
                     <span class="board-item__title">{{ board.title }}</span>
                     <button
+                      v-permission-disabled="PROJECTS_PERMISSIONS.update"
                       class="board-item__menu-btn"
                       data-testid="ProjectPage-BoardEdit"
                       @click.stop="openEditBoard(board)"
@@ -178,7 +180,7 @@
               'board-column--drag-over':
                 state.dragOverId === col.id && state.draggedId !== col.id
             }"
-            :draggable="state.canDrag"
+            :draggable="state.canDrag && canUpdateProjects"
             @dragend="onDragEnd"
             @dragover.prevent="onDragOver(col.id)"
             @dragstart="onDragStart(col.id, $event)"
@@ -219,6 +221,7 @@
                   />
                   <p
                     v-else
+                    v-permission-disabled="PROJECTS_PERMISSIONS.update"
                     class="board-column__title"
                     @click="state.editingColumnId = col.id"
                   >
@@ -233,6 +236,7 @@
               <!-- Кнопки справа -->
               <div class="board-column__actions">
                 <button
+                  v-permission-disabled="PROJECTS_PERMISSIONS.create"
                   class="board-column__action-btn"
                   data-testid="ProjectPage-ColumnMenu"
                   @click.stop="toggleColumnMenu(col.id, $event)"
@@ -261,6 +265,7 @@
                 <button
                   v-for="c in COLUMN_COLORS"
                   :key="c.var"
+                  v-permission-disabled="PROJECTS_PERMISSIONS.update"
                   class="column-popover__color"
                   :class="{
                     'column-popover__color--active': col.color === c.var
@@ -279,6 +284,7 @@
               </div>
               <hr class="column-popover__divider" />
               <DeleteButton
+                v-permission-disabled="PROJECTS_PERMISSIONS.archive"
                 data-testid="ProjectPage-ColumnDelete"
                 @click="askDeleteColumn(col.id, col.title)"
               />
@@ -314,7 +320,7 @@
                 "
               >
                 <TaskCard
-                  draggable="true"
+                  :draggable="canUpdateProjects"
                   :prefix="projectPrefix"
                   :tag-options="tagOptions"
                   :task="task"
@@ -359,6 +365,7 @@
             <!-- Режим кнопки -->
             <button
               v-else
+              v-permission-disabled="PROJECTS_PERMISSIONS.create"
               class="board-column__add-btn"
               data-testid="ProjectPage-AddColumn"
               @click="openAddColumn"
@@ -384,8 +391,9 @@
     @unmount-close="state.isDeleteColumnConfirmOpen = false"
     @unmount-confirm="confirmDeleteColumn"
   >
-    <template #title>Удаление колонки</template>
-    Вы уверены, что хотите удалить колонку «{{ state.deletingColumnTitle }}»?
+    <template #title>Архивирование колонки</template>
+    Вы уверены, что хотите перенести колонку «{{ state.deletingColumnTitle }}» в
+    архив?
   </ModalConfirm>
 
   <!-- ModalConfirm удаления задачи -->
@@ -395,8 +403,9 @@
     @unmount-close="state.isDeleteTaskConfirmOpen = false"
     @unmount-confirm="confirmDeleteTask"
   >
-    <template #title>Удалить Задачу</template>
-    Вы уверены, что хотите удалить задачу №{{ state.deletingTaskNumber }}?
+    <template #title>Архивирование задачи</template>
+    Вы уверены, что хотите перенести задачу №{{ state.deletingTaskNumber }} в
+    архив?
   </ModalConfirm>
 
   <ModalConfirm
@@ -529,11 +538,14 @@ import {
   useTaskBoardProjectsStore
 } from '@/stores/task-board-projects';
 import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import type { ITaskBoardFilterValues } from '@/views/TaskBoard/interface/task-filters';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const {
   boards,
   selectedBoardId,
@@ -580,6 +592,11 @@ const projectOptions = computed(() => {
 const canEditCurrentProject = computed(
   () =>
     Number(authStore.getAuth?.id) === Number(currentProject.value?.createdById)
+);
+
+/** Разрешает операции drag-and-drop только роли с правом изменения проектов. */
+const canUpdateProjects = computed(() =>
+  permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
 );
 
 const filterState = reactive<ITaskBoardFilterValues>({

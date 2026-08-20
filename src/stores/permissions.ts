@@ -114,6 +114,15 @@ export const usePermissionsStore = defineStore('permissions', {
           );
         }
 
+        // Составное действие доступно только при наличии каждого разрешения.
+        if ('allOf' in permission) {
+          return permission.allOf.every(requirement =>
+            state._permissionKeys.includes(
+              `${requirement.resource}:${requirement.action}`
+            )
+          );
+        }
+
         // Одиночное требование сохраняет прежнюю строгую проверку.
         return state._permissionKeys.includes(
           `${permission.resource}:${permission.action}`
