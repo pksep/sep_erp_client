@@ -358,6 +358,7 @@ import TableList from '@/UI/Table/TableList.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { WorkStartCalcTypeLabelEnum } from '@/utils/enums';
 import { OperationTehCutType } from '@/views/Settings/enum';
+import { isClientError } from '@pksep/reqi';
 import { WorkStartCalcType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
@@ -491,9 +492,17 @@ const handleSave = async (): Promise<void> => {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;
   }
-  const result = await checkNameExistingHandle();
-  if (result) {
-    emit('unmount-save', state.form);
+
+  try {
+    const result = await checkNameExistingHandle();
+    if (result) {
+      emit('unmount-save', state.form);
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
   }
 };
 

@@ -186,7 +186,7 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { nextTick, onBeforeMount, onMounted, reactive, watch } from 'vue';
+import { nextTick, reactive, watch } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import { showMessage } from '@/utils';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -478,14 +478,17 @@ const initUnitsExistItems = (): void => {
   state.oldList = JSON.parse(JSON.stringify(state.list));
 };
 
-onBeforeMount(async () => {
-  await initUnits();
-  state.list = JSON.parse(JSON.stringify(props.list));
-  setIgnoreIdsList();
-  initUnitsExistItems();
-});
-
-onMounted(async () => {});
+watch(
+  () => props.openModal,
+  async () => {
+    if (props.openModal) {
+      await initUnits();
+      state.list = JSON.parse(JSON.stringify(props.list));
+      setIgnoreIdsList();
+      initUnitsExistItems();
+    }
+  }
+);
 </script>
 
 <style scoped>

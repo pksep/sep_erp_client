@@ -1,10 +1,12 @@
 import serverApi from '@/utils/api/server-api';
 import {
+  CreateTypeOperationDto,
   GetTypeOperationByIdDtoType,
   ITypeOperationInWork,
   ModelOperation,
   ModelTypeOperation,
-  StockOrderType
+  StockOrderType,
+  UpdateTypeOperationDto
 } from '@pksep/zod-shared';
 
 const useOperation = () => {
@@ -21,6 +23,49 @@ const useOperation = () => {
     });
 
     return res;
+  };
+
+  /** Создаёт новый тип технологической операции. */
+  const fetchCreateTypeOperation = async (
+    data: CreateTypeOperationDto
+  ): Promise<ModelTypeOperation> => {
+    // Отправляем данные нового типа операции напрямую в API.
+    const response = await serverApi.post(`/operation/typeoperation`, data, {
+      parsed: true
+    });
+
+    // Возвращаем созданный тип операции вызывающему компоненту.
+    return response;
+  };
+
+  /** Обновляет существующий тип технологической операции. */
+  const fetchUpdateTypeOperation = async (
+    data: UpdateTypeOperationDto
+  ): Promise<ModelTypeOperation> => {
+    // Отправляем актуальные данные типа операции напрямую в API.
+    const response = await serverApi.post(
+      `/operation/typeoperation/update`,
+      data,
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем обновлённый тип операции вызывающему компоненту.
+    return response;
+  };
+
+  /** Перемещает тип технологической операции в архив. */
+  const fetchDeleteTypeOperation = async (
+    id: number
+  ): Promise<ModelTypeOperation> => {
+    // Отправляем запрос архивирования выбранного типа операции.
+    const response = await serverApi.delete(`/operation/typeoperation/${id}`, {
+      parsed: true
+    });
+
+    // Возвращаем архивированный тип операции вызывающему компоненту.
+    return response;
   };
 
   /**
@@ -108,6 +153,9 @@ const useOperation = () => {
 
   return {
     getAllTypeOperations,
+    fetchCreateTypeOperation,
+    fetchUpdateTypeOperation,
+    fetchDeleteTypeOperation,
     updateOperation,
     createOperation,
     fetchOneOperationById,

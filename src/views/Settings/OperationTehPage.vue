@@ -471,56 +471,47 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import {
-  computed,
-  defineAsyncComponent,
-  onMounted,
-  reactive,
-  toRaw
-} from 'vue';
+import { computed, defineAsyncComponent, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useOperationStore } from '@/stores/operation';
-import { useUsersStore } from '@/stores/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import { IUser } from '@/stores/interfaces/users';
 import {
   OperationTehCutType,
   OperationTehTypeEntity
 } from '@/views/Settings/enum';
-import { IOperationTehOption } from '@/views/Settings/interface';
+import {
+  IOperationTehOption,
+  IOperationTehPageState
+} from '@/views/Settings/interface';
 import { IModalOperationTehForm } from '@/components/OperationTeh/interface';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import { WorkStartCalcTypeLabelEnum } from '@/utils/enums';
+import useOperation from '@/api/operation';
+import useUsers from '@/api/users';
+import { isClientError } from '@pksep/reqi';
 
 const ModalOperationTeh = defineAsyncComponent(
   () => import('@/components/OperationTeh/ModalOperationTeh.vue')
 );
 
-const usersStore = useUsersStore();
-const operationStore = useOperationStore();
 const authStore = useAuthStore();
+const {
+  getAllTypeOperations,
+  fetchCreateTypeOperation,
+  fetchUpdateTypeOperation,
+  fetchDeleteTypeOperation
+} = useOperation();
+const { fetchGetAllUsers } = useUsers();
 
 const SKELETON_ROWS_COUNT = 25;
 const OPERATION_TEH_TABLE_COLUMNS_COUNT = 10;
 
-const state = reactive({
+const state = reactive<IOperationTehPageState>({
   operations: [],
-  isCreate: false,
-
-  selected: null,
-  span: null,
   loader: false,
   isTableLoading: false,
   isErrorFetch: false,
-
-  optionsUsers: [] as IUser[],
-
-  getUsers: computed(() => usersStore.getUsers),
-  getTypeOperations: computed(() => operationStore.getTypeOperations),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('settings', 'changeEverything', 'operations', true)
-  ),
+  getUsers: [],
   isShowModal: false,
   isShowConfirm: false,
   titleModal: '',
@@ -528,6 +519,9 @@ const state = reactive({
   typeEntity: OperationTehTypeEntity.create
 });
 
+const hasAccess = computed(() =>
+  authStore.hasRoleAccess('settings', 'changeEverything', 'operations', true)
+);
 const isChoosenOperation = computed(() => Boolean(state.currentOperation));
 const computedOptions = computed((): IOperationTehOption[] =>
   state.operations.map(operation => {
@@ -550,8 +544,8 @@ const computedOptions = computed((): IOperationTehOption[] =>
       assembly: operation.assembly,
       sclad: operation.sclad,
       equipmentIds: operation.equipmentIds || undefined,
-      helperTimeMinute: operation.helperTime,
-      preTimeMinute: operation.preTime,
+      helperTimeMinute: operation.helperTimeMinute,
+      preTimeMinute: operation.preTimeMinute,
       workStartCalcType: operation.workStartCalcType,
       workStartCalcTypeLabel:
         WorkStartCalcTypeLabelEnum[operation.workStartCalcType]
@@ -586,11 +580,14 @@ const showConfirm = (): void => {
   state.isShowConfirm = true;
 };
 
+/** Возвращает логины локально загруженных пользователей по идентификаторам. */
 const returnUsersLogin = (users: number[]): string[] => {
-  const cloned = structuredClone(toRaw(state.getUsers));
-  const names = cloned
+  // Фильтруем локальный список пользователей без обращения к store.
+  const names = state.getUsers
     .filter(item => users.some(user => user === item.id))
     .map(item => item.login);
+
+  // Возвращаем подготовленные логины для отображения в таблице.
   return names;
 };
 
@@ -610,47 +607,99 @@ const handleClose = (): void => {
   closeModal();
 };
 
+/** Сохраняет созданный или изменённый тип операции. */
 const handleSave = async (form: IModalOperationTehForm): Promise<void> => {
-  if (state.hasAcess) {
-    state.loader = true;
+  if (!hasAccess.value) return;
+
+  // Показываем общий loader на время изменения данных.
+  state.loader = true;
+
+  try {
     if (state.typeEntity === OperationTehTypeEntity.create) {
+      // Создаём новый тип операции напрямую через API.
       await createTypeOperation(form);
     } else if (state.typeEntity === OperationTehTypeEntity.edit) {
+      // Обновляем выбранный тип операции напрямую через API.
       await editTypeOperation(form);
     }
 
+    // Получаем актуальный локальный список после изменения.
     await setTypeOperation();
 
     if (state.currentOperation) {
+      // Восстанавливаем выделение обновлённой строки.
       selectOperation(state.currentOperation.id);
     }
 
-    state.loader = false;
+    // Закрываем форму после успешного сохранения и обновления таблицы.
     closeModal();
-  }
-};
-
-const handleDelete = async (): Promise<void> => {
-  if (state.hasAcess) {
-    state.loader = true;
-    if (state.currentOperation) {
-      state.operations = state.operations.filter(
-        operation => operation?.id !== state.currentOperation.id
-      );
-      await operationStore.deleteTypeOperation(state.currentOperation.id);
-
-      state.currentOperation = null;
+  } catch (error) {
+    if (isAbortError(error)) {
+      // Отменённый запрос не отображаем как ошибку интерфейса.
+      return;
     }
+
+    if (isClientError(error)) {
+      // Показываем сообщение только для клиентской ошибки.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
+  } finally {
+    // Снимаем loader после любого результата запроса.
     state.loader = false;
-    closeModal();
   }
 };
 
+/** Архивирует выбранный тип операции через API. */
+const handleDelete = async (): Promise<void> => {
+  if (!hasAccess.value || !state.currentOperation) return;
+
+  // Сохраняем идентификатор до выполнения асинхронного запроса.
+  const operationId = state.currentOperation.id;
+  // Показываем общий loader на время архивирования.
+  state.loader = true;
+
+  try {
+    // Архивируем выбранный тип операции напрямую через API.
+    await fetchDeleteTypeOperation(operationId);
+
+    // Удаляем строку из локального списка только после успешного ответа.
+    state.operations = state.operations.filter(
+      operation => operation.id !== operationId
+    );
+    // Сбрасываем локальное выделение архивированной строки.
+    state.currentOperation = null;
+    // Закрываем подтверждение после успешного архивирования.
+    closeModal();
+  } catch (error) {
+    if (isAbortError(error)) {
+      // Отменённый запрос не отображаем как ошибку интерфейса.
+      return;
+    }
+
+    if (isClientError(error)) {
+      // Показываем сообщение только для клиентской ошибки.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
+  } finally {
+    // Снимаем loader после любого результата запроса.
+    state.loader = false;
+  }
+};
+
+/** Создаёт тип операции из данных формы. */
 const createTypeOperation = async (
   form: IModalOperationTehForm
 ): Promise<void> => {
-  showMessage('', 'Тип операции создан успешно', 's');
-  await operationStore.createTypeOperation({
+  // Отправляем нормализованные данные формы напрямую через API.
+  await fetchCreateTypeOperation({
     cpu: form.CNC,
     helperTime: form.auxiliary,
     mainTime: form.main,
@@ -667,13 +716,19 @@ const createTypeOperation = async (
     equipmentIds: form.equipmentIds,
     workStartCalcType: form.workStartCalcType
   });
+
+  // Показываем успешное сообщение только после ответа сервера.
+  showMessage('', 'Тип операции создан успешно', 's');
 };
 
+/** Обновляет выбранный тип операции данными формы. */
 const editTypeOperation = async (
   form: IModalOperationTehForm
 ): Promise<void> => {
-  showMessage('', 'Тип операции обновлен успешно', 's');
-  await operationStore.updateTypeOperation({
+  if (!state.currentOperation) return;
+
+  // Отправляем нормализованные данные формы напрямую через API.
+  await fetchUpdateTypeOperation({
     id: state.currentOperation.id,
     cpu: form.CNC,
     helperTime: form.auxiliary,
@@ -691,17 +746,20 @@ const editTypeOperation = async (
     equipmentIds: form.equipmentIds,
     workStartCalcType: form.workStartCalcType
   });
+
+  // Показываем успешное сообщение только после ответа сервера.
+  showMessage('', 'Тип операции обновлен успешно', 's');
 };
 
 /**
  * Загружает типы технологических операций в локальное состояние таблицы.
  */
 const setTypeOperation = async (): Promise<void> => {
-  // Получаем актуальный список операций без использования кеша.
-  await operationStore.getAllTypeOperations(false);
+  // Получаем актуальный список операций напрямую через API.
+  const operations = await getAllTypeOperations(false);
 
-  // Обновляем строки таблицы только при наличии данных в store.
-  if (state.getTypeOperations) state.operations = state.getTypeOperations;
+  // Сохраняем строки таблицы локально в рамках страницы.
+  state.operations = operations as IOperationTehPageState['operations'];
 };
 
 /**
@@ -715,13 +773,31 @@ const loadInitialData = async (): Promise<void> => {
 
   try {
     // Загружаем пользователей и операции параллельно, чтобы таблица открылась после готовности бейджей.
-    await Promise.all([
-      usersStore.getAllUsers({ light: true, checkedCache: false }),
-      setTypeOperation()
+    const [users, operations] = await Promise.all([
+      fetchGetAllUsers({ light: true, checkedCache: false }),
+      getAllTypeOperations(false)
     ]);
-  } catch {
+
+    // Сохраняем пользователей и операции локально только после успешной загрузки обоих запросов.
+    state.getUsers = users;
+    state.operations = operations as IOperationTehPageState['operations'];
+  } catch (error) {
+    if (isAbortError(error)) {
+      // Отменённый запрос не отображаем как ошибку таблицы.
+      return;
+    }
+
     // Сохраняем текущие строки и показываем встроенную ошибку таблицы.
     state.isErrorFetch = true;
+
+    if (isClientError(error)) {
+      // Показываем сообщение только для клиентской ошибки.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
   } finally {
     // Снимаем skeleton даже при ошибке запроса, чтобы страница не зависла в состоянии загрузки.
     state.isTableLoading = false;
