@@ -25,8 +25,6 @@ export async function isAuth(
     } else {
       await permissionAccess(to, from, next);
     }
-
-    // next();
   } catch (err) {
     console.error(err);
     next(false);

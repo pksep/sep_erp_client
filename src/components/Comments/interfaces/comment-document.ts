@@ -3,7 +3,7 @@ export interface ICommentDocument {
   external_id?: number | null;
   name: string;
   original_name?: string;
-  path?: string;
+  path: string;
   type?: string;
   width?: number | null;
   height?: number | null;
@@ -16,3 +16,5 @@ export interface ICommentDocument {
   hash?: string;
   responsible_user_id?: number | null;
 }
+
+export type TCommentDocumentKind = 'image' | 'video' | 'file';

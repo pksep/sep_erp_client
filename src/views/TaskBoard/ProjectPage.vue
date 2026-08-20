@@ -2134,6 +2134,11 @@ const confirmDeleteTask = async () => {
   -ms-overflow-style: none;
 }
 
+.project-page__content--collapsed .project-page__boards {
+  align-self: center;
+  width: 40px;
+}
+
 .project-page__boards::-webkit-scrollbar {
   width: 0;
   height: 0;
@@ -2165,6 +2170,8 @@ const confirmDeleteTask = async () => {
 .board-item--collapsed {
   align-items: center;
   justify-content: center;
+  width: 40px;
+  min-width: 40px;
   height: 40px;
   padding: 10px;
 }
@@ -2195,8 +2202,8 @@ const confirmDeleteTask = async () => {
 
 .board-item--collapsed .board-item__header {
   justify-content: center;
-  width: auto;
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
 }
 
 /* Аватар-буква */
