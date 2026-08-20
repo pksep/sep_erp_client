@@ -219,7 +219,11 @@
         Отменить
       </YButton>
 
-      <YButton data-testid="UsersBlock-Bottom-Save" @click="saveData">
+      <YButton
+        v-permission-disabled="props.savePermission"
+        data-testid="UsersBlock-Bottom-Save"
+        @click="saveData"
+      >
         Сохранить
       </YButton>
     </div>

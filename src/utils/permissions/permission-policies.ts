@@ -105,6 +105,22 @@ export const EMPLOYEES_VIEW_PERMISSION = {
   action: 'view'
 } as const satisfies IPermissionRequirement;
 
+/** Разрешение на изменение данных личного профиля. */
+export const ACCOUNT_PROFILE_UPDATE_PERMISSION = {
+  resource: 'account.profile',
+  action: 'update'
+} as const satisfies IPermissionRequirement;
+
+/** Разрешения справочника материалов в настройках. */
+export const SETTINGS_MATERIALS_PERMISSIONS = {
+  view: { resource: 'settings.materials', action: 'view' },
+  create: { resource: 'settings.materials', action: 'create' },
+  update: { resource: 'settings.materials', action: 'update' },
+  archive: { resource: 'settings.materials', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
 /** Разрешение на просмотр изделий. */
 export const PRODUCTS_VIEW_PERMISSION = {
   resource: 'catalog.products',

@@ -7,6 +7,7 @@
         class="profile-page__user-block"
         data-testid="ProfilePage-UserBlock"
         type="edit"
+        :save-permission="ACCOUNT_PROFILE_UPDATE_PERMISSION"
         :user="state.userData"
         @unmount-save="unmountsSaveUser"
       />
@@ -34,6 +35,7 @@ import { useRoute } from 'vue-router';
 import { v4 } from 'uuid';
 import useUsers from '@/api/users';
 import useDocuments from '@/api/documents';
+import { ACCOUNT_PROFILE_UPDATE_PERMISSION } from '@/utils/permissions/permission-policies';
 
 defineOptions({
   name: 'ProfilePage'

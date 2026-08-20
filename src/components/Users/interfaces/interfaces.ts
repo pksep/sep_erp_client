@@ -4,6 +4,7 @@ import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 import { IFullUser, IUserData } from '@/stores/interfaces/users';
 import { ITableLoadProps, IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
+import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
 import {
   ActionEntityTypes,
   EnumRequisitesUserType,
@@ -60,6 +61,7 @@ export type TUsersBlockType = 'show' | 'edit' | 'create';
 export interface IUsersBlockProps {
   user?: IUserData;
   type?: TUsersBlockType;
+  savePermission?: IPermissionDisabledDirectiveValue;
 }
 
 export interface IUsersBlockFiles {

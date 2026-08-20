@@ -213,11 +213,7 @@
     </template>
 
     <template #bottom>
-      <div
-        v-if="hasAcess"
-        class="modal-type__buttons"
-        data-testid="ModalType-Content-Buttons"
-      >
+      <div class="modal-type__buttons" data-testid="ModalType-Content-Buttons">
         <YButton
           data-testid="ModalType-Content-Buttons-Button-1"
           data-tour-id="ModalType-ButtonCancel"
@@ -227,6 +223,11 @@
           >Отменить</YButton
         >
         <YButton
+          v-permission-disabled="
+            props.typeMaterial
+              ? SETTINGS_MATERIALS_PERMISSIONS.update
+              : SETTINGS_MATERIALS_PERMISSIONS.create
+          "
           data-testid="ModalType-Content-Buttons-Button-2"
           data-tour-id="ModalType-ButtonSave"
           @click="create"
@@ -245,10 +246,9 @@
  * Кликнул на "Создать тип" или "Редактировать"
  */
 
-import { computed, onMounted, reactive, watch } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
-import { useAuthStore } from '@/stores/auth';
 
 import ModalRight from '@/UI/ModalRight.vue';
 import { useTour } from '@/extensions/use-tour';
@@ -271,8 +271,8 @@ import useMaterials, {
   type IWorkpieceMassFormulasResponse
 } from '@/api/materials';
 import { useMaterialStore } from '@/stores/material';
+import { SETTINGS_MATERIALS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
-const authStore = useAuthStore();
 const materialStore = useMaterialStore();
 const { fetchWorkpieceMassSettings } = useMaterials();
 let shouldSkipFormulaSync = false;
@@ -284,9 +284,6 @@ defineOptions({
 const props = defineProps<IModalTypeProps>();
 const emit = defineEmits<IModalTypeEmit>();
 
-const hasAcess = computed(() =>
-  authStore.hasRoleAccess('baseMaterial', 'changeEverything')
-);
 const { startThisTour } = useTour('modal-type', modalTypeTour);
 
 const getEmptyCharacters = (): Record<TCharacter, IMaterialCharacter> =>

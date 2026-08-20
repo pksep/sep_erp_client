@@ -133,7 +133,6 @@
 
     <template #bottom>
       <div
-        v-if="hasAcess"
         class="modal-subtype__buttons"
         data-testid="ModalSubtype-Content-Buttons"
       >
@@ -148,6 +147,11 @@
         </YButton>
 
         <YButton
+          v-permission-disabled="
+            props.subtypeMaterial
+              ? SETTINGS_MATERIALS_PERMISSIONS.update
+              : SETTINGS_MATERIALS_PERMISSIONS.create
+          "
           data-testid="ModalSubtype-Content-Button-2"
           data-tour-id="ModalSubtype-ButtonSave"
           :disabled="isDiabledCreate"
@@ -172,7 +176,6 @@ import {
   IModalSubtypeEmit,
   IModalSubtypeProps
 } from '@/components/Materials/interfaces/interfaces';
-import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { useTour } from '@/extensions/use-tour';
 import FilterTypeMaterial from '@/UI/Filters/FilterTypeMaterial.vue';
@@ -181,20 +184,17 @@ import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 import { modalSubtypeTour } from './modal-subtype.tour';
+import { SETTINGS_MATERIALS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 defineOptions({
   name: 'ModalSubtype'
 });
 
-const authStore = useAuthStore();
 const materialStore = useMaterialStore();
 
 const props = defineProps<IModalSubtypeProps>();
 const emit = defineEmits<IModalSubtypeEmit>();
 
-const hasAcess = computed(() =>
-  authStore.hasRoleAccess('baseMaterial', 'changeEverything')
-);
 const { startThisTour } = useTour('modal-subtype', modalSubtypeTour);
 
 const state = reactive<{

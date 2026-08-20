@@ -59,11 +59,11 @@
         </div>
 
         <div
-          v-if="state.hasAcess"
           class="materials-page__buttons"
           data-testid="MaterialsPage-Content-Buttons"
         >
           <YButton
+            v-permission-disabled="SETTINGS_MATERIALS_PERMISSIONS.create"
             class="materials-page__button"
             data-testid="MaterialsPage-Content-Buttons-Button-1"
             size="small"
@@ -88,6 +88,7 @@
             :is-can-show="isTypeMaterialId"
           >
             <YButton
+              v-permission-disabled="SETTINGS_MATERIALS_PERMISSIONS.create"
               class="materials-page__button"
               data-testid="MaterialsPage-Content-Buttons-Button-2"
               size="small"
@@ -108,6 +109,7 @@
           </YTooltip>
 
           <YButton
+            v-permission-disabled="SETTINGS_MATERIALS_PERMISSIONS.update"
             class="materials-page__button"
             data-testid="MaterialsPage-Content-Buttons-Button-3"
             size="small"
@@ -127,6 +129,7 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="SETTINGS_MATERIALS_PERMISSIONS.archive"
             class="materials-page__button"
             data-testid="MaterialsPage-Content-Buttons-Button-4"
             size="small"
@@ -206,7 +209,6 @@ import { showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import type { LocationQueryValue } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { InstansMaterial } from '@pksep/zod-shared';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -231,6 +233,7 @@ import type {
   TItemCharacteristics
 } from '@/components/Materials/interfaces/interfaces';
 import type { TSettingsMaterialTableKey } from '@/views/Settings/interface';
+import { SETTINGS_MATERIALS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 type QueryProp = LocationQueryValue | LocationQueryValue[];
 
@@ -243,7 +246,6 @@ defineProps<{
 
 const materialStore = useMaterialStore();
 const { fetchUpdatedSubtypeMaterial } = useMaterials();
-const authStore = useAuthStore();
 const route = useRoute();
 const { setQueries } = useFilters();
 
@@ -286,9 +288,6 @@ const state = reactive({
     () => materialStore.getSubtypeMaterialsCount
   ),
   getMaterialTypesCount: computed(() => materialStore.getMaterialTypesCount),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('settings', 'changeEverything', 'material', true)
-  ),
   modalTitle: 'Создание типа материала'
 });
 
