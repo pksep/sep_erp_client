@@ -200,6 +200,9 @@
 
           <!-- Обозначение -->
           <YTableTd
+            v-permission-disabled="
+              getCatalogEntityViewPermission(mark.entityType)
+            "
             class="link"
             data-testid="ResultWork-TbodyRow-Designation"
             @click.stop="openModalEntity(mark)"
@@ -210,6 +213,9 @@
 
           <!-- Наименование -->
           <YTableTd
+            v-permission-disabled="
+              getCatalogEntityViewPermission(mark.entityType)
+            "
             class="link"
             data-testid="ResultWork-TbodyRow-Name"
             @click.stop="openModalEntity(mark)"
@@ -392,7 +398,10 @@ import { resultWorkItems } from '@/components/ResultWork/result-work-items';
 import { ITableItemPopover } from '@/UI/interfaces/interfaces';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { ProductTypeEnum } from '@/utils/enums';
-import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  EMPLOYEES_VIEW_PERMISSION,
+  getCatalogEntityViewPermission
+} from '@/utils/permissions/permission-policies';
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')

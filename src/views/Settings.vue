@@ -12,7 +12,10 @@
     <template #default>
       <div class="settings-block" data-testid="SettingsPage">
         <router-link
-          v-if="state.hasRoleAcess('settings', 'read', 'employees', true)"
+          v-permission-disabled="{
+            resource: 'settings.employees',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Emploee"
           data-tour-id="SettingsPage-Link-Emploee"
           :to="{ name: 'employee' }"
@@ -23,6 +26,10 @@
         </router-link>
 
         <router-link
+          v-permission-disabled="{
+            resource: 'settings.units',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Edizm"
           data-tour-id="SettingsPage-Link-Edizm"
           :to="{ name: 'edizm' }"
@@ -33,7 +40,10 @@
         </router-link>
 
         <router-link
-          v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
+          v-permission-disabled="{
+            resource: 'settings.materials',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Materials1"
           data-tour-id="SettingsPage-Link-Materials1"
           :to="{ name: 'materials', params: { instance: 1 } }"
@@ -43,7 +53,10 @@
           </Card>
         </router-link>
         <router-link
-          v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
+          v-permission-disabled="{
+            resource: 'settings.materials',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Materials2"
           data-tour-id="SettingsPage-Link-Materials2"
           :to="{ name: 'materials', params: { instance: 2 } }"
@@ -54,7 +67,10 @@
         </router-link>
 
         <router-link
-          v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
+          v-permission-disabled="{
+            resource: 'settings.materials',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Materials3"
           data-tour-id="SettingsPage-Link-Materials3"
           :to="{ name: 'materials', params: { instance: 3 } }"
@@ -65,7 +81,10 @@
         </router-link>
 
         <router-link
-          v-if="state.hasRoleAcess('settings', 'read', 'operations', true)"
+          v-permission-disabled="{
+            resource: 'settings.operations',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Opertechproc"
           data-tour-id="SettingsPage-Link-Opertechproc"
           :to="{ name: 'opertechproc' }"
@@ -78,9 +97,10 @@
         </router-link>
 
         <router-link
-          v-if="
-            state.hasRoleAcess('settings', 'read', 'toolsAndAccessories', true)
-          "
+          v-permission-disabled="{
+            resource: 'settings.tools',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Instrosn"
           data-tour-id="SettingsPage-Link-Instrosn"
           :to="{ name: 'instrosn' }"
@@ -91,7 +111,10 @@
         </router-link>
 
         <router-link
-          v-if="state.hasRoleAcess('settings', 'read', 'equipment', true)"
+          v-permission-disabled="{
+            resource: 'settings.equipment',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Baseoborud"
           data-tour-id="SettingsPage-Link-Baseoborud"
           :to="{ name: 'baseoborud' }"
@@ -102,14 +125,10 @@
         </router-link>
 
         <router-link
-          v-if="
-            state.hasRoleAcess(
-              'settings',
-              'read',
-              'nonProductionEquipmentAndInventory',
-              true
-            )
-          "
+          v-permission-disabled="{
+            resource: 'settings.inventory',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Basetech"
           data-tour-id="SettingsPage-Link-Basetech"
           :to="{ name: 'basetech' }"
@@ -120,7 +139,10 @@
         </router-link>
 
         <router-link
-          v-if="state.hasRoleAcess('settings', 'read', 'deficit', true)"
+          v-permission-disabled="{
+            resource: 'settings.deficit',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Diffsklad"
           data-tour-id="SettingsPage-Link-Diffsklad"
           :to="{ name: 'diffsklad' }"
@@ -131,7 +153,10 @@
         </router-link>
 
         <router-link
-          v-if="state.hasRoleAcess('settings', 'read', 'timeTracking', true)"
+          v-permission-disabled="{
+            resource: 'settings.time-tracking',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Uthetwtime"
           data-tour-id="SettingsPage-Link-Uthetwtime"
           :to="{ name: 'uthetwtime' }"
@@ -142,7 +167,10 @@
         </router-link>
 
         <router-link
-          v-if="state.hasRoleAcess('settings', 'read', 'roles', true)"
+          v-permission-disabled="{
+            resource: 'settings.roles',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Rolesuser"
           data-tour-id="SettingsPage-Link-Rolesuser"
           :to="{ name: 'rolesuser' }"
@@ -153,9 +181,10 @@
         </router-link>
 
         <router-link
-          v-if="
-            state.hasRoleAcess('settings', 'read', 'positionEmployees', true)
-          "
+          v-permission-disabled="{
+            resource: 'settings.positions',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Dolznuser"
           data-tour-id="SettingsPage-Link-Dolznuser"
           :to="{ name: 'dolznuser' }"
@@ -166,7 +195,10 @@
         </router-link>
 
         <router-link
-          v-if="state.hasRoleAcess('settings', 'read', 'normHours', true)"
+          v-permission-disabled="{
+            resource: 'settings.norm-hours',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Pricehors"
           data-tour-id="SettingsPage-Link-Pricehors"
           :to="{ name: 'pricehors' }"
@@ -177,6 +209,10 @@
         </router-link>
 
         <router-link
+          v-permission-disabled="{
+            resource: 'settings.backups',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Savebasedata"
           data-tour-id="SettingsPage-Link-Savebasedata"
           :to="{ name: 'savebasedata' }"
@@ -187,6 +223,10 @@
         </router-link>
 
         <router-link
+          v-permission-disabled="{
+            resource: 'control.actions',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Actions"
           data-tour-id="SettingsPage-Link-Actions"
           :to="{ name: 'actions' }"
@@ -196,7 +236,10 @@
           </Card>
         </router-link>
         <router-link
-          v-if="state.hasRoleAcess('settings', 'read', 'notifications', true)"
+          v-permission-disabled="{
+            resource: 'settings.notifications',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Notifications"
           data-tour-id="SettingsPage-Link-Notifications"
           :to="{ name: 'notifications' }"
@@ -207,6 +250,10 @@
         </router-link>
 
         <router-link
+          v-permission-disabled="{
+            resource: 'settings.exclusions',
+            action: 'view'
+          }"
           data-testid="SettingsPage-Link-Exceptions"
           data-tour-id="SettingsPage-Link-Exceptions"
           :to="{ name: 'exception' }"
@@ -221,25 +268,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { Card } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useTour } from '@/extensions/use-tour';
 import { settingsTour } from '@/views/Settings/settings.tour';
 
 const { startThisTour } = useTour('settings-page', settingsTour);
-
-const authStore = useAuthStore();
-const state = reactive({
-  blackTheme: false,
-  loader: true,
-  hasRoleAcess: computed(() => authStore.hasRoleAccess)
-});
-
-onMounted(() => {
-  state.loader = false;
-});
 </script>
 
 <style scoped>

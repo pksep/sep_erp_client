@@ -2,7 +2,10 @@ import type {
   IPermissionRequirement,
   TPermissionPolicy
 } from '@/stores/interfaces/permissions/interface';
-import { ModuleIncludeForDocumentEnum } from '@pksep/zod-shared';
+import {
+  ActionEntityTypes,
+  ModuleIncludeForDocumentEnum
+} from '@pksep/zod-shared';
 
 /** Разрешение на просмотр общей базы файлов. */
 export const FILE_LIBRARY_VIEW_PERMISSION = {
@@ -102,11 +105,51 @@ export const EMPLOYEES_VIEW_PERMISSION = {
   action: 'view'
 } as const satisfies IPermissionRequirement;
 
+/** Разрешение на просмотр изделий. */
+export const PRODUCTS_VIEW_PERMISSION = {
+  resource: 'catalog.products',
+  action: 'view'
+} as const satisfies IPermissionRequirement;
+
+/** Разрешение на просмотр сборочных единиц. */
+export const CBEDS_VIEW_PERMISSION = {
+  resource: 'catalog.cbeds',
+  action: 'view'
+} as const satisfies IPermissionRequirement;
+
+/** Разрешение на просмотр деталей. */
+export const DETALS_VIEW_PERMISSION = {
+  resource: 'catalog.detals',
+  action: 'view'
+} as const satisfies IPermissionRequirement;
+
+/**
+ * Возвращает требование просмотра для поддерживаемого типа продукции.
+ * @param entityType Тип сущности из строки результата работы.
+ * @returns Требование роли или undefined для ещё не покрытого типа.
+ */
+export const getCatalogEntityViewPermission = (
+  entityType?: string
+): IPermissionRequirement | undefined => {
+  // Каждый редактор продукции защищается собственным ресурсом каталога.
+  switch (entityType) {
+    case ActionEntityTypes.product:
+      return PRODUCTS_VIEW_PERMISSION;
+    case ActionEntityTypes.cbed:
+      return CBEDS_VIEW_PERMISSION;
+    case ActionEntityTypes.detal:
+      return DETALS_VIEW_PERMISSION;
+    default:
+      // Непокрытые типы сохраняют принятое в проекте поведение по умолчанию.
+      return undefined;
+  }
+};
+
 /** Разрешает открыть общую базу при доступе хотя бы к одному виду продукции. */
 export const BASE_PRODUCTS_VIEW_POLICY = {
   anyOf: [
-    { resource: 'catalog.products', action: 'view' },
-    { resource: 'catalog.cbeds', action: 'view' },
-    { resource: 'catalog.detals', action: 'view' }
+    PRODUCTS_VIEW_PERMISSION,
+    CBEDS_VIEW_PERMISSION,
+    DETALS_VIEW_PERMISSION
   ]
 } as const satisfies TPermissionPolicy;

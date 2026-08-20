@@ -22,6 +22,7 @@
                 :key="project.id"
                 class="project-card"
                 data-testid="ProjectsPage-FavoriteCard"
+                draggable="true"
                 :aria-grabbed="state.draggedProjectId === project.id"
                 :class="{
                   'project-card--dragging':
@@ -29,7 +30,6 @@
                   'project-card--drag-over':
                     state.projectDropTargetId === project.id
                 }"
-                draggable="true"
                 @click="openProject(project)"
                 @dragend="onProjectDragEnd"
                 @dragover.prevent="onProjectDragOver(project)"
@@ -125,6 +125,7 @@
                 :key="project.id"
                 class="project-card"
                 data-testid="ProjectsPage-ProjectCard"
+                draggable="true"
                 :aria-grabbed="state.draggedProjectId === project.id"
                 :class="{
                   'project-card--dragging':
@@ -132,7 +133,6 @@
                   'project-card--drag-over':
                     state.projectDropTargetId === project.id
                 }"
-                draggable="true"
                 @click="openProject(project)"
                 @dragend="onProjectDragEnd"
                 @dragover.prevent="onProjectDragOver(project)"
