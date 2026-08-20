@@ -36,9 +36,7 @@ app.config.warnHandler = (msg, instance, trace) => {
   console.warn(msg, trace);
 };
 
-// глобальная обработка ошибок
-// Сработает, если ошибка не была обработана в компоненте
-app.config.errorHandler = (err, instance, trace) => {
+const handleGlobalError = (err: unknown) => {
   // Если это ошибка с сервера 500 кода, то показываем сообщение
   if (isServerError(err)) {
     showMessage(
@@ -51,10 +49,30 @@ app.config.errorHandler = (err, instance, trace) => {
       showMessage('', 'Проблема с соединением', 'e');
     }
   }
+};
+
+// глобальная обработка ошибок
+// Сработает, если ошибка не была обработана в компоненте
+app.config.errorHandler = (err, instance, trace) => {
+  handleGlobalError(err);
 
   // Отладочный лог
   console.error(instance?.$options?.__name, '|', trace, '\n', err);
 };
+
+/**
+ * Обрабатывает ошибки из Promise вне контролируемой Vue цепочки.
+ */
+window.addEventListener('unhandledrejection', event => {
+  // Передаём причину отклонения Promise в общий обработчик.
+  handleGlobalError(event.reason);
+
+  // Сообщаем браузеру, что ошибка обработана приложением.
+  event.preventDefault();
+
+  // Сохраняем ошибку для отладки.
+  console.error('Unhandled promise rejection:', event.reason);
+});
 
 app
   .use(piniaStore)
