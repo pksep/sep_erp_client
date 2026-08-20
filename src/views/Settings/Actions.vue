@@ -355,8 +355,4 @@ onMounted(async () => {
 .actions__button {
   padding: 10.5px 13px;
 }
-
-.actions :deep(.modal-list-user .user-table-list) {
-  color: #1d2433;
-}
 </style>

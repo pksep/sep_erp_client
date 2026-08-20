@@ -2,8 +2,11 @@
   <ModalRight
     class="modal-list-user"
     :data-testid="props.dataTestid"
+    :is-error="state.isFetchError"
+    :loader="state.loader"
     :open="state.openModal"
     @close="closeModal"
+    @unmount-refresh="loadUsers"
   >
     <template #title>Сотрудники</template>
 
@@ -18,100 +21,90 @@
             :ids="state.userListArr.map(user => user.id) || []"
             @unmount-user-to-show="setUser"
           />
-          <div
-            v-if="state.userListArr.length && !props.getOne"
-            class="table-yui-kit__border"
-            data-testid="ModalListUser-Table-Wrapper"
-          >
-            <table class="table-yui-kit" data-testid="ModalListUser-Table">
-              <thead
-                class="table-yui-kit__thead"
-                data-testid="ModalListUser-Table-Thead"
-              >
-                <tr
-                  class="table-yui-kit__tr"
-                  data-testid="ModalListUser-Thead-TableRow"
-                >
-                  <th
-                    class="table-yui-kit__th colored"
-                    data-testid="ModalListUser-Thead-Number"
-                    width="10%"
-                  >
-                    №
-                  </th>
-                  <th
-                    class="table-yui-kit__th colored"
-                    data-testid="ModalListUser-Thead-Login"
-                    width="25%"
-                  >
-                    Табельный номер
-                  </th>
-                  <th
-                    class="table-yui-kit__th colored"
-                    data-testid="ModalListUser-Thead-Login"
-                    width="60%"
-                  >
-                    ФИО
-                  </th>
-                  <th
-                    class="table-yui-kit__th colored"
-                    data-testid="ModalListUser-Thead-Remove"
-                    width="10%"
-                  ></th>
-                </tr>
-              </thead>
-              <tbody
-                class="table-yui-kit__tbody"
-                data-testid="ModalListUser-TBody"
-              >
-                <tr
-                  v-for="(user, inx) in state.userListArr"
-                  :key="user.id"
-                  class="table-yui-kit__tr"
-                  :data-testid="`ModalListUser-TBody-TableRow${user.id}`"
-                >
-                  <td
-                    class="table-yui-kit__td"
-                    data-testid="ModalListUser-TBody-Number"
-                  >
-                    {{ inx + 1 }}
-                  </td>
-                  <td
-                    class="table-yui-kit__td"
-                    data-testid="ModalListUser-TBody-Login"
-                  >
-                    {{ user.tabel }}
-                  </td>
 
-                  <td
-                    class="table-yui-kit__td"
-                    data-testid="ModalListUser-TBody-Login"
-                  >
-                    {{ user.login }}
-                  </td>
-                  <td
-                    class="table-yui-kit__td modal-list-user__table__td"
-                    data-testid="ModalListUser-TBody-Remove"
-                  >
-                    <YButton
-                      data-testid="ModalListUser-TBody-Remove"
-                      size="small"
-                      type="ghost"
-                      @click="removeUser(user.id)"
-                    >
-                      <YIcon
-                        data-testid="ModalListUser-TBody-RemoveIcon"
-                        name="delete-small"
-                      />
-                    </YButton>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <YTable
+            v-if="state.userListArr.length && !props.getOne"
+            class="table-yui-kit modal-list-user__table"
+            data-testid="ModalListUser-Table"
+          >
+            <template #colspan>
+              <col style="width: 65px" />
+              <col style="width: 25%" />
+              <col style="width: 60%" />
+              <col style="width: 50px" />
+            </template>
+
+            <template #head>
+              <YHeadTableRow
+                class="table-yui-kit__tr"
+                data-testid="ModalListUser-Thead-TableRow"
+              >
+                <YTableTh
+                  class="table-yui-kit__th colored"
+                  data-testid="ModalListUser-Thead-Number"
+                >
+                  №
+                </YTableTh>
+                <YTableTh
+                  class="table-yui-kit__th colored"
+                  data-testid="ModalListUser-Thead-Login"
+                >
+                  Табельный номер
+                </YTableTh>
+                <YTableTh
+                  class="table-yui-kit__th colored"
+                  data-testid="ModalListUser-Thead-Login"
+                >
+                  ФИО
+                </YTableTh>
+                <YTableTh
+                  class="table-yui-kit__th colored"
+                  data-testid="ModalListUser-Thead-Remove"
+                />
+              </YHeadTableRow>
+            </template>
+
+            <template #body>
+              <YTableRow
+                v-for="(user, inx) in state.userListArr"
+                :key="user.id"
+                class="table-yui-kit__tr"
+                :data-testid="`ModalListUser-TBody-TableRow${user.id}`"
+              >
+                <YTableTd
+                  class="table-yui-kit__td center"
+                  data-testid="ModalListUser-TBody-Number"
+                >
+                  {{ inx + 1 }}
+                </YTableTd>
+
+                <YTableTd
+                  class="table-yui-kit__td"
+                  data-testid="ModalListUser-TBody-Login"
+                >
+                  {{ user.tabel }}
+                </YTableTd>
+
+                <YTableTd
+                  class="table-yui-kit__td"
+                  data-testid="ModalListUser-TBody-Login"
+                >
+                  {{ user.login }}
+                </YTableTd>
+
+                <YTableTd
+                  class="table-yui-kit__td modal-list-user__table__td"
+                  data-testid="ModalListUser-TBody-Remove"
+                >
+                  <div class="modal-list-user__wrapper">
+                    <IconButton @click="removeUser(user.id)" />
+                  </div>
+                </YTableTd>
+              </YTableRow>
+            </template>
+          </YTable>
         </section>
       </div>
-      <Loader v-if="state.loader" data-testid="ModalListUser-Loader" />
     </template>
 
     <template #bottom>
@@ -147,33 +140,93 @@
  */
 
 import UserTableList from '@/components/Users/UserTableList.vue';
-import { computed, onMounted, reactive, watch } from 'vue';
-import { useUsersStore } from '@/stores/users';
-import type { IModalListUserProps } from '@/components/Users/interfaces/interfaces';
+import { onMounted, reactive, watch } from 'vue';
+import type {
+  IModalListUserProps,
+  IModalListUserState
+} from '@/components/Users/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
-
-const usersStore = useUsersStore();
+import useUsers from '@/api/users';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
+import IconButton from '@/UI/Button/IconButton.vue';
 
 const emits = defineEmits(['unmount', 'close', 'remove']);
 const props = withDefaults(defineProps<IModalListUserProps>(), {
   dataTestid: 'ModalListUser',
   openModal: false
 });
+const { fetchGetAllUsers } = useUsers();
 
-const state = reactive({
+const state = reactive<IModalListUserState>({
+  isFetchError: false,
   loader: false,
   userListArr: [],
   openModal: false,
-  getUsers: computed(() => usersStore.getUsers)
+  users: []
 });
 
+/** Восстанавливает выбранных пользователей из локального списка. */
 const getUsersFromProps = (): void => {
+  // Фильтруем локальные данные по переданным идентификаторам.
   if (props.usersList) {
-    state.userListArr = state.getUsers.filter(item =>
+    state.userListArr = state.users.filter(item =>
       props.usersList.includes(item.id)
     );
   } else {
     state.userListArr = [];
+  }
+};
+
+/** Загружает основной список пользователей модального окна. */
+const loadUsers = async (): Promise<void> => {
+  // Сохраняем локальные данные для восстановления после ошибки обновления.
+  const previousUsers = state.users;
+  const previousSelectedUsers = state.userListArr;
+  // Сбрасываем ошибку перед повторным запросом.
+  state.isFetchError = false;
+  // Показываем общий loader модального окна.
+  state.loader = true;
+
+  try {
+    // Загружаем пользователей напрямую через API.
+    const users = await fetchGetAllUsers({
+      light: true,
+      checkedCache: false
+    });
+
+    if (!users) {
+      // Пустой ответ основного запроса отображаем на всё модальное окно.
+      state.isFetchError = true;
+      return;
+    }
+
+    // Сохраняем только активных пользователей, как ранее делал store.
+    state.users = users.filter(user => !user.ban);
+    // Восстанавливаем выбранные строки из актуального локального списка.
+    getUsersFromProps();
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    state.users = previousUsers;
+    state.userListArr = previousSelectedUsers;
+
+    // Отменённый запрос не отображаем как ошибку интерфейса.
+    if (isAbortError(error)) return;
+
+    // Ошибка основного запроса скрывает содержимое всего модального окна.
+    state.isFetchError = true;
+
+    if (isClientError(error)) {
+      // Показываем сообщение только для клиентской ошибки.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
+  } finally {
+    // Завершаем общий loader при любом результате запроса.
+    state.loader = false;
   }
 };
 
@@ -199,25 +252,44 @@ const setUser = (userList): void => {
 };
 
 const closeModal = (): void => {
+  // Закрываем локальное состояние модального окна.
   state.openModal = false;
   emits('close');
   document.body.setAttribute('tabindex', '-1');
   document.body.focus();
 };
 
-watch([() => props.usersList, () => props.openModal], () => {
-  state.openModal = props.openModal;
-  getUsersFromProps();
-});
+watch(
+  [() => props.usersList, () => props.openModal],
+  async ([, isOpen], [, wasOpen]) => {
+    // Синхронизируем локальное состояние открытия с родительским компонентом.
+    state.openModal = isOpen;
+
+    if (!isOpen) {
+      // После закрытия сбрасываем только визуальный статус ошибки модалки.
+      state.isFetchError = false;
+      return;
+    }
+
+    if (!wasOpen) {
+      // При каждом новом открытии загружаем актуальный основной список.
+      await loadUsers();
+      return;
+    }
+
+    // При изменении входного выбора используем уже загруженные локальные данные.
+    getUsersFromProps();
+  }
+);
 
 onMounted(async () => {
-  state.loader = true;
-  await usersStore.getAllUsers({ light: true, checkedCache: false });
-  state.loader = false;
-
+  // Синхронизируем состояние открытия сразу, чтобы ModalRight показал loader.
   state.openModal = props.openModal;
 
-  getUsersFromProps();
+  if (props.openModal) {
+    // При изначально открытой модалке сразу выполняем основной запрос.
+    await loadUsers();
+  }
 });
 </script>
 
@@ -253,52 +325,12 @@ onMounted(async () => {
   grid-auto-flow: column;
   gap: 20px;
 }
-:deep(.table-yui-kit__th) {
+.table-yui-kit__th {
+  height: 40px;
 }
 
-table.table-yui-kit {
-  width: 100%;
-  border: none;
-  margin-top: 0;
-  & th.table-yui-kit__th,
-  td.table-yui-kit__td {
-    font-size: 14px;
-  }
-  & td.table-yui-kit__td:not(:first-child):not(:last-child) {
-    text-align: left;
-  }
-  & th.table-yui-kit__th {
-    padding-block: 11px;
-  }
-}
-
-table.table-yui-kit td.modal-list-user__table__td {
-  & button.button-yui-kit {
-    padding: 2px;
-    min-height: 22px;
-    & .icon-yui-kit {
-      color: var(--color, var(--status-error));
-    }
-  }
-  & .disabled-yui-kit {
-    background-color: transparent;
-    & .icon-yui-kit {
-      --color: var(--text-light-color);
-    }
-  }
-}
-
-table.table-yui-kit td.table-yui-kit__td {
-  padding-block: 5.5px;
-}
-
-table.table-yui-kit
-  tbody.table-yui-kit__tbody
-  tr.table-yui-kit__tr:last-child
-  > td.table-yui-kit__td {
-  border-bottom: 0;
-}
-
-.modal-list-user__section-content .table-yui-kit {
+.modal-list-user__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

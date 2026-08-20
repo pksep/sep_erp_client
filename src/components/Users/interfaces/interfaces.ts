@@ -13,6 +13,7 @@ import {
   ActionEntityTypes,
   EnumRequisitesUserType,
   ModelDocuments,
+  ModelUser,
   RequisiteUserZodType
 } from '@pksep/zod-shared';
 import { IRangeForDatePicker, OptionsObject } from '@pksep/yui';
@@ -23,10 +24,36 @@ export interface IModalListUserProps extends IDataTestidProp {
   openModal: boolean;
 }
 
+export interface IModalListUserState {
+  isFetchError: boolean;
+  loader: boolean;
+  openModal: boolean;
+  userListArr: ModelUser[];
+  users: ModelUser[];
+}
+
 export interface IUserTableListProps extends IDataTestidProp {
   ids?: number[];
   isLight?: boolean;
   getOne?: boolean;
+}
+
+export interface IUserTableListState {
+  checkUserList: Set<number>;
+  currentPage: number;
+  getUsers: ModelUser[];
+  ids: number[];
+  isArchiveUsers: boolean;
+  isCanFetch: boolean;
+  isFetchError: boolean;
+  isPaginating: boolean;
+  isReplaceFetch: boolean;
+  isScrolling: boolean;
+  loader: boolean;
+  searchStr: string;
+  selectUsers: ModelUser[];
+  usersCount: number;
+  usersPaginate: ModelUser[];
 }
 
 export interface IUserTableListNewProps
