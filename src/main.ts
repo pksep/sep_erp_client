@@ -36,7 +36,8 @@ app.config.warnHandler = (msg, instance, trace) => {
   console.warn(msg, trace);
 };
 
-const handleGlobalError = (err: unknown) => {
+const handleGlobalError = (err: unknown): boolean => {
+  let isHandled = false;
   // Если это ошибка с сервера 500 кода, то показываем сообщение
   if (isServerError(err)) {
     showMessage(
@@ -44,11 +45,17 @@ const handleGlobalError = (err: unknown) => {
       err?.message || 'Произошла непредвиденная ошибка на сервере',
       'e'
     );
+
+    isHandled = true;
   } else if (isTypeError(err)) {
     if (err.message.includes('Failed to fetch')) {
       showMessage('', 'Проблема с соединением', 'e');
     }
+
+    isHandled = true;
   }
+
+  return isHandled;
 };
 
 // глобальная обработка ошибок
@@ -65,12 +72,12 @@ app.config.errorHandler = (err, instance, trace) => {
  */
 window.addEventListener('unhandledrejection', event => {
   // Передаём причину отклонения Promise в общий обработчик.
-  handleGlobalError(event.reason);
+  const isHandled = handleGlobalError(event.reason);
 
-  // Сообщаем браузеру, что ошибка обработана приложением.
-  event.preventDefault();
+  if (isHandled) {
+    event.preventDefault();
+  }
 
-  // Сохраняем ошибку для отладки.
   console.error('Unhandled promise rejection:', event.reason);
 });
 
