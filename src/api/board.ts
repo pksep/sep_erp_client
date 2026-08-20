@@ -65,6 +65,9 @@ const useBoardApi = () => {
     boardApi.put<any>(`/projects/${projectId}`, body);
   const deleteProject = (projectId: number) =>
     boardApi.delete(`/projects/${projectId}`);
+  /** Передаёт серверу полный персональный порядок доступных проектов. */
+  const reorderProjects = (ids: number[]) =>
+    boardApi.patch('/projects/reorder', { ids });
 
   const fetchProjectTags = (projectId: number) =>
     boardApi.get<any[]>(`/projects/${projectId}/tags`);
@@ -145,6 +148,7 @@ const useBoardApi = () => {
     checkProjectPrefix,
     updateProject,
     deleteProject,
+    reorderProjects,
     fetchProjectTags,
     createProjectTag,
     updateTag,

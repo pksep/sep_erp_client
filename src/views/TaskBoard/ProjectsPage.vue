@@ -22,7 +22,19 @@
                 :key="project.id"
                 class="project-card"
                 data-testid="ProjectsPage-FavoriteCard"
+                :aria-grabbed="state.draggedProjectId === project.id"
+                :class="{
+                  'project-card--dragging':
+                    state.draggedProjectId === project.id,
+                  'project-card--drag-over':
+                    state.projectDropTargetId === project.id
+                }"
+                draggable="true"
                 @click="openProject(project)"
+                @dragend="onProjectDragEnd"
+                @dragover.prevent="onProjectDragOver(project)"
+                @dragstart.stop="onProjectDragStart(project, $event)"
+                @drop.prevent.stop="onProjectDrop(project)"
               >
                 <button
                   class="project-card__star project-card__star--active"
@@ -101,7 +113,19 @@
                 :key="project.id"
                 class="project-card"
                 data-testid="ProjectsPage-ProjectCard"
+                :aria-grabbed="state.draggedProjectId === project.id"
+                :class="{
+                  'project-card--dragging':
+                    state.draggedProjectId === project.id,
+                  'project-card--drag-over':
+                    state.projectDropTargetId === project.id
+                }"
+                draggable="true"
                 @click="openProject(project)"
+                @dragend="onProjectDragEnd"
+                @dragover.prevent="onProjectDragOver(project)"
+                @dragstart.stop="onProjectDragStart(project, $event)"
+                @drop.prevent.stop="onProjectDrop(project)"
               >
                 <button
                   data-testid="ProjectsPage-StarToggle"
@@ -209,6 +233,9 @@ const state = reactive({
   isProjectsLoading: true,
   isUsersLoading: true,
   usersLoadError: '',
+  draggedProjectId: null as number | null,
+  draggedProjectIsFavorite: null as boolean | null,
+  projectDropTargetId: null as number | null,
   editingProject: null as null | {
     id: number;
     title: string;
@@ -243,6 +270,67 @@ const toggleFavorite = async (project: IBoardProjectItem) => {
   if (!result.ok) {
     showError(result.message);
   }
+};
+
+/** Начинает перенос карточки и запоминает её раздел. */
+const onProjectDragStart = (
+  project: IBoardProjectItem,
+  event: DragEvent
+): void => {
+  // Проекты из «Избранного» и общего списка сортируются только внутри раздела.
+  state.draggedProjectId = project.id;
+  state.draggedProjectIsFavorite = project.isFavorite;
+  if (event.dataTransfer) {
+    // Стандартный payload сохраняет перенос рабочим во всех Chromium-браузерах.
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', String(project.id));
+  }
+};
+
+/** Показывает допустимое место вставки только в том же разделе проектов. */
+const onProjectDragOver = (project: IBoardProjectItem): void => {
+  // Между «Избранным» и обычными проектами карточку переносить нельзя.
+  if (
+    state.draggedProjectId === null ||
+    state.draggedProjectId === project.id ||
+    state.draggedProjectIsFavorite !== project.isFavorite
+  ) {
+    return;
+  }
+  state.projectDropTargetId = project.id;
+};
+
+/** Завершает перенос и сохраняет новый порядок проектов. */
+const onProjectDrop = async (project: IBoardProjectItem): Promise<void> => {
+  // Снимаем визуальное состояние до сетевого запроса.
+  const draggedProjectId = state.draggedProjectId;
+  const isSameSection = state.draggedProjectIsFavorite === project.isFavorite;
+  onProjectDragEnd();
+
+  if (
+    draggedProjectId === null ||
+    draggedProjectId === project.id ||
+    !isSameSection
+  ) {
+    return;
+  }
+
+  // Store сам откатит оптимистичную перестановку, если сервер её не сохранит.
+  const result = await taskBoardProjectsStore.reorderProjects(
+    draggedProjectId,
+    project.id
+  );
+  if (!result.ok) {
+    showError(result.message);
+  }
+};
+
+/** Очищает временное состояние переноса карточки. */
+const onProjectDragEnd = (): void => {
+  // Эти значения не должны влиять на следующий жест перетаскивания.
+  state.draggedProjectId = null;
+  state.draggedProjectIsFavorite = null;
+  state.projectDropTargetId = null;
 };
 
 const formatDate = (dateStr: string): string => {
@@ -382,6 +470,18 @@ const handleDeleteProject = async (id: number) => {
 
 .project-card:hover {
   border-color: var(--border-hover);
+}
+
+.project-card--dragging {
+  opacity: 0.55;
+  transform: scale(0.98);
+}
+
+.project-card--drag-over {
+  border-color: var(--text-brand);
+  box-shadow:
+    0 0 0 2px var(--surface-overlay),
+    0 0 0 3px var(--text-brand);
 }
 
 /* Кнопка звёздочки */
