@@ -6,6 +6,10 @@ import useBoardApi, {
 } from '@/api/board';
 import { IBoardTagItem, IBoardUserOption } from '@/stores/task-board-projects';
 import type { ITaskRelocatedEvent } from '@/views/TaskBoard/interface/task-location';
+import type {
+  IBoardTaskLookup,
+  IColumnTaskPageState
+} from '@/views/TaskBoard/interface/board-pagination';
 
 export interface ITaskBoardBoard {
   id: number;
@@ -61,10 +65,6 @@ function mapBoard(board: any): ITaskBoardBoard {
     startDate: board.startDate ? new Date(board.startDate) : null,
     endDate: board.endDate ? new Date(board.endDate) : null
   };
-}
-
-function getTopLevelTasksCount(tasks: ITaskBoardTask[]): number {
-  return tasks.filter(task => !task.parentTaskId).length;
 }
 
 function toColumnOrder(value: unknown, fallback: number): number {
@@ -270,7 +270,13 @@ export const useTaskBoardStore = defineStore('task_board', {
     projectPrefix: '',
     projectTags: [] as IBoardTagItem[],
     usersOptions: [] as IBoardUserOption[],
-    boardLoadRequestId: 0
+    boardLoadRequestId: 0,
+    boardsLoadRequestId: 0,
+    boardsTotal: 0,
+    boardsHasMore: false,
+    boardsLoading: false,
+    taskSearch: '',
+    columnPageStates: {} as Record<number, IColumnTaskPageState>
   }),
   getters: {
     getColumnTasks: state => (columnId: number) =>
@@ -284,10 +290,16 @@ export const useTaskBoardStore = defineStore('task_board', {
     resetProjectState() {
       // Инвалидируем незавершённую загрузку предыдущей доски.
       this.boardLoadRequestId += 1;
+      this.boardsLoadRequestId += 1;
       this.selectedBoardId = null;
       this.boards = [];
+      this.boardsTotal = 0;
+      this.boardsHasMore = false;
+      this.boardsLoading = false;
       this.columns = [];
       this.tasks = [];
+      this.taskSearch = '';
+      this.columnPageStates = {};
       this.projectPrefix = '';
       this.projectTags = [];
       this.usersOptions = [];
@@ -301,9 +313,39 @@ export const useTaskBoardStore = defineStore('task_board', {
       const selectedBoard = this.boards.find(
         board => board.id === this.selectedBoardId
       );
-      if (selectedBoard) {
-        selectedBoard.tasksCount = getTopLevelTasksCount(this.tasks);
+      const columnStates = this.columns
+        .filter(column => column.boardId === this.selectedBoardId)
+        .map(column => this.columnPageStates[column.id]);
+
+      // Частично загруженные карточки не должны уменьшать серверный счётчик доски.
+      if (
+        selectedBoard &&
+        columnStates.length > 0 &&
+        columnStates.every(page => page?.initialized)
+      ) {
+        selectedBoard.tasksCount = columnStates.reduce(
+          (total, page) => total + page.total,
+          0
+        );
       }
+    },
+
+    /** Создаёт начальное состояние страницы задач для новой колонки. */
+    ensureColumnPageState(columnId: number): IColumnTaskPageState {
+      // Состояние хранится отдельно, потому что колонки прокручиваются независимо.
+      if (!this.columnPageStates[columnId]) {
+        this.columnPageStates[columnId] = {
+          total: 0,
+          loaded: 0,
+          hasMore: true,
+          isLoading: false,
+          initialized: false,
+          requestId: 0
+        };
+      }
+
+      // Возвращаем реактивный объект Pinia для последующих точечных обновлений.
+      return this.columnPageStates[columnId];
     },
 
     persistColumnOrder(boardId = this.selectedBoardId) {
@@ -385,6 +427,7 @@ export const useTaskBoardStore = defineStore('task_board', {
       }
     },
 
+    /** Загружает полный список для прежних потребителей вне страницы канбана. */
     async loadBoards(
       projectId: number
     ): Promise<IBoardActionResult<ITaskBoardBoard[]>> {
@@ -396,7 +439,71 @@ export const useTaskBoardStore = defineStore('task_board', {
           return { ok: false, message: 'Произошла ошибка при получении досок' };
         }
 
+        // Календарь и модальные окна пока используют прежний полный контракт.
         this.boards = data.map(mapBoard);
+        this.boardsTotal = this.boards.length;
+        this.boardsHasMore = false;
+        if (this.boards.length && !this.selectedBoardId) {
+          const boardResult = await this.selectBoard(this.boards[0].id, true);
+          if (!boardResult.ok) {
+            return { ok: false, message: boardResult.message };
+          }
+        }
+
+        if (!this.boards.length) {
+          this.selectedBoardId = null;
+          this.columns = [];
+          this.tasks = [];
+        }
+        return { ok: true, message: '', data: this.boards };
+      } catch {
+        return { ok: false, message: 'Произошла ошибка при получении досок' };
+      }
+    },
+
+    /** Загружает первую или следующую часть списка досок страницы канбана. */
+    async loadBoardsPage(
+      projectId: number,
+      limit = 1,
+      reset = true
+    ): Promise<IBoardActionResult<ITaskBoardBoard[]>> {
+      this.currentProjectId = projectId;
+      const requestId = reset
+        ? ++this.boardsLoadRequestId
+        : this.boardsLoadRequestId;
+      const offset = reset ? 0 : this.boards.length;
+
+      // Повторный scroll во время активного запроса не должен создавать дубли.
+      if (this.boardsLoading && !reset) {
+        return { ok: true, message: '', data: this.boards };
+      }
+
+      this.boardsLoading = true;
+
+      try {
+        const { ok, data } = await boardApi.fetchProjectBoardsPage(
+          projectId,
+          Math.max(1, limit),
+          offset
+        );
+        if (requestId !== this.boardsLoadRequestId) {
+          return { ok: true, message: '', data: this.boards };
+        }
+        if (!ok || !data || !Array.isArray(data.items)) {
+          return { ok: false, message: 'Произошла ошибка при получении досок' };
+        }
+
+        const mappedBoards = data.items.map(mapBoard);
+        const nextBoards = reset
+          ? mappedBoards
+          : [...this.boards, ...mappedBoards];
+        // Защищаем список от повторов при пересечении запросов после изменения данных.
+        this.boards = nextBoards.filter(
+          (board, index, source) =>
+            source.findIndex(item => item.id === board.id) === index
+        );
+        this.boardsTotal = data.total;
+        this.boardsHasMore = data.hasMore;
 
         if (
           this.selectedBoardId &&
@@ -406,7 +513,10 @@ export const useTaskBoardStore = defineStore('task_board', {
         }
 
         if (this.boards.length && !this.selectedBoardId) {
-          return await this.selectBoard(this.boards[0].id);
+          const boardResult = await this.selectBoard(this.boards[0].id);
+          if (!boardResult.ok) {
+            return { ok: false, message: boardResult.message };
+          }
         }
 
         if (!this.boards.length) {
@@ -417,25 +527,77 @@ export const useTaskBoardStore = defineStore('task_board', {
         return { ok: true, message: '', data: this.boards };
       } catch {
         return { ok: false, message: 'Произошла ошибка при получении досок' };
+      } finally {
+        // Только актуальный запрос управляет индикатором текущего списка.
+        if (requestId === this.boardsLoadRequestId) {
+          this.boardsLoading = false;
+        }
       }
     },
 
+    /** Загружает следующую часть досок, если сервер сообщает о продолжении. */
+    async loadMoreBoards(
+      limit: number
+    ): Promise<IBoardActionResult<ITaskBoardBoard[]>> {
+      // Без проекта или продолжения сетевой запрос не требуется.
+      if (!this.currentProjectId || !this.boardsHasMore) {
+        return { ok: true, message: '', data: this.boards };
+      }
+
+      // Сохраняем уже показанные элементы и добавляем следующую порцию.
+      return await this.loadBoardsPage(this.currentProjectId, limit, false);
+    },
+
+    /** Перезагружает уже видимый объём досок после операций изменения. */
+    async reloadLoadedBoards(): Promise<IBoardActionResult<ITaskBoardBoard[]>> {
+      // Минимум одна запись нужна, чтобы корректно определить пустой проект.
+      if (!this.currentProjectId) {
+        return { ok: false, message: 'Проект не выбран' };
+      }
+
+      // Не уменьшаем уже раскрытый пользователем список.
+      return await this.loadBoardsPage(
+        this.currentProjectId,
+        Math.max(1, this.boards.length),
+        true
+      );
+    },
+
+    /** Догружает полный список перед операцией, которой нужен глобальный порядок. */
+    async loadAllBoards(): Promise<IBoardActionResult<ITaskBoardBoard[]>> {
+      // Сортировка должна отправить серверу id всех досок, включая ещё не показанные.
+      while (this.boardsHasMore) {
+        const result = await this.loadMoreBoards(100);
+        if (!result.ok) {
+          return result;
+        }
+      }
+
+      // Возвращаем полный локальный список после завершения всех страниц.
+      return { ok: true, message: '', data: this.boards };
+    },
+
     async selectBoard(
-      boardId: number
+      boardId: number,
+      loadAllTasks = false
     ): Promise<IBoardActionResult<ITaskBoardTask[]>> {
       this.selectedBoardId = boardId;
-      return await this.loadBoardData(boardId);
+      return await this.loadBoardData(boardId, loadAllTasks);
     },
 
     async loadBoardData(
-      boardId: number
+      boardId: number,
+      loadAllTasks = false
     ): Promise<IBoardActionResult<ITaskBoardTask[]>> {
       const requestId = ++this.boardLoadRequestId;
 
       try {
+        // Канбан получает только структуру, старые потребители могут запросить все карточки.
         const [boardResult, tasksResult] = await Promise.all([
           boardApi.fetchBoard(boardId),
-          boardApi.fetchBoardTasks(boardId)
+          loadAllTasks
+            ? boardApi.fetchBoardTasks(boardId)
+            : Promise.resolve(null)
         ]);
 
         // Более поздний выбор доски не должен быть перезаписан старым ответом.
@@ -453,7 +615,7 @@ export const useTaskBoardStore = defineStore('task_board', {
           };
         }
 
-        if (!tasksResult.ok) {
+        if (loadAllTasks && !tasksResult?.ok) {
           return {
             ok: false,
             message: 'Произошла ошибка при получении задач'
@@ -464,10 +626,32 @@ export const useTaskBoardStore = defineStore('task_board', {
           boardResult.data?.columns || [],
           boardId
         );
-        this.tasks = Array.isArray(tasksResult.data)
-          ? mapTaskList(tasksResult.data)
-          : [];
-        this.syncSelectedBoardTasksCount();
+        this.tasks =
+          loadAllTasks && Array.isArray(tasksResult?.data)
+            ? mapTaskList(tasksResult.data)
+            : [];
+        this.taskSearch = '';
+        this.columnPageStates = Object.fromEntries(
+          this.columns.map(column => [
+            column.id,
+            {
+              total: loadAllTasks
+                ? this.tasks.filter(
+                    task => task.columnId === column.id && !task.parentTaskId
+                  ).length
+                : 0,
+              loaded: loadAllTasks
+                ? this.tasks.filter(
+                    task => task.columnId === column.id && !task.parentTaskId
+                  ).length
+                : 0,
+              hasMore: !loadAllTasks,
+              isLoading: false,
+              initialized: loadAllTasks,
+              requestId: 0
+            }
+          ])
+        );
         this.persistColumnOrder(boardId);
 
         return { ok: true, message: '', data: this.tasks };
@@ -481,6 +665,151 @@ export const useTaskBoardStore = defineStore('task_board', {
         }
 
         return { ok: false, message: 'Произошла ошибка при загрузке доски' };
+      }
+    },
+
+    /** Загружает страницу задач одной колонки и объединяет её с показанными карточками. */
+    async loadColumnTasks(
+      columnId: number,
+      limit: number,
+      options: { reset?: boolean; search?: string } = {}
+    ): Promise<IBoardActionResult<ITaskBoardTask[]>> {
+      const page = this.ensureColumnPageState(columnId);
+      const reset = options.reset ?? false;
+      const normalizedSearch = (options.search ?? this.taskSearch).trim();
+
+      // Один и тот же хвост списка не запрашиваем параллельно несколько раз.
+      if (page.isLoading && !reset) {
+        return { ok: true, message: '', data: this.tasks };
+      }
+
+      const requestId = ++page.requestId;
+      const offset = reset ? 0 : page.loaded;
+      page.isLoading = true;
+      if (reset) {
+        // Старые карточки не смешиваются с результатами нового поиска.
+        this.tasks = this.tasks.filter(task => task.columnId !== columnId);
+        page.loaded = 0;
+        page.hasMore = true;
+        page.initialized = false;
+      }
+
+      try {
+        const { ok, data } = await boardApi.fetchColumnTasksPage(columnId, {
+          limit: Math.max(1, limit),
+          offset,
+          search: normalizedSearch
+        });
+
+        // Ответ старого поиска или ранее выбранной доски не меняет текущий экран.
+        if (
+          requestId !== page.requestId ||
+          !this.columns.some(column => column.id === columnId) ||
+          normalizedSearch !== this.taskSearch
+        ) {
+          return { ok: true, message: '', data: this.tasks };
+        }
+
+        if (!ok || !data || !Array.isArray(data.items)) {
+          return {
+            ok: false,
+            message: 'Не удалось загрузить задачи колонки'
+          };
+        }
+
+        const mappedTasks = mapTaskList(data.items);
+        const retainedTasks = this.tasks.filter(
+          task => task.columnId !== columnId
+        );
+        const currentColumnTasks = reset
+          ? []
+          : this.tasks.filter(task => task.columnId === columnId);
+        const mergedColumnTasks = [
+          ...currentColumnTasks,
+          ...mappedTasks
+        ].filter(
+          (task, index, source) =>
+            source.findIndex(item => item.id === task.id) === index
+        );
+
+        // Обновляем только выбранную колонку, не мигая соседними списками.
+        this.tasks = [...retainedTasks, ...mergedColumnTasks];
+        page.total = data.total;
+        page.loaded = data.offset + data.items.length;
+        page.hasMore = data.hasMore;
+        page.initialized = true;
+        this.syncSelectedBoardTasksCount();
+
+        return { ok: true, message: '', data: mappedTasks };
+      } catch {
+        return { ok: false, message: 'Не удалось загрузить задачи колонки' };
+      } finally {
+        // Более свежий запрос самостоятельно завершит свой индикатор.
+        if (requestId === page.requestId) {
+          page.isLoading = false;
+        }
+      }
+    },
+
+    /** Сбрасывает все колонки и запрашивает объём под их текущую высоту. */
+    async reloadVisibleColumns(
+      capacities: Record<number, number>,
+      search = ''
+    ): Promise<IBoardActionResult<ITaskBoardTask[]>> {
+      // Поиск становится частью состояния, чтобы следующие страницы использовали тот же запрос.
+      this.taskSearch = search.trim();
+      const results = await Promise.all(
+        this.columns.map(column =>
+          this.loadColumnTasks(column.id, capacities[column.id] || 1, {
+            reset: true,
+            search: this.taskSearch
+          })
+        )
+      );
+      const failed = results.find(result => !result.ok);
+
+      // Единая ошибка позволяет странице показать уведомление, не скрывая успешные колонки.
+      return failed
+        ? { ok: false, message: failed.message }
+        : { ok: true, message: '', data: this.tasks };
+    },
+
+    /** Находит задачу и её доску независимо от загруженных страниц колонок. */
+    async fetchTaskById(
+      taskId: number
+    ): Promise<IBoardActionResult<IBoardTaskLookup<ITaskBoardTask>>> {
+      try {
+        const result = await boardApi.fetchTask(taskId);
+        const boardId = Number(result.data?.column?.boardId);
+        if (!result.ok || !Number.isInteger(boardId)) {
+          return { ok: false, message: `Задача #${taskId} не найдена` };
+        }
+
+        let rawRootTask = result.data;
+        // Для ссылки на подзадачу дополнительно получаем родителя и соседнюю иерархию.
+        if (result.data?.parentTaskId) {
+          const parentResult = await boardApi.fetchTask(
+            result.data.parentTaskId
+          );
+          if (parentResult.ok && parentResult.data) {
+            rawRootTask = parentResult.data;
+          }
+        }
+
+        const mappedTasks = mapTaskList([rawRootTask]);
+        const targetTask = mappedTasks.find(task => task.id === taskId);
+        if (!targetTask) {
+          return { ok: false, message: `Задача #${taskId} не найдена` };
+        }
+
+        // Возвращаем данные без изменения текущей доски; выбор выполнит страница.
+        return {
+          ok: true,
+          message: '',
+          data: { task: targetTask, tasks: mappedTasks, boardId }
+        };
+      } catch {
+        return { ok: false, message: `Задача #${taskId} не найдена` };
       }
     },
 
@@ -504,7 +833,14 @@ export const useTaskBoardStore = defineStore('task_board', {
           return { ok: false, message: 'Не удалось создать доску' };
         }
 
-        return await this.loadBoards(this.currentProjectId);
+        // Созданная доска должна появиться сразу, даже если её позиция за текущей страницей.
+        const createdBoard = mapBoard(result.data);
+        this.boards.push(createdBoard);
+        this.boardsTotal += 1;
+        this.selectedBoardId = createdBoard.id;
+        const boardResult = await this.loadBoardData(createdBoard.id);
+
+        return boardResult.ok ? { ok: true, message: '' } : boardResult;
       } catch {
         return { ok: false, message: 'Не удалось создать доску' };
       }
@@ -529,7 +865,7 @@ export const useTaskBoardStore = defineStore('task_board', {
           return { ok: false, message: 'Не удалось обновить доску' };
         }
 
-        return await this.loadBoards(this.currentProjectId);
+        return await this.reloadLoadedBoards();
       } catch {
         return { ok: false, message: 'Не удалось обновить доску' };
       }
@@ -546,7 +882,7 @@ export const useTaskBoardStore = defineStore('task_board', {
           return { ok: false, message: 'Не удалось удалить доску' };
         }
 
-        return await this.loadBoards(this.currentProjectId);
+        return await this.reloadLoadedBoards();
       } catch {
         return { ok: false, message: 'Не удалось удалить доску' };
       }
@@ -558,6 +894,12 @@ export const useTaskBoardStore = defineStore('task_board', {
     ): Promise<IBoardActionResult> {
       if (!this.currentProjectId || dragIndex === dropIndex) {
         return { ok: true, message: '' };
+      }
+
+      // Сервер сохраняет абсолютный порядок, поэтому перед DnD нужен полный список.
+      const allBoardsResult = await this.loadAllBoards();
+      if (!allBoardsResult.ok) {
+        return allBoardsResult;
       }
 
       const boards = [...this.boards];
@@ -594,7 +936,9 @@ export const useTaskBoardStore = defineStore('task_board', {
           return { ok: false, message: 'Не удалось создать колонку' };
         }
 
-        return await this.loadBoardData(this.selectedBoardId);
+        // Новая пустая колонка добавляется без повторной загрузки всей доски.
+        this.applyColumnCreated(result.data);
+        return { ok: true, message: '' };
       } catch {
         return { ok: false, message: 'Не удалось создать колонку' };
       }
@@ -647,6 +991,7 @@ export const useTaskBoardStore = defineStore('task_board', {
 
         this.columns = this.columns.filter(column => column.id !== columnId);
         this.tasks = this.tasks.filter(task => task.columnId !== columnId);
+        delete this.columnPageStates[columnId];
         this.syncSelectedBoardTasksCount();
         return { ok: true, message: '' };
       } catch {
@@ -815,16 +1160,23 @@ export const useTaskBoardStore = defineStore('task_board', {
           };
         }
 
-        if (this.selectedBoardId) {
-          await this.loadBoardData(this.selectedBoardId);
+        const previousTask = this.tasks.find(task => task.id === taskId);
+        const updatedTask = mapTask(result.data);
+        const existingIndex = this.tasks.findIndex(task => task.id === taskId);
+
+        // Сервер уже вернул актуальную задачу, поэтому полная перезагрузка не нужна.
+        if (existingIndex >= 0) {
+          this.tasks.splice(existingIndex, 1, updatedTask);
+        } else {
+          this.tasks.push(updatedTask);
         }
 
-        const updatedTask = this.tasks.find(task => task.id === taskId);
-        if (!updatedTask) {
-          return {
-            ok: false,
-            message: 'Откреплённая задача не найдена после обновления'
-          };
+        // Превращение подзадачи в корневую карточку увеличивает общий счётчик.
+        if (previousTask?.parentTaskId && updatedTask.columnId !== null) {
+          const page = this.ensureColumnPageState(updatedTask.columnId);
+          page.total += 1;
+          page.loaded += 1;
+          this.syncSelectedBoardTasksCount();
         }
 
         return {
@@ -888,9 +1240,8 @@ export const useTaskBoardStore = defineStore('task_board', {
           return { ok: false, message: 'Не удалось удалить задачу' };
         }
 
-        if (this.selectedBoardId) {
-          await this.loadBoardData(this.selectedBoardId);
-        }
+        // Удаляем карточку сразу; websocket-дубль будет безопасно проигнорирован.
+        this.applyTaskDeleted({ id: taskId });
 
         return { ok: true, message: '' };
       } catch {
@@ -926,6 +1277,27 @@ export const useTaskBoardStore = defineStore('task_board', {
       }
 
       const previousColumnId = task.columnId;
+
+      // Подзадачи не участвуют в order верхнеуровневых карточек: для них
+      // оптимистично меняем только колонку и оставляем серверный порядок задач.
+      if (task.parentTaskId) {
+        if (previousColumnId === columnId) {
+          return { ok: true, message: '', data: cloneTask(task) };
+        }
+
+        task.columnId = columnId;
+        const result = await this.moveTask(taskId, columnId, task.order);
+        if (!result.ok) {
+          this.tasks = previousTasks;
+          return result;
+        }
+
+        if (result.data) {
+          this.applyTaskUpdated(result.data);
+        }
+        return result;
+      }
+
       task.columnId = columnId;
 
       const targetTasks = this.tasks
@@ -1001,6 +1373,12 @@ export const useTaskBoardStore = defineStore('task_board', {
       }
 
       this.tasks.push(mapped);
+      if (!mapped.parentTaskId && mapped.columnId !== null) {
+        // Счётчик отражает все серверные карточки, а не только загруженную часть.
+        const page = this.ensureColumnPageState(mapped.columnId);
+        page.total += 1;
+        page.loaded += 1;
+      }
       this.syncSelectedBoardTasksCount();
     },
 
@@ -1014,7 +1392,14 @@ export const useTaskBoardStore = defineStore('task_board', {
     },
 
     applyTaskDeleted(data: { id: number }) {
+      const deletedTask = this.tasks.find(task => task.id === data.id);
       this.tasks = this.tasks.filter(task => task.id !== data.id);
+      if (deletedTask && !deletedTask.parentTaskId && deletedTask.columnId) {
+        // Уменьшаем серверный итог только когда тип и колонка удалённой задачи известны.
+        const page = this.ensureColumnPageState(deletedTask.columnId);
+        page.total = Math.max(0, page.total - 1);
+        page.loaded = Math.max(0, page.loaded - 1);
+      }
       this.syncSelectedBoardTasksCount();
     },
 
@@ -1026,6 +1411,7 @@ export const useTaskBoardStore = defineStore('task_board', {
     }) {
       const task = this.tasks.find(item => item.id === data.taskId);
       if (task) {
+        const isRootTask = !task.parentTaskId;
         task.columnId = data.toColumnId;
         task.order = data.order;
 
@@ -1035,14 +1421,49 @@ export const useTaskBoardStore = defineStore('task_board', {
             item.columnId = data.toColumnId;
           }
         });
+
+        if (isRootTask && data.fromColumnId !== data.toColumnId) {
+          // Перемещение меняет итоги обеих колонок, даже если их хвосты ещё не загружены.
+          const fromPage = this.ensureColumnPageState(data.fromColumnId);
+          const toPage = this.ensureColumnPageState(data.toColumnId);
+          fromPage.total = Math.max(0, fromPage.total - 1);
+          fromPage.loaded = Math.max(0, fromPage.loaded - 1);
+          toPage.total += 1;
+          toPage.loaded += 1;
+          this.syncSelectedBoardTasksCount();
+        }
       }
     },
 
     applyTaskRelocated(data: ITaskRelocatedEvent) {
+      const relocatedRoot = this.tasks.find(
+        task => data.taskIds.includes(task.id) && !task.parentTaskId
+      );
       this.tasks = this.tasks.filter(task => !data.taskIds.includes(task.id));
 
+      if (
+        relocatedRoot?.columnId !== null &&
+        relocatedRoot?.columnId !== undefined
+      ) {
+        // Уход корневой карточки с текущей доски уменьшает итог исходной колонки.
+        const sourcePage = this.ensureColumnPageState(relocatedRoot.columnId);
+        sourcePage.total = Math.max(0, sourcePage.total - 1);
+        sourcePage.loaded = Math.max(0, sourcePage.loaded - 1);
+      }
+
       if (this.selectedBoardId === data.toBoardId && data.task) {
-        this.tasks.push(...mapTaskList([data.task]));
+        const relocatedTasks = mapTaskList([data.task]);
+        this.tasks.push(...relocatedTasks);
+        const targetRoot = relocatedTasks.find(task => !task.parentTaskId);
+        if (
+          targetRoot?.columnId !== null &&
+          targetRoot?.columnId !== undefined
+        ) {
+          // Приход карточки на выбранную доску увеличивает итог целевой колонки.
+          const targetPage = this.ensureColumnPageState(targetRoot.columnId);
+          targetPage.total += 1;
+          targetPage.loaded += 1;
+        }
       }
 
       this.syncSelectedBoardTasksCount();
@@ -1051,6 +1472,7 @@ export const useTaskBoardStore = defineStore('task_board', {
     applyColumnCreated(column: any) {
       if (!this.columns.find(item => item.id === column.id)) {
         this.columns.push(mapColumn(column, this.columns.length));
+        this.ensureColumnPageState(column.id);
         this.persistColumnOrder(column.boardId);
       }
     },
@@ -1065,6 +1487,9 @@ export const useTaskBoardStore = defineStore('task_board', {
 
     applyColumnDeleted(data: { id: number }) {
       this.columns = this.columns.filter(column => column.id !== data.id);
+      this.tasks = this.tasks.filter(task => task.columnId !== data.id);
+      delete this.columnPageStates[data.id];
+      this.syncSelectedBoardTasksCount();
       this.persistColumnOrder();
     },
 

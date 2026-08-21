@@ -14,6 +14,9 @@ export interface ITaskLocationPickerProps {
   boardOptions: ITaskLocationOption[];
   columnOptions: ITaskLocationOption[];
   disabled?: boolean;
+  projectDisabled?: boolean;
+  boardDisabled?: boolean;
+  columnDisabled?: boolean;
   isProjectsLoading?: boolean;
   isBoardsLoading?: boolean;
   isColumnsLoading?: boolean;

@@ -120,6 +120,7 @@
             <section class="task-modal__section task-modal__attributes">
               <!-- Наименование задачи -->
               <input
+                ref="titleInputRef"
                 v-model="state.form.title"
                 class="task-modal__title-input"
                 maxlength="255"
@@ -143,6 +144,7 @@
                     v-model:board-id="locationState.boardId"
                     v-model:column-id="locationState.columnId"
                     v-model:project-id="locationState.projectId"
+                    :board-disabled="shouldLockProjectAndBoard"
                     :board-options="locationState.boards"
                     :column-options="locationState.columns"
                     :data-testid="`${props.dataTestid}-LocationPicker`"
@@ -150,6 +152,7 @@
                     :is-boards-loading="locationState.isBoardsLoading"
                     :is-columns-loading="locationState.isColumnsLoading"
                     :is-projects-loading="locationState.isProjectsLoading"
+                    :project-disabled="shouldLockProjectAndBoard"
                     :project-options="locationState.projects"
                     @select-board="handleLocationBoardChange"
                     @select-project="handleLocationProjectChange"
@@ -264,7 +267,9 @@
                 placeholder="Описание задачи"
                 :data-testid="`${props.dataTestid}-Description`"
                 :model-value="state.form.description"
+                :upload-fn="uploadTaskContentFile"
                 @update:model-value="handleDescriptionUpdate"
+                @uploading-change="isTaskContentUploading = $event"
               />
             </section>
 
@@ -337,6 +342,7 @@
                       class="task-modal__subtask-ctrl"
                     >
                       <TaskTagsSelect
+                        fixed-dropdown
                         :model-value="sub.tags"
                         :options="tagOptions"
                         @update:model-value="
@@ -366,31 +372,42 @@
 
             <!-- === Секция 3: Комментарии (вертикальный режим) === -->
             <section
-              v-if="!state.isExpanded"
+              v-show="!state.isExpanded"
               class="task-modal__section task-modal__comments-section"
             >
-              <TaskComments
-                :board-id="props.boardId"
-                :data-testid="`${props.dataTestid}-Comments`"
-                :project-id="props.projectId"
-                :tags="props.tagOptions"
-                :task-id="props.task?.id"
-                :users="props.users"
-              />
+              <div
+                ref="compactCommentsTarget"
+                class="task-modal__comments-target"
+              ></div>
             </section>
           </div>
 
           <!-- Правая колонка (только в expanded) -->
-          <div v-if="state.isExpanded" class="task-modal__right">
+          <div v-show="state.isExpanded" class="task-modal__right">
+            <div
+              ref="expandedCommentsTarget"
+              class="task-modal__comments-target"
+            ></div>
+          </div>
+
+          <Teleport
+            v-if="props.open && activeCommentsTarget"
+            :to="activeCommentsTarget"
+          >
             <TaskComments
+              :key="props.task?.id ?? 'draft'"
               :board-id="props.boardId"
-              :data-testid="`${props.dataTestid}-CommentsExpanded`"
+              :data-testid="
+                state.isExpanded
+                  ? `${props.dataTestid}-CommentsExpanded`
+                  : `${props.dataTestid}-Comments`
+              "
               :project-id="props.projectId"
               :tags="props.tagOptions"
               :task-id="props.task?.id"
               :users="props.users"
             />
-          </div>
+          </Teleport>
         </div>
       </div>
     </template>
@@ -406,9 +423,11 @@
           Отменить
         </YButton>
         <YButton
-          :aria-busy="props.isSaving"
+          :aria-busy="props.isSaving || isTaskContentUploading"
           :data-testid="`${props.dataTestid}-SaveBtn`"
-          :disabled="props.isSaving || !state.form.title.trim()"
+          :disabled="
+            props.isSaving || isTaskContentUploading || !state.form.title.trim()
+          "
           @click="handleSave"
         >
           {{ props.task ? 'Сохранить' : 'Создать' }}
@@ -419,7 +438,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, reactive, watch } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ModalRight from '@/UI/ModalRight.vue';
 import TiptapEditor from '@/components/TiptapEditor/TiptapEditor.vue';
@@ -432,7 +451,7 @@ import type { TagOption } from '@/views/TaskBoard/TaskTagsSelect.vue';
 import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
-import useBoardApi from '@/api/board';
+import useBoardApi, { extractBoardApiError } from '@/api/board';
 import type {
   ITaskLocation,
   ITaskLocationOption
@@ -590,8 +609,26 @@ const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
 const usersOptions = computed(() => props.users);
 const boardApi = useBoardApi();
 const hasPersistedTask = computed(() => Boolean(props.task?.id));
+const canChangeSubtaskColumn = computed(
+  () => Boolean(props.task?.id) && Boolean(props.task?.parentTaskId)
+);
+/** Определяет создание задачи из уже выбранной колонки доски. */
+const isCreatingTaskAtFixedLocation = computed(
+  () =>
+    props.draftKind === 'task' &&
+    !hasPersistedTask.value &&
+    Boolean(props.projectId) &&
+    Boolean(props.boardId)
+);
+
+/** Блокирует изменение проекта и доски там, где доступен только выбор колонки. */
+const shouldLockProjectAndBoard = computed(
+  () => canChangeSubtaskColumn.value || isCreatingTaskAtFixedLocation.value
+);
 const canChangeLocation = computed(
-  () => props.draftKind === 'task' && !props.task?.parentTaskId
+  () =>
+    (props.draftKind === 'task' && !props.task?.parentTaskId) ||
+    canChangeSubtaskColumn.value
 );
 const canCreateSubtasks = computed(
   () => Boolean(props.task?.id) && !props.task?.parentTaskId
@@ -610,7 +647,53 @@ const approvalOptions = computed(() => [
 
 const tagOptions = computed(() => props.tagOptions);
 const route = useRoute();
-const { showError, showSuccess } = useBoardNotifications();
+const { showError, showSuccess, showWarning } = useBoardNotifications();
+const isTaskContentUploading = ref(false);
+
+/**
+ * Загружает файл описания напрямую в MinIO и возвращает постоянный публичный URL.
+ */
+const uploadTaskContentFile = async (file: File): Promise<string> => {
+  try {
+    // Board API выдаёт одноразовый адрес именно для бакета текущего сервиса.
+    const ticket = await boardApi.createTaskContentUpload({
+      fileName: file.name,
+      mimeType: file.type || 'application/octet-stream',
+      size: file.size
+    });
+
+    if (!ticket.ok || !ticket.data?.presignedUrl || !ticket.data?.publicUrl) {
+      throw new Error(
+        extractBoardApiError(
+          ticket.data,
+          `Не удалось подготовить загрузку файла «${file.name}»`
+        )
+      );
+    }
+
+    // Файл идёт из браузера сразу в MinIO, не проходя через board-сервер.
+    const uploadResponse = await fetch(ticket.data.presignedUrl, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': file.type || 'application/octet-stream'
+      },
+      body: file
+    });
+
+    if (!uploadResponse.ok) {
+      throw new Error(`Не удалось загрузить файл «${file.name}» в хранилище`);
+    }
+
+    return ticket.data.publicUrl;
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : `Не удалось загрузить файл «${file.name}»`;
+    showError(message);
+    throw error;
+  }
+};
 
 const DRAFT_SAVE_DEBOUNCE_MS = 800;
 
@@ -631,6 +714,26 @@ const state = reactive({
     tags: [] as string[]
   }
 });
+const titleInputRef = ref<HTMLInputElement | null>(null);
+const compactCommentsTarget = ref<HTMLElement | null>(null);
+const expandedCommentsTarget = ref<HTMLElement | null>(null);
+
+/** Возвращает контейнер комментариев для текущего режима без пересоздания раздела. */
+const activeCommentsTarget = computed(() =>
+  state.isExpanded ? expandedCommentsTarget.value : compactCommentsTarget.value
+);
+
+/** Устанавливает курсор в конец заголовка только при создании задачи. */
+const focusCreateTaskTitle = async (): Promise<void> => {
+  if (!props.open || props.task) return;
+
+  await nextTick();
+  if (!props.open || props.task || !titleInputRef.value) return;
+
+  titleInputRef.value.focus({ preventScroll: true });
+  const cursorPosition = titleInputRef.value.value.length;
+  titleInputRef.value.setSelectionRange(cursorPosition, cursorPosition);
+};
 
 /**
  * Обновляет описание и отмечает только пользовательское изменение редактора.
@@ -971,6 +1074,7 @@ watch(
       // ignore draft restore errors
     } finally {
       isHydratingDraft = false;
+      await focusCreateTaskTitle();
     }
   },
   { immediate: true }
@@ -1024,6 +1128,11 @@ const copyTaskLink = async () => {
 
 /** Передаёт форму родителю только один раз за цикл сохранения. */
 const handleSave = (): void => {
+  if (isTaskContentUploading.value) {
+    showWarning('Дождитесь завершения загрузки файла');
+    return;
+  }
+
   if (props.isSaving || !state.form.title.trim()) return;
 
   if (draftSaveTimer) {
@@ -1105,14 +1214,25 @@ watch(
 </script>
 
 <style scoped>
+.task-modal {
+  --task-modal-main-content-width: 750px;
+  --task-modal-expanded-comments-width: clamp(420px, calc(35vw - 30px), 570px);
+}
+
 /* === Ширина модала (как у доски) === */
 .task-modal :deep(.modal-yui-kit__modal-content) {
-  width: 666px;
+  width: min(calc(var(--task-modal-main-content-width) + 30px + 30px), 100vw);
 }
 
 /* === Расширенный модал === */
 .task-modal.task-modal--expanded :deep(.modal-yui-kit__modal-content) {
-  width: clamp(900px, 70vw, 1200px);
+  width: min(
+    calc(
+      var(--task-modal-main-content-width) + 20px +
+        var(--task-modal-expanded-comments-width) + 30px + 30px
+    ),
+    100vw
+  );
 }
 
 /* === Body === */
@@ -1145,6 +1265,8 @@ watch(
 }
 
 .task-modal__columns--expanded .task-modal__left {
+  box-sizing: border-box;
+  flex: 0 1 calc(var(--task-modal-main-content-width) + 20px);
   padding-right: 20px;
 }
 
@@ -1154,8 +1276,9 @@ watch(
 }
 
 .task-modal__right {
-  width: 50%;
-  flex-shrink: 0;
+  box-sizing: border-box;
+  width: auto;
+  flex: 0 1 var(--task-modal-expanded-comments-width);
   display: flex;
   flex-direction: column;
   border-left: 1px solid var(--border-table);
@@ -1263,6 +1386,10 @@ watch(
   z-index: 1;
   min-width: 0;
   overflow-x: hidden;
+}
+
+.task-modal__comments-target {
+  display: contents;
 }
 
 /* В обычном режиме список растёт по контенту и прокручивается вместе с левой колонкой. */
@@ -1385,6 +1512,12 @@ watch(
 .task-modal__compact-filter :deep(.filter__header:hover) {
   background: var(--table-surface-hover, #f2f7ff);
   border-color: transparent;
+}
+
+.task-modal__compact-filter
+  :deep(.filter__options-badge.default-yui-kit span.badges-text) {
+  color: var(--text-secondary);
+  background-color: var(--surface-input-secondary);
 }
 
 .task-modal__compact-filter :deep(.filter__values) {
@@ -1618,10 +1751,6 @@ watch(
 }
 
 /* === Теги (компакт, как в TaskCard) === */
-.task-modal__subtask-ctrl :deep(.tags-select) {
-  max-width: 100px;
-}
-
 .task-modal__subtask-ctrl :deep(.tags-select__trigger) {
   height: 20px;
   padding: 0 4px;
@@ -1630,29 +1759,17 @@ watch(
   border: none;
   gap: 3px;
   min-height: auto;
-  max-width: 100px;
-  overflow: hidden;
 }
 
 .task-modal__subtask-ctrl :deep(.tags-select__trigger > .tags-select__badge) {
-  padding: 0;
-  font-size: 10px;
+  padding: 2px 6px 3px;
+  font-size: 12px;
   font-weight: 700;
-  border-radius: 3px;
-  background: none !important;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 50px;
-  display: inline-block;
+  border-radius: 5px;
 }
 
 .task-modal__subtask-ctrl :deep(.tags-select__trigger .tags-select__count) {
-  font-size: 10px;
-}
-
-.task-modal__subtask-ctrl :deep(.tags-select__count) {
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .task-modal__subtask-ctrl :deep(.tags-select__clear) {

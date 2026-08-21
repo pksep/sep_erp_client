@@ -13,16 +13,12 @@
       <section class="assign__section">
         <template v-for="buttonItem of buttons" :key="buttonItem?.testid">
           <button
-            :class="[
-              'assign__section-button',
-              {
-                active: state.show[buttonItem?.testid]
-              }
-            ]"
             :data-testid="`Assign-Button-${buttonItem.testid}`"
             @click="addingFileTo(buttonItem?.testid)"
           >
-            {{ buttonItem.label }}
+            <YCard class="assign__card">
+              {{ buttonItem.label }}
+            </YCard>
           </button>
         </template>
       </section>
@@ -539,6 +535,7 @@ h3 {
 
 .assign {
   padding: 20px;
+  background-color: var(--table-surface-header);
 }
 
 .assign__content {
@@ -577,5 +574,13 @@ button.assign__section-button {
   &.active {
     border-width: 1px;
   }
+}
+
+.assign .assign__card {
+  height: 60px;
+  width: 400px;
+  text-align: left;
+  justify-content: left;
+  font-size: 16px;
 }
 </style>

@@ -3,16 +3,28 @@
     <template #title>{{ projectTitle }}</template>
 
     <template #default>
-      <Loader
+      <div
         v-if="state.isInitialLoading"
+        class="project-page__initial-skeleton"
         data-testid="ProjectPage-InitialLoader"
-      />
+        role="status"
+      >
+        <YSkeleton class="project-page__initial-sidebar" />
+        <div class="project-page__initial-columns">
+          <YSkeleton
+            v-for="index in 3"
+            :key="index"
+            class="project-page__initial-column"
+          />
+        </div>
+      </div>
       <TaskBoardFilters
         v-else
         v-model:assignee-ids="filterState.assigneeIds"
         v-model:priorities="filterState.priorities"
         v-model:project-id="filterState.projectId"
         v-model:search="filterState.search"
+        v-model:show-subtasks="filterState.showSubtasks"
         v-model:tag-ids="filterState.tagIds"
         :can-edit-project="canEditCurrentProject"
         :project-options="projectOptions"
@@ -21,6 +33,16 @@
         @open-project-settings="openProjectSettings"
         @project-change="changeProject"
       />
+
+      <div
+        v-if="connectionMessage"
+        class="project-page__connection-status"
+        role="status"
+        :class="`project-page__connection-status--${boardSocket.connectionState.value}`"
+      >
+        <YIcon height="16" name="warning" width="16" />
+        <span>{{ connectionMessage }}</span>
+      </div>
 
       <div
         v-if="!state.isInitialLoading"
@@ -81,7 +103,12 @@
             </div>
 
             <!-- Список досок -->
-            <div class="project-page__boards" data-testid="ProjectPage-Boards">
+            <div
+              ref="boardsListRef"
+              class="project-page__boards"
+              data-testid="ProjectPage-Boards"
+              @scroll.passive="handleBoardsScroll"
+            >
               <div
                 v-for="(board, idx) in boards"
                 :key="board.id"
@@ -133,6 +160,12 @@
                 </div>
               </div>
 
+              <YSkeleton
+                v-for="index in boardSkeletonCount"
+                :key="`board-skeleton-${index}`"
+                class="project-page__board-skeleton"
+              />
+
               <!-- Пустое состояние -->
             </div>
           </div>
@@ -146,10 +179,18 @@
           :aria-busy="state.isBoardLoading"
           @wheel.capture="handleColumnsWheel"
         >
-          <Loader
+          <div
             v-if="state.isBoardLoading"
+            class="project-page__board-skeletons"
             data-testid="ProjectPage-BoardLoader"
-          />
+            role="status"
+          >
+            <YSkeleton
+              v-for="index in 3"
+              :key="index"
+              class="project-page__board-column-skeleton"
+            />
+          </div>
           <div
             v-if="!state.isBoardLoading && boards.length === 0"
             class="project-page__empty"
@@ -224,7 +265,7 @@
                     {{ col.title }}
 
                     <span class="board-column__tasks-count">
-                      {{ getVisibleColumnTasks(col.id).length }}
+                      {{ getColumnDisplayCount(col.id) }}
                     </span>
                   </p>
                 </div>
@@ -285,14 +326,17 @@
 
             <!-- Карточки задач -->
             <div
+              :ref="element => setColumnBodyRef(col.id, element)"
               class="board-column__body"
               :class="{
                 'board-column__body--drag-over':
                   state.taskDragOverColumnId === col.id
               }"
+              :data-column-id="col.id"
               @dragleave="onTaskDragLeave(col.id, $event)"
               @dragover.prevent="onTaskDragOverBody(col.id, $event)"
               @drop.prevent="onTaskDrop(col.id)"
+              @scroll.passive="handleColumnScroll(col.id, $event)"
             >
               <div
                 v-for="task in getVisibleColumnTasks(col.id)"
@@ -335,6 +379,11 @@
                   "
                 />
               </div>
+              <YSkeleton
+                v-for="index in getColumnSkeletonCount(col.id)"
+                :key="`task-skeleton-${col.id}-${index}`"
+                class="board-column__task-skeleton"
+              />
             </div>
           </div>
 
@@ -508,7 +557,6 @@ import ModalTask, {
 } from '@/views/TaskBoard/ModalTask.vue';
 import TaskCard from '@/views/TaskBoard/TaskCard.vue';
 import TaskBoardFilters from '@/views/TaskBoard/TaskBoardFilters.vue';
-import Loader from '@/UI/Loader.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import DeleteButton from '@/components/UI/DeleteButton.vue';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
@@ -539,7 +587,10 @@ const {
   tasks,
   projectPrefix,
   projectTags,
-  usersOptions
+  usersOptions,
+  boardsHasMore,
+  boardsLoading,
+  columnPageStates
 } = storeToRefs(taskBoardStore);
 const { projects } = storeToRefs(taskBoardProjectsStore);
 const { showError, showSuccess, showWarning, showWarnings } =
@@ -586,7 +637,8 @@ const filterState = reactive<ITaskBoardFilterValues>({
   projectId: String(projectId.value),
   assigneeIds: [],
   priorities: [],
-  tagIds: []
+  tagIds: [],
+  showSubtasks: false
 });
 
 /**
@@ -654,6 +706,12 @@ const COLUMN_COLORS: { var: string; dark: boolean }[] = [
 const addColumnInput = ref<HTMLInputElement | null>(null);
 const editColumnInput = ref<HTMLInputElement | null>(null);
 const columnsRef = ref<HTMLElement | null>(null);
+const boardsListRef = ref<HTMLElement | null>(null);
+const columnBodyElements = new Map<number, HTMLElement>();
+const columnCapacities = reactive<Record<number, number>>({});
+const boardCapacity = ref(1);
+let viewportResizeObserver: ResizeObserver | null = null;
+let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
 const state = reactive({
   isInitialLoading: true,
@@ -751,6 +809,246 @@ const handleColumnsWheel = (event: WheelEvent): void => {
   columns.scrollLeft = nextScrollLeft;
 };
 
+/** Вычисляет число элементов, которые помещаются в вертикальную область списка. */
+const getViewportCapacity = (
+  container: HTMLElement,
+  itemSelector: string,
+  fallbackItemHeight: number
+): number => {
+  // Первый реальный элемент учитывает текущий масштаб браузера и фактический контент.
+  const firstItem = container.querySelector<HTMLElement>(itemSelector);
+  const itemHeight =
+    firstItem?.getBoundingClientRect().height || fallbackItemHeight;
+  const computedStyle = window.getComputedStyle(container);
+  const gap = Number.parseFloat(computedStyle.rowGap || computedStyle.gap) || 0;
+
+  // Округление вверх исключает незаполненную нижнюю часть видимой области.
+  return Math.max(
+    1,
+    Math.ceil((container.clientHeight + gap) / Math.max(1, itemHeight + gap))
+  );
+};
+
+/** Возвращает состояние загрузки конкретной колонки без создания копии. */
+const getColumnPageState = (columnId: number) =>
+  columnPageStates.value[columnId];
+
+/** Показывает серверный итог, а при локальных фильтрах — число видимых карточек. */
+const getColumnDisplayCount = (columnId: number): number => {
+  const hasLocalFilters =
+    filterState.assigneeIds.length > 0 ||
+    filterState.priorities.length > 0 ||
+    filterState.tagIds.length > 0 ||
+    filterState.showSubtasks;
+
+  // Серверный total не зависит от того, сколько страниц уже попало в браузер.
+  if (!hasLocalFilters && getColumnPageState(columnId)?.initialized) {
+    return getColumnPageState(columnId).total;
+  }
+
+  // Локальные фильтры применяются к уже показанным карточкам.
+  return getVisibleColumnTasks(columnId).length;
+};
+
+/** Определяет число скелетонов для начальной или следующей страницы колонки. */
+const getColumnSkeletonCount = (columnId: number): number => {
+  const page = getColumnPageState(columnId);
+  const capacity = columnCapacities[columnId] || 1;
+
+  // До первого ответа скелетоны заполняют оценённую видимую область.
+  if (!page?.initialized || page.isLoading) {
+    return Math.max(1, capacity);
+  }
+
+  // Один хвостовой скелетон создаёт понятную точку продолжения прокрутки.
+  return page.hasMore ? 1 : 0;
+};
+
+/** Определяет число скелетонов в постраничном списке досок. */
+const boardSkeletonCount = computed(() => {
+  // Во время запроса заполняем всю видимую область, после него оставляем хвост.
+  if (boardsLoading.value) {
+    return Math.max(1, boardCapacity.value);
+  }
+  return boardsHasMore.value ? 1 : 0;
+});
+
+/** Запоминает DOM-контейнер колонки и подключает наблюдение за его размером. */
+const setColumnBodyRef = (columnId: number, element: unknown): void => {
+  const previousElement = columnBodyElements.get(columnId);
+
+  // Vue передаёт null при удалении колонки или переключении доски.
+  if (!(element instanceof HTMLElement)) {
+    if (previousElement) {
+      viewportResizeObserver?.unobserve(previousElement);
+      columnBodyElements.delete(columnId);
+    }
+    return;
+  }
+
+  // Повторный render с тем же узлом не требует новой подписки.
+  if (previousElement === element) {
+    return;
+  }
+
+  if (previousElement) {
+    viewportResizeObserver?.unobserve(previousElement);
+  }
+  columnBodyElements.set(columnId, element);
+  viewportResizeObserver?.observe(element);
+};
+
+/** Догружает недостающие карточки до нижней границы видимой области колонки. */
+const fillColumnViewport = async (columnId: number): Promise<void> => {
+  const container = columnBodyElements.get(columnId);
+  const page = getColumnPageState(columnId);
+  if (!container || !page || page.isLoading) {
+    return;
+  }
+
+  // Размер первой карточки делает порцию зависимой от viewport и масштаба.
+  const capacity = getViewportCapacity(container, '.task-card-wrapper', 112);
+  columnCapacities[columnId] = capacity;
+  const missingItems = Math.max(0, capacity - page.loaded);
+  if (!page.hasMore || missingItems === 0) {
+    return;
+  }
+
+  // Запрашиваем только реально недостающую часть, а не фиксированное число карточек.
+  const result = await taskBoardStore.loadColumnTasks(columnId, missingItems);
+  if (!result.ok) {
+    showError(result.message);
+  }
+};
+
+/** Догружает доски до высоты левой панели с учётом её свёрнутого режима. */
+const fillBoardsViewport = async (): Promise<void> => {
+  const container = boardsListRef.value;
+  if (!container || boardsLoading.value) {
+    return;
+  }
+
+  // Высота реальной карточки отличается в обычном и свёрнутом режимах.
+  boardCapacity.value = getViewportCapacity(
+    container,
+    '.board-item',
+    state.isBoardsPanelCollapsed ? 40 : 65
+  );
+  const missingItems = Math.max(0, boardCapacity.value - boards.value.length);
+  if (!boardsHasMore.value || missingItems === 0) {
+    return;
+  }
+
+  // Следующая порция равна только незаполненной части панели.
+  const result = await taskBoardStore.loadMoreBoards(missingItems);
+  if (!result.ok) {
+    showError(result.message);
+  }
+};
+
+/** Проверяет, приблизился ли пользователь к концу вертикального списка. */
+const isNearListEnd = (container: HTMLElement): boolean => {
+  // Порог в четверть viewport позволяет начать запрос до появления пустого места.
+  const threshold = Math.max(80, container.clientHeight * 0.25);
+  return (
+    container.scrollHeight - container.scrollTop - container.clientHeight <=
+    threshold
+  );
+};
+
+/** Загружает следующую viewport-порцию при прокрутке колонки. */
+const handleColumnScroll = async (
+  columnId: number,
+  event: Event
+): Promise<void> => {
+  const container = event.currentTarget as HTMLElement;
+  const page = getColumnPageState(columnId);
+  if (!page?.hasMore || page.isLoading || !isNearListEnd(container)) {
+    return;
+  }
+
+  // Размер следующей страницы соответствует текущему числу видимых карточек.
+  const result = await taskBoardStore.loadColumnTasks(
+    columnId,
+    columnCapacities[columnId] || 1
+  );
+  if (!result.ok) {
+    showError(result.message);
+  }
+};
+
+/** Загружает следующую viewport-порцию при прокрутке списка досок. */
+const handleBoardsScroll = async (event: Event): Promise<void> => {
+  const container = event.currentTarget as HTMLElement;
+  if (
+    !boardsHasMore.value ||
+    boardsLoading.value ||
+    !isNearListEnd(container)
+  ) {
+    return;
+  }
+
+  // Величина страницы пересчитывается после любого изменения масштаба.
+  const result = await taskBoardStore.loadMoreBoards(boardCapacity.value);
+  if (!result.ok) {
+    showError(result.message);
+  }
+};
+
+/** Выполняет двухфазную загрузку: один элемент для замера, затем заполнение viewport. */
+const initializeViewportLoading = async (): Promise<void> => {
+  const initialCapacities = Object.fromEntries(
+    boardColumns.value.map(column => [column.id, 1])
+  );
+
+  // Первая лёгкая страница каждой колонки загружается параллельно.
+  const result = await taskBoardStore.reloadVisibleColumns(
+    initialCapacities,
+    filterState.search
+  );
+  if (!result.ok) {
+    showError(result.message);
+  }
+
+  // После render известны реальные высоты карточек и доступной панели.
+  await nextTick();
+  await Promise.all([
+    fillBoardsViewport(),
+    ...boardColumns.value.map(column => fillColumnViewport(column.id))
+  ]);
+};
+
+/** Создаёт единый ResizeObserver для zoom, изменения окна и сворачивания панели. */
+const setupViewportObserver = (): void => {
+  // В среде без DOM наблюдатель не создаётся.
+  if (typeof ResizeObserver === 'undefined') {
+    return;
+  }
+
+  viewportResizeObserver?.disconnect();
+  viewportResizeObserver = new ResizeObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.target === boardsListRef.value) {
+        void fillBoardsViewport();
+        return;
+      }
+
+      // Колонка помечена id в шаблоне, поэтому не зависит от порядка DOM-узлов.
+      const columnId = Number((entry.target as HTMLElement).dataset.columnId);
+      if (Number.isInteger(columnId)) {
+        void fillColumnViewport(columnId);
+      }
+    });
+  });
+
+  if (boardsListRef.value) {
+    viewportResizeObserver.observe(boardsListRef.value);
+  }
+  columnBodyElements.forEach(element =>
+    viewportResizeObserver?.observe(element)
+  );
+};
+
 watch(
   () => state.editingColumnId,
   id => {
@@ -775,6 +1073,8 @@ watch(
     }
 
     window.localStorage.setItem('task-board-boards-collapsed', String(value));
+    // После анимации ширины карточки имеют другую высоту и требуют нового замера.
+    void nextTick().then(() => fillBoardsViewport());
   }
 );
 
@@ -783,21 +1083,8 @@ const tagOptions = computed(() => projectTags.value);
 const getColumnTasks = (columnId: number) =>
   taskBoardStore.getColumnTasks(columnId);
 
-/** Нормализует текст для регистронезависимого поиска по задачам. */
-const normalizeTaskSearch = (value: string): string =>
-  value.toLocaleLowerCase('ru-RU').replace(/\s+/g, ' ').trim();
-
-/** Проверяет задачу по поиску и всем активным группам фильтров. */
+/** Проверяет задачу по локальным группам фильтров после серверного поиска. */
 const matchesTaskFilters = (task: ITaskBoardTask): boolean => {
-  // Поиск охватывает номер, заголовок и описание задачи.
-  const search = normalizeTaskSearch(filterState.search);
-  if (search) {
-    const searchIndex = normalizeTaskSearch(
-      `${projectPrefix.value}-${task.taskNumber} ${task.title} ${task.description}`
-    );
-    if (!searchIndex.includes(search)) return false;
-  }
-
   // Внутри группы исполнителей достаточно совпадения хотя бы с одним id.
   if (
     filterState.assigneeIds.length &&
@@ -825,11 +1112,92 @@ const matchesTaskFilters = (task: ITaskBoardTask): boolean => {
   return true;
 };
 
-/** Возвращает отфильтрованные задачи выбранной колонки. */
-const getVisibleColumnTasks = (columnId: number): ITaskBoardTask[] =>
-  getColumnTasks(columnId).filter(matchesTaskFilters);
+/**
+ * Возвращает карточки выбранной колонки с учётом режима показа подзадач.
+ * Подзадачи идут после упорядоченных верхнеуровневых задач, потому что их
+ * собственный order не участвует в ручной сортировке канбана.
+ */
+const getVisibleColumnTasks = (columnId: number): ITaskBoardTask[] => {
+  const columnTasks = getColumnTasks(columnId);
+  const columnSubtasks = filterState.showSubtasks
+    ? tasks.value
+        .filter(task => task.columnId === columnId && task.parentTaskId)
+        .sort((left, right) => left.taskNumber - right.taskNumber)
+    : [];
+
+  return [...columnTasks, ...columnSubtasks].filter(matchesTaskFilters);
+};
 
 const boardColumns = computed(() => taskBoardStore.boardColumns);
+
+watch(
+  () => filterState.search,
+  search => {
+    // Новый ввод отменяет ещё не запущенный запрос предыдущей строки.
+    if (searchDebounceTimer) {
+      clearTimeout(searchDebounceTimer);
+    }
+
+    searchDebounceTimer = setTimeout(async () => {
+      if (state.isInitialLoading || !selectedBoardId.value) {
+        return;
+      }
+
+      // Все колонки начинают поиск одновременно и сохраняют независимые страницы.
+      const capacities = Object.fromEntries(
+        boardColumns.value.map(column => [
+          column.id,
+          columnCapacities[column.id] || 1
+        ])
+      );
+      const result = await taskBoardStore.reloadVisibleColumns(
+        capacities,
+        search
+      );
+      if (!result.ok) {
+        showError(result.message);
+      }
+
+      // Пустое место после короткой страницы заполняется по фактической высоте.
+      await nextTick();
+      await Promise.all(
+        boardColumns.value.map(column => fillColumnViewport(column.id))
+      );
+    }, 300);
+  }
+);
+
+watch(
+  () => boardColumns.value.map(column => column.id).join(','),
+  async () => {
+    // Первичная загрузка и переключение доски сами запускают двухфазный поток.
+    if (state.isInitialLoading || state.isBoardLoading) {
+      return;
+    }
+
+    // Новые DOM-контейнеры появляются после создания колонки или смены доски.
+    await nextTick();
+    setupViewportObserver();
+    taskBoardStore.taskSearch = filterState.search.trim();
+
+    // Инициализируем только ещё не загруженные колонки, не сбрасывая соседние.
+    await Promise.all(
+      boardColumns.value.map(async column => {
+        const page = getColumnPageState(column.id);
+        if (!page?.initialized && !page?.isLoading) {
+          const result = await taskBoardStore.loadColumnTasks(column.id, 1, {
+            search: filterState.search
+          });
+          if (!result.ok) {
+            showError(result.message);
+          }
+        }
+        await nextTick();
+        await fillColumnViewport(column.id);
+      })
+    );
+  }
+);
 
 const replaceTaskQuery = async (taskId: number | null) => {
   const currentTaskId = getRouteTaskId();
@@ -865,6 +1233,11 @@ const selectBoard = async (id: number): Promise<boolean> => {
     }
 
     boardSocket.joinBoard(id);
+    // Структура уже готова: показываем её, чтобы измерить доступную высоту колонок.
+    state.isBoardLoading = false;
+    await nextTick();
+    setupViewportObserver();
+    await initializeViewportLoading();
     return true;
   } finally {
     // Устаревший ответ не должен скрывать лоадер более новой доски.
@@ -948,39 +1321,37 @@ const openTaskFromRoute = async (taskId: number | null) => {
     return;
   }
 
-  const initialBoardId = selectedBoardId.value;
-
-  for (const board of boards.value) {
-    if (requestId !== taskLinkRequestId) {
-      return;
-    }
-
-    if (board.id !== selectedBoardId.value) {
-      const isBoardSelected = await selectBoard(board.id);
-      if (!isBoardSelected) {
-        continue;
-      }
-    }
-
-    const boardTask = tasks.value.find(task => task.id === taskId);
-    if (boardTask) {
-      await openTaskModal(boardTask, { syncUrl: false });
-      return;
-    }
+  // Сервер сразу возвращает расположение задачи, поэтому не перебираем все карточки досок.
+  const lookupResult = await taskBoardStore.fetchTaskById(taskId);
+  if (requestId !== taskLinkRequestId) {
+    return;
   }
-
-  if (
-    initialBoardId &&
-    initialBoardId !== selectedBoardId.value &&
-    requestId === taskLinkRequestId
-  ) {
-    await selectBoard(initialBoardId);
-  }
-
-  if (requestId === taskLinkRequestId) {
-    showError(`Задача #${taskId} не найдена`);
+  if (!lookupResult.ok || !lookupResult.data) {
+    showError(lookupResult.message);
     await replaceTaskQuery(null);
+    return;
   }
+
+  // Целевая доска может ещё не попасть в короткую страницу левого меню.
+  const boardsResult = await taskBoardStore.loadAllBoards();
+  if (!boardsResult.ok) {
+    showError(boardsResult.message);
+    return;
+  }
+
+  if (selectedBoardId.value !== lookupResult.data.boardId) {
+    const isBoardSelected = await selectBoard(lookupResult.data.boardId);
+    if (!isBoardSelected || requestId !== taskLinkRequestId) {
+      return;
+    }
+  }
+
+  // Если задача находится глубже первой страницы, временно добавляем её иерархию в экран.
+  const missingTasks = lookupResult.data.tasks.filter(
+    task => !tasks.value.some(loadedTask => loadedTask.id === task.id)
+  );
+  taskBoardStore.tasks.push(...missingTasks);
+  await openTaskModal(lookupResult.data.task, { syncUrl: false });
 };
 
 // === Drag & Drop досок ===
@@ -1333,6 +1704,21 @@ const closeColumnMenu = () => {
 
 // === WebSocket ===
 const boardSocket = useBoardSocket();
+const connectionMessage = computed(() => {
+  // Подключённое состояние не занимает место и не отвлекает пользователя.
+  if (boardSocket.connectionState.value === 'connected') {
+    return '';
+  }
+  if (boardSocket.connectionState.value === 'disconnected') {
+    return 'Связь с доской потеряна. Автоматическое восстановление не удалось.';
+  }
+  if (boardSocket.connectionState.value === 'reconnecting') {
+    return 'Связь с доской прервана. Восстанавливаем данные…';
+  }
+
+  // Начальное подключение может идти параллельно с HTTP-загрузкой проекта.
+  return 'Подключаем обновления доски…';
+});
 let projectLoadRequestId = 0;
 let boardSwitchRequestId = 0;
 
@@ -1374,6 +1760,36 @@ function setupWsHandlers() {
 
   boardSocket.onColumnReordered((data: { ids: number[] }) => {
     taskBoardStore.applyColumnReordered(data);
+  });
+
+  boardSocket.onConnectionRestored(async () => {
+    // Во время смены проекта новый HTTP-поток сам сформирует актуальное состояние.
+    if (state.isInitialLoading || !selectedBoardId.value) {
+      return;
+    }
+
+    // Повторный HTTP-запрос закрывает интервал событий, потерянных при разрыве.
+    const capacities = Object.fromEntries(
+      boardColumns.value.map(column => [
+        column.id,
+        columnCapacities[column.id] || 1
+      ])
+    );
+    const result = await taskBoardStore.reloadVisibleColumns(
+      capacities,
+      filterState.search
+    );
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+
+    // После успешной сверки пользователь снова может доверять данным на экране.
+    await nextTick();
+    await Promise.all(
+      boardColumns.value.map(column => fillColumnViewport(column.id))
+    );
+    showSuccess('Связь восстановлена, данные доски обновлены');
   });
 }
 
@@ -1423,7 +1839,11 @@ const loadProjectPage = async (targetProjectId: number): Promise<void> => {
       showError(usersResult.message);
     }
 
-    const boardsResult = await taskBoardStore.loadBoards(targetProjectId);
+    const boardsResult = await taskBoardStore.loadBoardsPage(
+      targetProjectId,
+      1,
+      true
+    );
     if (!boardsResult.ok) {
       // Без досок раздел неработоспособен — возвращаемся на безопасную страницу.
       await leaveUnavailableProject(boardsResult.message);
@@ -1436,6 +1856,13 @@ const loadProjectPage = async (targetProjectId: number): Promise<void> => {
       boardSocket.joinBoard(selectedBoardId.value);
     }
 
+    // Показываем каркас страницы до загрузки карточек, чтобы измерить viewport.
+    state.isInitialLoading = false;
+    await nextTick();
+    setupViewportObserver();
+    await initializeViewportLoading();
+
+    // Прямая ссылка открывается после появления первой измеренной порции.
     await openTaskFromRoute(getRouteTaskId());
   } finally {
     // Устаревший запрос не должен скрывать loader более нового проекта.
@@ -1452,7 +1879,14 @@ onMounted(async () => {
   setupWsHandlers();
   await loadProjectPage(projectId.value);
 });
-onUnmounted(() => document.removeEventListener('click', closeColumnMenu));
+onUnmounted(() => {
+  // Очищаем DOM-наблюдатели и отложенный поиск вместе со страницей.
+  document.removeEventListener('click', closeColumnMenu);
+  viewportResizeObserver?.disconnect();
+  if (searchDebounceTimer) {
+    clearTimeout(searchDebounceTimer);
+  }
+});
 
 watch(
   () => route.params.id,
@@ -1805,6 +2239,9 @@ const handleSaveSubtask = async (payload: ITaskSavePayload): Promise<void> => {
   };
 
   const draftContext = getSubtaskDraftContext();
+  const editingSubtaskId = state.subtaskEditingTask?.id ?? null;
+  const previousColumnId = state.subtaskEditingTask?.columnId ?? null;
+  const targetColumnId = payload.location.columnId || previousColumnId;
 
   try {
     const result = state.subtaskEditingTask
@@ -1820,6 +2257,28 @@ const handleSaveSubtask = async (payload: ITaskSavePayload): Promise<void> => {
     if (!result.ok) {
       showError(result.message);
       return;
+    }
+
+    if (
+      editingSubtaskId &&
+      targetColumnId &&
+      previousColumnId !== targetColumnId
+    ) {
+      const moveResult = await taskBoardStore.moveTaskOptimistic(
+        editingSubtaskId,
+        targetColumnId,
+        0
+      );
+      if (!moveResult.ok) {
+        showError(moveResult.message);
+        return;
+      }
+    }
+
+    if (payload.locationFallbackUsed) {
+      showWarning(
+        'Колонка выбрана не полностью. Расположение подзадачи не изменилось.'
+      );
     }
 
     state.pendingParentTaskId = null;
@@ -1926,6 +2385,66 @@ const confirmDeleteTask = async () => {
 :global(html:has(.project-page)),
 :global(body:has(.project-page)) {
   overflow: hidden;
+}
+
+.project-page__initial-skeleton {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  height: calc(100vh - 150px);
+  padding-top: 12px;
+  box-sizing: border-box;
+}
+
+.project-page__initial-sidebar {
+  width: 263px;
+  height: 100%;
+  flex-shrink: 0;
+  border-radius: 5px;
+}
+
+.project-page__initial-columns {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.project-page__initial-column,
+.project-page__board-column-skeleton {
+  width: 300px;
+  height: 100%;
+  flex-shrink: 0;
+  border-radius: 5px;
+}
+
+.project-page__connection-status {
+  position: fixed;
+  top: 72px;
+  right: 24px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 420px;
+  padding: 10px 12px;
+  border: 1px solid var(--semantic-warning, #ffcc00);
+  border-radius: 6px;
+  background: var(--surface-overlay);
+  color: var(--text-primary);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+}
+
+.project-page__connection-status--disconnected {
+  border-color: var(--semantic-error, #ff6868);
+}
+
+.project-page__board-skeletons {
+  display: flex;
+  gap: 12px;
+  height: 100%;
 }
 
 /* Основной контент */
@@ -2072,10 +2591,30 @@ const confirmDeleteTask = async () => {
   width: 100%;
   gap: 8px;
   padding-bottom: 11px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   overflow-x: hidden;
   transition: opacity 0.2s ease;
   scrollbar-width: none;
   -ms-overflow-style: none;
+}
+
+.project-page__board-skeleton {
+  width: 100%;
+  min-height: 65px;
+  flex-shrink: 0;
+  border-radius: 5px;
+}
+
+.project-page__content--collapsed .project-page__board-skeleton {
+  width: 40px;
+  min-height: 40px;
+}
+
+.project-page__content--collapsed .project-page__boards {
+  align-self: center;
+  width: 40px;
 }
 
 .project-page__boards::-webkit-scrollbar {
@@ -2109,6 +2648,8 @@ const confirmDeleteTask = async () => {
 .board-item--collapsed {
   align-items: center;
   justify-content: center;
+  width: 40px;
+  min-width: 40px;
   height: 40px;
   padding: 10px;
 }
@@ -2139,8 +2680,8 @@ const confirmDeleteTask = async () => {
 
 .board-item--collapsed .board-item__header {
   justify-content: center;
-  width: auto;
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
 }
 
 /* Аватар-буква */
@@ -2321,13 +2862,50 @@ const confirmDeleteTask = async () => {
     border-color 0.15s;
 }
 
-.board-column__body {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+.board-column__body::-webkit-scrollbar {
+  width: 3px;
 }
 
-.board-column__body::-webkit-scrollbar {
-  display: none;
+.board-column__body::-webkit-scrollbar-button,
+.board-column__body::-webkit-scrollbar-button:single-button,
+.board-column__body::-webkit-scrollbar-button:vertical:decrement,
+.board-column__body::-webkit-scrollbar-button:vertical:increment {
+  display: none !important;
+  width: 0;
+  height: 0;
+  border: 0;
+  background: transparent;
+  -webkit-appearance: none;
+}
+
+.board-column__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.board-column__body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(117, 125, 138, 0.2);
+  background: color-mix(
+    in srgb,
+    var(--text-light-color, #b8b8b8) 28%,
+    transparent
+  );
+}
+
+.board-column__body::-webkit-scrollbar-thumb:hover {
+  background: rgba(117, 125, 138, 0.25);
+  background: color-mix(
+    in srgb,
+    var(--text-light-color, #b8b8b8) 35%,
+    transparent
+  );
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .board-column__body {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(117, 125, 138, 0.25) transparent;
+  }
 }
 
 .board-column__body:empty {
@@ -2337,6 +2915,13 @@ const confirmDeleteTask = async () => {
 .board-column__body--drag-over {
   background: rgba(156, 190, 255, 0.12);
   border-color: var(--border-hover);
+}
+
+.board-column__task-skeleton {
+  width: 100%;
+  min-height: 112px;
+  flex-shrink: 0;
+  border-radius: 5px;
 }
 
 /* Обёртка карточки для DnD */

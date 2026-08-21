@@ -321,7 +321,7 @@ const handleValueClick = (event: MouseEvent): void => {
 }
 
 .diff-value--before {
-  background: #f5f5f5;
+  background: var(--border-table);
   display: inline-block;
   max-width: 100%;
   white-space: normal;
@@ -330,7 +330,7 @@ const handleValueClick = (event: MouseEvent): void => {
 }
 
 .diff-value--after {
-  background: #d8f2da;
+  background: var(--table-surface-green);
   display: inline-block;
   max-width: 100%;
   white-space: normal;

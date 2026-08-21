@@ -3,6 +3,7 @@
 interface ImportMetaEnv {
   readonly VITE_BOARD_DEV_AUTH_ENABLED?: string;
   readonly VITE_BOARD_SERVICE_URL?: string;
+  readonly VITE_BOARD_SOCKET_PATH?: string;
   readonly VITE_CALENDAR_BOARD_TASK_CREATION_ENABLED?: string;
   readonly VITE_CALENDAR_SERVICE_URL?: string;
   readonly VITE_CALENDAR_SOCKET_PATH?: string;
