@@ -152,7 +152,7 @@ div.filters {
 button.filters__btn {
   cursor: pointer;
   background-color: var(--surface-overlay);
-  color: var(--color-text, #181818);
+  color: var(--color-text, var(--text-primary));
   border: 1px solid;
   border-color: var(--base-border, #dedede);
   border-radius: 15px;

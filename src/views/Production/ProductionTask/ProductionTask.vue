@@ -155,8 +155,8 @@
       />
 
       <ModalSelectProductionType
-        v-if="state.modalProductionType"
         :data-testid="`ProductionTask-ModalSelectProductionType`"
+        :open="state.modalProductionType"
         @click="selectedProductionType"
         @close="state.modalProductionType = false"
       />
