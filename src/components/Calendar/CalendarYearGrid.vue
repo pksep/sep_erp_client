@@ -40,7 +40,13 @@
                 <span class="calendar-year__day-value">
                   {{ day.date.getDate() }}
                 </span>
+                <YSkeleton
+                  v-if="isLoading"
+                  aria-hidden="true"
+                  class="calendar-year__day-skeleton"
+                />
                 <span
+                  v-else
                   aria-hidden="true"
                   class="calendar-year__day-event-indicator"
                 />
@@ -52,6 +58,7 @@
                 <strong class="calendar-year-popover__title">
                   {{ yearDayPopoverTitle(day.date) }}
                 </strong>
+
                 <button
                   aria-label="Закрыть"
                   class="calendar-year-popover__close"
@@ -62,6 +69,7 @@
                   <YIcon name="cross-small" :height="16" :width="16" />
                 </button>
               </div>
+
               <div class="calendar-year-popover__events">
                 <YTooltip
                   v-for="event in day.events"
@@ -106,6 +114,11 @@
             <span class="calendar-year__day-value">
               {{ day.date.getDate() }}
             </span>
+            <YSkeleton
+              v-if="isLoading && !day.isOutside"
+              aria-hidden="true"
+              class="calendar-year__day-skeleton"
+            />
           </div>
         </template>
       </div>
@@ -138,7 +151,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   column-gap: 0;
   row-gap: 20px;
   overflow-x: visible;
-  background: #ffffff;
+  background: var(--surface-overlay);
 }
 
 .calendar-year__month {
@@ -152,7 +165,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   height: auto;
   min-width: 358px;
   padding: 15px;
-  background: #f8f9fd;
+  background: var(--surface-input-secondary);
   border-radius: 10px;
 }
 
@@ -161,7 +174,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   width: 100%;
   height: 19px;
   margin: 0;
-  color: #181818;
+  color: var(--text-primary);
   font-family: 'Inter', sans-serif;
   font-size: 16px;
   font-style: normal;
@@ -172,7 +185,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
 }
 
 .calendar-year__month--current h2 {
-  color: #77a6ff;
+  color: var(--text-brand);
 }
 
 .calendar-year__weekdays {
@@ -191,7 +204,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   justify-content: center;
   width: 40px;
   height: 40px;
-  color: #77a6ff;
+  color: var(--text-brand);
   font-family: 'Inter', sans-serif;
   font-size: 14px;
   font-style: normal;
@@ -229,8 +242,8 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   width: 40px;
   height: 40px;
   padding: 8px;
-  color: #181818;
-  background: #f8f9fd;
+  color: var(--text-primary);
+  background: var(--surface-input-secondary);
   border: none;
   border-radius: 0;
   cursor: default;
@@ -247,12 +260,12 @@ const emit = defineEmits<ICalendarYearGridEmits>();
 }
 
 .calendar-year__day--outside {
-  color: #b8b8b8;
+  color: var(--text-disabled);
 }
 
 .calendar-year__day--today {
-  color: #407bff;
-  background: #d6e4ff;
+  color: var(--text-link);
+  background: var(--surface-brand);
   border-radius: 20px;
   font-weight: 700;
 }
@@ -267,16 +280,24 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   text-align: center;
 }
 
-.calendar-year__day-event-indicator {
+.calendar-year__day-event-indicator,
+.calendar-year__day-skeleton {
   position: absolute;
   top: 30px;
   left: 50%;
   display: block;
   width: 18px;
   height: 3px;
-  background: #407bff;
   border-radius: 2px;
   transform: translateX(-50%);
+}
+
+.calendar-year__day-event-indicator {
+  background: var(--text-link);
+}
+
+.calendar-year__day-skeleton {
+  min-height: 3px;
 }
 
 .calendar-year__day-popover :deep(.tooltip-yui-kit),
@@ -304,7 +325,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   flex-direction: column;
   gap: 10px;
   padding: 15px;
-  background: #ffffff;
+  background: var(--surface-overlay);
   border: 1px solid #9cbeff;
   border-radius: 15px;
   box-shadow: 0 4px 9.8px #0000000d;
@@ -319,7 +340,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
 }
 
 .calendar-year-popover__title {
-  color: #181818;
+  color: var(--text-primary);
   font-family: 'Inter', sans-serif;
   font-size: 16px;
   font-weight: 700;
@@ -335,21 +356,21 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   min-height: 16px;
   max-height: 16px;
   padding: 0;
-  color: #181818;
+  color: var(--text-primary);
   background: transparent;
   border: none;
   border-radius: 0;
 }
 
 .calendar-year-popover__close:hover {
-  color: #181818;
+  color: var(--text-primary);
   background: transparent;
 }
 
 .calendar-year-popover__close :deep(.icon-yui-kit) {
   width: 16px;
   height: 16px;
-  color: #181818;
+  color: var(--text-primary);
 }
 
 .calendar-year-popover__events {
@@ -385,9 +406,9 @@ const emit = defineEmits<ICalendarYearGridEmits>();
 
 .calendar-year-popover__events::-webkit-scrollbar-thumb {
   min-height: 22px;
-  background: #77a6ff;
+  background: var(--text-brand);
   background-clip: padding-box;
-  border-left: 3px solid transparent;
+  border: 3px solid transparent;
   border-radius: 3px;
 }
 
@@ -415,9 +436,10 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   gap: 8px;
   overflow: hidden;
   text-align: left;
-  background: #d6e4ff;
+  background: var(--tag-blue-bg);
   border: none;
-  border-left: 2px solid #407bff;
+  border: 1px solid transparent;
+  border-left: 2px solid transparent;
   border-radius: 0 10px 10px 0;
   cursor: pointer;
   font-family: 'Inter', sans-serif;
@@ -427,7 +449,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
 .calendar-year-popover__event span {
   flex: 0 0 69px;
   overflow: hidden;
-  color: #407bff;
+  color: var(--calendar-link-stroke);
   font-size: 12px;
   font-weight: 400;
   line-height: 15px;
@@ -438,7 +460,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: #181818;
+  color: var(--text-black);
   font-size: 12px;
   font-weight: 400;
   line-height: 15px;
@@ -446,51 +468,46 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   white-space: nowrap;
 }
 
+.calendar-year-popover__event--meeting {
+  background: var(--tag-blue-bg);
+  border-color: var(--calendar-link-stroke);
+}
+
 .calendar-year-popover__event--board_task {
   background: #f0eafd;
-  border-left-color: #793aff;
 }
 
 .calendar-year-popover__event--board_task span {
-  color: #793aff;
+  color: var(--calendar-purple-stroke);
 }
 
 .calendar-year-popover__event--mark {
   padding-left: 3px;
-  background: #d8f2da;
-  border-left-color: #0fbe3f;
+  border-color: transparent;
 }
 
 .calendar-year-popover__event--mark strong {
-  color: #0fbe3f;
   font-weight: 500;
 }
 .calendar-year-popover__event--mark-holiday {
-  background: #ffefee;
-  border-left-color: #ff6868;
-}
-.calendar-year-popover__event--mark-holiday strong {
-  color: #ff6868;
+  background: var(--tag-redLight-bg);
+  border-color: var(--status-error);
 }
 .calendar-year-popover__event--mark-day_off {
-  background: #c8f8ff;
-  border-left-color: #3ad8ff;
-}
-.calendar-year-popover__event--mark-day_off strong {
-  color: #3ad8ff;
+  background: var(--tag-blueLight-bg);
+  border-color: var(--calendar-blue-stroke);
 }
 .calendar-year-popover__event--mark-sick_leave {
-  background: #ffebc1;
-  border-left-color: #ffb833;
-}
-.calendar-year-popover__event--mark-sick_leave strong {
-  color: #ffb833;
+  background: var(--tag-orange-bg);
+  border-color: var(--status-warning);
 }
 .calendar-year-popover__event--mark-shortened_day {
-  background: #fedae9;
-  border-left-color: #fe3a8b;
+  background: var(--tag-pink-bg);
+  border-color: var(--calendar-pink-stroke);
 }
-.calendar-year-popover__event--mark-shortened_day strong {
-  color: #fe3a8b;
+
+.calendar-year-popover__event--mark-vacation {
+  background: var(--tag-green-bg);
+  border-color: var(--status-success);
 }
 </style>

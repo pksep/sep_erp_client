@@ -1,4 +1,5 @@
 import type { ICalendarOption } from '@/views/Calendar/interfaces/calendar';
+import { OptionsObject } from '@pksep/yui';
 
 /**
  * Помечает выбранных сотрудников штатным флагом SEP/YUI для отображения
@@ -10,13 +11,14 @@ import type { ICalendarOption } from '@/views/Calendar/interfaces/calendar';
 export function withSelectedCalendarUsers(
   options: ICalendarOption[],
   selectedKeys: string[]
-): ICalendarOption[] {
+): OptionsObject[] {
   // Set позволяет проверять выбранность без повторного обхода массива ключей.
   const selectedKeySet = new Set(selectedKeys);
 
   // Исходные опции не мутируются, чтобы не изменять данные store и props.
   return options.map(option => ({
-    ...option,
+    key: option.key,
+    value: option.value,
     used: selectedKeySet.has(option.key)
   }));
 }
