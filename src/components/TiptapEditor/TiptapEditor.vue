@@ -128,13 +128,16 @@ const props = withDefaults(
     dataTestid?: string;
     /** Функция прямой загрузки файла в облачное хранилище. Возвращает постоянный URL. */
     uploadFn?: (file: File) => Promise<string>;
+    /** Включает нативную ленивую загрузку изображений для длинных документов. */
+    lazyImages?: boolean;
   }>(),
   {
     modelValue: '',
     placeholder: 'Описание задачи',
     editable: true,
     dataTestid: 'TiptapEditor',
-    uploadFn: undefined
+    uploadFn: undefined,
+    lazyImages: false
   }
 );
 
@@ -802,7 +805,14 @@ const editor = useEditor({
       }
     }),
     Placeholder.configure({ placeholder: props.placeholder }),
-    Image.configure({ allowBase64: true, inline: false }),
+    Image.configure({
+      allowBase64: true,
+      inline: false,
+      // Опциональный режим не меняет существующие экраны, пока владелец редактора явно его не включит.
+      HTMLAttributes: props.lazyImages
+        ? { loading: 'lazy', decoding: 'async' }
+        : {}
+    }),
     TableKit,
     FileAttachment
   ],
