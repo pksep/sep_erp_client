@@ -163,6 +163,7 @@ export default {
     results: 'Work results',
     projects: 'Projects',
     calendar: 'Calendar',
+    knowledgeBase: 'Knowledge base',
     tasks: 'Tasks',
     unitDatabase: 'Assembly unit base',
     partsDatabase: 'Parts base',
