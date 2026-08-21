@@ -218,8 +218,7 @@ const scaldChildren: RouteRecordRaw[] = [
       // Фильтр по статусу
       status: route.query.status,
       // Фильтр несоответствия требуемой складской дате
-      warehouseReadinessDateFilter:
-        route.query.warehouseReadinessDateFilter
+      warehouseReadinessDateFilter: route.query.warehouseReadinessDateFilter
     })
   },
 
