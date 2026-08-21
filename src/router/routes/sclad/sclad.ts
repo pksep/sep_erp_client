@@ -264,7 +264,10 @@ const scaldChildren: RouteRecordRaw[] = [
       orderType: route.query.orderType,
 
       // Снято с производства
-      isDiscontinued: route.query.isDiscontinued
+      isDiscontinued: route.query.isDiscontinued,
+
+      // Несоответствие требуемой дате
+      warehouseReadinessDateFilter: route.query.warehouseReadinessDateFilter
     })
   },
 

@@ -10,10 +10,11 @@
     <template #default>
       <main class="deficit-izd__content" data-testid="DeficitIzd-Main">
         <OrderFilter
+          :key="state.filterResetKey"
           class="deficit-izd__order-filter"
           data-testid="DeficitIzd-Main-OrderFilter"
           data-tour-id="DeficitIzd-Filters-OrderFilter"
-          :selected-ids="staticOrderIds"
+          :selected-ids="state.filterResetKey ? [] : staticOrderIds"
           :subtype-entity="[IzdType.product]"
           :type-entity="stateDeficitIzdTable.typeEntity"
           @unmount-select="unmountSelectOrderFilter"
@@ -33,6 +34,20 @@
           />
 
           <Chip
+            class="deficit-izd__warehouse-readiness"
+            data-testid="DeficitIzd-Main-Filters-WarehouseReadinessDate"
+            name="warehouseReadinessDateFilter"
+            :model-value="
+              stateDeficitIzdTable.warehouseReadinessDateFilter ===
+              WarehouseReadinessDateFilterEnum.requiredDateMismatch
+            "
+            :value="true"
+            @update:model-value="unmountWarehouseReadinessDateFilter"
+          >
+            Несоответствие требуемой дате
+          </Chip>
+
+          <Chip
             v-model="stateDeficitIzdTable.isDiscontinued"
             class="deficit-izd__filter-discontinued"
             data-testid="DeficitIzd-Main-Filters-Discontinued"
@@ -42,10 +57,22 @@
           >
             Снято с производства
           </Chip>
+
+          <YButton
+            class="deficit-izd__reset-button"
+            data-testid="DeficitIzd-Main-Filters-ResetButton"
+            size="small"
+            pill
+            :disabled="isResetFiltersDisabled"
+            @click="handleResetFilters"
+          >
+            Сбросить
+          </YButton>
         </div>
 
         <div class="deficit-izd__table-wrapper">
           <DeficitIzdTable
+            :key="state.filterResetKey"
             ref="table"
             class="deficit-izd__table"
             data-testid="DeficitIzd-Main-Table"
@@ -118,7 +145,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
+import { isEqual, random } from 'lodash';
 import { showMessage } from '@/utils/';
 import {
   reactive,
@@ -136,8 +163,10 @@ import {
   ModelStockOrder,
   ModelStockOrderItem,
   OrderTypeEnum,
+  ProductionPlanSortField,
   moreMinusNum,
-  statusWorkingsDeficit
+  statusWorkingsDeficit,
+  WarehouseReadinessDateFilterEnum
 } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
@@ -147,7 +176,8 @@ import { useDeficitIzdTable } from '@/components/Sclad/DeficitIzd/extension/use-
 import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
 import { useTour } from '@/extensions/use-tour';
 import Chip from '@/UI/Chips/Chip.vue';
-import { LocationQueryValue } from 'vue-router';
+import { IDeficitIzdRouteProps } from '@/components/Sclad/DeficitIzd/interface/interface';
+import { getWarehouseReadinessDateFilterByActiveState } from '@/utils/filters/warehouse-readiness-date-filter';
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
@@ -168,13 +198,7 @@ const ModalNormTimeOperation = defineAsyncComponent(
 const authStore = useAuthStore();
 const { startThisTour } = useTour('deficit-izd-tour', deficitizdTour);
 
-const props = defineProps<{
-  q?: string;
-  statusWorking?: statusWorkingsDeficit;
-  ordersIds?: string[];
-  orderType?: OrderTypeEnum;
-  isDiscontinued?: LocationQueryValue;
-}>();
+const props = defineProps<IDeficitIzdRouteProps>();
 const {
   fetchProductDeficit,
   callPagination,
@@ -182,6 +206,7 @@ const {
   clearPagination,
   setProductById,
   staticOrderIds,
+  resetFilters,
   unmountChangeSortTh
 } = useDeficitIzdTable({
   decorators: {
@@ -202,7 +227,8 @@ const {
     orderType: props.orderType,
     selectEnumStatus: props.statusWorking,
     searchString: props.q,
-    isDiscontinued: props.isDiscontinued
+    isDiscontinued: props.isDiscontinued,
+    warehouseReadinessDateFilter: props.warehouseReadinessDateFilter
   }
 });
 
@@ -210,7 +236,37 @@ const isDisabledPutIntoProductin = computed(
   () => state.toProductionArr.length === 0
 );
 
+/**
+ * Определяет, находится ли страница в исходном состоянии фильтров.
+ */
+const isResetFiltersDisabled = computed(() => {
+  // Проверяем отсутствие выбранных заказов покупателей.
+  const isShipmentsEmpty = !stateDeficitIzdTable.shipmentsIds.length;
+  // Проверяем отсутствие выбранных заказов склада.
+  const isStocksEmpty = !stateDeficitIzdTable.stockIds.length;
+  // Формируем исходное состояние сортировки для сравнения.
+  const defaultSort = [
+    {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.warehouseReadinessDate
+    }
+  ];
+
+  // Кнопка недоступна только при полностью исходном состоянии фильтров.
+  return (
+    isShipmentsEmpty &&
+    isStocksEmpty &&
+    !stateDeficitIzdTable.searchString &&
+    stateDeficitIzdTable.selectEnumStatus === statusWorkingsDeficit.all &&
+    !stateDeficitIzdTable.isDiscontinued &&
+    stateDeficitIzdTable.warehouseReadinessDateFilter ===
+      WarehouseReadinessDateFilterEnum.all &&
+    isEqual(stateDeficitIzdTable.sortedThColumns, defaultSort)
+  );
+});
+
 const state = reactive({
+  filterResetKey: 0,
   showDescriptionModal: false,
   description: '',
 
@@ -255,6 +311,26 @@ const state = reactive({
 });
 
 const table = useTemplateRef<InstanceType<typeof DeficitIzdTable>>('table');
+
+/**
+ * Переключает фильтр несоответствия требуемой складской дате.
+ * @param isActive Новое состояние Chip.
+ */
+const unmountWarehouseReadinessDateFilter = (isActive: boolean): void => {
+  // Преобразуем состояние Chip в значение фильтра API и URL.
+  stateDeficitIzdTable.warehouseReadinessDateFilter =
+    getWarehouseReadinessDateFilterByActiveState(isActive);
+};
+
+/**
+ * Сбрасывает фильтры и очищает внутреннее состояние составных компонентов.
+ */
+const handleResetFilters = async (): Promise<void> => {
+  // Перемонтируем фильтр заказов и таблицу для очистки поиска и сортировки в UI.
+  state.filterResetKey += 1;
+  // Запускаем единый сброс состояния, URL и данных таблицы.
+  await resetFilters();
+};
 
 // Выбор дефицита
 const unmountSelect = (products: ModelProductDeficit[]): void => {
@@ -447,6 +523,12 @@ onBeforeUnmount(() => {
 
 .deficit-izd__filter-discontinued {
   align-self: center;
+}
+
+.deficit-izd__warehouse-readiness,
+.deficit-izd__reset-button {
+  align-self: center;
+  flex-shrink: 0;
 }
 
 .deficit-izd__filter-tag {
