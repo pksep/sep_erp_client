@@ -26,10 +26,11 @@ import {
   AllStockOrderPaginationDtoZodType,
   EnumStatusOrder,
   ModelStockOrder,
-  StockOrderType
+  StockOrderType,
+  WarehouseReadinessDateFilterEnum
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { useRoute, useRouter } from 'vue-router';
 import { IRangeForDatePicker } from '@pksep/yui';
@@ -37,6 +38,10 @@ import { ITagOption } from '@/components/interface';
 import { TOrderTypeTooltip } from '@/components/Sclad/Order/interface';
 import useOrderTooltip from '@/components/Sclad/Order/extension/use-order-tooltip';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import {
+  getWarehouseReadinessDateFilter,
+  getWarehouseReadinessDateFilterQuery
+} from '@/utils/filters/warehouse-readiness-date-filter';
 
 const useOrderSuppliersTable = (
   options?: IExtenstionOptions & {
@@ -46,6 +51,7 @@ const useOrderSuppliersTable = (
       rangeEnd?: Date | null;
       q?: string;
       status?: EnumStatusOrder[];
+      warehouseReadinessDateFilter?: WarehouseReadinessDateFilterEnum;
     };
   }
 ) => {
@@ -107,6 +113,8 @@ const useOrderSuppliersTable = (
     optionStatus: ITagOption<EnumStatusOrder>[];
     isPagination?: boolean;
     loader?: boolean;
+    isCanFetch: boolean;
+    warehouseReadinessDateFilter: WarehouseReadinessDateFilterEnum;
   }>({
     isScrolling: false,
     isPagination: false,
@@ -116,13 +124,26 @@ const useOrderSuppliersTable = (
     type: options?.filters?.type || 3,
     items: [],
     status: options?.filters?.status || [],
-    optionStatus: [...deliveryStatusFilterOptionsBase]
+    optionStatus: [...deliveryStatusFilterOptionsBase],
+    isCanFetch: true,
+    warehouseReadinessDateFilter: getWarehouseReadinessDateFilter(
+      options?.filters?.warehouseReadinessDateFilter
+    )
   });
   const selecteSwitchLabel = computed(() => getLabelByValue(state.type));
 
   watch(
-    [() => state.type, () => state.searchString, range, () => state.status],
+    [
+      () => state.type,
+      () => state.searchString,
+      range,
+      () => state.status,
+      () => state.warehouseReadinessDateFilter
+    ],
     async () => {
+      // Массовый сброс фильтров самостоятельно выполняет единственный запрос.
+      if (!state.isCanFetch) return;
+
       state.loader = true;
       clearPagination();
       await fetchOrderSuppliers();
@@ -150,7 +171,9 @@ const useOrderSuppliersTable = (
           dateRange: date,
           modelsInclude: '[]',
           searchString: state.searchString,
-          status: state.status
+          status: state.status,
+          // @ts-ignore Поле поддерживается сервером, но отсутствует в текущей версии shared DTO.
+          warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
         });
       }
 
@@ -161,7 +184,9 @@ const useOrderSuppliersTable = (
           page: state.page,
           dateRange: date,
           searchString: state.searchString,
-          status: state.status
+          status: state.status,
+          // @ts-ignore Поле поддерживается сервером, но отсутствует в текущей версии shared DTO.
+          warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
         });
       }
 
@@ -407,6 +432,40 @@ const useOrderSuppliersTable = (
   };
 
   /**
+   * Сбрасывает фильтры страницы, сохраняя выбранный тип заказов.
+   */
+  const resetFilters = async (): Promise<void> => {
+    // Отключаем watcher, чтобы изменения состояния не создали несколько запросов.
+    state.isCanFetch = false;
+    // Очищаем текущие строки и возвращаем пагинацию на первую страницу.
+    clearPagination();
+    // Очищаем строку поиска.
+    state.searchString = '';
+    // Очищаем выбранные статусы.
+    state.status = [];
+    // Отключаем фильтр несоответствия требуемой дате.
+    state.warehouseReadinessDateFilter = WarehouseReadinessDateFilterEnum.all;
+    // Возвращаем диапазон даты создания к текущему дню.
+    const today = new Date();
+    // Передаём новый объект диапазона для обновления календаря и watcher.
+    handleChange({ start: today, end: today });
+    // Синхронизируем очищенные фильтры с URL.
+    setPath();
+    // Даём watcher обработать пакет изменений при отключённой загрузке.
+    await nextTick();
+    // Показываем загрузку исходной выборки.
+    state.loader = true;
+
+    try {
+      // Выполняем единственный запрос с очищенными фильтрами.
+      await fetchOrderSuppliers();
+    } finally {
+      // Возвращаем автоматическую загрузку для последующих изменений.
+      state.isCanFetch = true;
+    }
+  };
+
+  /**
    * Обрабатывает скрола таблицы
    * @param event
    */
@@ -468,6 +527,19 @@ const useOrderSuppliersTable = (
     setPath();
   };
 
+  /**
+   * Обновляет фильтр несоответствия требуемой складской дате.
+   * @param value Новое значение фильтра.
+   */
+  const unmountWarehouseReadinessDateFilter = (
+    value: WarehouseReadinessDateFilterEnum
+  ): void => {
+    // Сохраняем выбранное значение для запроса и состояния Chip.
+    state.warehouseReadinessDateFilter = value;
+    // Синхронизируем фильтр с URL страницы.
+    setPath();
+  };
+
   const handleRange = (range?: IRangeForDatePicker | null): void => {
     handleChange(range);
     setPath();
@@ -490,7 +562,11 @@ const useOrderSuppliersTable = (
 
       type: state.type.toString(),
 
-      status: state.status || undefined
+      status: state.status || undefined,
+
+      warehouseReadinessDateFilter: getWarehouseReadinessDateFilterQuery(
+        state.warehouseReadinessDateFilter
+      )
     };
 
     router.replace({
@@ -542,12 +618,14 @@ const useOrderSuppliersTable = (
     callPagination,
     paginationFetch,
     clearPagination,
+    resetFilters,
     switchType,
     unmountSwitch,
     unmountSearch,
     unmountArchiveStockOrder,
     selecteSwitchLabel,
-    unmountChangeStatus
+    unmountChangeStatus,
+    unmountWarehouseReadinessDateFilter
   };
 };
 
