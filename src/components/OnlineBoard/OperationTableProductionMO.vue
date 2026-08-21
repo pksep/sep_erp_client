@@ -285,21 +285,6 @@
           :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
-
-        <ModalWorkersForIzd
-          :izd="state.workersForIzd"
-          :open="state.isShowWorkersForIzd"
-          :type="state.workersForIzd?.type"
-          @unmount-close="unmountCloseModal"
-        />
-
-        <ModalShipments
-          :id-shipments="state.selectedId"
-          :open="state.isShowShipmentsModal"
-          @unmount-close="unmountCloseModal"
-        />
-
-        <Loader v-if="state.loader" />
       </Teleport>
     </template>
   </YTable>
@@ -325,7 +310,6 @@ import {
   IGetDeficitsDetalByProductionTask,
   EntityTypes,
   IzdType,
-  ActionEntityTypes,
   tablesEnumConfig,
   metalDeficitByAssembleTableConfig
 } from '@pksep/zod-shared';
@@ -350,9 +334,6 @@ import getStartTimeClass, {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
-import Loader from '@/UI/Loader.vue';
-import useProductionTask from '@/api/production-task';
-import { isClientError } from '@pksep/reqi';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import { Table, TableTd, TableTh, Tooltip as YTooltip } from '@pksep/yui';
@@ -390,12 +371,6 @@ const ModalProductionTaskByParents = defineAsyncComponent(
 const ModalOperationByPt = defineAsyncComponent(
   () => import('@/components/ProductionTask/ModalOperationByPt.vue')
 );
-const ModalWorkersForIzd = defineAsyncComponent(
-  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
-);
-const ModalShipments = defineAsyncComponent(
-  () => import('@/components/IssueShipment/ModalShipments.vue')
-);
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
 );
@@ -417,7 +392,6 @@ const unmountRefreshTable = (): void => {
   emit('unmount-refresh');
 };
 
-const { fetchGetRelativeDateForEntity } = useProductionTask();
 const productionTaskStore = useProductionTaskStore();
 
 const tableStore = useTablesStore();
@@ -1673,10 +1647,8 @@ const state = reactive({
   selectedId: null,
   selectedEntityId: null,
   selecteEntityType: null,
-  loader: false,
 
   openDetal: false,
-  entityTypeForShipment: StockOrderType.metall,
   openPopover: {},
   entityIdForShipment: null,
   getAllCount: computed(() => productionTaskStore.getOnlineBoardCount),
@@ -1687,9 +1659,6 @@ const state = reactive({
   isShowProductionTaskByParentsModal: false,
   isShowProductionTaskModal: false,
   isShowOperationByPtModal: false,
-  isShowWorkersForIzd: false,
-  isShowShipmentsModal: false,
-  workersForIzd: null,
   sortThColumns: {
     [ProductionPlanSortField.calculateNeedsTime]: {
       sortField: ProductionPlanSortField.calculateNeedsTime,
@@ -1947,8 +1916,6 @@ const unmountCloseModal = (): void => {
   state.selectDetalId = null;
   state.isShowOperationByPtModal = false;
   state.isShowProductionTaskModal = false;
-  state.isShowShipmentsModal = false;
-  state.isShowWorkersForIzd = false;
   state.openDetal = false;
 
   state.selectedId = null;
@@ -1958,73 +1925,16 @@ const unmountCloseModal = (): void => {
 };
 
 /**
- * Открывает связанный объект для требуемого времени только при наличии даты старта.
+ * Открывает список заказов по требуемому времени при наличии даты старта.
  */
-const handleClickOnRequiredTime = async (
+const handleClickOnRequiredTime = (
   item: IGetDeficitsDetalByProductionTask
-): Promise<void> => {
-  // Если старт не рассчитан, переходить к связанному объекту нечего.
+): void => {
+  // Если старт не рассчитан, список заказов по дате не открываем.
   if (!item.startTime) return;
 
-  state.selectedId = item.detalId;
-
-  state.selecteEntityType = IzdType.detal;
-
-  try {
-    state.loader = true;
-    const response = await fetchGetRelativeDateForEntity(
-      item.detalId,
-      IzdType.detal
-    );
-
-    switch (response.relativeType) {
-      case ActionEntityTypes.production_task:
-        // Связанная сущность является ПЗ, открываем карточку ПЗ.
-        state.selectProductionTaskId = response.relativeId;
-        state.isShowProductionTaskModal = true;
-        break;
-
-      case ActionEntityTypes.cbed:
-      case ActionEntityTypes.product:
-      case ActionEntityTypes.detal:
-        // Для производственных сущностей открываем список ПЗ родителей.
-        state.selectDetalId = item.detalId;
-        state.isShowProductionTaskByParentsModal = true;
-        break;
-
-      case ActionEntityTypes.shipment:
-        // Для отгрузки открываем модальное окно отгрузки.
-        state.selectedId = response.relativeId;
-        state.isShowShipmentsModal = true;
-        break;
-
-      case ActionEntityTypes.stock_order:
-        // Для складского заказа открываем исполнителей по изделию.
-        state.workersForIzd = {
-          id: item.detalId,
-          type: IzdType.detal,
-          name: item.detalName,
-          designation: item.detalDesignation
-        };
-
-        state.isShowWorkersForIzd = true;
-
-        break;
-
-      default:
-        break;
-    }
-  } catch (error) {
-    if (isClientError(error)) {
-      // Клиентскую ошибку показываем пользователю без падения компонента.
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    throw error;
-  } finally {
-    state.loader = false;
-  }
+  // Требуемая дата относится к детали текущей строки.
+  openShipments(item);
 };
 
 /**

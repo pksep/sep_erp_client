@@ -1,6 +1,7 @@
 import { ref, onUnmounted } from 'vue';
 import { io, Socket } from 'socket.io-client';
 import type { ITaskRelocatedEvent } from '@/views/TaskBoard/interface/task-location';
+import type { TBoardConnectionState } from '@/views/TaskBoard/interface/board-pagination';
 
 const BOARD_WS_URL = '/board';
 const BOARD_SOCKET_PATH =
@@ -13,10 +14,17 @@ const BOARD_SOCKET_PATH =
  */
 export function useBoardSocket() {
   const socket = ref<Socket | null>(null);
+  const connectionState = ref<TBoardConnectionState>('connecting');
   let currentBoardId: number | null = null;
+  let hasConnected = false;
+  const connectionRestoredHandlers = new Set<() => void | Promise<void>>();
 
+  /** Создаёт соединение и отслеживает его состояние для интерфейса доски. */
   function connect() {
     if (socket.value?.connected) return;
+
+    // До первого ответа серверного канала интерфейс показывает состояние подключения.
+    connectionState.value = 'connecting';
 
     socket.value = io(BOARD_WS_URL, {
       path: BOARD_SOCKET_PATH,
@@ -27,21 +35,40 @@ export function useBoardSocket() {
 
     socket.value.on('connect', () => {
       console.log('[WS] Connected:', socket.value?.id);
+      const isRestoredConnection = hasConnected;
+      hasConnected = true;
+      connectionState.value = 'connected';
       // При реконнекте — заново подписываемся на комнату
       if (currentBoardId) {
         socket.value?.emit('board:join', { boardId: currentBoardId });
+      }
+
+      // После разрыва HTTP-сверка закрывает промежуток потерянных событий.
+      if (isRestoredConnection) {
+        connectionRestoredHandlers.forEach(handler => void handler());
       }
     });
 
     socket.value.on('disconnect', reason => {
       console.log('[WS] Disconnected:', reason);
+      // Клиентский disconnect окончательный, остальные причины допускают автоповтор.
+      connectionState.value =
+        reason === 'io client disconnect' ? 'disconnected' : 'reconnecting';
     });
 
     socket.value.on('connect_error', err => {
       console.warn('[WS] Connection error:', err.message);
+      // После первого успешного подключения это уже реконнект, а не старт страницы.
+      connectionState.value = hasConnected ? 'reconnecting' : 'connecting';
+    });
+
+    socket.value.io.on('reconnect_failed', () => {
+      // Пользователь видит, что автоматические попытки закончились.
+      connectionState.value = 'disconnected';
     });
   }
 
+  /** Переключает realtime-подписку на выбранную доску. */
   function joinBoard(boardId: number) {
     if (currentBoardId && currentBoardId !== boardId) {
       leaveBoard();
@@ -50,6 +77,7 @@ export function useBoardSocket() {
     socket.value?.emit('board:join', { boardId });
   }
 
+  /** Покидает текущую комнату доски без закрытия общего соединения. */
   function leaveBoard() {
     if (currentBoardId) {
       socket.value?.emit('board:leave', { boardId: currentBoardId });
@@ -102,11 +130,24 @@ export function useBoardSocket() {
     socket.value?.on('column:reordered', cb);
   }
 
+  /** Регистрирует сверку данных, выполняемую после восстановления соединения. */
+  function onConnectionRestored(cb: () => void | Promise<void>) {
+    // Set не допускает повторной регистрации одного обработчика.
+    connectionRestoredHandlers.add(cb);
+
+    // Возвращаем функцию отписки для явного управления жизненным циклом.
+    return () => connectionRestoredHandlers.delete(cb);
+  }
+
+  /** Полностью закрывает realtime-канал и очищает его обработчики. */
   function disconnect() {
     leaveBoard();
     socket.value?.removeAllListeners();
     socket.value?.disconnect();
     socket.value = null;
+    connectionState.value = 'disconnected';
+    hasConnected = false;
+    connectionRestoredHandlers.clear();
   }
 
   onUnmounted(() => {
@@ -115,6 +156,7 @@ export function useBoardSocket() {
 
   return {
     socket,
+    connectionState,
     connect,
     disconnect,
     joinBoard,
@@ -127,6 +169,7 @@ export function useBoardSocket() {
     onColumnCreated,
     onColumnUpdated,
     onColumnDeleted,
-    onColumnReordered
+    onColumnReordered,
+    onConnectionRestored
   };
 }

@@ -213,8 +213,8 @@ const updateAllInGroup = (event: NotificationEvent, value: boolean): void => {
   box-shadow:
     1px 1.5px 4px 0px #0000001a inset,
     1px 1.5px 4px 0px #00000014 inset,
-    0px -0.5px 1px 0px #ffffff40 inset,
-    0px -0.5px 1px 0px #ffffff4d inset;
+    0px -0.5px 1px 0px var(--surface-overlay) 40 inset,
+    0px -0.5px 1px 0px var(--surface-overlay) 4d inset;
 }
 
 .notification-accordion

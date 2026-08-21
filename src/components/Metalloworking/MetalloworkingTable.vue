@@ -240,41 +240,12 @@
           :type="IzdType.detal"
           @unmount-close="state.selectNeedShipmentDetalId = null"
         />
-
-        <ModalProductionTaskByParents
-          :id="state.selectedDetalId"
-          :open="state.isShowProductionTaskByParentsModal"
-          :type="IzdType.detal"
-          @unmount-close="unmountCloseModal"
-        />
-
-        <ModalOneProductionTaskNew
-          :id="state.selectProductionTaskId"
-          :open="state.isShowProductionTaskModal"
-          @unmount-close="unmountCloseModal"
-        />
-
-        <ModalShipments
-          :id-shipments="state.selectShipmentId"
-          :open="state.isShowShipmentModal"
-          @unmount-close="unmountCloseModal"
-        />
-
-        <ModalWorkersForIzd
-          :izd="state.workersForIzd"
-          :open="state.isShowWorkersForIzd"
-          :type="state.workersForIzd?.type"
-          @unmount-close="unmountCloseModal"
-        />
-
-        <Loader v-if="state.loader" />
       </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
-import useProductionTask from '@/api/production-task';
 import {
   IMetalloworkingExtensionTableItem,
   IMetalloworkingTableEmit,
@@ -286,7 +257,6 @@ import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import useTablesStore from '@/stores/tables';
-import Loader from '@/UI/Loader.vue';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
@@ -294,13 +264,11 @@ import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
-import { isClientError } from '@pksep/reqi';
 import {
   IzdType,
   ModelDocuments,
   ModuleInclude,
   EntityTypes,
-  ActionEntityTypes,
   tablesEnumConfig,
   metalloworkingTableConfig,
   ProductionPlanSortField
@@ -344,28 +312,12 @@ const ModalShipmentsToIzed = defineAsyncComponent(
 const ModalNeedShipmentsToSclad = defineAsyncComponent(
   () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
 );
-const ModalProductionTaskByParents = defineAsyncComponent(
-  () =>
-    import(
-      '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue'
-    )
-);
-const ModalOneProductionTaskNew = defineAsyncComponent(
-  () => import('@/components/Production/ModalOneProductionTaskNew.vue')
-);
-const ModalShipments = defineAsyncComponent(
-  () => import('@/components/IssueShipment/ModalShipments.vue')
-);
 const ModalAttachFileComponent = defineAsyncComponent(
   () => import('@/components/FileBase/ModalAttachFileComponent.vue')
 );
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
 );
-const ModalWorkersForIzd = defineAsyncComponent(
-  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
-);
-
 defineOptions({
   name: 'MetalloworkingTable'
 });
@@ -395,7 +347,6 @@ const unmountRefreshTable = (): void => {
 
 const authStore = useAuthStore();
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
-const { fetchGetRelativeDateForEntity } = useProductionTask();
 
 const state = reactive<{
   items: IMetalloworkingTableItemWithActions[];
@@ -406,14 +357,8 @@ const state = reactive<{
   isShowDescription: boolean;
   isShowBelongin: boolean;
   isShowDocument: boolean;
-  isShowProductionTaskByParentsModal: boolean;
-  isShowProductionTaskModal: boolean;
-  isShowShipmentModal: boolean;
-  isShowWorkersForIzd: boolean;
   selectedDetalId: number | null;
   selectDescription: string;
-  selectProductionTaskId: number | null;
-  selectShipmentId: number | null;
   selectedDetal: {
     id: number;
     name: string;
@@ -426,13 +371,6 @@ const state = reactive<{
     TOrderedCalculatedCreatedAndNeedTimeSortField,
     ITableSortThItemWithNumber<TOrderedCalculatedCreatedAndNeedTimeSortField>
   >;
-  loader: boolean;
-  workersForIzd: {
-    id: number;
-    name: string;
-    designation: string;
-    type: IzdType;
-  };
 }>({
   items: [],
   isTotalSelect: false,
@@ -442,20 +380,12 @@ const state = reactive<{
   isShowBelongin: false,
   isShowOperations: false,
   isShowDocument: false,
-  isShowProductionTaskByParentsModal: false,
-  isShowProductionTaskModal: false,
-  isShowShipmentModal: false,
-  isShowWorkersForIzd: false,
   selectedDetalId: null,
   selectedDetal: null,
-  selectProductionTaskId: null,
-  selectShipmentId: null,
   selectDescription: '',
   selectedMetalloworkingId: null,
   selectedDocuments: [],
   selectNeedShipmentDetalId: null,
-  loader: false,
-  workersForIzd: null,
   sortThColumns: {
     [ProductionPlanSortField.calculateNeedsTime]: {
       sortField: ProductionPlanSortField.calculateNeedsTime,
@@ -1184,14 +1114,7 @@ const unmountCloseModal = (): void => {
   state.isShowDescription = false;
   state.isShowBelongin = false;
   state.isShowDocument = false;
-  state.isShowProductionTaskByParentsModal = false;
-  state.isShowProductionTaskModal = false;
-  state.isShowShipmentModal = false;
-  state.isShowWorkersForIzd = false;
-  state.workersForIzd = null;
-  state.selectShipmentId = null;
   state.selectedDetalId = null;
-  state.selectProductionTaskId = null;
   state.selectNeedShipmentDetalId = null;
   state.selectedDetal = null;
   state.selectDescription = '';
@@ -1377,60 +1300,19 @@ const handleClickOperation = (
   state.isShowOperations = true;
 };
 
-const handleClickOnRequiredTime = async (
+/**
+ * Открывает список заказов по требуемой дате детали.
+ * @param item - Строка металлообработки.
+ */
+const handleClickOnRequiredTime = (
   item: IMetalloworkingTableItemWithActions
-): Promise<void> => {
+): void => {
+  // Без расчетной даты список заказов не открываем.
   if (!item.calculatedCreateTime) return;
-  try {
-    state.loader = true;
-    const response = await fetchGetRelativeDateForEntity(
-      item.entityId,
-      IzdType.detal
-    );
 
-    switch (response.relativeType) {
-      case ActionEntityTypes.production_task:
-        state.selectProductionTaskId = response.relativeId;
-        state.isShowProductionTaskModal = true;
-        break;
-
-      case ActionEntityTypes.cbed:
-      case ActionEntityTypes.product:
-      case ActionEntityTypes.detal:
-        state.selectedDetalId = item.entityId;
-        state.isShowProductionTaskByParentsModal = true;
-        break;
-
-      case ActionEntityTypes.shipment:
-        state.selectShipmentId = response.relativeId;
-        state.isShowShipmentModal = true;
-        break;
-
-      case ActionEntityTypes.stock_order:
-        state.workersForIzd = {
-          id: item.entityId,
-          type: IzdType.detal,
-          name: item.name,
-          designation: item.designation
-        };
-
-        state.isShowWorkersForIzd = true;
-
-        break;
-
-      default:
-        break;
-    }
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    throw error;
-  } finally {
-    state.loader = false;
-  }
+  // ModalShipmentsToIzed ожидает идентификатор детали.
+  state.selectedDetalId = item.entityId;
+  state.isShowOrders = true;
 };
 
 const checkAndSetTotalSelect = (): void => {

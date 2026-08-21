@@ -273,6 +273,55 @@ export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
       }
     },
 
+    /** Сохраняет новый персональный порядок проектов с откатом при ошибке API. */
+    async reorderProjects(
+      draggedProjectId: number,
+      targetProjectId: number
+    ): Promise<IBoardActionResult> {
+      // Копия нужна, чтобы вернуть карточки на место при сетевой ошибке.
+      const previousProjects = [...this.projects];
+      const draggedIndex = this.projects.findIndex(
+        project => project.id === draggedProjectId
+      );
+      const targetIndex = this.projects.findIndex(
+        project => project.id === targetProjectId
+      );
+
+      // Повреждённое состояние не должно отправляться на сервер.
+      if (draggedIndex < 0 || targetIndex < 0 || draggedIndex === targetIndex) {
+        return { ok: true, message: '' };
+      }
+
+      // Сначала переставляем карточку на экране, чтобы интерфейс реагировал сразу.
+      const [draggedProject] = this.projects.splice(draggedIndex, 1);
+      // Исходная позиция цели позволяет одинаково корректно двигать карточку
+      // как вверх, так и вниз, включая обмен местами двух соседних проектов.
+      this.projects.splice(targetIndex, 0, draggedProject);
+
+      try {
+        // Сервер получает полный порядок, поэтому не может оставить дубликаты позиций.
+        const result = await boardApi.reorderProjects(
+          this.projects.map(project => project.id)
+        );
+        if (!result.ok) {
+          this.projects = previousProjects;
+          return {
+            ok: false,
+            message: extractBoardApiError(
+              result.data,
+              'Не удалось изменить порядок проектов'
+            )
+          };
+        }
+
+        return { ok: true, message: '' };
+      } catch {
+        // При исключении также возвращаем порядок, который был подтверждён сервером.
+        this.projects = previousProjects;
+        return { ok: false, message: 'Не удалось изменить порядок проектов' };
+      }
+    },
+
     async syncProjectTags(projectId: number, formTags: IBoardTagItem[]) {
       const warnings: string[] = [];
 
