@@ -378,6 +378,30 @@ const useDeficitComplectation = () => {
   };
 
   /**
+   * Возвращает статус заказа для позиции комплектации
+   */
+  const getComplectationOrderStatus = (
+    orderedOnProduction: number
+  ): {
+    status: string;
+    statusType: TDeficitComplectationStatus;
+  } => {
+    // Если позиция заказана, показываем тот же зеленый статус, что и в кратком дефиците
+    if (orderedOnProduction > 0) {
+      return {
+        status: 'Заказано',
+        statusType: 'green'
+      };
+    }
+
+    // Без заказанного количества позиция считается не заказанной
+    return {
+      status: 'Не заказано',
+      statusType: 'red'
+    };
+  };
+
+  /**
    * Возвращает количество материала в ЕИ спецификации
    */
   const getMaterialSpecificationQuantity = (
@@ -487,13 +511,9 @@ const useDeficitComplectation = () => {
       orderedOnProduction = entity.production_ordered;
     }
 
-    // Статус
-    let status = 'Не заказано';
-    let statusType: TDeficitComplectationStatus = 'red';
-    if (orderedOnProduction > 0) {
-      status = 'Заказано';
-      statusType = 'green';
-    }
+    // Статус заказа
+    const { status, statusType } =
+      getComplectationOrderStatus(orderedOnProduction);
 
     // Процент готовности
     let reandess = 0;
@@ -735,14 +755,13 @@ const useDeficitComplectation = () => {
     const demand = entity.needsTotal;
 
     // Заказано на складе
-    const orderedOnProduction = 0;
+    const orderedOnProduction = Number(
+      (entity as { productionOrdered?: number }).productionOrdered || 0
+    );
 
-    // Статус
-    const status = entity.status;
-    let statusType: TDeficitComplectationStatus = 'red';
-    if (status === 'Заказано' || status === 'Готово') {
-      statusType = 'green';
-    }
+    // Статус заказа должен совпадать с кратким дефицитом
+    const { status, statusType } =
+      getComplectationOrderStatus(orderedOnProduction);
 
     // Процент готовности
     let reandess = 0;
