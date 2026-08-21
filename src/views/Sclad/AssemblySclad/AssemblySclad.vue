@@ -27,10 +27,11 @@
         </YButton>
 
         <OrderFilter
+          :key="state.filterResetKey"
           class="order-filter"
           data-tour-id="Assembly-OrderFilter"
           :data-testid="`${'AssemblySclad'}-Filters-OrderFilter`"
-          :selected-ids="initialOrdersIds"
+          :selected-ids="state.filterResetKey ? [] : initialOrdersIds"
           :subtype-entity="[IzdType.cbed, IzdType.product]"
           :type-entity="state.filteringType"
           @unmount-select="orderFiltering"
@@ -42,12 +43,13 @@
           :data-testid="`${'AssemblySclad'}-Filters`"
         >
           <ParentFilter
+            :key="state.filterResetKey"
             class="assembly_parent-filter"
             data-tour-id="Assembly-ParentFilter"
             is-one
             multiple
             :data-testid="`${'AssemblySclad'}-ParentFilter`"
-            :initial-ids="initialParentIds"
+            :initial-ids="state.filterResetKey ? [] : initialParentIds"
             :is-show-detal="false"
             @unmount-select="unmountParentFilter"
           />
@@ -103,6 +105,17 @@
           >
             Снято с производства
           </Chip>
+
+          <YButton
+            class="assembly__reset-button"
+            data-testid="AssemblySclad-Filters-ResetButton"
+            size="small"
+            pill
+            :disabled="isResetFiltersDisabled"
+            @click="resetFilters"
+          >
+            Сбросить
+          </YButton>
         </div>
 
         <section
@@ -1247,6 +1260,7 @@ import {
   defineAsyncComponent,
   onBeforeUnmount,
   onMounted,
+  nextTick,
   reactive,
   watch
 } from 'vue';
@@ -1323,6 +1337,50 @@ import useSignal from '@/extensions/use-signal';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import type { LocationQueryValue } from 'vue-router';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
+import { isEqual } from 'lodash';
+
+/**
+ * Возвращает исходное состояние сортировки таблицы складской сборки.
+ * @returns Новый объект с настройками сортировки по умолчанию.
+ */
+const getDefaultSortedThColumns = (): Record<
+  ProductionPlanSortField,
+  ITableSortThItemWithNumber<ProductionPlanSortField>
+> => {
+  // Каждый вызов создаёт независимый объект для безопасного реактивного обновления.
+  return {
+    [ProductionPlanSortField.calculatedCreateTime]: {
+      sortDesc: false,
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      number: 0
+    },
+    [ProductionPlanSortField.orderedByProduction]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.orderedByProduction,
+      number: 0
+    },
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortDesc: false,
+      sortField: ProductionPlanSortField.warehouseReadinessDate,
+      number: 0
+    },
+    [ProductionPlanSortField.productionDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.productionDelay,
+      number: 0
+    },
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      number: 0
+    },
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.startTimeDelay,
+      number: 0
+    }
+  };
+};
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1405,6 +1463,8 @@ const initialOrdersIds = props?.ordersIds
 const initialParentIds = parseInitialParentIds(props.parentIds);
 
 const state = reactive({
+  filterResetKey: 0,
+  isCanWatch: true,
   description: '',
   itemFiles: [],
   showModalFiles: false,
@@ -1501,41 +1561,37 @@ const state = reactive({
   assemblyTableHeaderItems,
   assemblyBodyItems: [],
 
-  sortedThColumns: {
-    [ProductionPlanSortField.calculatedCreateTime]: {
-      sortDesc: false,
-      sortField: ProductionPlanSortField.calculatedCreateTime,
-      number: 0
-    },
-    [ProductionPlanSortField.orderedByProduction]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.orderedByProduction,
-      number: 0
-    },
-    [ProductionPlanSortField.warehouseReadinessDate]: {
-      sortDesc: false,
-      sortField: ProductionPlanSortField.warehouseReadinessDate,
-      number: 0
-    },
-    [ProductionPlanSortField.productionDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.productionDelay,
-      number: 0
-    },
-    [ProductionPlanSortField.calculateNeedsTime]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.calculateNeedsTime,
-      number: 0
-    },
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.startTimeDelay,
-      number: 0
-    }
-  } as Record<
-    ProductionPlanSortField,
-    ITableSortThItemWithNumber<ProductionPlanSortField>
-  >
+  sortedThColumns: getDefaultSortedThColumns()
+});
+
+/**
+ * Определяет, находится ли страница в исходном состоянии фильтров.
+ */
+const isResetFiltersDisabled = computed(() => {
+  // Проверяем отсутствие выбранных заказов покупателей.
+  const isShipmentsEmpty = !state.shipmentIds?.length;
+  // Проверяем отсутствие выбранных заказов склада.
+  const isStocksEmpty = !state.stockIds?.length;
+  // Проверяем отсутствие выбранных родительских изделий.
+  const isParentsEmpty = Object.values(state.byParents).every(
+    // Каждый список идентификаторов должен быть пустым.
+    ids => ids.length === 0
+  );
+
+  // Кнопка недоступна только при полностью исходном состоянии фильтров.
+  return (
+    isShipmentsEmpty &&
+    isStocksEmpty &&
+    isParentsEmpty &&
+    state.sortTypeValue === AssembleIzdEnum.all &&
+    state.sortReadiness === SortReadinesEnum.any &&
+    !state.choosenUsers.length &&
+    !state.searchString &&
+    !state.isDiscontinued &&
+    state.warehouseReadinessDateFilter ===
+      WarehouseReadinessDateFilterEnum.all &&
+    isEqual(state.sortedThColumns, getDefaultSortedThColumns())
+  );
 });
 
 const tableHeadersFiled = computed(() => {
@@ -2031,6 +2087,8 @@ watch(
     () => state.isDiscontinued
   ],
   async () => {
+    if (!state.isCanWatch) return;
+
     state.loader = true;
     clearPaginationData();
     setPath();
@@ -2160,6 +2218,73 @@ const clearPaginationData = () => {
   state.isArchive = false;
   state.checkAss.clear();
   state.assemblyBodyItems = [];
+};
+
+/**
+ * Сбрасывает фильтры страницы и загружает таблицу в исходном состоянии.
+ */
+const resetFilters = async (): Promise<void> => {
+  // Временно отключаем watcher, чтобы массовый сброс выполнил один запрос.
+  state.isCanWatch = false;
+  // Очищаем выбранные заказы покупателей.
+  state.shipmentIds = [];
+  // Очищаем выбранные заказы склада.
+  state.stockIds = [];
+  // Очищаем связанные идентификаторы сборочных единиц.
+  state.cbedIds = [];
+  // Очищаем связанные идентификаторы изделий.
+  state.productIds = [];
+  // Очищаем фильтр по родительским изделиям.
+  state.byParents = {
+    productIds: [],
+    cbedIds: [],
+    detalIds: []
+  };
+  // Возвращаем фильтр типа изделия к варианту «Все».
+  state.sortTypeValue = AssembleIzdEnum.all;
+  // Возвращаем фильтр готовности к исходному варианту.
+  state.sortReadiness = SortReadinesEnum.any;
+  // Очищаем выбранного исполнителя.
+  state.choosenUsers = [];
+  // Очищаем отображаемую опцию выбранного исполнителя.
+  state.userInitials = [];
+  // Очищаем идентификатор выбранного исполнителя.
+  state.userIds = null;
+  // Очищаем строку поиска таблицы.
+  state.searchString = '';
+  // Отключаем фильтр несоответствия требуемой дате.
+  state.warehouseReadinessDateFilter = WarehouseReadinessDateFilterEnum.all;
+  // Отключаем фильтр снятых с производства позиций.
+  state.isDiscontinued = false;
+  // Возвращаем сортировку таблицы к исходному состоянию.
+  state.sortedThColumns = getDefaultSortedThColumns();
+  // Очищаем выбранные строки и локальную пагинацию.
+  clearPaginationData();
+  // Перемонтируем составные фильтры для очистки их внутреннего UI-состояния.
+  state.filterResetKey += 1;
+  // Удаляем параметры фильтрации из адресной строки.
+  setQueries({
+    q: undefined,
+    parentIds: undefined,
+    ordersIds: undefined,
+    orderType: undefined,
+    sortType: undefined,
+    userId: undefined,
+    warehouseReadinessDateFilter: undefined,
+    isDiscontinued: undefined
+  });
+  // Даём watcher обработать изменения, пока автоматические запросы отключены.
+  await nextTick();
+  // Показываем загрузку исходной выборки.
+  state.loader = true;
+
+  try {
+    // Выполняем единственный запрос с очищенными фильтрами.
+    await updateData();
+  } finally {
+    // Возвращаем автоматическую реакцию на последующие изменения фильтров.
+    state.isCanWatch = true;
+  }
 };
 
 const selectUser = (): void => {
@@ -2397,6 +2522,10 @@ onBeforeUnmount(async () => {
 }
 
 .assembly__filter-discontinued {
+  align-self: center;
+}
+
+.assembly__reset-button {
   align-self: center;
 }
 
