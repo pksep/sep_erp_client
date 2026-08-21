@@ -3,6 +3,21 @@
     class="table-stock-order-parent"
     :data-testid="`${props.dataTestid}-Table`"
   >
+    <template #colspan>
+      <col style="width: 160px" />
+      <col style="width: 140px" />
+      <col style="width: 180px" />
+      <col style="width: 95px" />
+      <col style="width: 100px" />
+      <col style="width: 90px" />
+      <col style="width: 100px" />
+      <col style="width: 90px" />
+      <col style="width: 80px" />
+      <col style="width: 80px" />
+      <col style="width: 100px" />
+      <col style="width: 80px" />
+    </template>
+
     <template #head>
       <YHeadTableRow
         class="table-stock-order-parent"
@@ -10,6 +25,7 @@
       >
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_number"
+          rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-Number`"
         >
           №
@@ -17,6 +33,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_designation"
+          rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-Designation`"
         >
           Обозначение
@@ -24,6 +41,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_name"
+          rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-Name`"
         >
           Наименование
@@ -31,6 +49,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_image"
+          rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-Image`"
         >
           Фото
@@ -38,6 +57,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_number-order"
+          rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-NumberStorageOrder`"
         >
           № Заказа склада (ЗС)
@@ -45,6 +65,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_date-order"
+          rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-DateOrder`"
         >
           Дата заказа
@@ -53,6 +74,7 @@
         <TableThSort
           v-model="state.sortDescWarehouseReadinessDate"
           class="table-stock-order-parent__th table-stock-order-parent__th_warehouse-rediness"
+          rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-WarehouseReadinessDate`"
           :disabled="props.isLoading"
         >
@@ -68,6 +90,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_calculated-create-time"
+          rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-CalculatedCreateTime`"
         >
           <YTooltip
@@ -82,11 +105,25 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_count"
+          rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-CountOnOrder`"
         >
           Кол-во на заказ
         </YTableTh>
 
+        <YTableTh
+          class="table-stock-order-parent__th table-stock-order-parent__th_group"
+          colspan="3"
+          :data-testid="`${props.dataTestid}-HeadRow-CurrentEntity`"
+        >
+          Текущая сущность
+        </YTableTh>
+      </YHeadTableRow>
+
+      <YHeadTableRow
+        class="table-stock-order-parent table-stock-order-parent__head-row_sub"
+        :data-testid="`${props.dataTestid}-HeadRow-CurrentEntitySub`"
+      >
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_demand"
           :data-testid="`${props.dataTestid}-HeadRow-Demand`"
@@ -675,6 +712,10 @@ const handleClickOpen = (
   width: 160px;
 }
 
+.table-stock-order-parent__th_group {
+  width: 260px;
+}
+
 .table-stock-order-parent__th_designation {
   width: 140px;
 }
@@ -703,6 +744,11 @@ const handleClickOpen = (
 .table-stock-order-parent__th_coming-order,
 .table-stock-order-parent__td {
   width: 100px;
+}
+
+.table-stock-order-parent__th_demand {
+  border-left: 1px solid #e7e7e7;
+  box-shadow: inset 1px 0 0 #e7e7e7;
 }
 
 .table-stock-order-parent__tooltip {
