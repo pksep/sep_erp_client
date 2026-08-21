@@ -714,6 +714,8 @@ const handleClickOpen = (
 
 .table-stock-order-parent__th_group {
   width: 260px;
+  height: 30px;
+  box-sizing: border-box;
 }
 
 .table-stock-order-parent__th_designation {
