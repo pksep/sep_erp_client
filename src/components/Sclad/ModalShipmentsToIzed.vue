@@ -2452,20 +2452,20 @@ const getOrdersSummaryVisualProductionTaskGroupId = (
 };
 
 /**
- * Находит самую раннюю корректную дату требуемой готовности среди строк ПЗ.
+ * Находит самую раннюю корректную дату требуемой готовности.
  */
 const getEarliestOrdersSummaryPlanReadyDate = (
-  rows: TOrdersSummaryByEntityRow[]
+  dates: Array<string | Date | null>
 ): TOrdersSummaryByEntityRow['planReadyDate'] => {
   // Храним исходное значение, чтобы не менять формат данных из API.
-  let earliestDate: TOrdersSummaryByEntityRow['planReadyDate'] = null;
+  let earliestDate: string | Date | null = null;
   let earliestTimestamp = Number.POSITIVE_INFINITY;
 
-  rows.forEach(row => {
+  dates.forEach(date => {
     // Пустая дата не участвует в выборе минимального значения.
-    if (!row.planReadyDate) return;
+    if (!date) return;
 
-    const currentTimestamp = new Date(row.planReadyDate).getTime();
+    const currentTimestamp = new Date(date).getTime();
 
     // Некорректную дату пропускаем, а более позднюю не подменяем.
     if (
@@ -2476,55 +2476,99 @@ const getEarliestOrdersSummaryPlanReadyDate = (
     }
 
     // Запоминаем самое раннее найденное значение и его timestamp.
-    earliestDate = row.planReadyDate;
+    earliestDate = date;
     earliestTimestamp = currentTimestamp;
   });
 
-  return earliestDate;
+  return earliestDate as TOrdersSummaryByEntityRow['planReadyDate'];
 };
 
-const getOrdersSummaryGroupFirstIndex = <T,>(
+const getOrdersSummaryGroupRangeByIndex = <T,>(
   rows: T[],
-  groupId: string | number | null,
+  index: number,
   getGroupId: (row: T) => string | number | null
-): number | null => {
+): { start: number; end: number } | null => {
+  const groupId = getGroupId(rows[index]);
+
   if (!groupId) return null;
 
-  const index = rows.findIndex(row => getGroupId(row) === groupId);
+  let start = index;
+  let end = index;
 
-  return index >= 0 ? index : null;
+  while (start - 1 >= 0 && getGroupId(rows[start - 1]) === groupId) {
+    start -= 1;
+  }
+
+  while (end + 1 < rows.length && getGroupId(rows[end + 1]) === groupId) {
+    end += 1;
+  }
+
+  return { start, end };
+};
+
+const isOrdersSummarySourceVisibleForProductionTask = (
+  range: { start: number; end: number } | null,
+  productionTaskGroupStart: number,
+  productionTaskGroupEnd: number
+): boolean => {
+  if (!range) return false;
+
+  const startsInsideProductionTask =
+    range.start >= productionTaskGroupStart &&
+    range.start <= productionTaskGroupEnd;
+  const coversProductionTask =
+    range.start <= productionTaskGroupStart &&
+    range.end >= productionTaskGroupEnd;
+
+  return startsInsideProductionTask || coversProductionTask;
 };
 
 /**
- * Дата ПЗ берется только из источников, которые визуально начинаются внутри этой группы ПЗ.
+ * Дата ПЗ берется из видимых источников внутри этой ПЗ: родителя/заказа или ЗС.
  */
 const getVisibleOrdersSummaryPlanReadyDate = (
   rows: TOrdersSummaryByEntityRow[],
   groupStartIndex: number,
   groupRows: TOrdersSummaryByEntityRow[]
 ): TOrdersSummaryByEntityRow['planReadyDate'] => {
-  const visibleDateRows = groupRows.filter((row, rowIndex) => {
+  const groupEndIndex = groupStartIndex + groupRows.length - 1;
+  const visibleDates: Array<string | Date | null> = [];
+
+  groupRows.forEach((row, rowIndex) => {
     const sourceRowIndex = groupStartIndex + rowIndex;
-    const demandGroupId = getOrdersSummaryVisualDemandGroupId(row);
-    const stockOrderGroupId = getOrdersSummaryStockOrderGroupId(row);
-    const demandGroupFirstIndex = getOrdersSummaryGroupFirstIndex(
+    const demandGroupRange = getOrdersSummaryGroupRangeByIndex(
       rows,
-      demandGroupId,
+      sourceRowIndex,
       getOrdersSummaryVisualDemandGroupId
     );
-    const stockOrderGroupFirstIndex = getOrdersSummaryGroupFirstIndex(
+    const stockOrderGroupRange = getOrdersSummaryGroupRangeByIndex(
       rows,
-      stockOrderGroupId,
+      sourceRowIndex,
       getOrdersSummaryStockOrderGroupId
     );
 
-    return (
-      demandGroupFirstIndex === sourceRowIndex ||
-      stockOrderGroupFirstIndex === sourceRowIndex
-    );
+    if (
+      isOrdersSummarySourceVisibleForProductionTask(
+        demandGroupRange,
+        groupStartIndex,
+        groupEndIndex
+      )
+    ) {
+      visibleDates.push(getOrdersSummaryDemandRequiredReadyDate(row));
+    }
+
+    if (
+      isOrdersSummarySourceVisibleForProductionTask(
+        stockOrderGroupRange,
+        groupStartIndex,
+        groupEndIndex
+      )
+    ) {
+      visibleDates.push(getOrdersSummaryStockReadinessDate(row));
+    }
   });
 
-  return getEarliestOrdersSummaryPlanReadyDate(visibleDateRows);
+  return getEarliestOrdersSummaryPlanReadyDate(visibleDates);
 };
 
 const getOrdersSummaryGroupQuantity = (
