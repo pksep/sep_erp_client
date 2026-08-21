@@ -2406,6 +2406,51 @@ const getOrdersSummaryProductionTaskGroupId = (
   return row.productionTaskId;
 };
 
+const getNearestOrdersSummaryProductionTaskGroupId = (
+  rows: TOrdersSummaryByEntityRow[],
+  startIndex: number,
+  step: -1 | 1
+): number | null => {
+  for (
+    let index = startIndex;
+    index >= 0 && index < rows.length;
+    index += step
+  ) {
+    const groupId = getOrdersSummaryProductionTaskGroupId(rows[index]);
+
+    if (groupId) return groupId;
+  }
+
+  return null;
+};
+
+/**
+ * Строки без ПЗ не должны разрывать визуальное объединение одной и той же ПЗ.
+ */
+const getOrdersSummaryVisualProductionTaskGroupId = (
+  rows: TOrdersSummaryByEntityRow[],
+  index: number
+): number | null => {
+  const currentGroupId = getOrdersSummaryProductionTaskGroupId(rows[index]);
+
+  if (currentGroupId) return currentGroupId;
+
+  const previousGroupId = getNearestOrdersSummaryProductionTaskGroupId(
+    rows,
+    index - 1,
+    -1
+  );
+  const nextGroupId = getNearestOrdersSummaryProductionTaskGroupId(
+    rows,
+    index + 1,
+    1
+  );
+
+  return previousGroupId && previousGroupId === nextGroupId
+    ? previousGroupId
+    : null;
+};
+
 /**
  * Находит самую раннюю корректную дату требуемой готовности среди строк ПЗ.
  */
@@ -2555,7 +2600,10 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
   for (let index = 0; index < rows.length; ) {
     const currentRow = rows[index];
 
-    if (!currentRow.productionTaskId) {
+    const currentProductionTaskGroupId =
+      getOrdersSummaryVisualProductionTaskGroupId(rows, index);
+
+    if (!currentProductionTaskGroupId) {
       result.push({
         ...currentRow,
         productionTaskRowspan: 1,
@@ -2591,13 +2639,11 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
     }
 
     const groupRows: TOrdersSummaryByEntityRow[] = [currentRow];
-    const currentProductionTaskGroupId =
-      getOrdersSummaryProductionTaskGroupId(currentRow);
     let nextIndex = index + 1;
 
     while (
       nextIndex < rows.length &&
-      getOrdersSummaryProductionTaskGroupId(rows[nextIndex]) ===
+      getOrdersSummaryVisualProductionTaskGroupId(rows, nextIndex) ===
         currentProductionTaskGroupId
     ) {
       groupRows.push(rows[nextIndex]);
