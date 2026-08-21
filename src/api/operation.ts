@@ -1,5 +1,6 @@
 import serverApi from '@/utils/api/server-api';
 import {
+  CheckNameUniqueOperationDtoZodType,
   CreateTypeOperationDto,
   GetTypeOperationByIdDtoType,
   ITypeOperationInWork,
@@ -23,6 +24,19 @@ const useOperation = () => {
     });
 
     return res;
+  };
+
+  /** Проверяет уникальность наименования технологической операции. */
+  const fetchCheckOperationNameExisting = async (
+    data: CheckNameUniqueOperationDtoZodType
+  ): Promise<number> => {
+    // Отправляем параметры проверки напрямую в API без сохранения в store.
+    const response = await serverApi.post('/operation/name/unique', data, {
+      parsed: true
+    });
+
+    // Возвращаем идентификатор найденной операции вызывающей модалке.
+    return response;
   };
 
   /** Создаёт новый тип технологической операции. */
@@ -153,6 +167,7 @@ const useOperation = () => {
 
   return {
     getAllTypeOperations,
+    fetchCheckOperationNameExisting,
     fetchCreateTypeOperation,
     fetchUpdateTypeOperation,
     fetchDeleteTypeOperation,
