@@ -3150,6 +3150,20 @@ const getRelativeStockOrderNodes = (
   return node.childrens.flatMap(getRelativeStockOrderNodes);
 };
 
+/** Проверяет, что узел дерева является текущей открытой сущностью, а не ее родителем. */
+const isCurrentEntityStockOrderNode = (node: Neo4jRelativesStairs): boolean => {
+  return asignType[node.itemType] === props.type && node.itemId === props.id;
+};
+
+/**
+ * Возвращает только реальные родительские узлы для таблицы ЗСР.
+ */
+const getTopLevelStockOrderParentNodes = (): Neo4jRelativesStairs[] => {
+  return newState.neo4jItems.stockOrders.flatMap(node =>
+    isCurrentEntityStockOrderNode(node) ? node.childrens : [node]
+  );
+};
+
 /**
  * Преобразует складской заказ родителя в строку древовидной таблицы.
  */
@@ -3367,7 +3381,7 @@ const loadParentOrderItems = async (
     }
 
     if (table === 'stockOrders' && props.type !== IzdType.product)
-      for (const stockOrderElement of newState.neo4jItems.stockOrders) {
+      for (const stockOrderElement of getTopLevelStockOrderParentNodes()) {
         const storageFunc = async () => {
           // Находим непосредственных родителей текущей сущности в этой ветке.
           const relativeNodes = getRelativeStockOrderNodes(stockOrderElement);
