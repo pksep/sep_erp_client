@@ -2483,6 +2483,50 @@ const getEarliestOrdersSummaryPlanReadyDate = (
   return earliestDate;
 };
 
+const getOrdersSummaryGroupFirstIndex = <T,>(
+  rows: T[],
+  groupId: string | number | null,
+  getGroupId: (row: T) => string | number | null
+): number | null => {
+  if (!groupId) return null;
+
+  const index = rows.findIndex(row => getGroupId(row) === groupId);
+
+  return index >= 0 ? index : null;
+};
+
+/**
+ * Дата ПЗ берется только из источников, которые визуально начинаются внутри этой группы ПЗ.
+ */
+const getVisibleOrdersSummaryPlanReadyDate = (
+  rows: TOrdersSummaryByEntityRow[],
+  groupStartIndex: number,
+  groupRows: TOrdersSummaryByEntityRow[]
+): TOrdersSummaryByEntityRow['planReadyDate'] => {
+  const visibleDateRows = groupRows.filter((row, rowIndex) => {
+    const sourceRowIndex = groupStartIndex + rowIndex;
+    const demandGroupId = getOrdersSummaryVisualDemandGroupId(row);
+    const stockOrderGroupId = getOrdersSummaryStockOrderGroupId(row);
+    const demandGroupFirstIndex = getOrdersSummaryGroupFirstIndex(
+      rows,
+      demandGroupId,
+      getOrdersSummaryVisualDemandGroupId
+    );
+    const stockOrderGroupFirstIndex = getOrdersSummaryGroupFirstIndex(
+      rows,
+      stockOrderGroupId,
+      getOrdersSummaryStockOrderGroupId
+    );
+
+    return (
+      demandGroupFirstIndex === sourceRowIndex ||
+      stockOrderGroupFirstIndex === sourceRowIndex
+    );
+  });
+
+  return getEarliestOrdersSummaryPlanReadyDate(visibleDateRows);
+};
+
 const getOrdersSummaryGroupQuantity = (
   row: TOrdersSummaryByEntityRow
 ): number => {
@@ -2654,7 +2698,11 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       (sum, row) => sum + Number(row.quantityByProductionTask || 0),
       0
     );
-    const firstPlanReadyDate = getEarliestOrdersSummaryPlanReadyDate(groupRows);
+    const firstPlanReadyDate = getVisibleOrdersSummaryPlanReadyDate(
+      rows,
+      index,
+      groupRows
+    );
 
     groupRows.forEach((row, groupIndex) => {
       result.push({
