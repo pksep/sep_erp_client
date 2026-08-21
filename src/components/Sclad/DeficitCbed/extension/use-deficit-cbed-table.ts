@@ -2,7 +2,10 @@ import useCbed from '@/api/cbed';
 import useShipments from '@/api/shipments';
 import useStockOrder from '@/api/stock-order';
 import { ITagOption } from '@/components/interface';
-import { IDeficitCbedItem } from '@/components/Sclad/DeficitCbed/interface/interface';
+import {
+  IDeficitCbedItem,
+  IDeficitCbedTableOptions
+} from '@/components/Sclad/DeficitCbed/interface/interface';
 import {
   getQueryBoolean,
   setQueryBoolean
@@ -14,7 +17,6 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { IExtenstionOptions } from '@/utils/extensions/interface';
 import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import { handleScroll } from '@/utils/pagination';
 import { getTimeFromHour } from '@/utils/time';
@@ -28,22 +30,16 @@ import {
   moreMinusNum,
   OrderTypeEnum,
   ProductionPlanSortField,
-  statusWorkingsDeficit
+  statusWorkingsDeficit,
+  WarehouseReadinessDateFilterEnum
 } from '@pksep/zod-shared';
 import { nextTick, reactive, watch } from 'vue';
-import type { LocationQueryValue } from 'vue-router';
+import {
+  getWarehouseReadinessDateFilter,
+  getWarehouseReadinessDateFilterQuery
+} from '@/utils/filters/warehouse-readiness-date-filter';
 
-const useDeficitCbedTable = (
-  options?: IExtenstionOptions & {
-    filters?: {
-      searchValue?: string;
-      statusWorking?: statusWorkingsDeficit;
-      ordersIds?: number[];
-      orderType?: OrderTypeEnum;
-      isDiscontinued?: LocationQueryValue;
-    };
-  }
-) => {
+const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
   const shipmentStore = useShipmentStore();
   const { fetchAllShipmentsById } = useShipments();
   const stockStore = useStockOrderStore();
@@ -68,6 +64,7 @@ const useDeficitCbedTable = (
     isPaginating: boolean;
     loader: boolean;
     isDiscontinued: boolean;
+    warehouseReadinessDateFilter: WarehouseReadinessDateFilterEnum;
     sortedThColumns: ITableSortThItem<TWarehouseReadinessSortField>[];
   }>({
     searchValue: options?.filters?.searchValue || '',
@@ -90,6 +87,9 @@ const useDeficitCbedTable = (
     isDiscontinued: options?.filters?.isDiscontinued
       ? getQueryBoolean(options.filters.isDiscontinued)
       : false,
+    warehouseReadinessDateFilter: getWarehouseReadinessDateFilter(
+      options?.filters?.warehouseReadinessDateFilter
+    ),
     sortedThColumns: [
       {
         sortDesc: undefined,
@@ -132,7 +132,8 @@ const useDeficitCbedTable = (
       () => state.stockIds,
       () => state.shipmentsIds,
       () => state.sortedThColumns,
-      () => state.isDiscontinued
+      () => state.isDiscontinued,
+      () => state.warehouseReadinessDateFilter
     ],
     async () => {
       setPath();
@@ -284,7 +285,8 @@ const useDeficitCbedTable = (
             sort: state.sortedThColumns.filter(
               column => column.sortDesc !== undefined
             ),
-            isDiscontinued: state.isDiscontinued
+            isDiscontinued: state.isDiscontinued,
+            warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
           },
           signal.value
         );
@@ -360,6 +362,48 @@ const useDeficitCbedTable = (
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });
+  };
+
+  /**
+   * Сбрасывает фильтры дефицита сборочных единиц и загружает исходную выборку.
+   */
+  const resetFilters = async (): Promise<void> => {
+    // Временно отключаем watcher, чтобы массовый сброс выполнил один запрос.
+    state.isCanFetch = false;
+    // Очищаем строки таблицы и пагинацию.
+    clearPagination();
+    // Очищаем строку поиска.
+    state.searchValue = '';
+    // Возвращаем фильтр статуса к варианту «Все».
+    state.statusWorking = statusWorkingsDeficit.all;
+    // Очищаем выбранные заказы покупателей.
+    state.shipmentsIds = [];
+    // Очищаем выбранные заказы склада.
+    state.stockIds = [];
+    // Отключаем фильтр снятых с производства позиций.
+    state.isDiscontinued = false;
+    // Отключаем фильтр несоответствия требуемой дате.
+    state.warehouseReadinessDateFilter = WarehouseReadinessDateFilterEnum.all;
+    // Возвращаем сортировку таблицы к исходному состоянию.
+    state.sortedThColumns = [
+      {
+        sortDesc: undefined,
+        sortField: ProductionPlanSortField.warehouseReadinessDate
+      }
+    ];
+
+    // Даём watcher синхронизировать URL при отключённой автоматической загрузке.
+    await nextTick();
+    // Показываем загрузку исходной выборки.
+    state.loader = true;
+
+    try {
+      // Выполняем единственный запрос с очищенными фильтрами.
+      await fetchCbedDeficit();
+    } finally {
+      // Возвращаем автоматическую загрузку для следующих изменений фильтров.
+      state.isCanFetch = true;
+    }
   };
 
   const getDeficiCbedItem = (
@@ -533,11 +577,19 @@ const useDeficitCbedTable = (
         : state.stockIds;
 
     setQueries({
-      q: state.searchValue,
-      statusWorking: state.statusWorking,
-      ordersIds: ordersIds.map(order => order.toString()),
-      orderType: state.typeEntity,
-      isDiscontinued: setQueryBoolean(state.isDiscontinued)
+      q: state.searchValue || undefined,
+      statusWorking:
+        state.statusWorking === statusWorkingsDeficit.all
+          ? undefined
+          : state.statusWorking,
+      ordersIds: ordersIds.length
+        ? ordersIds.map(order => order.toString())
+        : undefined,
+      orderType: ordersIds.length ? state.typeEntity : undefined,
+      isDiscontinued: setQueryBoolean(state.isDiscontinued),
+      warehouseReadinessDateFilter: getWarehouseReadinessDateFilterQuery(
+        state.warehouseReadinessDateFilter
+      )
     });
   };
 
@@ -546,6 +598,7 @@ const useDeficitCbedTable = (
     staticOrderIds,
     fetchCbedDeficit,
     clearPagination,
+    resetFilters,
     callPagination,
     unmountSearch,
     unmountPaginate,

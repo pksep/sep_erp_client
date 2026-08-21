@@ -7,6 +7,7 @@ import {
   TRecourceType
 } from '@/components/Recources/interface/interface';
 import {
+  IDeficitMaterialTableOptions,
   IDeficitMaterialItem,
   IDeficitMaterialUnitItem
 } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
@@ -18,7 +19,6 @@ import { useShipmentStore } from '@/stores/shipments';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { $tt } from '@/utils/translate';
 import { isClientError } from '@pksep/reqi';
@@ -35,28 +35,17 @@ import {
   ModelMaterial,
   ModelShipments,
   OrderTypeEnum,
-  statusWorkingsDeficit
+  statusWorkingsDeficit,
+  WarehouseReadinessDateFilterEnum
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import {
+  getWarehouseReadinessDateFilter,
+  getWarehouseReadinessDateFilterQuery
+} from '@/utils/filters/warehouse-readiness-date-filter';
 
-const useDeficitMaterialTable = (
-  options?: IExtenstionOptions & {
-    filters?: {
-      searchValue?: string;
-      selectedStatusWorking?: statusWorkingsDeficit;
-      selectedEntityType?: EnumEntityDeliveryItem;
-      selectedEntitySubType?:
-        | InstansMaterial
-        | InstansTypeInstrument
-        | undefined;
-      selectedTypeOrder?: OrderTypeEnum;
-      selectedOrderIds?: number[];
-      entityTypeId?: number;
-      entitySubtypeId?: number;
-    };
-  }
-) => {
+const useDeficitMaterialTable = (options?: IDeficitMaterialTableOptions) => {
   const { fetchDeficitMaterial } = useMaterials();
   const storeMeasurements = useEdizmStore();
   const { setQueries } = useFilters();
@@ -142,6 +131,7 @@ const useDeficitMaterialTable = (
     loader: boolean;
     isPaginating: boolean;
     sortedThColumns: ITableSortThItem<MaterialDeficitSortField>[];
+    warehouseReadinessDateFilter: WarehouseReadinessDateFilterEnum;
   }>({
     originItems: [],
     items: [],
@@ -168,6 +158,9 @@ const useDeficitMaterialTable = (
     entityTypeId: options?.filters?.entityTypeId || undefined,
     isPaginating: false,
     loader: false,
+    warehouseReadinessDateFilter: getWarehouseReadinessDateFilter(
+      options?.filters?.warehouseReadinessDateFilter
+    ),
     sortedThColumns: [
       {
         sortDesc: undefined,
@@ -224,7 +217,8 @@ const useDeficitMaterialTable = (
       () => state.stockIds,
       () => state.entityTypeId,
       () => state.entitySubtypeId,
-      () => state.sortedThColumns
+      () => state.sortedThColumns,
+      () => state.warehouseReadinessDateFilter
     ],
     async () => {
       setPath();
@@ -343,7 +337,8 @@ const useDeficitMaterialTable = (
                   column.sortField ||
                   MaterialDeficitSortField.plannedDeliveryDate,
                 sortDesc: column.sortDesc
-              }))
+              })),
+            warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
           },
           signal.value
         );
@@ -414,6 +409,54 @@ const useDeficitMaterialTable = (
     }
 
     return func();
+  };
+
+  /**
+   * Сбрасывает фильтры дефицита материалов и загружает исходную выборку.
+   */
+  const resetFilters = async (): Promise<void> => {
+    // Временно отключаем watcher, чтобы массовый сброс выполнил один запрос.
+    state.isCanFetch = false;
+    // Очищаем строки таблицы и пагинацию.
+    clearPagination();
+    // Очищаем строку поиска.
+    state.searchValue = '';
+    // Возвращаем фильтр статуса к варианту «Все».
+    state.selectedStatusWorking = statusWorkingsDeficit.all;
+    // Очищаем выбранные заказы покупателей.
+    state.shipmentsIds = [];
+    // Очищаем выбранные заказы склада.
+    state.stockIds = [];
+    // Возвращаем основной тип ресурса к материалам.
+    state.selectedEntityType = EnumEntityDeliveryItem.material;
+    // Возвращаем подтип материала к варианту «Все».
+    state.selectedEntitySubType = InstansMaterial.all;
+    // Очищаем выбранный классификатор типа.
+    state.entityTypeId = undefined;
+    // Очищаем выбранный классификатор подтипа.
+    state.entitySubtypeId = undefined;
+    // Отключаем фильтр несоответствия требуемой дате.
+    state.warehouseReadinessDateFilter = WarehouseReadinessDateFilterEnum.all;
+    // Возвращаем сортировку таблицы к исходному состоянию.
+    state.sortedThColumns = [
+      {
+        sortDesc: undefined,
+        sortField: MaterialDeficitSortField.plannedDeliveryDate
+      }
+    ];
+
+    // Даём watcher синхронизировать URL при отключённой автоматической загрузке.
+    await nextTick();
+    // Показываем загрузку исходной выборки.
+    state.loader = true;
+
+    try {
+      // Выполняем единственный запрос с очищенными фильтрами.
+      await fetchMaterials();
+    } finally {
+      // Возвращаем автоматическую загрузку для следующих изменений фильтров.
+      state.isCanFetch = true;
+    }
   };
 
   const callPagination = (event: Event) => {
@@ -616,18 +659,30 @@ const useDeficitMaterialTable = (
 
     nextTick(() => {
       setQueries({
-        q: state.searchValue,
-        sTypeEntity: state.selectedEntityType,
-        sSubtypeEntity: state.selectedEntitySubType.toString(),
-        statusWorking: state.selectedStatusWorking,
-        ordersIds: ordersIds.map(String),
-        orderType: state.selectedTypeOrder,
+        q: state.searchValue || undefined,
+        sTypeEntity:
+          state.selectedEntityType === EnumEntityDeliveryItem.material
+            ? undefined
+            : state.selectedEntityType,
+        sSubtypeEntity:
+          state.selectedEntitySubType === InstansMaterial.all
+            ? undefined
+            : state.selectedEntitySubType?.toString(),
+        statusWorking:
+          state.selectedStatusWorking === statusWorkingsDeficit.all
+            ? undefined
+            : state.selectedStatusWorking,
+        ordersIds: ordersIds.length ? ordersIds.map(String) : undefined,
+        orderType: ordersIds.length ? state.selectedTypeOrder : undefined,
         entityTypeId: state.entityTypeId
           ? state.entityTypeId.toString()
           : undefined,
         entitySubtypeId: state.entitySubtypeId
           ? state.entitySubtypeId.toString()
-          : undefined
+          : undefined,
+        warehouseReadinessDateFilter: getWarehouseReadinessDateFilterQuery(
+          state.warehouseReadinessDateFilter
+        )
       });
     });
   };
@@ -640,6 +695,7 @@ const useDeficitMaterialTable = (
     fetchMaterials,
     paginationFetch,
     clearPagination,
+    resetFilters,
     unmountSearch,
     callPagination,
     state,

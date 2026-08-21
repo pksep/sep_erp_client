@@ -8,12 +8,38 @@ import {
   ITableSortEmit
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
+import { IExtenstionOptions } from '@/utils/extensions/interface';
 import {
   detalParametrsField,
   ModelDocuments,
+  OrderTypeEnum,
   ProductionPlanSortField,
-  ModelTechProcess
+  ModelTechProcess,
+  statusWorkingsDeficit
 } from '@pksep/zod-shared';
+import type { LocationQueryValue } from 'vue-router';
+
+export interface IDeficitDetalTableFilters {
+  searchString?: string;
+  statusWorking?: statusWorkingsDeficit;
+  ordersIds?: number[];
+  orderType?: OrderTypeEnum;
+  isDiscontinued?: LocationQueryValue;
+  warehouseReadinessDateFilter?: LocationQueryValue;
+}
+
+export interface IDeficitDetalTableOptions extends IExtenstionOptions {
+  filters?: IDeficitDetalTableFilters;
+}
+
+export interface IDeficitDetalRouteProps {
+  q?: string;
+  statusWorking?: statusWorkingsDeficit;
+  ordersIds?: string | string[];
+  orderType?: OrderTypeEnum;
+  isDiscontinued?: LocationQueryValue;
+  warehouseReadinessDateFilter?: LocationQueryValue;
+}
 
 export interface IDeficitDetalTableItem extends ITableItemState {
   id: number;
