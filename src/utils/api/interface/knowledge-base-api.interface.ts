@@ -7,7 +7,19 @@ export interface IKnowledgeBaseApiResponse<T> {
 export interface IKnowledgeBaseHealth {
   ok: boolean;
   service: string;
+  collaboration: boolean;
   timestamp: string;
+}
+
+export interface IKnowledgeBaseRealtimeUser {
+  id: number;
+  name: string;
+  login: string;
+}
+
+export interface IKnowledgeBaseRealtimeSession {
+  token: string;
+  user: IKnowledgeBaseRealtimeUser;
 }
 
 export interface ICreateKnowledgeBaseContentUploadPayload {

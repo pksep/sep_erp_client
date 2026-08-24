@@ -8,6 +8,7 @@ import type {
   IKnowledgeBaseDocumentListQuery,
   IKnowledgeBaseFavoriteState,
   IKnowledgeBaseHealth,
+  IKnowledgeBaseRealtimeSession,
   IMoveKnowledgeBaseDocumentPayload,
   IUpdateKnowledgeBaseDocumentPayload,
   KnowledgeBaseExportFormat
@@ -51,6 +52,17 @@ function getHealth(): Promise<IKnowledgeBaseApiResponse<IKnowledgeBaseHealth>> {
   return knowledgeBaseRequest<IKnowledgeBaseHealth>('/health', {
     method: 'GET'
   });
+}
+
+/** Получает короткую авторизованную сессию для Hocuspocus WebSocket. */
+function getRealtimeSession(): Promise<
+  IKnowledgeBaseApiResponse<IKnowledgeBaseRealtimeSession>
+> {
+  // Токен не хранится в браузере постоянно и обновляется при повторной авторизации provider.
+  return knowledgeBaseRequest<IKnowledgeBaseRealtimeSession>(
+    '/realtime/session',
+    { method: 'GET' }
+  );
 }
 
 /** Получает одноразовую ссылку для прямой загрузки содержимого документа в хранилище. */
@@ -176,6 +188,7 @@ function getDocumentExportUrl(
 
 export const knowledgeBaseApi = {
   getHealth,
+  getRealtimeSession,
   createContentUpload,
   getDocuments,
   getDocument,

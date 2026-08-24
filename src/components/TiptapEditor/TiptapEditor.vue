@@ -109,6 +109,8 @@ import { useEditor, EditorContent } from '@tiptap/vue-3';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import { TableKit } from '@tiptap/extension-table';
+import Collaboration from '@tiptap/extension-collaboration';
+import CollaborationCaret from '@tiptap/extension-collaboration-caret';
 import {
   ContentEditorFormattingToolbar,
   ContentEditorSlashMenu
@@ -117,6 +119,7 @@ import type { IContentEditorSlashMenuItem } from '@pksep/yui';
 
 import Image from '@tiptap/extension-image';
 import FileAttachment from './FileAttachmentNode';
+import type { ITiptapCollaborationOptions } from './interface/tiptap-editor.interface';
 
 defineOptions({ name: 'TiptapEditor' });
 
@@ -130,6 +133,8 @@ const props = withDefaults(
     uploadFn?: (file: File) => Promise<string>;
     /** Включает нативную ленивую загрузку изображений для длинных документов. */
     lazyImages?: boolean;
+    /** Подключает Yjs только для экранов с совместным редактированием. */
+    collaboration?: ITiptapCollaborationOptions | null;
   }>(),
   {
     modelValue: '',
@@ -137,7 +142,8 @@ const props = withDefaults(
     editable: true,
     dataTestid: 'TiptapEditor',
     uploadFn: undefined,
-    lazyImages: false
+    lazyImages: false,
+    collaboration: null
   }
 );
 
@@ -794,10 +800,13 @@ const handleTextTab = (event: KeyboardEvent): boolean => {
 // Editor (все callback-функции определены выше — hoisting OK)
 // ==========================================================================
 const editor = useEditor({
-  content: props.modelValue,
+  // В collaborative-режиме начальное содержимое уже находится внутри Y.Doc.
+  content: props.collaboration ? undefined : props.modelValue,
   editable: props.editable,
   extensions: [
     StarterKit.configure({
+      // Collaboration ведёт собственную общую историю и не должна дублировать UndoRedo.
+      ...(props.collaboration ? { undoRedo: false } : {}),
       // Link входит в StarterKit — настраиваем через configure
       codeBlock: {
         enableTabIndentation: true,
@@ -814,7 +823,18 @@ const editor = useEditor({
         : {}
     }),
     TableKit,
-    FileAttachment
+    FileAttachment,
+    ...(props.collaboration
+      ? [
+          Collaboration.configure({
+            document: props.collaboration.document
+          }),
+          CollaborationCaret.configure({
+            provider: props.collaboration.provider,
+            user: props.collaboration.user
+          })
+        ]
+      : [])
   ],
   onUpdate: () => {
     if (editor.value) {
@@ -895,6 +915,8 @@ const onDrop = () => {
 watch(
   () => props.modelValue,
   val => {
+    // Yjs сам применяет удалённые транзакции; setContent здесь создал бы дубликаты.
+    if (props.collaboration) return;
     if (editor.value && editor.value.getHTML() !== val) {
       editor.value.commands.setContent(val || '');
     }
@@ -969,6 +991,37 @@ onBeforeUnmount(() => {
   height: 0;
   pointer-events: none;
   color: var(--text-disabled);
+}
+
+/* Удалённый курсор виден только в явно включённой совместной сессии. */
+.tiptap-editor__content :deep(.collaboration-carets__caret) {
+  position: relative;
+  margin-right: -1px;
+  margin-left: -1px;
+  border-right: 1px solid currentColor;
+  border-left: 1px solid currentColor;
+  pointer-events: none;
+  word-break: normal;
+}
+
+.tiptap-editor__content :deep(.collaboration-carets__label) {
+  position: absolute;
+  top: -1.4em;
+  left: -1px;
+  padding: 2px 5px;
+  border-radius: 3px 3px 3px 0;
+  background: currentColor;
+  color: var(--surface-input-primary);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 16px;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.tiptap-editor__content :deep(.collaboration-carets__label::selection) {
+  background: transparent;
 }
 
 .tiptap-editor__content :deep(.tiptap code) {
