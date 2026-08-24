@@ -509,6 +509,8 @@ const handleSave = async (): Promise<void> => {
       showMessage('', error.message, 'e');
       return;
     }
+
+    throw error;
   }
 };
 
