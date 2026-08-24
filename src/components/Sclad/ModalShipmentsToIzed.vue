@@ -2407,39 +2407,15 @@ const getOrdersSummaryProductionTaskGroupId = (
 };
 
 /**
- * Возвращает самостоятельную визуальную группу ПЗ для строки сводной таблицы.
+ * Возвращает визуальную группу дочерней ПЗ для строки сводной таблицы.
  */
 const getOrdersSummaryVisualProductionTaskGroupId = (
   rows: TOrdersSummaryByEntityRow[],
   index: number
 ): number | null => {
-  const currentGroupId = getOrdersSummaryProductionTaskGroupId(rows[index]);
-
-  // Явно указанная дочерняя ПЗ всегда начинает или продолжает только свой блок.
-  if (currentGroupId) return currentGroupId;
-
-  const currentDemandGroupId = getOrdersSummaryVisualDemandGroupId(rows[index]);
-
-  // Без родительской потребности нельзя безопасно определить связь пустой строки.
-  if (!currentDemandGroupId) return null;
-
-  for (let previousIndex = index - 1; previousIndex >= 0; previousIndex -= 1) {
-    const previousRow = rows[previousIndex];
-
-    // Не переносим дочернюю ПЗ через границу родительской ПЗ или заказа покупателя.
-    if (
-      getOrdersSummaryVisualDemandGroupId(previousRow) !== currentDemandGroupId
-    ) {
-      return null;
-    }
-
-    const previousGroupId = getOrdersSummaryProductionTaskGroupId(previousRow);
-
-    // Пустые строки наследуют ближайшую предыдущую дочернюю ПЗ этого родителя.
-    if (previousGroupId) return previousGroupId;
-  }
-
-  return null;
+  // productionTaskId=null означает непокрытый ПЗ остаток и всегда образует
+  // самостоятельную строку «-», даже внутри той же родительской потребности.
+  return getOrdersSummaryProductionTaskGroupId(rows[index]);
 };
 
 /**
