@@ -104,34 +104,35 @@
                   v-else
                   data-testid="LeftMenu-List-ItemIcon"
                   :class="[
-                  'menu__list-icon',
-                  {
-                    'menu__list-icon--knowledge-base':
-                      item.name === 'knowledge-base'
-                  }
-                ]"
-                :height="item.name === 'knowledge-base' ? 20 : 24"
+                    'menu__list-icon',
+                    {
+                      'menu__list-icon--knowledge-base':
+                        item.name === 'knowledge-base'
+                    }
+                  ]"
+                  :height="item.name === 'knowledge-base' ? 20 : 24"
                   :name="item.icon"
                   :width="item.name === 'knowledge-base' ? 20 : 24"
-              />
+                />
               </YTooltip>
 
-            <span class="text-item" data-testid="LeftMenu-List-ItemText">
-              <span class="menu__list-label">
-                <span>{{ $tt(item.label) }}</span>
-                <YBadges
-                  v-if="
-                    ['calendar', 'knowledge-base'].includes(item.name) &&
-                    !state.isCollapsed
-                  "
-                  class="menu__beta-badge"
-                  text="BETA"
-                  type="blue"
-                  disabled
-                />
+              <span class="text-item" data-testid="LeftMenu-List-ItemText">
+                <span class="menu__list-label">
+                  <span>{{ $tt(item.label) }}</span>
+                  <YBadges
+                    v-if="
+                      ['calendar', 'knowledge-base'].includes(item.name) &&
+                      !state.isCollapsed
+                    "
+                    class="menu__beta-badge"
+                    text="BETA"
+                    type="blue"
+                    disabled
+                  />
+                </span>
               </span>
-            </span>
-          </li>
+            </li>
+          </a>
         </router-link>
         <div v-else-if="!state.isCollapsed" class="menu__list-group-label">
           {{ $tt(item.label) }}
