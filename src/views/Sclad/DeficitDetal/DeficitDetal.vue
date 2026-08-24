@@ -410,6 +410,9 @@ th {
 
 .deficit-detal__filters {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: start;
   gap: 10px;
 }
 

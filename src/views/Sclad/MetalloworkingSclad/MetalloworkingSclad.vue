@@ -625,7 +625,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  justify-content: start;
 }
 
 .metalloworking-sclad__order {

@@ -2537,13 +2537,15 @@ td.assembly__td-type {
 }
 
 .order-filter-wrapper__filters {
-  display: grid;
-  height: 44px;
+  display: flex;
   align-items: center;
-  grid-auto-flow: column dense;
-  grid-column: filters;
+  flex-wrap: wrap;
   justify-content: start;
   gap: 10px;
+}
+
+.order-filter-wrapper__filters .assembly__select {
+  width: max-content;
 }
 
 .order-filter__section {

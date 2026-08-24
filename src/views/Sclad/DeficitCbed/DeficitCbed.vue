@@ -347,9 +347,10 @@ onBeforeUnmount(() => {
 }
 
 .deficit-cbed__filters {
-  display: grid;
+  display: flex;
   grid-column: filters;
-  grid-auto-flow: column;
+  align-items: center;
+  flex-wrap: wrap;
   justify-content: start;
   gap: 10px;
 }

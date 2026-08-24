@@ -456,7 +456,6 @@ onUnmounted(() => {
   gap: 15px var(--horizontal-gap, 10px);
 
   grid-template-columns: 380px auto;
-  grid-template-rows: 44px calc(100vh - 273px);
 
   grid-template-areas:
     'order filter'
@@ -477,6 +476,9 @@ onUnmounted(() => {
 .deficit-material__filters {
   grid-area: filter;
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: start;
   gap: var(--horizontal-gap, 10px);
 }
 
