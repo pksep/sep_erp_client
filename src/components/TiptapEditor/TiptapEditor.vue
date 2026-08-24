@@ -1013,6 +1013,11 @@ onBeforeUnmount(() => {
 <style scoped>
 /* === Контейнер === */
 .tiptap-editor {
+  --collaboration-highlight-bg: #d6e4ff;
+  --collaboration-label-bg: var(--tag-blue-bg, #d6e4ff);
+  --collaboration-label-color: #181818;
+  --collaboration-selection-color: #181818;
+
   position: relative;
   width: 100%;
   min-height: 120px;
@@ -1058,8 +1063,17 @@ onBeforeUnmount(() => {
   margin-left: -1px;
   border-right: 1px solid currentColor;
   border-left: 1px solid currentColor;
+  border-color: var(--collaboration-highlight-bg) !important;
   pointer-events: none;
   word-break: normal;
+}
+
+/* Локальное и удалённое выделение используют единый фон вторичных действий. */
+.tiptap-editor__content :deep(.tiptap *::selection),
+.tiptap-editor__content :deep(.ProseMirror-yjs-selection),
+.tiptap-editor__content :deep(.ProseMirror-yjs-selection *) {
+  background: var(--collaboration-highlight-bg) !important;
+  color: var(--collaboration-selection-color) !important;
 }
 
 .tiptap-editor__content :deep(.collaboration-carets__label) {
@@ -1068,8 +1082,8 @@ onBeforeUnmount(() => {
   left: -1px;
   padding: 2px 5px;
   border-radius: 3px 3px 3px 0;
-  background: currentColor;
-  color: var(--surface-input-primary);
+  background: var(--collaboration-label-bg) !important;
+  color: var(--collaboration-label-color) !important;
   font-size: 12px;
   font-style: normal;
   font-weight: 600;
@@ -1152,7 +1166,7 @@ onBeforeUnmount(() => {
 
 .tiptap-editor__content :deep(.tiptap th) {
   background: var(--blue10, #eef4ff);
-  color: var(--text-black, #333);
+  color: var(--text-primary, #333);
   font-weight: 600;
   text-align: left;
 }
@@ -1256,5 +1270,20 @@ onBeforeUnmount(() => {
   color: var(--text-brand, #548cf6);
   font-size: 13px;
   font-weight: 600;
+}
+</style>
+
+<style>
+.theme-dark .tiptap-editor {
+  --collaboration-highlight-bg: var(--action-secondary-hover-bg, #767f9d);
+}
+
+.theme-dark .tiptap-editor__content .tiptap a {
+  color: var(--text-link, #77a6ff);
+  text-decoration-color: currentcolor;
+}
+
+.theme-dark .tiptap-editor__content .tiptap a:visited {
+  color: var(--action-primary-bg, #9cbeff);
 }
 </style>

@@ -155,12 +155,7 @@
                       @click.stop="createSection"
                     >
                       <span class="knowledge-base-page__create-option-icon">
-                        <YIcon
-                          class="knowledge-base-page__create-option-folder"
-                          height="20"
-                          name="folder"
-                          width="20"
-                        />
+                        <YIcon height="20" name="folder" width="20" />
                       </span>
                       <span>Раздел</span>
                     </button>
@@ -805,6 +800,7 @@
                     class="knowledge-base-page__document-description"
                     data-testid="KnowledgeBasePage-DocumentDescription"
                     placeholder="Описание"
+                    media-slider
                     :collaboration="collaborationOptions"
                     :lazy-images="true"
                     :model-value="state.documentDescription"
@@ -2340,6 +2336,10 @@ async function saveNavigationItem(
 
     item.serverId = response.data.id;
     item.isFavorite = response.data.isFavorite ?? item.isFavorite;
+    if (wasNewItem) {
+      // Повторная синхронизация запускается уже после привязки локального черновика к серверному ID.
+      scheduleRealtimeNavigationRefresh();
+    }
     const hasNewerChanges =
       item.title.trim() !== savedTitle ||
       (savesContentThroughRest && item.description !== savedDescription);
@@ -2437,6 +2437,14 @@ function hasPendingLocalSave(item: KnowledgeBaseNavigationItem): boolean {
   return autosaveTimers.has(item.id) || savingItemIds.has(item.id);
 }
 
+/** Определяет, какой локальный экземпляр одного серверного элемента должен сохранить идентичность после refresh. */
+function getRefreshIdentityPriority(item: KnowledgeBaseNavigationItem): number {
+  // Активный элемент важнее фонового сохранения, поскольку его ID удерживает открытый редактор.
+  if (item.id === state.selectedItemId) return 2;
+  // Сохраняемый экземпляр должен остаться доступен асинхронному запросу до его завершения.
+  return hasPendingLocalSave(item) ? 1 : 0;
+}
+
 /** Возвращает серверное дерево вместе с ещё не созданными локальными черновиками. */
 function mergeLocalDrafts(
   refreshedItems: KnowledgeBaseNavigationItem[],
@@ -2483,17 +2491,28 @@ async function refreshNavigationFromRealtime(): Promise<void> {
   }
 
   const previousItems = state.navigationItems;
-  const previousByServerId = new Map(
-    previousItems
-      .filter(item => item.serverId !== null)
-      .map(item => [item.serverId as number, item])
-  );
+  const previousByServerId = new Map<number, KnowledgeBaseNavigationItem>();
+  previousItems.forEach(item => {
+    if (item.serverId === null) return;
+
+    const previousItem = previousByServerId.get(item.serverId);
+    // При гонке создания дерево кратко может содержать локальную и серверную строки одного документа.
+    if (
+      !previousItem ||
+      getRefreshIdentityPriority(item) >
+        getRefreshIdentityPriority(previousItem)
+    ) {
+      previousByServerId.set(item.serverId, item);
+    }
+  });
   const refreshedItems = flattenDocuments(response.data.items);
 
   refreshedItems.forEach(item => {
     // Загруженный HTML и незавершённое название принадлежат текущей вкладке и не должны сбрасываться индексом.
     const previousItem = previousByServerId.get(item.serverId as number);
     if (!previousItem) return;
+    // Локальный ID сохраняет выбор и не позволяет realtime-событию закрыть документ автора.
+    item.id = previousItem.id;
     if (previousItem.isContentLoaded) {
       item.description = previousItem.description;
       item.isContentLoaded = true;
@@ -2885,11 +2904,6 @@ watch(() => state.search, resetNavigationPagination);
   justify-content: center;
 }
 
-.knowledge-base-page__create-option-folder {
-  transform: translate(4px, 4px) scale(1.2);
-  transform-origin: center;
-}
-
 .knowledge-base-page__create-option:hover {
   background: var(--action-secondary-hover-bg);
 }
@@ -3164,6 +3178,11 @@ watch(() => state.search, resetNavigationPagination);
   overflow: hidden;
 }
 
+/* Панель выделенного текста должна отображаться поверх навигации базы знаний. */
+.knowledge-base-page__workspace:has(.formatting-toolbar) {
+  z-index: 5;
+}
+
 .knowledge-base-page__document {
   display: flex;
   width: 100%;
@@ -3173,7 +3192,7 @@ watch(() => state.search, resetNavigationPagination);
   flex-direction: column;
   overflow: hidden;
   border-radius: 5px;
-  background: #fff;
+  background: var(--surface-overlay, #fff);
 }
 
 .knowledge-base-page__document-scroll {
@@ -3336,7 +3355,7 @@ watch(() => state.search, resetNavigationPagination);
   border-radius: 0;
   outline: 0;
   background: transparent;
-  color: #181818;
+  color: var(--text-primary, #181818);
   font-family: inherit;
   font-weight: 400;
   padding: 0 0 15px;
@@ -3350,7 +3369,7 @@ watch(() => state.search, resetNavigationPagination);
   box-sizing: border-box;
   flex: 1 0 auto;
   padding: 15px 0;
-  color: #181818;
+  color: var(--text-primary, #181818);
 }
 
 .knowledge-base-page__document-title::placeholder {
@@ -3360,7 +3379,7 @@ watch(() => state.search, resetNavigationPagination);
 
 .knowledge-base-page__document-description :deep(.tiptap) {
   min-height: 100%;
-  color: #181818;
+  color: var(--text-primary, #181818);
   font-size: 16px;
   font-weight: 400;
   line-height: 24px;
@@ -3418,5 +3437,26 @@ watch(() => state.search, resetNavigationPagination);
   font-size: 14px;
   font-weight: 400;
   line-height: 20px;
+}
+</style>
+
+<style>
+.theme-dark .knowledge-base-page__navigation-item--selected,
+.theme-dark
+  .knowledge-base-page__navigation-item--selected
+  .knowledge-base-page__navigation-item-icon,
+.theme-dark
+  .knowledge-base-page__navigation-item--selected
+  .knowledge-base-page__navigation-item-title,
+.theme-dark .knowledge-base-page__navigation-item--selected .icon-yui-kit {
+  color: var(--text-brand, #9cbeff);
+}
+
+.theme-dark
+  .knowledge-base-page__navigation-item--selected
+  .knowledge-base-page__navigation-item-favorite-icon
+  path {
+  fill: var(--text-brand, #9cbeff);
+  stroke: var(--text-brand, #9cbeff);
 }
 </style>
