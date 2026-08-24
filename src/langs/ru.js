@@ -237,6 +237,7 @@ export default {
     results: 'Результаты работы',
     projects: 'Проекты',
     calendar: 'Календарь',
+    knowledgeBase: 'База знаний',
     tasks: 'Задачи',
     unitDatabase: 'База сборочных единиц',
     partsDatabase: 'База продукции',

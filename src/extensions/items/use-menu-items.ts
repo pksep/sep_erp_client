@@ -31,6 +31,11 @@ export const useMenuItems: IMenuItem[] = [
     permission: { resource: 'general.calendar', action: 'view' }
   },
   {
+    name: 'knowledge-base',
+    icon: 'fileText',
+    label: 'leftMenu.knowledgeBase'
+  },
+  {
     name: '',
     icon: '',
     label: 'leftMenu.bases'

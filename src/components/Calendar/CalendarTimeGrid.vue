@@ -1,73 +1,83 @@
 <template>
-  <div
-    ref="gridRef"
-    class="calendar-grid"
-    :class="{ 'calendar-grid--day': viewMode === 'day' }"
-    :style="gridStyle"
-  >
-    <div class="calendar-grid__corner" />
+  <YScrollWrapper class="calendar-grid-wrapper">
     <div
-      v-for="day in visibleDays"
-      :key="day.toISOString()"
-      class="calendar-grid__day-head"
-      :class="{ today: isToday(day) }"
+      ref="gridRef"
+      class="calendar-grid"
+      :class="{ 'calendar-grid--day': viewMode === 'day' }"
+      :style="gridStyle"
     >
-      <div class="calendar-grid__day-head-date">
-        <span>{{ weekdayLabel(day) }}</span>
-        <strong>{{ day.getDate() }}</strong>
-      </div>
-    </div>
-
-    <div class="calendar-grid__times">
-      <div v-for="slot in timeSlots" :key="slot" class="calendar-grid__time">
-        {{ slot }}
-      </div>
-    </div>
-
-    <div
-      v-for="day in visibleDays"
-      :key="`body-${day.toISOString()}`"
-      class="calendar-grid__day"
-      :class="{ today: isToday(day) }"
-    >
-      <div v-for="slot in timeSlots" :key="slot" class="calendar-grid__line" />
+      <div class="calendar-grid__corner" />
       <div
-        v-if="isToday(day)"
-        class="calendar-grid__now"
-        :style="currentTimeStyle"
-      />
-      <YTooltip
-        v-for="item in eventLayoutsForDay(day)"
-        :key="item.event.id"
-        class="calendar-event-tooltip calendar-event-tooltip--grid"
-        hint-class="calendar-event-tooltip__hint"
-        position="top-center"
-        size="small"
-        type="black"
-        :class="{ 'calendar-event-tooltip--stacked': item.stacked }"
-        :data-testid="`CalendarPage-EventTooltip-${item.event.id}`"
-        :hint="item.event.title"
-        :hint-gap="0"
-        :style="item.style"
+        v-for="day in visibleDays"
+        :key="day.toISOString()"
+        class="calendar-grid__day-head"
+        :class="{ today: isToday(day) }"
       >
-        <button
-          class="calendar-event"
-          :class="[
-            `calendar-event--${item.event.type}`,
-            item.event.type === 'mark'
-              ? `calendar-event--mark-${item.event.markType}`
-              : '',
-            { 'calendar-event--stacked': item.stacked }
-          ]"
-          @click="emit('open-event', item.event)"
-        >
-          <span>{{ formatEventTime(item.event) }}</span>
-          <strong>{{ item.event.title }}</strong>
-          <small>{{ participantLabel(item.event) }}</small>
-        </button>
-      </YTooltip>
+        <div class="calendar-grid__day-head-date">
+          <span>{{ weekdayLabel(day) }}</span>
+          <strong>{{ day.getDate() }}</strong>
+        </div>
+      </div>
+
+      <div class="calendar-grid__times">
+        <div v-for="slot in timeSlots" :key="slot" class="calendar-grid__time">
+          {{ slot }}
+        </div>
+      </div>
+
+      <div
+        v-for="day in visibleDays"
+        :key="`body-${day.toISOString()}`"
+        class="calendar-grid__day"
+        :class="{ today: isToday(day) }"
+      >
+        <div v-for="slot in timeSlots" :key="slot" class="calendar-grid__line">
+          <YSkeleton
+            v-if="isLoading"
+            aria-hidden="true"
+            class="calendar-grid__skeleton"
+          />
+        </div>
+        <div
+          v-if="isToday(day)"
+          class="calendar-grid__now"
+          :style="currentTimeStyle"
+        />
+        <template v-if="!isLoading">
+          <YTooltip
+            v-for="item in eventLayoutsForDay(day)"
+            :key="item.event.id"
+            class="calendar-event-tooltip calendar-event-tooltip--grid"
+            hint-class="calendar-event-tooltip__hint"
+            position="top-center"
+            size="small"
+            type="black"
+            :class="{ 'calendar-event-tooltip--stacked': item.stacked }"
+            :data-testid="`CalendarPage-EventTooltip-${item.event.id}`"
+            :hint="item.event.title"
+            :hint-gap="0"
+            :style="item.style"
+          >
+            <button
+              class="calendar-event"
+              :class="[
+                `calendar-event--${item.event.type}`,
+                item.event.type === 'mark'
+                  ? `calendar-event--mark-${item.event.markType}`
+                  : '',
+                { 'calendar-event--stacked': item.stacked }
+              ]"
+              @click="emit('open-event', item.event)"
+            >
+              <span>{{ formatEventTime(item.event) }}</span>
+              <strong>{{ item.event.title }}</strong>
+              <small>{{ participantLabel(item.event) }}</small>
+            </button>
+          </YTooltip>
+        </template>
+      </div>
     </div>
-  </div>
+  </YScrollWrapper>
 </template>
 
 <script setup lang="ts">
@@ -93,32 +103,36 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 </script>
 
 <style scoped>
+.calendar-grid-wrapper {
+  height: calc(100vh - 270px);
+  height: calc(100dvh - 270px);
+  --scroll-track-margin-top: 40px;
+  --scroll-slot-border: transparent;
+  --scroll-border-radius: 0;
+}
+
 .calendar-grid {
   display: grid;
   box-sizing: border-box;
   width: 100%;
-  height: calc(100vh - 270px);
-  height: calc(100dvh - 270px);
   min-height: 360px;
   grid-template-rows: minmax(40px, auto) auto;
-  overflow: auto;
-  overscroll-behavior: contain;
-  background: #ffffff;
+  background: var(--surface-overlay);
 }
 
 .calendar-grid__corner,
 .calendar-grid__day-head {
   position: sticky;
   top: 0;
-  z-index: 8;
-  background: #ffffff;
-  border-bottom: 1px solid #e7e7e7;
+  z-index: 20;
+  background: var(--surface-overlay);
+  border-bottom: 2px solid var(--border-table);
 }
 
 .calendar-grid__corner {
   left: 0;
-  z-index: 9;
-  border-right: 1px solid #e7e7e7;
+  z-index: 21;
+  border-right: 2px solid var(--border-table);
 }
 
 .calendar-grid__day-head {
@@ -132,7 +146,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   min-height: 40px;
   padding: 5px 6px;
   gap: 4px;
-  border-right: 1px solid #e7e7e7;
+  border-right: 2px solid var(--border-table);
   font-family: 'Inter', sans-serif;
   letter-spacing: 0;
 }
@@ -152,7 +166,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   justify-content: center;
   width: 19px;
   height: 17px;
-  color: #181818;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 600;
   line-height: 17px;
@@ -169,7 +183,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   min-width: 26px;
   height: 23px;
   padding: 2px;
-  color: #181818;
+  color: var(--text-primary);
   border-radius: 100px;
   font-size: 16px;
   font-weight: 600;
@@ -178,12 +192,12 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-grid__day-head.today {
-  background: #ecf3ff;
+  background: var(--action-secondary-pressed-bg);
 }
 
 .calendar-grid__day-head.today strong {
-  color: #ffffff;
-  background: #77a6ff;
+  color: var(--text-on-brand);
+  background: var(--action-primary-bg);
 }
 
 .calendar-grid--day .calendar-grid__day-head {
@@ -203,8 +217,8 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   grid-column: 1;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
-  border-right: 1px solid #e7e7e7;
+  background: var(--surface-overlay);
+  border-right: 2px solid var(--border-table);
 }
 
 .calendar-grid__time {
@@ -215,8 +229,8 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   justify-content: center;
   height: var(--calendar-grid-slot-height);
   padding: 0;
-  color: #181818;
-  border-bottom: 1px solid #e7e7e7;
+  color: var(--text-primary);
+  border-bottom: 2px solid var(--border-table);
   font-family: 'Inter', sans-serif;
   font-size: 14px;
   font-weight: 400;
@@ -228,18 +242,29 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   position: relative;
   min-width: 206px;
   height: var(--calendar-grid-day-height);
-  background: #ffffff;
-  border-right: 1px solid #e7e7e7;
+  background: var(--surface-overlay);
+  border-right: 2px solid var(--border-table);
 }
 
 .calendar-grid__day.today {
-  background: #ffffff;
+  background: var(--surface-overlay);
 }
 
 .calendar-grid__line {
+  position: relative;
   box-sizing: border-box;
   height: var(--calendar-grid-slot-height);
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 2px solid var(--border-table);
+}
+
+.calendar-grid__skeleton {
+  position: absolute;
+  inset: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  min-height: 0;
+  border-radius: 8px;
+  border-radius: 0 10px 10px 0;
 }
 
 .calendar-grid__now {
@@ -299,7 +324,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-event {
-  --calendar-event-accent: #407bff;
+  --calendar-event-accent: transparent;
   position: absolute;
   right: 0;
   left: 0;
@@ -314,7 +339,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   gap: 5px;
   overflow: hidden;
   text-align: left;
-  background: #d6e4ff;
+  background: var(--tag-blue-bg);
   border: 1px solid var(--calendar-event-accent);
   border-left-width: 4px;
   border-radius: 0 10px 10px 0;
@@ -330,7 +355,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   width: 100%;
   height: 17px;
   overflow: hidden;
-  color: #407bff;
+  color: var(--calendar-link-stroke);
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
@@ -344,7 +369,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   width: 100%;
   min-width: 0;
   overflow: hidden;
-  color: #181818;
+  color: var(--text-black);
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
@@ -357,66 +382,50 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 }
 
 .calendar-event--meeting {
-  background: #d6e4ff;
+  --calendar-event-accent: var(--calendar-link-stroke);
+  background: var(--tag-blue-bg);
 }
 
 .calendar-event--board_task {
-  --calendar-event-accent: #793aff;
   background: #f0eafd;
 }
 
 .calendar-event--board_task span {
-  color: #793aff;
+  color: var(--calendar-purple-stroke);
 }
 
 .calendar-event--mark {
-  --calendar-event-accent: #0fbe3f;
+  --calendar-event-accent: transparent;
   gap: 0;
-  background: #d8f2da;
 }
 
 .calendar-event--mark span {
   display: none;
 }
 
-.calendar-event--mark strong {
-  color: #0fbe3f;
-}
-
 .calendar-event--mark-holiday {
-  --calendar-event-accent: #ff6868;
-  background: #ffefee;
-}
-
-.calendar-event--mark-holiday strong {
-  color: #ff6868;
+  --calendar-event-accent: var(--status-error);
+  background: var(--tag-redLight-bg);
 }
 
 .calendar-event--mark-day_off {
-  --calendar-event-accent: #3ad8ff;
-  background: #c8f8ff;
-}
-
-.calendar-event--mark-day_off strong {
-  color: #3ad8ff;
+  --calendar-event-accent: var(--calendar-blue-stroke);
+  background: var(--tag-blueLight-bg);
 }
 
 .calendar-event--mark-sick_leave {
-  --calendar-event-accent: #ffb833;
-  background: #ffebc1;
-}
-
-.calendar-event--mark-sick_leave strong {
-  color: #ffb833;
+  --calendar-event-accent: var(--status-warning);
+  background: var(--tag-orange-bg);
 }
 
 .calendar-event--mark-shortened_day {
-  --calendar-event-accent: #fe3a8b;
-  background: #fedae9;
+  --calendar-event-accent: var(--calendar-pink-stroke);
+  background: var(--tag-pink-bg);
 }
 
-.calendar-event--mark-shortened_day strong {
-  color: #fe3a8b;
+.calendar-event--mark-vacation {
+  --calendar-event-accent: var(--status-success);
+  background: var(--tag-green-bg);
 }
 
 .calendar-event--stacked {
@@ -428,7 +437,6 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   min-height: 19px;
   padding: 2px 5px;
   gap: 8px;
-  background: #d6e4ff;
   border: 1px solid var(--calendar-event-accent);
   border-left-width: 4px;
   border-radius: 0 10px 10px 0;
@@ -437,7 +445,6 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 
 .calendar-event--stacked span {
   flex: none;
-  color: #407bff;
   font-size: 12px;
   line-height: 15px;
   white-space: nowrap;
@@ -446,7 +453,6 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 .calendar-event--stacked strong {
   flex: 1;
   min-width: 0;
-  color: #181818;
   font-size: 12px;
   font-weight: 400;
   line-height: 15px;

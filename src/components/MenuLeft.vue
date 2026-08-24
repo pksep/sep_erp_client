@@ -103,28 +103,35 @@
                 <YIcon
                   v-else
                   data-testid="LeftMenu-List-ItemIcon"
-                  :class="['menu__list-icon']"
+                  :class="[
+                  'menu__list-icon',
+                  {
+                    'menu__list-icon--knowledge-base':
+                      item.name === 'knowledge-base'
+                  }
+                ]"
+                :height="item.name === 'knowledge-base' ? 20 : 24"
                   :name="item.icon"
-                />
+                  :width="item.name === 'knowledge-base' ? 20 : 24"
+              />
               </YTooltip>
 
-              <span class="text-item" data-testid="LeftMenu-List-ItemText">
-                <span class="menu__list-label">
-                  <span>{{ $tt(item.label) }}</span>
-                  <YBadges
-                    v-if="
-                      ['projects', 'calendar'].includes(item.name) &&
-                      !state.isCollapsed
-                    "
-                    class="menu__beta-badge"
-                    text="BETA"
-                    type="blue"
-                    disabled
-                  />
-                </span>
+            <span class="text-item" data-testid="LeftMenu-List-ItemText">
+              <span class="menu__list-label">
+                <span>{{ $tt(item.label) }}</span>
+                <YBadges
+                  v-if="
+                    ['calendar', 'knowledge-base'].includes(item.name) &&
+                    !state.isCollapsed
+                  "
+                  class="menu__beta-badge"
+                  text="BETA"
+                  type="blue"
+                  disabled
+                />
               </span>
-            </li>
-          </a>
+            </span>
+          </li>
         </router-link>
         <div v-else-if="!state.isCollapsed" class="menu__list-group-label">
           {{ $tt(item.label) }}
@@ -227,6 +234,10 @@ ul.menu__list {
 
 .menu__link_disabled .menu__list-item {
   cursor: not-allowed;
+}
+
+.menu__list-icon--knowledge-base {
+  margin-inline: 2px;
 }
 
 .menu__list-item_active {

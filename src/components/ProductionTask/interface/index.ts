@@ -285,6 +285,9 @@ export interface ITablePTByEntityTask {
   dateExecution: string;
   equipmentId: number | null;
   userId: number | null;
+  operationId?: number | null;
+  productionEntityId?: number | null;
+  productionEntityType?: StockOrderType | null;
   type: IzdType;
   items: ITablePTByEntityItem[];
 }

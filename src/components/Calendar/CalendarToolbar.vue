@@ -40,7 +40,7 @@
         class="calendar-toolbar__today"
         data-tour-id="Calendar-Today"
         :size="SizesEnum.little"
-        :type="ButtonTypeEnum.secondary"
+        :type="ButtonTypeEnum.outline"
         @click="emit('today')"
       >
         Сегодня
@@ -49,7 +49,7 @@
         class="calendar-icon-button"
         data-tour-id="Calendar-PreviousPeriod"
         :size="SizesEnum.little"
-        :type="ButtonTypeEnum.minor"
+        :type="ButtonTypeEnum.outline"
         @click="emit('shift', -1)"
       >
         <svg
@@ -62,13 +62,13 @@
         >
           <path
             d="M12.6666 8H3.33331"
-            stroke="#181818"
+            stroke="var(--text-primary)"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
           <path
             d="M7.99998 12.6667L3.33331 8.00001L7.99998 3.33334"
-            stroke="#181818"
+            stroke="var(--text-primary)"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
@@ -78,7 +78,7 @@
         class="calendar-icon-button"
         data-tour-id="Calendar-NextPeriod"
         :size="SizesEnum.little"
-        :type="ButtonTypeEnum.minor"
+        :type="ButtonTypeEnum.outline"
         @click="emit('shift', 1)"
       >
         <svg
@@ -91,13 +91,13 @@
         >
           <path
             d="M3.3334 8H12.6667"
-            stroke="#181818"
+            stroke="var(--text-primary)"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
           <path
             d="M8.00002 12.6667L12.6667 8.00001L8.00002 3.33334"
-            stroke="#181818"
+            stroke="var(--text-primary)"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
@@ -124,29 +124,18 @@
         :options="projectOptions"
         @change="emit('project-change')"
       />
-      <YTooltip
-        v-if="showUserFilter"
-        class="calendar-toolbar__employee-tooltip"
-        data-testid="CalendarPage-UserFilter-SelectedUsersTooltip"
-        position="bottom-right"
-        type="blue"
-        :hint="selectedUsersTooltip"
-        :is-can-show="selectedUserKeys.length > 0"
-      >
-        <YBaseFilter
-          v-model="selectedUserModel"
-          class="calendar-toolbar__select calendar-toolbar__select--employee"
-          data-testid="CalendarPage-UserFilter"
-          data-tour-id="Calendar-UserFilter"
-          default-option="Не выбран"
-          title="Сотрудник:"
-          is-posible-to-clear
-          is-search
-          is-show-mini-options
-          :options="userOptionsWithSelection"
-          @change="emit('user-change')"
-        />
-      </YTooltip>
+      <YBaseFilter
+        v-model="selectedUserModel"
+        class="calendar-toolbar__select calendar-toolbar__select--employee"
+        data-testid="CalendarPage-UserFilter"
+        data-tour-id="Calendar-UserFilter"
+        default-option="Не выбран"
+        title="Сотрудник:"
+        is-posible-to-clear
+        is-search
+        :options="userOptionsWithSelection"
+        @change="emit('user-change')"
+      />
     </div>
   </header>
 </template>
@@ -174,16 +163,6 @@ const selectedUserModel = computed({
   set: userKeys => emit('update:selectedUserKeys', userKeys)
 });
 
-const selectedUsersTooltip = computed(() =>
-  props.selectedUserKeys
-    .map(userKey => {
-      const user = props.userOptions.find(option => option.key === userKey);
-      return user?.hint || user?.value;
-    })
-    .filter(Boolean)
-    .join('\n')
-);
-
 const userOptionsWithSelection = computed(() =>
   withSelectedCalendarUsers(props.userOptions, props.selectedUserKeys)
 );
@@ -202,7 +181,6 @@ const userOptionsWithSelection = computed(() =>
   min-height: 85px;
   margin-bottom: 0;
   padding: 30px 0 15px;
-  background: var(--white);
   border-bottom: none;
 }
 
@@ -236,18 +214,18 @@ const userOptionsWithSelection = computed(() =>
 }
 
 .calendar-toolbar__period--month strong {
-  color: #181818;
+  color: var(--text-primary);
   font-weight: 700;
 }
 
 .calendar-toolbar__period--month span {
-  color: #b8b8b8;
+  color: var(--text-disabled);
   font-weight: 700;
 }
 
 .calendar-toolbar__period--year {
   height: 29px;
-  color: #b8b8b8;
+  color: var(--text-disabled);
   font-family: 'Inter', sans-serif;
   font-size: 24px;
   font-weight: 700;
@@ -297,9 +275,6 @@ const userOptionsWithSelection = computed(() =>
   max-width: none;
   height: 40px;
   min-height: 40px;
-  color: #181818;
-  background: var(--white);
-  border: 1px solid #9cbeff;
   border-radius: 5px;
   box-shadow: 0 1px 2px #1018280a;
   gap: 6px;
@@ -321,10 +296,6 @@ const userOptionsWithSelection = computed(() =>
   display: none;
 }
 
-.calendar-toolbar__select--view :deep(.filter__header-tooltip) {
-  margin: 0 auto;
-}
-
 .calendar-toolbar__select--view :deep(.select-list-yui-kit__current) {
   box-sizing: border-box;
   display: flex;
@@ -335,17 +306,11 @@ const userOptionsWithSelection = computed(() =>
   min-height: 40px;
   padding: 0 14px 0 10px;
   gap: 5px;
-  color: #181818;
-  background: #ffffff;
-  border: 1px solid #9cbeff;
+  color: var(--text-primary);
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-hover);
   border-radius: 5px;
   box-shadow: none;
-}
-
-.calendar-toolbar__select--view :deep(.select-list-yui-kit__current:hover),
-.calendar-toolbar__select--view
-  :deep(.select-list-yui-kit__current.active-yui-kit) {
-  border-color: #9cbeff;
 }
 
 .calendar-toolbar__select--view :deep(.dropdown-yui-kit__text) {
@@ -354,7 +319,7 @@ const userOptionsWithSelection = computed(() =>
   min-width: 0;
   height: 17px;
   padding: 0;
-  color: #181818;
+  color: var(--text-primary);
   font-family: 'Inter', sans-serif;
   font-size: 14px;
   font-weight: 400;
@@ -366,7 +331,7 @@ const userOptionsWithSelection = computed(() =>
 .calendar-toolbar__select--view :deep(.select-list-yui-kit__current svg) {
   width: 16px;
   height: 16px;
-  color: #181818;
+  color: var(--text-primary);
 }
 
 .calendar-toolbar__select--view :deep(.select-list-yui-kit__list) {
@@ -380,7 +345,7 @@ const userOptionsWithSelection = computed(() =>
   padding: 10px 5px;
   gap: 5px;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--surface-overlay);
   border: 1px solid #9cbeff;
   border-radius: 5px;
   box-shadow: none;
@@ -394,8 +359,7 @@ const userOptionsWithSelection = computed(() =>
   min-height: 30px;
   margin: 0;
   padding: 3px 10px;
-  color: #181818;
-  background: transparent;
+  color: var(--text-primary);
   border-radius: 5px;
   font-size: 14px;
   font-weight: 400;
@@ -404,13 +368,6 @@ const userOptionsWithSelection = computed(() =>
 
 .calendar-toolbar__select--view :deep(.select-list-yui-kit__item:first-child) {
   margin-top: 0;
-}
-
-.calendar-toolbar__select--view :deep(.select-list-yui-kit__item:hover),
-.calendar-toolbar__select--view :deep(.select-list-yui-kit__item.active),
-.calendar-toolbar__select--view
-  :deep(.select-list-yui-kit__item.active-yui-kit) {
-  background: #edf3ff;
 }
 
 .calendar-toolbar__select--view :deep(.options__item) {
@@ -435,55 +392,12 @@ const userOptionsWithSelection = computed(() =>
 }
 
 .calendar-toolbar__select--employee {
-  width: 178px;
+  width: 210px;
   height: 40px;
-}
-
-.calendar-toolbar__employee-tooltip {
-  width: 178px;
-  height: 40px;
-}
-
-.calendar-toolbar__select :deep(.filter__header:hover) {
-  border-color: #9cbeff;
-}
-
-.calendar-toolbar__select :deep(.filter__header-title) {
-  color: #181818;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 17px;
-}
-
-.calendar-toolbar__select :deep(.filter__header-title__active) {
-  color: #181818;
-}
-
-.calendar-toolbar__select :deep(.filter__header-tooltip) {
-  display: flex;
-  align-items: center;
-}
-
-.calendar-toolbar__select :deep(.badges-text) {
-  color: #181818;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 15px;
 }
 
 .calendar-toolbar__select :deep(.base-yui-kit) {
   max-width: none;
-  border-radius: 5px;
-}
-
-.calendar-toolbar__select :deep(.base-yui-kit span) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 26px;
-  padding: 5px 9px;
-  color: #181818;
-  background: #f2f4f7;
   border-radius: 5px;
 }
 
@@ -493,49 +407,6 @@ const userOptionsWithSelection = computed(() =>
   padding: 7px 12px;
 }
 
-.calendar-toolbar__select :deep(.blue-yui-kit span) {
-  background: #f2f4f7;
-}
-
-.calendar-toolbar__select :deep(.blue-yui-kit span),
-.calendar-toolbar__select :deep(.blue-yui-kit .badges-text) {
-  color: #181818;
-}
-
-.calendar-toolbar__select--project :deep(.filter__header) {
-  box-sizing: border-box;
-  justify-content: flex-start;
-  overflow: hidden;
-  height: 40px;
-  min-height: 40px;
-  padding: 12px 10px;
-  gap: 5px;
-  background: #ffffff;
-  border: 1px solid #e7e7e7;
-  border-radius: 5px;
-  box-shadow: none;
-}
-
-.calendar-toolbar__select--project :deep(.filter__header:hover) {
-  border-color: #e7e7e7;
-}
-
-.calendar-toolbar__select--project :deep(.filter__header-title),
-.calendar-toolbar__select--project :deep(.filter__header-title__active) {
-  width: 54px;
-  height: 17px;
-  color: #757d8a;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 17px;
-}
-
-.calendar-toolbar__select--project :deep(.filter__header-tooltip) {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-}
-
 .calendar-toolbar__select--project :deep(.base-yui-kit) {
   flex: 0 1 auto;
   min-width: 0;
@@ -543,73 +414,9 @@ const userOptionsWithSelection = computed(() =>
   overflow: hidden;
 }
 
-.calendar-toolbar__select--project :deep(.base-yui-kit span),
-.calendar-toolbar__select--project :deep(.blue-yui-kit span) {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  height: 20px;
-  min-height: 20px;
-  padding: 2px 5px;
-  gap: 10px;
-  background: #e7e7e7;
-  border-radius: 5px;
-}
-
-.calendar-toolbar__select--project :deep(.badges-text),
-.calendar-toolbar__select--project :deep(.blue-yui-kit .badges-text) {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  height: 15px;
-  overflow: hidden;
-  color: #757d8a;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 15px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .calendar-toolbar__select--project :deep(.filter__cross) {
   --width: 16px;
   flex: 0 0 16px;
-}
-
-.calendar-toolbar__select--employee :deep(.filter__header) {
-  box-sizing: border-box;
-  justify-content: flex-start;
-  overflow: hidden;
-  width: 178px;
-  height: 40px;
-  min-height: 40px;
-  padding: 10px;
-  gap: 5px;
-  background: #ffffff;
-  border: 1px solid #e7e7e7;
-  border-radius: 5px;
-  box-shadow: none;
-}
-
-.calendar-toolbar__select--employee :deep(.filter__header:hover) {
-  border-color: #e7e7e7;
-}
-
-.calendar-toolbar__select--employee :deep(.filter__header-title),
-.calendar-toolbar__select--employee :deep(.filter__header-title__active) {
-  flex: none;
-  width: auto;
-  height: 17px;
-  color: #757d8a;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 17px;
-}
-
-.calendar-toolbar__select--employee :deep(.filter__header-tooltip) {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
 }
 
 .calendar-toolbar__select--employee :deep(.base-yui-kit) {
@@ -617,51 +424,6 @@ const userOptionsWithSelection = computed(() =>
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
-}
-
-.calendar-toolbar__select--employee :deep(.base-yui-kit span),
-.calendar-toolbar__select--employee :deep(.blue-yui-kit span) {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  height: 20px;
-  min-height: 20px;
-  padding: 2px 5px;
-  background: #e7e7e7;
-  border-radius: 5px;
-}
-
-.calendar-toolbar__select--employee :deep(.badges-text),
-.calendar-toolbar__select--employee :deep(.blue-yui-kit .badges-text) {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  height: 15px;
-  overflow: hidden;
-  color: #757d8a;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 15px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.calendar-toolbar__select--employee
-  :deep(.filter__header .base-yui-kit.blue-yui-kit span) {
-  color: #407bff;
-  background: #d6e4ff;
-}
-
-.calendar-toolbar__select--employee
-  :deep(.filter__header .blue-yui-kit .badges-text) {
-  color: #407bff;
-}
-
-.calendar-toolbar__select--project
-  :deep(.filter__header .base-yui-kit.default-yui-kit span.badges-text),
-.calendar-toolbar__select--employee
-  :deep(.filter__header .base-yui-kit.default-yui-kit span.badges-text) {
-  color: #757d8a !important;
 }
 
 .calendar-toolbar__select--employee :deep(.filter__count) {
@@ -684,16 +446,9 @@ const userOptionsWithSelection = computed(() =>
   min-height: 40px;
   padding: 0;
   gap: 0;
-  color: #181818;
-  background: var(--white);
-  border: 1px solid #9cbeff;
+  color: var(--text-primary);
   border-radius: 5px;
   box-shadow: none;
-}
-
-.calendar-icon-button:hover {
-  background: var(--white);
-  border-color: #9cbeff;
 }
 
 .calendar-icon-button__svg {
@@ -709,20 +464,12 @@ const userOptionsWithSelection = computed(() =>
   height: 40px;
   min-height: 40px;
   padding: 0;
-  color: #181818;
-  background: var(--white);
-  border: 1px solid #9cbeff;
+  color: var(--text-primary);
   border-radius: 5px;
   box-shadow: none;
   font-size: 14px;
   font-weight: 500;
   line-height: 17px;
-}
-
-.calendar-toolbar__today:hover {
-  color: #181818;
-  background: var(--white);
-  border-color: #9cbeff;
 }
 
 .calendar-create {
@@ -736,8 +483,6 @@ const userOptionsWithSelection = computed(() =>
   min-height: 40px;
   padding: 0;
   gap: 8px;
-  color: var(--white);
-  background: #6690ff;
   border: none;
   border-radius: 5px;
   box-shadow: none;

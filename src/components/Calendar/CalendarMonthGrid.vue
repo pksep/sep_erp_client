@@ -27,34 +27,41 @@
           </div>
 
           <div class="calendar-month__events">
-            <YTooltip
-              v-for="event in eventsForDay(day)"
-              :key="event.id"
-              class="calendar-event-tooltip calendar-event-tooltip--month"
-              hint-class="calendar-event-tooltip__hint"
-              position="top-center"
-              size="small"
-              type="black"
-              :data-testid="`CalendarPage-Month-EventTooltip-${event.id}`"
-              :hint="event.title"
-              :hint-gap="0"
-            >
-              <button
-                class="calendar-month__event"
-                type="button"
-                :class="[
-                  `calendar-month__event--${event.type}`,
-                  event.markType &&
-                    `calendar-month__event--mark-${event.markType}`
-                ]"
-                @click="emit('open-event', event)"
+            <YSkeleton
+              v-if="props.isLoading"
+              class="calendar-month__skeleton"
+            />
+
+            <template v-else>
+              <YTooltip
+                v-for="event in eventsForDay(day)"
+                :key="event.id"
+                class="calendar-event-tooltip calendar-event-tooltip--month"
+                hint-class="calendar-event-tooltip__hint"
+                position="top-center"
+                size="small"
+                type="black"
+                :data-testid="`CalendarPage-Month-EventTooltip-${event.id}`"
+                :hint="event.title"
+                :hint-gap="0"
               >
-                <span v-if="event.type !== 'mark'">{{
-                  formatEventTime(event)
-                }}</span>
-                <strong>{{ event.title }}</strong>
-              </button>
-            </YTooltip>
+                <button
+                  class="calendar-month__event"
+                  type="button"
+                  :class="[
+                    `calendar-month__event--${event.type}`,
+                    event.markType &&
+                      `calendar-month__event--mark-${event.markType}`
+                  ]"
+                  @click="emit('open-event', event)"
+                >
+                  <span v-if="event.type !== 'mark'">{{
+                    formatEventTime(event)
+                  }}</span>
+                  <strong>{{ event.title }}</strong>
+                </button>
+              </YTooltip>
+            </template>
           </div>
         </div>
       </div>
@@ -68,7 +75,7 @@ import type {
   ICalendarMonthGridProps
 } from '@/views/Calendar/interfaces/calendar';
 
-defineProps<ICalendarMonthGridProps>();
+const props = defineProps<ICalendarMonthGridProps>();
 const emit = defineEmits<ICalendarMonthGridEmits>();
 </script>
 
@@ -81,7 +88,7 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   margin: 0;
   padding: 0;
   overflow-x: visible;
-  background: #ffffff;
+  background: var(--surface-overlay);
 }
 
 .calendar-month__inner {
@@ -100,7 +107,7 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #181818;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 700;
   line-height: 17px;
@@ -111,27 +118,23 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   grid-template-columns: repeat(7, minmax(128px, 1fr));
   grid-template-rows: repeat(6, 102px);
   overflow: hidden;
-  background: #ffffff;
-  border: 1px solid #e7e7e7;
+  background: var(--surface-overlay);
+  border: 2px solid var(--border-table);
   border-radius: 10px;
 }
 
 .calendar-month__day {
   min-width: 0;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--surface-overlay);
 }
 
 .calendar-month__day:not(:nth-child(7n)) {
-  border-right: 1px solid #e7e7e7;
+  border-right: 2px solid var(--border-table);
 }
 
 .calendar-month__day:not(:nth-last-child(-n + 7)) {
-  border-bottom: 1px solid #e7e7e7;
-}
-
-.calendar-month__day.weekend {
-  background: #f8f9fd;
+  border-bottom: 2px solid var(--border-table);
 }
 
 .calendar-month__date {
@@ -141,7 +144,7 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   width: 20px;
   height: 20px;
   margin: 0 auto;
-  color: #181818;
+  color: var(--text-primary);
   border-radius: 50%;
   font-size: 14px;
   font-weight: 700;
@@ -149,12 +152,12 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
 }
 
 .calendar-month__day.outside .calendar-month__date {
-  color: #b8b8b8;
+  color: var(--text-disabled);
   font-weight: 400;
 }
 
 .calendar-month__date.today {
-  color: #ffffff;
+  color: var(--surface-overlay);
   background: #77a6ff;
   font-weight: 400;
 }
@@ -208,21 +211,25 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   height: 19px;
 }
 
+.calendar-month__skeleton,
 .calendar-month__event {
-  display: flex;
-  box-sizing: border-box;
   flex: 0 0 19px;
-  align-items: center;
   width: 100%;
   height: 19px;
   min-height: 19px;
+  border-radius: 0 10px 10px 0;
+}
+
+.calendar-month__event {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
   padding: 2px 5px;
   gap: 8px;
   overflow: hidden;
   text-align: left;
-  background: #d6e4ff;
-  border: none;
-  border-radius: 0 10px 10px 0;
+  background: var(--tag-blue-bg);
+  border: solid 0.5px transparent;
   cursor: pointer;
   font-family: 'Inter', sans-serif;
   letter-spacing: 0;
@@ -230,15 +237,16 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
 
 .calendar-month__event--meeting {
   padding-left: 3px;
-  background: #d6e4ff;
-  border-left: 2px solid #407bff;
+  background: var(--tag-blue-bg);
+  border: 1px solid var(--calendar-link-stroke);
+  border-left: 2px solid var(--calendar-link-stroke);
 }
 
 .calendar-month__event span {
   flex: 0 0 69px;
   width: 69px;
   overflow: hidden;
-  color: #407bff;
+  color: var(--calendar-link-stroke);
   font-size: 12px;
   font-weight: 400;
   line-height: 15px;
@@ -249,7 +257,8 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: #181818;
+  color: var(--text-black);
+
   font-size: 12px;
   font-weight: 400;
   line-height: 15px;
@@ -262,49 +271,41 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
 }
 
 .calendar-month__event--board_task span {
-  color: #793aff;
+  color: var(--calendar-purple-stroke);
 }
 
 .calendar-month__event--mark {
   padding-left: 5px;
-  background: #d8f2da;
-  border-left: 2px solid #0fbe3f;
+  border-left: 2px solid transparent;
 }
 
-.calendar-month__event--mark strong {
-  color: #0fbe3f;
-  font-weight: 500;
-}
 .calendar-month__event--mark-holiday {
-  background: #ffefee;
-  border-left-color: #ff6868;
-}
-.calendar-month__event--mark-holiday strong {
-  color: #ff6868;
+  background: var(--tag-redLight-bg);
+  border-color: var(--status-error);
 }
 .calendar-month__event--mark-day_off {
-  background: #c8f8ff;
-  border-left-color: #3ad8ff;
-}
-.calendar-month__event--mark-day_off strong {
-  color: #3ad8ff;
+  background: var(--tag-blueLight-bg);
+  border-color: var(--calendar-blue-stroke);
 }
 .calendar-month__event--mark-sick_leave {
-  background: #ffebc1;
-  border-left-color: #ffb833;
-}
-.calendar-month__event--mark-sick_leave strong {
-  color: #ffb833;
+  background: var(--tag-orange-bg);
+  border-color: var(--status-warning);
 }
 .calendar-month__event--mark-shortened_day {
-  background: #fedae9;
-  border-left-color: #fe3a8b;
+  background: var(--tag-pink-bg);
+  border-color: var(--calendar-pink-stroke);
 }
-.calendar-month__event--mark-shortened_day strong {
-  color: #fe3a8b;
+
+.calendar-month__event--mark-vacation {
+  background-color: var(--tag-green-bg);
+  border-color: var(--status-success);
 }
 
 .calendar-month__event:hover {
   filter: brightness(0.98);
+}
+
+.calendar-month__skeleton {
+  height: 19px;
 }
 </style>

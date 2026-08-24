@@ -689,41 +689,13 @@
           :open="state.isShowDocument"
           @close="unmountCloseModal"
         />
-
-        <ModalProductionTaskByParents
-          :id="state.selectEntityId"
-          :open="state.isShowProductionTaskByParentsModal"
-          :type="state.selecteEntityType"
-          @unmount-close="unmountCloseModal"
-        />
-
-        <ModalOneProductionTaskNew
-          :id="state.selectEntityId"
-          :open="state.isShowProductionTaskModal"
-          @unmount-close="unmountCloseModal"
-        />
-
-        <ModalShipments
-          :id-shipments="state.selectEntityId"
-          :open="state.isShowShipmentsModal"
-          @unmount-close="unmountCloseModal"
-        />
-
-        <ModalWorkersForIzd
-          :izd="state.workersForIzd"
-          :open="state.isShowWorkersForIzd"
-          :type="state.workersForIzd?.type"
-          @unmount-close="unmountCloseModal"
-        />
-
-        <Loader v-if="state.loader" />
       </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
@@ -733,7 +705,6 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import {
-  ActionEntityTypes,
   EntityTypes,
   IzdType,
   ModelTechProcess,
@@ -755,24 +726,13 @@ import ResetButton from '@/UI/ResetButton.vue';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
-import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
-import { isClientError } from '@pksep/reqi';
-import useProductionTask from '@/api/production-task';
-import Loader from '@/UI/Loader.vue';
 import TableImage from '@/UI/TableImage.vue';
-
-const ModalWorkersForIzd = defineAsyncComponent(
-  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
-);
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
-const { fetchGetRelativeDateForEntity } = useProductionTask();
 
 const props = defineProps<ICommonTableProps>();
 
@@ -790,18 +750,12 @@ const state = reactive({
   isShowMetalloworkinOperationModal: false,
   assemblyId: null,
   isShowAssembleOpearationModal: null,
-  isShowProductionTaskByParentsModal: false,
-  isShowProductionTaskModal: false,
-  isShowShipmentsModal: false,
   isShowDetalModal: false,
   isShowDocument: false,
-  isShowWorkersForIzd: false,
   isShowDescription: false,
-  loader: false,
   isCheckedAll: false,
 
   selectEntityId: null,
-  selecteEntityType: null,
   isShowCbedModal: false,
   isShowProductModal: false,
 
@@ -819,7 +773,6 @@ const state = reactive({
       };
     })
   ),
-  workersForIzd: null,
   entiesToStartProduction: 0
 });
 
@@ -905,13 +858,7 @@ const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
   state.isShowDetalModal = false;
-  state.isShowShipmentsModal = false;
-  state.isShowProductionTaskModal = false;
-  state.isShowProductionTaskByParentsModal = false;
-  state.isShowWorkersForIzd = false;
-  state.workersForIzd = null;
   state.selectEntityId = null;
-  state.selecteEntityType = null;
 
   state.metalloworkingId = null;
 };
@@ -924,67 +871,26 @@ const unmountChangeTechprocess = (techProcess: ModelTechProcess): void => {
   item.entity.techProcesses = techProcess;
 };
 
-// Открывает связанный объект для требуемого времени только при наличии даты старта.
-const handleClickOnRequiredTime = async (item: any): Promise<void> => {
+/**
+ * Открывает список заказов по требуемой дате производственной сущности.
+ * @param item - Строка таблицы создания ПЗ.
+ */
+const handleClickOnRequiredTime = (item: any): void => {
+  // Без рассчитанного старта список заказов не открываем.
   if (!item.actualStartTime) return;
 
-  let type: IzdType = IzdType.detal;
+  // Идентификатор берём из связи строки с конкретным типом сущности.
   const entityId = item.cbed_id || item.product_id || item.detal_id;
+  if (!entityId) return;
 
-  if (item.cbed_id) {
-    type = IzdType.cbed;
-  } else if (item.product_id) {
-    type = IzdType.product;
-  } else if (item.detal_id) {
-    type = IzdType.detal;
-  }
-
-  state.selecteEntityType = type;
-  try {
-    state.loader = true;
-    const response = await fetchGetRelativeDateForEntity(entityId, type);
-
-    switch (response.relativeType) {
-      case ActionEntityTypes.production_task:
-        state.selectEntityId = response.relativeId;
-        state.isShowProductionTaskModal = true;
-        break;
-
-      case ActionEntityTypes.cbed:
-      case ActionEntityTypes.product:
-      case ActionEntityTypes.detal:
-        state.selectEntityId = entityId;
-        state.isShowProductionTaskByParentsModal = true;
-        break;
-
-      case ActionEntityTypes.shipment:
-        state.selectEntityId = response.relativeId;
-        state.isShowShipmentsModal = true;
-        break;
-
-      case ActionEntityTypes.stock_order:
-        state.workersForIzd = {
-          id: item.entity.id,
-          type
-        };
-
-        state.isShowWorkersForIzd = true;
-
-        break;
-
-      default:
-        break;
-    }
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    throw error;
-  } finally {
-    state.loader = false;
-  }
+  // Определяем тип сущности для «Списка заказов».
+  state.typeForShipment = item.cbed_id
+    ? EntityTypes.cbed
+    : item.product_id
+      ? EntityTypes.product
+      : EntityTypes.detal;
+  state.selectEntityId = entityId;
+  state.isShowOrders = true;
 };
 
 const showOperationLength = (entity): void =>
