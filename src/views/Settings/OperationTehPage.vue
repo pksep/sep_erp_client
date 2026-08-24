@@ -414,6 +414,7 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="SETTINGS_OPERATIONS_PERMISSIONS.archive"
             class="operation-teh-page__button"
             data-testid="OperationTeh-Content-Buttons-Button-3"
             size="small"
@@ -478,6 +479,7 @@ import {
 } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useUsersStore } from '@/stores/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { IUser } from '@/stores/interfaces/users';
@@ -490,6 +492,7 @@ import { IModalOperationTehForm } from '@/components/OperationTeh/interface';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
 import { WorkStartCalcTypeLabelEnum } from '@/utils/enums';
+import { SETTINGS_OPERATIONS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalOperationTeh = defineAsyncComponent(
   () => import('@/components/OperationTeh/ModalOperationTeh.vue')
@@ -498,6 +501,7 @@ const ModalOperationTeh = defineAsyncComponent(
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
 const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 
 const SKELETON_ROWS_COUNT = 25;
 const OPERATION_TEH_TABLE_COLUMNS_COUNT = 10;
@@ -526,6 +530,12 @@ const state = reactive({
 });
 
 const isChoosenOperation = computed(() => Boolean(state.currentOperation));
+
+/** Определяет доступность архивирования типа операции для текущей роли. */
+const canArchive = computed(() =>
+  permissionsStore.canRequirement(SETTINGS_OPERATIONS_PERMISSIONS.archive)
+);
+
 const computedOptions = computed((): IOperationTehOption[] =>
   state.operations.map(operation => {
     const cut: OperationTehCutType | null = operation.list
@@ -580,6 +590,9 @@ const showEdit = (): void => {
 };
 
 const showConfirm = (): void => {
+  // Диалог подтверждения не открывается для запрещённого ролевого действия.
+  if (!canArchive.value) return;
+
   state.isShowConfirm = true;
 };
 
@@ -628,19 +641,20 @@ const handleSave = async (form: IModalOperationTehForm): Promise<void> => {
 };
 
 const handleDelete = async (): Promise<void> => {
-  if (state.hasAcess) {
-    state.loader = true;
-    if (state.currentOperation) {
-      state.operations = state.operations.filter(
-        operation => operation?.id !== state.currentOperation.id
-      );
-      await operationStore.deleteTypeOperation(state.currentOperation.id);
+  // Повторная проверка исключает API-запрос при программном вызове события.
+  if (!canArchive.value) return;
 
-      state.currentOperation = null;
-    }
-    state.loader = false;
-    closeModal();
+  state.loader = true;
+  if (state.currentOperation) {
+    state.operations = state.operations.filter(
+      operation => operation?.id !== state.currentOperation.id
+    );
+    await operationStore.deleteTypeOperation(state.currentOperation.id);
+
+    state.currentOperation = null;
   }
+  state.loader = false;
+  closeModal();
 };
 
 const createTypeOperation = async (
