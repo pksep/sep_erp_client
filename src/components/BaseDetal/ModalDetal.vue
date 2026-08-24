@@ -186,7 +186,7 @@
                 class="short-information__characteristic-items"
                 :data-testid="`${props.dataTestid}-CharacteristicsMass-Items`"
               >
-                {{ state.getOneSelectDetal.characteristic[0].znach }}
+                {{ state.getOneSelectDetal.characteristic?.[0]?.znach ?? '' }}
               </span>
             </div>
             <div

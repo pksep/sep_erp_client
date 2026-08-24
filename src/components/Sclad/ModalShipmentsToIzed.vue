@@ -512,12 +512,34 @@
                         ]"
                         :rowspan="row.shipmentRowspan"
                       >
-                        {{
-                          getOrdersSummaryDisplayDate(
-                            getOrdersSummaryDemandRequiredReadyDate(row),
-                            true
-                          )
-                        }}
+                        <span
+                          v-if="
+                            isOrdersSummaryRequiredReadyDateClickable(
+                              row,
+                              getOrdersSummaryDemandRequiredReadyDate(row)
+                            )
+                          "
+                          class="link"
+                          @click="
+                            handleOrdersSummaryRequiredReadyDateClick(row)
+                          "
+                        >
+                          {{
+                            getOrdersSummaryDisplayDate(
+                              getOrdersSummaryDemandRequiredReadyDate(row),
+                              true
+                            )
+                          }}
+                        </span>
+
+                        <span v-else>
+                          {{
+                            getOrdersSummaryDisplayDate(
+                              getOrdersSummaryDemandRequiredReadyDate(row),
+                              true
+                            )
+                          }}
+                        </span>
                       </YTableTd>
                     </template>
 
@@ -586,12 +608,34 @@
                         ]"
                         :rowspan="row.shipmentRowspan"
                       >
-                        {{
-                          getOrdersSummaryDisplayDate(
-                            getOrdersSummaryDemandRequiredReadyDate(row),
-                            true
-                          )
-                        }}
+                        <span
+                          v-if="
+                            isOrdersSummaryRequiredReadyDateClickable(
+                              row,
+                              getOrdersSummaryDemandRequiredReadyDate(row)
+                            )
+                          "
+                          class="link"
+                          @click="
+                            handleOrdersSummaryRequiredReadyDateClick(row)
+                          "
+                        >
+                          {{
+                            getOrdersSummaryDisplayDate(
+                              getOrdersSummaryDemandRequiredReadyDate(row),
+                              true
+                            )
+                          }}
+                        </span>
+
+                        <span v-else>
+                          {{
+                            getOrdersSummaryDisplayDate(
+                              getOrdersSummaryDemandRequiredReadyDate(row),
+                              true
+                            )
+                          }}
+                        </span>
                       </YTableTd>
                     </template>
 
@@ -690,12 +734,32 @@
                       ]"
                       :rowspan="row.stockOrderRowspan"
                     >
-                      {{
-                        getOrdersSummaryDisplayDate(
-                          getOrdersSummaryStockReadinessDate(row),
-                          true
-                        )
-                      }}
+                      <span
+                        v-if="
+                          isOrdersSummaryRequiredReadyDateClickable(
+                            row,
+                            getOrdersSummaryStockReadinessDate(row)
+                          )
+                        "
+                        class="link"
+                        @click="handleOrdersSummaryRequiredReadyDateClick(row)"
+                      >
+                        {{
+                          getOrdersSummaryDisplayDate(
+                            getOrdersSummaryStockReadinessDate(row),
+                            true
+                          )
+                        }}
+                      </span>
+
+                      <span v-else>
+                        {{
+                          getOrdersSummaryDisplayDate(
+                            getOrdersSummaryStockReadinessDate(row),
+                            true
+                          )
+                        }}
+                      </span>
                     </YTableTd>
 
                     <YTableTd
@@ -1812,6 +1876,21 @@
         @unmount-close="unmountCloseModal"
       />
 
+      <ModalShipments
+        :data-testid="`ModalShipmentsToIzed-ModalShipments${state.shipmentsId}`"
+        :id-shipments="state.shipmentsId"
+        :open="state.isShowShipmentModal"
+        @unmount-close="unmountCloseModal"
+      />
+
+      <ModalProductionTaskByParents
+        :id="props.id"
+        :data-testid="`ModalShipmentsToIzed-ModalProductionTaskByParents${props.id}`"
+        :open="state.isShowProductionTaskByParentsModal"
+        :type="props.type as IzdType"
+        @unmount-close="unmountCloseModal"
+      />
+
       <Teleport to="body">
         <ModalProduct
           :id="state.selectedParentId"
@@ -1946,6 +2025,8 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useAuthStore } from '@/stores/auth';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import useMaterials from '@/api/materials';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
@@ -2053,7 +2134,7 @@ const asignType: Record<string, IzdType> = {
 };
 
 const state = reactive({
-  shipmentsId: null,
+  shipmentsId: null as number | null,
   stockOrders: [] as IStockOrderItemWithRequiredReadinessTime[],
   allKolvo: 0,
   allKolvoSclad: 0,
@@ -2066,6 +2147,8 @@ const state = reactive({
   selectCompanyId: null,
   isShowModalScladOrder: false,
   isShowProductionModal: false,
+  isShowShipmentModal: false,
+  isShowProductionTaskByParentsModal: false,
   isShowCompanyModal: false,
   isShowWorkersForIzd: false,
   selectedParentId: null as number | null,
@@ -2676,6 +2759,35 @@ const getOrdersSummaryStockReadinessDate = (
   row: TOrdersSummaryByEntityRow
 ): string | Date | null => row.stockReadinessDate || null;
 
+const isOrdersSummaryRequiredReadyDateClickable = (
+  row: TOrdersSummaryByEntityRow,
+  date: string | Date | null | undefined
+): boolean => {
+  if (!date) return false;
+
+  if (showOrdersSummaryParentPTColumns.value) {
+    return Boolean(row.parentPTNumber);
+  }
+
+  return Boolean(row.shipmentId);
+};
+
+const handleOrdersSummaryRequiredReadyDateClick = (
+  row: TOrdersSummaryByEntityRow
+): void => {
+  if (showOrdersSummaryParentPTColumns.value) {
+    if (!row.parentPTNumber) return;
+
+    state.isShowProductionTaskByParentsModal = true;
+    return;
+  }
+
+  if (!row.shipmentId) return;
+
+  state.shipmentsId = row.shipmentId;
+  state.isShowShipmentModal = true;
+};
+
 /**
  * Формирует строки сводной таблицы и метаданные объединённых ячеек.
  */
@@ -3089,12 +3201,15 @@ const unmountCloseModal = (): void => {
   state.selectedParentId = null;
   state.isShowBelongin = false;
   state.isShowProductionModal = false;
+  state.isShowShipmentModal = false;
+  state.isShowProductionTaskByParentsModal = false;
   state.isShowCompanyModal = false;
   state.isShowWorkersForIzd = false;
   state.isShowModalScladOrder = false;
   state.isShowParentProductModal = false;
   state.isShowParentDetalModal = false;
   state.isShowParentCbedModal = false;
+  state.shipmentsId = null;
 };
 
 const unmountEditWorkersForIzd = async (): Promise<void> => {
@@ -4072,6 +4187,9 @@ const reset = (): void => {
   state.isShowParentProductModal = false;
   state.isShowParentDetalModal = false;
   state.isShowParentCbedModal = false;
+  state.isShowShipmentModal = false;
+  state.isShowProductionTaskByParentsModal = false;
+  state.shipmentsId = null;
   closeParentOrdersModal();
 
   // Очищаем список производственных заданий.
