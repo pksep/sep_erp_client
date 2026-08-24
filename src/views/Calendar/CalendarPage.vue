@@ -370,39 +370,6 @@ const editingMarkEvent = computed(
     null
 );
 
-const isMeetingFormValid = computed(
-  () =>
-    Boolean(state.form.title.trim()) &&
-    state.form.title.trim().length <= MEETING_TITLE_MAX_LENGTH &&
-    Boolean(state.form.date) &&
-    Boolean(state.form.startAt) &&
-    Boolean(state.form.endAt) &&
-    isMeetingTimeRangeValid(state.form.startAt, state.form.endAt) &&
-    state.form.participantKeys.length > 0 &&
-    Boolean(state.form.callUrl.trim())
-);
-
-/** Право сохранения зависит от режима создания или редактирования встречи. */
-const meetingSavePermission = computed(() =>
-  state.editingEventId
-    ? CALENDAR_PERMISSIONS.update
-    : CALENDAR_PERMISSIONS.create
-);
-
-const meetingUserOptions = computed(() =>
-  withSelectedCalendarUsers(
-    calendarStore.userOptions,
-    state.form.participantKeys
-  )
-);
-
-const meetingParticipantsTooltip = computed(() =>
-  getSelectedCalendarUsersTooltip(
-    calendarStore.userOptions,
-    state.form.participantKeys
-  )
-);
-
 const timeSlots = computed(() =>
   Array.from({ length: DAY_END_HOUR - DAY_START_HOUR }, (_, index) => {
     return `${String(DAY_START_HOUR + index).padStart(2, '0')}:00`;
