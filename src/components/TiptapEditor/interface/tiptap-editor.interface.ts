@@ -12,3 +12,19 @@ export interface ITiptapCollaborationOptions {
   provider: HocuspocusProvider;
   user: ITiptapCollaborationUser;
 }
+
+export interface ITiptapEditorProps {
+  modelValue?: string;
+  placeholder?: string;
+  editable?: boolean;
+  dataTestid?: string;
+  uploadFn?: (file: File) => Promise<string>;
+  lazyImages?: boolean;
+  collaboration?: ITiptapCollaborationOptions | null;
+  mediaSlider?: boolean;
+}
+
+export interface ITiptapMediaSliderItem {
+  path: string;
+  name: string;
+}

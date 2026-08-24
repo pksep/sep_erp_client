@@ -1,8 +1,12 @@
 <template>
   <div
     class="tiptap-editor"
-    :class="{ 'tiptap-editor--readonly': !editable }"
+    :class="{
+      'tiptap-editor--readonly': !editable,
+      'tiptap-editor--media-slider': props.mediaSlider
+    }"
     :data-testid="dataTestid"
+    @click="handleEditorMediaClick"
     @dragleave="onDragLeave"
     @dragover.prevent="onDragOver"
     @drop.prevent="onDrop"
@@ -92,6 +96,17 @@
       multiple
       @change="onFileSelected"
     />
+
+    <Teleport to="body">
+      <YSliderModal
+        v-if="props.mediaSlider && mediaSliderItems.length"
+        :data-testid="`${dataTestid}-MediaSlider`"
+        :default-index="activeMediaIndex"
+        :items="mediaSliderItems"
+        :open="isMediaSliderOpen"
+        @close="closeMediaSlider"
+      />
+    </Teleport>
   </div>
 </template>
 
@@ -119,33 +134,23 @@ import type { IContentEditorSlashMenuItem } from '@pksep/yui';
 
 import Image from '@tiptap/extension-image';
 import FileAttachment from './FileAttachmentNode';
-import type { ITiptapCollaborationOptions } from './interface/tiptap-editor.interface';
+import type {
+  ITiptapEditorProps,
+  ITiptapMediaSliderItem
+} from './interface/tiptap-editor.interface';
 
 defineOptions({ name: 'TiptapEditor' });
 
-const props = withDefaults(
-  defineProps<{
-    modelValue?: string;
-    placeholder?: string;
-    editable?: boolean;
-    dataTestid?: string;
-    /** Функция прямой загрузки файла в облачное хранилище. Возвращает постоянный URL. */
-    uploadFn?: (file: File) => Promise<string>;
-    /** Включает нативную ленивую загрузку изображений для длинных документов. */
-    lazyImages?: boolean;
-    /** Подключает Yjs только для экранов с совместным редактированием. */
-    collaboration?: ITiptapCollaborationOptions | null;
-  }>(),
-  {
-    modelValue: '',
-    placeholder: 'Описание задачи',
-    editable: true,
-    dataTestid: 'TiptapEditor',
-    uploadFn: undefined,
-    lazyImages: false,
-    collaboration: null
-  }
-);
+const props = withDefaults(defineProps<ITiptapEditorProps>(), {
+  modelValue: '',
+  placeholder: 'Описание задачи',
+  editable: true,
+  dataTestid: 'TiptapEditor',
+  uploadFn: undefined,
+  lazyImages: false,
+  collaboration: null,
+  mediaSlider: false
+});
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
@@ -156,7 +161,60 @@ const emit = defineEmits<{
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const tableToolbarRef = ref<HTMLDivElement | null>(null);
 const isDragOver = ref(false);
+const isMediaSliderOpen = ref(false);
+const activeMediaIndex = ref(0);
+const mediaSliderItems = ref<ITiptapMediaSliderItem[]>([]);
 let activeUploadBatches = 0;
+
+/** Возвращает понятное имя изображения для заголовка слайдера. */
+const getEditorImageName = (image: HTMLImageElement): string => {
+  // Alt содержит исходное имя файла для изображений, загруженных через редактор.
+  if (image.alt.trim()) return image.alt.trim();
+
+  try {
+    // Для старых изображений восстанавливаем имя из последнего сегмента URL.
+    const pathname = new URL(image.currentSrc || image.src).pathname;
+    const fileName = pathname.split('/').filter(Boolean).pop();
+    return fileName ? decodeURIComponent(fileName) : 'Изображение';
+  } catch {
+    // Некорректный или относительный URL не должен блокировать просмотр файла.
+    return 'Изображение';
+  }
+};
+
+/** Открывает изображения описания задачи в слайдере sep-yui. */
+const handleEditorMediaClick = (event: MouseEvent): void => {
+  // В остальных потребителях редактора стандартное поведение клика сохраняется.
+  if (!props.mediaSlider) return;
+
+  const clickedImage = event.target;
+  // Клики по тексту, таблицам и файловым карточкам не относятся к медиапросмотру.
+  if (!(clickedImage instanceof HTMLImageElement)) return;
+
+  const editorRoot = clickedImage.closest('.tiptap');
+  // Просматриваем только изображения из текущего экземпляра редактора.
+  if (!editorRoot) return;
+
+  const images = Array.from(
+    editorRoot.querySelectorAll<HTMLImageElement>('img[src]')
+  );
+  const selectedIndex = images.indexOf(clickedImage);
+  if (selectedIndex === -1) return;
+
+  // Абсолютный src гарантирует корректную загрузку в модальном слайдере.
+  mediaSliderItems.value = images.map(image => ({
+    path: image.currentSrc || image.src,
+    name: getEditorImageName(image)
+  }));
+  activeMediaIndex.value = selectedIndex;
+  isMediaSliderOpen.value = true;
+};
+
+/** Закрывает медиаслайдер, не закрывая редактор и модалку задачи. */
+const closeMediaSlider = (): void => {
+  // Состояние текста и текущего выделения редактора не изменяется.
+  isMediaSliderOpen.value = false;
+};
 
 type TableToolbarCommand =
   | 'addRowBefore'
@@ -1060,6 +1118,10 @@ onBeforeUnmount(() => {
   border-radius: 8px;
   margin: 8px 0;
   cursor: default;
+}
+
+.tiptap-editor--media-slider .tiptap-editor__content :deep(.tiptap img) {
+  cursor: pointer;
 }
 
 .tiptap-editor__content :deep(.tiptap hr) {

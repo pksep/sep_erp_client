@@ -265,6 +265,7 @@
             <section class="task-modal__section task-modal__description">
               <TiptapEditor
                 placeholder="Описание задачи"
+                media-slider
                 :data-testid="`${props.dataTestid}-Description`"
                 :model-value="state.form.description"
                 :upload-fn="uploadTaskContentFile"
@@ -718,6 +719,43 @@ const titleInputRef = ref<HTMLInputElement | null>(null);
 const compactCommentsTarget = ref<HTMLElement | null>(null);
 const expandedCommentsTarget = ref<HTMLElement | null>(null);
 
+/** Приводит дату задачи к стабильному значению для сравнения серверных снимков. */
+const normalizeTaskSyncDate = (value: Date | null): string | null => {
+  // Некорректная дата сравнивается как исходная строка и не ломает синхронизацию формы.
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toISOString();
+};
+
+/** Создаёт независимый снимок серверных полей, отображаемых в форме задачи. */
+const createTaskSyncSnapshot = (task: IModalTaskProps['task']) => {
+  // Null явно отделяет создание новой задачи от редактирования существующей.
+  if (!task) return null;
+  return {
+    id: task.id,
+    taskNumber: task.taskNumber,
+    title: task.title,
+    description: task.description,
+    assigneeIds: [...task.assigneeIds],
+    dueDate: normalizeTaskSyncDate(task.dueDate),
+    approvalStatus: task.approvalStatus,
+    priority: task.priority,
+    tags: [...task.tags],
+    columnId: task.columnId
+  };
+};
+
+/** Сравнивает выбранные значения с учётом их порядка в текущей форме. */
+const areTaskSyncArraysEqual = (left: string[], right: string[]): boolean => {
+  // Быстрая проверка длины исключает создание дополнительных коллекций.
+  return (
+    left.length === right.length &&
+    left.every((value, index) => value === right[index])
+  );
+};
+
+let lastSyncedTaskSnapshot = createTaskSyncSnapshot(props.task);
+
 /** Возвращает контейнер комментариев для текущего режима без пересоздания раздела. */
 const activeCommentsTarget = computed(() =>
   state.isExpanded ? expandedCommentsTarget.value : compactCommentsTarget.value
@@ -985,6 +1023,71 @@ const applyBaseFormState = () => {
   state.taskNumber = generateTaskNumber();
 };
 
+/** Обновляет из нового серверного снимка только поля без локальных правок. */
+const mergeRemoteTaskIntoForm = async (): Promise<void> => {
+  const previousSnapshot = lastSyncedTaskSnapshot;
+  const nextSnapshot = createTaskSyncSnapshot(props.task);
+  // Новый снимок становится базой для сравнения со следующим WS-событием.
+  lastSyncedTaskSnapshot = nextSnapshot;
+
+  if (
+    !props.open ||
+    !previousSnapshot ||
+    !nextSnapshot ||
+    previousSnapshot.id !== nextSnapshot.id
+  ) {
+    return;
+  }
+
+  isHydratingDraft = true;
+  try {
+    // Равенство прежнему снимку означает, что пользователь поле не менял.
+    if (state.form.title === previousSnapshot.title) {
+      state.form.title = nextSnapshot.title;
+    }
+    if (state.form.description === previousSnapshot.description) {
+      state.form.description = nextSnapshot.description;
+    }
+    if (
+      areTaskSyncArraysEqual(
+        state.form.assigneeIds,
+        previousSnapshot.assigneeIds
+      )
+    ) {
+      state.form.assigneeIds = [...nextSnapshot.assigneeIds];
+    }
+    if (
+      normalizeTaskSyncDate(state.form.dueDate) === previousSnapshot.dueDate
+    ) {
+      state.form.dueDate = nextSnapshot.dueDate
+        ? new Date(nextSnapshot.dueDate)
+        : null;
+    }
+    if (state.form.approvalStatus === previousSnapshot.approvalStatus) {
+      state.form.approvalStatus = nextSnapshot.approvalStatus;
+    }
+    if (state.form.priority === previousSnapshot.priority) {
+      state.form.priority = nextSnapshot.priority;
+    }
+    if (areTaskSyncArraysEqual(state.form.tags, previousSnapshot.tags)) {
+      state.form.tags = [...nextSnapshot.tags];
+    }
+    if (state.taskNumber === previousSnapshot.taskNumber) {
+      state.taskNumber = nextSnapshot.taskNumber;
+    }
+
+    // Удалённое перемещение применяется, только если пользователь сам не выбирал колонку.
+    if (locationState.columnId === String(previousSnapshot.columnId || '')) {
+      locationState.columnId = String(nextSnapshot.columnId || '');
+    }
+
+    // Глубокий watcher формы должен увидеть флаг гидратации до автосохранения черновика.
+    await nextTick();
+  } finally {
+    isHydratingDraft = false;
+  }
+};
+
 const persistDraftNow = async () => {
   if (!props.open) {
     return;
@@ -1049,12 +1152,15 @@ watch(
   ],
   async ([isOpen]) => {
     if (!isOpen) {
+      // Закрытая форма при следующем открытии начинает с последнего серверного снимка.
+      lastSyncedTaskSnapshot = createTaskSyncSnapshot(props.task);
       return;
     }
 
     isHydratingDraft = true;
     // Каждое открытие начинает отслеживание пользовательских правок заново.
     isDescriptionChangedByUser = false;
+    lastSyncedTaskSnapshot = createTaskSyncSnapshot(props.task);
     applyBaseFormState();
     void hydrateLocation();
 
@@ -1078,6 +1184,15 @@ watch(
     }
   },
   { immediate: true }
+);
+
+watch(
+  () => props.task,
+  () => {
+    // Deep-наблюдение охватывает как новый объект ответа, так и обновление на месте.
+    void mergeRemoteTaskIntoForm();
+  },
+  { deep: true }
 );
 
 const handleCancel = async () => {
