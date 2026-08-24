@@ -2399,33 +2399,15 @@ const getOrdersSummaryGroupId = (
 const getOrdersSummaryProductionTaskGroupId = (
   row: TOrdersSummaryByEntityRow
 ): number | null => {
-  // Строки без ПЗ должны оставаться самостоятельными строками таблицы.
+  // Строка без явной ПЗ получает визуальную группу отдельным правилом ниже.
   if (!row.productionTaskId) return null;
 
   // Дата и связанный заказ не разделяют строки одного и того же ПЗ.
   return row.productionTaskId;
 };
 
-const getNearestOrdersSummaryProductionTaskGroupId = (
-  rows: TOrdersSummaryByEntityRow[],
-  startIndex: number,
-  step: -1 | 1
-): number | null => {
-  for (
-    let index = startIndex;
-    index >= 0 && index < rows.length;
-    index += step
-  ) {
-    const groupId = getOrdersSummaryProductionTaskGroupId(rows[index]);
-
-    if (groupId) return groupId;
-  }
-
-  return null;
-};
-
 /**
- * Строки без ПЗ не должны разрывать визуальное объединение одной и той же ПЗ.
+ * Возвращает самостоятельную визуальную группу ПЗ для строки сводной таблицы.
  */
 const getOrdersSummaryVisualProductionTaskGroupId = (
   rows: TOrdersSummaryByEntityRow[],
@@ -2433,22 +2415,31 @@ const getOrdersSummaryVisualProductionTaskGroupId = (
 ): number | null => {
   const currentGroupId = getOrdersSummaryProductionTaskGroupId(rows[index]);
 
+  // Явно указанная дочерняя ПЗ всегда начинает или продолжает только свой блок.
   if (currentGroupId) return currentGroupId;
 
-  const previousGroupId = getNearestOrdersSummaryProductionTaskGroupId(
-    rows,
-    index - 1,
-    -1
-  );
-  const nextGroupId = getNearestOrdersSummaryProductionTaskGroupId(
-    rows,
-    index + 1,
-    1
-  );
+  const currentDemandGroupId = getOrdersSummaryVisualDemandGroupId(rows[index]);
 
-  return previousGroupId && previousGroupId === nextGroupId
-    ? previousGroupId
-    : null;
+  // Без родительской потребности нельзя безопасно определить связь пустой строки.
+  if (!currentDemandGroupId) return null;
+
+  for (let previousIndex = index - 1; previousIndex >= 0; previousIndex -= 1) {
+    const previousRow = rows[previousIndex];
+
+    // Не переносим дочернюю ПЗ через границу родительской ПЗ или заказа покупателя.
+    if (
+      getOrdersSummaryVisualDemandGroupId(previousRow) !== currentDemandGroupId
+    ) {
+      return null;
+    }
+
+    const previousGroupId = getOrdersSummaryProductionTaskGroupId(previousRow);
+
+    // Пустые строки наследуют ближайшую предыдущую дочернюю ПЗ этого родителя.
+    if (previousGroupId) return previousGroupId;
+  }
+
+  return null;
 };
 
 /**
@@ -4277,6 +4268,8 @@ p {
 }
 
 .modal-shipments-to-ized__row {
+  /* Высота на tr не даёт браузеру схлопнуть строку, состоящую только из rowspan-ячеек. */
+  height: 40px;
   transition: all 0.2s ease;
   cursor: pointer;
 }
