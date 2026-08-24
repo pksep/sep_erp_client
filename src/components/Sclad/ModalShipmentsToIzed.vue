@@ -2497,21 +2497,40 @@ const getOrdersSummaryGroupRangeByIndex = <T,>(
   return { start, end };
 };
 
-const isOrdersSummarySourceVisibleForProductionTask = (
+/**
+ * Проверяет, пересекается ли диапазон сущности с визуальным диапазоном ПЗ.
+ */
+const isOrdersSummarySourceTouchedByProductionTask = (
   range: { start: number; end: number } | null,
   productionTaskGroupStart: number,
   productionTaskGroupEnd: number
 ): boolean => {
+  // Без диапазона сущность не может влиять на дату ПЗ.
   if (!range) return false;
 
-  const startsInsideProductionTask =
-    range.start >= productionTaskGroupStart &&
-    range.start <= productionTaskGroupEnd;
-  const coversProductionTask =
-    range.start <= productionTaskGroupStart &&
-    range.end >= productionTaskGroupEnd;
+  // Любая общая строка означает, что ПЗ визуально задевает эту сущность.
+  return (
+    range.start <= productionTaskGroupEnd &&
+    range.end >= productionTaskGroupStart
+  );
+};
 
-  return startsInsideProductionTask || coversProductionTask;
+/**
+ * Добавляет даты всех строк затронутой сущности в список дат ПЗ.
+ */
+const addOrdersSummaryTouchedRangeDates = (
+  dates: Array<string | Date | null>,
+  rows: TOrdersSummaryByEntityRow[],
+  range: { start: number; end: number } | null,
+  getDate: (row: TOrdersSummaryByEntityRow) => string | Date | null
+): void => {
+  // Пустой диапазон не содержит источников даты.
+  if (!range) return;
+
+  rows.slice(range.start, range.end + 1).forEach(row => {
+    // Берём даты всей объединённой сущности, включая строки вне диапазона ПЗ.
+    dates.push(getDate(row));
+  });
 };
 
 /**
@@ -2539,23 +2558,35 @@ const getVisibleOrdersSummaryPlanReadyDate = (
     );
 
     if (
-      isOrdersSummarySourceVisibleForProductionTask(
+      isOrdersSummarySourceTouchedByProductionTask(
         demandGroupRange,
         groupStartIndex,
         groupEndIndex
       )
     ) {
-      visibleDates.push(getOrdersSummaryDemandRequiredReadyDate(row));
+      // Учитываем самую раннюю дату всей затронутой потребности.
+      addOrdersSummaryTouchedRangeDates(
+        visibleDates,
+        rows,
+        demandGroupRange,
+        getOrdersSummaryDemandRequiredReadyDate
+      );
     }
 
     if (
-      isOrdersSummarySourceVisibleForProductionTask(
+      isOrdersSummarySourceTouchedByProductionTask(
         stockOrderGroupRange,
         groupStartIndex,
         groupEndIndex
       )
     ) {
-      visibleDates.push(getOrdersSummaryStockReadinessDate(row));
+      // Учитываем самую раннюю дату всего затронутого заказа склада.
+      addOrdersSummaryTouchedRangeDates(
+        visibleDates,
+        rows,
+        stockOrderGroupRange,
+        getOrdersSummaryStockReadinessDate
+      );
     }
   });
 
