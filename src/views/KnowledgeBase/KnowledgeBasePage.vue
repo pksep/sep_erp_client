@@ -801,9 +801,11 @@
 
                 <Suspense>
                   <TiptapEditor
+                    :key="collaborationEditorKey"
                     class="knowledge-base-page__document-description"
                     data-testid="KnowledgeBasePage-DocumentDescription"
                     placeholder="Описание"
+                    :collaboration="collaborationOptions"
                     :lazy-images="true"
                     :model-value="state.documentDescription"
                     :upload-fn="uploadDocumentContentFile"
@@ -889,10 +891,13 @@ import {
   onBeforeUnmount,
   onMounted,
   reactive,
+  shallowRef,
   watch
 } from 'vue';
+import type { HocuspocusProvider } from '@hocuspocus/provider';
 import { useRoute, useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import type { ITiptapCollaborationOptions } from '@/components/TiptapEditor/interface/tiptap-editor.interface';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { useTour } from '@/extensions/use-tour';
 import { showMessage } from '@/utils';
@@ -902,7 +907,15 @@ import type {
   KnowledgeBaseExportFormat
 } from '@/utils/api/interface/knowledge-base-api.interface';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
+import {
+  createKnowledgeBaseCollaboration,
+  useKnowledgeBaseRealtime
+} from './composables/useKnowledgeBaseRealtime';
 import type { KnowledgeBaseNavigationItem } from './interface/knowledge-base-navigation.interface';
+import type {
+  IKnowledgeBaseContentUpdatedEvent,
+  IKnowledgeBaseFavoriteChangedEvent
+} from './interface/knowledge-base-realtime.interface';
 import { knowledgeBaseTour } from './knowledge-base.tour';
 
 const AUTOSAVE_DELAY_MS = 600;
@@ -913,9 +926,18 @@ const ROOT_DROP_TARGET_ID = 'root';
 let navigationItemSequence = 0;
 let documentLoadRequestSequence = 0;
 let serviceRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let realtimeNavigationRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+let realtimeNavigationRefreshSequence = 0;
+let collaborationConnectionSequence = 0;
+let collaborationProvider: HocuspocusProvider | null = null;
+let activeCollaborationDocumentId: number | null = null;
+let realtimeHandlersRegistered = false;
 const autosaveTimers = new Map<string, ReturnType<typeof setTimeout>>();
 const savingItemIds = new Set<string>();
 const pendingSaveItemIds = new Set<string>();
+const collaborationOptions = shallowRef<ITiptapCollaborationOptions | null>(
+  null
+);
 
 /** Загружает тяжёлый редактор только после выбора документа в базе знаний. */
 function loadTiptapEditorComponent(): Promise<
@@ -963,9 +985,16 @@ const visibleNavigationItems = computed(getVisibleNavigationItems);
 const renderedNavigationItems = computed(getRenderedNavigationItems);
 const hasMoreNavigationItems = computed(doesNavigationHaveMoreItems);
 const selectedDocument = computed(getSelectedDocument);
+const collaborationEditorKey = computed(
+  () =>
+    `${selectedDocument.value?.id || 'empty'}:${
+      activeCollaborationDocumentId || 'rest'
+    }`
+);
 const route = useRoute();
 const router = useRouter();
 const { startThisTour } = useTour('knowledge-base-tour', knowledgeBaseTour);
+const knowledgeBaseRealtime = useKnowledgeBaseRealtime();
 
 /** Определяет, есть ли в левом меню хотя бы один документ для выбора. */
 function doesNavigationContainDocuments(): boolean {
@@ -1304,6 +1333,7 @@ function insertNavigationItemAtBranchStart(
 /** Открывает новый пустой документ на корневом уровне или внутри родителя. */
 function createDocumentDraft(parent: KnowledgeBaseNavigationItem | null): void {
   // Новый черновик сразу добавляется первым в выбранную ветку и становится активным.
+  disconnectDocumentCollaboration();
   navigationItemSequence += 1;
   const updatedAt = formatDateTime(new Date());
   const documentItem: KnowledgeBaseNavigationItem = {
@@ -1354,6 +1384,7 @@ async function createChildDocument(
 /** Создаёт новый раздел первым элементом под строкой «Избранное». */
 function createSection(): void {
   // Раздел не открывает редактор документа, но сразу становится выбранным в дереве.
+  disconnectDocumentCollaboration();
   navigationItemSequence += 1;
   const sectionItem: KnowledgeBaseNavigationItem = {
     id: `local-section-${navigationItemSequence}`,
@@ -1375,6 +1406,70 @@ function createSection(): void {
   closeActionMenus();
   void replaceDocumentRoute(null);
   scheduleNavigationItemSave(sectionItem, 0);
+}
+
+/** Отключает предыдущую Yjs-комнату и прекращает её фоновые reconnect-попытки. */
+function disconnectDocumentCollaboration(): void {
+  // Последующий async-ответ старого подключения больше не сможет заменить текущий документ.
+  collaborationConnectionSequence += 1;
+  collaborationProvider?.destroy();
+  collaborationProvider = null;
+  collaborationOptions.value = null;
+  activeCollaborationDocumentId = null;
+}
+
+/** Подключает сохранённый документ и оставляет REST fallback при ошибке WebSocket. */
+async function connectDocumentCollaboration(
+  item: KnowledgeBaseNavigationItem
+): Promise<boolean> {
+  // Черновик сначала сохраняется обычным API и получает стабильный серверный ID.
+  if (item.serverId === null || item.type !== 'document') return false;
+
+  disconnectDocumentCollaboration();
+  const requestSequence = collaborationConnectionSequence;
+  const documentId = item.serverId;
+  state.isDocumentLoading = true;
+
+  try {
+    // Provider загружает Yjs до монтажа Tiptap, поэтому пустой редактор не перезапишет серверный текст.
+    const connection = await createKnowledgeBaseCollaboration(documentId);
+    const selectionIsCurrent =
+      requestSequence === collaborationConnectionSequence &&
+      state.selectedItemId === item.id;
+    if (!selectionIsCurrent) {
+      connection.provider.destroy();
+      return false;
+    }
+
+    collaborationProvider = connection.provider;
+    collaborationOptions.value = connection.options;
+    activeCollaborationDocumentId = documentId;
+    return true;
+  } catch {
+    // Старый REST-режим остаётся доступным и продолжает автосохранение без потери введённого текста.
+    if (requestSequence === collaborationConnectionSequence) {
+      showMessage(
+        '',
+        'Совместное редактирование временно недоступно. Документ сохраняется в обычном режиме.',
+        'w'
+      );
+    }
+    return false;
+  } finally {
+    if (requestSequence === collaborationConnectionSequence) {
+      state.isDocumentLoading = false;
+    }
+  }
+}
+
+/** Проверяет, что содержимое элемента уже обслуживает активная Yjs-сессия. */
+function isItemCollaborative(item: KnowledgeBaseNavigationItem): boolean {
+  // Заголовок остаётся REST-полем, collaborative-режим относится только к HTML-описанию.
+  return (
+    item.serverId !== null &&
+    item.serverId === activeCollaborationDocumentId &&
+    collaborationOptions.value !== null
+  );
 }
 
 /** Загружает полное HTML-содержимое сохранённого документа по требованию. */
@@ -1424,6 +1519,7 @@ async function selectNavigationItem(
   synchronizeRoute = true
 ): Promise<void> {
   // Для раздела сохраняем выделение, но не показываем редактор документа.
+  disconnectDocumentCollaboration();
   documentLoadRequestSequence += 1;
   state.selectedItemId = item.id;
   state.isDocumentOpened = item.type === 'document';
@@ -1453,6 +1549,7 @@ async function selectNavigationItem(
     state.documentTitle = item.title;
     state.documentDescription = item.description;
     state.documentUpdatedAt = item.updatedAt;
+    await connectDocumentCollaboration(item);
   }
 }
 
@@ -2050,6 +2147,7 @@ async function confirmSelectedDocumentArchive(): Promise<void> {
     }
     if (archivedItemIds.has(state.selectedItemId)) {
       // Холст закрывается только если архивирован открытый элемент или один из его родителей.
+      disconnectDocumentCollaboration();
       state.selectedItemId = '';
       state.isDocumentOpened = false;
       state.isDocumentLoading = false;
@@ -2087,9 +2185,20 @@ function handleDocumentDescriptionUpdate(value: string): void {
   // Программная синхронизация уже выбранного документа не меняет дату обновления.
   if (value === state.documentDescription) return;
 
-  // Tiptap возвращает готовый HTML, который затем можно сохранять без преобразования.
+  // Tiptap возвращает готовый HTML: REST сохраняет fallback, а общая сессия — Yjs-состояние.
   state.documentDescription = value;
-  markDocumentUpdated();
+  state.documentUpdatedAt = formatDateTime(new Date());
+  const documentItem = state.navigationItems.find(
+    item => item.id === state.selectedItemId && item.type === 'document'
+  );
+  if (!documentItem) return;
+
+  documentItem.description = value;
+  documentItem.updatedAt = state.documentUpdatedAt;
+  if (!isItemCollaborative(documentItem)) {
+    // При недоступном WebSocket сохраняем прежний debounce полного HTML.
+    scheduleNavigationItemSave(documentItem);
+  }
 }
 
 /** Загружает изображение или медиафайл напрямую в хранилище базы знаний. */
@@ -2141,7 +2250,7 @@ function handleDocumentContentUploadingChange(isUploading: boolean): void {
     candidate =>
       candidate.id === state.selectedItemId && candidate.type === 'document'
   );
-  if (item?.title.trim()) {
+  if (item?.title.trim() && !isItemCollaborative(item)) {
     // После вставки постоянной ссылки сразу сохраняем итоговый HTML документа.
     scheduleNavigationItemSave(item, 0);
   }
@@ -2194,6 +2303,11 @@ async function saveNavigationItem(
 
   savingItemIds.add(itemId);
   pendingSaveItemIds.delete(itemId);
+  const wasNewItem = item.serverId === null;
+  const savesContentThroughRest =
+    item.type === 'document' &&
+    item.isContentLoaded &&
+    !isItemCollaborative(item);
   const savedTitle = item.title.trim();
   const savedDescription = item.description;
 
@@ -2205,7 +2319,10 @@ async function saveNavigationItem(
             {
               title: savedTitle,
               kind: item.type,
-              content: item.type === 'document' ? savedDescription : '',
+              content:
+                item.type === 'document' && item.isContentLoaded
+                  ? savedDescription
+                  : '',
               parentId: item.parentId
             },
             keepalive
@@ -2214,9 +2331,7 @@ async function saveNavigationItem(
             item.serverId,
             {
               title: savedTitle,
-              ...(item.type === 'document' && item.isContentLoaded
-                ? { content: savedDescription }
-                : {})
+              ...(savesContentThroughRest ? { content: savedDescription } : {})
             },
             keepalive
           );
@@ -2226,11 +2341,16 @@ async function saveNavigationItem(
     item.serverId = response.data.id;
     item.isFavorite = response.data.isFavorite ?? item.isFavorite;
     const hasNewerChanges =
-      item.title.trim() !== savedTitle || item.description !== savedDescription;
+      item.title.trim() !== savedTitle ||
+      (savesContentThroughRest && item.description !== savedDescription);
 
     if (state.selectedItemId === item.id && item.type === 'document') {
       // После первого сохранения адрес сразу становится доступным для копирования и восстановления страницы.
       void replaceDocumentRoute(item.serverId);
+      if (wasNewItem) {
+        // Сервер уже получил исходный HTML, поэтому документ безопасно переключается на Yjs.
+        void connectDocumentCollaboration(item);
+      }
     }
 
     if (!hasNewerChanges) {
@@ -2247,7 +2367,8 @@ async function saveNavigationItem(
     savingItemIds.delete(itemId);
     const hasPendingSave = pendingSaveItemIds.delete(itemId);
     const hasNewerChanges =
-      item.title.trim() !== savedTitle || item.description !== savedDescription;
+      item.title.trim() !== savedTitle ||
+      (savesContentThroughRest && item.description !== savedDescription);
     if ((hasPendingSave || hasNewerChanges) && item.title.trim()) {
       scheduleNavigationItemSave(item, 0);
     }
@@ -2310,6 +2431,156 @@ async function loadDocuments(): Promise<boolean> {
   return true;
 }
 
+/** Определяет, нельзя ли заменять локальное название ответом фонового refresh. */
+function hasPendingLocalSave(item: KnowledgeBaseNavigationItem): boolean {
+  // Таймер и выполняющийся запрос означают, что пользовательский ввод ещё новее серверного индекса.
+  return autosaveTimers.has(item.id) || savingItemIds.has(item.id);
+}
+
+/** Возвращает серверное дерево вместе с ещё не созданными локальными черновиками. */
+function mergeLocalDrafts(
+  refreshedItems: KnowledgeBaseNavigationItem[],
+  previousItems: KnowledgeBaseNavigationItem[]
+): KnowledgeBaseNavigationItem[] {
+  // Обратный обход сохраняет исходный порядок при вставке каждого черновика в начало уровня.
+  const mergedItems = [...refreshedItems];
+  const drafts = previousItems.filter(item => item.serverId === null);
+  for (let index = drafts.length - 1; index >= 0; index -= 1) {
+    const draft = drafts[index];
+    const parentIndex =
+      draft.parentId === null
+        ? -1
+        : mergedItems.findIndex(item => item.serverId === draft.parentId);
+
+    if (parentIndex === -1) {
+      // Черновик без доступного родителя остаётся в корне и не исчезает из-за чужого события.
+      draft.parentId = null;
+      draft.depth = 0;
+      mergedItems.unshift(draft);
+      continue;
+    }
+
+    // Вложенный черновик остаётся первым ребёнком актуального серверного родителя.
+    draft.depth = mergedItems[parentIndex].depth + 1;
+    mergedItems.splice(parentIndex + 1, 0, draft);
+  }
+  return mergedItems;
+}
+
+/** Обновляет структуру из API, не размонтируя активный collaborative-редактор. */
+async function refreshNavigationFromRealtime(): Promise<void> {
+  // Лёгкий индекс содержит только структуру и не загружает HTML всех документов повторно.
+  const requestSequence = ++realtimeNavigationRefreshSequence;
+  const response = await knowledgeBaseApi.getDocuments({
+    includeContent: false
+  });
+  if (
+    requestSequence !== realtimeNavigationRefreshSequence ||
+    !response.ok ||
+    !response.data
+  ) {
+    return;
+  }
+
+  const previousItems = state.navigationItems;
+  const previousByServerId = new Map(
+    previousItems
+      .filter(item => item.serverId !== null)
+      .map(item => [item.serverId as number, item])
+  );
+  const refreshedItems = flattenDocuments(response.data.items);
+
+  refreshedItems.forEach(item => {
+    // Загруженный HTML и незавершённое название принадлежат текущей вкладке и не должны сбрасываться индексом.
+    const previousItem = previousByServerId.get(item.serverId as number);
+    if (!previousItem) return;
+    if (previousItem.isContentLoaded) {
+      item.description = previousItem.description;
+      item.isContentLoaded = true;
+    }
+    if (hasPendingLocalSave(previousItem)) item.title = previousItem.title;
+  });
+
+  state.navigationItems = mergeLocalDrafts(refreshedItems, previousItems);
+  resetNavigationPagination();
+
+  const selectedItem = state.navigationItems.find(
+    item => item.id === state.selectedItemId
+  );
+  if (!selectedItem) {
+    // Удалённо архивированный документ закрывается, а его WebSocket-комната освобождается.
+    disconnectDocumentCollaboration();
+    state.selectedItemId = '';
+    state.isDocumentOpened = false;
+    state.documentTitle = '';
+    state.documentDescription = '';
+    state.documentUpdatedAt = '';
+    void replaceDocumentRoute(null);
+    return;
+  }
+
+  if (selectedItem.type === 'document') {
+    // Yjs остаётся источником активного текста, а серверный индекс обновляет название и структуру.
+    selectedItem.description = state.documentDescription;
+    selectedItem.isContentLoaded = true;
+    if (!hasPendingLocalSave(selectedItem)) {
+      state.documentTitle = selectedItem.title;
+    }
+  }
+}
+
+/** Объединяет частые серверные операции дерева в один лёгкий refresh. */
+function scheduleRealtimeNavigationRefresh(): void {
+  // Один пользователь может создать и сразу переместить документ — клиенту достаточно конечного состояния.
+  if (realtimeNavigationRefreshTimer) {
+    clearTimeout(realtimeNavigationRefreshTimer);
+  }
+  realtimeNavigationRefreshTimer = setTimeout(() => {
+    realtimeNavigationRefreshTimer = null;
+    void refreshNavigationFromRealtime();
+  }, 120);
+}
+
+/** Применяет персональное избранное без повторной загрузки всего дерева. */
+function handleRealtimeFavoriteChanged(
+  event: IKnowledgeBaseFavoriteChangedEvent
+): void {
+  // Один объект используется в основном дереве и вычисляемом блоке «Избранное».
+  const item = state.navigationItems.find(
+    candidate => candidate.serverId === event.documentId
+  );
+  if (item) item.isFavorite = event.isFavorite;
+}
+
+/** Показывает подтверждённую сервером дату сохранения совместного текста. */
+function handleRealtimeContentUpdated(
+  event: IKnowledgeBaseContentUpdatedEvent
+): void {
+  // Сам текст уже применён Yjs; отдельное событие нужно только для метаданных экрана.
+  const item = state.navigationItems.find(
+    candidate => candidate.serverId === event.documentId
+  );
+  if (!item) return;
+  item.updatedAt = formatDateTime(new Date(event.updatedAt));
+  if (item.id === state.selectedItemId) {
+    state.documentUpdatedAt = item.updatedAt;
+  }
+}
+
+/** Один раз регистрирует обработчики Socket.IO после успешной REST-авторизации. */
+function connectRealtimeEvents(): void {
+  // Повторный health-check использует уже открытый socket и не дублирует listeners.
+  knowledgeBaseRealtime.connect();
+  if (realtimeHandlersRegistered) return;
+  realtimeHandlersRegistered = true;
+  knowledgeBaseRealtime.onConnected(scheduleRealtimeNavigationRefresh);
+  knowledgeBaseRealtime.onTreeChanged(scheduleRealtimeNavigationRefresh);
+  knowledgeBaseRealtime.onFavoriteChanged(handleRealtimeFavoriteChanged);
+  knowledgeBaseRealtime.onContentUpdated(handleRealtimeContentUpdated);
+  // Закрывает окно между первым GET дерева и асинхронной установкой Socket.IO.
+  scheduleRealtimeNavigationRefresh();
+}
+
 /** Планирует повторную проверку после временной ошибки подключения к сервису. */
 function scheduleServiceRetry(): void {
   // Одновременно держим только один таймер, чтобы недоступный сервис не создавал параллельные запросы.
@@ -2357,6 +2628,7 @@ async function checkService(): Promise<void> {
     state.loading = false;
     if (state.available) {
       clearServiceRetry();
+      connectRealtimeEvents();
     } else {
       scheduleServiceRetry();
     }
@@ -2375,6 +2647,14 @@ function disposePage(): void {
   // При обычной навигации внутри ERP Vue вызывает этот обработчик до уничтожения редактора.
   window.removeEventListener('beforeunload', flushPendingSaves);
   clearServiceRetry();
+  if (realtimeNavigationRefreshTimer) {
+    clearTimeout(realtimeNavigationRefreshTimer);
+    realtimeNavigationRefreshTimer = null;
+  }
+  // Уже отправленный запрос после уничтожения страницы не должен применить устаревшее дерево.
+  realtimeNavigationRefreshSequence += 1;
+  knowledgeBaseRealtime.disconnect();
+  disconnectDocumentCollaboration();
   flushPendingSaves();
 }
 

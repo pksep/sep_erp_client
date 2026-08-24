@@ -15,6 +15,10 @@ export default defineConfig(({ mode }) => {
     process.env.KNOWLEDGE_BASE_PROXY_TARGET ||
     env.KNOWLEDGE_BASE_PROXY_TARGET ||
     'http://localhost:3003';
+  const knowledgeBaseCollaborationProxyTarget =
+    process.env.KNOWLEDGE_BASE_COLLABORATION_PROXY_TARGET ||
+    env.KNOWLEDGE_BASE_COLLABORATION_PROXY_TARGET ||
+    'ws://localhost:3004';
   const yuiLocalPath = process.env.YUI_LOCAL_PATH || env.YUI_LOCAL_PATH;
   const yuiAliases = yuiLocalPath
     ? [
@@ -89,8 +93,16 @@ export default defineConfig(({ mode }) => {
         '/knowledge-base-api': {
           target: knowledgeBaseProxyTarget,
           changeOrigin: true,
+          ws: true,
           rewrite: path => path.replace(/^\/knowledge-base-api/, '/api'),
           headers: { 'Accept-Encoding': 'identity', compress: 'no-compress' }
+        },
+        '/knowledge-base-collaboration': {
+          target: knowledgeBaseCollaborationProxyTarget,
+          changeOrigin: true,
+          ws: true,
+          rewrite: path =>
+            path.replace(/^\/knowledge-base-collaboration/, '') || '/'
         },
         '/socket.io': {
           target: boardProxyTarget,
