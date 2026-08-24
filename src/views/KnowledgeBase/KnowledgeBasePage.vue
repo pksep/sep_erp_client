@@ -3441,6 +3441,18 @@ watch(() => state.search, resetNavigationPagination);
 </style>
 
 <style>
+.theme-dark .knowledge-base-page__favorites {
+  color: var(--text-white, #fff);
+}
+
+.theme-dark
+  .knowledge-base-page__navigation-item:hover:not(
+    .knowledge-base-page__navigation-item--selected
+  ):not(.knowledge-base-page__navigation-item--drop-target)
+  .knowledge-base-page__navigation-item-title--section {
+  color: var(--text-white, #fff);
+}
+
 .theme-dark .knowledge-base-page__navigation-item--selected,
 .theme-dark
   .knowledge-base-page__navigation-item--selected
