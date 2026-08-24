@@ -3441,6 +3441,35 @@ watch(() => state.search, resetNavigationPagination);
 </style>
 
 <style>
+.theme-dark .knowledge-base-page__favorites:hover,
+.theme-dark .knowledge-base-page__favorites:hover .icon-yui-kit {
+  color: var(--text-white, #fff);
+}
+
+.theme-dark
+  .knowledge-base-page__navigation-item:hover:not(
+    .knowledge-base-page__navigation-item--selected
+  ):not(.knowledge-base-page__navigation-item--drop-target)
+  :is(
+    .knowledge-base-page__navigation-item-title,
+    .knowledge-base-page__navigation-item-icon,
+    .knowledge-base-page__section-toggle,
+    .knowledge-base-page__navigation-item-action,
+    .icon-yui-kit
+  ) {
+  color: var(--text-white, #fff);
+}
+
+.theme-dark
+  .knowledge-base-page__navigation-item:hover:not(
+    .knowledge-base-page__navigation-item--selected
+  ):not(.knowledge-base-page__navigation-item--drop-target)
+  .knowledge-base-page__navigation-item-favorite-icon
+  path {
+  fill: var(--text-white, #fff);
+  stroke: var(--text-white, #fff);
+}
+
 .theme-dark .knowledge-base-page__navigation-item--selected,
 .theme-dark
   .knowledge-base-page__navigation-item--selected
