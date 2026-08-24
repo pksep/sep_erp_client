@@ -147,14 +147,10 @@
         </YButton>
 
         <YButton
-          v-permission-disabled="
-            props.subtypeMaterial
-              ? SETTINGS_MATERIALS_PERMISSIONS.update
-              : SETTINGS_MATERIALS_PERMISSIONS.create
-          "
+          v-permission-disabled="savePermission"
           data-testid="ModalSubtype-Content-Button-2"
           data-tour-id="ModalSubtype-ButtonSave"
-          :disabled="isDiabledCreate"
+          :disabled="isDisabledCreate || !canSave"
           @click="create"
         >
           Сохранить
@@ -177,6 +173,7 @@ import {
   IModalSubtypeProps
 } from '@/components/Materials/interfaces/interfaces';
 import { useMaterialStore } from '@/stores/material';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useTour } from '@/extensions/use-tour';
 import FilterTypeMaterial from '@/UI/Filters/FilterTypeMaterial.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -191,9 +188,22 @@ defineOptions({
 });
 
 const materialStore = useMaterialStore();
+const permissionsStore = usePermissionsStore();
 
 const props = defineProps<IModalSubtypeProps>();
 const emit = defineEmits<IModalSubtypeEmit>();
+
+/** Возвращает разрешение, соответствующее режиму создания или редактирования. */
+const savePermission = computed(() =>
+  props.subtypeMaterial
+    ? SETTINGS_MATERIALS_PERMISSIONS.update
+    : SETTINGS_MATERIALS_PERMISSIONS.create
+);
+
+/** Определяет доступность сохранения подтипа материала для текущей роли. */
+const canSave = computed(() =>
+  permissionsStore.canRequirement(savePermission.value)
+);
 
 const { startThisTour } = useTour('modal-subtype', modalSubtypeTour);
 
@@ -211,7 +221,7 @@ const state = reactive<{
   initTypeIds: []
 });
 
-const isDiabledCreate = computed(() => state.typeIds.length === 0);
+const isDisabledCreate = computed(() => state.typeIds.length === 0);
 
 watch(
   () => props.open,
@@ -230,6 +240,9 @@ const handleCancel = () => {
 };
 
 const create = async (): Promise<void> => {
+  // Программная проверка исключает запрос даже при вызове обработчика не через UI.
+  if (!canSave.value) return;
+
   if (state.nameType.length < 2) {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;

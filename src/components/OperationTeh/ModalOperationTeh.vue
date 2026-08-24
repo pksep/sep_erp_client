@@ -331,8 +331,10 @@
         </YButton>
 
         <YButton
+          v-permission-disabled="savePermission"
           class="modal-operation-teh__button"
           data-testid="ModalOperationTeh-BOttom-Confirm"
+          :disabled="!canSave"
           @click="handleSave"
         >
           Сохранить
@@ -352,12 +354,17 @@ import {
 } from '@/components/OperationTeh/interface';
 import { IListType } from '@/layouts/interfaces/interfaces';
 import { useOperationStore } from '@/stores/operation';
+import { usePermissionsStore } from '@/stores/permissions';
 import ModalRight from '@/UI/ModalRight.vue';
 import { ITableListItem } from '@/UI/Table/interface';
 import TableList from '@/UI/Table/TableList.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { WorkStartCalcTypeLabelEnum } from '@/utils/enums';
-import { OperationTehCutType } from '@/views/Settings/enum';
+import { SETTINGS_OPERATIONS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import {
+  OperationTehCutType,
+  OperationTehTypeEntity
+} from '@/views/Settings/enum';
 import { WorkStartCalcType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
@@ -365,9 +372,22 @@ defineOptions({
   name: 'ModalOperationTeh'
 });
 const operationStore = useOperationStore();
+const permissionsStore = usePermissionsStore();
 
 const props = defineProps<IModalOperationTehProps>();
 const emit = defineEmits<IModalOperationTehEmit>();
+
+/** Возвращает разрешение, соответствующее режиму создания или редактирования. */
+const savePermission = computed(() =>
+  props.typeEntity === OperationTehTypeEntity.edit
+    ? SETTINGS_OPERATIONS_PERMISSIONS.update
+    : SETTINGS_OPERATIONS_PERMISSIONS.create
+);
+
+/** Определяет доступность сохранения типа операции для текущей роли. */
+const canSave = computed(() =>
+  permissionsStore.canRequirement(savePermission.value)
+);
 
 const users = computed(() => props.users);
 const usersOptions = computed<IOptionWithHint[]>(() =>
@@ -487,6 +507,9 @@ const handleClickOnAddEquipment = (): void => {
 };
 
 const handleSave = async (): Promise<void> => {
+  // Программная проверка исключает событие сохранения и последующий API-запрос.
+  if (!canSave.value) return;
+
   if (state.form.name.length < 2) {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;

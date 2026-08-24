@@ -121,6 +121,16 @@ export const SETTINGS_MATERIALS_PERMISSIONS = {
   Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
 >;
 
+/** Разрешения справочника типов операций в настройках. */
+export const SETTINGS_OPERATIONS_PERMISSIONS = {
+  view: { resource: 'settings.operations', action: 'view' },
+  create: { resource: 'settings.operations', action: 'create' },
+  update: { resource: 'settings.operations', action: 'update' },
+  archive: { resource: 'settings.operations', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
 /** Разрешение на просмотр изделий. */
 export const PRODUCTS_VIEW_PERMISSION = {
   resource: 'catalog.products',

@@ -223,13 +223,10 @@
           >Отменить</YButton
         >
         <YButton
-          v-permission-disabled="
-            props.typeMaterial
-              ? SETTINGS_MATERIALS_PERMISSIONS.update
-              : SETTINGS_MATERIALS_PERMISSIONS.create
-          "
+          v-permission-disabled="savePermission"
           data-testid="ModalType-Content-Buttons-Button-2"
           data-tour-id="ModalType-ButtonSave"
+          :disabled="!canSave"
           @click="create"
           >Сохранить</YButton
         >
@@ -246,7 +243,7 @@
  * Кликнул на "Создать тип" или "Редактировать"
  */
 
-import { onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 
@@ -271,9 +268,11 @@ import useMaterials, {
   type IWorkpieceMassFormulasResponse
 } from '@/api/materials';
 import { useMaterialStore } from '@/stores/material';
+import { usePermissionsStore } from '@/stores/permissions';
 import { SETTINGS_MATERIALS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const materialStore = useMaterialStore();
+const permissionsStore = usePermissionsStore();
 const { fetchWorkpieceMassSettings } = useMaterials();
 let shouldSkipFormulaSync = false;
 
@@ -283,6 +282,18 @@ defineOptions({
 
 const props = defineProps<IModalTypeProps>();
 const emit = defineEmits<IModalTypeEmit>();
+
+/** Возвращает разрешение, соответствующее режиму создания или редактирования. */
+const savePermission = computed(() =>
+  props.typeMaterial
+    ? SETTINGS_MATERIALS_PERMISSIONS.update
+    : SETTINGS_MATERIALS_PERMISSIONS.create
+);
+
+/** Определяет доступность сохранения типа материала для текущей роли. */
+const canSave = computed(() =>
+  permissionsStore.canRequirement(savePermission.value)
+);
 
 const { startThisTour } = useTour('modal-type', modalTypeTour);
 
@@ -485,6 +496,9 @@ const getCharacteries = (): Partial<TItemCharacteristics> => {
 };
 
 const create = async (): Promise<void> => {
+  // Программная проверка исключает запрос даже при вызове обработчика не через UI.
+  if (!canSave.value) return;
+
   if (state.nameType.length < 2) {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;
