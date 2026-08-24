@@ -2557,24 +2557,6 @@ const getOrdersSummaryGroupRangeByIndex = <T,>(
 };
 
 /**
- * Проверяет, пересекается ли диапазон сущности с визуальным диапазоном ПЗ.
- */
-const isOrdersSummarySourceTouchedByProductionTask = (
-  range: { start: number; end: number } | null,
-  productionTaskGroupStart: number,
-  productionTaskGroupEnd: number
-): boolean => {
-  // Без диапазона сущность не может влиять на дату ПЗ.
-  if (!range) return false;
-
-  // Любая общая строка означает, что ПЗ визуально задевает эту сущность.
-  return (
-    range.start <= productionTaskGroupEnd &&
-    range.end >= productionTaskGroupStart
-  );
-};
-
-/**
  * Добавляет даты всех строк затронутой сущности в список дат ПЗ.
  */
 const addOrdersSummaryTouchedRangeDates = (
@@ -2597,14 +2579,11 @@ const addOrdersSummaryTouchedRangeDates = (
  */
 const getVisibleOrdersSummaryPlanReadyDate = (
   rows: TOrdersSummaryByEntityRow[],
-  groupStartIndex: number,
-  groupRows: TOrdersSummaryByEntityRow[]
+  productionTaskRowIndexes: number[]
 ): TOrdersSummaryByEntityRow['planReadyDate'] => {
-  const groupEndIndex = groupStartIndex + groupRows.length - 1;
   const visibleDates: Array<string | Date | null> = [];
 
-  groupRows.forEach((row, rowIndex) => {
-    const sourceRowIndex = groupStartIndex + rowIndex;
+  productionTaskRowIndexes.forEach(sourceRowIndex => {
     const demandGroupRange = getOrdersSummaryGroupRangeByIndex(
       rows,
       sourceRowIndex,
@@ -2616,37 +2595,21 @@ const getVisibleOrdersSummaryPlanReadyDate = (
       getOrdersSummaryStockOrderGroupId
     );
 
-    if (
-      isOrdersSummarySourceTouchedByProductionTask(
-        demandGroupRange,
-        groupStartIndex,
-        groupEndIndex
-      )
-    ) {
-      // Учитываем самую раннюю дату всей затронутой потребности.
-      addOrdersSummaryTouchedRangeDates(
-        visibleDates,
-        rows,
-        demandGroupRange,
-        getOrdersSummaryDemandRequiredReadyDate
-      );
-    }
+    // Учитываем самую раннюю дату всей затронутой потребности.
+    addOrdersSummaryTouchedRangeDates(
+      visibleDates,
+      rows,
+      demandGroupRange,
+      getOrdersSummaryDemandRequiredReadyDate
+    );
 
-    if (
-      isOrdersSummarySourceTouchedByProductionTask(
-        stockOrderGroupRange,
-        groupStartIndex,
-        groupEndIndex
-      )
-    ) {
-      // Учитываем самую раннюю дату всего затронутого заказа склада.
-      addOrdersSummaryTouchedRangeDates(
-        visibleDates,
-        rows,
-        stockOrderGroupRange,
-        getOrdersSummaryStockReadinessDate
-      );
-    }
+    // Учитываем самую раннюю дату всего затронутого заказа склада.
+    addOrdersSummaryTouchedRangeDates(
+      visibleDates,
+      rows,
+      stockOrderGroupRange,
+      getOrdersSummaryStockReadinessDate
+    );
   });
 
   return getEarliestOrdersSummaryPlanReadyDate(visibleDates);
@@ -2698,6 +2661,58 @@ const isZeroDeficitOrdersSummaryRow = (
   row: TOrdersSummaryByEntityRow
 ): boolean => {
   return Number(row.deficit || 0) === 0;
+};
+
+/**
+ * Находит визуальный диапазон ПЗ в первых трёх колонках. Серые строки без ПЗ
+ * могут находиться внутри диапазона: их правые колонки остаются отдельными,
+ * а общая ячейка ПЗ проходит через них единым rowspan.
+ */
+const getOrdersSummaryProductionTaskVisualRange = (
+  rows: TOrdersSummaryByEntityRow[],
+  startIndex: number
+): { endIndex: number; productionTaskRowIndexes: number[] } | null => {
+  const productionTaskId = getOrdersSummaryVisualProductionTaskGroupId(
+    rows,
+    startIndex
+  );
+
+  if (!productionTaskId) return null;
+
+  const productionTaskRowIndexes = [startIndex];
+  let endIndex = startIndex;
+  let searchIndex = startIndex + 1;
+
+  while (searchIndex < rows.length) {
+    let nextProductionTaskIndex = searchIndex;
+
+    while (
+      nextProductionTaskIndex < rows.length &&
+      !getOrdersSummaryVisualProductionTaskGroupId(
+        rows,
+        nextProductionTaskIndex
+      ) &&
+      isZeroDeficitOrdersSummaryRow(rows[nextProductionTaskIndex])
+    ) {
+      nextProductionTaskIndex += 1;
+    }
+
+    if (
+      nextProductionTaskIndex >= rows.length ||
+      getOrdersSummaryVisualProductionTaskGroupId(
+        rows,
+        nextProductionTaskIndex
+      ) !== productionTaskId
+    ) {
+      break;
+    }
+
+    productionTaskRowIndexes.push(nextProductionTaskIndex);
+    endIndex = nextProductionTaskIndex;
+    searchIndex = nextProductionTaskIndex + 1;
+  }
+
+  return { endIndex, productionTaskRowIndexes };
 };
 
 const getOrdersSummaryDisplayValue = (
@@ -2798,10 +2813,12 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
   for (let index = 0; index < rows.length; ) {
     const currentRow = rows[index];
 
-    const currentProductionTaskGroupId =
-      getOrdersSummaryVisualProductionTaskGroupId(rows, index);
+    const productionTaskVisualRange = getOrdersSummaryProductionTaskVisualRange(
+      rows,
+      index
+    );
 
-    if (!currentProductionTaskGroupId) {
+    if (!productionTaskVisualRange) {
       result.push({
         ...currentRow,
         productionTaskRowspan: 1,
@@ -2836,26 +2853,19 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       continue;
     }
 
-    const groupRows: TOrdersSummaryByEntityRow[] = [currentRow];
-    let nextIndex = index + 1;
+    const groupRows = rows.slice(index, productionTaskVisualRange.endIndex + 1);
+    const productionTaskRows =
+      productionTaskVisualRange.productionTaskRowIndexes.map(
+        rowIndex => rows[rowIndex]
+      );
 
-    while (
-      nextIndex < rows.length &&
-      getOrdersSummaryVisualProductionTaskGroupId(rows, nextIndex) ===
-        currentProductionTaskGroupId
-    ) {
-      groupRows.push(rows[nextIndex]);
-      nextIndex += 1;
-    }
-
-    const totalQuantityByProductionTask = groupRows.reduce(
+    const totalQuantityByProductionTask = productionTaskRows.reduce(
       (sum, row) => sum + Number(row.quantityByProductionTask || 0),
       0
     );
     const firstPlanReadyDate = getVisibleOrdersSummaryPlanReadyDate(
       rows,
-      index,
-      groupRows
+      productionTaskVisualRange.productionTaskRowIndexes
     );
 
     groupRows.forEach((row, groupIndex) => {
@@ -2863,7 +2873,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         ...row,
         productionTaskRowspan: groupIndex === 0 ? groupRows.length : 0,
         isProductionTaskGroupStart: groupIndex === 0,
-        isProductionTaskZeroDeficitGroup: groupRows.every(
+        isProductionTaskZeroDeficitGroup: productionTaskRows.every(
           isZeroDeficitOrdersSummaryRow
         ),
         totalQuantityByProductionTask,
@@ -2892,7 +2902,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       });
     });
 
-    index = nextIndex;
+    index = productionTaskVisualRange.endIndex + 1;
   }
 
   for (let index = 0; index < result.length; ) {
