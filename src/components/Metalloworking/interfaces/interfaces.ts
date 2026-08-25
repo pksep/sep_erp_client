@@ -101,6 +101,7 @@ export interface IMetalloworkingTableOperationItem {
   name: string;
   count: number;
   orderedByProduction: number;
+  childrenCalculateNeedsTime?: string | Date | null;
   calculatedCreateTime?: string | Date | null;
   calculateNeedsTime?: string | Date | null;
   dateShipment: string;

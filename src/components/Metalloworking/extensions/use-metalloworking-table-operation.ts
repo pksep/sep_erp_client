@@ -192,6 +192,10 @@ const useMetalloworkingTableOperation = (
         field: 'orderedByProduction'
       },
       {
+        label: 'Готовность к комплектации',
+        field: 'childrenCalculateNeedsTime'
+      },
+      {
         label: 'Требуемое время готовности',
         field: 'calculatedCreateTime'
       },
@@ -429,6 +433,7 @@ const useMetalloworkingTableOperation = (
       complited: item.current.countCreateMarks || 0,
       count: count,
       orderedByProduction: item.orderedByProduction,
+      childrenCalculateNeedsTime: item.childrenCalculateNeedsTime,
       calculatedCreateTime: item.calculatedCreateTime,
       calculateNeedsTime: item.calculateNeedsTime,
       dataExecution: getDateExecuter(item),
