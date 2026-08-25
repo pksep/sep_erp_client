@@ -413,7 +413,12 @@
                       ]"
                       :rowspan="row.productionTaskRowspan"
                     >
-                      {{ getOrdersSummaryDisplayDate(row.planReadyDate, true) }}
+                      {{
+                        getOrdersSummaryDisplayDate(
+                          row.firstPlanReadyDate,
+                          true
+                        )
+                      }}
                     </YTableTd>
 
                     <YTableTd
@@ -2042,6 +2047,7 @@ import TableStockOrderParent from '@/components/modals/ModalShipmentToIzed/Table
 import TableShipmentOrderParent from '@/components/modals/ModalShipmentToIzed/TableShipmentOrderParent.vue';
 import TableDemandOrder from '@/components/modals/ModalShipmentToIzed/TableDemandOrder.vue';
 import {
+  IStockOrderParentMetrics,
   ITableDemandOrderItem,
   ITableShipmentOrderParentItem,
   ITableStockOrderParentItem
@@ -2470,16 +2476,143 @@ const getOrdersSummaryGroupId = (
     : row.shipmentId;
 };
 
+/**
+ * Возвращает номер ПЗ как единый ключ его визуальной группы.
+ */
 const getOrdersSummaryProductionTaskGroupId = (
   row: TOrdersSummaryByEntityRow
-): string | null => {
+): number | null => {
+  // Строка без явной ПЗ получает визуальную группу отдельным правилом ниже.
   if (!row.productionTaskId) return null;
 
-  return [
-    row.productionTaskId,
-    row.planReadyDate || 'without-date',
-    getOrdersSummaryGroupId(row) || 'without-order'
-  ].join('-');
+  // Дата и связанный заказ не разделяют строки одного и того же ПЗ.
+  return row.productionTaskId;
+};
+
+/**
+ * Возвращает визуальную группу дочерней ПЗ для строки сводной таблицы.
+ */
+const getOrdersSummaryVisualProductionTaskGroupId = (
+  rows: TOrdersSummaryByEntityRow[],
+  index: number
+): number | null => {
+  // productionTaskId=null означает непокрытый ПЗ остаток и всегда образует
+  // самостоятельную строку «-», даже внутри той же родительской потребности.
+  return getOrdersSummaryProductionTaskGroupId(rows[index]);
+};
+
+/**
+ * Находит самую раннюю корректную дату требуемой готовности.
+ */
+const getEarliestOrdersSummaryPlanReadyDate = (
+  dates: Array<string | Date | null>
+): TOrdersSummaryByEntityRow['planReadyDate'] => {
+  // Храним исходное значение, чтобы не менять формат данных из API.
+  let earliestDate: string | Date | null = null;
+  let earliestTimestamp = Number.POSITIVE_INFINITY;
+
+  dates.forEach(date => {
+    // Пустая дата не участвует в выборе минимального значения.
+    if (!date) return;
+
+    const currentTimestamp = new Date(date).getTime();
+
+    // Некорректную дату пропускаем, а более позднюю не подменяем.
+    if (
+      Number.isNaN(currentTimestamp) ||
+      currentTimestamp >= earliestTimestamp
+    ) {
+      return;
+    }
+
+    // Запоминаем самое раннее найденное значение и его timestamp.
+    earliestDate = date;
+    earliestTimestamp = currentTimestamp;
+  });
+
+  return earliestDate as TOrdersSummaryByEntityRow['planReadyDate'];
+};
+
+const getOrdersSummaryGroupRangeByIndex = <T,>(
+  rows: T[],
+  index: number,
+  getGroupId: (row: T) => string | number | null
+): { start: number; end: number } | null => {
+  const groupId = getGroupId(rows[index]);
+
+  if (!groupId) return null;
+
+  let start = index;
+  let end = index;
+
+  while (start - 1 >= 0 && getGroupId(rows[start - 1]) === groupId) {
+    start -= 1;
+  }
+
+  while (end + 1 < rows.length && getGroupId(rows[end + 1]) === groupId) {
+    end += 1;
+  }
+
+  return { start, end };
+};
+
+/**
+ * Добавляет даты всех строк затронутой сущности в список дат ПЗ.
+ */
+const addOrdersSummaryTouchedRangeDates = (
+  dates: Array<string | Date | null>,
+  rows: TOrdersSummaryByEntityRow[],
+  range: { start: number; end: number } | null,
+  getDate: (row: TOrdersSummaryByEntityRow) => string | Date | null
+): void => {
+  // Пустой диапазон не содержит источников даты.
+  if (!range) return;
+
+  rows.slice(range.start, range.end + 1).forEach(row => {
+    // Берём даты всей объединённой сущности, включая строки вне диапазона ПЗ.
+    dates.push(getDate(row));
+  });
+};
+
+/**
+ * Дата ПЗ берется из видимых источников внутри этой ПЗ: родителя/заказа или ЗС.
+ */
+const getVisibleOrdersSummaryPlanReadyDate = (
+  rows: TOrdersSummaryByEntityRow[],
+  productionTaskRowIndexes: number[]
+): TOrdersSummaryByEntityRow['planReadyDate'] => {
+  const visibleDates: Array<string | Date | null> = [];
+
+  productionTaskRowIndexes.forEach(sourceRowIndex => {
+    const demandGroupRange = getOrdersSummaryGroupRangeByIndex(
+      rows,
+      sourceRowIndex,
+      getOrdersSummaryVisualDemandGroupId
+    );
+    const stockOrderGroupRange = getOrdersSummaryGroupRangeByIndex(
+      rows,
+      sourceRowIndex,
+      getOrdersSummaryStockOrderGroupId
+    );
+
+    // Учитываем самую раннюю дату всей затронутой потребности.
+    addOrdersSummaryTouchedRangeDates(
+      visibleDates,
+      rows,
+      demandGroupRange,
+      getOrdersSummaryDemandRequiredReadyDate
+    );
+
+    // Учитываем самую раннюю дату всего затронутого заказа склада.
+    addOrdersSummaryTouchedRangeDates(
+      visibleDates,
+      rows,
+      stockOrderGroupRange,
+      getOrdersSummaryStockReadinessDate
+    );
+  });
+
+  return getEarliestOrdersSummaryPlanReadyDate(visibleDates);
 };
 
 const getOrdersSummaryGroupQuantity = (
@@ -2528,6 +2661,58 @@ const isZeroDeficitOrdersSummaryRow = (
   row: TOrdersSummaryByEntityRow
 ): boolean => {
   return Number(row.deficit || 0) === 0;
+};
+
+/**
+ * Находит визуальный диапазон ПЗ в первых трёх колонках. Серые строки без ПЗ
+ * могут находиться внутри диапазона: их правые колонки остаются отдельными,
+ * а общая ячейка ПЗ проходит через них единым rowspan.
+ */
+const getOrdersSummaryProductionTaskVisualRange = (
+  rows: TOrdersSummaryByEntityRow[],
+  startIndex: number
+): { endIndex: number; productionTaskRowIndexes: number[] } | null => {
+  const productionTaskId = getOrdersSummaryVisualProductionTaskGroupId(
+    rows,
+    startIndex
+  );
+
+  if (!productionTaskId) return null;
+
+  const productionTaskRowIndexes = [startIndex];
+  let endIndex = startIndex;
+  let searchIndex = startIndex + 1;
+
+  while (searchIndex < rows.length) {
+    let nextProductionTaskIndex = searchIndex;
+
+    while (
+      nextProductionTaskIndex < rows.length &&
+      !getOrdersSummaryVisualProductionTaskGroupId(
+        rows,
+        nextProductionTaskIndex
+      ) &&
+      isZeroDeficitOrdersSummaryRow(rows[nextProductionTaskIndex])
+    ) {
+      nextProductionTaskIndex += 1;
+    }
+
+    if (
+      nextProductionTaskIndex >= rows.length ||
+      getOrdersSummaryVisualProductionTaskGroupId(
+        rows,
+        nextProductionTaskIndex
+      ) !== productionTaskId
+    ) {
+      break;
+    }
+
+    productionTaskRowIndexes.push(nextProductionTaskIndex);
+    endIndex = nextProductionTaskIndex;
+    searchIndex = nextProductionTaskIndex + 1;
+  }
+
+  return { endIndex, productionTaskRowIndexes };
 };
 
 const getOrdersSummaryDisplayValue = (
@@ -2618,6 +2803,9 @@ const handleOrdersSummaryRequiredReadyDateClick = (
   state.isShowShipmentModal = true;
 };
 
+/**
+ * Формирует строки сводной таблицы и метаданные объединённых ячеек.
+ */
 const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
   const result: TOrdersSummaryTableRow[] = [];
   const rows = state.ordersSummaryByProductionTask || [];
@@ -2625,7 +2813,12 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
   for (let index = 0; index < rows.length; ) {
     const currentRow = rows[index];
 
-    if (!currentRow.productionTaskId) {
+    const productionTaskVisualRange = getOrdersSummaryProductionTaskVisualRange(
+      rows,
+      index
+    );
+
+    if (!productionTaskVisualRange) {
       result.push({
         ...currentRow,
         productionTaskRowspan: 1,
@@ -2633,6 +2826,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         isProductionTaskZeroDeficitGroup:
           isZeroDeficitOrdersSummaryRow(currentRow),
         totalQuantityByProductionTask: currentRow.quantityByProductionTask,
+        firstPlanReadyDate: currentRow.planReadyDate,
         positionRowspan: 1,
         isPositionGroupStart: true,
         isPositionZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
@@ -2659,23 +2853,19 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       continue;
     }
 
-    const groupRows: TOrdersSummaryTableRow[] = [currentRow];
-    const currentProductionTaskGroupId =
-      getOrdersSummaryProductionTaskGroupId(currentRow);
-    let nextIndex = index + 1;
+    const groupRows = rows.slice(index, productionTaskVisualRange.endIndex + 1);
+    const productionTaskRows =
+      productionTaskVisualRange.productionTaskRowIndexes.map(
+        rowIndex => rows[rowIndex]
+      );
 
-    while (
-      nextIndex < rows.length &&
-      getOrdersSummaryProductionTaskGroupId(rows[nextIndex]) ===
-        currentProductionTaskGroupId
-    ) {
-      groupRows.push(rows[nextIndex]);
-      nextIndex += 1;
-    }
-
-    const totalQuantityByProductionTask = groupRows.reduce(
+    const totalQuantityByProductionTask = productionTaskRows.reduce(
       (sum, row) => sum + Number(row.quantityByProductionTask || 0),
       0
+    );
+    const firstPlanReadyDate = getVisibleOrdersSummaryPlanReadyDate(
+      rows,
+      productionTaskVisualRange.productionTaskRowIndexes
     );
 
     groupRows.forEach((row, groupIndex) => {
@@ -2683,10 +2873,11 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         ...row,
         productionTaskRowspan: groupIndex === 0 ? groupRows.length : 0,
         isProductionTaskGroupStart: groupIndex === 0,
-        isProductionTaskZeroDeficitGroup: groupRows.every(
+        isProductionTaskZeroDeficitGroup: productionTaskRows.every(
           isZeroDeficitOrdersSummaryRow
         ),
         totalQuantityByProductionTask,
+        firstPlanReadyDate,
         positionRowspan: 1,
         isPositionGroupStart: true,
         isPositionZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
@@ -2711,7 +2902,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       });
     });
 
-    index = nextIndex;
+    index = productionTaskVisualRange.endIndex + 1;
   }
 
   for (let index = 0; index < result.length; ) {
@@ -3181,12 +3372,70 @@ const getShipmentParentItem = (
   };
 };
 
+/** Возвращает три показателя складского заказа для относительной ветки. */
+const getStockOrderParentMetrics = (item: any): IStockOrderParentMetrics => {
+  // Приводим каждое значение к числу, чтобы сохранить нули и избежать NaN.
+  return {
+    demand: Number(item.needForOrder || 0),
+    comingOrder: Number(item.count_create || 0),
+    deficitOnOrder: Number(item.deficitForOrder || 0)
+  };
+};
+
+/** Суммирует показатели всех заказов, найденных в относительной ветке. */
+const sumStockOrderParentMetrics = (items: any[]): IStockOrderParentMetrics => {
+  // Складываем только три колонки, которые объединяются на первом уровне.
+  return items.reduce<IStockOrderParentMetrics>(
+    (total, item) => {
+      const metrics = getStockOrderParentMetrics(item);
+
+      // Добавляем показатели очередной строки к общему значению ветки.
+      return {
+        demand: total.demand + metrics.demand,
+        comingOrder: total.comingOrder + metrics.comingOrder,
+        deficitOnOrder: total.deficitOnOrder + metrics.deficitOnOrder
+      };
+    },
+    { demand: 0, comingOrder: 0, deficitOnOrder: 0 }
+  );
+};
+
+/** Находит все узлы дерева, непосредственно связанные с текущей сущностью. */
+const getRelativeStockOrderNodes = (
+  node: Neo4jRelativesStairs
+): Neo4jRelativesStairs[] => {
+  // Узел с isRelative завершает нужную часть своей ветки.
+  if (node.isRelative) return [node];
+
+  // Продолжаем поиск по всем дочерним направлениям дерева.
+  return node.childrens.flatMap(getRelativeStockOrderNodes);
+};
+
+/** Проверяет, что узел дерева является текущей открытой сущностью, а не ее родителем. */
+const isCurrentEntityStockOrderNode = (node: Neo4jRelativesStairs): boolean => {
+  return asignType[node.itemType] === props.type && node.itemId === props.id;
+};
+
+/**
+ * Возвращает только реальные родительские узлы для таблицы ЗСР.
+ */
+const getTopLevelStockOrderParentNodes = (): Neo4jRelativesStairs[] => {
+  return newState.neo4jItems.stockOrders.flatMap(node =>
+    isCurrentEntityStockOrderNode(node) ? node.childrens : [node]
+  );
+};
+
+/**
+ * Преобразует складской заказ родителя в строку древовидной таблицы.
+ */
 const getStockOrderParentItem = (
   item: any,
   isRelative: boolean,
   neo4jChildrens?: Neo4jRelativesStairs[],
-  parentLoadedId?: string | number
+  parentLoadedId?: string | number,
+  relativeOrderMetrics?: IStockOrderParentMetrics | null
 ): ITableStockOrderParentItem => {
+  // Сохраняем данные заказа и заранее рассчитанные показатели ветки.
   return {
     id: item.id,
     loadedId: `${parentLoadedId ? `${parentLoadedId}-` : ''}${item.id}-${item.entityId}-${item.stock_order_id}`,
@@ -3209,7 +3458,10 @@ const getStockOrderParentItem = (
     neo4jChildrens: neo4jChildrens || [],
     stockOrderId: item.stock_order_id,
     entityId: item.entityId,
-    isRelative
+    isRelative,
+    relativeOrderMetrics:
+      relativeOrderMetrics ??
+      (isRelative ? getStockOrderParentMetrics(item) : null)
   };
 };
 
@@ -3390,20 +3642,39 @@ const loadParentOrderItems = async (
     }
 
     if (table === 'stockOrders' && props.type !== IzdType.product)
-      for (const stockOrderElement of newState.neo4jItems.stockOrders) {
+      for (const stockOrderElement of getTopLevelStockOrderParentNodes()) {
         const storageFunc = async () => {
-          // Загружаем заказы склада для текущего родственного элемента.
-          const result = await fetchGetStockOrderItems(
-            asignType[stockOrderElement.itemType],
-            stockOrderElement.itemId
+          // Находим непосредственных родителей текущей сущности в этой ветке.
+          const relativeNodes = getRelativeStockOrderNodes(stockOrderElement);
+          const relativeDescendants = relativeNodes.filter(
+            node =>
+              node.itemId !== stockOrderElement.itemId ||
+              node.itemType !== stockOrderElement.itemType
           );
+
+          // Загружаем первый уровень и показатели относительной ветки параллельно.
+          const [result, ...relativeOrdersByNode] = await Promise.all([
+            fetchGetStockOrderItems(
+              asignType[stockOrderElement.itemType],
+              stockOrderElement.itemId
+            ),
+            ...relativeDescendants.map(node =>
+              fetchGetStockOrderItems(asignType[node.itemType], node.itemId)
+            )
+          ]);
+          const relativeOrders = relativeOrdersByNode.flat();
+          const relativeOrderMetrics = relativeOrders.length
+            ? sumStockOrderParentMetrics(relativeOrders)
+            : null;
 
           // Преобразуем каждый заказ склада в строку таблицы.
           for (const order of result) {
             const transformOrder = getStockOrderParentItem(
               order,
               stockOrderElement.isRelative,
-              stockOrderElement.childrens
+              stockOrderElement.childrens,
+              undefined,
+              relativeOrderMetrics
             );
 
             // Добавляем строку заказа склада в таблицу.
@@ -4132,6 +4403,8 @@ p {
 }
 
 .modal-shipments-to-ized__row {
+  /* Высота на tr не даёт браузеру схлопнуть строку, состоящую только из rowspan-ячеек. */
+  height: 40px;
   transition: all 0.2s ease;
   cursor: pointer;
 }
