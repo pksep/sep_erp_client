@@ -48,7 +48,7 @@
 
 <script setup lang="ts">
 import { ActionEntityTypes } from '@pksep/zod-shared';
-import { computed, onUnmounted, reactive, watch } from 'vue';
+import { computed, onUnmounted, provide, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import CommentsPanel from '@/components/Comments/CommentsPanel.vue';
 import TaskHistory from '@/views/TaskBoard/TaskHistory.vue';
@@ -58,8 +58,12 @@ import type {
   ITaskCommentsProps,
   TTaskCommentsView
 } from '@/views/TaskBoard/interface/task-history';
+import { COMMENT_MEDIA_SLIDER_ENABLED_KEY } from '@/components/Comments/utils/comment-media-slider';
 
 defineOptions({ name: 'TaskComments' });
+
+// Только комментарии внутри задачи открывают медиа во встроенном слайдере.
+provide(COMMENT_MEDIA_SLIDER_ENABLED_KEY, true);
 
 const props = withDefaults(defineProps<ITaskCommentsProps>(), {
   boardId: null,

@@ -18,3 +18,13 @@ export interface ICommentDocument {
 }
 
 export type TCommentDocumentKind = 'image' | 'video' | 'file';
+
+export interface ICommentMediaSliderItem {
+  path: string;
+  name: string;
+}
+
+export interface ICommentAttachmentsProps {
+  documents?: ICommentDocument[] | null;
+  dataTestid?: string;
+}
