@@ -96,8 +96,16 @@
               <YIcon
                 v-else
                 data-testid="LeftMenu-List-ItemIcon"
-                :class="['menu__list-icon']"
+                :class="[
+                  'menu__list-icon',
+                  {
+                    'menu__list-icon--knowledge-base':
+                      item.name === 'knowledge-base'
+                  }
+                ]"
+                :height="item.name === 'knowledge-base' ? 20 : 24"
                 :name="item.icon"
+                :width="item.name === 'knowledge-base' ? 20 : 24"
               />
             </YTooltip>
 
@@ -105,7 +113,10 @@
               <span class="menu__list-label">
                 <span>{{ $tt(item.label) }}</span>
                 <YBadges
-                  v-if="item.name === 'calendar' && !state.isCollapsed"
+                  v-if="
+                    ['calendar', 'knowledge-base'].includes(item.name) &&
+                    !state.isCollapsed
+                  "
                   class="menu__beta-badge"
                   text="BETA"
                   type="blue"
@@ -189,6 +200,10 @@ ul.menu__list {
   color: var(--text-primary);
   transition: all 0.3s ease;
   flex-shrink: 0;
+}
+
+.menu__list-icon--knowledge-base {
+  margin-inline: 2px;
 }
 
 .menu__list-item_active {

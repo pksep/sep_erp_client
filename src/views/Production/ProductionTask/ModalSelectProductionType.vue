@@ -1,27 +1,29 @@
 <template>
-  <YDialog
+  <BaseModal
     class="select-production-type-dialog"
     open
     :data-testid="props.dataTestid"
     @close="emits('close')"
   >
-    <YCard
-      class="select-production-type-dialog__card"
-      :data-testid="`BaseDetals-CreatLink-Card-Metall`"
-      @click="emits('click', StockOrderType.metall)"
-    >
-      <span :data-testid="`BaseDetals-CreatLink-Title-Metall`"
-        >Металлообработка</span
+    <div class="select-production-type-dialog__content">
+      <YCard
+        class="select-production-type-dialog__card"
+        :data-testid="`BaseDetals-CreatLink-Card-Metall`"
+        @click="emits('click', StockOrderType.metall)"
       >
-    </YCard>
-    <YCard
-      class="select-production-type-dialog__card"
-      :data-testid="`BaseDetals-CreatLink-Card-Assembly`"
-      @click="emits('click', StockOrderType.ass)"
-    >
-      <span :data-testid="`BaseDetals-CreatLink-Title-Assembly`">Сборка</span>
-    </YCard>
-  </YDialog>
+        <span :data-testid="`BaseDetals-CreatLink-Title-Metall`"
+          >Металлообработка</span
+        >
+      </YCard>
+      <YCard
+        class="select-production-type-dialog__card"
+        :data-testid="`BaseDetals-CreatLink-Card-Assembly`"
+        @click="emits('click', StockOrderType.ass)"
+      >
+        <span :data-testid="`BaseDetals-CreatLink-Title-Assembly`">Сборка</span>
+      </YCard>
+    </div>
+  </BaseModal>
 </template>
 <script setup lang="ts">
 /**
@@ -30,6 +32,7 @@
  * [DiscoveryConditions]:
  * Кликнул на "создать приход"
  */
+import BaseModal from '@/UI/Modal/BaseModal.vue';
 import { StockOrderType } from '@pksep/zod-shared';
 
 interface IModalSelectProductProps {
@@ -42,11 +45,19 @@ const props = defineProps<IModalSelectProductProps>();
 
 <style scoped>
 .select-production-type-dialog {
-  width: 610px;
-  height: 260px;
+  padding: 60px 40px;
 
   background-color: var(--table-surface-header);
 }
+
+.select-production-type-dialog__content {
+  height: 100%;
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  align-items: center;
+}
+
 .select-production-type-dialog__card {
   width: 270px;
   height: 140px;

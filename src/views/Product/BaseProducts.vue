@@ -41,9 +41,6 @@
           data-tour-id="BaseProducts-Table-Cbed"
           :filter-params="state.filterParams"
           :list-cbed="stateSelect.oneProductListCbed"
-          :refetch-data="
-            allowRefetch(stateSelect.oneProductListCbed, stateSelect.selected)
-          "
           :search-string="state.search.cbed"
           :status="stateSelect.status.cbed"
           @unmount-dbl-set="handleModalCbed"
@@ -55,9 +52,6 @@
           data-tour-id="BaseProducts-Table-Detal"
           :filter-params="state.filterParams"
           :list-detal="stateSelect.oneProductListDetal"
-          :refetch-data="
-            allowRefetch(stateSelect.oneProductListDetal, stateSelect.selected)
-          "
           :search-string="state.search.detal"
           :status="stateSelect.status.detal"
           @unmount-dbl-set="handleModalDetal"
@@ -135,37 +129,40 @@
       Все, связанные с этой сущностью, наборы будут деактивированы.
     </template>
   </ModalConfirm>
-  <YDialog
+
+  <BaseModal
     v-show="state.dialogOpen"
     class="productsdb-dialog"
     data-testid="BaseProducts-Dialog-CreateOptions"
-    height="260px"
     :open="state.dialogOpen"
     @close="state.dialogOpen = false"
   >
-    <template v-for="(element, inx) in createDialogElements" :key="inx">
-      <RouterLink
-        class="productsdb-dialog__link"
-        :data-testid="`BaseProducts-CreateLink-${element.icon}`"
-        :to="{ name: element.name }"
-      >
-        <YCard
-          class="productsdb-dialog__card"
-          :data-testid="`BaseProducts-CreatLink-Card${element.icon}`"
+    <div class="productsdb-dialog__content">
+      <template v-for="(element, inx) in createDialogElements" :key="inx">
+        <RouterLink
+          class="productsdb-dialog__link"
+          :data-testid="`BaseProducts-CreateLink-${element.icon}`"
+          :to="{ name: element.name }"
         >
-          <YIcon
-            class="productsdb-dialog__icon"
-            color="var(--text-brand)"
+          <YCard
+            class="productsdb-dialog__card"
             :data-testid="`BaseProducts-CreatLink-Card${element.icon}`"
-            :name="element.icon"
-          />
-          <span :data-testid="`BaseProducts-CreatLink-Title${element.icon}`">
-            {{ element.text }}
-          </span>
-        </YCard>
-      </RouterLink>
-    </template>
-  </YDialog>
+          >
+            <YIcon
+              class="productsdb-dialog__icon"
+              color="var(--text-brand)"
+              :data-testid="`BaseProducts-CreatLink-Card${element.icon}`"
+              :name="element.icon"
+            />
+            <span :data-testid="`BaseProducts-CreatLink-Title${element.icon}`">
+              {{ element.text }}
+            </span>
+          </YCard>
+        </RouterLink>
+      </template>
+    </div>
+  </BaseModal>
+
   <ModalDetal
     :id="stateSelect.parametrs.detal"
     data-testid="BaseDetals-Modal-Detal"
@@ -212,7 +209,6 @@ import { EntityTypes } from '@pksep/zod-shared';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { baseProductsTour } from '@/views/Product/baseproducts.tour';
 
-import { allowRefetch } from '@/utils/helpers/base-product.utils';
 import useFilters from '@/extensions/filters/use-filter';
 import {
   getQueryBoolean,
@@ -220,6 +216,7 @@ import {
   setQueryBoolean,
   setQueryString
 } from '@/extensions/filters/query-filter-utils';
+import BaseModal from '@/UI/Modal/BaseModal.vue';
 
 const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
@@ -443,6 +440,22 @@ onMounted(() => {
   justify-content: start;
 }
 
+.productsdb-dialog {
+  max-width: 780px;
+
+  width: 100%;
+  height: 260px;
+  background-color: var(--table-surface-header);
+}
+
+.productsdb-dialog__content {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
 :deep(tr.table-yui-kit__tr.passive) {
   background: var(--action-secondary-pressed-bg);
 }
@@ -481,7 +494,9 @@ onMounted(() => {
 }
 
 .productsdb-dialog__card {
-  padding: 50px 30px !important;
+  height: 140px;
+  width: 220px;
+  border: 1px solid var(--border-table);
   & span {
     max-width: 62px;
     margin-right: 30px;

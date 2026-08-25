@@ -176,7 +176,7 @@ button {
 #cover:hover {
   box-shadow:
     0 0 0 #cecece,
-    0 0 0 0 #ffffffeb;
+    0 0 0 0 var(--surface-overlay) eb;
 }
 
 input[type='text'] {

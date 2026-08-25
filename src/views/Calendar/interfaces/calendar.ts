@@ -76,6 +76,7 @@ export interface ICalendarToolbarEmits {
 
 export interface ICalendarTimeGridProps {
   viewMode: Extract<CalendarViewMode, 'day' | 'week'>;
+  isLoading: boolean;
   visibleDays: Date[];
   timeSlots: string[];
   gridStyle: CSSProperties;
@@ -92,6 +93,7 @@ export interface ICalendarTimeGridEmits {
 }
 
 export interface ICalendarMonthGridProps {
+  isLoading: boolean;
   visibleDays: Date[];
   weekdays: string[];
   isWeekend: (day: Date) => boolean;
@@ -106,6 +108,7 @@ export interface ICalendarMonthGridEmits {
 }
 
 export interface ICalendarYearGridProps {
+  isLoading: boolean;
   months: IYearCalendarMonth[];
   weekdays: string[];
   activePopoverDateKey: string | null;

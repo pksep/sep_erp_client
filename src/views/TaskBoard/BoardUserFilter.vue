@@ -542,7 +542,7 @@ onUnmounted(() => {
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: var(--text-primary, #181818);
+  color: var(--text-primary, var(--text-primary));
   font: inherit;
   font-size: 14px;
   text-align: left;
@@ -575,7 +575,7 @@ onUnmounted(() => {
 }
 
 .board-user-filter__option-name {
-  color: var(--text-primary, #181818);
+  color: var(--text-primary, var(--text-primary));
   font-size: 14px;
   font-weight: 400;
   line-height: 18px;

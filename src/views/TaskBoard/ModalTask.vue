@@ -74,7 +74,11 @@
                 />
               </YButton>
             </YTooltip>
-            <YTooltip hint="Поделиться" position="bottom-center" size="small">
+            <YTooltip
+              hint="Поделиться задачей"
+              position="bottom-center"
+              size="small"
+            >
               <YButton
                 class="task-modal__header-action"
                 type="secondary"
@@ -83,7 +87,7 @@
               >
                 <YIcon
                   color="var(--text-disabled)"
-                  name="external-link"
+                  name="link"
                   :height="24"
                   :width="24"
                 />
@@ -265,6 +269,7 @@
             <section class="task-modal__section task-modal__description">
               <TiptapEditor
                 placeholder="Описание задачи"
+                media-slider
                 :data-testid="`${props.dataTestid}-Description`"
                 :model-value="state.form.description"
                 :upload-fn="uploadTaskContentFile"
@@ -284,7 +289,7 @@
                   <span
                     v-if="subtasks.length"
                     class="task-modal__subtasks-count"
-                    >{{ subtasks.length }}</span
+                    >({{ subtasks.length }})</span
                   >
                 </div>
                 <YButton
@@ -365,6 +370,14 @@
                         "
                       />
                     </div>
+
+                    <YBadges
+                      class="task-modal__subtask-column-badge"
+                      type="blue"
+                      disabled
+                      :data-testid="`${props.dataTestid}-Subtask-${sub.id}-Column-Badge`"
+                      :text="getSubtaskColumnTitle(sub.columnId)"
+                    />
                   </div>
                 </div>
               </div>
@@ -449,6 +462,7 @@ import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import TaskLocationPicker from '@/views/TaskBoard/TaskLocationPicker.vue';
 import type { TagOption } from '@/views/TaskBoard/TaskTagsSelect.vue';
 import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
+import type { ITaskBoardColumn } from '@/stores/task-board';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
 import useBoardApi, { extractBoardApiError } from '@/api/board';
@@ -505,6 +519,7 @@ export interface IModalTaskProps {
   draftParentTaskId?: number | null;
   tagOptions?: TagOption[];
   users?: IBoardUserOption[];
+  columns?: ITaskBoardColumn[];
   /** Все задачи проекта — для поиска подзадач */
   allTasks?: ITask[];
   task?: {
@@ -533,6 +548,7 @@ const props = withDefaults(defineProps<IModalTaskProps>(), {
   prefix: '',
   tagOptions: () => [],
   users: () => [],
+  columns: () => [],
   allTasks: () => [],
   task: null
 });
@@ -621,9 +637,17 @@ const isCreatingTaskAtFixedLocation = computed(
     Boolean(props.boardId)
 );
 
+/** Определяет создание подзадачи с расположением, унаследованным от родителя. */
+const isCreatingSubtaskAtFixedLocation = computed(
+  () => props.draftKind === 'subtask' && !hasPersistedTask.value
+);
+
 /** Блокирует изменение проекта и доски там, где доступен только выбор колонки. */
 const shouldLockProjectAndBoard = computed(
-  () => canChangeSubtaskColumn.value || isCreatingTaskAtFixedLocation.value
+  () =>
+    canChangeSubtaskColumn.value ||
+    isCreatingTaskAtFixedLocation.value ||
+    isCreatingSubtaskAtFixedLocation.value
 );
 const canChangeLocation = computed(
   () =>
@@ -717,6 +741,43 @@ const state = reactive({
 const titleInputRef = ref<HTMLInputElement | null>(null);
 const compactCommentsTarget = ref<HTMLElement | null>(null);
 const expandedCommentsTarget = ref<HTMLElement | null>(null);
+
+/** Приводит дату задачи к стабильному значению для сравнения серверных снимков. */
+const normalizeTaskSyncDate = (value: Date | null): string | null => {
+  // Некорректная дата сравнивается как исходная строка и не ломает синхронизацию формы.
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toISOString();
+};
+
+/** Создаёт независимый снимок серверных полей, отображаемых в форме задачи. */
+const createTaskSyncSnapshot = (task: IModalTaskProps['task']) => {
+  // Null явно отделяет создание новой задачи от редактирования существующей.
+  if (!task) return null;
+  return {
+    id: task.id,
+    taskNumber: task.taskNumber,
+    title: task.title,
+    description: task.description,
+    assigneeIds: [...task.assigneeIds],
+    dueDate: normalizeTaskSyncDate(task.dueDate),
+    approvalStatus: task.approvalStatus,
+    priority: task.priority,
+    tags: [...task.tags],
+    columnId: task.columnId
+  };
+};
+
+/** Сравнивает выбранные значения с учётом их порядка в текущей форме. */
+const areTaskSyncArraysEqual = (left: string[], right: string[]): boolean => {
+  // Быстрая проверка длины исключает создание дополнительных коллекций.
+  return (
+    left.length === right.length &&
+    left.every((value, index) => value === right[index])
+  );
+};
+
+let lastSyncedTaskSnapshot = createTaskSyncSnapshot(props.task);
 
 /** Возвращает контейнер комментариев для текущего режима без пересоздания раздела. */
 const activeCommentsTarget = computed(() =>
@@ -945,6 +1006,10 @@ const subtasks = computed(() => {
   return props.allTasks.filter(t => t.parentTaskId === props.task!.id);
 });
 
+/** Возвращает название колонки, которое используется как статус подзадачи. */
+const getSubtaskColumnTitle = (columnId: number | null): string =>
+  props.columns.find(column => column.id === columnId)?.title || 'Колонка';
+
 // Ближайший родитель текущей задачи
 const parentTask = computed(() => {
   const parentTaskId = props.draftParentTaskId ?? props.task?.parentTaskId;
@@ -983,6 +1048,71 @@ const applyBaseFormState = () => {
   state.form.priority = '';
   state.form.tags = [];
   state.taskNumber = generateTaskNumber();
+};
+
+/** Обновляет из нового серверного снимка только поля без локальных правок. */
+const mergeRemoteTaskIntoForm = async (): Promise<void> => {
+  const previousSnapshot = lastSyncedTaskSnapshot;
+  const nextSnapshot = createTaskSyncSnapshot(props.task);
+  // Новый снимок становится базой для сравнения со следующим WS-событием.
+  lastSyncedTaskSnapshot = nextSnapshot;
+
+  if (
+    !props.open ||
+    !previousSnapshot ||
+    !nextSnapshot ||
+    previousSnapshot.id !== nextSnapshot.id
+  ) {
+    return;
+  }
+
+  isHydratingDraft = true;
+  try {
+    // Равенство прежнему снимку означает, что пользователь поле не менял.
+    if (state.form.title === previousSnapshot.title) {
+      state.form.title = nextSnapshot.title;
+    }
+    if (state.form.description === previousSnapshot.description) {
+      state.form.description = nextSnapshot.description;
+    }
+    if (
+      areTaskSyncArraysEqual(
+        state.form.assigneeIds,
+        previousSnapshot.assigneeIds
+      )
+    ) {
+      state.form.assigneeIds = [...nextSnapshot.assigneeIds];
+    }
+    if (
+      normalizeTaskSyncDate(state.form.dueDate) === previousSnapshot.dueDate
+    ) {
+      state.form.dueDate = nextSnapshot.dueDate
+        ? new Date(nextSnapshot.dueDate)
+        : null;
+    }
+    if (state.form.approvalStatus === previousSnapshot.approvalStatus) {
+      state.form.approvalStatus = nextSnapshot.approvalStatus;
+    }
+    if (state.form.priority === previousSnapshot.priority) {
+      state.form.priority = nextSnapshot.priority;
+    }
+    if (areTaskSyncArraysEqual(state.form.tags, previousSnapshot.tags)) {
+      state.form.tags = [...nextSnapshot.tags];
+    }
+    if (state.taskNumber === previousSnapshot.taskNumber) {
+      state.taskNumber = nextSnapshot.taskNumber;
+    }
+
+    // Удалённое перемещение применяется, только если пользователь сам не выбирал колонку.
+    if (locationState.columnId === String(previousSnapshot.columnId || '')) {
+      locationState.columnId = String(nextSnapshot.columnId || '');
+    }
+
+    // Глубокий watcher формы должен увидеть флаг гидратации до автосохранения черновика.
+    await nextTick();
+  } finally {
+    isHydratingDraft = false;
+  }
 };
 
 const persistDraftNow = async () => {
@@ -1049,12 +1179,15 @@ watch(
   ],
   async ([isOpen]) => {
     if (!isOpen) {
+      // Закрытая форма при следующем открытии начинает с последнего серверного снимка.
+      lastSyncedTaskSnapshot = createTaskSyncSnapshot(props.task);
       return;
     }
 
     isHydratingDraft = true;
     // Каждое открытие начинает отслеживание пользовательских правок заново.
     isDescriptionChangedByUser = false;
+    lastSyncedTaskSnapshot = createTaskSyncSnapshot(props.task);
     applyBaseFormState();
     void hydrateLocation();
 
@@ -1078,6 +1211,15 @@ watch(
     }
   },
   { immediate: true }
+);
+
+watch(
+  () => props.task,
+  () => {
+    // Deep-наблюдение охватывает как новый объект ответа, так и обновление на месте.
+    void mergeRemoteTaskIntoForm();
+  },
+  { deep: true }
 );
 
 const handleCancel = async () => {
@@ -1630,9 +1772,17 @@ watch(
   gap: 12px;
 }
 
+.task-modal :deep(.modal-right__bottom) {
+  z-index: 1000;
+  flex: 0 0 auto;
+  isolation: isolate;
+  background-color: var(--surface-overlay, #fff);
+}
+
 /* === Подзадачи === */
 .task-modal__subtasks {
   padding-top: 16px;
+  border-bottom: 1px solid var(--border-table);
 }
 
 .task-modal__subtasks-header {
@@ -1711,6 +1861,18 @@ watch(
   gap: 4px;
   flex-shrink: 0;
   max-width: 50%;
+}
+
+.task-modal__subtask-column-badge {
+  flex: 0 0 auto;
+  max-width: 140px;
+  margin-left: 4px;
+}
+
+.task-modal__subtask-column-badge :deep(.badges-text) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .task-modal__subtask-ctrl {

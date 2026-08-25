@@ -13,6 +13,7 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useProductStore } from '@/stores/product';
 import {
   ActionEntityTypes,
+  EdizmIdByName,
   EntityCommonSpecification,
   EntityTypes,
   IzdType,
@@ -25,10 +26,16 @@ import {
   moreMinusNum,
   returnEzName,
   SpetificationEntityKeys,
-  StockOrderType
+  StockOrderType,
+  UnitsEnum
 } from '@pksep/zod-shared';
 import { isNumber } from 'lodash';
 import { reactive } from 'vue';
+
+const PIECES_UNIT_ID = EdizmIdByName[UnitsEnum.pc];
+const DEFAULT_CONVERT_RATE = 1;
+const SINGLE_UNIT_MEASUREMENT_COUNT = 1;
+const PIECES_UNIT_NAME = returnEzName(PIECES_UNIT_ID);
 
 const useDeficitComplectation = () => {
   const detalStore = useDetalStore();
@@ -81,7 +88,7 @@ const useDeficitComplectation = () => {
           entity: detal,
           quantity: specDetal.quantity,
           type: SpetificationEntityKeys.listDetal,
-          unit: specDetal.units
+          unit: getComplectationMeasureId(SpetificationEntityKeys.listDetal)
         })
       );
     };
@@ -134,7 +141,7 @@ const useDeficitComplectation = () => {
           entity: cbed,
           quantity: specCbed.quantity,
           type: SpetificationEntityKeys.listCbed,
-          unit: specCbed.units
+          unit: getComplectationMeasureId(SpetificationEntityKeys.listCbed)
         })
       );
     };
@@ -182,7 +189,10 @@ const useDeficitComplectation = () => {
           type: SpetificationEntityKeys.listPokDet,
           entity: material,
           assemble: state.assembly,
-          unit: specMaterial.units,
+          unit: getComplectationMeasureId(
+            SpetificationEntityKeys.listPokDet,
+            specMaterial
+          ),
           quantity: specMaterial.quantity
         })
       );
@@ -230,7 +240,10 @@ const useDeficitComplectation = () => {
           entity: material,
           quantity: specMaterial.quantity,
           type: SpetificationEntityKeys.materialList,
-          unit: specMaterial.units
+          unit: getComplectationMeasureId(
+            SpetificationEntityKeys.materialList,
+            specMaterial
+          )
         })
       );
     };
@@ -255,6 +268,150 @@ const useDeficitComplectation = () => {
    */
   const getFreeCount = (item: ModelCbed | ModelDetal | ModelMaterial): number =>
     moreMinusNum(item.quantity - item.in_kit);
+
+  /**
+   * Возвращает ЕИ материала из спецификации с поддержкой старого поля units
+   */
+  const getSpecificationMeasureId = (
+    specification?: Partial<EntityCommonSpecification> & {
+      units?: number;
+      measure_id?: number;
+    }
+  ): number => {
+    return (
+      Number(
+        specification?.measureId ||
+          specification?.measure_id ||
+          specification?.units
+      ) || PIECES_UNIT_ID
+    );
+  };
+
+  /**
+   * Возвращает ЕИ позиции комплектации
+   */
+  const getComplectationMeasureId = (
+    type: SpetificationEntityKeys,
+    specification?: Partial<EntityCommonSpecification> & {
+      units?: number;
+      measure_id?: number;
+    }
+  ): number => {
+    if (
+      type === SpetificationEntityKeys.listCbed ||
+      type === SpetificationEntityKeys.listDetal
+    )
+      return PIECES_UNIT_ID;
+
+    return getSpecificationMeasureId(specification);
+  };
+
+  /**
+   * Проверяет является ли позиция материалом
+   */
+  const isMaterialComplectationType = (
+    type: SpetificationEntityKeys
+  ): boolean =>
+    type === SpetificationEntityKeys.listPokDet ||
+    type === SpetificationEntityKeys.materialList;
+
+  /**
+   * Возвращает коэффициент пересчета материала в складские штуки
+   */
+  const getMaterialConvertRate = (
+    material: ModelMaterial & { convertRate?: number },
+    measureId: number
+  ): number => {
+    const preparedConvertRate = Number(material.convertRate || 0);
+    if (preparedConvertRate > 0) return preparedConvertRate;
+
+    const currentUnit = material.units_measurement?.find(
+      unitMeasurement => Number(unitMeasurement.unitTypeId) === measureId
+    );
+
+    return Number(currentUnit?.convertRate || DEFAULT_CONVERT_RATE);
+  };
+
+  /**
+   * Проверяет, что материал учитывается только в штуках
+   */
+  const isOnlyPiecesMaterial = (
+    material: ModelMaterial,
+    measureId: number
+  ): boolean => {
+    const unitsMeasurement = material.units_measurement || [];
+
+    return (
+      measureId === PIECES_UNIT_ID ||
+      (unitsMeasurement.length === SINGLE_UNIT_MEASUREMENT_COUNT &&
+        unitsMeasurement[0].isBase &&
+        Number(unitsMeasurement[0].unitTypeId) === PIECES_UNIT_ID)
+    );
+  };
+
+  /**
+   * Возвращает дефицит материала в складской и выбранной ЕИ
+   */
+  const getMaterialDeficitLabel = (data: {
+    material: ModelMaterial;
+    measureId: number;
+    stockDeficit: number;
+    specificationDeficit: number;
+  }): string => {
+    if (!data.stockDeficit) return '0';
+
+    if (isOnlyPiecesMaterial(data.material, data.measureId)) {
+      return `${data.stockDeficit} ${PIECES_UNIT_NAME}`;
+    }
+
+    return `${data.stockDeficit} ${PIECES_UNIT_NAME} / ${data.specificationDeficit} ${returnEzName(data.measureId)}`;
+  };
+
+  /**
+   * Возвращает отрицательное значение дефицита
+   */
+  const getNegativeDeficit = (deficit: number): number => {
+    const preparedDeficit = Number(deficit || 0);
+    if (!preparedDeficit || Number.isNaN(preparedDeficit)) return 0;
+
+    return preparedDeficit > 0 ? -preparedDeficit : preparedDeficit;
+  };
+
+  /**
+   * Возвращает статус заказа для позиции комплектации
+   */
+  const getComplectationOrderStatus = (
+    orderedOnProduction: number
+  ): {
+    status: string;
+    statusType: TDeficitComplectationStatus;
+  } => {
+    // Если позиция заказана, показываем тот же зеленый статус, что и в кратком дефиците
+    if (orderedOnProduction > 0) {
+      return {
+        status: 'Заказано',
+        statusType: 'green'
+      };
+    }
+
+    // Без заказанного количества позиция считается не заказанной
+    return {
+      status: 'Не заказано',
+      statusType: 'red'
+    };
+  };
+
+  /**
+   * Возвращает количество материала в ЕИ спецификации
+   */
+  const getMaterialSpecificationQuantity = (
+    value: number | undefined,
+    fallback: number
+  ): number => {
+    const preparedValue = Number(value || 0);
+
+    return preparedValue || Number(fallback || 0);
+  };
 
   /**
    * Возвращает отформатированную позицию комплектации
@@ -290,14 +447,38 @@ const useDeficitComplectation = () => {
     const totalDeficit = entity.deficit;
     // свободное кол-во = кол-во на единицу - кол-во в наборах
     const freeCount = getFreeCount(entity);
+    const isMaterial = isMaterialComplectationType(data.type);
+    const material = entity as ModelMaterial;
+    const convertRate = isMaterial
+      ? getMaterialConvertRate(material, data.unit)
+      : DEFAULT_CONVERT_RATE;
+    const quantityByStockUnit = isMaterial
+      ? Math.ceil(data.quantity / convertRate)
+      : data.quantity;
 
     // Кол-во на единицу * кол-во оставшихся
-    const requiredToParentCount = data.quantity * state.leftToDo;
+    const requiredToParentCount = quantityByStockUnit * state.leftToDo;
 
     // Дефит по комплектации = свободное кол-во - кол-во на единицу * кол-во оставшихся сделать
     const deficitByComplectation = lessPlusNum(
       freeCount - requiredToParentCount
     );
+    let deficitByComplectationLabel: string | undefined = undefined;
+
+    if (isMaterial) {
+      const stockDeficit = Number(deficitByComplectation || 0);
+      const availableStockQuantity = Math.min(freeCount, requiredToParentCount);
+      const specificationDeficit = -moreMinusNum(
+        data.quantity * state.leftToDo - availableStockQuantity * convertRate
+      );
+
+      deficitByComplectationLabel = getMaterialDeficitLabel({
+        material,
+        measureId: data.unit,
+        stockDeficit,
+        specificationDeficit
+      });
+    }
 
     // Обозначение
     let designation = '-';
@@ -330,13 +511,9 @@ const useDeficitComplectation = () => {
       orderedOnProduction = entity.production_ordered;
     }
 
-    // Статус
-    let status = 'Не заказано';
-    let statusType: TDeficitComplectationStatus = 'red';
-    if (orderedOnProduction > 0) {
-      status = 'Заказано';
-      statusType = 'green';
-    }
+    // Статус заказа
+    const { status, statusType } =
+      getComplectationOrderStatus(orderedOnProduction);
 
     // Процент готовности
     let reandess = 0;
@@ -478,6 +655,7 @@ const useDeficitComplectation = () => {
       count: entity.quantity,
       countPerUnit: data.quantity,
       deficitByComplectation,
+      deficitByComplectationLabel,
       demand,
       ei: returnEzName(data.unit),
       freeCount,
@@ -532,9 +710,38 @@ const useDeficitComplectation = () => {
     const totalDeficit = entity.totalDeficit;
     // свободное кол-во = кол-во на единицу - кол-во в наборах
     const freeCount = entity.freeQuantity;
+    const isMaterial = isMaterialComplectationType(data.type);
+    const needsTotal = Number(entity.needsTotal || 0);
+    const material = entity as ModelMaterial & {
+      needsBySpecificationNotConverted?: number;
+      needsTotalNotConverted?: number;
+    };
 
     // Дефит по комплектации = свободное кол-во - кол-во на единицу * кол-во оставшихся сделать
-    const deficitByComplectation = entity.complectationDeficit;
+    const deficitByComplectation = isMaterial
+      ? lessPlusNum(freeCount - needsTotal)
+      : getNegativeDeficit(entity.complectationDeficit);
+    let deficitByComplectationLabel: string | undefined = undefined;
+
+    if (isMaterial) {
+      const stockDeficit = Number(deficitByComplectation || 0);
+      const convertRate = getMaterialConvertRate(material, data.unit);
+      const availableStockQuantity = Math.min(freeCount, needsTotal);
+      const specificationDeficit = -moreMinusNum(
+        getMaterialSpecificationQuantity(
+          material.needsTotalNotConverted,
+          needsTotal
+        ) -
+          availableStockQuantity * convertRate
+      );
+
+      deficitByComplectationLabel = getMaterialDeficitLabel({
+        material,
+        measureId: data.unit,
+        stockDeficit,
+        specificationDeficit
+      });
+    }
 
     // Обозначение
     const designation = entity.childDesignation;
@@ -545,19 +752,16 @@ const useDeficitComplectation = () => {
     totalDemand = entity.deficitBySclad;
 
     // потребность на позицию
-    let demand = 0;
-
-    demand = entity.needsTotal;
+    const demand = entity.needsTotal;
 
     // Заказано на складе
-    const orderedOnProduction = 0;
+    const orderedOnProduction = Number(
+      (entity as { productionOrdered?: number }).productionOrdered || 0
+    );
 
-    // Статус
-    const status = entity.status;
-    let statusType: TDeficitComplectationStatus = 'red';
-    if (status === 'Заказано' || status === 'Готово') {
-      statusType = 'green';
-    }
+    // Статус заказа должен совпадать с кратким дефицитом
+    const { status, statusType } =
+      getComplectationOrderStatus(orderedOnProduction);
 
     // Процент готовности
     let reandess = 0;
@@ -611,8 +815,14 @@ const useDeficitComplectation = () => {
       assembleId,
       entityType,
       count: entity.quantity,
-      countPerUnit: entity.needsBySpecification,
+      countPerUnit: isMaterial
+        ? getMaterialSpecificationQuantity(
+            material.needsBySpecificationNotConverted,
+            entity.needsBySpecification
+          )
+        : entity.needsBySpecification,
       deficitByComplectation,
+      deficitByComplectationLabel,
       demand,
       ei: returnEzName(data.unit),
       freeCount,
@@ -724,7 +934,7 @@ const useDeficitComplectation = () => {
           entity,
           quantity,
           type: type,
-          unit: 1
+          unit: getComplectationMeasureId(type, entity)
         } as any);
 
         items.push(item);
