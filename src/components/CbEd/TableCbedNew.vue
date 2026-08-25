@@ -107,7 +107,7 @@
 </template>
 <script setup lang="ts">
 import BasePaginationTable from '@/UI/BasePaginationTable.vue';
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { isClientError } from '@pksep/reqi';
 import { useCbedStore } from '@/stores/cbed';
 import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
@@ -213,6 +213,7 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 
   const parametrs = {
     ...state.unmountPaginationData,
+    listCbed: JSON.stringify(props.listCbed || []),
     isSortedByAttention: props.filterParams?.isSortedByAttention,
     isSortedByDate: props.filterParams?.isSortedByDate,
     isSortedByOwn: props.filterParams?.isSortedByOwn,
@@ -233,25 +234,6 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   await cbedStore.fetchAllCbedPagination(parametrs, deleteOlds);
 };
 
-onMounted(async () => {
-  try {
-    state.withOperationsCbedCount = await cbedStore.getCbEdOperations({
-      ...state.unmountPaginationData,
-      isSortedByAttention: props.filterParams?.isSortedByAttention,
-      isSortedByDate: props.filterParams?.isSortedByDate,
-      isSortedByOwn: props.filterParams?.isSortedByOwn,
-      isDiscontinued: props.filterParams?.isDiscontinued,
-      idsToIgnore: props.idsToIgnore || [],
-      enableIsDiscontinuedView: props.enableDiscontinuedView
-    });
-  } catch (error) {
-    if (isClientError(error)) {
-      console.error('Ошибка при получении данных на клиенте', error);
-      showMessage('', 'Ошибка при получении данных на клиенте', 'e');
-    }
-    throw error;
-  }
-});
 </script>
 
 <style scoped>

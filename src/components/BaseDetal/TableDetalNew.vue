@@ -7,6 +7,7 @@
       type="detal"
       :is-show-responsible-filter="false"
       :items-length="state.allDetal?.length || 0"
+      :is-parent-filter-active="props.isParentFilterActive"
       :light="props.light"
       :list-detal="props.listDetal"
       :refetch-data="props.refetchData"
@@ -106,7 +107,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, watch, ref } from 'vue';
+import { computed, reactive, watch, ref } from 'vue';
 import { isClientError } from '@pksep/reqi';
 import { useDetalStore } from '@/stores/detal';
 import { useActiveElements } from '@/extensions/use-active-elements';
@@ -148,6 +149,7 @@ const state = reactive({
 const { entity, activateElement } = useActiveElements(props);
 
 const basePaginationTable = ref(null);
+const currentFetchId = ref(0);
 
 watch(
   () => props.filterParams,
@@ -208,14 +210,38 @@ const unmountDbClick = (detal: ModelDetal): void => {
   emits('unmount-dbl-set', detal);
 };
 
+const filterNoOperationDetalByParent = (items: any[]): any[] => {
+  if (!props.isParentFilterActive) return items;
+
+  const selectedIds = new Set((props.listDetal || []).map(detal => detal.id));
+
+  if (!selectedIds.size) return [];
+
+  return items.filter(item => {
+    const id = typeof item === 'number' ? item : item?.id;
+
+    return selectedIds.has(id);
+  });
+};
+
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
+  const fetchId = currentFetchId.value + 1;
+  currentFetchId.value = fetchId;
+
   if (!props.refetchData) {
+    detalStore.clearDetal();
+    return;
+  }
+
+  if (props.isParentFilterActive && !props.listDetal?.length) {
+    state.withOperationsDetalCount = [];
     detalStore.clearDetal();
     return;
   }
 
   const parametrs = {
     ...state.unmountPaginationData,
+    listDetal: JSON.stringify(props.listDetal || []),
     isSortedByAttention: props.filterParams?.isSortedByAttention,
     isSortedByDate: props.filterParams?.isSortedByDate,
     isSortedByOwn: props.filterParams?.isSortedByOwn,
@@ -224,8 +250,14 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   };
 
   try {
-    state.withOperationsDetalCount =
+    const withOperationsDetalCount =
       await detalStore.fetchAllDetalOperation(parametrs);
+
+    if (fetchId !== currentFetchId.value) return;
+
+    state.withOperationsDetalCount = filterNoOperationDetalByParent(
+      withOperationsDetalCount
+    );
   } catch (error) {
     if (isClientError(error)) {
       console.error('Ошибка при получении данных на клиенте', error);
@@ -233,29 +265,12 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     }
     throw error;
   }
+
+  if (fetchId !== currentFetchId.value) return;
 
   await detalStore.fetchAllDetalPagination(parametrs, deleteOlds);
 };
 
-onMounted(async () => {
-  try {
-    await detalStore.fetchAllDetalOperation({
-      ...state.unmountPaginationData,
-      isSortedByAttention: props.filterParams?.isSortedByAttention,
-      isSortedByDate: props.filterParams?.isSortedByDate,
-      isSortedByOwn: props.filterParams?.isSortedByOwn,
-      isDiscontinued: props.filterParams?.isDiscontinued,
-      idsToIgnore: props.idsToIgnore || [],
-      enableIsDiscontinuedView: props.enableDiscontinuedView
-    });
-  } catch (error) {
-    if (isClientError(error)) {
-      console.error('Ошибка при получении данных на клиенте', error);
-      showMessage('', 'Ошибка при получении данных на клиенте', 'e');
-    }
-    throw error;
-  }
-});
 </script>
 
 <style scoped>

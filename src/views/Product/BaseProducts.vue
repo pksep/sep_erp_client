@@ -51,6 +51,10 @@
           data-testid="BaseDetals-Table-Detal"
           data-tour-id="BaseProducts-Table-Detal"
           :filter-params="state.filterParams"
+          :is-parent-filter-active="
+            stateSelect.status.product === 'active' ||
+            stateSelect.status.cbed === 'active'
+          "
           :list-detal="stateSelect.oneProductListDetal"
           :search-string="state.search.detal"
           :status="stateSelect.status.detal"
