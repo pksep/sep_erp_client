@@ -2,20 +2,20 @@
   <div
     v-if="visibleDocuments.length"
     class="comment-attachments"
-    data-testid="CommentAttachments"
+    :data-testid="props.dataTestid"
   >
     <div v-if="mediaDocuments.length" class="comment-attachments__media-flex">
       <component
+        :is="getDocumentKind(document) === 'video' ? 'div' : 'button'"
         v-for="document in mediaDocuments"
         :key="getDocumentKey(document)"
-        :is="getDocumentKind(document) === 'video' ? 'div' : 'button'"
         class="comment-attachments__media-item"
-        :type="getDocumentKind(document) === 'video' ? undefined : 'button'"
         :class="{
           'comment-attachments__media-item--video':
             getDocumentKind(document) === 'video'
         }"
         :style="getMediaStyle(document)"
+        :type="getDocumentKind(document) === 'video' ? undefined : 'button'"
         @click="handleMediaClick(document)"
       >
         <video
@@ -30,8 +30,22 @@
         >
           Ваш браузер не поддерживает просмотр этого видео.
         </video>
+        <button
+          v-if="
+            getDocumentKind(document) === 'video' &&
+            isMediaSliderEnabled &&
+            document.path
+          "
+          class="comment-attachments__media-preview"
+          title="Открыть в слайдере"
+          type="button"
+          :aria-label="`Открыть ${document.original_name || document.name} в слайдере`"
+          @click.stop="openMediaSlider(document)"
+        >
+          <YIcon name="external-link" :height="16" :width="16" />
+        </button>
         <img
-          v-else
+          v-if="getDocumentKind(document) !== 'video'"
           class="comment-attachments__media-image"
           loading="lazy"
           :alt="document.original_name || document.name"
@@ -58,19 +72,38 @@
         </div>
       </button>
     </div>
+
+    <Teleport to="body">
+      <YSliderModal
+        v-if="isMediaSliderEnabled && mediaSliderItems.length"
+        :data-testid="`${props.dataTestid}-MediaSlider`"
+        :default-index="activeMediaIndex"
+        :items="mediaSliderItems"
+        :open="isMediaSliderOpen"
+        @close="closeMediaSlider"
+      />
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, inject, ref } from 'vue';
 import type {
+  ICommentAttachmentsProps,
   ICommentDocument,
+  ICommentMediaSliderItem,
   TCommentDocumentKind
 } from './interfaces/comment-document';
+import { COMMENT_MEDIA_SLIDER_ENABLED_KEY } from './utils/comment-media-slider';
 
-const props = defineProps<{
-  documents?: ICommentDocument[] | null;
-}>();
+const props = withDefaults(defineProps<ICommentAttachmentsProps>(), {
+  documents: null,
+  dataTestid: 'CommentAttachments'
+});
+
+const isMediaSliderEnabled = inject(COMMENT_MEDIA_SLIDER_ENABLED_KEY, false);
+const isMediaSliderOpen = ref(false);
+const activeMediaIndex = ref(0);
 
 const visibleDocuments = computed(() =>
   (props.documents || []).filter(document => !document.ban)
@@ -130,6 +163,17 @@ const mediaDocuments = computed(() =>
   )
 );
 
+/** Формирует список доступных медиа в формате YSliderModal. */
+const mediaSliderItems = computed<ICommentMediaSliderItem[]>(() => {
+  // Файлы без публичного URL нельзя открыть во встроенном просмотрщике.
+  return mediaDocuments.value
+    .filter(document => Boolean(document.path))
+    .map(document => ({
+      path: document.path,
+      name: document.original_name || document.name
+    }));
+});
+
 const fileDocuments = computed(() =>
   visibleDocuments.value.filter(
     document => getDocumentKind(document) === 'file'
@@ -147,11 +191,39 @@ const openDocument = (document: ICommentDocument): void => {
   window.open(document.path, '_blank', 'noopener,noreferrer');
 };
 
+/** Открывает слайдер на выбранном медиа-вложении. */
+const openMediaSlider = (document: ICommentDocument): void => {
+  // Без публичного URL слайдер не сможет загрузить выбранный файл.
+  if (!document.path) return;
+
+  // Порядок совпадает с видимым списком медиа, поэтому навигация предсказуема.
+  const mediaIndex = mediaSliderItems.value.findIndex(
+    item => item.path === document.path
+  );
+  if (mediaIndex === -1) return;
+
+  // Сначала задаём слайд, затем открываем модальное окно sep-yui.
+  activeMediaIndex.value = mediaIndex;
+  isMediaSliderOpen.value = true;
+};
+
 /** Открывает изображение, не перехватывая управление встроенным видеоплеером. */
 const handleMediaClick = (document: ICommentDocument): void => {
+  // В задаче изображение открывается внутри общего списка медиа-вложений.
+  if (isMediaSliderEnabled) {
+    openMediaSlider(document);
+    return;
+  }
+
   // Для видео пользователь взаимодействует с нативными кнопками воспроизведения.
   if (getDocumentKind(document) === 'video') return;
   openDocument(document);
+};
+
+/** Закрывает просмотр медиа и сохраняет исходную модалку задачи открытой. */
+const closeMediaSlider = (): void => {
+  // Меняется только состояние вложенного слайдера.
+  isMediaSliderOpen.value = false;
 };
 
 /** Сокращает длинное имя файла, сохраняя видимым его расширение. */
@@ -210,6 +282,25 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
 
 .comment-attachments__media-item--video {
   cursor: default;
+  position: relative;
+}
+
+.comment-attachments__media-preview {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  color: var(--surface-overlay);
+  background: var(--background-color-80);
+  cursor: pointer;
 }
 
 .comment-attachments__media-image,
@@ -282,5 +373,4 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   text-overflow: ellipsis;
   max-width: 100%;
 }
-
 </style>

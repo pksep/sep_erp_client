@@ -35,16 +35,6 @@
       />
 
       <div
-        v-if="connectionMessage"
-        class="project-page__connection-status"
-        role="status"
-        :class="`project-page__connection-status--${boardSocket.connectionState.value}`"
-      >
-        <YIcon height="16" name="warning" width="16" />
-        <span>{{ connectionMessage }}</span>
-      </div>
-
-      <div
         v-if="!state.isInitialLoading"
         class="project-page"
         data-testid="ProjectPage-Main"
@@ -454,7 +444,8 @@
     @unmount-confirm="confirmDetachTask"
   >
     <template #title>Открепить Задачу</template>
-    Вы действительно хотите открепить задачу от родительской?
+    Вы уверены, что хотите открепить задачу от родительской? После открепления
+    эта подзадача станет самостоятельной задачей
   </ModalConfirm>
   <ModalBoard
     data-testid="ProjectPage-CreateBoardModal"
@@ -493,6 +484,7 @@
     :all-tasks="tasks"
     :board-id="selectedBoardId"
     :column-id="state.taskColumnId"
+    :columns="taskBoardStore.columns"
     :draft-parent-task-id="state.pendingParentTaskId"
     :is-saving="state.isTaskSaving"
     :open="state.isTaskModalOpen"
@@ -518,6 +510,7 @@
     :all-tasks="tasks"
     :board-id="selectedBoardId"
     :column-id="state.subtaskColumnId"
+    :columns="taskBoardStore.columns"
     :draft-parent-task-id="state.pendingParentTaskId"
     :is-saving="state.isSubtaskSaving"
     :open="state.isSubtaskModalOpen"
@@ -833,16 +826,24 @@ const getViewportCapacity = (
 const getColumnPageState = (columnId: number) =>
   columnPageStates.value[columnId];
 
-/** Показывает серверный итог, а при локальных фильтрах — число видимых карточек. */
-const getColumnDisplayCount = (columnId: number): number => {
-  const hasLocalFilters =
+/** Определяет, применяется ли к уже загруженным карточкам хотя бы один локальный фильтр. */
+const hasActiveLocalTaskFilters = (): boolean => {
+  // Текстовый поиск выполняется сервером, поэтому не относится к локальным фильтрам.
+  return (
     filterState.assigneeIds.length > 0 ||
     filterState.priorities.length > 0 ||
     filterState.tagIds.length > 0 ||
-    filterState.showSubtasks;
+    filterState.showSubtasks
+  );
+};
 
+/** Показывает серверный итог, а при локальных фильтрах — число видимых карточек. */
+const getColumnDisplayCount = (columnId: number): number => {
   // Серверный total не зависит от того, сколько страниц уже попало в браузер.
-  if (!hasLocalFilters && getColumnPageState(columnId)?.initialized) {
+  if (
+    !hasActiveLocalTaskFilters() &&
+    getColumnPageState(columnId)?.initialized
+  ) {
     return getColumnPageState(columnId).total;
   }
 
@@ -858,6 +859,12 @@ const getColumnSkeletonCount = (columnId: number): number => {
   // До первого ответа скелетоны заполняют оценённую видимую область.
   if (!page?.initialized || page.isLoading) {
     return Math.max(1, capacity);
+  }
+
+  // При локальном фильтре hasMore относится ко всему списку, а не к числу совпадений,
+  // поэтому хвостовой скелетон выглядел как несуществующая задача и не исчезал.
+  if (hasActiveLocalTaskFilters()) {
+    return 0;
   }
 
   // Один хвостовой скелетон создаёт понятную точку продолжения прокрутки.
@@ -1351,7 +1358,10 @@ const openTaskFromRoute = async (taskId: number | null) => {
     task => !tasks.value.some(loadedTask => loadedTask.id === task.id)
   );
   taskBoardStore.tasks.push(...missingTasks);
-  await openTaskModal(lookupResult.data.task, { syncUrl: false });
+  const storedTask = tasks.value.find(task => task.id === taskId);
+  await openTaskModal(storedTask || lookupResult.data.task, {
+    syncUrl: false
+  });
 };
 
 // === Drag & Drop досок ===
@@ -1704,23 +1714,57 @@ const closeColumnMenu = () => {
 
 // === WebSocket ===
 const boardSocket = useBoardSocket();
-const connectionMessage = computed(() => {
-  // Подключённое состояние не занимает место и не отвлекает пользователя.
-  if (boardSocket.connectionState.value === 'connected') {
-    return '';
-  }
-  if (boardSocket.connectionState.value === 'disconnected') {
-    return 'Связь с доской потеряна. Автоматическое восстановление не удалось.';
-  }
-  if (boardSocket.connectionState.value === 'reconnecting') {
-    return 'Связь с доской прервана. Восстанавливаем данные…';
-  }
-
-  // Начальное подключение может идти параллельно с HTTP-загрузкой проекта.
-  return 'Подключаем обновления доски…';
-});
 let projectLoadRequestId = 0;
 let boardSwitchRequestId = 0;
+
+/** Перепривязывает открытые окна к актуальному реактивному объекту задачи. */
+const syncOpenTaskReference = (task: ITaskBoardTask): void => {
+  // Родительское и дочернее окна могут быть открыты одновременно.
+  if (state.editingTask?.id === task.id) {
+    state.editingTask = task;
+    state.taskColumnId = task.columnId;
+  }
+  if (state.subtaskEditingTask?.id === task.id) {
+    state.subtaskEditingTask = task;
+    state.subtaskColumnId = task.columnId;
+  }
+};
+
+/** Применяет перемещение к открытой задаче, даже если её страница уже выгружена из store. */
+const syncOpenTaskColumn = (taskId: number, columnId: number): void => {
+  // Обновление выполняется на месте, чтобы ModalTask увидел изменение props.
+  if (state.editingTask?.id === taskId) {
+    state.editingTask.columnId = columnId;
+    state.taskColumnId = columnId;
+  }
+  if (state.subtaskEditingTask?.id === taskId) {
+    state.subtaskEditingTask.columnId = columnId;
+    state.subtaskColumnId = columnId;
+  }
+};
+
+/** Перечитывает с сервера только задачи, которые открыты во время восстановления связи. */
+const refreshOpenTasks = async (): Promise<void> => {
+  // Set исключает второй запрос, если обе ссылки временно указывают на одну задачу.
+  const taskIds = [state.editingTask?.id, state.subtaskEditingTask?.id].filter(
+    (taskId): taskId is number => Number.isInteger(taskId)
+  );
+  const uniqueTaskIds = [...new Set(taskIds)];
+  const results = await Promise.all(
+    uniqueTaskIds.map(taskId => taskBoardStore.fetchTaskById(taskId))
+  );
+
+  results.forEach(result => {
+    // Ошибка одной модалки не отменяет успешную синхронизацию второй.
+    if (result.ok && result.data?.task) {
+      syncOpenTaskReference(result.data.task);
+    } else if (!result.ok) {
+      console.warn('[Доска] Не удалось обновить открытую задачу.', {
+        message: result.message
+      });
+    }
+  });
+};
 
 /** Регистрирует обработчики изменений текущей доски. */
 function setupWsHandlers() {
@@ -1730,7 +1774,8 @@ function setupWsHandlers() {
   });
 
   boardSocket.onTaskUpdated((task: any) => {
-    taskBoardStore.applyTaskUpdated(task);
+    const updatedTask = taskBoardStore.applyTaskUpdated(task);
+    syncOpenTaskReference(updatedTask);
   });
 
   boardSocket.onTaskDeleted((data: { id: number }) => {
@@ -1739,6 +1784,7 @@ function setupWsHandlers() {
 
   boardSocket.onTaskMoved(data => {
     taskBoardStore.applyTaskMoved(data);
+    syncOpenTaskColumn(data.taskId, data.toColumnId);
   });
 
   boardSocket.onTaskRelocated(data => {
@@ -1789,7 +1835,8 @@ function setupWsHandlers() {
     await Promise.all(
       boardColumns.value.map(column => fillColumnViewport(column.id))
     );
-    showSuccess('Связь восстановлена, данные доски обновлены');
+    await refreshOpenTasks();
+    console.info('[Доска] Связь восстановлена, данные доски обновлены.');
   });
 }
 
@@ -2315,7 +2362,7 @@ const handleDetachSubtask = async (taskId: number) => {
 
   state.pendingParentTaskId = null;
   const detachedTask =
-    result.data || tasks.value.find(item => item.id === taskId);
+    tasks.value.find(item => item.id === taskId) || result.data;
 
   if (!detachedTask) {
     showError('Не удалось открыть откреплённую задачу');
@@ -2419,28 +2466,6 @@ const confirmDeleteTask = async () => {
   border-radius: 5px;
 }
 
-.project-page__connection-status {
-  position: fixed;
-  top: 72px;
-  right: 24px;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 420px;
-  padding: 10px 12px;
-  border: 1px solid var(--semantic-warning, #ffcc00);
-  border-radius: 6px;
-  background: var(--surface-overlay);
-  color: var(--text-primary);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
-  font-size: 13px;
-}
-
-.project-page__connection-status--disconnected {
-  border-color: var(--semantic-error, #ff6868);
-}
-
 .project-page__board-skeletons {
   display: flex;
   gap: 12px;
@@ -2466,17 +2491,57 @@ const confirmDeleteTask = async () => {
   height: 100%;
   margin-inline-end: -25px;
   overflow-x: auto;
+  overflow-y: hidden;
   padding-bottom: 4px;
   position: relative;
   z-index: 2;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 
 .project-page__columns::-webkit-scrollbar {
   width: 0;
+  height: 6px;
+}
+
+.project-page__columns::-webkit-scrollbar-button,
+.project-page__columns::-webkit-scrollbar-button:single-button,
+.project-page__columns::-webkit-scrollbar-button:horizontal:decrement,
+.project-page__columns::-webkit-scrollbar-button:horizontal:increment {
+  display: none !important;
+  width: 0;
   height: 0;
-  display: none;
+  border: 0;
+  background: transparent;
+  -webkit-appearance: none;
+}
+
+.project-page__columns::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.project-page__columns::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(117, 125, 138, 0.2);
+  background: color-mix(
+    in srgb,
+    var(--text-light-color, #b8b8b8) 28%,
+    transparent
+  );
+}
+
+.project-page__columns::-webkit-scrollbar-thumb:hover {
+  background: rgba(117, 125, 138, 0.25);
+  background: color-mix(
+    in srgb,
+    var(--text-light-color, #b8b8b8) 35%,
+    transparent
+  );
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .project-page__columns {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(117, 125, 138, 0.25) transparent;
+  }
 }
 
 .project-page__content-wrap {

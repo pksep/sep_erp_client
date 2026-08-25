@@ -32,6 +32,11 @@ export const useMenuItems: {
     label: 'leftMenu.calendar'
   },
   {
+    name: 'knowledge-base',
+    icon: 'fileText',
+    label: 'leftMenu.knowledgeBase'
+  },
+  {
     name: '',
     icon: '',
     label: 'leftMenu.bases'

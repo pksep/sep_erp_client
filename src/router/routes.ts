@@ -79,6 +79,14 @@ export const routes: RouteRecordRaw[] = [
       },
 
       {
+        path: '/knowledge-base/:id?',
+        name: 'knowledge-base',
+        component: () => import('@/views/KnowledgeBase/KnowledgeBasePage.vue'),
+        props: true,
+        meta: { title: 'База знаний' }
+      },
+
+      {
         path: '/testImg',
         name: 'testImg',
         component: () => import('@/views/TestPages/TestImg.vue'),

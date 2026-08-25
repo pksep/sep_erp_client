@@ -146,9 +146,21 @@
             class="modal-production-task-by-parents__table"
             :data-testid="`${dataTestid}-Content-BlockTable-Table`"
             :tasks="state.tasks"
+            @open-operation-by-pt="openOperationByPt"
           />
         </div>
       </div>
+
+      <Teleport to="body">
+        <ModalOperationByPt
+          :entity-id="state.selectedProductionEntityId"
+          :entity-type="state.selectedProductionEntityType"
+          :open="state.isShowOperationByPtModal"
+          :operation-id="state.selectedOperationId"
+          :production-task-id="state.selectedProductionTaskId"
+          @unmount-close="unmountCloseOperationByPtModal"
+        />
+      </Teleport>
     </template>
 
     <template #bottom>
@@ -163,6 +175,7 @@
 import useCbed from '@/api/cbed';
 import useDetal from '@/api/detal';
 import useMaterials from '@/api/materials';
+import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import usePTByEntity from '@/components/ProductionTask/extensions/use-pt-by-entity';
 import { ITablePTByEntityTask } from '@/components/ProductionTask/interface';
 import TablePTByEntity from '@/components/ProductionTask/TablePTByEntity.vue';
@@ -174,7 +187,7 @@ import {
 } from '@/UI/modals/ModalProductionTaskByParents/interface/interface';
 import { showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
-import { IzdType } from '@pksep/zod-shared';
+import { IzdType, StockOrderType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 /**
@@ -217,6 +230,11 @@ const state = reactive<{
   quantityOnStock: number;
   loader: boolean;
   tasks: ITablePTByEntityTask[];
+  selectedOperationId: number | undefined;
+  selectedProductionEntityId: number | undefined;
+  selectedProductionEntityType: StockOrderType | undefined;
+  selectedProductionTaskId: number | undefined;
+  isShowOperationByPtModal: boolean;
 }>({
   name: '',
   designation: '',
@@ -224,7 +242,12 @@ const state = reactive<{
   deficitByPTParents: 0,
   quantityOnStock: 0,
   loader: false,
-  tasks: []
+  tasks: [],
+  selectedOperationId: undefined,
+  selectedProductionEntityId: undefined,
+  selectedProductionEntityType: undefined,
+  selectedProductionTaskId: undefined,
+  isShowOperationByPtModal: false
 });
 
 const typeLabel = computed(() => {
@@ -233,6 +256,31 @@ const typeLabel = computed(() => {
   if (props.type === IzdType.detal) return 'детали';
   return '';
 });
+
+const unmountCloseOperationByPtModal = (): void => {
+  state.isShowOperationByPtModal = false;
+  state.selectedOperationId = undefined;
+  state.selectedProductionEntityId = undefined;
+  state.selectedProductionEntityType = undefined;
+  state.selectedProductionTaskId = undefined;
+};
+
+const openOperationByPt = (task: ITablePTByEntityTask): void => {
+  if (
+    !task.operationId ||
+    !task.productionEntityId ||
+    !task.productionEntityType
+  ) {
+    showMessage('', 'Нет данных для открытия ПЗ по операциям', 'w');
+    return;
+  }
+
+  state.selectedOperationId = task.operationId;
+  state.selectedProductionEntityId = task.productionEntityId;
+  state.selectedProductionEntityType = task.productionEntityType;
+  state.selectedProductionTaskId = task.id;
+  state.isShowOperationByPtModal = true;
+};
 
 /**
  * Инициализация модального окна
@@ -305,6 +353,7 @@ const reset = (): void => {
   state.deficitByPTParents = 0;
   state.quantityOnStock = 0;
   state.tasks = [];
+  unmountCloseOperationByPtModal();
 };
 
 watch(

@@ -34,8 +34,13 @@ export function useBoardSocket() {
     });
 
     socket.value.on('connect', () => {
-      console.log('[WS] Connected:', socket.value?.id);
       const isRestoredConnection = hasConnected;
+      // Начальное подключение и восстановление различаются для диагностики в консоли.
+      if (isRestoredConnection) {
+        console.info('[Доска] Связь восстановлена. Обновляем данные…');
+      } else {
+        console.info('[Доска] Связь с доской установлена.');
+      }
       hasConnected = true;
       connectionState.value = 'connected';
       // При реконнекте — заново подписываемся на комнату
@@ -50,20 +55,34 @@ export function useBoardSocket() {
     });
 
     socket.value.on('disconnect', reason => {
-      console.log('[WS] Disconnected:', reason);
       // Клиентский disconnect окончательный, остальные причины допускают автоповтор.
-      connectionState.value =
-        reason === 'io client disconnect' ? 'disconnected' : 'reconnecting';
+      const isClientDisconnect = reason === 'io client disconnect';
+      connectionState.value = isClientDisconnect
+        ? 'disconnected'
+        : 'reconnecting';
+      if (isClientDisconnect) {
+        console.info('[Доска] Соединение с доской закрыто.', { reason });
+      } else {
+        console.warn(
+          '[Доска] Связь с доской прервана. Восстанавливаем данные…',
+          { reason }
+        );
+      }
     });
 
     socket.value.on('connect_error', err => {
-      console.warn('[WS] Connection error:', err.message);
+      console.warn('[Доска] Ошибка подключения к доске.', {
+        message: err.message
+      });
       // После первого успешного подключения это уже реконнект, а не старт страницы.
       connectionState.value = hasConnected ? 'reconnecting' : 'connecting';
     });
 
     socket.value.io.on('reconnect_failed', () => {
-      // Пользователь видит, что автоматические попытки закончились.
+      // Консоль сообщает разработчику, что автоматические попытки закончились.
+      console.error(
+        '[Доска] Связь с доской потеряна. Автоматическое восстановление не удалось.'
+      );
       connectionState.value = 'disconnected';
     });
   }

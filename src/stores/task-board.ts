@@ -112,6 +112,16 @@ function cloneTask(task: ITaskBoardTask): ITaskBoardTask {
   };
 }
 
+/** Обновляет существующую задачу, сохраняя её реактивную ссылку для открытых компонентов. */
+function mergeTaskSnapshot(
+  target: ITaskBoardTask,
+  source: ITaskBoardTask
+): ITaskBoardTask {
+  // Массивы и дата копируются, чтобы последующие локальные правки не меняли снимок ответа.
+  Object.assign(target, cloneTask(source));
+  return target;
+}
+
 function cloneTasks(tasks: ITaskBoardTask[]): ITaskBoardTask[] {
   return tasks.map(cloneTask);
 }
@@ -685,6 +695,9 @@ export const useTaskBoardStore = defineStore('task_board', {
 
       const requestId = ++page.requestId;
       const offset = reset ? 0 : page.loaded;
+      const previousColumnTasks = reset
+        ? this.tasks.filter(task => task.columnId === columnId)
+        : [];
       page.isLoading = true;
       if (reset) {
         // Старые карточки не смешиваются с результатами нового поиска.
@@ -718,6 +731,14 @@ export const useTaskBoardStore = defineStore('task_board', {
         }
 
         const mappedTasks = mapTaskList(data.items);
+        const reusableTasks = new Map(
+          [...this.tasks, ...previousColumnTasks].map(task => [task.id, task])
+        );
+        const reconciledTasks = mappedTasks.map(task => {
+          // Совпавшая задача обновляется на месте, новая получает отдельный объект.
+          const existingTask = reusableTasks.get(task.id);
+          return existingTask ? mergeTaskSnapshot(existingTask, task) : task;
+        });
         const retainedTasks = this.tasks.filter(
           task => task.columnId !== columnId
         );
@@ -726,7 +747,7 @@ export const useTaskBoardStore = defineStore('task_board', {
           : this.tasks.filter(task => task.columnId === columnId);
         const mergedColumnTasks = [
           ...currentColumnTasks,
-          ...mappedTasks
+          ...reconciledTasks
         ].filter(
           (task, index, source) =>
             source.findIndex(item => item.id === task.id) === index
@@ -740,7 +761,7 @@ export const useTaskBoardStore = defineStore('task_board', {
         page.initialized = true;
         this.syncSelectedBoardTasksCount();
 
-        return { ok: true, message: '', data: mappedTasks };
+        return { ok: true, message: '', data: reconciledTasks };
       } catch {
         return { ok: false, message: 'Не удалось загрузить задачи колонки' };
       } finally {
@@ -1161,18 +1182,23 @@ export const useTaskBoardStore = defineStore('task_board', {
         }
 
         const previousTask = this.tasks.find(task => task.id === taskId);
-        const updatedTask = mapTask(result.data);
+        const wasSubtask = Boolean(previousTask?.parentTaskId);
+        const updatedTaskSnapshot = mapTask(result.data);
         const existingIndex = this.tasks.findIndex(task => task.id === taskId);
+        let updatedTask = updatedTaskSnapshot;
 
         // Сервер уже вернул актуальную задачу, поэтому полная перезагрузка не нужна.
         if (existingIndex >= 0) {
-          this.tasks.splice(existingIndex, 1, updatedTask);
+          updatedTask = mergeTaskSnapshot(
+            this.tasks[existingIndex],
+            updatedTaskSnapshot
+          );
         } else {
           this.tasks.push(updatedTask);
         }
 
         // Превращение подзадачи в корневую карточку увеличивает общий счётчик.
-        if (previousTask?.parentTaskId && updatedTask.columnId !== null) {
+        if (wasSubtask && updatedTask.columnId !== null) {
           const page = this.ensureColumnPageState(updatedTask.columnId);
           page.total += 1;
           page.loaded += 1;
@@ -1382,13 +1408,18 @@ export const useTaskBoardStore = defineStore('task_board', {
       this.syncSelectedBoardTasksCount();
     },
 
-    applyTaskUpdated(task: any) {
+    applyTaskUpdated(task: any): ITaskBoardTask {
       const mapped = mapTask(task);
       const index = this.tasks.findIndex(item => item.id === mapped.id);
       if (index >= 0) {
-        this.tasks.splice(index, 1, mapped);
+        // Ссылка остаётся прежней, поэтому открытая карточка и модалка обновляются вместе.
+        mergeTaskSnapshot(this.tasks[index], mapped);
         this.syncSelectedBoardTasksCount();
+        return this.tasks[index];
       }
+
+      // Событие задачи вне загруженной страницы доступно вызывающему коду без расширения списка.
+      return mapped;
     },
 
     applyTaskDeleted(data: { id: number }) {
