@@ -358,8 +358,7 @@ const useOrderSuppliersTable = (
       type: EnumOrderSuppliers.stock,
       status,
       tooltips,
-      tooltipType,
-      warehouseReadinessDate: getLocalDate(warehouseReadinessDate, '-')
+      tooltipType
     };
   };
 

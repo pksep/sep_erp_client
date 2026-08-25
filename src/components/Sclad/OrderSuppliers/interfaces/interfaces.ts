@@ -65,7 +65,6 @@ export interface IOrderSuppliersItem {
   type: EnumOrderSuppliers;
   tooltips: IOrderTooltip[];
   tooltipType: TOrderTypeTooltip;
-  warehouseReadinessDate?: string;
 }
 
 export interface IModalCreateOrderSuppliersEmit extends IYModalEmit {

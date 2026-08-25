@@ -156,21 +156,11 @@
                 class="order-suppliers-table__td center"
                 :class="{
                   'order-suppliers-table__td_warehouse-readiness-date_attention':
-                    isWarehouseDate === true
-                      ? isWarehouseReadinessDateNeedsAttention(
-                          item.warehouseReadinessDate
-                        )
-                      : isWarehouseReadinessDateNeedsAttention(item.dateArrival)
+                    isWarehouseReadinessDateNeedsAttention(item.dateArrival)
                 }"
                 :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateComing`"
               >
-                <template v-if="isWarehouseDate">
-                  {{ item.warehouseReadinessDate }}
-                </template>
-
-                <template v-else>
-                  {{ item.dateArrival }}
-                </template>
+                {{ item.dateArrival }}
               </YTableTd>
 
               <!-- Статус -->
