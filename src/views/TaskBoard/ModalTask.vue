@@ -74,7 +74,11 @@
                 />
               </YButton>
             </YTooltip>
-            <YTooltip hint="Поделиться" position="bottom-center" size="small">
+            <YTooltip
+              hint="Поделиться задачей"
+              position="bottom-center"
+              size="small"
+            >
               <YButton
                 class="task-modal__header-action"
                 type="secondary"
@@ -83,7 +87,7 @@
               >
                 <YIcon
                   color="var(--text-disabled)"
-                  name="external-link"
+                  name="link"
                   :height="24"
                   :width="24"
                 />
@@ -285,7 +289,7 @@
                   <span
                     v-if="subtasks.length"
                     class="task-modal__subtasks-count"
-                    >{{ subtasks.length }}</span
+                    >({{ subtasks.length }})</span
                   >
                 </div>
                 <YButton
@@ -366,6 +370,14 @@
                         "
                       />
                     </div>
+
+                    <YBadges
+                      class="task-modal__subtask-column-badge"
+                      type="blue"
+                      disabled
+                      :data-testid="`${props.dataTestid}-Subtask-${sub.id}-Column-Badge`"
+                      :text="getSubtaskColumnTitle(sub.columnId)"
+                    />
                   </div>
                 </div>
               </div>
@@ -450,6 +462,7 @@ import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import TaskLocationPicker from '@/views/TaskBoard/TaskLocationPicker.vue';
 import type { TagOption } from '@/views/TaskBoard/TaskTagsSelect.vue';
 import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
+import type { ITaskBoardColumn } from '@/stores/task-board';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
 import useBoardApi, { extractBoardApiError } from '@/api/board';
@@ -506,6 +519,7 @@ export interface IModalTaskProps {
   draftParentTaskId?: number | null;
   tagOptions?: TagOption[];
   users?: IBoardUserOption[];
+  columns?: ITaskBoardColumn[];
   /** Все задачи проекта — для поиска подзадач */
   allTasks?: ITask[];
   task?: {
@@ -534,6 +548,7 @@ const props = withDefaults(defineProps<IModalTaskProps>(), {
   prefix: '',
   tagOptions: () => [],
   users: () => [],
+  columns: () => [],
   allTasks: () => [],
   task: null
 });
@@ -622,9 +637,17 @@ const isCreatingTaskAtFixedLocation = computed(
     Boolean(props.boardId)
 );
 
+/** Определяет создание подзадачи с расположением, унаследованным от родителя. */
+const isCreatingSubtaskAtFixedLocation = computed(
+  () => props.draftKind === 'subtask' && !hasPersistedTask.value
+);
+
 /** Блокирует изменение проекта и доски там, где доступен только выбор колонки. */
 const shouldLockProjectAndBoard = computed(
-  () => canChangeSubtaskColumn.value || isCreatingTaskAtFixedLocation.value
+  () =>
+    canChangeSubtaskColumn.value ||
+    isCreatingTaskAtFixedLocation.value ||
+    isCreatingSubtaskAtFixedLocation.value
 );
 const canChangeLocation = computed(
   () =>
@@ -982,6 +1005,10 @@ const subtasks = computed(() => {
   if (!props.task?.id || !props.allTasks) return [];
   return props.allTasks.filter(t => t.parentTaskId === props.task!.id);
 });
+
+/** Возвращает название колонки, которое используется как статус подзадачи. */
+const getSubtaskColumnTitle = (columnId: number | null): string =>
+  props.columns.find(column => column.id === columnId)?.title || 'Колонка';
 
 // Ближайший родитель текущей задачи
 const parentTask = computed(() => {
@@ -1745,9 +1772,17 @@ watch(
   gap: 12px;
 }
 
+.task-modal :deep(.modal-right__bottom) {
+  z-index: 1000;
+  flex: 0 0 auto;
+  isolation: isolate;
+  background-color: var(--surface-overlay, #fff);
+}
+
 /* === Подзадачи === */
 .task-modal__subtasks {
   padding-top: 16px;
+  border-bottom: 1px solid var(--border-table);
 }
 
 .task-modal__subtasks-header {
@@ -1826,6 +1861,18 @@ watch(
   gap: 4px;
   flex-shrink: 0;
   max-width: 50%;
+}
+
+.task-modal__subtask-column-badge {
+  flex: 0 0 auto;
+  max-width: 140px;
+  margin-left: 4px;
+}
+
+.task-modal__subtask-column-badge :deep(.badges-text) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .task-modal__subtask-ctrl {
