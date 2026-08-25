@@ -444,7 +444,8 @@
     @unmount-confirm="confirmDetachTask"
   >
     <template #title>Открепить Задачу</template>
-    Вы действительно хотите открепить задачу от родительской?
+    Вы уверены, что хотите открепить задачу от родительской? После открепления
+    эта подзадача станет самостоятельной задачей
   </ModalConfirm>
   <ModalBoard
     data-testid="ProjectPage-CreateBoardModal"
@@ -483,6 +484,7 @@
     :all-tasks="tasks"
     :board-id="selectedBoardId"
     :column-id="state.taskColumnId"
+    :columns="taskBoardStore.columns"
     :draft-parent-task-id="state.pendingParentTaskId"
     :is-saving="state.isTaskSaving"
     :open="state.isTaskModalOpen"
@@ -508,6 +510,7 @@
     :all-tasks="tasks"
     :board-id="selectedBoardId"
     :column-id="state.subtaskColumnId"
+    :columns="taskBoardStore.columns"
     :draft-parent-task-id="state.pendingParentTaskId"
     :is-saving="state.isSubtaskSaving"
     :open="state.isSubtaskModalOpen"
@@ -2488,17 +2491,57 @@ const confirmDeleteTask = async () => {
   height: 100%;
   margin-inline-end: -25px;
   overflow-x: auto;
+  overflow-y: hidden;
   padding-bottom: 4px;
   position: relative;
   z-index: 2;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 
 .project-page__columns::-webkit-scrollbar {
   width: 0;
+  height: 6px;
+}
+
+.project-page__columns::-webkit-scrollbar-button,
+.project-page__columns::-webkit-scrollbar-button:single-button,
+.project-page__columns::-webkit-scrollbar-button:horizontal:decrement,
+.project-page__columns::-webkit-scrollbar-button:horizontal:increment {
+  display: none !important;
+  width: 0;
   height: 0;
-  display: none;
+  border: 0;
+  background: transparent;
+  -webkit-appearance: none;
+}
+
+.project-page__columns::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.project-page__columns::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(117, 125, 138, 0.2);
+  background: color-mix(
+    in srgb,
+    var(--text-light-color, #b8b8b8) 28%,
+    transparent
+  );
+}
+
+.project-page__columns::-webkit-scrollbar-thumb:hover {
+  background: rgba(117, 125, 138, 0.25);
+  background: color-mix(
+    in srgb,
+    var(--text-light-color, #b8b8b8) 35%,
+    transparent
+  );
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .project-page__columns {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(117, 125, 138, 0.25) transparent;
+  }
 }
 
 .project-page__content-wrap {
