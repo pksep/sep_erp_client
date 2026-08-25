@@ -1,7 +1,4 @@
-import {
-  EnumOrderSuppliers,
-  EnumOrderSuppliersItemStatus
-} from '@/components/Sclad/OrderSuppliers/enum';
+import { EnumOrderSuppliers } from '@/components/Sclad/OrderSuppliers/enum';
 import type { IModelDeliveriesExtended } from '@/api/interface/delivery.interface';
 import {
   IOrderSuppliersItem,
@@ -26,6 +23,7 @@ import {
   AllStockOrderPaginationDtoZodType,
   EnumStatusOrder,
   ModelStockOrder,
+  ModelStockOrderItem,
   StockOrderType,
   WarehouseReadinessDateFilterEnum
 } from '@pksep/zod-shared';
@@ -172,7 +170,6 @@ const useOrderSuppliersTable = (
           modelsInclude: '[]',
           searchString: state.searchString,
           status: state.status,
-          // @ts-ignore Поле поддерживается сервером, но отсутствует в текущей версии shared DTO.
           warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
         });
       }
@@ -259,6 +256,60 @@ const useOrderSuppliersTable = (
   };
 
   /**
+   * Возвращает timestamp даты готовности склада, если значение можно распарсить.
+   * @param date Дата готовности склада из позиции stock-заказа.
+   */
+  const getWarehouseReadinessDateTime = (
+    date?: Date | string | null
+  ): number | null => {
+    // Игнорируем пустые значения, чтобы они не участвовали в поиске максимума.
+    if (!date) return null;
+
+    // Приводим Date/string к timestamp одним способом для корректного сравнения.
+    const dateTime = new Date(date).getTime();
+
+    // Отбрасываем невалидные даты, которые могут прийти из неполного ответа API.
+    if (Number.isNaN(dateTime)) return null;
+
+    // Возвращаем timestamp валидной даты для дальнейшего сравнения.
+    return dateTime;
+  };
+
+  /**
+   * Получает самую позднюю дату плановой готовности склада из позиций stock-заказа.
+   * @param items Позиции stock-заказа.
+   */
+  const getLatestWarehouseReadinessDate = (
+    items?: ModelStockOrderItem[] | null
+  ): Date | null => {
+    // Если позиции не загружены, дату готовности определить невозможно.
+    if (!items?.length) return null;
+
+    // Накапливаем максимальный timestamp среди валидных дат позиций.
+    const latestTime = items.reduce<number | null>((latest, item) => {
+      // Получаем timestamp текущей даты позиции.
+      const itemTime = getWarehouseReadinessDateTime(
+        item.warehouse_readiness_date
+      );
+
+      // Пропускаем позицию без валидной даты готовности склада.
+      if (itemTime === null) return latest;
+
+      // Первая валидная дата становится текущим максимумом.
+      if (latest === null) return itemTime;
+
+      // Сохраняем более позднюю дату между текущим максимумом и датой позиции.
+      return Math.max(latest, itemTime);
+    }, null);
+
+    // Возвращаем null, если валидных дат в позициях не было.
+    if (latestTime === null) return null;
+
+    // Преобразуем максимальный timestamp обратно в Date для форматирования.
+    return new Date(latestTime);
+  };
+
+  /**
    * Получает 1 отформатированный элемент
    * @param stock
    * @returns
@@ -275,7 +326,7 @@ const useOrderSuppliersTable = (
 
     const status = $tt(`orderSuppliers.table.status.${stockStatus}`);
 
-    if (stockStatus === EnumOrderSuppliersItemStatus.shipped) {
+    if (stockStatus === EnumStatusOrder.shipped) {
       badgesStatus = 'green';
     }
     const tooltips = getTooltipByStockOrderItems(stock.items);
@@ -291,9 +342,13 @@ const useOrderSuppliersTable = (
 
     const tooltipType: TOrderTypeTooltip = stock.type;
 
+    const warehouseReadinessDate = getLatestWarehouseReadinessDate(stock.items);
+
+    console.log('stock', stock);
+
     return {
       badgesStatus,
-      dateArrival: '-',
+      dateArrival: getLocalDate(warehouseReadinessDate, '-'),
       dateCreation: getLocalDate(stock.createdAt, '-'),
       id: stock.id,
       name,
@@ -305,7 +360,8 @@ const useOrderSuppliersTable = (
       type: EnumOrderSuppliers.stock,
       status,
       tooltips,
-      tooltipType
+      tooltipType,
+      warehouseReadinessDate: getLocalDate(warehouseReadinessDate, '-')
     };
   };
 

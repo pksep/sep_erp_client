@@ -80,6 +80,7 @@
             :is-paginating="stateOrderSuppliersTable.isPagination"
             :items="stateOrderSuppliersTable.items"
             :search-value="stateOrderSuppliersTable.searchString"
+            :type="stateOrderSuppliersTable.type"
             @unmount-delete-stock-order="unmountArchiveStockOrder"
             @unmount-scroll="callPaginationOrderSuppliers"
             @unmount-search="unmountSearch"

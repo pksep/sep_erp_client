@@ -48,7 +48,7 @@
           class="order-suppliers-table__th order-suppliers-table__th_date-coming"
           :data-testid="`${props.dataTestid}-HeadRow-ThDateComing`"
         >
-          Планируемая дата прихода
+          {{ labelDate }}
         </YTableTh>
 
         <YTableTh
@@ -156,7 +156,13 @@
                 class="order-suppliers-table__td center"
                 :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateComing`"
               >
-                {{ item.dateArrival }}
+                <template v-if="isWarehouseDate">
+                  {{ item.warehouseReadinessDate }}
+                </template>
+
+                <template v-else>
+                  {{ item.dateArrival }}
+                </template>
               </YTableTd>
 
               <!-- Статус -->
@@ -214,7 +220,7 @@ import {
 import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { ModelStockOrder } from '@pksep/zod-shared';
-import { defineAsyncComponent, reactive } from 'vue';
+import { computed, defineAsyncComponent, reactive } from 'vue';
 
 const ModalWorker = defineAsyncComponent(
   () => import('@/components/Sclad/ModalWorker.vue')
@@ -230,12 +236,14 @@ defineOptions({
 const props = withDefaults(
   defineProps<
     {
+      type: number;
       items: IOrderSuppliersItem[];
     } & IDataTestidProp &
       ITableLoadProps &
       ITableProps
   >(),
   {
+    type: 3,
     dataTestid: 'OrderSuppliersTable',
     searchValue: '',
     isLoading: false,
@@ -255,6 +263,16 @@ const state = reactive<{
   isShowOrdersModal: false,
   isShowCompanyModal: false,
   searchValue: props.searchValue
+});
+
+const isWarehouseDate = computed<boolean>(() => {
+  return props.type !== 2;
+});
+
+const labelDate = computed(() => {
+  if (!isWarehouseDate.value) return 'Планируемая дата прихода';
+
+  return 'Дата плановой готовности склада';
 });
 
 /**
