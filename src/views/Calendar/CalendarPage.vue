@@ -48,6 +48,7 @@
             :view-mode="currentViewMode"
             :visible-days="visibleDays"
             :weekday-label="weekdayLabel"
+            @create="state.createModalOpen = true"
             @open-event="openEvent"
           />
 
@@ -62,6 +63,7 @@
             :is-weekend="isWeekend"
             :visible-days="visibleMonthDays"
             :weekdays="monthWeekdays"
+            @create="state.createModalOpen = true"
             @open-event="openEvent"
           />
 
@@ -77,6 +79,7 @@
             :year-day-popover-title="yearDayPopoverTitle"
             @close-day="closeYearDayPopover"
             @close-popover="closeYearDayPopoverByButton"
+            @create="state.createModalOpen = true"
             @open-event="openYearPopoverEvent"
             @toggle-day="toggleYearDayPopover"
           />
