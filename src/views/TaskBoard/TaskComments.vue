@@ -207,7 +207,7 @@ onUnmounted(() => {
   font-size: 14px;
   text-align: center;
   padding: 16px;
-  background: var(--background-light-color, #f8f8f8);
+  background: var(--surface-input-secondary, #f8f9fd);
 }
 
 .task-comments__panel {
