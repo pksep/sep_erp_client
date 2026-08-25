@@ -344,8 +344,6 @@ const useOrderSuppliersTable = (
 
     const warehouseReadinessDate = getLatestWarehouseReadinessDate(stock.items);
 
-    console.log('stock', stock);
-
     return {
       badgesStatus,
       dateArrival: getLocalDate(warehouseReadinessDate, '-'),

@@ -154,6 +154,14 @@
               <!-- Планируемая дата прихода -->
               <YTableTd
                 class="order-suppliers-table__td center"
+                :class="{
+                  'order-suppliers-table__td_warehouse-readiness-date_attention':
+                    isWarehouseDate === true
+                      ? isWarehouseReadinessDateNeedsAttention(
+                          item.warehouseReadinessDate
+                        )
+                      : isWarehouseReadinessDateNeedsAttention(item.dateArrival)
+                }"
                 :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateComing`"
               >
                 <template v-if="isWarehouseDate">
@@ -217,6 +225,7 @@ import {
   IOrderSuppliersItem,
   IOrderSuppliersTableEmit
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
+import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { ModelStockOrder } from '@pksep/zod-shared';
@@ -228,6 +237,9 @@ const ModalWorker = defineAsyncComponent(
 const ModalCompany = defineAsyncComponent(
   () => import('@/components/Company/ModalCompany.vue')
 );
+
+const { isWarehouseReadinessDateNeedsAttention } =
+  useWarehouseReadinessDateAttention();
 
 defineOptions({
   name: 'OrderSuppliersTable'
@@ -381,5 +393,10 @@ th.order-suppliers-table__th {
 
 .table__td-center {
   justify-items: center;
+}
+
+.order-suppliers-table__td_warehouse-readiness-date_attention {
+  background-color: var(--table-surface-ban);
+  color: var(--status-errorDark);
 }
 </style>
