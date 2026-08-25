@@ -133,7 +133,12 @@
                       :class="{
                         link: assemblyId
                       }"
-                      @click="handleOpenComplect(state.ass?.id)"
+                      @click="
+                        handleOpenComplectByEntity(
+                          mainComplectEntity?.id,
+                          mainComplectEntity?.type
+                        )
+                      "
                     >
                       {{ state?.ass?.collected || 0 }}
                     </YTableTd>
@@ -769,7 +774,12 @@
                     <YTableTd
                       class="center link"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-CollectedSetsCell`"
-                      @click="handleOpenComplect(cbed.assemble.id)"
+                      @click="
+                        handleOpenComplectByEntity(
+                          cbed.id,
+                          Neo4jEntityTypes.cbed
+                        )
+                      "
                     >
                       {{ cbed?.assemble?.collected || 0 }}
                     </YTableTd>
@@ -2456,6 +2466,34 @@ const mainIsOrderedByStockOrder = computed(() => {
   );
 });
 
+const mainComplectEntity = computed(() => {
+  if (props.assemblyId && state.ass?.cbed_id) {
+    return {
+      id: state.ass.cbed_id,
+      type:
+        state.ass.type_izd === ActionEntityTypes.product
+          ? Neo4jEntityTypes.product
+          : Neo4jEntityTypes.cbed
+    };
+  }
+
+  if (props.productId) {
+    return {
+      id: props.productId,
+      type: Neo4jEntityTypes.product
+    };
+  }
+
+  if (props.cbedId) {
+    return {
+      id: props.cbedId,
+      type: Neo4jEntityTypes.cbed
+    };
+  }
+
+  return null;
+});
+
 const maxMeKol = computed(() => {
   if (props.typeOpen === 'change' || !props.assemblyId) {
     return Infinity;
@@ -2546,6 +2584,28 @@ const handleOpenComplect = (
       assembly_id: id,
       childId,
       childType
+    }
+  });
+  openInNewTab(route.fullPath);
+};
+
+const handleOpenComplectByEntity = (
+  entityId?: number,
+  entityType?: Neo4jEntityTypes
+): void => {
+  if (!entityId || !entityType) return;
+
+  const route = router.resolve({
+    name: 'complect-kit',
+    params: {
+      childId: 'null',
+      childType: 'null'
+    },
+    query: {
+      entityId: String(entityId),
+      entityType,
+      sortKitCount: 'all',
+      listType: 'all'
     }
   });
   openInNewTab(route.fullPath);
