@@ -134,6 +134,18 @@ const useBoardApi = () => {
     if (options.search?.trim()) {
       query.set('search', options.search.trim());
     }
+    if (options.assigneeIds.length) {
+      query.set('assigneeIds', options.assigneeIds.join(','));
+    }
+    if (options.priorities.length) {
+      query.set('priorities', options.priorities.join(','));
+    }
+    if (options.tagIds.length) {
+      query.set('tagIds', options.tagIds.join(','));
+    }
+    if (options.includeSubtasks) {
+      query.set('includeSubtasks', 'true');
+    }
 
     // Каждая колонка может загружаться независимо от соседних.
     return boardApi.get<IBoardListPage<any>>(

@@ -570,6 +570,7 @@ import {
 } from '@/stores/task-board-projects';
 import { useAuthStore } from '@/stores/auth';
 import type { ITaskBoardFilterValues } from '@/views/TaskBoard/interface/task-filters';
+import type { ITaskBoardQueryFilters } from '@/views/TaskBoard/interface/board-pagination';
 
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
@@ -632,6 +633,15 @@ const filterState = reactive<ITaskBoardFilterValues>({
   priorities: [],
   tagIds: [],
   showSubtasks: false
+});
+
+/** Собирает единый снимок фильтров для первой и всех последующих страниц. */
+const getTaskQueryFilters = (): ITaskBoardQueryFilters => ({
+  search: filterState.search,
+  assigneeIds: [...filterState.assigneeIds],
+  priorities: [...filterState.priorities],
+  tagIds: [...filterState.tagIds],
+  includeSubtasks: filterState.showSubtasks
 });
 
 /**
@@ -826,28 +836,14 @@ const getViewportCapacity = (
 const getColumnPageState = (columnId: number) =>
   columnPageStates.value[columnId];
 
-/** Определяет, применяется ли к уже загруженным карточкам хотя бы один локальный фильтр. */
-const hasActiveLocalTaskFilters = (): boolean => {
-  // Текстовый поиск выполняется сервером, поэтому не относится к локальным фильтрам.
-  return (
-    filterState.assigneeIds.length > 0 ||
-    filterState.priorities.length > 0 ||
-    filterState.tagIds.length > 0 ||
-    filterState.showSubtasks
-  );
-};
-
-/** Показывает серверный итог, а при локальных фильтрах — число видимых карточек. */
+/** Показывает серверный итог, а в режиме подзадач — число развёрнутых карточек. */
 const getColumnDisplayCount = (columnId: number): number => {
-  // Серверный total не зависит от того, сколько страниц уже попало в браузер.
-  if (
-    !hasActiveLocalTaskFilters() &&
-    getColumnPageState(columnId)?.initialized
-  ) {
+  // Без подзадач серверный total уже учитывает все фильтры и все страницы.
+  if (!filterState.showSubtasks && getColumnPageState(columnId)?.initialized) {
     return getColumnPageState(columnId).total;
   }
 
-  // Локальные фильтры применяются к уже показанным карточкам.
+  // Одна корневая запись API может раскрыться в несколько совпавших подзадач.
   return getVisibleColumnTasks(columnId).length;
 };
 
@@ -859,12 +855,6 @@ const getColumnSkeletonCount = (columnId: number): number => {
   // До первого ответа скелетоны заполняют оценённую видимую область.
   if (!page?.initialized || page.isLoading) {
     return Math.max(1, capacity);
-  }
-
-  // При локальном фильтре hasMore относится ко всему списку, а не к числу совпадений,
-  // поэтому хвостовой скелетон выглядел как несуществующая задача и не исчезал.
-  if (hasActiveLocalTaskFilters()) {
-    return 0;
   }
 
   // Один хвостовой скелетон создаёт понятную точку продолжения прокрутки.
@@ -1011,7 +1001,7 @@ const initializeViewportLoading = async (): Promise<void> => {
   // Первая лёгкая страница каждой колонки загружается параллельно.
   const result = await taskBoardStore.reloadVisibleColumns(
     initialCapacities,
-    filterState.search
+    getTaskQueryFilters()
   );
   if (!result.ok) {
     showError(result.message);
@@ -1090,7 +1080,7 @@ const tagOptions = computed(() => projectTags.value);
 const getColumnTasks = (columnId: number) =>
   taskBoardStore.getColumnTasks(columnId);
 
-/** Проверяет задачу по локальным группам фильтров после серверного поиска. */
+/** Проверяет отдельную карточку внутри отобранного сервером корневого контейнера. */
 const matchesTaskFilters = (task: ITaskBoardTask): boolean => {
   // Внутри группы исполнителей достаточно совпадения хотя бы с одним id.
   if (
@@ -1137,41 +1127,58 @@ const getVisibleColumnTasks = (columnId: number): ITaskBoardTask[] => {
 
 const boardColumns = computed(() => taskBoardStore.boardColumns);
 
+/** Перезапрашивает видимые порции всех колонок по актуальному набору фильтров. */
+const reloadFilteredColumns = async (): Promise<void> => {
+  if (state.isInitialLoading || !selectedBoardId.value) {
+    return;
+  }
+
+  const capacities = Object.fromEntries(
+    boardColumns.value.map(column => [
+      column.id,
+      columnCapacities[column.id] || 1
+    ])
+  );
+  const result = await taskBoardStore.reloadVisibleColumns(
+    capacities,
+    getTaskQueryFilters()
+  );
+  if (!result.ok) {
+    showError(result.message);
+  }
+
+  // Пустое место после короткой страницы заполняется по фактической высоте.
+  await nextTick();
+  await Promise.all(
+    boardColumns.value.map(column => fillColumnViewport(column.id))
+  );
+};
+
+/** Планирует единственный запрос, отменяя ещё не запущенный запрос старого фильтра. */
+const scheduleTaskFilterReload = (delay: number): void => {
+  if (searchDebounceTimer) {
+    clearTimeout(searchDebounceTimer);
+  }
+
+  searchDebounceTimer = setTimeout(() => {
+    searchDebounceTimer = null;
+    void reloadFilteredColumns();
+  }, delay);
+};
+
 watch(
   () => filterState.search,
-  search => {
-    // Новый ввод отменяет ещё не запущенный запрос предыдущей строки.
-    if (searchDebounceTimer) {
-      clearTimeout(searchDebounceTimer);
-    }
+  () => scheduleTaskFilterReload(300)
+);
 
-    searchDebounceTimer = setTimeout(async () => {
-      if (state.isInitialLoading || !selectedBoardId.value) {
-        return;
-      }
-
-      // Все колонки начинают поиск одновременно и сохраняют независимые страницы.
-      const capacities = Object.fromEntries(
-        boardColumns.value.map(column => [
-          column.id,
-          columnCapacities[column.id] || 1
-        ])
-      );
-      const result = await taskBoardStore.reloadVisibleColumns(
-        capacities,
-        search
-      );
-      if (!result.ok) {
-        showError(result.message);
-      }
-
-      // Пустое место после короткой страницы заполняется по фактической высоте.
-      await nextTick();
-      await Promise.all(
-        boardColumns.value.map(column => fillColumnViewport(column.id))
-      );
-    }, 300);
-  }
+watch(
+  () => [
+    filterState.assigneeIds.join(','),
+    filterState.priorities.join(','),
+    filterState.tagIds.join(','),
+    filterState.showSubtasks
+  ],
+  () => scheduleTaskFilterReload(0)
 );
 
 watch(
@@ -1185,7 +1192,8 @@ watch(
     // Новые DOM-контейнеры появляются после создания колонки или смены доски.
     await nextTick();
     setupViewportObserver();
-    taskBoardStore.taskSearch = filterState.search.trim();
+    const filters = getTaskQueryFilters();
+    taskBoardStore.setTaskFilters(filters);
 
     // Инициализируем только ещё не загруженные колонки, не сбрасывая соседние.
     await Promise.all(
@@ -1193,7 +1201,7 @@ watch(
         const page = getColumnPageState(column.id);
         if (!page?.initialized && !page?.isLoading) {
           const result = await taskBoardStore.loadColumnTasks(column.id, 1, {
-            search: filterState.search
+            filters
           });
           if (!result.ok) {
             showError(result.message);
@@ -1823,7 +1831,7 @@ function setupWsHandlers() {
     );
     const result = await taskBoardStore.reloadVisibleColumns(
       capacities,
-      filterState.search
+      getTaskQueryFilters()
     );
     if (!result.ok) {
       showError(result.message);
