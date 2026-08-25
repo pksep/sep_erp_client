@@ -236,12 +236,20 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
 }
 
 .parent-filter
-  :deep(.select-list-yui-kit__list .parent-filter__table th.parent-filter-table__header-designation) {
+  :deep(
+    .select-list-yui-kit__list
+      .parent-filter__table
+      th.parent-filter-table__header-designation
+  ) {
   width: 40%;
 }
 
 .parent-filter
-  :deep(.select-list-yui-kit__list .parent-filter__table .parent-filter-table__header-name) {
+  :deep(
+    .select-list-yui-kit__list
+      .parent-filter__table
+      .parent-filter-table__header-name
+  ) {
   width: auto;
 }
 
@@ -250,7 +258,8 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
   max-width: 100%;
 }
 
-.parent-filter :deep(.select-list-yui-kit__list .table-name-cell__wrapper-name) {
+.parent-filter
+  :deep(.select-list-yui-kit__list .table-name-cell__wrapper-name) {
   min-width: 0;
   overflow-wrap: anywhere;
   word-break: break-word;

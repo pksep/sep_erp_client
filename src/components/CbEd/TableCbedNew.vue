@@ -233,7 +233,6 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   }
   await cbedStore.fetchAllCbedPagination(parametrs, deleteOlds);
 };
-
 </script>
 
 <style scoped>

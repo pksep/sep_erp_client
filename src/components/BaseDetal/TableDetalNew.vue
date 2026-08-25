@@ -5,9 +5,9 @@
       data-tour-id="BaseDetal-Table"
       title="Деталь (Тип Д)"
       type="detal"
+      :is-parent-filter-active="props.isParentFilterActive"
       :is-show-responsible-filter="false"
       :items-length="state.allDetal?.length || 0"
-      :is-parent-filter-active="props.isParentFilterActive"
       :light="props.light"
       :list-detal="props.listDetal"
       :refetch-data="props.refetchData"
@@ -270,7 +270,6 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 
   await detalStore.fetchAllDetalPagination(parametrs, deleteOlds);
 };
-
 </script>
 
 <style scoped>
