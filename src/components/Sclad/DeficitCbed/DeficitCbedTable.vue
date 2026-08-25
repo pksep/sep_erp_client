@@ -77,7 +77,7 @@
           data-tour-id="DeficitCbedTable-Deficit"
           :data-testid="`${dataTestid}-HeadRow-ThDeficit`"
         >
-          Дефицит
+          Общий дефицит
         </YTableTh>
 
         <YTableTh
@@ -295,7 +295,7 @@
             {{ cbed.warehouseReadinessDate }}
           </YTableTd>
 
-          <!-- Дефицит -->
+          <!-- Общий дефицит -->
           <YTableTd
             class="deficit-cbed-table__td center"
             :class="{
