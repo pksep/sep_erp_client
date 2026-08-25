@@ -107,8 +107,8 @@ watch(
   height: var(--board-user-avatar-size);
   overflow: hidden;
   border-radius: var(--board-user-avatar-radius);
-  background: var(--background-primary-color, #d6e4ff);
-  color: var(--link-color, #407bff);
+  background: var(--surface-brand, #d6e4ff);
+  color: var(--text-link, #4880ff);
   font-size: calc(var(--board-user-avatar-size) * 0.38);
   font-weight: 700;
   line-height: 1;
