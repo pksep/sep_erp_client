@@ -310,6 +310,12 @@
           <!-- Дата плановой готовности склада -->
           <YTableTd
             class="deficit-detal-table__td center"
+            :class="{
+              'deficit-detal-table__td_warehouse-readiness-date_attention':
+                isWarehouseReadinessDateNeedsAttention(
+                  detal.warehouseReadinessDate
+                )
+            }"
             :data-testid="`DeficitIzdTable-Row-DateReady-${detal.id}`"
           >
             {{ detal.warehouseReadinessDate }}
@@ -536,6 +542,7 @@ import {
 import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
+import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
@@ -558,6 +565,8 @@ defineOptions({
 });
 
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
+const { isWarehouseReadinessDateNeedsAttention } =
+  useWarehouseReadinessDateAttention();
 const authStore = useAuthStore();
 
 const hasAcess = computed(() =>
@@ -920,6 +929,11 @@ div.deficit-detal-table__search {
 }
 
 .deficit-detal-table__td_deficit {
+  color: var(--status-errorDark);
+}
+
+.deficit-detal-table__td_warehouse-readiness-date_attention {
+  background-color: var(--table-surface-ban);
   color: var(--status-errorDark);
 }
 
