@@ -6,7 +6,7 @@ import { handlePagination, handleScroll } from '@/utils/pagination';
 import {
   GetProductionTaskDtoZodType,
   IPaginationReturnData,
-  ModelProductionTask,
+  ProductionTaskListItemZodType,
   StatusProductionTaskEnum,
   StockOrderType
 } from '@pksep/zod-shared';
@@ -41,7 +41,7 @@ const useTaskTable = (
   ]);
 
   const state = reactive<{
-    items: ModelProductionTask[];
+    items: ProductionTaskListItemZodType[];
     count: number;
     isScrolling: boolean;
     page: number;
@@ -138,7 +138,7 @@ const useTaskTable = (
    * @param result - результат запроса списка производственных заданий
    */
   const refreshProductionTaskState = (
-    result: IPaginationReturnData<ModelProductionTask> | null
+    result: IPaginationReturnData<ProductionTaskListItemZodType> | null
   ): void => {
     if (!result) return;
 

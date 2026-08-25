@@ -116,6 +116,7 @@ export interface IProductionTaskPosition extends ITableItemState {
   timeToProduction: string;
   myQuantity: number;
   initialMyQuantity: number;
+  completedQuantity?: number;
   timeToProductionMyQuantity: string;
   isOrderedByStockOrder?: boolean;
 }
@@ -126,6 +127,10 @@ export interface IProductionTaskPositionWithAction
 
 export interface IProductionTaskPositionTableProps extends IDataTestidProp {
   items: IProductionTaskPosition[];
+  readonly?: boolean;
+  allowSplit?: boolean;
+  showReadonlyActions?: boolean;
+  readonlyReorder?: boolean;
 }
 
 export interface IProductionTaskPositionQueueItem {
@@ -141,4 +146,5 @@ export interface IProductionTaskPositionTableEmit {
     newIndex: number
   ): void;
   (e: 'unmount-change-quantity', id: number, quantity: number): void;
+  (e: 'unmount-split', id: number): void;
 }

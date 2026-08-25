@@ -55,15 +55,75 @@
           </div>
         </div>
 
-        <ContrastBlock class="modal-one-product-task__block">
+        <ContrastBlock
+          v-if="state.children.length"
+          class="modal-one-product-task__block"
+        >
+          <div class="modal-one-product-task__block-title">
+            Общая информация по активной семье ПЗ
+          </div>
           <ProductionTaskPositionTable
             class="modal-one-product-task__table"
+            readonly
+            :items="state.familyItems"
+          />
+        </ContrastBlock>
+
+        <ContrastBlock class="modal-one-product-task__block">
+          <div
+            v-if="state.children.length"
+            class="modal-one-product-task__block-title"
+          >
+            Позиции родительского ПЗ № {{ state.task?.id }}
+          </div>
+          <ProductionTaskPositionTable
+            class="modal-one-product-task__table"
+            :allow-split="!state.task?.parent_production_task_id"
             :items="state.items"
             @unmount-change-order="unmountChangeQueue"
             @unmount-change-quantity="unmountChangeQuantity"
             @unmount-delete="unmountDeletePosition"
+            @unmount-split="handleOpenSplit"
           />
         </ContrastBlock>
+
+        <Accordion
+          v-if="state.children.length"
+          class="modal-one-product-task__accordion"
+          title="Под-ПЗ"
+          :type="AccordionTypeEnum.minor"
+        >
+          <Draggable
+            class="modal-one-product-task__children"
+            handle=".modal-one-product-task__child-handle"
+            item-key="id"
+            :list="state.children"
+            @change="handleReorderChildren"
+          >
+            <template #item="{ element: child }">
+              <ContrastBlock class="modal-one-product-task__child">
+                <div class="modal-one-product-task__child-title">
+                  <YIcon
+                    class="modal-one-product-task__child-handle"
+                    color="var(--text-light-color)"
+                    name="move"
+                  />
+                  Под-ПЗ № {{ child.id }}
+                </div>
+                <ProductionTaskPositionTable
+                  readonly
+                  readonly-reorder
+                  show-readonly-actions
+                  :items="getTaskItems(child)"
+                  @unmount-change-order="
+                    items => handleChildChangeQueue(child, items)
+                  "
+                  @unmount-delete="id => unmountDeletePosition(id, child)"
+                />
+              </ContrastBlock>
+            </template>
+          </Draggable>
+        </Accordion>
 
         <div class="modal-one-product-task__row">
           <Accordion
@@ -163,6 +223,15 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalPTSort
+          :decomposition-positions="state.decompositionPositions"
+          :mode="CreateProductionTaskMode.decomposition"
+          :open="state.isShowSplitModal"
+          :production-operation-type="state.task?.working_type"
+          @unmount-close="closeSplitModal"
+          @unmount-decomposition="submitSplitProductionTask"
+        />
+
         <ModalConfirm
           :open="state.isShowConfirmModal"
           @unmount-close="unmountCloseModal"
@@ -203,6 +272,7 @@ import {
   IProductionTaskPosition,
   IProductionTaskPositionQueueItem
 } from '@/components/Production/interface';
+import { CreateProductionTaskMode } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import ProductionTaskPositionTable from '@/components/Production/ProductionTaskPositionTable.vue';
 import useCalendar from '@/extensions/use-calendar';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
@@ -227,14 +297,14 @@ import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable
 import { isClientError } from '@pksep/reqi';
 import {
   DateMethods,
-  ModelAssemble,
-  ModelCbed,
-  ModelDetal,
-  ModelMetaloworking,
   ModelOperation,
   ModelProductionOperationPos,
-  ModelProductionTask,
+  ProductionTaskDecompositionPositionZodType,
+  ProductionTaskWorkingPositionZodType,
+  ProductionTaskWithSubtasksZodType,
+  SplitProductionTaskDtoZodType,
   ModelUser,
+  EntityTypes,
   StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
@@ -245,6 +315,7 @@ import {
   reactive,
   watch
 } from 'vue';
+import Draggable from 'vuedraggable';
 
 const ModalPTSort = defineAsyncComponent(
   () => import('@/views/Production/ProductionTask/ModalPTSort.vue')
@@ -261,7 +332,11 @@ const { getTableItem } = useTableProductionTaskModal();
 const { date, handleChange: handleChagneDate } = useCalendar();
 const dateMethods = new DateMethods();
 
-const { fetchUpdateProductionTaskPositions } = useProductionTask();
+const {
+  fetchReorderProductionSubtasks,
+  fetchSplitProductionTask,
+  fetchUpdateProductionTaskPositions
+} = useProductionTask();
 
 const props = withDefaults(defineProps<IModalProductionTaskOneNewProps>(), {
   dataTestid: 'ModalOneProductionTask'
@@ -270,7 +345,7 @@ const emit = defineEmits<IModalProductionTaskOneEmit>();
 
 const state = reactive<{
   loader: boolean;
-  task: (ModelProductionTask & { workingPosition: any[]; idx: number }) | null;
+  task: (ProductionTaskWithSubtasksZodType & { idx: number }) | null;
   typeOperations: IGetOperarationListResponse[];
   orders: IProductionTaskConsumerOrder[];
   isShowCreateProductionModal: boolean;
@@ -289,13 +364,13 @@ const state = reactive<{
   };
   users: (ModelUser & { positionLength: number; requiredTime: number })[];
   selectedDeleteOperation: ModelProductionOperationPos | null;
-  selectedDeletePosition:
-    | ((ModelAssemble | ModelMetaloworking) & {
-        cbed?: ModelCbed;
-        detal?: ModelDetal;
-      })
-    | null;
+  selectedDeleteTask: ProductionTaskWithSubtasksZodType | null;
+  selectedDeletePosition: ProductionTaskWorkingPositionZodType | null;
   isShowCloseConfirmModal: boolean;
+  children: ProductionTaskWithSubtasksZodType[];
+  familyItems: IProductionTaskPosition[];
+  decompositionPositions: ProductionTaskDecompositionPositionZodType[];
+  isShowSplitModal: boolean;
 }>({
   loader: false,
   task: null,
@@ -315,7 +390,12 @@ const state = reactive<{
   isShowCloseConfirmModal: false,
   keyModal: 0,
   selectedDeleteOperation: null,
-  selectedDeletePosition: null
+  selectedDeleteTask: null,
+  selectedDeletePosition: null,
+  children: [],
+  familyItems: [],
+  decompositionPositions: [],
+  isShowSplitModal: false
 });
 const users = computed(() => userStore.getUsers);
 const choosedAssembleOrMetalloworkingIds = computed(() =>
@@ -461,6 +541,65 @@ const unmountChangeQueue = (
     .sort((a, b) => a.idx - b.idx);
 };
 
+/**
+ * Сохраняет новый порядок позиций внутри выбранного под-ПЗ.
+ * @param productionTask Дочернее ПЗ, позиции которого сортируются.
+ * @param items Новый порядок производственных сущностей.
+ */
+const handleChildChangeQueue = async (
+  productionTask: ProductionTaskWithSubtasksZodType,
+  items: IProductionTaskPositionQueueItem[]
+): Promise<void> => {
+  const queueByEntityId = new Map(items.map(item => [item.id, item.queue]));
+  const changedPositions = productionTask.production_operation_pos.filter(
+    position => {
+      const entityId = position[`${position.type}_id`];
+      const nextIndex = queueByEntityId.get(entityId);
+
+      return nextIndex !== undefined && nextIndex !== position.idx;
+    }
+  );
+
+  if (!changedPositions.length) return;
+  state.loader = true;
+
+  try {
+    for (const position of changedPositions) {
+      const entityId = position[`${position.type}_id`];
+      const nextIndex = queueByEntityId.get(entityId);
+
+      // Каждый запрос относится только к позиции выбранного под-ПЗ.
+      await fetchUpdateProductionTaskPositions({
+        id: position.id,
+        type: position.type,
+        production_task_id: position.production_task_id,
+        operation_positions: calculateOperationPosition(
+          position.operation_positions
+        ),
+        quantity: +position.quantity,
+        idx: nextIndex,
+        ass_id: position.ass_id,
+        metall_id: position.metall_id
+      });
+    }
+
+    await init();
+    showMessage('', 'Порядок позиций сохранён', 's');
+  } catch (error) {
+    // Возвращаем канонический порядок сервера после частично выполненного запроса.
+    await init();
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.loader = false;
+  }
+};
+
 const unmountChangeQuantity = (id: number, quantity: number): void => {
   if (!state.task) return;
 
@@ -490,26 +629,36 @@ const unmountCloseModal = (): void => {
   state.isShowConfirmModal = false;
 };
 
-const unmountDeletePosition = async (id: number): Promise<void> => {
-  if (!state.task) return;
+/**
+ * Выбирает удаляемую позицию в конкретном родительском или дочернем ПЗ.
+ * @param id Идентификатор производственной сущности.
+ * @param productionTask ПЗ, которому принадлежит выбранная позиция.
+ */
+const unmountDeletePosition = (
+  id: number,
+  productionTask?: ProductionTaskWithSubtasksZodType
+): void => {
+  const targetTask = productionTask || state.task;
+  if (!targetTask) return;
 
-  // Отправляем запрос на удаление позиции
-  const operation = state.task.production_operation_pos.find(
+  // Ищем позицию только внутри выбранного ПЗ, чтобы не затронуть одноимённую сущность родителя.
+  const operation = targetTask.production_operation_pos.find(
     operation => operation[`${operation.type}_id`] === id
   );
 
   if (!operation) return;
 
-  const assemble = state.task.workingPosition.find(
+  const assemble = targetTask.workingPosition.find(
     item => item.id === operation.ass_id
   );
 
-  const metalloworking = state.task.workingPosition.find(
+  const metalloworking = targetTask.workingPosition.find(
     item => item.id === operation.metall_id
   );
 
   state.selectedDeletePosition = assemble || metalloworking;
   state.selectedDeleteOperation = operation;
+  state.selectedDeleteTask = targetTask;
 
   state.isShowConfirmModal = true;
 };
@@ -519,12 +668,28 @@ const unmountDeletePosition = async (id: number): Promise<void> => {
  * @param id
  */
 const deletePosition = async (): Promise<void> => {
-  if (!state.task || !state.selectedDeleteOperation) return;
+  if (
+    !state.task ||
+    !state.selectedDeleteTask ||
+    !state.selectedDeleteOperation
+  )
+    return;
 
   // Отправляем запрос на удаление позиции
   await productionTaskStore.deleteProductionTaskPositions(
     state.selectedDeleteOperation.id
   );
+
+  if (state.selectedDeleteTask.id !== state.task.id) {
+    // После изменения ребёнка заново получаем семейство и агрегированную таблицу.
+    state.isShowConfirmModal = false;
+    state.selectedDeleteOperation = null;
+    state.selectedDeletePosition = null;
+    state.selectedDeleteTask = null;
+    await init();
+    showMessage('', 'Позиция удалена', 's');
+    return;
+  }
 
   // Получаем операции
   const operations = state.task.production_operation_pos;
@@ -541,6 +706,8 @@ const deletePosition = async (): Promise<void> => {
   state.task.workingPosition = state.task.workingPosition.filter(
     item => item.id !== state.selectedDeletePosition.id
   );
+
+  state.selectedDeleteTask = null;
 
   setUsers();
 
@@ -668,11 +835,7 @@ const setTypeOperation = (): void => {
 
       operationsMap.set(tOperationId, {
         tOperationId,
-        tOperationName: String(
-          findOperation.full_name ||
-            findOperation.fullName ||
-            findOperation.name
-        ),
+        tOperationName: String(findOperation.full_name || findOperation.name),
         count: 1
       });
     });
@@ -712,30 +875,237 @@ const setOrders = async (): Promise<void> => {
 const setItems = (): void => {
   if (!state.task) return;
 
-  state.items = state.task.workingPosition
-    .sort((a, b) => a.idx - b.idx)
-    .map(item => {
-      let operationPos;
+  // Используем линейное индексированное сопоставление позиций текущего ПЗ.
+  state.items = getTaskItems(state.task);
+};
 
-      if (state.task.working_type === StockOrderType.ass) {
-        operationPos = state.task.production_operation_pos.find(
-          el => el.ass_id === item.id
-        );
+/**
+ * Формирует строки таблицы для одного конкретного ПЗ без смешивания с семьёй.
+ * @param task - родительское или дочернее ПЗ
+ * @returns строки с фактическими количествами конкретного ПЗ
+ */
+const getTaskItems = (
+  task: ProductionTaskWithSubtasksZodType
+): IProductionTaskPosition[] => {
+  // Индекс исключает повторный линейный поиск позиции для каждой сущности.
+  const operationPositionByEntityId = new Map(
+    task.production_operation_pos.map(operation => [
+      task.working_type === StockOrderType.ass
+        ? operation.ass_id
+        : operation.metall_id,
+      operation
+    ])
+  );
+  const items: IProductionTaskPosition[] = [];
+
+  // Копия массива не меняет порядок данных ответа при отображении деталей ребёнка.
+  for (const item of [...task.workingPosition].sort(
+    (left, right) => left.idx - right.idx
+  )) {
+    const operationPosition = operationPositionByEntityId.get(item.id);
+
+    // В таблицу попадают только сущности с активной позицией текущего ПЗ.
+    if (!operationPosition) continue;
+    items.push(getTableItem(item, task.working_type, operationPosition));
+  }
+
+  return items;
+};
+
+/**
+ * Собирает отдельную read-only сводку родителя и всех его активных детей.
+ */
+const setSubtaskData = (): void => {
+  if (!state.task) return;
+
+  // Backend уже исключил архивных детей (ban=true) и вернул семейный порядок.
+  state.children = state.task.children || [];
+  const familyItemsByEntity = new Map<string, IProductionTaskPosition>();
+
+  for (const familyTask of [state.task, ...state.children]) {
+    for (const item of getTaskItems(familyTask)) {
+      const key = `${item.stockOrderType}-${item.id}`;
+      const existedItem = familyItemsByEntity.get(key);
+
+      if (!existedItem) {
+        familyItemsByEntity.set(key, { ...item });
+        continue;
       }
 
-      if (state.task.working_type === StockOrderType.metall) {
-        operationPos = state.task.production_operation_pos.find(
-          el => el.metall_id === item.id
+      // В сводке суммируется только собственный объём позиций семьи.
+      existedItem.myQuantity += item.myQuantity;
+      existedItem.initialMyQuantity = existedItem.myQuantity;
+      existedItem.timeToProductionMyQuantity =
+        getFormattedTimeToProductionMyQuantity(
+          existedItem.id,
+          existedItem.myQuantity
         );
-      }
+    }
+  }
 
-      return getTableItem(item, state.task.working_type, operationPos);
+  state.familyItems = Array.from(familyItemsByEntity.values());
+};
+
+/**
+ * Формирует позиции родительского ПЗ для штатного мастера создания.
+ * @param selectedEntityId Сущность, из меню которой запущена декомпозиция.
+ * @returns Доступные остатки с исходными назначениями операций.
+ */
+const buildDecompositionPositions = (
+  selectedEntityId: number
+): ProductionTaskDecompositionPositionZodType[] => {
+  if (!state.task) return [];
+
+  // Индекс рабочих сущностей делает сопоставление позиций линейным.
+  const workingPositionById = new Map(
+    state.task.workingPosition.map(item => [item.id, item])
+  );
+
+  return [...state.task.production_operation_pos]
+    .sort((left, right) => left.idx - right.idx)
+    .map(operationPos => {
+      // Выполненное количество определяется наиболее продвинутой операцией.
+      const completedQuantity = Math.max(
+        0,
+        ...(operationPos.operation_positions || []).map(operation =>
+          Number(operation.count_created || 0)
+        )
+      );
+      const maxQuantity = Math.max(
+        0,
+        Number(operationPos.quantity || 0) - completedQuantity
+      );
+      const entityId = Number(operationPos[`${operationPos.type}_id`]);
+      const workingPosition = workingPositionById.get(entityId);
+      const entity =
+        workingPosition?.entity ||
+        workingPosition?.detal ||
+        workingPosition?.cbed ||
+        workingPosition?.product;
+      const typeIzd = workingPosition?.product
+        ? EntityTypes.product
+        : workingPosition?.cbed
+          ? EntityTypes.cbed
+          : EntityTypes.detal;
+      const decompositionOperationAssignments = Object.fromEntries(
+        (operationPos.operation_positions || []).map(operation => [
+          Number(operation.operation_id),
+          {
+            operationPositionId: Number(operation.id),
+            userId: operation.user_id || null,
+            equipmentId: operation.equipment_id || null
+          }
+        ])
+      );
+
+      return {
+        ...workingPosition,
+        id: entityId,
+        entity,
+        typeIzd,
+        type_izd: typeIzd,
+        maxAvailable: maxQuantity,
+        myQuantity: maxQuantity,
+        isSelected: entityId === selectedEntityId,
+        selectedUsers: [],
+        selectedEquipments: [],
+        productionOperationPosId: Number(operationPos.id),
+        decompositionOperationAssignments
+      } as ProductionTaskDecompositionPositionZodType;
     })
-    .filter(item =>
-      state.task.production_operation_pos.find(
-        operation => operation[`${operation.type}_id`] === item.id
-      )
+    .filter(position => position.maxAvailable > 0 && Boolean(position.entity));
+};
+
+/** Открывает штатный мастер создания ПЗ в режиме декомпозиции. */
+const handleOpenSplit = (entityId: number): void => {
+  if (!state.task || state.task.parent_production_task_id) return;
+
+  if (getHasUnsavedChanges()) {
+    showMessage('', 'Сначала сохраните изменения родительского ПЗ', 'w');
+    return;
+  }
+
+  state.decompositionPositions = buildDecompositionPositions(entityId);
+
+  if (!state.decompositionPositions.some(position => position.isSelected)) {
+    showMessage(
+      '',
+      'У позиции нет невыполненного количества для переноса',
+      'w'
     );
+    state.decompositionPositions = [];
+    return;
+  }
+
+  state.isShowSplitModal = true;
+};
+
+/** Закрывает окно декомпозиции и очищает выбранные позиции. */
+const closeSplitModal = (): void => {
+  state.isShowSplitModal = false;
+  state.decompositionPositions = [];
+};
+
+/**
+ * Создаёт под-ПЗ по результату штатного мастера и обновляет семью.
+ * @param result Позиции, количества и назначения операций.
+ */
+const submitSplitProductionTask = async (
+  result: SplitProductionTaskDtoZodType
+): Promise<void> => {
+  if (!state.task) return;
+
+  state.loader = true;
+
+  try {
+    // Сервер повторно проверяет остатки и квалификации под блокировкой строк.
+    await fetchSplitProductionTask(state.task.id, result);
+    closeSplitModal();
+    await init();
+    showMessage('', 'Под-ПЗ создано', 's');
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.loader = false;
+  }
+};
+
+/**
+ * Сохраняет drag-and-drop порядок только внутри текущего родителя.
+ * @param event - изменение списка vuedraggable
+ */
+const handleReorderChildren = async (event: {
+  moved?: { oldIndex: number; newIndex: number };
+}): Promise<void> => {
+  if (!state.task || !event.moved) return;
+
+  // Синхронизируем серверные индексы с текущим порядком списка.
+  state.children.forEach((child, index) => {
+    child.subtask_order = index;
+  });
+
+  try {
+    await fetchReorderProductionSubtasks(state.task.id, {
+      childProductionTaskIds: state.children.map(child => child.id)
+    });
+    showMessage('', 'Приоритет под-ПЗ сохранён', 's');
+  } catch (error) {
+    // При конфликте возвращаем канонический порядок сервера.
+    await getProductionTaskFunc();
+    setSubtaskData();
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 /**
@@ -993,6 +1363,7 @@ const init = async (): Promise<void> => {
 
   setDate();
   setItems();
+  setSubtaskData();
   setInitialTaskState();
   setInitialOperationPositionState();
   setInitialOperationEntityOrder();
@@ -1011,9 +1382,13 @@ const reset = (): void => {
   state.orders = [];
   state.users = [];
   state.items = [];
+  state.children = [];
+  state.familyItems = [];
+  closeSplitModal();
   state.pendingPositionIds = {};
   state.initialOperationEntityOrder = [];
   state.initialOperationPositionState = {};
+  state.selectedDeleteTask = null;
   state.initialTaskState = {
     description: '',
     dueDate: null
@@ -1093,6 +1468,29 @@ onUnmounted(() => {
 .modal-one-product-task__block-title {
   color: var(--text-primary);
   font-size: 18px;
+}
+
+.modal-one-product-task__children {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.modal-one-product-task__child {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-one-product-task__child-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.modal-one-product-task__child-handle {
+  cursor: move;
 }
 
 .modal-one-product-task

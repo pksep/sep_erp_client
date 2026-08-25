@@ -23,7 +23,11 @@ import {
   IWorkloadByEntityResponse,
   OnlineBoardWorkingDtoZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
-  OrdersSummaryByEntityRowZodType
+  OrdersSummaryByEntityRowZodType,
+  ProductionTaskWithSubtasksZodType,
+  ProductionTaskListItemZodType,
+  ReorderProductionSubtasksDtoZodType,
+  SplitProductionTaskDtoZodType
 } from '@pksep/zod-shared';
 import type { TOrdersSummaryByEntityResponse } from './interface/orders-summary-by-entity-response.type';
 import serverApi from '@/utils/api/server-api';
@@ -57,7 +61,7 @@ const useProductionTask = () => {
    */
   const fetchGetProductionTaskPagination = async (
     data: GetProductionTaskDtoZodType
-  ): Promise<IPaginationReturnData<ModelProductionTask>> => {
+  ): Promise<IPaginationReturnData<ProductionTaskListItemZodType>> => {
     const response = await serverApi.post(`/production-task/list`, data, {
       parsed: true
     });
@@ -158,7 +162,7 @@ const useProductionTask = () => {
    */
   const fetchProductionTaskById = async (
     productionTaskId: number
-  ): Promise<ModelProductionTask | null> => {
+  ): Promise<ProductionTaskWithSubtasksZodType | null> => {
     const response = await serverApi.get(
       `/production-task/by-id/${productionTaskId}`,
       {
@@ -167,6 +171,59 @@ const useProductionTask = () => {
     );
 
     return response || null;
+  };
+
+  /**
+   * Выносит доступные части нескольких позиций родительского ПЗ в новое под-ПЗ.
+   * @param parentProductionTaskId - идентификатор корневого ПЗ
+   * @param data - позиции, количества и назначения ответственных
+   * @returns созданное под-ПЗ
+   */
+  const fetchSplitProductionTask = async (
+    parentProductionTaskId: number,
+    data: SplitProductionTaskDtoZodType
+  ): Promise<ModelProductionTask> => {
+    // Сервер атомарно уменьшает родительскую позицию и создаёт ребёнка.
+    const response = await serverApi.post<ModelProductionTask>(
+      `/production-task/${parentProductionTaskId}/subtasks`,
+      data,
+      { parsed: true }
+    );
+
+    // Эндпоинт декомпозиции обязан возвращать созданное ПЗ, а не текстовый ответ.
+    if (
+      !response ||
+      typeof response !== 'object' ||
+      response instanceof Blob ||
+      response instanceof FormData
+    ) {
+      throw new Error(String(response));
+    }
+
+    return response;
+  };
+
+  /**
+   * Сохраняет полный порядок активных под-ПЗ одной семьи.
+   * @param parentProductionTaskId - идентификатор корневого ПЗ
+   * @param data - полный список активных детей в новом порядке
+   * @returns под-ПЗ в сохранённом порядке
+   */
+  const fetchReorderProductionSubtasks = async (
+    parentProductionTaskId: number,
+    data: ReorderProductionSubtasksDtoZodType
+  ): Promise<ProductionTaskWithSubtasksZodType[]> => {
+    // Полный список не позволяет случайно потерять ребёнка при конкурентной правке.
+    const response = await serverApi.put<ProductionTaskWithSubtasksZodType[]>(
+      `/production-task/${parentProductionTaskId}/subtasks/order`,
+      data,
+      { parsed: true }
+    );
+
+    // Эндпоинт сортировки обязан возвращать упорядоченный массив детей.
+    if (!Array.isArray(response)) throw new Error(String(response));
+
+    return response;
   };
 
   /**
@@ -488,6 +545,8 @@ const useProductionTask = () => {
 
   return {
     fetchProductionTaskById,
+    fetchSplitProductionTask,
+    fetchReorderProductionSubtasks,
     fetchGetProductionTaskPagination,
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,

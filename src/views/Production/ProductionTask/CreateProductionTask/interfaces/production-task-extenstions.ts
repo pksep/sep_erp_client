@@ -1,4 +1,5 @@
 import {
+  ProductionTaskDecompositionAssignmentZodType,
   ProductionTaskDeficitFilterEnum,
   StockOrderType
 } from '@pksep/zod-shared';
@@ -19,6 +20,11 @@ export interface IProductionTaskItem {
   };
   selectedUsers?: any[];
   selectedEquipments?: any[];
+  productionOperationPosId?: number;
+  decompositionOperationAssignments?: Record<
+    number,
+    ProductionTaskDecompositionAssignmentZodType
+  >;
 }
 
 export interface IUniqueOperation {

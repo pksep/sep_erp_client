@@ -1,4 +1,5 @@
 import Req, { Reqi } from '@/utils/req';
+import serverApi from '@/utils/api/server-api';
 import { defineStore } from 'pinia';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import type { IProductionTaskByEntity } from '@/stores/interfaces/production-task/production-task-by-entity.interface';
@@ -221,12 +222,17 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
+    /**
+     * Архивирует ПЗ и меняет локальный статус только после успешного ответа.
+     * @param productionTaskId Идентификатор производственного задания.
+     */
     async fetchBanProductionTask(productionTaskId: number): Promise<void> {
-      const result = await Reqi(`api/production-task/ban/${productionTaskId}`, {
-        method: 'DELETE'
+      await serverApi.delete(`/production-task/ban/${productionTaskId}`, {
+        parsed: true
       });
-      if (!result) return null;
-      this.refreshStatusProductionTask({ productionTaskId });
+
+      // Ошибки 4xx/5xx выбрасываются до локальной мутации store.
+      this.refreshStatusProductionTask(productionTaskId);
     },
     /**
      * Меняем дату готовности для ПЗ
@@ -543,11 +549,9 @@ export const useProductionTaskStore = defineStore('production_task', {
         ? result.count
         : this._countProductionTask.length;
     },
-    refreshStatusProductionTask(
-      result: UpdateStatusProductionTaskEnumDtoZodType
-    ) {
+    refreshStatusProductionTask(productionTaskId: number) {
       const findProductionTask = this._productionTask.find(
-        el => el.id === result.productionTaskId
+        el => el.id === productionTaskId
       );
       if (!findProductionTask) return;
       findProductionTask.ban = true;

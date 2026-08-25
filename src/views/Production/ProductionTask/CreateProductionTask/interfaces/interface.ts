@@ -1,5 +1,6 @@
 import {
   PlanForProductionTaskDtoZodType,
+  ProductionTaskDecompositionPositionZodType,
   SortReadinesEnum,
   StockOrderType
 } from '@pksep/zod-shared';
@@ -8,6 +9,12 @@ import { IDataTestidProp } from '@/utils/types/types';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import { ITagOption } from '@/components/interface';
+
+export enum CreateProductionTaskMode {
+  create = 'create',
+  append = 'append',
+  decomposition = 'decomposition'
+}
 
 export interface IProdTaskState {
   filterObject: PlanForProductionTaskDtoZodType & {
@@ -36,6 +43,8 @@ export interface ICreateProductionTask extends IDataTestidProp {
   productionOperationType?: StockOrderType;
   productionTaskId?: number;
   excludeIds?: number[];
+  mode?: CreateProductionTaskMode;
+  decompositionPositions?: ProductionTaskDecompositionPositionZodType[];
 }
 
 export interface IModalProductionTaskProps extends IYModal {
