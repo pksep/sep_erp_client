@@ -88,6 +88,7 @@ const props = withDefaults(defineProps<IAttachFileComponent>(), {
   type: 'primary'
 });
 
+const emit = defineEmits(['delete-documents']);
 const entity = defineModel<ModelDocuments[]>();
 const state = reactive({
   isEdit: props.editable,
@@ -128,7 +129,7 @@ const changeSlide = (id: number): void => {
 const fileUnmount = (res: { files: ModelDocuments[] }): void =>
   res?.files.forEach(file => state.entity.documents.push(file));
 
-const unmountFileModal = (res): void => {
+const unmountFileModal = (res, deletedDocumentIds: number[] = []): void => {
   if (res)
     state.entity.documents = res.map(file => ({
       ...file,
@@ -136,6 +137,8 @@ const unmountFileModal = (res): void => {
     }));
 
   entity.value = state.entity.documents;
+
+  if (deletedDocumentIds.length) emit('delete-documents', deletedDocumentIds);
 };
 
 const addFileModal = (): void => {

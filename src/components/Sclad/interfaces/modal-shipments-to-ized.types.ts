@@ -23,6 +23,7 @@ export type TOrdersSummaryTableRowMeta = {
   isProductionTaskGroupStart: boolean;
   isProductionTaskZeroDeficitGroup: boolean;
   totalQuantityByProductionTask: number;
+  firstPlanReadyDate: TOrdersSummaryByEntityRow['planReadyDate'];
   shipmentRowspan: number;
   isShipmentGroupStart: boolean;
   isShipmentZeroDeficitGroup: boolean;

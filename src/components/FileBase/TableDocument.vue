@@ -312,8 +312,11 @@ const printDocuments = async (): Promise<void> => {
 };
 
 const deleteDoc = (): void => {
+  const deletedDocumentIds = props.documents
+    .filter(doc => state.checked[doc.id])
+    .map(doc => doc.id);
   const filteredFiles = props.documents.filter(doc => !state.checked[doc.id]);
-  emit('unmount', [...filteredFiles]);
+  emit('unmount', [...filteredFiles], deletedDocumentIds);
 };
 
 onMounted(async () => {

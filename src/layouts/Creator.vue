@@ -261,6 +261,7 @@
               :ava-path="state.entity.avaPath"
               :data-testid="`${props.dataTestid}-FileComponent`"
               :permission-resource="attachmentPermissionResource"
+              @delete-documents="deleteDocuments"
             />
           </section>
         </div>
@@ -397,6 +398,7 @@ const state = reactive({
     parentCbeds: []
   },
   checkedDetal: false,
+  deletedDocumentIds: [] as number[],
   formData: null,
   informationButtons: [
     {
@@ -690,6 +692,14 @@ const save = async (): Promise<void> => {
 
   const files = state.entity.documents.map(file => file.id);
   state.formData.append('fileBase', JSON.stringify(files));
+  const deletedDocumentIds = state.deletedDocumentIds.filter(
+    id => !files.includes(id)
+  );
+  if (deletedDocumentIds.length)
+    state.formData.append(
+      'deletedDocumentIds',
+      JSON.stringify(deletedDocumentIds)
+    );
 
   if (props.action === ActionsEnum.update) {
     state.formData.append('id', route.params.id);
@@ -722,6 +732,12 @@ const save = async (): Promise<void> => {
   );
 
   state.formData = null;
+};
+
+const deleteDocuments = (ids: number[]): void => {
+  state.deletedDocumentIds = [
+    ...new Set([...state.deletedDocumentIds, ...ids])
+  ];
 };
 
 const updateArrayObjects = (

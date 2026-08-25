@@ -381,7 +381,7 @@ const useProductionTask = () => {
     entityId: number
   ): Promise<TOrdersSummaryByEntityResponse> => {
     const response = await serverApi.get(
-      `/production-task/orders-summary/${entityType}/${entityId}`,
+      `/production-task/orders-summary/${entityType}/${entityId}?refresh=${Date.now()}`,
       {
         parsed: true
       }
