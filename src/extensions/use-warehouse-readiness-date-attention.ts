@@ -15,10 +15,19 @@ export const useWarehouseReadinessDateAttention = () => {
     date: string | Date | null | undefined
   ): boolean => {
     // Отсутствующая дата требует внимания и всегда подсвечивается.
-    if (!date) return true;
+    if (!date || date === '-') return false;
 
+    let timestamp;
     // Некорректное значение обрабатываем как непроставленную дату.
-    const timestamp = new Date(date).getTime();
+
+    if (date && typeof date === 'string') {
+      const arr = date.split('.');
+
+      timestamp = new Date(+arr[2], +arr[1] - 1, +arr[0]).getTime();
+    } else {
+      timestamp = new Date(date).getTime();
+    }
+
     if (!Number.isFinite(timestamp)) return true;
 
     // Равенство тоже считается наступившим сроком: 12:00 подсвечивается уже в 12:00.
