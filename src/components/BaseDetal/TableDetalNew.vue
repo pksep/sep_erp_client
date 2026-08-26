@@ -5,8 +5,8 @@
       data-tour-id="BaseDetal-Table"
       title="Деталь (Тип Д)"
       type="detal"
-      :is-parent-filter-active="props.isParentFilterActive"
       :is-error-fetch="state.isErrorFetch"
+      :is-parent-filter-active="props.isParentFilterActive"
       :is-show-responsible-filter="false"
       :items-length="state.allDetal?.length || 0"
       :light="props.light"
@@ -108,7 +108,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, reactive, watch, ref } from 'vue';
+import { computed, onMounted, reactive, watch, ref } from 'vue';
 import { isClientError } from '@pksep/reqi';
 import { useDetalStore } from '@/stores/detal';
 import { useActiveElements } from '@/extensions/use-active-elements';

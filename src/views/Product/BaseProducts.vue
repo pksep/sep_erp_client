@@ -40,6 +40,7 @@
           data-testid="BaseDetals-Table-Cbed"
           data-tour-id="BaseProducts-Table-Cbed"
           :filter-params="state.filterParams"
+          :is-parent-filter-active="stateSelect.status.product === 'active'"
           :list-cbed="stateSelect.oneProductListCbed"
           :search-string="state.search.cbed"
           :status="stateSelect.status.cbed"
