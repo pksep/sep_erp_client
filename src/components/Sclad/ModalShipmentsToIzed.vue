@@ -376,7 +376,11 @@
                         class="link"
                         @click="openProductionTask(row.productionTaskId)"
                       >
-                        {{ row.productionTaskId }}
+                        {{
+                          row.parentProductionTaskId
+                            ? `${row.parentProductionTaskId} .${row.productionTaskId}`
+                            : row.productionTaskId
+                        }}
                       </span>
 
                       <span v-else>-</span>
@@ -1483,7 +1487,7 @@
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-ProductionTaskNumber"
                   >
-                    {{ task.id }}
+                    {{ getProductionTaskDisplayNumber(task) }}
                   </YTableTd>
 
                   <YTableTd
@@ -1648,7 +1652,7 @@
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyProductionTask-Number"
                   >
-                    {{ task.id }}
+                    {{ getProductionTaskDisplayNumber(task) }}
                   </YTableTd>
 
                   <YTableTd
@@ -4121,6 +4125,14 @@ const openProductionTask = (taskId: number): void => {
   state.selectProductionTaskId = taskId;
   state.isShowProductionModal = true;
 };
+
+/** Возвращает номер под-ПЗ с номером родителя, не меняя фактический ID. */
+const getProductionTaskDisplayNumber = (
+  task: IProductionTaskByEntity
+): string =>
+  task.parent_production_task_id
+    ? `${task.parent_production_task_id} .${task.id}`
+    : String(task.id);
 
 /**
  * Открывает краткую информацию непосредственного родителя выбранного ПЗ.

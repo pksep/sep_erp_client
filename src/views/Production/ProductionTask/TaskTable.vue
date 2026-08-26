@@ -98,17 +98,17 @@
 
       <template v-else>
         <YTableRow
-          v-for="(item, inx) of props.productionTasks"
+          v-for="{ item, level, hasChildren, rootIndex } of productionTaskRows"
           :key="item.id"
           data-testid="TaskTable-Tbody-Tr"
           :class="{
             'td-row': true,
             'td-row-all': item.id === state.selectItem?.id,
-            'task-table__row_child': Boolean(item.parent_production_task_id),
+            'task-table__row_child': level === 2,
             'task-table__row_dragging': item.id === state.draggedSubtaskId,
             tooltip: true
           }"
-          :draggable="Boolean(item.parent_production_task_id) && !props.inModal"
+          :draggable="level === 2 && !props.inModal"
           @click="click(item)"
           @dblclick="dbClick(item)"
           @dragend="resetSubtaskDrag"
@@ -133,13 +133,24 @@
             class="center"
             data-testid="TaskTable-Td-Number"
           >
-            {{ inx + 1 }}
+            {{ rootIndex + 1 }}
           </YTableTd>
           <YTableTd class="center" data-testid="TaskTable-Td-NumberPZ">
-            <span v-if="item.parent_production_task_id" aria-hidden="true"
-              >↳</span
-            >
-            {{ item.id }}
+            <div class="task-table__number">
+              <YIcon
+                v-if="level === 1"
+                class="task-table__chevron"
+                name="chevron-down"
+                :class="{
+                  'task-table__chevron_open': state.expandedParentIds[item.id],
+                  'task-table__chevron_hidden': !hasChildren
+                }"
+                @click.stop="hasChildren && toggleParent(item.id)"
+              />
+              <span>
+                {{ level === 2 ? getProductionTaskLabel(item) : item.id }}
+              </span>
+            </div>
           </YTableTd>
           <YTableTd
             class="center"
@@ -239,7 +250,10 @@ import {
 import { computed, reactive } from 'vue';
 import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
 import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
-import { ITaskTableEmit } from '@/components/ProductionTask/interface';
+import {
+  IProductionTaskTableDisplayRow,
+  ITaskTableEmit
+} from '@/components/ProductionTask/interface';
 import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
 import { showMessage } from '@/utils';
 
@@ -275,8 +289,79 @@ const state = reactive({
   searchValue: props.searchValue || '',
   draggedSubtaskId: null as number | null,
   draggedParentProductionTaskId: null as number | null,
+  expandedParentIds: {} as Record<number, boolean>,
   statusSelectVersions: {} as Record<number, number>
 });
+
+/**
+ * Группирует плоский ответ API в видимые строки accordion без повторных поисков.
+ */
+const productionTaskRows = computed((): IProductionTaskTableDisplayRow[] => {
+  const rootIds = new Set(
+    props.productionTasks
+      .filter(item => !item.parent_production_task_id)
+      .map(item => item.id)
+  );
+  const childrenByParentId = new Map<number, ProductionTaskListItemZodType[]>();
+
+  for (const item of props.productionTasks) {
+    if (!item.parent_production_task_id) continue;
+
+    const children =
+      childrenByParentId.get(item.parent_production_task_id) || [];
+    children.push(item);
+    childrenByParentId.set(item.parent_production_task_id, children);
+  }
+
+  const rows: IProductionTaskTableDisplayRow[] = [];
+  let rootIndex = 0;
+
+  for (const item of props.productionTasks) {
+    if (item.parent_production_task_id) {
+      // Ребёнок без родителя в текущей странице остаётся доступен как отдельная строка.
+      if (!rootIds.has(item.parent_production_task_id)) {
+        rows.push({ item, level: 2, hasChildren: false, rootIndex });
+        rootIndex++;
+      }
+      continue;
+    }
+
+    const children = childrenByParentId.get(item.id) || [];
+    rows.push({
+      item,
+      level: 1,
+      hasChildren: children.length > 0,
+      rootIndex
+    });
+
+    if (state.expandedParentIds[item.id]) {
+      for (const child of children) {
+        rows.push({
+          item: child,
+          level: 2,
+          hasChildren: false,
+          rootIndex
+        });
+      }
+    }
+
+    rootIndex++;
+  }
+
+  return rows;
+});
+
+/** Переключает отображение под-ПЗ выбранного родителя. */
+const toggleParent = (productionTaskId: number): void => {
+  state.expandedParentIds[productionTaskId] =
+    !state.expandedParentIds[productionTaskId];
+};
+
+/** Возвращает номер ребёнка в формате «родитель.под-ПЗ». */
+const getProductionTaskLabel = (item: ProductionTaskListItemZodType): string =>
+  item.parent_production_task_id
+    ? `${item.parent_production_task_id} .${item.id}`
+    : String(item.id);
 
 /**
  * Начинает перенос дочернего ПЗ и запоминает его семейство.
@@ -487,5 +572,27 @@ const handleSearch = (value: string): void => {
 
 .task-table__row_dragging {
   opacity: 0.5;
+}
+
+.task-table__number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.task-table__chevron {
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  transform: rotate(-90deg);
+}
+
+.task-table__chevron_open {
+  transform: rotate(0deg);
+}
+
+.task-table__chevron_hidden {
+  cursor: default;
+  opacity: 0;
 }
 </style>

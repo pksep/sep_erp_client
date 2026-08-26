@@ -269,9 +269,9 @@
             <!-- Доступное для декомпозиции невыполненное количество -->
             <YTableTd
               v-if="props.allowSplit"
-              class="production-task-position-table__td production-task-position-table__td_transferable center"
+              class="production-task-position-table__td center"
             >
-              {{ getTransferableQuantity(entity) }} шт.
+              {{ getTransferableQuantity(entity) }}
             </YTableTd>
 
             <!-- Время изготовления СВОЕго ч/мин -->
@@ -715,11 +715,6 @@ td.production-task-position-table__td_name :deep(.table-name-cell) {
 }
 .production-task-position-table__input {
   width: 100%;
-}
-
-.production-task-position-table__td_transferable {
-  color: var(--status-successDark);
-  font-weight: 600;
 }
 
 .production-task-position-table__name-wrapper {
