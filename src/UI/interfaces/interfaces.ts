@@ -187,6 +187,15 @@ export interface IDropZoneProps {
   dropTitle?: string;
 }
 
+/** Формат события загрузки, поддерживаемый текущей и новой версиями компонентов. */
+export interface IFileDropEventPayload {
+  files: File[] | FileList | null;
+  onlyMedia?: boolean;
+}
+
+/** Допустимые варианты данных при выборе или перетаскивании файлов. */
+export type FileDropPayload = File[] | FileList | IFileDropEventPayload | null;
+
 export interface IFileLoaderProps extends IDropZoneProps, IDataTestidProp {
   typeGetFile?: string;
   singleFileMode?: boolean;
