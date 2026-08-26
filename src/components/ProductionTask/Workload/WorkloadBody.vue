@@ -24,9 +24,11 @@
     <WorkloadTable
       class="workload-body__table"
       :data-testid="`${dataTestid}-WorkloadTable`"
+      :is-fetch-error="stateTable.isFetchError"
       :is-loading="state.loader"
       :items="stateTable.items"
       :type="state.type"
+      @unmount-refresh="refreshWorkload"
     />
   </div>
 </template>
@@ -96,6 +98,14 @@ const handleChangeSubdivision = (value: EnumSubdivision | '') => {
   }
 
   fetchWorkload(state.type, state.subdivision);
+};
+
+/**
+ * Повторяет запрос таблицы загрузки с текущими типом и подразделением.
+ */
+const refreshWorkload = async (): Promise<void> => {
+  // Используем сохраненные значения фильтров только этой таблицы.
+  await fetchWorkload(state.type, state.subdivision);
 };
 
 watch(

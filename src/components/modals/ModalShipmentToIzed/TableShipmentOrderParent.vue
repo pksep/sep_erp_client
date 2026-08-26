@@ -2,6 +2,8 @@
   <YTable
     class="table-shipment-order-parent"
     :data-testid="`${props.dataTestid}-Table`"
+    :is-error="props.isFetchError"
+    @error-handler="emit('error-handler')"
   >
     <template #head>
       <YHeadTableRow
@@ -404,6 +406,7 @@ defineOptions({
 const props = withDefaults(defineProps<ITableShipmentOrderParentProps>(), {
   dataTestid: 'TableShipmentOrderParent',
   isLoading: false,
+  isFetchError: false,
   loadingChildrenIds: () => [],
   loadingRowsCount: 1,
   childrenLoadingRowsCount: 1

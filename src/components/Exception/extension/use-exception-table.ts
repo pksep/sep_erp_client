@@ -27,11 +27,13 @@ const useExceptionTable = (
     page: number;
     isLoading: boolean;
     isPagination: boolean;
+    isErrorFetch: boolean;
   }>({
     items: [],
     page: 0,
     isLoading: false,
     isPagination: false,
+    isErrorFetch: false,
     itemsTotalCount: 0
   });
 
@@ -118,7 +120,10 @@ const useExceptionTable = (
    * Загружает текущую страницу исключений.
    * @returns {Promise<void>} Promise завершения загрузки страницы
    */
-  const fetchExceptions = async (): Promise<void> => {
+  const fetchExceptions = async (): Promise<boolean> => {
+    // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+    state.isErrorFetch = false;
+
     /**
      * Выполняет базовую загрузку страницы исключений.
      * @returns {Promise<void>} Promise завершения API-запроса
@@ -130,21 +135,30 @@ const useExceptionTable = (
         page: state.page
       });
 
-      // Добавляем полученную страницу к уже загруженным данным.
-      state.items = state.items.concat(getExceptionItems(res.rows));
+      const newItems = getExceptionItems(res.rows);
+      // Первую страницу заменяем только после успешного ответа.
+      state.items = state.page === 0 ? newItems : state.items.concat(newItems);
 
       // Синхронизируем общее количество с сервером.
       state.itemsTotalCount = res.count;
     };
 
-    // Применяем внешний декоратор загрузки, если он передан.
-    if (options?.decorators?.fetch) {
-      const res = await options.decorators.fetch(func)();
+    try {
+      // Применяем внешний декоратор загрузки, если он передан.
+      if (options?.decorators?.fetch) {
+        await options.decorators.fetch(func)();
 
-      return res;
+        return true;
+      }
+
+      // Выполняем запрос напрямую при отсутствии декоратора.
+      await func();
+      return true;
+    } catch {
+      // Сохраняем текущие строки и показываем встроенную ошибку таблицы.
+      state.isErrorFetch = true;
+      return false;
     }
-
-    return await func();
   };
 
   /**
@@ -160,10 +174,10 @@ const useExceptionTable = (
       state.page = state.page + 1;
 
       // Загружаем новую страницу.
-      await fetchExceptions();
-    } catch {
+      const isLoaded = await fetchExceptions();
+
       // Возвращаем номер страницы назад при ошибке.
-      state.page--;
+      if (!isLoaded) state.page = Math.max(0, state.page - 1);
     } finally {
       // Выключаем флаг пагинации после завершения запроса.
       state.isPagination = false;

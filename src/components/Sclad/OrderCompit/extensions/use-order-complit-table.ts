@@ -36,6 +36,7 @@ const useOrderComplitTable = (
     items: ModelShComplit[];
     loader: boolean;
     isPaginating: boolean;
+    isErrorFetch: boolean;
   }>({
     isScrolling: false,
     page: 0,
@@ -43,7 +44,8 @@ const useOrderComplitTable = (
     searchString: options?.filters?.q || '',
     items: [],
     loader: false,
-    isPaginating: false
+    isPaginating: false,
+    isErrorFetch: false
   });
 
   watch(
@@ -85,19 +87,35 @@ const useOrderComplitTable = (
         dateRange: date
       });
 
-      state.items = getShComplits.value;
-      state.loader = false;
+      if (!res) {
+        // Пустой ответ API также считаем ошибкой загрузки данных.
+        state.isErrorFetch = true;
+        return null;
+      }
 
+      state.items = getShComplits.value;
       return res;
     };
 
-    if (options.decorators?.fetch) {
-      const res = await options.decorators.fetch(func)();
+    // Скрываем предыдущую ошибку перед каждым новым запросом.
+    state.isErrorFetch = false;
 
-      return res;
+    try {
+      // Сохраняем поддержку декоратора запроса экрана.
+      if (options?.decorators?.fetch) {
+        return await options.decorators.fetch(func)();
+      }
+
+      // Выполняем запрос напрямую, если декоратор не передан.
+      return await func();
+    } catch {
+      // Показываем встроенное состояние ошибки, не очищая текущие строки.
+      state.isErrorFetch = true;
+      return null;
+    } finally {
+      // Завершаем основную загрузку при любом результате запроса.
+      state.loader = false;
     }
-
-    return await func();
   };
 
   const paginationFetch = async (): Promise<void> => {
@@ -105,9 +123,10 @@ const useOrderComplitTable = (
       try {
         state.isPaginating = true;
         state.page += 1;
-        await fetchShComplitPagination();
-      } catch {
-        state.page -= 1;
+        const result = await fetchShComplitPagination();
+
+        // Возвращаем номер страницы, если данные пагинации не загрузились.
+        if (!result) state.page = Math.max(0, state.page - 1);
       } finally {
         state.isPaginating = false;
       }

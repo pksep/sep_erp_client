@@ -9,6 +9,8 @@
       ref="tableRef"
       :class="`uni-table__table ${props.data.type}`"
       :data-testid="`${props.dataTestid}-Table`"
+      :is-error="props.isErrorFetch"
+      @error-handler="unmountRefresh"
       @unmount-scroll="unmountScroll"
     >
       <template #head>
@@ -249,6 +251,14 @@ const unmountScroll = (event: Event): void => {
 
 const unmountSearch = (str: string): void => {
   emits('unmount-search', str);
+};
+
+/**
+ * Запрашивает повторную загрузку данных у компонента-владельца запроса.
+ */
+const unmountRefresh = (): void => {
+  // Внешний компонент повторяет запрос с текущими параметрами таблицы.
+  emits('unmount-refresh');
 };
 
 const unmountSelect = (): void => {

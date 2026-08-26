@@ -5,13 +5,49 @@ import {
   ITableItemState,
   ITableLoadProps,
   ITableProps,
+  ITableRefreshEmit,
   ITableSortEmit
 } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
+import { IExtenstionOptions } from '@/utils/extensions/interface';
 import type {
+  EnumEntityDeliveryItem,
+  InstansMaterial,
+  InstansTypeInstrument,
   IUnitsMeasurement,
-  MaterialDeficitSortField
+  MaterialDeficitSortField,
+  OrderTypeEnum,
+  statusWorkingsDeficit
 } from '@pksep/zod-shared';
+import type { LocationQueryValue } from 'vue-router';
+
+export interface IDeficitMaterialTableFilters {
+  searchValue?: string;
+  selectedStatusWorking?: statusWorkingsDeficit;
+  selectedEntityType?: EnumEntityDeliveryItem;
+  selectedEntitySubType?: InstansMaterial | InstansTypeInstrument;
+  selectedTypeOrder?: OrderTypeEnum;
+  selectedOrderIds?: number[];
+  entityTypeId?: number;
+  entitySubtypeId?: number;
+  warehouseReadinessDateFilter?: LocationQueryValue;
+}
+
+export interface IDeficitMaterialTableOptions extends IExtenstionOptions {
+  filters?: IDeficitMaterialTableFilters;
+}
+
+export interface IDeficitMaterialRouteProps {
+  q?: string;
+  sTypeEntity?: EnumEntityDeliveryItem;
+  sSubtypeEntity?: string;
+  statusWorking?: statusWorkingsDeficit;
+  ordersIds?: string[];
+  orderType?: OrderTypeEnum;
+  entityTypeId?: string;
+  entitySubtypeId?: string;
+  warehouseReadinessDateFilter?: LocationQueryValue;
+}
 
 export interface IModalMaterialParentProps extends IDataTestidProp {
   mat_id: number;
@@ -71,10 +107,12 @@ export interface IDeficitMaterialTableProps
     ITableProps,
     ITableLoadProps {
   items: IDeficitMaterialItem[];
+  isErrorFetch?: boolean;
 }
 
 export interface IDeficitMaterialTableEmit
   extends ITableEmit,
+    ITableRefreshEmit,
     ITableSortEmit<MaterialDeficitSortField> {
   (e: 'unmount-select', ids: IDeficitMaterialItem[]): void;
 }

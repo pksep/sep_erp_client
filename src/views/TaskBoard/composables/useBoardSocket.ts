@@ -23,13 +23,21 @@ export function useBoardSocket() {
   function connect() {
     if (socket.value?.connected) return;
 
+    if (socket.value) {
+      // После выдачи board_token повторно используем сокет вместе с его обработчиками.
+      connectionState.value = hasConnected ? 'reconnecting' : 'connecting';
+      socket.value.connect();
+      return;
+    }
+
     // До первого ответа серверного канала интерфейс показывает состояние подключения.
     connectionState.value = 'connecting';
 
     socket.value = io(BOARD_WS_URL, {
       path: BOARD_SOCKET_PATH,
       withCredentials: true,
-      reconnectionAttempts: 5,
+      // Длительный перезапуск сервиса не должен навсегда отключать realtime.
+      reconnectionAttempts: Infinity,
       reconnectionDelay: 2000
     });
 
@@ -93,13 +101,21 @@ export function useBoardSocket() {
       leaveBoard();
     }
     currentBoardId = boardId;
-    socket.value?.emit('board:join', { boardId });
+    if (!socket.value?.connected) {
+      // REST-авторизация уже завершена, поэтому повторное подключение получит board_token.
+      connect();
+      return;
+    }
+    socket.value.emit('board:join', { boardId });
   }
 
   /** Покидает текущую комнату доски без закрытия общего соединения. */
   function leaveBoard() {
     if (currentBoardId) {
-      socket.value?.emit('board:leave', { boardId: currentBoardId });
+      // Отключённый сокет уже покинул серверные комнаты и не должен копить leave-события.
+      if (socket.value?.connected) {
+        socket.value.emit('board:leave', { boardId: currentBoardId });
+      }
       currentBoardId = null;
     }
   }

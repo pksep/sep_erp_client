@@ -5,6 +5,8 @@
     data-testid="OperationTable-table"
     data-tour-id="OperationTableProductionMO-Table"
     :column-count="dynamicCountColumn"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="handlePaginate"
   >
     <template #colspan>
@@ -373,12 +375,22 @@ const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
 );
 
-const props = defineProps<IOperationTabelProps>();
+const props = withDefaults(defineProps<IOperationTabelProps>(), {
+  isErrorFetch: false
+});
 
 const emit =
   defineEmits<
     IOperationTableEmit<TCalculatedCreatedAndNeedTimeProductionDelaySortField>
   >();
+
+/**
+ * Запрашивает повторную загрузку данных доски МО у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с сохраненными параметрами таблицы.
+  emit('unmount-refresh');
+};
 
 const productionTaskStore = useProductionTaskStore();
 

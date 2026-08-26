@@ -1,5 +1,11 @@
 <template>
-  <YTable ref="table" class="table-company" @unmount-scroll="callPagination">
+  <YTable
+    ref="table"
+    class="table-company"
+    :is-error="state.isErrorFetch"
+    @error-handler="unmountRefresh"
+    @unmount-scroll="callPagination"
+  >
     <template #colspan>
       <col style="width: 52px" />
       <col style="width: 162px" />
@@ -194,6 +200,8 @@ import { ITableCompanyProps } from '@/views/Company/interfaces/interface';
 import { TableNew } from '@pksep/yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { showMessage } from '@/utils/helpers/show-message';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 
 const ModalCompany = defineAsyncComponent(
   () => import('@/components/Company/ModalCompany.vue')
@@ -219,6 +227,7 @@ const state = reactive({
   searchString: props.searchString,
   isLoading: false,
   isPaginating: false,
+  isErrorFetch: false,
   isScrolling: false,
   allCompanies: computed(() => companyStore.allCompanies),
   allCompaniesCount: computed(() => companyStore.allCompaniesCount),
@@ -235,7 +244,6 @@ watch(
   () => props.params,
   async () => {
     state.params = JSON.parse(JSON.stringify(props.params));
-    companyStore.clearCompanyPagination();
     state.currentPage = 0;
     state.checkedIds = [];
     state.isFirstLoad = true;
@@ -285,22 +293,52 @@ const keySearch = async (key: string): Promise<void> => {
   state.searchString = key;
   state.isFirstLoad = true;
   emit('unmount-search', key);
-  companyStore.clearCompanyPagination();
 
   // Поиск перезагружает первую страницу, поэтому используем полный skeleton.
   await reloadFirstPageWithSkeleton();
 };
 
-const updateData = async (): Promise<void> => {
-  await companyStore.fetchAllCompaniesPagination({
+/**
+ * Загружает текущую страницу компаний с сохраненными поиском и фильтрами.
+ */
+const updateData = async (): Promise<boolean> => {
+  // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+  state.isErrorFetch = false;
+
+  // Выполняем запрос без предварительной очистки отображаемых компаний.
+  const isLoaded = await companyStore.fetchAllCompaniesPagination({
     page: state.currentPage,
     searchString: state.searchString,
     ...state.params
   });
 
+  if (!isLoaded) {
+    // Показываем штатное уведомление вместо создания искусственной ошибки.
+    showMessage('', 'Не удалось загрузить компании', 'e');
+
+    // Оставляем текущие строки и включаем возможность повторного запроса.
+    state.isErrorFetch = true;
+    return false;
+  }
+
   if (state.isFirstLoad) {
     state.isFirstLoad = false;
   }
+
+  // Сообщаем вызывающей функции об успешной загрузке страницы.
+  return true;
+};
+
+/**
+ * Устанавливает состояние ошибки, кроме штатной отмены запроса.
+ * @param error Ошибка загрузки компаний.
+ */
+const setFetchError = (error: unknown): void => {
+  // Отмена запроса не должна отображаться как ошибка таблицы.
+  if (isAbortError(error)) return;
+
+  // Показываем встроенный блок ошибки с возможностью повторной загрузки.
+  state.isErrorFetch = true;
 };
 
 /**
@@ -321,6 +359,9 @@ const paginationWithLoad = async (): Promise<void> => {
   try {
     // Добавляем следующую страницу к текущему списку компаний.
     await paginationFetch();
+  } catch (error) {
+    // Сохраняем текущие строки и разрешаем повторить ошибочную страницу.
+    setFetchError(error);
   } finally {
     // Снимаем skeleton пагинации после завершения запроса.
     state.isPaginating = false;
@@ -334,19 +375,53 @@ const reloadFirstPageWithSkeleton = async (): Promise<void> => {
   // Полный skeleton показываем только на время запроса первой страницы.
   state.isLoading = true;
 
+  let isLoaded = false;
+
   try {
     // Загружаем первую страницу с текущими поиском и фильтрами.
-    await updateData();
+    // Разрешаем проверку высоты только после успешной загрузки.
+    isLoaded = await updateData();
+  } catch (error) {
+    // При ошибке сохраняем отображаемые строки и показываем кнопку обновления.
+    setFetchError(error);
   } finally {
     // Снимаем skeleton до проверки высоты, чтобы в DOM появились реальные строки.
     state.isLoading = false;
   }
+
+  // Не запускаем автоматическую пагинацию после неуспешной загрузки.
+  if (!isLoaded) return;
 
   // Ждем отрисовку строк после выключения skeleton.
   await nextTick();
 
   // Дозагружаем данные, если первая страница не заполнила высоту таблицы.
   await checkFirstOpenTable();
+};
+
+/**
+ * Повторяет ошибочный запрос с текущей страницей, поиском и фильтрами.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Для первой страницы используем полный skeleton и стандартную проверку высоты.
+  if (state.currentPage === 0) {
+    await reloadFirstPageWithSkeleton();
+    return;
+  }
+
+  // Для повторной загрузки следующей страницы показываем нижний skeleton.
+  state.isPaginating = true;
+
+  try {
+    // Повторяем текущую страницу без увеличения номера пагинации.
+    await updateData();
+  } catch (error) {
+    // Повторная ошибка оставляет доступной кнопку обновления.
+    setFetchError(error);
+  } finally {
+    // Снимаем skeleton после завершения повторного запроса.
+    state.isPaginating = false;
+  }
 };
 
 /**
@@ -389,7 +464,6 @@ const checkFirstOpenTable = async (): Promise<void> => {
 };
 
 onMounted(async () => {
-  companyStore.clearCompanyPagination();
   state.searchString = props.searchString;
 
   // Первая загрузка таблицы должна отображать полный skeleton.

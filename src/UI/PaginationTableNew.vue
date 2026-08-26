@@ -8,6 +8,8 @@
       class="base-pagination-table__table table-yui-kit"
       is-show-vertical-scroll
       :data-testid="props.dataTestid"
+      :is-error="props.isErrorFetch"
+      @error-handler="unmountRefresh"
       @unmount-scroll="callPagination"
     >
       <template #head>
@@ -147,7 +149,8 @@ const props = withDefaults(defineProps<IPaginationTableProps>(), {
   hide_filter_responsibil: true,
   instans: 0,
   dataTestid: 'PaginationTable',
-  dataTourId: ''
+  dataTourId: '',
+  isErrorFetch: false
 });
 
 const SKELETON_ROWS_COUNT = 25;
@@ -229,7 +232,7 @@ const clearFilters = async (): Promise<void> => {
 };
 
 const clearPaginationData = (): void => {
-  emit('unmountClearItems');
+  // Сохраняем текущие строки до успешного ответа первой страницы.
   state.page = 0;
 };
 
@@ -241,6 +244,14 @@ const updateData = async (): Promise<void> => {
     subTypeId: props.subTypeId,
     typeId: props.typeId
   });
+};
+
+/**
+ * Повторно запрашивает текущую страницу таблицы после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Передаем родителю сохраненные страницу, поиск и связанные идентификаторы.
+  await updateData();
 };
 
 const paginationFetch = async (): Promise<void> => {
@@ -266,7 +277,6 @@ const handleSearch = async (str: string): Promise<void> => {
 };
 
 onMounted(async () => {
-  emit('unmountClearItems');
   await updateData();
 });
 

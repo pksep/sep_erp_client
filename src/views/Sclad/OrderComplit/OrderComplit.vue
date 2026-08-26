@@ -17,10 +17,12 @@
           <div class="order-complect__table-wrapper">
             <OrderComplitTable
               class="order-complect__table"
+              :is-error-fetch="stateOrderComplitTable.isErrorFetch"
               :is-loading="stateOrderComplitTable.loader"
               :is-paginating="stateOrderComplitTable.isPaginating"
               :search-value="stateOrderComplitTable.searchString"
               :sh-complits="stateOrderComplitTable.items"
+              @unmount-refresh="unmountRefresh"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
             />
@@ -86,8 +88,23 @@ const {
   }
 });
 
-const updateData = async () => {
+/**
+ * Загружает отгрузки с текущими параметрами таблицы.
+ */
+const updateData = async (): Promise<void> => {
+  // Выполняем запрос с сохраненными фильтрами и страницей.
   await fetchShComplitPagination();
+};
+
+/**
+ * Повторно загружает текущую страницу отгрузок после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateOrderComplitTable.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами и текущей страницей.
+  await updateData();
 };
 
 onMounted(async () => {

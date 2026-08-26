@@ -36,11 +36,14 @@
       :entity-items="stateEntity.items"
       :hiden-ids
       :instance
+      :is-entity-fetch-error="stateEntity.isFetchError"
       :is-entity-loading="stateEntity.loader"
       :is-entity-paginating="stateEntity.isPaginating"
       :is-show-entity
+      :is-subtype-fetch-error="stateSubtype.isFetchError"
       :is-subtype-loading="stateSubtype.loader"
       :is-subtype-paginating="stateSubtype.isPaginating"
+      :is-type-fetch-error="stateType.isFetchError"
       :is-type-loading="stateType.loader"
       :is-type-paginating="stateType.isPaginating"
       :selected-subtype-id="selectedSubtypeId"
@@ -48,6 +51,7 @@
       :subtype-items="stateSubtype.items"
       :type="stateRecourcesTable.type"
       :type-items="stateType.items"
+      @unmount-refresh="unmountRefresh"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
       @unmount-select="unmountSelect"
@@ -160,6 +164,27 @@ const unmountSearch = (type: EnumRecourceTable, value: string): void => {
 
     case EnumRecourceTable.entity:
       unmountSearchEntity(value);
+      break;
+
+    default:
+      break;
+  }
+};
+
+/** Повторяет последний запрос выбранной таблицы ресурсов. */
+const unmountRefresh = async (type: EnumRecourceTable): Promise<void> => {
+  // Выбираем независимый загрузчик по типу таблицы.
+  switch (type) {
+    case EnumRecourceTable.type:
+      await fetchTypeItems();
+      break;
+
+    case EnumRecourceTable.subtype:
+      await fetchSubtypeItems();
+      break;
+
+    case EnumRecourceTable.entity:
+      await fetchRecourceEntity();
       break;
 
     default:

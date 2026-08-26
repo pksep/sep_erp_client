@@ -3,6 +3,14 @@ import { IDataTestidProp } from '@/utils/types/types';
 import { StockOrderType, WorkingItemType } from '@pksep/zod-shared';
 import { IRangeForDatePicker } from '@pksep/yui';
 
+export interface IProductionFetchErrorProps {
+  isFetchError?: boolean;
+}
+
+export interface IProductionTableRefreshEmit {
+  (e: 'unmount-refresh'): void;
+}
+
 export interface ITableUserByProductionEmployee {
   countPostion: number;
   countStoragePosition: number;
@@ -31,12 +39,15 @@ export interface ITableUserByProductionTaskItemWithAction
   extends ITableUserByProductionTaskItem,
     ITableItemPopover {}
 
-export interface ITableUserByProductionTaskProps extends IDataTestidProp {
+export interface ITableUserByProductionTaskProps
+  extends IDataTestidProp,
+    IProductionFetchErrorProps {
   items: ITableUserByProductionTaskItem[];
   orderType: StockOrderType;
 }
 
-export interface ITableUserByProductionTaskEmit {
+export interface ITableUserByProductionTaskEmit
+  extends IProductionTableRefreshEmit {
   (e: 'unmount-select-user', id: number): void;
 }
 
@@ -50,9 +61,13 @@ export interface ITableTaskByEntityItem {
   description: string;
 }
 
-export interface ITableTaskByEntityProps extends IDataTestidProp {
+export interface ITableTaskByEntityProps
+  extends IDataTestidProp,
+    IProductionFetchErrorProps {
   items: ITableTaskByEntityItem[];
 }
+
+export interface ITableTaskByEntityEmit extends IProductionTableRefreshEmit {}
 
 // TableEquipmentByProduction
 
@@ -63,7 +78,8 @@ export interface ITableEquipmentByProductionTaskItemWithAction
   extends ITableEquipmentByProductionTaskItem,
     ITableItemPopover {}
 
-export interface ITableEquipmentByProductionTaskEmit {
+export interface ITableEquipmentByProductionTaskEmit
+  extends IProductionTableRefreshEmit {
   (e: 'unmount-select-equipment', id: number): void;
 }
 
@@ -77,7 +93,9 @@ export interface ITableTaskByEquipmentItem {
   description: string;
 }
 
-export interface ITableEquipmentByProductionTaskProps extends IDataTestidProp {
+export interface ITableEquipmentByProductionTaskProps
+  extends IDataTestidProp,
+    IProductionFetchErrorProps {
   items: ITableEntityByProductionTaskItem[];
 }
 
@@ -90,10 +108,15 @@ export interface ITableProductionResultWorkItem {
   executionTime: number;
 }
 
-export interface ITableProductionResultWorkProps extends IDataTestidProp {
+export interface ITableProductionResultWorkProps
+  extends IDataTestidProp,
+    IProductionFetchErrorProps {
   items: ITableProductionResultWorkItem[];
   range?: IRangeForDatePicker;
 }
+
+export interface ITableProductionResultWorkEmit
+  extends IProductionTableRefreshEmit {}
 
 export interface IProductionTaskPosition extends ITableItemState {
   id: number;

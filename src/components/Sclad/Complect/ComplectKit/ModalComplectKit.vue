@@ -83,7 +83,11 @@
           </p>
 
           <div :data-testid="`ModalComplectKit-AssemblyBlock`">
-            <YTable :data-testid="`ModalComplectKit-AssemblyTable`">
+            <YTable
+              :data-testid="`ModalComplectKit-AssemblyTable`"
+              :is-error="state.isErrorFetch"
+              @error-handler="unmountRefresh"
+            >
               <template #colspan>
                 <col style="width: 145px" />
                 <col style="width: 80px" />
@@ -293,6 +297,7 @@ const props = withDefaults(defineProps<IModalComplectKitProps>(), {});
 
 const state = reactive({
   loader: false,
+  isErrorFetch: false,
   keyModalUser: 0,
   selectUserIndex: 0,
   assembly: null,
@@ -377,24 +382,55 @@ const handleOpenProfile = (id: number): void => {
   openInNewTab(route.fullPath);
 };
 
+/**
+ * Загружает данные модального окна комплектации и список пользователей.
+ */
+const loadModalData = async (): Promise<void> => {
+  // Показываем loader и сбрасываем прошлую ошибку перед загрузкой.
+  state.loader = true;
+  state.isErrorFetch = false;
+
+  try {
+    // Создаем локальную копию выбранной сборки для редактирования наборов.
+    state.assembly = {
+      ...props.selectKit,
+      assembly_kits: props.selectKit.assembly_kits.map(kit => {
+        // Сбрасываем вводимое количество при каждой загрузке модального окна.
+        kit.setValue = 0;
+        // Сохраняем исходного получателя для возможности сброса изменений.
+        kit.oldReceivingUserId = kit.receiving_user_id;
+        return kit;
+      })
+    };
+
+    // Передаем подготовленные наборы в таблицу модального окна.
+    state.assemblyKit = state.assembly.assembly_kits;
+
+    // Загружаем пользователей, необходимых для отображения получателей.
+    await usersStore.getAllUsers({ light: true, checkedCache: false });
+  } catch {
+    // Переключаем таблицу в состояние ошибки с возможностью повторной загрузки.
+    state.isErrorFetch = true;
+  } finally {
+    // Снимаем loader после успешной или неуспешной загрузки.
+    state.loader = false;
+  }
+};
+
+/**
+ * Повторно загружает данные модального окна после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Повторяем полную загрузку данных с актуальным входным комплектом.
+  await loadModalData();
+};
+
 watch(
   () => props.open,
   async () => {
     if (props.open) {
-      state.loader = true;
-
-      state.assembly = {
-        ...props.selectKit,
-        assembly_kits: props.selectKit.assembly_kits.map(kit => {
-          kit.setValue = 0;
-          kit.oldReceivingUserId = kit.receiving_user_id;
-          return kit;
-        })
-      };
-      state.assemblyKit = state.assembly.assembly_kits;
-      await usersStore.getAllUsers({ light: true, checkedCache: false });
-
-      state.loader = false;
+      // Загружаем данные таблицы при открытии модального окна.
+      await loadModalData();
     } else {
       closeModal();
     }

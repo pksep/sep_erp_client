@@ -17,11 +17,12 @@
           data-testid="DeficitMaterial-Content-Body"
         >
           <OrderFilter
+            :key="state.filterResetKey"
             class="deficit-material__order"
             data-testid="DeficitMaterial-Content-Body-OrderFilter"
             data-tour-id="DeficitMaterial-Filters-OrderFilter"
             :access-type-entity="[OrderTypeEnum.buyer]"
-            :selected-ids="staticOrderIds"
+            :selected-ids="state.filterResetKey ? [] : staticOrderIds"
             :subtype-entity="[IzdType.material]"
             :type-entity="stateTable.selectedTypeOrder"
             @unmount-select="unmountSelectOrderFilter"
@@ -42,6 +43,31 @@
               :title="`${$t('deficit.izd.filters.titles.status')}:`"
               @change="unmountChangeStatusWorking"
             />
+
+            <Chip
+              class="deficit-material__warehouse-readiness"
+              data-testid="DeficitMaterial-Filters-WarehouseReadinessDate"
+              name="warehouseReadinessDateFilter"
+              :model-value="
+                stateTable.warehouseReadinessDateFilter ===
+                WarehouseReadinessDateFilterEnum.requiredDateMismatch
+              "
+              :value="true"
+              @update:model-value="unmountWarehouseReadinessDateFilter"
+            >
+              Несоответствие требуемой дате
+            </Chip>
+
+            <YButton
+              class="deficit-material__reset-button"
+              data-testid="DeficitMaterial-Filters-ResetButton"
+              size="small"
+              pill
+              :disabled="isResetFiltersDisabled"
+              @click="handleResetFilters"
+            >
+              Сбросить
+            </YButton>
           </div>
 
           <div
@@ -60,6 +86,7 @@
               </div>
 
               <RecourcesRepresintation
+                :key="state.filterResetKey"
                 class="deficit-material__recources"
                 data-testid="DeficitMaterial-Content-Body-Main-TypeFilter-Recources"
                 data-tour-id="DeficitMaterial-RecourcesRepresintation"
@@ -82,13 +109,16 @@
               data-testid="DeficitMaterial-Content-Body-Main-TableWrapper"
             >
               <DeficitMaterialTable
+                :key="state.filterResetKey"
                 class="deficit-material__table"
                 data-testid="DeficitMaterial-Content-Body-Main-TableWrapper-Table"
                 data-tour-id="DeficitMaterial-DeficitMaterialTable"
+                :is-error-fetch="stateTable.isErrorFetch"
                 :is-loading="stateTable.loader"
                 :is-paginating="stateTable.isPaginating"
                 :items="stateTable.items"
                 :search-value="stateTable.searchValue"
+                @unmount-refresh="unmountRefresh"
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
                 @unmount-select="unmountSelectItems"
@@ -144,18 +174,27 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMaterialTable.vue';
 import {
   EnumEntityDeliveryItem,
+  InstansMaterial,
   IzdType,
+  MaterialDeficitSortField,
   ModelDeliveries,
   OrderTypeEnum,
   PromisePoolService,
-  statusWorkingsDeficit
+  statusWorkingsDeficit,
+  WarehouseReadinessDateFilterEnum
 } from '@pksep/zod-shared';
-import { IDeficitMaterialItem } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
+import {
+  IDeficitMaterialItem,
+  IDeficitMaterialRouteProps
+} from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import { TRecourceEntity } from '@/components/Recources/interface/interface';
 import useMaterials from '@/api/materials';
 import { useTour } from '@/extensions/use-tour';
 import { deficitmaterialTour } from './deficit-material.tour';
 import SkeletonResoucesRepresintation from '@/components/Recources/SkeletonResoucesRepresintation.vue';
+import Chip from '@/UI/Chips/Chip.vue';
+import { getWarehouseReadinessDateFilterByActiveState } from '@/utils/filters/warehouse-readiness-date-filter';
+import { isEqual } from 'lodash';
 
 const ModalAddProviderOrderSupply = defineAsyncComponent(
   () =>
@@ -175,22 +214,14 @@ defineOptions({
 const { fetchMaterialById } = useMaterials();
 const { startThisTour } = useTour('deficit-material-tour', deficitmaterialTour);
 
-const props = defineProps<{
-  q?: string;
-  sTypeEntity?: EnumEntityDeliveryItem;
-  sSubtypeEntity?: string;
-  statusWorking?: statusWorkingsDeficit;
-  ordersIds?: string[];
-  orderType?: OrderTypeEnum;
-  entityTypeId?: string;
-  entitySubtypeId?: string;
-}>();
+const props = defineProps<IDeficitMaterialRouteProps>();
 
 const {
   unmountSearch,
   callPagination,
   state: stateTable,
   staticOrderIds,
+  resetFilters,
   fetchMaterials,
   subtypeEntityLabel,
   typeEntityLabel,
@@ -218,7 +249,8 @@ const {
       : undefined,
     selectedTypeOrder: props.orderType,
     entityTypeId: +props.entityTypeId,
-    entitySubtypeId: +props.entitySubtypeId
+    entitySubtypeId: +props.entitySubtypeId,
+    warehouseReadinessDateFilter: props.warehouseReadinessDateFilter
   }
 });
 
@@ -226,15 +258,69 @@ const state = reactive<{
   isShowOrderSupply: boolean;
   selectedItems: IDeficitMaterialItem[];
   selectedOriginItems: (TRecourceEntity & { myQuantity?: number })[];
+  filterResetKey: number;
 }>({
   isShowOrderSupply: false,
   selectedItems: [],
-  selectedOriginItems: []
+  selectedOriginItems: [],
+  filterResetKey: 0
 });
 
 const isDisabledToCreateOrder = computed(
   () => state.selectedItems.length === 0
 );
+
+/**
+ * Определяет, находится ли страница в исходном состоянии фильтров.
+ */
+const isResetFiltersDisabled = computed(() => {
+  // Формируем исходную сортировку для сравнения.
+  const defaultSort = [
+    {
+      sortDesc: undefined,
+      sortField: MaterialDeficitSortField.plannedDeliveryDate
+    }
+  ];
+
+  // Кнопка недоступна только при полностью исходном состоянии фильтров.
+  return (
+    !stateTable.shipmentsIds.length &&
+    !stateTable.stockIds.length &&
+    !stateTable.searchValue &&
+    stateTable.selectedStatusWorking === statusWorkingsDeficit.all &&
+    stateTable.selectedEntityType === EnumEntityDeliveryItem.material &&
+    stateTable.selectedEntitySubType === InstansMaterial.all &&
+    !stateTable.entityTypeId &&
+    !stateTable.entitySubtypeId &&
+    stateTable.warehouseReadinessDateFilter ===
+      WarehouseReadinessDateFilterEnum.all &&
+    isEqual(stateTable.sortedThColumns, defaultSort)
+  );
+});
+
+/**
+ * Переключает фильтр несоответствия требуемой складской дате.
+ * @param isActive Новое состояние Chip.
+ */
+const unmountWarehouseReadinessDateFilter = (isActive: boolean): void => {
+  // Преобразуем состояние Chip в значение фильтра API и URL.
+  stateTable.warehouseReadinessDateFilter =
+    getWarehouseReadinessDateFilterByActiveState(isActive);
+};
+
+/**
+ * Сбрасывает фильтры и внутреннее состояние составных компонентов страницы.
+ */
+const handleResetFilters = async (): Promise<void> => {
+  // Перемонтируем фильтр заказов, классификатор ресурсов и таблицу.
+  state.filterResetKey += 1;
+  // Очищаем выбранные форматированные материалы.
+  state.selectedItems = [];
+  // Очищаем выбранные исходные модели материалов.
+  state.selectedOriginItems = [];
+  // Запускаем единый сброс состояния, URL и данных таблицы.
+  await resetFilters();
+};
 
 /**
  * Обрабатывает закрытие модальных окон
@@ -347,6 +433,17 @@ const reset = (): void => {
   state.selectedOriginItems = [];
 };
 
+/**
+ * Повторно загружает текущую страницу дефицита материалов после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateTable.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами, сортировкой и страницей.
+  await fetchMaterials();
+};
+
 onMounted(() => {
   stateTable.loader = true;
   fetchMaterials();
@@ -372,7 +469,6 @@ onUnmounted(() => {
   gap: 15px var(--horizontal-gap, 10px);
 
   grid-template-columns: 380px auto;
-  grid-template-rows: 44px calc(100vh - 273px);
 
   grid-template-areas:
     'order filter'
@@ -393,7 +489,16 @@ onUnmounted(() => {
 .deficit-material__filters {
   grid-area: filter;
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: start;
   gap: var(--horizontal-gap, 10px);
+}
+
+.deficit-material__warehouse-readiness,
+.deficit-material__reset-button {
+  align-self: center;
+  flex-shrink: 0;
 }
 
 .deficit-material__recources-label {

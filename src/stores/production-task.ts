@@ -1,7 +1,8 @@
 import Req, { Reqi } from '@/utils/req';
+import useProductionTask from '@/api/production-task';
 import { defineStore } from 'pinia';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
-import type { IProductionTaskByEntity } from '@/stores/interfaces/production-task/production-task-by-entity.interface';
+import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import {
   ChangeDueDateDto,
   CreateProductionTaskDtoZodType,
@@ -167,23 +168,21 @@ export const useProductionTaskStore = defineStore('production_task', {
     async fetchPlanForProductionTask(
       data: PlanForProductionTaskDtoZodType
     ): Promise<IPaginationReturnData<ModelMetaloworking[] | ModelAssemble[]>> {
-      const result = await Reqi(`api/production-task/by-plan`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+      // Получаем позиции плана через API-слой на базе serverApi.
+      const result = await useProductionTask().fetchPlanForProductionTask(data);
 
+      // Не обновляем store при отсутствии ответа.
       if (!result) return null;
 
       if (data.page) {
+        // Добавляем следующую страницу к уже загруженным позициям.
         this.pushPlanProductionTask(result, data.workingType);
       } else {
+        // Заменяем позиции при загрузке первой страницы.
         this.refreshPlanProductionTask(result, data.workingType);
       }
 
+      // Возвращаем ответ для вычисления готовности к комплектации.
       return result;
     },
     async fetchCreateProductionTask(

@@ -5,15 +5,19 @@ import type {
 } from '@/api/interface/interface';
 import type { IRelativesProductionTaskResponse } from '@/api/interface/relatives-production-task.interface';
 import {
+  CheckNameUniqueMaterialDtoZodType,
   CreateMaterialDtoZodType,
+  type GetMaterialIncludeDtoZodType,
   IResponseRowsPagination,
   ModelMaterial,
   ModelMaterialShipmentsResponse,
   GetMaterialDeficitDto,
   IPaginationReturnData,
+  ModelSubtypeMaterial,
   ModelTypeMaterial,
   GetMaterialsPaginateDtoZodType,
   CreateSubtypeMaterialDtoZodType,
+  UpCreateTypeMaterialDtoZodType,
   type IWorkpieceMassFormulasResponse
 } from '@pksep/zod-shared';
 
@@ -73,6 +77,23 @@ const useMaterials = () => {
         parsed: true
       }
     );
+    return result;
+  };
+
+  /**
+   * Возвращает связанные данные материала по списку включений.
+   * @param data идентификатор материала и список связанных данных
+   * @returns материал с запрошенными связанными данными
+   */
+  const fetchMaterialIncludes = async (
+    data: GetMaterialIncludeDtoZodType
+  ): Promise<ModelMaterial> => {
+    // Запрашиваем только связанные данные, перечисленные в DTO.
+    const result = await serverApi.post('/material/material/include', data, {
+      parsed: true
+    });
+
+    // Возвращаем распарсенный ответ без изменения его структуры.
     return result;
   };
 
@@ -137,22 +158,166 @@ const useMaterials = () => {
       | 'filterByAttention'
       | 'typeMaterialId'
       | 'subtypeMaterialId'
+      | 'searchString'
     > & {
+      subTypeId?: number;
+      typeId?: number;
+      searchString?: string | null;
       filterByTime?: boolean | undefined;
       filterByAttention?: boolean | undefined;
       typeMaterialId?: number | null | undefined;
       subtypeMaterialId?: number | null | undefined;
     }
   ): Promise<IPaginationReturnData<ModelTypeMaterial>> => {
+    // Нормализуем связанные идентификаторы без изменения исходного объекта таблицы.
+    const requestData = {
+      ...data,
+      subtypeMaterialId: data.subTypeId ?? data.subtypeMaterialId,
+      typeMaterialId: data.typeId ?? data.typeMaterialId
+    };
+
+    // Удаляем устаревшие имена полей перед отправкой API-запроса.
+    delete requestData.subTypeId;
+    delete requestData.typeId;
+
+    // Загружаем страницу типов материалов с каноническими параметрами API.
     const result = await serverApi.post(
       `/material/pagination/type-material`,
-      data,
+      requestData,
       {
         parsed: true
       }
     );
 
     return result;
+  };
+
+  /** Загружает страницу подтипов материалов. */
+  const fetchAllSubtypeMaterialPagination = async (
+    data: Omit<
+      GetMaterialsPaginateDtoZodType,
+      | 'filterByTime'
+      | 'filterByAttention'
+      | 'typeMaterialId'
+      | 'subtypeMaterialId'
+      | 'searchString'
+    > & {
+      subTypeId?: number;
+      typeId?: number;
+      searchString?: string | null;
+      subtypeMaterialId?: number | null;
+      typeMaterialId?: number | null;
+      filterByAttention?: boolean;
+      filterByTime?: boolean;
+    }
+  ): Promise<IPaginationReturnData<ModelSubtypeMaterial>> => {
+    // Нормализуем связанные идентификаторы без изменения исходного объекта таблицы.
+    const requestData = {
+      ...data,
+      subtypeMaterialId: data.subTypeId ?? data.subtypeMaterialId,
+      typeMaterialId: data.typeId ?? data.typeMaterialId
+    };
+
+    // Удаляем устаревшие имена полей перед отправкой API-запроса.
+    delete requestData.subTypeId;
+    delete requestData.typeId;
+
+    // Загружаем страницу подтипов материалов напрямую через API.
+    const result = await serverApi.post(
+      `/material/pagination/subtype-materials`,
+      requestData,
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем строки и общее количество вызывающему компоненту.
+    return result;
+  };
+
+  /** Возвращает тип материала по идентификатору. */
+  const fetchGetOneTypeMaterial = async (
+    id: number
+  ): Promise<ModelTypeMaterial> => {
+    // Запрашиваем выбранный тип материала напрямую через API.
+    const result = await serverApi.get(`/material/materials/one/${id}`, {
+      parsed: true
+    });
+
+    // Возвращаем выбранный тип материала вызывающему компоненту.
+    return result;
+  };
+
+  /** Возвращает подтип материала по идентификатору. */
+  const fetchGetOneSubtypeMaterial = async (
+    id: number
+  ): Promise<ModelSubtypeMaterial> => {
+    // Запрашиваем выбранный подтип материала напрямую через API.
+    const result = await serverApi.get(`/material/typematerialid/${id}`, {
+      parsed: true
+    });
+
+    // Возвращаем выбранный подтип материала вызывающему компоненту.
+    return result;
+  };
+
+  /** Создаёт новый тип материала. */
+  const fetchCreateTypeMaterial = async (
+    data: UpCreateTypeMaterialDtoZodType
+  ): Promise<ModelTypeMaterial> => {
+    // Отправляем данные нового типа материала напрямую в API.
+    const result = await serverApi.post(`/material/type-material`, data, {
+      parsed: true
+    });
+
+    // Возвращаем созданный тип материала для локального обновления страницы.
+    return result;
+  };
+
+  /** Создаёт новый подтип материала. */
+  const fetchCreateSubtypeMaterial = async (
+    data: CreateSubtypeMaterialDtoZodType
+  ): Promise<ModelSubtypeMaterial> => {
+    // Отправляем данные нового подтипа материала напрямую в API.
+    const result = await serverApi.post(`/material/subtype`, data, {
+      parsed: true
+    });
+
+    // Возвращаем созданный подтип материала для локального обновления страницы.
+    return result;
+  };
+
+  /** Обновляет существующий тип материала. */
+  const fetchUpdateTypeMaterial = async (
+    data: UpCreateTypeMaterialDtoZodType
+  ): Promise<ModelTypeMaterial> => {
+    // Отправляем изменённые данные типа материала напрямую в API.
+    const result = await serverApi.post(
+      `/material/type-material/update`,
+      data,
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем обновлённый тип материала для локального состояния страницы.
+    return result;
+  };
+
+  /** Перемещает тип материала в архив. */
+  const fetchDeleteTypeMaterial = async (id: number): Promise<void> => {
+    // Архивируем выбранный тип материала напрямую через API.
+    await serverApi.delete(`/material/type-material/${id}`, {
+      parsed: true
+    });
+  };
+
+  /** Перемещает подтип материала в архив. */
+  const fetchDeleteSubtypeMaterial = async (id: number): Promise<void> => {
+    // Архивируем выбранный подтип материала напрямую через API.
+    await serverApi.delete(`/material/subtype/${id}`, {
+      parsed: true
+    });
   };
 
   /**
@@ -232,19 +397,42 @@ const useMaterials = () => {
       return result;
     };
 
+  /** Проверяет уникальность наименования типа или подтипа материала. */
+  const fetchCheckMaterialNameExisting = async (
+    data: CheckNameUniqueMaterialDtoZodType
+  ): Promise<number> => {
+    // Отправляем параметры проверки напрямую в API без сохранения в store.
+    const result = await serverApi.post('/material/name/unique', data, {
+      parsed: true
+    });
+
+    // Возвращаем результат проверки вызывающей модалке.
+    return result;
+  };
+
   return {
     fetchDeficitMaterial,
     fetchShipmentAndOrders,
     fetchMaterialById,
+    fetchMaterialIncludes,
     fetchMaterialAliases,
     createMaterialAlias,
     fetchGetRelativesProductionTask,
     fetchAllTypeMaterialPagination,
+    fetchAllSubtypeMaterialPagination,
+    fetchGetOneTypeMaterial,
+    fetchGetOneSubtypeMaterial,
+    fetchCreateTypeMaterial,
+    fetchCreateSubtypeMaterial,
+    fetchUpdateTypeMaterial,
+    fetchDeleteTypeMaterial,
+    fetchDeleteSubtypeMaterial,
     fetchUpdatedSubtypeMaterial,
     fetchCreateOrUpdateMaterial,
     fetchActiveDeliveriesInfo,
     fetchMeasurementCoefficientRestrictionsInfo,
-    fetchWorkpieceMassSettings
+    fetchWorkpieceMassSettings,
+    fetchCheckMaterialNameExisting
   };
 };
 

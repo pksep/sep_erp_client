@@ -41,10 +41,12 @@
           <ConsumptionScladTable
             class="consumption-sclad__table"
             data-testid="ConsumptionSclad-Content-Table"
+            :is-error-fetch="stateTable.isErrorFetch"
             :is-loading="stateTable.loader"
             :is-paginating="stateTable.isPaginating"
             :orders="stateTable.items"
             :search-value="stateTable.searchString"
+            @unmount-refresh="unmountRefresh"
             @unmount-save-waybill="unmountChangeWaybill"
             @unmount-scroll="callPagination"
             @unmount-search="unmountSearch"
@@ -140,6 +142,17 @@ const printPage = () => {
       }
     `
   });
+};
+
+/**
+ * Повторно загружает текущую страницу расходов после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateTable.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами и текущей страницей.
+  await fetchConsumptions();
 };
 
 onMounted(async () => {
