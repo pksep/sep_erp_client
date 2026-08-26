@@ -38,8 +38,16 @@
           Время изготовления 1 шт ч/мин
         </YTableTh>
         <YTableTh class="production-task-family-position-table__th_count">
-          СВОЕ <br />
-          кол-во
+          <YTooltip
+            class="production-task-family-position-table__tooltip"
+            hint="Общее заказанное количество по активной семье ПЗ"
+            position="top-center"
+          >
+            Общее заказанное кол-во
+          </YTooltip>
+        </YTableTh>
+        <YTableTh class="production-task-family-position-table__th_count">
+          Заказанное кол-во
         </YTableTh>
         <YTableTh
           v-if="props.allowSplit"
@@ -187,6 +195,9 @@
           <YTableTd class="production-task-family-position-table__td center">
             {{ item.myQuantity }}
           </YTableTd>
+          <YTableTd class="production-task-family-position-table__td center">
+            {{ getOrderedQuantity(item, isOpen) }}
+          </YTableTd>
           <YTableTd
             v-if="props.allowSplit"
             class="production-task-family-position-table__td center"
@@ -330,6 +341,24 @@ const getProductionTaskLabel = (
   item.parentProductionTaskId
     ? `${item.parentProductionTaskId} .${item.productionTaskId}`
     : String(item.productionTaskId);
+
+/**
+ * В закрытом корне возвращает общий объём семьи, в открытом — остаток родителя.
+ * Для дочерней строки всегда возвращает объём конкретного под-ПЗ.
+ */
+const getOrderedQuantity = (
+  item: IProductionTaskFamilyPositionRow,
+  isOpen: boolean
+): number => {
+  if (item.parentProductionTaskId || !isOpen) return item.myQuantity;
+
+  const childrenQuantity = item.children.reduce(
+    (total, child) => total + Number(child.myQuantity || 0),
+    0
+  );
+
+  return Math.max(0, Number(item.myQuantity || 0) - childrenQuantity);
+};
 
 /** Закрывает связанные модальные окна и сбрасывает выбранную сущность. */
 const unmountCloseModal = (): void => {
