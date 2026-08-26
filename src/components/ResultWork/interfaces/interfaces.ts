@@ -3,7 +3,8 @@ import type { ModelMarks, ModelOperation } from '@pksep/zod-shared';
 import {
   ITableEmit,
   ITableLoadProps,
-  ITableProps
+  ITableProps,
+  ITableRefreshEmit
 } from '@/UI/interfaces/interfaces';
 
 export interface IResultWorkModel {
@@ -16,9 +17,10 @@ export interface IResultWorkModel {
 export interface IResultWorkTableProps extends ITableProps, ITableLoadProps {
   items: ModelMarks[];
   totalTime: number | undefined;
+  isErrorFetch?: boolean;
 }
 
-export interface IResultWorkTableEmit extends ITableEmit {}
+export interface IResultWorkTableEmit extends ITableEmit, ITableRefreshEmit {}
 
 export interface IAbbrevitedTextProps extends IDataTestidProp {
   short: string;

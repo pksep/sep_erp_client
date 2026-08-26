@@ -57,6 +57,8 @@
         ref="scroll"
         :class="`base-pagination-table__table ${props.type}`"
         :data-testid="`BasePaginationTable-Table-${props.type}`"
+        :is-error="props.isErrorFetch"
+        @error-handler="unmountRefresh"
         @unmount-scroll="e => nextTick(() => callPagination(e))"
       >
         <template #head>
@@ -104,6 +106,7 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
   withOperationsItemsCount: 0,
   listCbed: () => [],
   listDetal: () => [],
+  isErrorFetch: false,
   placeholder: $tt('tables.cbed.placeholder')
 });
 
@@ -144,10 +147,17 @@ const scrollToTop = (): void => {
   scroll.value.scrollTop = 0;
 };
 
+/**
+ * Сбрасывает локальные параметры пагинации без удаления отображаемых строк.
+ */
 const clearFilters = (): void => {
+  // Возвращаем таблицу к началу перед загрузкой первой страницы.
   scrollToTop();
-  emit('clearAllItemsMutation');
+
+  // Разрешаем повторный вызов пагинации после сброса фильтров.
   state.isScrolling = false;
+
+  // Следующий запрос должен загрузить первую страницу.
   state.currentPage = 0;
 };
 
@@ -165,6 +175,14 @@ const updateData = async (list?: {
   state.loader = true;
   emit('unmountPagination', payload);
   state.loader = false;
+};
+
+/**
+ * Повторяет последний запрос с сохраненными страницей, поиском и фильтрами.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Используем текущее состояние пагинатора, чтобы повторить ошибочный запрос без потери контекста.
+  await updateData();
 };
 
 const paginationFetch = async () => {

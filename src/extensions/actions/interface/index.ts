@@ -7,3 +7,5 @@ export interface IOptionsUseActionTable {
     end: Date;
   };
 }
+
+export type TActionTableRetryFetch = () => Promise<boolean>;

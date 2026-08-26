@@ -29,4 +29,5 @@ export interface IBasePaginationTableProps {
   dataTourId?: string;
   isParentFilterActive?: boolean;
   searchString?: string;
+  isErrorFetch?: boolean;
 }

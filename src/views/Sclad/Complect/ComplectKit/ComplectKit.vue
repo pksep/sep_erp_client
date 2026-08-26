@@ -86,6 +86,8 @@
               class="complect-table"
               data-testid="ComplectKit-Table-Main"
               :column-count="21"
+              :is-error="state.isErrorFetch"
+              @error-handler="unmountRefresh"
               @unmount-scroll="callPaginationAssmeble"
             >
               <template #colspan>
@@ -763,6 +765,7 @@ import {
   Neo4jEntityTypes,
   openInNewTab
 } from '@pksep/zod-shared';
+import { isClientError } from '@pksep/reqi';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleStore } from '@/stores/assemble';
@@ -860,6 +863,7 @@ const state = reactive({
   typeForShipment: null,
   shipmentKey: null,
   loader: false,
+  isErrorFetch: false,
   isPaginating: false,
   showModalUser: false,
 
@@ -986,30 +990,63 @@ const clearAssembleFilters = async () => {
   state.productIds = [];
 };
 
+/**
+ * Подготавливает идентификаторы изделий выбранной отгрузки для запроса таблицы.
+ */
 const setIdsForRequest = async (): Promise<void> => {
   if (state.shipmentId) {
+    // Загружаем состав выбранной отгрузки для фильтрации комплектов.
     const shipment = await shipmentsStore.fetchAllIzdToShipments(
       state.shipmentId
     );
+
+    // Сохраняем идентификаторы отгрузки, сборочных единиц и изделия.
     state.shipmentId = shipment.id;
     state.cbedsIds = shipment.cbeds.map(c => c.id);
     state.productIds = [shipment.productId];
   } else {
+    // Очищаем связанные фильтры, если отгрузка не выбрана.
     state.shipmentId = null;
     state.cbedsIds = [];
     state.productIds = [];
   }
 };
 
+/**
+ * Применяет выбранную в OrderFilter отгрузку и обновляет таблицу комплектов.
+ * @param ids Идентификаторы выбранных отгрузок.
+ */
 const toSetOrders = async (ids: number[]): Promise<void> => {
+  // Показываем loader и сбрасываем прошлую ошибку перед обновлением фильтра.
   state.loader = true;
-  state.shipmentId = ids[0];
-  await setIdsForRequest();
-  setPath();
+  state.isErrorFetch = false;
 
-  assembleStore.clearAssemble();
-  state.currentPage = 0;
-  await updateData();
+  // Сохраняем единственную выбранную отгрузку.
+  state.shipmentId = ids[0];
+
+  try {
+    // Подготавливаем связанные идентификаторы выбранной отгрузки.
+    await setIdsForRequest();
+
+    // Сохраняем выбранный фильтр в адресной строке.
+    setPath();
+
+    // Очищаем предыдущие строки и загружаем первую страницу.
+    assembleStore.clearAssemble();
+    state.currentPage = 0;
+    await updateData();
+  } catch (error) {
+    // Показываем состояние ошибки таблицы при сбое запроса OrderFilter.
+    state.isErrorFetch = true;
+
+    // Показываем серверное сообщение для известных клиентских ошибок.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+    }
+  } finally {
+    // Гарантированно снимаем loader после обработки выбранной отгрузки.
+    state.loader = false;
+  }
 };
 
 const unmountUncomplect = async (haveChange: boolean): Promise<void> => {
@@ -1174,38 +1211,78 @@ const routerAssemblyId = () => {
   return Number(route.params.assemblyId);
 };
 
-const getRouteParamValue = (value: unknown): string | null => {
-  if (Array.isArray(value)) return value[0] ? String(value[0]) : null;
-  if (!value) return null;
+/**
+ * Загружает скомплектованные наборы с текущими фильтрами страницы.
+ */
+const updateData = async (): Promise<void> => {
+  // Сбрасываем выбранную строку и прошлую ошибку перед новым запросом.
+  state.selectedAssembly = null;
+  state.isErrorFetch = false;
 
-  return String(value);
+  try {
+    // Запрашиваем строки таблицы с текущей пагинацией и фильтрами.
+    await assembleStore.fetchGetAssembleKit({
+      currentPage: state.currentPage,
+      offset: 0,
+      status: state.val_status,
+      childId: Number(route.params?.childId)
+        ? Number(route.params?.childId)
+        : null,
+      childType: route.params?.childType || null,
+      searchStr: state.searchStr,
+      shipmentId: state.shipmentId,
+      sortKitCount: state.sortKitCount,
+      responsibleId: state.responsibleUser?.id,
+      assemblyId: routerAssemblyId(),
+      cbedsIds: state.cbedsIds,
+      productIds: state.productIds,
+      isShowDeactivate: state.isShowDeactivate
+    });
+  } catch (error) {
+    // Переключаем таблицу в состояние ошибки с возможностью обновления.
+    state.isErrorFetch = true;
+
+    // Показываем текст серверной клиентской ошибки, если он доступен.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+    }
+  } finally {
+    // Снимаем основной loader после любого результата запроса.
+    state.loader = false;
+  }
 };
 
-const updateData = async () => {
-  state.selectedAssembly = null;
-  const entityId = Number(props.entityId);
-  const isCbedEntityFilter = props.entityType === Neo4jEntityTypes.cbed;
-  const isProductEntityFilter = props.entityType === Neo4jEntityTypes.product;
-  const childId = Number(getRouteParamValue(route.params?.childId));
+/**
+ * Повторно загружает таблицу с текущими фильтрами после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем loader на время повторного запроса.
+  state.loader = true;
+  state.isErrorFetch = false;
 
-  await assembleStore.fetchGetAssembleKit({
-    currentPage: state.currentPage,
-    offset: 0,
-    status: state.val_status,
-    childId: childId ? childId : null,
-    childType: getRouteParamValue(route.params?.childType),
-    searchStr: state.searchStr,
-    shipmentId: state.shipmentId,
-    sortKitCount: state.sortKitCount,
-    responsibleId: state.responsibleUser?.id,
-    assemblyId: routerAssemblyId(),
-    cbedsIds: entityId && isCbedEntityFilter ? [entityId] : state.cbedsIds,
-    productIds:
-      entityId && isProductEntityFilter ? [entityId] : state.productIds,
-    isShowDeactivate: state.isShowDeactivate
-  });
+  try {
+    // Повторно загружаем состав выбранной в OrderFilter отгрузки.
+    await setIdsForRequest();
 
-  state.loader = false;
+    // Сохраняем актуальные параметры фильтра в адресной строке.
+    setPath();
+
+    // Повторяем запрос таблицы без сброса выбранных фильтров.
+    assembleStore.clearAssemble();
+    state.currentPage = 0;
+    await updateData();
+  } catch (error) {
+    // Возвращаем таблицу в состояние ошибки при неудачном повторном запросе.
+    state.isErrorFetch = true;
+
+    // Показываем серверное сообщение для известных клиентских ошибок.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+    }
+  } finally {
+    // Гарантированно снимаем loader после повторной загрузки.
+    state.loader = false;
+  }
 };
 
 const needCollect = ({ collected, kolvo_shipments, kolvo_create }): number =>
@@ -1327,22 +1404,44 @@ const initUser = async (): Promise<void> => {
 };
 
 onMounted(async () => {
+  // Показываем loader и сбрасываем прошлую ошибку перед инициализацией страницы.
   state.loader = true;
-  await initUser();
-  await setIdsForRequest();
-  state.disactiveCount = await assembleStore.fetchСountDisactiveKits('all');
+  state.isErrorFetch = false;
 
-  assembleStore.clearAssemble();
-  state.currentPage = 0;
-  await updateData();
+  try {
+    // Восстанавливаем пользователя и идентификаторы из параметров страницы.
+    await initUser();
+    await setIdsForRequest();
 
-  await usersStore.getAllUsers({
-    light: true,
-    checkedCache: false,
-    includeRole: false
-  });
+    // Загружаем счетчик измененных наборов для фильтра страницы.
+    state.disactiveCount = await assembleStore.fetchСountDisactiveKits('all');
 
-  scrollRef.value = document.querySelector('.table-scroll__listener');
+    // Очищаем прошлые строки перед первичной загрузкой таблицы.
+    assembleStore.clearAssemble();
+    state.currentPage = 0;
+    await updateData();
+
+    // Загружаем пользователей для отображения ответственных в строках.
+    await usersStore.getAllUsers({
+      light: true,
+      checkedCache: false,
+      includeRole: false
+    });
+
+    // Сохраняем элемент, используемый логикой прокрутки таблицы.
+    scrollRef.value = document.querySelector('.table-scroll__listener');
+  } catch (error) {
+    // Показываем состояние ошибки, если упал подготовительный запрос страницы.
+    state.isErrorFetch = true;
+
+    // Показываем текст серверной клиентской ошибки, если он доступен.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+    }
+  } finally {
+    // Гарантированно снимаем loader после инициализации страницы.
+    state.loader = false;
+  }
 });
 
 onUnmounted(() => {

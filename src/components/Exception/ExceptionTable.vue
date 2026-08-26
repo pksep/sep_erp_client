@@ -3,6 +3,8 @@
     class="exception-table"
     :data-testid="`${props.dataTestid}`"
     :data-tour-id="`${props.dataTourPrefix}-Table`"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
@@ -157,10 +159,19 @@ defineOptions({
 
 const props = withDefaults(defineProps<IExceptionTableProps>(), {
   dataTestid: 'ExcetionTable',
-  dataTourPrefix: 'ExceptionTable'
+  dataTourPrefix: 'ExceptionTable',
+  isErrorFetch: false
 });
 
 const emit = defineEmits<IExceptionTableEmit>();
+
+/**
+ * Запрашивает повторную загрузку исключений у родительского блока.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос для текущего типа сущности и страницы.
+  emit('unmount-refresh');
+};
 
 const state = reactive<{
   selectedId: number | null;

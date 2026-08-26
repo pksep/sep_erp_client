@@ -23,6 +23,10 @@ import {
   IWorkloadByEntityResponse,
   OnlineBoardWorkingDtoZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
+  ModelAssemble,
+  ModelMetaloworking,
+  PlanForProductionTaskDtoZodType,
+  ProductionTaskByEntityDtoZodType,
   OrdersSummaryByEntityRowZodType
 } from '@pksep/zod-shared';
 import type { TOrdersSummaryByEntityResponse } from './interface/orders-summary-by-entity-response.type';
@@ -35,6 +39,7 @@ import {
 } from '@/api/interface/interface';
 import { IRangeForDatePicker } from '@pksep/yui';
 import { UpdateProductionTaskREsponsibleDtoZodType } from '@pksep/zod-shared/dist/production-tasks/dto/update-responsible.dto';
+import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 
 export type IOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType & {
   shipmentWarehouseReadinessDate?: string | Date | null;
@@ -50,6 +55,23 @@ export type IOrdersSummaryByEntityResponse = {
 };
 
 const useProductionTask = () => {
+  /**
+   * Возвращает позиции плана для формирования производственного задания.
+   * @param data Параметры фильтрации и пагинации позиций.
+   * @returns Страница позиций плана для выбранного типа производства.
+   */
+  const fetchPlanForProductionTask = async (
+    data: PlanForProductionTaskDtoZodType
+  ): Promise<IPaginationReturnData<ModelMetaloworking[] | ModelAssemble[]>> => {
+    // Отправляем параметры плана через единый HTTP-клиент приложения.
+    const response = await serverApi.post('/production-task/by-plan', data, {
+      parsed: true
+    });
+
+    // Возвращаем ответ для обновления состояния production-task store.
+    return response;
+  };
+
   /**
    * Возвращает список производственных заданий с пагинацией
    * @param data - параметры фильтрации и пагинации
@@ -167,6 +189,58 @@ const useProductionTask = () => {
     );
 
     return response || null;
+  };
+
+  /**
+   * Возвращает производственные задания, связанные с выбранной сущностью.
+   * @param data Тип и идентификатор производственной сущности.
+   * @returns Список производственных заданий выбранной сущности.
+   */
+  const fetchProductionTasksByEntity = async (
+    data: ProductionTaskByEntityDtoZodType
+  ): Promise<IProductionTaskByEntity[]> => {
+    // Преобразуем параметры сущности в строку запроса для GET endpoint.
+    const query = new URLSearchParams({
+      entityId: String(data.entityId),
+      entityType: String(data.entityType)
+    });
+
+    // Передаем параметры сущности через единый HTTP-клиент приложения.
+    const response = await serverApi.get(
+      `/production-task/by-entity?${query.toString()}`,
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем типизированный список для отображения в таблице.
+    return response;
+  };
+
+  /**
+   * Возвращает производственные задания непосредственных родителей сущности.
+   * @param data Тип и идентификатор дочерней производственной сущности.
+   * @returns Список производственных заданий родителей первого уровня.
+   */
+  const fetchProductionTasksByFirstLevelParents = async (
+    data: ProductionTaskByEntityDtoZodType
+  ): Promise<IProductionTaskByEntity[]> => {
+    // Преобразуем параметры дочерней сущности в строку запроса.
+    const query = new URLSearchParams({
+      entityId: String(data.entityId),
+      entityType: String(data.entityType)
+    });
+
+    // Загружаем ПЗ непосредственных родителей через единый HTTP-клиент.
+    const response = await serverApi.get(
+      `/production-task/by-entity-first-level-parents?${query.toString()}`,
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем типизированный список родительских ПЗ.
+    return response;
   };
 
   /**
@@ -381,7 +455,7 @@ const useProductionTask = () => {
     entityId: number
   ): Promise<TOrdersSummaryByEntityResponse> => {
     const response = await serverApi.get(
-      `/production-task/orders-summary/${entityType}/${entityId}`,
+      `/production-task/orders-summary/${entityType}/${entityId}?refresh=${Date.now()}`,
       {
         parsed: true
       }
@@ -487,7 +561,10 @@ const useProductionTask = () => {
   };
 
   return {
+    fetchPlanForProductionTask,
     fetchProductionTaskById,
+    fetchProductionTasksByEntity,
+    fetchProductionTasksByFirstLevelParents,
     fetchGetProductionTaskPagination,
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,

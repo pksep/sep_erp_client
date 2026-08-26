@@ -18,6 +18,7 @@ import {
   ITableItemState,
   ITableLoadProps,
   ITableProps,
+  ITableRefreshEmit,
   ITableSelectEmit,
   ITableSelectProps,
   ITableSortEmit,
@@ -161,6 +162,7 @@ export interface IMetalloworkinTableOperationProps
 
 export interface IMetalloworkinTableOperationEmit
   extends ITableEmit,
+    ITableRefreshEmit,
     ITableSelectEmit,
     ITableSortEmit<TMetalloworkingTableOperationSortField> {}
 
@@ -205,11 +207,13 @@ export interface IMetalloworkingTableProps
     IDataTestidProp,
     ITableLoadProps {
   items: IMetalloworkingExtensionTableItem[];
+  isErrorFetch?: boolean;
 }
 
 export interface IMetalloworkingTableEmit
   extends ITableEmit,
-    ITableSortEmit<TOrderedCalculatedCreatedAndNeedTimeSortField> {
+    ITableSortEmit<TOrderedCalculatedCreatedAndNeedTimeSortField>,
+    ITableRefreshEmit {
   (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-update', detalId: number): void;
 }

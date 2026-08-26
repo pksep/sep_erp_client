@@ -16,6 +16,7 @@
               title="Тип"
               isTypeTable
               :count="state.allEquipmentTypeCount"
+              :is-error-fetch="state.tableLoaders.type.isErrorFetch"
               :is-loading="state.tableLoaders.type.isLoading"
               :is-paginating="state.tableLoaders.type.isPaginating"
               :items="state.allEquipmentType"
@@ -39,6 +40,7 @@
               data-testid="BaseOborud-Content-Column-2-Table"
               title="Подтип"
               :count="state.allEquipmentSubtypeCount"
+              :is-error-fetch="state.tableLoaders.subType.isErrorFetch"
               :is-loading="state.tableLoaders.subType.isLoading"
               :is-paginating="state.tableLoaders.subType.isPaginating"
               :items="state.allEquipmentSubtype"
@@ -209,11 +211,13 @@ const state = reactive({
   tableLoaders: {
     type: {
       isLoading: false,
-      isPaginating: false
+      isPaginating: false,
+      isErrorFetch: false
     },
     subType: {
       isLoading: false,
-      isPaginating: false
+      isPaginating: false,
+      isErrorFetch: false
     }
   },
   typeId: null,
@@ -382,10 +386,15 @@ const updateTableData = async (
 ): Promise<void> => {
   // Включаем подходящий skeleton и запоминаем тип загрузки.
   const isPaginating = startTableLoading(key, data);
+  // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+  state.tableLoaders[key].isErrorFetch = false;
 
   try {
     // Выполняем переданный запрос данных.
     await callback();
+  } catch {
+    // Показываем ошибку нужной таблицы, сохраняя текущие строки.
+    state.tableLoaders[key].isErrorFetch = true;
   } finally {
     // Снимаем skeleton даже если запрос завершился ошибкой.
     stopTableLoading(key, isPaginating);

@@ -15,6 +15,7 @@ import {
   ITableEmit,
   ITableItemSelected,
   ITableLoadProps,
+  ITableRefreshEmit,
   IYModal,
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
@@ -76,9 +77,10 @@ export interface IModalUpComingEmit {
 
 export interface IComingToScladTable extends IDataTestidProp, ITableLoadProps {
   waybills: ModelWaybill[];
+  isErrorFetch?: boolean;
 }
 
-export interface IComingToScladTableEmit {
+export interface IComingToScladTableEmit extends ITableRefreshEmit {
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-scroll', event: Event): void;
 }

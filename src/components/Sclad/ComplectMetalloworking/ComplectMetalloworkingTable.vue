@@ -2,6 +2,8 @@
   <YTable
     class="complect-metalloworking-table"
     :data-testid="`${props.dataTestid}-Element-Modifier`"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="unmountScroll"
   >
     <template #colspan>
@@ -1185,10 +1187,19 @@ const { closePopover, state: statePopover, togglePopover } = usePopover();
 const props = withDefaults(
   defineProps<IComplectMetalloworkinTableOperationProps>(),
   {
-    selectedColumns: () => new Set()
+    selectedColumns: () => new Set(),
+    isErrorFetch: false
   }
 );
 const emit = defineEmits<IComplectMetalloworkinTableOperationEmit>();
+
+/**
+ * Запрашивает повторную загрузку комплектации металлообработки у родителя.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими фильтрами и страницей.
+  emit('unmount-refresh');
+};
 
 const selectedIds = computed(() =>
   state.items.filter(item => item.isSelected).map(item => item.id)

@@ -3,6 +3,8 @@
     ref="table"
     class="deficit-cbed-table__table"
     :data-testid
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-paginate="unmountPaginate"
     @unmount-scroll="$emit('unmount-scroll', $event)"
   >
@@ -290,6 +292,13 @@
           <!-- Дата плановой готовности склада -->
           <YTableTd
             class="deficit-cbed-table__td center"
+            :class="{
+              'deficit-cbed-table__td_warehouse-readiness-date_attention':
+                isWarehouseReadinessDateNeedsAttention(
+                  cbed.warehouseReadinessDate,
+                  true
+                )
+            }"
             :data-testid="`${dataTestid}-Row${cbed.id}-TdPlanDate`"
           >
             {{ cbed.warehouseReadinessDate }}
@@ -465,6 +474,7 @@ import {
   ProductionPlanSortField
 } from '@pksep/zod-shared';
 import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
+import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 import {
   computed,
   defineAsyncComponent,
@@ -491,11 +501,22 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IDeficitCbedTableProps>(), {
-  dataTestid: 'DeficitCbedTable'
+  dataTestid: 'DeficitCbedTable',
+  isErrorFetch: false
 });
 const emit = defineEmits<IDeficitCbedTableEmit>();
 
+/**
+ * Запрашивает повторную загрузку дефицита сборочных единиц у родителя.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими параметрами таблицы.
+  emit('unmount-refresh');
+};
+
 const { closePopover, state: statePopover, togglePopover } = usePopover();
+const { isWarehouseReadinessDateNeedsAttention } =
+  useWarehouseReadinessDateAttention();
 
 const state = reactive<{
   items: IDeficitCbedTableItem[];
@@ -851,6 +872,11 @@ th.deficit-cbed-table__th {
 }
 
 .deficit-cbed-table__td_red {
+  color: var(--status-errorDark);
+}
+
+.deficit-cbed-table__td_warehouse-readiness-date_attention {
+  background-color: var(--table-surface-ban);
   color: var(--status-errorDark);
 }
 

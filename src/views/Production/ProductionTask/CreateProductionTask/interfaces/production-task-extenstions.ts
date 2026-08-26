@@ -32,6 +32,7 @@ export interface ICreateProductionTaskState {
   loader: boolean;
   isLoading: boolean;
   isPaginating: boolean;
+  isErrorFetch: boolean;
   isFectching: boolean;
   items: IProductionTaskItem[];
   openOrderFilter: boolean;

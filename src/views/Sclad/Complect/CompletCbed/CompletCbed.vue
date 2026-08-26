@@ -58,11 +58,13 @@
           <TableComplect
             class="complect-cbed__table"
             data-testid="CompletCbed-Content-Table-Table"
+            :is-error-fetch="stateTable.isErrorFetch"
             :is-loading="stateTable.loader"
             :is-paginating="stateTable.isPaginating"
             :items="stateTable.items"
             :search-value="stateTable.searchString"
             :type="IzdType.cbed"
+            @unmount-refresh="unmountRefresh"
             @unmount-scroll="callPagination"
             @unmount-search="unmountSearch"
             @unmount-sort="unmountChangeSortTh"
@@ -144,6 +146,17 @@ const unmountSelectOrderFilter = (ids: number[]): void => {
       stateTable.stockIds = ids;
       break;
   }
+};
+
+/**
+ * Повторно загружает текущую страницу комплектации сборочных единиц.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateTable.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами, сортировкой и страницей.
+  await fetchComplects();
 };
 
 onMounted(async () => {

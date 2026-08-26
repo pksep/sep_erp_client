@@ -4,7 +4,9 @@
     data-tour-id="ModalAddWaybill-Main"
     width="1720px"
     :data-testid="props.dataTestid"
+    :is-error="state.isMainDataFetchError"
     @unmount-close="closeModal"
+    @unmount-refresh="refreshMainData"
     @unmount-support="startThisTour"
   >
     <template #title> {{ modalLabel }} </template>
@@ -28,6 +30,8 @@
               <YTable
                 class="modal-add-waybill__table"
                 data-testid="ModalAddWaybill-WaybillDetails-AssemblyTable"
+                :is-error="state.isMainDataFetchError"
+                @error-handler="refreshMainData"
               >
                 <template #colspan>
                   <col style="width: 140px" />
@@ -149,6 +153,8 @@
               <YTable
                 data-testid="ModalAddWaybill-WaybillDetails-OwnQuantityTable"
                 style="width: 336px"
+                :is-error="state.isMainDataFetchError"
+                @error-handler="refreshMainData"
               >
                 <template #colspan>
                   <col style="width: 136px" />
@@ -218,6 +224,10 @@
             <YTable
               class="modal-add-waybill__table"
               data-testid="ModalAddWaybill-ShipmentDetailsTable-Table"
+              :is-error="
+                state.isStockOrdersFetchError || state.isMainDataFetchError
+              "
+              @error-handler="refreshStockOrders"
             >
               <template #colspan>
                 <col style="width: 26px" />
@@ -465,6 +475,8 @@
               <YTable
                 class="modal-add-waybill__table"
                 data-testid="ModalAddWaybill-CbedTable-Table"
+                :is-error="state.isMainDataFetchError"
+                @error-handler="refreshMainData"
               >
                 <template #colspan>
                   <!-- popover -->
@@ -918,6 +930,8 @@
               <YTable
                 class="modal-add-waybill__table"
                 data-testid="ModalAddWaybill-DetailsTable-Table"
+                :is-error="state.isMainDataFetchError"
+                @error-handler="refreshMainData"
               >
                 <template #colspan>
                   <!-- Popover -->
@@ -1373,6 +1387,8 @@
               <YTable
                 class="modal-add-waybill__table"
                 data-testid="ModalAddWaybill-PurchasedDetailsTable-Table"
+                :is-error="state.isMainDataFetchError"
+                @error-handler="refreshMainData"
               >
                 <template #colspan>
                   <!-- popover -->
@@ -1763,6 +1779,8 @@
               <YTable
                 class="modal-add-waybill__table"
                 data-testid="ModalAddWaybill-MaterialsTable-Table"
+                :is-error="state.isMainDataFetchError"
+                @error-handler="refreshMainData"
               >
                 <template #colspan>
                   <!-- popover -->
@@ -2310,7 +2328,7 @@
  * Кликнул на "картинку с изделием СБ"
  */
 import print from 'print-js';
-import { showMessage } from '@/utils/';
+import { isAbortError, showMessage } from '@/utils/';
 import { random } from 'lodash';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
@@ -2398,6 +2416,7 @@ const state = reactive({
   stockOrders: [],
 
   allKolvo: 0,
+  allKolvoSclad: 0,
   allKolvoLeftToDo: 0,
 
   detal: [],
@@ -2405,6 +2424,8 @@ const state = reactive({
   materialPok: [],
   material: [],
   loader: true,
+  isMainDataFetchError: false,
+  isStockOrdersFetchError: false,
 
   initListDetal: [],
   initListCbed: [],
@@ -2534,6 +2555,17 @@ watch(
     if (props.open) {
       initFetch();
     } else {
+      // Очищаем базовые сущности и связанные заказы после полного закрытия.
+      state.ass = null;
+      state.product = null;
+      state.stockOrders = [];
+      state.shipmentsList = [];
+      state.documents = [];
+      state.initListCbed = [];
+      state.initListDetal = [];
+      state.avaPath = '';
+
+      // Сбрасываем состояние вложенных модальных окон и таблиц спецификации.
       state.comingModal = false;
       state.activeShipmentId = null;
       state.modalDescription = false;
@@ -2544,6 +2576,10 @@ watch(
       state.detal = [];
       state.material = [];
       state.materialPok = [];
+
+      // Сбрасываем независимые ошибки перед следующим открытием окна.
+      state.isMainDataFetchError = false;
+      state.isStockOrdersFetchError = false;
     }
   }
 );
@@ -3236,6 +3272,13 @@ const getCbedByIds = async (ids: number[]): Promise<ModelCbed[]> => {
         modelsInclude: [ModuleInclude.assemble, ModuleInclude.techProcess]
       });
 
+      // Пустой ответ дочерней сборки отмечаем как ошибку основных таблиц.
+      if (!cbed) {
+        state.isMainDataFetchError = true;
+        return;
+      }
+
+      // Добавляем сборочную единицу только после успешного ответа.
       cbeds.push(cbed);
     });
   }
@@ -3248,12 +3291,13 @@ const getCbedByIds = async (ids: number[]): Promise<ModelCbed[]> => {
 /**
  * Инициализирует по assemble
  */
-const initByAssembleId = async () => {
+const initByAssembleId = async (): Promise<void> => {
+  // Загружаем комплектацию по идентификатору сборки.
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
 
+  // Пустой ответ обрабатывается общим загрузчиком основных таблиц.
   if (!state.ass) {
-    state.loader = false;
-    closeModal();
+    state.isMainDataFetchError = true;
     return;
   }
 
@@ -3275,107 +3319,125 @@ const initByAssembleId = async () => {
  * Инициализирует по cbed
  */
 
-const initByCbedId = async () => {
-  try {
-    const promise = [
-      (async () => {
-        const include = await fetchIncludesCbed({
-          id: props.cbedId,
-          includes: ['documents']
-        });
-        state.documents = include?.documents || [];
-      })(),
+const initByCbedId = async (): Promise<void> => {
+  // Загружаем документы и основную спецификацию сборочной единицы параллельно.
+  const promise = [
+    (async () => {
+      // Получаем документы сборочной единицы отдельным запросом.
+      const include = await fetchIncludesCbed({
+        id: props.cbedId,
+        includes: ['documents']
+      });
 
-      (async () => {
-        const cbed = await fetchCbedById({
-          id: props.cbedId,
-          modelsInclude: [
-            ModuleInclude.cbed,
-            ModuleInclude.detal,
-            ModuleInclude.material
-          ],
-          isExtension: true
-        });
+      // Пустой ответ документов отмечаем как ошибку основной загрузки.
+      if (!include) {
+        state.isMainDataFetchError = true;
+        return;
+      }
 
-        state.product = cbed;
+      state.documents = include?.documents || [];
+    })(),
 
-        state.initListCbed = cbed.listCbed.slice(0);
-        state.initListDetal = cbed.listDetal.slice(0);
+    (async () => {
+      // Загружаем сборочную единицу вместе с составом спецификации.
+      const cbed = await fetchCbedById({
+        id: props.cbedId,
+        modelsInclude: [
+          ModuleInclude.cbed,
+          ModuleInclude.detal,
+          ModuleInclude.material
+        ],
+        isExtension: true
+      });
 
-        const cbedIds = cbed.listCbed.map(i => i.id);
-        state.cbed = await getCbedByIds(cbedIds);
-        state.detal = cbed.detals.filter(item =>
-          state.initListDetal.find(i => i.id === item.id)
-        );
+      // Пустой ответ будет обработан общим загрузчиком как ошибка таблиц.
+      if (!cbed) {
+        state.isMainDataFetchError = true;
+        return;
+      }
 
-        await setMaterials(cbed.materialList || [], cbed.listPokDet || []);
+      // Обновляем основные данные после успешного ответа.
+      state.product = cbed;
+      state.initListCbed = cbed.listCbed.slice(0);
+      state.initListDetal = cbed.listDetal.slice(0);
 
-        state.avaPath = cbed.ava_path;
-      })()
-    ];
+      // Загружаем расширенные данные дочерних сборочных единиц.
+      const cbedIds = cbed.listCbed.map(i => i.id);
+      state.cbed = await getCbedByIds(cbedIds);
+      state.detal = cbed.detals.filter(item =>
+        state.initListDetal.find(i => i.id === item.id)
+      );
 
-    await Promise.all(promise);
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'w');
-      return;
-    }
+      // Подготавливаем строки покупных и производимых материалов.
+      await setMaterials(cbed.materialList || [], cbed.listPokDet || []);
+      state.avaPath = cbed.ava_path;
+    })()
+  ];
 
-    throw error;
-  }
+  // Дожидаемся завершения обоих независимых запросов сущности.
+  await Promise.all(promise);
 };
 
+/**
+ * Инициализирует данные комплектации по идентификатору изделия.
+ */
 const initByProductId = async (): Promise<void> => {
-  try {
-    const promise = [
-      (async () => {
-        const include = await fetchGetProductInclude(props.productId, {
-          includes: ['shipments', 'documents']
-        });
-        state.shipmentsList = include.shipments;
-        state.documents = include?.documents || [];
-      })(),
+  // Загружаем связи изделия и основную спецификацию параллельно.
+  const promise = [
+    (async () => {
+      // Получаем отгрузки и документы изделия.
+      const include = await fetchGetProductInclude(props.productId, {
+        includes: ['shipments', 'documents']
+      });
 
-      (async () => {
-        const product = await fetchProductById({
-          id: props.productId,
-          modelsInclude: [
-            ModuleInclude.cbed,
-            ModuleInclude.detal,
-            ModuleInclude.material
-          ]
-        });
+      // Пустой ответ будет обработан общим загрузчиком как ошибка таблиц.
+      if (!include) {
+        state.isMainDataFetchError = true;
+        return;
+      }
 
-        state.product = product;
+      state.shipmentsList = include.shipments;
+      state.documents = include?.documents || [];
+    })(),
 
-        state.initListCbed = product.listCbed.slice(0);
-        state.initListDetal = product.listDetal.slice(0);
+    (async () => {
+      // Загружаем изделие вместе с составом спецификации.
+      const product = await fetchProductById({
+        id: props.productId,
+        modelsInclude: [
+          ModuleInclude.cbed,
+          ModuleInclude.detal,
+          ModuleInclude.material
+        ]
+      });
 
-        state.cbed = product.cbeds.filter(item =>
-          state.initListCbed.find(i => i.id === item.id)
-        );
-        state.detal = product.detals.filter(item =>
-          state.initListDetal.find(i => i.id === item.id)
-        );
+      // Пустой ответ будет обработан общим загрузчиком как ошибка таблиц.
+      if (!product) {
+        state.isMainDataFetchError = true;
+        return;
+      }
 
-        await setMaterials(
-          product.materialList || [],
-          product.listPokDet || []
-        );
+      // Обновляем основные данные после успешного ответа.
+      state.product = product;
+      state.initListCbed = product.listCbed.slice(0);
+      state.initListDetal = product.listDetal.slice(0);
 
-        state.avaPath = product.ava_path;
-      })()
-    ];
+      // Подготавливаем строки сборок и деталей изделия.
+      state.cbed = product.cbeds.filter(item =>
+        state.initListCbed.find(i => i.id === item.id)
+      );
+      state.detal = product.detals.filter(item =>
+        state.initListDetal.find(i => i.id === item.id)
+      );
 
-    await Promise.all(promise);
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'w');
-      return;
-    }
+      // Подготавливаем строки покупных и производимых материалов.
+      await setMaterials(product.materialList || [], product.listPokDet || []);
+      state.avaPath = product.ava_path;
+    })()
+  ];
 
-    throw error;
-  }
+  // Дожидаемся завершения обоих независимых запросов изделия.
+  await Promise.all(promise);
 };
 
 /**
@@ -3431,6 +3493,12 @@ const setMaterials = async (
     )
   );
 
+  // Не заменяем материалы, если хотя бы один запрос вернул пустой ответ.
+  if (fetchedMaterials.some(material => !material)) {
+    state.isMainDataFetchError = true;
+    return;
+  }
+
   const materialMap = new Map<number, ModelMaterial>();
 
   for (const material of fetchedMaterials) {
@@ -3465,12 +3533,24 @@ const initDocuments = async (): Promise<void> => {
         includes: ['documents']
       });
 
+      // Пустой ответ документов отмечаем как ошибку основной загрузки.
+      if (!res) {
+        state.isMainDataFetchError = true;
+        return;
+      }
+
       state.documents = res?.documents || [];
     } else if (state.ass?.cbed_id) {
       const res = await cbedStore.fetchIncludesCbed({
         id: state.ass.cbed_id,
         includes: ['documents']
       });
+
+      // Пустой ответ документов отмечаем как ошибку основной загрузки.
+      if (!res) {
+        state.isMainDataFetchError = true;
+        return;
+      }
 
       state.documents = res?.documents || [];
     }
@@ -3479,75 +3559,252 @@ const initDocuments = async (): Promise<void> => {
   }
 };
 
-const initFetch = async (isUpdate = false) => {
+/**
+ * Обрабатывает ошибку загрузки и исключает штатную отмену запроса.
+ * @param error Ошибка, полученная при загрузке данных.
+ */
+const handleFetchError = (error: unknown): boolean => {
+  // Не отображаем ошибку для запроса, отмененного через AbortController.
+  if (isAbortError(error)) return false;
+
+  // Показываем сообщение API для известной клиентской ошибки.
+  if (isClientError(error)) {
+    showMessage('', error.message, 'e');
+    return true;
+  }
+
+  // Неизвестная ошибка влияет только на состояние соответствующей таблицы.
+  return true;
+};
+
+/**
+ * Загружает основную сущность и таблицы ее спецификации.
+ */
+const loadMainData = async (): Promise<boolean> => {
+  // Сохраняем текущие данные, чтобы восстановить их при частичном сбое.
+  const snapshot = {
+    ass: state.ass,
+    product: state.product,
+    detal: state.detal,
+    cbed: state.cbed,
+    materialPok: state.materialPok,
+    material: state.material,
+    initListDetal: state.initListDetal,
+    initListCbed: state.initListCbed,
+    shipmentsList: state.shipmentsList,
+    documents: state.documents,
+    avaPath: state.avaPath
+  };
+
+  /**
+   * Восстанавливает основные таблицы из снимка до неудачного запроса.
+   */
+  const restoreSnapshot = (): void => {
+    // Возвращаем сущность и все зависимые от нее строки таблиц.
+    state.ass = snapshot.ass;
+    state.product = snapshot.product;
+    state.detal = snapshot.detal;
+    state.cbed = snapshot.cbed;
+    state.materialPok = snapshot.materialPok;
+    state.material = snapshot.material;
+    state.initListDetal = snapshot.initListDetal;
+    state.initListCbed = snapshot.initListCbed;
+    state.shipmentsList = snapshot.shipmentsList;
+    state.documents = snapshot.documents;
+    state.avaPath = snapshot.avaPath;
+  };
+
+  // Сбрасываем ошибку только основной группы таблиц перед новой попыткой.
+  state.isMainDataFetchError = false;
+
+  try {
+    // Выбираем исходную цепочку запросов по параметрам открытия окна.
+    if (props.assemblyId) {
+      await initByAssembleId();
+    } else if (props.productId) {
+      await initByProductId();
+    } else if (props.cbedId) {
+      await initByCbedId();
+    }
+
+    // Для сборки документы загружаются отдельным запросом после основной сущности.
+    await initDocuments();
+
+    // Пустой ответ любого запроса основной цепочки считаем ошибкой таблиц.
+    if (
+      state.isMainDataFetchError ||
+      (props.assemblyId && !state.ass) ||
+      ((props.productId || props.cbedId) && !state.product)
+    ) {
+      restoreSnapshot();
+      state.isMainDataFetchError = true;
+      return false;
+    }
+
+    // Сообщаем вызывающему коду об успешной загрузке спецификации.
+    return true;
+  } catch (error) {
+    // Восстанавливаем прежние строки после ошибки любого основного запроса.
+    restoreSnapshot();
+    state.isMainDataFetchError = handleFetchError(error);
+    return false;
+  }
+};
+
+/**
+ * Загружает складские заказы для отдельной таблицы.
+ */
+const loadStockOrders = async (): Promise<boolean> => {
+  // Сохраняем данные, которые изменяет пересчет складских заказов.
+  const snapshot = {
+    stockOrders: state.stockOrders,
+    shipmentsList: state.shipmentsList,
+    allKolvoSclad: state.allKolvoSclad,
+    allKolvoLeftToDo: state.allKolvoLeftToDo
+  };
+
+  // Сбрасываем ошибку только таблицы складских заказов.
+  state.isStockOrdersFetchError = false;
+
+  try {
+    // Подготавливаем параметры отдельного складского запроса.
+    const entityId = props.assemblyId
+      ? state.ass?.cbed_id
+      : props.productId || props.cbedId;
+    const typeObject = props.assemblyId
+      ? state.ass?.type_izd
+      : props.productId
+        ? IzdType.product
+        : IzdType.cbed;
+
+    // Отсутствующие параметры считаем ошибкой текущей таблицы.
+    if (!entityId || !typeObject) {
+      state.isStockOrdersFetchError = true;
+      return false;
+    }
+
+    // Повторяем исходный запрос складских заказов с текущими параметрами.
+    const working = await stockOrderStore.fetchStockOrderByObject({
+      entityId,
+      typeObject
+    });
+
+    // Пустой ответ не должен очищать ранее загруженные строки таблицы.
+    if (!working) {
+      state.isStockOrdersFetchError = true;
+      return false;
+    }
+
+    // Пересчитываем строки только после успешного ответа складского API.
+    const item = state.ass?.cbed || state.product;
+    const type =
+      state.ass?.type_izd || (state.product ? IzdType.product : IzdType.cbed);
+    sortedShipmentsAndWorkings({ izd: item, type }, working);
+    return true;
+  } catch (error) {
+    // Возвращаем данные таблицы к состоянию до неудачного запроса.
+    state.stockOrders = snapshot.stockOrders;
+    state.shipmentsList = snapshot.shipmentsList;
+    state.allKolvoSclad = snapshot.allKolvoSclad;
+    state.allKolvoLeftToDo = snapshot.allKolvoLeftToDo;
+    state.isStockOrdersFetchError = handleFetchError(error);
+    return false;
+  }
+};
+
+/**
+ * Пересчитывает итоговые значения после успешной загрузки таблиц.
+ * @param isUpdate Нужно ли закрыть окно при отсутствии доступного количества.
+ */
+const updateCalculatedState = (isUpdate = false): void => {
+  // Для сборки пересчитываем остаток и доступное количество комплектации.
+  if (props.assemblyId && state.ass) {
+    state.actualScladShips = moreMinusNum(
+      state.ass.kolvo_shipments - state.ass.kolvo_create
+    );
+    state.myCount = moreMinusNum(state.actualScladShips - state.ass.collected);
+
+    // После обновления закрываем окно, если комплектовать больше нечего.
+    if (state.myCount <= 0 && isUpdate) {
+      closeModal();
+      return;
+    }
+  } else {
+    // Для изделия или сборочной единицы используем единичное количество.
+    state.myCount = 1;
+  }
+
+  // После обновления DOM запускаем итоговый пересчет комплектуемости.
+  nextTick(() => {
+    watchCountsForComplit();
+  });
+};
+
+/**
+ * Повторяет загрузку основной спецификации после ошибки.
+ */
+const refreshMainData = async (): Promise<void> => {
+  // Показываем общий loader на время повторной загрузки основных таблиц.
+  state.loader = true;
+
+  try {
+    // После восстановления основной сущности обновляем зависимые складские заказы.
+    if (!(await loadMainData())) return;
+    if (!(await loadStockOrders())) return;
+    updateCalculatedState();
+  } finally {
+    // Гарантированно скрываем loader после завершения refresh.
+    state.loader = false;
+  }
+};
+
+/**
+ * Повторяет только запрос таблицы складских заказов после ошибки.
+ */
+const refreshStockOrders = async (): Promise<void> => {
+  // Показываем общий loader на время повторной загрузки складских заказов.
+  state.loader = true;
+
+  try {
+    // Повторяем запрос и пересчитываем итоги только после успешного ответа.
+    initFetch();
+  } finally {
+    // Гарантированно скрываем loader после завершения refresh.
+    state.loader = false;
+  }
+};
+
+/**
+ * Инициализирует все данные модального окна.
+ * @param isUpdate Нужно ли закрыть окно при отсутствии доступного количества.
+ */
+const initFetch = async (isUpdate = false): Promise<void> => {
+  // Проверяем обязательные параметры открытия модального окна.
   if (
     !props.typeOpen ||
     (!props.assemblyId && !props.cbedId && !props.productId)
   ) {
     showMessage('', 'Произошла проблема при передачи данных', 'i');
-    return closeModal();
+    closeModal();
+    return;
   }
 
-  state.allKolvo = 0;
-  state.allKolvoLeftToDo = 0;
-  state.stockOrders = [];
-  state.shipmentsList = [];
-  state.documents = [];
-
+  // Показываем общий loader на время первоначальной загрузки.
   state.loader = true;
 
-  if (props.assemblyId) {
-    await initByAssembleId();
-  } else if (props.productId) {
-    await initByProductId();
-  } else if (props.cbedId) {
-    await initByCbedId();
+  try {
+    // Загружаем основную спецификацию и прекращаем цепочку при ее ошибке.
+    if (!(await loadMainData())) return;
+
+    // Независимо загружаем складские заказы для их таблицы.
+    if (!(await loadStockOrders())) return;
+
+    // Пересчитываем итоговые значения только после успешной загрузки.
+    updateCalculatedState(isUpdate);
+  } finally {
+    // Гарантированно скрываем loader после завершения инициализации.
+    state.loader = false;
   }
-
-  await initDocuments();
-
-  let working;
-  if (props.assemblyId) {
-    working = await stockOrderStore.fetchStockOrderByObject({
-      entityId: state.ass.cbed_id,
-      typeObject: state.ass.type_izd
-    });
-  } else if (props.productId) {
-    working = await stockOrderStore.fetchStockOrderByObject({
-      entityId: props.productId,
-      typeObject: IzdType.product
-    });
-  } else if (props.cbedId) {
-    working = await stockOrderStore.fetchStockOrderByObject({
-      entityId: props.cbedId,
-      typeObject: IzdType.cbed
-    });
-  }
-  state.loader = false;
-
-  const item = state?.ass?.cbed || state.product;
-  const type =
-    state?.ass?.type_izd || state.product ? IzdType.product : IzdType.cbed;
-
-  const izd = { izd: item, type };
-
-  sortedShipmentsAndWorkings(izd, working);
-
-  if (props.assemblyId) {
-    state.actualScladShips = moreMinusNum(
-      state.ass.kolvo_shipments - state.ass.kolvo_create
-    );
-
-    state.myCount = moreMinusNum(state.actualScladShips - state.ass.collected);
-
-    if (state.myCount <= 0 && isUpdate) return closeModal();
-  } else {
-    state.myCount = 1;
-  }
-
-  nextTick(() => {
-    watchCountsForComplit();
-  });
 };
 
 const closeModal = () => {

@@ -23,8 +23,10 @@
       <TableEquipmentByProductionTask
         class="body-equipment-by-production-task__table"
         :data-testid="`${dataTestid}-TableWrapper-Table`"
+        :is-fetch-error="stateTable.isFetchError"
         :items="stateTable.items"
         :order-type="stateTable.orderType"
+        @unmount-refresh="fetchEquipmentsByProductionTask"
         @unmount-select-equipment="unmountSelectEquipment"
       />
     </div>
@@ -54,7 +56,9 @@
     </div>
     <template v-else>
       <div
-        v-if="stateTasks.items.length && !state.loader"
+        v-if="
+          (stateTasks.items.length || stateTasks.isFetchError) && !state.loader
+        "
         class="body-equipment-by-production-task__block"
         :data-testid="`${dataTestid}-Block`"
       >
@@ -68,7 +72,9 @@
         <TableTaskByEntity
           class="body-equipment-by-production-task__table"
           :data-testid="`${dataTestid}-Block-Table`"
+          :is-fetch-error="stateTasks.isFetchError"
           :items="stateTasks.items"
+          @unmount-refresh="fetchTasksByEquipment"
         />
       </div>
     </template>
@@ -94,7 +100,8 @@ withDefaults(defineProps<IDataTestidProp>(), {
 const {
   state: stateTable,
   handlePrint,
-  stateTypeOperationFilter
+  stateTypeOperationFilter,
+  fetchTasks: fetchEquipmentsByProductionTask
 } = useTableEquipmentByProductionTask({
   decorators: {
     fetch: calle => {

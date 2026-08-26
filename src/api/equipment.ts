@@ -1,5 +1,6 @@
 import serverApi from '@/utils/api/server-api';
 import {
+  CheckNameUniqueEquipmentDtoZodType,
   EquipmentPaginationDtoType,
   IPaginationReturnData,
   ModelEquipment
@@ -36,7 +37,24 @@ const useEquipment = () => {
     return response;
   };
 
-  return { fetchAllEquipment, fetchEquipmentPaginate };
+  /** Проверяет уникальность наименования типа или подтипа оборудования. */
+  const fetchCheckEquipmentNameExisting = async (
+    data: CheckNameUniqueEquipmentDtoZodType
+  ): Promise<number> => {
+    // Отправляем параметры проверки напрямую в API без сохранения в store.
+    const response = await serverApi.post('/equipment/name/unique', data, {
+      parsed: true
+    });
+
+    // Возвращаем результат проверки вызывающей модалке.
+    return response;
+  };
+
+  return {
+    fetchAllEquipment,
+    fetchEquipmentPaginate,
+    fetchCheckEquipmentNameExisting
+  };
 };
 
 export default useEquipment;

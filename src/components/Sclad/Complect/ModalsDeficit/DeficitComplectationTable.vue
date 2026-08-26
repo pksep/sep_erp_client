@@ -1,5 +1,10 @@
 <template>
-  <YTable class="deficit-complectation-table" :data-testid>
+  <YTable
+    class="deficit-complectation-table"
+    :data-testid
+    :is-error="props.isFetchError"
+    @error-handler="emit('unmount-refresh')"
+  >
     <template #colspan>
       <!-- checkbox -->
       <col v-if="isSelect" style="width: 26px" />
@@ -401,7 +406,7 @@
               class="deficit-complectation-table__td center"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Ei`"
             >
-              {{ item.ei }}
+              {{ getComplectationMeasureName(item) }}
             </YTableTd>
 
             <!-- Кол-во на ед. -->
@@ -422,11 +427,13 @@
 
             <!-- Дефицит по комплектации  -->
             <YTableTd
-              v-number-colored
+              v-number-colored="item.deficitByComplectation"
               class="deficit-complectation-table__td center"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-DeficitByComplectation`"
             >
-              {{ item.deficitByComplectation }}
+              {{
+                item.deficitByComplectationLabel || item.deficitByComplectation
+              }}
             </YTableTd>
 
             <!-- Собрано наборов родителя  -->
@@ -615,13 +622,19 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { showMessage } from '@/utils';
 import {
   ActionEntityTypes,
+  EdizmIdByName,
   EntityTypes,
   IzdType,
   openInNewTab,
-  SpetificationEntityKeys
+  returnEzName,
+  SpetificationEntityKeys,
+  UnitsEnum
 } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
+
+const PIECES_UNIT_ID = EdizmIdByName[UnitsEnum.pc];
+const PIECES_UNIT_NAME = returnEzName(PIECES_UNIT_ID);
 
 defineOptions({
   name: 'DeficitComplectationTable'
@@ -634,7 +647,8 @@ const props = withDefaults(defineProps<IDeficitCompectationTableProps>(), {
   dataTestid: 'DeficitComplectationTable',
   isFull: false,
   isSelect: false,
-  dataTourPrefix: 'DeficitComplectationTable'
+  dataTourPrefix: 'DeficitComplectationTable',
+  isFetchError: false
 });
 
 const emit = defineEmits<IDeficitComplectationTableEmit>();
@@ -716,6 +730,23 @@ const isShowTableNameFooter = (
 ): boolean =>
   item.type === SpetificationEntityKeys.listCbed ||
   item.type === SpetificationEntityKeys.listDetal;
+
+/**
+ * Возвращает ЕИ позиции комплектации
+ */
+const getComplectationMeasureName = (
+  item: IDeficitComplectationItemWithAction
+): string => {
+  if (item.ei) return item.ei;
+
+  if (
+    item.type === SpetificationEntityKeys.listCbed ||
+    item.type === SpetificationEntityKeys.listDetal
+  )
+    return PIECES_UNIT_NAME;
+
+  return '';
+};
 
 watch(
   () => props.items,

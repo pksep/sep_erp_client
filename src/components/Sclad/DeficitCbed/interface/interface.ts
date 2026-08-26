@@ -6,23 +6,52 @@ import {
   ITableItemState,
   ITableLoadProps,
   ITableProps,
+  ITableRefreshEmit,
   ITableSortEmit
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
+import { IExtenstionOptions } from '@/utils/extensions/interface';
 import {
   EntityCommonSpecificationArray,
-  ProductionPlanSortField
+  OrderTypeEnum,
+  ProductionPlanSortField,
+  statusWorkingsDeficit
 } from '@pksep/zod-shared';
+import type { LocationQueryValue } from 'vue-router';
+
+export interface IDeficitCbedTableFilters {
+  searchValue?: string;
+  statusWorking?: statusWorkingsDeficit;
+  ordersIds?: number[];
+  orderType?: OrderTypeEnum;
+  isDiscontinued?: LocationQueryValue;
+  warehouseReadinessDateFilter?: LocationQueryValue;
+}
+
+export interface IDeficitCbedTableOptions extends IExtenstionOptions {
+  filters?: IDeficitCbedTableFilters;
+}
+
+export interface IDeficitCbedRouteProps {
+  q?: string;
+  statusWorking?: statusWorkingsDeficit;
+  ordersIds?: string | string[];
+  orderType?: OrderTypeEnum;
+  isDiscontinued?: LocationQueryValue;
+  warehouseReadinessDateFilter?: LocationQueryValue;
+}
 
 export interface IDeficitCbedTableProps
   extends ITableProps,
     IDataTestidProp,
     ITableLoadProps {
   items: IDeficitCbedItem[];
+  isErrorFetch?: boolean;
 }
 
 export interface IDeficitCbedTableEmit
   extends ITableEmit,
+    ITableRefreshEmit,
     IModalStockOrderSubEmit,
     ITableSortEmit<
       Extract<

@@ -2,6 +2,8 @@
   <YTable
     class="task-table"
     data-testid="TaskTable-Table"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefresh"
     @unmount-paginate="unmountPaginate"
     @unmount-scroll="$emit('unmount-scroll', $event)"
   >
@@ -220,22 +222,10 @@ import { computed, reactive } from 'vue';
 import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
 import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
 import { ITaskTableEmit } from '@/components/ProductionTask/interface';
-import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
 import { showMessage } from '@/utils';
+import { ITaskTableProps } from './interfaces/task-table';
 
 const SKELETON_ROWS_COUNT = 25;
-
-interface ITaskTableProps extends ITableProps, ITableLoadProps {
-  showStatus: boolean;
-  status?: StatusProductionTaskEnum;
-  style?: string;
-  responsibleUserIds?: number | number[];
-  productionOperationType?: StockOrderType;
-  productionTaskCount?: number;
-  productionTasks?: any[];
-  inModal?: boolean;
-  isSearch?: boolean;
-}
 
 const props = withDefaults(defineProps<ITaskTableProps>(), {
   showStatus: true,
@@ -245,7 +235,8 @@ const props = withDefaults(defineProps<ITaskTableProps>(), {
   productionTaskCount: 0,
   productionTasks: () => [],
   isLoading: false,
-  isPaginating: false
+  isPaginating: false,
+  isErrorFetch: false
 });
 const emits = defineEmits<ITaskTableEmit>();
 
@@ -254,6 +245,14 @@ const state = reactive({
   currentPage: 0,
   searchValue: props.searchValue || ''
 });
+
+/**
+ * Передает запрос повторной загрузки владельцу данных таблицы.
+ */
+const unmountRefresh = (): void => {
+  // Родитель или composable повторяет запрос с текущими параметрами.
+  emits('unmount-refresh');
+};
 
 /**
  * Возвращает количество skeleton-ячеек по текущему набору видимых колонок
