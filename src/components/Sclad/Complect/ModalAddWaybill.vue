@@ -96,6 +96,7 @@
                       data-testid="ModalAddWaybill-WaybillDetails-NameCell"
                     >
                       <TableNameCell
+                        class="modal-add-waybill__waybill-name-cell"
                         :attention="
                           state.ass?.cbed?.attention || state.product?.attention
                         "
@@ -3944,6 +3945,28 @@ h3 {
 
 .modal-add-waybill__table td {
   height: 40px;
+}
+
+.modal-add-waybill__waybill-name-cell {
+  position: relative;
+}
+
+.modal-add-waybill__waybill-name-cell :deep(.table-name-cell__footer) {
+  display: flex;
+  justify-content: center;
+}
+
+.modal-add-waybill__waybill-name-cell :deep(.table-name-footer-status) {
+  display: inline-flex;
+  width: auto;
+  gap: 10px;
+  justify-content: center;
+}
+
+.modal-add-waybill__waybill-name-cell
+  :deep(.table-name-footer-status__section) {
+  flex: 0 0 auto;
+  justify-content: center;
 }
 
 .modal-add-waybill__table-row_stretch > td.table-td {
