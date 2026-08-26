@@ -24,8 +24,8 @@
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, reactive, watch } from 'vue';
-import { IFileLoaderProps } from '@/UI/interfaces/interfaces';
+import { defineAsyncComponent, reactive } from 'vue';
+import { FileDropPayload, IFileLoaderProps } from '@/UI/interfaces/interfaces';
 import DropZone from '@/UI/DropZone.vue';
 
 const ModalAddFile = defineAsyncComponent(
@@ -45,18 +45,42 @@ const state = reactive({
 
 const unmount = (res: any) => emits('unmount', res);
 
-const fileDropped = (data: File[]) => {
-  state.docFiles = [...data];
+/**
+ * Приводит данные разных загрузчиков к единому массиву файлов.
+ *
+ * YDragAndDrop передаёт FileList, локальная DropZone — File[], а новые
+ * загрузчики могут передавать объект с полем files.
+ */
+const normalizeDroppedFiles = (payload: FileDropPayload): File[] => {
+  // Извлекаем files из объектного формата события, если он был передан.
+  const source =
+    payload && !Array.isArray(payload) && 'files' in payload
+      ? payload.files
+      : payload;
+
+  // Пустое событие не должно открывать модальное окно.
+  if (!source) return [];
+
+  // Создаём обычный массив, одинаковый для FileList и File[].
+  return Array.from(source);
 };
 
-watch(
-  () => state.docFiles,
-  () => {
-    if (state.docFiles.length) state.openAddFile = true;
-  }
-);
+/** Открывает форму добавления сразу после получения непустого списка файлов. */
+const fileDropped = (payload: FileDropPayload): void => {
+  // Нормализуем формат события до изменения состояния интерфейса.
+  const files = normalizeDroppedFiles(payload);
 
+  // Игнорируем отменённый выбор файла и пустой drop.
+  if (!files.length) return;
+
+  // Передаём файлы форме и открываем её в рамках одного пользовательского действия.
+  state.docFiles = files;
+  state.openAddFile = true;
+};
+
+/** Закрывает форму добавления файлов. */
 const closeModal = (): void => {
+  // Скрываем только форму, оставляя обработку её данных дочернему компоненту.
   state.openAddFile = false;
 };
 </script>
