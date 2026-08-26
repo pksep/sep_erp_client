@@ -94,6 +94,15 @@ export const PROJECTS_PERMISSIONS = {
   Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
 >;
 
+/** Разрешения складского раздела «Задачи на отгрузку». */
+export const WAREHOUSE_SHIPPING_TASKS_PERMISSIONS = {
+  view: { resource: 'warehouse.shipping-tasks', action: 'view' },
+  create: { resource: 'warehouse.shipping-tasks', action: 'create' },
+  update: { resource: 'warehouse.shipping-tasks', action: 'update' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update', IPermissionRequirement>
+>;
+
 /** Создание задачи из календаря требует доступа к обоим разделам. */
 export const CALENDAR_BOARD_TASK_CREATE_POLICY = {
   allOf: [CALENDAR_PERMISSIONS.create, PROJECTS_PERMISSIONS.create]

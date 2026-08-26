@@ -37,7 +37,7 @@
       </YButton>
 
       <YButton
-        v-if="state.hasAccess"
+        v-permission-disabled="WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.create"
         data-testid="IssueToPull-Button-Ship"
         size="small"
         type="primary"
@@ -77,7 +77,6 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import ModalShComplitList from '@/components/Sclad/ModalShComplitList.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
@@ -91,6 +90,7 @@ import {
   getWarehouseReadinessDateFilterQuery,
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
+import { WAREHOUSE_SHIPPING_TASKS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const props = defineProps<{
   q?: string;
@@ -101,7 +101,6 @@ const props = defineProps<{
   warehouseReadinessDateFilter?: string | string[];
 }>();
 
-const authStore = useAuthStore();
 const { setQueries } = useFilters();
 const initialStatus = props.status
   ? Array.isArray(props.status)
@@ -124,9 +123,6 @@ const state = reactive({
   status: initialStatus,
   warehouseReadinessDateFilter: getWarehouseReadinessDateFilter(
     props.warehouseReadinessDateFilter
-  ),
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
   ),
   shipmentComplit: computed(() => shipmentsTableBlockRef.value?.shipmentComplit)
 });

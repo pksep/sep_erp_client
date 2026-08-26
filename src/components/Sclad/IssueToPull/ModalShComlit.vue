@@ -483,21 +483,18 @@
         Отменить
       </YButton>
 
-      <YButton
-        v-if="state.isReadyForShipping && state.hasAcess"
-        data-testid="ModalShComlit-Button-Ship"
-        @click="save"
-      >
-        Отгрузить
-      </YButton>
-
       <YTooltip
-        v-else-if="state.hasAcess"
         hint="Вы не можете отгрузить заказ. Нет свободных изделий к отгрузке"
+        :is-can-show="state.hasAccess && !state.isReadyForShipping"
         position="top-left"
         size="small"
       >
-        <YButton data-testid="ModalShComlit-Button-Ship" disabled>
+        <YButton
+          v-permission-disabled="WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.create"
+          data-testid="ModalShComlit-Button-Ship"
+          :disabled="!state.isReadyForShipping"
+          @click="save"
+        >
           Отгрузить
         </YButton>
       </YTooltip>
@@ -582,7 +579,7 @@
 import ModalListUser from '@/components/Users/ModalListUser';
 import { showMessage, toShortText, unwrapTitle } from '@/utils';
 import { computed, reactive, ref, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useShipmentStore } from '@/stores/shipments';
 import {
   dateToTimestampFormat,
@@ -603,9 +600,10 @@ import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
+import { WAREHOUSE_SHIPPING_TASKS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const shipmentsStore = useShipmentStore();
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const usersStore = useUsersStore();
 const router = useRouter();
 
@@ -654,8 +652,11 @@ const state = reactive({
   isShowProductModal: false,
   openModalCompany: false,
   getUsers: computed(() => usersStore.getUsers),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
+  hasAccess: computed(() =>
+    permissionsStore.can(
+      WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.create.resource,
+      WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.create.action
+    )
   ),
 
   isReadyForShipping: computed((): boolean =>
