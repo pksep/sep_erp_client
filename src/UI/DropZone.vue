@@ -31,11 +31,25 @@ const state = reactive({
   dragging: false
 });
 
+/** Проверяет наличие файлов независимо от порядка типов в DragEvent. */
+const hasDraggedFiles = (dataTransfer: DataTransfer | null): boolean => {
+  // В разных браузерах Files может находиться на любой позиции списка типов.
+  return Array.from(dataTransfer?.types || []).includes('Files');
+};
+
+/** Завершает перенос и передаёт выбранные файлы родительскому загрузчику. */
 const handleDrop = (e: DragEvent): void => {
+  // Не разрешаем браузеру самостоятельно открыть перетаскиваемый файл.
   e.preventDefault();
   state.dragging = false;
+
+  // Без DataTransfer получить файлы из события невозможно.
   if (!e.dataTransfer) return;
+
+  // Преобразуем FileList в обычный массив для единого контракта компонента.
   const files = Array.from(e.dataTransfer.files);
+
+  // Пустой drop не должен открывать форму добавления.
   if (files.length) emits('files-dropped', files);
 };
 
@@ -49,8 +63,11 @@ const handleWindowDragover = (e: DragEvent): void => {
 };
 
 const handleWindowDragEnter = (e: DragEvent): void => {
+  // Разрешаем обработать перенос внутри приложения.
   e.preventDefault();
-  if (e.dataTransfer.types[0] === 'Files') {
+
+  // Показываем зону для файлов при любой позиции Files в списке типов.
+  if (hasDraggedFiles(e.dataTransfer)) {
     state.dragging = true;
   }
 };
