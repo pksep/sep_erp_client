@@ -467,7 +467,7 @@ const useMetalloworkingTableOperation = (
       documents: item.entity?.documents || [],
       image: item.entity.ava_path || '',
       name: item.entity.name,
-      descriptions: item.entity.description,
+      description: item.entity.description,
       operations: item?.entity?.techProcesses?.operations?.length || 0,
       operationsArr: item?.entity?.techProcesses?.operations || [],
       parametrs: item.entity.workpiece_characterization,
