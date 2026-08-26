@@ -54,7 +54,7 @@ const unmount = (res: any): void => emits('unmount', res);
  * YDragAndDrop передаёт FileList, локальная DropZone — File[], а новые
  * загрузчики могут передавать объект с полем files.
  */
-const normalizeDroppedFiles = (payload: FileDropPayload): File[]: void => {
+const normalizeDroppedFiles = (payload: FileDropPayload): File[] => {
   // Создаём новый массив, чтобы watcher гарантированно увидел изменение.
   // Извлекаем files из объектного формата события, если он был передан.
   const source =

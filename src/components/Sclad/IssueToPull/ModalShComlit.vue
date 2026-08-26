@@ -488,9 +488,9 @@
 
       <YTooltip
         hint="Вы не можете отгрузить заказ. Нет свободных изделий к отгрузке"
-        :is-can-show="state.hasAccess && !state.isReadyForShipping"
         position="top-left"
         size="small"
+        :is-can-show="state.hasAccess && !state.isReadyForShipping"
       >
         <YButton
           v-permission-disabled="WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.create"

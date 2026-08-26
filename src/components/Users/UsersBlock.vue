@@ -331,13 +331,13 @@ import { EnumSubdivision } from '@pksep/zod-shared';
 import { $tt } from '@/utils/translate';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import { isClientError } from '@pksep/reqi';
-import useRolesApi from '@/api/roles';
+import { useRolesStore } from '@/stores/roles';
 
 defineOptions({
   name: 'UsersBlock'
 });
 const markTable = useMarkTable();
-const { fetchRoles } = useRolesApi();
+const rolesStore = useRolesStore();
 const authStore = useAuthStore();
 const {
   user,
@@ -786,7 +786,7 @@ const loadUsersBlockData = async (): Promise<void> => {
 
   try {
     // Загружаем роли, необходимые для отображения и редактирования пользователя.
-    const roles = await fetchRoles();
+    const roles = await rolesStore.fetchRoles();
 
     if (!roles) {
       // Пустой ответ считаем ошибкой загрузки основных данных.
