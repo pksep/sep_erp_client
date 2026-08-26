@@ -2,6 +2,8 @@
   <YTable
     class="deficit-material-table"
     :data-testid
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-paginate="
       (isCanPaginate: boolean) => $emit('unmount-paginate', isCanPaginate)
     "
@@ -322,6 +324,13 @@
             <!-- Планируемая дата прихода -->
             <YTableTd
               class="deficit-material-table__td center"
+              :class="{
+                'deficit-material-table__td_warehouse-readiness-date_attention':
+                  isWarehouseReadinessDateNeedsAttention(
+                    item.plannedDeliveryDate,
+                    true
+                  )
+              }"
               :data-testid="`${dataTestid}-Table-Row${item.id}-TdWarehouseReadinessDate`"
               :rowspan="item.unitItems?.length + 1"
             >
@@ -546,6 +555,7 @@ import {
   reactive,
   watch
 } from 'vue';
+import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 
 const ModalMaterialInformation = defineAsyncComponent(
   () => import('@/components/Materials/ModalMaterialInformation.vue')
@@ -565,6 +575,8 @@ defineOptions({
 });
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
+const { isWarehouseReadinessDateNeedsAttention } =
+  useWarehouseReadinessDateAttention();
 const props = withDefaults(defineProps<IDeficitMaterialTableProps>(), {
   dataTestid: 'DeficitMaterialTable'
 });
@@ -713,6 +725,14 @@ const setAllSelect = (): void => {
   }
 
   state.isAllSelected = state.items.every(item => item.isSelected);
+};
+
+/**
+ * Запрашивает повторную загрузку дефицита материалов у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими параметрами таблицы.
+  emits('unmount-refresh');
 };
 
 /**
@@ -905,6 +925,11 @@ th.deficit-material-table__th {
 }
 
 .deficit-material-table__td_deficit {
+  color: var(--status-errorDark);
+}
+
+.deficit-material-table__td_warehouse-readiness-date_attention {
+  background-color: var(--table-surface-ban);
   color: var(--status-errorDark);
 }
 

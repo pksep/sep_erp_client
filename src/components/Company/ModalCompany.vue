@@ -4,7 +4,9 @@
     class="right-menu-modal"
     width="1121px"
     :data-testid="props.dataTestid"
+    :is-error="state.isFetchError"
     @unmount-close="closeModal"
+    @unmount-refresh="loadCompany"
   >
     <template #title>
       <template v-if="!state.isEdit">
@@ -424,9 +426,10 @@
 import { computed, onUnmounted, reactive, watch } from 'vue';
 import {
   IAttachmentList,
-  IModalCompany
+  IModalCompany,
+  IModalCompanyEmit,
+  IModalCompanyEntity
 } from '@/components/Company/interfaces/interface';
-import { useCompanyStore } from '@/stores/company';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import RequisiteTable from '@/components/Contact/RequisiteTable.vue';
@@ -436,7 +439,9 @@ import SelectAttachment from '@/components/Company/SelectAttachment.vue';
 import type { IModelDeliveriesExtended } from '@/api/interface/delivery.interface';
 import {
   EnumCompanyType,
+  EnumRequisitesType,
   EnumStatusOrder,
+  ModelCompany,
   ModelDocuments,
   CreateCompanyDtoZodType,
   UpdateCompanyDtoZodType
@@ -447,15 +452,24 @@ import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import printJS from 'print-js';
 import useDelivery from '@/api/delivery';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import { usePermissionsStore } from '@/stores/permissions';
+import { isClientError } from '@pksep/reqi';
+import useCompany from '@/api/company';
 
 const props = withDefaults(defineProps<IModalCompany>(), {
   viewOnly: false,
   dataTestid: 'ModalCompany'
 });
 
-const companyStore = useCompanyStore();
+const emits = defineEmits<IModalCompanyEmit>();
+const {
+  fetchOneCompany,
+  fetchIncludesCompany,
+  fetchCreateCompany,
+  fetchUpdateCompany,
+  fetchDeleteCompany
+} = useCompany();
 const permissionsStore = usePermissionsStore();
 const { fetchBannedDelivery } = useDelivery();
 
@@ -465,8 +479,9 @@ const canUpdateCompany = computed<boolean>(() =>
 );
 
 const state = reactive({
-  company: computed(() => companyStore.getOneCompany),
-  entity: null,
+  company: null as IModalCompanyEntity | null,
+  entity: null as IModalCompanyEntity | null,
+  isFetchError: false,
   banDialogOpen: false,
   deliveryBanDialogOpen: false,
   isEdit: false,
@@ -477,6 +492,38 @@ const state = reactive({
   selectedDelivery: null as IModelDeliveriesExtended | null
 });
 
+/** Нормализует API-модель компании для локальной формы модального окна. */
+const normalizeCompanyEntity = (company: ModelCompany): IModalCompanyEntity => {
+  // Заполняем optional include-поля пустыми массивами для безопасной работы формы.
+  return {
+    ...company,
+    type: company.type ?? [],
+    contacts: company.contacts ?? [],
+    documents: company.documents ?? [],
+    materials: company.materials ?? [],
+    equipments: company.equipments ?? [],
+    instruments: company.instruments ?? [],
+    inventary: company.inventary ?? []
+  };
+};
+
+/** Обрабатывает штатные ошибки запросов компании. */
+const handleKnownCompanyError = (error: unknown): boolean => {
+  if (isAbortError(error)) {
+    // Отменённый запрос не отображаем как ошибку интерфейса.
+    return true;
+  }
+
+  if (isClientError(error)) {
+    // Показываем сообщение только для клиентской ошибки.
+    showMessage('', error.message, 'e');
+    return true;
+  }
+
+  // Неизвестную ошибку должен обработать вызывающий сценарий.
+  return false;
+};
+
 const isDisabledArchiveDelivery = computed<boolean>(
   () =>
     !state.selectedDelivery?.id ||
@@ -486,71 +533,120 @@ const isDisabledArchiveDelivery = computed<boolean>(
     )
 );
 
+/** Загружает основную компанию и её включения. */
+const loadCompany = async (): Promise<void> => {
+  // Не выполняем загрузку в режиме создания.
+  if (!props.id) return;
+  // Сохраняем текущую сущность для восстановления после ошибки обновления.
+  const previousEntity = state.entity;
+  // Сохраняем исходную компанию для восстановления после ошибки обновления.
+  const previousCompany = state.company;
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
+  try {
+    // Сначала загружаем базовую сущность, затем include.
+    const company = await fetchOneCompany(props.id);
+    if (!company) {
+      state.isFetchError = true;
+      return;
+    }
+    const includes = await fetchIncludesCompany(props.id, [
+      'documents',
+      'instruments',
+      'materials',
+      'equipments',
+      'inventary',
+      'contacts'
+    ]);
+
+    if (!includes) {
+      // Пустой include-ответ отображаем как ошибку основной загрузки модалки.
+      state.isFetchError = true;
+      return;
+    }
+
+    // Объединяем базовую компанию и связанные сущности локально.
+    state.company = normalizeCompanyEntity({
+      ...company,
+      ...includes
+    } as ModelCompany);
+    // Создаём независимую редактируемую копию локальной компании.
+    state.entity = JSON.parse(JSON.stringify(state.company));
+    state.ordersRefreshKey += 1;
+    state.selectedDelivery = null;
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    state.entity = previousEntity;
+    state.company = previousCompany;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  }
+};
+
 watch(
   () => props.open,
   async () => {
-    if (!props.open) return;
+    if (!props.open) {
+      // При закрытии сбрасываем состояние ошибки.
+      state.isFetchError = false;
+      return;
+    }
     if (!permissionsStore.can('catalog.companies', 'view')) {
       state.entity = null;
       state.isEdit = false;
       closeModal();
       return;
     }
-
     if (props.id) {
-      // Сначала загружаем базовую сущность, затем include,
-      // чтобы поздний ответ первой ручки не перетер include-данные.
-      await companyStore.fetchOneCompany(props.id);
-      await companyStore.fetchIncludesCompany(props.id, [
-        'documents',
-        'instruments',
-        'materials',
-        'equipments',
-        'inventary',
-        'contacts'
-      ]);
-
-      state.entity = JSON.parse(JSON.stringify(state.company));
-      state.ordersRefreshKey += 1;
-      state.selectedDelivery = null;
+      // В режиме просмотра и редактирования загружаем компанию.
+      await loadCompany();
     } else {
       state.action = ActionsEnum.create;
       state.isEdit = true;
+      state.company = null;
       state.entity = {
         name: '',
         inn: '',
         cpp: '',
         description: '',
         type: [],
+        ban: false,
         attention: false,
         requisites: [
           {
             title: {
-              type: 'phone'
+              type: EnumRequisitesType.phone
             },
             value: ''
           },
           {
             title: {
-              type: 'email'
+              type: EnumRequisitesType.email
             },
             value: ''
           },
           {
             title: {
-              type: 'telegram'
+              type: EnumRequisitesType.telegram
             },
             value: ''
           },
           {
             title: {
-              type: 'website'
+              type: EnumRequisitesType.website
             },
             value: ''
           },
           {
             title: {
-              type: 'address'
+              type: EnumRequisitesType.addres
             },
             value: ''
           }
@@ -567,8 +663,6 @@ watch(
   }
 );
 
-const emits = defineEmits(['close']);
-
 const closeModal = () => {
   emits('close');
   if (state.isEdit) {
@@ -579,24 +673,33 @@ const closeModal = () => {
   state.deliveryBanDialogOpen = false;
 };
 
+/** Сохраняет выбранные вложения в локальной сущности компании. */
 const unmountAttachment = async (entity: IAttachmentList): Promise<void> => {
+  if (!state.entity) return;
+
   state.entity.materials = entity.materials;
   state.entity.equipments = entity.equipments;
   state.entity.instruments = entity.instruments;
   state.entity.inventary = entity.inventary;
 };
 
+/** Отменяет редактирование и восстанавливает локальный снимок компании. */
 const cancelEdit = (): void => {
   state.isEdit = false;
   if (state.action === ActionsEnum.create) {
     closeModal();
     return;
   }
-  state.entity = JSON.parse(JSON.stringify(state.company));
+  if (state.company) {
+    // Восстанавливаем редактируемую копию из локального исходного снимка.
+    state.entity = JSON.parse(JSON.stringify(state.company));
+  }
 };
 
+/** Создаёт или обновляет компанию напрямую через API. */
 const saveCompany = async (): Promise<void> => {
-  let isOk: boolean;
+  if (!state.entity) return;
+
   const data: CreateCompanyDtoZodType = {
     name: state.entity.name,
     inn: state.entity.inn,
@@ -612,22 +715,58 @@ const saveCompany = async (): Promise<void> => {
     instrumentIds: state.entity.instruments.map(item => item.id),
     inventaryIds: state.entity.inventary.map(item => item.id)
   };
-  if (state.action === ActionsEnum.create) {
-    isOk = await companyStore.addCompany(data);
-  } else {
-    const updatedData: UpdateCompanyDtoZodType & {
-      documents: ModelDocuments[];
-    } = {
-      ...data,
-      id: state.entity.id,
-      documents: state.entity.documents
-    };
-    isOk = await companyStore.updateCompany(updatedData);
-  }
 
-  if (isOk) {
-    cancelEdit();
+  try {
+    let savedCompany: ModelCompany;
+
+    if (state.action === ActionsEnum.create) {
+      // Создаём компанию напрямую через API.
+      savedCompany = await fetchCreateCompany(data);
+      // Показываем успех только после ответа сервера.
+      showMessage('Успешно', 'Компания успешно создана', 's');
+    } else {
+      if (!state.entity.id) {
+        // Обновление невозможно без идентификатора локальной компании.
+        showMessage('', 'Не удалось определить компанию для обновления', 'e');
+        return;
+      }
+
+      const updatedData: UpdateCompanyDtoZodType & {
+        documents: ModelDocuments[];
+      } = {
+        ...data,
+        id: state.entity.id,
+        documents: state.entity.documents
+      };
+
+      // Обновляем компанию напрямую через API.
+      savedCompany = await fetchUpdateCompany(updatedData);
+      // Показываем успех только после ответа сервера.
+      showMessage('Успешно', 'Компания успешно обновлена', 's');
+    }
+
+    if (!savedCompany) {
+      // Пустой ответ не считаем успешным сохранением компании.
+      showMessage('', 'Не удалось сохранить компанию', 'e');
+      return;
+    }
+
+    // Сохраняем ответ локально до закрытия модального окна.
+    state.company = normalizeCompanyEntity({
+      ...state.entity,
+      ...savedCompany
+    } as ModelCompany);
+    state.entity = JSON.parse(JSON.stringify(state.company));
+    // Уведомляем родителя через уже объявленное публичное событие.
+    emits('unmount-update', savedCompany.id);
+    // Завершаем режим редактирования перед закрытием без повторного cancel.
+    state.isEdit = false;
     closeModal();
+  } catch (error) {
+    if (handleKnownCompanyError(error)) return;
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
   }
 };
 
@@ -678,13 +817,41 @@ const banDelivery = async (): Promise<void> => {
   }
 };
 
-const banCompany = (): void => {
-  companyStore.deleteCompanyById(props.id);
-  state.banDialogOpen = true;
-  closeModal();
+/** Перемещает текущую компанию в архив напрямую через API. */
+const banCompany = async (): Promise<void> => {
+  if (!props.id) {
+    // Без идентификатора архивирование компании невозможно.
+    state.banDialogOpen = false;
+    return;
+  }
+
+  try {
+    // Архивируем текущую компанию напрямую через API.
+    await fetchDeleteCompany(props.id);
+    // Показываем успех только после ответа сервера.
+    showMessage('Успешно', 'Компания успешно отправлена в архив', 's');
+    // Уведомляем родителя через уже объявленное публичное событие.
+    emits('unmount-update', props.id);
+    // Очищаем локальные снимки архивированной компании.
+    state.company = null;
+    state.entity = null;
+    // Закрываем модальное окно после успешного архивирования.
+    closeModal();
+  } catch (error) {
+    if (handleKnownCompanyError(error)) return;
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
+  } finally {
+    // Закрываем confirm после любого результата запроса.
+    state.banDialogOpen = false;
+  }
 };
 
+/** Переключает тип компании в локальной редактируемой сущности. */
 const toggleType = (type: EnumCompanyType): void => {
+  if (!state.entity) return;
+
   const index = state.entity.type.indexOf(type);
   if (index === -1) {
     state.entity.type.push(type);

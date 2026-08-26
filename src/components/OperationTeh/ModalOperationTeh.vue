@@ -352,8 +352,8 @@ import {
   IModalOperationTehProps,
   IModalOperationTehForm
 } from '@/components/OperationTeh/interface';
+import useOperation from '@/api/operation';
 import { IListType } from '@/layouts/interfaces/interfaces';
-import { useOperationStore } from '@/stores/operation';
 import { usePermissionsStore } from '@/stores/permissions';
 import ModalRight from '@/UI/ModalRight.vue';
 import { ITableListItem } from '@/UI/Table/interface';
@@ -365,13 +365,14 @@ import {
   OperationTehCutType,
   OperationTehTypeEntity
 } from '@/views/Settings/enum';
+import { isClientError } from '@pksep/reqi';
 import { WorkStartCalcType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ModalOperationTeh'
 });
-const operationStore = useOperationStore();
+const operationApi = useOperation();
 const permissionsStore = usePermissionsStore();
 
 const props = defineProps<IModalOperationTehProps>();
@@ -484,17 +485,23 @@ const unmountDeleteEquipment = (id: number): void => {
   state.equipments = state.equipments.filter(eq => eq.id !== id);
 };
 
+/**
+ * Проверяет уникальность наименования технологической операции перед сохранением.
+ */
 const checkNameExistingHandle = async (): Promise<boolean> => {
+  // Делегируем кеширование проверенных имён общей утилите модалки.
   const result = await checkNameExistingHandleUtilit(
     state.form.name,
     state.hashObjet,
     () =>
-      operationStore.checkNameExisting({
+      // Запрашиваем проверку напрямую через API-слой без обращения к store.
+      operationApi.fetchCheckOperationNameExisting({
         name: state.form.name
       }),
     props.typeOperation?.id
   );
 
+  // Возвращаем признак разрешения на сохранение формы.
   return result;
 };
 
@@ -514,9 +521,19 @@ const handleSave = async (): Promise<void> => {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;
   }
-  const result = await checkNameExistingHandle();
-  if (result) {
-    emit('unmount-save', state.form);
+
+  try {
+    const result = await checkNameExistingHandle();
+    if (result) {
+      emit('unmount-save', state.form);
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
 };
 

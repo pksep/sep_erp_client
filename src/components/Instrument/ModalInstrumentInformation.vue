@@ -2,7 +2,9 @@
   <ModalRight
     v-bind="props"
     class="short-information__modal"
+    :is-error="state.isFetchError"
     @unmount-close="closeModal"
+    @unmount-refresh="loadInstrument"
   >
     <section
       v-if="state.getOneNameInstrument && state.getOneNameInstrument.name"
@@ -141,6 +143,8 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { ActionEntityTypes, openInNewTab } from '@pksep/zod-shared';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 import { useRouter } from 'vue-router';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 
 const emits = defineEmits<IYModalEmit>();
 
@@ -154,6 +158,7 @@ const state = reactive({
   showFile: false,
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
+  isFetchError: false,
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   historyShow: false,
   historyActionName: computed(() => [
@@ -183,15 +188,47 @@ const handleClickFullInformation = (): void => {
   openInNewTab(route.fullPath);
 };
 
-watch(
-  () => props.open,
-  async () => {
-    if (!props.id) return closeModal();
-    await instrumentStore.fetchOneNameInstrument(props.id);
+/** Загружает основную информацию об инструменте. */
+const loadInstrument = async (): Promise<void> => {
+  // Не выполняем запрос без идентификатора инструмента.
+  if (!props.id) return closeModal();
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
+  try {
+    // Выполняем основной запрос модального окна.
+    const instrument = await instrumentStore.fetchOneNameInstrument(props.id);
+    if (!instrument) {
+      state.isFetchError = true;
+      return;
+    }
+    // Нормализуем документы только после успешной загрузки.
     state.getOneNameInstrument.documents = state.getOneNameInstrument?.documents
       ?.length
       ? state.getOneNameInstrument.documents
       : [];
+  } catch (error) {
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  }
+};
+
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) {
+      // При открытии загружаем основную сущность.
+      await loadInstrument();
+    } else {
+      // При закрытии сбрасываем состояние ошибки.
+      state.isFetchError = false;
+    }
   },
   {
     immediate: true

@@ -4,6 +4,8 @@
       class="operation-table"
       data-testid="OperationTableProduction-table"
       :column-count="dynamicCountColumn"
+      :is-error="props.isErrorFetch"
+      @error-handler="unmountRefreshTable"
       @unmount-scroll="handlePaginate"
     >
       <template #colspan>
@@ -354,7 +356,8 @@ const tableStore = useTablesStore();
 const { configTables } = storeToRefs(tableStore);
 
 const props = withDefaults(defineProps<IOperationTableProduction>(), {
-  items: () => []
+  items: () => [],
+  isErrorFetch: false
 });
 
 const emit = defineEmits<IOperationTableProductionEmit>();
@@ -568,6 +571,10 @@ type OperationProductionResultItem =
       key: string;
       type: 'column';
     };
+
+const unmountRefreshTable = (): void => {
+  emit('unmount-refresh');
+};
 
 /**
  * Рендерит готовый заголовок таблицы для переданной колонки.

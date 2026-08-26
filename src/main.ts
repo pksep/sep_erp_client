@@ -23,6 +23,7 @@ import {
   installForbiddenInterceptor,
   showForbiddenNotification
 } from '@/utils/api/forbidden-interceptor';
+import isTypeError from '@/utils/helpers/is-type-error';
 
 // @ts-ignore
 const app = createApp(App);
@@ -40,13 +41,12 @@ app.config.warnHandler = (msg, instance, trace) => {
   console.warn(msg, trace);
 };
 
-// глобальная обработка ошибок
-// Сработает, если ошибка не была обработана в компоненте
-app.config.errorHandler = (err, instance, trace) => {
+const handleGlobalError = (err: unknown): boolean => {
   if (isForbiddenError(err)) {
     showForbiddenNotification();
   }
 
+  let isHandled = false;
   // Если это ошибка с сервера 500 кода, то показываем сообщение
   if (isServerError(err)) {
     showMessage(
@@ -54,7 +54,23 @@ app.config.errorHandler = (err, instance, trace) => {
       err?.message || 'Произошла непредвиденная ошибка на сервере',
       'e'
     );
+
+    isHandled = true;
+  } else if (isTypeError(err)) {
+    if (err.message.includes('Failed to fetch')) {
+      showMessage('', 'Проблема с соединением', 'e');
+    }
+
+    isHandled = true;
   }
+
+  return isHandled;
+};
+
+// глобальная обработка ошибок
+// Сработает, если ошибка не была обработана в компоненте
+app.config.errorHandler = (err, instance, trace) => {
+  handleGlobalError(err);
 
   // Отладочный лог
   console.error(instance?.$options?.__name, '|', trace, '\n', err);
@@ -62,6 +78,20 @@ app.config.errorHandler = (err, instance, trace) => {
 
 app.use(piniaStore);
 installForbiddenInterceptor();
+
+/**
+ * Обрабатывает ошибки из Promise вне контролируемой Vue цепочки.
+ */
+window.addEventListener('unhandledrejection', event => {
+  // Передаём причину отклонения Promise в общий обработчик.
+  const isHandled = handleGlobalError(event.reason);
+
+  if (isHandled) {
+    event.preventDefault();
+  }
+
+  console.error('Unhandled promise rejection:', event.reason);
+});
 
 app
   .use(i18n)

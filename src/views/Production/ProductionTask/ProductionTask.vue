@@ -49,6 +49,7 @@
               data-testid="ProductionTask-TaskTable"
               is-search
               show-status
+              :is-error-fetch="stateTaskTable.isErrorFetch"
               :is-loading="isTaskTableLoading"
               :is-paginating="isTaskTablePaginating"
               :production-operation-type="
@@ -63,6 +64,7 @@
               @unmount-click="selectRows"
               @unmount-dbclick="dbClickRows"
               @unmount-paginate="unmountPaginate"
+              @unmount-refresh="unmountRefresh"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearchValue"
               @update-data="filterByProductionTask"
@@ -143,9 +145,11 @@
         >
           <TaskByUsersTable
             data-testid="ProductionTask-TaskByUsersTable"
+            :is-error-fetch="state.isErrorFetchUsers"
             :is-loading="state.isLoadingUsers"
             :production-task-id="state.selectProductionTaskId"
             :user-positions="state.userPositions"
+            @unmount-refresh="fetchUsersTableData"
           />
         </Accordion>
       </div>
@@ -179,7 +183,8 @@ import {
 } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useUsersStore } from '@/stores/users';
-import { showMessage } from '@/utils';
+import { showMessage } from '@/utils/helpers/show-message';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 import {
   EnumSubdivision,
   GetTOperationsListDtoZodType,
@@ -236,6 +241,7 @@ const {
   unmountChangeStatus,
   unmountSearchValue,
   unmountPaginate,
+  unmountRefresh,
   deleteItem,
   types,
   handleSwitch,
@@ -270,6 +276,7 @@ const state = reactive({
   isOpenAssemblyOperation: false,
   isOpenUsers: false,
   isLoadingUsers: false,
+  isErrorFetchUsers: false,
   isLoadingTypeOperationList: false
 });
 
@@ -446,8 +453,8 @@ const switchProductionOperationType = async (
   data: ISwitchEmitItem<StockOrderType>
 ): Promise<void> => {
   if (stateTaskTable.isFetching) return;
-  // очищаем данные
-  clearPagination();
+  // Возвращаемся к первой странице, сохраняя строки до успешного ответа.
+  stateTaskTable.page = 0;
   // в завивисимости от индекса меняем тип
   stateTaskTable.productionOperationType = handleSwitch(data);
 
@@ -583,19 +590,40 @@ const fetchOrders = async (): Promise<void> => {
   await Promise.all([assembleFetchFunc(), metalloworkingFetchFunc()]);
 };
 
+/**
+ * Загружает данные таблицы исполнителей с отдельным состоянием ошибки.
+ */
+const fetchUsersTableData = async (): Promise<void> => {
+  // Скрываем предыдущую ошибку только таблицы исполнителей.
+  state.isErrorFetchUsers = false;
+
+  // Включаем skeleton таблицы исполнителей на время запроса.
+  state.isLoadingUsers = true;
+
+  try {
+    // Загружаем занятость и пользователей для построения строк таблицы.
+    await fetchOrders();
+    await fetchUsers();
+    setExecuters();
+  } catch (error) {
+    // Отмененный запрос не должен отображаться как ошибка таблицы.
+    if (isAbortError(error)) return;
+
+    // Показываем штатное уведомление и сохраняем данные остальных таблиц.
+    showMessage('', 'Не удалось загрузить исполнителей', 'e');
+    state.isErrorFetchUsers = true;
+  } finally {
+    // Снимаем skeleton независимо от результата загрузки.
+    state.isLoadingUsers = false;
+  }
+};
+
 watch(
   () => state.isOpenUsers,
   async () => {
     if (state.isOpenUsers) {
-      try {
-        state.isLoadingUsers = true;
-        await fetchOrders();
-
-        await fetchUsers();
-        setExecuters();
-      } finally {
-        state.isLoadingUsers = false;
-      }
+      // Первая загрузка использует тот же обработчик, что и кнопка обновления.
+      await fetchUsersTableData();
     }
   },
   {

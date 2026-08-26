@@ -3,6 +3,8 @@
     class="result-work-table"
     column-count="18"
     data-testid="ResultWork-TableSection-ScrollTable"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-paginate="unmountPaginate"
     @unmount-scroll="emit('unmount-scroll', $event)"
   >
@@ -419,8 +421,18 @@ const ModalUserInfo = defineAsyncComponent(
   () => import('../Users/ModalUserInfo.vue')
 );
 
-const props = defineProps<IResultWorkTableProps>();
+const props = withDefaults(defineProps<IResultWorkTableProps>(), {
+  isErrorFetch: false
+});
 const emit = defineEmits<IResultWorkTableEmit>();
+
+/**
+ * Запрашивает повторную загрузку результатов работ у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими фильтрами и страницей.
+  emit('unmount-refresh');
+};
 
 const SKELETON_ROWS_COUNT = 25;
 const RESULT_WORK_TABLE_COLUMNS_COUNT = 18;

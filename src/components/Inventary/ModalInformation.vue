@@ -2,7 +2,9 @@
   <ModalRight
     v-bind="props"
     class="short-information__modal"
+    :is-error="state.isFetchError"
     @unmount-close="closeModal"
+    @unmount-refresh="loadInventary"
   >
     <section
       v-if="state.inventary && state.inventary.name"
@@ -140,6 +142,8 @@ import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 
 const emits = defineEmits<IYModalEmit>();
 
@@ -154,6 +158,7 @@ const state = reactive({
   showProviders: false,
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
+  isFetchError: false,
   inventary: computed(() => inventaryStore.getOneInventary),
   historyShow: false,
   historyActionName: computed(() => [
@@ -174,12 +179,39 @@ const closeModal = (): void => {
   emits('unmount-close');
 };
 
+/** Загружает основную информацию об инвентаре. */
+const loadInventary = async (): Promise<void> => {
+  // Не выполняем запрос без идентификатора инвентаря.
+  if (!props.id) return closeModal();
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
+  try {
+    // Выполняем основной запрос модального окна.
+    const inventary = await inventaryStore.fetchOneInventary(props.id);
+    if (!inventary) state.isFetchError = true;
+  } catch (error) {
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  }
+};
+
 watch(
   () => props.open,
   async () => {
-    if (!props.id) return closeModal();
-
-    await inventaryStore.fetchOneInventary(props.id);
+    if (props.open) {
+      // При открытии загружаем основную сущность.
+      await loadInventary();
+    } else {
+      // При закрытии сбрасываем состояние ошибки.
+      state.isFetchError = false;
+    }
   },
   {
     immediate: true

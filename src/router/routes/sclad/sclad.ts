@@ -253,7 +253,9 @@ const scaldChildren: RouteRecordRaw[] = [
       // Тип выборки
       type: route.query.type,
       // Фильтр по статусу
-      status: route.query.status
+      status: route.query.status,
+      // Фильтр несоответствия требуемой складской дате
+      warehouseReadinessDateFilter: route.query.warehouseReadinessDateFilter
     })
   },
 
@@ -280,7 +282,10 @@ const scaldChildren: RouteRecordRaw[] = [
       orderType: route.query.orderType,
 
       // Снято с производства
-      isDiscontinued: route.query.isDiscontinued
+      isDiscontinued: route.query.isDiscontinued,
+
+      // Несоответствие требуемой дате
+      warehouseReadinessDateFilter: route.query.warehouseReadinessDateFilter
     })
   },
 
@@ -307,7 +312,10 @@ const scaldChildren: RouteRecordRaw[] = [
       orderType: route.query.orderType,
 
       // Снято с производства
-      isDiscontinued: route.query.isDiscontinued
+      isDiscontinued: route.query.isDiscontinued,
+
+      // Несоответствие требуемой дате
+      warehouseReadinessDateFilter: route.query.warehouseReadinessDateFilter
     })
   },
 
@@ -344,7 +352,10 @@ const scaldChildren: RouteRecordRaw[] = [
       entityTypeId: route.query.entityTypeId,
 
       // id выбранного подтипа
-      entitySubtypeId: route.query.entitySubtypeId
+      entitySubtypeId: route.query.entitySubtypeId,
+
+      // Несоответствие требуемой дате
+      warehouseReadinessDateFilter: route.query.warehouseReadinessDateFilter
     })
   },
 
@@ -371,7 +382,10 @@ const scaldChildren: RouteRecordRaw[] = [
       orderType: route.query.orderType,
 
       // Снято с производства
-      isDiscontinued: route.query.isDiscontinued
+      isDiscontinued: route.query.isDiscontinued,
+
+      // Несоответствие требуемой дате
+      warehouseReadinessDateFilter: route.query.warehouseReadinessDateFilter
     })
   },
 

@@ -8,11 +8,12 @@
         data-testid="ProfilePage-UserBlock"
         type="edit"
         :save-permission="ACCOUNT_PROFILE_UPDATE_PERMISSION"
+        :is-fetch-error="state.isFetchError"
+        :is-loading="state.loader"
         :user="state.userData"
+        @unmount-refresh="loadProfileData"
         @unmount-save="unmountsSaveUser"
       />
-
-      <Loader v-if="state.loader" data-testid="ProfilePage-Component-Loader" />
     </template>
   </BasePage>
 </template>
@@ -27,7 +28,7 @@ import UsersBlock from '@/components/Users/UsersBlock.vue';
 import { useAuthStore } from '@/stores/auth';
 import { IUserData } from '@/stores/interfaces/users';
 import { useUsersStore } from '@/stores/users';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import getFormData from '@/utils/formData/get-form-data';
 import { ModelDocuments } from '@pksep/zod-shared';
 import { computed, onMounted, reactive } from 'vue';
@@ -36,6 +37,7 @@ import { v4 } from 'uuid';
 import useUsers from '@/api/users';
 import useDocuments from '@/api/documents';
 import { ACCOUNT_PROFILE_UPDATE_PERMISSION } from '@/utils/permissions/permission-policies';
+import { isClientError } from '@pksep/reqi';
 
 defineOptions({
   name: 'ProfilePage'
@@ -55,10 +57,12 @@ const state = reactive<{
   userData: IUserData | null;
   id: number | undefined;
   loader: boolean;
+  isFetchError: boolean;
 }>({
   userData: null,
   id: Number(route.params.id),
-  loader: false
+  loader: false,
+  isFetchError: false
 });
 
 const unmountsSaveUser = async (
@@ -207,15 +211,44 @@ const getUserData = async (id: number): Promise<IUserData> => {
   return user;
 };
 
-onMounted(async () => {
+/** Загружает данные профиля для первичного открытия и повторного запроса. */
+const loadProfileData = async (): Promise<void> => {
+  // Скрываем предыдущую ошибку перед повторной загрузкой профиля.
+  state.isFetchError = false;
+  // Показываем loader карточки пользователя на время основного запроса.
   state.loader = true;
 
   const id = state.id;
-  if (id) {
-    state.userData = await getUserData(id);
-  }
 
-  state.loader = false;
+  try {
+    if (id) {
+      // Загружаем расширенные данные текущего профиля напрямую через API.
+      state.userData = await getUserData(id);
+    }
+  } catch (error) {
+    // Отменённый запрос не отображаем как ошибку профиля.
+    if (isAbortError(error)) return;
+
+    // Передаём ошибку в UsersBlock для замены контента экраном ошибки.
+    state.isFetchError = true;
+
+    if (isClientError(error)) {
+      // Показываем сообщение только для клиентской ошибки.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестную ошибку передаём глобальному обработчику приложения.
+    throw error;
+  } finally {
+    // Завершаем loader независимо от результата запроса.
+    state.loader = false;
+  }
+};
+
+onMounted(async () => {
+  // Используем общий обработчик, чтобы кнопка refresh повторяла тот же запрос.
+  await loadProfileData();
 });
 </script>
 

@@ -2,7 +2,11 @@ import {
   IOrderTooltip,
   TOrderTypeTooltip
 } from '@/components/Sclad/Order/interface';
-import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
+import {
+  ITableLoadProps,
+  ITableProps,
+  ITableRefreshEmit
+} from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { StockOrderType } from '@pksep/zod-shared';
 
@@ -11,9 +15,10 @@ export interface IOrderToWayTableProps
     IDataTestidProp,
     ITableLoadProps {
   items: IOrderToWayTableOrder[];
+  isErrorFetch?: boolean;
 }
 
-export interface IOrderToWayTableEmit {
+export interface IOrderToWayTableEmit extends ITableRefreshEmit {
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-search', value: string): void;

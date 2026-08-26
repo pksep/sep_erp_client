@@ -1,249 +1,298 @@
 <template>
   <div class="users-block" data-testid="UsersBlock" :class="blockClass">
-    <div class="users-block__block" data-testid="UsersBlock-Block-1">
-      <AvatarBlock
-        :alt="user.initial"
-        :is-edit="isCreated || isEdit"
-        :url="state.imageSrc"
-        @unmount-edit="unmountsEditAvatar"
-      />
+    <div
+      v-if="state.isFetchLoading || props.isLoading"
+      class="users-block__fetch-state"
+      data-testid="UsersBlock-FetchLoader"
+    >
+      <YLoader class="users-block__loader" />
+    </div>
 
-      <div class="users-block__header" data-testid="UsersBlock-Block-1-Header">
-        <div
-          class="users-block__head"
-          data-testid="UsersBlock-Block-1-Header-Head"
-        >
-          <div
-            v-if="isShow || !hasAccess"
-            class="users-block__name"
-            data-testid="UsersBlock-Block-1-Header-Head-Name"
-          >
-            {{ user.initial }}
-          </div>
+    <div
+      v-else-if="state.isFetchError || props.isFetchError"
+      class="users-block__fetch-state users-block__fetch-error"
+      data-testid="UsersBlock-FetchError"
+    >
+      <div class="users-block__fetch-error-info">
+        <YIcon
+          class="users-block__fetch-error-icon"
+          height="30"
+          name="warning"
+          width="30"
+        />
 
-          <YInput
-            v-if="(isCreated || isEdit) && hasAccess"
-            v-model="user.initial"
-            class="users-block__input minor"
-            data-testid="UsersBlock-Block-1-Header-Head-input"
-            placeholder="Введите ФИО"
-            required
-            :class="errorClass.initial"
-            :inputMessage="state.inputMessage"
-            @update:model-value="unmountsInputName"
-          />
-
-          <div
-            v-if="!isCreated"
-            class="users-block__online"
-            data-testid="UsersBlock-Block-1-Header-Head-online"
-          >
-            Был в сети:
-            {{ onlineDate }}
-          </div>
+        <div class="users-block__fetch-error-title">
+          Данные пользователя не загрузились
         </div>
 
-        <div
-          class="users-block__attr"
-          data-testid="UsersBlock-Block-1-Header-Attr"
-        >
-          <YButton
-            class="users-block__button"
-            data-testid="UsersBlock-Block-1-Header-Attr-Button"
-            size="small"
-            type="outline"
-            @click="unmountsShowHistoryModal"
-          >
-            История изменений
-          </YButton>
+        <div class="users-block__fetch-error-text">
+          Не удалось получить данные. Проверьте соединение с интернетом или
+          попробуйте обновить страницу
+        </div>
+      </div>
 
-          <label
-            class="users-block__label"
-            data-testid="UsersBlock-Block-1-Header-Attr-Label"
+      <YButton size="small" @click="handleRefreshUsersBlock">
+        <template #left-icon>
+          <div class="users-block__fetch-error-button-icon">
+            <YIcon name="rearrange" :height="16" :width="16" />
+          </div>
+        </template>
+
+        <template #default> Обновить данные </template>
+      </YButton>
+    </div>
+
+    <template v-else>
+      <div class="users-block__block" data-testid="UsersBlock-Block-1">
+        <AvatarBlock
+          :alt="user.initial"
+          :is-edit="isCreated || isEdit"
+          :url="state.imageSrc"
+          @unmount-edit="unmountsEditAvatar"
+        />
+
+        <div
+          class="users-block__header"
+          data-testid="UsersBlock-Block-1-Header"
+        >
+          <div
+            class="users-block__head"
+            data-testid="UsersBlock-Block-1-Header-Head"
           >
-            <span
-              class="users-block__label-text"
-              data-testid="UsersBlock-Block-1-Header-Attr-Label-Text"
-              >Удаленное подключение</span
+            <div
+              v-if="isShow || !hasAccess"
+              class="users-block__name"
+              data-testid="UsersBlock-Block-1-Header-Head-Name"
             >
+              {{ user.initial }}
+            </div>
 
-            <YCheckbox
-              v-model="user.remote_work"
-              class="users-block__checkbox"
-              data-testid="UsersBlock-Block-1-Header-Attr-Label-Checkbox"
-              :disabled="
-                !hasAccess || (!isEdit && !isCreated) || authUser.rolesId !== 1
-              "
+            <YInput
+              v-if="(isCreated || isEdit) && hasAccess"
+              v-model="user.initial"
+              class="users-block__input minor"
+              data-testid="UsersBlock-Block-1-Header-Head-input"
+              placeholder="Введите ФИО"
+              required
+              :class="errorClass.initial"
+              :inputMessage="state.inputMessage"
+              @update:model-value="unmountsInputName"
             />
-          </label>
+
+            <div
+              v-if="!isCreated"
+              class="users-block__online"
+              data-testid="UsersBlock-Block-1-Header-Head-online"
+            >
+              Был в сети:
+              {{ onlineDate }}
+            </div>
+          </div>
+
+          <div
+            class="users-block__attr"
+            data-testid="UsersBlock-Block-1-Header-Attr"
+          >
+            <YButton
+              class="users-block__button"
+              data-testid="UsersBlock-Block-1-Header-Attr-Button"
+              size="small"
+              type="outline"
+              @click="unmountsShowHistoryModal"
+            >
+              История изменений
+            </YButton>
+
+            <label
+              class="users-block__label"
+              data-testid="UsersBlock-Block-1-Header-Attr-Label"
+            >
+              <span
+                class="users-block__label-text"
+                data-testid="UsersBlock-Block-1-Header-Attr-Label-Text"
+                >Удаленное подключение</span
+              >
+
+              <YCheckbox
+                v-model="user.remote_work"
+                class="users-block__checkbox"
+                data-testid="UsersBlock-Block-1-Header-Attr-Label-Checkbox"
+                :disabled="
+                  !hasAccess ||
+                  (!isEdit && !isCreated) ||
+                  authUser.rolesId !== 1
+                "
+              />
+            </label>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="users-block__block" data-testid="UsersBlock-Block-2">
-      <StableContactInfo
-        class="users-block__block-info"
-        :birthday
-        :current-role="currentRole"
-        :current-subdivision="currentSubdivision"
-        :date-work-up
-        :error-class
-        :has-access
-        :is-created
-        :is-edit
-        :is-show
-        :options-role
-        :options-subdivision="optionsSubdivision"
-        :password-name
-        :user
-        @unmount-change-birthday="handleChangeBirthday"
-        @unmount-change-date-work-up="handleChangedateWorkUp"
-        @unmount-change-role="unmountsChangeRole"
-        @unmount-change-subdivision="unmountsChangeSubdivision"
-      />
+      <div class="users-block__block" data-testid="UsersBlock-Block-2">
+        <StableContactInfo
+          class="users-block__block-info"
+          :birthday
+          :current-role="currentRole"
+          :current-subdivision="currentSubdivision"
+          :date-work-up
+          :error-class
+          :has-access
+          :is-created
+          :is-edit
+          :is-show
+          :options-role
+          :options-subdivision="optionsSubdivision"
+          :password-name
+          :user
+          @unmount-change-birthday="handleChangeBirthday"
+          @unmount-change-date-work-up="handleChangedateWorkUp"
+          @unmount-change-role="unmountsChangeRole"
+          @unmount-change-subdivision="unmountsChangeSubdivision"
+        />
 
-      <RequisitsContactInfo
-        class="users-block__block-info"
-        :has-access
-        :is-created
-        :is-edit
-        :is-show
-        :user
-        @unmount-change-requisit-type="unmountsChangeRequisitType"
-        @unmount-create-additional-info="unmountsCreateAdditionalInfo"
-        @unmount-delete-additional-info="unmountsDeleteAdditionalInfo"
-      />
-    </div>
-
-    <div
-      class="users-block__block users-block__block_textarea"
-      data-testid="UsersBlock-Block-3"
-    >
-      <div class="users-block__info" data-testid="UsersBlock-Block-3-Info">
-        <div
-          class="users-block__info-title"
-          data-testid="UsersBlock-Block-3-Info-Title"
-        >
-          Примечание
-        </div>
-
-        <YTextarea
-          v-model="user.primetch"
-          class="users-block__textarea"
-          data-testid="UsersBlock-Block-3-Info-Textarea"
-          placeholder="Введите примечание"
-          type="minor"
-          :class="errorClass.primetch"
-          :readonly="isShow || !hasAccess"
+        <RequisitsContactInfo
+          class="users-block__block-info"
+          :has-access
+          :is-created
+          :is-edit
+          :is-show
+          :user
+          @unmount-change-requisit-type="unmountsChangeRequisitType"
+          @unmount-create-additional-info="unmountsCreateAdditionalInfo"
+          @unmount-delete-additional-info="unmountsDeleteAdditionalInfo"
         />
       </div>
 
-      <div class="users-block__info" data-testid="UsersBlock-Block-3-Info-2">
-        <div
-          class="users-block__info-title"
-          data-testid="UsersBlock-Block-3-Info-2-title"
-        >
-          Характеристики
+      <div
+        class="users-block__block users-block__block_textarea"
+        data-testid="UsersBlock-Block-3"
+      >
+        <div class="users-block__info" data-testid="UsersBlock-Block-3-Info">
+          <div
+            class="users-block__info-title"
+            data-testid="UsersBlock-Block-3-Info-Title"
+          >
+            Примечание
+          </div>
+
+          <YTextarea
+            v-model="user.primetch"
+            class="users-block__textarea"
+            data-testid="UsersBlock-Block-3-Info-Textarea"
+            placeholder="Введите примечание"
+            type="minor"
+            :class="errorClass.primetch"
+            :readonly="isShow || !hasAccess"
+          />
         </div>
 
-        <YTextarea
-          v-model="user.haracteristic"
-          class="users-block__textarea"
-          data-testid="UsersBlock-Block-3-Info-2-textarea"
-          placeholder="Введите характеристики"
-          type="minor"
-          :class="errorClass.haracteristic"
-          :readonly="isShow || !hasAccess"
+        <div class="users-block__info" data-testid="UsersBlock-Block-3-Info-2">
+          <div
+            class="users-block__info-title"
+            data-testid="UsersBlock-Block-3-Info-2-title"
+          >
+            Характеристики
+          </div>
+
+          <YTextarea
+            v-model="user.haracteristic"
+            class="users-block__textarea"
+            data-testid="UsersBlock-Block-3-Info-2-textarea"
+            placeholder="Введите характеристики"
+            type="minor"
+            :class="errorClass.haracteristic"
+            :readonly="isShow || !hasAccess"
+          />
+        </div>
+      </div>
+
+      <div
+        v-if="state.files?.length || isEdit || isCreated"
+        class="users-block__block"
+        data-testid="UsersBlock-Block-4"
+      >
+        <div
+          class="users-block__info-title"
+          data-testid="UsersBlock-Block-4-Title"
+        >
+          Медиа файлы
+        </div>
+
+        <AttachFileComponent
+          v-model="state.files"
+          horizontal
+          :editable="(isEdit || isCreated) && hasAccess"
         />
       </div>
-    </div>
 
-    <div
-      v-if="state.files?.length || isEdit || isCreated"
-      class="users-block__block"
-      data-testid="UsersBlock-Block-4"
-    >
       <div
-        class="users-block__info-title"
-        data-testid="UsersBlock-Block-4-Title"
+        v-if="!isCreated"
+        class="users-block__block"
+        data-testid="UsersBlock-Block-5"
       >
-        Медиа файлы
+        <div
+          class="users-block__info-title"
+          data-testid="UsersBlock-Block-5-Title"
+        >
+          Объём выполненных работ
+        </div>
+
+        <YCalendar
+          class="users-block__calendar users-block__calendar_results"
+          data-testid="UsersBlock-Block-5-Calendar"
+          is-range
+          :range="rangeDateJobs"
+          @change="handleChangeRange"
+        />
+
+        <UsersWorkTable
+          data-testid="UsersBlock-Block-5-WorkTable"
+          :is-fetch-error="markTable.state.isFetchError"
+          :is-loading="markTable.state.isLoading"
+          :is-paginating="markTable.state.isPaginating"
+          :results="sortedMarkByDate"
+          @unmount-refresh="unmountRefreshWorks"
+          @unmount-scroll="unmountsScrollWorks"
+        />
       </div>
 
-      <AttachFileComponent
-        v-model="state.files"
-        horizontal
-        :editable="(isEdit || isCreated) && hasAccess"
-      />
-    </div>
-
-    <div
-      v-if="!isCreated"
-      class="users-block__block"
-      data-testid="UsersBlock-Block-5"
-    >
       <div
-        class="users-block__info-title"
-        data-testid="UsersBlock-Block-5-Title"
+        v-if="isCreated || isEdit"
+        class="users-block__bottom"
+        data-testid="UsersBlock-Bottom"
       >
-        Объём выполненных работ
+        <YButton
+          data-testid="UsersBlock-Bottom-Cancel"
+          type="outline"
+          @click="rejectSave"
+        >
+          Отменить
+        </YButton>
+
+        <YButton
+          v-permission-disabled="props.savePermission"
+          data-testid="UsersBlock-Bottom-Save"
+          @click="saveData"
+        >
+          Сохранить
+        </YButton>
       </div>
 
-      <YCalendar
-        class="users-block__calendar users-block__calendar_results"
-        data-testid="UsersBlock-Block-5-Calendar"
-        is-range
-        :range="rangeDateJobs"
-        @change="handleChangeRange"
+      <ModalCroppedAvatar
+        :image="state.imageFile"
+        :open="state.isShowCroppedAvatarModal"
+        @unmount-close="unmountsModal"
+        @unmount-save="unmountsCroppedImage"
       />
 
-      <UsersWorkTable
-        data-testid="UsersBlock-Block-5-WorkTable"
-        :is-loading="markTable.state.isLoading"
-        :is-paginating="markTable.state.isPaginating"
-        :results="sortedMarkByDate"
-        @unmount-scroll="unmountsScrollWorks"
+      <ModalHistoryAction
+        :entity-id="props?.user?.id || 0"
+        :name="[{ key: 'Сотрудник:', value: user.initial }]"
+        :open="state.isShowHistoryModal"
+        :type="ActionEntityTypes.user"
+        @unmount-close="unmountsModal"
       />
-    </div>
-
-    <div
-      v-if="isCreated || isEdit"
-      class="users-block__bottom"
-      data-testid="UsersBlock-Bottom"
-    >
-      <YButton
-        data-testid="UsersBlock-Bottom-Cancel"
-        type="outline"
-        @click="rejectSave"
-      >
-        Отменить
-      </YButton>
-
-      <YButton
-        v-permission-disabled="props.savePermission"
-        data-testid="UsersBlock-Bottom-Save"
-        @click="saveData"
-      >
-        Сохранить
-      </YButton>
-    </div>
-
-    <ModalCroppedAvatar
-      :image="state.imageFile"
-      :open="state.isShowCroppedAvatarModal"
-      @unmount-close="unmountsModal"
-      @unmount-save="unmountsCroppedImage"
-    />
-
-    <ModalHistoryAction
-      :entity-id="props?.user?.id || 0"
-      :name="[{ key: 'Сотрудник:', value: user.initial }]"
-      :open="state.isShowHistoryModal"
-      :type="ActionEntityTypes.user"
-      @unmount-close="unmountsModal"
-    />
-
-    <Loader v-if="state.loader" />
+    </template>
   </div>
 </template>
 
@@ -261,9 +310,7 @@ import { TMarkResultFetch } from '@/extensions/interface/interface';
 import useCalendar from '@/extensions/use-calendar';
 import useMarkTable from '@/extensions/use-mark-table';
 import useUsersForm from '@/components/Users/extensions/use-users-form';
-import { useRolesStore } from '@/stores/roles';
-import Loader from '@/UI/Loader';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import getDateFromNormal from '@/utils/date/get-date-from-normal';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 import {
@@ -283,12 +330,14 @@ import { useAuthStore } from '@/stores/auth';
 import { EnumSubdivision } from '@pksep/zod-shared';
 import { $tt } from '@/utils/translate';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+import { isClientError } from '@pksep/reqi';
+import useRolesApi from '@/api/roles';
 
 defineOptions({
   name: 'UsersBlock'
 });
 const markTable = useMarkTable();
-const useRoles = useRolesStore();
+const { fetchRoles } = useRolesApi();
 const authStore = useAuthStore();
 const {
   user,
@@ -314,7 +363,9 @@ const { date: dateWorkUp, handleChange: handleChangedateWorkUp } =
   useCalendar();
 
 const props = withDefaults(defineProps<IUsersBlockProps>(), {
-  type: 'show'
+  type: 'show',
+  isLoading: false,
+  isFetchError: false
 });
 const emit = defineEmits<IUsersBlockEmit>();
 
@@ -423,6 +474,8 @@ const blockClass = computed(() => [
 
 const state = reactive<{
   loader: boolean;
+  isFetchLoading: boolean;
+  isFetchError: boolean;
   files: ModelDocuments[];
   roles: ModelRole[];
   imageFile: File | null;
@@ -439,6 +492,8 @@ const state = reactive<{
   isShowHistoryModal: boolean;
 }>({
   loader: false,
+  isFetchLoading: false,
+  isFetchError: false,
   files: [],
   roles: [],
   imageFile: null,
@@ -472,6 +527,14 @@ const unmountsEditAvatar = (file: File): void => {
 
 const unmountsScrollWorks = async (e: Event): Promise<void> => {
   await markTable.callPagination(e, computedMarkResultFetch.value);
+};
+
+/**
+ * Повторяет ошибочный запрос таблицы выполненных работ текущего сотрудника.
+ */
+const unmountRefreshWorks = async (): Promise<void> => {
+  // Используем сохраненную страницу и актуальный диапазон дат.
+  await markTable.unmountRefresh(computedMarkResultFetch.value);
 };
 
 const unmountsInputName = (value: string): void => {
@@ -603,7 +666,8 @@ watch(dateWorkUp, () => {
 });
 
 const loadMarks = debounce(async () => {
-  markTable.clearMarkResults();
+  // Возвращаемся к первой странице, сохраняя строки до успешного ответа.
+  markTable.page.value = 0;
   await markTable.updateDataWithSkeleton(computedMarkResultFetch.value);
 }, 100);
 
@@ -711,9 +775,64 @@ const rejectSave = () => {
   emit('unmount-cancel');
 };
 
+/** Загружает основные данные блока пользователя и инициализирует форму. */
+const loadUsersBlockData = async (): Promise<void> => {
+  // Сохраняем последний успешно загруженный список для восстановления при ошибке.
+  const previousRoles = state.roles;
+  // Скрываем предыдущую ошибку перед повторной попыткой.
+  state.isFetchError = false;
+  // Заменяем содержимое блока состоянием загрузки основного запроса.
+  state.isFetchLoading = true;
+
+  try {
+    // Загружаем роли, необходимые для отображения и редактирования пользователя.
+    const roles = await fetchRoles();
+
+    if (!roles) {
+      // Пустой ответ считаем ошибкой загрузки основных данных.
+      state.roles = previousRoles;
+      state.isFetchError = true;
+      return;
+    }
+
+    // Сохраняем актуальные роли и инициализируем данные формы пользователя.
+    state.roles = roles;
+    setStageData();
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные роли.
+    state.roles = previousRoles;
+
+    // Отменённый запрос не отображаем как ошибку интерфейса.
+    if (isAbortError(error)) return;
+
+    // Ошибка основного запроса заменяет весь контент блока сообщением.
+    state.isFetchError = true;
+
+    if (isClientError(error)) {
+      // Показываем дополнительное сообщение только для клиентской ошибки.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестную ошибку передаём глобальному обработчику приложения.
+    throw error;
+  } finally {
+    // Завершаем состояние загрузки при любом результате запроса.
+    state.isFetchLoading = false;
+  }
+};
+
+/** Повторно загружает локальные данные и запрашивает обновление у страницы. */
+const handleRefreshUsersBlock = async (): Promise<void> => {
+  // Уведомляем родительскую страницу о необходимости обновить пользователя.
+  emit('unmount-refresh');
+  // Повторяем основной локальный запрос, управляющий экраном ошибки блока.
+  await loadUsersBlockData();
+};
+
 onMounted(async () => {
-  state.roles = await useRoles.fetchRoles();
-  setStageData();
+  // Выполняем основной запрос через общий обработчик с поддержкой refresh.
+  await loadUsersBlockData();
 });
 </script>
 
@@ -733,6 +852,45 @@ onMounted(async () => {
   padding: 30px;
 
   background-color: var(--surface-overlay);
+}
+
+.users-block__fetch-state {
+  display: flex;
+  flex: 1;
+  min-height: calc(100vh - 140px);
+  justify-content: center;
+  align-items: center;
+}
+
+.users-block__fetch-error {
+  flex-direction: column;
+  text-align: center;
+  gap: 20px;
+}
+
+.users-block__fetch-error-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.users-block__fetch-error-icon {
+  color: var(--status-error, #ff6868);
+}
+
+.users-block__fetch-error-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.users-block__fetch-error-text {
+  color: var(--text-disabled, #b8b8b8);
+}
+
+.users-block__fetch-error-button-icon {
+  display: flex;
+  justify-content: center;
 }
 
 .users-block__block {

@@ -120,13 +120,14 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { InstansTypeInstrument } from '@pksep/zod-shared';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { useInstrumentStore } from '@/stores/instrument';
+import { isClientError } from '@pksep/reqi';
+import useInstrument from '@/api/instrument';
 
 defineOptions({
   name: 'ModalAddEditInstrument'
 });
 const authStore = useAuthStore();
-const instrumentStore = useInstrumentStore();
+const { fetchCheckInstrumentNameExisting } = useInstrument();
 
 const props = defineProps<IModalAddEditInstrumentProps>();
 const emit = defineEmits<IModalTypeEmit>();
@@ -169,18 +170,21 @@ watch(
   }
 );
 
+/** Проверяет уникальность введённого наименования инструмента. */
 const checkNameExistingHandle = async (): Promise<boolean> => {
+  // Передаём утилите прямой API-запрос и текущее состояние формы.
   const result = await checkNameExistingHandleUtilit(
     state.nameInstrument,
     state.hashObjet,
     () =>
-      instrumentStore.checkNameExisting({
+      fetchCheckInstrumentNameExisting({
         name: state.nameInstrument,
         type: props.parametrs.instrument
       }),
     props.parametrs?.data?.id
   );
 
+  // Возвращаем результат проверки обработчику сохранения.
   return result;
 };
 
@@ -193,16 +197,26 @@ const handleSave = async (): Promise<void> => {
     showMessage('', 'Слишком короткое наименование', 'w');
     return;
   }
-  const result = await checkNameExistingHandle();
-  if (result) {
-    emit('unmount-action', {
-      action: props.parametrs.type,
-      instance_type: state.instanceType,
-      name: state.nameInstrument,
-      type: props.parametrs.instrument
-    });
 
-    emit('unmount-close');
+  try {
+    const result = await checkNameExistingHandle();
+    if (result) {
+      emit('unmount-action', {
+        action: props.parametrs.type,
+        instance_type: state.instanceType,
+        name: state.nameInstrument,
+        type: props.parametrs.instrument
+      });
+
+      emit('unmount-close');
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
 };
 </script>

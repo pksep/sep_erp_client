@@ -2,7 +2,9 @@
   <ModalRight
     v-bind="props"
     class="short-information__modal"
+    :is-error="state.isFetchError"
     @unmount-close="closeModal"
+    @unmount-refresh="loadEquipment"
   >
     <section
       v-if="state.equipment && state.equipment.name"
@@ -141,6 +143,8 @@ import { ActionEntityTypes, openInNewTab } from '@pksep/zod-shared';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useRouter } from 'vue-router';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 
 const equipmentStore = useEquipmentStore();
 
@@ -155,6 +159,7 @@ const state = reactive({
   showProvidersEq: false,
   keyProvidersModalEq: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
+  isFetchError: false,
   equipment: computed(() => equipmentStore.equipment),
   historyShow: false,
   historyActionName: computed(() => [
@@ -184,11 +189,39 @@ const handleClickFullInformation = (): void => {
   openInNewTab(route.fullPath);
 };
 
+/** Загружает основную информацию об оборудовании. */
+const loadEquipment = async (): Promise<void> => {
+  // Не выполняем запрос без идентификатора оборудования.
+  if (!props.id) return closeModal();
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
+  try {
+    // Выполняем основной запрос модального окна.
+    const equipment = await equipmentStore.fetchOneEquipment(props.id);
+    if (!equipment) state.isFetchError = true;
+  } catch (error) {
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  }
+};
+
 watch(
   () => props.open,
   async () => {
-    if (!props.id) return closeModal;
-    await equipmentStore.fetchOneEquipment(props.id);
+    if (props.open) {
+      // При открытии загружаем основную сущность.
+      await loadEquipment();
+    } else {
+      // При закрытии сбрасываем состояние ошибки.
+      state.isFetchError = false;
+    }
   }
 );
 </script>

@@ -3,8 +3,10 @@
     v-bind="props"
     class="modal-need-shipments-to-sclad"
     width="998px"
+    :is-error="state.isFetchError"
     :loader="state.loader"
     @unmount-close="unmountClose"
+    @unmount-refresh="init"
   >
     <template #title>Принадлежность</template>
 
@@ -258,7 +260,8 @@
  * Кликнул на ячейку в колонке "Потребность по заказам склада"
  */
 
-import { showMessage } from '@/utils/';
+import { isAbortError, showMessage } from '@/utils/';
+import { isClientError } from '@pksep/reqi';
 import { computed, reactive, watch } from 'vue';
 import {
   IBelonginItem,
@@ -307,6 +310,7 @@ const type = computed(() => {
 
 const state = reactive<{
   loader: boolean;
+  isFetchError: boolean;
   parents: IBelonginItem[];
   izd: ModelCbed | ModelProduct | null;
   allNeedsCount: number;
@@ -319,6 +323,7 @@ const state = reactive<{
   selectedEntityType: EntityTypes;
 }>({
   loader: false,
+  isFetchError: false,
   parents: [],
   izd: null,
   allNeedsCount: 0,
@@ -367,51 +372,78 @@ const handleClickDesignation = (item: IBelonginItem): void => {
 
 const init = async (): Promise<void> => {
   if (!props.id || !props.type) return unmountClose();
+  // Сохраняем текущие данные для восстановления после ошибки обновления.
+  const previousIzd = state.izd;
+  const previousParents = state.parents;
+  const previousNeedsCount = state.allNeedsCount;
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
   state.loader = true;
+  try {
+    // Выполняем основной запрос модального окна.
+    const data = await fetchNeedsByParents({
+      type: props.type,
+      id: props.id
+    });
+    if (!data) {
+      state.isFetchError = true;
+      return;
+    }
 
-  const data = await fetchNeedsByParents({
-    type: props.type,
-    id: props.id
-  });
-  if (!data) {
-    showMessage('', 'Произошла ошибка', 'e');
-    return;
+    if (IzdType.product === props.type) {
+      state.izd = await productStore.getAllProductByIdLight(props.id);
+    } else {
+      state.izd = data.izd;
+    }
+
+    // Пересобираем список только после успешной загрузки.
+    state.parents = [];
+    state.allNeedsCount = 0;
+
+    for (const item of data.products) {
+      if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
+
+      const belonginItem = getItem(item, IzdType.product);
+      state.parents.push(belonginItem);
+
+      state.allNeedsCount += belonginItem.needsForIzdSclad;
+    }
+
+    for (const item of data.cbeds) {
+      if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
+
+      const belonginItem = getItem(item, IzdType.cbed);
+      state.parents.push(belonginItem);
+
+      state.allNeedsCount += belonginItem.needsForIzdSclad;
+    }
+
+    for (const item of data.detals) {
+      if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
+
+      const belonginItem = getItem(item, IzdType.detal);
+      state.parents.push(belonginItem);
+
+      state.allNeedsCount += belonginItem.needsForIzdSclad;
+    }
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    state.izd = previousIzd;
+    state.parents = previousParents;
+    state.allNeedsCount = previousNeedsCount;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  } finally {
+    // Всегда завершаем состояние загрузки.
+    state.loader = false;
   }
-
-  if (IzdType.product === props.type) {
-    state.izd = await productStore.getAllProductByIdLight(props.id);
-  } else {
-    state.izd = data.izd;
-  }
-
-  for (const item of data.products) {
-    if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
-
-    const belonginItem = getItem(item, IzdType.product);
-    state.parents.push(belonginItem);
-
-    state.allNeedsCount += belonginItem.needsForIzdSclad;
-  }
-
-  for (const item of data.cbeds) {
-    if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
-
-    const belonginItem = getItem(item, IzdType.cbed);
-    state.parents.push(belonginItem);
-
-    state.allNeedsCount += belonginItem.needsForIzdSclad;
-  }
-
-  for (const item of data.detals) {
-    if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
-
-    const belonginItem = getItem(item, IzdType.detal);
-    state.parents.push(belonginItem);
-
-    state.allNeedsCount += belonginItem.needsForIzdSclad;
-  }
-
-  state.loader = false;
 };
 
 const getItem = (
@@ -467,6 +499,7 @@ watch(
     } else {
       state.parents = [];
       state.allNeedsCount = 0;
+      state.isFetchError = false;
     }
   }
 );

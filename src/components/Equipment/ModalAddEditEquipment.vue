@@ -90,10 +90,11 @@ import {
   IModalAddEditEquipmentProps
 } from '@/components/Equipment/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
-import { useEquipmentStore } from '@/stores/equipment';
+import { isClientError } from '@pksep/reqi';
+import useEquipment from '@/api/equipment';
 
 const authStore = useAuthStore();
-const equipmentStore = useEquipmentStore();
+const { fetchCheckEquipmentNameExisting } = useEquipment();
 
 const emit = defineEmits<IModalAddEditEquipmentEmit>();
 const props = withDefaults(defineProps<IModalAddEditEquipmentProps>(), {});
@@ -138,18 +139,21 @@ const handleCancel = (): void => {
   emit('unmount-close');
 };
 
+/** Проверяет уникальность введённого наименования оборудования. */
 const checkNameExistingHandle = async (): Promise<boolean> => {
+  // Передаём утилите прямой API-запрос и текущее состояние формы.
   const result = await checkNameExistingHandleUtilit(
     state.nameEquipment,
     state.hashObjet,
     () =>
-      equipmentStore.checkNameExisting({
+      fetchCheckEquipmentNameExisting({
         name: state.nameEquipment,
         type: props.parametrs.equipment
       }),
     props.parametrs?.data?.id
   );
 
+  // Возвращаем результат проверки обработчику сохранения.
   return result;
 };
 
@@ -159,15 +163,24 @@ const handleSave = async (): Promise<void> => {
     return;
   }
 
-  const result = await checkNameExistingHandle();
-  if (result) {
-    emit('unmount-action', {
-      action: props.parametrs.type,
-      name: state.nameEquipment,
-      type: props.parametrs.equipment
-    });
+  try {
+    const result = await checkNameExistingHandle();
+    if (result) {
+      emit('unmount-action', {
+        action: props.parametrs.type,
+        name: state.nameEquipment,
+        type: props.parametrs.equipment
+      });
 
-    emit('unmount-close');
+      emit('unmount-close');
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
 };
 </script>

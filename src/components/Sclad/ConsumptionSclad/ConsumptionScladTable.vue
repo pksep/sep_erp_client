@@ -3,6 +3,8 @@
     ref="table"
     class="consumption-sclad-table"
     :data-testid="`${props.dataTestid}`"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="unmountScroll"
   >
     <template #colspan>
@@ -458,8 +460,18 @@ defineOptions({
 
 const { closePopover, state: statePopover, togglePopover } = usePopover();
 
-const props = defineProps<IConsumptionScladTableProps>();
+const props = withDefaults(defineProps<IConsumptionScladTableProps>(), {
+  isErrorFetch: false
+});
 const emit = defineEmits<IConsumptionScladTableEmit>();
+
+/**
+ * Запрашивает повторную загрузку расходов у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими фильтрами и страницей.
+  emit('unmount-refresh');
+};
 
 const state = reactive<{
   orders: IConsumptionTableOrder[];
@@ -713,6 +725,10 @@ onMounted(() => {
 
 .consumption-sclad-table__search {
   max-width: 655px;
+}
+
+.consumption-sclad-table__td {
+  height: 40px;
 }
 
 .consumption-sclad-table__row:nth-child(2) .consumption-sclad-table__td {

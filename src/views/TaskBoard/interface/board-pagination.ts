@@ -7,11 +7,19 @@ export interface IBoardListPage<T> {
   hasMore: boolean;
 }
 
+/** Полный набор фильтров, который сервер применяет до разбиения задач на страницы. */
+export interface ITaskBoardQueryFilters {
+  search: string;
+  assigneeIds: string[];
+  priorities: string[];
+  tagIds: string[];
+  includeSubtasks: boolean;
+}
+
 /** Параметры порционной загрузки задач отдельной колонки. */
-export interface IColumnTaskPageQuery {
+export interface IColumnTaskPageQuery extends ITaskBoardQueryFilters {
   limit: number;
   offset: number;
-  search?: string;
 }
 
 /** Состояние уже загруженной части задач одной колонки. */

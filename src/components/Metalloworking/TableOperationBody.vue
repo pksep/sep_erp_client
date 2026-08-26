@@ -48,11 +48,13 @@
         <TableOperation
           class="table-operation-body__table"
           :data-testid="`${props.dataTestid}-TableOperation`"
+          :is-error-fetch="stateOperations.isErrorFetch"
           :is-loading="stateOperations.loader"
           :is-paginating="stateOperations.isPaginating"
           :items="stateOperations.items"
           :search-value="stateOperations.searchString"
           :selected-columns="stateOperations.selectedColumns"
+          @unmount-refresh="unmountRefresh"
           @unmount-scroll="callPagination"
           @unmount-search="unmountSearch"
           @unmount-sort="unmountChangeSortTh"
@@ -202,9 +204,21 @@ const handleClickShowColumnsSelect = (): void => {
 };
 
 const init = async (): Promise<void> => {
-  clearPagination();
+  // Сбрасываем страницу, сохраняя текущие строки до успешного ответа.
+  clearPagination(true);
   stateOperations.loader = true;
   if (props.typeOperationId) await fetchOperations();
+};
+
+/**
+ * Повторно загружает операции металлообработки после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateOperations.loader = true;
+
+  // Повторяем запрос с текущими фильтрами, сортировкой и страницей.
+  await fetchOperations();
 };
 
 onMounted(async () => {

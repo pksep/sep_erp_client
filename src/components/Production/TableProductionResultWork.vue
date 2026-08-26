@@ -1,5 +1,11 @@
 <template>
-  <YTable ref="table" class="table-production-result-work" :data-testid>
+  <YTable
+    ref="table"
+    class="table-production-result-work"
+    :data-testid
+    :is-error="props.isFetchError"
+    @error-handler="unmountRefresh"
+  >
     <template #colspan>
       <col style="width: 70px" />
       <col style="width: 80px" />
@@ -144,7 +150,10 @@
 </template>
 
 <script setup lang="ts">
-import { ITableProductionResultWorkProps } from '@/components/Production/interface';
+import {
+  ITableProductionResultWorkEmit,
+  ITableProductionResultWorkProps
+} from '@/components/Production/interface';
 import { openInNewTab } from '@pksep/zod-shared';
 import { Table } from '@pksep/yui';
 import { computed, useTemplateRef, watch } from 'vue';
@@ -158,8 +167,18 @@ defineOptions({
 const router = useRouter();
 
 const props = withDefaults(defineProps<ITableProductionResultWorkProps>(), {
-  dataTestid: 'TableProductionResultWork'
+  dataTestid: 'TableProductionResultWork',
+  isFetchError: false
 });
+const emit = defineEmits<ITableProductionResultWorkEmit>();
+
+/**
+ * Передает запрос повторной загрузки таблицы результатов работ.
+ */
+const unmountRefresh = (): void => {
+  // Родитель повторяет запрос с текущими датами и подразделением.
+  emit('unmount-refresh');
+};
 
 const totalTimeMinutes = computed(() =>
   props.items.reduce((acc, item) => {

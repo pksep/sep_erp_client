@@ -1,6 +1,10 @@
 import { WorkStartCalcTypeLabelEnum } from '@/utils/enums';
-import { OperationTehCutType } from '@/views/Settings/enum';
-import { WorkStartCalcType } from '@pksep/zod-shared';
+import {
+  OperationTehCutType,
+  OperationTehTypeEntity
+} from '@/views/Settings/enum';
+import { IUser } from '@/stores/interfaces/users';
+import { ModelTypeOperation, WorkStartCalcType } from '@pksep/zod-shared';
 import { IFlatPermissionResource } from '@/components/RoliUser/interface/interface';
 export type TRoleCategoryKey =
   | 'base'
@@ -30,9 +34,32 @@ export interface IOperationTehOption {
   sclad: boolean;
   preTimeMinute: number;
   helperTimeMinute: number;
-  equipmentIds: number[];
+  equipmentIds?: number[];
   workStartCalcType: WorkStartCalcType;
   workStartCalcTypeLabel: WorkStartCalcTypeLabelEnum;
+}
+
+export interface IOperationTehTableItem extends ModelTypeOperation {
+  id: number;
+  metaloworking: boolean;
+  assembly: boolean;
+  sclad: boolean;
+  equipmentIds?: number[];
+  preTimeMinute: number;
+  helperTimeMinute: number;
+}
+
+export interface IOperationTehPageState {
+  operations: IOperationTehTableItem[];
+  loader: boolean;
+  isTableLoading: boolean;
+  isErrorFetch: boolean;
+  getUsers: IUser[];
+  isShowModal: boolean;
+  isShowConfirm: boolean;
+  titleModal: string;
+  currentOperation: IOperationTehTableItem | null;
+  typeEntity: OperationTehTypeEntity;
 }
 
 export type TSettingsPaginationTableKey = 'type' | 'subType';

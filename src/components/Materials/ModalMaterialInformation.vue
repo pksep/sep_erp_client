@@ -2,8 +2,10 @@
   <ModalRight
     v-bind="props"
     class="short-information__modal"
+    :is-error="state.isFetchError"
     :loader="state.loader"
     @unmount-close="closeModal"
+    @unmount-refresh="loadMaterial"
   >
     <section class="short-information">
       <h3 class="short-information__headings">
@@ -177,19 +179,21 @@ import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider
 import TableDocument from '@/components/FileBase/TableDocument.vue';
 import { computed, reactive, ref, watch, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
-import { useMaterialStore } from '@/stores/material';
+import useMaterials from '@/api/materials';
 import Accessory from '@/components/Accessory/Accessory.vue';
 import type {
   IModalMaterialInformationProps,
   IModalMaterialInformationEmits
 } from '@/components/Materials/interfaces/interfaces';
 import type { IMaterialAlias } from '@/api/interface/interface';
-import { checkIsArrayExist } from '@/utils';
+import { checkIsArrayExist, isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 import { ActionEntityTypes, openInNewTab } from '@pksep/zod-shared';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 
-const materialStore = useMaterialStore();
+const { fetchMaterialById, fetchMaterialIncludes, fetchMaterialAliases } =
+  useMaterials();
 const router = useRouter();
 
 const emits = defineEmits<IModalMaterialInformationEmits>();
@@ -204,6 +208,7 @@ const state = reactive({
   materialAliases: [] as IMaterialAlias[],
   getAccessoryFields: null,
   loader: false,
+  isFetchError: false,
   historyShow: false,
   historyActionName: computed(() => [
     {
@@ -238,35 +243,62 @@ const closeModal = (): void => {
   emits('unmount-close');
 };
 
+/** Загружает основную информацию о материале и связанные данные. */
+const loadMaterial = async (): Promise<void> => {
+  // Не выполняем запрос без идентификатора материала.
+  if (!props.id) return closeModal();
+  // Сохраняем текущие данные для восстановления после ошибки обновления.
+  const previousMaterial = state.getOneMaterial;
+  const previousAliases = state.materialAliases;
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
+  state.loader = true;
+  try {
+    // Выполняем основной запрос модального окна.
+    const material = await fetchMaterialById(props.id, false);
+    if (!material) {
+      state.isFetchError = true;
+      return;
+    }
+
+    // Связанные данные применяем только к успешно загруженной сущности.
+    const { documents } = await fetchMaterialIncludes({
+      id: props.id,
+      includes: ['documents']
+    });
+    const materialAliases = (await fetchMaterialAliases(props.id)) || [];
+
+    state.getOneMaterial = material;
+    state.getOneMaterial.documents = documents ? documents : [];
+    state.materialAliases = materialAliases;
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    state.getOneMaterial = previousMaterial;
+    state.materialAliases = previousAliases;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  } finally {
+    // Всегда завершаем состояние загрузки.
+    state.loader = false;
+  }
+};
+
 watch(
   () => props.open,
   async () => {
     if (props.open) {
-      if (!props.id) return closeModal();
-
-      state.loader = true;
-      state.materialAliases = [];
-
-      const material = await materialStore.fetchGetOneMaterial({
-        id: props.id,
-        light: false
-      });
-
-      if (material) {
-        const { documents } = await materialStore.getIncludeForMaterial({
-          id: props.id,
-          includes: ['documents']
-        });
-        const materialAliases =
-          (await materialStore.fetchMaterialAliases(props.id)) || [];
-
-        state.getOneMaterial = material;
-        state.getOneMaterial.documents = documents ? documents : [];
-        state.materialAliases = materialAliases;
-      } else {
-        closeModal();
-      }
-      state.loader = false;
+      // При открытии загружаем основную сущность.
+      await loadMaterial();
+    } else {
+      // При закрытии сбрасываем состояние ошибки.
+      state.isFetchError = false;
     }
   },
   {

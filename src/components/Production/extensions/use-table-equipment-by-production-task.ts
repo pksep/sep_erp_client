@@ -1,6 +1,6 @@
 import { useProductionTaskStore } from '@/stores/production-task';
 import useTypeOperationFilter from '@/UI/Filters/extension/use-type-operation-filter';
-import { showMessage } from '@/utils';
+import { showMessage } from '@/utils/helpers/show-message';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { printFromHtml } from '@/utils/print/print-from-html';
@@ -8,6 +8,7 @@ import { isClientError } from '@pksep/reqi';
 import { StockOrderType } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 
 const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
   const productionTaskStore = useProductionTaskStore();
@@ -18,12 +19,14 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
     orderType: StockOrderType;
     typeOperationId: string;
     isFetching: boolean;
+    isFetchError: boolean;
   }>({
     isScrolling: false,
     isFetching: false,
     items: [],
     orderType: StockOrderType.ass,
-    typeOperationId: ''
+    typeOperationId: '',
+    isFetchError: false
   });
   const { state: stateTypeOperationFilter, setOptions } =
     useTypeOperationFilter();
@@ -39,6 +42,8 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
   const fetchTasks = async (): Promise<any | null> => {
     if (state.isFetching) return;
 
+    // Скрываем ошибку только таблицы оборудования перед запросом.
+    state.isFetchError = false;
     state.isFetching = true;
 
     try {
@@ -47,7 +52,12 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
           state.typeOperationId
         );
 
-        if (!res) return;
+        if (!res) {
+          // Показываем уведомление и сохраняем текущие строки оборудования.
+          showMessage('', 'Не удалось загрузить оборудование по ПЗ', 'e');
+          state.isFetchError = true;
+          return;
+        }
 
         state.items = getAllTaskForAllEquipment.value.map(getTableItem);
 
@@ -64,12 +74,16 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
 
       return await func();
     } catch (error) {
+      // Отмена запроса не считается ошибкой загрузки.
+      if (isAbortError(error)) return;
+
+      // Ошибка относится только к таблице оборудования.
+      state.isFetchError = true;
+
       if (isClientError(error)) {
         showMessage('', error.message, 'e');
         return;
       }
-
-      throw error;
     } finally {
       state.isFetching = false;
     }
@@ -78,8 +92,6 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
   const clearPagination = (): void => {
     const func = (): void => {
       productionTaskStore.cleanProductionTask();
-
-      state.items = [];
     };
 
     if (options?.decorators?.clearPagination) {

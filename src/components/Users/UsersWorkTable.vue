@@ -1,5 +1,10 @@
 <template>
-  <YTable class="users-work-table" @unmount-scroll="handleScroll">
+  <YTable
+    class="users-work-table"
+    :is-error="props.isFetchError"
+    @error-handler="unmountRefresh"
+    @unmount-scroll="handleScroll"
+  >
     <template #colspan>
       <col class="users-work-table__col" />
 
@@ -122,7 +127,8 @@ const props = withDefaults(defineProps<IUsersWorkTableProps>(), {
   results: () => [],
   dataTestid: 'UsersWorkTable',
   isLoading: false,
-  isPaginating: false
+  isPaginating: false,
+  isFetchError: false
 });
 const emit = defineEmits<IUsersWorkTableEmit>();
 const SKELETON_ROWS_COUNT = 25;
@@ -138,6 +144,14 @@ const getNormalHourse = (result: IMarkResult): number => {
 
 const handleScroll = (e: Event): void => {
   emit('unmount-scroll', e);
+};
+
+/**
+ * Передает запрос повторной загрузки владельцу данных таблицы работ.
+ */
+const unmountRefresh = (): void => {
+  // Composable повторяет текущую страницу с сохраненными фильтрами периода.
+  emit('unmount-refresh');
 };
 </script>
 

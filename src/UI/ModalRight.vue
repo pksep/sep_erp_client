@@ -24,6 +24,57 @@
     </div>
 
     <div
+      v-else-if="props.isError"
+      class="modal-right__error-content modal-right__content_with-bottom"
+    >
+      <div class="modal-right__error-close"></div>
+
+      <div class="modal-right__error-main">
+        <div class="modal-right__error-info">
+          <YIcon
+            class="modal-right__error-icon"
+            height="30"
+            name="warning"
+            width="30"
+          />
+
+          <div class="modal-right__error-title">
+            Модальное окно не загрузилось
+          </div>
+
+          <div class="modal-right__error-text">
+            Не удалось получить данные. Проверьте соединение с интернетом или
+            попробуйте обновить модальное окно
+          </div>
+        </div>
+
+        <YButton
+          class="modal-right__error-button"
+          size="small"
+          @click="$emit('unmount-refresh')"
+        >
+          <template #left-icon>
+            <div class="modal-right__wrapper">
+              <YIcon name="rearrange" :height="16" :width="16" />
+            </div>
+          </template>
+
+          <template #default> Обновить модальное окно </template>
+        </YButton>
+      </div>
+
+      <div class="modal-right__bottom">
+        <YButton
+          class="modal-right__button"
+          type="outline"
+          @click="$emit('unmount-close')"
+        >
+          Закрыть
+        </YButton>
+      </div>
+    </div>
+
+    <div
       v-else
       class="modal-right__content"
       :class="classContent"
@@ -78,33 +129,39 @@ import {
   useSlots,
   watch
 } from 'vue';
-import type {
-  IModalRightEmits,
-  IModalRightProps,
-  IModalRightState
-} from '@/UI/interfaces/modal-right';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import { subscribeForbiddenAccess } from '@/utils/api/forbidden-interceptor';
+import { IDataTestidProp } from '@/utils/types/types';
+import type { IYModal } from '@/UI/interfaces/interfaces';
 
 defineOptions({
   name: 'ModalRight'
 });
-
-const slots = useSlots();
-const props = withDefaults(defineProps<IModalRightProps>(), {
-  height: '100%',
-  loader: false,
-  dataTestid: 'ModalRight',
-  displayCloseBtn: false
-});
-const emit = defineEmits<IModalRightEmits>();
-
-const state = reactive<IModalRightState>({
-  openModal: false,
-  hasForbiddenError: false
-});
-
 let unsubscribeForbiddenAccess: (() => void) | null = null;
+const slots = useSlots();
+const props = withDefaults(
+  defineProps<IYModal & { loader?: boolean } & IDataTestidProp>(),
+  {
+    height: '100%',
+    loader: false,
+    isError: false,
+    dataTestid: 'ModalRight',
+    displayCloseBtn: false
+  }
+);
+const emit = defineEmits<{
+  (e: 'unmount-close'): void;
+  (e: 'unmount-unmounted'): void;
+  (e: 'unmount-end-animation'): void;
+  (e: 'unmount-support'): void;
+  (e: 'unmount-refresh'): void;
+}>();
+
+const state = reactive<{
+  openModal: boolean;
+}>({
+  openModal: false
+});
 
 const isLoaderVisible = computed(
   () => props.loader && !state.hasForbiddenError
@@ -180,17 +237,14 @@ onMounted(() => {
   }
 }
 
-.modal-right__button {
-  min-height: 22px !important;
-  padding: 0px !important;
-}
-
+.modal-right__error-content,
 .modal-right__content,
 .modal-right__main {
   display: flex;
   flex-direction: column;
 }
 
+.modal-right__error-content,
 .modal-right__content {
   padding: var(--modal-right-vertical-padding)
     var(--modal-right-horizontal-padding);
@@ -270,5 +324,51 @@ onMounted(() => {
   border-radius: 16px;
 
   background-color: var(--surface-overlay);
+}
+
+.modal-right__error-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.modal-right__error-content {
+  align-items: center;
+}
+
+.modal-right__error-icon {
+  color: var(--status-error, #ff6868);
+}
+
+.modal-right__error-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.modal-right__error-text {
+  color: var(--text-disabled, #b8b8b8);
+}
+
+.modal-right__error-button {
+}
+
+.modal-right__error-content .modal-right__bottom {
+  display: flex;
+  justify-content: center;
+}
+
+.modal-right__error-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.modal-right__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

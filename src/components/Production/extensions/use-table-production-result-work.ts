@@ -8,6 +8,8 @@ import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { EnumSubdivision, ResultWorksData } from '@pksep/zod-shared';
 import printJS from 'print-js';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { showMessage } from '@/utils/helpers/show-message';
 
 const useTableProductionResultWork = (options?: IExtenstionOptions) => {
   const productionTaskStore = useProductionTaskStore();
@@ -45,11 +47,13 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
     items: ITableProductionResultWorkItem[];
     type: EnumSubdivision | null;
     isCanWatch: boolean;
+    isFetchError: boolean;
   }>({
     isScrolling: false,
     items: [],
     type: null,
-    isCanWatch: true
+    isCanWatch: true,
+    isFetchError: false
   });
 
   watch([() => state.type, range], async () => {
@@ -60,6 +64,9 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
   });
 
   const fetchTasks = async (): Promise<any | null> => {
+    // Скрываем ошибку только таблицы результатов работ перед запросом.
+    state.isFetchError = false;
+
     const func = async (): Promise<any | null> => {
       const date = getTimeForRequest(range.value);
 
@@ -68,20 +75,33 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
         ...(state.type && { subdivisonType: state.type })
       });
 
-      if (!res) return;
+      if (!res) {
+        // Показываем уведомление и сохраняем текущие результаты работ.
+        showMessage('', 'Не удалось загрузить результаты работ', 'e');
+        state.isFetchError = true;
+        return;
+      }
 
       state.items = res.map(getTableItem);
 
       return res;
     };
 
-    if (options?.decorators?.fetch) {
-      const res = await options.decorators.fetch(func)();
+    try {
+      if (options?.decorators?.fetch) {
+        const res = await options.decorators.fetch(func)();
 
-      return res;
+        return res;
+      }
+
+      return await func();
+    } catch (error) {
+      // Отмена запроса не считается ошибкой загрузки.
+      if (isAbortError(error)) return;
+
+      // Сохраняем строки и показываем кнопку повторного запроса.
+      state.isFetchError = true;
     }
-
-    return await func();
   };
 
   const clearPagination = (): void => {

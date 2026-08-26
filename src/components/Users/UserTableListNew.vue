@@ -3,6 +3,8 @@
     class="user-table-list-new"
     is-show-vertical-scroll
     :class="$attrs.class"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="unmountsScroll"
   >
     <template #head>
@@ -106,6 +108,7 @@ defineOptions({
 const props = withDefaults(defineProps<IUserTableListNewProps>(), {
   isLight: false,
   dataTestid: 'UserTableList',
+  isErrorFetch: false,
   isLoading: false,
   isPaginating: false
 });
@@ -123,6 +126,14 @@ const state = reactive<{
 
 const unmountsScroll = (e: Event): void => {
   emit('unmount-scroll', e);
+};
+
+/**
+ * Запрашивает повторную загрузку сотрудников у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими поиском и фильтром роли.
+  emit('unmount-refresh');
 };
 
 const unmountsChooseUser = (id: number): void => {

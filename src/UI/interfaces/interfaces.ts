@@ -26,6 +26,7 @@ export interface IYModal extends IDataTestidProp {
   height?: string;
   animateType?: string;
   position?: 'center' | 'right';
+  isError?: boolean;
   onUnmountSupport?: () => void;
   isResetFocus?: boolean;
   displayCloseBtn?: boolean;
@@ -39,6 +40,7 @@ export interface IYModalEmit {
 
 export interface ITableProps {
   searchValue?: string;
+  isErrorFetch?: boolean;
 }
 
 export interface ITableSelectProps<T extends string | number = string> {
@@ -77,6 +79,10 @@ export interface ITableEmit {
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-paginate', isCanPaginate: boolean): void;
+}
+
+export interface ITableRefreshEmit {
+  (e: 'unmount-refresh'): void;
 }
 
 export interface ITableSortEmit<
@@ -183,6 +189,15 @@ export interface IDropZoneProps {
   dropTitle?: string;
 }
 
+/** Формат события загрузки, поддерживаемый текущей и новой версиями компонентов. */
+export interface IFileDropEventPayload {
+  files: File[] | FileList | null;
+  onlyMedia?: boolean;
+}
+
+/** Допустимые варианты данных при выборе или перетаскивании файлов. */
+export type FileDropPayload = File[] | FileList | IFileDropEventPayload | null;
+
 export interface IFileLoaderProps extends IDropZoneProps, IDataTestidProp {
   attachmentEntityType?: ModuleIncludeForDocumentEnum;
   uploadPermission?: TPermissionPolicy;
@@ -232,7 +247,8 @@ export interface IPaginationProps extends IDataTestidProp {
 
 export interface IPaginationTableProps
   extends IDataTestidProp,
-    ITableLoadProps {
+    ITableLoadProps,
+    ITableProps {
   searchString?: string;
   showSearch?: boolean;
   items?: any[];

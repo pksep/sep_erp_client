@@ -313,77 +313,96 @@
               <!-- Список подзадач -->
               <div v-if="subtasks.length" class="task-modal__subtasks-list">
                 <div
-                  v-for="sub in subtasks"
-                  :key="sub.id"
-                  class="task-modal__subtask-row"
+                  v-for="group in groupedSubtasks"
+                  :key="group.key"
+                  class="task-modal__subtasks-group"
+                  :data-testid="`${props.dataTestid}-Subtasks-${group.key}`"
                 >
-                  <!-- Клик по номеру/названию → открыть подзадачу -->
-                  <div
-                    class="task-modal__subtask-info"
-                    @click="emit('open-subtask', sub.id)"
-                  >
-                    <span class="task-modal__subtask-number"
-                      >{{ props.prefix ? props.prefix + '-' : '#'
-                      }}{{ sub.taskNumber }}</span
-                    >
-                    <span class="task-modal__subtask-name">{{
-                      sub.title
-                    }}</span>
+                  <div class="task-modal__subtasks-group-header">
+                    <span class="task-modal__subtasks-group-title">
+                      {{ group.title }}
+                    </span>
+                    <span class="task-modal__subtasks-group-count">
+                      ({{ group.tasks.length }})
+                    </span>
                   </div>
 
-                  <!-- Inline-контролы -->
-                  <div class="task-modal__subtask-controls" @click.stop>
-                    <!-- Приоритет -->
-                    <div class="task-modal__subtask-ctrl">
-                      <TaskPrioritySelect
-                        v-permission-disabled="PROJECTS_PERMISSIONS.update"
-                        :model-value="sub.priority"
-                        :placeholder="sub.priority ? '' : '—'"
-                        @update:model-value="
-                          val => emit('update-subtask', sub.id, 'priority', val)
-                        "
-                      />
-                    </div>
-
-                    <!-- Теги -->
+                  <div class="task-modal__subtasks-group-list">
                     <div
-                      v-if="sub.tags.length"
-                      class="task-modal__subtask-ctrl"
+                      v-for="sub in group.tasks"
+                      :key="sub.id"
+                      class="task-modal__subtask-row"
                     >
-                      <TaskTagsSelect
-                        v-permission-disabled="PROJECTS_PERMISSIONS.update"
-                        fixed-dropdown
-                        :model-value="sub.tags"
-                        :options="tagOptions"
-                        @update:model-value="
-                          val => emit('update-subtask', sub.id, 'tags', val)
-                        "
-                      />
-                    </div>
+                      <!-- Клик по номеру/названию → открыть подзадачу -->
+                      <div
+                        class="task-modal__subtask-info"
+                        @click="emit('open-subtask', sub.id)"
+                      >
+                        <span class="task-modal__subtask-number"
+                          >{{ props.prefix ? props.prefix + '-' : '#'
+                          }}{{ sub.taskNumber }}</span
+                        >
+                        <span class="task-modal__subtask-name">{{
+                          sub.title
+                        }}</span>
+                      </div>
 
-                    <!-- Дата -->
-                    <div
-                      v-if="sub.dueDate"
-                      class="task-modal__subtask-ctrl"
-                      @click="handleCalendarOpen"
-                    >
-                      <YCalendar
-                        v-permission-disabled="PROJECTS_PERMISSIONS.update"
-                        is-small
-                        :set-date="sub.dueDate"
-                        @change="
-                          val => emit('update-subtask', sub.id, 'dueDate', val)
-                        "
-                      />
-                    </div>
+                      <!-- Inline-контролы -->
+                      <div class="task-modal__subtask-controls" @click.stop>
+                        <!-- Приоритет -->
+                        <div class="task-modal__subtask-ctrl">
+                          <TaskPrioritySelect
+                            v-permission-disabled="PROJECTS_PERMISSIONS.update"
+                            :model-value="sub.priority"
+                            :placeholder="sub.priority ? '' : '—'"
+                            @update:model-value="
+                              val =>
+                                emit('update-subtask', sub.id, 'priority', val)
+                            "
+                          />
+                        </div>
 
-                    <YBadges
-                      class="task-modal__subtask-column-badge"
-                      type="blue"
-                      disabled
-                      :data-testid="`${props.dataTestid}-Subtask-${sub.id}-Column-Badge`"
-                      :text="getSubtaskColumnTitle(sub.columnId)"
-                    />
+                        <!-- Теги -->
+                        <div
+                          v-if="sub.tags.length"
+                          class="task-modal__subtask-ctrl"
+                        >
+                          <TaskTagsSelect
+                            v-permission-disabled="PROJECTS_PERMISSIONS.update"
+                            fixed-dropdown
+                            :model-value="sub.tags"
+                            :options="tagOptions"
+                            @update:model-value="
+                              val => emit('update-subtask', sub.id, 'tags', val)
+                            "
+                          />
+                        </div>
+
+                        <!-- Дата -->
+                        <div
+                          v-if="sub.dueDate"
+                          class="task-modal__subtask-ctrl"
+                          @click="handleCalendarOpen"
+                        >
+                          <YCalendar
+                            is-small
+                            :set-date="sub.dueDate"
+                            @change="
+                              val =>
+                                emit('update-subtask', sub.id, 'dueDate', val)
+                            "
+                          />
+                        </div>
+
+                        <YBadges
+                          class="task-modal__subtask-column-badge"
+                          type="blue"
+                          disabled
+                          :data-testid="`${props.dataTestid}-Subtask-${sub.id}-Column-Badge`"
+                          :text="getSubtaskColumnTitle(sub.columnId)"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -477,6 +496,7 @@ import type {
   ITaskLocation,
   ITaskLocationOption
 } from '@/views/TaskBoard/interface/task-location';
+import type { ISubtaskGroup } from '@/views/TaskBoard/interface/task-modal';
 import {
   deleteTaskDraft,
   ITaskDraftContext,
@@ -1023,6 +1043,41 @@ const subtasks = computed(() => {
 /** Возвращает название колонки, которое используется как статус подзадачи. */
 const getSubtaskColumnTitle = (columnId: number | null): string =>
   props.columns.find(column => column.id === columnId)?.title || 'Колонка';
+
+/** Группирует подзадачи по колонкам и сохраняет порядок статусов на доске. */
+const groupedSubtasks = computed<ISubtaskGroup[]>(() => {
+  // Собираем задачи каждой колонки, не меняя их исходный порядок в общем списке.
+  const tasksByColumn = new Map<number | null, ITask[]>();
+  subtasks.value.forEach(subtask => {
+    // Переиспользуем существующий массив группы или создаём его для нового статуса.
+    const columnTasks = tasksByColumn.get(subtask.columnId) || [];
+    // Добавляем подзадачу в конец, чтобы сохранить серверный порядок.
+    columnTasks.push(subtask);
+    // Фиксируем группу по идентификатору текущей колонки.
+    tasksByColumn.set(subtask.columnId, columnTasks);
+  });
+
+  // Индексируем порядок колонок один раз для сортировки сформированных групп.
+  const columnOrderById = new Map(
+    props.columns.map(column => [column.id, column.order])
+  );
+
+  // Преобразуем накопленные группы в структуру для шаблона.
+  return Array.from(tasksByColumn.entries())
+    .map(([columnId, tasks]) => ({
+      key: columnId === null ? 'column-unassigned' : `column-${columnId}`,
+      title: getSubtaskColumnTitle(columnId),
+      order:
+        columnId === null
+          ? Number.MAX_SAFE_INTEGER
+          : columnOrderById.get(columnId) ?? Number.MAX_SAFE_INTEGER,
+      tasks
+    }))
+    .sort(
+      (left, right) =>
+        left.order - right.order || left.title.localeCompare(right.title, 'ru')
+    );
+});
 
 // Ближайший родитель текущей задачи
 const parentTask = computed(() => {
@@ -1827,8 +1882,35 @@ watch(
 .task-modal__subtasks-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 12px;
   margin-bottom: 8px;
+}
+
+.task-modal__subtasks-group,
+.task-modal__subtasks-group-list {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.task-modal__subtasks-group-header {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 4px;
+}
+
+.task-modal__subtasks-group-title,
+.task-modal__subtasks-group-count {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.task-modal__subtasks-group-count {
+  color: var(--text-disabled);
 }
 
 .task-modal__subtask-row {
@@ -1841,7 +1923,7 @@ watch(
 }
 
 .task-modal__subtask-row:hover {
-  background: var(--background-light-color, #f8f9fd);
+  background: var(--table-surface-hover, #f2f7ff);
 }
 
 .task-modal__subtask-info {
@@ -1877,10 +1959,13 @@ watch(
   max-width: 50%;
 }
 
+.task-modal__subtask-assignees {
+  flex: 0 0 auto;
+}
+
 .task-modal__subtask-column-badge {
   flex: 0 0 auto;
   max-width: 140px;
-  margin-left: 4px;
 }
 
 .task-modal__subtask-column-badge :deep(.badges-text) {
@@ -2045,6 +2130,16 @@ watch(
 
 <!-- Unscoped: разрешаем overflow для дропдаунов подзадач внутри модала -->
 <style>
+.theme-dark .task-modal__subtask-number {
+  color: var(--text-primary, #fff);
+}
+
+.theme-dark .task-modal__subtask-ctrl .date-picker-yui-kit__header-btn,
+.theme-dark .task-modal__subtask-ctrl .date-picker-yui-kit__header-btn:hover {
+  border-color: transparent;
+  background: var(--surface-overlay, #373d51);
+}
+
 /* YCalendar переносит popover прямо в dialog и рассчитывает координаты окна. */
 .task-modal > .popover-content {
   position: fixed !important;

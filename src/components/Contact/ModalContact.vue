@@ -4,7 +4,9 @@
     class="right-menu-modal"
     width="587px"
     :data-testid="props.dataTestid"
+    :is-error="state.isFetchError"
     @unmount-close="closeModal"
+    @unmount-refresh="loadContact"
   >
     <div v-if="state.entity" class="contact-modal">
       <div
@@ -205,7 +207,8 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import RequisiteTable from '@/components/Contact/RequisiteTable.vue';
 import AttachCompanyComponent from '@/components/Company/AttachCompanyComponent.vue';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 import ModalRight from '@/UI/ModalRight.vue';
 import {
   CreateContactDtoZodType,
@@ -230,20 +233,57 @@ const primetchPlaceholder = computed(() =>
 const state = reactive({
   contact: computed(() => contactStore.getOneContact),
   entity: null,
+  isFetchError: false,
   banDialogOpen: false,
   isEdit: false,
   action: ActionsEnum.update
 });
 
+/** Загружает основной контакт и связанные компании. */
+const loadContact = async (): Promise<void> => {
+  // Не выполняем загрузку в режиме создания.
+  if (!props.id) return;
+  // Сохраняем текущую сущность для восстановления после ошибки обновления.
+  const previousEntity = state.entity;
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
+  try {
+    // Загружаем базовую сущность контакта.
+    const contact = await contactStore.fetchOneContact(props.id);
+    if (!contact) {
+      state.isFetchError = true;
+      return;
+    }
+    // После основной сущности загружаем связанные компании.
+    await contactStore.fetchIncludesContact(props.id, ['companies']);
+    state.entity = JSON.parse(JSON.stringify(state.contact));
+    sortFirstRequisites();
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    state.entity = previousEntity;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  }
+};
+
 watch(
   () => props.open,
   async () => {
-    if (!props.open) return;
+    if (!props.open) {
+      // При закрытии сбрасываем состояние ошибки.
+      state.isFetchError = false;
+      return;
+    }
     if (props.id) {
-      await contactStore.fetchOneContact(props.id);
-      await contactStore.fetchIncludesContact(props.id, ['companies']);
-      state.entity = JSON.parse(JSON.stringify(state.contact));
-      sortFirstRequisites();
+      // В режиме просмотра и редактирования загружаем контакт.
+      await loadContact();
     } else {
       state.action = ActionsEnum.create;
       state.isEdit = true;
