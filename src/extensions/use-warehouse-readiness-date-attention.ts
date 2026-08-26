@@ -12,7 +12,8 @@ export const useWarehouseReadinessDateAttention = () => {
    * @param date Плановая дата готовности склада из строки таблицы.
    */
   const isWarehouseReadinessDateNeedsAttention = (
-    date: string | Date | null | undefined
+    date: string | Date | null | undefined,
+    isRussianDate: boolean = false
   ): boolean => {
     // Отсутствующая дата требует внимания и всегда подсвечивается.
     if (!date || date === '-') return false;
@@ -20,7 +21,7 @@ export const useWarehouseReadinessDateAttention = () => {
     let timestamp;
     // Некорректное значение обрабатываем как непроставленную дату.
 
-    if (date && typeof date === 'string') {
+    if (date && typeof date === 'string' && isRussianDate) {
       const arr = date.split('.');
 
       timestamp = new Date(+arr[2], +arr[1] - 1, +arr[0]).getTime();

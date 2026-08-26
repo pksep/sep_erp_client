@@ -156,7 +156,10 @@
                 class="order-suppliers-table__td center"
                 :class="{
                   'order-suppliers-table__td_warehouse-readiness-date_attention':
-                    isWarehouseReadinessDateNeedsAttention(item.dateArrival)
+                    isWarehouseReadinessDateNeedsAttention(
+                      item.dateArrival,
+                      true
+                    )
                 }"
                 :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateComing`"
               >

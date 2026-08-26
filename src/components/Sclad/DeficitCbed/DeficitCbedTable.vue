@@ -293,7 +293,8 @@
             :class="{
               'deficit-cbed-table__td_warehouse-readiness-date_attention':
                 isWarehouseReadinessDateNeedsAttention(
-                  cbed.warehouseReadinessDate
+                  cbed.warehouseReadinessDate,
+                  true
                 )
             }"
             :data-testid="`${dataTestid}-Row${cbed.id}-TdPlanDate`"

@@ -315,7 +315,8 @@
             :class="{
               'deficit-izd-table__td_warehouse-readiness-date_attention':
                 isWarehouseReadinessDateNeedsAttention(
-                  product.datePlaneReadyStorage
+                  product.datePlaneReadyStorage,
+                  true
                 )
             }"
             :data-testid="`${dataTestid}-Row-DatePlaneReady`"

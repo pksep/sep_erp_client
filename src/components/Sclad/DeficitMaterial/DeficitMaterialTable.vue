@@ -325,7 +325,8 @@
               :class="{
                 'deficit-material-table__td_warehouse-readiness-date_attention':
                   isWarehouseReadinessDateNeedsAttention(
-                    item.plannedDeliveryDate
+                    item.plannedDeliveryDate,
+                    true
                   )
               }"
               :data-testid="`${dataTestid}-Table-Row${item.id}-TdWarehouseReadinessDate`"

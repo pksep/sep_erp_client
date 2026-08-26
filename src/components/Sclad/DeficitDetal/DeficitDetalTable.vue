@@ -313,7 +313,8 @@
             :class="{
               'deficit-detal-table__td_warehouse-readiness-date_attention':
                 isWarehouseReadinessDateNeedsAttention(
-                  detal.warehouseReadinessDate
+                  detal.warehouseReadinessDate,
+                  true
                 )
             }"
             :data-testid="`DeficitIzdTable-Row-DateReady-${detal.id}`"
