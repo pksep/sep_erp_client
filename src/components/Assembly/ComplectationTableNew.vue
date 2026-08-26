@@ -1,5 +1,10 @@
 <template>
-  <YTable class="complectation-table" :data-testid>
+  <YTable
+    class="complectation-table"
+    :data-testid
+    :is-error="props.isFetchError"
+    @error-handler="emit('unmount-refresh')"
+  >
     <template #head>
       <YHeadTableRow
         class="complectation-table__head-row"
@@ -336,6 +341,7 @@ import { isClientError } from '@pksep/reqi';
 import { IzdType } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
+import { ITableRefreshEmit } from '@/UI/interfaces/interfaces';
 
 defineOptions({
   name: 'ComplectationTableNew'
@@ -347,6 +353,8 @@ const { fetchMetalloworkingByDetalIdLight } = useMetalloworking();
 const props = withDefaults(defineProps<ICOmplectationTableNewProps>(), {
   dataTestid: 'ComplectationTableNew'
 });
+
+const emit = defineEmits<ITableRefreshEmit>();
 
 const state = reactive<{
   isShowModalCbed: boolean;

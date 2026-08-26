@@ -6,6 +6,7 @@ import {
   ITableItemState,
   ITableLoadProps,
   ITableProps,
+  ITableRefreshEmit,
   ITableSortEmit
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
@@ -19,10 +20,12 @@ export interface IDeficitCbedTableProps
     IDataTestidProp,
     ITableLoadProps {
   items: IDeficitCbedItem[];
+  isErrorFetch?: boolean;
 }
 
 export interface IDeficitCbedTableEmit
   extends ITableEmit,
+    ITableRefreshEmit,
     IModalStockOrderSubEmit,
     ITableSortEmit<
       Extract<

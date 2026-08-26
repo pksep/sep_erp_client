@@ -1,5 +1,5 @@
 import useMesaruments from '@/api/measurments';
-import Req, { Reqi } from '@/utils/req';
+import Req from '@/utils/req';
 import {
   CreateEdizmDtoZodType,
   ModelEdizm,
@@ -26,9 +26,15 @@ export const useEdizmStore = defineStore('edizm', {
       return edizm;
     },
 
+    /**
+     * Загружает и сохраняет типы единиц измерения.
+     * @returns Список типов единиц измерения.
+     */
     async getAllTypeEdizm(): Promise<ModelTypeEdizm[]> {
-      const eType = await Reqi(`api/settings/typeedizm`);
+      // Получаем типы единиц измерения через API-слой приложения.
+      const eType = await useMesaruments().getAllTypeMesaruments();
 
+      // Обновляем состояние store успешно загруженными данными.
       this.updateTypeEdizm(eType);
       return eType;
     },

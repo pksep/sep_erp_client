@@ -2,8 +2,10 @@
   <ModalRight
     v-bind="props"
     width="600px"
+    :is-error="state.isFetchError"
     :loader="state.loader"
     @unmount-close="closeModal"
+    @unmount-refresh="loadWaybills"
   >
     <template #title> Список отгрузок </template>
     <template #default>
@@ -88,53 +90,108 @@
  */
 
 import { reactive, watch } from 'vue';
-import { IModalListWaybillForStockProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { useWaybillsStore } from '@/stores/waybills';
+import type {
+  IModalListWaybillForStockProps,
+  IModalListWaybillForStockState
+} from '@/components/Sclad/Complect/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
-
-const providerStore = useWaybillsStore();
+import useWaybill from '@/api/waybill';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 
 const emits = defineEmits<IYModalEmit>();
 const props = withDefaults(defineProps<IModalListWaybillForStockProps>(), {});
+const { fetchWaybillsByStockOrder } = useWaybill();
 
-const state = reactive({
+const state = reactive<IModalListWaybillForStockState>({
+  isFetchError: false,
   waybils: [],
   loader: false
 });
 
+/** Закрывает модальное окно со списком отгрузок. */
 const closeModal = (): void => {
+  // Уведомляем родительский компонент о закрытии окна.
   emits('unmount-close');
+};
+
+/** Сбрасывает данные и статусы модального окна после закрытия. */
+const reset = (): void => {
+  // Очищаем строки предыдущего заказа склада.
+  state.waybils = [];
+  // Сбрасываем ошибку основного запроса.
+  state.isFetchError = false;
+  // Гарантированно выключаем loader.
+  state.loader = false;
+};
+
+/** Загружает накладные для выбранного заказа склада. */
+const loadWaybills = async (): Promise<void> => {
+  // Не выполняем основной запрос без идентификатора заказа склада.
+  if (!props.stockId) return closeModal();
+
+  // Сохраняем текущие строки для восстановления после ошибки обновления.
+  const previousWaybills = state.waybils;
+  // Сбрасываем ошибку перед повторным запросом.
+  state.isFetchError = false;
+  // Показываем общий loader модального окна.
+  state.loader = true;
+
+  try {
+    // Загружаем накладные напрямую через API-модуль.
+    const waybills = await fetchWaybillsByStockOrder(props.stockId);
+
+    if (!waybills) {
+      // Пустой ответ основного запроса отображаем на всё модальное окно.
+      state.isFetchError = true;
+      return;
+    }
+
+    // Формируем новый массив атомарно, не накапливая строки прошлых открытий.
+    state.waybils = waybills.map(waybill => ({
+      ...waybill,
+      count: (waybill.product || []).reduce(
+        (count, product) =>
+          product.worker_id === props.stockId ? product.kol || 0 : count,
+        0
+      )
+    }));
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные строки.
+    state.waybils = previousWaybills;
+
+    // Отменённый запрос не отображаем как ошибку интерфейса.
+    if (isAbortError(error)) return;
+
+    // Ошибка основного запроса скрывает содержимое всего модального окна.
+    state.isFetchError = true;
+
+    if (isClientError(error)) {
+      // Показываем сообщение только для известной клиентской ошибки.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
+  } finally {
+    // Завершаем индикацию загрузки при любом результате запроса.
+    state.loader = false;
+  }
 };
 
 watch(
   () => props.open,
   async () => {
-    if (!props.open || !props.stockId) {
+    if (!props.open) {
+      // После закрытия очищаем состояние предыдущего заказа.
+      reset();
       return;
     }
 
-    state.loader = true;
-    const wbls = await providerStore.getWaybillByStockOrder({
-      stockOrderId: props.stockId
-    });
-    state.loader = false;
-    try {
-      for (const wb of wbls) {
-        const products = wb.product ? wb.product : [];
-        wb.count = 0;
-
-        for (const pr of products) {
-          if (pr.worker_id == props.stockId) {
-            wb.count = pr?.kol || 0;
-          }
-        }
-
-        state.waybils.push(wb);
-      }
-    } catch (err) {
-      console.error(err);
-    }
+    // При открытии выполняем основной запрос модального окна.
+    await loadWaybills();
   }
 );
 </script>

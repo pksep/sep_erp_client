@@ -1,4 +1,5 @@
 import { modelsInclude } from '@/components/IssueShipment/interfaces/interfaces';
+import type { IWaybillByStockOrder } from '@/api/interface/waybill.interface';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
   IzdType,
@@ -10,6 +11,7 @@ import {
   ITableEmit,
   ITableLoadProps,
   ITableProps,
+  ITableRefreshEmit,
   ITableSortEmit,
   IYModal
 } from '@/UI/interfaces/interfaces';
@@ -36,6 +38,12 @@ export interface IModalListWaybillForStockProps
   extends IYModal,
     IDataTestidProp {
   stockId: number | null | undefined;
+}
+
+export interface IModalListWaybillForStockState {
+  isFetchError: boolean;
+  loader: boolean;
+  waybils: IWaybillByStockOrder[];
 }
 
 export interface IModalDeficitForObjectProps extends IDataTestidProp {
@@ -112,10 +120,12 @@ export interface ITableComplectNewProps
     ITableProps {
   items: ITableComplectItem[];
   type: IzdType.product | IzdType.cbed;
+  isErrorFetch?: boolean;
 }
 
 export interface ITableComplectEmit
   extends ITableEmit,
+    ITableRefreshEmit,
     ITableSortEmit<
       Exclude<
         ProductionPlanSortField,

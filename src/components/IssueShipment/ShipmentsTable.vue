@@ -6,6 +6,8 @@
           id="tableshipments"
           class="shipments-table"
           :data-testid="`${props.dataTestid}-Table`"
+          :is-error="props.isFetchError"
+          @error-handler="emit('unmount-refresh')"
           @unmount-scroll="
             e => nextTick(() => !props.inModal && callPagination(e))
           "
@@ -575,11 +577,18 @@ const ModalCompany = defineAsyncComponent(
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
 
-const emit = defineEmits(['unmount', 'select', 'delete', 'setProps']);
+const emit = defineEmits([
+  'unmount',
+  'select',
+  'delete',
+  'setProps',
+  'unmount-refresh'
+]);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
   enableSelecting: false,
   deleteIcon: false,
+  isFetchError: false,
   dataTestid: 'Shipment'
 });
 
@@ -624,6 +633,28 @@ const state = reactive({
 });
 
 const rawShipments = ref<ModelShipments[]>([]);
+
+/**
+ * Синхронизирует локальные строки таблицы с переданными заказами.
+ * @param shipments Актуальные заказы для отображения в таблице.
+ */
+const setShipmentsFromProps = (shipments?: ModelShipments[]): void => {
+  // Фильтруем переданные строки с учетом текущей поисковой строки таблицы.
+  rawShipments.value = shipments
+    ? shipments.filter(
+        shipment =>
+          shipment.product?.name
+            ?.toLowerCase()
+            .includes(state.searchEnteredString?.toLowerCase()) ||
+          shipment.product?.articl
+            ?.toLowerCase()
+            .includes(state.searchEnteredString?.toLowerCase()) ||
+          shipment.number_order
+            ?.toLowerCase()
+            .includes(state.searchEnteredString?.toLowerCase())
+      )
+    : [];
+};
 
 const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
@@ -677,7 +708,11 @@ watch(
 
 watch(
   () => props.shipments,
-  () => (state.selectedShipments = [])
+  shipments => {
+    // Сбрасываем выбор и обновляем строки после успешного retry родителя.
+    state.selectedShipments = [];
+    setShipmentsFromProps(shipments);
+  }
 );
 
 const unmount_shpment = async () => {
@@ -936,20 +971,8 @@ const handleCheckAll = (checked: boolean) => {
 };
 
 onMounted(async () => {
-  rawShipments.value = props.shipments
-    ? props.shipments?.filter(
-        sh =>
-          sh.product?.name
-            ?.toLowerCase()
-            .includes(state.searchEnteredString?.toLowerCase()) ||
-          sh.product?.articl
-            ?.toLowerCase()
-            .includes(state.searchEnteredString?.toLowerCase()) ||
-          sh.number_order
-            ?.toLowerCase()
-            .includes(state.searchEnteredString?.toLowerCase())
-      )
-    : [];
+  // Инициализируем локальные строки переданными данными родителя.
+  setShipmentsFromProps(props.shipments);
 
   if (!props.shipments) {
     clearShipments();

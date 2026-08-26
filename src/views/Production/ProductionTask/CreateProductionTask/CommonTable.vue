@@ -1,5 +1,10 @@
 <template>
-  <YTable data-testid="CommonTable-Table" @unmount-scroll="callPagination">
+  <YTable
+    data-testid="CommonTable-Table"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefresh"
+    @unmount-scroll="callPagination"
+  >
     <template #colspan>
       <!-- checkbox -->
       <col v-if="!props.changePrioryIdx" style="width: 26px" />
@@ -584,9 +589,8 @@
               <YTableTd class="center" data-testid="CommonTable-Row-MyQuantity">
                 <YInputNumber
                   v-model="item.myQuantity"
-                  class="minor"
+                  class="minor common-table__input"
                   size="small"
-                  style="width: 52px"
                   is-integer
                   :max="item.maxAvailable"
                   :min="0"
@@ -700,7 +704,10 @@ import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { useUsersStore } from '@/stores/users';
-import { ICommonTableProps } from './interfaces/common-table';
+import {
+  ICommonTableEmits,
+  ICommonTableProps
+} from './interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -738,11 +745,7 @@ const props = defineProps<ICommonTableProps>();
 
 const SKELETON_ROWS_COUNT = 15;
 
-const emits = defineEmits([
-  'unmount-change-position',
-  'scroll',
-  'unmount-search'
-]);
+const emits = defineEmits<ICommonTableEmits>();
 
 const state = reactive({
   items: computed(() => props.items),
@@ -775,6 +778,14 @@ const state = reactive({
   ),
   entiesToStartProduction: 0
 });
+
+/**
+ * Передает запрос повторной загрузки владельцу данных таблицы.
+ */
+const unmountRefresh = (): void => {
+  // Родитель повторяет запрос с сохраненными параметрами страницы и фильтров.
+  emits('unmount-refresh');
+};
 
 /**
  * Возвращает типы skeleton-ячеек в том же количестве, что и реальные колонки.
@@ -1097,5 +1108,9 @@ td.common-table__td-name {
   height: 86px;
   margin: 0 auto;
   width: 86px;
+}
+
+.common-table__input {
+  width: 100%;
 }
 </style>

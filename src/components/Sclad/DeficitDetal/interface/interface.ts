@@ -5,6 +5,7 @@ import {
   ITableItemState,
   ITableLoadProps,
   ITableProps,
+  ITableRefreshEmit,
   ITableSortEmit
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
@@ -49,10 +50,12 @@ export interface IDeficitDetalTableProps
     ITableLoadProps,
     IDataTestidProp {
   detals: IDeficitDetalTableItem[];
+  isErrorFetch?: boolean;
 }
 
 export interface IDeficitDetalTableEmit
   extends IModalStockOrderSubEmit,
+    ITableRefreshEmit,
     ITableSortEmit<
       Extract<
         ProductionPlanSortField,

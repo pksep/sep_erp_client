@@ -3,7 +3,10 @@
     v-bind="props"
     class="modal-sh-complit"
     width="1420px"
+    :is-error="state.isFetchError"
+    :loader="state.loader"
     @close="closeModal"
+    @unmount-refresh="loadShipment"
   >
     <template #title>Отгрузка</template>
     <div id="modal-shComplit" class="modal-content">
@@ -580,7 +583,8 @@
  */
 
 import ModalListUser from '@/components/Users/ModalListUser';
-import { showMessage, toShortText, unwrapTitle } from '@/utils';
+import { isAbortError, showMessage, toShortText, unwrapTitle } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 import { computed, reactive, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
@@ -624,6 +628,7 @@ const state = reactive({
   showComplectModal: false,
   showModalUser: false,
   shipments: null,
+  isFetchError: false,
 
   dateOrder: new Date().toLocaleDateString('ru-RU'),
   articl: '',
@@ -815,6 +820,44 @@ const selectCompany = (company: ModelCompany) => {
   state.selectedCompany = company;
 };
 
+/** Загружает основную отгрузку модального окна. */
+const loadShipment = async (): Promise<boolean> => {
+  // Не выполняем запрос без идентификатора отгрузки.
+  if (!props.shipmentsId) return false;
+  // Сохраняем текущие данные для восстановления после ошибки обновления.
+  const previousChildren = state.childrens;
+  // Сбрасываем ошибку перед повторным запросом.
+  state.isFetchError = false;
+  state.loader = true;
+  try {
+    // Выполняем основной запрос модального окна.
+    const shipment = await shipmentsStore.fetchAllShipmentsById(
+      props.shipmentsId
+    );
+    if (!shipment) {
+      state.isFetchError = true;
+      return false;
+    }
+    state.childrens = [shipment];
+    return true;
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    state.childrens = previousChildren;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return false;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return false;
+    }
+    throw error;
+  } finally {
+    // Всегда завершаем состояние загрузки.
+    state.loader = false;
+  }
+};
+
 watch(
   () => props.open,
   async () => {
@@ -824,17 +867,11 @@ watch(
       }
       state.childrens = [];
       try {
+        // Список пользователей является вспомогательными данными формы.
         await usersStore.getAllUsers({ light: true, checkedCache: false });
 
-        if (props.shipmentsId) {
-          state.loader = true;
-          const result = await shipmentsStore.fetchAllShipmentsById(
-            props.shipmentsId
-          );
-
-          state.childrens.push(result);
-          state.loader = false;
-        }
+        // При отсутствии переданных строк загружаем основную отгрузку.
+        if (!props.selectedShipments?.length && !(await loadShipment())) return;
 
         if (props.selectedShipments?.length) {
           state.childrens = props.selectedShipments;
@@ -854,10 +891,19 @@ watch(
         state.shipments = state.childrens[0];
         update();
         state.openModal = true;
-      } catch (err) {
-        console.error(err, 'shcomplitModal');
-        closeModal();
+      } catch (error) {
+        // Отменённый вспомогательный запрос не отображаем как ошибку.
+        if (isAbortError(error)) return;
+        // Сообщение показываем только для клиентской ошибки.
+        if (isClientError(error)) {
+          showMessage('', error.message, 'e');
+          return;
+        }
+        throw error;
       }
+    } else {
+      // При закрытии сбрасываем ошибку основной загрузки.
+      state.isFetchError = false;
     }
   },
   { immediate: true }

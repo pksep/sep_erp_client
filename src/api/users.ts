@@ -1,7 +1,9 @@
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 import serverApi from '@/utils/api/server-api';
 import {
+  GetUsersDto,
   GetOneUserDtoType,
+  IPaginationReturnData,
   ModelUser,
   ModelUserTableConfig,
   UpdateUserTableConfigDtoType
@@ -26,6 +28,22 @@ const useUsers = () => {
     );
 
     return response;
+  };
+
+  /**
+   * Возвращает страницу пользователей для таблицы выбора.
+   * @param dto Параметры пагинации и фильтрации пользователей.
+   */
+  const fetchGetAllUsersPagination = async (
+    dto: GetUsersDto
+  ): Promise<IPaginationReturnData<ModelUser> | null> => {
+    // Запрашиваем страницу пользователей без сохранения результата в store.
+    const response = await serverApi.post(`/users/pagination/all`, dto, {
+      parsed: true
+    });
+
+    // Нормализуем пустой ответ для обработки ошибки вызывающим компонентом.
+    return response || null;
   };
 
   /**
@@ -91,6 +109,7 @@ const useUsers = () => {
 
   return {
     fetchGetAllUsers,
+    fetchGetAllUsersPagination,
     fetchGetTableConfigByUserId,
     fetchSetTableConfig,
     fetchGetUserById,

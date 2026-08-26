@@ -13,20 +13,27 @@ import {
   StockOrderType
 } from '@pksep/zod-shared';
 import { reactive } from 'vue';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { showMessage } from '@/utils/helpers/show-message';
 
 const useWorkloadTable = (options?: IExtenstionOptions) => {
   const { fetchWorkloadByEntity } = useProductionTask();
 
   const state = reactive<{
     items: IWorkloadItem[];
+    isFetchError: boolean;
   }>({
-    items: []
+    items: [],
+    isFetchError: false
   });
 
   const fetchWorkload = async (
     type: StockOrderType,
     subdivision?: EnumSubdivision
   ) => {
+    // Скрываем ошибку только таблицы загрузки перед новой попыткой.
+    state.isFetchError = false;
+
     const func = async (): Promise<void> => {
       const yeasterday = new Date();
       yeasterday.setDate(yeasterday.getDate());
@@ -47,14 +54,29 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
         subdivision
       });
 
+      if (!res) {
+        // Показываем штатное уведомление при пустом ответе API.
+        showMessage('', 'Не удалось загрузить данные оборудования', 'e');
+        state.isFetchError = true;
+        return;
+      }
+
       state.items = res.map(getTableItem);
     };
 
-    if (options?.decorators?.fetch) {
-      return await options.decorators.fetch(func)();
-    }
+    try {
+      if (options?.decorators?.fetch) {
+        return await options.decorators.fetch(func)();
+      }
 
-    return await func();
+      return await func();
+    } catch (error) {
+      // Отмененный запрос не должен отображаться как ошибка таблицы.
+      if (isAbortError(error)) return;
+
+      // Сохраняем текущие строки и включаем возможность повторного запроса.
+      state.isFetchError = true;
+    }
   };
 
   const getOperation = (item: IWorkloadByOperationData): IWorkloadOperation => {

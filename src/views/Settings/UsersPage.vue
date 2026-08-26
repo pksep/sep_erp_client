@@ -22,12 +22,14 @@
             <UserTableListNew
               ref="table"
               class="users-page__table"
+              :is-error-fetch="stateTable.isErrorFetch"
               :is-loading="stateTable.isLoading"
               :is-paginating="stateTable.isPaginating"
               :searchStr
               :select-id="state.selectUser?.id"
               :users
               @unmount-choose="unmountsChoose"
+              @unmount-refresh="unmountRefresh"
               @unmount-scroll="unmontsScrollTable"
               @unmount-search="unmountsSearchTable"
             />
@@ -98,9 +100,12 @@
           <Transition name="profile">
             <UsersBlock
               v-if="state.selectUser || state.selectStatus === 'create'"
+              :is-fetch-error="state.isUserDataFetchError"
+              :is-loading="state.loader"
               :type="state.selectStatus"
               :user="state.userData"
               @unmount-cancel="unmountsCancelUser"
+              @unmount-refresh="unmountRefreshUserBlock"
               @unmount-save="unmountsSaveUser"
             />
           </Transition>
@@ -120,8 +125,6 @@
           }}”в архив?
         </template>
       </ModalConfirm>
-
-      <Loader v-if="state.loader" />
     </template>
   </BasePage>
 </template>
@@ -141,7 +144,7 @@ import UserTableListNew from '@/components/Users/UserTableListNew.vue';
 import useUsersTable from '@/components/Users/extensions/use-users-table';
 import { IUser, IUserData } from '@/stores/interfaces/users';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import UsersBlock from '@/components/Users/UsersBlock.vue';
 import {
   IUserForm,
@@ -156,6 +159,7 @@ import { useRolesStore } from '@/stores/roles';
 import { OptionsObject } from '@/utils/types/types';
 import useUsers from '@/api/users';
 import useDocuments from '@/api/documents';
+import { isClientError } from '@pksep/reqi';
 
 const usersStore = useUsersStore();
 const { fetchGetUserById } = useUsers();
@@ -170,6 +174,7 @@ const isUserChoosen = computed(() => Boolean(state.selectUser));
 
 const state = reactive<{
   loader: boolean;
+  isUserDataFetchError: boolean;
   selectUser: IUser | null;
   userData: IUserData | null;
   isShowConfirm: boolean;
@@ -177,6 +182,7 @@ const state = reactive<{
   roles: ModelRole[];
 }>({
   loader: false,
+  isUserDataFetchError: false,
   selectUser: null,
   selectStatus: 'show',
 
@@ -228,15 +234,84 @@ const unmountsSearchTable = (value: string): void => {
   searchStr.value = value;
 };
 
+/**
+ * Повторно загружает сотрудников с текущими поиском и ролью после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Повторяем загрузку текущей страницы списка с полным skeleton.
+  await fetchUsersWithSkeleton();
+};
+
+/** Загружает данные выбранного пользователя из таблицы. */
 const unmountsChoose = async (id: number | null): Promise<void> => {
+  // Сбрасываем предыдущую ошибку перед загрузкой новой выбранной строки.
+  state.isUserDataFetchError = false;
+  // Показываем loader карточки пользователя на время запроса.
   state.loader = true;
   state.selectStatus = 'show';
   state.selectUser = users.value.find(user => user.id === id) || null;
 
-  if (id) {
-    state.userData = await getUserData(id);
+  try {
+    if (id) {
+      // Загружаем расширенные данные выбранного пользователя.
+      state.userData = await getUserData(id);
+    } else {
+      // Очищаем локальные данные, если выбор пользователя снят.
+      state.userData = null;
+    }
+  } catch (error) {
+    // Отменённый запрос не отображаем как ошибку карточки.
+    if (isAbortError(error)) return;
+
+    // Передаём ошибку в UsersBlock для замены контента экраном ошибки.
+    state.isUserDataFetchError = true;
+
+    if (isClientError(error)) {
+      // Показываем сообщение только для клиентской ошибки.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестную ошибку передаём глобальному обработчику приложения.
+    throw error;
+  } finally {
+    // Завершаем loader независимо от результата выбора.
+    state.loader = false;
   }
-  state.loader = false;
+};
+
+/** Повторно загружает данные выбранного пользователя по запросу UsersBlock. */
+const unmountRefreshUserBlock = async (): Promise<void> => {
+  // В режиме создания или без выбранной строки обновлять пользователя не нужно.
+  if (!state.selectUser || state.selectStatus === 'create') return;
+
+  // Скрываем предыдущую ошибку перед повторной загрузкой пользователя.
+  state.isUserDataFetchError = false;
+  // Показываем loader карточки на время повторного запроса.
+  state.loader = true;
+
+  try {
+    // Запрашиваем актуальную расширенную модель выбранного пользователя.
+    state.userData = await getUserData(state.selectUser.id);
+  } catch (error) {
+    // Отменённый запрос не отображаем как ошибку карточки.
+    if (isAbortError(error)) return;
+
+    // Повторная ошибка сохраняет полноэкранное состояние UsersBlock.
+    state.isUserDataFetchError = true;
+
+    if (isClientError(error)) {
+      // Показываем сообщение только для клиентской ошибки.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестную ошибку передаём глобальному обработчику приложения.
+    throw error;
+  } finally {
+    // Скрываем loader независимо от результата повторного запроса.
+    state.loader = false;
+  }
 };
 
 const unmountsChooseEdit = (): void => {
@@ -244,6 +319,8 @@ const unmountsChooseEdit = (): void => {
 };
 
 const unmountsChooseCreate = (): void => {
+  // Сбрасываем ошибку выбранного пользователя перед созданием нового.
+  state.isUserDataFetchError = false;
   state.selectStatus = 'create';
 
   state.selectUser = null;

@@ -38,12 +38,14 @@
         <CommonTable
           class="create-production-task__table"
           :data-testid="`CreateProductionTask-CommonTable-${state.productionOperationType}`"
+          :is-error-fetch="state.isErrorFetch"
           :is-loading="state.isLoading"
           :is-paginating="state.isPaginating"
           :items="tableItems"
           :type-working="state.productionOperationType"
           @scroll="callPagination"
           @unmount-change-position="items => unmountPosition(items)"
+          @unmount-refresh="unmountRefresh"
           @unmount-search="searchStr => handleSearch(searchStr)"
         />
       </div>
@@ -126,6 +128,17 @@ const isDisabledTableControls = computed((): boolean => {
 const paginationFetch = async (): Promise<void> => {
   // Следующая страница определяется до запроса, чтобы composable включил isPaginating.
   state.value.currentPage++;
+  await unmountRefreshFilter(state.value.filterObject, state.value.currentPage);
+};
+
+/**
+ * Повторяет ошибочный запрос доступных позиций с текущими фильтрами и страницей.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Без сохраненных фильтров повторный запрос выполнить невозможно.
+  if (!state.value.filterObject) return;
+
+  // Передаем текущую страницу, чтобы не пропустить ошибочную пагинацию.
   await unmountRefreshFilter(state.value.filterObject, state.value.currentPage);
 };
 
@@ -214,8 +227,8 @@ const handleAddPositionsWithEmit = (): void => {
   }
 }
 
-:deep(.create-production-task__table-wrapper .scroll-wrapper) {
-  max-height: calc(var(--height) - 295px);
+.create-production-task__table {
+  height: calc(var(--height) - 295px);
 }
 
 .create-production-task__table {

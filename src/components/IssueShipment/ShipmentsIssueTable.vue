@@ -6,6 +6,8 @@
           id="tableshipments"
           class="shipments-table"
           :data-testid="`${props.dataTestid}-Table`"
+          :is-error="state.isErrorFetch"
+          @error-handler="unmountRefresh"
           @unmount-scroll="e => nextTick(() => callPagination(e))"
         >
           <template #colspan>
@@ -546,14 +548,12 @@ import {
   defineAsyncComponent,
   onUnmounted
 } from 'vue';
-import { useShipmentStore } from '@/stores/shipments';
 import {
   IShipmentsTableEmit,
   IShipmentsTableProps
 } from '@/components/IssueShipment/interfaces/interfaces';
 import { statusShipment } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import { useAssembleStore } from '@/stores/assemble';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
@@ -564,6 +564,7 @@ import useSignal from '@/extensions/use-signal';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import type { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
+import useAssemble from '@/api/assemble';
 
 const ModalShipments = defineAsyncComponent(
   () => import('@/components/IssueShipment/ModalShipments.vue')
@@ -587,9 +588,8 @@ const ModalCompany = defineAsyncComponent(
   () => import('@/components/Company/ModalCompany.vue')
 );
 
-const shipmentsStore = useShipmentStore();
-const { fetchShipmentsPagination } = useShipments();
-const assembleStore = useAssembleStore();
+const { fetchShipmentsPagination, fetchDocumentsShipments } = useShipments();
+const { fetchAssembleByIzdId } = useAssemble();
 const { signal, createUpdateDataSignal } = useSignal();
 
 const emit = defineEmits<IShipmentsTableEmit>();
@@ -624,6 +624,7 @@ const state = reactive({
 
   loader: false,
   isPaginating: false,
+  isErrorFetch: false,
 
   showModalShipments: false,
   showShipmentComplectModal: false,
@@ -737,9 +738,13 @@ const handleChangeSortTh = async (): Promise<void> => {
   await updateData();
 };
 
-const unmount_shpment = async () => {
+/** Обрабатывает обновление заказа во вложенной модалке. */
+const unmount_shpment = async (): Promise<void> => {
+  // Уведомляем родителя об изменении выбранной задачи на отгрузку.
   emit('unmount');
-  shipmentsStore.pushAddShipments(state.arrShipmentsState);
+
+  // Восстанавливаем локальный список, который отображался до открытия модалки.
+  rawShipments.value = [...state.arrShipmentsState];
 };
 
 const updateClearPagination = async () => {
@@ -829,12 +834,17 @@ const daysToGo = (isoDateString: string) => {
   return different;
 };
 
+/** Загружает документы задачи на отгрузку и открывает найденный файл. */
 const openDocuments = async (shipments: ModelShipments) => {
+  // Без основания загрузка документа не требуется.
   if (!shipments.base) return;
 
+  // Для запроса документов необходим идентификатор задачи на отгрузку.
   if (!shipments.id) return showMessage('', 'Документов нет', 'w');
-  const ships = await shipmentsStore.fetchDocumentsShipments(shipments.id);
+  // Загружаем документы напрямую через API без промежуточного store.
+  const ships = await fetchDocumentsShipments(shipments.id);
 
+  // Открываем документ, соответствующий основанию задачи на отгрузку.
   if (ships.documents && ships.documents.length) {
     for (const doc of ships.documents) {
       if (doc.name == shipments.base) {
@@ -845,8 +855,9 @@ const openDocuments = async (shipments: ModelShipments) => {
   } else showMessage('', 'Документов нет', 'w');
 };
 
+/** Сбрасывает локальные фильтры и повторно загружает первую страницу. */
 const clearAllFilters = async () => {
-  shipmentsStore.clearFilters();
+  // Очищаем отображаемые строки перед запросом с начальными фильтрами.
   clearShipments();
   state.loader = true;
   state.currentPage = 0;
@@ -856,8 +867,16 @@ const clearAllFilters = async () => {
   await updateData();
 };
 
-const updateData = async () => {
-  signal.value = createUpdateDataSignal();
+/**
+ * Загружает задачи на отгрузку с текущими фильтрами и сортировкой.
+ */
+const updateData = async (): Promise<void> => {
+  // Создаем отдельный signal, чтобы проверять отмену именно этого запроса.
+  const currentSignal = createUpdateDataSignal();
+  signal.value = currentSignal;
+
+  // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+  state.isErrorFetch = false;
 
   try {
     if (state.currentPage === 0) {
@@ -877,27 +896,41 @@ const updateData = async () => {
           column => column.sortDesc !== undefined
         )
       },
-      signal.value
+      currentSignal
     );
 
-    if (signal.value?.aborted) return;
+    if (currentSignal.aborted) return;
     concatShipmentsPagination(res);
 
     if (Array.isArray(props.shipments)) {
-      emit('unmount-set-props', shipmentsStore.getShipments.slice(0));
+      // Передаём родителю копию фактически отображаемого локального списка.
+      emit('unmount-set-props', rawShipments.value.slice(0));
     }
   } catch (error) {
-    if (signal.value?.aborted) return;
+    // Отмененный предыдущим запуском запрос не считаем ошибкой загрузки.
+    if (currentSignal.aborted) return;
+
+    // Сохраняем текущие строки и показываем встроенное состояние ошибки.
+    state.isErrorFetch = true;
 
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
       return;
     }
-
-    throw error;
   } finally {
     state.loader = false;
   }
+};
+
+/**
+ * Повторно загружает текущую страницу задач на отгрузку после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  state.loader = true;
+
+  // Повторяем запрос с текущими фильтрами, сортировкой и страницей.
+  await updateData();
 };
 
 const concatShipmentsPagination = (
@@ -943,21 +976,31 @@ const shortText = (str: string) => {
   return str;
 };
 
+/** Открывает накладную для активной сборки выбранного изделия. */
 const openWaybillModal = async shipments => {
+  // Без изделия невозможно определить связанную сборку.
   const { productId } = shipments;
   if (!productId) {
     showMessage('', 'Невозможно открыть продукт', 'w');
     return;
   }
 
-  const assembly = await assembleStore.fetchAsseblyByIzdId({
-    id: productId,
-    typeIzd: IzdType.product
-  });
-  if (!assembly)
-    return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
-  state.showWaybill = true;
-  state.selectedAss = assembly;
+  try {
+    // Загружаем сборку напрямую через API без сохранения в store.
+    const assembly = await fetchAssembleByIzdId(productId, IzdType.product);
+    if (!assembly)
+      return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
+    // Передаём найденную сборку в модалку накладной.
+    state.showWaybill = true;
+    state.selectedAss = assembly;
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 const isChecked = (id: number) =>

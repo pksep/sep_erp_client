@@ -3,6 +3,8 @@
     ref="table"
     class="deficit-cbed-table__table"
     :data-testid
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-paginate="unmountPaginate"
     @unmount-scroll="$emit('unmount-scroll', $event)"
   >
@@ -491,9 +493,18 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IDeficitCbedTableProps>(), {
-  dataTestid: 'DeficitCbedTable'
+  dataTestid: 'DeficitCbedTable',
+  isErrorFetch: false
 });
 const emit = defineEmits<IDeficitCbedTableEmit>();
+
+/**
+ * Запрашивает повторную загрузку дефицита сборочных единиц у родителя.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими параметрами таблицы.
+  emit('unmount-refresh');
+};
 
 const { closePopover, state: statePopover, togglePopover } = usePopover();
 

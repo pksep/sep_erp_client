@@ -10,6 +10,8 @@ import {
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, reactive } from 'vue';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { showMessage } from '@/utils/helpers/show-message';
 
 const useTableTaskByEquipment = (options?: IExtenstionOptions) => {
   const productionTaskStore = useProductionTaskStore();
@@ -24,19 +26,22 @@ const useTableTaskByEquipment = (options?: IExtenstionOptions) => {
     page: number;
     status: StatusProductionTaskEnum;
     responsibleEquipmentIds: number[];
+    isFetchError: boolean;
   }>({
     isScrolling: false,
     items: [],
     isCanWatch: true,
     page: 0,
     status: StatusProductionTaskEnum.active,
-    responsibleEquipmentIds: []
+    responsibleEquipmentIds: [],
+    isFetchError: false
   });
 
   const fetchTasks = async (): Promise<any | null> => {
-    const func = async (): Promise<any | null> => {
-      state.items = [];
+    // Скрываем ошибку только таблицы ПЗ оборудования перед запросом.
+    state.isFetchError = false;
 
+    const func = async (): Promise<any | null> => {
       const res =
         await productionTaskStore.fetchGetProductionTaskWithOperationsPagination(
           {
@@ -46,18 +51,31 @@ const useTableTaskByEquipment = (options?: IExtenstionOptions) => {
           }
         );
 
-      if (!res) return;
+      if (!res) {
+        // Показываем уведомление и сохраняем текущие строки ПЗ оборудования.
+        showMessage('', 'Не удалось загрузить ПЗ оборудования', 'e');
+        state.isFetchError = true;
+        return;
+      }
 
       state.items = getProductionTask.value.map(getTableItem);
 
       return res;
     };
 
-    if (options?.decorators?.fetch) {
-      return await options.decorators.fetch(func)();
-    }
+    try {
+      if (options?.decorators?.fetch) {
+        return await options.decorators.fetch(func)();
+      }
 
-    return await func();
+      return await func();
+    } catch (error) {
+      // Отмена запроса не считается ошибкой загрузки.
+      if (isAbortError(error)) return;
+
+      // Сохраняем строки и показываем возможность повторного запроса.
+      state.isFetchError = true;
+    }
   };
 
   const paginationFetch = async (): Promise<void> => {

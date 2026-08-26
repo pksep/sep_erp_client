@@ -3,9 +3,11 @@
     v-bind="props"
     class="modal-sh-complit-list"
     width="1300px"
+    :is-error="stateNew.isFetchError"
     :loader="stateNew.loader"
     @unmount-close="closeModal"
     @unmount-end-animation="$emit('unmount-end-animation')"
+    @unmount-refresh="init"
     @unmount-unmounted="$emit('unmount-unmounted')"
   >
     <template #title>Информация об отгрузке</template>
@@ -175,7 +177,8 @@ import ModalRight from '@/UI/ModalRight.vue';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import ShippedGoodsTable from '@/components/Sclad/IssueToPull/ShippedGoodsTable.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 
@@ -196,6 +199,7 @@ const stateNew = reactive<{
   shComplit: ModelShComplit | null;
   documents: ModelDocuments[];
   loader: boolean;
+  isFetchError: boolean;
 }>({
   dateShipmentFact: null,
   description: '',
@@ -205,7 +209,8 @@ const stateNew = reactive<{
   isShowCompanyModal: false,
   shComplit: null,
   documents: [],
-  loader: false
+  loader: false,
+  isFetchError: false
 });
 
 const hasAccess = computed(() =>
@@ -289,30 +294,49 @@ const handleClickComeback = (): void => {
 /**
  * Инициализиурет отгрузку по id
  */
-const init = async () => {
-  const res = await shipmentsStore.fetchShComplitById(props.complitId);
+const init = async (): Promise<void> => {
+  // Сохраняем текущую отгрузку для восстановления после ошибки обновления.
+  const previousShComplit = stateNew.shComplit;
+  // Сбрасываем ошибку перед повторным запросом.
+  stateNew.isFetchError = false;
+  try {
+    // Выполняем основной запрос модального окна.
+    const res = await shipmentsStore.fetchShComplitById(props.complitId);
 
-  if (!res) {
-    closeModal();
-    showMessage('', 'Не удалось загрузить отгрузку', 'e');
-    return;
-  }
+    if (!res) {
+      // Пустой ответ отображаем как ошибку всего модального окна.
+      stateNew.isFetchError = true;
+      return;
+    }
 
-  stateNew.shComplit = res;
-  stateNew.dateShipmentFact = new Date(
-    convertUTCToLocal(res.date_shipments_fakt)
-  );
+    stateNew.shComplit = res;
+    stateNew.dateShipmentFact = new Date(
+      convertUTCToLocal(res.date_shipments_fakt)
+    );
 
-  if (res.shipments) {
-    stateNew.goods = res.shipments.map(getGoodsItem);
-  }
+    if (res.shipments) {
+      stateNew.goods = res.shipments.map(getGoodsItem);
+    }
 
-  stateNew.description = res.description;
-  stateNew.numberComplit = res.number_order;
-  stateNew.documents = res?.documents || [];
+    stateNew.description = res.description;
+    stateNew.numberComplit = res.number_order;
+    stateNew.documents = res?.documents || [];
 
-  if (res.company) {
-    stateNew.company = res.company;
+    if (res.company) {
+      stateNew.company = res.company;
+    }
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    stateNew.shComplit = previousShComplit;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    stateNew.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
   }
 };
 
@@ -465,10 +489,16 @@ watch(
       if (!props.complitId) return closeModal();
 
       stateNew.loader = true;
-
-      await init();
-
-      stateNew.loader = false;
+      try {
+        // При открытии загружаем основную отгрузку.
+        await init();
+      } finally {
+        // Всегда завершаем состояние загрузки.
+        stateNew.loader = false;
+      }
+    } else {
+      // При закрытии сбрасываем состояние ошибки.
+      stateNew.isFetchError = false;
     }
   },
   { immediate: true }

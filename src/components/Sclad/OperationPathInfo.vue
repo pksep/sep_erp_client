@@ -1,5 +1,8 @@
 <template>
-  <div v-if="state.operation_list.length" :data-testid="props.dataTestid">
+  <div
+    v-if="state.operation_list.length || isTableFetchError"
+    :data-testid="props.dataTestid"
+  >
     <MiniLoader
       v-if="state.loader"
       data-testid="OperationPathInfo-MiniLoader"
@@ -9,6 +12,8 @@
       class="operation-path-info__table"
       data-testid="OperationPathInfo-Table"
       style="width: auto"
+      :is-error="isTableFetchError"
+      @error-handler="refreshTable"
     >
       <template #colspan>
         <!-- № -->
@@ -440,7 +445,7 @@ import {
   ModelMarks
 } from '@pksep/zod-shared';
 import ModalDescription from '@/UI/ModalDescription.vue';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import { computed, onMounted, reactive } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
@@ -453,13 +458,15 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import { isClientError } from '@pksep/reqi';
 
 const usersStore = useUsersStore();
 const markStore = useMarkStore();
 const techProcessStore = useTechProcess();
 
 const props = withDefaults(defineProps<IOperationPathInfoProps>(), {
-  isAssembly: false
+  isAssembly: false,
+  isFetchError: false
 });
 const emit = defineEmits<IOperationPathInfoEmit>();
 
@@ -483,6 +490,8 @@ const state = reactive({
   selectedMarkId: null,
 
   loader: false,
+  isTechProcessFetchError: false,
+  isUsersFetchError: false,
   openPopover: {},
   confirmBunId: null,
   maxByComplect: computed(() =>
@@ -496,6 +505,13 @@ const state = reactive({
   isShowMarkUpdateModal: false,
   isShowMarkModal: false
 });
+
+const isTableFetchError = computed(
+  () =>
+    props.isFetchError ||
+    state.isTechProcessFetchError ||
+    state.isUsersFetchError
+);
 
 const unmountCloseModal = (): void => {
   state.isShowMarkModal = false;
@@ -657,38 +673,133 @@ const openPopover = (id: number): void => {
   state.openPopover[id] = !state.openPopover[id];
 };
 
-const setTechProcess = async () => {
-  if (!props.tp?.id) return 0;
+/**
+ * Загружает операции активного технологического процесса.
+ */
+const setTechProcess = async (): Promise<boolean> => {
+  // Не выполняем запрос без идентификатора технологического процесса.
+  if (!props.tp?.id) return false;
+
+  // Сбрасываем внутреннюю ошибку перед новой попыткой загрузки.
+  state.isTechProcessFetchError = false;
   state.loader = true;
-  const techprocess = await techProcessStore.fetchTechProcess(props.tp?.id);
 
-  state.loader = false;
-  state.operation_list = (techprocess as any)?.operations || [];
-  state.complectOperation = props.isAssembly
-    ? state.operation_list.sort((a, b) => a?.idx - b?.idx)?.[0] || null
-    : null;
+  try {
+    // Загружаем технологический процесс с текущим id.
+    const techprocess = await techProcessStore.fetchTechProcess(props.tp.id);
 
-  state.tableData = [];
-  state.operation_list.forEach((operation, index) => {
-    const object = operation;
-    object.number = index + 1;
-    object.rowSpan = operation.marks.length + 1;
-    const item = {
-      operation: object,
-      marks: []
-    };
+    // Пустой ответ считаем ошибкой, сохраняя текущие операции.
+    if (!techprocess) {
+      state.isTechProcessFetchError = true;
+      return false;
+    }
 
-    operation.marks.forEach(mark => {
-      const object = mark;
-      object.idx = operation.idx;
-      item.marks.push(object);
+    // Подготавливаем операции и строки отдельно от текущего состояния.
+    const operations = [...((techprocess as any)?.operations || [])];
+    const tableData = [];
+
+    // Формируем строки операций и связанных отметок.
+    operations.forEach((operation, index) => {
+      const object = operation;
+      object.number = index + 1;
+      object.rowSpan = operation.marks.length + 1;
+      const item = {
+        operation: object,
+        marks: []
+      };
+
+      operation.marks.forEach(mark => {
+        const object = mark;
+        object.idx = operation.idx;
+        item.marks.push(object);
+      });
+      tableData.push(item);
     });
-    state.tableData.push(item);
 
-    state.tableData = state.tableData.sort(
+    // Заменяем операции только после успешной подготовки ответа.
+    state.operation_list = operations;
+    state.tableData = tableData.sort(
       (a, b) => a.operation.idx - b.operation.idx
     );
-  });
+    state.complectOperation = props.isAssembly
+      ? operations.sort((a, b) => a?.idx - b?.idx)?.[0] || null
+      : null;
+    return true;
+  } catch (error) {
+    // Отмененный запрос не должен отображаться как ошибка таблицы.
+    if (isAbortError(error)) return false;
+
+    // Сохраняем текущие операции и включаем состояние ошибки.
+    state.isTechProcessFetchError = true;
+
+    // Показываем сообщение API для известной клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return false;
+    }
+
+    throw error;
+  } finally {
+    // Гарантированно скрываем loader после завершения запроса.
+    state.loader = false;
+  }
+};
+
+/**
+ * Загружает пользователей для отображения исполнителей операций.
+ */
+const loadUsers = async (): Promise<boolean> => {
+  // Сбрасываем только ошибку запроса пользователей перед повтором.
+  state.isUsersFetchError = false;
+
+  try {
+    // Загружаем актуальный список пользователей без использования кеша.
+    const users = await usersStore.getAllUsers({
+      light: true,
+      checkedCache: false
+    });
+
+    // Пустой ответ считаем ошибкой текущего запроса таблицы.
+    if (!users) {
+      state.isUsersFetchError = true;
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    // Отмененный запрос пользователей не отображаем как ошибку.
+    if (isAbortError(error)) return false;
+
+    // Сохраняем отдельную ошибку запроса пользователей.
+    state.isUsersFetchError = true;
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return false;
+    }
+
+    throw error;
+  }
+};
+
+/**
+ * Повторяет внешний или внутренний запрос таблицы операций.
+ */
+const refreshTable = async (): Promise<void> => {
+  // Ошибка родительской модалки требует повторить ее исходный запрос.
+  if (props.isFetchError) {
+    emit('unmount-refresh');
+    return;
+  }
+
+  // Ошибка пользователей повторяет только запрос списка исполнителей.
+  if (state.isUsersFetchError) {
+    await loadUsers();
+    return;
+  }
+
+  // Внутренняя ошибка повторяет загрузку текущего технологического процесса.
+  await setTechProcess();
 };
 
 onMounted(async () => {
@@ -697,9 +808,11 @@ onMounted(async () => {
   if (props.izdeles?.cbed_id) state.typeIzd = ProductionOperationType.assembly;
   else state.typeIzd = ProductionOperationType.metalworking;
 
-  await setTechProcess();
+  // Загружаем операции и прекращаем инициализацию при ошибке таблицы.
+  if (!(await setTechProcess())) return;
 
-  await usersStore.getAllUsers({ light: true, checkedCache: false });
+  // Независимо загружаем пользователей для отображения исполнителей.
+  await loadUsers();
 });
 
 defineExpose({

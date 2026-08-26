@@ -8,6 +8,7 @@ import {
   IModalActionEmit,
   ITableEmit,
   ITableItemPopover,
+  ITableRefreshEmit,
   IYModal,
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
@@ -29,7 +30,9 @@ export interface ISelectTypeObjectProps extends IDataTestidProp {
   typeComing: string;
 }
 
-export interface IOrderSuppliersTableEmit extends ITableEmit {
+export interface IOrderSuppliersTableEmit
+  extends ITableEmit,
+    ITableRefreshEmit {
   (e: 'unmount-delete-stock-order', stockOrderId: number): void;
 }
 

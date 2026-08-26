@@ -14,6 +14,9 @@ import {
   IAttentionState,
   IDiscontinuedState,
   ITableItemState,
+  ITableLoadProps,
+  ITableProps,
+  ITableRefreshEmit,
   IYModal,
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
@@ -41,7 +44,7 @@ export interface IComplectationTableItem
   opeartionCount?: number;
   calculatedTimePreapare?: string;
   calculatedTimeComplectation?: string;
-  calculatedTimeDelivery?: string;
+  calculatedTimeDelivery?: string | Date;
   requiredTime?: string;
   countPerCbed: number;
   freeCount: number;
@@ -55,7 +58,10 @@ export interface IComplectationTableItem
 export interface ICOmplectationTableNewProps extends IDataTestidProp {
   type: IzdType;
   items: IComplectationTableItem[];
+  isFetchError?: boolean;
 }
+
+export interface IComplectationTableNewEmit extends ITableRefreshEmit {}
 
 export interface IModalOperationPathProps extends IDataTestidProp, IYModal {
   assembleId?: number | null;
@@ -66,7 +72,10 @@ export interface IModalOperationPathEmit extends IYModalEmit {
   (e: 'unmount-change-options', operations: ModelOperation[]): void;
 }
 
-export interface ITableOperationProps extends IDataTestidProp {
+export interface ITableOperationProps
+  extends IDataTestidProp,
+    ITableProps,
+    ITableLoadProps {
   tableHeader: TableHeaderConfig;
   tableBody: IAssemblyTableOperationBodyItem[];
   selected?: Set<number | string>;
@@ -89,7 +98,7 @@ export interface IAssemblyKitByParent extends IDataTestidProp, IYModal {
   entityId: number | null | undefined;
   entityType: ActionEntityTypes | null | undefined;
 }
-export interface ITableOperationEmits {
+export interface ITableOperationEmits extends ITableRefreshEmit {
   (e: 'unmount-search', str: string): void;
   (e: 'unmount-pagination', event: Event): void;
 }
@@ -169,4 +178,7 @@ export interface ITableAssemblyOrdersProps extends IDataTestidProp {
   totalShipmentCount: number;
   totalStorageCount: number;
   dataTourPrefix?: string;
+  isFetchError?: boolean;
 }
+
+export interface ITableAssemblyOrdersEmit extends ITableRefreshEmit {}

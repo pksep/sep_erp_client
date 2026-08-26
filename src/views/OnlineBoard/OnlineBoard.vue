@@ -36,9 +36,9 @@
           @change="filterTypeWorkers"
         />
         <OperationTable
-          :key="state.keyOperationTable"
           data-testid="OnlineBoard-operationTable"
           data-tour-id="OnlineBoard-Table"
+          :is-error-fetch="state.isErrorFetch"
           :is-loading="state.isLoading"
           :is-paginating="state.isPaginating"
           :items="state.items"
@@ -53,6 +53,7 @@
           :working-type="state.workingType"
           @unmount-change-operations="unmountChangeOperations"
           @unmount-pagination="handlePaginate"
+          @unmount-refresh="unmountRefresh"
           @unmount-search="handleSearch"
           @unmount-sort="unmountChangeSortTh"
         />
@@ -94,7 +95,6 @@
 
 <script setup lang="ts">
 import print from 'print-js';
-import { v4 as uuidv4 } from 'uuid';
 import {
   computed,
   nextTick,
@@ -144,6 +144,7 @@ import { useTour } from '@/extensions/use-tour';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import useProductionTask from '@/api/production-task';
 import useSignal from '@/extensions/use-signal';
+import { isAbortError } from '@/utils';
 
 const { fetchOnlineBoard } = useProductionTask();
 const tableStore = useTablesStore();
@@ -371,7 +372,6 @@ const state = reactive<{
   page: number;
   searchString: string;
   filters: IFilterObject | null;
-  keyOperationTable: string;
   itemReadyToComplectationIds: number[];
   workingType: StockOrderType;
   switchDefaulValue: string;
@@ -379,6 +379,7 @@ const state = reactive<{
   openOrderFilter: boolean;
   totalTimePerItem: number;
   totalTime: number;
+  isErrorFetch: boolean;
   isLoading: boolean;
   items: any[];
   isPaginating: boolean;
@@ -391,7 +392,6 @@ const state = reactive<{
   page: 0,
   searchString: props.q || '',
   filters: null,
-  keyOperationTable: uuidv4(),
   itemReadyToComplectationIds: [],
   workingType: props.orderType || StockOrderType.metall,
   historySearch: null,
@@ -402,6 +402,7 @@ const state = reactive<{
     : StockOrderType.metall,
   totalTimePerItem: 0,
   totalTime: 0,
+  isErrorFetch: false,
   isLoading: false,
   isPaginating: false,
   totalRemainingTime: 0,
@@ -739,10 +740,10 @@ const unmountRefreshFilter = async (
   filters?: IFilterObject
 ): Promise<any[]> => {
   try {
+    state.isErrorFetch = false;
     signal.value = createUpdateDataSignal();
     if (filters) {
       state.filters = filters;
-      state.keyOperationTable = uuidv4();
       state.page = 0;
     }
     state.historySearch = null;
@@ -825,10 +826,31 @@ const unmountRefreshFilter = async (
     }
 
     return [];
+  } catch (error) {
+    if (isAbortError(error)) return;
+    state.isErrorFetch = true;
+    return [];
   } finally {
     state.isLoading = false;
     state.isPaginating = false;
   }
+};
+
+/**
+ * Повторно загружает страницу данных, на которой произошла ошибка запроса.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton на время повторного запроса.
+  state.isLoading = true;
+
+  // Повторяем запрос с сохраненными фильтрами, поиском, сортировкой и страницей.
+  const rows = await unmountRefreshFilter();
+
+  // Не изменяем текущие строки, если повторный запрос снова завершился ошибкой.
+  if (state.isErrorFetch) return;
+
+  // Первая страница заменяет таблицу, а следующая дополняет текущий список.
+  state.items = state.page === 0 ? rows : state.items.concat(rows);
 };
 
 const clearPagination = (): void => {
@@ -1101,7 +1123,6 @@ const filterTypeWorkers = async (
   // Если дефолтная сортируемая колонка скрыта, не отправляем ее в запрос.
   resetHiddenColumnsSort(getSortableColumnPairs());
 
-  state.keyOperationTable = uuidv4();
   state.page = 0;
   state.isLoading = true;
   syncQueries();

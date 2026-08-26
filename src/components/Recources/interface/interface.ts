@@ -1,5 +1,9 @@
 import { EnumRecourceTable } from '@/components/Recources/enum/enum';
-import { ITableEmit, ITableLoadProps } from '@/UI/interfaces/interfaces';
+import {
+  ITableEmit,
+  ITableLoadProps,
+  ITableRefreshEmit
+} from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   EnumEntityDeliveryItem,
@@ -84,6 +88,9 @@ export interface IRecourcesTablesProps extends IDataTestidProp {
   isTypePaginating?: boolean;
   isSubtypePaginating?: boolean;
   isEntityPaginating?: boolean;
+  isTypeFetchError?: boolean;
+  isSubtypeFetchError?: boolean;
+  isEntityFetchError?: boolean;
   typeItems: IRecourceTypeItem[];
   subtypeItems: IRecourceSubtypeItem[];
   entityItems: IRecourceItem[];
@@ -98,12 +105,14 @@ export interface IRecourcesTablesEmit {
   (e: 'unmount-scroll', type: EnumRecourceTable, event: Event): void;
   (e: 'unmount-search', type: EnumRecourceTable, value: string): void;
   (e: 'unmount-select', type: EnumRecourceTable, id: number | null): void;
+  (e: 'unmount-refresh', type: EnumRecourceTable): void;
 }
 
 export interface IRecourcesTableProps<T extends { id: number; name: string }>
   extends IDataTestidProp,
     ITableLoadProps {
   headerTitle: string;
+  isFetchError?: boolean;
   items: T[];
   type?: EnumEntityDeliveryItem;
   instance?: InstansMaterial | InstansTypeInstrument;
@@ -114,7 +123,8 @@ export interface IRecourcesTableProps<T extends { id: number; name: string }>
 }
 
 export interface IRecourcesTableEmit<T extends { id: number }>
-  extends ITableEmit {
+  extends ITableEmit,
+    ITableRefreshEmit {
   (e: 'unmount-select', id: number | null): void;
   (e: 'unmount-doublt-click', item: T): void;
 }

@@ -3,6 +3,8 @@ import useSpecification from '@/api/specification';
 import { IComplectationTableItem } from '@/components/Assembly/interfaces/interfaces';
 import { useEdizmStore } from '@/stores/edizm';
 import { $tt } from '@/utils/translate';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 import {
   EntityCommonSpecification,
   IzdType,
@@ -15,6 +17,9 @@ import {
 import { storeToRefs } from 'pinia';
 import { reactive } from 'vue';
 
+/**
+ * Управляет данными и состоянием таблиц комплектации производственного пути.
+ */
 const useComplectationTable = () => {
   const edizmStore = useEdizmStore();
   const { allEdizm } = storeToRefs(edizmStore);
@@ -31,6 +36,7 @@ const useComplectationTable = () => {
     collectedParent: number;
     productionOrdered: number;
     shipmentQuantity: number;
+    isFetchError: boolean;
   }>({
     cbeds: [],
     detals: [],
@@ -39,7 +45,8 @@ const useComplectationTable = () => {
     needByParent: 0,
     collectedParent: 0,
     productionOrdered: 0,
-    shipmentQuantity: 0
+    shipmentQuantity: 0,
+    isFetchError: false
   });
 
   const getPercentComplect = (
@@ -86,6 +93,12 @@ const useComplectationTable = () => {
     return name;
   };
 
+  /**
+   * Загружает таблицы комплектации для выбранной сущности.
+   * @param entityType Тип родительской сущности.
+   * @param entity Родительская сущность со спецификацией.
+   * @param collected Уже скомплектованное количество.
+   */
   const initComplectationTable = async (
     entityType: IzdType.cbed | IzdType.detal | IzdType.product,
     entity: {
@@ -98,162 +111,225 @@ const useComplectationTable = () => {
       materialList: EntityCommonSpecification[];
     },
     collected: number = 0
-  ): Promise<void> => {
-    if (!entity) return;
+  ): Promise<boolean> => {
+    // Сбрасываем ошибку только таблиц комплектации перед новой попыткой.
+    state.isFetchError = false;
 
-    state.collectedParent = entityType === IzdType.detal ? 0 : collected;
+    // Отсутствующую родительскую сущность считаем ошибкой загрузки таблиц.
+    if (!entity) {
+      state.isFetchError = true;
+      return false;
+    }
 
-    const promises = [];
+    try {
+      // Подготавливаем значения и строки локально, сохраняя текущие таблицы.
+      const collectedParent = entityType === IzdType.detal ? 0 : collected;
+      let needByParent = 0;
+      let isNeedsResponseValid = true;
+      const cbedsItems: IComplectationTableItem[] = [];
+      const detalsItems: IComplectationTableItem[] = [];
+      const materialsItems: IComplectationTableItem[] = [];
+      const pokMaterialsItems: IComplectationTableItem[] = [];
+      const promises = [];
 
-    if (entity?.id && entityType) {
-      const promiseFunc = async (): Promise<void> => {
-        state.needByParent = await fetchNeedsByProductionTask({
-          id: entity?.id,
-          productionType: entityType
-        });
+      // Загружаем потребность по производственным заданиям.
+      if (entity?.id && entityType) {
+        const promiseFunc = async (): Promise<void> => {
+          const result = await fetchNeedsByProductionTask({
+            id: entity.id,
+            productionType: entityType
+          });
+
+          // Пустой ответ фиксируем без изменения текущих таблиц.
+          if (result === undefined || result === null) {
+            isNeedsResponseValid = false;
+            return;
+          }
+
+          needByParent = result;
+        };
+
+        promises.push(promiseFunc());
+      }
+
+      // Параллельно загружаем справочник единиц измерения.
+      const promiseFuncGetUnit = async (): Promise<void> => {
+        await edizmStore.getAllEdizm();
       };
 
-      promises.push(promiseFunc());
-    }
+      promises.push(promiseFuncGetUnit());
+      await Promise.all(promises);
 
-    const promiseFuncGetUnit = async (): Promise<void> => {
-      await edizmStore.getAllEdizm();
-    };
+      // Не продолжаем подготовку строк после пустого ответа потребности.
+      if (!isNeedsResponseValid) {
+        state.isFetchError = true;
+        return false;
+      }
 
-    promises.push(promiseFuncGetUnit());
-
-    await Promise.all(promises);
-
-    state.productionOrdered = entity.production_ordered;
-    state.shipmentQuantity = entity.shipments_kolvo;
-
-    const children = await fetchGetFirstLevelChildren({
-      itemId: entity.id,
-      itemType: entityType
-    });
-
-    const {
-      cbed: cbeds,
-      detal: detals,
-      material: materials,
-      pokDet: pokDets
-    } = children;
-
-    for (const cbed of cbeds) {
-      state.cbeds.push({
-        id: cbed.id,
-        type: IzdType.cbed,
-        designation: cbed.designation,
-        name: cbed.name,
-        isOrderedByStockOrder: cbed.isOrderedByStockOrder,
-        countPerCbed: cbed.quantityPerAssembly,
-        unit: getMesureShortName(1),
-        image: cbed.image,
-        demandByPT: cbed.needsByProductionTask,
-        calculatedTimePreapare: cbed.calculateNeedsTime
-          ? String(cbed.calculateNeedsTime)
-          : null,
-        calculatedTimeComplectation: cbed.calculatedNeedsComplectTime
-          ? String(cbed.calculatedNeedsComplectTime)
-          : null,
-        requiredTime: cbed.calculatedCreateTime
-          ? String(cbed.calculatedCreateTime)
-          : null,
-        demandByShipment: cbed.needsByCustomerOrders,
-        totalDeficit: cbed.totalDeficit,
-        demandByStorage: cbed.needsByStockOrders,
-        opeartionCount: cbed.operationsCount,
-        deficitByPT: Math.min(cbed.deficitByProductionTask, 0),
-        freeCount: cbed.freeQuantity,
-        percent: cbed.percentCompletion,
-        attention: cbed.attention,
-        discontinued: cbed.discontinued,
-        description: cbed.description
+      // Загружаем первый уровень дочерних сущностей спецификации.
+      const children = await fetchGetFirstLevelChildren({
+        itemId: entity.id,
+        itemType: entityType
       });
-    }
 
-    for (const detal of detals) {
-      state.detals.push({
-        id: detal.id,
-        type: IzdType.detal,
-        image: detal.image,
-        designation: detal.designation,
-        name: detal.name,
-        isOrderedByStockOrder: detal.isOrderedByStockOrder,
-        countPerCbed: detal.quantityPerAssembly,
-        unit: getMesureShortName(1),
-        calculatedTimePreapare: detal.calculateNeedsTime
-          ? String(detal.calculateNeedsTime)
-          : null,
-        requiredTime: detal.calculatedCreateTime
-          ? String(detal.calculatedCreateTime)
-          : null,
-        demandByShipment: detal.needsByCustomerOrders,
-        totalDeficit: detal.totalDeficit,
-        demandByPT: detal.needsByProductionTask,
-        demandByStorage: detal.needsByStockOrders,
-        opeartionCount: detal.operationsCount,
-        deficitByPT: Math.min(detal.deficitByProductionTask, 0),
-        freeCount: detal.freeQuantity,
-        percent: detal.percentCompletion,
-        attention: detal.attention,
-        description: detal.description,
-        discontinued: detal.discontinued
-      });
-    }
+      // Пустой ответ спецификации считаем ошибкой таблиц.
+      if (!children) {
+        state.isFetchError = true;
+        return false;
+      }
 
-    for (const material of materials) {
-      state.materials.push({
-        id: material.id,
-        type: IzdType.material,
-        image: material.image,
-        designation: material.designation || '-',
-        name: material.name,
-        isOrderedByStockOrder: material.isOrderedByStockOrder,
-        calculatedTimeDelivery: material.minDeliveryDate,
-        countPerCbed: material.quantityPerAssembly,
-        unit: getMesureShortName(material.measureId),
-        demandByShipment: material.needsByCustomerOrders,
-        totalDeficit: material.totalDeficit,
-        demandByPT: material.needsByProductionTask,
-        demandByStorage: material.needsByStockOrders,
-        opeartionCount: material.operationsCount,
-        deficitByPT: Math.min(material.deficitByProductionTask, 0),
-        freeCount: material.freeQuantity,
-        percent: material.percentCompletion,
-        attention: material.attention,
-        description: material.description,
-        discontinued: material.discontinued
-      });
-    }
+      const {
+        cbed: cbeds,
+        detal: detals,
+        material: materials,
+        pokDet: pokDets
+      } = children;
 
-    for (const pokDet of pokDets) {
-      state.pokMaterials.push({
-        id: pokDet.id,
-        type: IzdType.material,
-        image: pokDet.image,
-        designation: pokDet.designation || '-',
-        name: pokDet.name,
-        isOrderedByStockOrder: pokDet.isOrderedByStockOrder,
-        countPerCbed: pokDet.quantityPerAssembly,
-        calculatedTimeDelivery: pokDet.minDeliveryDate,
-        unit: getMesureShortName(pokDet.measureId),
-        demandByShipment: pokDet.needsByCustomerOrders,
-        totalDeficit: pokDet.totalDeficit,
-        demandByPT: pokDet.needsByProductionTask,
-        demandByStorage: pokDet.needsByStockOrders,
-        opeartionCount: pokDet.operationsCount,
-        deficitByPT: Math.min(pokDet.deficitByProductionTask, 0),
-        freeCount: pokDet.freeQuantity,
-        percent: pokDet.percentCompletion,
-        attention: pokDet.attention,
-        description: pokDet.description,
-        discontinued: pokDet.discontinued
-      });
+      for (const cbed of cbeds) {
+        cbedsItems.push({
+          id: cbed.id,
+          type: IzdType.cbed,
+          designation: cbed.designation,
+          name: cbed.name,
+          isOrderedByStockOrder: cbed.isOrderedByStockOrder,
+          countPerCbed: cbed.quantityPerAssembly,
+          unit: getMesureShortName(1),
+          image: cbed.image,
+          demandByPT: cbed.needsByProductionTask,
+          calculatedTimePreapare: cbed.calculateNeedsTime
+            ? String(cbed.calculateNeedsTime)
+            : null,
+          calculatedTimeComplectation: cbed.calculatedNeedsComplectTime
+            ? String(cbed.calculatedNeedsComplectTime)
+            : null,
+          requiredTime: cbed.calculatedCreateTime
+            ? String(cbed.calculatedCreateTime)
+            : null,
+          demandByShipment: cbed.needsByCustomerOrders,
+          totalDeficit: cbed.totalDeficit,
+          demandByStorage: cbed.needsByStockOrders,
+          opeartionCount: cbed.operationsCount,
+          deficitByPT: Math.min(cbed.deficitByProductionTask, 0),
+          freeCount: cbed.freeQuantity,
+          percent: cbed.percentCompletion,
+          attention: cbed.attention,
+          discontinued: cbed.discontinued,
+          description: cbed.description
+        });
+      }
+
+      for (const detal of detals) {
+        detalsItems.push({
+          id: detal.id,
+          type: IzdType.detal,
+          image: detal.image,
+          designation: detal.designation,
+          name: detal.name,
+          isOrderedByStockOrder: detal.isOrderedByStockOrder,
+          countPerCbed: detal.quantityPerAssembly,
+          unit: getMesureShortName(1),
+          calculatedTimePreapare: detal.calculateNeedsTime
+            ? String(detal.calculateNeedsTime)
+            : null,
+          requiredTime: detal.calculatedCreateTime
+            ? String(detal.calculatedCreateTime)
+            : null,
+          demandByShipment: detal.needsByCustomerOrders,
+          totalDeficit: detal.totalDeficit,
+          demandByPT: detal.needsByProductionTask,
+          demandByStorage: detal.needsByStockOrders,
+          opeartionCount: detal.operationsCount,
+          deficitByPT: Math.min(detal.deficitByProductionTask, 0),
+          freeCount: detal.freeQuantity,
+          percent: detal.percentCompletion,
+          attention: detal.attention,
+          description: detal.description,
+          discontinued: detal.discontinued
+        });
+      }
+
+      for (const material of materials) {
+        materialsItems.push({
+          id: material.id,
+          type: IzdType.material,
+          image: material.image,
+          designation: material.designation || '-',
+          name: material.name,
+          isOrderedByStockOrder: material.isOrderedByStockOrder,
+          calculatedTimeDelivery: material.minDeliveryDate,
+          countPerCbed: material.quantityPerAssembly,
+          unit: getMesureShortName(material.measureId),
+          demandByShipment: material.needsByCustomerOrders,
+          totalDeficit: material.totalDeficit,
+          demandByPT: material.needsByProductionTask,
+          demandByStorage: material.needsByStockOrders,
+          opeartionCount: material.operationsCount,
+          deficitByPT: Math.min(material.deficitByProductionTask, 0),
+          freeCount: material.freeQuantity,
+          percent: material.percentCompletion,
+          attention: material.attention,
+          description: material.description,
+          discontinued: material.discontinued
+        });
+      }
+
+      for (const pokDet of pokDets) {
+        pokMaterialsItems.push({
+          id: pokDet.id,
+          type: IzdType.material,
+          image: pokDet.image,
+          designation: pokDet.designation || '-',
+          name: pokDet.name,
+          isOrderedByStockOrder: pokDet.isOrderedByStockOrder,
+          countPerCbed: pokDet.quantityPerAssembly,
+          calculatedTimeDelivery: pokDet.minDeliveryDate,
+          unit: getMesureShortName(pokDet.measureId),
+          demandByShipment: pokDet.needsByCustomerOrders,
+          totalDeficit: pokDet.totalDeficit,
+          demandByPT: pokDet.needsByProductionTask,
+          demandByStorage: pokDet.needsByStockOrders,
+          opeartionCount: pokDet.operationsCount,
+          deficitByPT: Math.min(pokDet.deficitByProductionTask, 0),
+          freeCount: pokDet.freeQuantity,
+          percent: pokDet.percentCompletion,
+          attention: pokDet.attention,
+          description: pokDet.description,
+          discontinued: pokDet.discontinued
+        });
+      }
+
+      // Заменяем все таблицы только после успешной подготовки данных.
+      state.cbeds = cbedsItems;
+      state.detals = detalsItems;
+      state.materials = materialsItems;
+      state.pokMaterials = pokMaterialsItems;
+      state.collectedParent = collectedParent;
+      state.needByParent = needByParent;
+      state.productionOrdered = entity.production_ordered;
+      state.shipmentQuantity = entity.shipments_kolvo;
+      return true;
+    } catch (error) {
+      // Отмененный запрос не должен отображаться как ошибка таблиц.
+      if (isAbortError(error)) return false;
+
+      // Сохраняем текущие строки и включаем состояние ошибки.
+      state.isFetchError = true;
+
+      // Используем сообщение API для известной клиентской ошибки.
+      if (isClientError(error)) {
+        showMessage('', error.message, 'e');
+        return false;
+      }
+
+      throw error;
     }
   };
 
+  /**
+   * Полностью очищает таблицы комплектации при закрытии модального окна.
+   */
   const resetComplectationTable = (): void => {
+    // Очищаем строки всех типов дочерних сущностей.
     state.cbeds = [];
     state.detals = [];
     state.pokMaterials = [];
@@ -262,6 +338,7 @@ const useComplectationTable = () => {
     state.needByParent = 0;
     state.collectedParent = 0;
     state.productionOrdered = 0;
+    state.isFetchError = false;
   };
 
   return {

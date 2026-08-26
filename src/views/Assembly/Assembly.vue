@@ -122,6 +122,8 @@
             class="assembly-table"
             search-id="table-search"
             :data-testid="`Assembly-ScrollTable`"
+            :is-error="state.isErrorFetch"
+            @error-handler="unmountRefresh"
             @unmount-scroll="callPagination"
           >
             <template #head>
@@ -1259,6 +1261,7 @@ const state = reactive({
   buildOperationKey: random(1, 999),
 
   loader: false,
+  isErrorFetch: false,
   isPaginating: false,
   isReadnessToComplectation: false,
   notOrderedByProductionTask: false,
@@ -1921,8 +1924,16 @@ const updateAssemblyItems = (): AssembleTableBodyItem[] => {
   return updatedList;
 };
 
-const updateData = async () => {
-  signal.value = createUpdateDataSignal();
+const updateData = async (): Promise<void> => {
+  // Сбрасываем прошлую ошибку перед новым запросом данных.
+  state.isErrorFetch = false;
+
+  // Создаем новый signal, отменяющий предыдущий запрос таблицы.
+  const currentSignal = createUpdateDataSignal();
+
+  // Сохраняем signal для отмены при запуске следующего запроса.
+  signal.value = currentSignal;
+
   try {
     let orderIds = [];
 
@@ -1955,10 +1966,11 @@ const updateData = async () => {
         notOrderedByProductionTask: state.notOrderedByProductionTask,
         sort: getSortItemsForRequest()
       },
-      signal.value
+      currentSignal
     );
 
-    if (signal.value?.aborted) return;
+    // Не применяем результат отмененного запроса к актуальному состоянию.
+    if (currentSignal.aborted) return;
 
     state.getAssembles = state.getAssembles.concat(res.rows);
     state.getAssemblesCount = res.count;
@@ -1967,17 +1979,35 @@ const updateData = async () => {
     state.notOrderedAssembleCount = res.notOrderedAssembleCount;
 
     state.assemblyBodyItems = updateAssemblyItems();
-    state.loader = false;
   } catch (error) {
-    if (signal.value?.aborted) return;
+    // Отмененный запрос не считается ошибкой загрузки данных.
+    if (currentSignal.aborted) return;
+
+    // Переключаем таблицу в состояние ошибки с возможностью обновления.
+    state.isErrorFetch = true;
+
+    // Показываем сообщение API для ожидаемой клиентской ошибки.
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
-      state.loader = false;
-      return;
     }
 
-    throw error;
+    // Ошибку не пробрасываем, чтобы пользователь мог повторить запрос из таблицы.
+    return;
+  } finally {
+    // Снимаем общий skeleton после успешного или неуспешного запроса.
+    state.loader = false;
   }
+};
+
+/**
+ * Повторно загружает текущую страницу сборки после ошибки запроса.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  state.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами, сортировкой и страницей.
+  await updateData();
 };
 
 const clearPaginationData = () => {

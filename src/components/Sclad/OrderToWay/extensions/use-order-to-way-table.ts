@@ -94,10 +94,12 @@ const useOrderToWayTable = (
     type: number;
     items: IOrderToWayTableOrder[];
     isPagination: boolean;
+    isErrorFetch: boolean;
     loader: boolean;
   }>({
     isScrolling: false,
     isPagination: false,
+    isErrorFetch: false,
     loader: false,
     page: 0,
     searchString: options?.filters?.q || '',
@@ -136,6 +138,9 @@ const useOrderToWayTable = (
 
   const fetchOrderToWay =
     async (): Promise<IResponseRowsPagination<ModelStockOrder> | null> => {
+      // Сбрасываем прошлую ошибку перед новым запросом заказов в пути.
+      state.isErrorFetch = false;
+
       const func =
         async (): Promise<IResponseRowsPagination<ModelStockOrder> | null> => {
           const date = getTimeForRequest(range.value);
@@ -175,13 +180,20 @@ const useOrderToWayTable = (
           return res;
         };
 
-      if (options?.decorators?.fetch) {
-        const res = await options.decorators.fetch(func)();
+      try {
+        if (options?.decorators?.fetch) {
+          const res = await options.decorators.fetch(func)();
 
-        return res;
+          return res;
+        }
+
+        return await func();
+      } catch {
+        // Переключаем таблицу в состояние ошибки и сохраняем текущие строки.
+        state.isErrorFetch = true;
+        state.loader = false;
+        return null;
       }
-
-      return await func();
     };
 
   const paginationFetch = async (): Promise<void> => {

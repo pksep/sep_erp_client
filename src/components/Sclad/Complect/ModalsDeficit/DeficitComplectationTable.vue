@@ -1,5 +1,10 @@
 <template>
-  <YTable class="deficit-complectation-table" :data-testid>
+  <YTable
+    class="deficit-complectation-table"
+    :data-testid
+    :is-error="props.isFetchError"
+    @error-handler="emit('unmount-refresh')"
+  >
     <template #colspan>
       <!-- checkbox -->
       <col v-if="isSelect" style="width: 26px" />
@@ -642,7 +647,8 @@ const props = withDefaults(defineProps<IDeficitCompectationTableProps>(), {
   dataTestid: 'DeficitComplectationTable',
   isFull: false,
   isSelect: false,
-  dataTourPrefix: 'DeficitComplectationTable'
+  dataTourPrefix: 'DeficitComplectationTable',
+  isFetchError: false
 });
 
 const emit = defineEmits<IDeficitComplectationTableEmit>();

@@ -77,6 +77,7 @@ const useComingToSclad = (
   const state = reactive<{
     isScrolling: boolean;
     isPaginating: boolean;
+    isErrorFetch: boolean;
     loader: boolean;
     searchString: string;
     page: number;
@@ -87,6 +88,7 @@ const useComingToSclad = (
     isScrolling: false,
     page: 0,
     isPaginating: false,
+    isErrorFetch: false,
     loader: false,
     searchString: options?.filters?.q || '',
     typeComing: options?.filters?.type || WaybilTypeComingEnums.cbed,
@@ -99,7 +101,10 @@ const useComingToSclad = (
   watch([() => state.searchString, () => state.typeComing], async () => {
     clearPagination();
     state.loader = true;
-    state.waybills = await fetchWaybill();
+    const rows = await fetchWaybill();
+
+    // Не очищаем таблицу, если запрос завершился ошибкой.
+    if (rows) state.waybills = rows;
   });
 
   watch(
@@ -107,7 +112,10 @@ const useComingToSclad = (
     async () => {
       clearPagination();
       state.loader = true;
-      state.waybills = await fetchWaybill();
+      const rows = await fetchWaybill();
+
+      // Не очищаем таблицу, если запрос завершился ошибкой.
+      if (rows) state.waybills = rows;
     },
     {
       deep: true
@@ -115,6 +123,9 @@ const useComingToSclad = (
   );
 
   const fetchWaybill = async (): Promise<ModelWaybill[] | null> => {
+    // Сбрасываем прошлую ошибку перед новым запросом приходов.
+    state.isErrorFetch = false;
+
     const func = async (): Promise<ModelWaybill[] | null> => {
       try {
         const date = getTimeForRequest(range.value);
@@ -129,9 +140,14 @@ const useComingToSclad = (
 
         return res.rows;
       } catch (error) {
+        // Переключаем таблицу в состояние ошибки и сохраняем текущие строки.
+        state.isErrorFetch = true;
+
         if (isClientError(error)) {
           showMessage('', error.message, 'e');
         }
+
+        return null;
       }
     };
 
@@ -148,7 +164,10 @@ const useComingToSclad = (
     try {
       state.page++;
       state.isPaginating = true;
-      state.waybills = state.waybills.concat(await fetchWaybill());
+      const rows = await fetchWaybill();
+
+      // Добавляем страницу только после успешного запроса.
+      if (rows) state.waybills = state.waybills.concat(rows);
     } catch {
       state.page--;
     } finally {
@@ -202,7 +221,10 @@ const useComingToSclad = (
   const unmountCreateWaybill = async (): Promise<void> => {
     clearPagination();
     state.loader = true;
-    state.waybills = await fetchWaybill();
+    const rows = await fetchWaybill();
+
+    // Обновляем таблицу только после успешного запроса.
+    if (rows) state.waybills = rows;
   };
 
   // Получаем все накладные в форматированном виде

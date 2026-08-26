@@ -7,7 +7,8 @@ import {
 } from '../interfaces/production-task-extenstions';
 import { ICreateProductionTask } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { showMessage } from '@/utils/';
+import { showMessage } from '@/utils/helpers/show-message';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 import {
   StockOrderType,
   copyObject,
@@ -106,6 +107,9 @@ export const useCreateProductionTaskFunctions = (
     },
     newPage = 0
   ): Promise<void> => {
+    // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+    state.isErrorFetch = false;
+
     clearAllState();
 
     if (newPage === 0) {
@@ -160,6 +164,15 @@ export const useCreateProductionTaskFunctions = (
         state.filterObject
       );
 
+      if (!res) {
+        // Показываем штатное уведомление вместо создания искусственной ошибки.
+        showMessage('', 'Не удалось загрузить позиции для ПЗ', 'e');
+
+        // Сохраняем текущие строки и включаем возможность повторного запроса.
+        state.isErrorFetch = true;
+        return;
+      }
+
       state.countReadinessToComplectation = res.complect?.length || 0;
       state.readinesstoComplectationIds = res.complect;
 
@@ -182,6 +195,12 @@ export const useCreateProductionTaskFunctions = (
           }));
           state.allCount = getProductionTaskCount.value;
         }
+      }
+    } catch (error) {
+      // Отмененный запрос не должен отображаться как ошибка таблицы.
+      if (!isAbortError(error)) {
+        // Сохраняем текущие строки и показываем возможность повторной загрузки.
+        state.isErrorFetch = true;
       }
     } finally {
       state.isLoading = false;
@@ -358,8 +377,6 @@ export const useCreateProductionTaskFunctions = (
   ): Promise<void> => {
     const value = switchAction(item);
     state.deficitFilter = value;
-    state.allCount = 0;
-    state.items = [];
 
     await unmountRefreshFilter(state.filterObject);
   };

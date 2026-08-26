@@ -2,6 +2,7 @@ import {
   ITableEmit,
   ITableLoadProps,
   ITableProps,
+  ITableRefreshEmit,
   ITableSelectProps,
   ITableSortEmit
 } from '@/UI/interfaces/interfaces';
@@ -59,10 +60,12 @@ export interface IMetalloworkingScladTableProps
     IDataTestidProp,
     ITableLoadProps {
   items: IMetalloworkingScladExtensionTableItem[];
+  isErrorFetch?: boolean;
 }
 
 export interface IMetalloworkingScladTableEmit
   extends ITableEmit,
+    ITableRefreshEmit,
     ITableSortEmit<ProductionPlanSortField> {
   (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-update', detalId: number): void;
