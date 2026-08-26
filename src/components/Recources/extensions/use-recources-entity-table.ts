@@ -6,6 +6,8 @@ import { useInventaryStore } from '@/stores/inventary';
 import { useMaterialStore } from '@/stores/material';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 import {
   EnumEntityDeliveryItem,
   InstansMaterial,
@@ -81,6 +83,7 @@ const useRecourcesEntityTable = (
     items: TRecourceEntity[];
     selectedTypeId: number | null;
     selectedSubtypeId: number | null;
+    isFetchError: boolean;
   }>({
     isScrolling: false,
     isPaginating: false,
@@ -88,6 +91,7 @@ const useRecourcesEntityTable = (
     page: 0,
     searchString: '',
     items: [],
+    isFetchError: false,
     selectedTypeId: null,
     selectedSubtypeId: null
   });
@@ -121,12 +125,15 @@ const useRecourcesEntityTable = (
     await fetchRecourceEntity();
   });
 
-  /**
-   *
-   * @returns
-   */
+  /** Загружает строки таблицы сущностей ресурсов. */
   const fetchRecourceEntity = async (): Promise<void> => {
     if (!isLoadEntity) return;
+
+    // Сохраняем последние успешно загруженные строки для восстановления.
+    const previousItems = state.items;
+    // Сбрасываем ошибку перед основной или повторной загрузкой.
+    state.isFetchError = false;
+
     const func = async (): Promise<void> => {
       let res = [];
 
@@ -187,17 +194,39 @@ const useRecourcesEntityTable = (
       }
 
       state.items = res;
-      state.loader = false;
     };
 
-    // если есть декоратор, то оборачиваем основную функцию в него
-    if (options?.decorators?.fetch) {
-      const res = await options.decorators.fetch(func)();
+    try {
+      // Если передан декоратор, выполняем загрузку через него.
+      if (options?.decorators?.fetch) {
+        await options.decorators.fetch(func)();
+        return;
+      }
 
-      return res;
+      // Без декоратора выполняем загрузчик напрямую.
+      await func();
+    } catch (error) {
+      // Восстанавливаем строки после неудачной загрузки.
+      state.items = previousItems;
+
+      // Отменённый запрос не отображаем как ошибку таблицы.
+      if (isAbortError(error)) return;
+
+      // Устанавливаем ошибку только таблицы сущностей.
+      state.isFetchError = true;
+
+      if (isClientError(error)) {
+        // Показываем сообщение только для клиентской ошибки.
+        showMessage('', error.message, 'e');
+        return;
+      }
+
+      // Неизвестную ошибку передаём глобальному обработчику.
+      throw error;
+    } finally {
+      // Завершаем начальную загрузку при любом результате.
+      state.loader = false;
     }
-
-    return await func();
   };
 
   const paginationFetch = async (): Promise<void> => {

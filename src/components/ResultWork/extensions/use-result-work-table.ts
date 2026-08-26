@@ -45,6 +45,7 @@ const useResultWorkTable = (
   const state = reactive<{
     isScrolling: boolean;
     isPaginating: boolean;
+    isErrorFetch: boolean;
     loader: boolean;
     page: number;
     searchString: string | undefined;
@@ -60,6 +61,7 @@ const useResultWorkTable = (
   }>({
     isScrolling: false,
     isPaginating: false,
+    isErrorFetch: false,
     loader: true,
     isCanFetch: true,
     page: 0,
@@ -91,6 +93,9 @@ const useResultWorkTable = (
    * @returns
    */
   const fetchMarks = async (): Promise<ModelMarks[]> => {
+    // Сбрасываем прошлую ошибку перед новым запросом результатов работ.
+    state.isErrorFetch = false;
+
     // Для пагинации используем отдельный скелетон, поэтому общий loader не включаем.
     const shouldShowLoader = !state.isPaginating;
 
@@ -140,6 +145,15 @@ const useResultWorkTable = (
       }
 
       return await fetch();
+    } catch {
+      // Переключаем таблицу в состояние ошибки с возможностью повторного запроса.
+      state.isErrorFetch = true;
+
+      // Разрешаем последующие запросы после неуспешной загрузки.
+      state.isCanFetch = true;
+
+      // Сохраняем текущие строки и возвращаем пустой результат запроса.
+      return [];
     } finally {
       // Скрываем скелетон полной загрузки после завершения обычного запроса.
       if (shouldShowLoader) state.loader = false;

@@ -8,10 +8,12 @@
       class="exception-body__table"
       :data-testid="`${dataTestid}-Table`"
       :data-tour-prefix="props.dataTourPrefix"
+      :is-error-fetch="stateTable.isErrorFetch"
       :is-loading="stateTable.isLoading"
       :is-paginating="stateTable.isPagination"
       :items="stateTable.items"
       :type
+      @unmount-refresh="unmountRefresh"
       @unmount-scroll="callPagination"
       @unmount-select="handleSelectException"
     />
@@ -151,6 +153,22 @@ const state = reactive<{
 const disabledAction = computed(() => {
   return state.selectedId === null || state.isDeleting;
 });
+
+/**
+ * Повторно загружает текущую страницу исключений после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateTable.isLoading = true;
+
+  try {
+    // Повторяем запрос для текущего типа сущности и страницы.
+    await fetchExceptions();
+  } finally {
+    // Снимаем skeleton независимо от результата повторного запроса.
+    stateTable.isLoading = false;
+  }
+};
 
 const selectedExceptionLabel = computed(() => {
   // Ищем выбранное исключение в текущих строках таблицы.

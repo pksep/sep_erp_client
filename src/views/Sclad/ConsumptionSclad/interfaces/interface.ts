@@ -2,7 +2,8 @@ import {
   ITableEmit,
   ITableItemPopoverOption,
   ITableLoadProps,
-  ITableProps
+  ITableProps,
+  ITableRefreshEmit
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
@@ -53,6 +54,8 @@ export interface IUnmountSaveExpenditureWaybill {
   waybill: ModelWaybill;
 }
 
-export interface IConsumptionScladTableEmit extends ITableEmit {
+export interface IConsumptionScladTableEmit
+  extends ITableEmit,
+    ITableRefreshEmit {
   (e: 'unmount-save-waybill', data: IUnmountSaveExpenditureWaybill): void;
 }

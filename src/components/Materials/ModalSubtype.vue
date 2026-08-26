@@ -173,7 +173,6 @@ import {
   IModalSubtypeProps
 } from '@/components/Materials/interfaces/interfaces';
 import { useAuthStore } from '@/stores/auth';
-import { useMaterialStore } from '@/stores/material';
 import { useTour } from '@/extensions/use-tour';
 import FilterTypeMaterial from '@/UI/Filters/FilterTypeMaterial.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -181,13 +180,15 @@ import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 import { modalSubtypeTour } from './modal-subtype.tour';
+import { isClientError } from '@pksep/reqi';
+import useMaterials from '@/api/materials';
 
 defineOptions({
   name: 'ModalSubtype'
 });
 
 const authStore = useAuthStore();
-const materialStore = useMaterialStore();
+const { fetchCheckMaterialNameExisting } = useMaterials();
 
 const props = defineProps<IModalSubtypeProps>();
 const emit = defineEmits<IModalSubtypeEmit>();
@@ -234,32 +235,44 @@ const create = async (): Promise<void> => {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;
   }
-  const result = await checkNameExistingHandle();
+  try {
+    const result = await checkNameExistingHandle();
 
-  if (result) {
-    emit('unmount', {
-      name: state.nameType,
-      density: state.density,
-      typeMaterial: props.subtypeMaterial,
-      typeIds: state.typeIds.map(id => Number(id))
-    });
+    if (result) {
+      emit('unmount', {
+        name: state.nameType,
+        density: state.density,
+        typeMaterial: props.subtypeMaterial,
+        typeIds: state.typeIds.map(id => Number(id))
+      });
 
-    emit('unmount-close');
+      emit('unmount-close');
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
 };
 
+/** Проверяет уникальность введённого наименования подтипа материала. */
 const checkNameExistingHandle = async (): Promise<boolean> => {
+  // Передаём утилите прямой API-запрос и текущее состояние формы.
   const result = await checkNameExistingHandleUtilit(
     state.nameType,
     state.hashObjet,
     () =>
-      materialStore.checkNameExisting({
+      fetchCheckMaterialNameExisting({
         name: state.nameType,
         type: TypeSubTypeEntities.subtype
       }),
     props.subtypeMaterial?.id
   );
 
+  // Возвращаем результат проверки обработчику сохранения.
   return result;
 };
 

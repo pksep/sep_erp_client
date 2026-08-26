@@ -3,6 +3,8 @@
     class="resources-table__table"
     is-show-vertical-scroll
     :data-testid="`${props.dataTestid}`"
+    :is-error="props.isFetchError"
+    @error-handler="emit('unmount-refresh')"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
@@ -60,11 +62,11 @@
               {{ item.name }}
             </div>
             <div
-              v-if="getAliases(item).length"
+              v-if="getResourceAliases(item).length"
               class="resources-table__aliases"
             >
               <span
-                v-for="matchedAlias in getAliases(item)"
+                v-for="matchedAlias in getResourceAliases(item)"
                 :key="matchedAlias.id"
                 class="resources-table__alias-badge"
               >
@@ -89,7 +91,7 @@ import {
   IRecourcesTableEmit,
   IRecourcesTableProps
 } from '@/components/Recources/interface/interface';
-import { getAliases } from '@/utils/helpers/alias.utils';
+import { AliasItem, getAliases } from '@/utils/helpers/alias.utils';
 import { EnumEntityDeliveryItem } from '@pksep/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 
@@ -99,6 +101,7 @@ defineOptions({
 
 const props = withDefaults(defineProps<IRecourcesTableProps<T>>(), {
   hidenIds: () => [],
+  isFetchError: false,
   searchString: '',
   type: EnumEntityDeliveryItem.material,
   dataTestid: 'RecourcesTable'
@@ -119,6 +122,12 @@ const state = reactive<{
 const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
 
 const unmountSearch = (value: string): void => emit('unmount-search', value);
+
+/** Возвращает типизированные алиасы строки таблицы ресурсов. */
+const getResourceAliases = (item: unknown): AliasItem[] => {
+  // Приводим generic-строку к минимальному контракту helper-функции.
+  return getAliases(item as { aliases?: unknown });
+};
 
 watch([() => props.items, () => props.hidenIds], () => {
   const selectedItem = props.items.find(item => item.id === state.selectedId);

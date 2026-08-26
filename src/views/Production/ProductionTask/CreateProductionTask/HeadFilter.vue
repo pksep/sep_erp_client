@@ -87,6 +87,8 @@ import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { IProdTaskState } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import Chip from '@/UI/Chips/Chip.vue';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
 const userStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -233,11 +235,21 @@ const typeOrderFiltering = (filter: OrderTypeEnum): void => {
 };
 
 onMounted(async () => {
-  await userStore.getAllUsers({ light: true, checkedCache: false });
+  try {
+    await userStore.getAllUsers({ light: true, checkedCache: false });
 
-  await fetchOperations();
+    await fetchOperations();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
 
-  emit('unmount', state.filterObject);
+    throw error;
+  } finally {
+    // Основной запрос запускается даже при офлайн-ошибке загрузки данных фильтра.
+    emit('unmount', state.filterObject);
+  }
 });
 </script>
 

@@ -1,6 +1,8 @@
 import {
   ITableEmit,
   ITableLoadProps,
+  ITableProps,
+  ITableRefreshEmit,
   IYModal,
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
@@ -21,13 +23,16 @@ export interface IExceptionItem {
   entityType: IzdType;
 }
 
-export interface IExceptionTableProps extends IDataTestidProp, ITableLoadProps {
+export interface IExceptionTableProps
+  extends IDataTestidProp,
+    ITableLoadProps,
+    ITableProps {
   items: IExceptionItem[];
   type: IzdType;
   dataTourPrefix?: string;
 }
 
-export interface IExceptionTableEmit extends ITableEmit {
+export interface IExceptionTableEmit extends ITableEmit, ITableRefreshEmit {
   (e: 'unmount-select', id: number | null): void;
 }
 

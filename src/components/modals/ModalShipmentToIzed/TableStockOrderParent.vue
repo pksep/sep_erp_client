@@ -2,6 +2,8 @@
   <YTable
     class="table-stock-order-parent"
     :data-testid="`${props.dataTestid}-Table`"
+    :is-error="props.isFetchError"
+    @error-handler="emit('error-handler')"
   >
     <template #colspan>
       <col style="width: 160px" />
@@ -452,6 +454,7 @@ defineOptions({
 const props = withDefaults(defineProps<ITableStockOrderParentProps>(), {
   dataTestid: 'TableStockOrderParent',
   isLoading: false,
+  isFetchError: false,
   loadingChildrenIds: () => [],
   loadingRowsCount: 1,
   childrenLoadingRowsCount: 1

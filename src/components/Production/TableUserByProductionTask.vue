@@ -1,5 +1,11 @@
 <template>
-  <YTable ref="table" class="table-user-by-production-task" :data-testid>
+  <YTable
+    ref="table"
+    class="table-user-by-production-task"
+    :data-testid
+    :is-error="props.isFetchError"
+    @error-handler="unmountRefresh"
+  >
     <template #colspan>
       <col width="28px" />
       <col width="90px" />
@@ -381,7 +387,8 @@ const { closePopover, togglePopover, state: statePopover } = usePopover();
 const router = useRouter();
 
 const props = withDefaults(defineProps<ITableUserByProductionTaskProps>(), {
-  dataTestid: 'TableUserByProductionTask'
+  dataTestid: 'TableUserByProductionTask',
+  isFetchError: false
 });
 const emit = defineEmits<ITableUserByProductionTaskEmit>();
 
@@ -393,6 +400,14 @@ const state = reactive<{
 const table = useTemplateRef<InstanceType<typeof Table>>('table');
 
 const unmountSelectUser = (id: number): void => emit('unmount-select-user', id);
+
+/**
+ * Передает запрос повторной загрузки таблицы пользователей.
+ */
+const unmountRefresh = (): void => {
+  // Родитель повторяет запрос текущего подразделения.
+  emit('unmount-refresh');
+};
 
 watch(
   () => props.items,

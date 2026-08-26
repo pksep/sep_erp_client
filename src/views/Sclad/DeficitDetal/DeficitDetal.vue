@@ -10,10 +10,11 @@
     <template #default>
       <main class="deficit-detal__content" data-testid="DeficitIzd-Main">
         <OrderFilter
+          :key="state.filterResetKey"
           class="deficit-detal__order-filter"
           data-testid="DeficitIzd-Main-OrderFilter"
           data-tour-id="DeficitDetal-Filters-OrderFilter"
-          :selected-ids="staticOrderIds"
+          :selected-ids="state.filterResetKey ? [] : staticOrderIds"
           :subtype-entity="[IzdType.detal]"
           :type-entity="stateDeficitDetalTable.typeEntity"
           @unmount-select="unmountSelectOrderFilter"
@@ -36,6 +37,20 @@
           />
 
           <Chip
+            class="deficit-detal__warehouse-readiness"
+            data-testid="DeficitDetal-Filters-WarehouseReadinessDate"
+            name="warehouseReadinessDateFilter"
+            :model-value="
+              stateDeficitDetalTable.warehouseReadinessDateFilter ===
+              WarehouseReadinessDateFilterEnum.requiredDateMismatch
+            "
+            :value="true"
+            @update:model-value="unmountWarehouseReadinessDateFilter"
+          >
+            Несоответствие требуемой дате
+          </Chip>
+
+          <Chip
             v-model="stateDeficitDetalTable.isDiscontinued"
             class="deficit-detal__filter-discontinued"
             data-testid="DeficitDetal-Filters-Discontinued"
@@ -45,18 +60,32 @@
           >
             Снято с производства
           </Chip>
+
+          <YButton
+            class="deficit-detal__reset-button"
+            data-testid="DeficitDetal-Filters-ResetButton"
+            size="small"
+            pill
+            :disabled="isResetFiltersDisabled"
+            @click="handleResetFilters"
+          >
+            Сбросить
+          </YButton>
         </div>
 
         <DeficitDetalTable
+          :key="state.filterResetKey"
           class="deficit-detal__table"
           data-testid="DeficitIzd-Main-Table"
           :detals="stateDeficitDetalTable.items"
+          :is-error-fetch="stateDeficitDetalTable.isErrorFetch"
           :is-loading="stateDeficitDetalTable.loader"
           :is-paginating="stateDeficitDetalTable.isPaginating"
           :search-value="stateDeficitDetalTable.searchString"
           @unmount-change-stock-order-item="unmountChangeStockOrderItem"
           @unmount-delete-stock-order="unmountDeleteStockOrder"
           @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
+          @unmount-refresh="unmountRefresh"
           @unmount-scroll="unmountScroll"
           @unmount-search="unmountSearch"
           @unmount-select="unmountSelect"
@@ -102,19 +131,24 @@ import { useAuthStore } from '@/stores/auth';
 import {
   IzdType,
   ModelDetal,
-  OrderTypeEnum,
-  statusWorkingsDeficit
+  ProductionPlanSortField,
+  statusWorkingsDeficit,
+  WarehouseReadinessDateFilterEnum
 } from '@pksep/zod-shared';
 import DeficitDetalTable from '@/components/Sclad/DeficitDetal/DeficitDetalTable.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useDeficitDetalTable } from '@/components/Sclad/DeficitDetal/extension/use-deficit-detal-table';
 import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
-import { IDeficitDetalTableItem } from '@/components/Sclad/DeficitDetal/interface/interface';
+import {
+  IDeficitDetalRouteProps,
+  IDeficitDetalTableItem
+} from '@/components/Sclad/DeficitDetal/interface/interface';
 import { useTour } from '@/extensions/use-tour';
 import { deficitdetalTour } from './deficit-detal.tour';
 import Chip from '@/UI/Chips/Chip.vue';
-import type { LocationQueryValue } from 'vue-router';
+import { getWarehouseReadinessDateFilterByActiveState } from '@/utils/filters/warehouse-readiness-date-filter';
+import { isEqual } from 'lodash';
 
 const ModalStartProduction = defineAsyncComponent(
   () => import('@/components/Sclad/ModalStartProduction.vue')
@@ -123,13 +157,7 @@ const ModalStartProduction = defineAsyncComponent(
 const authStore = useAuthStore();
 const { startThisTour } = useTour('deficit-detal-tour', deficitdetalTour);
 
-const props = defineProps<{
-  q?: string;
-  statusWorking?: statusWorkingsDeficit;
-  ordersIds?: string | string[];
-  orderType?: OrderTypeEnum;
-  isDiscontinued?: LocationQueryValue;
-}>();
+const props = defineProps<IDeficitDetalRouteProps>();
 
 const {
   fetchProductDeficit,
@@ -164,13 +192,10 @@ const {
         : [Number(props.ordersIds)]
       : undefined,
     orderType: props.orderType,
-    isDiscontinued: props.isDiscontinued
+    isDiscontinued: props.isDiscontinued,
+    warehouseReadinessDateFilter: props.warehouseReadinessDateFilter
   }
 });
-
-const isCanPutIntoProduction = computed(
-  () => state.toProductionArr.length !== 0
-);
 
 const state = reactive({
   isShowStartModal: false,
@@ -180,6 +205,7 @@ const state = reactive({
   description: '',
 
   toProductionArr: [],
+  filterResetKey: 0,
 
   statusWorkings: [
     {
@@ -199,6 +225,57 @@ const state = reactive({
   )
 });
 
+const isCanPutIntoProduction = computed(
+  () => state.toProductionArr.length !== 0
+);
+
+/**
+ * Определяет, находится ли страница в исходном состоянии фильтров.
+ */
+const isResetFiltersDisabled = computed(() => {
+  // Формируем исходную сортировку для сравнения.
+  const defaultSort = [
+    {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.warehouseReadinessDate
+    }
+  ];
+
+  // Кнопка недоступна только при полностью исходном состоянии фильтров.
+  return (
+    !stateDeficitDetalTable.shipmentsIds.length &&
+    !stateDeficitDetalTable.stockIds.length &&
+    !stateDeficitDetalTable.searchString &&
+    stateDeficitDetalTable.selectEnumStatus === statusWorkingsDeficit.all &&
+    !stateDeficitDetalTable.isDiscontinued &&
+    stateDeficitDetalTable.warehouseReadinessDateFilter ===
+      WarehouseReadinessDateFilterEnum.all &&
+    isEqual(stateDeficitDetalTable.sortedThColumns, defaultSort)
+  );
+});
+
+/**
+ * Переключает фильтр несоответствия требуемой складской дате.
+ * @param isActive Новое состояние Chip.
+ */
+const unmountWarehouseReadinessDateFilter = (isActive: boolean): void => {
+  // Преобразуем состояние Chip в значение фильтра API и URL.
+  stateDeficitDetalTable.warehouseReadinessDateFilter =
+    getWarehouseReadinessDateFilterByActiveState(isActive);
+};
+
+/**
+ * Сбрасывает фильтры и внутреннее состояние таблицы и фильтра заказов.
+ */
+const handleResetFilters = async (): Promise<void> => {
+  // Перемонтируем составные компоненты для очистки поиска, сортировки и выбора.
+  state.filterResetKey += 1;
+  // Очищаем локальный выбор деталей.
+  state.toProductionArr = [];
+  // Запускаем единый сброс состояния, URL и данных таблицы.
+  await resetFilters();
+};
+
 // Выбор дефицита
 const unmountSelect = (products: IDeficitDetalTableItem[]): void => {
   state.toProductionArr = products;
@@ -207,6 +284,17 @@ const unmountSelect = (products: IDeficitDetalTableItem[]): void => {
 // Скролл таблицы
 const unmountScroll = async (event: Event): Promise<void> => {
   callPagination(event);
+};
+
+/**
+ * Повторно загружает текущую страницу дефицита деталей после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateDeficitDetalTable.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами, сортировкой и страницей.
+  await fetchProductDeficit();
 };
 
 // Ввод поиска
@@ -251,8 +339,8 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
-  // сбрасываем фильтры и очищаем данные из store
-  resetFilters();
+  // Очищаем данные без запуска нового запроса при уходе со страницы.
+  clearPagination();
 });
 </script>
 
@@ -335,6 +423,9 @@ th {
 
 .deficit-detal__filters {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: start;
   gap: 10px;
 }
 
@@ -344,6 +435,12 @@ th {
 
 .deficit-detal__filter-discontinued {
   align-self: center;
+}
+
+.deficit-detal__warehouse-readiness,
+.deficit-detal__reset-button {
+  align-self: center;
+  flex-shrink: 0;
 }
 
 .deficit-detal__table-wrapper {

@@ -8,6 +8,7 @@ import {
   IModalActionEmit,
   ITableEmit,
   ITableItemPopover,
+  ITableRefreshEmit,
   IYModal,
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
@@ -15,10 +16,22 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import {
   EntityTypes,
   EnumEntityDeliveryItem,
+  EnumStatusOrder,
   ModelDeliveries,
   ModelStockOrder,
-  StockOrderType
+  StockOrderType,
+  WarehouseReadinessDateFilterEnum
 } from '@pksep/zod-shared';
+
+export interface IOrderSuppliersRouteProps {
+  q?: string;
+  rangeStart?: string | null;
+  rangeEnd?: string | null;
+  type?: string;
+  status?: EnumStatusOrder[];
+  warehouseReadinessDateFilter?: WarehouseReadinessDateFilterEnum;
+}
+
 export interface IModalAddOrderProps extends IDataTestidProp {
   orderParametr: any;
   only_view?: boolean;
@@ -29,7 +42,9 @@ export interface ISelectTypeObjectProps extends IDataTestidProp {
   typeComing: string;
 }
 
-export interface IOrderSuppliersTableEmit extends ITableEmit {
+export interface IOrderSuppliersTableEmit
+  extends ITableEmit,
+    ITableRefreshEmit {
   (e: 'unmount-delete-stock-order', stockOrderId: number): void;
 }
 

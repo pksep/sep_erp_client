@@ -3,9 +3,11 @@
     class="modal-tech-process"
     width="954px"
     :data-testid="props.dataTestid"
+    :is-error="state.isFetchError"
     :loader="state.loader"
     :open="props.open"
     @unmount-close="closeModal"
+    @unmount-refresh="initializeModal"
   >
     <h3
       class="modal-tech-process__title"
@@ -478,7 +480,7 @@
  * Кликнул на кнопок Технологический процесс
  */
 
-import { showMessage } from '@/utils/';
+import { isAbortError, showMessage } from '@/utils/';
 import { isEmpty, isEqual } from 'lodash';
 import {
   ActionEntityTypes,
@@ -489,7 +491,6 @@ import {
 import Draggable from 'vuedraggable';
 import { computed, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useOperationStore } from '@/stores/operation';
 import {
   IModalTechProcessEmit,
   IModalTechProcessProps
@@ -511,7 +512,6 @@ type typeOfItem = ActionEntityTypes | null;
 const { fetchGetTechProcess, fetchCreateOrUpdatedTechProcess } =
   useTechProcess();
 const authStore = useAuthStore();
-const operationStore = useOperationStore();
 const { fetchBanOperation } = useOperation();
 
 const emits = defineEmits<IModalTechProcessEmit>();
@@ -536,17 +536,16 @@ const state = reactive({
   description: '',
   initialDescription: '',
   documents: props.documents,
-  operations: [],
+  operations: [] as ModelOperation[],
+  initialOperations: [] as ModelOperation[],
   isCanUpdatedTechProcess: false,
   loader: false,
+  isFetchError: false,
 
-  getTypeOperations: computed(() => operationStore.getTypeOperations),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProduct', 'changeEverything')
   )
 });
-
-const allOperationNewLis = computed(() => operationStore.allOperationNewList);
 
 const nameEntity = computed(() => {
   switch (props.entityType) {
@@ -578,10 +577,19 @@ const unmountSaveOperation = (operation: ModelOperation): void => {
 
   // Если существует операция, то обновляем
   if (oldOperation) {
+    // Обновляем операцию в рабочем локальном списке.
     Object.assign(oldOperation, operation);
+
+    // Синхронизируем локальный исходный список после сохранения операции.
+    const initialOperation = state.initialOperations.find(
+      existOperation => existOperation.id === operation.id
+    );
+
+    if (initialOperation) Object.assign(initialOperation, operation);
   } else {
-    operationStore.addNewOperationToList(operation);
-    // Иначе добавляем в массив
+    // Добавляем созданную на сервере операцию в исходный локальный список.
+    state.initialOperations.push(operation);
+    // Добавляем созданную операцию в отображаемый список.
     state.operations.push(operation);
   }
 };
@@ -639,18 +647,25 @@ const openHistory = (): void => {
   state.historyShow = true;
 };
 
-const closeModal = () => {
-  const arrIdsInitial = allOperationNewLis.value.map(operation => operation.id);
+/** Закрывает модальное окно или запрашивает подтверждение изменений. */
+const closeModal = (): void => {
+  // Получаем исходный порядок операций из локального состояния компонента.
+  const arrIdsInitial = state.initialOperations.map(operation => operation.id);
+  // Получаем текущий порядок отображаемых операций.
   const newIdsInitial = state.operations.map(operation => operation.id);
 
+  // Проверяем изменение порядка операций.
   const isChangeOrder = !isEqual(arrIdsInitial, newIdsInitial);
+  // Проверяем изменение описания технологического процесса.
   const isChangeDescription = state.description !== state.initialDescription;
 
   if (isChangeOrder || isChangeDescription) {
+    // Показываем подтверждение закрытия при несохранённых изменениях.
     state.isShowConfirm = true;
     return;
   }
 
+  // Закрываем модальное окно без подтверждения при отсутствии изменений.
   emits('unmount-close');
 };
 
@@ -672,27 +687,40 @@ const saveTechProcess = async () => {
   emits('unmount-close');
 };
 
+/** Создаёт или обновляет технологический процесс через API. */
 const createTechProcess = async (): Promise<ModelTechProcess> => {
+  // Создаём новый набор данных для текущего запроса.
   if (!state.formData) state.formData = new FormData();
+  // Добавляем локальный список операций технологического процесса.
   state.formData.append('operationList', JSON.stringify(state.operations));
 
+  // Добавляем текущее описание технологического процесса.
   state.formData.append('description', state.description);
 
+  // Передаём идентификатор при обновлении существующего техпроцесса.
   if (props.techProcessId) state.formData.append('id', props.techProcessId);
 
   if (props.entityId && props.entityType) {
+    // Связываем новый технологический процесс с выбранной сущностью.
     state.formData.append('izd_type', props.entityType);
     state.formData.append('izd_id', props.entityId);
   }
 
-  const res = await fetchCreateOrUpdatedTechProcess(state.formData);
-  state.formData = null;
+  try {
+    // Отправляем сформированные локальные данные напрямую через API.
+    const techProcess = await fetchCreateOrUpdatedTechProcess(state.formData);
 
-  if (res) {
-    emits('unmount-save', res);
+    if (techProcess) {
+      // Передаём успешно сохранённый техпроцесс родительскому компоненту.
+      emits('unmount-save', techProcess);
+    }
+
+    // Возвращаем результат вызывающему сценарию открытия или сохранения.
+    return techProcess;
+  } finally {
+    // Очищаем FormData, чтобы refresh не дублировал поля прошлого запроса.
+    state.formData = null;
   }
-
-  return res;
 };
 
 /**
@@ -744,40 +772,47 @@ const checkMove = ({ draggedContext, relatedContext }) => {
   return draggedIndex !== 0 && targetIndex !== 0;
 };
 
-const updateVarilables = async () => {
-  try {
-    const res = await fetchGetTechProcess(props.techProcessId);
+/** Загружает технологический процесс в локальное состояние компонента. */
+const updateVarilables = async (): Promise<boolean> => {
+  // Запрашиваем технологический процесс напрямую через API.
+  const techProcess = await fetchGetTechProcess(props.techProcessId);
 
-    if (!res) return 0;
-
-    state.isCanUpdatedTechProcess = res.isCanUpdated;
-
-    if (res.operations) operationStore.allOperationMutations(res.operations);
-
-    state.description = res.description;
-    state.initialDescription = res.description;
-  } catch (err) {
-    if (isClientError(err)) {
-      return showMessage('', err.message, 'e');
-    }
-    operationStore.removeOperationStorage();
-    console.error(err);
-    throw err;
+  if (!techProcess) {
+    // Сообщаем вызывающему коду о пустом ответе основного запроса.
+    return false;
   }
+
+  // Сохраняем доступность редактирования технологического процесса.
+  state.isCanUpdatedTechProcess = techProcess.isCanUpdated;
+  // Сохраняем исходный список операций локально в рамках модального окна.
+  state.initialOperations = techProcess.operations ?? [];
+  // Сохраняем исходное и текущее описание технологического процесса.
+  state.description = techProcess.description;
+  state.initialDescription = techProcess.description;
+
+  // Подтверждаем успешную загрузку основного запроса.
+  return true;
 };
 
 /**
  * Получает операции, копирует и сортирует по порядку idx
  */
 const setOperationsList = (): void => {
-  const originOperations = JSON.parse(JSON.stringify(allOperationNewLis.value));
+  // Создаём независимую копию локального исходного списка операций.
+  const originOperations = JSON.parse(
+    JSON.stringify(state.initialOperations)
+  ) as ModelOperation[];
 
+  // Сортируем отображаемые операции по сохранённому порядку.
   const sortedOperations = originOperations.sort((a, b) => a.idx - b.idx);
 
+  // Записываем отсортированный список в локальное состояние таблицы.
   state.operations = sortedOperations;
 };
 
+/** Сбрасывает локальное состояние технологического процесса. */
 const reset = (): void => {
+  // Закрываем вложенные модальные окна и сбрасываем служебные флаги.
   state.operationShow = false;
   state.historyShow = false;
   state.banDialogOpen = false;
@@ -790,32 +825,79 @@ const reset = (): void => {
   state.description = '';
   state.documents = props.documents;
   state.operations = [];
+  state.initialOperations = [];
   state.isCanUpdatedTechProcess = false;
+  state.isFetchError = false;
+};
+
+/** Выполняет основной запрос при открытии или обновлении модального окна. */
+const initializeModal = async (): Promise<void> => {
+  // Сбрасываем предыдущую ошибку перед повторной загрузкой.
+  state.isFetchError = false;
+  // Показываем loader на время основного запроса модального окна.
+  state.loader = true;
+
+  try {
+    if (props.techProcessId) {
+      // Загружаем существующий технологический процесс через API.
+      const isLoaded = await updateVarilables();
+
+      if (!isLoaded) {
+        // Пустой ответ основного запроса отображаем как ошибку всей модалки.
+        state.isFetchError = true;
+        return;
+      }
+    } else {
+      // Подготавливаем локальное состояние для нового техпроцесса.
+      state.initialOperations = [];
+      state.description = '';
+
+      // Создаём новый технологический процесс через API.
+      const techProcess = await createTechProcess();
+
+      if (!techProcess) {
+        // Пустой ответ основного запроса отображаем как ошибку всей модалки.
+        state.isFetchError = true;
+        return;
+      }
+
+      // Разрешаем редактирование успешно созданного техпроцесса.
+      state.isCanUpdatedTechProcess = true;
+    }
+
+    // Формируем отображаемый список из локально сохранённых операций.
+    setOperationsList();
+  } catch (error) {
+    if (isAbortError(error)) {
+      // Отменённый запрос не отображаем как ошибку интерфейса.
+      return;
+    }
+
+    // Ошибку основного запроса отображаем на всё модальное окно.
+    state.isFetchError = true;
+
+    if (isClientError(error)) {
+      // Показываем сообщение только для клиентской ошибки.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
+  } finally {
+    // Завершаем loader после любого результата основного запроса.
+    state.loader = false;
+  }
 };
 
 watch(
   () => props.open,
   async () => {
     if (props.open) {
-      try {
-        state.loader = true;
-        await operationStore.getAllTypeOperations();
-
-        // если технологический процесс уже создан - получаем его
-        if (props.techProcessId) {
-          await updateVarilables();
-        } else {
-          operationStore.allOperationMutations([]);
-          state.description = '';
-          await createTechProcess();
-          state.isCanUpdatedTechProcess = true;
-        }
-
-        setOperationsList();
-      } finally {
-        state.loader = false;
-      }
+      // Выполняем основной запрос при открытии модального окна.
+      await initializeModal();
     } else {
+      // Очищаем локальные данные после закрытия модального окна.
       reset();
     }
   },

@@ -3,9 +3,11 @@
     class="file-modal"
     width="758px"
     :data-testid="props.dataTestid"
+    :is-error="state.isFetchError"
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-end-animation="$emit('unmount-end-animation')"
+    @unmount-refresh="setState"
     @unmount-unmounted="$emit('unmount-unmounted')"
   >
     <section
@@ -372,7 +374,7 @@ import {
 import { photoPreloadUrl } from '@pksep/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
 import { debounce } from 'lodash';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import NodeTable from '@/components/FileBase/NodeTable.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { watch } from 'vue';
@@ -401,6 +403,7 @@ const defaultOptionResponsible = ref(null);
 
 const state = reactive({
   loader: false,
+  isFetchError: false,
   fileTypeMap: {
     ['']: 'Без типа',
     [FileType.MD]: 'Медиа (тип МД)',
@@ -650,6 +653,8 @@ const setState = async (): Promise<void> => {
     return;
   }
 
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
   try {
     let file;
 
@@ -692,16 +697,20 @@ const setState = async (): Promise<void> => {
 
     await loadFile();
   } catch (error) {
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
       return;
     }
-
     throw error;
   }
 };
 
 const reset = (): void => {
+  // Сбрасываем ошибку основной загрузки файла.
+  state.isFetchError = false;
   state.urlImg = '';
   state.requestUrl = '';
   state.name = '';

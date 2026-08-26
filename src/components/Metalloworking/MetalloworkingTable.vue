@@ -2,6 +2,8 @@
   <YTable
     class="metalloworking-table"
     :data-testid="`${props.dataTestid}`"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
@@ -329,10 +331,19 @@ const { configTables } = storeToRefs(tablesStore);
 
 const props = withDefaults(defineProps<IMetalloworkingTableProps>(), {
   selectedColumns: () => new Set(),
-  dataTestid: 'MetalloworkingTable'
+  dataTestid: 'MetalloworkingTable',
+  isErrorFetch: false
 });
 
 const emit = defineEmits<IMetalloworkingTableEmit>();
+
+/**
+ * Запрашивает повторную загрузку данных металлообработки у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими параметрами таблицы.
+  emit('unmount-refresh');
+};
 
 const authStore = useAuthStore();
 const { closePopover, togglePopover, state: statePopovers } = usePopover();

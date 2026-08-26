@@ -1,4 +1,8 @@
-import { ITableProps } from '@/UI/interfaces/interfaces';
+import {
+  ITableLoadProps,
+  ITableProps,
+  ITableRefreshEmit
+} from '@/UI/interfaces/interfaces';
 import { IDataTestidProp, TableHeaderItem } from '@/utils/types/types';
 import type { AliasItem } from '@/utils/helpers/alias.utils';
 import { ActionEntityTypes } from '@pksep/zod-shared';
@@ -12,7 +16,10 @@ export interface ITable {
   body: TableBodyItem[];
 }
 
-export interface IArchiveTableProps<T> extends IDataTestidProp, ITableProps {
+export interface IArchiveTableProps<T>
+  extends IDataTestidProp,
+    ITableLoadProps,
+    ITableProps {
   data: {
     type: ActionEntityTypes;
     header: TableHeaderItem[];
@@ -21,7 +28,7 @@ export interface IArchiveTableProps<T> extends IDataTestidProp, ITableProps {
   };
 }
 
-export interface IArchiveTableEmits {
+export interface IArchiveTableEmits extends ITableRefreshEmit {
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', str: string): void;
 }

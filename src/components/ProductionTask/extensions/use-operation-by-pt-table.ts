@@ -13,22 +13,36 @@ import {
   worksHors
 } from '@pksep/zod-shared';
 import { reactive } from 'vue';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { showMessage } from '@/utils/helpers/show-message';
 
 const useOperationByPtTable = (options?: IExtenstionOptions) => {
   const { fetchTaskByOperation: fetchTaskByOperationApi } = useProductionTask();
 
   const state = reactive<{
     items: IOperationByPtTableItem[];
+    isFetchError: boolean;
   }>({
-    items: []
+    items: [],
+    isFetchError: false
   });
 
+  /**
+   * Загружает основную операцию и остальной технологический процесс по ПЗ.
+   * @param id Идентификатор производственной сущности.
+   * @param type Тип производства сущности.
+   * @param operationId Идентификатор технологической операции.
+   * @param productionId Идентификатор выбранного производственного задания.
+   */
   const fetchTaskByOperation = async (
     id: number,
     type: StockOrderType,
     operationId: number,
     productionId?: number
   ): Promise<any | null> => {
+    // Скрываем предыдущую ошибку перед повторной попыткой загрузки.
+    state.isFetchError = false;
+
     const func = async (): Promise<IgetTaskByOperations | null> => {
       const res = await fetchTaskByOperationApi(
         id,
@@ -36,6 +50,13 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
         operationId,
         productionId
       );
+
+      if (!res) {
+        // Показываем штатное уведомление при пустом ответе API.
+        showMessage('', 'Не удалось загрузить операции по ПЗ', 'e');
+        state.isFetchError = true;
+        return null;
+      }
 
       const ptMap = new Map<number, ITaskByOperations[]>();
 
@@ -45,29 +66,37 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
         }
 
         ptMap.get(item.productionTaskId)?.push(item);
-
-        const items: IOperationByPtTableItem[] = [];
-        for (const operations of ptMap.values()) {
-          const item: IOperationByPtTableItem = getItem(
-            operations[0],
-            operations
-          );
-
-          items.push(item);
-        }
-        state.items = items;
       });
+
+      // Формируем строки остальных операций только после успешного ответа.
+      const items: IOperationByPtTableItem[] = [];
+      for (const operations of ptMap.values()) {
+        // Группируем операции внутри одного производственного задания.
+        items.push(getItem(operations[0], operations));
+      }
+
+      // Успешный пустой ответ корректно очищает старый технологический процесс.
+      state.items = items;
 
       return res;
     };
 
-    if (options?.decorators?.fetch) {
-      const res = await options.decorators.fetch(func)();
+    try {
+      if (options?.decorators?.fetch) {
+        const res = await options.decorators.fetch(func)();
 
-      return res;
+        return res;
+      }
+
+      return await func();
+    } catch (error) {
+      // Отмененный запрос не должен отображаться как ошибка таблиц.
+      if (isAbortError(error)) return null;
+
+      // Сохраняем текущие строки и включаем возможность повторного запроса.
+      state.isFetchError = true;
+      return null;
     }
-
-    return await func();
   };
 
   const getItem = (

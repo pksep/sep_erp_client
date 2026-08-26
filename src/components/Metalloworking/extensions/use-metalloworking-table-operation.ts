@@ -116,10 +116,12 @@ const useMetalloworkingTableOperation = (
     sortThColumns: ITableSortThItem<TMetalloworkingTableOperationSortField>[];
     loader: boolean;
     isPaginating: boolean;
+    isErrorFetch: boolean;
   }>({
     isScrolling: false,
     isPaginating: false,
     loader: false,
+    isErrorFetch: false,
     page: 0,
     searchString: options?.filters?.q || '',
     isCanWatch: true,
@@ -261,7 +263,7 @@ const useMetalloworkingTableOperation = (
     [() => state.searchString, () => state.shipmentsIds, () => state.stockIds],
     async () => {
       if (state.isCanWatch) {
-        clearPagination();
+        clearPagination(true);
         state.loader = true;
         await fetchOperations();
       }
@@ -272,7 +274,7 @@ const useMetalloworkingTableOperation = (
     [() => state.byParents, () => state.status, () => state.sortThColumns],
     async () => {
       if (state.isCanWatch) {
-        clearPagination();
+        clearPagination(true);
         state.loader = true;
         await fetchOperations();
       }
@@ -285,7 +287,7 @@ const useMetalloworkingTableOperation = (
     async () => {
       try {
         state.isCanWatch = false;
-        clearPagination();
+        clearPagination(true);
         state.stockIds = [];
         state.shipmentsIds = [];
         state.loader = true;
@@ -296,7 +298,13 @@ const useMetalloworkingTableOperation = (
     }
   );
 
+  /**
+   * Загружает текущую страницу операций металлообработки.
+   */
   const fetchOperations = async (): Promise<any | null> => {
+    // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+    state.isErrorFetch = false;
+
     try {
       let orderIds = [];
 
@@ -316,55 +324,67 @@ const useMetalloworkingTableOperation = (
 
       // функция запроса данных
       const func = async (): Promise<any | null> => {
-        signal.value = createUpdateDataSignal();
-        const res = await fetchOperationPagination(
-          {
-            page: state.page,
-            byParents: state.byParents,
-            byOrder,
-            searchString: state.searchString,
-            operationId: toValue(typeOperationId),
-            status: state.status[0] || MetalloworkingStatus.all,
-            sort: state.sortThColumns.filter(
-              sortColumn => sortColumn.sortDesc !== undefined
-            )
-          },
-          signal.value
-        );
+        // Создаем отдельный signal для проверки отмены именно этого запроса.
+        const currentSignal = createUpdateDataSignal();
+        signal.value = currentSignal;
 
-        if (signal.value.aborted) return;
+        try {
+          // Запрашиваем текущую страницу операций металлообработки.
+          const res = await fetchOperationPagination(
+            {
+              page: state.page,
+              byParents: state.byParents,
+              byOrder,
+              searchString: state.searchString,
+              operationId: toValue(typeOperationId),
+              status: state.status[0] || MetalloworkingStatus.all,
+              sort: state.sortThColumns.filter(
+                sortColumn => sortColumn.sortDesc !== undefined
+              )
+            },
+            currentSignal
+          );
 
-        state.items = state.items.concat(
-          res.rows.map(item => getOperationItems(item))
-        );
+          // Не применяем результат отмененного предыдущим запуском запроса.
+          if (currentSignal.aborted) return null;
 
-        state.itemsCount = res.count;
+          const newItems = res.rows.map(item => getOperationItems(item));
+          // Первую страницу заменяем только после успешного ответа.
+          state.items =
+            state.page === 0 ? newItems : state.items.concat(newItems);
+          state.itemsCount = res.count;
 
-        return res;
+          return res;
+        } catch (error) {
+          // Отмененный запрос не считаем ошибкой загрузки данных.
+          if (currentSignal.aborted) return null;
+
+          // Сохраняем текущие строки и показываем встроенную ошибку таблицы.
+          state.isErrorFetch = true;
+
+          if (isClientError(error)) {
+            showMessage('', error.message, 'e');
+          }
+
+          return null;
+        } finally {
+          // Снимаем loader независимо от результата запроса.
+          state.loader = false;
+        }
       };
 
       // если передан декоратор, то оборачиваем функию запрос в нее
       // в основном для loader
       if (options?.decorators?.fetch) {
-        const res = await options.decorators.fetch(func)();
-        state.loader = false;
-
-        return res;
+        return await options.decorators.fetch(func)();
       }
 
-      const res = await func();
-
+      return await func();
+    } catch {
+      // Ошибку декоратора также отображаем в таблице без очистки строк.
+      state.isErrorFetch = true;
       state.loader = false;
-
-      return res;
-    } catch (error) {
-      if (isClientError(error)) {
-        showMessage('', error.message, 'e');
-        state.loader = false;
-        return;
-      }
-
-      throw error;
+      return null;
     }
   };
 
@@ -373,9 +393,10 @@ const useMetalloworkingTableOperation = (
     try {
       state.isPaginating = true;
       state.page = state.page + 1;
-      await fetchOperations();
-    } catch {
-      state.page = state.page - 1;
+      const result = await fetchOperations();
+
+      // Возвращаем страницу назад, если пагинация завершилась ошибкой.
+      if (!result) state.page = Math.max(0, state.page - 1);
     } finally {
       state.isPaginating = false;
     }
@@ -392,10 +413,16 @@ const useMetalloworkingTableOperation = (
     });
   };
 
-  const clearPagination = (): void => {
+  /**
+   * Сбрасывает пагинацию и при необходимости сохраняет отображаемые строки.
+   * @param preserveItems Нужно ли сохранить строки до успешного ответа.
+   */
+  const clearPagination = (preserveItems = false): void => {
     const func = () => {
+      // Всегда возвращаем запрос на первую страницу.
       state.page = 0;
-      state.items = [];
+      // При смене фильтров сохраняем строки до успешного ответа.
+      if (!preserveItems) state.items = [];
       metalloworkinStore.clearMetallworking();
     };
 

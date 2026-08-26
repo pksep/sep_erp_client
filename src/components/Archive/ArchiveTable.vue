@@ -21,8 +21,11 @@
         type: props?.data?.type,
         placeholder: props?.data?.placeholder
       }"
+      :is-error-fetch="props.isErrorFetch"
+      :is-loading="props.isLoading"
       :link-cell-labels="linkCellLabels"
       @unmount-click="handleClickRow"
+      @unmount-refresh="unmountRefreshTable"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
     />
@@ -89,11 +92,11 @@
 
 <script setup lang="ts" generic="T">
 import {
-  computed,
   onUnmounted,
   watch,
   onMounted,
-  defineAsyncComponent
+  defineAsyncComponent,
+  computed
 } from 'vue';
 import { useArchiveTable } from './extenstions/use-archive-folder';
 
@@ -127,7 +130,9 @@ const ModalOpenFile = defineAsyncComponent(
 );
 
 const props = withDefaults(defineProps<IArchiveTableProps<T>>(), {
-  dataTestid: `TableArchive`
+  dataTestid: `TableArchive`,
+  isErrorFetch: false,
+  isLoading: false
 });
 
 const { state, closeModal, processTableData, openModal } = useArchiveTable({
@@ -167,6 +172,13 @@ const unmountSearch = (str: string): void => {
   emits('unmount-search', str);
 };
 
+/**
+ * Запрашивает повторную загрузку архива у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос для выбранной категории и текущего поиска.
+  emits('unmount-refresh');
+};
 const handleClickRow = (item: { id?: number }): void => {
   if (!props.data?.type || !typesWithShortInformation.has(props.data.type)) {
     return;
@@ -214,6 +226,10 @@ onMounted(() => {
 .archive-table__data-items {
   display: flex;
   background-color: var(--surface-overlay);
+}
+.archive-table__data-items {
+  display: flex;
+  background-color: var(--white);
   margin-bottom: 10px;
   border-radius: 5px;
   padding: 10px 15px;

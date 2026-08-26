@@ -1,5 +1,10 @@
 <template>
-  <YTable class="workload-table" :data-testid>
+  <YTable
+    class="workload-table"
+    :data-testid
+    :is-error="props.isFetchError"
+    @error-handler="unmountRefresh"
+  >
     <template #head>
       <YHeadTableRow
         class="workload-table__head-row"
@@ -224,6 +229,7 @@
 <script setup lang="ts">
 import {
   IWorkloadDay,
+  IWorkloadTableEmit,
   IWorkloadTableProps
 } from '@/components/ProductionTask/Workload/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
@@ -239,8 +245,18 @@ defineOptions({
 const router = useRouter();
 
 const props = withDefaults(defineProps<IWorkloadTableProps>(), {
-  dataTestid: 'WorkloadTable'
+  dataTestid: 'WorkloadTable',
+  isFetchError: false
 });
+const emit = defineEmits<IWorkloadTableEmit>();
+
+/**
+ * Передает запрос повторной загрузки владельцу данных таблицы загрузки.
+ */
+const unmountRefresh = (): void => {
+  // Composable повторяет запрос с текущими типом и подразделением.
+  emit('unmount-refresh');
+};
 
 const executerLabel = computed(() => {
   if (props.type === StockOrderType.ass) return 'Исполнитель';
