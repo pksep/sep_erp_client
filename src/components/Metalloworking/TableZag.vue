@@ -67,7 +67,7 @@
     <div
       v-if="state.isNeedHide"
       class="table-zag__button"
-      @click="handleChangeHiden"
+      @click.stop="handleChangeHiden"
     >
       <YIcon
         class="table-zag__icon"
