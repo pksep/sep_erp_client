@@ -26,8 +26,8 @@
         :class="{ 'content-block-small': state.openOrderFilter }"
       >
         <OperationTableProductionMO
-          :key="state.keyOperationTable"
           data-testid="OnlineBoard-operationTable"
+          :is-error-fetch="state.isErrorFetch"
           :is-loading="state.loader"
           :is-paginating="state.isPaginating"
           :items="state.items"
@@ -41,6 +41,7 @@
           :type-operation-ids="state.filters?.typeOperationIds"
           @unmount-change-operations="unmountChangeOperations"
           @unmount-pagination="handlePaginate"
+          @unmount-refresh="unmountRefresh"
           @unmount-search="handleSearch"
           @unmount-sort="unmountChangeSortTh"
         />
@@ -82,7 +83,6 @@
 
 <script setup lang="ts">
 import print from 'print-js';
-import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, onUnmounted, reactive, watch } from 'vue';
 import {
   metalDeficitByAssembleTableConfig,
@@ -122,6 +122,7 @@ import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { TCalculatedCreatedAndNeedTimeProductionDelaySortField } from '@/utils/interface/sorting';
 import useProductionTask from '@/api/production-task';
 import useSignal from '@/extensions/use-signal';
+import { isAbortError } from '@/utils';
 
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const tableStore = useTablesStore();
@@ -263,13 +264,13 @@ const state = reactive<{
   page: number;
   searchString: string;
   filters: IFilterObject | null;
-  keyOperationTable: string;
   items: any[];
   itemReadyToComplectationIds: number[];
   itemsTotalCount: number;
   switchDefaulValue: string;
   historySearch: any;
   loader: boolean;
+  isErrorFetch: boolean;
   isPaginating: boolean;
   openOrderFilter: boolean;
   totalTimePerItem: number;
@@ -282,11 +283,11 @@ const state = reactive<{
   page: 0,
   searchString: props.q || '',
   filters: null,
-  keyOperationTable: uuidv4(),
   items: [],
   itemReadyToComplectationIds: [],
   historySearch: null,
   loader: true,
+  isErrorFetch: false,
   isPaginating: false,
   openOrderFilter: false,
   switchDefaulValue: StockOrderType.metall,
@@ -599,6 +600,7 @@ const unmountRefreshFilter = async (
   filters?: IFilterObject
 ): Promise<any[] | null> => {
   try {
+    state.isErrorFetch = false;
     const currentSignal = createUpdateDataSignal();
 
     // Сохраняем signal, чтобы следующий запрос отменил текущий.
@@ -606,7 +608,6 @@ const unmountRefreshFilter = async (
 
     if (filters) {
       state.filters = filters;
-      state.keyOperationTable = uuidv4();
       state.page = 0;
     }
 
@@ -655,10 +656,31 @@ const unmountRefreshFilter = async (
     }
 
     return res?.rows || [];
+  } catch (error) {
+    if (isAbortError(error)) return;
+    state.isErrorFetch = true;
+    return [];
   } finally {
     state.loader = false;
     state.isPaginating = false;
   }
+};
+
+/**
+ * Повторно загружает страницу данных доски МО после ошибки запроса.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем загрузку до завершения повторного запроса.
+  state.loader = true;
+
+  // Повторяем запрос с текущими фильтрами, поиском, сортировкой и страницей.
+  const rows = await unmountRefreshFilter();
+
+  // Сохраняем текущие строки при повторной ошибке или отмененном запросе.
+  if (state.isErrorFetch || !rows) return;
+
+  // Первую страницу заменяем, а страницу пагинации добавляем к текущим данным.
+  state.items = state.page === 0 ? rows : state.items.concat(rows);
 };
 
 const handleFilters = async (filters?: IFilterObject): Promise<void> => {

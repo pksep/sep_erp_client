@@ -4,6 +4,8 @@ import getDateFromNormal from '@/utils/date/get-date-from-normal';
 import { handleScroll } from '@/utils/pagination';
 import { storeToRefs } from 'pinia';
 import { computed, reactive, ref } from 'vue';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { showMessage } from '@/utils/helpers/show-message';
 
 const useMarkTable = () => {
   const markStore = useMarkStore();
@@ -12,10 +14,12 @@ const useMarkTable = () => {
     isScrolling: boolean;
     isLoading: boolean;
     isPaginating: boolean;
+    isFetchError: boolean;
   }>({
     isScrolling: false,
     isLoading: false,
-    isPaginating: false
+    isPaginating: false,
+    isFetchError: false
   });
   const page = ref<number>(0);
   const searchString = ref<string | undefined>();
@@ -29,12 +33,45 @@ const useMarkTable = () => {
     })
   );
 
-  const updateData = async (data: TMarkResultFetch): Promise<void> => {
-    await markStore.fetchResultWorkMarks({
+  /**
+   * Загружает текущую страницу выполненных работ по сохраненным параметрам.
+   * @param data Параметры фильтрации результатов работ.
+   */
+  const updateData = async (data: TMarkResultFetch): Promise<boolean> => {
+    // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+    state.isFetchError = false;
+
+    // Выполняем запрос без предварительной очистки отображаемых строк.
+    const result = await markStore.fetchResultWorkMarks({
       page: page.value,
       searchString: searchString.value,
       ...data
     });
+
+    if (!result) {
+      // Показываем штатное уведомление при пустом ответе API.
+      showMessage('', 'Не удалось загрузить выполненные работы', 'e');
+
+      // Сохраняем текущие строки и включаем возможность повторного запроса.
+      state.isFetchError = true;
+      return false;
+    }
+
+    // Сообщаем вызывающему коду об успешном обновлении данных.
+    return true;
+  };
+
+  /**
+   * Обрабатывает ошибку загрузки выполненных работ.
+   * @param error Ошибка запроса результатов работ.
+   */
+  const setFetchError = (error: unknown): void => {
+    // Отмененный запрос не должен отображаться как ошибка таблицы.
+    if (isAbortError(error)) return;
+
+    // Показываем уведомление и оставляем доступной повторную загрузку.
+    showMessage('', 'Не удалось загрузить выполненные работы', 'e');
+    state.isFetchError = true;
   };
 
   /**
@@ -50,6 +87,9 @@ const useMarkTable = () => {
     try {
       // Выполняем текущую загрузку результатов работ.
       await updateData(data);
+    } catch (error) {
+      // Сохраняем текущие строки при ошибке первой страницы.
+      setFetchError(error);
     } finally {
       // Снимаем skeleton независимо от результата запроса.
       state.isLoading = false;
@@ -78,6 +118,9 @@ const useMarkTable = () => {
     try {
       // Добавляем следующую страницу к текущему списку работ.
       await paginationFetch(data);
+    } catch (error) {
+      // Ошибка пагинации должна повторять ту же страницу.
+      setFetchError(error);
     } finally {
       // Снимаем skeleton пагинации после завершения запроса.
       state.isPaginating = false;
@@ -109,6 +152,32 @@ const useMarkTable = () => {
     page.value = 0;
   };
 
+  /**
+   * Повторяет ошибочный запрос с текущей страницей и фильтрами периода.
+   * @param data Параметры фильтрации результатов работ.
+   */
+  const unmountRefresh = async (data: TMarkResultFetch): Promise<void> => {
+    // Для первой страницы используем полный skeleton.
+    if (page.value === 0) {
+      await updateDataWithSkeleton(data);
+      return;
+    }
+
+    // Для повторной загрузки пагинации показываем нижний skeleton.
+    state.isPaginating = true;
+
+    try {
+      // Повторяем текущую страницу без увеличения номера.
+      await updateData(data);
+    } catch (error) {
+      // Повторная ошибка оставляет доступной кнопку обновления.
+      setFetchError(error);
+    } finally {
+      // Снимаем skeleton после завершения повторного запроса.
+      state.isPaginating = false;
+    }
+  };
+
   return {
     getMarks,
     getMarksCount,
@@ -121,7 +190,8 @@ const useMarkTable = () => {
     paginationFetch,
     paginationWithSkeleton,
     callPagination,
-    clearMarkResults
+    clearMarkResults,
+    unmountRefresh
   };
 };
 

@@ -5,6 +5,7 @@
       data-tour-id="BaseDetal-Table"
       title="Деталь (Тип Д)"
       type="detal"
+      :is-error-fetch="state.isErrorFetch"
       :is-show-responsible-filter="false"
       :items-length="state.allDetal?.length || 0"
       :light="props.light"
@@ -118,6 +119,7 @@ import type { ModelDetal } from '@pksep/zod-shared';
 import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 
 const detalStore = useDetalStore();
 
@@ -134,6 +136,7 @@ const TABLE_DETAL_COLUMNS_COUNT = 2;
 const state = reactive({
   loader: false,
   isPaginating: false,
+  isErrorFetch: false,
   withOperationsDetalCount: [],
   allDetal: computed(() =>
     detalStore.allDetal.filter(item =>
@@ -155,6 +158,9 @@ watch(
     // Показываем полный скелетон, так как смена фильтра перезапрашивает таблицу с первой страницы.
     state.loader = true;
 
+    // Скрываем предыдущую ошибку перед загрузкой данных с новыми фильтрами.
+    state.isErrorFetch = false;
+
     try {
       // Сбрасываем параметры общего пагинатора перед запросом с новыми фильтрами.
       basePaginationTable.value.clearFilters();
@@ -164,6 +170,9 @@ watch(
 
       // Загружаем новые данные таблицы с очисткой старых строк.
       await updateDataFetch(true);
+    } catch (error) {
+      // Показываем ошибку, сохраняя ранее загруженные детали.
+      setFetchError(error);
     } finally {
       // Скрываем полный скелетон после завершения запроса.
       state.loader = false;
@@ -172,12 +181,31 @@ watch(
   { deep: true }
 );
 
+/**
+ * Устанавливает ошибку загрузки, кроме штатной отмены запроса.
+ * @param error Ошибка запроса данных деталей.
+ */
+const setFetchError = (error: unknown): void => {
+  // Отмененный запрос не должен переводить таблицу в состояние ошибки.
+  if (isAbortError(error)) return;
+
+  // Показываем встроенный блок ошибки с возможностью повторной загрузки.
+  state.isErrorFetch = true;
+};
+
+/**
+ * Загружает страницу деталей по текущим параметрам пагинатора.
+ * @param data Параметры страницы, поиска и связанных фильтров.
+ */
 const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   // Пагинацией считаем только запросы страниц больше первой.
   const isPagination = data.page > 0;
 
   // Сохраняем параметры пагинатора для запроса в стор.
   state.unmountPaginationData = data;
+
+  // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+  state.isErrorFetch = false;
 
   // Нижний скелетон показываем только при догрузке следующей страницы.
   state.isPaginating = isPagination;
@@ -190,6 +218,9 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   try {
     // Загружаем данные таблицы по текущим параметрам пагинации.
     await updateDataFetch();
+  } catch (error) {
+    // Сохраняем строки и разрешаем повторить текущий запрос.
+    setFetchError(error);
   } finally {
     // Снимаем скелетон пагинации после завершения запроса.
     state.isPaginating = false;
@@ -253,7 +284,8 @@ onMounted(async () => {
       console.error('Ошибка при получении данных на клиенте', error);
       showMessage('', 'Ошибка при получении данных на клиенте', 'e');
     }
-    throw error;
+    // Ошибка фоновой загрузки счетчика также отображается в таблице.
+    setFetchError(error);
   }
 });
 </script>

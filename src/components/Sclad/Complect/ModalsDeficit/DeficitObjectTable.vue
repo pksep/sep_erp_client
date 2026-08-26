@@ -1,5 +1,10 @@
 <template>
-  <YTable class="deficit-object-table" :data-testid>
+  <YTable
+    class="deficit-object-table"
+    :data-testid
+    :is-error="props.isErrorFetch"
+    @error-handler="emit('unmount-refresh')"
+  >
     <template #head>
       <YHeadTableRow
         class="deficit-object-table__head-row"
@@ -186,7 +191,10 @@
 <script setup lang="ts">
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import { IDeficitObjectTableProps } from '@/components/Sclad/Complect/ModalsDeficit/interface';
+import {
+  IDeficitObjectTableEmit,
+  IDeficitObjectTableProps
+} from '@/components/Sclad/Complect/ModalsDeficit/interface';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { IzdType, openInNewTab } from '@pksep/zod-shared';
@@ -202,11 +210,13 @@ const router = useRouter();
 const props = withDefaults(defineProps<IDeficitObjectTableProps>(), {
   dataTestid: 'DeficitObjectTable',
   isFull: false,
-  dataTourPrefix: 'DeficitObjectTable'
+  dataTourPrefix: 'DeficitObjectTable',
+  isFetchError: false
 });
+const emit = defineEmits<IDeficitObjectTableEmit>();
 
 const countColumn = computed<number>(() => {
-  let count = 6;
+  let count = 5;
 
   if (props.isFull) count += 2;
 

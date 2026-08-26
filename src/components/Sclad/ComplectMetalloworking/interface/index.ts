@@ -3,6 +3,7 @@ import {
   ITableEmit,
   ITableLoadProps,
   ITableProps,
+  ITableRefreshEmit,
   ITableSelectEmit,
   ITableSelectProps,
   ITableSortEmit
@@ -73,9 +74,11 @@ export interface IComplectMetalloworkinTableOperationProps
     IDataTestidProp,
     ITableLoadProps {
   items: IComplectMetallTableOperationItemExtension[];
+  isErrorFetch?: boolean;
 }
 
 export interface IComplectMetalloworkinTableOperationEmit
   extends ITableEmit,
+    ITableRefreshEmit,
     ITableSelectEmit,
     ITableSortEmit<TComplectMetalloworkingTableOperationSortField> {}

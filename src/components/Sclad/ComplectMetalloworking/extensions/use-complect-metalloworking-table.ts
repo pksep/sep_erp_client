@@ -115,10 +115,12 @@ const useComplectMetalloworkingTable = (
     selectedColumns: Set<keyof IComplectMetallTableOperationItem>;
     sortThColumns: ITableSortThItem<TComplectMetalloworkingTableOperationSortField>[];
     loader: boolean;
+    isErrorFetch: boolean;
     isPaginating: boolean;
   }>({
     isScrolling: false,
     isPaginating: false,
+    isErrorFetch: false,
     loader: false,
     page: 0,
     searchString: options?.filters?.q || '',
@@ -309,6 +311,12 @@ const useComplectMetalloworkingTable = (
   );
 
   const fetchOperations = async (): Promise<any | null> => {
+    // Сбрасываем прошлую ошибку перед новым запросом комплектации.
+    state.isErrorFetch = false;
+
+    // Храним signal текущего API-запроса для корректной обработки отмены.
+    let currentSignal: AbortSignal | null = null;
+
     try {
       let orderIds = [];
 
@@ -328,7 +336,9 @@ const useComplectMetalloworkingTable = (
 
       // функция запроса данных
       const func = async (): Promise<any | null> => {
-        signal.value = createUpdateDataSignal();
+        // Создаем signal текущего запроса и сохраняем его для последующей отмены.
+        currentSignal = createUpdateDataSignal();
+        signal.value = currentSignal;
         const res = await fetchMetalloworkingComplectation(
           {
             page: state.page,
@@ -341,10 +351,11 @@ const useComplectMetalloworkingTable = (
               sortColumn => sortColumn.sortDesc !== undefined
             )
           },
-          signal.value
+          currentSignal
         );
 
-        if (signal.value.aborted) return;
+        // Не применяем результат отмененного запроса.
+        if (currentSignal.aborted) return;
 
         state.items = state.items.concat(
           res.rows.map(item => getOperationItems(item))
@@ -359,24 +370,27 @@ const useComplectMetalloworkingTable = (
       // в основном для loader
       if (options?.decorators?.fetch) {
         const res = await options.decorators.fetch(func)();
-        state.loader = false;
-
         return res;
       }
 
       const res = await func();
 
-      state.loader = false;
-
       return res;
     } catch (error) {
+      // Отмененный предыдущим запуском запрос не считается ошибкой загрузки.
+      if (currentSignal?.aborted) return null;
+
+      // Переключаем таблицу в состояние ошибки и сохраняем текущие строки.
+      state.isErrorFetch = true;
+
       if (isClientError(error)) {
         showMessage('', error.message, 'e');
-        state.loader = false;
-        return;
       }
 
-      throw error;
+      return null;
+    } finally {
+      // Снимаем общий skeleton после завершения запроса.
+      state.loader = false;
     }
   };
 

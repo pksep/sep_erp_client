@@ -113,10 +113,12 @@
                 class="deficit-material__table"
                 data-testid="DeficitMaterial-Content-Body-Main-TableWrapper-Table"
                 data-tour-id="DeficitMaterial-DeficitMaterialTable"
+                :is-error-fetch="stateTable.isErrorFetch"
                 :is-loading="stateTable.loader"
                 :is-paginating="stateTable.isPaginating"
                 :items="stateTable.items"
                 :search-value="stateTable.searchValue"
+                @unmount-refresh="unmountRefresh"
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
                 @unmount-select="unmountSelectItems"
@@ -429,6 +431,17 @@ const handleClickOnCreateOrder = (): void => {
 const reset = (): void => {
   state.selectedItems = [];
   state.selectedOriginItems = [];
+};
+
+/**
+ * Повторно загружает текущую страницу дефицита материалов после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateTable.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами, сортировкой и страницей.
+  await fetchMaterials();
 };
 
 onMounted(() => {

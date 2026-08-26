@@ -22,6 +22,7 @@
       :count="state.allTypeInstrumentCount"
       :filter-params="state.filterParams"
       :instans="state.instanceType"
+      :is-error-fetch="state.tableLoaders.type.isErrorFetch"
       :is-loading="state.tableLoaders.type.isLoading"
       :is-paginating="state.tableLoaders.type.isPaginating"
       :item-id="state.selectEntities.itemId"
@@ -42,6 +43,7 @@
       :count="state.allSubtypeInstrumentCount"
       :filter-params="state.filterParams"
       :instans="state.instanceType"
+      :is-error-fetch="state.tableLoaders.subType.isErrorFetch"
       :is-loading="state.tableLoaders.subType.isLoading"
       :is-paginating="state.tableLoaders.subType.isPaginating"
       :item-id="state.selectEntities.itemId"
@@ -62,6 +64,7 @@
       :count="state.allInstrumentCount"
       :filter-params="state.filterParams"
       :instans="state.instanceType"
+      :is-error-fetch="state.tableLoaders.instrument.isErrorFetch"
       :is-loading="state.tableLoaders.instrument.isLoading"
       :is-paginating="state.tableLoaders.instrument.isPaginating"
       :item-id="state.selectEntities.itemId"
@@ -88,6 +91,7 @@
 import { computed, defineAsyncComponent, reactive, watch } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 import Filter from '@/UI/Filter.vue';
 import PaginationTable from '@/UI/PaginationTableNew.vue';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -156,15 +160,18 @@ const state = reactive({
   tableLoaders: {
     type: {
       isLoading: false,
-      isPaginating: false
+      isPaginating: false,
+      isErrorFetch: false
     },
     subType: {
       isLoading: false,
-      isPaginating: false
+      isPaginating: false,
+      isErrorFetch: false
     },
     instrument: {
       isLoading: false,
-      isPaginating: false
+      isPaginating: false,
+      isErrorFetch: false
     }
   },
   selectEntities: {
@@ -347,9 +354,18 @@ const updateTableData = async (
   // Включаем нужный skeleton и запоминаем, был ли запрос пагинационным.
   const isPaginating = startTableLoading(key, data);
 
+  // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+  state.tableLoaders[key].isErrorFetch = false;
+
   try {
     // Выполняем существующую загрузку с учетом chip-фильтров.
     await updateDataFetch(data, fn);
+  } catch (error) {
+    // Отмененный запрос не должен отображаться как ошибка таблицы.
+    if (!isAbortError(error)) {
+      // Показываем ошибку нужной таблицы, сохраняя текущие строки.
+      state.tableLoaders[key].isErrorFetch = true;
+    }
   } finally {
     // Снимаем skeleton независимо от результата запроса.
     stopTableLoading(key, isPaginating);

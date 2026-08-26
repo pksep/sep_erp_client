@@ -2,9 +2,11 @@
   <ModalRight
     class="short-information__modal"
     :data-testid="props.dataTestid"
+    :is-error="state.isFetchError"
     :loader="state.loader"
     :open="props.open"
     @unmount-close="closeModal"
+    @unmount-refresh="updateDetalForModal"
   >
     <template #title> Краткая информация о детали </template>
 
@@ -186,7 +188,7 @@
                 class="short-information__characteristic-items"
                 :data-testid="`${props.dataTestid}-CharacteristicsMass-Items`"
               >
-                {{ state.getOneSelectDetal.characteristic[0].znach }}
+                {{ state.getOneSelectDetal.characteristic?.[0]?.znach ?? '' }}
               </span>
             </div>
             <div
@@ -337,7 +339,8 @@ import {
   IModalDetalProps
 } from '@/components/BaseDetal/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory.vue';
-import { checkIsArrayExist } from '@/utils';
+import { checkIsArrayExist, isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 import { useRouter } from 'vue-router';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -361,6 +364,7 @@ const state = reactive({
   techProcessIsShow: false,
   techProcess: null,
   loader: false,
+  isFetchError: false,
 
   getOneSelectDetal: null,
   getCharacteristics: computed(
@@ -424,21 +428,44 @@ const createTechProcess = () => {
   state.techProcessIsShow = true;
 };
 
-const setDetal = async _id => {
-  const getDetal = await detalStore.getOneDetal({
-    id: _id,
-    modelsInclude: [
-      ModuleInclude.material,
-      ModuleInclude.document,
-      ModuleInclude.cbed,
-      ModuleInclude.product
-    ]
-  });
-  if (isEmpty(getDetal)) return emits('unmount-close');
-  state.getOneSelectDetal = getDetal;
-
-  state.selectedDetal = getDetal;
-  state.loader = false;
+/** Загружает основную сущность детали. */
+const setDetal = async (_id: number): Promise<boolean> => {
+  // Сохраняем текущую деталь для восстановления после ошибки обновления.
+  const previousDetal = state.getOneSelectDetal;
+  try {
+    // Выполняем основной запрос модального окна.
+    const getDetal = await detalStore.getOneDetal({
+      id: _id,
+      modelsInclude: [
+        ModuleInclude.material,
+        ModuleInclude.document,
+        ModuleInclude.cbed,
+        ModuleInclude.product
+      ]
+    });
+    if (isEmpty(getDetal)) {
+      // Пустой ответ отображаем как ошибку всего модального окна.
+      state.isFetchError = true;
+      return false;
+    }
+    // Обновляем состояние только после успешного ответа.
+    state.getOneSelectDetal = getDetal;
+    state.selectedDetal = getDetal;
+    return true;
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    state.getOneSelectDetal = previousDetal;
+    state.selectedDetal = previousDetal;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return false;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return false;
+    }
+    throw error;
+  }
 };
 
 const showTechProcess = () => {
@@ -456,29 +483,38 @@ watchEffect(() => {
 });
 
 const updateDetalForModal = async (): Promise<void> => {
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
   state.loader = true;
-  detalStore.addOneSelectDetal(null);
-  await setDetal(props.id);
+  try {
+    // Сначала загружаем обязательную сущность детали.
+    const isLoaded = await setDetal(props.id);
+    if (!isLoaded) return;
 
-  state.getOneSelectDetal.materials.forEach(element => {
-    if (element.id == state.getOneSelectDetal.mat_zag) state.mat_zag = element;
-  });
-  const prs = state.getOneSelectDetal.parametrs;
-  state.generateTime = (
-    Number(prs.preTime.znach) +
-    Number(prs.helperTime.znach) +
-    Number(prs.mainTime.znach)
-  ).toPrecision(4);
+    state.getOneSelectDetal.materials.forEach(element => {
+      if (element.id == state.getOneSelectDetal.mat_zag)
+        state.mat_zag = element;
+    });
+    const prs = state.getOneSelectDetal.parametrs;
+    state.generateTime = (
+      Number(prs.preTime.znach) +
+      Number(prs.helperTime.znach) +
+      Number(prs.mainTime.znach)
+    ).toPrecision(4);
 
-  const { techProcesses } = await detalStore.getOneDetalTechProcess(props.id);
-  state.techProcess = techProcesses;
-
-  state.loader = false;
+    // Технологический процесс загружаем после основной сущности.
+    const { techProcesses } = await detalStore.getOneDetalTechProcess(props.id);
+    state.techProcess = techProcesses;
+  } finally {
+    // Всегда завершаем состояние загрузки.
+    state.loader = false;
+  }
 };
 
 const resetState = (): void => {
   state.getOneSelectDetal = null;
   state.loader = false;
+  state.isFetchError = false;
   state.mat_zag = null;
 };
 

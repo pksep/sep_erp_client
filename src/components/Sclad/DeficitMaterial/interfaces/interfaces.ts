@@ -5,6 +5,7 @@ import {
   ITableItemState,
   ITableLoadProps,
   ITableProps,
+  ITableRefreshEmit,
   ITableSortEmit
 } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
@@ -106,10 +107,12 @@ export interface IDeficitMaterialTableProps
     ITableProps,
     ITableLoadProps {
   items: IDeficitMaterialItem[];
+  isErrorFetch?: boolean;
 }
 
 export interface IDeficitMaterialTableEmit
   extends ITableEmit,
+    ITableRefreshEmit,
     ITableSortEmit<MaterialDeficitSortField> {
   (e: 'unmount-select', ids: IDeficitMaterialItem[]): void;
 }

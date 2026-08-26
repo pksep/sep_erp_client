@@ -563,15 +563,16 @@ onMounted(() => {
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: var(--text-primary, #181818);
+  color: var(--text-primary, var(--text-primary));
   font: inherit;
   font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
 
-.task-board-filters__add-option:hover {
-  background: var(--primary-pressed-light-color, #eef4ff);
+.task-board-filters__add-option:hover,
+.task-board-filters__add-option:focus-visible {
+  background: var(--action-secondary-hover-bg, #f2f7ff);
 }
 
 .task-board-filters__add-empty {

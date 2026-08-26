@@ -48,7 +48,7 @@ const goBack = () => {
   scroll-y: auto;
   top: 0;
   left: 0;
-  background-color: #ffffff;
+  background-color: var(--surface-overlay);
 }
 
 .inner {

@@ -1,5 +1,7 @@
 import {
   ModelCompany,
+  ModelContact,
+  ModelDocuments,
   ModelEquipment,
   ModelInstrument,
   ModelInventary,
@@ -33,6 +35,25 @@ export interface IAttachmentList extends IDataTestidProp {
   equipments: ModelEquipment[];
   instruments: ModelInstrument[];
   inventary: ModelInventary[];
+}
+
+export interface IModalCompanyEntity
+  extends IAttachmentList,
+    Omit<
+      ModelCompany,
+      | 'id'
+      | 'type'
+      | 'contacts'
+      | 'documents'
+      | 'materials'
+      | 'equipments'
+      | 'instruments'
+      | 'inventary'
+    > {
+  id?: number;
+  type: EnumCompanyType[];
+  contacts: ModelContact[];
+  documents: ModelDocuments[];
 }
 
 export interface ICompanyOrdersProps extends IDataTestidProp {

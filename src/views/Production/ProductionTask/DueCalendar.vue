@@ -111,7 +111,7 @@ const change = async (): Promise<void> => {
     height: 35px;
     padding: 9px 13px;
     &:first-child {
-      --text-brand: #181818;
+      --text-brand: var(--text-primary);
     }
   }
 

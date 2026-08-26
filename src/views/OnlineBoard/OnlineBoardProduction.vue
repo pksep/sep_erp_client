@@ -38,9 +38,9 @@
             @change="filterTypeWorkers"
           />
           <OperationTableProduction
-            :key="state.keyOperationTable"
             data-testid="OnlineBoard-operationTable"
             data-tour-id="OnlineBoard-operationTable"
+            :is-error-fetch="state.isErrorFetch"
             :is-loading="state.isLoading"
             :is-paginating="state.isPaginating"
             :items="getOnlineBoardItems"
@@ -56,6 +56,7 @@
             @unmount-change-operations="unmountChangeOperations"
             @unmount-dbclick="dbClickRows"
             @unmount-pagination="handlePaginate"
+            @unmount-refresh="unmountRefresh"
             @unmount-search="handleSearch"
             @unmount-sort="unmountChangeSortTh"
           />
@@ -104,7 +105,6 @@
 
 <script setup lang="ts">
 import print from 'print-js';
-import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import {
   ModelOperation,
@@ -114,7 +114,7 @@ import {
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction.vue';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import { useTour } from '@/extensions/use-tour';
 import {
   onlineBoardProductionColumnTourSelectors,
@@ -400,7 +400,6 @@ const createDefaultSortThColumns =
 const state = reactive({
   page: 0,
   searchString: props.q || '',
-  keyOperationTable: uuidv4(),
   workingType: props.orderType || StockOrderType.metall,
   defaultWorkingLabel: 'Металлообработка',
   historySearch: null,
@@ -413,8 +412,9 @@ const state = reactive({
   totalTimePerItem: 0,
   totalRemainingTime: 0,
   items: [],
-  isLoading: false,
+  isLoading: true,
   isPaginating: false,
+  isErrorFetch: false,
   itemsTotalCount: 0,
   selectedColumns: new Set() as Set<tablesEnumConfig>,
   exportColumns: cloneDefaultExportColumns(
@@ -852,6 +852,11 @@ const dbClickRows = (item: IOnlineBoardProductionItem): void => {
   state.isShowProductionModal = true;
 };
 
+const unmountRefresh = async (): Promise<void> => {
+  state.isLoading = true;
+  state.items = state.items.concat(await unmountRefreshFilter());
+};
+
 /**
  * Загружает данные онлайн-доски ПЗ по текущим фильтрам и пагинации.
  * @param filters - Новые фильтры, если загрузка вызвана изменением фильтра.
@@ -860,15 +865,17 @@ const dbClickRows = (item: IOnlineBoardProductionItem): void => {
 const unmountRefreshFilter = async (
   filters?: IFilterObject
 ): Promise<any[]> => {
-  try {
-    const currentSignal = createUpdateDataSignal();
+  const oldCount = state.itemsTotalCount;
+  const oldItemReadyToComplectationIds = state.itemReadyToComplectationIds;
 
+  try {
+    state.isErrorFetch = false;
+    const currentSignal = createUpdateDataSignal();
     // Сохраняем signal, чтобы следующий запрос мог отменить текущий.
     signal.value = currentSignal;
 
     if (filters) {
       state.filters = filters;
-      state.keyOperationTable = uuidv4();
       state.page = 0;
     }
 
@@ -957,6 +964,13 @@ const unmountRefreshFilter = async (
     }
 
     return res?.rows || [];
+  } catch (error) {
+    if (isAbortError(error)) return;
+
+    state.isErrorFetch = true;
+    state.itemReadyToComplectationIds = oldItemReadyToComplectationIds;
+    state.itemsTotalCount = oldCount;
+    return [];
   } finally {
     state.isLoading = false;
     state.isPaginating = false;
@@ -1207,7 +1221,6 @@ const handleOpenSelectedVisible = (): void => {
 };
 
 const handleSearch = async (q: string): Promise<void> => {
-  state.keyOperationTable = uuidv4();
   state.searchString = q.trim();
   state.page = 0;
   state.isLoading = true;
@@ -1271,7 +1284,6 @@ const filterTypeWorkers = async (
   // Если дефолтная сортируемая колонка скрыта, не отправляем ее в запрос.
   resetHiddenColumnsSort(getSortableColumnPairs());
 
-  state.keyOperationTable = uuidv4();
   state.page = 0;
   state.isLoading = true;
   syncQueries();

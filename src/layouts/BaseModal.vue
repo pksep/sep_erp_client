@@ -186,7 +186,7 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { nextTick, onBeforeMount, onMounted, reactive, watch } from 'vue';
+import { nextTick, reactive, watch } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import { showMessage } from '@/utils';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -478,14 +478,17 @@ const initUnitsExistItems = (): void => {
   state.oldList = JSON.parse(JSON.stringify(state.list));
 };
 
-onBeforeMount(async () => {
-  await initUnits();
-  state.list = JSON.parse(JSON.stringify(props.list));
-  setIgnoreIdsList();
-  initUnitsExistItems();
-});
-
-onMounted(async () => {});
+watch(
+  () => props.openModal,
+  async () => {
+    if (props.openModal) {
+      await initUnits();
+      state.list = JSON.parse(JSON.stringify(props.list));
+      setIgnoreIdsList();
+      initUnitsExistItems();
+    }
+  }
+);
 </script>
 
 <style scoped>
@@ -566,11 +569,17 @@ table {
   bottom: 30px;
   display: grid;
   place-content: center;
+  z-index: 3;
   grid-auto-flow: column;
   background: var(--surface-overlay);
   box-shadow: 0px 0px 22px 0px #00000012;
+  border-radius: 10px;
   padding: 15px;
   gap: 20px;
+}
+
+:is([data-theme='dark'], .theme-dark) .base-modal__section-button-return {
+  border: 0.5px solid var(--border-table);
 }
 
 .table-yui-kit__border {

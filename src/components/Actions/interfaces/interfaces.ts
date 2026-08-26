@@ -1,12 +1,19 @@
 import type { IDataBaseEntity, IDataTestidProp } from '@/utils/types/types';
-import type { ITableLoadProps } from '@/UI/interfaces/interfaces';
+import type {
+  ITableLoadProps,
+  ITableProps,
+  ITableRefreshEmit
+} from '@/UI/interfaces/interfaces';
 import {
   ModelActions,
   ActionWithParsedTextType,
   ModelUser
 } from '@pksep/zod-shared';
 
-export interface ITableActionProps extends IDataTestidProp, ITableLoadProps {
+export interface ITableActionProps
+  extends IDataTestidProp,
+    ITableLoadProps,
+    ITableProps {
   actions: ActionWithParsedTextType[];
 }
 
@@ -19,7 +26,7 @@ export interface IModalChainProps extends IDataTestidProp {
   open?: boolean;
 }
 
-export interface ITableActionEmits {
+export interface ITableActionEmits extends ITableRefreshEmit {
   (e: 'unmount-scroll', event: Event): void;
 }
 

@@ -22,16 +22,22 @@
             class="modal-deep-deficit-for-object__table modal-deep-deficit-for-object__object-table"
             data-tour-prefix="ModalDeepDeficitForObject"
             :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
+            :is-error-fetch="
+              state.isOrdersFetchError || state.isComplectationFetchError
+            "
             :item="state.izd"
+            @unmount-refresh="init"
           />
 
           <TableAssemblyOrdes
             class="modal-deep-deficit-for-object__info"
             data-tour-prefix="ModalDeepDeficitForObject"
+            :is-fetch-error="state.isOrdersFetchError"
             :shipemnt-orders="stateOrders.shipmentOrders"
             :storage-orders="stateOrders.storageOrders"
             :total-shipment-count="stateOrders.allKolvoLeftToDo"
             :total-storage-count="stateOrders.allKolvoSclad"
+            @unmount-refresh="refreshOrders"
           />
         </div>
 
@@ -61,7 +67,9 @@
               data-tour-prefix="ModalDeepDeficitForObject"
               is-full
               is-select
+              :is-fetch-error="state.isComplectationFetchError"
               :items="stateComplectation.complectations"
+              @unmount-refresh="refreshComplectations"
               @unmount-select="unmountSelectComplectation"
             />
           </Accordion>
@@ -138,8 +146,9 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { useTour } from '@/extensions/use-tour';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { isClientError } from '@pksep/reqi';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
 import printJS from 'print-js';
 import { computed, reactive, useTemplateRef, watch } from 'vue';
@@ -171,11 +180,15 @@ const state = reactive<{
   loader: boolean;
   izd: IDeficitObjectItem | null;
   selectedItems: IDeficitComplectationArrItems<number>[] | null;
+  isOrdersFetchError: boolean;
+  isComplectationFetchError: boolean;
 }>({
   assembly: null,
   loader: false,
   izd: null,
-  selectedItems: []
+  selectedItems: [],
+  isOrdersFetchError: false,
+  isComplectationFetchError: false
 });
 
 const isDisabledComplectationPrintButton = computed<boolean>(() => {
@@ -199,9 +212,9 @@ const unmountSelectComplectation = (
  *
  * Обновляет данные
  */
-const handleRefresh = (): void => {
-  reset();
-  init();
+const handleRefresh = async (): Promise<void> => {
+  // Повторяем все запросы без очистки уже отображаемых строк.
+  await init();
 };
 
 /**
@@ -367,31 +380,176 @@ const setIzd = (): void => {
   };
 };
 
+/**
+ * Загружает данные таблицы заказов и сохраняет предыдущие строки при ошибке.
+ */
+const loadOrders = async (): Promise<boolean> => {
+  // Не выполняем запросы без текущей сборки.
+  if (!state.assembly) return false;
+
+  // Сохраняем все данные composable, которые изменяются цепочкой запросов.
+  const snapshot = {
+    shipmentOrders: stateOrders.shipmentOrders,
+    storageOrders: stateOrders.storageOrders,
+    assemble: stateOrders.assemble,
+    shipmentsList: stateOrders.shipmentsList,
+    allKolvoSclad: stateOrders.allKolvoSclad,
+    allKolvoLeftToDo: stateOrders.allKolvoLeftToDo
+  };
+
+  // Сбрасываем ошибку только таблицы заказов перед повторной загрузкой.
+  state.isOrdersFetchError = false;
+
+  try {
+    // Очищаем рабочие данные, пока общий loader скрывает содержимое модалки.
+    resetOrders();
+
+    // Повторяем исходную цепочку запросов с актуальной сборкой.
+    await setOrders(state.assembly);
+    return true;
+  } catch (error) {
+    // Восстанавливаем предыдущие строки и итоговые значения после ошибки.
+    stateOrders.shipmentOrders = snapshot.shipmentOrders;
+    stateOrders.storageOrders = snapshot.storageOrders;
+    stateOrders.assemble = snapshot.assemble;
+    stateOrders.shipmentsList = snapshot.shipmentsList;
+    stateOrders.allKolvoSclad = snapshot.allKolvoSclad;
+    stateOrders.allKolvoLeftToDo = snapshot.allKolvoLeftToDo;
+
+    // Отмененный запрос не отображаем как ошибку загрузки.
+    if (isAbortError(error)) return false;
+
+    // Устанавливаем ошибку только для таблицы заказов.
+    state.isOrdersFetchError = true;
+
+    if (isClientError(error)) {
+      // Показываем полученное от сервера сообщение через общий helper.
+      showMessage('', error.message, 'e');
+      return false;
+    }
+
+    throw error;
+  }
+};
+
+/**
+ * Загружает таблицу полной комплектации и сохраняет строки при ошибке.
+ */
+const loadDeepComplectations = async (): Promise<boolean> => {
+  // Не выполняем запросы без текущей сборки.
+  if (!state.assembly) return false;
+
+  // Сохраняем состояние комплектации до начала повторной загрузки.
+  const snapshot = {
+    assembly: stateComplectation.assembly,
+    complectations: stateComplectation.complectations,
+    leftToDo: stateComplectation.leftToDo
+  };
+
+  // Сбрасываем ошибку только таблицы комплектации.
+  state.isComplectationFetchError = false;
+
+  try {
+    // Очищаем рабочий массив, пока общий loader скрывает содержимое модалки.
+    resetComplectations();
+
+    // Повторяем исходную цепочку запросов полной комплектации.
+    await setDeepComplectations(state.assembly);
+    return true;
+  } catch (error) {
+    // Восстанавливаем предыдущее состояние после частично выполненной загрузки.
+    stateComplectation.assembly = snapshot.assembly;
+    stateComplectation.complectations = snapshot.complectations;
+    stateComplectation.leftToDo = snapshot.leftToDo;
+
+    // Отмененный запрос не отображаем как ошибку загрузки.
+    if (isAbortError(error)) return false;
+
+    // Устанавливаем ошибку только для таблицы комплектации.
+    state.isComplectationFetchError = true;
+
+    if (isClientError(error)) {
+      // Показываем полученное от сервера сообщение через общий helper.
+      showMessage('', error.message, 'e');
+      return false;
+    }
+
+    throw error;
+  }
+};
+
+/**
+ * Повторяет только запросы таблицы заказов.
+ */
+const refreshOrders = async (): Promise<void> => {
+  // Показываем общий loader на время точечного обновления таблицы.
+  state.loader = true;
+
+  try {
+    // Загружаем только данные заказов.
+    await loadOrders();
+  } finally {
+    // Гарантированно скрываем loader после завершения запроса.
+    state.loader = false;
+  }
+};
+
+/**
+ * Повторяет только запросы таблицы полной комплектации.
+ */
+const refreshComplectations = async (): Promise<void> => {
+  // Показываем общий loader на время точечного обновления таблицы.
+  state.loader = true;
+
+  try {
+    // Загружаем только данные полной комплектации.
+    await loadDeepComplectations();
+  } finally {
+    // Гарантированно скрываем loader после завершения запроса.
+    state.loader = false;
+  }
+};
+
+/**
+ * Инициализирует объект дефицита и независимые таблицы модального окна.
+ */
 const init = async (): Promise<void> => {
+  // Проверяем наличие сборки, переданной в модальное окно.
   if (!props.assembly) {
     showMessage('', 'Ошибка получение сборки', 'e');
     return;
   }
 
+  // Устанавливаем актуальную сборку и формируем строку объекта дефицита.
   state.assembly = props.assembly;
   setIzd();
 
+  // Показываем общий loader на время параллельной загрузки таблиц.
   state.loader = true;
 
-  const promises = [
-    setOrders(state.assembly),
-    setDeepComplectations(props.assembly)
-  ];
-
-  await Promise.all(promises);
-
-  state.loader = false;
+  try {
+    // Загружаем независимые таблицы параллельно с отдельными флагами ошибок.
+    await Promise.all([loadOrders(), loadDeepComplectations()]);
+  } finally {
+    // Гарантированно скрываем loader после завершения инициализации.
+    state.loader = false;
+  }
 };
 
+/**
+ * Полностью очищает данные и ошибки после закрытия модального окна.
+ */
 const reset = (): void => {
+  // Очищаем данные composable только после полного закрытия модалки.
   resetComplectations();
   resetOrders();
+
+  // Возвращаем локальное состояние к исходным значениям.
+  state.assembly = null;
+  state.izd = null;
   state.selectedItems = [];
+  state.isOrdersFetchError = false;
+  state.isComplectationFetchError = false;
 };
 
 watch(
@@ -400,7 +558,11 @@ watch(
     if (props.open) {
       await init();
     } else {
+      // Скрываем loader и очищаем состояние только при закрытии модалки.
+      state.loader = false;
       reset();
+
+      console.log('state', state);
     }
   }
 );

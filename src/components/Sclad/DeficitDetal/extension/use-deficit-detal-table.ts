@@ -62,6 +62,7 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
     items: IDeficitDetalTableItem[];
     countTotalItems: number;
     loader: boolean;
+    isErrorFetch: boolean;
     isPaginating: boolean;
     isDiscontinued: boolean;
     warehouseReadinessDateFilter: WarehouseReadinessDateFilterEnum;
@@ -70,6 +71,7 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
     isScrolling: false,
     page: 0,
     isPaginating: false,
+    isErrorFetch: false,
     loader: false,
     searchString: options?.filters?.searchString || '',
     selectEnumStatus:
@@ -140,6 +142,9 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
 
   const fetchProductDeficit =
     async (): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> => {
+      // Сбрасываем прошлую ошибку перед новым запросом дефицита деталей.
+      state.isErrorFetch = false;
+
       let detalIds = [];
       let shipmentsIds = null;
 
@@ -222,9 +227,13 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
       // функция запроса данных
       const func =
         async (): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> => {
-          try {
-            signal.value = createUpdateDataSignal();
+          // Создаем signal текущего запроса до try, чтобы проверить отмену в catch.
+          const currentSignal = createUpdateDataSignal();
 
+          // Сохраняем signal для отмены при запуске следующего запроса.
+          signal.value = currentSignal;
+
+          try {
             const res = await fetchDetalDeficit(
               {
                 statusWorking: state.selectEnumStatus,
@@ -238,10 +247,11 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
                 isDiscontinued: state.isDiscontinued,
                 warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
               },
-              signal.value
+              currentSignal
             );
 
-            if (signal.value.aborted) return;
+            // Не применяем результат отмененного запроса.
+            if (currentSignal.aborted) return;
 
             state.items = state.items.concat(res.rows.map(getDeficitDetal));
             state.countTotalItems = res.count;
@@ -249,13 +259,19 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
             state.loader = false;
             return res;
           } catch (error) {
+            // Отмененный предыдущим запросом вызов не считается ошибкой загрузки.
+            if (currentSignal.aborted) return null;
+
+            // Переключаем таблицу в состояние ошибки с возможностью обновления.
+            state.isErrorFetch = true;
+
             if (isClientError(error)) {
               showMessage('', error.message, 'e');
-              state.loader = false;
-              return;
             }
 
-            throw error;
+            // Снимаем skeleton и сохраняем текущие строки таблицы.
+            state.loader = false;
+            return null;
           } finally {
             nextTick(() => {
               state.isCanFetch = true;

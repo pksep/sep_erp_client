@@ -2,6 +2,8 @@
   <YTable
     class="deficit-material-table"
     :data-testid
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-paginate="
       (isCanPaginate: boolean) => $emit('unmount-paginate', isCanPaginate)
     "
@@ -723,6 +725,14 @@ const setAllSelect = (): void => {
   }
 
   state.isAllSelected = state.items.every(item => item.isSelected);
+};
+
+/**
+ * Запрашивает повторную загрузку дефицита материалов у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими параметрами таблицы.
+  emits('unmount-refresh');
 };
 
 /**

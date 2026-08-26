@@ -7,6 +7,7 @@ import {
   restoreShowMessages,
   showMessage
 } from './helpers/show-message';
+import { isAbortError } from './helpers/is-abort-error';
 
 const checkIsArrayExist = (arr: any[]): boolean =>
   arr.map(el => el?.length).reduce((acc, a) => acc + a, 0) > 0;
@@ -87,5 +88,6 @@ export {
   areDatesEqual,
   toPascalCase,
   toShortText,
-  mergeAttributes
+  mergeAttributes,
+  isAbortError
 };

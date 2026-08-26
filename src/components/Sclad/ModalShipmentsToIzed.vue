@@ -4,9 +4,11 @@
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
     data-tour-id="ModalShipmentsToIzed-RightMenu-Modal"
     width="1580px"
+    :is-error="state.isMainFetchError"
     :loader="state.loader"
     :open="state.openModal"
-    @close="destroyModalF"
+    @unmount-close="destroyModalF"
+    @unmount-refresh="computedShipments"
     @unmount-support="startTour"
   >
     <template #title>
@@ -413,7 +415,12 @@
                       ]"
                       :rowspan="row.productionTaskRowspan"
                     >
-                      {{ getOrdersSummaryDisplayDate(row.planReadyDate, true) }}
+                      {{
+                        getOrdersSummaryDisplayDate(
+                          row.firstPlanReadyDate,
+                          true
+                        )
+                      }}
                     </YTableTd>
 
                     <YTableTd
@@ -507,12 +514,34 @@
                         ]"
                         :rowspan="row.shipmentRowspan"
                       >
-                        {{
-                          getOrdersSummaryDisplayDate(
-                            getOrdersSummaryDemandRequiredReadyDate(row),
-                            true
-                          )
-                        }}
+                        <span
+                          v-if="
+                            isOrdersSummaryRequiredReadyDateClickable(
+                              row,
+                              getOrdersSummaryDemandRequiredReadyDate(row)
+                            )
+                          "
+                          class="link"
+                          @click="
+                            handleOrdersSummaryRequiredReadyDateClick(row)
+                          "
+                        >
+                          {{
+                            getOrdersSummaryDisplayDate(
+                              getOrdersSummaryDemandRequiredReadyDate(row),
+                              true
+                            )
+                          }}
+                        </span>
+
+                        <span v-else>
+                          {{
+                            getOrdersSummaryDisplayDate(
+                              getOrdersSummaryDemandRequiredReadyDate(row),
+                              true
+                            )
+                          }}
+                        </span>
                       </YTableTd>
                     </template>
 
@@ -581,12 +610,34 @@
                         ]"
                         :rowspan="row.shipmentRowspan"
                       >
-                        {{
-                          getOrdersSummaryDisplayDate(
-                            getOrdersSummaryDemandRequiredReadyDate(row),
-                            true
-                          )
-                        }}
+                        <span
+                          v-if="
+                            isOrdersSummaryRequiredReadyDateClickable(
+                              row,
+                              getOrdersSummaryDemandRequiredReadyDate(row)
+                            )
+                          "
+                          class="link"
+                          @click="
+                            handleOrdersSummaryRequiredReadyDateClick(row)
+                          "
+                        >
+                          {{
+                            getOrdersSummaryDisplayDate(
+                              getOrdersSummaryDemandRequiredReadyDate(row),
+                              true
+                            )
+                          }}
+                        </span>
+
+                        <span v-else>
+                          {{
+                            getOrdersSummaryDisplayDate(
+                              getOrdersSummaryDemandRequiredReadyDate(row),
+                              true
+                            )
+                          }}
+                        </span>
                       </YTableTd>
                     </template>
 
@@ -685,12 +736,32 @@
                       ]"
                       :rowspan="row.stockOrderRowspan"
                     >
-                      {{
-                        getOrdersSummaryDisplayDate(
-                          getOrdersSummaryStockReadinessDate(row),
-                          true
-                        )
-                      }}
+                      <span
+                        v-if="
+                          isOrdersSummaryRequiredReadyDateClickable(
+                            row,
+                            getOrdersSummaryStockReadinessDate(row)
+                          )
+                        "
+                        class="link"
+                        @click="handleOrdersSummaryRequiredReadyDateClick(row)"
+                      >
+                        {{
+                          getOrdersSummaryDisplayDate(
+                            getOrdersSummaryStockReadinessDate(row),
+                            true
+                          )
+                        }}
+                      </span>
+
+                      <span v-else>
+                        {{
+                          getOrdersSummaryDisplayDate(
+                            getOrdersSummaryStockReadinessDate(row),
+                            true
+                          )
+                        }}
+                      </span>
                     </YTableTd>
 
                     <YTableTd
@@ -860,12 +931,18 @@
             data-testid="ModalShipmentsToIzed-Demand"
           >
             <template
-              v-if="newState.demandItems.length || state.isDemandItemsLoading"
+              v-if="
+                newState.demandItems.length ||
+                state.isDemandItemsLoading ||
+                state.isDemandItemsFetchError
+              "
             >
               <TableDemandOrder
+                :is-fetch-error="state.isDemandItemsFetchError"
                 :is-loading="state.isDemandItemsLoading"
                 :items="newState.demandItems"
                 :target-entity-type="props.type as IzdType"
+                @error-handler="handleDemandToggle(true)"
               />
             </template>
 
@@ -888,13 +965,17 @@
           <div class="modal-shipments-to-ized__block">
             <template
               v-if="
-                state.isShipmentItemsLoading || newState.shipmentItems.length
+                state.isShipmentItemsLoading ||
+                newState.shipmentItems.length ||
+                state.isShipmentItemsFetchError
               "
             >
               <TableShipmentOrderParent
+                :is-fetch-error="state.isShipmentItemsFetchError"
                 :is-loading="state.isShipmentItemsLoading"
                 :items="newState.shipmentItems"
                 :loading-children-ids="state.loadingShipmentChildrenIds"
+                @error-handler="handleCustomerOrdersToggle(true)"
                 @load-childrens="handleLoadShipmentsChildren"
               />
 
@@ -932,13 +1013,16 @@
             <template
               v-if="
                 state.isStockOrderParentItemsLoading ||
-                newState.stockOrderParentItems.length
+                newState.stockOrderParentItems.length ||
+                state.isStockOrderParentItemsFetchError
               "
             >
               <TableStockOrderParent
+                :is-fetch-error="state.isStockOrderParentItemsFetchError"
                 :is-loading="state.isStockOrderParentItemsLoading"
                 :items="newState.stockOrderParentItems"
                 :loading-children-ids="state.loadingStockOrderChildrenIds"
+                @error-handler="handleParentStockOrdersToggle(true)"
                 @load-childrens="handleLoadStockOrderChildren"
                 @unmount-change-stock-order-item="
                   unnmountChangeStockOrderItemParent
@@ -1000,8 +1084,16 @@
               {{ $tt('orderList.summary.loading') }}
             </span>
 
-            <template v-else-if="state.stockOrders.length">
-              <YTable data-testid="ModalShipmentsToIzed-Table-Sclad">
+            <template
+              v-else-if="
+                state.stockOrders.length || state.isStockOrdersFetchError
+              "
+            >
+              <YTable
+                data-testid="ModalShipmentsToIzed-Table-Sclad"
+                :is-error="state.isStockOrdersFetchError"
+                @error-handler="handleStockOrdersToggle(true)"
+              >
                 <template #colspan>
                   <!-- № Заказа -->
                   <col style="width: clamp(300px, 680px, 100%)" />
@@ -1161,6 +1253,7 @@
               </YTable>
 
               <div
+                v-if="!state.isStockOrdersFetchError"
                 class="modal-shipments-to-ized__counts"
                 data-testid="ModalShipmentsToIzed-ScladTotal"
               >
@@ -1211,9 +1304,14 @@
             </span>
 
             <YTable
-              v-else-if="state.parentProductionTasks.length"
+              v-else-if="
+                state.parentProductionTasks.length ||
+                state.isParentProductionTasksFetchError
+              "
               class="modal-shipments-to-ized__parent-production-tasks-table"
               data-testid="ModalShipmentsToIzed-ParentProductionTask-Table"
+              :is-error="state.isParentProductionTasksFetchError"
+              @error-handler="handleParentProductionTasksToggle(true)"
             >
               <template #colspan>
                 <col style="width: 36px" />
@@ -1511,8 +1609,13 @@
             </span>
 
             <YTable
-              v-else-if="state.productionTasks.length"
+              v-else-if="
+                state.productionTasks.length ||
+                state.isProductionTasksFetchError
+              "
               data-testid="ModalShipmentsToIzed-ProductionTask-Table"
+              :is-error="state.isProductionTasksFetchError"
+              @error-handler="handleProductionTasksToggle(true)"
             >
               <template #colspan>
                 <col style="width: clamp(100px, 635px, 100%)" />
@@ -1638,8 +1741,16 @@
               {{ $tt('orderList.summary.loading') }}
             </span>
 
-            <template v-else-if="state.deliveriesList.length">
-              <YTable data-testid="ModalShipmentsToIzed-DeliveryList-Table">
+            <template
+              v-else-if="
+                state.deliveriesList.length || state.isDeliveriesFetchError
+              "
+            >
+              <YTable
+                data-testid="ModalShipmentsToIzed-DeliveryList-Table"
+                :is-error="state.isDeliveriesFetchError"
+                @error-handler="handleDeliveriesToggle(true)"
+              >
                 <template #colspan>
                   <!-- № Заказа -->
                   <col style="width: clamp(100px, 430px, 100%)" />
@@ -1807,6 +1918,21 @@
         @unmount-close="unmountCloseModal"
       />
 
+      <ModalShipments
+        :data-testid="`ModalShipmentsToIzed-ModalShipments${state.shipmentsId}`"
+        :id-shipments="state.shipmentsId"
+        :open="state.isShowShipmentModal"
+        @unmount-close="unmountCloseModal"
+      />
+
+      <ModalProductionTaskByParents
+        :id="props.id"
+        :data-testid="`ModalShipmentsToIzed-ModalProductionTaskByParents${props.id}`"
+        :open="state.isShowProductionTaskByParentsModal"
+        :type="props.type as IzdType"
+        @unmount-close="unmountCloseModal"
+      />
+
       <Teleport to="body">
         <ModalProduct
           :id="state.selectedParentId"
@@ -1912,7 +2038,7 @@ import {
   IModalShipmentsToIzedEmit,
   IModalShipmentsToIzedProps
 } from '@/components/Sclad/interfaces/interfaces';
-import type { IProductionTaskByEntity } from '@/stores/interfaces/production-task/production-task-by-entity.interface';
+import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import type { IRelativesProductionTaskResponse } from '@/api/interface/relatives-production-task.interface';
 import type {
   TModalShipmentsToIzedLazyTable,
@@ -1937,13 +2063,14 @@ import {
   PlanningOrderAccordionNode,
   PromisePoolService
 } from '@pksep/zod-shared';
-import { useProductionTaskStore } from '@/stores/production-task';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useAuthStore } from '@/stores/auth';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import useMaterials from '@/api/materials';
 import { isClientError } from '@pksep/reqi';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
@@ -1961,6 +2088,7 @@ import TableStockOrderParent from '@/components/modals/ModalShipmentToIzed/Table
 import TableShipmentOrderParent from '@/components/modals/ModalShipmentToIzed/TableShipmentOrderParent.vue';
 import TableDemandOrder from '@/components/modals/ModalShipmentToIzed/TableDemandOrder.vue';
 import {
+  IStockOrderParentMetrics,
   ITableDemandOrderItem,
   ITableShipmentOrderParentItem,
   ITableStockOrderParentItem
@@ -1995,7 +2123,11 @@ const { fetchGetRelativesStairs } = useNeo4j();
 const { fetchGetPlanningOrderDocuments } = usePlanning();
 
 const { fetchGetShipmentItemsByEntity } = useShipments();
-const { fetchOrdersSummaryByEntity } = useProductionTask();
+const {
+  fetchOrdersSummaryByEntity,
+  fetchProductionTasksByEntity,
+  fetchProductionTasksByFirstLevelParents
+} = useProductionTask();
 
 const ordersSummaryLongHeaderLineClamp = 3;
 const ordersSummaryCurrentEntityReadinessHeader =
@@ -2010,7 +2142,6 @@ const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {
 });
 const emit = defineEmits<IModalShipmentsToIzedEmit>();
 
-const productionTaskStore = useProductionTaskStore();
 const ParentOrdersModal = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
 );
@@ -2047,7 +2178,7 @@ const asignType: Record<string, IzdType> = {
 };
 
 const state = reactive({
-  shipmentsId: null,
+  shipmentsId: null as number | null,
   stockOrders: [] as IStockOrderItemWithRequiredReadinessTime[],
   allKolvo: 0,
   allKolvoSclad: 0,
@@ -2060,6 +2191,8 @@ const state = reactive({
   selectCompanyId: null,
   isShowModalScladOrder: false,
   isShowProductionModal: false,
+  isShowShipmentModal: false,
+  isShowProductionTaskByParentsModal: false,
   isShowCompanyModal: false,
   isShowWorkersForIzd: false,
   selectedParentId: null as number | null,
@@ -2070,12 +2203,19 @@ const state = reactive({
   selectedParentOrdersType: null as EntityTypes | null,
   isShowParentOrdersModal: false,
   loader: true,
+  isMainFetchError: false,
   isShipmentItemsLoading: false,
+  isShipmentItemsFetchError: false,
   isDemandItemsLoading: false,
+  isDemandItemsFetchError: false,
   isStockOrdersLoading: false,
+  isStockOrdersFetchError: false,
   isParentProductionTasksLoading: false,
+  isParentProductionTasksFetchError: false,
   isProductionTasksLoading: false,
+  isProductionTasksFetchError: false,
   isDeliveriesLoading: false,
+  isDeliveriesFetchError: false,
   isShipmentItemsLoaded: false,
   isDemandItemsLoaded: false,
   isStockOrderParentItemsLoaded: false,
@@ -2086,6 +2226,7 @@ const state = reactive({
   isRelativesStairsLoaded: false,
   loadingShipmentChildrenIds: [] as Array<string | number>,
   isStockOrderParentItemsLoading: false,
+  isStockOrderParentItemsFetchError: false,
   loadingStockOrderChildrenIds: [] as Array<string | number>,
 
   izdels: null,
@@ -2387,16 +2528,143 @@ const getOrdersSummaryGroupId = (
     : row.shipmentId;
 };
 
+/**
+ * Возвращает номер ПЗ как единый ключ его визуальной группы.
+ */
 const getOrdersSummaryProductionTaskGroupId = (
   row: TOrdersSummaryByEntityRow
-): string | null => {
+): number | null => {
+  // Строка без явной ПЗ получает визуальную группу отдельным правилом ниже.
   if (!row.productionTaskId) return null;
 
-  return [
-    row.productionTaskId,
-    row.planReadyDate || 'without-date',
-    getOrdersSummaryGroupId(row) || 'without-order'
-  ].join('-');
+  // Дата и связанный заказ не разделяют строки одного и того же ПЗ.
+  return row.productionTaskId;
+};
+
+/**
+ * Возвращает визуальную группу дочерней ПЗ для строки сводной таблицы.
+ */
+const getOrdersSummaryVisualProductionTaskGroupId = (
+  rows: TOrdersSummaryByEntityRow[],
+  index: number
+): number | null => {
+  // productionTaskId=null означает непокрытый ПЗ остаток и всегда образует
+  // самостоятельную строку «-», даже внутри той же родительской потребности.
+  return getOrdersSummaryProductionTaskGroupId(rows[index]);
+};
+
+/**
+ * Находит самую раннюю корректную дату требуемой готовности.
+ */
+const getEarliestOrdersSummaryPlanReadyDate = (
+  dates: Array<string | Date | null>
+): TOrdersSummaryByEntityRow['planReadyDate'] => {
+  // Храним исходное значение, чтобы не менять формат данных из API.
+  let earliestDate: string | Date | null = null;
+  let earliestTimestamp = Number.POSITIVE_INFINITY;
+
+  dates.forEach(date => {
+    // Пустая дата не участвует в выборе минимального значения.
+    if (!date) return;
+
+    const currentTimestamp = new Date(date).getTime();
+
+    // Некорректную дату пропускаем, а более позднюю не подменяем.
+    if (
+      Number.isNaN(currentTimestamp) ||
+      currentTimestamp >= earliestTimestamp
+    ) {
+      return;
+    }
+
+    // Запоминаем самое раннее найденное значение и его timestamp.
+    earliestDate = date;
+    earliestTimestamp = currentTimestamp;
+  });
+
+  return earliestDate as TOrdersSummaryByEntityRow['planReadyDate'];
+};
+
+const getOrdersSummaryGroupRangeByIndex = <T,>(
+  rows: T[],
+  index: number,
+  getGroupId: (row: T) => string | number | null
+): { start: number; end: number } | null => {
+  const groupId = getGroupId(rows[index]);
+
+  if (!groupId) return null;
+
+  let start = index;
+  let end = index;
+
+  while (start - 1 >= 0 && getGroupId(rows[start - 1]) === groupId) {
+    start -= 1;
+  }
+
+  while (end + 1 < rows.length && getGroupId(rows[end + 1]) === groupId) {
+    end += 1;
+  }
+
+  return { start, end };
+};
+
+/**
+ * Добавляет даты всех строк затронутой сущности в список дат ПЗ.
+ */
+const addOrdersSummaryTouchedRangeDates = (
+  dates: Array<string | Date | null>,
+  rows: TOrdersSummaryByEntityRow[],
+  range: { start: number; end: number } | null,
+  getDate: (row: TOrdersSummaryByEntityRow) => string | Date | null
+): void => {
+  // Пустой диапазон не содержит источников даты.
+  if (!range) return;
+
+  rows.slice(range.start, range.end + 1).forEach(row => {
+    // Берём даты всей объединённой сущности, включая строки вне диапазона ПЗ.
+    dates.push(getDate(row));
+  });
+};
+
+/**
+ * Дата ПЗ берется из видимых источников внутри этой ПЗ: родителя/заказа или ЗС.
+ */
+const getVisibleOrdersSummaryPlanReadyDate = (
+  rows: TOrdersSummaryByEntityRow[],
+  productionTaskRowIndexes: number[]
+): TOrdersSummaryByEntityRow['planReadyDate'] => {
+  const visibleDates: Array<string | Date | null> = [];
+
+  productionTaskRowIndexes.forEach(sourceRowIndex => {
+    const demandGroupRange = getOrdersSummaryGroupRangeByIndex(
+      rows,
+      sourceRowIndex,
+      getOrdersSummaryVisualDemandGroupId
+    );
+    const stockOrderGroupRange = getOrdersSummaryGroupRangeByIndex(
+      rows,
+      sourceRowIndex,
+      getOrdersSummaryStockOrderGroupId
+    );
+
+    // Учитываем самую раннюю дату всей затронутой потребности.
+    addOrdersSummaryTouchedRangeDates(
+      visibleDates,
+      rows,
+      demandGroupRange,
+      getOrdersSummaryDemandRequiredReadyDate
+    );
+
+    // Учитываем самую раннюю дату всего затронутого заказа склада.
+    addOrdersSummaryTouchedRangeDates(
+      visibleDates,
+      rows,
+      stockOrderGroupRange,
+      getOrdersSummaryStockReadinessDate
+    );
+  });
+
+  return getEarliestOrdersSummaryPlanReadyDate(visibleDates);
 };
 
 const getOrdersSummaryGroupQuantity = (
@@ -2445,6 +2713,58 @@ const isZeroDeficitOrdersSummaryRow = (
   row: TOrdersSummaryByEntityRow
 ): boolean => {
   return Number(row.deficit || 0) === 0;
+};
+
+/**
+ * Находит визуальный диапазон ПЗ в первых трёх колонках. Серые строки без ПЗ
+ * могут находиться внутри диапазона: их правые колонки остаются отдельными,
+ * а общая ячейка ПЗ проходит через них единым rowspan.
+ */
+const getOrdersSummaryProductionTaskVisualRange = (
+  rows: TOrdersSummaryByEntityRow[],
+  startIndex: number
+): { endIndex: number; productionTaskRowIndexes: number[] } | null => {
+  const productionTaskId = getOrdersSummaryVisualProductionTaskGroupId(
+    rows,
+    startIndex
+  );
+
+  if (!productionTaskId) return null;
+
+  const productionTaskRowIndexes = [startIndex];
+  let endIndex = startIndex;
+  let searchIndex = startIndex + 1;
+
+  while (searchIndex < rows.length) {
+    let nextProductionTaskIndex = searchIndex;
+
+    while (
+      nextProductionTaskIndex < rows.length &&
+      !getOrdersSummaryVisualProductionTaskGroupId(
+        rows,
+        nextProductionTaskIndex
+      ) &&
+      isZeroDeficitOrdersSummaryRow(rows[nextProductionTaskIndex])
+    ) {
+      nextProductionTaskIndex += 1;
+    }
+
+    if (
+      nextProductionTaskIndex >= rows.length ||
+      getOrdersSummaryVisualProductionTaskGroupId(
+        rows,
+        nextProductionTaskIndex
+      ) !== productionTaskId
+    ) {
+      break;
+    }
+
+    productionTaskRowIndexes.push(nextProductionTaskIndex);
+    endIndex = nextProductionTaskIndex;
+    searchIndex = nextProductionTaskIndex + 1;
+  }
+
+  return { endIndex, productionTaskRowIndexes };
 };
 
 const getOrdersSummaryDisplayValue = (
@@ -2506,6 +2826,38 @@ const getOrdersSummaryStockReadinessDate = (
   row: TOrdersSummaryByEntityRow
 ): string | Date | null => row.stockReadinessDate || null;
 
+const isOrdersSummaryRequiredReadyDateClickable = (
+  row: TOrdersSummaryByEntityRow,
+  date: string | Date | null | undefined
+): boolean => {
+  if (!date) return false;
+
+  if (showOrdersSummaryParentPTColumns.value) {
+    return Boolean(row.parentPTNumber);
+  }
+
+  return Boolean(row.shipmentId);
+};
+
+const handleOrdersSummaryRequiredReadyDateClick = (
+  row: TOrdersSummaryByEntityRow
+): void => {
+  if (showOrdersSummaryParentPTColumns.value) {
+    if (!row.parentPTNumber) return;
+
+    state.isShowProductionTaskByParentsModal = true;
+    return;
+  }
+
+  if (!row.shipmentId) return;
+
+  state.shipmentsId = row.shipmentId;
+  state.isShowShipmentModal = true;
+};
+
+/**
+ * Формирует строки сводной таблицы и метаданные объединённых ячеек.
+ */
 const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
   const result: TOrdersSummaryTableRow[] = [];
   const rows = state.ordersSummaryByProductionTask || [];
@@ -2513,7 +2865,12 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
   for (let index = 0; index < rows.length; ) {
     const currentRow = rows[index];
 
-    if (!currentRow.productionTaskId) {
+    const productionTaskVisualRange = getOrdersSummaryProductionTaskVisualRange(
+      rows,
+      index
+    );
+
+    if (!productionTaskVisualRange) {
       result.push({
         ...currentRow,
         productionTaskRowspan: 1,
@@ -2521,6 +2878,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         isProductionTaskZeroDeficitGroup:
           isZeroDeficitOrdersSummaryRow(currentRow),
         totalQuantityByProductionTask: currentRow.quantityByProductionTask,
+        firstPlanReadyDate: currentRow.planReadyDate,
         positionRowspan: 1,
         isPositionGroupStart: true,
         isPositionZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(currentRow),
@@ -2547,23 +2905,19 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       continue;
     }
 
-    const groupRows: TOrdersSummaryTableRow[] = [currentRow];
-    const currentProductionTaskGroupId =
-      getOrdersSummaryProductionTaskGroupId(currentRow);
-    let nextIndex = index + 1;
+    const groupRows = rows.slice(index, productionTaskVisualRange.endIndex + 1);
+    const productionTaskRows =
+      productionTaskVisualRange.productionTaskRowIndexes.map(
+        rowIndex => rows[rowIndex]
+      );
 
-    while (
-      nextIndex < rows.length &&
-      getOrdersSummaryProductionTaskGroupId(rows[nextIndex]) ===
-        currentProductionTaskGroupId
-    ) {
-      groupRows.push(rows[nextIndex]);
-      nextIndex += 1;
-    }
-
-    const totalQuantityByProductionTask = groupRows.reduce(
+    const totalQuantityByProductionTask = productionTaskRows.reduce(
       (sum, row) => sum + Number(row.quantityByProductionTask || 0),
       0
+    );
+    const firstPlanReadyDate = getVisibleOrdersSummaryPlanReadyDate(
+      rows,
+      productionTaskVisualRange.productionTaskRowIndexes
     );
 
     groupRows.forEach((row, groupIndex) => {
@@ -2571,10 +2925,11 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
         ...row,
         productionTaskRowspan: groupIndex === 0 ? groupRows.length : 0,
         isProductionTaskGroupStart: groupIndex === 0,
-        isProductionTaskZeroDeficitGroup: groupRows.every(
+        isProductionTaskZeroDeficitGroup: productionTaskRows.every(
           isZeroDeficitOrdersSummaryRow
         ),
         totalQuantityByProductionTask,
+        firstPlanReadyDate,
         positionRowspan: 1,
         isPositionGroupStart: true,
         isPositionZeroDeficitGroup: isZeroDeficitOrdersSummaryRow(row),
@@ -2599,7 +2954,7 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
       });
     });
 
-    index = nextIndex;
+    index = productionTaskVisualRange.endIndex + 1;
   }
 
   for (let index = 0; index < result.length; ) {
@@ -2908,12 +3263,15 @@ const unmountCloseModal = (): void => {
   state.selectedParentId = null;
   state.isShowBelongin = false;
   state.isShowProductionModal = false;
+  state.isShowShipmentModal = false;
+  state.isShowProductionTaskByParentsModal = false;
   state.isShowCompanyModal = false;
   state.isShowWorkersForIzd = false;
   state.isShowModalScladOrder = false;
   state.isShowParentProductModal = false;
   state.isShowParentDetalModal = false;
   state.isShowParentCbedModal = false;
+  state.shipmentsId = null;
 };
 
 const unmountEditWorkersForIzd = async (): Promise<void> => {
@@ -3066,12 +3424,70 @@ const getShipmentParentItem = (
   };
 };
 
+/** Возвращает три показателя складского заказа для относительной ветки. */
+const getStockOrderParentMetrics = (item: any): IStockOrderParentMetrics => {
+  // Приводим каждое значение к числу, чтобы сохранить нули и избежать NaN.
+  return {
+    demand: Number(item.needForOrder || 0),
+    comingOrder: Number(item.count_create || 0),
+    deficitOnOrder: Number(item.deficitForOrder || 0)
+  };
+};
+
+/** Суммирует показатели всех заказов, найденных в относительной ветке. */
+const sumStockOrderParentMetrics = (items: any[]): IStockOrderParentMetrics => {
+  // Складываем только три колонки, которые объединяются на первом уровне.
+  return items.reduce<IStockOrderParentMetrics>(
+    (total, item) => {
+      const metrics = getStockOrderParentMetrics(item);
+
+      // Добавляем показатели очередной строки к общему значению ветки.
+      return {
+        demand: total.demand + metrics.demand,
+        comingOrder: total.comingOrder + metrics.comingOrder,
+        deficitOnOrder: total.deficitOnOrder + metrics.deficitOnOrder
+      };
+    },
+    { demand: 0, comingOrder: 0, deficitOnOrder: 0 }
+  );
+};
+
+/** Находит все узлы дерева, непосредственно связанные с текущей сущностью. */
+const getRelativeStockOrderNodes = (
+  node: Neo4jRelativesStairs
+): Neo4jRelativesStairs[] => {
+  // Узел с isRelative завершает нужную часть своей ветки.
+  if (node.isRelative) return [node];
+
+  // Продолжаем поиск по всем дочерним направлениям дерева.
+  return node.childrens.flatMap(getRelativeStockOrderNodes);
+};
+
+/** Проверяет, что узел дерева является текущей открытой сущностью, а не ее родителем. */
+const isCurrentEntityStockOrderNode = (node: Neo4jRelativesStairs): boolean => {
+  return asignType[node.itemType] === props.type && node.itemId === props.id;
+};
+
+/**
+ * Возвращает только реальные родительские узлы для таблицы ЗСР.
+ */
+const getTopLevelStockOrderParentNodes = (): Neo4jRelativesStairs[] => {
+  return newState.neo4jItems.stockOrders.flatMap(node =>
+    isCurrentEntityStockOrderNode(node) ? node.childrens : [node]
+  );
+};
+
+/**
+ * Преобразует складской заказ родителя в строку древовидной таблицы.
+ */
 const getStockOrderParentItem = (
   item: any,
   isRelative: boolean,
   neo4jChildrens?: Neo4jRelativesStairs[],
-  parentLoadedId?: string | number
+  parentLoadedId?: string | number,
+  relativeOrderMetrics?: IStockOrderParentMetrics | null
 ): ITableStockOrderParentItem => {
+  // Сохраняем данные заказа и заранее рассчитанные показатели ветки.
   return {
     id: item.id,
     loadedId: `${parentLoadedId ? `${parentLoadedId}-` : ''}${item.id}-${item.entityId}-${item.stock_order_id}`,
@@ -3094,7 +3510,10 @@ const getStockOrderParentItem = (
     neo4jChildrens: neo4jChildrens || [],
     stockOrderId: item.stock_order_id,
     entityId: item.entityId,
-    isRelative
+    isRelative,
+    relativeOrderMetrics:
+      relativeOrderMetrics ??
+      (isRelative ? getStockOrderParentMetrics(item) : null)
   };
 };
 
@@ -3275,20 +3694,39 @@ const loadParentOrderItems = async (
     }
 
     if (table === 'stockOrders' && props.type !== IzdType.product)
-      for (const stockOrderElement of newState.neo4jItems.stockOrders) {
+      for (const stockOrderElement of getTopLevelStockOrderParentNodes()) {
         const storageFunc = async () => {
-          // Загружаем заказы склада для текущего родственного элемента.
-          const result = await fetchGetStockOrderItems(
-            asignType[stockOrderElement.itemType],
-            stockOrderElement.itemId
+          // Находим непосредственных родителей текущей сущности в этой ветке.
+          const relativeNodes = getRelativeStockOrderNodes(stockOrderElement);
+          const relativeDescendants = relativeNodes.filter(
+            node =>
+              node.itemId !== stockOrderElement.itemId ||
+              node.itemType !== stockOrderElement.itemType
           );
+
+          // Загружаем первый уровень и показатели относительной ветки параллельно.
+          const [result, ...relativeOrdersByNode] = await Promise.all([
+            fetchGetStockOrderItems(
+              asignType[stockOrderElement.itemType],
+              stockOrderElement.itemId
+            ),
+            ...relativeDescendants.map(node =>
+              fetchGetStockOrderItems(asignType[node.itemType], node.itemId)
+            )
+          ]);
+          const relativeOrders = relativeOrdersByNode.flat();
+          const relativeOrderMetrics = relativeOrders.length
+            ? sumStockOrderParentMetrics(relativeOrders)
+            : null;
 
           // Преобразуем каждый заказ склада в строку таблицы.
           for (const order of result) {
             const transformOrder = getStockOrderParentItem(
               order,
               stockOrderElement.isRelative,
-              stockOrderElement.childrens
+              stockOrderElement.childrens,
+              undefined,
+              relativeOrderMetrics
             );
 
             // Добавляем строку заказа склада в таблицу.
@@ -3487,7 +3925,7 @@ const loadParentProductionTasks = async (): Promise<void> => {
     // Оба запроса выполняются только при первом раскрытии таблицы.
     const [parentProductionTasks, relativesProductionTasks] = await Promise.all(
       [
-        productionTaskStore.fetchByFirstLevelParents({
+        fetchProductionTasksByFirstLevelParents({
           entityId: props.id,
           entityType: props.type as EntityTypes
         }),
@@ -3530,7 +3968,7 @@ const loadProductionTasks = async (): Promise<void> => {
     state.productionTasks =
       props.type === EntityTypes.material
         ? []
-        : (await productionTaskStore.fetchByEntity({
+        : (await fetchProductionTasksByEntity({
             entityId: props.id,
             entityType: props.type as EntityTypes
           })) || [];
@@ -3564,9 +4002,18 @@ const handleCustomerOrdersToggle = async (isOpen: boolean): Promise<void> => {
   if (!isOpen || state.isShipmentItemsLoaded || state.isShipmentItemsLoading)
     return;
 
+  // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
+  state.isShipmentItemsFetchError = false;
+
   try {
+    // Загружаем заказы покупателей для раскрытого аккордеона.
     await loadParentOrderItems('shipments');
   } catch (error) {
+    // Отменённый запрос не переводит таблицу в состояние ошибки.
+    if (isAbortError(error)) return;
+    // Показываем состояние ошибки непосредственно в таблице.
+    state.isShipmentItemsFetchError = true;
+    // Сохраняем существующую обработку текста клиентской ошибки.
     showLazyTableLoadError(error);
   }
 };
@@ -3577,11 +4024,18 @@ const handleDemandToggle = async (isOpen: boolean): Promise<void> => {
   if (!isOpen || state.isDemandItemsLoaded || state.isDemandItemsLoading)
     return;
 
+  // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
+  state.isDemandItemsFetchError = false;
+
   try {
     // Загружаем потребность после явного раскрытия аккордеона пользователем.
     await loadParentOrderItems('demand');
   } catch (error) {
-    // Показываем унифицированную ошибку ленивой загрузки таблицы.
+    // Отменённый запрос не переводит таблицу в состояние ошибки.
+    if (isAbortError(error)) return;
+    // Показываем состояние ошибки непосредственно в таблице.
+    state.isDemandItemsFetchError = true;
+    // Сохраняем существующую обработку текста клиентской ошибки.
     showLazyTableLoadError(error);
   }
 };
@@ -3597,9 +4051,18 @@ const handleParentStockOrdersToggle = async (
   )
     return;
 
+  // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
+  state.isStockOrderParentItemsFetchError = false;
+
   try {
+    // Загружаем родительские заказы склада для раскрытого аккордеона.
     await loadParentOrderItems('stockOrders');
   } catch (error) {
+    // Отменённый запрос не переводит таблицу в состояние ошибки.
+    if (isAbortError(error)) return;
+    // Показываем состояние ошибки непосредственно в таблице.
+    state.isStockOrderParentItemsFetchError = true;
+    // Сохраняем существующую обработку текста клиентской ошибки.
     showLazyTableLoadError(error);
   }
 };
@@ -3609,9 +4072,18 @@ const handleStockOrdersToggle = async (isOpen: boolean): Promise<void> => {
   if (!isOpen || state.isStockOrdersLoaded || state.isStockOrdersLoading)
     return;
 
+  // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
+  state.isStockOrdersFetchError = false;
+
   try {
+    // Загружаем складские заказы для раскрытого аккордеона.
     await loadStockOrders();
   } catch (error) {
+    // Отменённый запрос не переводит таблицу в состояние ошибки.
+    if (isAbortError(error)) return;
+    // Показываем состояние ошибки непосредственно в таблице.
+    state.isStockOrdersFetchError = true;
+    // Сохраняем существующую обработку текста клиентской ошибки.
     showLazyTableLoadError(error);
   }
 };
@@ -3627,9 +4099,18 @@ const handleParentProductionTasksToggle = async (
   )
     return;
 
+  // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
+  state.isParentProductionTasksFetchError = false;
+
   try {
+    // Загружаем родительские ПЗ для раскрытого аккордеона.
     await loadParentProductionTasks();
   } catch (error) {
+    // Отменённый запрос не переводит таблицу в состояние ошибки.
+    if (isAbortError(error)) return;
+    // Показываем состояние ошибки непосредственно в таблице.
+    state.isParentProductionTasksFetchError = true;
+    // Сохраняем существующую обработку текста клиентской ошибки.
     showLazyTableLoadError(error);
   }
 };
@@ -3643,9 +4124,18 @@ const handleProductionTasksToggle = async (isOpen: boolean): Promise<void> => {
   )
     return;
 
+  // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
+  state.isProductionTasksFetchError = false;
+
   try {
+    // Загружаем ПЗ текущей сущности для раскрытого аккордеона.
     await loadProductionTasks();
   } catch (error) {
+    // Отменённый запрос не переводит таблицу в состояние ошибки.
+    if (isAbortError(error)) return;
+    // Показываем состояние ошибки непосредственно в таблице.
+    state.isProductionTasksFetchError = true;
+    // Сохраняем существующую обработку текста клиентской ошибки.
     showLazyTableLoadError(error);
   }
 };
@@ -3654,9 +4144,18 @@ const handleProductionTasksToggle = async (isOpen: boolean): Promise<void> => {
 const handleDeliveriesToggle = async (isOpen: boolean): Promise<void> => {
   if (!isOpen || state.isDeliveriesLoaded || state.isDeliveriesLoading) return;
 
+  // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
+  state.isDeliveriesFetchError = false;
+
   try {
+    // Загружаем поставки для раскрытого аккордеона.
     await loadDeliveries();
   } catch (error) {
+    // Отменённый запрос не переводит таблицу в состояние ошибки.
+    if (isAbortError(error)) return;
+    // Показываем состояние ошибки непосредственно в таблице.
+    state.isDeliveriesFetchError = true;
+    // Сохраняем существующую обработку текста клиентской ошибки.
     showLazyTableLoadError(error);
   }
 };
@@ -3665,13 +4164,38 @@ const handleDeliveriesToggle = async (isOpen: boolean): Promise<void> => {
  * Загружает данные модального окна и управляет общим и табличным loader-состоянием.
  */
 const computedShipments = async (): Promise<void> => {
+  // Сохраняем текущую сущность для восстановления после ошибки обновления.
+  const previousEntity = state.izdels;
+  // Сбрасываем только ошибку основного запроса модального окна.
+  state.isMainFetchError = false;
   // Показываем общий loader, пока не загрузится базовая информация сущности.
   state.loader = true;
 
   try {
     // Загружаем только базовую сущность, необходимую для шапки окна.
     await loadEntityInfo();
+    if (!state.izdels) {
+      // Пустой ответ основного запроса отображаем на все модальное окно.
+      state.izdels = previousEntity;
+      state.isMainFetchError = true;
+      return;
+    }
+  } catch (error) {
+    // Восстанавливаем последнюю успешно загруженную сущность.
+    state.izdels = previousEntity;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.loader = false;
+    state.isMainFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  }
 
+  try {
     // Скрываем общий loader и оставляем локальные skeleton в таблицах.
     state.loader = false;
 
@@ -3710,12 +4234,13 @@ const computedShipments = async (): Promise<void> => {
 
     await loadOrdersSummaryPromise;
   } catch (error) {
+    // Ошибка отдельной сводной таблицы не переключает все модальное окно.
+    if (isAbortError(error)) return;
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
       return;
     }
-
-    console.error(error);
+    throw error;
   } finally {
     // Гарантированно скрываем общий loader после завершения процесса.
     state.loader = false;
@@ -3811,6 +4336,9 @@ const reset = (): void => {
   state.isShowParentProductModal = false;
   state.isShowParentDetalModal = false;
   state.isShowParentCbedModal = false;
+  state.isShowShipmentModal = false;
+  state.isShowProductionTaskByParentsModal = false;
+  state.shipmentsId = null;
   closeParentOrdersModal();
 
   // Очищаем список производственных заданий.
@@ -3820,9 +4348,13 @@ const reset = (): void => {
   state.ordersSummaryTotals = getEmptyOrdersSummaryTotals();
   state.isOrdersSummaryLoading = false;
   state.isStockOrdersLoading = false;
+  state.isStockOrdersFetchError = false;
   state.isParentProductionTasksLoading = false;
+  state.isParentProductionTasksFetchError = false;
   state.isProductionTasksLoading = false;
+  state.isProductionTasksFetchError = false;
   state.isDeliveriesLoading = false;
+  state.isDeliveriesFetchError = false;
   state.isShipmentItemsLoaded = false;
   state.isDemandItemsLoaded = false;
   state.isStockOrderParentItemsLoaded = false;
@@ -3845,9 +4377,14 @@ const reset = (): void => {
 
   // Очищаем базовую сущность модального окна.
   state.izdels = null;
+  // Сбрасываем ошибку основной сущности после закрытия окна.
+  state.isMainFetchError = false;
 
   // Сбрасываем loader строк заказов покупателя.
   state.isShipmentItemsLoading = false;
+
+  // Сбрасываем ошибку таблицы заказов покупателя.
+  state.isShipmentItemsFetchError = false;
 
   // Очищаем список строк, для которых грузятся дочерние заказы покупателя.
   state.loadingShipmentChildrenIds = [];
@@ -3855,8 +4392,14 @@ const reset = (): void => {
   // Сбрасываем loader родительских заказов склада.
   state.isStockOrderParentItemsLoading = false;
 
+  // Сбрасываем ошибку таблицы родительских заказов склада.
+  state.isStockOrderParentItemsFetchError = false;
+
   // Сбрасываем loader потребности.
   state.isDemandItemsLoading = false;
+
+  // Сбрасываем ошибку таблицы потребности.
+  state.isDemandItemsFetchError = false;
 
   // Очищаем список строк, для которых грузятся дочерние заказы склада.
   state.loadingStockOrderChildrenIds = [];
@@ -4014,6 +4557,8 @@ p {
 }
 
 .modal-shipments-to-ized__row {
+  /* Высота на tr не даёт браузеру схлопнуть строку, состоящую только из rowspan-ячеек. */
+  height: 40px;
   transition: all 0.2s ease;
   cursor: pointer;
 }

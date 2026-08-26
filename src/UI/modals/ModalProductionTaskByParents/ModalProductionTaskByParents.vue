@@ -2,10 +2,12 @@
   <ModalRight
     class="modal-production-task-by-parents"
     :data-testid
+    :is-error="state.isFetchError"
     :loader="state.loader"
     :open
     @unmount-close="unmountClose"
     @unmount-end-animation="$emit('unmount-end-animation')"
+    @unmount-refresh="init"
     @unmount-unmounted="$emit('unmount-unmounted')"
   >
     <template #title>ПЗ по родителям</template>
@@ -145,10 +147,24 @@
           <TablePTByEntity
             class="modal-production-task-by-parents__table"
             :data-testid="`${dataTestid}-Content-BlockTable-Table`"
+            :is-error-fetch="state.isFetchError"
             :tasks="state.tasks"
+            @open-operation-by-pt="openOperationByPt"
+            @unmount-refresh="init"
           />
         </div>
       </div>
+
+      <Teleport to="body">
+        <ModalOperationByPt
+          :entity-id="state.selectedProductionEntityId"
+          :entity-type="state.selectedProductionEntityType"
+          :open="state.isShowOperationByPtModal"
+          :operation-id="state.selectedOperationId"
+          :production-task-id="state.selectedProductionTaskId"
+          @unmount-close="unmountCloseOperationByPtModal"
+        />
+      </Teleport>
     </template>
 
     <template #bottom>
@@ -163,6 +179,7 @@
 import useCbed from '@/api/cbed';
 import useDetal from '@/api/detal';
 import useMaterials from '@/api/materials';
+import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import usePTByEntity from '@/components/ProductionTask/extensions/use-pt-by-entity';
 import { ITablePTByEntityTask } from '@/components/ProductionTask/interface';
 import TablePTByEntity from '@/components/ProductionTask/TablePTByEntity.vue';
@@ -172,9 +189,9 @@ import {
   IModalProductionTaskByParentsEmit,
   IModalProductionTaskByParentsProps
 } from '@/UI/modals/ModalProductionTaskByParents/interface/interface';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
-import { IzdType } from '@pksep/zod-shared';
+import { IzdType, StockOrderType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 /**
@@ -216,7 +233,13 @@ const state = reactive<{
   deficitByPTParents: number;
   quantityOnStock: number;
   loader: boolean;
+  isFetchError: boolean;
   tasks: ITablePTByEntityTask[];
+  selectedOperationId: number | undefined;
+  selectedProductionEntityId: number | undefined;
+  selectedProductionEntityType: StockOrderType | undefined;
+  selectedProductionTaskId: number | undefined;
+  isShowOperationByPtModal: boolean;
 }>({
   name: '',
   designation: '',
@@ -224,7 +247,13 @@ const state = reactive<{
   deficitByPTParents: 0,
   quantityOnStock: 0,
   loader: false,
-  tasks: []
+  isFetchError: false,
+  tasks: [],
+  selectedOperationId: undefined,
+  selectedProductionEntityId: undefined,
+  selectedProductionEntityType: undefined,
+  selectedProductionTaskId: undefined,
+  isShowOperationByPtModal: false
 });
 
 const typeLabel = computed(() => {
@@ -234,15 +263,45 @@ const typeLabel = computed(() => {
   return '';
 });
 
+const unmountCloseOperationByPtModal = (): void => {
+  state.isShowOperationByPtModal = false;
+  state.selectedOperationId = undefined;
+  state.selectedProductionEntityId = undefined;
+  state.selectedProductionEntityType = undefined;
+  state.selectedProductionTaskId = undefined;
+};
+
+const openOperationByPt = (task: ITablePTByEntityTask): void => {
+  if (
+    !task.operationId ||
+    !task.productionEntityId ||
+    !task.productionEntityType
+  ) {
+    showMessage('', 'Нет данных для открытия ПЗ по операциям', 'w');
+    return;
+  }
+
+  state.selectedOperationId = task.operationId;
+  state.selectedProductionEntityId = task.productionEntityId;
+  state.selectedProductionEntityType = task.productionEntityType;
+  state.selectedProductionTaskId = task.id;
+  state.isShowOperationByPtModal = true;
+};
+
 /**
  * Инициализация модального окна
  *
  * Подгружает данные в зависимости от типа сущности и устанавливает значения в поля и в таблицу
  */
 const init = async (): Promise<void> => {
+  // Закрываем окно, если обязательные параметры запроса отсутствуют.
   if (!props.type || !props.id) return unmountClose();
 
+  // Сбрасываем ошибку таблицы перед первоначальной и повторной загрузкой.
+  state.isFetchError = false;
+
   try {
+    // Показываем loader на время получения данных модального окна.
     state.loader = true;
     let res;
 
@@ -263,34 +322,47 @@ const init = async (): Promise<void> => {
       case IzdType.product:
         showMessage('', 'Для изделия нет ПЗ по родителям', 'w');
         unmountClose();
-        break;
+        return;
 
       default:
         showMessage('', 'Невозможно получить данные', 'e');
         unmountClose();
-        break;
+        return;
     }
-    if (res) {
-      // Ставим значения сущности
-      const item = res.relativeEntity;
 
-      state.name = item.name;
-      state.designation = item.designation;
-      state.demandByPTParents = item.totalNeedsByRelatives;
-      state.deficitByPTParents = item.totalDeficitByRelatives;
-      state.quantityOnStock = item.quantity;
-
-      // Заполняем данные для таблицы
-      state.tasks = getProductionTasks(res.productionOperationPoses) || [];
+    // Пустой ответ считаем ошибкой загрузки, не очищая текущие данные.
+    if (!res) {
+      state.isFetchError = true;
+      return;
     }
+
+    // Подготавливаем данные сущности после успешного ответа.
+    const item = res.relativeEntity;
+
+    // Обновляем информационный блок только после успешной загрузки.
+    state.name = item.name;
+    state.designation = item.designation;
+    state.demandByPTParents = item.totalNeedsByRelatives;
+    state.deficitByPTParents = item.totalDeficitByRelatives;
+    state.quantityOnStock = item.quantity;
+
+    // Заменяем строки таблицы только после успешной подготовки ответа.
+    state.tasks = getProductionTasks(res.productionOperationPoses) || [];
   } catch (error) {
+    // Отмененный запрос не должен отображаться как ошибка таблицы.
+    if (isAbortError(error)) return;
+
+    // Устанавливаем ошибку единственного запроса модального окна.
+    state.isFetchError = true;
+
+    // Показываем сообщение клиентской ошибки через общий helper.
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
       return;
     }
-
-    console.error(error);
+    throw error;
   } finally {
+    // Гарантированно скрываем loader после завершения запроса.
     state.loader = false;
   }
 };
@@ -299,21 +371,27 @@ const init = async (): Promise<void> => {
  * Сбрасывает все поля
  */
 const reset = (): void => {
+  // Очищаем информационные поля после полного закрытия окна.
   state.name = '';
   state.designation = '';
   state.demandByPTParents = 0;
   state.deficitByPTParents = 0;
   state.quantityOnStock = 0;
+
+  // Сбрасываем ошибку и строки таблицы для следующего открытия.
+  state.isFetchError = false;
   state.tasks = [];
+  unmountCloseOperationByPtModal();
 };
 
 watch(
   () => props.open,
   () => {
+    // При открытии загружаем данные с актуальными параметрами сущности.
     if (props.open) {
       init();
-    }
-    {
+    } else {
+      // После закрытия полностью очищаем состояние модального окна.
       reset();
     }
   }

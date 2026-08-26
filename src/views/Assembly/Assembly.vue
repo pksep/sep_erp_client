@@ -122,6 +122,8 @@
             class="assembly-table"
             search-id="table-search"
             :data-testid="`Assembly-ScrollTable`"
+            :is-error="state.isErrorFetch"
+            @error-handler="unmountRefresh"
             @unmount-scroll="callPagination"
           >
             <template #head>
@@ -1110,32 +1112,6 @@
       @close="state.showModalUserList = false"
       @unmount="unmountUser"
     />
-
-    <ModalProductionTaskByParents
-      :id="state.selectedId"
-      :open="state.isShowProductionTaskByParentsModal"
-      :type="state.selecteEntityType"
-      @unmount-close="unmountCloseModal"
-    />
-
-    <ModalShipments
-      :id-shipments="state.selectedId"
-      :open="state.isShowShipmentsModal"
-      @unmount-close="unmountCloseModal"
-    />
-
-    <ModalWorkersForIzd
-      :izd="state.workersForIzd"
-      :open="state.isShowWorkersForIzd"
-      :type="state.workersForIzd?.type"
-      @unmount-close="unmountCloseModal"
-    />
-
-    <ModalOneProductionTaskNew
-      :id="state.selectedId"
-      :open="state.isShowProductionTaskModal"
-      @unmount-close="unmountCloseModal"
-    />
   </BasePage>
 </template>
 
@@ -1206,7 +1182,6 @@ import { DateAlertMessage } from '@/utils/enums';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { AssembleTableBodyItem } from '@/views/Assembly/interfaces/interfaces';
-import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import { Table } from '@pksep/yui';
 import TableThSort from '@/UI/Table/TableThSort.vue';
@@ -1248,27 +1223,8 @@ const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
 );
 
-const ModalWorkersForIzd = defineAsyncComponent(
-  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
-);
-
 const ModalNeedShipmentsToSclad = defineAsyncComponent(
   () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
-);
-
-const ModalOneProductionTaskNew = defineAsyncComponent(
-  () => import('@/components/Production/ModalOneProductionTaskNew.vue')
-);
-
-const ModalProductionTaskByParents = defineAsyncComponent(
-  () =>
-    import(
-      '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue'
-    )
-);
-
-const ModalShipments = defineAsyncComponent(
-  () => import('@/components/IssueShipment/ModalShipments.vue')
 );
 
 const ModalAttachFileComponent = defineAsyncComponent(
@@ -1282,7 +1238,6 @@ const authStore = useAuthStore();
 const { fetchAssemblePagination, deleteAssemble } = useAssemble();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
-const { fetchGetRelativeDateForEntity } = useProductionTask();
 const { signal, createUpdateDataSignal } = useSignal();
 
 const { assemblyTableBodyItem, assemblyTableHeaderItems } = useAssembleTable();
@@ -1296,8 +1251,6 @@ const state = reactive({
   showDescriptionModal: false,
 
   isShowAsembleOperationModal: false,
-  isShowProductionTaskModal: false,
-  isShowWorkersForIzd: false,
 
   idForSchipment: null,
   typeForShipment: null,
@@ -1308,6 +1261,7 @@ const state = reactive({
   buildOperationKey: random(1, 999),
 
   loader: false,
+  isErrorFetch: false,
   isPaginating: false,
   isReadnessToComplectation: false,
   notOrderedByProductionTask: false,
@@ -1350,23 +1304,12 @@ const state = reactive({
   choosenUsers: [],
   userIds: null,
 
-  selectedId: null,
-  selecteEntityType: null,
-  isShowProductionTaskByParentsModal: false,
-  isShowShipmentsModal: false,
-
   cbedId: null,
   productId: null,
   modalProduct: false,
   modalCbed: false,
   modalShipmentsOpen: false,
   showModalWorkers: false,
-  workersForIzd: {
-    type: IzdType.cbed,
-    id: null,
-    designation: null,
-    name: null
-  },
 
   selectAssembly: null,
 
@@ -1456,12 +1399,6 @@ const unmountUser = (user: TCroppedUser): void => {
 
 const unmountCloseModal = (): void => {
   state.isShowAsembleOperationModal = false;
-  state.isShowProductionTaskByParentsModal = false;
-  state.isShowShipmentsModal = false;
-  state.isShowProductionTaskModal = false;
-  state.isShowWorkersForIzd = false;
-  state.selectedId = null;
-  state.selecteEntityType = null;
 };
 
 /**
@@ -1565,59 +1502,16 @@ const closePopover = (id: number): void => {
   state.openPopover[id] = false;
 };
 
-const handleClickOnRequiredTime = async (
-  ass: AssembleTableBodyItem
-): Promise<void> => {
-  // Блокирует переход, если требуемая дата изготовления отсутствует.
+/**
+ * Открывает список заказов по требуемой дате сборки или изделия.
+ * @param ass - Строка сборки или изделия.
+ */
+const handleClickOnRequiredTime = (ass: AssembleTableBodyItem): void => {
+  // Без требуемой даты список заказов не открываем.
   if (!ass.prevStartTime) return;
 
-  try {
-    const response = await fetchGetRelativeDateForEntity(
-      ass.cbedId,
-      IzdType[ass.type]
-    );
-
-    switch (response.relativeType) {
-      case ActionEntityTypes.production_task:
-        state.selectedId = response.relativeId;
-        state.isShowProductionTaskModal = true;
-        break;
-
-      case ActionEntityTypes.cbed:
-      case ActionEntityTypes.product:
-        state.selectedId = ass.cbedId;
-        state.isShowProductionTaskByParentsModal = true;
-        state.selecteEntityType = ass.type;
-        break;
-
-      case ActionEntityTypes.shipment:
-        state.selectedId = response.relativeId;
-        state.isShowShipmentsModal = true;
-        break;
-
-      case ActionEntityTypes.stock_order:
-        state.workersForIzd = {
-          id: ass.cbedId,
-          type: ass.type,
-          designation: ass.designation,
-          name: ass.name
-        };
-
-        state.isShowWorkersForIzd = true;
-
-        break;
-
-      default:
-        break;
-    }
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    throw error;
-  }
+  // Используем существующий путь открытия «Списка заказов».
+  returnShipmentsDateModal(ass);
 };
 
 const handleBan = async (): Promise<void> => {
@@ -2030,8 +1924,16 @@ const updateAssemblyItems = (): AssembleTableBodyItem[] => {
   return updatedList;
 };
 
-const updateData = async () => {
-  signal.value = createUpdateDataSignal();
+const updateData = async (): Promise<void> => {
+  // Сбрасываем прошлую ошибку перед новым запросом данных.
+  state.isErrorFetch = false;
+
+  // Создаем новый signal, отменяющий предыдущий запрос таблицы.
+  const currentSignal = createUpdateDataSignal();
+
+  // Сохраняем signal для отмены при запуске следующего запроса.
+  signal.value = currentSignal;
+
   try {
     let orderIds = [];
 
@@ -2064,10 +1966,11 @@ const updateData = async () => {
         notOrderedByProductionTask: state.notOrderedByProductionTask,
         sort: getSortItemsForRequest()
       },
-      signal.value
+      currentSignal
     );
 
-    if (signal.value?.aborted) return;
+    // Не применяем результат отмененного запроса к актуальному состоянию.
+    if (currentSignal.aborted) return;
 
     state.getAssembles = state.getAssembles.concat(res.rows);
     state.getAssemblesCount = res.count;
@@ -2076,17 +1979,35 @@ const updateData = async () => {
     state.notOrderedAssembleCount = res.notOrderedAssembleCount;
 
     state.assemblyBodyItems = updateAssemblyItems();
-    state.loader = false;
   } catch (error) {
-    if (signal.value?.aborted) return;
+    // Отмененный запрос не считается ошибкой загрузки данных.
+    if (currentSignal.aborted) return;
+
+    // Переключаем таблицу в состояние ошибки с возможностью обновления.
+    state.isErrorFetch = true;
+
+    // Показываем сообщение API для ожидаемой клиентской ошибки.
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
-      state.loader = false;
-      return;
     }
 
-    throw error;
+    // Ошибку не пробрасываем, чтобы пользователь мог повторить запрос из таблицы.
+    return;
+  } finally {
+    // Снимаем общий skeleton после успешного или неуспешного запроса.
+    state.loader = false;
   }
+};
+
+/**
+ * Повторно загружает текущую страницу сборки после ошибки запроса.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  state.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами, сортировкой и страницей.
+  await updateData();
 };
 
 const clearPaginationData = () => {

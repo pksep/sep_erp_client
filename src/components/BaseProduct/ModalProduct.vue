@@ -2,9 +2,11 @@
   <ModalRight
     class="short-information__modal"
     :data-testid="props.dataTestid"
+    :is-error="state.isFetchError"
     :loader="state.loader"
     :open="props.open"
     @unmount-close="closeModal"
+    @unmount-refresh="updateProductForModal"
   >
     <template #title> Краткая информация об изделии </template>
 
@@ -482,6 +484,8 @@ import { useRouter } from 'vue-router';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 
 const productStore = useProductStore();
 const router = useRouter();
@@ -494,6 +498,7 @@ const props = withDefaults(defineProps<IModalProductProps>(), {
 const state = reactive({
   inputs: '',
   loader: false,
+  isFetchError: false,
   showProviders: false,
   keyProvidersModal: random(1, 999),
   selectedProduct: null,
@@ -586,39 +591,67 @@ watchEffect(() => {
 });
 
 const updateProductForModal = async (): Promise<void> => {
+  // Сохраняем текущую сущность для восстановления после ошибки обновления.
+  const previousProduct = state.selectedProduct;
+  // Сбрасываем ошибку перед повторной загрузкой.
+  state.isFetchError = false;
   state.loader = true;
-  state.selectedProduct = await productStore.getAllProductById({
-    id: props.id,
-    modelsInclude: [ModuleInclude.document]
-  });
+  try {
+    // Выполняем основной запрос модального окна.
+    const product = await productStore.getAllProductById({
+      id: props.id,
+      modelsInclude: [ModuleInclude.document]
+    });
+    if (!product) {
+      state.isFetchError = true;
+      return;
+    }
+    state.selectedProduct = product;
 
-  const { techProcesses } = await productStore.getOneProductTechProcess(
-    props.id
-  );
-  if (techProcesses) {
-    state.selectedProduct.techProcesses = techProcesses;
+    // Дополняем основную сущность технологическим процессом.
+    const { techProcesses } = await productStore.getOneProductTechProcess(
+      props.id
+    );
+    if (techProcesses) {
+      state.selectedProduct.techProcesses = techProcesses;
+    }
+
+    if (state.selectedProduct.materialList)
+      state.materialList = state.selectedProduct.materialList;
+    if (state.selectedProduct.listPokDet)
+      state.listPokDet = state.selectedProduct.listPokDet;
+    if (state.selectedProduct.listDetal)
+      state.listDetal = state.selectedProduct.listDetal;
+    if (state.selectedProduct.listCbed)
+      state.listCbed = state.selectedProduct.listCbed;
+  } catch (error) {
+    // Восстанавливаем последние успешно загруженные данные.
+    state.selectedProduct = previousProduct;
+    // Отменённый запрос не отображаем как ошибку.
+    if (isAbortError(error)) return;
+    state.isFetchError = true;
+    // Сообщение показываем только для клиентской ошибки.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  } finally {
+    // Всегда завершаем состояние загрузки.
+    state.loader = false;
   }
-
-  if (state.selectedProduct.materialList)
-    state.materialList = state.selectedProduct.materialList;
-  if (state.selectedProduct.listPokDet)
-    state.listPokDet = state.selectedProduct.listPokDet;
-  if (state.selectedProduct.listDetal)
-    state.listDetal = state.selectedProduct.listDetal;
-  if (state.selectedProduct.listCbed)
-    state.listCbed = state.selectedProduct.listCbed;
-  state.loader = false;
 };
 
 watch(
   () => props.open,
   async () => {
     if (props.open) {
-      if (!props.id) {
-        closeModal();
-      }
+      if (!props.id) return closeModal();
 
       await updateProductForModal();
+    } else {
+      // При закрытии сбрасываем состояние ошибки.
+      state.isFetchError = false;
     }
   }
 );

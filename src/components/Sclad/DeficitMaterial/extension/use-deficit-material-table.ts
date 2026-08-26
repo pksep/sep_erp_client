@@ -129,6 +129,7 @@ const useDeficitMaterialTable = (options?: IDeficitMaterialTableOptions) => {
     entityTypeId: number | undefined;
     entitySubtypeId: number | undefined;
     loader: boolean;
+    isErrorFetch: boolean;
     isPaginating: boolean;
     sortedThColumns: ITableSortThItem<MaterialDeficitSortField>[];
     warehouseReadinessDateFilter: WarehouseReadinessDateFilterEnum;
@@ -157,6 +158,7 @@ const useDeficitMaterialTable = (options?: IDeficitMaterialTableOptions) => {
     entitySubtypeId: options?.filters?.entitySubtypeId || undefined,
     entityTypeId: options?.filters?.entityTypeId || undefined,
     isPaginating: false,
+    isErrorFetch: false,
     loader: false,
     warehouseReadinessDateFilter: getWarehouseReadinessDateFilter(
       options?.filters?.warehouseReadinessDateFilter
@@ -267,7 +269,13 @@ const useDeficitMaterialTable = (options?: IDeficitMaterialTableOptions) => {
   const fetchMaterials = async (): Promise<
     IResponseRowsPagination<ModelMaterial>
   > => {
+    // Храним signal текущего API-запроса для корректной обработки отмены.
+    let currentSignal: AbortSignal | null = null;
+
     try {
+      // Сбрасываем прошлую ошибку перед новым запросом дефицита материалов.
+      state.isErrorFetch = false;
+
       let materialIds = [];
       let shipmentIds = null;
 
@@ -318,7 +326,9 @@ const useDeficitMaterialTable = (options?: IDeficitMaterialTableOptions) => {
           ? [state.entitySubtypeId]
           : [];
 
-        signal.value = createUpdateDataSignal();
+        // Создаем signal текущего запроса и сохраняем его для последующей отмены.
+        currentSignal = createUpdateDataSignal();
+        signal.value = currentSignal;
 
         const result = await fetchDeficitMaterial(
           {
@@ -340,14 +350,15 @@ const useDeficitMaterialTable = (options?: IDeficitMaterialTableOptions) => {
               })),
             warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
           },
-          signal.value
+          currentSignal
         );
 
-        if (signal.value.aborted) return;
+        // Не применяем результат отмененного запроса.
+        if (currentSignal.aborted) return;
 
         await loadMeasurements();
 
-        if (signal.value.aborted) return;
+        if (currentSignal.aborted) return;
 
         state.originItems = state.originItems.concat(
           JSON.parse(JSON.stringify(result.rows))
@@ -373,14 +384,19 @@ const useDeficitMaterialTable = (options?: IDeficitMaterialTableOptions) => {
 
       return res;
     } catch (error) {
+      // Отмененный предыдущим запросом вызов не считается ошибкой загрузки.
+      if (currentSignal?.aborted) return null;
+
+      // Переключаем таблицу в состояние ошибки с возможностью обновления.
+      state.isErrorFetch = true;
+
       if (isClientError(error)) {
         showMessage('', error.message, 'e');
-        state.loader = false;
-
-        return;
       }
 
-      throw error;
+      // Снимаем skeleton и сохраняем текущие строки таблицы.
+      state.loader = false;
+      return null;
     }
   };
 

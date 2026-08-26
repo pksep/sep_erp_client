@@ -1,5 +1,10 @@
 <template>
-  <YTable class="table-task-by-entity" :data-testid>
+  <YTable
+    class="table-task-by-entity"
+    :data-testid
+    :is-error="props.isFetchError"
+    @error-handler="unmountRefresh"
+  >
     <template #head>
       <YHeadTableRow
         class="table-task-by-entity__head-row"
@@ -179,15 +184,28 @@
 </template>
 
 <script setup lang="ts">
-import { ITableTaskByEntityProps } from '@/components/Production/interface';
+import {
+  ITableTaskByEntityEmit,
+  ITableTaskByEntityProps
+} from '@/components/Production/interface';
 
 defineOptions({
   name: 'TableTaskByEntity'
 });
 
-withDefaults(defineProps<ITableTaskByEntityProps>(), {
-  dataTestid: 'TableTaskByEntity'
+const props = withDefaults(defineProps<ITableTaskByEntityProps>(), {
+  dataTestid: 'TableTaskByEntity',
+  isFetchError: false
 });
+const emit = defineEmits<ITableTaskByEntityEmit>();
+
+/**
+ * Передает запрос повторной загрузки таблицы производственных заданий.
+ */
+const unmountRefresh = (): void => {
+  // Родитель повторяет запрос выбранной сущности и текущей страницы.
+  emit('unmount-refresh');
+};
 </script>
 
 <style scoped>

@@ -22,7 +22,13 @@
       @change="emit('select-project', $event)"
     />
 
-    <span aria-hidden="true" class="task-location-picker__separator">›</span>
+    <YIcon
+      aria-hidden="true"
+      class="task-location-picker__separator"
+      name="chevron-right"
+      :height="16"
+      :width="16"
+    />
 
     <YBaseFilter
       v-model="boardId"
@@ -44,7 +50,13 @@
       @change="emit('select-board', $event)"
     />
 
-    <span aria-hidden="true" class="task-location-picker__separator">›</span>
+    <YIcon
+      aria-hidden="true"
+      class="task-location-picker__separator"
+      name="chevron-right"
+      :height="16"
+      :width="16"
+    />
 
     <YBaseFilter
       v-model="columnId"
@@ -154,8 +166,6 @@ const emit = defineEmits<{
 .task-location-picker__separator {
   flex: 0 0 auto;
   color: var(--text-secondary);
-  font-size: 24px;
-  line-height: 1;
   user-select: none;
 }
 

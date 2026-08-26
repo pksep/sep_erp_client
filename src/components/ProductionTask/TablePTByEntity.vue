@@ -1,5 +1,10 @@
 <template>
-  <YTable class="table-pt-by-entity" :data-testid>
+  <YTable
+    class="table-pt-by-entity"
+    :data-testid
+    :is-error="props.isErrorFetch"
+    @error-handler="emit('unmount-refresh')"
+  >
     <template #head>
       <YHeadTableRow
         class="table-pt-by-entity__head-row"
@@ -109,8 +114,12 @@
           <!-- Расчетное начало работ -->
           <YTableTd
             class="table-pt-by-entity__td center"
+            :class="{
+              link: isOperationByPtAvailable(task)
+            }"
             :data-testid="`${dataTestid}-Row${task.id}-CalculateStartTime`"
             :rowspan="task.items.length + 1 || 2"
+            @click="handleClickOnCalculateStartTime(task)"
           >
             {{ getLocalDateAndTime(task.calculateStartTime, true) }}
           </YTableTd>
@@ -230,6 +239,7 @@
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import {
+  ITablePTByEntityEmit,
   ITablePTByEntityItem,
   ITablePTByEntityProps,
   ITablePTByEntityTask
@@ -244,9 +254,11 @@ defineOptions({
   name: 'TablePTByEntity'
 });
 
-withDefaults(defineProps<ITablePTByEntityProps>(), {
-  dataTestid: 'TablePTByEntity'
+const props = withDefaults(defineProps<ITablePTByEntityProps>(), {
+  dataTestid: 'TablePTByEntity',
+  isErrorFetch: false
 });
+const emit = defineEmits<ITablePTByEntityEmit>();
 
 const router = useRouter();
 
@@ -278,6 +290,21 @@ const handleClickOnName = (item: ITablePTByEntityItem): void => {
       state.isShowCbedModal = true;
       break;
   }
+};
+
+const isOperationByPtAvailable = (task: ITablePTByEntityTask): boolean => {
+  return Boolean(
+    task.calculateStartTime &&
+      task.operationId &&
+      task.productionEntityId &&
+      task.productionEntityType
+  );
+};
+
+const handleClickOnCalculateStartTime = (task: ITablePTByEntityTask): void => {
+  if (!isOperationByPtAvailable(task)) return;
+
+  emit('open-operation-by-pt', task);
 };
 
 const handleClickOnStartTime = (item: ITablePTByEntityTask): void => {
@@ -315,7 +342,7 @@ th.table-pt-by-entity__th {
 }
 
 .table-pt-by-entity__th_type {
-  width: 50px;
+  width: 55px;
 }
 
 .table-pt-by-entity__th_pt-number {

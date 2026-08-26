@@ -78,12 +78,14 @@
           class="deficit-detal__table"
           data-testid="DeficitIzd-Main-Table"
           :detals="stateDeficitDetalTable.items"
+          :is-error-fetch="stateDeficitDetalTable.isErrorFetch"
           :is-loading="stateDeficitDetalTable.loader"
           :is-paginating="stateDeficitDetalTable.isPaginating"
           :search-value="stateDeficitDetalTable.searchString"
           @unmount-change-stock-order-item="unmountChangeStockOrderItem"
           @unmount-delete-stock-order="unmountDeleteStockOrder"
           @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
+          @unmount-refresh="unmountRefresh"
           @unmount-scroll="unmountScroll"
           @unmount-search="unmountSearch"
           @unmount-select="unmountSelect"
@@ -282,6 +284,17 @@ const unmountSelect = (products: IDeficitDetalTableItem[]): void => {
 // Скролл таблицы
 const unmountScroll = async (event: Event): Promise<void> => {
   callPagination(event);
+};
+
+/**
+ * Повторно загружает текущую страницу дефицита деталей после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateDeficitDetalTable.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами, сортировкой и страницей.
+  await fetchProductDeficit();
 };
 
 // Ввод поиска

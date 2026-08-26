@@ -2,15 +2,14 @@
   <ModalRight
     width="1580px"
     :data-testid="props.dataTestid"
+    :is-error="state.isEntityFetchError"
+    :loader="state.loader"
     :open="props.open"
-    @close="closeModal"
+    @unmount-close="closeModal"
+    @unmount-refresh="initialize"
   >
     <template #title>Производственный путь</template>
-    <div
-      v-if="!state.loader"
-      id="spec_table"
-      class="modal-operatiin-path__main"
-    >
+    <div id="spec_table" class="modal-operatiin-path__main">
       <Information
         v-if="!!state.fetchedAssemble?.cbed"
         data-testid="ModalOperationPath-InformationCbed"
@@ -39,15 +38,19 @@
 
       <Accordion title="Сборки" open :type="AccordionTypeEnum.minor">
         <ComplectationTableNew
+          :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.cbeds"
           :type="IzdType.cbed"
+          @unmount-refresh="refreshComplectation"
         />
       </Accordion>
 
       <Accordion title="Детали" open :type="AccordionTypeEnum.minor">
         <ComplectationTableNew
+          :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.detals"
           :type="IzdType.detal"
+          @unmount-refresh="refreshComplectation"
         />
       </Accordion>
 
@@ -57,8 +60,10 @@
         :type="AccordionTypeEnum.minor"
       >
         <ComplectationTableNew
+          :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.pokMaterials"
           :type="IzdType.material"
+          @unmount-refresh="refreshComplectation"
         />
       </Accordion>
 
@@ -68,8 +73,10 @@
         :type="AccordionTypeEnum.minor"
       >
         <ComplectationTableNew
+          :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.materials"
           :type="IzdType.material"
+          @unmount-refresh="refreshComplectation"
         />
       </Accordion>
 
@@ -117,7 +124,6 @@
         </YTooltip>
       </div>
     </div>
-    <Loader v-if="state.loader" data-testid="ModalOperationPath-Loader" />
   </ModalRight>
 </template>
 
@@ -143,6 +149,8 @@ import { ActionEntityTypes, IzdType, ModelOperation } from '@pksep/zod-shared';
 import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.vue';
 import useComplectationTable from '@/components/Assembly/extenstions/use-complectation-table';
 import Accordion from '@/UI/Accordion/Accordion.vue';
+import { isAbortError, showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const assembleStore = useAssembleStore();
@@ -162,6 +170,7 @@ const state = reactive({
   tp: null,
 
   loader: false,
+  isEntityFetchError: false,
   fetchedAssembleTechProcess: null,
   fetchedAssemble: null,
 
@@ -191,8 +200,8 @@ const unmountSelectMark = mark => {
 };
 
 const handleClickRefresh = async (): Promise<void> => {
-  resetComplectationTable();
-  initialize();
+  // Повторяем загрузку без предварительной очистки текущих таблиц.
+  await initialize();
 };
 
 const addMarkChild = () => {
@@ -227,27 +236,134 @@ const printPage = (): void => {
   style.remove();
 };
 
-const initialize = async () => {
+/**
+ * Преобразует тип сборки в тип, поддерживаемый таблицами комплектации.
+ * @param type Тип сущности сборки.
+ */
+const getComplectationEntityType = (
+  type: ActionEntityTypes
+): IzdType.product | IzdType.cbed | IzdType.detal => {
+  // Возвращаем соответствующий тип изделия или детали.
+  if (type === ActionEntityTypes.product) return IzdType.product;
+  if (type === ActionEntityTypes.detal) return IzdType.detal;
+
+  // По умолчанию производственный путь сборки относится к СБ.
+  return IzdType.cbed;
+};
+
+/**
+ * Загружает основную сборку для отображения модального окна.
+ */
+const loadAssemble = async (): Promise<boolean> => {
+  // Сохраняем данные основной сущности до повторного запроса.
+  const snapshot = {
+    fetchedAssemble: state.fetchedAssemble,
+    fetchedAssembleTechProcess: state.fetchedAssembleTechProcess,
+    typeIzd: state.typeIzd
+  };
+
+  // Сбрасываем ошибку всего модального окна только перед основным запросом.
+  state.isEntityFetchError = false;
+
+  try {
+    // Выполняем основной запрос, необходимый для отображения модального окна.
+    const assemble = await assembleStore.fetchAssembleById(props.assembleId);
+
+    if (!assemble) {
+      // Пустой ответ основного запроса отображаем на все модальное окно.
+      state.isEntityFetchError = true;
+      return false;
+    }
+
+    // Заменяем основные данные модалки только после успешного ответа.
+    state.typeIzd = assemble.type_izd as ActionEntityTypes;
+    state.fetchedAssembleTechProcess = assemble?.cbed?.techProcesses || null;
+    state.fetchedAssemble = assemble;
+    return true;
+  } catch (error) {
+    // Восстанавливаем основную сущность после ошибки запроса.
+    state.fetchedAssemble = snapshot.fetchedAssemble;
+    state.fetchedAssembleTechProcess = snapshot.fetchedAssembleTechProcess;
+    state.typeIzd = snapshot.typeIzd;
+
+    // Отмененный запрос не отображаем как ошибку модального окна.
+    if (isAbortError(error)) return false;
+
+    // Ошибка основного запроса скрывает содержимое всего модального окна.
+    state.isEntityFetchError = true;
+
+    if (isClientError(error)) {
+      // Показываем сообщение API через общий helper.
+      showMessage('', error.message, 'e');
+      return false;
+    }
+
+    throw error;
+  }
+};
+
+/**
+ * Загружает данные таблиц комплектации с отдельным состоянием ошибки.
+ */
+const loadComplectation = async (): Promise<boolean> => {
+  // Сбрасываем ошибку только таблиц перед проверкой основной сущности.
+  stateComplectTable.isFetchError = false;
+
+  if (!state.fetchedAssemble?.cbed) {
+    // Отсутствие данных для запроса отображаем только внутри таблиц.
+    stateComplectTable.isFetchError = true;
+    return false;
+  }
+
+  try {
+    // Повторяем полную цепочку комплектации с актуальными параметрами сборки.
+    return await initComplectationTable(
+      getComplectationEntityType(state.typeIzd),
+      state.fetchedAssemble.cbed,
+      state.fetchedAssemble.collected
+    );
+  } catch (error) {
+    // Отмененный запрос не отображаем как ошибку таблиц.
+    if (isAbortError(error)) return false;
+
+    // Неожиданная ошибка цепочки относится только к таблицам комплектации.
+    stateComplectTable.isFetchError = true;
+
+    if (isClientError(error)) {
+      // Показываем сообщение API через общий helper.
+      showMessage('', error.message, 'e');
+      return false;
+    }
+
+    throw error;
+  }
+};
+
+/**
+ * Загружает основную сборку и независимые таблицы комплектации.
+ */
+const initialize = async (): Promise<void> => {
+  // Показываем loader на время полной инициализации модального окна.
   state.loader = true;
 
-  const assemble = await assembleStore.fetchAssembleById(props.assembleId);
+  try {
+    // Не загружаем дочерние таблицы после ошибки основного запроса.
+    if (!(await loadAssemble())) return;
 
-  if (!assemble) {
+    // Комплектация загружается отдельным обработчиком табличной ошибки.
+    await loadComplectation();
+  } finally {
+    // Гарантированно скрываем loader после завершения инициализации.
     state.loader = false;
-    return;
   }
-  state.typeIzd = assemble.type_izd as ActionEntityTypes;
+};
 
-  state.fetchedAssembleTechProcess = assemble?.cbed?.techProcesses || null;
-  state.fetchedAssemble = assemble;
-
-  await initComplectationTable(
-    assemble.type_izd as IzdType,
-    assemble.cbed,
-    assemble.collected
-  );
-
-  state.loader = false;
+/**
+ * Повторяет только запросы таблиц комплектации.
+ */
+const refreshComplectation = async (): Promise<void> => {
+  // Повторяем только цепочку запросов таблиц комплектации.
+  await loadComplectation();
 };
 
 const closeModal = (): void => {
@@ -258,7 +374,11 @@ watch(
   () => props.open,
   async () => {
     if (!props.open) {
+      // Полностью очищаем данные и ошибки после закрытия окна.
       resetComplectationTable();
+      state.fetchedAssemble = null;
+      state.fetchedAssembleTechProcess = null;
+      state.isEntityFetchError = false;
       return;
     }
     if (!props.assembleId) return closeModal();

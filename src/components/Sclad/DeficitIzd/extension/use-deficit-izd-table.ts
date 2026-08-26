@@ -10,7 +10,7 @@ import useSignal from '@/extensions/use-signal';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
-import { showMessage } from '@/utils';
+import { isAbortError, showMessage } from '@/utils';
 import { handleScroll } from '@/utils/pagination';
 import { isClientError } from '@pksep/reqi';
 import {
@@ -47,6 +47,7 @@ export const useDeficitIzdTable = (options?: IDeficitIzdTableOptions) => {
     searchString: string;
     page: number;
     isPaginating: boolean;
+    isErrorFetch: boolean;
     loader: boolean;
     typeEntity: OrderTypeEnum;
     isDiscontinued?: boolean;
@@ -65,6 +66,7 @@ export const useDeficitIzdTable = (options?: IDeficitIzdTableOptions) => {
     isScrolling: false,
     isCanFetch: true,
     isPaginating: false,
+    isErrorFetch: false,
     loader: false,
     isDiscontinued: options?.filters?.isDiscontinued
       ? getQueryBoolean(options?.filters?.isDiscontinued)
@@ -136,7 +138,13 @@ export const useDeficitIzdTable = (options?: IDeficitIzdTableOptions) => {
 
   const fetchProductDeficit =
     async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
+      // Храним signal текущего API-запроса для корректной обработки отмены.
+      let currentSignal: AbortSignal | null = null;
+
       try {
+        // Сбрасываем прошлую ошибку перед новым запросом дефицита изделий.
+        state.isErrorFetch = false;
+
         let productIds = [];
         let shipmentsIds = null;
 
@@ -219,7 +227,9 @@ export const useDeficitIzdTable = (options?: IDeficitIzdTableOptions) => {
         // функция запроса данных
         const func =
           async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
-            signal.value = createUpdateDataSignal();
+            // Создаем signal текущего запроса и сохраняем его для последующей отмены.
+            currentSignal = createUpdateDataSignal();
+            signal.value = currentSignal;
 
             const res = await fetchDeficit(
               {
@@ -235,10 +245,11 @@ export const useDeficitIzdTable = (options?: IDeficitIzdTableOptions) => {
                 // @ts-ignore Поле поддерживается сервером, но отсутствует в текущей версии shared DTO.
                 warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
               },
-              signal.value
+              currentSignal
             );
 
-            if (signal.value.aborted) return;
+            // Не применяем результат отмененного запроса.
+            if (currentSignal.aborted) return;
 
             const rows = JSON.parse(JSON.stringify(res.rows));
 
@@ -261,13 +272,19 @@ export const useDeficitIzdTable = (options?: IDeficitIzdTableOptions) => {
 
         return res;
       } catch (error) {
+        // Отмененный предыдущим запросом вызов не считается ошибкой загрузки.
+        if (isAbortError(error)) return null;
+
+        // Переключаем таблицу в состояние ошибки с возможностью обновления.
+        state.isErrorFetch = true;
+
         if (isClientError(error)) {
           showMessage('', error.message, 'e');
-          state.loader = false;
-          return;
         }
 
-        throw error;
+        // Снимаем skeleton и сохраняем текущие строки для повторного запроса.
+        state.loader = false;
+        return null;
       }
     };
 

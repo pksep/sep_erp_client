@@ -52,11 +52,13 @@
             <ComplectMetalloworkingTable
               class="complect-metalloworking__table"
               :data-testid="`${props.dataTestid}-TableOperation`"
+              :is-error-fetch="stateOperations.isErrorFetch"
               :is-loading="stateOperations.loader"
               :is-paginating="stateOperations.isPaginating"
               :items="stateOperations.items"
               :search-value="stateOperations.searchString"
               :selected-columns="stateOperations.selectedColumns"
+              @unmount-refresh="unmountRefresh"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
               @unmount-sort="unmountChangeSortTh"
@@ -206,6 +208,17 @@ const unmountCloseSelectColumn = (): void => {
 
 const handleClickShowColumnsSelect = (): void => {
   state.isShowColumnsSelect = true;
+};
+
+/**
+ * Повторно загружает текущую страницу комплектации металлообработки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateOperations.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами, сортировкой и страницей.
+  await fetchOperations();
 };
 
 const init = async (): Promise<void> => {

@@ -4,6 +4,8 @@
       class="operation-table"
       data-testid="OperationTableProduction-table"
       :column-count="dynamicCountColumn"
+      :is-error="props.isErrorFetch"
+      @error-handler="unmountRefreshTable"
       @unmount-scroll="handlePaginate"
     >
       <template #colspan>
@@ -245,33 +247,11 @@
       @unmount-close="unmountCloseModal"
     />
 
-    <ModalProductionTaskByParents
-      :id="state.selectedId"
-      :open="state.isShowProductionTaskByParentsModal"
-      :type="state.selecteEntityType"
-      @unmount-close="unmountCloseModal"
-    />
-
     <ModalOneProductionTaskNew
       :id="state.selectProductionTaskId"
       :open="state.isShowProductionTaskModal"
       @unmount-close="unmountCloseModal"
     />
-
-    <ModalWorkersForIzd
-      :izd="state.workersForIzd"
-      :open="state.isShowWorkersForIzd"
-      :type="state.workersForIzd?.type"
-      @unmount-close="unmountCloseModal"
-    />
-
-    <ModalShipments
-      :id-shipments="state.selectedId"
-      :open="state.isShowShipmentsModal"
-      @unmount-close="unmountCloseModal"
-    />
-
-    <Loader v-if="state.loader" />
   </div>
 </template>
 
@@ -295,7 +275,6 @@ import {
   ModelOperation,
   ModelMarks,
   ProductionPlanSortField,
-  IzdType,
   tablesEnumConfig,
   onlineBoardProductionTableConfig
 } from '@pksep/zod-shared';
@@ -321,9 +300,6 @@ import getStartTimeClass, {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { DateAlertMessage } from '@/utils/enums';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
-import { isClientError } from '@pksep/reqi';
-import Loader from '@/UI/Loader.vue';
-import useProductionTask from '@/api/production-task';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
@@ -369,31 +345,19 @@ const ModalOperationPath = defineAsyncComponent(
 const ModalOperationByPt = defineAsyncComponent(
   () => import('@/components/ProductionTask/ModalOperationByPt.vue')
 );
-const ModalProductionTaskByParents = defineAsyncComponent(
-  () =>
-    import(
-      '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue'
-    )
-);
 const ModalOneProductionTaskNew = defineAsyncComponent(
   () => import('@/components/Production/ModalOneProductionTaskNew.vue')
 );
-const ModalWorkersForIzd = defineAsyncComponent(
-  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
-);
-const ModalShipments = defineAsyncComponent(
-  () => import('@/components/IssueShipment/ModalShipments.vue')
-);
 
 const productionTaskStore = useProductionTaskStore();
-const { fetchGetRelativeDateForEntity } = useProductionTask();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const tableStore = useTablesStore();
 const { configTables } = storeToRefs(tableStore);
 
 const props = withDefaults(defineProps<IOperationTableProduction>(), {
-  items: () => []
+  items: () => [],
+  isErrorFetch: false
 });
 
 const emit = defineEmits<IOperationTableProductionEmit>();
@@ -414,11 +378,7 @@ const state = reactive({
   selectedEntityId: null,
   selectProductionTaskId: null,
   isShowOperationByPtModal: false,
-  isShowProductionTaskByParentsModal: false,
   isShowProductionTaskModal: false,
-  isShowWorkersForIzd: false,
-  isShowShipmentsModal: false,
-  loader: false,
 
   tdSelect: null,
   openProduct: false,
@@ -427,7 +387,6 @@ const state = reactive({
   shipmentKey: null,
   entityTypeForShipment: null,
   entityIdForShipment: null,
-  workersForIzd: null,
   searchString: props.searchString,
   getAllCount: computed(
     () => productionTaskStore.getOnlineBoardProductionCount
@@ -612,6 +571,10 @@ type OperationProductionResultItem =
       key: string;
       type: 'column';
     };
+
+const unmountRefreshTable = (): void => {
+  emit('unmount-refresh');
+};
 
 /**
  * Рендерит готовый заголовок таблицы для переданной колонки.
@@ -2000,10 +1963,7 @@ const resultRowCells = computed<OperationResultRowCell[]>(() => {
 const unmountCloseModal = (): void => {
   // Сначала закрываем флаги отображения, затем очищаем выбранные сущности.
   state.isShowOperationByPtModal = false;
-  state.isShowProductionTaskByParentsModal = false;
-  state.isShowShipmentsModal = false;
   state.isShowProductionTaskModal = false;
-  state.isShowWorkersForIzd = false;
   state.openCbed = false;
   state.openDetal = false;
   state.openProduct = false;
@@ -2130,79 +2090,15 @@ const handleChangeThSort = (sortType: ProductionPlanSortField): void => {
 };
 
 /**
- * Открывает связанный объект для требуемого времени готовности.
+ * Открывает список заказов по требуемому времени готовности.
  * @param item - Строка изделия, по которой выполняется переход.
  */
-const handleClickOnRequiredTime = async (item: any): Promise<void> => {
-  // Без расчетной даты переход к связанному объекту не нужен.
+const handleClickOnRequiredTime = (item: any): void => {
+  // Без расчетной даты список заказов не открываем.
   if (!item.calculatedCreateTime) return;
 
-  state.selectedId = item.entity.id;
-  let type: IzdType = IzdType.detal;
-
-  if (item.type_izd === ActionEntityTypes.cbed) {
-    type = IzdType.cbed;
-  } else if (item.type_izd === ActionEntityTypes.product) {
-    type = IzdType.product;
-  } else {
-    type = IzdType.detal;
-  }
-
-  state.selecteEntityType = type;
-  try {
-    // На время запроса показываем общий loader таблицы.
-    state.loader = true;
-    const response = await fetchGetRelativeDateForEntity(item.entity.id, type);
-
-    switch (response.relativeType) {
-      case ActionEntityTypes.production_task:
-        // Связанная сущность является ПЗ.
-        state.selectProductionTaskId = response.relativeId;
-        state.isShowProductionTaskModal = true;
-        break;
-
-      case ActionEntityTypes.cbed:
-      case ActionEntityTypes.product:
-      case ActionEntityTypes.detal:
-        // Для производственных сущностей открываем ПЗ родителей.
-        state.selectedId = item.entity.id;
-        state.isShowProductionTaskByParentsModal = true;
-        state.selecteEntityType = type;
-        break;
-
-      case ActionEntityTypes.shipment:
-        // Для отгрузки открываем модалку отгрузки.
-        state.selectedId = response.relativeId;
-        state.isShowShipmentsModal = true;
-        break;
-
-      case ActionEntityTypes.stock_order:
-        // Для складского заказа показываем исполнителей по изделию.
-        state.workersForIzd = {
-          id: item.entity.id,
-          type,
-          name: item.entity.name,
-          designation: item.entity.designation
-        };
-
-        state.isShowWorkersForIzd = true;
-
-        break;
-
-      default:
-        break;
-    }
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    throw error;
-  } finally {
-    // Loader закрывается и при успехе, и при ошибке запроса.
-    state.loader = false;
-  }
+  // Переиспользуем существующий путь открытия «Списка заказов».
+  openShipments(item);
 };
 
 /**

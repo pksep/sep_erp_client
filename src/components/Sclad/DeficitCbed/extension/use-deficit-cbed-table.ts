@@ -62,6 +62,7 @@ const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
     itemsTotalCount: number;
     isCanFetch: boolean;
     isPaginating: boolean;
+    isErrorFetch: boolean;
     loader: boolean;
     isDiscontinued: boolean;
     warehouseReadinessDateFilter: WarehouseReadinessDateFilterEnum;
@@ -83,6 +84,7 @@ const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
     itemsTotalCount: 0,
     isCanFetch: false,
     isPaginating: false,
+    isErrorFetch: false,
     loader: false,
     isDiscontinued: options?.filters?.isDiscontinued
       ? getQueryBoolean(options.filters.isDiscontinued)
@@ -190,7 +192,13 @@ const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
   const fetchCbedDeficit = async (): Promise<
     IResponseRowsPagination<ModelCbed>
   > => {
+    // Храним signal текущего API-запроса для корректной обработки отмены.
+    let currentSignal: AbortSignal | null = null;
+
     try {
+      // Сбрасываем прошлую ошибку перед новым запросом дефицита сборочных единиц.
+      state.isErrorFetch = false;
+
       let cbedIds = [];
       let shipmentsIds = null;
 
@@ -273,7 +281,9 @@ const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
       }
 
       const func = async (): Promise<IResponseRowsPagination<ModelCbed>> => {
-        signal.value = createUpdateDataSignal();
+        // Создаем signal текущего запроса и сохраняем его для последующей отмены.
+        currentSignal = createUpdateDataSignal();
+        signal.value = currentSignal;
 
         const res = await fetchPaginateDeficit(
           {
@@ -288,11 +298,12 @@ const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
             isDiscontinued: state.isDiscontinued,
             warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
           },
-          signal.value
+          currentSignal
         );
 
-        if (signal.value.aborted) {
+        if (currentSignal.aborted) {
           state.isCanFetch = true;
+          return null;
         }
 
         state.items = state.items.concat(res.rows.map(getDeficiCbedItem));
@@ -314,14 +325,20 @@ const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
 
       return await func();
     } catch (error) {
+      // Отмененный предыдущим запросом вызов не считается ошибкой загрузки.
+      if (currentSignal?.aborted) return null;
+
+      // Переключаем таблицу в состояние ошибки с возможностью обновления.
+      state.isErrorFetch = true;
+
       if (isClientError(error)) {
         showMessage('', error.message, 'e');
-        state.isCanFetch = true;
-        state.loader = false;
-        return;
       }
 
-      throw error;
+      // Разрешаем повторный запрос и сохраняем текущие строки таблицы.
+      state.isCanFetch = true;
+      state.loader = false;
+      return null;
     }
   };
 

@@ -11,6 +11,12 @@ import {
   PlanningOrderDocument
 } from '@pksep/zod-shared';
 
+export interface IStockOrderParentMetrics {
+  demand: number;
+  comingOrder: number;
+  deficitOnOrder: number;
+}
+
 export interface ITableStockOrderParentItem
   extends IAttentionState,
     IDiscontinuedState {
@@ -33,11 +39,13 @@ export interface ITableStockOrderParentItem
   neo4jChildrens: Neo4jRelativesStairs[];
   childrens: ITableStockOrderParentItem[];
   isRelative: boolean;
+  relativeOrderMetrics: IStockOrderParentMetrics | null;
 }
 
 export interface ITableStockOrderParentProps extends IDataTestidProp {
   items: ITableStockOrderParentItem[];
   isLoading?: boolean;
+  isFetchError?: boolean;
   loadingChildrenIds?: Array<string | number>;
   loadingRowsCount?: number;
   childrenLoadingRowsCount?: number;
@@ -45,6 +53,7 @@ export interface ITableStockOrderParentProps extends IDataTestidProp {
 
 export interface ITableStockOrderParentEmit extends IModalStockOrderSubEmit {
   (e: 'load-childrens', item: ITableStockOrderParentItem): void;
+  (e: 'error-handler'): void;
   (e: 'unmount-updated'): void;
 }
 
@@ -75,6 +84,7 @@ export interface ITableShipmentOrderParentItem
 export interface ITableShipmentOrderParentProps extends IDataTestidProp {
   items: ITableShipmentOrderParentItem[];
   isLoading?: boolean;
+  isFetchError?: boolean;
   loadingChildrenIds?: Array<string | number>;
   loadingRowsCount?: number;
   childrenLoadingRowsCount?: number;
@@ -82,6 +92,7 @@ export interface ITableShipmentOrderParentProps extends IDataTestidProp {
 
 export interface ITableShipmentOrderParentEmit {
   (e: 'load-childrens', item: ITableShipmentOrderParentItem): void;
+  (e: 'error-handler'): void;
 }
 
 export interface ITableDemandOrderItem
@@ -104,5 +115,10 @@ export interface ITableDemandOrderProps extends IDataTestidProp {
   targetEntityType: IzdType;
   items: ITableDemandOrderItem[];
   isLoading?: boolean;
+  isFetchError?: boolean;
   loadingRowsCount?: number;
+}
+
+export interface ITableDemandOrderEmit {
+  (e: 'error-handler'): void;
 }

@@ -270,11 +270,11 @@ import useMaterials, {
   type IWorkpieceMassFormula,
   type IWorkpieceMassFormulasResponse
 } from '@/api/materials';
-import { useMaterialStore } from '@/stores/material';
+import { isClientError } from '@pksep/reqi';
 
 const authStore = useAuthStore();
-const materialStore = useMaterialStore();
-const { fetchWorkpieceMassSettings } = useMaterials();
+const { fetchWorkpieceMassSettings, fetchCheckMaterialNameExisting } =
+  useMaterials();
 let shouldSkipFormulaSync = false;
 
 defineOptions({
@@ -458,18 +458,21 @@ const fetchWorkpieceMassFormulaSettings = async (): Promise<void> => {
   }));
 };
 
+/** Проверяет уникальность введённого наименования типа материала. */
 const checkNameExistingHandle = async (): Promise<boolean> => {
+  // Передаём утилите прямой API-запрос и текущее состояние формы.
   const result = await checkNameExistingHandleUtilit(
     state.nameType,
     state.hashObjet,
     () =>
-      materialStore.checkNameExisting({
+      fetchCheckMaterialNameExisting({
         name: state.nameType,
         type: TypeSubTypeEntities.type
       }),
     props.typeMaterial?.id
   );
 
+  // Возвращаем результат проверки обработчику сохранения.
   return result;
 };
 
@@ -493,17 +496,26 @@ const create = async (): Promise<void> => {
     return;
   }
 
-  const result = await checkNameExistingHandle();
-  if (result) {
-    emit('unmount', {
-      name: state.nameType,
-      density: state.density,
-      characteristics: getCharacteries(),
-      workpieceMassFormulaKey: state.selectedWorkpieceMassFormulaKey || null,
-      typeMaterial: props.typeMaterial
-    });
+  try {
+    const result = await checkNameExistingHandle();
+    if (result) {
+      emit('unmount', {
+        name: state.nameType,
+        density: state.density,
+        characteristics: getCharacteries(),
+        workpieceMassFormulaKey: state.selectedWorkpieceMassFormulaKey || null,
+        typeMaterial: props.typeMaterial
+      });
 
-    emit('unmount-close');
+      emit('unmount-close');
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
 };
 </script>
