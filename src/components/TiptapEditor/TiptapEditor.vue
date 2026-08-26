@@ -1,8 +1,12 @@
 <template>
   <div
     class="tiptap-editor"
-    :class="{ 'tiptap-editor--readonly': !editable }"
+    :class="{
+      'tiptap-editor--readonly': !editable,
+      'tiptap-editor--media-slider': props.mediaSlider
+    }"
     :data-testid="dataTestid"
+    @click="handleEditorMediaClick"
     @dragleave="onDragLeave"
     @dragover.prevent="onDragOver"
     @drop.prevent="onDrop"
@@ -92,6 +96,17 @@
       multiple
       @change="onFileSelected"
     />
+
+    <Teleport to="body">
+      <YSliderModal
+        v-if="props.mediaSlider && mediaSliderItems.length"
+        :data-testid="`${dataTestid}-MediaSlider`"
+        :default-index="activeMediaIndex"
+        :items="mediaSliderItems"
+        :open="isMediaSliderOpen"
+        @close="closeMediaSlider"
+      />
+    </Teleport>
   </div>
 </template>
 
@@ -109,6 +124,8 @@ import { useEditor, EditorContent } from '@tiptap/vue-3';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import { TableKit } from '@tiptap/extension-table';
+import Collaboration from '@tiptap/extension-collaboration';
+import CollaborationCaret from '@tiptap/extension-collaboration-caret';
 import {
   ContentEditorFormattingToolbar,
   ContentEditorSlashMenu
@@ -117,26 +134,23 @@ import type { IContentEditorSlashMenuItem } from '@pksep/yui';
 
 import Image from '@tiptap/extension-image';
 import FileAttachment from './FileAttachmentNode';
+import type {
+  ITiptapEditorProps,
+  ITiptapMediaSliderItem
+} from './interface/tiptap-editor.interface';
 
 defineOptions({ name: 'TiptapEditor' });
 
-const props = withDefaults(
-  defineProps<{
-    modelValue?: string;
-    placeholder?: string;
-    editable?: boolean;
-    dataTestid?: string;
-    /** Функция прямой загрузки файла в облачное хранилище. Возвращает постоянный URL. */
-    uploadFn?: (file: File) => Promise<string>;
-  }>(),
-  {
-    modelValue: '',
-    placeholder: 'Описание задачи',
-    editable: true,
-    dataTestid: 'TiptapEditor',
-    uploadFn: undefined
-  }
-);
+const props = withDefaults(defineProps<ITiptapEditorProps>(), {
+  modelValue: '',
+  placeholder: 'Описание задачи',
+  editable: true,
+  dataTestid: 'TiptapEditor',
+  uploadFn: undefined,
+  lazyImages: false,
+  collaboration: null,
+  mediaSlider: false
+});
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
@@ -147,7 +161,60 @@ const emit = defineEmits<{
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const tableToolbarRef = ref<HTMLDivElement | null>(null);
 const isDragOver = ref(false);
+const isMediaSliderOpen = ref(false);
+const activeMediaIndex = ref(0);
+const mediaSliderItems = ref<ITiptapMediaSliderItem[]>([]);
 let activeUploadBatches = 0;
+
+/** Возвращает понятное имя изображения для заголовка слайдера. */
+const getEditorImageName = (image: HTMLImageElement): string => {
+  // Alt содержит исходное имя файла для изображений, загруженных через редактор.
+  if (image.alt.trim()) return image.alt.trim();
+
+  try {
+    // Для старых изображений восстанавливаем имя из последнего сегмента URL.
+    const pathname = new URL(image.currentSrc || image.src).pathname;
+    const fileName = pathname.split('/').filter(Boolean).pop();
+    return fileName ? decodeURIComponent(fileName) : 'Изображение';
+  } catch {
+    // Некорректный или относительный URL не должен блокировать просмотр файла.
+    return 'Изображение';
+  }
+};
+
+/** Открывает изображения описания задачи в слайдере sep-yui. */
+const handleEditorMediaClick = (event: MouseEvent): void => {
+  // В остальных потребителях редактора стандартное поведение клика сохраняется.
+  if (!props.mediaSlider) return;
+
+  const clickedImage = event.target;
+  // Клики по тексту, таблицам и файловым карточкам не относятся к медиапросмотру.
+  if (!(clickedImage instanceof HTMLImageElement)) return;
+
+  const editorRoot = clickedImage.closest('.tiptap');
+  // Просматриваем только изображения из текущего экземпляра редактора.
+  if (!editorRoot) return;
+
+  const images = Array.from(
+    editorRoot.querySelectorAll<HTMLImageElement>('img[src]')
+  );
+  const selectedIndex = images.indexOf(clickedImage);
+  if (selectedIndex === -1) return;
+
+  // Абсолютный src гарантирует корректную загрузку в модальном слайдере.
+  mediaSliderItems.value = images.map(image => ({
+    path: image.currentSrc || image.src,
+    name: getEditorImageName(image)
+  }));
+  activeMediaIndex.value = selectedIndex;
+  isMediaSliderOpen.value = true;
+};
+
+/** Закрывает медиаслайдер, не закрывая редактор и модалку задачи. */
+const closeMediaSlider = (): void => {
+  // Состояние текста и текущего выделения редактора не изменяется.
+  isMediaSliderOpen.value = false;
+};
 
 type TableToolbarCommand =
   | 'addRowBefore'
@@ -791,10 +858,13 @@ const handleTextTab = (event: KeyboardEvent): boolean => {
 // Editor (все callback-функции определены выше — hoisting OK)
 // ==========================================================================
 const editor = useEditor({
-  content: props.modelValue,
+  // В collaborative-режиме начальное содержимое уже находится внутри Y.Doc.
+  content: props.collaboration ? undefined : props.modelValue,
   editable: props.editable,
   extensions: [
     StarterKit.configure({
+      // Collaboration ведёт собственную общую историю и не должна дублировать UndoRedo.
+      ...(props.collaboration ? { undoRedo: false } : {}),
       // Link входит в StarterKit — настраиваем через configure
       codeBlock: {
         enableTabIndentation: true,
@@ -802,9 +872,27 @@ const editor = useEditor({
       }
     }),
     Placeholder.configure({ placeholder: props.placeholder }),
-    Image.configure({ allowBase64: true, inline: false }),
+    Image.configure({
+      allowBase64: true,
+      inline: false,
+      // Опциональный режим не меняет существующие экраны, пока владелец редактора явно его не включит.
+      HTMLAttributes: props.lazyImages
+        ? { loading: 'lazy', decoding: 'async' }
+        : {}
+    }),
     TableKit,
-    FileAttachment
+    FileAttachment,
+    ...(props.collaboration
+      ? [
+          Collaboration.configure({
+            document: props.collaboration.document
+          }),
+          CollaborationCaret.configure({
+            provider: props.collaboration.provider,
+            user: props.collaboration.user
+          })
+        ]
+      : [])
   ],
   onUpdate: () => {
     if (editor.value) {
@@ -885,6 +973,8 @@ const onDrop = () => {
 watch(
   () => props.modelValue,
   val => {
+    // Yjs сам применяет удалённые транзакции; setContent здесь создал бы дубликаты.
+    if (props.collaboration) return;
     if (editor.value && editor.value.getHTML() !== val) {
       editor.value.commands.setContent(val || '');
     }
@@ -923,6 +1013,11 @@ onBeforeUnmount(() => {
 <style scoped>
 /* === Контейнер === */
 .tiptap-editor {
+  --collaboration-highlight-bg: #d6e4ff;
+  --collaboration-label-bg: var(--tag-blue-bg, #d6e4ff);
+  --collaboration-label-color: #181818;
+  --collaboration-selection-color: #181818;
+
   position: relative;
   width: 100%;
   min-height: 120px;
@@ -959,6 +1054,46 @@ onBeforeUnmount(() => {
   height: 0;
   pointer-events: none;
   color: var(--text-disabled);
+}
+
+/* Удалённый курсор виден только в явно включённой совместной сессии. */
+.tiptap-editor__content :deep(.collaboration-carets__caret) {
+  position: relative;
+  margin-right: -1px;
+  margin-left: -1px;
+  border-right: 1px solid currentColor;
+  border-left: 1px solid currentColor;
+  border-color: var(--collaboration-highlight-bg) !important;
+  pointer-events: none;
+  word-break: normal;
+}
+
+/* Локальное и удалённое выделение используют единый фон вторичных действий. */
+.tiptap-editor__content :deep(.tiptap *::selection),
+.tiptap-editor__content :deep(.ProseMirror-yjs-selection),
+.tiptap-editor__content :deep(.ProseMirror-yjs-selection *) {
+  background: var(--collaboration-highlight-bg) !important;
+  color: var(--collaboration-selection-color) !important;
+}
+
+.tiptap-editor__content :deep(.collaboration-carets__label) {
+  position: absolute;
+  top: -1.4em;
+  left: -1px;
+  padding: 2px 5px;
+  border-radius: 3px 3px 3px 0;
+  background: var(--collaboration-label-bg) !important;
+  color: var(--collaboration-label-color) !important;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 16px;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.tiptap-editor__content :deep(.collaboration-carets__label::selection) {
+  background: transparent;
 }
 
 .tiptap-editor__content :deep(.tiptap code) {
@@ -999,6 +1134,10 @@ onBeforeUnmount(() => {
   cursor: default;
 }
 
+.tiptap-editor--media-slider .tiptap-editor__content :deep(.tiptap img) {
+  cursor: pointer;
+}
+
 .tiptap-editor__content :deep(.tiptap hr) {
   margin: 16px 0;
   border: none;
@@ -1027,7 +1166,7 @@ onBeforeUnmount(() => {
 
 .tiptap-editor__content :deep(.tiptap th) {
   background: var(--blue10, #eef4ff);
-  color: var(--text-black, #333);
+  color: var(--text-primary, #333);
   font-weight: 600;
   text-align: left;
 }
@@ -1131,5 +1270,20 @@ onBeforeUnmount(() => {
   color: var(--text-brand, #548cf6);
   font-size: 13px;
   font-weight: 600;
+}
+</style>
+
+<style>
+.theme-dark .tiptap-editor {
+  --collaboration-highlight-bg: var(--action-secondary-hover-bg, #767f9d);
+}
+
+.theme-dark .tiptap-editor__content .tiptap a {
+  color: var(--text-link, #77a6ff);
+  text-decoration-color: currentcolor;
+}
+
+.theme-dark .tiptap-editor__content .tiptap a:visited {
+  color: var(--action-primary-bg, #9cbeff);
 }
 </style>

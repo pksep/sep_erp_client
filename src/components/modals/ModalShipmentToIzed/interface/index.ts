@@ -11,6 +11,12 @@ import {
   PlanningOrderDocument
 } from '@pksep/zod-shared';
 
+export interface IStockOrderParentMetrics {
+  demand: number;
+  comingOrder: number;
+  deficitOnOrder: number;
+}
+
 export interface ITableStockOrderParentItem
   extends IAttentionState,
     IDiscontinuedState {
@@ -33,6 +39,7 @@ export interface ITableStockOrderParentItem
   neo4jChildrens: Neo4jRelativesStairs[];
   childrens: ITableStockOrderParentItem[];
   isRelative: boolean;
+  relativeOrderMetrics: IStockOrderParentMetrics | null;
 }
 
 export interface ITableStockOrderParentProps extends IDataTestidProp {

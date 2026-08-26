@@ -545,6 +545,7 @@
               v-model="state.entity.documents"
               data-testid="CreatorMaterial-Layout-Right-Media-Attach"
               editable
+              @delete-documents="deleteDocuments"
             />
           </section>
         </div>
@@ -733,6 +734,7 @@ const createDefaultMaterialCharacteristics = () => ({
 const state = reactive({
   formData: null,
   entity: null,
+  deletedDocumentIds: [] as number[],
   characteristics: createDefaultMaterialCharacteristics(),
   showCharacteristics: false,
   hashObjet: {},
@@ -1277,11 +1279,25 @@ const save = async (): Promise<void> => {
 
   const files = state.entity.documents.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
+  const deletedDocumentIds = state.deletedDocumentIds.filter(
+    id => !files.includes(id)
+  );
+  if (deletedDocumentIds.length)
+    state.formData.append(
+      'deletedDocumentIds',
+      JSON.stringify(deletedDocumentIds)
+    );
 
   emits('save', state.formData);
   state.entity.unitsMeasurement = units;
 
   state.formData = null;
+};
+
+const deleteDocuments = (ids: number[]): void => {
+  state.deletedDocumentIds = [
+    ...new Set([...state.deletedDocumentIds, ...ids])
+  ];
 };
 
 const addProvider = () => {

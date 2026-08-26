@@ -114,8 +114,12 @@
           <!-- Расчетное начало работ -->
           <YTableTd
             class="table-pt-by-entity__td center"
+            :class="{
+              link: isOperationByPtAvailable(task)
+            }"
             :data-testid="`${dataTestid}-Row${task.id}-CalculateStartTime`"
             :rowspan="task.items.length + 1 || 2"
+            @click="handleClickOnCalculateStartTime(task)"
           >
             {{ getLocalDateAndTime(task.calculateStartTime, true) }}
           </YTableTd>
@@ -286,6 +290,21 @@ const handleClickOnName = (item: ITablePTByEntityItem): void => {
       state.isShowCbedModal = true;
       break;
   }
+};
+
+const isOperationByPtAvailable = (task: ITablePTByEntityTask): boolean => {
+  return Boolean(
+    task.calculateStartTime &&
+      task.operationId &&
+      task.productionEntityId &&
+      task.productionEntityType
+  );
+};
+
+const handleClickOnCalculateStartTime = (task: ITablePTByEntityTask): void => {
+  if (!isOperationByPtAvailable(task)) return;
+
+  emit('open-operation-by-pt', task);
 };
 
 const handleClickOnStartTime = (item: ITablePTByEntityTask): void => {

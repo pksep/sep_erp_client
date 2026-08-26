@@ -11,6 +11,27 @@ export default defineConfig(({ mode }) => {
     env.VITE_BOARD_API_TARGET ||
     'http://localhost:3000';
   const rewriteBoardApiToLocal = env.BOARD_PROXY_REWRITE_TO_API !== 'false';
+  const knowledgeBaseProxyTarget =
+    process.env.KNOWLEDGE_BASE_PROXY_TARGET ||
+    env.KNOWLEDGE_BASE_PROXY_TARGET ||
+    'http://localhost:3003';
+  const knowledgeBaseCollaborationProxyTarget =
+    process.env.KNOWLEDGE_BASE_COLLABORATION_PROXY_TARGET ||
+    env.KNOWLEDGE_BASE_COLLABORATION_PROXY_TARGET ||
+    'ws://localhost:3004';
+  const yuiLocalPath = process.env.YUI_LOCAL_PATH || env.YUI_LOCAL_PATH;
+  const yuiAliases = yuiLocalPath
+    ? [
+        {
+          find: /^@pksep\/yui\/styles$/,
+          replacement: resolve(yuiLocalPath, 'dist/style.css')
+        },
+        {
+          find: /^@pksep\/yui$/,
+          replacement: resolve(yuiLocalPath, 'dist/sep-yui.mjs')
+        }
+      ]
+    : [];
   const devErpTarget = env.BOARD_DEV_ERP_TARGET || 'https://dev.pksep.ru';
   const devAuthBody = JSON.stringify({
     tabel: env.BOARD_DEV_AUTH_TABEL,
@@ -69,6 +90,20 @@ export default defineConfig(({ mode }) => {
           rewrite: path => path.replace(/^\/calendar-api/, '/api'),
           headers: { 'Accept-Encoding': 'identity', compress: 'no-compress' }
         },
+        '/knowledge-base-api': {
+          target: knowledgeBaseProxyTarget,
+          changeOrigin: true,
+          ws: true,
+          rewrite: path => path.replace(/^\/knowledge-base-api/, '/api'),
+          headers: { 'Accept-Encoding': 'identity', compress: 'no-compress' }
+        },
+        '/knowledge-base-collaboration': {
+          target: knowledgeBaseCollaborationProxyTarget,
+          changeOrigin: true,
+          ws: true,
+          rewrite: path =>
+            path.replace(/^\/knowledge-base-collaboration/, '') || '/'
+        },
         '/socket.io': {
           target: boardProxyTarget,
           changeOrigin: true,
@@ -88,6 +123,7 @@ export default defineConfig(({ mode }) => {
     resolve: {
       extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
       alias: [
+        ...yuiAliases,
         {
           find: '@',
           replacement: resolve(__dirname, './src')

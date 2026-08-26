@@ -1,10 +1,29 @@
 import { ITablePTByEntityTask } from '@/components/ProductionTask/interface';
 import { ProductTypeEnum } from '@/utils/enums';
-import { IzdType, RelativesProductionTasksType } from '@pksep/zod-shared';
+import {
+  IzdType,
+  RelativesProductionTasksType,
+  StockOrderType
+} from '@pksep/zod-shared';
+
+type TRelativesProductionTasksWithOperation = RelativesProductionTasksType & {
+  operationId?: number | null;
+  productionEntityId?: number | null;
+  productionEntityType?: StockOrderType | null;
+};
+
+const setTaskOperationContext = (
+  target: ITablePTByEntityTask,
+  source: TRelativesProductionTasksWithOperation
+): void => {
+  target.operationId = source.operationId || null;
+  target.productionEntityId = source.productionEntityId || null;
+  target.productionEntityType = source.productionEntityType || null;
+};
 
 const usePTByEntity = () => {
   const getProductionTasks = (
-    originTasks: RelativesProductionTasksType[]
+    originTasks: TRelativesProductionTasksWithOperation[]
   ): ITablePTByEntityTask[] => {
     const taskMap: Map<number, ITablePTByEntityTask> = new Map();
 
@@ -18,6 +37,9 @@ const usePTByEntity = () => {
           dateExecution: task.dueData?.toString(),
           equipmentId: task.equipmentId,
           userId: task.userId,
+          operationId: task.operationId || null,
+          productionEntityId: task.productionEntityId || null,
+          productionEntityType: task.productionEntityType || null,
           items: [],
           type: task.relativeType as IzdType,
           calculateStartTime: task.calculateStartTime
@@ -35,14 +57,16 @@ const usePTByEntity = () => {
             ? task.startTime?.toString()
             : mapItem.startTime;
 
-        mapItem.calculateStartTime = task.calculateStartTime
-          ? mapItem.calculateStartTime
-            ? new Date(mapItem.calculateStartTime) >
-              new Date(task.calculateStartTime)
-              ? task.calculateStartTime?.toString()
-              : mapItem.calculateStartTime
-            : task.calculateStartTime
-          : mapItem.calculateStartTime;
+        const isCurrentCalculateStartTimeEarlier =
+          task.calculateStartTime &&
+          (!mapItem.calculateStartTime ||
+            new Date(mapItem.calculateStartTime) >
+              new Date(task.calculateStartTime));
+
+        if (isCurrentCalculateStartTimeEarlier) {
+          mapItem.calculateStartTime = task.calculateStartTime?.toString();
+          setTaskOperationContext(mapItem, task);
+        }
       }
 
       let typeLabel: string = ProductTypeEnum.cbed;

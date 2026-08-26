@@ -67,6 +67,7 @@ export interface IDeficitCompectationItem extends ITableItemState {
   countPerUnit: number;
   demand: number;
   deficitByComplectation: number;
+  deficitByComplectationLabel?: string;
   totalDemand: number;
   totalDeficit: number;
   freeCount: number;
