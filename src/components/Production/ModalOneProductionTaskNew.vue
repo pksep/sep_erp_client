@@ -900,6 +900,15 @@ const buildDecompositionPositions = (
           }
         ])
       );
+      const countByProductionTask = Number(
+        operationPos.countByProductionTask || 0
+      );
+      const shipmentNeedsTotal = Number(entity?.shipments_kolvo || 0);
+      const shipmentDeficit = Number(entity?.shipments_deficit || 0);
+      const freeQuantity = Math.max(
+        0,
+        Number(entity?.quantity || 0) - Number(entity?.in_kit || 0)
+      );
 
       return {
         ...workingPosition,
@@ -909,6 +918,10 @@ const buildDecompositionPositions = (
         type_izd: typeIzd,
         maxAvailable: maxQuantity,
         myQuantity: maxQuantity,
+        countByProductionTask,
+        shipmentNeedsTotal,
+        shipmentDeficit,
+        freeQuantity,
         isSelected: entityId === selectedEntityId,
         selectedUsers: [],
         selectedEquipments: [],

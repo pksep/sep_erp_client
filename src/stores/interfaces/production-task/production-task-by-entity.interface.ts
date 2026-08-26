@@ -13,3 +13,7 @@ export interface IProductionTaskByEntity extends ModelProductionTask {
   quantity: number;
   plan_ready_time: Date | string | null;
 }
+
+export interface IProductionTaskByEntityTree extends IProductionTaskByEntity {
+  children: IProductionTaskByEntity[];
+}
