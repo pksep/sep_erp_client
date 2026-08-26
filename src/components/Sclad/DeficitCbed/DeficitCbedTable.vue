@@ -292,6 +292,13 @@
           <!-- Дата плановой готовности склада -->
           <YTableTd
             class="deficit-cbed-table__td center"
+            :class="{
+              'deficit-cbed-table__td_warehouse-readiness-date_attention':
+                isWarehouseReadinessDateNeedsAttention(
+                  cbed.warehouseReadinessDate,
+                  true
+                )
+            }"
             :data-testid="`${dataTestid}-Row${cbed.id}-TdPlanDate`"
           >
             {{ cbed.warehouseReadinessDate }}
@@ -467,6 +474,7 @@ import {
   ProductionPlanSortField
 } from '@pksep/zod-shared';
 import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
+import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 import {
   computed,
   defineAsyncComponent,
@@ -507,6 +515,8 @@ const unmountRefreshTable = (): void => {
 };
 
 const { closePopover, state: statePopover, togglePopover } = usePopover();
+const { isWarehouseReadinessDateNeedsAttention } =
+  useWarehouseReadinessDateAttention();
 
 const state = reactive<{
   items: IDeficitCbedTableItem[];
@@ -862,6 +872,11 @@ th.deficit-cbed-table__th {
 }
 
 .deficit-cbed-table__td_red {
+  color: var(--status-errorDark);
+}
+
+.deficit-cbed-table__td_warehouse-readiness-date_attention {
+  background-color: var(--table-surface-ban);
   color: var(--status-errorDark);
 }
 

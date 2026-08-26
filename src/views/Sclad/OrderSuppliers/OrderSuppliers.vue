@@ -30,6 +30,31 @@
             :title="`Статус:`"
             @change="unmountChangeStatus"
           />
+
+          <Chip
+            class="order-suppliers__warehouse-readiness"
+            data-testid="OrderSuppliers-Main-Filters-WarehouseReadinessDate"
+            name="warehouseReadinessDateFilter"
+            :model-value="
+              stateOrderSuppliersTable.warehouseReadinessDateFilter ===
+              WarehouseReadinessDateFilterEnum.requiredDateMismatch
+            "
+            :value="true"
+            @update:model-value="handleWarehouseReadinessDateFilter"
+          >
+            Несоответствие требуемой дате
+          </Chip>
+
+          <YButton
+            class="order-suppliers__reset-button"
+            data-testid="OrderSuppliers-Main-Filters-ResetButton"
+            size="small"
+            pill
+            :disabled="isResetFiltersDisabled"
+            @click="handleResetFilters"
+          >
+            Сбросить
+          </YButton>
         </div>
 
         <div
@@ -47,6 +72,7 @@
           />
 
           <OrderSuppliersTable
+            :key="state.filterResetKey"
             class="order-suppliers__table"
             data-testid="OrderSuppliers-Main-Content-TableWrapper-Table"
             is-show-vertical-scroll
@@ -55,6 +81,7 @@
             :is-paginating="stateOrderSuppliersTable.isPagination"
             :items="stateOrderSuppliersTable.items"
             :search-value="stateOrderSuppliersTable.searchString"
+            :type="stateOrderSuppliersTable.type"
             @unmount-delete-stock-order="unmountArchiveStockOrder"
             @unmount-refresh="unmountRefresh"
             @unmount-scroll="callPaginationOrderSuppliers"
@@ -103,9 +130,9 @@
 </template>
 <script setup lang="ts">
 import {
-  EnumStatusOrder,
   ModelDeliveries,
-  ModelStockOrder
+  ModelStockOrder,
+  WarehouseReadinessDateFilterEnum
 } from '@pksep/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, onMounted, defineAsyncComponent } from 'vue';
@@ -113,6 +140,9 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import useOrderSuppliersTable from '@/components/Sclad/OrderSuppliers/extensions/use-order-suppliers-table';
 import OrderSuppliersTable from '@/components/Sclad/OrderSuppliers/OrderSuppliersTable.vue';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
+import Chip from '@/UI/Chips/Chip.vue';
+import { IOrderSuppliersRouteProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
+import { getWarehouseReadinessDateFilterByActiveState } from '@/utils/filters/warehouse-readiness-date-filter';
 
 const ModalAddOrder = defineAsyncComponent(
   () => import('@/components/Sclad/OrderSuppliers/ModalAddOrder.vue')
@@ -120,13 +150,7 @@ const ModalAddOrder = defineAsyncComponent(
 
 const authStore = useAuthStore();
 
-const props = defineProps<{
-  q?: string;
-  rangeStart?: string | null;
-  rangeEnd?: string | null;
-  type?: string;
-  status?: EnumStatusOrder[];
-}>();
+const props = defineProps<IOrderSuppliersRouteProps>();
 
 const {
   state: stateOrderSuppliersTable,
@@ -141,7 +165,9 @@ const {
   addOrderSupplyByDelivery,
   unmountArchiveStockOrder,
   unmountSearch,
-  unmountChangeStatus
+  unmountChangeStatus,
+  resetFilters,
+  unmountWarehouseReadinessDateFilter
 } = useOrderSuppliersTable({
   decorators: {
     fetch: calle => {
@@ -171,14 +197,17 @@ const {
       ? Array.isArray(props.status)
         ? props.status
         : [props.status]
-      : undefined
+      : undefined,
+    warehouseReadinessDateFilter: props.warehouseReadinessDateFilter
   }
 });
 
 const state = reactive<{
   isShowModalCreate: boolean;
+  filterResetKey: number;
 }>({
-  isShowModalCreate: false
+  isShowModalCreate: false,
+  filterResetKey: 0
 });
 
 const hasAccess = computed(() =>
@@ -199,6 +228,52 @@ const isShowTooltipCreateButton = computed(() => !hasAccess.value);
 const disabledFilters = computed(
   () => stateOrderSuppliersTable.loader || stateOrderSuppliersTable.isPagination
 );
+
+/**
+ * Определяет, находится ли страница в исходном состоянии фильтров.
+ */
+const isResetFiltersDisabled = computed(() => {
+  // Получаем текущую дату для сравнения с исходным диапазоном календаря.
+  const today = new Date();
+  // Проверяем, что начало диапазона соответствует текущему дню.
+  const isDefaultStartDate =
+    range.value?.start?.toDateString() === today.toDateString();
+  // Проверяем, что конец диапазона соответствует текущему дню.
+  const isDefaultEndDate =
+    range.value?.end?.toDateString() === today.toDateString();
+
+  // Блокируем сброс во время загрузки или при полностью исходных фильтрах.
+  return (
+    disabledFilters.value ||
+    (!stateOrderSuppliersTable.searchString &&
+      !stateOrderSuppliersTable.status?.length &&
+      stateOrderSuppliersTable.warehouseReadinessDateFilter ===
+        WarehouseReadinessDateFilterEnum.all &&
+      isDefaultStartDate &&
+      isDefaultEndDate)
+  );
+});
+
+/**
+ * Переключает фильтр несоответствия требуемой складской дате.
+ * @param isActive Новое состояние Chip.
+ */
+const handleWarehouseReadinessDateFilter = (isActive: boolean): void => {
+  // Преобразуем состояние Chip в значение фильтра API и URL.
+  unmountWarehouseReadinessDateFilter(
+    getWarehouseReadinessDateFilterByActiveState(isActive)
+  );
+};
+
+/**
+ * Сбрасывает фильтры страницы к исходным значениям.
+ */
+const handleResetFilters = async (): Promise<void> => {
+  // Перемонтируем таблицу, чтобы очистить локальное значение строки поиска.
+  state.filterResetKey += 1;
+  // Запускаем единый сброс состояния, URL и данных таблицы.
+  await resetFilters();
+};
 
 const unmountCloseModal = (): void => {
   state.isShowModalCreate = false;
@@ -244,6 +319,8 @@ onMounted(async () => {
 <style scoped>
 .order-suppliers__filters {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
 }
 

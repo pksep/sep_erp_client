@@ -311,9 +311,16 @@
             </TableNameCell>
           </YTableTd>
 
-          <!-- Дата плановой отгрузки -->
+          <!-- Дата плановой готовности склада -->
           <YTableTd
             class="deficit-izd-table__td center"
+            :class="{
+              'deficit-izd-table__td_warehouse-readiness-date_attention':
+                isWarehouseReadinessDateNeedsAttention(
+                  product.datePlaneReadyStorage,
+                  true
+                )
+            }"
             :data-testid="`${dataTestid}-Row-DatePlaneReady`"
           >
             {{ product.datePlaneReadyStorage }}
@@ -471,6 +478,7 @@ import { getTimeFromHour } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import TableThSort from '@/UI/Table/TableThSort.vue';
+import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 
 defineOptions({
   name: 'DeficitIzdTable'
@@ -493,6 +501,8 @@ const unmountRefreshTable = (): void => {
 const { $tt } = useTransate();
 
 const { state: statePopover, closePopover, togglePopover } = usePopover();
+const { isWarehouseReadinessDateNeedsAttention } =
+  useWarehouseReadinessDateAttention();
 
 const state = reactive<{
   seartchString: string;
@@ -801,6 +811,11 @@ div.deficit-izd-table__search {
 }
 
 .deficit-izd-table__td_deficit {
+  color: var(--status-errorDark);
+}
+
+.deficit-izd-table__td_warehouse-readiness-date_attention {
+  background-color: var(--table-surface-ban);
   color: var(--status-errorDark);
 }
 

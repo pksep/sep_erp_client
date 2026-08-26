@@ -2,6 +2,7 @@ import useDetal from '@/api/detal';
 import useShipments from '@/api/shipments';
 import useStockOrder from '@/api/stock-order';
 import {
+  IDeficitDetalTableOptions,
   IDeficitDetalTableItem,
   TDetalDeficitStatus
 } from '@/components/Sclad/DeficitDetal/interface/interface';
@@ -16,7 +17,6 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { IExtenstionOptions } from '@/utils/extensions/interface';
 import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import { handleScroll } from '@/utils/pagination';
 import { getTimeFromHour } from '@/utils/time';
@@ -31,22 +31,16 @@ import {
   moreMinusNum,
   OrderTypeEnum,
   ProductionPlanSortField,
-  statusWorkingsDeficit
+  statusWorkingsDeficit,
+  WarehouseReadinessDateFilterEnum
 } from '@pksep/zod-shared';
 import { nextTick, reactive, watch } from 'vue';
-import type { LocationQueryValue } from 'vue-router';
+import {
+  getWarehouseReadinessDateFilter,
+  getWarehouseReadinessDateFilterQuery
+} from '@/utils/filters/warehouse-readiness-date-filter';
 
-export const useDeficitDetalTable = (
-  options?: IExtenstionOptions & {
-    filters?: {
-      searchString?: string;
-      statusWorking?: statusWorkingsDeficit;
-      ordersIds?: number[];
-      orderType?: OrderTypeEnum;
-      isDiscontinued?: LocationQueryValue;
-    };
-  }
-) => {
+export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
   const { fetchDetalDeficit } = useDetal();
   const shipmentStore = useShipmentStore();
   const { fetchAllShipmentsById } = useShipments();
@@ -71,6 +65,7 @@ export const useDeficitDetalTable = (
     isErrorFetch: boolean;
     isPaginating: boolean;
     isDiscontinued: boolean;
+    warehouseReadinessDateFilter: WarehouseReadinessDateFilterEnum;
     sortedThColumns: ITableSortThItem<TWarehouseReadinessSortField>[];
   }>({
     isScrolling: false,
@@ -96,6 +91,9 @@ export const useDeficitDetalTable = (
     isDiscontinued: options?.filters?.isDiscontinued
       ? getQueryBoolean(options.filters.isDiscontinued)
       : false,
+    warehouseReadinessDateFilter: getWarehouseReadinessDateFilter(
+      options?.filters?.warehouseReadinessDateFilter
+    ),
     sortedThColumns: [
       {
         sortDesc: undefined,
@@ -114,7 +112,8 @@ export const useDeficitDetalTable = (
       () => state.stockIds,
       () => state.shipmentsIds,
       () => state.sortedThColumns,
-      () => state.isDiscontinued
+      () => state.isDiscontinued,
+      () => state.warehouseReadinessDateFilter
     ],
     async () => {
       setPath();
@@ -245,7 +244,8 @@ export const useDeficitDetalTable = (
                 sort: state.sortedThColumns.filter(
                   column => column.sortDesc !== undefined
                 ),
-                isDiscontinued: state.isDiscontinued
+                isDiscontinued: state.isDiscontinued,
+                warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
               },
               currentSignal
             );
@@ -420,12 +420,46 @@ export const useDeficitDetalTable = (
     }
   };
 
-  const resetFilters = (): void => {
+  /**
+   * Сбрасывает фильтры дефицита деталей и загружает исходную выборку.
+   */
+  const resetFilters = async (): Promise<void> => {
+    // Временно отключаем watcher, чтобы массовый сброс выполнил один запрос.
+    state.isCanFetch = false;
+    // Очищаем строки таблицы и пагинацию.
     clearPagination();
+    // Очищаем строку поиска.
     state.searchString = '';
+    // Возвращаем фильтр статуса к варианту «Все».
     state.selectEnumStatus = statusWorkingsDeficit.all;
+    // Очищаем выбранные заказы покупателей.
     state.shipmentsIds = [];
+    // Очищаем выбранные заказы склада.
     state.stockIds = [];
+    // Отключаем фильтр снятых с производства позиций.
+    state.isDiscontinued = false;
+    // Отключаем фильтр несоответствия требуемой дате.
+    state.warehouseReadinessDateFilter = WarehouseReadinessDateFilterEnum.all;
+    // Возвращаем сортировку таблицы к исходному состоянию.
+    state.sortedThColumns = [
+      {
+        sortDesc: undefined,
+        sortField: ProductionPlanSortField.warehouseReadinessDate
+      }
+    ];
+
+    // Даём watcher синхронизировать URL при отключённой автоматической загрузке.
+    await nextTick();
+    // Показываем загрузку исходной выборки.
+    state.loader = true;
+
+    try {
+      // Выполняем единственный запрос с очищенными фильтрами.
+      await fetchProductDeficit();
+    } finally {
+      // Возвращаем автоматическую загрузку для следующих изменений фильтров.
+      state.isCanFetch = true;
+    }
   };
 
   const setPath = (): void => {
@@ -435,11 +469,19 @@ export const useDeficitDetalTable = (
         : state.stockIds;
 
     setQueries({
-      q: state.searchString,
-      statusWorking: state.selectEnumStatus,
-      ordersIds: ordersIds.map(order => order.toString()),
-      orderType: state.typeEntity,
-      isDiscontinued: setQueryBoolean(state.isDiscontinued)
+      q: state.searchString || undefined,
+      statusWorking:
+        state.selectEnumStatus === statusWorkingsDeficit.all
+          ? undefined
+          : state.selectEnumStatus,
+      ordersIds: ordersIds.length
+        ? ordersIds.map(order => order.toString())
+        : undefined,
+      orderType: ordersIds.length ? state.typeEntity : undefined,
+      isDiscontinued: setQueryBoolean(state.isDiscontinued),
+      warehouseReadinessDateFilter: getWarehouseReadinessDateFilterQuery(
+        state.warehouseReadinessDateFilter
+      )
     });
   };
 

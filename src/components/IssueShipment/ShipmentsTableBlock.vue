@@ -285,8 +285,15 @@ defineExpose({
 <style scoped>
 .shipments_filter {
   display: flex;
-  height: 44px;
+  min-height: 44px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: start;
   gap: 10px;
+}
+
+.filter_select_component {
+  height: 44px;
 }
 
 .shipments_filter__warehouse-readiness {

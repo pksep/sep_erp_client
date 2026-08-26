@@ -14,10 +14,11 @@
         data-testid="DeficitCbed-Filters-Wrapper"
       >
         <OrderFilter
+          :key="state.filterResetKey"
           class="deficit-cbed__order-filter"
           data-testid="DeficitCbed-Filters-OrderFilter"
           data-tour-id="DeficitCbed-Filters-OrderFilter"
-          :selected-ids="staticOrderIds"
+          :selected-ids="state.filterResetKey ? [] : staticOrderIds"
           :subtype-entity="[IzdType.cbed]"
           :type-entity="stateTable.typeEntity"
           @unmount-select="unmountSelectOrderFilter"
@@ -35,6 +36,20 @@
           />
 
           <Chip
+            class="deficit-cbed__warehouse-readiness"
+            data-testid="DeficitCbed-Filters-WarehouseReadinessDate"
+            name="warehouseReadinessDateFilter"
+            :model-value="
+              stateTable.warehouseReadinessDateFilter ===
+              WarehouseReadinessDateFilterEnum.requiredDateMismatch
+            "
+            :value="true"
+            @update:model-value="unmountWarehouseReadinessDateFilter"
+          >
+            Несоответствие требуемой дате
+          </Chip>
+
+          <Chip
             v-model="stateTable.isDiscontinued"
             class="deficit-cbed__filter-discontinued"
             data-testid="DeficitCbed-Filters-Discontinued"
@@ -44,12 +59,24 @@
           >
             Снято с производства
           </Chip>
+
+          <YButton
+            class="deficit-cbed__reset-button"
+            data-testid="DeficitCbed-Filters-ResetButton"
+            size="small"
+            pill
+            :disabled="isResetFiltersDisabled"
+            @click="handleResetFilters"
+          >
+            Сбросить
+          </YButton>
         </div>
         <section
           class="deficit-cbed__section"
           data-testid="DeficitCbed-Section"
         >
           <DeficitCbedTable
+            :key="state.filterResetKey"
             ref="deficitTable"
             class="deficit-cbed__table"
             data-testid="DeficitCbed-Section-Table"
@@ -98,8 +125,9 @@
 import { showMessage } from '@/utils/';
 import {
   IzdType,
-  OrderTypeEnum,
-  statusWorkingsDeficit
+  ProductionPlanSortField,
+  statusWorkingsDeficit,
+  WarehouseReadinessDateFilterEnum
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -116,11 +144,15 @@ import { useCbedStore } from '@/stores/cbed';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import DeficitCbedTable from '@/components/Sclad/DeficitCbed/DeficitCbedTable.vue';
 import useDeficitCbedTable from '@/components/Sclad/DeficitCbed/extension/use-deficit-cbed-table';
-import { IDeficitCbedTableItem } from '@/components/Sclad/DeficitCbed/interface/interface';
+import {
+  IDeficitCbedRouteProps,
+  IDeficitCbedTableItem
+} from '@/components/Sclad/DeficitCbed/interface/interface';
 import { useTour } from '@/extensions/use-tour';
 import { deficitСbedTour } from './deficit-cbed.tour';
 import Chip from '@/UI/Chips/Chip.vue';
-import type { LocationQueryValue } from 'vue-router';
+import { getWarehouseReadinessDateFilterByActiveState } from '@/utils/filters/warehouse-readiness-date-filter';
+import { isEqual } from 'lodash';
 
 const ModalStartProduction = defineAsyncComponent(
   () => import('@/components/Sclad/ModalStartProduction.vue')
@@ -130,13 +162,7 @@ const cbedStore = useCbedStore();
 const authStore = useAuthStore();
 const { startThisTour } = useTour('deficit-cbed-tour', deficitСbedTour);
 
-const props = defineProps<{
-  q?: string;
-  statusWorking?: statusWorkingsDeficit;
-  ordersIds?: string | string[];
-  orderType?: OrderTypeEnum;
-  isDiscontinued?: LocationQueryValue;
-}>();
+const props = defineProps<IDeficitCbedRouteProps>();
 
 const {
   fetchCbedDeficit,
@@ -147,6 +173,7 @@ const {
   callPagination,
   changeMyQuantity,
   clearPagination,
+  resetFilters,
   unmountChangeStockOrderItem,
   unmountDeleteStockOrder,
   unmountDeleteStockOrderItem,
@@ -164,7 +191,8 @@ const {
         : [Number(props.ordersIds)]
       : undefined,
     orderType: props.orderType,
-    isDiscontinued: props.isDiscontinued
+    isDiscontinued: props.isDiscontinued,
+    warehouseReadinessDateFilter: props.warehouseReadinessDateFilter
   }
 });
 
@@ -175,13 +203,15 @@ const state = reactive<{
   };
   selectedCbeds: IDeficitCbedTableItem[];
   isShowStartModal: boolean;
+  filterResetKey: number;
 }>({
   parametrs: {
     izd: [],
     type: IzdType.cbed
   },
   selectedCbeds: [],
-  isShowStartModal: false
+  isShowStartModal: false,
+  filterResetKey: 0
 });
 
 const hasAccess = computed(() =>
@@ -193,6 +223,53 @@ const deficitTable = useTemplateRef('deficitTable');
 const isDisabledPutIntoProductin = computed(
   () => state.selectedCbeds.length === 0
 );
+
+/**
+ * Определяет, находится ли страница в исходном состоянии фильтров.
+ */
+const isResetFiltersDisabled = computed(() => {
+  // Формируем исходную сортировку для сравнения.
+  const defaultSort = [
+    {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.warehouseReadinessDate
+    }
+  ];
+
+  // Кнопка недоступна только при полностью исходном состоянии фильтров.
+  return (
+    !stateTable.shipmentsIds.length &&
+    !stateTable.stockIds.length &&
+    !stateTable.searchValue &&
+    stateTable.statusWorking === statusWorkingsDeficit.all &&
+    !stateTable.isDiscontinued &&
+    stateTable.warehouseReadinessDateFilter ===
+      WarehouseReadinessDateFilterEnum.all &&
+    isEqual(stateTable.sortedThColumns, defaultSort)
+  );
+});
+
+/**
+ * Переключает фильтр несоответствия требуемой складской дате.
+ * @param isActive Новое состояние Chip.
+ */
+const unmountWarehouseReadinessDateFilter = (isActive: boolean): void => {
+  // Преобразуем состояние Chip в значение фильтра API и URL.
+  stateTable.warehouseReadinessDateFilter =
+    getWarehouseReadinessDateFilterByActiveState(isActive);
+};
+
+/**
+ * Сбрасывает фильтры и внутреннее состояние таблицы и фильтра заказов.
+ */
+const handleResetFilters = async (): Promise<void> => {
+  // Перемонтируем составные компоненты для очистки поиска, сортировки и выбора.
+  state.filterResetKey += 1;
+  // Очищаем локальный выбор сборочных единиц.
+  state.selectedCbeds = [];
+  // Запускаем единый сброс состояния, URL и данных таблицы.
+  await resetFilters();
+};
 
 const unmountCloseModal = (): void => {
   state.isShowStartModal = false;
@@ -283,15 +360,22 @@ onBeforeUnmount(() => {
 }
 
 .deficit-cbed__filters {
-  display: grid;
+  display: flex;
   grid-column: filters;
-  grid-auto-flow: column;
+  align-items: center;
+  flex-wrap: wrap;
   justify-content: start;
   gap: 10px;
 }
 
 .deficit-cbed__filter-discontinued {
   align-self: center;
+}
+
+.deficit-cbed__warehouse-readiness,
+.deficit-cbed__reset-button {
+  align-self: center;
+  flex-shrink: 0;
 }
 
 .deficit-cbed__section {

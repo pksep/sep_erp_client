@@ -7,9 +7,34 @@ import {
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   ModelProductDeficit,
+  OrderTypeEnum,
   ProductionPlanSortField,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
+import type { LocationQueryValue } from 'vue-router';
+import { IExtenstionOptions } from '@/utils/extensions/interface';
+
+export interface IDeficitIzdTableFilters {
+  searchString?: string;
+  selectEnumStatus?: statusWorkingsDeficit;
+  ordersIds?: number[];
+  orderType?: OrderTypeEnum;
+  isDiscontinued?: LocationQueryValue;
+  warehouseReadinessDateFilter?: LocationQueryValue;
+}
+
+export interface IDeficitIzdTableOptions extends IExtenstionOptions {
+  filters?: IDeficitIzdTableFilters;
+}
+
+export interface IDeficitIzdRouteProps {
+  q?: string;
+  statusWorking?: statusWorkingsDeficit;
+  ordersIds?: string[];
+  orderType?: OrderTypeEnum;
+  isDiscontinued?: LocationQueryValue;
+  warehouseReadinessDateFilter?: LocationQueryValue;
+}
 
 export interface IDeficitIzdTableProps
   extends IDataTestidProp,
