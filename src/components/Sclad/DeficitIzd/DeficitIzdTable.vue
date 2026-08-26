@@ -309,13 +309,13 @@
             </TableNameCell>
           </YTableTd>
 
-          <!-- Дата плановой отгрузки -->
+          <!-- Дата плановой готовности склада -->
           <YTableTd
             class="deficit-izd-table__td center"
             :class="{
               'deficit-izd-table__td_warehouse-readiness-date_attention':
                 isWarehouseReadinessDateNeedsAttention(
-                  product.warehouseReadinessDate
+                  product.datePlaneReadyStorage
                 )
             }"
             :data-testid="`${dataTestid}-Row-DatePlaneReady`"
