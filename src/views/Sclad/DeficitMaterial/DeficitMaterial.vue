@@ -180,8 +180,7 @@ import {
   ModelDeliveries,
   OrderTypeEnum,
   PromisePoolService,
-  statusWorkingsDeficit,
-  WarehouseReadinessDateFilterEnum
+  statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import {
   IDeficitMaterialItem,
@@ -193,7 +192,10 @@ import { useTour } from '@/extensions/use-tour';
 import { deficitmaterialTour } from './deficit-material.tour';
 import SkeletonResoucesRepresintation from '@/components/Recources/SkeletonResoucesRepresintation.vue';
 import Chip from '@/UI/Chips/Chip.vue';
-import { getWarehouseReadinessDateFilterByActiveState } from '@/utils/filters/warehouse-readiness-date-filter';
+import {
+  getWarehouseReadinessDateFilterByActiveState,
+  WarehouseReadinessDateFilterEnum
+} from '@/utils/filters/warehouse-readiness-date-filter';
 import { isEqual } from 'lodash';
 
 const ModalAddProviderOrderSupply = defineAsyncComponent(
