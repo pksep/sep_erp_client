@@ -195,14 +195,47 @@
           <YTableTd class="production-task-family-position-table__td center">
             {{ item.myQuantity }}
           </YTableTd>
-          <YTableTd class="production-task-family-position-table__td center">
-            {{ getOrderedQuantity(item, isOpen) }}
+          <YTableTd class="production-task-family-position-table__td">
+            <div class="production-task-family-position-table__input-wrapper">
+              <YInputNumber
+                v-if="lvl === 1 && item.isQuantityEditable && isOpen"
+                v-model="item.ownQuantity"
+                class="production-task-family-position-table__input minor"
+                size="small"
+                is-integer
+                :max="getMaxOrderedQuantity(item, isOpen)"
+                :min="getMinOrderedQuantity(item, isOpen)"
+                @keyup.enter.stop.prevent="handleRequestSaveByEnter"
+                @update:model-value="
+                  value => handleInputQuantity(item, isOpen, value)
+                "
+              />
+              <YInputNumber
+                v-else-if="lvl === 1 && item.isQuantityEditable"
+                v-model="item.myQuantity"
+                class="production-task-family-position-table__input minor"
+                size="small"
+                is-integer
+                :max="getMaxOrderedQuantity(item, isOpen)"
+                :min="getMinOrderedQuantity(item, isOpen)"
+                @keyup.enter.stop.prevent="handleRequestSaveByEnter"
+                @update:model-value="
+                  value => handleInputQuantity(item, isOpen, value)
+                "
+              />
+              <span
+                v-else
+                class="production-task-family-position-table__quantity"
+              >
+                {{ getOrderedQuantity(item, isOpen) }}
+              </span>
+            </div>
           </YTableTd>
           <YTableTd
             v-if="props.allowSplit"
             class="production-task-family-position-table__td center"
           >
-            {{ lvl === 1 ? item.transferableQuantity : '—' }}
+            {{ lvl === 1 ? item.transferableQuantity : 0 }}
           </YTableTd>
           <YTableTd class="production-task-family-position-table__td center">
             {{ item.timeToProductionMyQuantity }}
@@ -264,6 +297,7 @@ import usePopover from '@/extensions/popover/use-popover';
 import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
+import { getProductionTaskDisplayNumber } from '@/utils/production-task';
 import {
   EntityTypes,
   StockOrderType,
@@ -334,13 +368,15 @@ const state = reactive<{
   isShowWaybillModal: false
 });
 
-/** Возвращает визуальный номер дочернего ПЗ в формате «родитель.ребёнок». */
+/** Возвращает визуальный номер дочернего ПЗ внутри его семьи. */
 const getProductionTaskLabel = (
   item: IProductionTaskFamilyPositionRow
 ): string =>
-  item.parentProductionTaskId
-    ? `${item.parentProductionTaskId} .${item.productionTaskId}`
-    : String(item.productionTaskId);
+  getProductionTaskDisplayNumber(
+    item.productionTaskId,
+    item.parentProductionTaskId,
+    item.subtaskOrder
+  );
 
 /**
  * В закрытом корне возвращает общий объём семьи, в открытом — остаток родителя.
@@ -352,12 +388,104 @@ const getOrderedQuantity = (
 ): number => {
   if (item.parentProductionTaskId || !isOpen) return item.myQuantity;
 
-  const childrenQuantity = item.children.reduce(
+  const childrenQuantity = getChildrenQuantity(item);
+
+  return Math.max(0, Number(item.myQuantity || 0) - childrenQuantity);
+};
+
+/**
+ * Возвращает суммарное количество активных под-ПЗ выбранной сущности.
+ * @param item - Корневая строка сущности в активной семье ПЗ.
+ * @returns Количество, уже вынесенное в неархивные под-ПЗ.
+ */
+const getChildrenQuantity = (item: IProductionTaskFamilyPositionRow): number =>
+  item.children.reduce(
     (total, child) => total + Number(child.myQuantity || 0),
     0
   );
 
-  return Math.max(0, Number(item.myQuantity || 0) - childrenQuantity);
+/**
+ * Возвращает минимальное отображаемое количество с учетом состояния accordion.
+ * @param item - Корневая строка сущности в активной семье ПЗ.
+ * @param isOpen - Признак раскрытого списка под-ПЗ.
+ * @returns Минимум для штатного числового поля.
+ */
+const getMinOrderedQuantity = (
+  item: IProductionTaskFamilyPositionRow,
+  isOpen: boolean
+): number => {
+  // В закрытом виде значение включает неизменяемое количество детей.
+  return isOpen ? 1 : getChildrenQuantity(item) + 1;
+};
+
+/**
+ * Возвращает максимально доступное количество в формате текущего accordion.
+ * @param item - Корневая строка сущности в активной семье ПЗ.
+ * @param isOpen - Признак раскрытого списка под-ПЗ.
+ * @returns Максимум собственного либо общего количества семьи.
+ */
+const getMaxOrderedQuantity = (
+  item: IProductionTaskFamilyPositionRow,
+  isOpen: boolean
+): number => {
+  // Количество детей не участвует в лимите позиции открытого родительского ПЗ.
+  const childrenQuantity = getChildrenQuantity(item);
+
+  // Из сохраненного общего количества выделяем исходное количество родителя.
+  const initialOwnQuantity = Math.max(
+    0,
+    Number(item.initialMyQuantity || 0) - childrenQuantity
+  );
+
+  // Сохраняем прежнее ограничение колонки «Своё» для количества текущего ПЗ.
+  const maxOwnQuantity = Math.max(
+    getOrderedQuantity(item, true),
+    Math.min(
+      Number(item.ordered || 0),
+      initialOwnQuantity + Number(item.accessPlaned || 0)
+    )
+  );
+
+  // В закрытом виде input отображает сумму родителя и его активных детей.
+  return isOpen ? maxOwnQuantity : maxOwnQuantity + childrenQuantity;
+};
+
+/**
+ * Преобразует отображаемое количество в собственное количество открытого ПЗ.
+ * @param item - Корневая строка сущности в активной семье ПЗ.
+ * @param isOpen - Признак раскрытого списка под-ПЗ.
+ * @param value - Новое значение штатного числового поля.
+ */
+const handleInputQuantity = (
+  item: IProductionTaskFamilyPositionRow,
+  isOpen: boolean,
+  value: string | number
+): void => {
+  // Пустое промежуточное значение не отправляем в модель производственного задания.
+  if (value === '') return;
+
+  // Компонент может вернуть строку, поэтому нормализуем и проверяем число один раз.
+  const normalizedValue = Number(value);
+
+  // Некорректное промежуточное значение остается только во внутреннем состоянии input.
+  if (!Number.isFinite(normalizedValue)) return;
+
+  // В закрытом виде вычитаем неизменяемый объём дочерних ПЗ из общего значения.
+  const ownQuantity = isOpen
+    ? normalizedValue
+    : normalizedValue - getChildrenQuantity(item);
+
+  // Сохраняем прежний минимальный объём позиции текущего ПЗ.
+  if (ownQuantity < 1) return;
+
+  // Родитель обновит позицию текущего ПЗ и агрегированную строку семьи.
+  emit('unmount-change-quantity', item.entityPositionId, ownQuantity);
+};
+
+/** Запрашивает подтверждение сохранения при нажатии Enter в числовом поле. */
+const handleRequestSaveByEnter = (): void => {
+  // Родитель откроет штатное окно подтверждения без немедленного запроса.
+  emit('unmount-request-save');
 };
 
 /** Закрывает связанные модальные окна и сбрасывает выбранную сущность. */
@@ -418,40 +546,52 @@ const handleOpenWaybill = (item: IProductionTaskFamilyPositionRow): void => {
 /** Добавляет к строке штатное меню действий без создания вложенности второго уровня. */
 const getItemWithAction = (
   item: IProductionTaskFamilyPositionRow
-): IProductionTaskFamilyPositionRowWithAction => ({
-  ...item,
-  children: item.children.map(getItemWithAction),
-  popover: [
-    ...(props.allowSplit &&
-    !item.parentProductionTaskId &&
-    item.transferableQuantity > 0
-      ? [
-          {
-            value: 'Вынести в под-ПЗ',
-            function: () => emit('unmount-split', item.entityPositionId)
-          }
-        ]
-      : []),
-    {
-      value: 'Заказы',
-      function: () => handleClickOnOrders(item)
-    },
-    ...(item.stockOrderType === StockOrderType.ass
-      ? [
-          {
-            value: 'Комплектация',
-            function: () => handleOpenWaybill(item)
-          }
-        ]
-      : []),
-    {
-      value: 'Удалить позицию',
-      function: () =>
-        emit('unmount-delete', item.entityPositionId, item.productionTaskId),
-      style: { color: 'var(--status-errorDark)' }
-    }
-  ]
-});
+): IProductionTaskFamilyPositionRowWithAction => {
+  // Рекурсивно добавляем действия детям, сохраняя одноуровневую структуру семьи.
+  const children = item.children.map(getItemWithAction);
+
+  // Собственное количество отделено от агрегата для стабильного v-model в accordion.
+  const ownQuantity = Math.max(
+    0,
+    Number(item.myQuantity || 0) - getChildrenQuantity(item)
+  );
+
+  return {
+    ...item,
+    children,
+    ownQuantity,
+    popover: [
+      ...(props.allowSplit &&
+      !item.parentProductionTaskId &&
+      item.transferableQuantity > 0
+        ? [
+            {
+              value: 'Вынести в под-ПЗ',
+              function: () => emit('unmount-split', item.entityPositionId)
+            }
+          ]
+        : []),
+      {
+        value: 'Заказы',
+        function: () => handleClickOnOrders(item)
+      },
+      ...(item.stockOrderType === StockOrderType.ass
+        ? [
+            {
+              value: 'Комплектация',
+              function: () => handleOpenWaybill(item)
+            }
+          ]
+        : []),
+      {
+        value: 'Удалить позицию',
+        function: () =>
+          emit('unmount-delete', item.entityPositionId, item.productionTaskId),
+        style: { color: 'var(--status-errorDark)' }
+      }
+    ]
+  };
+};
 
 /** Синхронизирует локальное дерево с данными семейства из родителя. */
 const init = (): void => {
@@ -665,6 +805,41 @@ watch(() => props.items, init, { deep: true, immediate: true });
   justify-content: space-between;
   gap: 5px;
   height: 100%;
+}
+
+.production-task-family-position-table__input-wrapper {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+.production-task-family-position-table__input {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+}
+
+.production-task-family-position-table__quantity {
+  display: block;
+  text-align: center;
+  width: 100%;
+}
+
+:deep(fieldset.input-yui-kit.production-task-family-position-table__input) {
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr) min-content;
+  min-width: 0;
+  width: 100%;
+}
+
+:deep(
+    fieldset.input-yui-kit.production-task-family-position-table__input
+      .input-yui-kit__input
+  ) {
+  min-width: 0;
+  width: 100%;
 }
 
 .production-task-family-position-table

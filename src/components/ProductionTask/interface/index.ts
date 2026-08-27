@@ -270,6 +270,7 @@ export interface IProductionTaskTableDisplayRow {
 
 export interface IExecutiveContentEmit extends ITableEmit {
   (e: 'unmount-changed-idx', id: number, idx: number): void;
+  (e: 'unmount-decompose', productionTaskId: number, entityId: number): void;
   (
     e: 'unmount-change-executer',
     operationPosId: number,
@@ -310,6 +311,7 @@ export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
 
 export interface IExecutiveEquipmentEmit extends ITableEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
+  (e: 'unmount-decompose', productionTaskId: number, entityId: number): void;
   (
     e: 'unmount-change-executer',
     operationPosId: number,

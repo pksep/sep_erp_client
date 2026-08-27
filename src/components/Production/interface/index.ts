@@ -129,15 +129,20 @@ export interface IProductionTaskFamilyPositionRow
   extends Omit<IProductionTaskPosition, 'id'> {
   id: string;
   entityPositionId: number;
+  isQuantityEditable: boolean;
   productionTaskId: number;
   parentProductionTaskId: number | null;
+  subtaskOrder: number | null;
   transferableQuantity: number;
   children: IProductionTaskFamilyPositionRow[];
 }
 
 export interface IProductionTaskFamilyPositionRowWithAction
   extends IProductionTaskFamilyPositionRow,
-    ITableItemPopover {}
+    ITableItemPopover {
+  children: IProductionTaskFamilyPositionRowWithAction[];
+  ownQuantity: number;
+}
 
 export interface IProductionTaskFamilyPositionTableProps
   extends IDataTestidProp {
@@ -147,6 +152,8 @@ export interface IProductionTaskFamilyPositionTableProps
 
 export interface IProductionTaskFamilyPositionTableEmit {
   (e: 'unmount-delete', entityId: number, productionTaskId: number): void;
+  (e: 'unmount-change-quantity', entityId: number, quantity: number): void;
+  (e: 'unmount-request-save'): void;
   (
     e: 'unmount-change-order',
     quantities: IProductionTaskPositionQueueItem[],

@@ -147,8 +147,20 @@
                 }"
                 @click.stop="hasChildren && toggleParent(item.id)"
               />
+              <YIcon
+                v-else
+                class="task-table__drag-handle"
+                color="var(--text-light-color)"
+                name="move"
+              />
               <span>
-                {{ level === 2 ? getProductionTaskLabel(item) : item.id }}
+                {{
+                  getProductionTaskDisplayNumber(
+                    item.id,
+                    item.parent_production_task_id,
+                    item.subtask_order
+                  )
+                }}
               </span>
             </div>
           </YTableTd>
@@ -256,6 +268,7 @@ import {
 } from '@/components/ProductionTask/interface';
 import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
 import { showMessage } from '@/utils';
+import { getProductionTaskDisplayNumber } from '@/utils/production-task';
 
 const SKELETON_ROWS_COUNT = 25;
 
@@ -356,12 +369,6 @@ const toggleParent = (productionTaskId: number): void => {
   state.expandedParentIds[productionTaskId] =
     !state.expandedParentIds[productionTaskId];
 };
-
-/** Возвращает номер ребёнка в формате «родитель.под-ПЗ». */
-const getProductionTaskLabel = (item: ProductionTaskListItemZodType): string =>
-  item.parent_production_task_id
-    ? `${item.parent_production_task_id} .${item.id}`
-    : String(item.id);
 
 /**
  * Начинает перенос дочернего ПЗ и запоминает его семейство.
@@ -572,6 +579,11 @@ const handleSearch = (value: string): void => {
 
 .task-table__row_dragging {
   opacity: 0.5;
+}
+
+.task-table__drag-handle {
+  flex-shrink: 0;
+  cursor: grab;
 }
 
 .task-table__number {

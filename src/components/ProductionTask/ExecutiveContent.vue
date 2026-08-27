@@ -178,6 +178,17 @@
                           function: () => {
                             openModalPTByParents(position);
                           }
+                        },
+
+                        {
+                          value: 'Декомпозировать ПЗ',
+                          function: () => {
+                            emit(
+                              'unmount-decompose',
+                              position.productionTaskId,
+                              position.entityId
+                            );
+                          }
                         }
                       ]"
                       @click.stop="

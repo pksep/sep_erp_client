@@ -113,6 +113,7 @@
                       )
                   "
                   @unmount-changed-idx="unmountChangeIndex"
+                  @unmount-decompose="openDecompositionModal"
                   @unmount-scroll="operationTable.callPagination"
                   @unmount-search="operationTable.handleSearch"
                 />
@@ -175,6 +176,7 @@
                       )
                   "
                   @unmount-changed-idx="unmountChangeIndex"
+                  @unmount-decompose="openDecompositionModal"
                   @unmount-scroll="automaticTable.callPagination"
                   @unmount-search="automaticTable.handleSearch"
                 />
@@ -199,6 +201,14 @@
             </TableSettings>
           </ShiftTransition>
         </div>
+
+        <ModalOneProductionTaskNew
+          :id="decompositionModal.productionTaskId"
+          :initial-split-entity-id="decompositionModal.entityId"
+          :open="decompositionModal.isOpen"
+          @unmount-close="closeDecompositionModal"
+          @unmount-decomposed="handleProductionTaskDecomposed"
+        />
       </div>
     </template>
   </BasePage>
@@ -207,6 +217,7 @@
 <script setup lang="ts">
 import {
   computed,
+  defineAsyncComponent,
   onMounted,
   onUnmounted,
   reactive,
@@ -251,6 +262,10 @@ import useTaskByUserTable from '@/views/Production/ProductionTask/extensions/use
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 type TaskByUserTable = ReturnType<typeof useTaskByUserTable>;
 
+const ModalOneProductionTaskNew = defineAsyncComponent(
+  () => import('@/components/Production/ModalOneProductionTaskNew.vue')
+);
+
 const route = useRoute();
 const router = useRouter();
 const { fetchGetStartTimeByUserID, fetchSetStartTimeByUserId } =
@@ -263,6 +278,11 @@ const isStartTimeInitialized = ref(false);
 const accordionOpenState = reactive({
   automatic: true,
   operations: true
+});
+const decompositionModal = reactive({
+  entityId: null as number | null,
+  isOpen: false,
+  productionTaskId: null as number | null
 });
 
 const { date, handleChange } = useCalendar({
@@ -772,6 +792,49 @@ const reloadTables = async (userId: number): Promise<void> => {
 };
 
 /**
+ * Открывает ПЗ сразу в режиме декомпозиции выбранной сущности.
+ * @param productionTaskId - Id родительского производственного задания.
+ * @param entityId - Id сущности, которую пользователь выбрал для декомпозиции.
+ */
+const openDecompositionModal = (
+  productionTaskId: number,
+  entityId: number
+): void => {
+  // Передаем модалке выбранное родительское ПЗ.
+  decompositionModal.productionTaskId = productionTaskId;
+
+  // Передаем сущность для автоматического открытия мастера декомпозиции.
+  decompositionModal.entityId = entityId;
+
+  // Показываем существующую модалку производственного задания.
+  decompositionModal.isOpen = true;
+};
+
+/** Закрывает модалку ПЗ и очищает выбранную строку. */
+const closeDecompositionModal = (): void => {
+  // Сначала закрываем модалку, чтобы она больше не реагировала на выбранные id.
+  decompositionModal.isOpen = false;
+
+  // Очищаем выбранное ПЗ для следующего открытия.
+  decompositionModal.productionTaskId = null;
+
+  // Очищаем выбранную сущность для следующего открытия.
+  decompositionModal.entityId = null;
+};
+
+/** Обновляет очередь пользователя после создания под-ПЗ. */
+const handleProductionTaskDecomposed = async (): Promise<void> => {
+  // Получаем актуального пользователя из маршрута на момент завершения запроса.
+  const userId = Number(route.params.userId);
+
+  // Повторно загружаем обе таблицы, поскольку операции могли перераспределиться.
+  await reloadTables(userId);
+
+  // Обновляем агрегированную загрузку после получения актуального состава очередей.
+  reloadWorkload(userId);
+};
+
+/**
  * Приводит query-параметр к строке для сравнения дат маршрута.
  * @param value - Значение query-параметра из vue-router.
  * @returns Строковое значение или null, если параметр не задан.
@@ -940,6 +1003,9 @@ const handleOperationsAccordionToggle = (isOpen: boolean): void => {
  * Сбрасывает состояние страницы.
  */
 const reset = (): void => {
+  // Закрываем мастер декомпозиции и очищаем выбранные идентификаторы.
+  closeDecompositionModal();
+
   // Закрываем модалки первой таблицы.
   automaticExecutiveContent.value?.unmountCloseModal();
 

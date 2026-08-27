@@ -377,9 +377,11 @@
                         @click="openProductionTask(row.productionTaskId)"
                       >
                         {{
-                          row.parentProductionTaskId
-                            ? `${row.parentProductionTaskId} .${row.productionTaskId}`
-                            : row.productionTaskId
+                          formatProductionTaskNumber(
+                            row.productionTaskId,
+                            row.parentProductionTaskId,
+                            row.subtaskOrder
+                          )
                         }}
                       </span>
 
@@ -2096,6 +2098,7 @@ import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParen
 import useMaterials from '@/api/materials';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
+import { getProductionTaskDisplayNumber as formatProductionTaskNumber } from '@/utils/production-task';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
@@ -4231,9 +4234,11 @@ const openProductionTask = (taskId: number): void => {
 const getProductionTaskDisplayNumber = (
   task: IProductionTaskByEntity
 ): string =>
-  task.parent_production_task_id
-    ? `${task.parent_production_task_id} .${task.id}`
-    : String(task.id);
+  formatProductionTaskNumber(
+    task.id,
+    task.parent_production_task_id,
+    task.subtask_order
+  );
 
 /** Запоминает переносимый под-ПЗ; корневые строки не перетаскиваются. */
 const handleProductionSubtaskDragStart = (

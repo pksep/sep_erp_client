@@ -452,7 +452,7 @@ const reorderSubtasks = async (
       child.subtask_order = orderIndex;
       stateTaskTable.items[itemIndex] = child;
     });
-    showMessage('', 'Приоритет под-ПЗ сохранён', 's');
+    showMessage('', 'Порядок под-ПЗ сохранён', 's');
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
