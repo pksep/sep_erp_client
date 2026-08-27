@@ -55,26 +55,6 @@
           <span v-else class="task-modal__number-text">{{ draftTitle }}</span>
           <div v-if="hasPersistedTask" class="task-modal__header-actions">
             <YTooltip
-              v-if="canDetachSubtask"
-              hint="Открепить"
-              position="bottom-center"
-              size="small"
-            >
-              <YButton
-                class="task-modal__header-action"
-                type="secondary"
-                :data-testid="`${props.dataTestid}-DetachBtn`"
-                @click.stop="emit('detach-subtask', props.task!.id)"
-              >
-                <YIcon
-                  color="var(--text-disabled)"
-                  name="git-pull-request"
-                  :height="24"
-                  :width="24"
-                />
-              </YButton>
-            </YTooltip>
-            <YTooltip
               hint="Поделиться задачей"
               position="bottom-center"
               size="small"
@@ -160,6 +140,31 @@
                     :project-options="locationState.projects"
                     @select-board="handleLocationBoardChange"
                     @select-project="handleLocationProjectChange"
+                  />
+                </div>
+
+                <div v-if="canChangeParent" class="task-modal__attr-row">
+                  <div class="task-modal__attr-label">
+                    <YIcon
+                      color="var(--text-secondary)"
+                      name="parent"
+                      :height="16"
+                      :width="16"
+                    />
+                    <span>Родительская задача</span>
+                  </div>
+                  <YBaseFilter
+                    v-model="parentTaskFilterValue"
+                    class="task-modal__compact-filter task-modal__parent-filter"
+                    default-option="Не выбрана"
+                    title=""
+                    is-posible-to-clear
+                    is-search
+                    is-use-anchor
+                    :data-testid="`${props.dataTestid}-ParentFilter`"
+                    :options="parentTaskFilterOptions"
+                    @change="handleParentTaskFilterChange"
+                    @unmount-open="handleParentTaskFilterOpenChange"
                   />
                 </div>
 
@@ -504,7 +509,10 @@ import type {
   ITaskLocation,
   ITaskLocationOption
 } from '@/views/TaskBoard/interface/task-location';
-import type { ISubtaskGroup } from '@/views/TaskBoard/interface/task-modal';
+import type {
+  ISubtaskGroup,
+  ITaskParentOption
+} from '@/views/TaskBoard/interface/task-modal';
 import {
   deleteTaskDraft,
   ITaskDraftContext,
@@ -610,7 +618,7 @@ const emit = defineEmits<{
   (e: 'open-subtask', taskId: number): void;
   (e: 'open-parent', taskId: number): void;
   (e: 'create-subtask', parentTaskId: number): void;
-  (e: 'detach-subtask', taskId: number): void;
+  (e: 'change-parent', taskId: number, parentTaskId: number | null): void;
   (e: 'update-subtask', taskId: number, field: string, value: unknown): void;
   (e: 'unmount-save', payload: ITaskSavePayload): void;
 }>();
@@ -692,9 +700,6 @@ const canChangeLocation = computed(
 const canCreateSubtasks = computed(
   () => Boolean(props.task?.id) && !props.task?.parentTaskId
 );
-const canDetachSubtask = computed(
-  () => Boolean(props.task?.id) && Boolean(props.task?.parentTaskId)
-);
 const draftTitle = computed(() =>
   props.draftKind === 'subtask' ? 'Создание Подзадачи' : 'Создание Задачи'
 );
@@ -762,6 +767,7 @@ let isDescriptionChangedByUser = false;
 
 const state = reactive({
   isExpanded: readExpandedPreference(),
+  isParentTasksLoading: false,
   taskNumber: generateTaskNumber(),
   form: {
     title: '',
@@ -776,6 +782,18 @@ const state = reactive({
 const titleInputRef = ref<HTMLInputElement | null>(null);
 const compactCommentsTarget = ref<HTMLElement | null>(null);
 const expandedCommentsTarget = ref<HTMLElement | null>(null);
+const parentTaskCandidates = ref<ITaskParentOption[]>([]);
+const parentTaskFilterValue = ref('');
+let parentTaskRequestId = 0;
+
+watch(
+  () => props.task?.parentTaskId,
+  parentTaskId => {
+    // Фильтр отражает подтверждённую сервером связь, а не промежуточный выбор.
+    parentTaskFilterValue.value = parentTaskId ? String(parentTaskId) : '';
+  },
+  { immediate: true }
+);
 
 /** Приводит дату задачи к стабильному значению для сравнения серверных снимков. */
 const normalizeTaskSyncDate = (value: Date | null): string | null => {
@@ -1041,6 +1059,104 @@ const subtasks = computed(() => {
   return props.allTasks.filter(t => t.parentTaskId === props.task!.id);
 });
 
+/** Показывает смену родителя только у сохранённой задачи без собственных подзадач. */
+const canChangeParent = computed(
+  () => hasPersistedTask.value && subtasks.value.length === 0
+);
+
+/** Приводит серверный список задач к данным, необходимым выпадающему выбору. */
+const mapParentTaskCandidates = (tasks: any[]): ITaskParentOption[] => {
+  // Родителем выбирается только корневая карточка этой доски, кроме текущей задачи.
+  return tasks
+    .filter(
+      task =>
+        Number.isInteger(Number(task?.id)) &&
+        !task?.parentTaskId &&
+        Number(task.id) !== props.task?.id
+    )
+    .map(task => ({
+      id: Number(task.id),
+      taskNumber: Number(task.taskNumber),
+      title: String(task.title || ''),
+      parentTaskId: null
+    }))
+    .sort((left, right) => left.taskNumber - right.taskNumber);
+};
+
+/** Приводит задачи к штатному формату вариантов YBaseFilter. */
+const parentTaskFilterOptions = computed(() =>
+  parentTaskCandidates.value.map(option => ({
+    key: String(option.id),
+    value: `${props.prefix ? `${props.prefix}-` : '№'}${option.taskNumber} ${
+      option.title
+    }`.trim()
+  }))
+);
+
+/** Загружает полный набор корневых задач выбранной доски для выбора родителя. */
+const loadParentTaskCandidates = async (): Promise<void> => {
+  const requestId = ++parentTaskRequestId;
+  // Уже загруженные карточки остаются безопасным fallback при сетевой ошибке.
+  const localCandidates = mapParentTaskCandidates(props.allTasks);
+
+  if (!props.boardId) {
+    parentTaskCandidates.value = localCandidates;
+    return;
+  }
+
+  state.isParentTasksLoading = true;
+  try {
+    // Непагинированный endpoint доски не скрывает родителей из следующих страниц.
+    const result = await boardApi.fetchBoardTasks(props.boardId);
+    if (!result.ok || !Array.isArray(result.data)) {
+      throw new Error('parent tasks request failed');
+    }
+    if (requestId === parentTaskRequestId) {
+      parentTaskCandidates.value = mapParentTaskCandidates(result.data);
+    }
+  } catch {
+    if (requestId === parentTaskRequestId) {
+      // При ошибке пользователь всё ещё может выбрать уже видимую карточку.
+      parentTaskCandidates.value = localCandidates;
+      showError('Не удалось загрузить полный список задач доски');
+    }
+  } finally {
+    if (requestId === parentTaskRequestId) {
+      state.isParentTasksLoading = false;
+    }
+  }
+};
+
+/** Обновляет полный список задач при открытии фильтра родителя. */
+const handleParentTaskFilterOpenChange = (isOpened: boolean): void => {
+  if (!isOpened) return;
+
+  // Локальные карточки показываются сразу, пока сервер возвращает полный список.
+  parentTaskCandidates.value = mapParentTaskCandidates(props.allTasks);
+  void loadParentTaskCandidates();
+};
+
+/** Обрабатывает выбор и штатный сброс родителя из YBaseFilter. */
+const handleParentTaskFilterChange = (value: string | string[]): void => {
+  const selectedValue = Array.isArray(value) ? value[0] || '' : value;
+  const currentValue = props.task?.parentTaskId
+    ? String(props.task.parentTaskId)
+    : '';
+
+  // До ответа сервера фильтр продолжает показывать подтверждённую связь.
+  parentTaskFilterValue.value = currentValue;
+  if (selectedValue && !Number.isInteger(Number(selectedValue))) return;
+
+  selectParentTask(selectedValue ? Number(selectedValue) : null);
+};
+
+/** Передаёт выбранного родителя странице и сразу закрывает выпадающий список. */
+const selectParentTask = (parentTaskId: number | null): void => {
+  if (!props.task?.id || parentTaskId === props.task.parentTaskId) return;
+
+  emit('change-parent', props.task.id, parentTaskId);
+};
+
 /** Возвращает название колонки, которое используется как статус подзадачи. */
 const getSubtaskColumnTitle = (columnId: number | null): string =>
   props.columns.find(column => column.id === columnId)?.title || 'Колонка';
@@ -1084,7 +1200,11 @@ const groupedSubtasks = computed<ISubtaskGroup[]>(() => {
 const parentTask = computed(() => {
   const parentTaskId = props.draftParentTaskId ?? props.task?.parentTaskId;
   if (!parentTaskId || !props.allTasks) return null;
-  return props.allTasks.find(t => t.id === parentTaskId) || null;
+  return (
+    props.allTasks.find(t => t.id === parentTaskId) ||
+    parentTaskCandidates.value.find(task => task.id === parentTaskId) ||
+    null
+  );
 });
 
 const getDraftContext = (): ITaskDraftContext => ({
@@ -1539,6 +1659,12 @@ watch(
   align-items: center;
   justify-content: center;
   transition: background 0.15s;
+}
+
+.task-modal__parent-filter :deep(.filter__options) {
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
 }
 
 .task-modal__expand-btn {
