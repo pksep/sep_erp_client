@@ -5,6 +5,7 @@ import {
   IDiscontinuedState,
   ITableEmit,
   ITableLoadProps,
+  ITableRefreshEmit,
   ITableItemState,
   ITableProps,
   ITableSelectProps,
@@ -248,7 +249,7 @@ export interface IExecutiveContentProps<
   positions: IExecutiveContentItem[];
 }
 
-export interface ITaskTableEmit extends ITableEmit {
+export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
   (e: 'unmount-click', item: ModelProductionTask): void;
   (
     e: 'change-ban',
@@ -309,6 +310,10 @@ export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
   tasks: ITablePTByEntityTask[];
 }
 
+export interface ITablePTByEntityEmit extends ITableRefreshEmit {
+  (e: 'open-operation-by-pt', task: ITablePTByEntityTask): void;
+}
+
 export interface IExecutiveEquipmentEmit extends ITableEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
   (e: 'unmount-decompose', productionTaskId: number, entityId: number): void;
@@ -361,6 +366,9 @@ export type TOperationByPtSortField = 'orderedByPt' | 'requiredTime';
 export interface IOperationByPtTableProps extends IDataTestidProp {
   type: StockOrderType;
   items: IOperationByPtTableItem[];
+  isFetchError?: boolean;
 }
 
-export interface IOperationByPtTableEmit extends IExecuterEmit {}
+export interface IOperationByPtTableEmit
+  extends IExecuterEmit,
+    ITableRefreshEmit {}

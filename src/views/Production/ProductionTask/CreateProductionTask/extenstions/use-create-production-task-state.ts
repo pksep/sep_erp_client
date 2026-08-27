@@ -23,6 +23,7 @@ export const useCreateProductionTaskState = (
     loader: false,
     isLoading: !isDecomposition,
     isPaginating: false,
+    isErrorFetch: false,
     items: isDecomposition
       ? copyObject(options.props.decompositionPositions || [])
       : [],

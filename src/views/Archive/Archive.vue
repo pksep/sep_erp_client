@@ -15,13 +15,14 @@
           class="archive__table"
           data-testid="Archive-Content-Table"
           :data="state.data"
+          :is-error-fetch="state.isErrorFetch"
+          :is-loading="state.loader"
           :search-value="state.searchString"
+          @unmount-refresh="unmountRefresh"
           @unmount-scroll="callPagination"
           @unmount-search="handleSearch"
         />
       </section>
-
-      <Loader v-if="state.loader" data-testid="Archive-Loader" />
     </template>
   </BasePage>
 </template>
@@ -30,7 +31,6 @@
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ArchiveTable from '@/components/Archive/ArchiveTable.vue';
 import { computed, onMounted, reactive, watch } from 'vue';
-import Loader from '@/UI/Loader.vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
 import { useEquipmentStore } from '@/stores/equipment';
@@ -73,6 +73,7 @@ const props = withDefaults(
 
 const state = reactive({
   loader: false,
+  isErrorFetch: false,
   data: {
     type: props.type,
     header: [{ label: 'designation' }, { label: 'articl' }, { label: 'name' }],
@@ -98,8 +99,13 @@ const includeCategory = computed(() => [
   ActionEntityTypes.document
 ]);
 
-const loadData = async () => {
+/**
+ * Загружает данные выбранной категории архива.
+ */
+const loadData = async (): Promise<void> => {
+  // Показываем загрузку и скрываем предыдущую ошибку перед запросом.
   state.loader = true;
+  state.isErrorFetch = false;
 
   try {
     switch (state.chooseOptions) {
@@ -206,6 +212,8 @@ const loadData = async () => {
         break;
     }
   } catch (error) {
+    // Сохраняем текущие строки и показываем встроенную ошибку таблицы.
+    state.isErrorFetch = true;
     console.error('Error loading archive data:', error);
   } finally {
     state.loader = false;
@@ -223,6 +231,10 @@ const callPagination = (event: Event | null): void => {
 };
 
 const fetchDocuments = async (searchString: string = ''): Promise<void> => {
+  // Новую выборку документов собираем отдельно от отображаемых строк.
+  let loadedDocuments = [];
+  let loadedDocumentsCount = 0;
+
   state.parametrs = usePagination({
     type: state.chooseOptions,
     itemsCount: state.documentParamsCount,
@@ -238,8 +250,13 @@ const fetchDocuments = async (searchString: string = ''): Promise<void> => {
           }
         });
 
-        state.documentParams = state.documentParams.concat(res.rows);
-        state.documentParamsCount = res.count;
+        // Добавляем страницу во временную выборку только после успешного ответа.
+        loadedDocuments = loadedDocuments.concat(res.rows);
+        loadedDocumentsCount = res.count;
+
+        // Заменяем отображаемые документы готовой успешной выборкой.
+        state.documentParams = [...loadedDocuments];
+        state.documentParamsCount = loadedDocumentsCount;
 
         state.data = {
           type: state.chooseOptions,
@@ -253,6 +270,9 @@ const fetchDocuments = async (searchString: string = ''): Promise<void> => {
           body: state.documentParams
         };
       } catch (error) {
+        // Сохраняем предыдущие строки и показываем ошибку таблицы.
+        state.isErrorFetch = true;
+
         if (isClientError(error)) {
           showMessage('', error.message, 'e');
           return;
@@ -261,7 +281,6 @@ const fetchDocuments = async (searchString: string = ''): Promise<void> => {
     }
   });
   state.loader = true;
-  clearDocuments();
   await state.parametrs.update();
   state.parametrs.updateItemsCount({
     count: state.documentParamsCount,
@@ -270,9 +289,12 @@ const fetchDocuments = async (searchString: string = ''): Promise<void> => {
   state.loader = false;
 };
 
-const clearDocuments = (): void => {
-  state.documentParams = [];
-  state.documentParamsCount = 0;
+/**
+ * Повторно загружает выбранную категорию архива после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Повторяем запрос с текущей категорией и поисковой строкой.
+  await loadData();
 };
 
 const handleSearch = (searchString: string): void => {
@@ -288,7 +310,6 @@ const handleSearch = (searchString: string): void => {
 watch(
   () => state.chooseOptions,
   async () => {
-    state.data = null;
     setQueries({
       type: state.chooseOptions
     });

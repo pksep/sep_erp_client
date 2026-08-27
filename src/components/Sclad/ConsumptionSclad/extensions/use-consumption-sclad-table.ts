@@ -56,10 +56,12 @@ const useConsumptionScladTable = (
     optionsType: IFilterTypeOption<ExpenditureTypeEnum>[];
     loader: boolean;
     isPaginating: boolean;
+    isErrorFetch: boolean;
   }>({
     isScrolling: false,
     isPaginating: false,
     loader: false,
+    isErrorFetch: false,
     page: 0,
     // Начальное значение поиска поднимаем из query-параметров.
     searchString: options?.filters?.q || '',
@@ -119,27 +121,46 @@ const useConsumptionScladTable = (
         searchString: state.searchString
       });
 
-      if (!res) return null;
+      if (!res) {
+        // Пустой ответ API также считаем ошибкой загрузки данных.
+        state.isErrorFetch = true;
+        return null;
+      }
 
       state.items = getConsumptionOrder(getExpenditures.value);
-
-      state.loader = false;
 
       return res.rows;
     };
 
-    if (options?.decorators?.fetch) {
-      return await options.decorators.fetch(func)();
-    }
+    // Скрываем предыдущую ошибку перед каждым новым запросом.
+    state.isErrorFetch = false;
 
-    return await func();
+    try {
+      // Сохраняем поддержку декоратора запроса экрана.
+      if (options?.decorators?.fetch) {
+        return await options.decorators.fetch(func)();
+      }
+
+      // Выполняем запрос напрямую, если декоратор не передан.
+      return await func();
+    } catch {
+      // Показываем встроенное состояние ошибки, не очищая текущие строки.
+      state.isErrorFetch = true;
+      return null;
+    } finally {
+      // Завершаем основную загрузку при любом результате запроса.
+      state.loader = false;
+    }
   };
 
   const paginationFetch = async (): Promise<void> => {
     state.page = state.page + 1;
     try {
       state.isPaginating = true;
-      await fetchConsumptions();
+      const result = await fetchConsumptions();
+
+      // Возвращаем номер страницы, если данные пагинации не загрузились.
+      if (!result) state.page = Math.max(0, state.page - 1);
     } finally {
       state.isPaginating = false;
     }

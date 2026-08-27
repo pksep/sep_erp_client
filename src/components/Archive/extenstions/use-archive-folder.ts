@@ -31,8 +31,6 @@ export const useArchiveTable = <T>(options?: {
   openModal: <T extends { id: number }>(id?: T) => void;
   closeModal: () => void;
 } => {
-  console.log(options);
-
   const state = reactive<IArchiveTableState>({
     searchString: options?.filters?.searchString || '',
     open: false,

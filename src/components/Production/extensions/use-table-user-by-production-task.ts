@@ -12,6 +12,8 @@ import {
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { showMessage } from '@/utils/helpers/show-message';
 
 const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
   const productionTaskStore = useProductionTaskStore();
@@ -40,12 +42,14 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
     type: EnumSubdivision;
     orderType: StockOrderType;
     isCanWatch: boolean;
+    isFetchError: boolean;
   }>({
     isScrolling: false,
     items: [],
     type: EnumSubdivision.Assemble,
     isCanWatch: true,
-    orderType: StockOrderType.ass
+    orderType: StockOrderType.ass,
+    isFetchError: false
   });
 
   watch(
@@ -59,23 +63,39 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
   );
 
   const fetchTasks = async (): Promise<any | null> => {
+    // Скрываем ошибку только таблицы пользователей перед новым запросом.
+    state.isFetchError = false;
+
     const func = async (): Promise<any | null> => {
       const res = await productionTaskStore.fetchGetTaskForAllUser(state.type);
 
-      if (!res) return;
+      if (!res) {
+        // Показываем уведомление и сохраняем текущие строки таблицы.
+        showMessage('', 'Не удалось загрузить пользователей по ПЗ', 'e');
+        state.isFetchError = true;
+        return;
+      }
 
       state.items = getAllTaskForAllUser.value.map(getTableItem);
 
       return res;
     };
 
-    if (options?.decorators?.fetch) {
-      const res = await options.decorators.fetch(func)();
+    try {
+      if (options?.decorators?.fetch) {
+        const res = await options.decorators.fetch(func)();
 
-      return res;
+        return res;
+      }
+
+      return await func();
+    } catch (error) {
+      // Отмена запроса не считается ошибкой загрузки.
+      if (isAbortError(error)) return;
+
+      // Сохраняем строки и показываем кнопку повторного запроса.
+      state.isFetchError = true;
     }
-
-    return await func();
   };
 
   const clearPagination = (): void => {

@@ -14,6 +14,11 @@ type TCommentSortOptions = {
   reversedByCss?: boolean;
 };
 
+type TCommentEntityContext = Pick<
+  ThreadEntityPaginationDtoType,
+  'entityId' | 'entityType'
+>;
+
 type TCommentFileMetadata = ICommentDocument;
 
 type TUploadTarget = {
@@ -25,11 +30,17 @@ type TUploadTarget = {
 
 const MEDIA_DIMENSIONS_TIMEOUT_MS = 5000;
 
+/** Формирует стабильный ключ владельца общего списка комментариев. */
+const getCommentEntityContextKey = (data: TCommentEntityContext): string =>
+  `${data.entityType}:${data.entityId}`;
+
 export const useCommentEntityStore = defineStore('comment-entity', {
   state: () => ({
     _commentEntities: [],
     _commentEntitiesCount: 0,
-    _loading: false
+    _loading: false,
+    _commentEntityContextKey: null as string | null,
+    _commentEntityContextVersion: 0
   }),
   getters: {
     getCommentEntities: state => state._commentEntities,
@@ -37,6 +48,18 @@ export const useCommentEntityStore = defineStore('comment-entity', {
     getLoading: state => state._loading
   },
   actions: {
+    /** Проверяет, что асинхронная операция всё ещё относится к активной панели. */
+    isCommentEntityContextCurrent(
+      contextKey: string | null,
+      contextVersion: number
+    ): boolean {
+      return Boolean(
+        contextKey &&
+          this._commentEntityContextKey === contextKey &&
+          this._commentEntityContextVersion === contextVersion
+      );
+    },
+
     /**
      * Получает размеры изображения или видео для корректной пропорции превью.
      * @param file Локальный медиафайл до отправки в хранилище.
@@ -275,11 +298,37 @@ export const useCommentEntityStore = defineStore('comment-entity', {
     async fetchCommentEntities(
       data: ThreadEntityPaginationDtoType
     ): Promise<IPaginationReturnData<ModelComment>> {
-      this._loading = true;
+      const requestContextKey = getCommentEntityContextKey(data);
+      if (
+        data.page === 0 &&
+        this._commentEntityContextKey !== requestContextKey
+      ) {
+        // Новая сущность сразу получает пустой список и инвалидирует старые ответы.
+        this._commentEntityContextKey = requestContextKey;
+        this._commentEntityContextVersion += 1;
+        this._commentEntities = [];
+        this._commentEntitiesCount = 0;
+      }
+
+      const requestContextVersion = this._commentEntityContextVersion;
+      const ownsCommentList =
+        this._commentEntityContextKey === requestContextKey;
+      if (ownsCommentList) this._loading = true;
+
       const result = await Reqi(
         `api/comments/by-entity/${data.entityType}/${data.entityId}`,
         { query: { page: data.page } }
       );
+
+      // Ответ предыдущей задачи не может перезаписать уже открытую панель.
+      if (
+        !this.isCommentEntityContextCurrent(
+          requestContextKey,
+          requestContextVersion
+        )
+      ) {
+        return result;
+      }
 
       if (data.page) {
         this.pushCommentsEntities(result);
@@ -296,11 +345,23 @@ export const useCommentEntityStore = defineStore('comment-entity', {
     async refreshCommentEntities(
       data: ThreadEntityPaginationDtoType
     ): Promise<IPaginationReturnData<ModelComment>> {
+      const requestContextKey = getCommentEntityContextKey(data);
+      const requestContextVersion = this._commentEntityContextVersion;
       // Фоновый запрос не включает общий loader, чтобы список не мигал при синхронизации.
       const result = await Reqi(
         `api/comments/by-entity/${data.entityType}/${data.entityId}`,
         { query: { page: 0 } }
       );
+
+      // Polling скрытой или уже закрытой задачи не меняет активный список.
+      if (
+        !this.isCommentEntityContextCurrent(
+          requestContextKey,
+          requestContextVersion
+        )
+      ) {
+        return result;
+      }
 
       // Свежие ветки заменяют свои локальные версии, включая новые ответы.
       const refreshedComments = result.rows
@@ -324,10 +385,19 @@ export const useCommentEntityStore = defineStore('comment-entity', {
     },
 
     async fetchOneThread(id: string): Promise<ModelComment> {
-      this._loading = true;
+      const requestContextKey = this._commentEntityContextKey;
+      const requestContextVersion = this._commentEntityContextVersion;
+      if (requestContextKey) this._loading = true;
       const result = await Reqi(`api/comments/by-thread/${id}`);
 
-      this.setThreadEntity(result);
+      if (
+        this.isCommentEntityContextCurrent(
+          requestContextKey,
+          requestContextVersion
+        )
+      ) {
+        this.setThreadEntity(result);
+      }
 
       return result;
     },
@@ -335,6 +405,8 @@ export const useCommentEntityStore = defineStore('comment-entity', {
     async createCommentEntity(
       data: AddCommentEntityDtoType & { documents?: ICommentDocument[] }
     ): Promise<ModelComment> {
+      const requestContextKey = getCommentEntityContextKey(data);
+      const requestContextVersion = this._commentEntityContextVersion;
       const result = await Reqi(`api/comments/create`, {
         headers: {
           Accept: 'application/json',
@@ -346,6 +418,16 @@ export const useCommentEntityStore = defineStore('comment-entity', {
 
       if (!result) {
         throw new Error('Не удалось создать комментарий');
+      }
+
+      // Комментарий сохранён в исходной задаче, но показывается только пока она активна.
+      if (
+        !this.isCommentEntityContextCurrent(
+          requestContextKey,
+          requestContextVersion
+        )
+      ) {
+        return result;
       }
 
       if (data.threadId) {
@@ -361,6 +443,8 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       id: string,
       data: UpdateCommentEntityDtoType
     ): Promise<ModelComment> {
+      const requestContextKey = this._commentEntityContextKey;
+      const requestContextVersion = this._commentEntityContextVersion;
       const result = await Reqi(`api/comments/${id}`, {
         headers: {
           Accept: 'application/json',
@@ -370,37 +454,71 @@ export const useCommentEntityStore = defineStore('comment-entity', {
         body: JSON.stringify(data)
       });
 
-      this.updateOneComment(result);
+      if (
+        this.isCommentEntityContextCurrent(
+          requestContextKey,
+          requestContextVersion
+        )
+      ) {
+        this.updateOneComment(result);
+      }
 
       return result;
     },
 
     async deleteCommentEntity(id: string): Promise<ModelComment> {
+      const requestContextKey = this._commentEntityContextKey;
+      const requestContextVersion = this._commentEntityContextVersion;
       const result = await Reqi(`api/comments/${id}`, {
         method: 'delete'
       });
 
-      this.deleteOneComment(id);
+      if (
+        this.isCommentEntityContextCurrent(
+          requestContextKey,
+          requestContextVersion
+        )
+      ) {
+        this.deleteOneComment(id);
+      }
 
       return result;
     },
 
     async pinCommentEntity(id: string): Promise<ModelComment> {
+      const requestContextKey = this._commentEntityContextKey;
+      const requestContextVersion = this._commentEntityContextVersion;
       const result = await Reqi(`api/comments/${id}/pin`, {
         method: 'put'
       });
 
-      this.updateOneComment(result);
+      if (
+        this.isCommentEntityContextCurrent(
+          requestContextKey,
+          requestContextVersion
+        )
+      ) {
+        this.updateOneComment(result);
+      }
 
       return result;
     },
 
     async unpinCommentEntity(id: string): Promise<ModelComment> {
+      const requestContextKey = this._commentEntityContextKey;
+      const requestContextVersion = this._commentEntityContextVersion;
       const result = await Reqi(`api/comments/${id}/unpin`, {
         method: 'put'
       });
 
-      this.updateOneComment(result);
+      if (
+        this.isCommentEntityContextCurrent(
+          requestContextKey,
+          requestContextVersion
+        )
+      ) {
+        this.updateOneComment(result);
+      }
 
       return result;
     },
@@ -500,8 +618,19 @@ export const useCommentEntityStore = defineStore('comment-entity', {
         .filter(Boolean);
     },
 
-    reset() {
+    reset(data?: TCommentEntityContext) {
+      if (
+        data &&
+        this._commentEntityContextKey !== getCommentEntityContextKey(data)
+      ) {
+        return;
+      }
+
+      // Новая версия делает безопасными уже отправленные запросы старой панели.
+      this._commentEntityContextKey = null;
+      this._commentEntityContextVersion += 1;
       this._commentEntities = [];
+      this._commentEntitiesCount = 0;
       this._loading = false;
     }
   }

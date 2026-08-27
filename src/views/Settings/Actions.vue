@@ -44,8 +44,10 @@
           <TableAction
             class="actions__table"
             :actions="stataActions.actions"
+            :is-error-fetch="stataActions.isErrorFetch"
             :is-loading="stataActions.isLoading"
             :is-paginating="stataActions.isPaginating"
+            @unmount-refresh="unmountRefresh"
             @unmount-scroll="formatedCallPagination"
           />
         </div>
@@ -136,12 +138,12 @@ const state = reactive<{
 const {
   clearActions,
   fetchActionsWithSkeleton,
+  retryLastFetch,
   callPagination,
   state: stataActions
 } = useActionTable();
 
 const changeFilters = async (): Promise<void> => {
-  clearActions();
   const type =
     (state.choosenCategory as string) === '' ? null : state.choosenCategory;
   const usersIds = state.choosenUser.length
@@ -153,6 +155,14 @@ const changeFilters = async (): Promise<void> => {
     responsibleId: usersIds,
     rangeDate: range.value
   });
+};
+
+/**
+ * Повторно загружает историю действий с активными фильтрами после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Повторяем точный запрос с сохраненными страницей и фильтрами.
+  await retryLastFetch();
 };
 
 const unmountChooseUser = (value: TCroppedUser[]): void => {
@@ -344,9 +354,5 @@ onMounted(async () => {
 
 .actions__button {
   padding: 10.5px 13px;
-}
-
-.actions :deep(.modal-list-user .user-table-list) {
-  color: #1d2433;
 }
 </style>

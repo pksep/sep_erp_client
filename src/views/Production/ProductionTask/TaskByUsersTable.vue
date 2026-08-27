@@ -1,5 +1,10 @@
 <template>
-  <YTable class="task-by-users-table" data-testid="TaskByUsersTable-Table">
+  <YTable
+    class="task-by-users-table"
+    data-testid="TaskByUsersTable-Table"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefresh"
+  >
     <template #colspan>
       <col style="width: 28px" />
       <col style="width: 190px" />
@@ -111,7 +116,10 @@ import usePopover from '@/extensions/popover/use-popover';
 import { openInNewTab } from '@pksep/zod-shared';
 import { getTimeFromMinute } from '@/utils/time';
 import { useRouter } from 'vue-router';
-import { ITableLoadProps } from '@/UI/interfaces/interfaces';
+import {
+  ITaskByUsersTableEmits,
+  ITaskByUsersTableProps
+} from './interfaces/task-by-users-table';
 
 const {
   closePopover: closeShipmentPopover,
@@ -121,21 +129,21 @@ const {
 
 const router = useRouter();
 
-interface ITaskByUser {
-  id: number;
-  tabel: string;
-  login: string;
-  positionLength: number;
-  requiredTime: number;
-}
+const props = withDefaults(defineProps<ITaskByUsersTableProps>(), {
+  isErrorFetch: false,
+  isLoading: false,
+  isPaginating: false
+});
 
-const props = defineProps<
-  {
-    userPositions: ITaskByUser[];
-    productionTaskId?: number;
-    dataTestid?: string;
-  } & ITableLoadProps
->();
+const emits = defineEmits<ITaskByUsersTableEmits>();
+
+/**
+ * Передает запрос повторной загрузки владельцу данных таблицы исполнителей.
+ */
+const unmountRefresh = (): void => {
+  // Каждый экземпляр таблицы использует собственный флаг и обработчик родителя.
+  emits('unmount-refresh');
+};
 
 const handleOpenTask = (
   taskId: number | string = 'null',

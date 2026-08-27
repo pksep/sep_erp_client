@@ -4,6 +4,8 @@
     data-testid="OperationTable-table"
     data-tour-id="OperationTable-Table"
     :column-count="dynamicCountColumn"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="handlePaginate"
   >
     <template #colspan>
@@ -333,12 +335,22 @@ const ModalOneProductionTaskNew = defineAsyncComponent(
   () => import('@/components/Production/ModalOneProductionTaskNew.vue')
 );
 
-const props = withDefaults(defineProps<IOperationTabelProps>(), {});
+const props = withDefaults(defineProps<IOperationTabelProps>(), {
+  isErrorFetch: false
+});
 
 const tableStore = useTablesStore();
 const { configTables } = storeToRefs(tableStore);
 
 const emit = defineEmits<IOperationTableEmit>();
+
+/**
+ * Запрашивает повторную загрузку данных онлайн-доски у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель хранит параметры запроса и выполняет фактическое обновление.
+  emit('unmount-refresh');
+};
 
 const productionTaskStore = useProductionTaskStore();
 

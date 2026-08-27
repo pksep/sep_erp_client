@@ -2,6 +2,8 @@
   <YTable
     class="order-suppliers-table"
     :data-testid="`${props.dataTestid}`"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
@@ -48,7 +50,7 @@
           class="order-suppliers-table__th order-suppliers-table__th_date-coming"
           :data-testid="`${props.dataTestid}-HeadRow-ThDateComing`"
         >
-          Планируемая дата прихода
+          {{ labelDate }}
         </YTableTh>
 
         <YTableTh
@@ -154,6 +156,13 @@
               <!-- Планируемая дата прихода -->
               <YTableTd
                 class="order-suppliers-table__td center"
+                :class="{
+                  'order-suppliers-table__td_warehouse-readiness-date_attention':
+                    isWarehouseReadinessDateNeedsAttention(
+                      item.dateArrival,
+                      true
+                    )
+                }"
                 :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateComing`"
               >
                 {{ item.dateArrival }}
@@ -211,10 +220,11 @@ import {
   IOrderSuppliersItem,
   IOrderSuppliersTableEmit
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
+import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { ModelStockOrder } from '@pksep/zod-shared';
-import { defineAsyncComponent, reactive } from 'vue';
+import { computed, defineAsyncComponent, reactive } from 'vue';
 
 const ModalWorker = defineAsyncComponent(
   () => import('@/components/Sclad/ModalWorker.vue')
@@ -223,6 +233,9 @@ const ModalCompany = defineAsyncComponent(
   () => import('@/components/Company/ModalCompany.vue')
 );
 
+const { isWarehouseReadinessDateNeedsAttention } =
+  useWarehouseReadinessDateAttention();
+
 defineOptions({
   name: 'OrderSuppliersTable'
 });
@@ -230,20 +243,32 @@ defineOptions({
 const props = withDefaults(
   defineProps<
     {
+      type: number;
       items: IOrderSuppliersItem[];
+      isErrorFetch?: boolean;
     } & IDataTestidProp &
       ITableLoadProps &
       ITableProps
   >(),
   {
+    type: 3,
     dataTestid: 'OrderSuppliersTable',
     searchValue: '',
     isLoading: false,
-    isPaginating: false
+    isPaginating: false,
+    isErrorFetch: false
   }
 );
 
 const emit = defineEmits<IOrderSuppliersTableEmit>();
+
+/**
+ * Запрашивает повторную загрузку заказов поставщика у родительского экрана.
+ */
+const unmountRefreshTable = (): void => {
+  // Родитель повторяет запрос с текущими фильтрами и страницей.
+  emit('unmount-refresh');
+};
 
 const state = reactive<{
   selectedId: number | null;
@@ -255,6 +280,16 @@ const state = reactive<{
   isShowOrdersModal: false,
   isShowCompanyModal: false,
   searchValue: props.searchValue
+});
+
+const isWarehouseDate = computed<boolean>(() => {
+  return props.type !== 2;
+});
+
+const labelDate = computed(() => {
+  if (!isWarehouseDate.value) return 'Планируемая дата прихода';
+
+  return 'Дата плановой готовности склада';
 });
 
 /**
@@ -363,5 +398,10 @@ th.order-suppliers-table__th {
 
 .table__td-center {
   justify-items: center;
+}
+
+.order-suppliers-table__td_warehouse-readiness-date_attention {
+  background-color: var(--table-surface-ban);
+  color: var(--status-errorDark);
 }
 </style>

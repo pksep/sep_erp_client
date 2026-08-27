@@ -11,6 +11,8 @@ import {
   StockOrderType
 } from '@pksep/zod-shared';
 import { computed, onUnmounted, reactive, watch } from 'vue';
+import { showMessage } from '@/utils/helpers/show-message';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 
 const useTaskTable = (
   options?: IExtenstionOptions & {
@@ -52,6 +54,7 @@ const useTaskTable = (
     isCanWatch: boolean;
     isCanPaginate: boolean;
     isFetching: boolean;
+    isErrorFetch: boolean;
   }>({
     items: [],
     count: 0,
@@ -63,7 +66,8 @@ const useTaskTable = (
     searchValue: options?.filters?.searchString || '',
     isCanWatch: true,
     isCanPaginate: false,
-    isFetching: false
+    isFetching: false,
+    isErrorFetch: false
   });
 
   const selecteSwitchLabel = computed(() =>
@@ -74,7 +78,8 @@ const useTaskTable = (
     [() => state.status, () => state.searchValue],
     async () => {
       if (!state.isCanWatch) return;
-      clearPagination();
+      // Первая страница заменит строки только после успешного ответа.
+      state.page = 0;
       await fetchProductionTask();
     },
     {
@@ -88,6 +93,9 @@ const useTaskTable = (
    */
   const fetchProductionTask = async (): Promise<void> => {
     const func = async (): Promise<void> => {
+      // Скрываем предыдущую ошибку перед новой попыткой загрузки.
+      state.isErrorFetch = false;
+
       state.isFetching = true;
       try {
         const params: GetProductionTaskDtoZodType = {
@@ -110,6 +118,15 @@ const useTaskTable = (
         const res =
           await productionTaskApi.fetchGetProductionTaskPagination(params);
 
+        if (!res) {
+          // Показываем штатное уведомление о неуспешной загрузке.
+          showMessage('', 'Не удалось загрузить производственные задания', 'e');
+
+          // Сохраняем текущие строки и включаем возможность повторного запроса.
+          state.isErrorFetch = true;
+          return;
+        }
+
         refreshProductionTaskState(res);
 
         if (state.isCanPaginate) {
@@ -117,8 +134,13 @@ const useTaskTable = (
 
           return;
         }
-
         return;
+      } catch (error) {
+        // Отмененный запрос не должен отображаться как ошибка таблицы.
+        if (isAbortError(error)) return;
+
+        // При сетевой ошибке сохраняем строки и показываем кнопку обновления.
+        state.isErrorFetch = true;
       } finally {
         state.isFetching = false;
       }
@@ -230,6 +252,14 @@ const useTaskTable = (
   };
 
   /**
+   * Повторяет последний запрос производственных заданий без изменения страницы.
+   */
+  const unmountRefresh = async (): Promise<void> => {
+    // Используем сохраненные страницу, поиск, статус и тип производства.
+    await fetchProductionTask();
+  };
+
+  /**
    * Обработчик скролла таблицы
    * @param event
    */
@@ -267,6 +297,7 @@ const useTaskTable = (
     unmountSearchValue,
     unmountChangeStatus,
     unmountPaginate,
+    unmountRefresh,
     reset,
     deleteItem,
     types,

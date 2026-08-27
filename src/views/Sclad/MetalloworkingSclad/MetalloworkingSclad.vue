@@ -31,9 +31,13 @@
           data-testid="MetalloworkingSclad-Content-WithFilters"
         >
           <OrderFilter
+            :key="state.keyModal"
             class="metalloworking-sclad__order"
             data-testid="MetalloworkingSclad-Content-WithFilters-OrderFilter"
             :subtype-entity="[IzdType.detal]"
+            :type-entity="
+              stateMetalloworkinTable.typeEntity || OrderTypeEnum.buyer
+            "
             @unmount-select="unmountSelectOrderFilter"
             @unmount-type="unmountChangeTypeOrderFilter"
           />
@@ -43,6 +47,7 @@
             data-testid="MetalloworkingSclad-Content-WithFilters-Filters"
           >
             <ParentFilter
+              :key="state.keyModal"
               class="metalloworking-sclad__objects"
               data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ParentFilter"
               multiple
@@ -87,6 +92,17 @@
             >
               Снято с производства
             </Chip>
+
+            <YButton
+              class="metalloworking-sclad__reset-button"
+              data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ResetButton"
+              size="small"
+              pill
+              :disabled="isResetFiltersDisabled"
+              @click="resetFilters"
+            >
+              Сбросить
+            </YButton>
           </div>
 
           <div
@@ -97,11 +113,13 @@
               id="metalloworking-sclad-table"
               class="metalloworking-sclad__table"
               data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-Table"
+              :is-error-fetch="stateMetalloworkinTable.isErrorFetch"
               :is-loading="stateMetalloworkinTable.loader"
               :is-paginating="stateMetalloworkinTable.isPaginating"
               :items="stateMetalloworkinTable.items"
               :selected-columns="stateMetalloworkinTable.selectColumns"
               @unmount-delete-all="unmountDeleteMetalloworking"
+              @unmount-refresh="unmountRefresh"
               @unmount-scroll="unmountScroll"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectMetalloworking"
@@ -231,16 +249,22 @@
  *
  */
 
-import { ModelUser, OrderTypeEnum } from '@pksep/zod-shared';
+import {
+  IzdType,
+  ModelUser,
+  OrderTypeEnum,
+  ProductionOperationType,
+  ProductionPlanSortField
+} from '@pksep/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import {
   reactive,
   onMounted,
   computed,
   onUnmounted,
-  defineAsyncComponent
+  defineAsyncComponent,
+  nextTick
 } from 'vue';
-import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import MetalloworkingScladTable from '@/components/Sclad/MetalloworkingSclad/MetalloworkingScladTable.vue';
@@ -256,6 +280,23 @@ import {
   getWarehouseReadinessDateFilterByActiveState,
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
+import { isEqual } from 'lodash';
+import useFilters from '@/extensions/filters/use-filter';
+
+const defaultSortedThColumns = [
+  {
+    sortField: ProductionPlanSortField.calculatedCreateTime,
+    sortDesc: false
+  },
+  {
+    sortField: ProductionPlanSortField.warehouseReadinessDate,
+    sortDesc: false
+  },
+  {
+    sortField: ProductionPlanSortField.orderedByProduction,
+    sortDesc: undefined
+  }
+];
 
 const ModalUsersList = defineAsyncComponent(
   () => import('@/components/Users/ModalListUser.vue')
@@ -270,6 +311,7 @@ const ModalConfirm = defineAsyncComponent(
 );
 
 const authStore = useAuthStore();
+const { setQueries } = useFilters();
 
 const props = defineProps<{
   isDiscontinued?: LocationQueryValue;
@@ -332,6 +374,34 @@ const isCanToArchive = computed(
   () => hasAcess.value && state.selectedMetalloworkingIds.length > 0
 );
 
+/**
+ * Определяет, можно ли отключить кнопку сброса фильтров.
+ */
+const isResetFiltersDisabled = computed(() => {
+  // Проверяем отсутствие выбранных заказов покупателя.
+  const isShipmentsEmpty = !stateMetalloworkinTable.shipmentsIds?.length;
+  // Проверяем отсутствие выбранных заказов склада.
+  const isStocksEmpty = !stateMetalloworkinTable.stockIds.length;
+  // Проверяем отсутствие выбранных родительских изделий.
+  const isParentsEmpty = Object.values(stateMetalloworkinTable.byParents).every(
+    // Каждый список идентификаторов должен быть пустым.
+    ids => ids.length === 0
+  );
+
+  // Кнопка недоступна только при полностью исходном состоянии фильтров.
+  return (
+    isShipmentsEmpty &&
+    isStocksEmpty &&
+    isParentsEmpty &&
+    !stateMetalloworkinTable.usersId.length &&
+    !stateMetalloworkinTable.searchString &&
+    !stateMetalloworkinTable.isDiscontinued &&
+    stateMetalloworkinTable.warehouseReadinessDateFilter ===
+      WarehouseReadinessDateFilterEnum.all &&
+    isEqual(stateMetalloworkinTable.sortedThColumns, defaultSortedThColumns)
+  );
+});
+
 const state = reactive<{
   isShowExecuter: boolean;
   isShowDetalByOperation: boolean;
@@ -358,6 +428,17 @@ const unmountCloseModal = (): void => {
 
 const unmountSelectMetalloworking = (ids: number[]): void => {
   state.selectedMetalloworkingIds = ids;
+};
+
+/**
+ * Повторно загружает текущую страницу заказов склада на металлообработку.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Показываем skeleton до завершения повторного запроса.
+  stateMetalloworkinTable.loader = true;
+
+  // Повторяем запрос с сохраненными фильтрами, сортировкой и страницей.
+  await fetchOrderPagination();
 };
 
 const unmountDeleteMetalloworking = (metalloworkingId: number): void => {
@@ -424,6 +505,65 @@ const handleArchive = async (ids: number[]): Promise<void> => {
 
 const handleClickArchive = (): void => {
   state.isShowConfirm = true;
+};
+
+/**
+ * Сбрасывает фильтры страницы и загружает таблицу в исходном состоянии.
+ */
+const resetFilters = async (): Promise<void> => {
+  // Временно отключаем общий watcher, чтобы массовое обновление вызвало один запрос.
+  stateMetalloworkinTable.isCanWatch = false;
+  // Очищаем выбранные заказы покупателей.
+  stateMetalloworkinTable.shipmentsIds = [];
+  // Очищаем выбранные заказы склада.
+  stateMetalloworkinTable.stockIds = [];
+  // Очищаем строку поиска таблицы.
+  stateMetalloworkinTable.searchString = '';
+  // Очищаем выбранного исполнителя.
+  stateMetalloworkinTable.usersId = [];
+  // Очищаем отображаемую опцию выбранного исполнителя.
+  stateMetalloworkinTable.usersOptions = [];
+  // Очищаем фильтр по родительским изделиям.
+  stateMetalloworkinTable.byParents = {
+    productIds: [],
+    cbedIds: [],
+    detalIds: []
+  };
+  // Возвращаем сортировку таблицы к исходному набору.
+  stateMetalloworkinTable.sortedThColumns = defaultSortedThColumns.map(
+    // Создаём новые объекты, чтобы реактивность корректно обновила потребителей.
+    column => ({ ...column })
+  );
+  // Отключаем фильтр несоответствия требуемой дате.
+  stateMetalloworkinTable.warehouseReadinessDateFilter =
+    WarehouseReadinessDateFilterEnum.all;
+  // Отключаем фильтр снятых с производства позиций.
+  stateMetalloworkinTable.isDiscontinued = false;
+  // Очищаем выбранные строки, чтобы архивирование не использовало устаревший выбор.
+  state.selectedMetalloworkingIds = [];
+  // Очищаем локальное состояние выбранного исполнителя страницы.
+  state.selectExecuter = null;
+  // Перемонтируем составные фильтры и таблицу для очистки их внутреннего UI-состояния.
+  state.keyModal += 1;
+  // Удаляем фильтры страницы из query-параметров маршрута.
+  setQueries({
+    isDiscontinued: undefined,
+    warehouseReadinessDateFilter: undefined
+  });
+  // Даём watcher обработать изменения, пока автоматические запросы отключены.
+  await nextTick();
+  // Очищаем текущие строки и состояние пагинации.
+  clearPagination();
+  // Показываем загрузку до получения исходной выборки.
+  stateMetalloworkinTable.loader = true;
+
+  try {
+    // Выполняем единственный запрос с очищенными фильтрами.
+    await fetchOrderPagination();
+  } finally {
+    // Возвращаем автоматическое обновление таблицы для последующих изменений фильтров.
+    stateMetalloworkinTable.isCanWatch = true;
+  }
 };
 
 onMounted(async () => {
@@ -498,7 +638,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  justify-content: start;
 }
 
 .metalloworking-sclad__order {
@@ -532,6 +673,10 @@ onUnmounted(() => {
   align-self: center;
   flex-shrink: 0;
   white-space: nowrap;
+}
+
+.metalloworking-sclad__reset-button {
+  flex-shrink: 0;
 }
 
 .metalloworking-sclad__table-wrapper {

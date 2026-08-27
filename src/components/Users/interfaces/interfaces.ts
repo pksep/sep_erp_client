@@ -2,12 +2,18 @@ import { IModalHistoryActionName } from '@/components/Editor/interfaces/interfac
 import { TUserFormErrorClass } from '@/extensions/interface/interface';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 import { IFullUser, IUserData } from '@/stores/interfaces/users';
-import { ITableLoadProps, IYModal } from '@/UI/interfaces/interfaces';
+import {
+  ITableLoadProps,
+  ITableProps,
+  ITableRefreshEmit,
+  IYModal
+} from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
   ActionEntityTypes,
   EnumRequisitesUserType,
   ModelDocuments,
+  ModelUser,
   RequisiteUserZodType
 } from '@pksep/zod-shared';
 import { IRangeForDatePicker, OptionsObject } from '@pksep/yui';
@@ -18,22 +24,49 @@ export interface IModalListUserProps extends IDataTestidProp {
   openModal: boolean;
 }
 
+export interface IModalListUserState {
+  isFetchError: boolean;
+  loader: boolean;
+  openModal: boolean;
+  userListArr: ModelUser[];
+  users: ModelUser[];
+}
+
 export interface IUserTableListProps extends IDataTestidProp {
   ids?: number[];
   isLight?: boolean;
   getOne?: boolean;
 }
 
+export interface IUserTableListState {
+  checkUserList: Set<number>;
+  currentPage: number;
+  getUsers: ModelUser[];
+  ids: number[];
+  isArchiveUsers: boolean;
+  isCanFetch: boolean;
+  isFetchError: boolean;
+  isPaginating: boolean;
+  isReplaceFetch: boolean;
+  isScrolling: boolean;
+  loader: boolean;
+  searchStr: string;
+  selectUsers: ModelUser[];
+  usersCount: number;
+  usersPaginate: ModelUser[];
+}
+
 export interface IUserTableListNewProps
   extends IDataTestidProp,
-    ITableLoadProps {
+    ITableLoadProps,
+    ITableProps {
   isLight?: boolean;
   users: IFullUser[];
   searchStr: string;
   selectId?: number | null;
 }
 
-export interface IUserTableListEmit {
+export interface IUserTableListEmit extends ITableRefreshEmit {
   (e: 'unmount-choose', id: number | null): void;
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', value: string): void;
@@ -60,6 +93,8 @@ export type TUsersBlockType = 'show' | 'edit' | 'create';
 export interface IUsersBlockProps {
   user?: IUserData;
   type?: TUsersBlockType;
+  isLoading?: boolean;
+  isFetchError?: boolean;
 }
 
 export interface IUsersBlockFiles {
@@ -71,6 +106,7 @@ export interface IUsersBlockFiles {
 export interface IUsersBlockEmit {
   (e: 'unmount-cancel'): void;
   (e: 'unmount-save', form: IUserForm, files?: IUsersBlockFiles);
+  (e: 'unmount-refresh'): void;
 }
 
 export interface IAvatarBlockProps {
@@ -110,10 +146,12 @@ export interface IModalBaseFilesEmit {
 
 export interface IUsersWorkTableProps extends IDataTestidProp, ITableLoadProps {
   results: IMarkResult[];
+  isFetchError?: boolean;
 }
 
 export interface IUsersWorkTableEmit {
   (e: 'unmount-scroll', event: Event): void;
+  (e: 'unmount-refresh'): void;
 }
 
 export interface IUserRowInfoProps {

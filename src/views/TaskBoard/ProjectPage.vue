@@ -493,8 +493,8 @@
     :tag-options="projectTags"
     :task="state.editingTask"
     :users="taskUsersOptions"
+    @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
-    @detach-subtask="askDetachTask"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeTaskModal"
@@ -519,8 +519,8 @@
     :tag-options="projectTags"
     :task="state.subtaskEditingTask"
     :users="taskUsersOptions"
+    @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
-    @detach-subtask="askDetachTask"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeSubtaskModal"
@@ -570,6 +570,7 @@ import {
 } from '@/stores/task-board-projects';
 import { useAuthStore } from '@/stores/auth';
 import type { ITaskBoardFilterValues } from '@/views/TaskBoard/interface/task-filters';
+import type { ITaskBoardQueryFilters } from '@/views/TaskBoard/interface/board-pagination';
 
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
@@ -632,6 +633,15 @@ const filterState = reactive<ITaskBoardFilterValues>({
   priorities: [],
   tagIds: [],
   showSubtasks: false
+});
+
+/** Собирает единый снимок фильтров для первой и всех последующих страниц. */
+const getTaskQueryFilters = (): ITaskBoardQueryFilters => ({
+  search: filterState.search,
+  assigneeIds: [...filterState.assigneeIds],
+  priorities: [...filterState.priorities],
+  tagIds: [...filterState.tagIds],
+  includeSubtasks: filterState.showSubtasks
 });
 
 /**
@@ -826,28 +836,14 @@ const getViewportCapacity = (
 const getColumnPageState = (columnId: number) =>
   columnPageStates.value[columnId];
 
-/** Определяет, применяется ли к уже загруженным карточкам хотя бы один локальный фильтр. */
-const hasActiveLocalTaskFilters = (): boolean => {
-  // Текстовый поиск выполняется сервером, поэтому не относится к локальным фильтрам.
-  return (
-    filterState.assigneeIds.length > 0 ||
-    filterState.priorities.length > 0 ||
-    filterState.tagIds.length > 0 ||
-    filterState.showSubtasks
-  );
-};
-
-/** Показывает серверный итог, а при локальных фильтрах — число видимых карточек. */
+/** Показывает серверный итог, а в режиме подзадач — число развёрнутых карточек. */
 const getColumnDisplayCount = (columnId: number): number => {
-  // Серверный total не зависит от того, сколько страниц уже попало в браузер.
-  if (
-    !hasActiveLocalTaskFilters() &&
-    getColumnPageState(columnId)?.initialized
-  ) {
+  // Без подзадач серверный total уже учитывает все фильтры и все страницы.
+  if (!filterState.showSubtasks && getColumnPageState(columnId)?.initialized) {
     return getColumnPageState(columnId).total;
   }
 
-  // Локальные фильтры применяются к уже показанным карточкам.
+  // Одна корневая запись API может раскрыться в несколько совпавших подзадач.
   return getVisibleColumnTasks(columnId).length;
 };
 
@@ -859,12 +855,6 @@ const getColumnSkeletonCount = (columnId: number): number => {
   // До первого ответа скелетоны заполняют оценённую видимую область.
   if (!page?.initialized || page.isLoading) {
     return Math.max(1, capacity);
-  }
-
-  // При локальном фильтре hasMore относится ко всему списку, а не к числу совпадений,
-  // поэтому хвостовой скелетон выглядел как несуществующая задача и не исчезал.
-  if (hasActiveLocalTaskFilters()) {
-    return 0;
   }
 
   // Один хвостовой скелетон создаёт понятную точку продолжения прокрутки.
@@ -1011,7 +1001,7 @@ const initializeViewportLoading = async (): Promise<void> => {
   // Первая лёгкая страница каждой колонки загружается параллельно.
   const result = await taskBoardStore.reloadVisibleColumns(
     initialCapacities,
-    filterState.search
+    getTaskQueryFilters()
   );
   if (!result.ok) {
     showError(result.message);
@@ -1090,7 +1080,7 @@ const tagOptions = computed(() => projectTags.value);
 const getColumnTasks = (columnId: number) =>
   taskBoardStore.getColumnTasks(columnId);
 
-/** Проверяет задачу по локальным группам фильтров после серверного поиска. */
+/** Проверяет отдельную карточку внутри отобранного сервером корневого контейнера. */
 const matchesTaskFilters = (task: ITaskBoardTask): boolean => {
   // Внутри группы исполнителей достаточно совпадения хотя бы с одним id.
   if (
@@ -1137,41 +1127,58 @@ const getVisibleColumnTasks = (columnId: number): ITaskBoardTask[] => {
 
 const boardColumns = computed(() => taskBoardStore.boardColumns);
 
+/** Перезапрашивает видимые порции всех колонок по актуальному набору фильтров. */
+const reloadFilteredColumns = async (): Promise<void> => {
+  if (state.isInitialLoading || !selectedBoardId.value) {
+    return;
+  }
+
+  const capacities = Object.fromEntries(
+    boardColumns.value.map(column => [
+      column.id,
+      columnCapacities[column.id] || 1
+    ])
+  );
+  const result = await taskBoardStore.reloadVisibleColumns(
+    capacities,
+    getTaskQueryFilters()
+  );
+  if (!result.ok) {
+    showError(result.message);
+  }
+
+  // Пустое место после короткой страницы заполняется по фактической высоте.
+  await nextTick();
+  await Promise.all(
+    boardColumns.value.map(column => fillColumnViewport(column.id))
+  );
+};
+
+/** Планирует единственный запрос, отменяя ещё не запущенный запрос старого фильтра. */
+const scheduleTaskFilterReload = (delay: number): void => {
+  if (searchDebounceTimer) {
+    clearTimeout(searchDebounceTimer);
+  }
+
+  searchDebounceTimer = setTimeout(() => {
+    searchDebounceTimer = null;
+    void reloadFilteredColumns();
+  }, delay);
+};
+
 watch(
   () => filterState.search,
-  search => {
-    // Новый ввод отменяет ещё не запущенный запрос предыдущей строки.
-    if (searchDebounceTimer) {
-      clearTimeout(searchDebounceTimer);
-    }
+  () => scheduleTaskFilterReload(300)
+);
 
-    searchDebounceTimer = setTimeout(async () => {
-      if (state.isInitialLoading || !selectedBoardId.value) {
-        return;
-      }
-
-      // Все колонки начинают поиск одновременно и сохраняют независимые страницы.
-      const capacities = Object.fromEntries(
-        boardColumns.value.map(column => [
-          column.id,
-          columnCapacities[column.id] || 1
-        ])
-      );
-      const result = await taskBoardStore.reloadVisibleColumns(
-        capacities,
-        search
-      );
-      if (!result.ok) {
-        showError(result.message);
-      }
-
-      // Пустое место после короткой страницы заполняется по фактической высоте.
-      await nextTick();
-      await Promise.all(
-        boardColumns.value.map(column => fillColumnViewport(column.id))
-      );
-    }, 300);
-  }
+watch(
+  () => [
+    filterState.assigneeIds.join(','),
+    filterState.priorities.join(','),
+    filterState.tagIds.join(','),
+    filterState.showSubtasks
+  ],
+  () => scheduleTaskFilterReload(0)
 );
 
 watch(
@@ -1185,7 +1192,8 @@ watch(
     // Новые DOM-контейнеры появляются после создания колонки или смены доски.
     await nextTick();
     setupViewportObserver();
-    taskBoardStore.taskSearch = filterState.search.trim();
+    const filters = getTaskQueryFilters();
+    taskBoardStore.setTaskFilters(filters);
 
     // Инициализируем только ещё не загруженные колонки, не сбрасывая соседние.
     await Promise.all(
@@ -1193,7 +1201,7 @@ watch(
         const page = getColumnPageState(column.id);
         if (!page?.initialized && !page?.isLoading) {
           const result = await taskBoardStore.loadColumnTasks(column.id, 1, {
-            search: filterState.search
+            filters
           });
           if (!result.ok) {
             showError(result.message);
@@ -1823,7 +1831,7 @@ function setupWsHandlers() {
     );
     const result = await taskBoardStore.reloadVisibleColumns(
       capacities,
-      filterState.search
+      getTaskQueryFilters()
     );
     if (!result.ok) {
       showError(result.message);
@@ -2243,26 +2251,44 @@ const closeSubtaskModal = () => {
   void closeTaskLinkModal('subtask');
 };
 
-const openParentTask = (parentId: number) => {
-  const parent = tasks.value.find(t => t.id === parentId);
+/** Возвращает задачу из текущей страницы или подгружает её иерархию по прямому ID. */
+const ensureTaskLoaded = async (
+  taskId: number
+): Promise<ITaskBoardTask | null> => {
+  // Уже загруженная карточка не требует дополнительного HTTP-запроса.
+  const loadedTask = tasks.value.find(task => task.id === taskId);
+  if (loadedTask) return loadedTask;
+
+  const lookupResult = await taskBoardStore.fetchTaskById(taskId);
+  if (!lookupResult.ok || !lookupResult.data) {
+    // Ошибка объясняет, почему переход по номеру родителя не выполнен.
+    showError(lookupResult.message);
+    return null;
+  }
+
+  // Добавляем только отсутствующие элементы, сохраняя текущие реактивные ссылки.
+  const missingTasks = lookupResult.data.tasks.filter(
+    task => !tasks.value.some(loaded => loaded.id === task.id)
+  );
+  taskBoardStore.tasks.push(...missingTasks);
+  return tasks.value.find(task => task.id === taskId) || lookupResult.data.task;
+};
+
+/** Открывает родительскую задачу, даже если она находится за пределами загруженной страницы. */
+const openParentTask = async (parentId: number): Promise<void> => {
+  // Новый родитель мог быть выбран из полного списка доски и ещё не попасть в колонку.
+  const parent = await ensureTaskLoaded(parentId);
   if (!parent) return;
 
   if (state.editingTask?.id === parentId) {
+    // Возвращаемся из подзадачи в уже открытого родителя без дублирования модалки.
     void replaceTaskQuery(parentId);
     closeSubtaskModal();
     return;
   }
 
-  if (state.isSubtaskModalOpen) {
-    state.subtaskEditingTask = parent;
-    state.subtaskColumnId = parent.columnId;
-    void replaceTaskQuery(parentId);
-    return;
-  }
-
-  state.editingTask = parent;
-  state.taskColumnId = parent.columnId;
-  void replaceTaskQuery(parentId);
+  // Любой корневой родитель открывается как основная задача, а не как вложенная модалка.
+  await openTaskModal(parent);
 };
 
 /** Сохраняет подзадачу и блокирует повторную отправку до ответа API. */
@@ -2347,6 +2373,50 @@ const updateSubtaskField = async (
   }
 };
 
+/** Изменяет родителя листовой задачи, не подменяя открытый контекст модальных окон. */
+const handleTaskParentChange = async (
+  taskId: number,
+  parentTaskId: number
+): Promise<void> => {
+  const task = tasks.value.find(item => item.id === taskId);
+  if (!task) {
+    showError('Задача не найдена');
+    return;
+  }
+
+  // Клиент повторяет главное бизнес-ограничение до отправки запроса.
+  if (tasks.value.some(item => item.parentTaskId === taskId)) {
+    showError('Нельзя изменить родителя задачи, у которой есть подзадачи');
+    return;
+  }
+
+  const hadParent = Boolean(task.parentTaskId);
+  const result = await taskBoardStore.changeTaskParent(taskId, parentTaskId);
+  if (!result.ok || !result.data) {
+    showError(result.message);
+    return;
+  }
+
+  showSuccess(
+    hadParent ? 'Родительская задача изменена' : 'Задача прикреплена'
+  );
+};
+
+/** Разводит выбор нового родителя и подтверждаемый сценарий открепления. */
+const requestTaskParentChange = (
+  taskId: number,
+  parentTaskId: number | null
+): void => {
+  if (parentTaskId === null) {
+    // Существующее подтверждение открепления остаётся обязательным.
+    askDetachTask(taskId);
+    return;
+  }
+
+  // Прикрепление выполняется сразу после явного выбора задачи в фильтре.
+  void handleTaskParentChange(taskId, parentTaskId);
+};
+
 const handleDetachSubtask = async (taskId: number) => {
   const task = tasks.value.find(item => item.id === taskId);
   if (!task?.parentTaskId) {
@@ -2376,6 +2446,10 @@ const askDetachTask = (taskId: number) => {
   const task = tasks.value.find(item => item.id === taskId);
   if (!task?.parentTaskId) {
     showError('Подзадача не найдена');
+    return;
+  }
+  if (tasks.value.some(item => item.parentTaskId === taskId)) {
+    showError('Нельзя открепить задачу, у которой есть подзадачи');
     return;
   }
 

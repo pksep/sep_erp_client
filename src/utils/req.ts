@@ -2,6 +2,7 @@ import { showMessage } from '@/utils/';
 import PATH_TO_SERVER from '@/utils/path';
 import { addFieldByCondition, decompressJson } from '@pksep/zod-shared';
 import { parse } from 'content-type';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 
 export interface IReqOptions extends RequestInit {
   query?: any;
@@ -33,7 +34,7 @@ export default async function Req(path: string, options: IReqOptions = {}) {
   const newRequest = fetch(`${PATH_TO_SERVER}${path}`, options);
 
   newRequest.catch((err: Error) => {
-    if (err.name !== 'AbortError') {
+    if (!isAbortError(err)) {
       showMessage('', 'Произошла ошибка при получении данных', 'e');
     }
   });

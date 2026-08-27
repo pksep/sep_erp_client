@@ -1,5 +1,9 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ITableLoadProps, IYModal } from '@/UI/interfaces/interfaces';
+import {
+  ITableLoadProps,
+  ITableRefreshEmit,
+  IYModal
+} from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { IzdType, OrderTypeEnum } from '@pksep/zod-shared';
 
@@ -22,9 +26,10 @@ export interface IOrderFilterTableProps
   isSingle?: boolean;
   isShowVerticalScroll?: boolean;
   typeEntity?: OrderTypeEnum;
+  isFetchError?: boolean;
 }
 
-export interface IOrderFilterTableEmit {
+export interface IOrderFilterTableEmit extends ITableRefreshEmit {
   (e: 'unmount-select', ids: number[] | null): void;
   (e: 'unmount-search', search: string): void;
   (e: 'unmount-click', id: number): void;

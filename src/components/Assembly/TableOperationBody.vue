@@ -46,11 +46,15 @@
           class="order-filter__table"
           data-testid="TableOperationBody-TableOperation-TableOperation"
           is-assembly
+          :is-error-fetch="state.isErrorFetch"
+          :is-loading="state.isLoading"
+          :is-paginating="state.isScrolling"
           :search-value="state.searchString"
           :selected="state.checkColumns"
           :table-body="state.assemblyOperationBodyItems"
           :table-header="operationTableHead"
           @unmount-pagination="callPagination"
+          @unmount-refresh="unmountRefresh"
           @unmount-search="handleSearch"
         />
       </div>
@@ -106,8 +110,6 @@
       />
     </ShiftTransition>
   </section>
-
-  <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
 </template>
 
 <script setup lang="ts">
@@ -207,7 +209,8 @@ const parseInitialOrdersIds = (): number[] => {
 const initialOrdersIds = parseInitialOrdersIds();
 
 const state = reactive({
-  loader: true,
+  isLoading: true,
+  isErrorFetch: false,
 
   currentPage: 0,
   isScrolling: false,
@@ -324,8 +327,15 @@ const unmountPrint = (): void => {
   });
 };
 
-const updateAssembleTypeOperation = async (): Promise<void> => {
-  state.loader = true;
+/**
+ * Загружает текущую страницу сборочных операций.
+ */
+const updateAssembleTypeOperation = async (): Promise<boolean> => {
+  // Показываем полный skeleton только при загрузке первой страницы.
+  if (state.currentPage === 0) state.isLoading = true;
+
+  // Скрываем предыдущую ошибку перед запросом.
+  state.isErrorFetch = false;
   let orderIds = [];
 
   if (state.filteringType === OrderTypeEnum.buyer) {
@@ -342,18 +352,42 @@ const updateAssembleTypeOperation = async (): Promise<void> => {
     };
   }
 
-  await assembleStore.fetchAllAssembleTypeOperationPagination({
-    page: state.currentPage,
-    byParents: state.byParents,
-    byOrder,
-    searchString: state.searchString,
-    operationId: Number(props.operationId),
-    status: state.selectStatusOperation
-  });
+  try {
+    // Запрашиваем текущую страницу сборочных операций.
+    const result = await assembleStore.fetchAllAssembleTypeOperationPagination({
+      page: state.currentPage,
+      byParents: state.byParents,
+      byOrder,
+      searchString: state.searchString,
+      operationId: Number(props.operationId),
+      status: state.selectStatusOperation
+    });
 
-  state.assemblyOperationBodyItems = updateAssemblyItems();
+    if (!result) {
+      // Пустой ответ также считаем ошибкой загрузки данных.
+      state.isErrorFetch = true;
+      return false;
+    }
 
-  state.loader = false;
+    // Обновляем строки только после успешного ответа API.
+    state.assemblyOperationBodyItems = updateAssemblyItems();
+    return true;
+  } catch {
+    // Сохраняем текущие строки и показываем встроенную ошибку таблицы.
+    state.isErrorFetch = true;
+    return false;
+  } finally {
+    // Скрываем полный skeleton независимо от результата запроса первой страницы.
+    if (state.currentPage === 0) state.isLoading = false;
+  }
+};
+
+/**
+ * Повторно загружает сборочные операции после ошибки.
+ */
+const unmountRefresh = async (): Promise<void> => {
+  // Повторяем запрос с текущими фильтрами и страницей.
+  await updateAssembleTypeOperation();
 };
 
 const unmountChooseColumns = (columns: Set<string | number>): void => {
@@ -420,46 +454,85 @@ const unmountParentFilter = (
   setPath();
 };
 
+/**
+ * Обновляет фильтр заказов и перезагружает таблицу сборочных операций.
+ * @param ids Идентификаторы выбранных заказов.
+ */
 const orderFiltering = async (ids: number[]): Promise<void> => {
+  // Очищаем ранее выбранные заказы покупателей.
   state.shipmentIds = null;
+
+  // Очищаем связанные сборочные единицы.
   state.cbedIds = [];
+
+  // Очищаем связанные изделия.
   state.productIds = [];
+
+  // Сохраняем выбранные идентификаторы в соответствии с типом заказа.
   if (state.filteringType === OrderTypeEnum.buyer) {
     state.shipmentIds = ids;
   } else if (state.filteringType === OrderTypeEnum.sclad) {
     state.stockIds = ids;
   }
 
-  state.loader = true;
-  for (const id of ids) {
-    const entity = await getShipments(id);
-    state.cbedIds = [...state.cbedIds, ...entity.cbed];
-    state.productIds = [...state.productIds, ...entity.product];
+  // Показываем skeleton на время подготовки фильтра и обновления таблицы.
+  state.isLoading = true;
+
+  try {
+    // Загружаем связанные сущности для каждого выбранного заказа.
+    for (const id of ids) {
+      const entity = await getShipments(id);
+
+      // Добавляем связанные сборочные единицы в фильтр таблицы.
+      state.cbedIds = [...state.cbedIds, ...entity.cbed];
+
+      // Добавляем связанные изделия в фильтр таблицы.
+      state.productIds = [...state.productIds, ...entity.product];
+    }
+
+    // Сбрасываем пагинацию перед применением нового фильтра.
+    clearPaginationData();
+
+    // Загружаем первую страницу с обновленными параметрами.
+    await updateAssembleTypeOperation();
+
+    // Синхронизируем параметры фильтра с адресной строкой.
+    setPath();
+  } finally {
+    // Скрываем skeleton независимо от результата подготовки фильтра.
+    state.isLoading = false;
   }
-  clearPaginationData();
-  await updateAssembleTypeOperation();
-  setPath();
-  state.loader = false;
 };
 
+/**
+ * Возвращает идентификаторы сущностей, связанных с выбранным заказом.
+ * @param shipmentsId Идентификатор заказа покупателя или склада.
+ */
 const getShipments = async (shipmentsId: number) => {
+  // Подготавливаем пустые списки связанных сущностей.
   const entityIds = {
     cbed: [],
     product: []
   };
 
+  // Для заказа покупателя загружаем связанные сущности через API.
   if (state.filteringType === OrderTypeEnum.buyer) {
-    state.loader = true;
     const res = await shipmentStore.fetchAllIzdToShipments(shipmentsId);
-    state.loader = false;
 
+    // Извлекаем идентификаторы сборочных единиц из ответа.
     const cbedIds =
       res.cbeds?.map((cbed: any) => cbed?.id).filter(Boolean) || [];
+
+    // Преобразуем связанное изделие в список идентификаторов.
     const productIds = res.product ? [res.product.id] : [];
 
+    // Сохраняем найденные сборочные единицы.
     entityIds.cbed = cbedIds;
+
+    // Сохраняем найденные изделия.
     entityIds.product = productIds;
   } else if (state.filteringType === OrderTypeEnum.sclad) {
+    // Для заказа склада извлекаем связанные сущности из локального store.
     stockStore.getStockOrders
       .filter(stock => shipmentsId === stock.id)
       .flatMap(stock =>
@@ -477,6 +550,8 @@ const getShipments = async (shipmentsId: number) => {
           })
       );
   }
+
+  // Возвращаем связанные сущности для формирования фильтра таблицы.
   return entityIds;
 };
 
@@ -606,10 +681,12 @@ const typeOrderFiltering = (filter: OrderTypeEnum): void => {
   setPath();
 };
 
-const clearPaginationData = () => {
+/**
+ * Сбрасывает пагинацию, сохраняя отображаемые строки до успешного ответа.
+ */
+const clearPaginationData = (): void => {
   assembleStore.clearAssemble();
   state.currentPage = 0;
-  state.assemblyOperationBodyItems = [];
 };
 
 const setPath = (): void => {
@@ -652,9 +729,12 @@ const setPath = (): void => {
   setQueries(query);
 };
 
-const paginationFetch = async () => {
+const paginationFetch = async (): Promise<void> => {
   state.currentPage += 1;
-  await updateAssembleTypeOperation();
+  const isLoaded = await updateAssembleTypeOperation();
+
+  // Возвращаем страницу назад, если пагинация завершилась ошибкой.
+  if (!isLoaded) state.currentPage = Math.max(0, state.currentPage - 1);
 };
 
 onBeforeMount(async () => {

@@ -8,7 +8,8 @@ import { IBoardTagItem, IBoardUserOption } from '@/stores/task-board-projects';
 import type { ITaskRelocatedEvent } from '@/views/TaskBoard/interface/task-location';
 import type {
   IBoardTaskLookup,
-  IColumnTaskPageState
+  IColumnTaskPageState,
+  ITaskBoardQueryFilters
 } from '@/views/TaskBoard/interface/board-pagination';
 
 export interface ITaskBoardBoard {
@@ -55,6 +56,41 @@ export interface ITaskFormPayload {
 
 const boardApi = useBoardApi();
 const COLUMN_ORDER_STORAGE_PREFIX = 'task-board-column-order:';
+
+/** Создаёт независимое пустое состояние фильтров для новой доски или проекта. */
+function createEmptyTaskQueryFilters(): ITaskBoardQueryFilters {
+  return {
+    search: '',
+    assigneeIds: [],
+    priorities: [],
+    tagIds: [],
+    includeSubtasks: false
+  };
+}
+
+/** Нормализует фильтры, чтобы одинаковый выбор имел одинаковую сигнатуру запроса. */
+function normalizeTaskQueryFilters(
+  filters: ITaskBoardQueryFilters
+): ITaskBoardQueryFilters {
+  /** Удаляет дубли и стабилизирует порядок значений внутри одной группы. */
+  const uniqueSorted = (values: string[]) =>
+    [...new Set(values.map(value => String(value)))].sort((left, right) =>
+      left.localeCompare(right)
+    );
+
+  return {
+    search: filters.search.trim(),
+    assigneeIds: uniqueSorted(filters.assigneeIds),
+    priorities: uniqueSorted(filters.priorities),
+    tagIds: uniqueSorted(filters.tagIds),
+    includeSubtasks: filters.includeSubtasks
+  };
+}
+
+/** Возвращает ключ набора фильтров для отбрасывания устаревших HTTP-ответов. */
+function getTaskQuerySignature(filters: ITaskBoardQueryFilters): string {
+  return JSON.stringify(normalizeTaskQueryFilters(filters));
+}
 
 function mapBoard(board: any): ITaskBoardBoard {
   return {
@@ -285,7 +321,7 @@ export const useTaskBoardStore = defineStore('task_board', {
     boardsTotal: 0,
     boardsHasMore: false,
     boardsLoading: false,
-    taskSearch: '',
+    taskFilters: createEmptyTaskQueryFilters(),
     columnPageStates: {} as Record<number, IColumnTaskPageState>
   }),
   getters: {
@@ -308,7 +344,7 @@ export const useTaskBoardStore = defineStore('task_board', {
       this.boardsLoading = false;
       this.columns = [];
       this.tasks = [];
-      this.taskSearch = '';
+      this.taskFilters = createEmptyTaskQueryFilters();
       this.columnPageStates = {};
       this.projectPrefix = '';
       this.projectTags = [];
@@ -640,7 +676,7 @@ export const useTaskBoardStore = defineStore('task_board', {
           loadAllTasks && Array.isArray(tasksResult?.data)
             ? mapTaskList(tasksResult.data)
             : [];
-        this.taskSearch = '';
+        this.taskFilters = createEmptyTaskQueryFilters();
         this.columnPageStates = Object.fromEntries(
           this.columns.map(column => [
             column.id,
@@ -682,11 +718,14 @@ export const useTaskBoardStore = defineStore('task_board', {
     async loadColumnTasks(
       columnId: number,
       limit: number,
-      options: { reset?: boolean; search?: string } = {}
+      options: { reset?: boolean; filters?: ITaskBoardQueryFilters } = {}
     ): Promise<IBoardActionResult<ITaskBoardTask[]>> {
       const page = this.ensureColumnPageState(columnId);
       const reset = options.reset ?? false;
-      const normalizedSearch = (options.search ?? this.taskSearch).trim();
+      const activeFilters = normalizeTaskQueryFilters(
+        options.filters ?? this.taskFilters
+      );
+      const filterSignature = getTaskQuerySignature(activeFilters);
 
       // Один и тот же хвост списка не запрашиваем параллельно несколько раз.
       if (page.isLoading && !reset) {
@@ -711,14 +750,14 @@ export const useTaskBoardStore = defineStore('task_board', {
         const { ok, data } = await boardApi.fetchColumnTasksPage(columnId, {
           limit: Math.max(1, limit),
           offset,
-          search: normalizedSearch
+          ...activeFilters
         });
 
-        // Ответ старого поиска или ранее выбранной доски не меняет текущий экран.
+        // Ответ старого фильтра или ранее выбранной доски не меняет текущий экран.
         if (
           requestId !== page.requestId ||
           !this.columns.some(column => column.id === columnId) ||
-          normalizedSearch !== this.taskSearch
+          filterSignature !== getTaskQuerySignature(this.taskFilters)
         ) {
           return { ok: true, message: '', data: this.tasks };
         }
@@ -775,15 +814,15 @@ export const useTaskBoardStore = defineStore('task_board', {
     /** Сбрасывает все колонки и запрашивает объём под их текущую высоту. */
     async reloadVisibleColumns(
       capacities: Record<number, number>,
-      search = ''
+      filters: ITaskBoardQueryFilters
     ): Promise<IBoardActionResult<ITaskBoardTask[]>> {
-      // Поиск становится частью состояния, чтобы следующие страницы использовали тот же запрос.
-      this.taskSearch = search.trim();
+      // Фильтры становятся частью состояния, чтобы следующие страницы использовали тот же запрос.
+      this.taskFilters = normalizeTaskQueryFilters(filters);
       const results = await Promise.all(
         this.columns.map(column =>
           this.loadColumnTasks(column.id, capacities[column.id] || 1, {
             reset: true,
-            search: this.taskSearch
+            filters: this.taskFilters
           })
         )
       );
@@ -793,6 +832,11 @@ export const useTaskBoardStore = defineStore('task_board', {
       return failed
         ? { ok: false, message: failed.message }
         : { ok: true, message: '', data: this.tasks };
+    },
+
+    /** Сохраняет фильтры для последующих страниц только что добавленных колонок. */
+    setTaskFilters(filters: ITaskBoardQueryFilters): void {
+      this.taskFilters = normalizeTaskQueryFilters(filters);
     },
 
     /** Находит задачу и её доску независимо от загруженных страниц колонок. */
@@ -1164,45 +1208,46 @@ export const useTaskBoardStore = defineStore('task_board', {
       }
     },
 
-    async detachSubtask(
-      taskId: number
+    /** Изменяет родителя задачи и синхронизирует локальную иерархию без перезагрузки доски. */
+    async changeTaskParent(
+      taskId: number,
+      parentTaskId: number | null
     ): Promise<IBoardActionResult<ITaskBoardTask>> {
       try {
+        // Один update API обслуживает прикрепление, перепривязку и открепление.
         const result = await boardApi.updateTask(taskId, {
-          parentTaskId: null
+          parentTaskId
         });
         if (!result.ok) {
           return {
             ok: false,
             message: extractBoardApiError(
               result.data,
-              'Не удалось открепить подзадачу'
+              parentTaskId === null
+                ? 'Не удалось открепить подзадачу'
+                : 'Не удалось изменить родительскую задачу'
             )
           };
         }
 
-        const previousTask = this.tasks.find(task => task.id === taskId);
-        const wasSubtask = Boolean(previousTask?.parentTaskId);
+        // Сохраняем реактивную ссылку задачи, если она уже загружена на экран.
         const updatedTaskSnapshot = mapTask(result.data);
         const existingIndex = this.tasks.findIndex(task => task.id === taskId);
         let updatedTask = updatedTaskSnapshot;
 
-        // Сервер уже вернул актуальную задачу, поэтому полная перезагрузка не нужна.
         if (existingIndex >= 0) {
-          updatedTask = mergeTaskSnapshot(
-            this.tasks[existingIndex],
-            updatedTaskSnapshot
-          );
+          // Общий обработчик одновременно обновит иерархию и счётчики страниц.
+          updatedTask = this.applyTaskUpdated(result.data);
         } else {
+          // Задача по прямой ссылке может отсутствовать в текущей странице колонки.
           this.tasks.push(updatedTask);
-        }
-
-        // Превращение подзадачи в корневую карточку увеличивает общий счётчик.
-        if (wasSubtask && updatedTask.columnId !== null) {
-          const page = this.ensureColumnPageState(updatedTask.columnId);
-          page.total += 1;
-          page.loaded += 1;
-          this.syncSelectedBoardTasksCount();
+          if (!updatedTask.parentTaskId && updatedTask.columnId !== null) {
+            // После открепления новая корневая карточка должна войти в счётчик.
+            const page = this.ensureColumnPageState(updatedTask.columnId);
+            page.total += 1;
+            page.loaded += 1;
+            this.syncSelectedBoardTasksCount();
+          }
         }
 
         return {
@@ -1211,8 +1256,22 @@ export const useTaskBoardStore = defineStore('task_board', {
           data: cloneTask(updatedTask)
         };
       } catch {
-        return { ok: false, message: 'Не удалось открепить подзадачу' };
+        return {
+          ok: false,
+          message:
+            parentTaskId === null
+              ? 'Не удалось открепить подзадачу'
+              : 'Не удалось изменить родительскую задачу'
+        };
       }
+    },
+
+    /** Сохраняет прежний публичный сценарий открепления через единый метод смены родителя. */
+    async detachSubtask(
+      taskId: number
+    ): Promise<IBoardActionResult<ITaskBoardTask>> {
+      // Null однозначно обозначает превращение подзадачи в корневую карточку.
+      return this.changeTaskParent(taskId, null);
     },
 
     async updateTaskField(taskId: number, field: string, value: unknown) {
@@ -1412,10 +1471,29 @@ export const useTaskBoardStore = defineStore('task_board', {
       const mapped = mapTask(task);
       const index = this.tasks.findIndex(item => item.id === mapped.id);
       if (index >= 0) {
+        const currentTask = this.tasks[index];
+        const previousColumnId = currentTask.columnId;
+        const wasRootTask = !currentTask.parentTaskId;
+
         // Ссылка остаётся прежней, поэтому открытая карточка и модалка обновляются вместе.
-        mergeTaskSnapshot(this.tasks[index], mapped);
+        mergeTaskSnapshot(currentTask, mapped);
+
+        const isRootTask = !currentTask.parentTaskId;
+        if (wasRootTask !== isRootTask) {
+          // Корневая карточка и подзадача по-разному участвуют в итогах пагинации.
+          const counterColumnId = isRootTask
+            ? currentTask.columnId
+            : previousColumnId;
+          if (counterColumnId !== null) {
+            const page = this.ensureColumnPageState(counterColumnId);
+            const delta = isRootTask ? 1 : -1;
+            page.total = Math.max(0, page.total + delta);
+            page.loaded = Math.max(0, page.loaded + delta);
+          }
+        }
+
         this.syncSelectedBoardTasksCount();
-        return this.tasks[index];
+        return currentTask;
       }
 
       // Событие задачи вне загруженной страницы доступно вызывающему коду без расширения списка.

@@ -6,10 +6,12 @@
       search-placeholder="Поиск по наименованию"
       :data-testid="`${props.dataTestid}-Table-Type`"
       :instance
+      :is-fetch-error="isTypeFetchError"
       :is-loading="isTypeLoading"
       :is-paginating="isTypePaginating"
       :items="typeItems"
       :selected-id="selectedTypeId"
+      @unmount-refresh="unmountRefresh(EnumRecourceTable.type)"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.type, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.type, value)"
       @unmount-select="id => unmountSelect(EnumRecourceTable.type, id)"
@@ -21,10 +23,12 @@
       search-placeholder="Поиск по наименованию"
       :data-testid="`${props.dataTestid}-Table-Subtype`"
       :instance
+      :is-fetch-error="isSubtypeFetchError"
       :is-loading="isSubtypeLoading"
       :is-paginating="isSubtypePaginating"
       :items="subtypeItems"
       :selected-id="selectedSubtypeId"
+      @unmount-refresh="unmountRefresh(EnumRecourceTable.subtype)"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.subtype, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.subtype, value)"
       @unmount-select="id => unmountSelect(EnumRecourceTable.subtype, id)"
@@ -38,11 +42,13 @@
       :data-testid="`${props.dataTestid}-Table-Entity`"
       :hiden-ids
       :instance
+      :is-fetch-error="isEntityFetchError"
       :is-loading="isEntityLoading"
       :is-paginating="isEntityPaginating"
       :items="entityItems"
       :type
       @unmount-doublt-click="unmountDoubleClick"
+      @unmount-refresh="unmountRefresh(EnumRecourceTable.entity)"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.entity, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.entity, value)"
       @unmount-select="id => unmountSelect(EnumRecourceTable.entity, id)"
@@ -123,6 +129,12 @@ const unmountSearch = (type: EnumRecourceTable, value: string): void =>
 
 const unmountSelect = (type: EnumRecourceTable, id: number | null): void =>
   emit('unmount-select', type, id);
+
+/** Повторяет запрос только для таблицы, завершившейся ошибкой. */
+const unmountRefresh = (type: EnumRecourceTable): void => {
+  // Передаём родителю тип таблицы для выбора точного загрузчика.
+  emit('unmount-refresh', type);
+};
 
 const unmountDoubleClick = (item: IRecourceItem): void => {
   state.selectedDoubleClickId = item.id;

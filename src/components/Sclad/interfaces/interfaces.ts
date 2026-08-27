@@ -187,12 +187,14 @@ export interface IModalWorkingsOperationsEmits extends IYModalEmit {
 
 export interface IOperationPathInfoProps extends IDataTestidProp {
   isAssembly?: boolean;
+  isFetchError?: boolean;
   tp: any;
   izdeles: any;
   metaloworkingId?: number;
 }
 
 export interface IOperationPathInfoEmit {
+  (e: 'unmount-refresh'): void;
   (e: 'unmount-operation', operation: ModelOperation): void;
   (e: 'unmount-mark', mark: ModelMarks): void;
   (e: 'unmount-ban-mark', mark: ModelMarks): void;
