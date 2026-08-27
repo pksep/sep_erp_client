@@ -7,6 +7,9 @@ export interface IBoardListPage<T> {
   hasMore: boolean;
 }
 
+/** Ответ списка с поддержкой нового и прежнего контрактов Board API. */
+export type TBoardListResponse<T> = IBoardListPage<T> | T[];
+
 /** Полный набор фильтров, который сервер применяет до разбиения задач на страницы. */
 export interface ITaskBoardQueryFilters {
   search: string;
