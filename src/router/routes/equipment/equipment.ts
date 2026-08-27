@@ -1,4 +1,5 @@
 import { RouteRecordRaw } from 'vue-router';
+import { CATALOG_EQUIPMENT_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const equipmentChildren: RouteRecordRaw[] = [
   {
@@ -6,7 +7,7 @@ const equipmentChildren: RouteRecordRaw[] = [
     name: 'baseequipment',
     component: () => import('@/views/Equipment/BaseEquipment.vue'),
     meta: {
-      permission: { resource: 'catalog.equipment', action: 'view' }
+      permission: CATALOG_EQUIPMENT_PERMISSIONS.view
     },
     props: route => ({
       // Фильтр по отметке
@@ -24,7 +25,7 @@ const equipmentChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Equipment/BaseEquipmentEdit.vue'),
     meta: {
       title: 'Редактирование оборудования',
-      permission: { resource: 'catalog.equipment', action: 'view' }
+      permission: CATALOG_EQUIPMENT_PERMISSIONS.view
     },
     props: true
   },
@@ -35,7 +36,7 @@ const equipmentChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Equipment/BaseEquipmentAdd.vue'),
     meta: {
       title: 'Создание оборудования',
-      permission: { resource: 'catalog.equipment', action: 'view' }
+      permission: CATALOG_EQUIPMENT_PERMISSIONS.view
     }
   }
 ];

@@ -11,6 +11,44 @@ const DEFAULT_PERMISSION_DENIED_REASON =
 
 let permissionTooltip: HTMLDivElement | null = null;
 let permissionTooltipOwner: HTMLElement | null = null;
+let tooltipSuppressionReleaseFrame: number | null = null;
+
+/** Временно скрывает стандартные tooltip, пока показана подсказка ограничения роли. */
+const suppressStandardTooltips = (owner: HTMLElement): void => {
+  // Не снимаем глобальный признак между быстрыми переходами по кнопкам.
+  if (tooltipSuppressionReleaseFrame !== null) {
+    window.cancelAnimationFrame(tooltipSuppressionReleaseFrame);
+    tooltipSuppressionReleaseFrame = null;
+  }
+
+  // CSS-признак исключает одновременную отрисовку телепортированного YTooltip.
+  document.body.classList.add('permission-role-tooltip-active');
+
+  // YTooltip слушает mouseleave своей обёртки: синтетическое событие
+  // сбрасывает его внутреннее состояние, уже включённое родительским hover.
+  owner
+    .closest<HTMLElement>('.tooltip-yui-kit')
+    ?.dispatchEvent(new MouseEvent('mouseleave'));
+};
+
+/** Возвращает стандартные tooltip после скрытия ролевой подсказки. */
+const releaseStandardTooltips = (): void => {
+  // Повторное скрытие не должно оставлять несколько ожидающих callback.
+  if (tooltipSuppressionReleaseFrame !== null) {
+    window.cancelAnimationFrame(tooltipSuppressionReleaseFrame);
+  }
+
+  // Даём Vue обработать настоящий mouseleave внешнего YTooltip до возврата CSS.
+  tooltipSuppressionReleaseFrame = window.requestAnimationFrame(() => {
+    // Выполненный callback больше не нужно отменять при следующем наведении.
+    tooltipSuppressionReleaseFrame = null;
+
+    // Новая ролевая подсказка могла открыться до выполнения кадра.
+    if (permissionTooltipOwner) return;
+
+    document.body.classList.remove('permission-role-tooltip-active');
+  });
+};
 
 /** Скрывает подсказку, если положение элементов на странице могло измениться. */
 const hideTooltipOnViewportChange = (): void => {
@@ -37,6 +75,7 @@ const hidePermissionTooltip = (owner?: HTMLElement): void => {
   permissionTooltip?.classList.remove('permission-role-tooltip_visible');
   permissionTooltip?.setAttribute('aria-hidden', 'true');
   permissionTooltipOwner = null;
+  releaseStandardTooltips();
   window.removeEventListener('scroll', hideTooltipOnViewportChange, true);
   window.removeEventListener('resize', hideTooltipOnViewportChange);
 };
@@ -44,6 +83,8 @@ const hidePermissionTooltip = (owner?: HTMLElement): void => {
 /** Показывает тултип рядом с заблокированным элементом. */
 const showPermissionTooltip = (owner: HTMLElement, message: string): void => {
   const tooltip = getPermissionTooltip();
+  // Ролевая причина имеет приоритет над бизнес-подсказкой той же кнопки.
+  suppressStandardTooltips(owner);
   // Нативный dialog отображается в top layer браузера, поэтому подсказка
   // должна находиться внутри него, иначе она останется под модальным окном.
   const tooltipHost = owner.closest('dialog') || document.body;
@@ -56,10 +97,17 @@ const showPermissionTooltip = (owner: HTMLElement, message: string): void => {
   permissionTooltipOwner = owner;
   tooltip.textContent = message;
   tooltip.style.visibility = 'hidden';
+  // Сначала помещаем tooltip в начало его фактической системы координат.
+  // Внутри нативного dialog fixed-элемент может позиционироваться относительно
+  // самого dialog, а не viewport, поэтому координаты нельзя применять напрямую.
+  tooltip.style.left = '0px';
+  tooltip.style.top = '0px';
   tooltip.setAttribute('aria-hidden', 'false');
   tooltip.classList.add('permission-role-tooltip_visible');
 
   const tooltipRect = tooltip.getBoundingClientRect();
+  const positioningOriginLeft = tooltipRect.left;
+  const positioningOriginTop = tooltipRect.top;
   const viewportPadding = 8;
   const tooltipGap = 10;
   const ownerCenter = ownerRect.left + ownerRect.width / 2;
@@ -84,8 +132,10 @@ const showPermissionTooltip = (owner: HTMLElement, message: string): void => {
     Math.max(12, ownerCenter - left)
   );
 
-  tooltip.style.left = `${left}px`;
-  tooltip.style.top = `${top}px`;
+  // Переводим рассчитанную viewport-позицию в систему координат контейнера.
+  // Для body начало равно нулю, для правой модалки вычитается её смещение.
+  tooltip.style.left = `${left - positioningOriginLeft}px`;
+  tooltip.style.top = `${top - positioningOriginTop}px`;
   tooltip.style.setProperty(
     '--permission-tooltip-arrow-left',
     `${arrowLeft}px`

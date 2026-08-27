@@ -1,4 +1,5 @@
 import { RouteRecordRaw } from 'vue-router';
+import { CATALOG_INVENTORY_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const inventaryChildren: RouteRecordRaw[] = [
   {
@@ -6,7 +7,7 @@ const inventaryChildren: RouteRecordRaw[] = [
     name: 'inventary',
     component: () => import('@/views/Inventary/BaseInventary.vue'),
     meta: {
-      permission: { resource: 'catalog.inventory', action: 'view' }
+      permission: CATALOG_INVENTORY_PERMISSIONS.view
     },
     props: route => ({
       // Фильтр по отметке
@@ -31,7 +32,7 @@ const inventaryChildren: RouteRecordRaw[] = [
     meta: {
       parent: '/inventary',
       title: 'Редактирование техники и инвентаря',
-      permission: { resource: 'catalog.inventory', action: 'view' }
+      permission: CATALOG_INVENTORY_PERMISSIONS.view
     },
     props: true
   },
@@ -43,7 +44,7 @@ const inventaryChildren: RouteRecordRaw[] = [
     meta: {
       parent: '/inventary',
       title: 'Создание техники и инвентаря',
-      permission: { resource: 'catalog.inventory', action: 'view' }
+      permission: CATALOG_INVENTORY_PERMISSIONS.view
     }
   }
 ];

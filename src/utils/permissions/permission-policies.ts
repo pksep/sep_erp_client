@@ -94,6 +94,36 @@ export const PROJECTS_PERMISSIONS = {
   Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
 >;
 
+/** Разрешения базы оборудования по поддерживаемым действиям. */
+export const CATALOG_EQUIPMENT_PERMISSIONS = {
+  view: { resource: 'catalog.equipment', action: 'view' },
+  create: { resource: 'catalog.equipment', action: 'create' },
+  update: { resource: 'catalog.equipment', action: 'update' },
+  archive: { resource: 'catalog.equipment', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
+/** Разрешения базы техники и инвентаря по поддерживаемым действиям. */
+export const CATALOG_INVENTORY_PERMISSIONS = {
+  view: { resource: 'catalog.inventory', action: 'view' },
+  create: { resource: 'catalog.inventory', action: 'create' },
+  update: { resource: 'catalog.inventory', action: 'update' },
+  archive: { resource: 'catalog.inventory', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
+/** Разрешения базы материалов по поддерживаемым действиям. */
+export const CATALOG_MATERIALS_PERMISSIONS = {
+  view: { resource: 'catalog.materials', action: 'view' },
+  create: { resource: 'catalog.materials', action: 'create' },
+  update: { resource: 'catalog.materials', action: 'update' },
+  archive: { resource: 'catalog.materials', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
 /** Разрешения складского раздела «Задачи на отгрузку». */
 export const WAREHOUSE_SHIPPING_TASKS_PERMISSIONS = {
   view: { resource: 'warehouse.shipping-tasks', action: 'view' },
@@ -185,11 +215,20 @@ export const SETTINGS_EMPLOYEES_PERMISSIONS = {
 /** Разрешение на просмотр подробной информации о сотрудниках. */
 export const EMPLOYEES_VIEW_PERMISSION = SETTINGS_EMPLOYEES_PERMISSIONS.view;
 
+/** Разрешения личного кабинета по поддерживаемым действиям. */
+export const ACCOUNT_PROFILE_PERMISSIONS = {
+  view: { resource: 'account.profile', action: 'view' },
+  update: { resource: 'account.profile', action: 'update' }
+} as const satisfies Readonly<
+  Record<'view' | 'update', IPermissionRequirement>
+>;
+
+/** Разрешение на просмотр личного кабинета. */
+export const ACCOUNT_PROFILE_VIEW_PERMISSION = ACCOUNT_PROFILE_PERMISSIONS.view;
+
 /** Разрешение на изменение данных личного профиля. */
-export const ACCOUNT_PROFILE_UPDATE_PERMISSION = {
-  resource: 'account.profile',
-  action: 'update'
-} as const satisfies IPermissionRequirement;
+export const ACCOUNT_PROFILE_UPDATE_PERMISSION =
+  ACCOUNT_PROFILE_PERMISSIONS.update;
 
 /** Разрешения справочника материалов в настройках. */
 export const SETTINGS_MATERIALS_PERMISSIONS = {
@@ -207,6 +246,46 @@ export const SETTINGS_OPERATIONS_PERMISSIONS = {
   create: { resource: 'settings.operations', action: 'create' },
   update: { resource: 'settings.operations', action: 'update' },
   archive: { resource: 'settings.operations', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
+/** Разрешения справочника инструмента и оснастки. */
+export const SETTINGS_TOOLS_PERMISSIONS = {
+  view: { resource: 'settings.tools', action: 'view' },
+  create: { resource: 'settings.tools', action: 'create' },
+  update: { resource: 'settings.tools', action: 'update' },
+  archive: { resource: 'settings.tools', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
+/** Разрешения справочника оборудования. */
+export const SETTINGS_EQUIPMENT_PERMISSIONS = {
+  view: { resource: 'settings.equipment', action: 'view' },
+  create: { resource: 'settings.equipment', action: 'create' },
+  update: { resource: 'settings.equipment', action: 'update' },
+  archive: { resource: 'settings.equipment', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
+/** Разрешения справочника техники и инвентаря. */
+export const SETTINGS_INVENTORY_PERMISSIONS = {
+  view: { resource: 'settings.inventory', action: 'view' },
+  create: { resource: 'settings.inventory', action: 'create' },
+  update: { resource: 'settings.inventory', action: 'update' },
+  archive: { resource: 'settings.inventory', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
+/** Разрешения страницы исключений в настройках. */
+export const SETTINGS_EXCLUSIONS_PERMISSIONS = {
+  view: { resource: 'settings.exclusions', action: 'view' },
+  create: { resource: 'settings.exclusions', action: 'create' },
+  update: { resource: 'settings.exclusions', action: 'update' },
+  archive: { resource: 'settings.exclusions', action: 'archive' }
 } as const satisfies Readonly<
   Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
 >;

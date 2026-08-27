@@ -48,10 +48,7 @@
             :title="archiveDisabledReason"
           >
             <YButton
-              v-permission-disabled="{
-                resource: 'settings.roles',
-                action: 'archive'
-              }"
+              v-permission-disabled="SETTINGS_POSITIONS_PERMISSIONS.archive"
               class="dolzn-user__button"
               size="small"
               :disabled="!state.isCanArchive"
@@ -77,7 +74,7 @@
       <ModalConfirm
         :open="state.isShowConfirm"
         @unmount-close="hideModal"
-        @unmount-confirm="archiveRole"
+        @unmount-confirm="handleArchiveConfirm"
       >
         <template #title>Архив</template>
 
@@ -108,6 +105,9 @@ import changeStyleProperties from '@/utils/changeStyleProperties';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { SETTINGS_POSITIONS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { usePermissionsStore } from '@/stores/permissions';
+
+const permissionsStore = usePermissionsStore();
 
 const {
   allRoles,
@@ -178,7 +178,12 @@ const showModalRoles = (): void => {
   state.isShowModal = true;
 };
 
+/** Открывает подтверждение при наличии разрешения на архивирование должностей. */
 const showConfirm = (): void => {
+  // Программный вызов не должен обходить состояние disabled на кнопке.
+  if (!permissionsStore.canRequirement(SETTINGS_POSITIONS_PERMISSIONS.archive))
+    return;
+
   state.isShowConfirm = true;
 };
 
@@ -192,6 +197,15 @@ const handleCreate = (): void => {
 
 const handleArchive = (): void => {
   showConfirm();
+};
+
+/** Архивирует выбранную должность только при актуальном разрешении роли. */
+const handleArchiveConfirm = async (): Promise<void> => {
+  // Повторная проверка защищает момент непосредственной отправки запроса.
+  if (!permissionsStore.canRequirement(SETTINGS_POSITIONS_PERMISSIONS.archive))
+    return;
+
+  await archiveRole();
 };
 
 const handleEdit = (): void => {

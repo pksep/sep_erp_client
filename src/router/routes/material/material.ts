@@ -1,4 +1,5 @@
 import { RouteRecordRaw } from 'vue-router';
+import { CATALOG_MATERIALS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const materialChildren: RouteRecordRaw[] = [
   {
@@ -6,7 +7,7 @@ const materialChildren: RouteRecordRaw[] = [
     name: 'basematerial',
     component: () => import('@/views/Materials/BaseMaterial.vue'),
     meta: {
-      permission: { resource: 'catalog.materials', action: 'view' }
+      permission: CATALOG_MATERIALS_PERMISSIONS.view
     },
     props: route => ({
       // Выбранный раздел материалов
@@ -32,7 +33,7 @@ const materialChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Materials/BaseMaterialAdd.vue'),
     meta: {
       title: 'Создание материала',
-      permission: { resource: 'catalog.materials', action: 'view' }
+      permission: CATALOG_MATERIALS_PERMISSIONS.view
     },
     props: true
   },
@@ -43,7 +44,7 @@ const materialChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Materials/BaseMaterialEdit.vue'),
     meta: {
       title: 'Редактирование материала',
-      permission: { resource: 'catalog.materials', action: 'view' }
+      permission: CATALOG_MATERIALS_PERMISSIONS.view
     },
     props: true
   }

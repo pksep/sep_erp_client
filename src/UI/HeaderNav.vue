@@ -2,7 +2,11 @@
   <header class="header" data-testid="Header">
     <div></div>
     <div></div>
-    <div class="header__user-menu" data-testid="Header-UserMenu">
+    <div
+      class="header__user-menu"
+      data-testid="Header-UserMenu"
+      @click.capture="blockRestrictedUserMenuItem"
+    >
       <button
         class="header__icon"
         data-testid="Header-UserMenu-Message"
@@ -30,8 +34,11 @@
       <YUserMenu
         class="header__profile"
         data-testid="Header-UserMenu-Block"
+        :class="{
+          'header__profile--profile-disabled': !canViewProfile
+        }"
         v-bind="context"
-        @click="(val: any) => transitions(val)"
+        @click="transitions"
         @language-switch="languageSwitch"
         @theme-change="themeChange"
         @unmount-qr-auth="unmountQrAuth"
@@ -83,9 +90,12 @@ import { MenuTypeEnum } from '@pksep/yui';
 import { DEFAULT_AVATAR } from '@/utils/path';
 import { showMessage } from '@/utils';
 import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
+import { usePermissionsStore } from '@/stores/permissions';
+import { ACCOUNT_PROFILE_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const router = useRouter();
 const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const notificationStore = useNotificationStore();
 const themeStore = useThemeStore();
 const { getLoadFile } = useFile();
@@ -94,6 +104,9 @@ const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;
 const isNotificationPushVisible = ref(false);
 const pushNotifications = computed(
   () => notificationStore.getPushNotifications
+);
+const canViewProfile = computed(() =>
+  permissionsStore.canRequirement(ACCOUNT_PROFILE_VIEW_PERMISSION)
 );
 const buildChatUrl = (token?: string): string => {
   if (!CHAT_URL) return '';
@@ -173,27 +186,53 @@ const context = computed(() => ({
 }));
 
 const emits = defineEmits(['exit']);
-const transitions = (options: string): void => {
+/** Выполняет действие выбранного пункта пользовательского меню. */
+const transitions = (options: MenuTypeEnum): void => {
   switch (options) {
-    case 'profile':
+    case MenuTypeEnum.profile:
+      // Дублируем DOM-блокировку перед программным переходом в личный кабинет.
+      if (!canViewProfile.value) return;
+
       router.push({ name: 'profile', params: { id: state.getAuth.id } });
       break;
-    case 'help':
+    case MenuTypeEnum.help:
       window.open(
         import.meta.env.VITE_LINK_DOCS ?? 'https://docs.pksep.ru/erp_docs',
         '_blank'
       );
       break;
-    case 'options':
+    case MenuTypeEnum.options:
       router.push({ name: 'settings' });
       break;
-    case 'exit':
+    case MenuTypeEnum.exit:
       emits('exit');
       break;
-    case 'download-chat':
+    case MenuTypeEnum.downloadChat:
       unmountDownloadChat();
       break;
   }
+};
+
+/** Блокирует клик по пункту «Профиль» до обработчика компонента YUserMenu. */
+const blockRestrictedUserMenuItem = (event: MouseEvent): void => {
+  // При наличии права пользовательское меню работает без вмешательства.
+  if (canViewProfile.value) return;
+
+  const target = event.target;
+  // Нестандартная цель события не относится к DOM-пунктам меню.
+  if (!(target instanceof Element)) return;
+
+  const profileMenu = target.closest('.header__profile');
+  const selectedItem = target.closest('.list-yui-kit__item');
+  // Профиль всегда является первым пунктом переданных категорий YUserMenu.
+  const profileItem = profileMenu?.querySelector('.list-yui-kit__item');
+
+  if (!selectedItem || selectedItem !== profileItem) return;
+
+  // Запрещённый пункт не закрывает меню и не отправляет событие перехода.
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
 };
 
 const languageSwitch = (lang: typeof i18n.global.locale): void => {
@@ -465,5 +504,27 @@ button {
 
 :deep(.header__profile .menu-yui-kit__avatar) {
   --size-avatar: calc(20px);
+}
+
+:deep(.header__profile--profile-disabled .list-yui-kit__item:first-child),
+:deep(
+    .header__profile--profile-disabled .list-yui-kit__item:first-child:hover
+  ) {
+  color: var(--text-disabled);
+  background-color: transparent;
+  cursor: not-allowed;
+}
+
+:deep(
+    .header__profile--profile-disabled
+      .list-yui-kit__item:first-child
+      svg.icon-yui-kit
+  ),
+:deep(
+    .header__profile--profile-disabled
+      .list-yui-kit__item:first-child:hover
+      svg.icon-yui-kit
+  ) {
+  color: var(--text-disabled);
 }
 </style>
