@@ -153,8 +153,10 @@ export interface IProductionTaskFamilyPositionRow
   id: string;
   entityPositionId: number;
   isQuantityEditable: boolean;
+  ownTimeToProductionMyQuantity: string;
   productionTaskId: number;
   parentProductionTaskId: number | null;
+  subtaskNumber: number | null;
   subtaskOrder: number | null;
   transferableQuantity: number;
   children: IProductionTaskFamilyPositionRow[];

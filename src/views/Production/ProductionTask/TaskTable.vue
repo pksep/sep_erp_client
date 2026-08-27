@@ -10,7 +10,7 @@
     <template #colspan>
       <col v-if="props.inModal" style="width: 50px" />
       <col v-if="props.inModal" style="width: 60px" />
-      <col :style="{ width: props.inModal ? '75px' : '65px' }" />
+      <col style="width: 90px" />
       <col :style="{ width: props.inModal ? '90px' : '80px' }" />
       <col :style="{ width: props.inModal ? '70px' : '70px' }" />
       <col :style="{ width: props.inModal ? '100px' : '160px' }" />
@@ -155,15 +155,7 @@
                 color="var(--text-light-color)"
                 name="move"
               />
-              <span>
-                {{
-                  getProductionTaskDisplayNumber(
-                    item.id,
-                    item.parent_production_task_id,
-                    item.subtask_order
-                  )
-                }}
-              </span>
+              <ProductionTaskNumber :production-task-id="item.id" />
             </div>
           </YTableTd>
           <YTableTd
@@ -268,8 +260,8 @@ import {
   IProductionTaskTableDisplayRow,
   ITaskTableEmit
 } from '@/components/ProductionTask/interface';
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import { showMessage } from '@/utils';
-import { getProductionTaskDisplayNumber } from '@/utils/production-task';
 import { ITaskTableProps } from './interfaces/task-table';
 
 const SKELETON_ROWS_COUNT = 25;
@@ -568,10 +560,6 @@ const handleSearch = (value: string): void => {
   background: var(--background-secondary, rgba(90, 130, 180, 0.06));
 }
 
-.task-table__row_child td:first-child {
-  padding-left: 16px !important;
-}
-
 .task-table__row_child:not(.task-table__row_dragging) {
   cursor: grab;
 }
@@ -581,15 +569,26 @@ const handleSearch = (value: string): void => {
 }
 
 .task-table__drag-handle {
-  flex-shrink: 0;
   cursor: grab;
 }
 
 .task-table__number {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 5px;
+  gap: 8px;
+  width: 100%;
+}
+
+.task-table__number > span {
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.task-table__chevron,
+.task-table__drag-handle {
+  width: 16px;
+  min-width: 16px;
 }
 
 .task-table__chevron {

@@ -2,7 +2,7 @@
   <TemplateRightModal
     v-bind="props"
     class="modal-one-product-task"
-    width="90%"
+    width="90vw"
     display-close-btn
     :loader="state.loader"
     :open="isProductionTaskModalOpen"
@@ -246,7 +246,7 @@ import TemplateRightModal from '@/UI/Modal/TemplateRightModal.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { getProductionTaskDisplayNumber } from '@/utils/production-task';
+import { getProductionTaskSubtaskNumber } from '@/utils/production-task';
 import { getTimeFromMinute } from '@/utils/time';
 import CustomerOrderTable from '@/views/Production/ProductionTask/CustomerOrderTable.vue';
 import {
@@ -368,15 +368,15 @@ const choosedAssembleOrMetalloworkingIds = computed(() =>
   state.items.map(item => item.id)
 );
 
-/** Возвращает номер ПЗ с родительским префиксом для дочерней задачи. */
+/** Формирует номер ПЗ из уже загруженных данных, чтобы заголовок не зависел от отдельного запроса. */
 const taskNumberLabel = computed((): string => {
   if (!state.task) return '';
 
-  return getProductionTaskDisplayNumber(
-    state.task.id,
-    state.task.parent_production_task_id,
-    state.task.subtask_order
-  );
+  const parentProductionTaskId = state.task.parent_production_task_id;
+
+  if (parentProductionTaskId == null) return String(state.task.id);
+
+  return `${parentProductionTaskId}.${getProductionTaskSubtaskNumber(state.task) ?? 1}`;
 });
 
 /** Определяет видимость ПЗ после проверки автоматической декомпозиции. */
@@ -556,6 +556,10 @@ const syncFamilyPosition = (
       : familyItem.initialMyQuantity,
     myQuantity: familyQuantity,
     planedByProductionTask: currentItem.planedByProductionTask,
+    ownTimeToProductionMyQuantity: getFormattedTimeToProductionMyQuantity(
+      currentItem.id,
+      currentItem.myQuantity
+    ),
     timeToProductionMyQuantity: getFormattedTimeToProductionMyQuantity(
       currentItem.id,
       familyQuantity
@@ -945,9 +949,14 @@ const setSubtaskData = (): void => {
           isQuantityEditable: false,
           productionTaskId: state.task.id,
           parentProductionTaskId: null,
+          subtaskNumber: null,
           subtaskOrder: null,
           myQuantity: 0,
           initialMyQuantity: 0,
+          ownTimeToProductionMyQuantity: getFormattedTimeToProductionMyQuantity(
+            item.id,
+            0
+          ),
           transferableQuantity: 0,
           children: []
         };
@@ -963,6 +972,8 @@ const setSubtaskData = (): void => {
       if (familyTask.id === state.task.id) {
         familyItem.idx = item.idx;
         familyItem.isQuantityEditable = true;
+        familyItem.ownTimeToProductionMyQuantity =
+          getFormattedTimeToProductionMyQuantity(item.id, item.myQuantity);
         familyItem.transferableQuantity = Math.max(
           0,
           Number(item.myQuantity || 0) - Number(item.completedQuantity || 0)
@@ -977,7 +988,9 @@ const setSubtaskData = (): void => {
         isQuantityEditable: false,
         productionTaskId: familyTask.id,
         parentProductionTaskId: state.task.id,
+        subtaskNumber: getProductionTaskSubtaskNumber(familyTask),
         subtaskOrder: familyTask.subtask_order,
+        ownTimeToProductionMyQuantity: item.timeToProductionMyQuantity,
         transferableQuantity: 0,
         children: []
       });
@@ -1571,11 +1584,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.modal-one-product-task {
-  &:deep(.modal-yui-kit__modal-content) {
-    width: 90vw;
-  }
-}
 .modal-one-product-task__content {
   display: flex;
   flex-direction: column;
@@ -1612,11 +1620,12 @@ onUnmounted(() => {
   gap: 15px;
 }
 .modal-one-product-task__block_description {
-  width: 100%;
-  max-width: 510px;
+  min-width: 0;
+  flex: 1 1 0;
 }
 .modal-one-product-task__block_customer {
-  max-width: 566px;
+  min-width: 0;
+  flex: 1 1 0;
 }
 
 .modal-one-product-task__block-title {

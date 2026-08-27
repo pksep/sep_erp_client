@@ -40,6 +40,7 @@
       <div class="create-production-task__table-wrapper">
         <CommonTable
           class="create-production-task__table"
+          :always-enable-selection="isDecomposition"
           :data-testid="`CreateProductionTask-CommonTable-${state.productionOperationType}`"
           :is-error-fetch="state.isErrorFetch"
           :is-loading="state.isLoading"

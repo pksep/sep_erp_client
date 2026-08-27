@@ -356,7 +356,6 @@ export interface IOperationTableByPtOperation {
 
 export interface IOperationByPtTableItem {
   id: number;
-  number: string;
   orderedByPt: number;
   operations: IOperationTableByPtOperation[];
 }

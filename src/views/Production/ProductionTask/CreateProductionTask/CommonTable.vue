@@ -367,12 +367,14 @@
                     v-if="!props.deletePosition"
                     hint="Вы не можете ставить значение меньше единицы"
                     position="top-left"
-                    :is-can-show="!item.myQuantity"
+                    :is-can-show="
+                      !props.alwaysEnableSelection && !item.myQuantity
+                    "
                   >
                     <YCheckbox
                       data-testid="CommonTable-Row-Select-Checkbox"
                       size="small"
-                      :disabled="!item.myQuantity || !item.maxAvailable"
+                      :disabled="!isItemSelectable(item)"
                       :model-value="item.isSelected"
                       @update:model-value="toggleEntity(inx)"
                     />
@@ -420,7 +422,11 @@
                 class="center"
                 data-testid="CommonTable-Row-Number"
               >
-                {{ item.productionTaskId || '-' }}
+                <ProductionTaskNumber
+                  v-if="item.productionTaskId"
+                  :production-task-id="item.productionTaskId"
+                />
+                <span v-else>-</span>
               </YTableTd>
 
               <!-- Изображение -->
@@ -586,7 +592,12 @@
               </YTableTd>
 
               <!-- Свое кол-во -->
-              <YTableTd class="center" data-testid="CommonTable-Row-MyQuantity">
+              <YTableTd
+                class="center"
+                data-testid="CommonTable-Row-MyQuantity"
+                @click.stop
+                @mousedown.stop
+              >
                 <YInputNumber
                   v-model="item.myQuantity"
                   class="minor common-table__input"
@@ -594,7 +605,6 @@
                   is-integer
                   :max="item.maxAvailable"
                   :min="0"
-                  @click.stop
                 />
               </YTableTd>
 
@@ -708,6 +718,7 @@ import {
   ICommonTableEmits,
   ICommonTableProps
 } from './interfaces/common-table';
+import { IProductionTaskItem } from './interfaces/production-task-extenstions';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -734,6 +745,7 @@ import { getTimeMinutes } from '@/utils/date/default-date';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableImage from '@/UI/TableImage.vue';
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -819,11 +831,22 @@ const skeletonColumns = computed((): string[] => {
   return columns;
 });
 
+/**
+ * Определяет доступность выбора строки с учетом сценария таблицы.
+ * @param item - Позиция производственного задания.
+ * @returns Доступность чекбокса строки.
+ */
+const isItemSelectable = (item: IProductionTaskItem): boolean => {
+  // В декомпозиции промежуточное количество не должно блокировать чекбокс.
+  if (props.alwaysEnableSelection) return true;
+
+  // Обычное создание ПЗ сохраняет прежние ограничения доступного количества.
+  return item.myQuantity >= 1 && Boolean(item.maxAvailable);
+};
+
 const isDisabledCheckAll = computed(
   () =>
-    props.isLoading ||
-    props.isPaginating ||
-    !state.items.some(item => item.maxAvailable || item.myQuantity >= 1)
+    props.isLoading || props.isPaginating || !state.items.some(isItemSelectable)
 );
 
 watch(
@@ -831,9 +854,7 @@ watch(
   (newVal, oldVal) => {
     if (JSON.stringify(newVal) !== JSON.stringify(oldVal)) {
       state.entiesToStartProduction = state.items.reduce((quantity, item) => {
-        return item.myQuantity >= 1 && item.maxAvailable
-          ? quantity + 1
-          : quantity;
+        return isItemSelectable(item) ? quantity + 1 : quantity;
       }, 0);
     }
   }
@@ -847,13 +868,11 @@ watch(
 );
 
 const setCheckAll = (): void => {
-  const isExistActiveItems = state.items.some(
-    item => item.myQuantity >= 1 || item.maxAvailable
-  );
+  const isExistActiveItems = state.items.some(isItemSelectable);
 
   if (isExistActiveItems) {
     state.isCheckedAll = state.items.every(
-      item => item.isSelected || item.myQuantity < 1 || !item.maxAvailable
+      item => item.isSelected || !isItemSelectable(item)
     );
   } else {
     state.isCheckedAll = false;
@@ -921,8 +940,7 @@ const openOperationPath = (item): void => {
 };
 
 const toggleEntity = (index: number): void => {
-  if (state.items[index].myQuantity < 1 || !state.items[index].maxAvailable)
-    return;
+  if (!isItemSelectable(state.items[index])) return;
 
   state.items[index].isSelected = !state.items[index].isSelected;
 
@@ -942,7 +960,7 @@ const selectAllItem = (): void => {
     );
 
   for (const item of state.items) {
-    if (item.myQuantity >= 1 && item.maxAvailable) {
+    if (isItemSelectable(item)) {
       item.isSelected = newVal;
     }
   }
@@ -964,18 +982,30 @@ const emitSelectPosition = (): void => {
   emits('unmount-change-position', state.items);
 };
 
+/**
+ * Открывает штатную модалку краткой информации производственной сущности.
+ * @param item - Строка доступной либо выбранной позиции ПЗ.
+ */
 const openInformationModal = (item): void => {
+  // Без сущности и её идентификатора модалка не сможет загрузить данные.
   const { entity } = item;
-  if (!entity) return showMessage('', 'Произошла ошибка при открытии', 'w');
+  if (!entity?.id) return showMessage('', 'Произошла ошибка при открытии', 'w');
 
+  // Обе формы поля типа встречаются в обычном создании и декомпозиции ПЗ.
+  const entityType = item.typeIzd || item.type_izd;
   state.selectEntityId = entity.id;
 
-  if (item?.type_izd) {
-    if (item.type_izd === IzdType.cbed) state.isShowCbedModal = true;
-    if (item.type_izd === IzdType.product) state.isShowProductModal = true;
+  if (entityType === IzdType.cbed) {
+    state.isShowCbedModal = true;
     return;
   }
 
+  if (entityType === IzdType.product) {
+    state.isShowProductModal = true;
+    return;
+  }
+
+  // Деталь является явным типом либо fallback для старых строк металлообработки.
   state.isShowDetalModal = true;
 };
 
@@ -1112,5 +1142,15 @@ td.common-table__td-name {
 
 .common-table__input {
   width: 100%;
+}
+
+:deep(
+    fieldset.input-yui-kit.common-table__input
+      .input-yui-kit__button-up:disabled
+  ) {
+  background-color: var(--surface-disabled);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+  opacity: 0.35;
 }
 </style>

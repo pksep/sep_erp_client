@@ -446,7 +446,14 @@
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-NumberPT`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
-                {{ item.productionTaskNumber }}
+                <ProductionTaskNumber
+                  v-if="
+                    Number.isInteger(Number(item.productionTaskNumber)) &&
+                    Number(item.productionTaskNumber) !== 0
+                  "
+                  :production-task-id="Number(item.productionTaskNumber)"
+                />
+                <template v-else>-</template>
               </YTableTd>
 
               <!-- Изображение -->
@@ -929,6 +936,7 @@
 </template>
 
 <script setup lang="ts">
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import {
   ITableComplectEmit,
   ITableComplectItem,

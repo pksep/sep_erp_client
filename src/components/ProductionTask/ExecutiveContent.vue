@@ -396,6 +396,7 @@ import printJS from 'print-js';
 import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -1347,7 +1348,15 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           width: 50,
           dataTestId: 'ExecutiveTable-Th-NumberPT',
           render: (data: { position: IExecutiveContentItem }) =>
-            h(TableTd, null, { default: () => data.position.numberTask })
+            h(TableTd, null, {
+              default: () => [
+                '№ ',
+                h(ProductionTaskNumber, {
+                  productionTaskId: data.position.productionTaskId
+                }),
+                ` ${data.position.numberTask}`
+              ]
+            })
         });
         break;
 

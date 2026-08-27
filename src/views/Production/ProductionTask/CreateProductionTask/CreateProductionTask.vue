@@ -67,7 +67,7 @@
             <YButton
               class="create-production-task__button"
               size="small"
-              :disabled="!state.selectedPositionPO.length"
+              :disabled="!canGenerateOperations"
               @click="
                 () => {
                   updateOperationListWithSteps();
@@ -234,6 +234,12 @@ const isDecomposition = computed(
   () => props.mode === CreateProductionTaskMode.decomposition
 );
 
+/** Определяет наличие выбранного ненулевого объёма для формирования операций. */
+const canGenerateOperations = computed((): boolean => {
+  // Достаточно одной выбранной позиции с количеством больше нуля.
+  return state.selectedPositionPO.some(item => Number(item.myQuantity) > 0);
+});
+
 const unmountStep = (step: number): void => {
   if (step === 3) {
     updateOperationList();
@@ -270,6 +276,9 @@ const stepsDisabled = computed(() => {
 });
 
 const updateOperationListWithSteps = (): void => {
+  // Не допускаем переход к операциям при нулевом выбранном количестве.
+  if (!canGenerateOperations.value) return;
+
   updateOperationList();
   stepsRef.value?.nextStep();
   isOperationStep.value = true;
@@ -518,6 +527,10 @@ const handleModalSubmit = async (): Promise<void> => {
 
 :deep(.in-modal .create-production-task__selected-content .scroll-wrapper) {
   max-height: calc(var(--height) - 135px);
+}
+
+:deep(.in-modal .create-production-task__table .scroll-wrapper__slot:focus) {
+  outline: none;
 }
 
 :deep(.create-production-task__table .table-th) {

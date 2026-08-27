@@ -31,7 +31,9 @@ import {
   ProductionTaskWithSubtasksZodType,
   ProductionTaskListItemZodType,
   ReorderProductionSubtasksDtoZodType,
-  SplitProductionTaskDtoZodType
+  SplitProductionTaskDtoZodType,
+  GetProductionTaskDisplayNumbersDtoZodType,
+  ProductionTaskDisplayNumberZodType
 } from '@pksep/zod-shared';
 import type { TOrdersSummaryByEntityResponse } from './interface/orders-summary-by-entity-response.type';
 import serverApi from '@/utils/api/server-api';
@@ -59,6 +61,23 @@ export type IOrdersSummaryByEntityResponse = {
 };
 
 const useProductionTask = () => {
+  /**
+   * Возвращает пользовательские номера ПЗ для пачки внутренних id.
+   * @param data - Внутренние идентификаторы производственных заданий.
+   * @returns Найденные соответствия id и пользовательского номера.
+   */
+  const fetchProductionTaskDisplayNumbers = async (
+    data: GetProductionTaskDisplayNumbersDtoZodType
+  ): Promise<ProductionTaskDisplayNumberZodType[]> => {
+    return serverApi.post<ProductionTaskDisplayNumberZodType[]>(
+      '/production-task/display-numbers',
+      data,
+      {
+        parsed: true
+      }
+    );
+  };
+
   /**
    * Возвращает позиции плана для формирования производственного задания.
    * @param data Параметры фильтрации и пагинации позиций.
@@ -618,6 +637,7 @@ const useProductionTask = () => {
   };
 
   return {
+    fetchProductionTaskDisplayNumbers,
     fetchPlanForProductionTask,
     fetchProductionTaskById,
     fetchSplitProductionTask,

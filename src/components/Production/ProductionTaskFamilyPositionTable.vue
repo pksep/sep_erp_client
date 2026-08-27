@@ -130,9 +130,11 @@
                     !hasChildren
                 }"
               />
-              <span>
-                {{ lvl === 1 ? prefix : getProductionTaskLabel(item) }}
-              </span>
+              <span v-if="lvl === 1">{{ prefix }}</span>
+              <ProductionTaskNumber
+                v-else
+                :production-task-id="item.productionTaskId"
+              />
             </div>
           </YTableTd>
 
@@ -238,7 +240,7 @@
             {{ lvl === 1 ? item.transferableQuantity : 0 }}
           </YTableTd>
           <YTableTd class="production-task-family-position-table__td center">
-            {{ item.timeToProductionMyQuantity }}
+            {{ getDisplayedProductionTime(item, isOpen) }}
           </YTableTd>
         </template>
       </TableParentRow>
@@ -297,7 +299,7 @@ import usePopover from '@/extensions/popover/use-popover';
 import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
-import { getProductionTaskDisplayNumber } from '@/utils/production-task';
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import {
   EntityTypes,
   StockOrderType,
@@ -368,16 +370,6 @@ const state = reactive<{
   isShowWaybillModal: false
 });
 
-/** Возвращает визуальный номер дочернего ПЗ внутри его семьи. */
-const getProductionTaskLabel = (
-  item: IProductionTaskFamilyPositionRow
-): string =>
-  getProductionTaskDisplayNumber(
-    item.productionTaskId,
-    item.parentProductionTaskId,
-    item.subtaskOrder
-  );
-
 /**
  * В закрытом корне возвращает общий объём семьи, в открытом — остаток родителя.
  * Для дочерней строки всегда возвращает объём конкретного под-ПЗ.
@@ -391,6 +383,25 @@ const getOrderedQuantity = (
   const childrenQuantity = getChildrenQuantity(item);
 
   return Math.max(0, Number(item.myQuantity || 0) - childrenQuantity);
+};
+
+/**
+ * Возвращает время для количества, отображаемого в текущей строке.
+ * @param item - Строка сущности родительского либо дочернего ПЗ.
+ * @param isOpen - Признак раскрытого списка под-ПЗ.
+ * @returns Форматированное время изготовления.
+ */
+const getDisplayedProductionTime = (
+  item: IProductionTaskFamilyPositionRow,
+  isOpen: boolean
+): string => {
+  // У дочерней строки время всегда относится только к её собственному количеству.
+  if (item.parentProductionTaskId) return item.timeToProductionMyQuantity;
+
+  // Закрытый родитель показывает сводное время семьи, раскрытый — собственное.
+  return isOpen
+    ? item.ownTimeToProductionMyQuantity
+    : item.timeToProductionMyQuantity;
 };
 
 /**
@@ -840,6 +851,16 @@ watch(() => props.items, init, { deep: true, immediate: true });
   ) {
   min-width: 0;
   width: 100%;
+}
+
+:deep(
+    fieldset.input-yui-kit.production-task-family-position-table__input
+      .input-yui-kit__button-up:disabled
+  ) {
+  background-color: var(--surface-disabled);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+  opacity: 0.35;
 }
 
 .production-task-family-position-table

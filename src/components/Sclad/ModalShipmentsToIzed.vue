@@ -378,13 +378,9 @@
                         class="link"
                         @click="openProductionTask(row.productionTaskId)"
                       >
-                        {{
-                          formatProductionTaskNumber(
-                            row.productionTaskId,
-                            row.parentProductionTaskId,
-                            row.subtaskOrder
-                          )
-                        }}
+                        <ProductionTaskNumber
+                          :production-task-id="row.productionTaskId"
+                        />
                       </span>
 
                       <span v-else>-</span>
@@ -1518,7 +1514,7 @@
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-ProductionTaskNumber"
                   >
-                    {{ getProductionTaskDisplayNumber(task) }}
+                    <ProductionTaskNumber :production-task-id="task.id" />
                   </YTableTd>
 
                   <YTableTd
@@ -1744,7 +1740,7 @@
                           class="link"
                           @click.stop="openProductionTask(task.id)"
                         >
-                          {{ getProductionTaskDisplayNumber(task) }}
+                          <ProductionTaskNumber :production-task-id="task.id" />
                         </span>
                       </div>
                     </YTableTd>
@@ -2139,8 +2135,8 @@ import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParen
 import useMaterials from '@/api/materials';
 import { isClientError } from '@pksep/reqi';
 import { isAbortError, showMessage } from '@/utils';
-import { getProductionTaskDisplayNumber as formatProductionTaskNumber } from '@/utils/production-task';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useTour } from '@/extensions/use-tour';
@@ -4366,16 +4362,6 @@ const openProductionTask = (taskId: number): void => {
   state.selectProductionTaskId = taskId;
   state.isShowProductionModal = true;
 };
-
-/** Возвращает номер под-ПЗ с номером родителя, не меняя фактический ID. */
-const getProductionTaskDisplayNumber = (
-  task: IProductionTaskByEntity
-): string =>
-  formatProductionTaskNumber(
-    task.id,
-    task.parent_production_task_id,
-    task.subtask_order
-  );
 
 /** Запоминает переносимый под-ПЗ; корневые строки не перетаскиваются. */
 const handleProductionSubtaskDragStart = (
