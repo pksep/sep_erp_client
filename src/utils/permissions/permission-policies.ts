@@ -2,6 +2,7 @@ import type {
   IPermissionRequirement,
   TPermissionPolicy
 } from '@/stores/interfaces/permissions/interface';
+import { SystemRoleIdEnum } from '@/stores/interfaces/permissions/interface';
 import {
   ActionEntityTypes,
   ModuleIncludeForDocumentEnum
@@ -83,6 +84,13 @@ export const CALENDAR_PERMISSIONS = {
 } as const satisfies Readonly<
   Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
 >;
+
+/** Создание и изменение календарных отметок доступны только администратору. */
+export const CALENDAR_MARK_ADMIN_POLICY = {
+  systemRoleId: SystemRoleIdEnum.Administrator,
+  reason:
+    'Действие заблокировано: создание и редактирование отметок доступно только администратору'
+} as const satisfies TPermissionPolicy & Readonly<{ reason: string }>;
 
 /** Разрешения раздела проектов по поддерживаемым действиям. */
 export const PROJECTS_PERMISSIONS = {

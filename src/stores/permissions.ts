@@ -105,6 +105,11 @@ export const usePermissionsStore = defineStore('permissions', {
         // Ошибка или незавершённая загрузка не выдаёт временный полный доступ.
         if (!state._available) return false;
 
+        // Специальная политика проверяет системную роль независимо от матрицы.
+        if ('systemRoleId' in permission) {
+          return state._roleId === permission.systemRoleId;
+        }
+
         // Для агрегированного экрана достаточно любого разрешения из политики.
         if ('anyOf' in permission) {
           return permission.anyOf.some(requirement =>

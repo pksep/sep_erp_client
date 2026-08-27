@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { useAuthStore } from '@/stores/auth';
+import { useUsersStore } from '@/stores/users';
 import useCalendarApi, {
   CalendarEventType,
   CalendarMarkType,
@@ -141,9 +142,26 @@ export const useCalendarStore = defineStore('calendar', {
     async loadUsers(): Promise<ICalendarActionResult<ICalendarUser[]>> {
       this.usersLoading = true;
       const result = await calendarApi.fetchUsers();
+
+      // Calendar API остаётся основным источником и обновляет свой локальный кэш.
+      let users =
+        result.ok && Array.isArray(result.data) && result.data.length
+          ? result.data
+          : null;
+
+      // При недоступности или пустом ответе используем минимальный ERP-список.
+      if (!users) {
+        try {
+          users = await useUsersStore().getAllUsersList();
+        } catch {
+          // Ошибка fallback обрабатывается единым результатом загрузки ниже.
+          users = null;
+        }
+      }
+
       this.usersLoading = false;
 
-      if (!result.ok) {
+      if (!users) {
         return {
           ok: false,
           message: extractCalendarApiError(
@@ -153,7 +171,8 @@ export const useCalendarStore = defineStore('calendar', {
         };
       }
 
-      this.users = result.data || [];
+      // Обоим endpoint соответствует общий минимальный контракт пользователя.
+      this.users = users;
       return {
         ok: true,
         message: 'Пользователи загружены',

@@ -11,8 +11,19 @@ export interface IPermissionRequirement {
   action: TPermissionAction;
 }
 
+/** Идентификаторы системных ролей, участвующих в специальных политиках. */
+export enum SystemRoleIdEnum {
+  Administrator = 1
+}
+
+/** Требование конкретной системной роли без привязки к разрешению ресурса. */
+export interface ISystemRoleRequirement {
+  systemRoleId: SystemRoleIdEnum;
+}
+
 export type TPermissionPolicy =
   | IPermissionRequirement
+  | ISystemRoleRequirement
   | Readonly<{ anyOf: readonly IPermissionRequirement[] }>
   | Readonly<{ allOf: readonly IPermissionRequirement[] }>;
 

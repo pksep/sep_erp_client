@@ -180,7 +180,7 @@
           </YCard>
 
           <YCard
-            v-permission-disabled="CALENDAR_PERMISSIONS.create"
+            v-permission-disabled="CALENDAR_MARK_ADMIN_POLICY"
             class="calendar-create-option"
             role="button"
             tabindex="0"
@@ -291,6 +291,7 @@ import { layoutCalendarEventColumns } from '@/components/Calendar/utils/calendar
 import { floatingCalendarDateFromIso } from '@/utils/date/floating-calendar-date';
 import {
   CALENDAR_BOARD_TASK_CREATE_POLICY,
+  CALENDAR_MARK_ADMIN_POLICY,
   CALENDAR_PERMISSIONS,
   PROJECTS_PERMISSIONS
 } from '@/utils/permissions/permission-policies';
@@ -613,6 +614,9 @@ function startCreateMeeting(): void {
   state.meetingModalOpen = true;
 }
 function startCreateMark(): void {
+  // Создание отметок является системной возможностью администратора.
+  if (!permissionsStore.canRequirement(CALENDAR_MARK_ADMIN_POLICY)) return;
+
   state.createModalOpen = false;
   state.editingMarkEventId = null;
   state.markModalOpen = true;
@@ -829,6 +833,9 @@ function closeMarkModal(): void {
 
 /** Создаёт или обновляет отметку. */
 async function saveMark(payload: ICalendarMarkSubmitPayload): Promise<void> {
+  // Не отправляем создание или изменение отметки от неадминистратора.
+  if (!permissionsStore.canRequirement(CALENDAR_MARK_ADMIN_POLICY)) return;
+
   const result = state.editingMarkEventId
     ? await calendarStore.updateMark(state.editingMarkEventId, payload)
     : await calendarStore.createMark(payload);
@@ -844,6 +851,9 @@ async function saveMark(payload: ICalendarMarkSubmitPayload): Promise<void> {
 
 /** Архивирует открытую отметку. */
 async function deleteMark(eventId: string): Promise<void> {
+  // Архивирование отметки не отправляется без разрешения роли.
+  if (!permissionsStore.canRequirement(CALENDAR_PERMISSIONS.archive)) return;
+
   const result = await calendarStore.deleteMark(eventId);
   if (!result.ok) {
     notifyError(result.message, 'Не удалось архивировать отметку');
@@ -940,8 +950,11 @@ async function saveMeeting(
   closeMeetingModal();
 }
 
-/** Удаляет встречу по идентификатору из модального компонента. */
+/** Архивирует встречу по идентификатору из модального компонента. */
 async function deleteMeeting(eventId: string): Promise<void> {
+  // Архивирование встречи не отправляется без разрешения роли.
+  if (!permissionsStore.canRequirement(CALENDAR_PERMISSIONS.archive)) return;
+
   // Передаём в store идентификатор, подтверждённый открытым событием модалки.
   const result = await calendarStore.deleteMeeting(eventId);
   // Ошибка API не закрывает модалку и сохраняет пользовательский контекст.
@@ -949,7 +962,7 @@ async function deleteMeeting(eventId: string): Promise<void> {
     notifyError(result.message, 'Не удалось архивировать встречу');
     return;
   }
-  // Успешное удаление завершает прежний сценарий закрытием формы.
+  // Успешное архивирование завершает прежний сценарий закрытием формы.
   notify('Успешно', result.message);
   closeMeetingModal();
 }
