@@ -16,6 +16,7 @@
         :data-testid="`Assembly-Filters-Wrapper`"
       >
         <YButton
+          v-permission-disabled="PRODUCTION_OPERATION_ASSEMBLY_PERMISSIONS.view"
           class="order-filter__build no-print"
           data-tour-id="Assembly-DetalByOperation"
           size="small"
@@ -1190,6 +1191,7 @@ import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import useAssemble from '@/api/assemble';
 import useSignal from '@/extensions/use-signal';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import { PRODUCTION_OPERATION_ASSEMBLY_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')

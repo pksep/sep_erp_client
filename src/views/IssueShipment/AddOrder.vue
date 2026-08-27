@@ -145,6 +145,7 @@
               >
                 <span
                   v-if="!!state.selectedProduct"
+                  v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                   class="link break-all"
                   :data-testid="`${props.dataTestid}-AttachmentsValue-Link`"
                   @click="openChangeProductModal"
@@ -159,12 +160,14 @@
                   :data-testid="`${props.dataTestid}-AttachmentsButtons-Wrapper`"
                 >
                   <YButton
+                    v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                     class="no-print"
                     :data-testid="`${props.dataTestid}-AttachmentsButtons-Select`"
                     @click="openChangeProductModal"
                     >Выбрать</YButton
                   >
                   <YButton
+                    v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                     class="attachments-buttons__button no-print"
                     :data-testid="`${props.dataTestid}-AttachmentsButtons-CopyProduct`"
                     :disabled="!state.selectedProduct"
@@ -196,6 +199,7 @@
               >
                 <span
                   v-if="!!state.selectedCompany"
+                  v-permission-disabled="COMPANIES_VIEW_PERMISSION"
                   class="link break-all"
                   :data-testid="`${props.dataTestid}-Buyer-SelectedCompany`"
                   @click="state.openModalBuyer = true"
@@ -206,6 +210,7 @@
                   :data-testid="`${props.dataTestid}-Buyer-AttachmentsButtons`"
                 >
                   <YButton
+                    v-permission-disabled="COMPANIES_VIEW_PERMISSION"
                     class="no-print"
                     :data-testid="`${props.dataTestid}-OpenBuyersButton`"
                     @click="openBuyersModal"
@@ -412,12 +417,10 @@ import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import {
   ActionEntityTypes,
-  EnumCompanyType,
   IzdType,
   openInNewTab,
   statusShipment
 } from '@pksep/zod-shared';
-import { useCompanyStore } from '@/stores/company';
 import { useUsersStore } from '@/stores/users';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
@@ -430,6 +433,10 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import printJS from 'print-js';
+import {
+  COMPANIES_VIEW_PERMISSION,
+  PRODUCTS_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
 
 const ModalProduct = defineAsyncComponent(
   () => import('@/components/BaseProduct/ModalProduct.vue')
@@ -452,7 +459,6 @@ const ModalCompany = defineAsyncComponent(
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
-const companyStore = useCompanyStore();
 const authStore = useAuthStore();
 const userStore = useUsersStore();
 const route = useRoute();
@@ -498,9 +504,6 @@ const state = reactive({
   ]),
   userOptions: [],
   changeKol: false,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('issueShipments', 'changeEverything')
-  ),
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
   parentShipment: null,
   selectUser: '',
@@ -955,10 +958,6 @@ onMounted(async () => {
   }
 
   state.loader = true;
-
-  await companyStore.fetchAllCompaniesPagination({
-    filterByTypes: [EnumCompanyType.buyer]
-  });
 
   state.listCbed = [];
   state.listDetal = [];

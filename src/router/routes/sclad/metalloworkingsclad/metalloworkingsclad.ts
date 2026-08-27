@@ -17,19 +17,7 @@ const metalloworkinscladChildren: RouteRecordRaw[] = [
     })
   },
 
-  {
-    ...getMultyRoute(
-      operationMetallRoute,
-      'metalloworkingsclad-operation-metall'
-    ),
-    meta: {
-      ...operationMetallRoute.meta,
-      permission: {
-        resource: 'warehouse.metalworking-orders',
-        action: 'view'
-      }
-    }
-  }
+  getMultyRoute(operationMetallRoute, 'metalloworkingsclad-operation-metall')
 ];
 
 const metalloworkingscladRoute: RouteRecordRaw = {

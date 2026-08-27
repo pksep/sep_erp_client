@@ -388,6 +388,7 @@
 
                 <!-- Наименование -->
                 <YTableTd
+                  v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                   class="table-yui-kit__td left link"
                   :data-testid="`${props.dataTestid}-Tbody-Name${shipments.id}`"
                   :width="'251'"
@@ -861,6 +862,7 @@ import type { TCalculatedNeedTimeWarehouseReadinessDelaySortField } from '@/util
 import PlannedDateLink from '@/UI/Table/PlannedDateLink.vue';
 import { WarehouseReadinessDateFilterEnum } from '@/utils/filters/warehouse-readiness-date-filter';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
+import { PRODUCTS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')

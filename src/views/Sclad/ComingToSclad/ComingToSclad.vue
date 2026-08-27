@@ -85,22 +85,15 @@
               </template>
             </YButton>
 
-            <YTooltip
-              data-testid="ComingToSclad-Main-Content-Tooltip"
-              position="top-center"
-              :hint="createButtonHint"
-              :is-can-show="isShowTooltipCreateButton"
+            <YButton
+              v-permission-disabled="WAREHOUSE_RECEIPTS_PERMISSIONS.create"
+              class="coming-to-sclad__button"
+              data-testid="ComingToSclad-Main-Content-Tooltip-Buttons-Parish"
+              size="small"
+              @click="handleComing"
             >
-              <YButton
-                class="coming-to-sclad__button"
-                data-testid="ComingToSclad-Main-Content-Tooltip-Buttons-Parish"
-                size="small"
-                :disabled="!hasAccess"
-                @click="handleComing"
-              >
-                {{ $t('comingToSclad.buttons.parish') }}
-              </YButton>
-            </YTooltip>
+              {{ $t('comingToSclad.buttons.parish') }}
+            </YButton>
           </div>
         </div>
       </div>
@@ -117,18 +110,19 @@
 </template>
 <script setup lang="ts">
 import { reactive, computed, onMounted, defineAsyncComponent } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import { printFromHtml } from '@/utils/print/print-from-html';
 import { WaybilTypeComingEnums } from '@pksep/zod-shared';
 import ComingToScladTable from '@/components/Sclad/ComingToSclad/ComingToScladTable.vue';
+import { WAREHOUSE_RECEIPTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalComing = defineAsyncComponent(
   () => import('@/components/Sclad/ComingToSclad/ModalComing.vue')
 );
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 
 const props = defineProps<{
   q?: string;
@@ -182,20 +176,12 @@ const state = reactive({
   order: null
 });
 
-const hasAccess = computed(() =>
-  authStore.hasRoleAccess(
-    'sclad',
-    'changeEverything',
-    'receiptsWarehouseForSuppliersAndProduction',
-    true
+const canCreateReceipt = computed(() =>
+  permissionsStore.can(
+    WAREHOUSE_RECEIPTS_PERMISSIONS.create.resource,
+    WAREHOUSE_RECEIPTS_PERMISSIONS.create.action
   )
 );
-
-const createButtonHint = computed(() => {
-  return !hasAccess.value ? 'Нет прав на создание' : '';
-});
-
-const isShowTooltipCreateButton = computed(() => !hasAccess.value);
 
 const isDiabledFilters = computed(
   () => stateTable.loader || stateTable.isPaginating
@@ -216,6 +202,9 @@ const handlePrint = (): void => {
 };
 
 const handleComing = (): void => {
+  // Не открываем форму создания через программное событие без разрешения роли.
+  if (!canCreateReceipt.value) return;
+
   state.isShowComingModal = true;
 };
 

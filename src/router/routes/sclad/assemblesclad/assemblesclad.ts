@@ -23,16 +23,7 @@ const assemblescladChildren: RouteRecordRaw[] = [
     })
   },
 
-  {
-    ...getMultyRoute(
-      operationAssemblyRoute,
-      'assemblysclad-operation-assembly'
-    ),
-    meta: {
-      ...operationAssemblyRoute.meta,
-      permission: { resource: 'warehouse.assembly-orders', action: 'view' }
-    }
-  }
+  getMultyRoute(operationAssemblyRoute, 'assemblysclad-operation-assembly')
 ];
 
 const assemblescladRoute: RouteRecordRaw = {

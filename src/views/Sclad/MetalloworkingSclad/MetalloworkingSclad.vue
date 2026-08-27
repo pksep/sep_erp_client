@@ -16,6 +16,9 @@
           data-testid="MetalloworkingSclad-Content-RowDetal"
         >
           <YButton
+            v-permission-disabled="
+              PRODUCTION_OPERATION_METALWORKING_PERMISSIONS.view
+            "
             class="metalloworking-sclad__button"
             data-testid="MetalloworkingSclad-Content-RowDetal-ButtonDetalByOperation"
             size="small"
@@ -282,6 +285,7 @@ import {
 } from '@/utils/filters/warehouse-readiness-date-filter';
 import { isEqual } from 'lodash';
 import useFilters from '@/extensions/filters/use-filter';
+import { PRODUCTION_OPERATION_METALWORKING_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const defaultSortedThColumns = [
   {

@@ -16,6 +16,7 @@
         :data-testid="`${'AssemblySclad'}-Filters-Wrapper`"
       >
         <YButton
+          v-permission-disabled="PRODUCTION_OPERATION_ASSEMBLY_PERMISSIONS.view"
           class="order-filter__build no-print"
           data-tour-id="Assembly-DetalByOperation"
           size="small"
@@ -1340,6 +1341,7 @@ import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import type { LocationQueryValue } from 'vue-router';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 import { isEqual } from 'lodash';
+import { PRODUCTION_OPERATION_ASSEMBLY_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 /**
  * Возвращает исходное состояние сортировки таблицы складской сборки.

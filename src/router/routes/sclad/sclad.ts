@@ -6,6 +6,7 @@ import { $tt } from '@/utils/translate';
 import rackRoute from '@/router/routes/rack/rack';
 import metalloworkingscladRoute from '@/router/routes/sclad/metalloworkingsclad/metalloworkingsclad';
 import assemblescladRoute from '@/router/routes/sclad/assemblesclad/assemblesclad';
+import { PRODUCTION_OPERATION_METALWORKING_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const scaldChildren: RouteRecordRaw[] = [
   {
@@ -56,7 +57,7 @@ const scaldChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Sclad/CuttingList/CuttingList.vue'),
     meta: {
       title: 'Резка листа',
-      permission: { resource: 'warehouse.cutting-sheet', action: 'view' }
+      permission: PRODUCTION_OPERATION_METALWORKING_PERMISSIONS.view
     },
     props: route => ({
       q: route.query.q,
@@ -73,10 +74,7 @@ const scaldChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Sclad/ComplectMetall/ComplectMetall.vue'),
     meta: {
       title: 'Комплектация металлообработки',
-      permission: {
-        resource: 'warehouse.metalworking-completion',
-        action: 'view'
-      }
+      permission: PRODUCTION_OPERATION_METALWORKING_PERMISSIONS.view
     }
   },
 
@@ -104,7 +102,7 @@ const scaldChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Sclad/CuttingCircle/CuttingCircle.vue'),
     meta: {
       title: 'Резка круга профиля',
-      permission: { resource: 'warehouse.cutting-profile', action: 'view' }
+      permission: PRODUCTION_OPERATION_METALWORKING_PERMISSIONS.view
     },
     props: route => ({
       q: route.query.q,

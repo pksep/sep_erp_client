@@ -97,10 +97,74 @@ export const PROJECTS_PERMISSIONS = {
 /** Разрешения складского раздела «Задачи на отгрузку». */
 export const WAREHOUSE_SHIPPING_TASKS_PERMISSIONS = {
   view: { resource: 'warehouse.shipping-tasks', action: 'view' },
-  create: { resource: 'warehouse.shipping-tasks', action: 'create' },
-  update: { resource: 'warehouse.shipping-tasks', action: 'update' }
+  create: { resource: 'warehouse.shipping-tasks', action: 'create' }
+} as const satisfies Readonly<
+  Record<'view' | 'create', IPermissionRequirement>
+>;
+
+/** Разрешения складского раздела «Приход на склад». */
+export const WAREHOUSE_RECEIPTS_PERMISSIONS = {
+  view: { resource: 'warehouse.receipts', action: 'view' },
+  create: { resource: 'warehouse.receipts', action: 'create' },
+  update: { resource: 'warehouse.receipts', action: 'update' }
 } as const satisfies Readonly<
   Record<'view' | 'create' | 'update', IPermissionRequirement>
+>;
+
+/** Разрешения складского раздела «Отгруженные заказы». */
+export const WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS = {
+  view: { resource: 'warehouse.shipped-orders', action: 'view' },
+  update: { resource: 'warehouse.shipped-orders', action: 'update' },
+  archive: { resource: 'warehouse.shipped-orders', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'update' | 'archive', IPermissionRequirement>
+>;
+
+/** Разрешения складского раздела «Скомплектованные наборы». */
+export const WAREHOUSE_COMPLETED_KITS_PERMISSIONS = {
+  view: { resource: 'warehouse.completed-kits', action: 'view' },
+  update: { resource: 'warehouse.completed-kits', action: 'update' },
+  archive: { resource: 'warehouse.completed-kits', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'update' | 'archive', IPermissionRequirement>
+>;
+
+/** Разрешения раздела «Задачи на отгрузку». */
+export const SHIPPING_TASKS_PERMISSIONS = {
+  view: { resource: 'shipping.tasks', action: 'view' },
+  create: { resource: 'shipping.tasks', action: 'create' },
+  update: { resource: 'shipping.tasks', action: 'update' },
+  archive: { resource: 'shipping.tasks', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
+/** Разрешения страниц, относящихся к операциям металлообработки. */
+export const PRODUCTION_OPERATION_METALWORKING_PERMISSIONS = {
+  view: {
+    resource: 'production.operation-metalworking',
+    action: 'view'
+  },
+  update: {
+    resource: 'production.operation-metalworking',
+    action: 'update'
+  }
+} as const satisfies Readonly<
+  Record<'view' | 'update', IPermissionRequirement>
+>;
+
+/** Разрешения страниц, относящихся к операциям сборки. */
+export const PRODUCTION_OPERATION_ASSEMBLY_PERMISSIONS = {
+  view: {
+    resource: 'production.operation-assembly',
+    action: 'view'
+  },
+  update: {
+    resource: 'production.operation-assembly',
+    action: 'update'
+  }
+} as const satisfies Readonly<
+  Record<'view' | 'update', IPermissionRequirement>
 >;
 
 /** Создание задачи из календаря требует доступа к обоим разделам. */
@@ -108,11 +172,18 @@ export const CALENDAR_BOARD_TASK_CREATE_POLICY = {
   allOf: [CALENDAR_PERMISSIONS.create, PROJECTS_PERMISSIONS.create]
 } as const satisfies TPermissionPolicy;
 
+/** Разрешения страницы сотрудников по поддерживаемым действиям. */
+export const SETTINGS_EMPLOYEES_PERMISSIONS = {
+  view: { resource: 'settings.employees', action: 'view' },
+  create: { resource: 'settings.employees', action: 'create' },
+  update: { resource: 'settings.employees', action: 'update' },
+  archive: { resource: 'settings.employees', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
 /** Разрешение на просмотр подробной информации о сотрудниках. */
-export const EMPLOYEES_VIEW_PERMISSION = {
-  resource: 'settings.employees',
-  action: 'view'
-} as const satisfies IPermissionRequirement;
+export const EMPLOYEES_VIEW_PERMISSION = SETTINGS_EMPLOYEES_PERMISSIONS.view;
 
 /** Разрешение на изменение данных личного профиля. */
 export const ACCOUNT_PROFILE_UPDATE_PERMISSION = {
@@ -140,6 +211,16 @@ export const SETTINGS_OPERATIONS_PERMISSIONS = {
   Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
 >;
 
+/** Разрешения справочника должностей сотрудников. */
+export const SETTINGS_POSITIONS_PERMISSIONS = {
+  view: { resource: 'settings.positions', action: 'view' },
+  create: { resource: 'settings.positions', action: 'create' },
+  update: { resource: 'settings.positions', action: 'update' },
+  archive: { resource: 'settings.positions', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
 /** Разрешение на просмотр изделий. */
 export const PRODUCTS_VIEW_PERMISSION = {
   resource: 'catalog.products',
@@ -155,6 +236,12 @@ export const CBEDS_VIEW_PERMISSION = {
 /** Разрешение на просмотр деталей. */
 export const DETALS_VIEW_PERMISSION = {
   resource: 'catalog.detals',
+  action: 'view'
+} as const satisfies IPermissionRequirement;
+
+/** Разрешение на просмотр компаний. */
+export const COMPANIES_VIEW_PERMISSION = {
+  resource: 'catalog.companies',
   action: 'view'
 } as const satisfies IPermissionRequirement;
 

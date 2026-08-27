@@ -15,9 +15,9 @@
 
         <div class="dolzn-user__buttons">
           <YButton
+            v-permission-disabled="SETTINGS_POSITIONS_PERMISSIONS.create"
             class="dolzn-user__button"
             size="small"
-            :disabled="!state.hasAcess"
             @click="handleCreate"
           >
             <template #left-icon>
@@ -30,6 +30,7 @@
           {{ state.paramters }}
 
           <YButton
+            v-permission-disabled="SETTINGS_POSITIONS_PERMISSIONS.update"
             class="dolzn-user__button"
             size="small"
             :disabled="!state.isCanChange"
@@ -97,7 +98,6 @@ import {
   reactive,
   useTemplateRef
 } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableDolzn from '@/components/DolznUser/TableDolzn.vue';
 import useDolznUser from '@/components/DolznUser/extensions/use-dolzn-user';
@@ -107,8 +107,8 @@ import { IModalRoleActionDto } from '@/components/DolznUser/interfaces/interface
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
+import { SETTINGS_POSITIONS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
-const authStore = useAuthStore();
 const {
   allRoles,
   choosedRole,
@@ -126,7 +126,6 @@ const state = reactive<{
   isTableLoading: boolean;
   type: ActionsEnum.create | ActionsEnum.update;
 
-  hasAcess: ComputedRef<boolean>;
   isCanChange: ComputedRef<boolean>;
   isCanArchive: ComputedRef<boolean>;
 }>({
@@ -136,15 +135,7 @@ const state = reactive<{
   isTableLoading: false,
   type: ActionsEnum.create,
 
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess(
-      'settings',
-      'changeEverything',
-      'positionEmployees',
-      true
-    )
-  ),
-  isCanChange: computed(() => state.hasAcess && Boolean(choosedRole.value)),
+  isCanChange: computed(() => Boolean(choosedRole.value)),
   isCanArchive: computed(
     () => Boolean(choosedRole.value) && !choosedRole.value?.is_system
   )

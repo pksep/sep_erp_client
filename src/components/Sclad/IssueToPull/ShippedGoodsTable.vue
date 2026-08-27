@@ -139,6 +139,7 @@
           <!-- ФИО сборщика -->
           <YTableTd class="shipped-goods-table__td">
             <TableUserCell
+              v-permission-disabled="props.updatePermission"
               class="shipped-goods-table__user"
               :login="item.nameCollector"
               @unmount-choose="handleClickUser(item, 'collector')"
@@ -149,6 +150,7 @@
           <!-- ФИО контроль -->
           <YTableTd class="shipped-goods-table__td">
             <TableUserCell
+              v-permission-disabled="props.updatePermission"
               class="shipped-goods-table__user"
               :login="item.nameController"
               @unmount-choose="handleClickUser(item, 'controller')"
@@ -202,7 +204,7 @@ defineOptions({
   name: 'ShippedGoodsTable'
 });
 
-defineProps<IShippedGoodsTableProps>();
+const props = defineProps<IShippedGoodsTableProps>();
 const emit = defineEmits<IShippedGoodsTableEmit>();
 
 const state = reactive<{

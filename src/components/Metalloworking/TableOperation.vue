@@ -1000,7 +1000,7 @@ import {
 import TableZag from '@/components/Metalloworking/TableZag.vue';
 import { IShortOperationItem } from '@/components/ProductionTask/interface';
 import usePopover from '@/extensions/popover/use-popover';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
@@ -1034,6 +1034,7 @@ import {
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import { PRODUCTION_OPERATION_METALWORKING_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -1067,7 +1068,7 @@ defineOptions({
   name: 'TableOperation'
 });
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const router = useRouter();
 const { closePopover, state: statePopover, togglePopover } = usePopover();
 
@@ -1084,7 +1085,9 @@ const selectedIds = computed(() =>
 const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
 
 const hasAcess = computed(() =>
-  authStore.hasRoleAccess('metalloworking', 'changeEverything')
+  permissionsStore.canRequirement(
+    PRODUCTION_OPERATION_METALWORKING_PERMISSIONS.update
+  )
 );
 
 const state = reactive<{

@@ -650,7 +650,7 @@
             </YTable>
           </div>
         </div>
-        <div v-if="state.hasAcess" class="action-buttons">
+        <div class="action-buttons">
           <YButton
             v-if="routerAssemblyId()"
             data-testid="ComplectKit-Button-ShowAllKits"
@@ -660,6 +660,7 @@
             >
           </YButton>
           <YButton
+            v-permission-disabled="WAREHOUSE_COMPLETED_KITS_PERMISSIONS.archive"
             data-testid="ComplectKit-Button-Unassemble"
             :disabled="!state.selectedAssembly"
             @click="uncomplect"
@@ -668,6 +669,7 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="WAREHOUSE_COMPLETED_KITS_PERMISSIONS.update"
             data-testid="ComplectKit-Button-TransferToAssembly"
             :disabled="!state.selectedAssembly"
             @click="start"
@@ -680,7 +682,7 @@
         v-if="state.shipmentKey"
         :id="state.idForSchipment"
         :key="state.shipmentKey"
-        :acess="state.hasAcess"
+        :acess="state.canUpdate"
         :data-testid="`ComplectKit-Modal-ShipmentsToProduct${state.idForSchipment}`"
         :type="state.typeForShipment"
       />
@@ -778,7 +780,6 @@ import {
   watch
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
@@ -791,6 +792,8 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 import useFilters from '@/extensions/filters/use-filter';
 import useUsers from '@/api/users';
+import { usePermissionsStore } from '@/stores/permissions';
+import { WAREHOUSE_COMPLETED_KITS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -825,7 +828,7 @@ const ModalConfirm = defineAsyncComponent(
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
 const shipmentsStore = useShipmentStore();
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const route = useRoute();
 const router = useRouter();
 const scrollRef = ref(null);
@@ -891,8 +894,8 @@ const state = reactive({
   getAssembles: computed(() => assembleStore.getAssembles),
   getUsers: computed(() => usersStore.getUsers),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
+  canUpdate: computed(() =>
+    permissionsStore.canRequirement(WAREHOUSE_COMPLETED_KITS_PERMISSIONS.update)
   ),
   pathCDN: computed(() => PATH_TO_FILE_CDN),
   listType: props.listType,

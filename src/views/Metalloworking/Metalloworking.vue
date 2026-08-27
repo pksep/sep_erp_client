@@ -14,6 +14,9 @@
           data-testid="Metalloworking-Content-RowDetal"
         >
           <YButton
+            v-permission-disabled="
+              PRODUCTION_OPERATION_METALWORKING_PERMISSIONS.view
+            "
             class="metalloworking__button"
             data-testid="Metalloworking-Content-RowDetal-ButtonDetalByOperation"
             data-tour-id="Metalloworking-DetalByOperation"
@@ -261,6 +264,7 @@ import {
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import TableSettings from '@/UI/Table/TableSettings.vue';
 import type { TourStep } from '@/stores/onboarding';
+import { PRODUCTION_OPERATION_METALWORKING_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalUsersList = defineAsyncComponent(
   () => import('@/components/Users/ModalListUser.vue')
