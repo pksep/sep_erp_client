@@ -1147,6 +1147,10 @@ td.common-table__td-name {
 :deep(
     fieldset.input-yui-kit.common-table__input
       .input-yui-kit__button-up:disabled
+  ),
+:deep(
+    fieldset.input-yui-kit.common-table__input
+      .input-yui-kit__button-down:disabled
   ) {
   background-color: var(--surface-disabled);
   color: var(--text-disabled);

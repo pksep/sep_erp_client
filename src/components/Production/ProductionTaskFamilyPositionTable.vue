@@ -856,6 +856,10 @@ watch(() => props.items, init, { deep: true, immediate: true });
 :deep(
     fieldset.input-yui-kit.production-task-family-position-table__input
       .input-yui-kit__button-up:disabled
+  ),
+:deep(
+    fieldset.input-yui-kit.production-task-family-position-table__input
+      .input-yui-kit__button-down:disabled
   ) {
   background-color: var(--surface-disabled);
   color: var(--text-disabled);
