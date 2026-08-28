@@ -344,7 +344,7 @@
           <YTableRow
             class="td-row"
             :data-testid="`CommonTable-Row${item.id}`"
-            @click="!props.deletePosition && toggleEntity(inx)"
+            @click="handleRowSelectionClick($event, inx)"
           >
             <template v-if="!props.deletePosition || item.isSelected">
               <YTableTd
@@ -595,6 +595,7 @@
               <YTableTd
                 class="center"
                 data-testid="CommonTable-Row-MyQuantity"
+                data-ignore-row-selection
                 @click.stop
                 @mousedown.stop
               >
@@ -947,6 +948,28 @@ const toggleEntity = (index: number): void => {
   setCheckAll();
 
   emitSelectPosition();
+};
+
+/**
+ * Переключает выбор строки только при клике вне интерактивной ячейки количества.
+ * @param event - Событие клика по строке таблицы.
+ * @param index - Индекс позиции в текущем списке.
+ */
+const handleRowSelectionClick = (event: MouseEvent, index: number): void => {
+  // В таблице удаления выбор строки по клику изначально отключён.
+  if (props.deletePosition) return;
+
+  // Поле «СВОЕ кол-во» управляет только количеством и не меняет чекбоксы.
+  const eventTarget = event.target;
+  if (
+    eventTarget instanceof Element &&
+    eventTarget.closest('[data-ignore-row-selection]')
+  ) {
+    return;
+  }
+
+  // Остальная площадь строки сохраняет существующее переключение выбора.
+  toggleEntity(index);
 };
 
 const selectAllItem = (): void => {

@@ -2431,6 +2431,34 @@ const normalizeOrdersSummaryRows = (
   }));
 };
 
+/**
+ * Загружает актуальные строки и итоги сводной таблицы для текущей сущности.
+ */
+const loadOrdersSummary = async (): Promise<void> => {
+  // Материалы не имеют сводной таблицы по производственным заданиям.
+  if (props.type === EntityTypes.material) return;
+
+  // Один пакетный запрос возвращает как строки, так и рассчитанные итоги.
+  const result = await fetchOrdersSummaryByEntity(
+    props.type as IzdType,
+    props.id
+  );
+
+  // Подменяем готовый набор целиком, чтобы объединённые ячейки пересчитались синхронно.
+  state.ordersSummaryByProductionTask = normalizeOrdersSummaryRows(
+    result?.rows || []
+  );
+  state.ordersSummaryTotals = {
+    totalOrderNeed: Number(result?.totalOrderNeed || 0),
+    totalQuantityByStockOrder: Number(result?.totalQuantityByStockOrder || 0),
+    totalStockOrderNeed: Number(result?.totalStockOrderNeed || 0),
+    totalDeficitWithPlannedIncoming: Number(
+      result?.totalDeficitWithPlannedIncoming || 0
+    ),
+    totalDeficit: Number(result?.totalDeficit || 0)
+  };
+};
+
 const sortByDate = <T extends TSortableItem>(
   items: T[],
   isDesc: boolean | undefined,
@@ -4311,29 +4339,9 @@ const computedShipments = async (): Promise<void> => {
       state.ordersSummaryByProductionTask = [];
       state.ordersSummaryTotals = getEmptyOrdersSummaryTotals();
 
-      loadOrdersSummaryPromise = fetchOrdersSummaryByEntity(
-        props.type as IzdType,
-        props.id
-      )
-        .then(result => {
-          state.ordersSummaryByProductionTask = normalizeOrdersSummaryRows(
-            result?.rows || []
-          );
-          state.ordersSummaryTotals = {
-            totalOrderNeed: Number(result?.totalOrderNeed || 0),
-            totalQuantityByStockOrder: Number(
-              result?.totalQuantityByStockOrder || 0
-            ),
-            totalStockOrderNeed: Number(result?.totalStockOrderNeed || 0),
-            totalDeficitWithPlannedIncoming: Number(
-              result?.totalDeficitWithPlannedIncoming || 0
-            ),
-            totalDeficit: Number(result?.totalDeficit || 0)
-          };
-        })
-        .finally(() => {
-          state.isOrdersSummaryLoading = false;
-        });
+      loadOrdersSummaryPromise = loadOrdersSummary().finally(() => {
+        state.isOrdersSummaryLoading = false;
+      });
     }
 
     await loadOrdersSummaryPromise;
@@ -4490,6 +4498,14 @@ const handleProductionSubtaskDrop = async (
           }
         : task
     );
+
+    try {
+      // Порядок и plan_ready_time уже пересчитаны сервером в транзакции перестановки.
+      await loadOrdersSummary();
+    } catch (error) {
+      // Ошибка обновления сводки не откатывает уже сохранённый порядок под-ПЗ.
+      if (!isAbortError(error)) showLazyTableLoadError(error);
+    }
   } catch (error) {
     state.productionTasks = state.productionTasks.map(task =>
       task.parent_production_task_id === parentId

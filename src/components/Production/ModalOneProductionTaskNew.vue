@@ -682,12 +682,45 @@ const deletePosition = async (): Promise<void> => {
   );
 
   if (state.selectedDeleteTask.id !== state.task.id) {
+    const deletedTaskId = state.selectedDeleteTask.id;
+    const deletedOperationId = state.selectedDeleteOperation.id;
+
     // После изменения ребёнка заново получаем семейство и агрегированную таблицу.
     state.isShowConfirmModal = false;
     state.selectedDeleteOperation = null;
     state.selectedDeletePosition = null;
     state.selectedDeleteTask = null;
     await init();
+
+    if (state.task?.children) {
+      const changedChild = state.task.children.find(
+        child => child.id === deletedTaskId
+      );
+
+      if (changedChild) {
+        // Архивация выполняется очередью, поэтому первый GET может вернуть ещё не обновлённого ребёнка.
+        changedChild.production_operation_pos =
+          changedChild.production_operation_pos
+            .filter(operation => operation.id !== deletedOperationId)
+            .map((operation, idx) => ({ ...operation, idx }));
+
+        const activeEntityIds = new Set(
+          changedChild.production_operation_pos.map(operation =>
+            getEntityIdByOperationPos(operation)
+          )
+        );
+        changedChild.workingPosition = changedChild.workingPosition.filter(
+          position => activeEntityIds.has(position.id)
+        );
+
+        // Пустое под-ПЗ больше не должно участвовать в активной семье модального окна.
+        state.task.children = state.task.children.filter(
+          child => child.production_operation_pos.length > 0
+        );
+        setSubtaskData();
+      }
+    }
+
     showMessage('', 'Позиция удалена', 's');
     return;
   }
