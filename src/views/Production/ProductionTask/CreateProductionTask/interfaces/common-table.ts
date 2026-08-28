@@ -1,10 +1,45 @@
-import { ProductionTaskPlanSortField, StockOrderType } from '@pksep/zod-shared';
+import { StockOrderType, tablesEnumConfig } from '@pksep/zod-shared';
 import {
   ITableLoadProps,
   ITableProps,
   ITableSortThItem,
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
+
+const productionTaskPlanTableConfig = tablesEnumConfig as Record<
+  string,
+  string | undefined
+>;
+
+/**
+ * Возвращает ключ общего конфига или совместимое значение для старой версии пакета.
+ * @param sortField Стабильное имя поля API сортировки.
+ * @returns Значение поля с сохранённым строковым literal-типом.
+ */
+const getProductionTaskPlanSortField = <TSortField extends string>(
+  sortField: TSortField
+): TSortField => {
+  // До публикации нового zod-shared отсутствующие ключи совпадают с API-именами.
+  return (productionTaskPlanTableConfig[sortField] ?? sortField) as TSortField;
+};
+
+export const ProductionTaskPlanSortField = {
+  calculatedCreateTime: getProductionTaskPlanSortField('calculatedCreateTime'),
+  ordered: getProductionTaskPlanSortField('ordered'),
+  orderedByProduction: getProductionTaskPlanSortField('orderedByProduction'),
+  maxAvailable: getProductionTaskPlanSortField('maxAvailable'),
+  deficit: getProductionTaskPlanSortField('deficit'),
+  shipmentDeficit: getProductionTaskPlanSortField('shipmentDeficit'),
+  productionTaskDeficit: getProductionTaskPlanSortField(
+    'productionTaskDeficit'
+  ),
+  globalProductionTaskDeficit: getProductionTaskPlanSortField(
+    'globalProductionTaskDeficit'
+  )
+} as const;
+
+export type ProductionTaskPlanSortField =
+  (typeof ProductionTaskPlanSortField)[keyof typeof ProductionTaskPlanSortField];
 
 export type IProductionTaskPlanSortItem =
   ITableSortThItem<ProductionTaskPlanSortField>;
