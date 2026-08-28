@@ -12,6 +12,15 @@ export interface ICommentEditorSendPayload {
   answerCommentId?: string;
 }
 
+/** Публичные методы редактора, используемые формами комментария и ответа. */
+export interface ICommentEditorExposed {
+  addSpanLink: (content: string, attrs?: Record<string, string>) => void;
+  queueAttachFiles: (
+    files: File[] | FileList,
+    onlyMedia: boolean
+  ) => Promise<void>;
+}
+
 export interface ICommentsUnmountReplyEmitParams
   extends ICommentEditorSendPayload {
   content: string;
