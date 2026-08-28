@@ -578,8 +578,8 @@ const syncFamilyPosition = (
  * @param quantity - Новое собственное количество позиции открытого ПЗ.
  */
 const unmountChangeQuantity = (id: number, quantity: number): void => {
-  // Без загруженного производственного задания менять позицию нельзя.
-  if (!state.task) return;
+  // Количество разрешено менять только у корневого производственного задания.
+  if (!state.task || state.task.parent_production_task_id != null) return;
 
   // Находим серверную позицию по идентификатору сущности соответствующего типа.
   const operationPosition = state.task.production_operation_pos.find(
@@ -971,7 +971,9 @@ const setSubtaskData = (): void => {
 
       if (familyTask.id === state.task.id) {
         familyItem.idx = item.idx;
-        familyItem.isQuantityEditable = true;
+        // Собственное количество под-ПЗ фиксируется при декомпозиции и здесь доступно только для чтения.
+        familyItem.isQuantityEditable =
+          state.task.parent_production_task_id == null;
         familyItem.ownTimeToProductionMyQuantity =
           getFormattedTimeToProductionMyQuantity(item.id, item.myQuantity);
         familyItem.transferableQuantity = Math.max(

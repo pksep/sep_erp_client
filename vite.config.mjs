@@ -44,7 +44,7 @@ export default defineConfig(({ mode }) => {
       outDir: 'build'
     },
     server: {
-      host: '127.0.0.1',
+      host: 'localhost',
       port: 8080,
       proxy: {
         '/board-api': {

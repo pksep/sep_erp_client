@@ -464,7 +464,9 @@
                           class="link"
                           @click="openProductionTask(row.parentPTNumber)"
                         >
-                          {{ row.parentPTNumber }}
+                          <ProductionTaskNumber
+                            :production-task-id="row.parentPTNumber"
+                          />
                         </span>
 
                         <span v-else>-</span>
