@@ -3,10 +3,12 @@
     <template #head>
       <YHeadTableRow class="production-task-position-table__head-row">
         <YTableTh
+          v-if="!props.readonly || props.readonlyReorder"
           class="production-task-position-table__th production-task-position-table__th_draggable"
         />
 
         <YTableTh
+          v-if="!props.readonly || props.showReadonlyActions"
           class="production-task-position-table__th production-task-position-table__th_popover"
         />
 
@@ -84,6 +86,19 @@
         </YTableTh>
 
         <YTableTh
+          v-if="props.allowSplit"
+          class="production-task-position-table__th production-task-position-table__th_transferable"
+        >
+          <YTooltip
+            class="production-task-position-table__tooltip"
+            hint="Невыполненное количество, которое можно перенести в под-ПЗ"
+            position="top-center"
+          >
+            Можно вынести в под-ПЗ
+          </YTooltip>
+        </YTableTh>
+
+        <YTableTh
           class="production-task-position-table__th production-task-position-table__th_time-to-production"
         >
           <YTooltip
@@ -103,6 +118,7 @@
         handle=".production-task-position-table__td_draggable"
         item-key="id"
         tag="tbody"
+        :disabled="props.readonly && !props.readonlyReorder"
         :list="state.items"
         @change="handleMovedPosition"
       >
@@ -110,20 +126,31 @@
           <YTableRow class="production-task-position-table__row">
             <!-- Перетаскивание -->
             <YTableTd
-              class="production-task-position-table__td production-task-position-table__td_draggable"
+              v-if="!props.readonly || props.readonlyReorder"
+              :class="{
+                'production-task-position-table__td': true,
+                'production-task-position-table__td_draggable':
+                  !props.readonly || props.readonlyReorder
+              }"
             >
               <div class="production-task-position-table__wrapper">
-                <YIcon color="var(--text-light-color)" name="move" />
+                <YIcon
+                  v-if="!props.readonly || props.readonlyReorder"
+                  color="var(--text-light-color)"
+                  name="move"
+                />
               </div>
             </YTableTd>
 
             <!-- popover -->
             <YTableTd
+              v-if="!props.readonly || props.showReadonlyActions"
               class="production-task-position-table__td"
               @click.stop="togglePopover(entity.id, $event)"
             >
               <div class="production-task-position-table__wrapper">
                 <YPopover
+                  v-if="entity.popover.length"
                   class="production-task-position-table__popover"
                   tooltip="Заказы и др."
                   :is-show="statePopover.popoverOpen[entity.id]"
@@ -219,6 +246,7 @@
             <YTableTd class="production-task-position-table__td">
               <div class="production-task-position-table__wrapper">
                 <YInputNumber
+                  v-if="!props.readonly"
                   v-model="entity.myQuantity"
                   class="production-task-position-table__input minor"
                   size="small"
@@ -234,7 +262,16 @@
                     value => handleInputQuantity(entity.id, value)
                   "
                 />
+                <span v-else>{{ entity.myQuantity }}</span>
               </div>
+            </YTableTd>
+
+            <!-- Доступное для декомпозиции невыполненное количество -->
+            <YTableTd
+              v-if="props.allowSplit"
+              class="production-task-position-table__td center"
+            >
+              {{ getTransferableQuantity(entity) }}
             </YTableTd>
 
             <!-- Время изготовления СВОЕго ч/мин -->
@@ -348,7 +385,11 @@ defineOptions({
 const { closePopover, state: statePopover, togglePopover } = usePopover();
 
 const props = withDefaults(defineProps<IProductionTaskPositionTableProps>(), {
-  dataTestid: 'ProductionTaskPositionTable'
+  dataTestid: 'ProductionTaskPositionTable',
+  readonly: false,
+  allowSplit: false,
+  showReadonlyActions: false,
+  readonlyReorder: false
 });
 const emit = defineEmits<IProductionTaskPositionTableEmit>();
 
@@ -452,6 +493,9 @@ const handleClickOnOrders = (item: IProductionTaskPosition): void => {
  * Отправляет новый порядок в родительский компонент
  */
 const handleMovedPosition = ({ moved }): void => {
+  // В сводном режиме семейные позиции не меняют собственную очередь.
+  if ((props.readonly && !props.readonlyReorder) || !moved) return;
+
   const quantities: IProductionTaskPositionQueueItem[] = state.items.map(
     (item, idx) => ({
       id: item.id,
@@ -463,9 +507,25 @@ const handleMovedPosition = ({ moved }): void => {
 };
 
 const handleInputQuantity = (id: number, value: number | null): void => {
+  // Сводные значения принадлежат нескольким ПЗ и доступны только для чтения.
+  if (props.readonly) return;
   if (!value) return;
 
   emit('unmount-change-quantity', id, +value);
+};
+
+/**
+ * Возвращает невыполненный объём позиции, доступный для переноса в под-ПЗ.
+ * @param item Строка позиции текущего производственного задания.
+ */
+const getTransferableQuantity = (
+  item: IProductionTaskPositionWithAction
+): number => {
+  // Backend применяет то же правило: объём позиции минус максимум выполнения операций.
+  return Math.max(
+    0,
+    Number(item.myQuantity || 0) - Number(item.completedQuantity || 0)
+  );
 };
 
 const init = (): void => {
@@ -491,36 +551,51 @@ const getItemWithAction = (
 ): IProductionTaskPositionWithAction => {
   return {
     ...item,
-    popover: [
-      {
-        value: 'Заказы',
-        function: () => {
-          handleClickOnOrders(item);
-        }
-      },
+    popover:
+      props.readonly && !props.showReadonlyActions
+        ? []
+        : [
+            ...(props.allowSplit
+              ? [
+                  {
+                    value: 'Вынести в под-ПЗ',
+                    function: () => {
+                      // Родитель определяет допустимое количество по операциям позиции.
+                      emit('unmount-split', item.id);
+                    }
+                  }
+                ]
+              : []),
 
-      ...(item.stockOrderType === StockOrderType.ass
-        ? [
             {
-              value: 'Комплектация',
+              value: 'Заказы',
               function: () => {
-                if (item.stockOrderType === StockOrderType.ass)
-                  handleOpenWaybill(item.stockOrderId);
+                handleClickOnOrders(item);
+              }
+            },
+
+            ...(item.stockOrderType === StockOrderType.ass
+              ? [
+                  {
+                    value: 'Комплектация',
+                    function: () => {
+                      if (item.stockOrderType === StockOrderType.ass)
+                        handleOpenWaybill(item.stockOrderId);
+                    }
+                  }
+                ]
+              : []),
+
+            {
+              value: 'Удалить позицию',
+              function: () => {
+                emit('unmount-delete', item.id);
+              },
+              style: {
+                color: 'var(--status-errorDark)'
               }
             }
           ]
-        : []),
-
-      {
-        value: 'Удалить позицию',
-        function: () => {
-          emit('unmount-delete', item.id);
-        },
-        style: {
-          color: 'var(--status-errorDark)'
-        }
-      }
-    ]
   };
 };
 
@@ -575,6 +650,10 @@ th.production-task-position-table__th {
 
 .production-task-position-table__th_my-quantity {
   width: 85px;
+}
+
+.production-task-position-table__th_transferable {
+  width: 95px;
 }
 
 .production-task-position-table__th_access-count {

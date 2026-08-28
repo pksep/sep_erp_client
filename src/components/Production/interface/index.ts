@@ -139,6 +139,7 @@ export interface IProductionTaskPosition extends ITableItemState {
   timeToProduction: string;
   myQuantity: number;
   initialMyQuantity: number;
+  completedQuantity?: number;
   timeToProductionMyQuantity: string;
   isOrderedByStockOrder?: boolean;
 }
@@ -147,8 +148,52 @@ export interface IProductionTaskPositionWithAction
   extends IProductionTaskPosition,
     ITableItemPopover {}
 
+export interface IProductionTaskFamilyPositionRow
+  extends Omit<IProductionTaskPosition, 'id'> {
+  id: string;
+  entityPositionId: number;
+  isQuantityEditable: boolean;
+  ownTimeToProductionMyQuantity: string;
+  productionTaskId: number;
+  parentProductionTaskId: number | null;
+  subtaskNumber: number | null;
+  subtaskOrder: number | null;
+  transferableQuantity: number;
+  children: IProductionTaskFamilyPositionRow[];
+}
+
+export interface IProductionTaskFamilyPositionRowWithAction
+  extends IProductionTaskFamilyPositionRow,
+    ITableItemPopover {
+  children: IProductionTaskFamilyPositionRowWithAction[];
+  ownQuantity: number;
+}
+
+export interface IProductionTaskFamilyPositionTableProps
+  extends IDataTestidProp {
+  items: IProductionTaskFamilyPositionRow[];
+  allowSplit?: boolean;
+}
+
+export interface IProductionTaskFamilyPositionTableEmit {
+  (e: 'unmount-delete', entityId: number, productionTaskId: number): void;
+  (e: 'unmount-change-quantity', entityId: number, quantity: number): void;
+  (e: 'unmount-request-save'): void;
+  (
+    e: 'unmount-change-order',
+    quantities: IProductionTaskPositionQueueItem[],
+    newIndex: number
+  ): void;
+  (e: 'unmount-split', entityId: number): void;
+  (e: 'unmount-reorder-subtasks', childProductionTaskIds: number[]): void;
+}
+
 export interface IProductionTaskPositionTableProps extends IDataTestidProp {
   items: IProductionTaskPosition[];
+  readonly?: boolean;
+  allowSplit?: boolean;
+  showReadonlyActions?: boolean;
+  readonlyReorder?: boolean;
 }
 
 export interface IProductionTaskPositionQueueItem {
@@ -164,4 +209,5 @@ export interface IProductionTaskPositionTableEmit {
     newIndex: number
   ): void;
   (e: 'unmount-change-quantity', id: number, quantity: number): void;
+  (e: 'unmount-split', id: number): void;
 }

@@ -112,7 +112,7 @@
             :data-testid="`${dataTestid}-Row-${pt.id}-Number`"
             :rowspan="pt.operations.length + 1"
           >
-            {{ pt.number }}
+            <ProductionTaskNumber :production-task-id="pt.id" />
           </YTableTd>
 
           <!-- Заказано по ПЗ -->
@@ -430,6 +430,7 @@
 </template>
 
 <script setup lang="ts">
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {

@@ -6,4 +6,5 @@ export interface IOperationTableProps extends IDataTestidProp {
   title: string;
   workType: StockOrderType;
   inModal?: boolean;
+  qualifiedUsersOnly?: boolean;
 }

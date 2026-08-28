@@ -1,5 +1,9 @@
 import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
-import { StatusProductionTaskEnum, StockOrderType } from '@pksep/zod-shared';
+import {
+  ProductionTaskListItemZodType,
+  StatusProductionTaskEnum,
+  StockOrderType
+} from '@pksep/zod-shared';
 
 export interface ITaskTableProps extends ITableProps, ITableLoadProps {
   showStatus: boolean;
@@ -7,8 +11,9 @@ export interface ITaskTableProps extends ITableProps, ITableLoadProps {
   style?: string;
   responsibleUserIds?: number | number[];
   productionOperationType?: StockOrderType;
+
   productionTaskCount?: number;
-  productionTasks?: any[];
+  productionTasks?: ProductionTaskListItemZodType[];
   inModal?: boolean;
   isSearch?: boolean;
 }

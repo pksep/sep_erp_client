@@ -185,6 +185,7 @@ interface IPOTableByTypeOperationProps {
   items: any[];
   typeOperationId: number;
   usedEquipmentsByEntityId?: Record<number, number[]>;
+  qualifiedUsersOnly?: boolean;
 }
 
 const usersStore = useUsersStore();
@@ -192,7 +193,8 @@ const equipmentStore = useEquipmentStore();
 const defaultUser = ref(null);
 const defaultEquipment = ref({});
 const props = withDefaults(defineProps<IPOTableByTypeOperationProps>(), {
-  usedEquipmentsByEntityId: () => ({})
+  usedEquipmentsByEntityId: () => ({}),
+  qualifiedUsersOnly: false
 });
 
 const state = reactive({
@@ -445,14 +447,30 @@ onMounted(async () => {
       }
     }
 
-    if (responsibleUsers.length > 0) {
-      props.items.forEach(item => {
-        if (item.selectedUsers.length === 0)
-          item.selectedUsers = [responsibleUsers[0].id];
-      });
-    }
+    props.items.forEach(item => {
+      // В строгом режиме заменяем унаследованное невалидное назначение.
+      const hasQualifiedSelection = item.selectedUsers.some(userId =>
+        userIds.includes(userId)
+      );
 
-    state.getUsersForMultiselect = [...responsibleUsers, ...otherUsers].sort(
+      if (props.qualifiedUsersOnly && !hasQualifiedSelection) {
+        item.selectedUsers = responsibleUsers[0]
+          ? [responsibleUsers[0].id]
+          : [];
+        return;
+      }
+
+      if (item.selectedUsers.length === 0 && responsibleUsers[0]) {
+        item.selectedUsers = [responsibleUsers[0].id];
+      }
+    });
+
+    // В декомпозиции backend принимает только квалифицированных исполнителей.
+    const availableUsers = props.qualifiedUsersOnly
+      ? responsibleUsers
+      : [...responsibleUsers, ...otherUsers];
+
+    state.getUsersForMultiselect = availableUsers.sort(
       (a, b) =>
         Number(b.used) - Number(a.used) || a.login.localeCompare(b.login)
     );

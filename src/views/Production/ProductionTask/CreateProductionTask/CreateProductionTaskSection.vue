@@ -6,13 +6,15 @@
       data-testid="CreateProductionTask-title"
     >
       {{
-        state.productionOperationType === StockOrderType.ass
-          ? 'Формирование списка сборок'
-          : 'Формирование списка металлобработки'
+        isDecomposition
+          ? 'Выберите позицию родительского ПЗ'
+          : state.productionOperationType === StockOrderType.ass
+            ? 'Формирование списка сборок'
+            : 'Формирование списка металлобработки'
       }}
     </h3>
 
-    <div class="header-block">
+    <div v-if="!isDecomposition" class="header-block">
       <HeadFilter
         data-testid="CreateProductionTask-HeadFilter"
         :count-readiness-to-complectation="state.countReadinessToComplectation"
@@ -28,6 +30,7 @@
       :style="state.openOrderFilter ? { marginLeft: '390px' } : {}"
     >
       <YSwitch
+        v-if="!isDecomposition"
         class="create-production-task__switch"
         :disabled="isDisabledTableControls"
         :items="types"
@@ -37,16 +40,17 @@
       <div class="create-production-task__table-wrapper">
         <CommonTable
           class="create-production-task__table"
+          :always-enable-selection="isDecomposition"
           :data-testid="`CreateProductionTask-CommonTable-${state.productionOperationType}`"
           :is-error-fetch="state.isErrorFetch"
           :is-loading="state.isLoading"
           :is-paginating="state.isPaginating"
           :items="tableItems"
           :type-working="state.productionOperationType"
-          @scroll="callPagination"
+          @scroll="event => !isDecomposition && callPagination(event)"
           @unmount-change-position="items => unmountPosition(items)"
           @unmount-refresh="unmountRefresh"
-          @unmount-search="searchStr => handleSearch(searchStr)"
+          @unmount-search="searchStr => handleSearchByMode(searchStr)"
         />
       </div>
     </div>
@@ -68,7 +72,10 @@
 <script setup lang="ts">
 import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
 import HeadFilter from '@/views/Production/ProductionTask/CreateProductionTask/HeadFilter.vue';
-import { ICreateProductionTask } from './interfaces/interface';
+import {
+  CreateProductionTaskMode,
+  ICreateProductionTask
+} from './interfaces/interface';
 import { handleScroll } from '@/utils/pagination';
 import { StockOrderType } from '@pksep/zod-shared';
 
@@ -99,17 +106,40 @@ const emits = defineEmits<{
   (e: 'unmount-positions'): void;
 }>();
 
+const isDecomposition = computed(
+  () => props.mode === CreateProductionTaskMode.decomposition
+);
+
 /**
  * Возвращает позиции, которые еще не добавлены в выбранный список ПЗ.
  */
 const tableItems = computed(() => {
+  // В декомпозиции поиск работает только по переданным позициям родителя.
+  const normalizedSearch = isDecomposition.value
+    ? state.value.searchStr.trim().toLocaleLowerCase()
+    : '';
+
   // Скрываем уже выбранные позиции из таблицы доступных позиций.
-  return state.value.items.filter(
-    item =>
-      !state.value.selectedPositionPO.some(
-        selectedItem => selectedItem.id === item.id
-      )
-  );
+  return state.value.items.filter(item => {
+    const isAlreadySelected = state.value.selectedPositionPO.some(
+      selectedItem => selectedItem.id === item.id
+    );
+
+    if (isAlreadySelected) return false;
+    if (!normalizedSearch) return true;
+
+    // Используем те же видимые поля, что и штатная таблица позиций.
+    const searchableValue = [
+      item.entity?.name,
+      item.entity?.articl,
+      item.entity?.designation
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLocaleLowerCase();
+
+    return searchableValue.includes(normalizedSearch);
+  });
 });
 
 /**
@@ -156,6 +186,21 @@ const callPagination = (event: Event): void => {
     scrollElement: '.scroll-wrapper__slot',
     doc: document
   });
+};
+
+/**
+ * Выполняет серверный поиск только для обычного планирования.
+ * В декомпозиции набор ограничен позициями родителя и не требует запроса.
+ * @param searchStr Строка поиска из штатной таблицы.
+ */
+const handleSearchByMode = async (searchStr: string): Promise<void> => {
+  // Для фиксированного набора декомпозиции сохраняем строку локального поиска.
+  if (isDecomposition.value) {
+    state.value.searchStr = searchStr;
+    return;
+  }
+
+  await handleSearch(searchStr);
 };
 
 /**
