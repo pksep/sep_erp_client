@@ -27,6 +27,7 @@
         <CommentsPanel
           v-if="state.activeView === 'comments'"
           class="task-comments__panel"
+          :active="isCurrentTaskComments"
           :data-testid="props.dataTestid"
           :entity-id="props.taskId"
           :entity-type="ActionEntityTypes.tasks"
@@ -100,10 +101,10 @@ const stopCommentsRefresh = (): void => {
 };
 
 /** Проверяет, относится ли панель к задаче, открытой поверх остальных модалок. */
-const isCurrentTaskComments = (): boolean => {
+const isCurrentTaskComments = computed((): boolean => {
   // Query-параметр содержит id верхней задачи или подзадачи в текущем стеке.
   return Number(route.query.task) === props.taskId;
-};
+});
 
 /** Фоново получает новые комментарии и планирует следующий запрос. */
 const refreshComments = async (): Promise<void> => {
@@ -111,7 +112,7 @@ const refreshComments = async (): Promise<void> => {
   if (
     !props.taskId ||
     state.activeView !== 'comments' ||
-    !isCurrentTaskComments()
+    !isCurrentTaskComments.value
   ) {
     return;
   }
@@ -140,7 +141,7 @@ const scheduleCommentsRefresh = (): void => {
   if (
     !props.taskId ||
     state.activeView !== 'comments' ||
-    !isCurrentTaskComments()
+    !isCurrentTaskComments.value
   ) {
     return;
   }
