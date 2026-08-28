@@ -12,7 +12,10 @@ ENV PNPM_SKIP_PREPARE=1
 COPY package.json bun.lock ./
 COPY patches ./patches
 RUN --mount=type=cache,target=/root/.bun/install/cache \
-    bun install --frozen-lockfile --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts || \
+    (echo "bun install failed; clearing bun cache and retrying" && \
+     rm -rf /root/.bun/install/cache/* && \
+     bun install --frozen-lockfile --ignore-scripts)
 
 # ---------- Build Stage ----------
 FROM deps AS build
