@@ -1,6 +1,9 @@
 import { ref, onUnmounted } from 'vue';
 import { io, Socket } from 'socket.io-client';
-import type { ITaskRelocatedEvent } from '@/views/TaskBoard/interface/task-location';
+import type {
+  ITaskMovedEvent,
+  ITaskRelocatedEvent
+} from '@/views/TaskBoard/interface/task-location';
 import type { TBoardConnectionState } from '@/views/TaskBoard/interface/board-pagination';
 
 const BOARD_WS_URL = '/board';
@@ -133,14 +136,8 @@ export function useBoardSocket() {
     socket.value?.on('task:deleted', cb);
   }
 
-  function onTaskMoved(
-    cb: (data: {
-      taskId: number;
-      fromColumnId: number;
-      toColumnId: number;
-      order: number;
-    }) => void
-  ) {
+  /** Подписывает экран доски на перемещения карточек внутри текущей доски. */
+  function onTaskMoved(cb: (data: ITaskMovedEvent) => void) {
     socket.value?.on('task:moved', cb);
   }
 

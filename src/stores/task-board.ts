@@ -5,7 +5,10 @@ import useBoardApi, {
   IBoardActionResult
 } from '@/api/board';
 import { IBoardTagItem, IBoardUserOption } from '@/stores/task-board-projects';
-import type { ITaskRelocatedEvent } from '@/views/TaskBoard/interface/task-location';
+import type {
+  ITaskMovedEvent,
+  ITaskRelocatedEvent
+} from '@/views/TaskBoard/interface/task-location';
 import type {
   IBoardTaskLookup,
   IColumnTaskPageState,
@@ -1512,21 +1515,23 @@ export const useTaskBoardStore = defineStore('task_board', {
       this.syncSelectedBoardTasksCount();
     },
 
-    applyTaskMoved(data: {
-      taskId: number;
-      fromColumnId: number;
-      toColumnId: number;
-      order: number;
-    }) {
+    /** Синхронизирует только фактически перемещённые карточки из realtime-события. */
+    applyTaskMoved(data: ITaskMovedEvent) {
       const task = this.tasks.find(item => item.id === data.taskId);
       if (task) {
         const isRootTask = !task.parentTaskId;
-        task.columnId = data.toColumnId;
         task.order = data.order;
 
-        const hierarchyIds = getTaskHierarchyIds(this.tasks, task.id);
+        // Новый сервер сообщает точный состав перемещения; старый сервер требует прежнего резервного каскада.
+        const movedTaskIds = new Set(
+          data.taskIds?.length
+            ? data.taskIds
+            : getTaskHierarchyIds(this.tasks, task.id)
+        );
+        movedTaskIds.add(task.id);
+
         this.tasks.forEach(item => {
-          if (hierarchyIds.includes(item.id)) {
+          if (movedTaskIds.has(item.id)) {
             item.columnId = data.toColumnId;
           }
         });
