@@ -1,58 +1,81 @@
 <template>
-  <div v-if="isSomeExistValue" class="table-yui-kit__border">
-    <table class="table-yui-kit">
-      <tbody>
-        <tr
-          v-for="row in characteristicRows"
-          :key="row.key"
-          class="table-yui-kit__tr"
-        >
-          <th class="table-yui-kit__th left">{{ row.label }}</th>
-
-          <td class="table-yui-kit__td">
-            <div class="table-zag__value-wrapper">
-              <YTooltip
-                class="table-zag__tooltip"
-                position="top-right"
-                size="small"
-                type="black"
-                :data-testid="`${props.dataTestid}-${row.key}-Tooltip`"
-                :hint="row.value"
-                :is-can-show="getIsTooltipShown(row.key)"
-              >
-                <span
-                  ref="valueElements"
-                  class="table-zag__value"
-                  :data-characteristic-key="row.key"
-                  :data-testid="`${props.dataTestid}-${row.key}-Value`"
-                >
-                  {{ row.value }}
-                </span>
-              </YTooltip>
-
-              <span
-                class="table-zag__unit"
-                :data-testid="`${props.dataTestid}-${row.key}-Unit`"
-              >
-                {{ row.unit }}
-              </span>
-            </div>
-          </td>
-        </tr>
-
-        <template v-if="isLoading">
-          <tr v-for="i in loadingCountRow" :key="i" class="table-yui-kit__tr">
-            <th class="table-yui-kit__th left">
-              <YSkeleton class="table-zag__skeleton" />
-            </th>
+  <div
+    v-if="isSomeExistValue"
+    class="table-zag"
+    :class="{
+      'table-zag_open': !state.isHide
+    }"
+  >
+    <div ref="table-zag-main" class="table-zag__border table-yui-kit__border">
+      <table ref="table-zag-table" class="table-yui-kit">
+        <tbody>
+          <tr
+            v-for="row in characteristicRows"
+            :key="row.key"
+            class="table-yui-kit__tr"
+          >
+            <th class="table-yui-kit__th left">{{ row.label }}</th>
 
             <td class="table-yui-kit__td">
-              <YSkeleton class="table-zag__skeleton" />
+              <div class="table-zag__value-wrapper">
+                <YTooltip
+                  class="table-zag__tooltip"
+                  position="top-right"
+                  size="small"
+                  type="black"
+                  :data-testid="`${props.dataTestid}-${row.key}-Tooltip`"
+                  :hint="row.value"
+                  :is-can-show="getIsTooltipShown(row.key)"
+                >
+                  <span
+                    ref="valueElements"
+                    class="table-zag__value"
+                    :data-characteristic-key="row.key"
+                    :data-testid="`${props.dataTestid}-${row.key}-Value`"
+                  >
+                    {{ row.value }}
+                  </span>
+                </YTooltip>
+
+                <span
+                  class="table-zag__unit"
+                  :data-testid="`${props.dataTestid}-${row.key}-Unit`"
+                >
+                  {{ row.unit }}
+                </span>
+              </div>
             </td>
           </tr>
-        </template>
-      </tbody>
-    </table>
+
+          <template v-if="isLoading">
+            <tr v-for="i in loadingCountRow" :key="i" class="table-yui-kit__tr">
+              <th class="table-yui-kit__th left">
+                <YSkeleton class="table-zag__skeleton" />
+              </th>
+
+              <td class="table-yui-kit__td">
+                <YSkeleton class="table-zag__skeleton" />
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+
+      <div class="table-zag__hide-block"></div>
+    </div>
+
+    <div
+      v-if="state.isNeedHide"
+      class="table-zag__button"
+      @click.stop="handleChangeHiden"
+    >
+      <YIcon
+        class="table-zag__icon"
+        height="24"
+        name="chevronDown"
+        width="24"
+      />
+    </div>
   </div>
 </template>
 
@@ -62,6 +85,7 @@ import {
   ITableZagRow,
   TTableZagCharacteristicKey
 } from '@/components/Metalloworking/interfaces/interfaces';
+import changeStyleProperties from '@/utils/changeStyleProperties';
 import { Tooltip as YTooltip } from '@pksep/yui';
 import {
   computed,
@@ -70,6 +94,7 @@ import {
   onMounted,
   reactive,
   ref,
+  useTemplateRef,
   watch
 } from 'vue';
 
@@ -90,6 +115,11 @@ const tableZagCharacteristicKeys: TTableZagCharacteristicKey[] = [
 ];
 
 const valueElements = ref<HTMLElement[]>([]);
+
+const HEIGHT_VARIABLE_CSS_NAME = '--table-zag-height';
+
+const mainRef = useTemplateRef('table-zag-main');
+const tableZagTableRef = useTemplateRef('table-zag-table');
 
 /**
  * Обрабатывает изменение размеров значений характеристик.
@@ -112,6 +142,14 @@ const overflowByKey = reactive<Record<TTableZagCharacteristicKey, boolean>>({
   outsideDiameter: false,
   thickness: false,
   areaCrossSectional: false
+});
+
+const state = reactive<{
+  isNeedHide: boolean;
+  isHide: boolean;
+}>({
+  isHide: false,
+  isNeedHide: false
 });
 
 /**
@@ -200,6 +238,13 @@ const isSomeExistValue = computed(() => {
   // Таблица нужна, если есть хотя бы одна строка или включен skeleton.
   return characteristicRows.value.length > 0 || props.isLoading;
 });
+
+watch(
+  () => state.isHide,
+  () => {
+    changeMaxHeigh();
+  }
+);
 
 /**
  * Проверяет, является ли строка ключом характеристики TableZag.
@@ -294,6 +339,32 @@ const syncObservedValueElements = (): void => {
   updateAllValueOverflows();
 };
 
+const handleChangeHiden = (): void => {
+  state.isHide = !state.isHide;
+};
+
+const changeMaxHeigh = (): void => {
+  if (!mainRef.value || !tableZagTableRef.value) return;
+
+  if (state.isHide) {
+    changeStyleProperties(
+      {
+        [HEIGHT_VARIABLE_CSS_NAME]: ''
+      },
+      mainRef.value
+    );
+
+    return;
+  }
+
+  changeStyleProperties(
+    {
+      [HEIGHT_VARIABLE_CSS_NAME]: `${tableZagTableRef.value.clientHeight + 4}px `
+    },
+    mainRef.value
+  );
+};
+
 /**
  * Обрабатывает изменение набора характеристик.
  */
@@ -304,12 +375,25 @@ const handleCharacteristicRowsChange = (): void => {
   });
 };
 
+const initHeighTable = (): void => {
+  if (!tableZagTableRef.value || !mainRef.value) return;
+
+  if (tableZagTableRef.value.clientHeight <= 94) {
+    return;
+  }
+
+  state.isHide = true;
+  state.isNeedHide = true;
+};
+
 /**
  * Обрабатывает монтирование компонента.
  */
 const handleMounted = (): void => {
   // Размеры td доступны после монтирования компонента.
   syncObservedValueElements();
+
+  initHeighTable();
 };
 
 /**
@@ -335,6 +419,24 @@ table.table-yui-kit {
   margin: 0;
   table-layout: fixed;
   width: 100%;
+}
+
+.table-zag {
+  position: relative;
+  margin-bottom: 0;
+  transition: all 0.2s ease;
+}
+
+.table-zag_open {
+  margin-bottom: 27px;
+}
+
+.table-zag__border {
+  position: relative;
+  max-height: var(--table-zag-height, 94px);
+  overflow: hidden;
+
+  transition: all 0.2s ease;
 }
 
 div.table-yui-kit__border {
@@ -364,6 +466,10 @@ table.table-yui-kit tr.table-yui-kit__tr {
     --background: var(--surface-overlay);
     --cursor: normal;
   }
+}
+
+.table-zag td.table-yui-kit__td {
+  background-color: var(--table-surface);
 }
 
 table.table-yui-kit th.table-yui-kit__th:first-child {
@@ -417,5 +523,59 @@ table.table-yui-kit td.table-yui-kit__td .table-zag__tooltip {
 .table-zag__unit {
   min-width: max-content;
   margin-left: 4px;
+}
+
+.table-zag__button {
+  position: absolute;
+
+  z-index: 3;
+
+  top: calc(100% - 24px - 3px);
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  height: 24px;
+  width: 24px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  border-radius: 50%;
+  border: 0.5px solid var(--border-table);
+
+  background-color: var(--surface-overlay);
+
+  transition: all 0.2s ease;
+}
+
+.table-zag_open .table-zag__button {
+  top: calc(100% + 2px);
+}
+
+.table-zag__hide-block {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% - 15px);
+  left: 0;
+  width: 100%;
+  height: 15px;
+  transition: all 0.2s ease;
+
+  background-color: var(--table-surface);
+}
+
+.table-zag_open .table-zag__hide-block {
+  top: 100%;
+  height: 0;
+}
+
+.table-zag__icon {
+  transition: all 0.2s ease;
+}
+
+.table-zag_open .table-zag__icon {
+  transform: scaleY(-100%);
 }
 </style>
