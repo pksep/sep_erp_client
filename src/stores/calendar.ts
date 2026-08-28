@@ -1,6 +1,7 @@
 import { computed, reactive, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { useAuthStore } from '@/stores/auth';
+import { useUsersStore } from '@/stores/users';
 import useCalendarApi, {
   CalendarEventType,
   CalendarMarkType,
@@ -127,9 +128,26 @@ export const useCalendarStore = defineStore('calendar', () => {
   async function loadUsers(): Promise<ICalendarActionResult<ICalendarUser[]>> {
     usersLoading.value = true;
     const result = await calendarApi.fetchUsers();
+
+    // Calendar API остаётся основным источником и обновляет свой локальный кэш.
+    let loadedUsers =
+      result.ok && Array.isArray(result.data) && result.data.length
+        ? result.data
+        : null;
+
+    // При недоступности или пустом ответе используем минимальный ERP-список.
+    if (!loadedUsers) {
+      try {
+        loadedUsers = await useUsersStore().getAllUsersList();
+      } catch {
+        // Ошибка fallback обрабатывается единым результатом загрузки ниже.
+        loadedUsers = null;
+      }
+    }
+
     usersLoading.value = false;
 
-    if (!result.ok) {
+    if (!loadedUsers) {
       return {
         ok: false,
         message: extractCalendarApiError(
@@ -139,7 +157,8 @@ export const useCalendarStore = defineStore('calendar', () => {
       };
     }
 
-    users.value = result.data || [];
+    // Обоим endpoint соответствует общий минимальный контракт пользователя.
+    users.value = loadedUsers;
     return {
       ok: true,
       message: 'Пользователи загружены',
