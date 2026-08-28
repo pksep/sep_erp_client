@@ -1,21 +1,10 @@
-import { StockOrderType } from '@pksep/zod-shared';
+import { ProductionTaskPlanSortField, StockOrderType } from '@pksep/zod-shared';
 import {
   ITableLoadProps,
   ITableProps,
   ITableSortThItem,
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
-
-export enum ProductionTaskPlanSortField {
-  calculatedCreateTime = 'calculatedCreateTime',
-  ordered = 'ordered',
-  orderedByProduction = 'orderedByProduction',
-  maxAvailable = 'maxAvailable',
-  deficit = 'deficit',
-  shipmentDeficit = 'shipmentDeficit',
-  productionTaskDeficit = 'productionTaskDeficit',
-  globalProductionTaskDeficit = 'globalProductionTaskDeficit'
-}
 
 export type IProductionTaskPlanSortItem =
   ITableSortThItem<ProductionTaskPlanSortField>;

@@ -862,8 +862,7 @@ import {
   ICommonTableEmits,
   ICommonTableProps,
   IProductionTaskPlanSortColumn,
-  IProductionTaskPlanSortItem,
-  ProductionTaskPlanSortField
+  IProductionTaskPlanSortItem
 } from './interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
@@ -875,6 +874,7 @@ import {
   ModuleInclude,
   moreMinusNum,
   movingPositionsInArray,
+  ProductionTaskPlanSortField,
   StockOrderType,
   timeComplitedForOperations
 } from '@pksep/zod-shared';
