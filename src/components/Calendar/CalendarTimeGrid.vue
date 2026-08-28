@@ -31,7 +31,13 @@
         class="calendar-grid__day"
         :class="{ today: isToday(day) }"
       >
-        <div v-for="slot in timeSlots" :key="slot" class="calendar-grid__line">
+        <div
+          v-for="slot in timeSlots"
+          :key="slot"
+          class="calendar-grid__line"
+          :class="{ 'calendar-grid__line--interactive': !isLoading }"
+          @click="!isLoading && emit('create')"
+        >
           <YSkeleton
             v-if="isLoading"
             aria-hidden="true"
@@ -67,7 +73,7 @@
                   : '',
                 { 'calendar-event--stacked': item.stacked }
               ]"
-              @click="emit('open-event', item.event)"
+              @click.stop="emit('open-event', item.event)"
             >
               <span>{{ formatEventTime(item.event) }}</span>
               <strong>{{ item.event.title }}</strong>
@@ -255,6 +261,10 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   box-sizing: border-box;
   height: var(--calendar-grid-slot-height);
   border-bottom: 2px solid var(--border-table);
+}
+
+.calendar-grid__line--interactive {
+  cursor: pointer;
 }
 
 .calendar-grid__skeleton {

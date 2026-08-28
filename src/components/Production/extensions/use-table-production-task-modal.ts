@@ -3,14 +3,10 @@ import { getTimeToProductionMyQuantity } from '@/components/Production/extension
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getTimeFromMinute } from '@/utils/time';
 import {
-  IProductionOperationPos,
-  ModelAssemble,
-  ModelCbed,
-  ModelDetal,
-  ModelMetaloworking,
-  ModelProduct,
+  ModelProductionOperationPos,
   ModelProductionTaskAssembly,
   ModelProductionTaskMetalloworking,
+  ProductionTaskWorkingPositionZodType,
   moreMinusNum,
   StockOrderType,
   WorkingItemType
@@ -18,23 +14,17 @@ import {
 
 const useTableProductionTaskModal = () => {
   const getTableItem = (
-    item: (ModelAssemble | ModelMetaloworking) & {
-      product?: ModelProduct;
-      detal?: ModelDetal;
-      cbed?: ModelCbed;
-      myQuantity: number;
-      idx: number;
-      operationExecutionTime: number;
+    item: ProductionTaskWorkingPositionZodType & {
       ProductionTaskAssembly?: ModelProductionTaskAssembly;
       ProductionTaskMetalloworking?: ModelProductionTaskMetalloworking;
     },
     stockOrderType: StockOrderType,
-    productionOperationPos?: IProductionOperationPos & {
+    productionOperationPos?: ModelProductionOperationPos & {
       maxAvailable?: number;
       countByProductionTask?: number;
     }
   ): IProductionTaskPosition => {
-    const entity = item.product || item.detal || item.cbed;
+    const entity = item.entity || item.product || item.detal || item.cbed;
     let entityType: WorkingItemType;
 
     if (item.product) entityType = WorkingItemType.product;
@@ -44,12 +34,19 @@ const useTableProductionTaskModal = () => {
     const readness = Math.round(
       (item.kolvo_create / item.kolvo_shipments) * 100
     );
+    const completedQuantity = Math.max(
+      0,
+      ...(productionOperationPos?.operation_positions || []).map(operation =>
+        Number(operation.count_created || 0)
+      )
+    );
 
     let stockOrderId: number = null;
     if (stockOrderType === StockOrderType.ass) {
-      stockOrderId = item.ProductionTaskAssembly.assembly_id;
+      stockOrderId = item.ProductionTaskAssembly?.assembly_id || null;
     } else if (stockOrderType === StockOrderType.metall) {
-      stockOrderId = item.ProductionTaskMetalloworking.metalloworking_id;
+      stockOrderId =
+        item.ProductionTaskMetalloworking?.metalloworking_id || null;
     }
 
     return {
@@ -67,10 +64,11 @@ const useTableProductionTaskModal = () => {
       numberOrder: item?.shipment?.number_order || '-',
       dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       myQuantity: item.myQuantity,
+      completedQuantity,
       operations: entity?.techProcesses?.operations?.length || 0,
       ordered: moreMinusNum(item.kolvo_shipments - item.kolvo_create),
       readness,
-      timeToProduction: getTimeFromMinute(item.operationExecutionTime),
+      timeToProduction: getTimeFromMinute(item.operationExecutionTime || 0),
       timeToProductionMyQuantity: getTimeFromMinute(
         getTimeToProductionMyQuantity(
           entity?.techProcesses?.operations,
@@ -83,7 +81,11 @@ const useTableProductionTaskModal = () => {
       attention: entity?.attention || false,
       discontinued: entity?.discontinued || false,
       initialMyQuantity: item.myQuantity,
-      isOrderedByStockOrder: Boolean(entity?.isOrderedByStockOrder)
+      isOrderedByStockOrder: Boolean(
+        entity &&
+          'isOrderedByStockOrder' in entity &&
+          entity.isOrderedByStockOrder
+      )
     };
   };
 

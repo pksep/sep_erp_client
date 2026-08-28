@@ -18,7 +18,11 @@
             Создание производственного задания
           </h3>
           <h3 v-else class="create-production-task__title-modal">
-            Выбрать позиции для ПЗ
+            {{
+              isDecomposition
+                ? 'Декомпозиция производственного задания'
+                : 'Выбрать позиции для ПЗ'
+            }}
           </h3>
           <CreateProductionTaskSection
             v-model="state"
@@ -63,7 +67,7 @@
             <YButton
               class="create-production-task__button"
               size="small"
-              :disabled="!state.selectedPositionPO.length"
+              :disabled="!canGenerateOperations"
               @click="
                 () => {
                   updateOperationListWithSteps();
@@ -89,6 +93,7 @@
                   :data-testid="`CreateProductionTask-OperationTable-${state.productionOperationType}`"
                   :in-modal="state.inModal"
                   :operations="operations"
+                  :qualified-users-only="isDecomposition"
                   :work-type="state.productionOperationType"
                 />
               </div>
@@ -138,7 +143,7 @@
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
                 type="outline"
-                @click="() => stepsRef.prevStep()"
+                @click="handlePreviousOperationStep"
               >
                 Отменить
               </YButton>
@@ -148,9 +153,9 @@
                 :disabled="
                   !isOperationsWithUsers(operations) || state.isFectching
                 "
-                @click="addingProductionTask(operations)"
+                @click="handleModalSubmit"
               >
-                Сохранить ПЗ
+                {{ isDecomposition ? 'Создать под-ПЗ' : 'Сохранить ПЗ' }}
               </YButton>
             </div>
             <TaskByUsersTable
@@ -174,15 +179,30 @@ import CreateProductionTaskSection from './CreateProductionTaskSection.vue';
 import { useRoute } from 'vue-router';
 import { useGlobalStore } from '@/stores/global';
 import { useMainCreateProductionTask } from '@/views/Production/ProductionTask/CreateProductionTask/extenstions/use-main-create-production-task';
-import { StockOrderType } from '@pksep/zod-shared';
-import { ICreateProductionTask } from './interfaces/interface';
+import {
+  SplitProductionTaskDtoZodType,
+  SplitProductionTaskOperationAssignmentDtoZodType,
+  StockOrderType
+} from '@pksep/zod-shared';
+import {
+  CreateProductionTaskMode,
+  ICreateProductionTask
+} from './interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import PageSteps from '@/components/BasePage/PageSteps.vue';
+import { useFormatPosition } from '@/extensions/production-task/use-format-position';
+import { showMessage } from '@/utils';
 
 const route = useRoute();
 
-const emits = defineEmits(['unmount-add-position']);
-const props = defineProps<ICreateProductionTask>();
+const emits = defineEmits<{
+  (e: 'unmount-add-position'): void;
+  (e: 'unmount-decomposition', result: SplitProductionTaskDtoZodType): void;
+}>();
+const props = withDefaults(defineProps<ICreateProductionTask>(), {
+  mode: CreateProductionTaskMode.create,
+  decompositionPositions: () => []
+});
 
 const stepsRef =
   useTemplateRef<InstanceType<(typeof PageSteps)['default']>>('stepsRef');
@@ -208,6 +228,16 @@ const operations = computed(() => {
   return state.productionOperationType === StockOrderType.metall
     ? state.uniqueOperationsMo
     : state.uniqueOperationsAss;
+});
+
+const isDecomposition = computed(
+  () => props.mode === CreateProductionTaskMode.decomposition
+);
+
+/** Определяет наличие выбранного ненулевого объёма для формирования операций. */
+const canGenerateOperations = computed((): boolean => {
+  // Достаточно одной выбранной позиции с количеством больше нуля.
+  return state.selectedPositionPO.some(item => Number(item.myQuantity) > 0);
 });
 
 const unmountStep = (step: number): void => {
@@ -246,6 +276,9 @@ const stepsDisabled = computed(() => {
 });
 
 const updateOperationListWithSteps = (): void => {
+  // Не допускаем переход к операциям при нулевом выбранном количестве.
+  if (!canGenerateOperations.value) return;
+
   updateOperationList();
   stepsRef.value?.nextStep();
   isOperationStep.value = true;
@@ -253,6 +286,90 @@ const updateOperationListWithSteps = (): void => {
 
 const handleUnmountPositions = () => {
   stepsRef.value?.nextStep();
+};
+
+/**
+ * Возвращает мастер с шага операций к выбранным позициям.
+ * Для всех модальных режимов сохраняется штатная навигация PageSteps.
+ */
+const handlePreviousOperationStep = (): void => {
+  // Переходим на предыдущий шаг без сброса назначений пользователя.
+  stepsRef.value?.prevStep();
+};
+
+/**
+ * Формирует контракт декомпозиции из штатного выбора позиций и операций.
+ * @returns Позиции исходного ПЗ с количеством и выбранными назначениями.
+ */
+const buildDecompositionResult = (): SplitProductionTaskDtoZodType | null => {
+  // Используем тот же formatter, что и обычное создание производственного задания.
+  const formattedPositions = useFormatPosition(
+    state.selectedPositionPO.map((item, idx) => ({ ...item, idx })),
+    operations.value
+  );
+
+  const resultPositions: SplitProductionTaskDtoZodType['positions'] = [];
+
+  for (const position of formattedPositions) {
+    // Связываем техническую операцию с исходной operation_position.
+    const sourceAssignments = position.decompositionOperationAssignments || {};
+    const assignmentsByOperationId = new Map<
+      number,
+      SplitProductionTaskOperationAssignmentDtoZodType
+    >();
+
+    for (const operationPosition of position.operationPositions || []) {
+      // Formatter может вернуть дубль одной технической операции; сохраняем один.
+      if (assignmentsByOperationId.has(operationPosition.id)) continue;
+
+      const sourceAssignment = sourceAssignments[operationPosition.id];
+      const selectedUserId = Number(operationPosition.employeeIds?.[0]);
+      const selectedEquipmentId = Number(operationPosition.equipmentIds?.[0]);
+
+      if (!sourceAssignment?.operationPositionId || !selectedUserId) {
+        showMessage('', 'Выберите сотрудника для всех операций', 'w');
+        return null;
+      }
+
+      if (
+        state.productionOperationType === StockOrderType.metall &&
+        !selectedEquipmentId
+      ) {
+        showMessage('', 'Выберите оборудование для всех операций', 'w');
+        return null;
+      }
+
+      assignmentsByOperationId.set(operationPosition.id, {
+        operationPositionId: sourceAssignment.operationPositionId,
+        userId: selectedUserId,
+        equipmentId: selectedEquipmentId || null
+      });
+    }
+
+    resultPositions.push({
+      productionOperationPosId: Number(position.productionOperationPosId),
+      quantity: Number(position.myQuantity),
+      operationAssignments: Array.from(assignmentsByOperationId.values())
+    });
+  }
+
+  return { positions: resultPositions };
+};
+
+/** Завершает текущий модальный сценарий штатного мастера создания ПЗ. */
+const handleModalSubmit = async (): Promise<void> => {
+  if (!isDecomposition.value) {
+    // Существующий append-сценарий сохраняет прежний API и поведение.
+    await addingProductionTask(operations.value);
+    return;
+  }
+
+  const result = buildDecompositionResult();
+
+  // Некорректные назначения остаются на шаге операций для исправления.
+  if (!result) return;
+
+  emits('unmount-decomposition', result);
 };
 </script>
 
@@ -410,6 +527,10 @@ const handleUnmountPositions = () => {
 
 :deep(.in-modal .create-production-task__selected-content .scroll-wrapper) {
   max-height: calc(var(--height) - 135px);
+}
+
+:deep(.in-modal .create-production-task__table .scroll-wrapper__slot:focus) {
+  outline: none;
 }
 
 :deep(.create-production-task__table .table-th) {

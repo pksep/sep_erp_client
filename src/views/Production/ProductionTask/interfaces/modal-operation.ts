@@ -6,4 +6,5 @@ export interface IModalOperationProps extends IDataTestidProp, IYModal {
   operation: any;
   operations: any[];
   workType: StockOrderType;
+  qualifiedUsersOnly?: boolean;
 }

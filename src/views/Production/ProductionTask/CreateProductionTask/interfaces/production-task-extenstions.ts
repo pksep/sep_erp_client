@@ -1,5 +1,7 @@
 import {
+  ProductionTaskDecompositionAssignmentZodType,
   ProductionTaskDeficitFilterEnum,
+  OrdersSummaryByEntityRowZodType,
   StockOrderType
 } from '@pksep/zod-shared';
 import {
@@ -8,7 +10,15 @@ import {
   ICreateProductionTask
 } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 
-export interface IProductionTaskItem {
+export type IProductionTaskItem = Partial<
+  Pick<
+    OrdersSummaryByEntityRowZodType,
+    | 'productionTaskId'
+    | 'parentProductionTaskId'
+    | 'subtaskNumber'
+    | 'subtaskOrder'
+  >
+> & {
   [key: string]: any;
   isSelected?: boolean;
   typeIzd?: string;
@@ -19,7 +29,12 @@ export interface IProductionTaskItem {
   };
   selectedUsers?: any[];
   selectedEquipments?: any[];
-}
+  productionOperationPosId?: number;
+  decompositionOperationAssignments?: Record<
+    number,
+    ProductionTaskDecompositionAssignmentZodType
+  >;
+};
 
 export interface IUniqueOperation {
   tOperationId: number;

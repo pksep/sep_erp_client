@@ -35,14 +35,14 @@ import {
   ModelMaterial,
   ModelShipments,
   OrderTypeEnum,
-  statusWorkingsDeficit,
-  WarehouseReadinessDateFilterEnum
+  statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import {
   getWarehouseReadinessDateFilter,
-  getWarehouseReadinessDateFilterQuery
+  getWarehouseReadinessDateFilterQuery,
+  WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 
 const useDeficitMaterialTable = (options?: IDeficitMaterialTableOptions) => {

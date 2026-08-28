@@ -50,6 +50,7 @@ export interface IModalBaseDetalProps extends IDataTestidProp {
 export interface ITableDetalProps extends IDataTestidProp {
   listDetal?: IListDetalType[];
   filterParams?: IFilterBaseDetal;
+  isParentFilterActive?: boolean;
   light?: boolean;
   status?: 'active' | 'passive' | null;
   idsToIgnore?: number[];

@@ -361,6 +361,16 @@ label.authorization__label.authorization__label--checkbox {
   font-size: 16px;
 }
 
+:global([data-theme='dark']) .login-form :deep(input),
+:global(.theme-dark) .login-form :deep(input) {
+  color-scheme: dark;
+}
+
+:global([data-theme='light']) .login-form :deep(input),
+:global(.theme-light) .login-form :deep(input) {
+  color-scheme: light;
+}
+
 .authorization__combobox {
   --width: 460px;
   & :deep(input.combobox__input) {

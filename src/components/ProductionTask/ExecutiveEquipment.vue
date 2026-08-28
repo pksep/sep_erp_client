@@ -175,6 +175,17 @@
                         function: () => {
                           openModalPTByParents(item);
                         }
+                      },
+
+                      {
+                        value: 'Декомпозировать ПЗ',
+                        function: () => {
+                          emit(
+                            'unmount-decompose',
+                            item.productionTaskId,
+                            item.entityId
+                          );
+                        }
                       }
                     ]"
                     @click.stop="
@@ -349,6 +360,7 @@ import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter'
 import usePopover from '@/extensions/popover/use-popover';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
@@ -706,7 +718,7 @@ const visibleColumns = computed<tablesEnumConfig[]>(
 const renderSimpleCell = (
   classes: string | string[],
   testId: string,
-  value: number | string
+  value: VNodeChild
 ) => {
   // TableTd используется как компонент yui, чтобы основной template рендерил component.
   return h(
@@ -1281,7 +1293,9 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderSimpleCell(
               'executive-table__td center',
               `${props.dataTestid}-Row${data.item.id}-NumberPT`,
-              data.item.productionTaskId
+              h(ProductionTaskNumber, {
+                productionTaskId: data.item.productionTaskId
+              })
             )
         });
         break;

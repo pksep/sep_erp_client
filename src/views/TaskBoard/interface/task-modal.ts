@@ -7,3 +7,11 @@ export interface ISubtaskGroup {
   order: number;
   tasks: ITask[];
 }
+
+/** Краткие данные корневой задачи для выбора нового родителя. */
+export interface ITaskParentOption {
+  id: number;
+  taskNumber: number;
+  title: string;
+  parentTaskId: number | null;
+}

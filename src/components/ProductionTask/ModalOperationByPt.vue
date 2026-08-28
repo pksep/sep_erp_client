@@ -291,7 +291,9 @@
                   class="modal-operation-by-pt__td center"
                   :data-testid="`${dataTestid}-Operation-Table-Row-ThNumber`"
                 >
-                  {{ state.operationEnitity.ptId }}
+                  <ProductionTaskNumber
+                    :production-task-id="state.operationEnitity.ptId"
+                  />
                 </YTableTd>
 
                 <!-- Время на изготовление ч/мин -->
@@ -488,6 +490,7 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import useOperationByPtTable from '@/components/ProductionTask/extensions/use-operation-by-pt-table';
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import {
   IExecutiveTableItemAbstact,
   IModalOperationByPt

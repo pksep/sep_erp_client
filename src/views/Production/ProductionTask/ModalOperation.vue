@@ -12,6 +12,7 @@
       <POTableByTypeOperation
         data-testid="ModalOperation-POTableByTypeOperation"
         :items="props.operation.productionOperatioins"
+        :qualified-users-only="props.qualifiedUsersOnly"
         :type-operation-id="props.operation.tOperationId"
         :used-equipments-by-entity-id="usedEquipmentsByEntityId"
       />

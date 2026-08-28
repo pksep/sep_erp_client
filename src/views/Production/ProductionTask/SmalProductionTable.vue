@@ -50,7 +50,7 @@
             class="small-production-table__td"
             data-testid="TaskTable-Td-Number"
           >
-            {{ item?.id }}
+            <ProductionTaskNumber :production-task-id="item.id" />
           </YTableTd>
 
           <YTableTd
@@ -92,6 +92,7 @@
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { ModelProductionTask } from '@pksep/zod-shared';
 import { reactive } from 'vue';
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 
 interface ISmallTaskTableProps {
   items: ModelProductionTask[];

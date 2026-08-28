@@ -1,16 +1,18 @@
-import { ModelOperation } from '@pksep/zod-shared';
+import { ModelOperation, timeComplitedForOperations } from '@pksep/zod-shared';
 
+/**
+ * Возвращает время изготовления количества сущностей по общей формуле операций.
+ * @param operations - Операции технологического процесса сущности.
+ * @param myQuantity - Количество изготавливаемых сущностей.
+ * @returns Время изготовления в минутах.
+ */
 export const getTimeToProductionMyQuantity = (
   operations: ModelOperation[] | undefined,
   myQuantity: number
 ): number => {
+  // Для сущности без операций время изготовления отсутствует.
   if (!operations?.length) return 0;
 
-  return operations.reduce((sum, operation) => {
-    const preTime = Number(operation.preTime || 0);
-    const helperTime = Number(operation.helperTime || 0);
-    const mainTime = Number(operation.mainTime || 0);
-
-    return sum + preTime + (helperTime + mainTime) * myQuantity;
-  }, 0);
+  // Делегируем расчёт единой функции программы с общим правилом округления.
+  return timeComplitedForOperations(operations, myQuantity);
 };

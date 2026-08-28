@@ -322,6 +322,7 @@ import { showMessage } from '@/utils';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
@@ -662,7 +663,7 @@ const getMaxLengthOperation = computed(() => {
 const renderSimpleCell = (
   className: string | string[],
   dataTestId: string,
-  value: string | number
+  value: VNodeChild
 ): VNodeChild =>
   h(
     TableTd,
@@ -1009,7 +1010,9 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center',
               'OperationTable-tdProductionTaskNumber',
-              data.item.productionTaskId
+              h(ProductionTaskNumber, {
+                productionTaskId: data.item.productionTaskId
+              })
             )
         });
         break;

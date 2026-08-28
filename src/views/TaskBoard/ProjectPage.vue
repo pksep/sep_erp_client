@@ -493,8 +493,8 @@
     :tag-options="projectTags"
     :task="state.editingTask"
     :users="taskUsersOptions"
+    @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
-    @detach-subtask="askDetachTask"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeTaskModal"
@@ -519,8 +519,8 @@
     :tag-options="projectTags"
     :task="state.subtaskEditingTask"
     :users="taskUsersOptions"
+    @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
-    @detach-subtask="askDetachTask"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeSubtaskModal"
@@ -2318,26 +2318,44 @@ const closeSubtaskModal = () => {
   void closeTaskLinkModal('subtask');
 };
 
-const openParentTask = (parentId: number) => {
-  const parent = tasks.value.find(t => t.id === parentId);
+/** Возвращает задачу из текущей страницы или подгружает её иерархию по прямому ID. */
+const ensureTaskLoaded = async (
+  taskId: number
+): Promise<ITaskBoardTask | null> => {
+  // Уже загруженная карточка не требует дополнительного HTTP-запроса.
+  const loadedTask = tasks.value.find(task => task.id === taskId);
+  if (loadedTask) return loadedTask;
+
+  const lookupResult = await taskBoardStore.fetchTaskById(taskId);
+  if (!lookupResult.ok || !lookupResult.data) {
+    // Ошибка объясняет, почему переход по номеру родителя не выполнен.
+    showError(lookupResult.message);
+    return null;
+  }
+
+  // Добавляем только отсутствующие элементы, сохраняя текущие реактивные ссылки.
+  const missingTasks = lookupResult.data.tasks.filter(
+    task => !tasks.value.some(loaded => loaded.id === task.id)
+  );
+  taskBoardStore.tasks.push(...missingTasks);
+  return tasks.value.find(task => task.id === taskId) || lookupResult.data.task;
+};
+
+/** Открывает родительскую задачу, даже если она находится за пределами загруженной страницы. */
+const openParentTask = async (parentId: number): Promise<void> => {
+  // Новый родитель мог быть выбран из полного списка доски и ещё не попасть в колонку.
+  const parent = await ensureTaskLoaded(parentId);
   if (!parent) return;
 
   if (state.editingTask?.id === parentId) {
+    // Возвращаемся из подзадачи в уже открытого родителя без дублирования модалки.
     void replaceTaskQuery(parentId);
     closeSubtaskModal();
     return;
   }
 
-  if (state.isSubtaskModalOpen) {
-    state.subtaskEditingTask = parent;
-    state.subtaskColumnId = parent.columnId;
-    void replaceTaskQuery(parentId);
-    return;
-  }
-
-  state.editingTask = parent;
-  state.taskColumnId = parent.columnId;
-  void replaceTaskQuery(parentId);
+  // Любой корневой родитель открывается как основная задача, а не как вложенная модалка.
+  await openTaskModal(parent);
 };
 
 /** Сохраняет подзадачу и блокирует повторную отправку до ответа API. */
@@ -2422,6 +2440,50 @@ const updateSubtaskField = async (
   }
 };
 
+/** Изменяет родителя листовой задачи, не подменяя открытый контекст модальных окон. */
+const handleTaskParentChange = async (
+  taskId: number,
+  parentTaskId: number
+): Promise<void> => {
+  const task = tasks.value.find(item => item.id === taskId);
+  if (!task) {
+    showError('Задача не найдена');
+    return;
+  }
+
+  // Клиент повторяет главное бизнес-ограничение до отправки запроса.
+  if (tasks.value.some(item => item.parentTaskId === taskId)) {
+    showError('Нельзя изменить родителя задачи, у которой есть подзадачи');
+    return;
+  }
+
+  const hadParent = Boolean(task.parentTaskId);
+  const result = await taskBoardStore.changeTaskParent(taskId, parentTaskId);
+  if (!result.ok || !result.data) {
+    showError(result.message);
+    return;
+  }
+
+  showSuccess(
+    hadParent ? 'Родительская задача изменена' : 'Задача прикреплена'
+  );
+};
+
+/** Разводит выбор нового родителя и подтверждаемый сценарий открепления. */
+const requestTaskParentChange = (
+  taskId: number,
+  parentTaskId: number | null
+): void => {
+  if (parentTaskId === null) {
+    // Существующее подтверждение открепления остаётся обязательным.
+    askDetachTask(taskId);
+    return;
+  }
+
+  // Прикрепление выполняется сразу после явного выбора задачи в фильтре.
+  void handleTaskParentChange(taskId, parentTaskId);
+};
+
 const handleDetachSubtask = async (taskId: number) => {
   const task = tasks.value.find(item => item.id === taskId);
   if (!task?.parentTaskId) {
@@ -2451,6 +2513,10 @@ const askDetachTask = (taskId: number) => {
   const task = tasks.value.find(item => item.id === taskId);
   if (!task?.parentTaskId) {
     showError('Подзадача не найдена');
+    return;
+  }
+  if (tasks.value.some(item => item.parentTaskId === taskId)) {
+    showError('Нельзя открепить задачу, у которой есть подзадачи');
     return;
   }
 

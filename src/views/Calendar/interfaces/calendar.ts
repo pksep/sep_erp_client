@@ -89,6 +89,7 @@ export interface ICalendarTimeGridProps {
 }
 
 export interface ICalendarTimeGridEmits {
+  (event: 'create'): void;
   (event: 'open-event', calendarEvent: ICalendarEvent): void;
 }
 
@@ -104,6 +105,7 @@ export interface ICalendarMonthGridProps {
 }
 
 export interface ICalendarMonthGridEmits {
+  (event: 'create'): void;
   (event: 'open-event', calendarEvent: ICalendarEvent): void;
 }
 
@@ -118,6 +120,7 @@ export interface ICalendarYearGridProps {
 }
 
 export interface ICalendarYearGridEmits {
+  (event: 'create'): void;
   (event: 'toggle-day', dateKey: string): void;
   (event: 'close-day', dateKey: string): void;
   (event: 'close-popover'): void;
