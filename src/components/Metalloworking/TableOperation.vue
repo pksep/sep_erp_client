@@ -654,6 +654,7 @@
             <TableNameCell
               class="table-operation-new__name"
               :attention="item.attention"
+              :description="item.description"
               :discontinued="item.discontinued"
               :footer-data-testid="`${props.dataTestid}-TdNameFooter-${item.id}`"
               :is-ordered-by-stock-order="item.isOrderedByStockOrder"
@@ -1433,7 +1434,7 @@ const getItemWithAction = (
       {
         value: 'Примечание',
         function: () => {
-          state.selectedDescription = item.descriptions;
+          state.selectedDescription = item.description;
           state.isShowDescription = true;
         }
       }
