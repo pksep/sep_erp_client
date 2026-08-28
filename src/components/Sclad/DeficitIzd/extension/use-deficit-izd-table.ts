@@ -18,14 +18,14 @@ import {
   ModelProductDeficit,
   OrderTypeEnum,
   ProductionPlanSortField,
-  statusWorkingsDeficit,
-  WarehouseReadinessDateFilterEnum
+  statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import { nextTick, reactive, watch } from 'vue';
 import { IDeficitIzdTableOptions } from '@/components/Sclad/DeficitIzd/interface/interface';
 import {
   getWarehouseReadinessDateFilter,
-  getWarehouseReadinessDateFilterQuery
+  getWarehouseReadinessDateFilterQuery,
+  WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 
 export const useDeficitIzdTable = (options?: IDeficitIzdTableOptions) => {

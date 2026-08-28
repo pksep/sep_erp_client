@@ -167,8 +167,7 @@ import {
   OrderTypeEnum,
   ProductionPlanSortField,
   moreMinusNum,
-  statusWorkingsDeficit,
-  WarehouseReadinessDateFilterEnum
+  statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
@@ -179,7 +178,10 @@ import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfa
 import { useTour } from '@/extensions/use-tour';
 import Chip from '@/UI/Chips/Chip.vue';
 import { IDeficitIzdRouteProps } from '@/components/Sclad/DeficitIzd/interface/interface';
-import { getWarehouseReadinessDateFilterByActiveState } from '@/utils/filters/warehouse-readiness-date-filter';
+import {
+  getWarehouseReadinessDateFilterByActiveState,
+  WarehouseReadinessDateFilterEnum
+} from '@/utils/filters/warehouse-readiness-date-filter';
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')

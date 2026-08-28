@@ -1389,14 +1389,92 @@ onUnmounted(() => {
   gap: 10px;
 }
 
+.task-by-equipment__row-table {
+  align-items: flex-start;
+}
+
+.task-by-equipment__row-table > .task-by-equipment__list {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
 .task-by-equipment__row {
   align-items: flex-end;
   flex-wrap: wrap;
 }
 
 .task-by-equipment__select {
+  --task-by-equipment-select-top: 75px;
+
+  position: sticky;
+  top: var(--task-by-equipment-select-top);
+  align-self: flex-start;
+  box-sizing: border-box;
+  flex: 0 0 312px;
   width: 312px;
-  --export-table-offset: 489px;
+  min-width: 312px;
+  max-width: 312px;
+  height: calc(100dvh - var(--task-by-equipment-select-top) - 15px);
+  max-height: calc(100dvh - var(--task-by-equipment-select-top) - 15px);
+  overflow: hidden;
+
+  --export-table-offset: 0px;
+}
+
+.task-by-equipment__select :deep(.export-table__block) {
+  flex-shrink: 0;
+}
+
+.task-by-equipment__select :deep(.export-table__table-wrapper) {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  max-width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+.task-by-equipment__select :deep(.export-table__table) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+}
+
+.task-by-equipment__select :deep(.scroll-wrapper),
+.task-by-equipment__select :deep(.scroll-wrapper__vertical-wrapper),
+.task-by-equipment__select :deep(.scroll-wrapper__horizont-wrapper),
+.task-by-equipment__select :deep(.scroll-wrapper__slot) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.task-by-equipment__select :deep(.scroll-wrapper__slot) {
+  overflow-x: hidden;
+  overflow-y: auto;
+  height: 100% !important;
+  max-height: 100% !important;
+}
+
+.task-by-equipment__select :deep(.scroll-wrapper__track_horizont) {
+  display: none;
+}
+
+.task-by-equipment__select :deep(.export-table__block:last-child) {
+  flex-grow: 0;
+}
+
+.task-by-equipment__select :deep(.table-yui-kit),
+.task-by-equipment__select :deep(.table-new-yui-kit),
+.task-by-equipment__select :deep(.table-yui-kit__border) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .task-by-equipment__chip {
