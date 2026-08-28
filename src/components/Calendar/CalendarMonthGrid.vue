@@ -19,8 +19,10 @@
           class="calendar-month__day"
           :class="{
             weekend: isWeekend(day),
-            outside: isOutsideSelectedMonth(day)
+            outside: isOutsideSelectedMonth(day),
+            'calendar-month__day--interactive': !props.isLoading
           }"
+          @click="!props.isLoading && emit('create')"
         >
           <div class="calendar-month__date" :class="{ today: isToday(day) }">
             {{ day.getDate() }}
@@ -53,7 +55,7 @@
                     event.markType &&
                       `calendar-month__event--mark-${event.markType}`
                   ]"
-                  @click="emit('open-event', event)"
+                  @click.stop="emit('open-event', event)"
                 >
                   <span v-if="event.type !== 'mark'">{{
                     formatEventTime(event)
@@ -127,6 +129,10 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   min-width: 0;
   overflow: hidden;
   background: var(--surface-overlay);
+}
+
+.calendar-month__day--interactive {
+  cursor: pointer;
 }
 
 .calendar-month__day:not(:nth-child(7n)) {
