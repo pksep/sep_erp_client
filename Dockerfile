@@ -15,14 +15,13 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile --ignore-scripts
 
 # ---------- Build Stage ----------
-FROM oven/bun:${BUN_VERSION}-alpine AS build
+FROM deps AS build
 WORKDIR /app
 
 ENV CI=1
 ENV PNPM_SKIP_PREPARE=1
 ENV NODE_ENV=production
 
-COPY --from=deps /app/node_modules ./node_modules
 COPY package.json bun.lock ./
 ARG ENV_FILE=.env.production
 COPY . .
