@@ -101,14 +101,16 @@
             class="production-task-family-position-table__td"
             @click.stop="togglePopover(item.id, $event)"
           >
-            <ActionPopover
-              v-if="item.popover.length"
-              tooltip="Заказы и др."
-              :is-show="statePopover.popoverOpen[item.id]"
-              :options="item.popover"
-              @click.stop="togglePopover(item.id, $event)"
-              @close="closePopover(item.id)"
-            />
+            <div class="production-task-family-position-table__actions-wrapper">
+              <ActionPopover
+                v-if="item.popover.length"
+                tooltip="Заказы и др."
+                :is-show="statePopover.popoverOpen[item.id]"
+                :options="item.popover"
+                @click.stop="togglePopover(item.id, $event)"
+                @close="closePopover(item.id)"
+              />
+            </div>
           </YTableTd>
 
           <YTableTd
@@ -775,6 +777,12 @@ watch(() => props.items, init, { deep: true, immediate: true });
 
 .production-task-family-position-table__td_handle {
   cursor: move;
+}
+
+.production-task-family-position-table__actions-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }
 
 .production-task-family-position-table__number {

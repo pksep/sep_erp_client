@@ -171,15 +171,6 @@
           @unmount-close="unmountCloseModal"
         />
 
-        <ModalPTSort
-          :decomposition-positions="state.decompositionPositions"
-          :mode="CreateProductionTaskMode.decomposition"
-          :open="state.isShowSplitModal"
-          :production-operation-type="state.task?.working_type"
-          @unmount-close="closeSplitModal"
-          @unmount-decomposition="submitSplitProductionTask"
-        />
-
         <ModalConfirm
           :open="state.isShowConfirmModal"
           @unmount-close="unmountCloseModal"
@@ -221,6 +212,17 @@
       </Teleport>
     </template>
   </TemplateRightModal>
+
+  <Teleport to="body">
+    <ModalPTSort
+      :decomposition-positions="state.decompositionPositions"
+      :mode="CreateProductionTaskMode.decomposition"
+      :open="state.isShowSplitModal"
+      :production-operation-type="state.task?.working_type"
+      @unmount-close="handleCloseSplitModal"
+      @unmount-decomposition="submitSplitProductionTask"
+    />
+  </Teleport>
 </template>
 
 <script setup lang="ts">
@@ -379,10 +381,19 @@ const taskNumberLabel = computed((): string => {
   return `${parentProductionTaskId}.${getProductionTaskSubtaskNumber(state.task) ?? 1}`;
 });
 
+/** Определяет самостоятельный сценарий декомпозиции без показа основной модалки ПЗ. */
+const isDecompositionOnlyScenario = computed(
+  (): boolean =>
+    Boolean(props.decompositionOnly) && props.initialSplitEntityId != null
+);
+
 /** Определяет видимость ПЗ после проверки автоматической декомпозиции. */
 const isProductionTaskModalOpen = computed((): boolean => {
   // Обычное открытие ПЗ не требует предварительной проверки сущности.
   if (props.initialSplitEntityId == null) return props.open;
+
+  // Во внешней модалке оставляем видимым только мастер декомпозиции.
+  if (isDecompositionOnlyScenario.value) return false;
 
   // На страницах исполнителя модалка появится только для доступной декомпозиции.
   return props.open && state.isInitialSplitValidated;
@@ -1227,6 +1238,13 @@ const closeSplitModal = (): void => {
   state.decompositionPositions = [];
 };
 
+/** Закрывает самостоятельный сценарий декомпозиции вместе со скрытой служебной модалкой ПЗ. */
+const handleCloseSplitModal = (): void => {
+  closeSplitModal();
+
+  if (isDecompositionOnlyScenario.value) unmountClose();
+};
+
 /**
  * Создаёт декомпозированное ПЗ по результату штатного мастера и обновляет семью.
  * @param result Позиции, количества и назначения операций.
@@ -1260,6 +1278,9 @@ const submitSplitProductionTask = async (
     // Уведомляем страницу-источник, чтобы она обновила свои таблицы и workload.
     emit('unmount-decomposed');
     emit('unmount-updated');
+
+    // В самостоятельном сценарии основная модалка ПЗ скрыта и больше не нужна.
+    if (isDecompositionOnlyScenario.value) unmountClose();
 
     // Подтверждаем пользователю успешное завершение декомпозиции.
     showMessage('', 'Декомпозированное ПЗ создано', 's');

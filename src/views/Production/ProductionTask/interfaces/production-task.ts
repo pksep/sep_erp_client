@@ -7,6 +7,7 @@ export interface IModalProductionTaskOneProps extends IDataTestidProp {
 
 export interface IModalProductionTaskOneNewProps extends IYModal {
   id: number | null | undefined;
+  decompositionOnly?: boolean;
   initialSplitEntityId?: number | null;
 }
 
