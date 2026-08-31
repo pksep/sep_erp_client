@@ -182,14 +182,18 @@
 
                         {
                           value: 'Декомпозировать ПЗ',
-                          disabled: position.remaining <= 0,
+                          disabled:
+                            position.parentProductionTaskId !== null ||
+                            position.transferableQuantity <= 0,
                           disabledReason:
-                            'Нельзя декомпозировать сущность с отметками',
+                            position.parentProductionTaskId !== null
+                              ? 'Декомпозированное ПЗ нельзя декомпозировать повторно'
+                              : 'Нельзя декомпозировать сущность с отметками',
                           function: () => {
                             emit(
                               'unmount-decompose',
                               position.productionTaskId,
-                              position.entityId
+                              position.id
                             );
                           }
                         }

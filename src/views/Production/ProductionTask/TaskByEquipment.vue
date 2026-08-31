@@ -1001,17 +1001,17 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
 /**
  * Открывает ПЗ сразу в режиме декомпозиции выбранной сущности.
  * @param productionTaskId - Id родительского производственного задания.
- * @param entityId - Id сущности, которую пользователь выбрал для декомпозиции.
+ * @param entityPositionId - Id производственной позиции ass/metall для декомпозиции.
  */
 const openDecompositionModal = (
   productionTaskId: number,
-  entityId: number
+  entityPositionId: number
 ): void => {
   // Передаем модалке выбранное родительское ПЗ.
   decompositionModal.productionTaskId = productionTaskId;
 
   // Передаем сущность для автоматического открытия мастера декомпозиции.
-  decompositionModal.entityId = entityId;
+  decompositionModal.entityId = entityPositionId;
 
   // Показываем существующую модалку производственного задания.
   decompositionModal.isOpen = true;
