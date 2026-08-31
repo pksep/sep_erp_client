@@ -16,7 +16,7 @@
         v-for="(option, index) in props.options"
         :key="`${option.value}-${index}`"
         class="action-popover__option-wrapper"
-        position="right-center"
+        position="left-center"
         :data-testid="`${props.dataTestid}-Item${index}-Tooltip`"
         :hint="option.disabledReason || ''"
         :is-can-show="Boolean(option.disabled && option.disabledReason)"
