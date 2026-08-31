@@ -347,15 +347,15 @@ const productionTaskRows = computed((): IProductionTaskTableDisplayRow[] => {
   return rows;
 });
 
-/** Переключает отображение под-ПЗ выбранного родителя. */
+/** Переключает отображение декомпозированных ПЗ выбранного родителя. */
 const toggleParent = (productionTaskId: number): void => {
   state.expandedParentIds[productionTaskId] =
     !state.expandedParentIds[productionTaskId];
 };
 
 /**
- * Начинает перенос дочернего ПЗ и запоминает его семейство.
- * @param item - переносимое под-ПЗ
+ * Начинает перенос декомпозированного ПЗ и запоминает его семейство.
+ * @param item - переносимое декомпозированное ПЗ
  */
 const handleSubtaskDragStart = (item: ProductionTaskListItemZodType): void => {
   if (!item.parent_production_task_id || props.inModal) return;
@@ -385,7 +385,7 @@ const handleSubtaskDragOver = (
 
 /**
  * Формирует полный новый порядок детей и передаёт его странице.
- * @param target - под-ПЗ, перед которым размещается переносимая строка
+ * @param target - декомпозированное ПЗ, перед которым размещается переносимая строка
  */
 const handleSubtaskDrop = (target: ProductionTaskListItemZodType): void => {
   const parentProductionTaskId = state.draggedParentProductionTaskId;

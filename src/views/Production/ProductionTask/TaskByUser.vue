@@ -207,7 +207,7 @@
           :initial-split-entity-id="decompositionModal.entityId"
           :open="decompositionModal.isOpen"
           @unmount-close="closeDecompositionModal"
-          @unmount-decomposed="handleProductionTaskDecomposed"
+          @unmount-updated="handleProductionTaskUpdated"
         />
       </div>
     </template>
@@ -822,8 +822,8 @@ const closeDecompositionModal = (): void => {
   decompositionModal.entityId = null;
 };
 
-/** Обновляет очередь пользователя после создания под-ПЗ. */
-const handleProductionTaskDecomposed = async (): Promise<void> => {
+/** Обновляет очередь пользователя после успешного изменения ПЗ. */
+const handleProductionTaskUpdated = async (): Promise<void> => {
   // Получаем актуального пользователя из маршрута на момент завершения запроса.
   const userId = Number(route.params.userId);
 

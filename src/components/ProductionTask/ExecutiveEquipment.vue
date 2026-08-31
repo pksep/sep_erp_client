@@ -154,7 +154,7 @@
                   class="executive-table__wrapper"
                   :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
                 >
-                  <YPopover
+                  <ActionPopover
                     class="executive-table__popover"
                     :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
                     :is-show="
@@ -179,6 +179,9 @@
 
                       {
                         value: 'Декомпозировать ПЗ',
+                        disabled: item.remaining <= 0,
+                        disabledReason:
+                          'Нельзя декомпозировать сущность с отметками',
                         function: () => {
                           emit(
                             'unmount-decompose',
@@ -392,6 +395,7 @@ import draggableComponent from 'vuedraggable';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import {

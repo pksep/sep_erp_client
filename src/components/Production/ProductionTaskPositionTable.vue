@@ -91,10 +91,10 @@
         >
           <YTooltip
             class="production-task-position-table__tooltip"
-            hint="Невыполненное количество, которое можно перенести в под-ПЗ"
+            hint="Невыполненное количество, доступное для декомпозиции ПЗ"
             position="top-center"
           >
-            Можно вынести в под-ПЗ
+            Можно декомпозировать ПЗ
           </YTooltip>
         </YTableTh>
 
@@ -149,7 +149,7 @@
               @click.stop="togglePopover(entity.id, $event)"
             >
               <div class="production-task-position-table__wrapper">
-                <YPopover
+                <ActionPopover
                   v-if="entity.popover.length"
                   class="production-task-position-table__popover"
                   tooltip="Заказы и др."
@@ -353,6 +353,7 @@ import {
   StockOrderType,
   WorkingItemType
 } from '@pksep/zod-shared';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import { defineAsyncComponent, onMounted, reactive, watch } from 'vue';
 import Draggable from 'vuedraggable';
 
@@ -515,12 +516,10 @@ const handleInputQuantity = (id: number, value: number | null): void => {
 };
 
 /**
- * Возвращает невыполненный объём позиции, доступный для переноса в под-ПЗ.
+ * Возвращает невыполненный объём позиции, доступный для декомпозиции ПЗ.
  * @param item Строка позиции текущего производственного задания.
  */
-const getTransferableQuantity = (
-  item: IProductionTaskPositionWithAction
-): number => {
+const getTransferableQuantity = (item: IProductionTaskPosition): number => {
   // Backend применяет то же правило: объём позиции минус максимум выполнения операций.
   return Math.max(
     0,
@@ -558,7 +557,10 @@ const getItemWithAction = (
             ...(props.allowSplit
               ? [
                   {
-                    value: 'Вынести в под-ПЗ',
+                    value: 'Декомпозировать ПЗ',
+                    disabled: getTransferableQuantity(item) <= 0,
+                    disabledReason:
+                      'Нельзя декомпозировать сущность с отметками',
                     function: () => {
                       // Родитель определяет допустимое количество по операциям позиции.
                       emit('unmount-split', item.id);

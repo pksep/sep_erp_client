@@ -1979,6 +1979,7 @@
         :data-testid="`ModalShipmentsToIzed-ModalOneProductionTask${state.selectProductionTaskId}`"
         :open="state.isShowProductionModal"
         @unmount-close="unmountCloseModal"
+        @unmount-updated="refreshProductionTaskData"
       />
 
       <ModalShipments
@@ -4110,6 +4111,32 @@ const loadProductionTasks = async (): Promise<void> => {
   }
 };
 
+/**
+ * Обновляет загруженные таблицы, зависящие от состава и количества ПЗ.
+ */
+const refreshProductionTaskData = async (): Promise<void> => {
+  // Сводная таблица открыта постоянно, поэтому обновляем ее при каждой мутации ПЗ.
+  state.isOrdersSummaryLoading = props.type !== EntityTypes.material;
+
+  try {
+    // Ленивые таблицы перечитываем только если пользователь уже открывал их.
+    const requests: Promise<void>[] = [loadOrdersSummary()];
+
+    if (state.isProductionTasksLoaded) requests.push(loadProductionTasks());
+    if (state.isParentProductionTasksLoaded)
+      requests.push(loadParentProductionTasks());
+
+    // Независимые таблицы обновляются параллельно без построчных запросов.
+    await Promise.all(requests);
+  } catch (error) {
+    // Используем штатное отображение ошибки ленивых таблиц модального окна.
+    if (!isAbortError(error)) showLazyTableLoadError(error);
+  } finally {
+    // Loader сводной таблицы завершается независимо от результата запроса.
+    state.isOrdersSummaryLoading = false;
+  }
+};
+
 /** Загружает поставки материала при первом открытии таблицы. */
 const loadDeliveries = async (): Promise<void> => {
   state.isDeliveriesLoading = true;
@@ -4373,7 +4400,7 @@ const openProductionTask = (taskId: number): void => {
   state.isShowProductionModal = true;
 };
 
-/** Запоминает переносимый под-ПЗ; корневые строки не перетаскиваются. */
+/** Запоминает переносимую декомпозицию ПЗ; корневые строки не перетаскиваются. */
 const handleProductionSubtaskDragStart = (
   task: IProductionTaskByEntity
 ): void => {
@@ -4463,7 +4490,9 @@ const handleProductionSubtaskDrop = async (
         childId => !fullChildProductionTaskIdSet.has(childId)
       )
     ) {
-      throw new Error('Состав под-ПЗ изменился. Обновите данные и повторите');
+      throw new Error(
+        'Состав декомпозиции ПЗ изменился. Обновите данные и повторите'
+      );
     }
 
     const visibleChildProductionTaskIdSet = new Set(childProductionTaskIds);
@@ -4503,7 +4532,7 @@ const handleProductionSubtaskDrop = async (
       // Порядок и plan_ready_time уже пересчитаны сервером в транзакции перестановки.
       await loadOrdersSummary();
     } catch (error) {
-      // Ошибка обновления сводки не откатывает уже сохранённый порядок под-ПЗ.
+      // Ошибка обновления сводки не откатывает уже сохранённый порядок декомпозиций ПЗ.
       if (!isAbortError(error)) showLazyTableLoadError(error);
     }
   } catch (error) {
@@ -4528,7 +4557,7 @@ const handleProductionSubtaskDrop = async (
   }
 };
 
-/** Очищает временное состояние переноса под-ПЗ. */
+/** Очищает временное состояние переноса декомпозиции ПЗ. */
 const resetProductionSubtaskDrag = (): void => {
   state.draggedProductionSubtaskId = null;
 };

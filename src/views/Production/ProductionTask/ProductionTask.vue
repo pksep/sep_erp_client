@@ -157,6 +157,7 @@
         @unmont-delete-last-position="unmountDeleteLastPosition"
         @unmount-change-date="unmountChangeDate"
         @unmount-close="unmountCloseModal"
+        @unmount-updated="unmountRefresh"
       />
 
       <ModalSelectProductionType
@@ -459,7 +460,7 @@ const reorderSubtasks = async (
       child.subtask_order = orderIndex;
       stateTaskTable.items[itemIndex] = child;
     });
-    showMessage('', 'Порядок под-ПЗ сохранён', 's');
+    showMessage('', 'Порядок декомпозированных ПЗ сохранён', 's');
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');

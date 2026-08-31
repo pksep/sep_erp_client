@@ -215,10 +215,10 @@ const useProductionTask = () => {
   };
 
   /**
-   * Выносит доступные части нескольких позиций родительского ПЗ в новое под-ПЗ.
+   * Создаёт декомпозированное ПЗ из доступной части позиции родительского ПЗ.
    * @param parentProductionTaskId - идентификатор корневого ПЗ
    * @param data - позиции, количества и назначения ответственных
-   * @returns созданное под-ПЗ
+   * @returns созданное декомпозированное ПЗ
    */
   const fetchSplitProductionTask = async (
     parentProductionTaskId: number,
@@ -231,7 +231,7 @@ const useProductionTask = () => {
       { parsed: true }
     );
 
-    // Эндпоинт декомпозиции обязан возвращать созданное ПЗ, а не текстовый ответ.
+    // Эндпоинт обязан возвращать созданное декомпозированное ПЗ, а не текстовый ответ.
     if (
       !response ||
       typeof response !== 'object' ||
@@ -245,10 +245,10 @@ const useProductionTask = () => {
   };
 
   /**
-   * Сохраняет полный порядок активных под-ПЗ одной семьи.
+   * Сохраняет полный порядок активных декомпозированных ПЗ одной семьи.
    * @param parentProductionTaskId - идентификатор корневого ПЗ
    * @param data - полный список активных детей в новом порядке
-   * @returns под-ПЗ в сохранённом порядке
+   * @returns декомпозированные ПЗ в сохранённом порядке
    */
   const fetchReorderProductionSubtasks = async (
     parentProductionTaskId: number,

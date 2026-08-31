@@ -13,6 +13,7 @@ export interface IModalProductionTaskOneNewProps extends IYModal {
 export interface IModalProductionTaskOneEmit extends IYModalEmit {
   (e: 'unmount-change-date', value: Date): void;
   (e: 'unmount-decomposed'): void;
+  (e: 'unmount-updated'): void;
   (e: 'unmont-delete-last-position'): void;
 }
 
