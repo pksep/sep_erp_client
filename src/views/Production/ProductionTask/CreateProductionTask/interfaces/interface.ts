@@ -9,6 +9,18 @@ import { IDataTestidProp } from '@/utils/types/types';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import { ITagOption } from '@/components/interface';
+import type { IProductionTaskPlanSortItem } from './common-table';
+
+export type IFilterObjectProdTask = Omit<
+  PlanForProductionTaskDtoZodType,
+  'range' | 'assembleIds' | 'deficitFilteringType'
+> & {
+  range: IRangeForDatePicker | PlanForProductionTaskDtoZodType['range'] | null;
+  assembleIds?: number[] | null;
+  deficitFilteringType?: PlanForProductionTaskDtoZodType['deficitFilteringType'];
+  shouldReadinessToComplectation?: boolean;
+  sort?: IProductionTaskPlanSortItem[];
+};
 
 export enum CreateProductionTaskMode {
   create = 'create',
@@ -17,10 +29,7 @@ export enum CreateProductionTaskMode {
 }
 
 export interface IProdTaskState {
-  filterObject: PlanForProductionTaskDtoZodType & {
-    range: IRangeForDatePicker | null;
-    shouldReadinessToComplectation: boolean;
-  };
+  filterObject: IFilterObjectProdTask;
   readinessOptions: ITagOption<SortReadinesEnum>[];
   operations: any[];
 }

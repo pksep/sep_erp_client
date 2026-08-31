@@ -40,6 +40,7 @@
       <div class="create-production-task__table-wrapper">
         <CommonTable
           class="create-production-task__table"
+          sortable
           :always-enable-selection="isDecomposition"
           :data-testid="`CreateProductionTask-CommonTable-${state.productionOperationType}`"
           :is-error-fetch="state.isErrorFetch"
@@ -51,6 +52,7 @@
           @unmount-change-position="items => unmountPosition(items)"
           @unmount-refresh="unmountRefresh"
           @unmount-search="searchStr => handleSearchByMode(searchStr)"
+          @unmount-sort="handleSort"
         />
       </div>
     </div>
@@ -82,6 +84,10 @@ import { StockOrderType } from '@pksep/zod-shared';
 import { useCreateProductionTaskFunctions } from '@/views/Production/ProductionTask/CreateProductionTask/extenstions/use-create-production-task-functions';
 import { ICreateProductionTaskState } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/production-task-extenstions';
 import { computed } from 'vue';
+import {
+  getDefaultProductionTaskPlanSort,
+  IProductionTaskPlanSortItem
+} from './interfaces/common-table';
 const state = defineModel<ICreateProductionTaskState>();
 
 const props = defineProps<ICreateProductionTask>();
@@ -170,6 +176,28 @@ const unmountRefresh = async (): Promise<void> => {
 
   // Передаем текущую страницу, чтобы не пропустить ошибочную пагинацию.
   await unmountRefreshFilter(state.value.filterObject, state.value.currentPage);
+};
+
+/**
+ * Перезагружает первую страницу с выбранным порядком сортировки.
+ * @param sort Активные правила сортировки в порядке их приоритета.
+ */
+const handleSort = async (
+  sort: IProductionTaskPlanSortItem[]
+): Promise<void> => {
+  // До первого запроса фильтры ещё могут не быть инициализированы HeadFilter.
+  if (!state.value.filterObject) return;
+
+  // Новая сортировка всегда начинается с первой страницы полного результата.
+  const requestSort = sort.length
+    ? sort
+    : getDefaultProductionTaskPlanSort(state.value.productionOperationType);
+
+  // Пустое состояние заголовков возвращает типозависимый порядок страницы.
+  await unmountRefreshFilter(
+    { ...state.value.filterObject, sort: requestSort },
+    0
+  );
 };
 
 /**

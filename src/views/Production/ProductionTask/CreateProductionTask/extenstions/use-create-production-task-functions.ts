@@ -1,5 +1,8 @@
 import { computed } from 'vue';
-import { IDescriptionFilters } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
+import {
+  IDescriptionFilters,
+  IFilterObjectProdTask
+} from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import {
   ICreateProductionTaskState,
   IProductionTaskItem,
@@ -24,6 +27,7 @@ import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import { getTimeForRequest } from '@/utils/date/default-date';
+import { getDefaultProductionTaskPlanSort } from '../interfaces/common-table';
 import { CreateProductionTaskMode } from '../interfaces/interface';
 
 export interface ICreateProductionTaskFunctionsOptions {
@@ -102,10 +106,7 @@ export const useCreateProductionTaskFunctions = (
   };
 
   const unmountRefreshFilter = async (
-    filters: PlanForProductionTaskDtoZodType & {
-      range: IRangeForDatePicker | null;
-      shouldReadinessToComplectation: boolean;
-    },
+    filters: IFilterObjectProdTask,
     newPage = 0
   ): Promise<void> => {
     // Скрываем предыдущую ошибку перед новой попыткой загрузки.
@@ -122,7 +123,7 @@ export const useCreateProductionTaskFunctions = (
 
     const range =
       filters.range?.end || filters.range?.start
-        ? getTimeForRequest(filters.range)
+        ? getTimeForRequest(filters.range as IRangeForDatePicker)
         : {
             start: null,
             end: null
@@ -145,7 +146,11 @@ export const useCreateProductionTaskFunctions = (
         assembleIds: filters.shouldReadinessToComplectation
           ? state.readinesstoComplectationIds
           : [],
-        deficitFilteringType: state.deficitFilter
+        deficitFilteringType: state.deficitFilter,
+        sort:
+          filters.sort ??
+          state.filterObject?.sort ??
+          getDefaultProductionTaskPlanSort(state.productionOperationType)
       };
 
       const detailSorting: IDescriptionFilters = {
@@ -162,7 +167,7 @@ export const useCreateProductionTaskFunctions = (
       state.historySearch = detailSorting;
 
       const res = await productionTaskStore.fetchPlanForProductionTask(
-        state.filterObject
+        state.filterObject as PlanForProductionTaskDtoZodType
       );
 
       if (!res) {
