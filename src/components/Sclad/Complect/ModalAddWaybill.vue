@@ -806,7 +806,7 @@
                       {{
                         returnDeficit(
                           cbed.kolForIzd * state.myCount,
-                          cbed.quantity
+                          moreMinusNum(cbed.quantity - cbed.in_kit)
                         )
                       }}
                     </YTableTd>
