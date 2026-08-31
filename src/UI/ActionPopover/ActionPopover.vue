@@ -12,11 +12,14 @@
       role="menu"
       :data-testid="`${props.dataTestid}-Options`"
     >
-      <div
+      <YTooltip
         v-for="(option, index) in props.options"
         :key="`${option.value}-${index}`"
         class="action-popover__option-wrapper"
-        :title="option.disabled ? option.disabledReason : undefined"
+        position="right-center"
+        :data-testid="`${props.dataTestid}-Item${index}-Tooltip`"
+        :hint="option.disabledReason || ''"
+        :is-can-show="Boolean(option.disabled && option.disabledReason)"
       >
         <button
           class="action-popover__option"
@@ -30,7 +33,7 @@
         >
           {{ option.value }}
         </button>
-      </div>
+      </YTooltip>
     </div>
   </YPopover>
 </template>
