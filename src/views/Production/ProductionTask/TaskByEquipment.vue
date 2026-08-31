@@ -346,7 +346,7 @@
           :initial-split-entity-id="decompositionModal.entityId"
           :open="decompositionModal.isOpen"
           @unmount-close="closeDecompositionModal"
-          @unmount-decomposed="handleProductionTaskDecomposed"
+          @unmount-updated="handleProductionTaskUpdated"
         />
       </div>
     </template>
@@ -1001,17 +1001,17 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
 /**
  * Открывает ПЗ сразу в режиме декомпозиции выбранной сущности.
  * @param productionTaskId - Id родительского производственного задания.
- * @param entityId - Id сущности, которую пользователь выбрал для декомпозиции.
+ * @param entityPositionId - Id производственной позиции ass/metall для декомпозиции.
  */
 const openDecompositionModal = (
   productionTaskId: number,
-  entityId: number
+  entityPositionId: number
 ): void => {
   // Передаем модалке выбранное родительское ПЗ.
   decompositionModal.productionTaskId = productionTaskId;
 
   // Передаем сущность для автоматического открытия мастера декомпозиции.
-  decompositionModal.entityId = entityId;
+  decompositionModal.entityId = entityPositionId;
 
   // Показываем существующую модалку производственного задания.
   decompositionModal.isOpen = true;
@@ -1029,8 +1029,8 @@ const closeDecompositionModal = (): void => {
   decompositionModal.entityId = null;
 };
 
-/** Обновляет очереди оборудования после успешного создания под-ПЗ. */
-const handleProductionTaskDecomposed = async (): Promise<void> => {
+/** Обновляет очереди оборудования после успешного изменения ПЗ. */
+const handleProductionTaskUpdated = async (): Promise<void> => {
   // Получаем актуальное оборудование из маршрута на момент завершения запроса.
   const equipmentId = Number(route.params.equipmentId);
 

@@ -49,7 +49,10 @@
           </YTableTh>
 
           <YTableTh data-testid="POTableByTypeOperation-TableHeadQuantity">
-            Выбранное кол-во
+            <span class="table-by-type-operation__quantity-title">
+              Выбранное<br />
+              кол-во
+            </span>
           </YTableTh>
           <YTableTh data-testid="POTableByTypeOperation-TableHeadExecutors">
             Исполнители
@@ -115,10 +118,9 @@
             data-testid="POTableByTypeOperation-TableExecutors"
           >
             <YBaseFilter
-              class="editor__information-responsible"
+              class="editor__information-responsible table-by-type-operation__filter"
               data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
               default-option="Не выбран"
-              style="width: max-content; margin: auto"
               is-search
               :model-value="defaultUser?.[inx]?.login || ''"
               :options="state.getUsersForMultiselect"
@@ -132,9 +134,9 @@
           >
             <YBaseFilter
               v-model="defaultEquipment[`${item.id}-${inx}`]"
+              class="table-by-type-operation__filter"
               data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
               default-option="Не выбран"
-              style="width: max-content; margin: auto"
               tooltip-position="top-right"
               is-posible-to-clear
               is-search
@@ -537,5 +539,22 @@ onMounted(async () => {
 .table-by-type-operation__image {
   --width: 85px;
   --height: 75px;
+}
+
+.table-by-type-operation__quantity-title {
+  white-space: nowrap;
+}
+
+.table-by-type-operation__filter {
+  width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.table-by-type-operation__filter :deep(.filter__header) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100% !important;
 }
 </style>

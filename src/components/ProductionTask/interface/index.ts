@@ -75,6 +75,8 @@ export interface IExecutiveTableItem {
   dateExecution: string;
   countByProductionTask: number;
   remaining: number;
+  transferableQuantity: number;
+  parentProductionTaskId: number | null;
   idxByCurrentEquipment?: number;
   remainingByProductionTask?: number;
   timeToPrepare: string;
@@ -206,6 +208,8 @@ export interface IExecutiveContentItem
   dateShipment: string;
   countByProductionTask: number;
   remaining: number;
+  transferableQuantity: number;
+  parentProductionTaskId: number | null;
   timeToPrepare: string;
   operation: number;
   operationArr: ModelOperation[];
@@ -271,7 +275,11 @@ export interface IProductionTaskTableDisplayRow {
 
 export interface IExecutiveContentEmit extends ITableEmit {
   (e: 'unmount-changed-idx', id: number, idx: number): void;
-  (e: 'unmount-decompose', productionTaskId: number, entityId: number): void;
+  (
+    e: 'unmount-decompose',
+    productionTaskId: number,
+    entityPositionId: number
+  ): void;
   (
     e: 'unmount-change-executer',
     operationPosId: number,
@@ -316,7 +324,11 @@ export interface ITablePTByEntityEmit extends ITableRefreshEmit {
 
 export interface IExecutiveEquipmentEmit extends ITableEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
-  (e: 'unmount-decompose', productionTaskId: number, entityId: number): void;
+  (
+    e: 'unmount-decompose',
+    productionTaskId: number,
+    entityPositionId: number
+  ): void;
   (
     e: 'unmount-change-executer',
     operationPosId: number,

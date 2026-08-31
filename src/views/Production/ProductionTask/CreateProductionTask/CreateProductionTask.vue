@@ -18,11 +18,7 @@
             Создание производственного задания
           </h3>
           <h3 v-else class="create-production-task__title-modal">
-            {{
-              isDecomposition
-                ? 'Декомпозиция производственного задания'
-                : 'Выбрать позиции для ПЗ'
-            }}
+            {{ isDecomposition ? 'Декомпозиция ПЗ' : 'Выбрать позиции для ПЗ' }}
           </h3>
           <CreateProductionTaskSection
             v-model="state"
@@ -155,7 +151,7 @@
                 "
                 @click="handleModalSubmit"
               >
-                {{ isDecomposition ? 'Создать под-ПЗ' : 'Сохранить ПЗ' }}
+                {{ isDecomposition ? 'Декомпозировать ПЗ' : 'Сохранить ПЗ' }}
               </YButton>
             </div>
             <TaskByUsersTable

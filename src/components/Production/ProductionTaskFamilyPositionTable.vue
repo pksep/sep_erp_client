@@ -55,10 +55,10 @@
         >
           <YTooltip
             class="production-task-family-position-table__tooltip"
-            hint="Невыполненное количество родительского ПЗ, которое можно перенести в под-ПЗ"
+            hint="Невыполненное количество родительского ПЗ, доступное для декомпозиции ПЗ"
             position="top-center"
           >
-            Можно вынести в под-ПЗ
+            Можно декомпозировать ПЗ
           </YTooltip>
         </YTableTh>
         <YTableTh class="production-task-family-position-table__th_time">
@@ -101,14 +101,16 @@
             class="production-task-family-position-table__td"
             @click.stop="togglePopover(item.id, $event)"
           >
-            <YPopover
-              v-if="item.popover.length"
-              tooltip="Заказы и др."
-              :is-show="statePopover.popoverOpen[item.id]"
-              :options="item.popover"
-              @click.stop="togglePopover(item.id, $event)"
-              @close="closePopover(item.id)"
-            />
+            <div class="production-task-family-position-table__actions-wrapper">
+              <ActionPopover
+                v-if="item.popover.length"
+                tooltip="Заказы и др."
+                :is-show="statePopover.popoverOpen[item.id]"
+                :options="item.popover"
+                @click.stop="togglePopover(item.id, $event)"
+                @close="closePopover(item.id)"
+              />
+            </div>
           </YTableTd>
 
           <YTableTd
@@ -300,6 +302,7 @@ import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import {
   EntityTypes,
   StockOrderType,
@@ -372,7 +375,7 @@ const state = reactive<{
 
 /**
  * В закрытом корне возвращает общий объём семьи, в открытом — остаток родителя.
- * Для дочерней строки всегда возвращает объём конкретного под-ПЗ.
+ * Для дочерней строки всегда возвращает объём конкретного декомпозированного ПЗ.
  */
 const getOrderedQuantity = (
   item: IProductionTaskFamilyPositionRow,
@@ -387,8 +390,8 @@ const getOrderedQuantity = (
 
 /**
  * Возвращает время для количества, отображаемого в текущей строке.
- * @param item - Строка сущности родительского либо дочернего ПЗ.
- * @param isOpen - Признак раскрытого списка под-ПЗ.
+ * @param item - Строка сущности родительского либо декомпозированного ПЗ.
+ * @param isOpen - Признак раскрытого списка декомпозированных ПЗ.
  * @returns Форматированное время изготовления.
  */
 const getDisplayedProductionTime = (
@@ -405,9 +408,9 @@ const getDisplayedProductionTime = (
 };
 
 /**
- * Возвращает суммарное количество активных под-ПЗ выбранной сущности.
+ * Возвращает суммарное количество активных декомпозированных ПЗ выбранной сущности.
  * @param item - Корневая строка сущности в активной семье ПЗ.
- * @returns Количество, уже вынесенное в неархивные под-ПЗ.
+ * @returns Количество в неархивных декомпозированных ПЗ.
  */
 const getChildrenQuantity = (item: IProductionTaskFamilyPositionRow): number =>
   item.children.reduce(
@@ -418,7 +421,7 @@ const getChildrenQuantity = (item: IProductionTaskFamilyPositionRow): number =>
 /**
  * Возвращает минимальное отображаемое количество с учетом состояния accordion.
  * @param item - Корневая строка сущности в активной семье ПЗ.
- * @param isOpen - Признак раскрытого списка под-ПЗ.
+ * @param isOpen - Признак раскрытого списка декомпозированных ПЗ.
  * @returns Минимум для штатного числового поля.
  */
 const getMinOrderedQuantity = (
@@ -432,7 +435,7 @@ const getMinOrderedQuantity = (
 /**
  * Возвращает максимально доступное количество в формате текущего accordion.
  * @param item - Корневая строка сущности в активной семье ПЗ.
- * @param isOpen - Признак раскрытого списка под-ПЗ.
+ * @param isOpen - Признак раскрытого списка декомпозированных ПЗ.
  * @returns Максимум собственного либо общего количества семьи.
  */
 const getMaxOrderedQuantity = (
@@ -464,7 +467,7 @@ const getMaxOrderedQuantity = (
 /**
  * Преобразует отображаемое количество в собственное количество открытого ПЗ.
  * @param item - Корневая строка сущности в активной семье ПЗ.
- * @param isOpen - Признак раскрытого списка под-ПЗ.
+ * @param isOpen - Признак раскрытого списка декомпозированных ПЗ.
  * @param value - Новое значение штатного числового поля.
  */
 const handleInputQuantity = (
@@ -481,7 +484,7 @@ const handleInputQuantity = (
   // Некорректное промежуточное значение остается только во внутреннем состоянии input.
   if (!Number.isFinite(normalizedValue)) return;
 
-  // В закрытом виде вычитаем неизменяемый объём дочерних ПЗ из общего значения.
+  // В закрытом виде вычитаем неизменяемый объём декомпозированных ПЗ из общего значения.
   const ownQuantity = isOpen
     ? normalizedValue
     : normalizedValue - getChildrenQuantity(item);
@@ -572,12 +575,12 @@ const getItemWithAction = (
     children,
     ownQuantity,
     popover: [
-      ...(props.allowSplit &&
-      !item.parentProductionTaskId &&
-      item.transferableQuantity > 0
+      ...(props.allowSplit && !item.parentProductionTaskId
         ? [
             {
-              value: 'Вынести в под-ПЗ',
+              value: 'Декомпозировать ПЗ',
+              disabled: item.transferableQuantity <= 0,
+              disabledReason: 'Нельзя декомпозировать сущность с отметками',
               function: () => emit('unmount-split', item.entityPositionId)
             }
           ]
@@ -609,7 +612,7 @@ const init = (): void => {
   state.items = props.items.map(getItemWithAction);
 };
 
-/** Запоминает переносимую корневую сущность или дочернее ПЗ. */
+/** Запоминает переносимую корневую сущность или декомпозированное ПЗ. */
 const handleDragStart = (item: IProductionTaskFamilyPositionRow): void => {
   state.draggedRowId = item.id;
 };
@@ -774,6 +777,12 @@ watch(() => props.items, init, { deep: true, immediate: true });
 
 .production-task-family-position-table__td_handle {
   cursor: move;
+}
+
+.production-task-family-position-table__actions-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }
 
 .production-task-family-position-table__number {
