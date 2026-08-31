@@ -239,6 +239,7 @@ import ProductionTaskFamilyPositionTable from '@/components/Production/Productio
 import useCalendar from '@/extensions/use-calendar';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import { useProductionTaskStore } from '@/stores/production-task';
+import { useProductionTaskDisplayNumberStore } from '@/stores/production-task-display-number';
 import { useShipmentStore } from '@/stores/shipments';
 import { useUsersStore } from '@/stores/users';
 import Accordion from '@/UI/Accordion/Accordion.vue';
@@ -288,6 +289,7 @@ defineOptions({
 });
 
 const productionTaskStore = useProductionTaskStore();
+const productionTaskDisplayNumberStore = useProductionTaskDisplayNumberStore();
 const userStore = useUsersStore();
 const shipmentsStore = useShipmentStore();
 const { getTableItem } = useTableProductionTaskModal();
@@ -374,9 +376,18 @@ const choosedAssembleOrMetalloworkingIds = computed(() =>
 const taskNumberLabel = computed((): string => {
   if (!state.task) return '';
 
+  const cachedDisplayNumber =
+    productionTaskDisplayNumberStore.displayNumberById[state.task.id];
+
+  if (cachedDisplayNumber && cachedDisplayNumber !== '—') {
+    return cachedDisplayNumber;
+  }
+
   const parentProductionTaskId = state.task.parent_production_task_id;
 
-  if (parentProductionTaskId == null) return String(state.task.id);
+  if (parentProductionTaskId == null) {
+    return state.children.length ? `${state.task.id}.0` : String(state.task.id);
+  }
 
   return `${parentProductionTaskId}.${getProductionTaskSubtaskNumber(state.task) ?? 1}`;
 });
@@ -1267,7 +1278,15 @@ const submitSplitProductionTask = async (
 
   try {
     // Сервер повторно проверяет остатки и квалификации под блокировкой строк.
-    await fetchSplitProductionTask(state.task.id, result);
+    const childProductionTask = await fetchSplitProductionTask(
+      state.task.id,
+      result
+    );
+
+    productionTaskDisplayNumberStore.refreshDisplayNumbers([
+      state.task.id,
+      childProductionTask.id
+    ]);
 
     // Закрываем мастер после успешного создания декомпозированного ПЗ.
     closeSplitModal();
@@ -1610,6 +1629,7 @@ const init = async (): Promise<void> => {
   setDate();
   setItems();
   setSubtaskData();
+  productionTaskDisplayNumberStore.ensureDisplayNumber(state.task.id);
   setInitialTaskState();
   setInitialOperationPositionState();
   setInitialOperationEntityOrder();
