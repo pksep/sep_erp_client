@@ -197,7 +197,7 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
 
 <style scoped>
 .parent-filter {
-  --width: inital;
+  --width: initial;
 
   &:deep(.select-list-yui-kit__current) {
     gap: 10px;
@@ -219,11 +219,50 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
 }
 
 .parent-filter :deep(.select-list-yui-kit__list) {
+  border: 1px solid var(--border-primary-color);
   border-top: 0;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
   margin-top: -1px;
   padding: 5px;
+  width: inherit;
+  max-width: inherit;
+  overflow-x: hidden;
+}
+
+.parent-filter :deep(.select-list-yui-kit__list .parent-filter__table) {
+  width: 100%;
+  max-width: 100%;
+}
+
+.parent-filter
+  :deep(
+    .select-list-yui-kit__list
+      .parent-filter__table
+      th.parent-filter-table__header-designation
+  ) {
+  width: 40%;
+}
+
+.parent-filter
+  :deep(
+    .select-list-yui-kit__list
+      .parent-filter__table
+      .parent-filter-table__header-name
+  ) {
+  width: auto;
+}
+
+.parent-filter :deep(.select-list-yui-kit__list .table__table) {
+  width: 100%;
+  max-width: 100%;
+}
+
+.parent-filter
+  :deep(.select-list-yui-kit__list .table-name-cell__wrapper-name) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .parent-filter__description {

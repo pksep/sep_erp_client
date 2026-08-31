@@ -612,7 +612,7 @@ onUnmounted(() => {
 
 .metalloworking-sclad__with-filters:has(.metalloworking-sclad__select-print) {
   grid-template-areas:
-    'order filter select'
+    'order filter filter'
     'table table select'
     'footer footer select';
 }
@@ -621,7 +621,7 @@ onUnmounted(() => {
     .metalloworking-sclad__select-print
   ).metalloworking-sclad__with-filters:has(.order-filter_open) {
   grid-template-areas:
-    'order filter select'
+    'order filter filter'
     'order table select'
     'order footer select';
 }
@@ -639,6 +639,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+  min-width: 0;
   justify-content: start;
 }
 
@@ -652,6 +653,7 @@ onUnmounted(() => {
 .metalloworking-sclad__objects {
   --width: 400px;
   width: var(--width);
+  max-width: 100%;
 }
 
 .metalloworking-sclad__executor {

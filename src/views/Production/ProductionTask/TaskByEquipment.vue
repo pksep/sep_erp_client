@@ -119,6 +119,7 @@
                       )
                   "
                   @unmount-change-idx="unmountChangeIndex"
+                  @unmount-decompose="openDecompositionModal"
                   @unmount-scroll="callPaginationOperation"
                   @unmount-search="handleSearchOperation"
                 />
@@ -205,6 +206,7 @@
                       )
                   "
                   @unmount-change-idx="unmountChangeIndex"
+                  @unmount-decompose="openDecompositionModal"
                   @unmount-scroll="callPaginationAutomatic"
                   @unmount-search="handleSearchAutomatic"
                 />
@@ -291,6 +293,7 @@
                       )
                   "
                   @unmount-change-idx="unmountChangeIndex"
+                  @unmount-decompose="openDecompositionModal"
                   @unmount-scroll="callPaginationCbed"
                   @unmount-search="handleSearchCbed"
                 />
@@ -337,6 +340,14 @@
             </TableSettings>
           </ShiftTransition>
         </div>
+
+        <ModalOneProductionTaskNew
+          :id="decompositionModal.productionTaskId"
+          :initial-split-entity-id="decompositionModal.entityId"
+          :open="decompositionModal.isOpen"
+          @unmount-close="closeDecompositionModal"
+          @unmount-decomposed="handleProductionTaskDecomposed"
+        />
       </div>
     </template>
   </BasePage>
@@ -345,6 +356,7 @@
 <script setup lang="ts">
 import {
   computed,
+  defineAsyncComponent,
   onMounted,
   onUnmounted,
   reactive,
@@ -388,6 +400,10 @@ import useTaskByEquipmentTable from '@/views/Production/ProductionTask/extension
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
+const ModalOneProductionTaskNew = defineAsyncComponent(
+  () => import('@/components/Production/ModalOneProductionTaskNew.vue')
+);
+
 const route = useRoute();
 const router = useRouter();
 const {
@@ -402,6 +418,11 @@ const accordionOpenState = reactive({
   automatic: true,
   cbed: true,
   operations: true
+});
+const decompositionModal = reactive({
+  entityId: null as number | null,
+  isOpen: false,
+  productionTaskId: null as number | null
 });
 
 const { date, handleChange } = useCalendar({
@@ -978,6 +999,49 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
 };
 
 /**
+ * Открывает ПЗ сразу в режиме декомпозиции выбранной сущности.
+ * @param productionTaskId - Id родительского производственного задания.
+ * @param entityId - Id сущности, которую пользователь выбрал для декомпозиции.
+ */
+const openDecompositionModal = (
+  productionTaskId: number,
+  entityId: number
+): void => {
+  // Передаем модалке выбранное родительское ПЗ.
+  decompositionModal.productionTaskId = productionTaskId;
+
+  // Передаем сущность для автоматического открытия мастера декомпозиции.
+  decompositionModal.entityId = entityId;
+
+  // Показываем существующую модалку производственного задания.
+  decompositionModal.isOpen = true;
+};
+
+/** Закрывает модалку ПЗ и очищает выбранную строку оборудования. */
+const closeDecompositionModal = (): void => {
+  // Сначала закрываем модалку, чтобы она больше не реагировала на выбранные id.
+  decompositionModal.isOpen = false;
+
+  // Очищаем выбранное ПЗ для следующего открытия.
+  decompositionModal.productionTaskId = null;
+
+  // Очищаем выбранную сущность для следующего открытия.
+  decompositionModal.entityId = null;
+};
+
+/** Обновляет очереди оборудования после успешного создания под-ПЗ. */
+const handleProductionTaskDecomposed = async (): Promise<void> => {
+  // Получаем актуальное оборудование из маршрута на момент завершения запроса.
+  const equipmentId = Number(route.params.equipmentId);
+
+  // Повторно загружаем все три таблицы, поскольку операции могли перераспределиться.
+  await reloadTables(equipmentId);
+
+  // Обновляем агрегированную загрузку после получения актуального состава очередей.
+  reloadWorkload(equipmentId);
+};
+
+/**
  * Приводит query-параметр к строке для сравнения дат маршрута.
  * @param value - Значение query-параметра из vue-router.
  * @returns Строковое значение или null, если параметр не задан.
@@ -1220,6 +1284,9 @@ const handlePrint = (printTargetId: string): void => {
  * Сбрасывает состояние страницы.
  */
 const reset = (): void => {
+  // Закрываем мастер декомпозиции и очищаем выбранные идентификаторы.
+  closeDecompositionModal();
+
   // Закрываем модалки первой таблицы.
   automaticExecutiveEquipment.value?.unmountCloseModal();
 
@@ -1389,14 +1456,92 @@ onUnmounted(() => {
   gap: 10px;
 }
 
+.task-by-equipment__row-table {
+  align-items: flex-start;
+}
+
+.task-by-equipment__row-table > .task-by-equipment__list {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
 .task-by-equipment__row {
   align-items: flex-end;
   flex-wrap: wrap;
 }
 
 .task-by-equipment__select {
+  --task-by-equipment-select-top: 75px;
+
+  position: sticky;
+  top: var(--task-by-equipment-select-top);
+  align-self: flex-start;
+  box-sizing: border-box;
+  flex: 0 0 312px;
   width: 312px;
-  --export-table-offset: 489px;
+  min-width: 312px;
+  max-width: 312px;
+  height: calc(100dvh - var(--task-by-equipment-select-top) - 15px);
+  max-height: calc(100dvh - var(--task-by-equipment-select-top) - 15px);
+  overflow: hidden;
+
+  --export-table-offset: 0px;
+}
+
+.task-by-equipment__select :deep(.export-table__block) {
+  flex-shrink: 0;
+}
+
+.task-by-equipment__select :deep(.export-table__table-wrapper) {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  max-width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+.task-by-equipment__select :deep(.export-table__table) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+}
+
+.task-by-equipment__select :deep(.scroll-wrapper),
+.task-by-equipment__select :deep(.scroll-wrapper__vertical-wrapper),
+.task-by-equipment__select :deep(.scroll-wrapper__horizont-wrapper),
+.task-by-equipment__select :deep(.scroll-wrapper__slot) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.task-by-equipment__select :deep(.scroll-wrapper__slot) {
+  overflow-x: hidden;
+  overflow-y: auto;
+  height: 100% !important;
+  max-height: 100% !important;
+}
+
+.task-by-equipment__select :deep(.scroll-wrapper__track_horizont) {
+  display: none;
+}
+
+.task-by-equipment__select :deep(.export-table__block:last-child) {
+  flex-grow: 0;
+}
+
+.task-by-equipment__select :deep(.table-yui-kit),
+.task-by-equipment__select :deep(.table-new-yui-kit),
+.task-by-equipment__select :deep(.table-yui-kit__border) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .task-by-equipment__chip {

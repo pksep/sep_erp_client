@@ -2,14 +2,15 @@
   <TemplateRightModal
     v-bind="props"
     class="modal-one-product-task"
-    width="1510px"
+    width="90vw"
     display-close-btn
     :loader="state.loader"
+    :open="isProductionTaskModalOpen"
     @unmount-close="handleTryClose"
     @unmount-end-animation="unmountEndAnimation"
   >
     <template #title>
-      Производственное задание № {{ state.task?.id }}
+      Производственное задание № {{ taskNumberLabel }}
     </template>
 
     <template #default>
@@ -56,12 +57,19 @@
         </div>
 
         <ContrastBlock class="modal-one-product-task__block">
-          <ProductionTaskPositionTable
+          <div class="modal-one-product-task__block-title">
+            Общая информация по активной семье ПЗ
+          </div>
+          <ProductionTaskFamilyPositionTable
             class="modal-one-product-task__table"
-            :items="state.items"
+            :allow-split="!state.task?.parent_production_task_id"
+            :items="state.familyItems"
             @unmount-change-order="unmountChangeQueue"
             @unmount-change-quantity="unmountChangeQuantity"
-            @unmount-delete="unmountDeletePosition"
+            @unmount-delete="handleFamilyDelete"
+            @unmount-reorder-subtasks="handleReorderFamilyChildren"
+            @unmount-request-save="handleOpenSaveConfirm"
+            @unmount-split="handleOpenSplit"
           />
         </ContrastBlock>
 
@@ -163,6 +171,15 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalPTSort
+          :decomposition-positions="state.decompositionPositions"
+          :mode="CreateProductionTaskMode.decomposition"
+          :open="state.isShowSplitModal"
+          :production-operation-type="state.task?.working_type"
+          @unmount-close="closeSplitModal"
+          @unmount-decomposition="submitSplitProductionTask"
+        />
+
         <ModalConfirm
           :open="state.isShowConfirmModal"
           @unmount-close="unmountCloseModal"
@@ -190,6 +207,17 @@
             Внесённые изменения не сохранятся. Вы уверены, что хотите выйти?
           </template>
         </ModalConfirm>
+
+        <ModalConfirm
+          cancel-label="Отмена"
+          confirm-label="Сохранить"
+          :open="state.isShowSaveConfirmModal"
+          @unmount-close="state.isShowSaveConfirmModal = false"
+          @unmount-confirm="handleRefresh"
+        >
+          <template #title>Подтверждение изменений</template>
+          <template #default>Сохранить внесённые изменения?</template>
+        </ModalConfirm>
       </Teleport>
     </template>
   </TemplateRightModal>
@@ -200,10 +228,12 @@ import useProductionTask from '@/api/production-task';
 import { getTimeToProductionMyQuantity } from '@/components/Production/extensions/get-time-to-production-my-quantity';
 import useTableProductionTaskModal from '@/components/Production/extensions/use-table-production-task-modal';
 import {
+  IProductionTaskFamilyPositionRow,
   IProductionTaskPosition,
   IProductionTaskPositionQueueItem
 } from '@/components/Production/interface';
-import ProductionTaskPositionTable from '@/components/Production/ProductionTaskPositionTable.vue';
+import { CreateProductionTaskMode } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
+import ProductionTaskFamilyPositionTable from '@/components/Production/ProductionTaskFamilyPositionTable.vue';
 import useCalendar from '@/extensions/use-calendar';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import { useProductionTaskStore } from '@/stores/production-task';
@@ -216,6 +246,7 @@ import TemplateRightModal from '@/UI/Modal/TemplateRightModal.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getProductionTaskSubtaskNumber } from '@/utils/production-task';
 import { getTimeFromMinute } from '@/utils/time';
 import CustomerOrderTable from '@/views/Production/ProductionTask/CustomerOrderTable.vue';
 import {
@@ -227,14 +258,14 @@ import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable
 import { isClientError } from '@pksep/reqi';
 import {
   DateMethods,
-  ModelAssemble,
-  ModelCbed,
-  ModelDetal,
-  ModelMetaloworking,
   ModelOperation,
   ModelProductionOperationPos,
-  ModelProductionTask,
+  ProductionTaskDecompositionPositionZodType,
+  ProductionTaskWorkingPositionZodType,
+  ProductionTaskWithSubtasksZodType,
+  SplitProductionTaskDtoZodType,
   ModelUser,
+  EntityTypes,
   StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
@@ -261,7 +292,11 @@ const { getTableItem } = useTableProductionTaskModal();
 const { date, handleChange: handleChagneDate } = useCalendar();
 const dateMethods = new DateMethods();
 
-const { fetchUpdateProductionTaskPositions } = useProductionTask();
+const {
+  fetchReorderProductionSubtasks,
+  fetchSplitProductionTask,
+  fetchUpdateProductionTaskPositions
+} = useProductionTask();
 
 const props = withDefaults(defineProps<IModalProductionTaskOneNewProps>(), {
   dataTestid: 'ModalOneProductionTask'
@@ -270,7 +305,7 @@ const emit = defineEmits<IModalProductionTaskOneEmit>();
 
 const state = reactive<{
   loader: boolean;
-  task: (ModelProductionTask & { workingPosition: any[]; idx: number }) | null;
+  task: (ProductionTaskWithSubtasksZodType & { idx: number }) | null;
   typeOperations: IGetOperarationListResponse[];
   orders: IProductionTaskConsumerOrder[];
   isShowCreateProductionModal: boolean;
@@ -289,13 +324,16 @@ const state = reactive<{
   };
   users: (ModelUser & { positionLength: number; requiredTime: number })[];
   selectedDeleteOperation: ModelProductionOperationPos | null;
-  selectedDeletePosition:
-    | ((ModelAssemble | ModelMetaloworking) & {
-        cbed?: ModelCbed;
-        detal?: ModelDetal;
-      })
-    | null;
+  selectedDeleteTask: ProductionTaskWithSubtasksZodType | null;
+  selectedDeletePosition: ProductionTaskWorkingPositionZodType | null;
   isShowCloseConfirmModal: boolean;
+  isShowSaveConfirmModal: boolean;
+  children: ProductionTaskWithSubtasksZodType[];
+  familyItems: IProductionTaskFamilyPositionRow[];
+  decompositionPositions: ProductionTaskDecompositionPositionZodType[];
+  isShowSplitModal: boolean;
+  isInitialSplitOpened: boolean;
+  isInitialSplitValidated: boolean;
 }>({
   loader: false,
   task: null,
@@ -313,14 +351,42 @@ const state = reactive<{
   isShowCreateProductionModal: false,
   isShowConfirmModal: false,
   isShowCloseConfirmModal: false,
+  isShowSaveConfirmModal: false,
   keyModal: 0,
   selectedDeleteOperation: null,
-  selectedDeletePosition: null
+  selectedDeleteTask: null,
+  selectedDeletePosition: null,
+  children: [],
+  familyItems: [],
+  decompositionPositions: [],
+  isShowSplitModal: false,
+  isInitialSplitOpened: false,
+  isInitialSplitValidated: false
 });
 const users = computed(() => userStore.getUsers);
 const choosedAssembleOrMetalloworkingIds = computed(() =>
   state.items.map(item => item.id)
 );
+
+/** Формирует номер ПЗ из уже загруженных данных, чтобы заголовок не зависел от отдельного запроса. */
+const taskNumberLabel = computed((): string => {
+  if (!state.task) return '';
+
+  const parentProductionTaskId = state.task.parent_production_task_id;
+
+  if (parentProductionTaskId == null) return String(state.task.id);
+
+  return `${parentProductionTaskId}.${getProductionTaskSubtaskNumber(state.task) ?? 1}`;
+});
+
+/** Определяет видимость ПЗ после проверки автоматической декомпозиции. */
+const isProductionTaskModalOpen = computed((): boolean => {
+  // Обычное открытие ПЗ не требует предварительной проверки сущности.
+  if (props.initialSplitEntityId == null) return props.open;
+
+  // На страницах исполнителя модалка появится только для доступной декомпозиции.
+  return props.open && state.isInitialSplitValidated;
+});
 
 /**
  * Обрабатывает закрытие основного модального окна
@@ -461,25 +527,99 @@ const unmountChangeQueue = (
     .sort((a, b) => a.idx - b.idx);
 };
 
-const unmountChangeQuantity = (id: number, quantity: number): void => {
-  if (!state.task) return;
+/**
+ * Синхронизирует агрегированную строку семьи с позицией открытого ПЗ.
+ * @param familyItem - Корневая строка сущности в таблице активной семьи.
+ * @param currentItem - Актуальная позиция открытого производственного задания.
+ * @param resetInitialQuantity - Нужно ли принять текущее количество как сохраненное.
+ * @returns Обновленная строка семейной таблицы.
+ */
+const syncFamilyPosition = (
+  familyItem: IProductionTaskFamilyPositionRow,
+  currentItem: IProductionTaskPosition,
+  resetInitialQuantity = false
+): IProductionTaskFamilyPositionRow => {
+  // Дочерние количества остаются неизменными при редактировании родительского ПЗ.
+  const childrenQuantity = familyItem.children.reduce(
+    (total, child) => total + Number(child.myQuantity || 0),
+    0
+  );
 
-  const pos = state.task.production_operation_pos.find(
+  // Агрегат семьи состоит из собственного количества открытого ПЗ и его детей.
+  const familyQuantity = Number(currentItem.myQuantity) + childrenQuantity;
+
+  return {
+    ...familyItem,
+    accessPlaned: currentItem.accessPlaned,
+    initialMyQuantity: resetInitialQuantity
+      ? familyQuantity
+      : familyItem.initialMyQuantity,
+    myQuantity: familyQuantity,
+    planedByProductionTask: currentItem.planedByProductionTask,
+    ownTimeToProductionMyQuantity: getFormattedTimeToProductionMyQuantity(
+      currentItem.id,
+      currentItem.myQuantity
+    ),
+    timeToProductionMyQuantity: getFormattedTimeToProductionMyQuantity(
+      currentItem.id,
+      familyQuantity
+    ),
+    transferableQuantity: Math.max(
+      0,
+      Number(currentItem.myQuantity) -
+        Number(currentItem.completedQuantity || 0)
+    )
+  };
+};
+
+/**
+ * Возвращает изменение количества из семейной таблицы в модель открытого ПЗ.
+ * @param id - Идентификатор производственной сущности.
+ * @param quantity - Новое собственное количество позиции открытого ПЗ.
+ */
+const unmountChangeQuantity = (id: number, quantity: number): void => {
+  // Количество разрешено менять только у корневого производственного задания.
+  if (!state.task || state.task.parent_production_task_id != null) return;
+
+  // Находим серверную позицию по идентификатору сущности соответствующего типа.
+  const operationPosition = state.task.production_operation_pos.find(
     operation => operation[`${operation.type}_id`] === id
   );
 
-  if (!pos) return;
+  // Строка могла исчезнуть после параллельного обновления данных.
+  if (!operationPosition) return;
 
-  pos.quantity = quantity;
+  // Обновляем payload, который будет отправлен существующим обработчиком сохранения.
+  operationPosition.quantity = quantity;
+
+  // Запоминаем измененную позицию без дополнительных запросов на каждый ввод.
   state.pendingPositionIds[id] = true;
+
+  // Обновляем собственную строку текущего ПЗ и зависимое время изготовления.
   state.items = state.items.map(item =>
     item.id === id
       ? {
           ...item,
-          myQuantity: quantity
+          myQuantity: quantity,
+          timeToProductionMyQuantity: getFormattedTimeToProductionMyQuantity(
+            id,
+            quantity
+          )
         }
       : item
   );
+
+  // Индекс позволяет синхронизировать семейную строку за один линейный проход.
+  const currentItemById = new Map(state.items.map(item => [item.id, item]));
+
+  // Пересчитываем только соответствующий агрегат, не затрагивая количества под-ПЗ.
+  state.familyItems = state.familyItems.map(familyItem => {
+    const currentItem = currentItemById.get(familyItem.entityPositionId);
+
+    return currentItem
+      ? syncFamilyPosition(familyItem, currentItem)
+      : familyItem;
+  });
 };
 
 /**
@@ -490,26 +630,36 @@ const unmountCloseModal = (): void => {
   state.isShowConfirmModal = false;
 };
 
-const unmountDeletePosition = async (id: number): Promise<void> => {
-  if (!state.task) return;
+/**
+ * Выбирает удаляемую позицию в конкретном родительском или дочернем ПЗ.
+ * @param id Идентификатор производственной сущности.
+ * @param productionTask ПЗ, которому принадлежит выбранная позиция.
+ */
+const unmountDeletePosition = (
+  id: number,
+  productionTask?: ProductionTaskWithSubtasksZodType
+): void => {
+  const targetTask = productionTask || state.task;
+  if (!targetTask) return;
 
-  // Отправляем запрос на удаление позиции
-  const operation = state.task.production_operation_pos.find(
+  // Ищем позицию только внутри выбранного ПЗ, чтобы не затронуть одноимённую сущность родителя.
+  const operation = targetTask.production_operation_pos.find(
     operation => operation[`${operation.type}_id`] === id
   );
 
   if (!operation) return;
 
-  const assemble = state.task.workingPosition.find(
+  const assemble = targetTask.workingPosition.find(
     item => item.id === operation.ass_id
   );
 
-  const metalloworking = state.task.workingPosition.find(
+  const metalloworking = targetTask.workingPosition.find(
     item => item.id === operation.metall_id
   );
 
   state.selectedDeletePosition = assemble || metalloworking;
   state.selectedDeleteOperation = operation;
+  state.selectedDeleteTask = targetTask;
 
   state.isShowConfirmModal = true;
 };
@@ -519,12 +669,61 @@ const unmountDeletePosition = async (id: number): Promise<void> => {
  * @param id
  */
 const deletePosition = async (): Promise<void> => {
-  if (!state.task || !state.selectedDeleteOperation) return;
+  if (
+    !state.task ||
+    !state.selectedDeleteTask ||
+    !state.selectedDeleteOperation
+  )
+    return;
 
   // Отправляем запрос на удаление позиции
   await productionTaskStore.deleteProductionTaskPositions(
     state.selectedDeleteOperation.id
   );
+
+  if (state.selectedDeleteTask.id !== state.task.id) {
+    const deletedTaskId = state.selectedDeleteTask.id;
+    const deletedOperationId = state.selectedDeleteOperation.id;
+
+    // После изменения ребёнка заново получаем семейство и агрегированную таблицу.
+    state.isShowConfirmModal = false;
+    state.selectedDeleteOperation = null;
+    state.selectedDeletePosition = null;
+    state.selectedDeleteTask = null;
+    await init();
+
+    if (state.task?.children) {
+      const changedChild = state.task.children.find(
+        child => child.id === deletedTaskId
+      );
+
+      if (changedChild) {
+        // Архивация выполняется очередью, поэтому первый GET может вернуть ещё не обновлённого ребёнка.
+        changedChild.production_operation_pos =
+          changedChild.production_operation_pos
+            .filter(operation => operation.id !== deletedOperationId)
+            .map((operation, idx) => ({ ...operation, idx }));
+
+        const activeEntityIds = new Set(
+          changedChild.production_operation_pos.map(operation =>
+            getEntityIdByOperationPos(operation)
+          )
+        );
+        changedChild.workingPosition = changedChild.workingPosition.filter(
+          position => activeEntityIds.has(position.id)
+        );
+
+        // Пустое под-ПЗ больше не должно участвовать в активной семье модального окна.
+        state.task.children = state.task.children.filter(
+          child => child.production_operation_pos.length > 0
+        );
+        setSubtaskData();
+      }
+    }
+
+    showMessage('', 'Позиция удалена', 's');
+    return;
+  }
 
   // Получаем операции
   const operations = state.task.production_operation_pos;
@@ -541,6 +740,8 @@ const deletePosition = async (): Promise<void> => {
   state.task.workingPosition = state.task.workingPosition.filter(
     item => item.id !== state.selectedDeletePosition.id
   );
+
+  state.selectedDeleteTask = null;
 
   setUsers();
 
@@ -564,10 +765,22 @@ const handleOpenNewProduction = (): void => {
   state.keyModal++;
 };
 
+/** Открывает подтверждение сохранения по Enter из числового поля. */
+const handleOpenSaveConfirm = (): void => {
+  // Повторное событие не создает дополнительных окон подтверждения.
+  if (state.isShowSaveConfirmModal) return;
+
+  // Запросы начнутся только после подтверждения пользователя.
+  state.isShowSaveConfirmModal = true;
+};
+
 /**
  * Обновляет данные
  */
 const handleRefresh = async (): Promise<void> => {
+  // Повторный Enter во время сохранения не должен запускать параллельный запрос.
+  if (state.loader) return;
+
   state.loader = true;
 
   try {
@@ -668,11 +881,7 @@ const setTypeOperation = (): void => {
 
       operationsMap.set(tOperationId, {
         tOperationId,
-        tOperationName: String(
-          findOperation.full_name ||
-            findOperation.fullName ||
-            findOperation.name
-        ),
+        tOperationName: String(findOperation.full_name || findOperation.name),
         count: 1
       });
     });
@@ -712,30 +921,354 @@ const setOrders = async (): Promise<void> => {
 const setItems = (): void => {
   if (!state.task) return;
 
-  state.items = state.task.workingPosition
-    .sort((a, b) => a.idx - b.idx)
-    .map(item => {
-      let operationPos;
+  // Используем линейное индексированное сопоставление позиций текущего ПЗ.
+  state.items = getTaskItems(state.task);
+};
 
-      if (state.task.working_type === StockOrderType.ass) {
-        operationPos = state.task.production_operation_pos.find(
-          el => el.ass_id === item.id
-        );
+/**
+ * Формирует строки таблицы для одного конкретного ПЗ без смешивания с семьёй.
+ * @param task - родительское или дочернее ПЗ
+ * @returns строки с фактическими количествами конкретного ПЗ
+ */
+const getTaskItems = (
+  task: ProductionTaskWithSubtasksZodType
+): IProductionTaskPosition[] => {
+  // Индекс исключает повторный линейный поиск позиции для каждой сущности.
+  const operationPositionByEntityId = new Map(
+    task.production_operation_pos.map(operation => [
+      task.working_type === StockOrderType.ass
+        ? operation.ass_id
+        : operation.metall_id,
+      operation
+    ])
+  );
+  const items: IProductionTaskPosition[] = [];
+
+  // Копия массива не меняет порядок данных ответа при отображении деталей ребёнка.
+  for (const item of [...task.workingPosition].sort(
+    (left, right) => left.idx - right.idx
+  )) {
+    const operationPosition = operationPositionByEntityId.get(item.id);
+
+    // В таблицу попадают только сущности с активной позицией текущего ПЗ.
+    if (!operationPosition) continue;
+    items.push(getTableItem(item, task.working_type, operationPosition));
+  }
+
+  return items;
+};
+
+/** Собирает агрегированные сущности семьи и дочерние строки под-ПЗ. */
+const setSubtaskData = (): void => {
+  if (!state.task) return;
+
+  // Backend уже исключил архивных детей (ban=true) и вернул семейный порядок.
+  state.children = state.task.children || [];
+  const familyItemsByEntity = new Map<
+    string,
+    IProductionTaskFamilyPositionRow
+  >();
+
+  for (const familyTask of [state.task, ...state.children]) {
+    for (const item of getTaskItems(familyTask)) {
+      const key = `${item.stockOrderType}-${item.id}`;
+      let familyItem = familyItemsByEntity.get(key);
+
+      if (!familyItem) {
+        familyItem = {
+          ...item,
+          id: `family-${key}`,
+          entityPositionId: item.id,
+          isQuantityEditable: false,
+          productionTaskId: state.task.id,
+          parentProductionTaskId: null,
+          subtaskNumber: null,
+          subtaskOrder: null,
+          myQuantity: 0,
+          initialMyQuantity: 0,
+          ownTimeToProductionMyQuantity: getFormattedTimeToProductionMyQuantity(
+            item.id,
+            0
+          ),
+          transferableQuantity: 0,
+          children: []
+        };
+        familyItemsByEntity.set(key, familyItem);
       }
 
-      if (state.task.working_type === StockOrderType.metall) {
-        operationPos = state.task.production_operation_pos.find(
-          el => el.metall_id === item.id
+      // В сводке суммируется только собственный объём позиций семьи.
+      familyItem.myQuantity += item.myQuantity;
+      familyItem.initialMyQuantity = familyItem.myQuantity;
+      familyItem.timeToProductionMyQuantity =
+        getFormattedTimeToProductionMyQuantity(item.id, familyItem.myQuantity);
+
+      if (familyTask.id === state.task.id) {
+        familyItem.idx = item.idx;
+        // Собственное количество под-ПЗ фиксируется при декомпозиции и здесь доступно только для чтения.
+        familyItem.isQuantityEditable =
+          state.task.parent_production_task_id == null;
+        familyItem.ownTimeToProductionMyQuantity =
+          getFormattedTimeToProductionMyQuantity(item.id, item.myQuantity);
+        familyItem.transferableQuantity = Math.max(
+          0,
+          Number(item.myQuantity || 0) - Number(item.completedQuantity || 0)
         );
+        continue;
       }
 
-      return getTableItem(item, state.task.working_type, operationPos);
+      familyItem.children.push({
+        ...item,
+        id: `subtask-${familyTask.id}-${key}`,
+        entityPositionId: item.id,
+        isQuantityEditable: false,
+        productionTaskId: familyTask.id,
+        parentProductionTaskId: state.task.id,
+        subtaskNumber: getProductionTaskSubtaskNumber(familyTask),
+        subtaskOrder: familyTask.subtask_order,
+        ownTimeToProductionMyQuantity: item.timeToProductionMyQuantity,
+        transferableQuantity: 0,
+        children: []
+      });
+    }
+  }
+
+  state.familyItems = Array.from(familyItemsByEntity.values()).sort(
+    (left, right) => left.idx - right.idx
+  );
+};
+
+/**
+ * Формирует позиции родительского ПЗ для штатного мастера создания.
+ * @param selectedEntityId Сущность, из меню которой запущена декомпозиция.
+ * @returns Доступные остатки с исходными назначениями операций.
+ */
+const buildDecompositionPositions = (
+  selectedEntityId: number
+): ProductionTaskDecompositionPositionZodType[] => {
+  if (!state.task) return [];
+
+  // Индекс рабочих сущностей делает сопоставление позиций линейным.
+  const workingPositionById = new Map(
+    state.task.workingPosition.map(item => [item.id, item])
+  );
+
+  return [...state.task.production_operation_pos]
+    .sort((left, right) => left.idx - right.idx)
+    .map(operationPos => {
+      // Выполненное количество определяется наиболее продвинутой операцией.
+      const completedQuantity = Math.max(
+        0,
+        ...(operationPos.operation_positions || []).map(operation =>
+          Number(operation.count_created || 0)
+        )
+      );
+      const maxQuantity = Math.max(
+        0,
+        Number(operationPos.quantity || 0) - completedQuantity
+      );
+      const entityId = Number(operationPos[`${operationPos.type}_id`]);
+      const workingPosition = workingPositionById.get(entityId);
+      const entity =
+        workingPosition?.entity ||
+        workingPosition?.detal ||
+        workingPosition?.cbed ||
+        workingPosition?.product;
+      const typeIzd = workingPosition?.product
+        ? EntityTypes.product
+        : workingPosition?.cbed
+          ? EntityTypes.cbed
+          : EntityTypes.detal;
+      const decompositionOperationAssignments = Object.fromEntries(
+        (operationPos.operation_positions || []).map(operation => [
+          Number(operation.operation_id),
+          {
+            operationPositionId: Number(operation.id),
+            userId: operation.user_id || null,
+            equipmentId: operation.equipment_id || null
+          }
+        ])
+      );
+      const countByProductionTask = Number(
+        operationPos.countByProductionTask || 0
+      );
+      const shipmentNeedsTotal = Number(entity?.shipments_kolvo || 0);
+      const shipmentDeficit = Number(entity?.shipments_deficit || 0);
+      const freeQuantity = Math.max(
+        0,
+        Number(entity?.quantity || 0) - Number(entity?.in_kit || 0)
+      );
+
+      return {
+        ...workingPosition,
+        id: entityId,
+        entity,
+        typeIzd,
+        type_izd: typeIzd,
+        maxAvailable: maxQuantity,
+        myQuantity: maxQuantity,
+        countByProductionTask,
+        shipmentNeedsTotal,
+        shipmentDeficit,
+        freeQuantity,
+        isSelected: entityId === selectedEntityId,
+        selectedUsers: [],
+        selectedEquipments: [],
+        productionOperationPosId: Number(operationPos.id),
+        decompositionOperationAssignments
+      } as ProductionTaskDecompositionPositionZodType;
     })
-    .filter(item =>
-      state.task.production_operation_pos.find(
-        operation => operation[`${operation.type}_id`] === item.id
-      )
+    .filter(
+      position =>
+        position.id === selectedEntityId &&
+        position.maxAvailable > 0 &&
+        Boolean(position.entity)
+    )
+    .slice(0, 1);
+};
+
+/**
+ * Открывает штатный мастер создания ПЗ в режиме декомпозиции.
+ * @param entityId - Идентификатор переносимой производственной сущности.
+ * @returns Признак успешного открытия мастера декомпозиции.
+ */
+const handleOpenSplit = (entityId: number): boolean => {
+  // Без загруженного ПЗ проверять доступный остаток нельзя.
+  if (!state.task) return false;
+
+  if (state.task.parent_production_task_id) {
+    showMessage('', 'Под-ПЗ нельзя декомпозировать', 'w');
+    return false;
+  }
+
+  if (getHasUnsavedChanges()) {
+    showMessage('', 'Сначала сохраните изменения родительского ПЗ', 'w');
+    return false;
+  }
+
+  state.decompositionPositions = buildDecompositionPositions(entityId);
+
+  if (!state.decompositionPositions.some(position => position.isSelected)) {
+    showMessage(
+      '',
+      'У позиции нет невыполненного количества для переноса',
+      'w'
     );
+    state.decompositionPositions = [];
+    return false;
+  }
+
+  state.isShowSplitModal = true;
+
+  return true;
+};
+
+/** Закрывает окно декомпозиции и очищает выбранные позиции. */
+const closeSplitModal = (): void => {
+  state.isShowSplitModal = false;
+  state.decompositionPositions = [];
+};
+
+/**
+ * Создаёт под-ПЗ по результату штатного мастера и обновляет семью.
+ * @param result Позиции, количества и назначения операций.
+ */
+const submitSplitProductionTask = async (
+  result: SplitProductionTaskDtoZodType
+): Promise<void> => {
+  if (!state.task) return;
+
+  if (result.positions.length !== 1) {
+    showMessage('', 'В под-ПЗ можно вынести только одну сущность', 'w');
+    return;
+  }
+
+  state.loader = true;
+
+  try {
+    // Сервер повторно проверяет остатки и квалификации под блокировкой строк.
+    await fetchSplitProductionTask(state.task.id, result);
+
+    // Закрываем мастер после успешного создания под-ПЗ.
+    closeSplitModal();
+
+    // Повторно получаем семейство ПЗ для обновления данных основной модалки.
+    await init();
+
+    // Уведомляем страницу-источник, чтобы она обновила свои таблицы и workload.
+    emit('unmount-decomposed');
+
+    // Подтверждаем пользователю успешное завершение декомпозиции.
+    showMessage('', 'Под-ПЗ создано', 's');
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.loader = false;
+  }
+};
+
+/** Удаляет позицию из родителя или конкретного дочернего ПЗ. */
+const handleFamilyDelete = (
+  entityId: number,
+  productionTaskId: number
+): void => {
+  if (!state.task) return;
+
+  const targetTask =
+    productionTaskId === state.task.id
+      ? state.task
+      : state.children.find(child => child.id === productionTaskId);
+
+  if (!targetTask) return;
+  unmountDeletePosition(entityId, targetTask);
+};
+
+/**
+ * Сохраняет перестановку детей одной сущности внутри полного порядка семьи.
+ * @param orderedEntityChildIds Новый порядок детей раскрытой сущности.
+ */
+const handleReorderFamilyChildren = async (
+  orderedEntityChildIds: number[]
+): Promise<void> => {
+  if (!state.task || orderedEntityChildIds.length < 2) return;
+
+  const requestedIds = new Set(orderedEntityChildIds);
+  const childById = new Map(state.children.map(child => [child.id, child]));
+  let orderedIndex = 0;
+  const reorderedChildren = state.children.map(child => {
+    if (!requestedIds.has(child.id)) return child;
+
+    const nextChild = childById.get(orderedEntityChildIds[orderedIndex]);
+    orderedIndex++;
+    return nextChild || child;
+  });
+
+  state.children.splice(0, state.children.length, ...reorderedChildren);
+  state.children.forEach((child, index) => {
+    child.subtask_order = index;
+  });
+
+  try {
+    await fetchReorderProductionSubtasks(state.task.id, {
+      childProductionTaskIds: state.children.map(child => child.id)
+    });
+    setSubtaskData();
+  } catch (error) {
+    // При конфликте возвращаем канонический порядок сервера.
+    await getProductionTaskFunc();
+    setSubtaskData();
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 /**
@@ -972,6 +1505,18 @@ const applySavedPositionState = (): void => {
     ),
     initialMyQuantity: item.myQuantity
   }));
+
+  // После сохранения индексируем позиции, чтобы обновить семейные агрегаты без N+1.
+  const currentItemById = new Map(state.items.map(item => [item.id, item]));
+
+  // Новые лимиты и исходные количества применяются к каждой корневой строке семьи.
+  state.familyItems = state.familyItems.map(familyItem => {
+    const currentItem = currentItemById.get(familyItem.entityPositionId);
+
+    return currentItem
+      ? syncFamilyPosition(familyItem, currentItem, true)
+      : familyItem;
+  });
 };
 
 const init = async (): Promise<void> => {
@@ -993,12 +1538,35 @@ const init = async (): Promise<void> => {
 
   setDate();
   setItems();
+  setSubtaskData();
   setInitialTaskState();
   setInitialOperationPositionState();
   setInitialOperationEntityOrder();
   setUsers();
   setTypeOperation();
   await setOrders();
+
+  if (
+    !state.isInitialSplitOpened &&
+    props.initialSplitEntityId !== null &&
+    props.initialSplitEntityId !== undefined
+  ) {
+    // Блокируем повторное автооткрытие после внутреннего обновления данных модалки.
+    state.isInitialSplitOpened = true;
+
+    // Проверяем остаток до визуального открытия основной модалки ПЗ.
+    const isSplitOpened = handleOpenSplit(props.initialSplitEntityId);
+
+    // При недоступной декомпозиции оставляем модалку невидимой и закрываем сценарий.
+    if (!isSplitOpened) {
+      state.loader = false;
+      unmountClose();
+      return;
+    }
+
+    // Разрешаем отображение ПЗ только вместе с успешно открытым мастером.
+    state.isInitialSplitValidated = true;
+  }
 
   state.pendingPositionIds = {};
   state.loader = false;
@@ -1011,14 +1579,23 @@ const reset = (): void => {
   state.orders = [];
   state.users = [];
   state.items = [];
+  state.children = [];
+  state.familyItems = [];
+
+  // Разрешаем автооткрытие мастера при следующем открытии модалки.
+  state.isInitialSplitOpened = false;
+  state.isInitialSplitValidated = false;
+  closeSplitModal();
   state.pendingPositionIds = {};
   state.initialOperationEntityOrder = [];
   state.initialOperationPositionState = {};
+  state.selectedDeleteTask = null;
   state.initialTaskState = {
     description: '',
     dueDate: null
   };
   state.isShowCloseConfirmModal = false;
+  state.isShowSaveConfirmModal = false;
 };
 
 watch(
@@ -1042,11 +1619,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.modal-one-product-task {
-  &:deep(.modal-yui-kit__modal-content) {
-    width: 90vw;
-  }
-}
 .modal-one-product-task__content {
   display: flex;
   flex-direction: column;
@@ -1083,11 +1655,12 @@ onUnmounted(() => {
   gap: 15px;
 }
 .modal-one-product-task__block_description {
-  width: 100%;
-  max-width: 510px;
+  min-width: 0;
+  flex: 1 1 0;
 }
 .modal-one-product-task__block_customer {
-  max-width: 566px;
+  min-width: 0;
+  flex: 1 1 0;
 }
 
 .modal-one-product-task__block-title {

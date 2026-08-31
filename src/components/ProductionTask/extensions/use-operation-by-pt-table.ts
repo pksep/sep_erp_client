@@ -105,7 +105,6 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
   ): IOperationByPtTableItem => {
     return {
       id: item.productionTaskId,
-      number: String(item.productionTaskId),
       orderedByPt: item.quantity,
       operations: operations.map(operation => getOperation(operation))
     };

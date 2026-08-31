@@ -331,6 +331,7 @@ import {
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import useUsersFilter from '@/extensions/users/use-users-filter';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import { showMessage } from '@/utils';
@@ -1250,10 +1251,10 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           width: 50,
           dataTestId: 'ExecutiveTable-Th-NumberPT',
           render: (data: { position: IExecutiveTableItemNew }) =>
-            h(
-              TableTd,
-              { class: 'executive-table__td center' },
-              () => data.position.id
+            h(TableTd, { class: 'executive-table__td center' }, () =>
+              h(ProductionTaskNumber, {
+                productionTaskId: data.position.id
+              })
             )
         });
         break;

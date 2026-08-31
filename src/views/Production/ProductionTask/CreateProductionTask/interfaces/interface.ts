@@ -1,5 +1,6 @@
 import {
   PlanForProductionTaskDtoZodType,
+  ProductionTaskDecompositionPositionZodType,
   SortReadinesEnum,
   StockOrderType
 } from '@pksep/zod-shared';
@@ -20,6 +21,12 @@ export type IFilterObjectProdTask = Omit<
   shouldReadinessToComplectation?: boolean;
   sort?: IProductionTaskPlanSortItem[];
 };
+
+export enum CreateProductionTaskMode {
+  create = 'create',
+  append = 'append',
+  decomposition = 'decomposition'
+}
 
 export interface IProdTaskState {
   filterObject: IFilterObjectProdTask;
@@ -45,6 +52,8 @@ export interface ICreateProductionTask extends IDataTestidProp {
   productionOperationType?: StockOrderType;
   productionTaskId?: number;
   excludeIds?: number[];
+  mode?: CreateProductionTaskMode;
+  decompositionPositions?: ProductionTaskDecompositionPositionZodType[];
 }
 
 export interface IModalProductionTaskProps extends IYModal {

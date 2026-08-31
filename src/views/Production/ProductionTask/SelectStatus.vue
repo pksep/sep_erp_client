@@ -30,13 +30,17 @@ const state = reactive({
   ]
 });
 
-const modelValue = defineModel();
+const modelValue = defineModel<boolean>({ required: true });
 
 const emits = defineEmits<{
-  (e: 'change', value: string): void;
+  (e: 'change', value: boolean): void;
 }>();
 
-const handleChange = (newValue: string[]) => {
+/**
+ * Передаёт выбранный статус владельцу таблицы без оптимистичной мутации модели.
+ * @param newValue Значение, выбранное в фильтре статуса.
+ */
+const handleChange = (newValue: boolean[]): void => {
   emits('change', newValue[0]);
 };
 </script>

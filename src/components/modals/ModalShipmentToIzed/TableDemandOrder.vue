@@ -274,7 +274,9 @@
                     class="table-demand-order__production-task link"
                     @click="handleClickOnProductionOrderNumber(task)"
                   >
-                    {{ task.documentId || '-' }}
+                    <ProductionTaskNumber
+                      :production-task-id="task.documentId"
+                    />
                   </div>
                 </template>
 
@@ -379,6 +381,7 @@
 </template>
 
 <script setup lang="ts">
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';

@@ -28,6 +28,7 @@ import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getDefaultProductionTaskPlanSort } from '../interfaces/common-table';
+import { CreateProductionTaskMode } from '../interfaces/interface';
 
 export interface ICreateProductionTaskFunctionsOptions {
   state: ICreateProductionTaskState;
@@ -354,8 +355,18 @@ export const useCreateProductionTaskFunctions = (
           el => el.tOperationId === operation.tOperationId
         );
 
-        item.selectedUsers!.length = 0;
-        item.selectedEquipments!.length = 0;
+        // В декомпозиции наследуем текущие назначения исходной операции.
+        const inheritedAssignment =
+          props.mode === CreateProductionTaskMode.decomposition
+            ? item.decompositionOperationAssignments?.[operation.id]
+            : null;
+
+        item.selectedUsers = inheritedAssignment?.userId
+          ? [inheritedAssignment.userId]
+          : [];
+        item.selectedEquipments = inheritedAssignment?.equipmentId
+          ? [inheritedAssignment.equipmentId]
+          : [];
         item.operationId = operation.id;
 
         if (!findOper) {

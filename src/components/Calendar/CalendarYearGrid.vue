@@ -91,7 +91,7 @@
                       event.markType &&
                         `calendar-year-popover__event--mark-${event.markType}`
                     ]"
-                    @click="emit('open-event', event)"
+                    @click.stop="emit('open-event', event)"
                   >
                     <span v-if="event.type !== 'mark'">{{
                       formatEventTime(event)
@@ -103,13 +103,18 @@
             </div>
           </YPopover>
 
-          <div
+          <button
             v-else
             class="calendar-year__day"
+            type="button"
+            :aria-label="yearDayAriaLabel(day)"
             :class="{
               'calendar-year__day--outside': day.isOutside,
-              'calendar-year__day--today': day.isToday
+              'calendar-year__day--today': day.isToday,
+              'calendar-year__day--interactive': !isLoading
             }"
+            :disabled="isLoading"
+            @click="emit('create')"
           >
             <span class="calendar-year__day-value">
               {{ day.date.getDate() }}
@@ -119,7 +124,7 @@
               aria-hidden="true"
               class="calendar-year__day-skeleton"
             />
-          </div>
+          </button>
         </template>
       </div>
     </section>
@@ -256,6 +261,10 @@ const emit = defineEmits<ICalendarYearGridEmits>();
 }
 
 .calendar-year__day-popover .calendar-year__day {
+  cursor: pointer;
+}
+
+.calendar-year__day--interactive {
   cursor: pointer;
 }
 

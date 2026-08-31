@@ -126,8 +126,7 @@ import { showMessage } from '@/utils/';
 import {
   IzdType,
   ProductionPlanSortField,
-  statusWorkingsDeficit,
-  WarehouseReadinessDateFilterEnum
+  statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -151,7 +150,10 @@ import {
 import { useTour } from '@/extensions/use-tour';
 import { deficitСbedTour } from './deficit-cbed.tour';
 import Chip from '@/UI/Chips/Chip.vue';
-import { getWarehouseReadinessDateFilterByActiveState } from '@/utils/filters/warehouse-readiness-date-filter';
+import {
+  getWarehouseReadinessDateFilterByActiveState,
+  WarehouseReadinessDateFilterEnum
+} from '@/utils/filters/warehouse-readiness-date-filter';
 import { isEqual } from 'lodash';
 
 const ModalStartProduction = defineAsyncComponent(

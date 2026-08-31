@@ -81,6 +81,13 @@ const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
     path: route.path
   }));
 
+  if (route.name === 'actions' && route.query.fromSettings === 'true') {
+    items.unshift({
+      title: 'Настройки',
+      path: '/settings'
+    });
+  }
+
   const result = [firstItem, ...items];
   navigationStore.setCacheBreadcrumbs(result);
 

@@ -80,18 +80,20 @@ export const getDefaultProductionTaskPlanSort = (
     ? DEFAULT_PRODUCTION_TASK_PLAN_SORT
     : DEFAULT_ASSEMBLE_PRODUCTION_TASK_PLAN_SORT;
 };
+import { IProductionTaskItem } from './production-task-extenstions';
 
 export interface ICommonTableProps extends ITableLoadProps, ITableProps {
-  items: any[];
+  items: IProductionTaskItem[];
   typeWorking: StockOrderType;
   changePrioryIdx?: boolean;
   deletePosition?: boolean;
   alwaysEnableSelection?: boolean;
   sortable?: boolean;
+  alwaysEnableSelection?: boolean;
 }
 
 export interface ICommonTableEmits {
-  (event: 'unmount-change-position', items: any[]): void;
+  (event: 'unmount-change-position', items: IProductionTaskItem[]): void;
   (event: 'scroll', scrollEvent: Event): void;
   (event: 'unmount-search', searchString: string): void;
   (event: 'unmount-refresh'): void;
