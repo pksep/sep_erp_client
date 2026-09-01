@@ -74,7 +74,7 @@
     </template>
 
     <template #body>
-      <YTableRow v-for="item of flatItems" :key="item.id">
+      <YTableRow v-for="item of state.items" :key="item.id">
         <YTableTd
           class="production-task-family-position-table__td production-task-family-position-table__td_handle"
           draggable="true"
@@ -261,7 +261,7 @@ import {
   StockOrderType,
   WorkingItemType
 } from '@pksep/zod-shared';
-import { computed, defineAsyncComponent, reactive, watch } from 'vue';
+import { defineAsyncComponent, reactive, watch } from 'vue';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -325,11 +325,6 @@ const state = reactive<{
   isShowOrdersModal: false,
   isShowWaybillModal: false
 });
-
-/** Возвращает самостоятельные строки всех ПЗ без accordion и вложенных уровней. */
-const flatItems = computed((): IProductionTaskFamilyPositionRowWithAction[] =>
-  state.items.flatMap(item => [item, ...item.children])
-);
 
 /**
  * Возвращает время для собственного количества самостоятельной строки ПЗ.
@@ -519,42 +514,31 @@ const init = (): void => {
   state.items = props.items.map(getItemWithAction);
 };
 
-/** Запоминает переносимую корневую сущность или декомпозированное ПЗ. */
+/** Запоминает переносимую сущность открытого ПЗ. */
 const handleDragStart = (item: IProductionTaskFamilyPositionRow): void => {
   state.draggedRowId = item.id;
 };
 
-/** Показывает допустимость переноса только внутри текущего уровня и сущности. */
+/** Показывает допустимость локальной сортировки позиций открытого ПЗ. */
 const handleDragOver = (
   target: IProductionTaskFamilyPositionRow,
   event: DragEvent
 ): void => {
   const source = findRow(state.draggedRowId);
-  const isAllowed =
-    Boolean(source) &&
-    source?.parentProductionTaskId === target.parentProductionTaskId &&
-    (source?.parentProductionTaskId === null ||
-      source?.entityPositionId === target.entityPositionId);
+  const isAllowed = source?.productionTaskId === target.productionTaskId;
 
   if (event.dataTransfer) {
     event.dataTransfer.dropEffect = isAllowed ? 'move' : 'none';
   }
 };
 
-/** Находит строку дерева за один линейный проход по корням и их детям. */
+/** Находит строку открытого ПЗ по локальному идентификатору. */
 const findRow = (
   rowId: string | null
 ): IProductionTaskFamilyPositionRowWithAction | null => {
   if (!rowId) return null;
 
-  for (const root of state.items) {
-    if (root.id === rowId) return root;
-
-    const child = root.children.find(item => item.id === rowId);
-    if (child) return child;
-  }
-
-  return null;
+  return state.items.find(item => item.id === rowId) || null;
 };
 
 /** Переставляет строку и сообщает родителю новый порядок нужного уровня. */
@@ -566,16 +550,7 @@ const handleDrop = (target: IProductionTaskFamilyPositionRow): void => {
     return;
   }
 
-  if (
-    source.parentProductionTaskId !== target.parentProductionTaskId ||
-    (source.parentProductionTaskId !== null &&
-      source.entityPositionId !== target.entityPositionId)
-  ) {
-    resetDrag();
-    return;
-  }
-
-  if (source.parentProductionTaskId === null) {
+  if (source.productionTaskId === target.productionTaskId) {
     const oldIndex = state.items.findIndex(item => item.id === source.id);
     const newIndex = state.items.findIndex(item => item.id === target.id);
 
@@ -586,24 +561,6 @@ const handleDrop = (target: IProductionTaskFamilyPositionRow): void => {
         (item, queue) => ({ id: item.entityPositionId, queue })
       );
       emit('unmount-change-order', quantities, newIndex);
-    }
-  } else {
-    const root = state.items.find(item =>
-      item.children.some(child => child.id === source.id)
-    );
-
-    if (root) {
-      const oldIndex = root.children.findIndex(item => item.id === source.id);
-      const newIndex = root.children.findIndex(item => item.id === target.id);
-
-      if (oldIndex >= 0 && newIndex >= 0) {
-        const [moved] = root.children.splice(oldIndex, 1);
-        root.children.splice(newIndex, 0, moved);
-        emit(
-          'unmount-reorder-subtasks',
-          root.children.map(item => item.productionTaskId)
-        );
-      }
     }
   }
 

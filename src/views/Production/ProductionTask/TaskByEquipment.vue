@@ -110,6 +110,7 @@
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
                   :total-info="stateOperation.totalInfo"
+                  @reorder-production-tasks="handleReorderProductionTasks"
                   @unmount-change-executer="
                     (operationPosId, equipmentId) =>
                       handleChangeEquipment(
@@ -197,6 +198,7 @@
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
                   :total-info="stateAutomatic.totalInfo"
+                  @reorder-production-tasks="handleReorderProductionTasks"
                   @unmount-change-executer="
                     (operationPosId, equipmentId) =>
                       handleChangeEquipment(
@@ -284,6 +286,7 @@
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
                   :total-info="stateCbed.totalInfo"
+                  @reorder-production-tasks="handleReorderProductionTasks"
                   @unmount-change-executer="
                     (operationPosId, equipmentId) =>
                       handleChangeEquipment(
@@ -368,6 +371,7 @@ import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
   productionTaskByEquipmentTableConfig,
+  ReorderProductionTasksDtoZodType,
   StockOrderType,
   tablesEnumConfig,
   WorkStartCalcTypeFilter
@@ -408,6 +412,7 @@ const route = useRoute();
 const router = useRouter();
 const {
   fetchGetStartTimeDetalByEquipmentId,
+  fetchReorderProductionTasks,
   fetchSetStartTimeDetalByEquipmentId
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
@@ -1039,6 +1044,26 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
 
   // Обновляем агрегированную загрузку после получения актуального состава очередей.
   reloadWorkload(equipmentId);
+};
+
+/** Сохраняет глобальную перестановку и перечитывает очереди оборудования. */
+const handleReorderProductionTasks = async (
+  change: ReorderProductionTasksDtoZodType
+): Promise<void> => {
+  try {
+    await fetchReorderProductionTasks(change);
+    await handleProductionTaskUpdated();
+    showMessage('', 'Порядок производственных заданий сохранён', 's');
+  } catch (error) {
+    await handleProductionTaskUpdated();
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 /**

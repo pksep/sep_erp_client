@@ -106,16 +106,18 @@
           :class="{
             'td-row': true,
             'td-row-all': item.id === state.selectItem?.id,
-            'task-table__row_dragging': item.id === state.draggedSubtaskId,
+            'task-table__row_dragging':
+              item.id === state.draggedProductionTaskId,
+            'task-table__row_draggable': !props.inModal && !item.ban,
             tooltip: true
           }"
-          :draggable="Boolean(item.parent_production_task_id) && !props.inModal"
+          :draggable="!props.inModal && !item.ban"
           @click="click(item)"
           @dblclick="dbClick(item)"
-          @dragend="resetSubtaskDrag"
-          @dragover.prevent="handleSubtaskDragOver(item, $event)"
-          @dragstart="handleSubtaskDragStart(item)"
-          @drop.prevent="handleSubtaskDrop(item)"
+          @dragend="resetProductionTaskDrag"
+          @dragover.prevent="handleProductionTaskDragOver(item, $event)"
+          @dragstart="handleProductionTaskDragStart(item)"
+          @drop.prevent="handleProductionTaskDrop(item)"
         >
           <YTableTd
             v-if="props.inModal"
@@ -139,14 +141,10 @@
           <YTableTd class="center" data-testid="TaskTable-Td-NumberPZ">
             <div class="task-table__number">
               <YIcon
-                v-if="!props.inModal"
+                v-if="!props.inModal && !item.ban"
                 class="task-table__drag-handle"
                 color="var(--text-light-color)"
                 name="move"
-                :class="{
-                  'task-table__drag-handle_hidden':
-                    !item.parent_production_task_id
-                }"
               />
               <ProductionTaskNumber :production-task-id="item.id" />
             </div>
@@ -242,7 +240,7 @@
 <script setup lang="ts">
 import {
   ProductionTaskListItemZodType,
-  ProductionTaskSubtaskOrderChangeZodType,
+  ReorderProductionTasksDtoZodType,
   StatusProductionTaskEnum,
   StockOrderType
 } from '@pksep/zod-shared';
@@ -273,86 +271,85 @@ const state = reactive({
   selectItem: null,
   currentPage: 0,
   searchValue: props.searchValue || '',
-  draggedSubtaskId: null as number | null,
-  draggedParentProductionTaskId: null as number | null,
+  draggedProductionTaskId: null as number | null,
   statusSelectVersions: {} as Record<number, number>
 });
 
 /**
- * Начинает перенос декомпозированного ПЗ и запоминает его семейство.
- * @param item - переносимое декомпозированное ПЗ
+ * Начинает перенос любого ПЗ в общей производственной очереди.
+ * @param item - переносимое ПЗ
  */
-const handleSubtaskDragStart = (item: ProductionTaskListItemZodType): void => {
-  if (!item.parent_production_task_id || props.inModal) return;
+const handleProductionTaskDragStart = (
+  item: ProductionTaskListItemZodType
+): void => {
+  // Архивные строки и таблицы выбора не участвуют в глобальной очереди drag-and-drop.
+  if (props.inModal || item.ban) return;
 
-  // Корневое ПЗ никогда не становится drag-источником.
-  state.draggedSubtaskId = item.id;
-  state.draggedParentProductionTaskId = item.parent_production_task_id;
+  state.draggedProductionTaskId = item.id;
 };
 
 /**
- * Разрешает drop только над ребёнком того же родителя.
+ * Разрешает drop над любым другим ПЗ.
  * @param item - строка под курсором
  * @param event - нативное drag-событие
  */
-const handleSubtaskDragOver = (
+const handleProductionTaskDragOver = (
   item: ProductionTaskListItemZodType,
   event: DragEvent
 ): void => {
-  const isSameFamily =
-    Boolean(item.parent_production_task_id) &&
-    item.parent_production_task_id === state.draggedParentProductionTaskId;
+  const isAllowed =
+    Boolean(state.draggedProductionTaskId) &&
+    !item.ban &&
+    item.id !== state.draggedProductionTaskId;
 
-  // dropEffect визуально сообщает о запрете переноса между семьями.
+  // dropEffect визуально сообщает о запрете переноса на архивную либо исходную строку.
   if (event.dataTransfer)
-    event.dataTransfer.dropEffect = isSameFamily ? 'move' : 'none';
+    event.dataTransfer.dropEffect = isAllowed ? 'move' : 'none';
 };
 
 /**
- * Формирует полный новый порядок детей и передаёт его странице.
- * @param target - декомпозированное ПЗ, перед которым размещается переносимая строка
+ * Передаёт глобальную перестановку одной парой source/target.
+ * @param target - ПЗ, относительно которого размещается переносимая строка
  */
-const handleSubtaskDrop = (target: ProductionTaskListItemZodType): void => {
-  const parentProductionTaskId = state.draggedParentProductionTaskId;
-  const draggedSubtaskId = state.draggedSubtaskId;
+const handleProductionTaskDrop = (
+  target: ProductionTaskListItemZodType
+): void => {
+  const draggedProductionTaskId = state.draggedProductionTaskId;
 
   if (
-    !parentProductionTaskId ||
-    !draggedSubtaskId ||
-    target.parent_production_task_id !== parentProductionTaskId ||
-    target.id === draggedSubtaskId
+    !draggedProductionTaskId ||
+    target.ban ||
+    target.id === draggedProductionTaskId
   ) {
-    resetSubtaskDrag();
+    resetProductionTaskDrag();
     return;
   }
 
-  const childProductionTaskIds = props.productionTasks
-    .filter(item => item.parent_production_task_id === parentProductionTaskId)
-    .map(item => item.id);
-  const oldIndex = childProductionTaskIds.indexOf(draggedSubtaskId);
-  const newIndex = childProductionTaskIds.indexOf(target.id);
+  const oldIndex = props.productionTasks.findIndex(
+    item => item.id === draggedProductionTaskId
+  );
+  const newIndex = props.productionTasks.findIndex(
+    item => item.id === target.id
+  );
 
   if (oldIndex < 0 || newIndex < 0) {
-    resetSubtaskDrag();
+    resetProductionTaskDrag();
     return;
   }
 
-  // Переставляется только id внутри полного массива активных детей.
-  childProductionTaskIds.splice(oldIndex, 1);
-  childProductionTaskIds.splice(newIndex, 0, draggedSubtaskId);
-  const change: ProductionTaskSubtaskOrderChangeZodType = {
-    parentProductionTaskId,
-    childProductionTaskIds
+  const change: ReorderProductionTasksDtoZodType = {
+    sourceProductionTaskId: draggedProductionTaskId,
+    targetProductionTaskId: target.id,
+    placement: oldIndex < newIndex ? 'after' : 'before'
   };
 
-  emits('reorder-subtasks', change);
-  resetSubtaskDrag();
+  emits('reorder-production-tasks', change);
+  resetProductionTaskDrag();
 };
 
 /** Очищает временное состояние drag-and-drop. */
-const resetSubtaskDrag = (): void => {
-  state.draggedSubtaskId = null;
-  state.draggedParentProductionTaskId = null;
+const resetProductionTaskDrag = (): void => {
+  state.draggedProductionTaskId = null;
 };
 
 /**
@@ -447,6 +444,14 @@ const handleSearch = (value: string): void => {
   height: calc(100vh - 385px);
 }
 
+.task-table__search {
+  width: 100%;
+}
+
+.task-table :deep(.simple-table-yui-kit__search-row) {
+  --th-horizontal-padding: 0;
+}
+
 .table-th {
   height: 66px;
 }
@@ -485,15 +490,14 @@ const handleSearch = (value: string): void => {
   opacity: 0.5;
 }
 
+.task-table__row_draggable {
+  cursor: grab;
+}
+
 .task-table__drag-handle {
   cursor: grab;
   width: 16px;
   min-width: 16px;
-}
-
-.task-table__drag-handle_hidden {
-  cursor: default;
-  opacity: 0;
 }
 
 .task-table__number {

@@ -24,7 +24,7 @@ import {
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
-import type { ProductionTaskSubtaskOrderChangeZodType } from '@pksep/zod-shared';
+import type { ReorderProductionTasksDtoZodType } from '@pksep/zod-shared';
 
 export interface IShortOperationItem {
   id: number;
@@ -260,11 +260,12 @@ export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
   );
   (e: 'unmount-dbclick', item: ModelProductionTask): void;
   (e: 'update-data'): void;
-  (e: 'reorder-subtasks', data: ProductionTaskSubtaskOrderChangeZodType): void;
+  (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
 }
 
 export interface IExecutiveContentEmit extends ITableEmit {
   (e: 'unmount-changed-idx', id: number, idx: number): void;
+  (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (
     e: 'unmount-decompose',
     productionTaskId: number,
@@ -314,6 +315,7 @@ export interface ITablePTByEntityEmit extends ITableRefreshEmit {
 
 export interface IExecutiveEquipmentEmit extends ITableEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
+  (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (
     e: 'unmount-decompose',
     productionTaskId: number,

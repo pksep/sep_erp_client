@@ -2213,9 +2213,22 @@ const handleClickMark = (
 const handleChangeOrder = (val: {
   moved: { oldIndex: number; newIndex: number; element: IExecutiveTableItem };
 }): void => {
-  const newIdx = props.items[val.moved.newIndex].idxByCurrentEquipment;
+  const target = props.items[val.moved.newIndex];
 
-  emit('unmount-change-idx', val.moved.element.operationPosId, newIdx);
+  if (val.moved.element.productionTaskId !== target.productionTaskId) {
+    emit('reorder-production-tasks', {
+      sourceProductionTaskId: val.moved.element.productionTaskId,
+      targetProductionTaskId: target.productionTaskId,
+      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
+    });
+    return;
+  }
+
+  emit(
+    'unmount-change-idx',
+    val.moved.element.operationPosId,
+    target.idxByCurrentEquipment
+  );
 };
 
 const handleLoadOptionsEquipment = (typeOperationId: number): void => {
