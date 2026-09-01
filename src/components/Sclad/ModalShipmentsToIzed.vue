@@ -1622,7 +1622,8 @@
               @error-handler="handleProductionTasksToggle(true)"
             >
               <template #colspan>
-                <col style="width: 58px" />
+                <col style="width: 44px" />
+                <col style="width: 44px" />
                 <col style="width: clamp(100px, 635px, 100%)" />
                 <col style="width: 150px" />
                 <col style="width: 150px" />
@@ -1634,6 +1635,11 @@
                 <YHeadTableRow
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row"
                 >
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
+                    data-testid="ModalShipmentsToIzed-ProductionTask-Row-Drag"
+                  />
+
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ProductionTask-Row-Actions"
@@ -1687,9 +1693,27 @@
                   class="modal-shipments-to-ized__row"
                 >
                   <YTableTd
-                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_parent-actions modal-shipments-to-ized__td_production-task-drag"
-                    :data-testid="`ModalShipmentsToIzed-TbodyProductionTask-Actions-${task.id}`"
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_production-task-drag"
+                    :data-testid="`ModalShipmentsToIzed-TbodyProductionTask-Drag-${task.id}`"
                     :draggable="!task.ban && !state.isProductionTaskReordering"
+                    @dragend="resetProductionTaskDrag"
+                    @dragover.prevent="
+                      handleProductionTaskDragOver(task, $event)
+                    "
+                    @dragstart.stop="handleProductionTaskDragStart(task)"
+                    @drop.prevent.stop="handleProductionTaskDrop(task)"
+                    @mousedown.stop
+                  >
+                    <YIcon
+                      v-if="!task.ban"
+                      color="var(--text-light-color)"
+                      name="move"
+                    />
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_parent-actions"
+                    :data-testid="`ModalShipmentsToIzed-TbodyProductionTask-Actions-${task.id}`"
                     @click.stop="
                       !task.parent_production_task_id &&
                         toggleProductionTaskPopover(
@@ -1697,12 +1721,6 @@
                           $event
                         )
                     "
-                    @dragend="resetProductionTaskDrag"
-                    @dragover.prevent="
-                      handleProductionTaskDragOver(task, $event)
-                    "
-                    @dragstart.stop="handleProductionTaskDragStart(task)"
-                    @drop.prevent.stop="handleProductionTaskDrop(task)"
                     @mousedown.stop
                   >
                     <div
@@ -1723,11 +1741,6 @@
                             getProductionTaskPopoverKey(task)
                           )
                         "
-                      />
-                      <YIcon
-                        v-if="!task.ban"
-                        color="var(--text-light-color)"
-                        name="move"
                       />
                     </div>
                   </YTableTd>
@@ -4872,6 +4885,10 @@ th.modal-shipments-to-ized__th_group {
 
 .modal-shipments-to-ized__td_production-task-drag[draggable='true'] {
   cursor: move;
+}
+
+.modal-shipments-to-ized__td_production-task-drag {
+  padding: 4px;
 }
 
 .modal-shipments-to-ized__production-task-actions {
