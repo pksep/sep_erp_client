@@ -977,19 +977,30 @@
             Укажите, какие столбцы попадут в Excel
           </template>
           <template #active-button>
-            <YButton
-              class="export-table__table-button"
-              data-tour-id="Assembly-ExcelExportAction"
-              size="little"
-              :data-testid="`Assembly-Buttons-Export`"
-              :disabled="state.checkColumns.size === 0 || isExporting"
-              @click="exportAssemblyToExcel"
+            <YTooltip
+              position="top-center"
+              :hint="exportDisabledReason"
+              :is-can-show="Boolean(exportDisabledReason)"
             >
-              <template #left-icon>
-                <YIcon height="16" name="download" width="16" />
-              </template>
-              {{ isExporting ? 'Формирование файла...' : 'Экспортировать' }}
-            </YButton>
+              <YButton
+                class="export-table__table-button"
+                data-tour-id="Assembly-ExcelExportAction"
+                size="little"
+                :aria-label="
+                  exportDisabledReason
+                    ? `Экспортировать. ${exportDisabledReason}`
+                    : 'Экспортировать'
+                "
+                :data-testid="`Assembly-Buttons-Export`"
+                :disabled="state.checkColumns.size === 0 || isExporting"
+                @click="exportAssemblyToExcel"
+              >
+                <template #left-icon>
+                  <YIcon height="16" name="download" width="16" />
+                </template>
+                Экспортировать
+              </YButton>
+            </YTooltip>
           </template>
         </ExportTable>
       </ShiftTransition>
@@ -1206,7 +1217,8 @@ const { fetchAssemblePagination, deleteAssemble } = useAssemble();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 const { signal, createUpdateDataSignal } = useSignal();
-const { isExporting, startExcelExport } = useExcelExport();
+const { exportDisabledReason, isExporting, startExcelExport } =
+  useExcelExport();
 
 const { assemblyTableBodyItem, assemblyTableHeaderItems } = useAssembleTable();
 

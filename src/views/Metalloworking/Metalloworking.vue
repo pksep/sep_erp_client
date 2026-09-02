@@ -110,19 +110,30 @@
                 Укажите, какие столбцы попадут в Excel
               </template>
               <template #active-button>
-                <YButton
-                  size="little"
-                  :disabled="
-                    stateMetalloworkinTable.selectColumns.size === 0 ||
-                    isExporting
-                  "
-                  @click="handleExcelExport"
+                <YTooltip
+                  position="top-center"
+                  :hint="exportDisabledReason"
+                  :is-can-show="Boolean(exportDisabledReason)"
                 >
-                  <template #left-icon>
-                    <YIcon height="16" name="download" width="16" />
-                  </template>
-                  {{ isExporting ? 'Формирование файла...' : 'Экспортировать' }}
-                </YButton>
+                  <YButton
+                    size="little"
+                    :aria-label="
+                      exportDisabledReason
+                        ? `Экспортировать. ${exportDisabledReason}`
+                        : 'Экспортировать'
+                    "
+                    :disabled="
+                      stateMetalloworkinTable.selectColumns.size === 0 ||
+                      isExporting
+                    "
+                    @click="handleExcelExport"
+                  >
+                    <template #left-icon>
+                      <YIcon height="16" name="download" width="16" />
+                    </template>
+                    Экспортировать
+                  </YButton>
+                </YTooltip>
               </template>
             </ExportTable>
 
@@ -290,6 +301,7 @@ const {
   printedOptionsColumn,
   visibleColumns,
   isSending,
+  exportDisabledReason,
   isExporting,
   unmountChangeSortTh
 } = useMetalloworkinTable({

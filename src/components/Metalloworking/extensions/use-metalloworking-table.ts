@@ -49,7 +49,8 @@ const useMetalloworkinTable = (options?: {
   const metalWorkingStore = useMetalworkingStore();
   const tablesStore = useTablesStore();
   const { configTables, isSending } = storeToRefs(tablesStore);
-  const { isExporting, startExcelExport } = useExcelExport();
+  const { exportDisabledReason, isExporting, startExcelExport } =
+    useExcelExport();
 
   const {
     isOpen: isOpenSelectTablePrint,
@@ -799,6 +800,7 @@ const useMetalloworkinTable = (options?: {
     printedOptionsColumn,
     visibleColumns,
     isSending,
+    exportDisabledReason,
     isExporting,
     unmountChangeSortTh
   };

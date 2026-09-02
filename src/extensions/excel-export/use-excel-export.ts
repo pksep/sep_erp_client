@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { isClientError } from '@pksep/reqi';
 import useExcelExportApi from '@/api/excel-export';
 import type { ICreateExcelExport } from '@/api/interface/excel-export.interface';
@@ -42,6 +42,9 @@ const getDownloadFileName = (response: Response): string => {
  */
 const useExcelExport = () => {
   const isExporting = ref(false);
+  const exportDisabledReason = computed(() =>
+    isExporting.value ? 'Файл формируется. Дождитесь завершения экспорта.' : ''
+  );
   const { createExcelExport, fetchExcelExportState, downloadExcelExport } =
     useExcelExportApi();
 
@@ -101,7 +104,7 @@ const useExcelExport = () => {
     }
   };
 
-  return { isExporting, startExcelExport };
+  return { exportDisabledReason, isExporting, startExcelExport };
 };
 
 export default useExcelExport;
