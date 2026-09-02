@@ -1097,32 +1097,21 @@
           :data-testid="`${'AssemblySclad'}-ButtonControl`"
         >
           <YTooltip
-            hint="Сначала закончите настройку столбцов"
             position="top-center"
-            :is-can-show="state.choosePrint"
+            :hint="excelButtonDisabledReason"
+            :is-can-show="Boolean(excelButtonDisabledReason)"
           >
             <YButton
               class="assembly__button"
-              data-tour-id="Assembly-ColumnButton"
+              data-tour-id="Assembly-ExcelExportButton"
               size="small"
-              :data-testid="`${'AssemblySclad'}-Button-PrintColumns`"
-              :disabled="state.choosePrint"
-              @click="openChoosePrint"
+              :data-testid="`${'AssemblySclad'}-Button-ExportToExcel`"
+              :disabled="state.choosePrint || isExporting"
+              @click="openExcelColumnSelection"
             >
-              <YIcon height="16" name="printer" width="16" />
-              Столбцы для печати
+              Экспорт в EXCEL
             </YButton>
           </YTooltip>
-
-          <YButton
-            data-tour-id="Assembly-PrintButton"
-            size="small"
-            disabled
-            :data-testid="`${'AssemblySclad'}-Button-ExportToExcel`"
-            @click="exportToExcel"
-          >
-            Экспорт в EXCEL
-          </YButton>
 
           <YButton
             class="assembly__button"
@@ -1145,14 +1134,44 @@
           v-if="state.choosePrint"
           class="assembly__print-choose no-print"
           translation-prefix="assembleTable"
+          :check-columns="state.checkColumns"
           :columns="tableHeadersFiled"
           :data-testid="`${'AssemblySclad'}`"
           :elements="state.assemblyBodyItems"
-          :type="ExportTypesEnum.pdf"
+          :type="ExportTypesEnum.excel"
           @unmount-cancel="state.choosePrint = false"
-          @unmount-print="unmountPrint"
           @unmount-select="unmountChooseColumns"
-        />
+        >
+          <template #title>Выбор столбцов</template>
+          <template #description>
+            Укажите, какие столбцы попадут в Excel
+          </template>
+          <template #active-button>
+            <YTooltip
+              position="top-center"
+              :hint="exportDisabledReason"
+              :is-can-show="Boolean(exportDisabledReason)"
+            >
+              <YButton
+                class="export-table__table-button"
+                size="little"
+                :aria-label="
+                  exportDisabledReason
+                    ? `Экспортировать. ${exportDisabledReason}`
+                    : 'Экспортировать'
+                "
+                :data-testid="`${'AssemblySclad'}-Buttons-Export`"
+                :disabled="state.checkColumns.size === 0 || isExporting"
+                @click="exportToExcel"
+              >
+                <template #left-icon>
+                  <YIcon height="16" name="download" width="16" />
+                </template>
+                Экспортировать
+              </YButton>
+            </YTooltip>
+          </template>
+        </ExportTable>
       </ShiftTransition>
     </div>
 
@@ -1255,7 +1274,6 @@
 </template>
 
 <script setup lang="ts">
-import * as XLSX from 'xlsx';
 import { showMessage } from '@/utils';
 import {
   computed,
@@ -1294,7 +1312,6 @@ import {
   precentWorksAsOperation,
   returnKolvoCreateWorking,
   ModelAssemble,
-  IFiltersByByOrder,
   ActionEntityTypes,
   ProductionPlanSortField
 } from '@pksep/zod-shared';
@@ -1303,7 +1320,6 @@ import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import { type AssembleTableBodyItem } from '@/views/Assembly/interfaces/interfaces';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
-import printJS from 'print-js';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getStartTimeClass, {
   getCheckLateStartTime,
@@ -1340,6 +1356,9 @@ import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import type { LocationQueryValue } from 'vue-router';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 import { isEqual } from 'lodash';
+import type { GetAssembleScladPaginationDtoZodType } from '@pksep/zod-shared';
+import useExcelExport from '@/extensions/excel-export/use-excel-export';
+import type { AssemblyStockOrderExcelExportColumn } from '@/api/interface/excel-export.interface';
 
 /**
  * Возвращает исходное состояние сортировки таблицы складской сборки.
@@ -1426,6 +1445,8 @@ const assembleStore = useAssembleStore();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 const { fetchAssembleScladPagination } = useAssemble();
+const { exportDisabledReason, isExporting, startExcelExport } =
+  useExcelExport();
 const { signal, createUpdateDataSignal } = useSignal();
 const { isWarehouseReadinessDateNeedsAttention } =
   useWarehouseReadinessDateAttention();
@@ -1539,12 +1560,11 @@ const state = reactive({
   isScrolling: false,
   isArchive: false,
   searchString: props.q,
-  checkColumns: new Set(),
+  checkColumns: new Set<string | number>(),
 
   showShipments: false,
   banDialog: false,
   choosePrint: false,
-  chooseExcel: false,
   openPopover: {},
   checkAss: new Set<number>(),
   byParents: props?.parentIds
@@ -1602,6 +1622,17 @@ const tableHeadersFiled = computed(() => {
     field: item.label,
     label: item.label
   }));
+});
+
+/**
+ * Возвращает причину, по которой нельзя повторно открыть настройку экспорта.
+ */
+const excelButtonDisabledReason = computed(() => {
+  // Во время выбора столбцов повторное открытие панели недоступно.
+  if (state.choosePrint) return 'Сначала закончите настройку столбцов';
+
+  // Во время формирования файла используем общую причину блокировки экспорта.
+  return exportDisabledReason.value;
 });
 
 const countColumn = computed(() => 19);
@@ -1733,7 +1764,11 @@ const openBanDialog = (): void => {
   state.banDialog = true;
 };
 
-const openChoosePrint = (): void => {
+/**
+ * Открывает выбор столбцов для Excel-экспорта заказов склада на сборку.
+ */
+const openExcelColumnSelection = (): void => {
+  // Сохраняем существующую боковую панель выбора и порядок её столбцов.
   state.choosePrint = true;
 };
 
@@ -1884,47 +1919,56 @@ const openNeedShipmentsToSclad = (assembly: AssembleTableBodyItem): void => {
   state.modalShipmentsOpen = true;
 };
 
-const exportToExcel = (): void => {
-  state.chooseExcel = true;
-  let dt: any = new Date().toLocaleString('ru-RU').split(', ');
-  dt = dt.join('_');
+/**
+ * Возвращает активные фильтры складской таблицы без номера страницы.
+ * @returns Фильтры стандартной серверной выборки заказов склада на сборку.
+ */
+const getAssemblyStockOrderFilters = (): Omit<
+  GetAssembleScladPaginationDtoZodType,
+  'page'
+> => {
+  // Выбранные заказы берём из списка активного типа заказчика.
+  const orderIds =
+    state.filteringType === OrderTypeEnum.buyer
+      ? state.shipmentIds
+      : state.stockIds;
+  const byOrder = orderIds?.length
+    ? {
+        orderId: orderIds,
+        customer: state.filteringType
+      }
+    : undefined;
 
-  const tablebody = document.getElementById('assembly-body');
-  const formatName = `Сборка от ${dt}`;
-
-  const workbook = XLSX.utils.table_to_book(tablebody, {
-    sheet: 'sheet'
-  });
-
-  const wscols = Array.from({ length: 16 }, (_, inx) => {
-    if (inx === 0) return { wch: 5 };
-    return { wch: 20 };
-  });
-
-  const sheet = workbook.Sheets['sheet'];
-
-  sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
-  sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
-
-  sheet['!cols'] = wscols;
-  sheet['!cols'][7] = { hidden: true };
-  sheet['!cols'][8] = { hidden: true };
-  sheet['!cols'][10] = { hidden: true };
-  sheet['!cols'][12] = { hidden: true };
-  sheet['!cols'][15] = { hidden: true };
-
-  sheet['A2'] = { t: 's', v: formatName };
-
-  const wopts = {
-    bookType: 'xlsx',
-    bookSST: false,
-    type: 'base64'
+  return {
+    byParents: state.byParents,
+    byOrder,
+    type: state.sortTypeValue,
+    responsibleUserId: state.userIds,
+    searchString: state.searchString,
+    sort: getSortItemsForRequest(),
+    warehouseReadinessDateFilter: state.warehouseReadinessDateFilter,
+    isDiscontinued: state.isDiscontinued
   };
-  const wbout = XLSX.write(workbook, wopts as any);
-  const mediaType =
-    'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
-    wbout;
-  window.location.href = mediaType;
+};
+
+/**
+ * Ставит полный отчёт заказов склада на сборку в общую очередь экспорта.
+ */
+const exportToExcel = async (): Promise<void> => {
+  // Порядок выбранных полей совпадает с порядком в панели пользователя.
+  const columns = Array.from(
+    state.checkColumns
+  ) as AssemblyStockOrderExcelExportColumn[];
+  const isDownloaded = await startExcelExport({
+    reportType: 'assembly.stock-order-list',
+    columns,
+    filters: getAssemblyStockOrderFilters()
+  });
+
+  if (isDownloaded) {
+    // После скачивания возвращаем пользователя к основной таблице.
+    state.choosePrint = false;
+  }
 };
 
 const closeProduct = (): void => {
@@ -2165,35 +2209,12 @@ const updateData = async (): Promise<void> => {
   signal.value = currentSignal;
 
   try {
-    let orderIds = [];
-
-    if (state.filteringType === OrderTypeEnum.buyer) {
-      orderIds = state.shipmentIds;
-    } else if (state.filteringType === OrderTypeEnum.sclad) {
-      orderIds = state.stockIds;
-    }
-
-    let byOrder: IFiltersByByOrder | undefined = undefined;
-
-    if (orderIds && orderIds.length) {
-      byOrder = {
-        orderId: orderIds,
-        customer: state.filteringType
-      };
-    }
-
     // Запрашиваем данные напрямую через API composable, не используя store.
     const res = await fetchAssembleScladPagination(
       {
+        ...getAssemblyStockOrderFilters(),
         page: state.currentPage,
-        byParents: state.byParents,
-        byOrder,
-        type: state.sortTypeValue,
-        responsibleUserId: state.userIds,
-        searchString: state.searchString,
-        sort: getSortItemsForRequest(),
-        warehouseReadinessDateFilter: state.warehouseReadinessDateFilter,
-        isDiscontinued: state.isDiscontinued
+        warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
       },
       currentSignal
     );
@@ -2403,60 +2424,6 @@ const setPath = (): void => {
     isDiscontinued: setQueryBoolean(state.isDiscontinued)
   };
   setQueries(query);
-};
-
-const unmountPrint = (): void => {
-  // Получаем все исппользуемые стили
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printJS({
-    printable: 'assembly-template',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Сборка',
-
-    style: `
-      ${styles}
-
-      @page {
-          size: A4 landscape !important;
-          margin: 10mm
-        }
-
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-          position: static !important;
-        }
-        body {
-          zoom: 0.7;
-        }
-
-        body .link {
-
-          text-decoration:none !important;
-        }
-
-        .no-print{
-          display: none !important;
-        }
-
-        .badges-text {
-        width: max-content !important;
-        }
-
-        td:last-child {
-        border-right: 0.5px solid black !important;
-        }
-
-      }
-    `
-  });
 };
 
 const initUser = async (): Promise<void> => {

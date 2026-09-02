@@ -61,30 +61,20 @@
 
       <div class="assembly-operation__buttons no-print">
         <YTooltip
-          hint="Сначала закончите настройку столбцов"
           position="top-center"
-          :is-can-show="state.openPrint"
+          :hint="excelButtonDisabledReason"
+          :is-can-show="Boolean(excelButtonDisabledReason)"
         >
           <YButton
             class="assembly__button"
             data-testid="TableOperationBody-Button-SelectTableColumns"
             size="small"
-            :disabled="state.openPrint"
-            @click="handlePrint"
+            :disabled="state.openPrint || isExporting"
+            @click="openExcelColumnSelection"
           >
-            <YIcon height="16" name="printer" width="16" />
-            Столбцы для печати
+            Экспорт в EXCEL
           </YButton>
         </YTooltip>
-
-        <YButton
-          data-testid="TableOperationBody-Button-ExportToExcel"
-          size="small"
-          disabled
-          @click="uploadToExcel"
-        >
-          Экспорт в EXCEL
-        </YButton>
 
         <YButton
           data-testid="TableOperationBody-Button-ShapeBid"
@@ -102,18 +92,48 @@
         v-if="state.openPrint"
         class="assembly__print-choose no-print"
         translation-prefix="tableOperation"
+        :check-columns="state.checkColumns"
         :columns="assemblyOperationHeader"
         :data-testid="`${props.dataTestid}`"
+        :type="ExportTypesEnum.excel"
         @unmount-cancel="state.openPrint = false"
-        @unmount-print="unmountPrint"
         @unmount-select="unmountChooseColumns"
-      />
+      >
+        <template #title>Выбор столбцов</template>
+        <template #description>
+          Укажите, какие столбцы попадут в Excel
+        </template>
+        <template #active-button>
+          <YTooltip
+            position="top-center"
+            :hint="exportDisabledReason"
+            :is-can-show="Boolean(exportDisabledReason)"
+          >
+            <YButton
+              class="export-table__table-button"
+              size="little"
+              :aria-label="
+                exportDisabledReason
+                  ? `Экспортировать. ${exportDisabledReason}`
+                  : 'Экспортировать'
+              "
+              :data-testid="`${props.dataTestid}-Buttons-Export`"
+              :disabled="state.checkColumns.size === 0 || isExporting"
+              @click="exportAssemblyOperationsToExcel"
+            >
+              <template #left-icon>
+                <YIcon height="16" name="download" width="16" />
+              </template>
+              Экспортировать
+            </YButton>
+          </YTooltip>
+        </template>
+      </ExportTable>
     </ShiftTransition>
   </section>
 </template>
 
 <script setup lang="ts">
-import * as XLSX from 'xlsx';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { showMessage } from '@/utils/';
 import { onBeforeMount, reactive, computed, onUnmounted, watch } from 'vue';
@@ -131,20 +151,18 @@ import { useShipmentStore } from '@/stores/shipments';
 import TableOperation from '@/components/Assembly/TableOperation.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
-import printJS from 'print-js';
 import useFilters from '@/extensions/filters/use-filter';
 
-import {
-  AssembleStatus,
-  EntityTypes,
-  IFiltersByByOrder,
-  IzdType
-} from '@pksep/zod-shared';
+import { AssembleStatus, EntityTypes, IzdType } from '@pksep/zod-shared';
+import type { GetAssembleByOperationPaginationDtoZodType } from '@pksep/zod-shared';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import type { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
+import useExcelExport from '@/extensions/excel-export/use-excel-export';
+import type { AssemblyOperationExcelExportColumn } from '@/api/interface/excel-export.interface';
 
 const { assemblyTableOperationBodyItem, operationTableHead } =
   useOperationTable();
@@ -157,6 +175,8 @@ const { setQueries } = useFilters();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
+const { exportDisabledReason, isExporting, startExcelExport } =
+  useExcelExport();
 
 const props = withDefaults(defineProps<ITableOperationBodyProps>(), {});
 
@@ -267,7 +287,9 @@ const selectedOrderIds = computed(() =>
 );
 
 const assemblyOperationHeader = operationTableHead.header
-  .filter(item => !item.label.startsWith('popover'))
+  .filter(
+    item => !item.label.startsWith('popover') && item.label !== 'createMark'
+  )
   .map(item => ({
     field: item.label,
     label: item.label
@@ -278,53 +300,88 @@ watch([() => state.selectStatusOperation, () => state.byParents], async () => {
   await updateAssembleTypeOperation();
 });
 
-const handlePrint = (): void => {
+/**
+ * Возвращает причину, по которой нельзя повторно запустить настройку экспорта.
+ */
+const excelButtonDisabledReason = computed(() => {
+  // Во время выбора столбцов повторное открытие панели недоступно.
+  if (state.openPrint) return 'Сначала закончите настройку столбцов';
+
+  // Во время очереди показываем пользователю общую причину блокировки.
+  return exportDisabledReason.value;
+});
+
+/**
+ * Открывает выбор столбцов для Excel-экспорта сборки по операциям.
+ */
+const openExcelColumnSelection = (): void => {
+  // Используем существующую боковую панель настройки столбцов.
   state.openPrint = true;
 };
 
-const unmountPrint = (): void => {
-  // Получаем все исппользуемые стили
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printJS({
-    printable: 'assemble-operation',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Сборка',
-
-    style: `
-      ${styles}
-
-      @page {
-          size: A4 landscape !important;
-          margin: 10mm
-        }
-
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-          position: static !important;
-        }
-        body {
-          zoom: 0.65;
-        }
-
-        body .link {
-
-          text-decoration:none !important;
-        }
-
-        .no-print{
-          display: none !important;
-        }
+/**
+ * Возвращает текущие фильтры таблицы без номера страницы.
+ * @returns Фильтры стандартной серверной выборки сборки по операциям.
+ */
+const getAssemblyOperationFilters = (): Omit<
+  GetAssembleByOperationPaginationDtoZodType,
+  'page'
+> => {
+  // Выбранные заказы зависят от активного типа заказчика.
+  const orderIds =
+    state.filteringType === OrderTypeEnum.buyer
+      ? state.shipmentIds
+      : state.stockIds;
+  const byOrder = orderIds?.length
+    ? {
+        orderId: orderIds,
+        customer: state.filteringType
       }
-    `
+    : undefined;
+
+  return {
+    byParents: state.byParents,
+    byOrder,
+    searchString: state.searchString,
+    operationId: Number(props.operationId),
+    status: state.selectStatusOperation,
+    sort: []
+  };
+};
+
+/**
+ * Преобразует групповой выбор экранной таблицы в фактические Excel-колонки.
+ * @returns Выбранные конечные колонки в пользовательском порядке.
+ */
+const getAssemblyOperationExcelColumns =
+  (): AssemblyOperationExcelExportColumn[] => {
+    // Группы времени и отметок раскрываются в те же подколонки, что видны в таблице.
+    return Array.from(state.checkColumns).flatMap(column => {
+      if (column === 'articl') return ['designation'];
+      if (column === 'timeNorm') return ['preTime', 'auxTime', 'mainTime'];
+      if (column === 'marks') {
+        return ['dateExecution', 'countOfComplete', 'executor'];
+      }
+
+      return [column as AssemblyOperationExcelExportColumn];
+    });
+  };
+
+/**
+ * Ставит полный отчёт сборки по операциям в общую очередь экспорта.
+ */
+const exportAssemblyOperationsToExcel = async (): Promise<void> => {
+  // Сервер повторит текущую фильтрацию для всей выборки, а не только видимых строк.
+  const isDownloaded = await startExcelExport({
+    reportType: 'assembly.operation-list',
+    columns: getAssemblyOperationExcelColumns(),
+    filters: getAssemblyOperationFilters()
   });
+
+  if (isDownloaded) {
+    // После скачивания возвращаем пользователя к основной таблице.
+    state.openPrint = false;
+  }
 };
 
 /**
@@ -336,31 +393,11 @@ const updateAssembleTypeOperation = async (): Promise<boolean> => {
 
   // Скрываем предыдущую ошибку перед запросом.
   state.isErrorFetch = false;
-  let orderIds = [];
-
-  if (state.filteringType === OrderTypeEnum.buyer) {
-    orderIds = state.shipmentIds;
-  } else {
-    orderIds = state.stockIds;
-  }
-
-  let byOrder: IFiltersByByOrder | undefined;
-  if (orderIds && orderIds.length) {
-    byOrder = {
-      orderId: orderIds,
-      customer: state.filteringType
-    };
-  }
-
   try {
     // Запрашиваем текущую страницу сборочных операций.
     const result = await assembleStore.fetchAllAssembleTypeOperationPagination({
-      page: state.currentPage,
-      byParents: state.byParents,
-      byOrder,
-      searchString: state.searchString,
-      operationId: Number(props.operationId),
-      status: state.selectStatusOperation
+      ...getAssemblyOperationFilters(),
+      page: state.currentPage
     });
 
     if (!result) {
@@ -632,48 +669,6 @@ const shapeBid = async (): Promise<void> => {
     return showMessage('', 'Не удалось сформировать заявку', 'w');
   showMessage('', 'Заявка сформирована. Дождитесь загрузки.', 's');
   window.open(`${PATH_TO_FILE_CDN}/${res.pathZip}`, '_blank');
-};
-
-const uploadToExcel = (): void => {
-  let dt: any = new Date().toLocaleString('ru-RU').split(', ');
-  dt = dt.join('_');
-
-  const tablebody = document.getElementById('tablebody');
-  const formatName = `Операция "${props.operationName}" от ${dt}`;
-
-  const workbook = XLSX.utils.table_to_book(tablebody, {
-    sheet: 'sheet'
-  });
-
-  const wscols = Array.from({ length: 16 }, (_, inx) => {
-    if (inx === 0) return { wch: 5 };
-    return { wch: 20 };
-  });
-
-  const sheet = workbook.Sheets['sheet'];
-
-  sheet['!cols'] = wscols;
-  sheet['!cols'][5] = { hidden: true };
-  sheet['!cols'][10] = { hidden: true };
-  sheet['!cols'][16] = { hidden: true };
-  sheet['!cols'][17] = { hidden: true };
-  sheet['!cols'][18] = { hidden: true };
-
-  sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
-  sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
-
-  sheet['A2'] = { t: 's', v: formatName };
-
-  const wopts = {
-    bookType: 'xlsx',
-    bookSST: false,
-    type: 'base64'
-  };
-  const wbout = XLSX.write(workbook, wopts as any);
-  const mediaType =
-    'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
-    wbout;
-  window.location.href = mediaType;
 };
 
 const typeOrderFiltering = (filter: OrderTypeEnum): void => {

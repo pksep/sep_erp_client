@@ -92,16 +92,28 @@
         >
           Обновить
         </YButton>
-        <YButton
-          data-testid="ModalOperationPath-btn-StatusPrint"
-          type="outline"
-          @click="printPage"
+        <YTooltip
+          position="top-center"
+          :hint="exportDisabledReason"
+          :is-can-show="Boolean(exportDisabledReason)"
         >
-          <template v-slot:left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
+          <YButton
+            data-testid="ModalOperationPath-btn-StatusPrint"
+            type="outline"
+            :aria-label="
+              exportDisabledReason
+                ? `Экспорт в EXCEL. ${exportDisabledReason}`
+                : 'Экспорт в EXCEL'
+            "
+            :disabled="isExporting"
+            @click="exportOperationPathToExcel"
+          >
+            <template #left-icon>
+              <YIcon height="16" name="download" width="16" />
+            </template>
+            Экспорт в EXCEL
+          </YButton>
+        </YTooltip>
 
         <YTooltip
           hint="Сначала выберите операцию"
@@ -137,7 +149,6 @@
 
 import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
 import { reactive, ref, watch } from 'vue';
-import print from 'print-js';
 import { useAssembleStore } from '@/stores/assemble';
 import {
   IModalOperationPathEmit,
@@ -152,8 +163,12 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import useExcelExport from '@/extensions/excel-export/use-excel-export';
+import type { AssemblyOperationPathExcelExportColumn } from '@/api/interface/excel-export.interface';
 
 const assembleStore = useAssembleStore();
+const { exportDisabledReason, isExporting, startExcelExport } =
+  useExcelExport();
 const {
   initComplectationTable,
   state: stateComplectTable,
@@ -165,6 +180,23 @@ const emits = defineEmits<IModalOperationPathEmit>();
 const props = withDefaults(defineProps<IModalOperationPathProps>(), {});
 
 const refsOperationTable = ref(null);
+
+const operationPathExcelColumns: AssemblyOperationPathExcelExportColumn[] = [
+  'number',
+  'operation',
+  'startTime',
+  'requiredTime',
+  'calculatedTime',
+  'unitTime',
+  'totalTime',
+  'remainingTime',
+  'completionPercent',
+  'maked',
+  'remainder',
+  'dateExecution',
+  'countOfComplete',
+  'executor'
+];
 
 const state = reactive({
   tp: null,
@@ -210,30 +242,18 @@ const addMarkChild = () => {
   state.selectedOperation = null;
 };
 
-const printPage = (): void => {
-  const style = document.createElement('style');
-  style.textContent = `.link {  }`;
-  document.head.appendChild(style);
-  print({
-    printable: 'spec_table',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Производственный путь',
-    font_size: '10pt',
-    maxWidth: '100%',
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.8;
-        }
-      }
-    `
-  } as any);
-  style.remove();
+/**
+ * Ставит производственный путь текущей сборки в общую очередь Excel-экспорта.
+ */
+const exportOperationPathToExcel = async (): Promise<void> => {
+  // Модальное окно не имеет выбора колонок, поэтому отправляем полный стабильный набор.
+  await startExcelExport({
+    reportType: 'assembly.operation-path',
+    columns: operationPathExcelColumns,
+    filters: {
+      assembleId: props.assembleId
+    }
+  });
 };
 
 /**

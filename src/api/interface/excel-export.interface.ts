@@ -1,5 +1,7 @@
 import type {
+  GetAssembleByOperationPaginationDtoZodType,
   GetAssemblePaginationDtoZodType,
+  GetAssembleScladPaginationDtoZodType,
   GetMetaloworkingPaginationDtoZodType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -24,8 +26,83 @@ export interface ICreateMetalloworkingExcelExport {
   filters: Omit<GetMetaloworkingPaginationDtoZodType, 'page'>;
 }
 
+export type AssemblyOperationExcelExportColumn =
+  | 'number'
+  | 'image'
+  | 'type'
+  | 'designation'
+  | 'name'
+  | 'count'
+  | 'status'
+  | 'maked'
+  | 'remainder'
+  | 'preTime'
+  | 'auxTime'
+  | 'mainTime'
+  | 'dateExecution'
+  | 'countOfComplete'
+  | 'executor';
+
+export interface ICreateAssemblyOperationExcelExport {
+  reportType: 'assembly.operation-list';
+  columns: AssemblyOperationExcelExportColumn[];
+  filters: Omit<GetAssembleByOperationPaginationDtoZodType, 'page'>;
+}
+
+export type AssemblyOperationPathExcelExportColumn =
+  | 'number'
+  | 'operation'
+  | 'startTime'
+  | 'requiredTime'
+  | 'calculatedTime'
+  | 'unitTime'
+  | 'totalTime'
+  | 'remainingTime'
+  | 'completionPercent'
+  | 'maked'
+  | 'remainder'
+  | 'dateExecution'
+  | 'countOfComplete'
+  | 'executor';
+
+export interface ICreateAssemblyOperationPathExcelExport {
+  reportType: 'assembly.operation-path';
+  columns: AssemblyOperationPathExcelExportColumn[];
+  filters: {
+    assembleId: number;
+  };
+}
+
+export type AssemblyStockOrderExcelExportColumn =
+  | 'number'
+  | 'image'
+  | 'type'
+  | 'designation'
+  | 'name'
+  | 'startTime'
+  | 'orderedByPz'
+  | 'ordered'
+  | 'calculateNeedsTime'
+  | 'warehouseReadyDate'
+  | 'complectataionReadiness'
+  | 'calculatedCreateTime'
+  | 'startTimeDelay'
+  | 'productionDelay'
+  | 'orderDemand'
+  | 'deficit'
+  | 'countOfSclad';
+
+export interface ICreateAssemblyStockOrderExcelExport {
+  reportType: 'assembly.stock-order-list';
+  columns: AssemblyStockOrderExcelExportColumn[];
+  filters: Omit<GetAssembleScladPaginationDtoZodType, 'page'>;
+}
+
 export type ICreateExcelExport =
   | ICreateAssemblyExcelExport
+  | ICreateAssemblyOperationExcelExport
+  | ICreateAssemblyOperationPathExcelExport
+  | ICreateAssemblyStockOrderExcelExport
   | ICreateMetalloworkingExcelExport;
 
 export interface IExcelExportCreated {
