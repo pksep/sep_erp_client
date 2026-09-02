@@ -104,6 +104,7 @@
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
                   :total-info="operationTable.state.totalInfo"
+                  @reorder-production-tasks="handleReorderProductionTasks"
                   @unmount-change-executer="
                     (operationPosId, userId) =>
                       handleChangeResponsible(
@@ -167,6 +168,7 @@
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
                   :total-info="automaticTable.state.totalInfo"
+                  @reorder-production-tasks="handleReorderProductionTasks"
                   @unmount-change-executer="
                     (operationPosId, userId) =>
                       handleChangeResponsible(
@@ -231,6 +233,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import {
   productionTaskByUserTableConfig,
+  ReorderProductionTasksDtoZodType,
   StockOrderType,
   tablesEnumConfig,
   WorkStartCalcTypeFilter
@@ -268,8 +271,11 @@ const ModalOneProductionTaskNew = defineAsyncComponent(
 
 const route = useRoute();
 const router = useRouter();
-const { fetchGetStartTimeByUserID, fetchSetStartTimeByUserId } =
-  useProductionTask();
+const {
+  fetchGetStartTimeByUserID,
+  fetchReorderProductionTasks,
+  fetchSetStartTimeByUserId
+} = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
@@ -832,6 +838,26 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
 
   // Обновляем агрегированную загрузку после получения актуального состава очередей.
   reloadWorkload(userId);
+};
+
+/** Сохраняет глобальную перестановку и перечитывает обе очереди пользователя. */
+const handleReorderProductionTasks = async (
+  change: ReorderProductionTasksDtoZodType
+): Promise<void> => {
+  try {
+    await fetchReorderProductionTasks(change);
+    await handleProductionTaskUpdated();
+    showMessage('', 'Порядок производственных заданий сохранён', 's');
+  } catch (error) {
+    await handleProductionTaskUpdated();
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 /**

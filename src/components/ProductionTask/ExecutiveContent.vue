@@ -1944,9 +1944,22 @@ const resultRowCells = computed<ExecutiveResultRowCell[]>(() => {
 const handleChangeOrder = (val: {
   moved: { oldIndex: number; newIndex: number; element: IExecutiveContentItem };
 }): void => {
-  const newIdx = state.oldPositions[val.moved.newIndex].idxByCurrentUser;
+  const target = state.oldPositions[val.moved.newIndex];
 
-  emit('unmount-changed-idx', val.moved.element.operationPositionId, newIdx);
+  if (val.moved.element.productionTaskId !== target.productionTaskId) {
+    emit('reorder-production-tasks', {
+      sourceProductionTaskId: val.moved.element.productionTaskId,
+      targetProductionTaskId: target.productionTaskId,
+      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
+    });
+    return;
+  }
+
+  emit(
+    'unmount-changed-idx',
+    val.moved.element.operationPositionId,
+    target.idxByCurrentUser
+  );
 };
 
 const unmountChangeUser = (

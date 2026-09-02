@@ -61,7 +61,7 @@
               :status="stateTaskTable.status"
               :style="'width: 100%'"
               @change-ban="banProductionTask"
-              @reorder-subtasks="reorderSubtasks"
+              @reorder-production-tasks="reorderProductionTasks"
               @unmount-click="selectRows"
               @unmount-dbclick="dbClickRows"
               @unmount-paginate="unmountPaginate"
@@ -205,7 +205,7 @@ import useFilters from '@/extensions/filters/use-filter';
 import { setQueryString } from '@/extensions/filters/query-filter-utils';
 import useProductionTaskApi from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
-import type { ProductionTaskSubtaskOrderChangeZodType } from '@pksep/zod-shared';
+import type { ReorderProductionTasksDtoZodType } from '@pksep/zod-shared';
 
 const ModalSelectProductionType = defineAsyncComponent(
   () =>
@@ -234,7 +234,7 @@ const props = defineProps<{
 
 const usersStore = useUsersStore();
 const productionTaskStore = useProductionTaskStore();
-const { fetchReorderProductionSubtasks } = useProductionTaskApi();
+const { fetchReorderProductionTasks } = useProductionTaskApi();
 const {
   callPagination,
   state: stateTaskTable,
@@ -422,46 +422,21 @@ const banProductionTask = async (item: any): Promise<void> => {
 };
 
 /**
- * Сохраняет новый приоритет детей и переставляет только строки этой семьи.
- * @param change - корневое ПЗ и полный порядок его активных детей
+ * Сохраняет глобальную перестановку ПЗ и перечитывает очередь с первой страницы.
+ * @param change - источник, цель и сторона размещения
  */
-const reorderSubtasks = async (
-  change: ProductionTaskSubtaskOrderChangeZodType
+const reorderProductionTasks = async (
+  change: ReorderProductionTasksDtoZodType
 ): Promise<void> => {
   try {
-    // Сервер пересчитывает plan_ready_time после фиксации нового порядка.
-    await fetchReorderProductionSubtasks(change.parentProductionTaskId, {
-      childProductionTaskIds: change.childProductionTaskIds
-    });
-
-    const orderById = new Map(
-      change.childProductionTaskIds.map((id, index) => [id, index])
-    );
-    const childIndexes: number[] = [];
-    const children = stateTaskTable.items
-      .filter(
-        task => task.parent_production_task_id === change.parentProductionTaskId
-      )
-      .sort(
-        (left, right) =>
-          Number(orderById.get(left.id)) - Number(orderById.get(right.id))
-      );
-
-    stateTaskTable.items.forEach((task, index) => {
-      if (task.parent_production_task_id === change.parentProductionTaskId)
-        childIndexes.push(index);
-    });
-
-    // Индексы корня и соседних семейств не меняются.
-    childIndexes.forEach((itemIndex, orderIndex) => {
-      const child = children[orderIndex];
-
-      if (!child) return;
-      child.subtask_order = orderIndex;
-      stateTaskTable.items[itemIndex] = child;
-    });
-    showMessage('', 'Порядок декомпозированных ПЗ сохранён', 's');
+    await fetchReorderProductionTasks(change);
+    stateTaskTable.page = 0;
+    await fetchProductionTask();
+    showMessage('', 'Порядок производственных заданий сохранён', 's');
   } catch (error) {
+    stateTaskTable.page = 0;
+    await fetchProductionTask();
+
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
       return;
