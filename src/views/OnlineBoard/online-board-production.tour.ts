@@ -1,5 +1,6 @@
 import { StockOrderType, tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
+import { DOCUMENTATION_URL } from '@/utils/constants/env';
 
 /**
  * @title Онлайн табло по ПЗ
@@ -49,21 +50,21 @@ export const onlineBoardProductionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BoardFilters-OrderFilter"]' },
     content: {
       title: 'Фильтр по заказам',
-      description: 'Фильтр позиций по выбранным заказам.'
+      description: `<a class="link" href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#единые-расчетные-и-плановые-поля" target="_blank">Фильтр позиций</a> по выбранным заказам.`
     }
   },
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Parents"]' },
     content: {
       title: 'Фильтр по родителям',
-      description: 'Фильтр по родительским изделиям, сборкам или деталям.'
+      description: `<a class="link" href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#единые-расчетные-и-плановые-поля" target="_blank">Фильтр по родительским</a> изделиям, сборкам или деталям.`
     }
   },
   {
     attachTo: { element: '[data-tour-id="ProductionFilter"]' },
     content: {
       title: 'Фильтр по производственным заданиям',
-      description: 'Фильтр данных по выбранным производственным заданиям.'
+      description: `Фильтр данных по выбранным <a class="link" href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#единые-расчетные-и-плановые-поля" target="_blank">производственным заданиям.</a>`
     }
   },
   {
@@ -229,7 +230,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     },
     content: {
       title: 'Заказано по всем ПЗ',
-      description: 'заказанное по всем ПЗ количество.'
+      description: 'Общее кол-во по всем активным ПЗ.'
     }
   },
   {
