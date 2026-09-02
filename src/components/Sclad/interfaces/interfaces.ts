@@ -12,6 +12,7 @@ import {
 } from '@pksep/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
+import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import { IModelStockOrderItem } from '@/stores/interfaces/stock-order';
 
@@ -131,7 +132,7 @@ export interface IModalStartProductionProps extends IDataTestidProp, IYModal {
     izd: any | ModelProductDeficit;
     type: IzdType;
   } | null;
-  acess?: boolean;
+  actionPermission?: IPermissionDisabledDirectiveValue;
 }
 
 export type TModalStartProductionSave<T> = T & { myQuantity: string };
@@ -143,6 +144,7 @@ export interface IModalStartProductionEmit<T = any | ModelProductDeficit> {
 export type TModalStockOrderType = 'show' | 'edit';
 export interface IModalStockOrderProps extends IDataTestidProp, IYModal {
   stockOrderId: number | null;
+  archivePermission?: IPermissionDisabledDirectiveValue;
 }
 
 export interface IModalStockOrderSubEmit {

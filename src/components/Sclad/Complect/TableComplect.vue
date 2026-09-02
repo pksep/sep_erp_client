@@ -394,6 +394,7 @@
           :key="`${item.productionTaskNumber}-${item.entityId}`"
         >
           <YTableRow
+            v-permission-disabled="completionViewPermission"
             class="table-complect__row table-complect__row_cbed"
             is-observed
             :colspan="mainCountCol"
@@ -486,6 +487,7 @@
 
               <!-- Наименование -->
               <YTableTd
+                v-permission-disabled="entityViewPermission"
                 class="table-complect__td table-complect__td_name link"
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Name`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
@@ -864,10 +866,10 @@
 
       <Teleport to="body">
         <ModalAddWaybill
-          type-open="add"
           :assemblyId="state.selectedId"
           :data-testid="`TableComplect-ModalAddWaybill`"
           :open="state.isShowAddWaybill"
+          :type-open="waybillOpenMode"
           @close="unmountCloseModal"
           @unmount-update-comment="handleUpdateComment"
         />
@@ -981,6 +983,14 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import { usePermissionsStore } from '@/stores/permissions';
+import {
+  CBEDS_VIEW_PERMISSION,
+  PRODUCTS_VIEW_PERMISSION,
+  WAREHOUSE_COMPLETED_KITS_PERMISSIONS,
+  WAREHOUSE_CBED_COMPLETION_VIEW_PERMISSION,
+  WAREHOUSE_PRODUCT_COMPLETION_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1033,6 +1043,28 @@ const props = withDefaults(defineProps<ITableComplectNewProps>(), {
   isErrorFetch: false
 });
 const emit = defineEmits<ITableComplectEmit>();
+const permissionsStore = usePermissionsStore();
+
+/** Возвращает право просмотра комплектации для типа текущей таблицы. */
+const completionViewPermission = computed(() =>
+  props.type === IzdType.product
+    ? WAREHOUSE_PRODUCT_COMPLETION_VIEW_PERMISSION
+    : WAREHOUSE_CBED_COMPLETION_VIEW_PERMISSION
+);
+
+/** Возвращает разрешение на краткую информацию текущего типа сущности. */
+const entityViewPermission = computed(() =>
+  props.type === IzdType.product
+    ? PRODUCTS_VIEW_PERMISSION
+    : CBEDS_VIEW_PERMISSION
+);
+
+/** Разрешает изменять накладную через право управления собранными наборами. */
+const waybillOpenMode = computed(() =>
+  permissionsStore.canRequirement(WAREHOUSE_COMPLETED_KITS_PERMISSIONS.update)
+    ? 'add'
+    : 'see'
+);
 
 /**
  * Запрашивает повторную загрузку списка комплектации у родительского экрана.

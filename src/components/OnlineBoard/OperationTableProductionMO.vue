@@ -130,7 +130,7 @@
               @click.stop
             >
               <div class="center_block">
-                <YPopover
+                <ActionPopover
                   tooltip="Заказы и др."
                   :is-show="
                     state.openPopover[
@@ -144,6 +144,10 @@
                     },
                     {
                       value: 'Производственные задания',
+                      disabled: !permissionsStore.canRequirement(
+                        PRODUCTION_TASKS_VIEW_PERMISSION
+                      ),
+                      disabledReason: PRODUCTION_TASKS_VIEW_PERMISSION.reason,
                       function: () => {
                         state.selectProductionTaskId = item.productionTaskId;
                         state.isShowProductionTaskModal = true;
@@ -349,6 +353,9 @@ import { TCalculatedCreatedAndNeedTimeProductionDelaySortField } from '@/utils/i
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import vNumberColored from '@/utils/directives/v-number-colored';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -394,6 +401,7 @@ const unmountRefreshTable = (): void => {
 };
 
 const productionTaskStore = useProductionTaskStore();
+const permissionsStore = usePermissionsStore();
 
 const tableStore = useTablesStore();
 const { configTables } = storeToRefs(tableStore);

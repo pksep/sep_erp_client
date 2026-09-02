@@ -129,6 +129,7 @@
         </div>
 
         <YButton
+          v-permission-disabled="WAREHOUSE_MATERIAL_DEFICIT_PERMISSIONS.update"
           class="deficit-material__button"
           data-testid="DeficitMaterial-Content-Button-IntoProduction"
           data-tour-id="DeficitMaterial-StartButton"
@@ -151,7 +152,9 @@
       </div>
 
       <ModalAddProviderOrderSupply
+        :action-permission="WAREHOUSE_MATERIAL_DEFICIT_PERMISSIONS.update"
         data-testid="DeficitMaterial-ModalAddProviderOrderSupply"
+        is-material-deficit-order
         :open="state.isShowOrderSupply"
         :selected-items="state.selectedOriginItems"
         @unmount-close="unmountCloseModal"
@@ -197,6 +200,7 @@ import {
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 import { isEqual } from 'lodash';
+import { WAREHOUSE_MATERIAL_DEFICIT_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalAddProviderOrderSupply = defineAsyncComponent(
   () =>

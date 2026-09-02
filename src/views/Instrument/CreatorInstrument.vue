@@ -157,10 +157,13 @@
                 </template>
               </YTable>
               <div
-                v-if="state.hasAccess"
                 :class="{ 'justify-end': state.entity.providers.length > 0 }"
               >
-                <YButton size="small" @click="addProvider">
+                <YButton
+                  v-permission-disabled="instrumentSavePermission"
+                  size="small"
+                  @click="addProvider"
+                >
                   <template v-slot:left-icon>
                     <YIcon height="16" name="plus" width="16" />
                   </template>
@@ -240,7 +243,6 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { sha256 } from 'js-sha256';
-import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useInstrumentStore } from '@/stores/instrument';
 
@@ -253,6 +255,7 @@ import NodeTable from '@/components/FileBase/NodeTable.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 
 import { ActionsEnum } from '@/layouts/enums/enums';
+import { CATALOG_TOOLS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import type { ModelInstrument, ModelUser } from '@pksep/zod-shared';
 import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import type { OptionsObject } from '@pksep/yui';
@@ -260,7 +263,6 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import IconButton from '@/UI/Button/IconButton.vue';
 
 const usersStore = useUsersStore();
-const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {});
 const instrumentStore = useInstrumentStore();
@@ -299,9 +301,6 @@ const state = reactive({
   },
   editedParent: false,
   getUsers: computed(() => usersStore.getUsers),
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('baseTools', 'changeEverything')
-  ),
   historyActionName: computed(() => [
     {
       key: 'Тип обьекта:',
@@ -309,6 +308,12 @@ const state = reactive({
     }
   ])
 });
+
+const instrumentSavePermission = computed(() =>
+  props.action === ActionsEnum.update
+    ? CATALOG_TOOLS_PERMISSIONS.update
+    : CATALOG_TOOLS_PERMISSIONS.create
+);
 
 const emits = defineEmits(['save']);
 

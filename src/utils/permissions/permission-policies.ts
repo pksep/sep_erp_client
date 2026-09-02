@@ -20,6 +20,12 @@ export const FILE_LIBRARY_CREATE_PERMISSION = {
   action: 'create'
 } as const satisfies IPermissionRequirement;
 
+/** Разрешение на изменение документа в общей базе файлов. */
+export const FILE_LIBRARY_UPDATE_PERMISSION = {
+  resource: 'files.library',
+  action: 'update'
+} as const satisfies IPermissionRequirement;
+
 const DOCUMENT_ENTITY_BY_ATTACHMENT_RESOURCE: Readonly<
   Record<string, ModuleIncludeForDocumentEnum>
 > = {
@@ -74,6 +80,14 @@ export const HOME_VIEW_PERMISSION = {
   resource: 'general.home',
   action: 'view'
 } as const satisfies IPermissionRequirement;
+
+/** Разрешение на просмотр производственных заданий и их подробной информации. */
+export const PRODUCTION_TASKS_VIEW_PERMISSION = {
+  resource: 'production.tasks',
+  action: 'view',
+  reason:
+    'Кнопка заблокирована: у текущей роли нет разрешения на просмотр производственных заданий'
+} as const satisfies IPermissionRequirement & Readonly<{ reason: string }>;
 
 /** Разрешения раздела календаря по поддерживаемым действиям. */
 export const CALENDAR_PERMISSIONS = {
@@ -149,6 +163,36 @@ export const WAREHOUSE_RECEIPTS_PERMISSIONS = {
   Record<'view' | 'create' | 'update', IPermissionRequirement>
 >;
 
+/** Разрешения базы инструмента и оснастки по поддерживаемым действиям. */
+export const CATALOG_TOOLS_PERMISSIONS = {
+  view: { resource: 'catalog.tools', action: 'view' },
+  create: { resource: 'catalog.tools', action: 'create' },
+  update: { resource: 'catalog.tools', action: 'update' },
+  archive: { resource: 'catalog.tools', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
+/** Разрешения страницы «Заказ склада на металлообработку». */
+export const WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS = {
+  view: { resource: 'warehouse.metalworking-orders', action: 'view' },
+  create: { resource: 'warehouse.metalworking-orders', action: 'create' },
+  update: { resource: 'warehouse.metalworking-orders', action: 'update' },
+  archive: { resource: 'warehouse.metalworking-orders', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
+/** Разрешения страницы «Заказ склада на сборку». */
+export const WAREHOUSE_ASSEMBLY_ORDERS_PERMISSIONS = {
+  view: { resource: 'warehouse.assembly-orders', action: 'view' },
+  create: { resource: 'warehouse.assembly-orders', action: 'create' },
+  update: { resource: 'warehouse.assembly-orders', action: 'update' },
+  archive: { resource: 'warehouse.assembly-orders', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
 /** Разрешения складского раздела «Отгруженные заказы». */
 export const WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS = {
   view: { resource: 'warehouse.shipped-orders', action: 'view' },
@@ -165,6 +209,60 @@ export const WAREHOUSE_COMPLETED_KITS_PERMISSIONS = {
   archive: { resource: 'warehouse.completed-kits', action: 'archive' }
 } as const satisfies Readonly<
   Record<'view' | 'update' | 'archive', IPermissionRequirement>
+>;
+
+/** Право просмотра складской комплектации сборок. */
+export const WAREHOUSE_CBED_COMPLETION_VIEW_PERMISSION = {
+  resource: 'warehouse.cbed-completion',
+  action: 'view'
+} as const satisfies IPermissionRequirement;
+
+/** Право просмотра складской комплектации изделий. */
+export const WAREHOUSE_PRODUCT_COMPLETION_VIEW_PERMISSION = {
+  resource: 'warehouse.product-completion',
+  action: 'view'
+} as const satisfies IPermissionRequirement;
+
+/** Разрешения складского раздела «Заказаны у поставщиков». */
+export const WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS = {
+  view: { resource: 'warehouse.supplier-orders', action: 'view' },
+  create: { resource: 'warehouse.supplier-orders', action: 'create' },
+  update: { resource: 'warehouse.supplier-orders', action: 'update' },
+  archive: { resource: 'warehouse.supplier-orders', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
+/** Разрешения дефицита изделий. */
+export const WAREHOUSE_PRODUCT_DEFICIT_PERMISSIONS = {
+  view: { resource: 'warehouse.product-deficit', action: 'view' },
+  update: { resource: 'warehouse.product-deficit', action: 'update' }
+} as const satisfies Readonly<
+  Record<'view' | 'update', IPermissionRequirement>
+>;
+
+/** Разрешения дефицита сборочных единиц. */
+export const WAREHOUSE_CBED_DEFICIT_PERMISSIONS = {
+  view: { resource: 'warehouse.cbed-deficit', action: 'view' },
+  update: { resource: 'warehouse.cbed-deficit', action: 'update' }
+} as const satisfies Readonly<
+  Record<'view' | 'update', IPermissionRequirement>
+>;
+
+/** Разрешения дефицита деталей. */
+export const WAREHOUSE_DETAL_DEFICIT_PERMISSIONS = {
+  view: { resource: 'warehouse.detal-deficit', action: 'view' },
+  update: { resource: 'warehouse.detal-deficit', action: 'update' }
+} as const satisfies Readonly<
+  Record<'view' | 'update', IPermissionRequirement>
+>;
+
+/** Разрешения дефицита материалов. */
+export const WAREHOUSE_MATERIAL_DEFICIT_PERMISSIONS = {
+  view: { resource: 'warehouse.material-deficit', action: 'view' },
+  update: { resource: 'warehouse.material-deficit', action: 'update' }
+} as const satisfies Readonly<
+  Record<'view' | 'update', IPermissionRequirement>
 >;
 
 /** Разрешения раздела «Задачи на отгрузку». */
@@ -189,6 +287,26 @@ export const PRODUCTION_OPERATION_METALWORKING_PERMISSIONS = {
   }
 } as const satisfies Readonly<
   Record<'view' | 'update', IPermissionRequirement>
+>;
+
+/** Разрешения производственной страницы «Металлообработка». */
+export const PRODUCTION_METALWORKING_PERMISSIONS = {
+  view: { resource: 'production.metalworking', action: 'view' },
+  create: { resource: 'production.metalworking', action: 'create' },
+  update: { resource: 'production.metalworking', action: 'update' },
+  archive: { resource: 'production.metalworking', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+>;
+
+/** Разрешения производственной страницы «Сборка». */
+export const PRODUCTION_ASSEMBLY_PERMISSIONS = {
+  view: { resource: 'production.assembly', action: 'view' },
+  create: { resource: 'production.assembly', action: 'create' },
+  update: { resource: 'production.assembly', action: 'update' },
+  archive: { resource: 'production.assembly', action: 'archive' }
+} as const satisfies Readonly<
+  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
 >;
 
 /** Разрешения страниц, относящихся к операциям сборки. */
@@ -326,6 +444,24 @@ export const DETALS_VIEW_PERMISSION = {
   action: 'view'
 } as const satisfies IPermissionRequirement;
 
+/** Разрешение на изменение изделий. */
+export const PRODUCTS_UPDATE_PERMISSION = {
+  resource: 'catalog.products',
+  action: 'update'
+} as const satisfies IPermissionRequirement;
+
+/** Разрешение на изменение сборочных единиц. */
+export const CBEDS_UPDATE_PERMISSION = {
+  resource: 'catalog.cbeds',
+  action: 'update'
+} as const satisfies IPermissionRequirement;
+
+/** Разрешение на изменение деталей. */
+export const DETALS_UPDATE_PERMISSION = {
+  resource: 'catalog.detals',
+  action: 'update'
+} as const satisfies IPermissionRequirement;
+
 /** Разрешение на просмотр компаний. */
 export const COMPANIES_VIEW_PERMISSION = {
   resource: 'catalog.companies',
@@ -350,6 +486,26 @@ export const getCatalogEntityViewPermission = (
       return DETALS_VIEW_PERMISSION;
     default:
       // Непокрытые типы сохраняют принятое в проекте поведение по умолчанию.
+      return undefined;
+  }
+};
+
+/**
+ * Возвращает требование изменения для поддерживаемого типа продукции.
+ * @param entityType Тип сущности редактора.
+ * @returns Требование роли или undefined для ещё не покрытого типа.
+ */
+export const getCatalogEntityUpdatePermission = (
+  entityType?: string
+): IPermissionRequirement | undefined => {
+  switch (entityType) {
+    case ActionEntityTypes.product:
+      return PRODUCTS_UPDATE_PERMISSION;
+    case ActionEntityTypes.cbed:
+      return CBEDS_UPDATE_PERMISSION;
+    case ActionEntityTypes.detal:
+      return DETALS_UPDATE_PERMISSION;
+    default:
       return undefined;
   }
 };

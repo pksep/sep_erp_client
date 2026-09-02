@@ -968,7 +968,6 @@
         </section>
 
         <div
-          v-if="state.hasAcess"
           class="assembly__buttons no-print"
           :data-testid="`Assembly-ButtonControl`"
         >
@@ -1001,6 +1000,7 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="PRODUCTION_ASSEMBLY_PERMISSIONS.archive"
             class="assembly__button"
             data-tour-id="Assembly-ArchiveButton"
             size="small"
@@ -1191,7 +1191,10 @@ import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import useAssemble from '@/api/assemble';
 import useSignal from '@/extensions/use-signal';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
-import { PRODUCTION_OPERATION_ASSEMBLY_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import {
+  PRODUCTION_ASSEMBLY_PERMISSIONS,
+  PRODUCTION_OPERATION_ASSEMBLY_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')

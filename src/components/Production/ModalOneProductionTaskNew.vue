@@ -239,6 +239,7 @@ import ProductionTaskFamilyPositionTable from '@/components/Production/Productio
 import useCalendar from '@/extensions/use-calendar';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import { useProductionTaskStore } from '@/stores/production-task';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useShipmentStore } from '@/stores/shipments';
 import { useUsersStore } from '@/stores/users';
 import Accordion from '@/UI/Accordion/Accordion.vue';
@@ -249,6 +250,7 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getProductionTaskSubtaskNumber } from '@/utils/production-task';
+import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { getTimeFromMinute } from '@/utils/time';
 import CustomerOrderTable from '@/views/Production/ProductionTask/CustomerOrderTable.vue';
 import {
@@ -288,6 +290,7 @@ defineOptions({
 });
 
 const productionTaskStore = useProductionTaskStore();
+const permissionsStore = usePermissionsStore();
 const userStore = useUsersStore();
 const shipmentsStore = useShipmentStore();
 const { getTableItem } = useTableProductionTaskModal();
@@ -387,8 +390,16 @@ const isDecompositionOnlyScenario = computed(
     Boolean(props.decompositionOnly) && props.initialSplitEntityId != null
 );
 
+/** Разрешает загружать и показывать подробную информацию о ПЗ текущей роли. */
+const canViewProductionTask = computed((): boolean =>
+  permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
+);
+
 /** Определяет видимость ПЗ после проверки автоматической декомпозиции. */
 const isProductionTaskModalOpen = computed((): boolean => {
+  // Программное открытие не должно обходить ограничения кнопок и ссылок.
+  if (!canViewProductionTask.value) return false;
+
   // Обычное открытие ПЗ не требует предварительной проверки сущности.
   if (props.initialSplitEntityId == null) return props.open;
 
@@ -1670,9 +1681,15 @@ const reset = (): void => {
 };
 
 watch(
-  () => props.open,
-  () => {
-    if (props.open) {
+  [() => props.open, canViewProductionTask],
+  ([isOpen, canView]) => {
+    if (isOpen && !canView) {
+      reset();
+      emit('unmount-close');
+      return;
+    }
+
+    if (isOpen) {
       reset();
       init();
     } else {

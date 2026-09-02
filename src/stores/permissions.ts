@@ -30,9 +30,7 @@ const LEGACY_RESOURCE_MAP: Record<string, string> = {
   production: 'production.overview',
   sclad: 'warehouse.overview',
   settings: 'settings.overview',
-  trash: 'control.waste',
-  workResult: 'general.work-results',
-  writeOff: 'control.write-off'
+  workResult: 'general.work-results'
 };
 
 const LEGACY_CHILD_RESOURCE_MAP: Record<string, Record<string, string>> = {

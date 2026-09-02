@@ -375,6 +375,7 @@
                     >
                       <span
                         v-if="row.productionTaskId"
+                        v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
                         class="link"
                         @click="openProductionTask(row.productionTaskId)"
                       >
@@ -461,6 +462,9 @@
                       >
                         <span
                           v-if="row.parentPTNumber"
+                          v-permission-disabled="
+                            PRODUCTION_TASKS_VIEW_PERMISSION
+                          "
                           class="link"
                           @click="openProductionTask(row.parentPTNumber)"
                         >
@@ -1445,6 +1449,7 @@
                 <YTableRow
                   v-for="(task, taskIndex) of sortedParentProductionTasks"
                   :key="`${task.id}-${task.parentEntityType}-${task.parentEntityId}`"
+                  v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
                   class="modal-shipments-to-ized__row"
                   :data-testid="`ModalShipmentsToIzed-TbodyParentProductionTask-ProductionTask${task.id}`"
                   @click="openProductionTask(task.id)"
@@ -1723,6 +1728,7 @@
                     >
                       <YPopover
                         v-if="lvl === 1"
+                        v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
                         tooltip="Декомпозировать ПЗ"
                         :data-testid="`ModalShipmentsToIzed-ProductionTask-${task.id}-Popover`"
                         :is-show="
@@ -1764,6 +1770,9 @@
                           @click.stop="hasChildren && handleToggle()"
                         />
                         <span
+                          v-permission-disabled="
+                            PRODUCTION_TASKS_VIEW_PERMISSION
+                          "
                           class="link"
                           @click.stop="openProductionTask(task.id)"
                         >
@@ -2143,6 +2152,7 @@ import type {
   TOrdersSummaryTotals,
   TSortableItem
 } from '@/components/Sclad/interfaces/modal-shipments-to-ized.types';
+import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import {
   EntityTypes,
   EnumEntityDeliveryItem,

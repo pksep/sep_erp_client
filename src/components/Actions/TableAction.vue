@@ -109,6 +109,7 @@
 
             <!-- Сотрудник -->
             <YTableTd
+              v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
               class="table-action__td table-action__cell link"
               :data-testid="`TableAction-${state.id}-row-${idx}-cell-3`"
               @click="handleClickOnUser(action?.user?.id)"
@@ -289,6 +290,7 @@ import {
 } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import { $tt } from '@/utils/translate';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')

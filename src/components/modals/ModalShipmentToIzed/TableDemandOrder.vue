@@ -271,6 +271,7 @@
                   <div
                     v-for="(task, idt) of item.productionTasks"
                     :key="idt"
+                    v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
                     class="table-demand-order__production-task link"
                     @click="handleClickOnProductionOrderNumber(task)"
                   >
@@ -403,6 +404,7 @@ import TableImage from '@/UI/TableImage.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { IzdType, PlanningOrderDocument } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
+import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 defineOptions({
   name: 'TableDemandOrder'

@@ -99,6 +99,7 @@
         </section>
 
         <YButton
+          v-permission-disabled="WAREHOUSE_CBED_DEFICIT_PERMISSIONS.update"
           class="deficit-cbed__start-button"
           data-testid="DeficitCbed-StartButton"
           data-tour-id="DeficitCbed-StartButton"
@@ -111,7 +112,7 @@
       </div>
 
       <ModalStartProduction
-        :acess="hasAccess"
+        :action-permission="WAREHOUSE_CBED_DEFICIT_PERMISSIONS.update"
         :data-testid="`DeficitCbed-StartProductionModal`"
         :open="state.isShowStartModal"
         :parametrs="state.parametrs"
@@ -138,7 +139,6 @@ import {
 } from 'vue';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
-import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import DeficitCbedTable from '@/components/Sclad/DeficitCbed/DeficitCbedTable.vue';
@@ -155,13 +155,13 @@ import {
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 import { isEqual } from 'lodash';
+import { WAREHOUSE_CBED_DEFICIT_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalStartProduction = defineAsyncComponent(
   () => import('@/components/Sclad/ModalStartProduction.vue')
 );
 
 const cbedStore = useCbedStore();
-const authStore = useAuthStore();
 const { startThisTour } = useTour('deficit-cbed-tour', deficitСbedTour);
 
 const props = defineProps<IDeficitCbedRouteProps>();
@@ -215,10 +215,6 @@ const state = reactive<{
   isShowStartModal: false,
   filterResetKey: 0
 });
-
-const hasAccess = computed(() =>
-  authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
-);
 
 const deficitTable = useTemplateRef('deficitTable');
 

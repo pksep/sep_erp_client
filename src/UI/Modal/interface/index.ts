@@ -1,5 +1,6 @@
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
+import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
 import { ModelDocuments } from '@pksep/zod-shared';
 
 export interface IBaseModalEmit extends IYModalEmit {}
@@ -28,6 +29,7 @@ export interface ITemplateItemModalProps extends IDataTestidProp, IYModal {
   isPrint?: boolean;
   actionLabel?: string;
   loader?: boolean;
+  actionPermission?: IPermissionDisabledDirectiveValue;
 }
 
 export interface ITemplateRightModalProps extends IYModal, IDataTestidProp {

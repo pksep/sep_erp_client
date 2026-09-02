@@ -1093,7 +1093,6 @@
         </section>
 
         <div
-          v-if="state.hasAcess"
           class="assembly__buttons no-print"
           :data-testid="`${'AssemblySclad'}-ButtonControl`"
         >
@@ -1126,6 +1125,9 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="
+              WAREHOUSE_ASSEMBLY_ORDERS_PERMISSIONS.archive
+            "
             class="assembly__button"
             data-tour-id="Assembly-ArchiveButton"
             size="small"
@@ -1341,7 +1343,10 @@ import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import type { LocationQueryValue } from 'vue-router';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 import { isEqual } from 'lodash';
-import { PRODUCTION_OPERATION_ASSEMBLY_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import {
+  PRODUCTION_OPERATION_ASSEMBLY_PERMISSIONS,
+  WAREHOUSE_ASSEMBLY_ORDERS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 /**
  * Возвращает исходное состояние сортировки таблицы складской сборки.

@@ -8,6 +8,7 @@
     :description="stateForm.description"
     :documents="stateForm.documents"
     :is-action-disabled="!isCanSave"
+    :action-permission="props.actionPermission"
     :loader="state.loader"
     @unmount-close="unmountClose"
     @unmount-description="unmountDescription"
@@ -209,6 +210,12 @@ defineOptions({
   name: 'ModalAddProviderOrderSupply'
 });
 
+const props = withDefaults(defineProps<IModalAddProviderOrderSupplyProps>(), {
+  dataTestid: 'ModalAddProviderOrderSupply',
+  isMaterialDeficitOrder: false
+});
+const emit = defineEmits<IModelAddProviderOrderSupplyEmit>();
+
 const {
   state: stateForm,
   stateDilveryTable,
@@ -223,12 +230,9 @@ const {
   resetForm,
   replacementDeliveryItem: unmountReplacementDeliveryItem,
   createDelivery
-} = useDeliverySupplyForm();
-
-const props = withDefaults(defineProps<IModalAddProviderOrderSupplyProps>(), {
-  dataTestid: 'ModalAddProviderOrderSupply'
+} = useDeliverySupplyForm({
+  isMaterialDeficitOrder: props.isMaterialDeficitOrder
 });
-const emit = defineEmits<IModelAddProviderOrderSupplyEmit>();
 
 const isCanChoose = computed(() => Boolean(state.selectedItem));
 

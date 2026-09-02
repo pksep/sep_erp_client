@@ -194,6 +194,7 @@
 
       <Teleport to="body">
         <ModalWorker
+          :archive-permission="WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.archive"
           :data-testid="`${props.dataTestid}-Modal-Worker`"
           :open="state.isShowOrdersModal"
           :stock-order-id="state.selectedId"
@@ -225,6 +226,7 @@ import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { ModelStockOrder } from '@pksep/zod-shared';
 import { computed, defineAsyncComponent, reactive } from 'vue';
+import { WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalWorker = defineAsyncComponent(
   () => import('@/components/Sclad/ModalWorker.vue')

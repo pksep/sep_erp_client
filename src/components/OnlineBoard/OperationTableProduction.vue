@@ -126,7 +126,7 @@
               @click.stop
             >
               <div class="center_block">
-                <YPopover
+                <ActionPopover
                   tooltip="Заказы и производственные задания"
                   :is-show="
                     statePopover.popoverOpen[getPopoverId(productionItem, inx)]
@@ -134,6 +134,10 @@
                   :options="[
                     {
                       value: 'Производственные задания',
+                      disabled: !permissionsStore.canRequirement(
+                        PRODUCTION_TASKS_VIEW_PERMISSION
+                      ),
+                      disabledReason: PRODUCTION_TASKS_VIEW_PERMISSION.reason,
                       function: () => dbClick(productionItem)
                     },
                     {
@@ -323,6 +327,9 @@ import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import vNumberColored from '@/utils/directives/v-number-colored';
 import type { IOnlineBoardProductionItem } from './interfaces/interface';
 import usePopover from '@/extensions/popover/use-popover';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -351,6 +358,7 @@ const ModalOneProductionTaskNew = defineAsyncComponent(
 );
 
 const productionTaskStore = useProductionTaskStore();
+const permissionsStore = usePermissionsStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const tableStore = useTablesStore();

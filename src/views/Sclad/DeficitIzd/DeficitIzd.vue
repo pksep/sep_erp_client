@@ -94,6 +94,7 @@
 
         <div class="deficit-izd__footer" data-testid="DeficitIzd-Main-Footer">
           <YButton
+            v-permission-disabled="WAREHOUSE_PRODUCT_DEFICIT_PERMISSIONS.update"
             class="deficit-izd__button"
             data-testid="DeficitIzd-Main-Footer-Button-IntoProduction"
             data-tour-id="DeficitIzd-StartButton"
@@ -137,6 +138,7 @@
         @unmount-close="() => (state.isShowProductModal = false)"
       />
       <ModalStartProduction
+        :action-permission="WAREHOUSE_PRODUCT_DEFICIT_PERMISSIONS.update"
         :data-testid="`DeficitIzd-ModalStartProduction`"
         :open="state.isShowStartModal"
         :parametrs="state.parametrs"
@@ -182,6 +184,7 @@ import {
   getWarehouseReadinessDateFilterByActiveState,
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
+import { WAREHOUSE_PRODUCT_DEFICIT_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
