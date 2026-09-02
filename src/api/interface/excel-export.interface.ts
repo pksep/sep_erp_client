@@ -1,39 +1,9 @@
 import type {
   GetAssemblePaginationDtoZodType,
-  GetMetaloworkingPaginationDtoZodType
+  GetMetaloworkingPaginationDtoZodType,
+  tablesEnumConfig
 } from '@pksep/zod-shared';
-
-export type AssemblyExcelExportColumn =
-  | 'number'
-  | 'image'
-  | 'type'
-  | 'designation'
-  | 'name'
-  | 'ordered'
-  | 'startTime'
-  | 'calculateNeedsTime'
-  | 'calculatedCreateTime'
-  | 'complectataionReadiness'
-  | 'startTimeDelay'
-  | 'productionDelay'
-  | 'readinessToComplectation'
-  | 'completionToBuild'
-  | 'timeComplete';
-
-export type MetalloworkingExcelExportColumn =
-  | 'number'
-  | 'image'
-  | 'designation'
-  | 'name'
-  | 'calculatedCreateTime'
-  | 'calculateNeedsTime'
-  | 'orderedByProduction'
-  | 'ordered'
-  | 'productionDelay'
-  | 'workpieceParameters'
-  | 'material'
-  | 'timeToProduction'
-  | 'waste';
+import type { AssemblyTableColumn } from '@/utils/interface/assembly-table';
 
 export enum ExcelExportStatus {
   queued = 'queued',
@@ -44,13 +14,13 @@ export enum ExcelExportStatus {
 
 export interface ICreateAssemblyExcelExport {
   reportType: 'assembly.list';
-  columns: AssemblyExcelExportColumn[];
+  columns: AssemblyTableColumn[];
   filters: Omit<GetAssemblePaginationDtoZodType, 'page'>;
 }
 
 export interface ICreateMetalloworkingExcelExport {
   reportType: 'metalloworking.list';
-  columns: MetalloworkingExcelExportColumn[];
+  columns: tablesEnumConfig[];
   filters: Omit<GetMetaloworkingPaginationDtoZodType, 'page'>;
 }
 

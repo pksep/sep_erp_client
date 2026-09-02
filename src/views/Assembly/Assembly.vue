@@ -1130,7 +1130,10 @@ import {
   watch
 } from 'vue';
 import { handleScroll } from '@/utils/pagination';
-import { useAssembleTable } from './extenstions/use-assembly-table';
+import {
+  isAssemblyTableColumn,
+  useAssembleTable
+} from './extenstions/use-assembly-table';
 import { useTour } from '@/extensions/use-tour';
 import { assemblyTour } from './assembly.tour';
 
@@ -1192,7 +1195,6 @@ import useAssemble from '@/api/assemble';
 import useSignal from '@/extensions/use-signal';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
-import type { AssemblyExcelExportColumn } from '@/api/interface/excel-export.interface';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1435,7 +1437,7 @@ const unmountOperationPath = async (assemble: ModelAssemble): Promise<void> => {
 };
 
 const unmountChooseColumns = (columns: Set<string | number>): void => {
-  // Компонент выбора отдаёт общий тип, но список страницы содержит только допустимые ключи отчёта «Сборка».
+  // Общий компонент поддерживает строковые и числовые ключи, а таблица сборки использует строки.
   state.checkColumns = new Set(Array.from(columns).map(String));
 };
 
@@ -1513,7 +1515,7 @@ const exportAssemblyToExcel = async (): Promise<void> => {
   // Сервер получит текущие фильтры и ключи выбранных пользователем столбцов.
   const isDownloaded = await startExcelExport({
     reportType: 'assembly.list',
-    columns: Array.from(state.checkColumns) as AssemblyExcelExportColumn[],
+    columns: Array.from(state.checkColumns).filter(isAssemblyTableColumn),
     filters: getAssemblyFilters()
   });
 

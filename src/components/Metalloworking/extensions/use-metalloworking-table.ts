@@ -32,7 +32,6 @@ import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 import { isClientError } from '@pksep/reqi';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
-import type { MetalloworkingExcelExportColumn } from '@/api/interface/excel-export.interface';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -748,9 +747,7 @@ const useMetalloworkinTable = (options?: {
   const handleExcelExport = async (): Promise<void> => {
     const isDownloaded = await startExcelExport({
       reportType: 'metalloworking.list',
-      columns: Array.from(
-        state.selectColumns
-      ) as MetalloworkingExcelExportColumn[],
+      columns: Array.from(state.selectColumns),
       filters: getMetalloworkingFilters()
     });
 
