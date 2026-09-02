@@ -117,11 +117,6 @@ export const useMetalworkingStore = defineStore('metalworking', {
       return res;
     },
 
-    async fetchExportExcelMetalloworking(): Promise<Blob | null> {
-      const blob = await useMetalloworkingApi().exportExcel();
-
-      return blob;
-    },
     clearMetallworking() {
       this._metaloworkings = [];
       this._metaloworkingsCount = 0;
