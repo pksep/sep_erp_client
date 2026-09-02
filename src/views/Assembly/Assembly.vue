@@ -282,26 +282,6 @@
                   {{ $tt(`assembleTable.startTime`) }}
                 </YTableTh>
 
-                <YTableTh
-                  id="assembly-table-complectataionReadiness"
-                  class="assembly__table-th"
-                  data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"
-                  :class="[
-                    'assembly__table-complectataionReadiness',
-                    {
-                      'assembly__table-checked': state.checkColumns.has(
-                        'complectataionReadiness'
-                      ),
-                      'no-print': !state.checkColumns.has(
-                        'complectataionReadiness'
-                      )
-                    }
-                  ]"
-                  :data-testid="`Assembly-TableHead-complectataionReadiness`"
-                >
-                  Готовность к комплектации
-                </YTableTh>
-
                 <TableThSort
                   id="assembly-table-calculateNeedsTime"
                   v-model="
@@ -720,24 +700,6 @@
                         ])
                       "
                     />
-                  </YTableTd>
-
-                  <!-- Готовность к комплектации -->
-                  <YTableTd
-                    class="center"
-                    :class="{
-                      'no-print': !state.checkColumns.has(
-                        'complectataionReadiness'
-                      )
-                    }"
-                    :data-testid="`Assembly-TableBody-TdComplectataionReadiness`"
-                  >
-                    {{
-                      getLocalDateAndTime(
-                        assemble.complectataionReadiness,
-                        true
-                      )
-                    }}
                   </YTableTd>
 
                   <!-- Требуемая дата изготовления -->
