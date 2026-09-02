@@ -36,7 +36,7 @@ const useExcelExportApi = () => {
     id: string
   ): Promise<IExcelExportState> => {
     // Запрашиваем только лёгкий статус, пока worker формирует таблицу.
-    const response = await serverApi.get(`/excel-exports/${id}/status`, {
+    const response = await serverApi.get(`/excel-exports/status/${id}`, {
       parsed: true
     });
 
@@ -51,7 +51,7 @@ const useExcelExportApi = () => {
    */
   const downloadExcelExport = async (id: string): Promise<Response> => {
     // Оставляем ответ неразобранным, чтобы сохранить бинарный файл и исходное имя.
-    return serverApi.get(`/excel-exports/${id}/download`, { parsed: false });
+    return serverApi.get(`/excel-exports/download/${id}`, { parsed: false });
   };
 
   return {
