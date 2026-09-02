@@ -11,9 +11,9 @@ export const assemblyTableHeaderItems = [
   { label: 'startTime' },
   { label: 'calculateNeedsTime' },
   { label: 'calculatedCreateTime' },
-  { label: 'complectataionReadiness' },
   { label: 'startTimeDelay' },
   { label: 'productionDelay' },
+  { label: 'complectataionReadiness' },
   { label: 'readinessToComplectation' },
   {
     label: 'completionToBuild',
