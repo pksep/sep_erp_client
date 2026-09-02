@@ -104,6 +104,7 @@
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
                   :total-info="operationTable.state.totalInfo"
+                  @reorder-production-tasks="handleReorderProductionTasks"
                   @unmount-change-executer="
                     (operationPosId, userId) =>
                       handleChangeResponsible(
@@ -167,6 +168,7 @@
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
                   :total-info="automaticTable.state.totalInfo"
+                  @reorder-production-tasks="handleReorderProductionTasks"
                   @unmount-change-executer="
                     (operationPosId, userId) =>
                       handleChangeResponsible(
@@ -207,7 +209,7 @@
           :initial-split-entity-id="decompositionModal.entityId"
           :open="decompositionModal.isOpen"
           @unmount-close="closeDecompositionModal"
-          @unmount-decomposed="handleProductionTaskDecomposed"
+          @unmount-updated="handleProductionTaskUpdated"
         />
       </div>
     </template>
@@ -231,6 +233,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import {
   productionTaskByUserTableConfig,
+  ReorderProductionTasksDtoZodType,
   StockOrderType,
   tablesEnumConfig,
   WorkStartCalcTypeFilter
@@ -268,8 +271,11 @@ const ModalOneProductionTaskNew = defineAsyncComponent(
 
 const route = useRoute();
 const router = useRouter();
-const { fetchGetStartTimeByUserID, fetchSetStartTimeByUserId } =
-  useProductionTask();
+const {
+  fetchGetStartTimeByUserID,
+  fetchReorderProductionTasks,
+  fetchSetStartTimeByUserId
+} = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
@@ -794,17 +800,17 @@ const reloadTables = async (userId: number): Promise<void> => {
 /**
  * Открывает ПЗ сразу в режиме декомпозиции выбранной сущности.
  * @param productionTaskId - Id родительского производственного задания.
- * @param entityId - Id сущности, которую пользователь выбрал для декомпозиции.
+ * @param entityPositionId - Id производственной позиции ass/metall для декомпозиции.
  */
 const openDecompositionModal = (
   productionTaskId: number,
-  entityId: number
+  entityPositionId: number
 ): void => {
   // Передаем модалке выбранное родительское ПЗ.
   decompositionModal.productionTaskId = productionTaskId;
 
   // Передаем сущность для автоматического открытия мастера декомпозиции.
-  decompositionModal.entityId = entityId;
+  decompositionModal.entityId = entityPositionId;
 
   // Показываем существующую модалку производственного задания.
   decompositionModal.isOpen = true;
@@ -822,8 +828,8 @@ const closeDecompositionModal = (): void => {
   decompositionModal.entityId = null;
 };
 
-/** Обновляет очередь пользователя после создания под-ПЗ. */
-const handleProductionTaskDecomposed = async (): Promise<void> => {
+/** Обновляет очередь пользователя после успешного изменения ПЗ. */
+const handleProductionTaskUpdated = async (): Promise<void> => {
   // Получаем актуального пользователя из маршрута на момент завершения запроса.
   const userId = Number(route.params.userId);
 
@@ -832,6 +838,26 @@ const handleProductionTaskDecomposed = async (): Promise<void> => {
 
   // Обновляем агрегированную загрузку после получения актуального состава очередей.
   reloadWorkload(userId);
+};
+
+/** Сохраняет глобальную перестановку и перечитывает обе очереди пользователя. */
+const handleReorderProductionTasks = async (
+  change: ReorderProductionTasksDtoZodType
+): Promise<void> => {
+  try {
+    await fetchReorderProductionTasks(change);
+    await handleProductionTaskUpdated();
+    showMessage('', 'Порядок производственных заданий сохранён', 's');
+  } catch (error) {
+    await handleProductionTaskUpdated();
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 /**

@@ -7,12 +7,14 @@ export interface IModalProductionTaskOneProps extends IDataTestidProp {
 
 export interface IModalProductionTaskOneNewProps extends IYModal {
   id: number | null | undefined;
+  decompositionOnly?: boolean;
   initialSplitEntityId?: number | null;
 }
 
 export interface IModalProductionTaskOneEmit extends IYModalEmit {
   (e: 'unmount-change-date', value: Date): void;
   (e: 'unmount-decomposed'): void;
+  (e: 'unmount-updated'): void;
   (e: 'unmont-delete-last-position'): void;
 }
 

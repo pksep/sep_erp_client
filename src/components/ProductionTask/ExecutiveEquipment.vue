@@ -154,7 +154,7 @@
                   class="executive-table__wrapper"
                   :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
                 >
-                  <YPopover
+                  <ActionPopover
                     class="executive-table__popover"
                     :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
                     :is-show="
@@ -179,11 +179,18 @@
 
                       {
                         value: 'Декомпозировать ПЗ',
+                        disabled:
+                          item.parentProductionTaskId !== null ||
+                          item.transferableQuantity <= 0,
+                        disabledReason:
+                          item.parentProductionTaskId !== null
+                            ? 'Декомпозированное ПЗ нельзя декомпозировать повторно'
+                            : 'Нельзя декомпозировать сущность с отметками',
                         function: () => {
                           emit(
                             'unmount-decompose',
                             item.productionTaskId,
-                            item.entityId
+                            item.id
                           );
                         }
                       }
@@ -392,6 +399,7 @@ import draggableComponent from 'vuedraggable';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import {
@@ -2205,9 +2213,22 @@ const handleClickMark = (
 const handleChangeOrder = (val: {
   moved: { oldIndex: number; newIndex: number; element: IExecutiveTableItem };
 }): void => {
-  const newIdx = props.items[val.moved.newIndex].idxByCurrentEquipment;
+  const target = props.items[val.moved.newIndex];
 
-  emit('unmount-change-idx', val.moved.element.operationPosId, newIdx);
+  if (val.moved.element.productionTaskId !== target.productionTaskId) {
+    emit('reorder-production-tasks', {
+      sourceProductionTaskId: val.moved.element.productionTaskId,
+      targetProductionTaskId: target.productionTaskId,
+      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
+    });
+    return;
+  }
+
+  emit(
+    'unmount-change-idx',
+    val.moved.element.operationPosId,
+    target.idxByCurrentEquipment
+  );
 };
 
 const handleLoadOptionsEquipment = (typeOperationId: number): void => {

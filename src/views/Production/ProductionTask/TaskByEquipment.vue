@@ -110,6 +110,7 @@
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
                   :total-info="stateOperation.totalInfo"
+                  @reorder-production-tasks="handleReorderProductionTasks"
                   @unmount-change-executer="
                     (operationPosId, equipmentId) =>
                       handleChangeEquipment(
@@ -197,6 +198,7 @@
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
                   :total-info="stateAutomatic.totalInfo"
+                  @reorder-production-tasks="handleReorderProductionTasks"
                   @unmount-change-executer="
                     (operationPosId, equipmentId) =>
                       handleChangeEquipment(
@@ -284,6 +286,7 @@
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
                   :total-info="stateCbed.totalInfo"
+                  @reorder-production-tasks="handleReorderProductionTasks"
                   @unmount-change-executer="
                     (operationPosId, equipmentId) =>
                       handleChangeEquipment(
@@ -346,7 +349,7 @@
           :initial-split-entity-id="decompositionModal.entityId"
           :open="decompositionModal.isOpen"
           @unmount-close="closeDecompositionModal"
-          @unmount-decomposed="handleProductionTaskDecomposed"
+          @unmount-updated="handleProductionTaskUpdated"
         />
       </div>
     </template>
@@ -368,6 +371,7 @@ import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
   productionTaskByEquipmentTableConfig,
+  ReorderProductionTasksDtoZodType,
   StockOrderType,
   tablesEnumConfig,
   WorkStartCalcTypeFilter
@@ -408,6 +412,7 @@ const route = useRoute();
 const router = useRouter();
 const {
   fetchGetStartTimeDetalByEquipmentId,
+  fetchReorderProductionTasks,
   fetchSetStartTimeDetalByEquipmentId
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
@@ -1001,17 +1006,17 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
 /**
  * Открывает ПЗ сразу в режиме декомпозиции выбранной сущности.
  * @param productionTaskId - Id родительского производственного задания.
- * @param entityId - Id сущности, которую пользователь выбрал для декомпозиции.
+ * @param entityPositionId - Id производственной позиции ass/metall для декомпозиции.
  */
 const openDecompositionModal = (
   productionTaskId: number,
-  entityId: number
+  entityPositionId: number
 ): void => {
   // Передаем модалке выбранное родительское ПЗ.
   decompositionModal.productionTaskId = productionTaskId;
 
   // Передаем сущность для автоматического открытия мастера декомпозиции.
-  decompositionModal.entityId = entityId;
+  decompositionModal.entityId = entityPositionId;
 
   // Показываем существующую модалку производственного задания.
   decompositionModal.isOpen = true;
@@ -1029,8 +1034,8 @@ const closeDecompositionModal = (): void => {
   decompositionModal.entityId = null;
 };
 
-/** Обновляет очереди оборудования после успешного создания под-ПЗ. */
-const handleProductionTaskDecomposed = async (): Promise<void> => {
+/** Обновляет очереди оборудования после успешного изменения ПЗ. */
+const handleProductionTaskUpdated = async (): Promise<void> => {
   // Получаем актуальное оборудование из маршрута на момент завершения запроса.
   const equipmentId = Number(route.params.equipmentId);
 
@@ -1039,6 +1044,26 @@ const handleProductionTaskDecomposed = async (): Promise<void> => {
 
   // Обновляем агрегированную загрузку после получения актуального состава очередей.
   reloadWorkload(equipmentId);
+};
+
+/** Сохраняет глобальную перестановку и перечитывает очереди оборудования. */
+const handleReorderProductionTasks = async (
+  change: ReorderProductionTasksDtoZodType
+): Promise<void> => {
+  try {
+    await fetchReorderProductionTasks(change);
+    await handleProductionTaskUpdated();
+    showMessage('', 'Порядок производственных заданий сохранён', 's');
+  } catch (error) {
+    await handleProductionTaskUpdated();
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 /**

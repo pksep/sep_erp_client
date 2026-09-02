@@ -42,20 +42,26 @@
 import { ref, computed, useSlots } from 'vue';
 import { IPageStepsProps } from '@/components/BasePage/interfaces/interfaces';
 
+const props = withDefaults(defineProps<IPageStepsProps>(), {
+  initialStep: 1,
+  translateX: 0
+});
+
 const slots = useSlots();
 const stepsCount = Object.keys(slots).length;
 
-const activeStep = ref(1);
-const prevStepRef = ref(1);
+// Начальный шаг ограничивается реально доступным диапазоном мастера.
+const normalizedInitialStep = Math.min(
+  Math.max(Math.trunc(props.initialStep), 1),
+  stepsCount
+);
+const activeStep = ref(normalizedInitialStep);
+const prevStepRef = ref(normalizedInitialStep);
 
 const emit = defineEmits<{
   (e: 'update:step', step: number): void;
   (e: 'stepChange', step: number): void;
 }>();
-
-const props = withDefaults(defineProps<IPageStepsProps>(), {
-  translateX: 0
-});
 
 const slotConfigs: Record<
   number,

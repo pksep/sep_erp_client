@@ -1,8 +1,7 @@
 import { ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
-import {
-  type AssembleTableBodyItem,
-  type TableHeaderItems
-} from '../interfaces/interfaces';
+import { type AssembleTableBodyItem } from '../interfaces/interfaces';
+import { assemblyTableHeaderItems } from '@/utils/constants/assembly-table';
+import type { AssemblyTableColumn } from '@/utils/interface/assembly-table';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 
@@ -11,6 +10,22 @@ type ModifiedAssemble = ModelAssemble & {
   timeComplite: number;
   precentCreated?: number;
   quantityToComplect?: number;
+};
+
+const assemblyTableColumns = new Set<string>(
+  assemblyTableHeaderItems.map(item => item.label)
+);
+
+/**
+ * Проверяет, что ключ относится к столбцам основной таблицы сборки.
+ * @param column - Проверяемый ключ столбца.
+ * @returns `true`, если столбец доступен в конфигурации таблицы.
+ */
+export const isAssemblyTableColumn = (
+  column: string
+): column is AssemblyTableColumn => {
+  // Сверяем запрос с тем же списком, который показан пользователю в окне выбора.
+  return assemblyTableColumns.has(column);
 };
 
 /**
@@ -32,30 +47,9 @@ const transmittedMinusAccepted = ({
  * @returns Настройки таблицы сборки.
  */
 export const useAssembleTable = (): {
-  assemblyTableHeaderItems: TableHeaderItems;
+  assemblyTableHeaderItems: typeof assemblyTableHeaderItems;
   assemblyTableBodyItem: (item: ModifiedAssemble) => AssembleTableBodyItem;
 } => {
-  const assemblyTableHeaderItems = [
-    { label: 'number' },
-    { label: 'image' },
-    { label: 'type' },
-    { label: 'designation' },
-    { label: 'name' },
-    { label: 'ordered' },
-    { label: 'startTime' },
-    { label: 'calculateNeedsTime' },
-    { label: 'calculatedCreateTime' },
-    { label: 'complectataionReadiness' },
-    { label: 'startTimeDelay' },
-    { label: 'productionDelay' },
-    { label: 'readinessToComplectation' },
-    {
-      label: 'completionToBuild',
-      labelTooltip: 'completionToBuildTooltip'
-    },
-    { label: 'timeComplete' }
-  ];
-
   /**
    * Преобразует серверную модель сборки в строку таблицы.
    * @param item - Серверная модель сборки.

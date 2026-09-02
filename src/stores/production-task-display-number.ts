@@ -78,9 +78,20 @@ export const useProductionTaskDisplayNumberStore = defineStore(
       scheduleFlush();
     };
 
+    /** Принудительно обновляет номера ПЗ после изменения состава семьи. */
+    const refreshDisplayNumbers = (productionTaskIds: number[]): void => {
+      for (const productionTaskId of new Set(productionTaskIds)) {
+        delete displayNumberById[productionTaskId];
+        queuedProductionTaskIds.add(productionTaskId);
+      }
+
+      scheduleFlush();
+    };
+
     return {
       displayNumberById,
-      ensureDisplayNumber
+      ensureDisplayNumber,
+      refreshDisplayNumbers
     };
   }
 );

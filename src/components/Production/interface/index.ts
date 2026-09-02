@@ -185,7 +185,6 @@ export interface IProductionTaskFamilyPositionTableEmit {
     newIndex: number
   ): void;
   (e: 'unmount-split', entityId: number): void;
-  (e: 'unmount-reorder-subtasks', childProductionTaskIds: number[]): void;
 }
 
 export interface IProductionTaskPositionTableProps extends IDataTestidProp {

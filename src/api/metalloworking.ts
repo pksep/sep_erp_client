@@ -100,13 +100,6 @@ const useMetalloworking = () => {
     return res;
   };
 
-  const exportExcel = async (): Promise<Blob> => {
-    const res = await serverApi.get(`/metaloworking/upload_to_excel`, {
-      parsed: false
-    });
-    return res.blob();
-  };
-
   const fetchMetalloworkingComplectation = async (
     data: GetMetaloworkingByOperationPaginationDtoZodType,
     signal?: AbortSignal
@@ -129,7 +122,6 @@ const useMetalloworking = () => {
     combackMetallowork,
     fetchOperationPagination,
     fetchComingPagination,
-    exportExcel,
     fetchMetalloworkingByDetalIdLight,
     fetchMetalloworkingComplectation
   };

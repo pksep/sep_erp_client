@@ -159,7 +159,7 @@
                     class="executive-table__wrapper"
                     :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
                   >
-                    <YPopover
+                    <ActionPopover
                       class="executive-table__popover"
                       :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
                       :is-show="
@@ -182,11 +182,18 @@
 
                         {
                           value: 'Декомпозировать ПЗ',
+                          disabled:
+                            position.parentProductionTaskId !== null ||
+                            position.transferableQuantity <= 0,
+                          disabledReason:
+                            position.parentProductionTaskId !== null
+                              ? 'Декомпозированное ПЗ нельзя декомпозировать повторно'
+                              : 'Нельзя декомпозировать сущность с отметками',
                           function: () => {
                             emit(
                               'unmount-decompose',
                               position.productionTaskId,
-                              position.entityId
+                              position.id
                             );
                           }
                         }
@@ -194,7 +201,7 @@
                       @click.stop="
                         togglePopover(position.operationPositionId, $event)
                       "
-                      @close="closePopover"
+                      @close="closePopover(position.operationPositionId)"
                     />
                   </div>
                 </YTableTd>
@@ -413,6 +420,7 @@ import getStartTimeClass, {
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import useUsersFilter from '@/extensions/users/use-users-filter';
@@ -1936,9 +1944,22 @@ const resultRowCells = computed<ExecutiveResultRowCell[]>(() => {
 const handleChangeOrder = (val: {
   moved: { oldIndex: number; newIndex: number; element: IExecutiveContentItem };
 }): void => {
-  const newIdx = state.oldPositions[val.moved.newIndex].idxByCurrentUser;
+  const target = state.oldPositions[val.moved.newIndex];
 
-  emit('unmount-changed-idx', val.moved.element.operationPositionId, newIdx);
+  if (val.moved.element.productionTaskId !== target.productionTaskId) {
+    emit('reorder-production-tasks', {
+      sourceProductionTaskId: val.moved.element.productionTaskId,
+      targetProductionTaskId: target.productionTaskId,
+      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
+    });
+    return;
+  }
+
+  emit(
+    'unmount-changed-idx',
+    val.moved.element.operationPositionId,
+    target.idxByCurrentUser
+  );
 };
 
 const unmountChangeUser = (

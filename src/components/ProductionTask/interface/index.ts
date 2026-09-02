@@ -24,10 +24,7 @@ import {
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
-import type {
-  ProductionTaskListItemZodType,
-  ProductionTaskSubtaskOrderChangeZodType
-} from '@pksep/zod-shared';
+import type { ReorderProductionTasksDtoZodType } from '@pksep/zod-shared';
 
 export interface IShortOperationItem {
   id: number;
@@ -75,6 +72,8 @@ export interface IExecutiveTableItem {
   dateExecution: string;
   countByProductionTask: number;
   remaining: number;
+  transferableQuantity: number;
+  parentProductionTaskId: number | null;
   idxByCurrentEquipment?: number;
   remainingByProductionTask?: number;
   timeToPrepare: string;
@@ -206,6 +205,8 @@ export interface IExecutiveContentItem
   dateShipment: string;
   countByProductionTask: number;
   remaining: number;
+  transferableQuantity: number;
+  parentProductionTaskId: number | null;
   timeToPrepare: string;
   operation: number;
   operationArr: ModelOperation[];
@@ -259,19 +260,17 @@ export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
   );
   (e: 'unmount-dbclick', item: ModelProductionTask): void;
   (e: 'update-data'): void;
-  (e: 'reorder-subtasks', data: ProductionTaskSubtaskOrderChangeZodType): void;
-}
-
-export interface IProductionTaskTableDisplayRow {
-  item: ProductionTaskListItemZodType;
-  level: 1 | 2;
-  hasChildren: boolean;
-  rootIndex: number;
+  (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
 }
 
 export interface IExecutiveContentEmit extends ITableEmit {
   (e: 'unmount-changed-idx', id: number, idx: number): void;
-  (e: 'unmount-decompose', productionTaskId: number, entityId: number): void;
+  (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
+  (
+    e: 'unmount-decompose',
+    productionTaskId: number,
+    entityPositionId: number
+  ): void;
   (
     e: 'unmount-change-executer',
     operationPosId: number,
@@ -316,7 +315,12 @@ export interface ITablePTByEntityEmit extends ITableRefreshEmit {
 
 export interface IExecutiveEquipmentEmit extends ITableEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
-  (e: 'unmount-decompose', productionTaskId: number, entityId: number): void;
+  (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
+  (
+    e: 'unmount-decompose',
+    productionTaskId: number,
+    entityPositionId: number
+  ): void;
   (
     e: 'unmount-change-executer',
     operationPosId: number,
