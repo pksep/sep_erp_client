@@ -154,6 +154,7 @@
         <YButton
           class="modal-one-product-task__button"
           type="outline"
+          :disabled="Boolean(state.task?.parent_production_task_id)"
           @click="handleOpenNewProduction"
         >
           Добавить позиции
@@ -836,6 +837,9 @@ const deletePosition = async (): Promise<void> => {
  * Открывает модалку создания производтсвенной задачи
  */
 const handleOpenNewProduction = (): void => {
+  // Декомпозированное ПЗ не может получать дополнительные позиции.
+  if (state.task?.parent_production_task_id != null) return;
+
   state.isShowCreateProductionModal = true;
   state.keyModal++;
 };
