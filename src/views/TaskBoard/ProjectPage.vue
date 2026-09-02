@@ -502,8 +502,8 @@
     :tag-options="projectTags"
     :task="state.editingTask"
     :users="taskUsersOptions"
+    @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
-    @detach-subtask="askDetachTask"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeTaskModal"
@@ -528,8 +528,8 @@
     :tag-options="projectTags"
     :task="state.subtaskEditingTask"
     :users="taskUsersOptions"
+    @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
-    @detach-subtask="askDetachTask"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeSubtaskModal"
@@ -581,7 +581,10 @@ import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
 import type { ITaskBoardFilterValues } from '@/views/TaskBoard/interface/task-filters';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
-import type { ITaskBoardQueryFilters } from '@/views/TaskBoard/interface/board-pagination';
+import type {
+  IBoardTaskLookup,
+  ITaskBoardQueryFilters
+} from '@/views/TaskBoard/interface/board-pagination';
 
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
@@ -1334,7 +1337,63 @@ const closeTaskLinkModal = async (
   }
 };
 
-const openTaskFromRoute = async (taskId: number | null) => {
+/**
+ * Добавляет полученную по прямой ссылке иерархию в текущее состояние без дублей.
+ * Повторное добавление нужно после переключения доски, которое очищает карточки.
+ */
+const mergeLinkedTaskHierarchy = (
+  lookup: IBoardTaskLookup<ITaskBoardTask>
+): ITaskBoardTask => {
+  // Сохраняем уже загруженные карточки и добавляем только отсутствующие элементы иерархии.
+  const missingTasks = lookup.tasks.filter(
+    task => !tasks.value.some(loadedTask => loadedTask.id === task.id)
+  );
+  taskBoardStore.tasks.push(...missingTasks);
+
+  // Возвращаем реактивный объект хранилища, если он уже появился на доске.
+  return tasks.value.find(task => task.id === lookup.task.id) || lookup.task;
+};
+
+/**
+ * Фоном подготавливает доску открытой по ссылке задачи после показа модального окна.
+ */
+const prepareLinkedTaskBoard = async (
+  lookup: IBoardTaskLookup<ITaskBoardTask>,
+  requestId: number
+): Promise<boolean> => {
+  // Целевая доска может ещё не попасть в короткую страницу левого меню.
+  const boardsResult = await taskBoardStore.loadAllBoards();
+  // Устаревшая ссылка не должна переключать доску или показывать свою ошибку.
+  if (requestId !== taskLinkRequestId || getRouteTaskId() !== lookup.task.id) {
+    return false;
+  }
+  if (!boardsResult.ok) {
+    showError(boardsResult.message);
+    return false;
+  }
+
+  // Загружаем структуру именно той доски, где находится открытая задача.
+  if (selectedBoardId.value !== lookup.boardId) {
+    const isBoardSelected = await selectBoard(lookup.boardId);
+    if (!isBoardSelected || requestId !== taskLinkRequestId) {
+      return false;
+    }
+  }
+
+  // Переключение доски очищает карточки, поэтому возвращаем открытую иерархию в состояние.
+  mergeLinkedTaskHierarchy(lookup);
+  return true;
+};
+
+/**
+ * Открывает задачу из query-параметра сразу после её точечного запроса.
+ * @param taskId Идентификатор задачи из прямой ссылки или null для закрытия модального окна.
+ * @param prepareBoard Загружать ли доску задачи в рамках этого вызова.
+ */
+const openTaskFromRoute = async (
+  taskId: number | null,
+  prepareBoard = true
+): Promise<IBoardTaskLookup<ITaskBoardTask> | null> => {
   const requestId = ++taskLinkRequestId;
 
   if (!taskId) {
@@ -1344,49 +1403,37 @@ const openTaskFromRoute = async (taskId: number | null) => {
     if (state.isTaskModalOpen) {
       await closeTaskLinkModal('task', { syncUrl: false });
     }
-    return;
+    return null;
   }
 
   const currentTask = tasks.value.find(task => task.id === taskId);
-  if (currentTask) {
+  // На готовой доске повторный запрос не нужен; при первичной загрузке всё ещё получаем расположение.
+  if (currentTask && prepareBoard) {
     await openTaskModal(currentTask, { syncUrl: false });
-    return;
+    return null;
   }
 
   // Сервер сразу возвращает расположение задачи, поэтому не перебираем все карточки досок.
   const lookupResult = await taskBoardStore.fetchTaskById(taskId);
   if (requestId !== taskLinkRequestId) {
-    return;
+    return null;
   }
   if (!lookupResult.ok || !lookupResult.data) {
     showError(lookupResult.message);
     await replaceTaskQuery(null);
-    return;
+    return null;
   }
 
-  // Целевая доска может ещё не попасть в короткую страницу левого меню.
-  const boardsResult = await taskBoardStore.loadAllBoards();
-  if (!boardsResult.ok) {
-    showError(boardsResult.message);
-    return;
+  // Модальное окно не ждёт проект, список досок и остальные карточки канбана.
+  const linkedTask = mergeLinkedTaskHierarchy(lookupResult.data);
+  await openTaskModal(linkedTask, { syncUrl: false });
+
+  // Обычная смена query на уже загруженной странице сохраняет прежнее полное поведение.
+  if (prepareBoard) {
+    await prepareLinkedTaskBoard(lookupResult.data, requestId);
   }
 
-  if (selectedBoardId.value !== lookupResult.data.boardId) {
-    const isBoardSelected = await selectBoard(lookupResult.data.boardId);
-    if (!isBoardSelected || requestId !== taskLinkRequestId) {
-      return;
-    }
-  }
-
-  // Если задача находится глубже первой страницы, временно добавляем её иерархию в экран.
-  const missingTasks = lookupResult.data.tasks.filter(
-    task => !tasks.value.some(loadedTask => loadedTask.id === task.id)
-  );
-  taskBoardStore.tasks.push(...missingTasks);
-  const storedTask = tasks.value.find(task => task.id === taskId);
-  await openTaskModal(storedTask || lookupResult.data.task, {
-    syncUrl: false
-  });
+  return lookupResult.data;
 };
 
 // === Drag & Drop досок ===
@@ -1885,6 +1932,11 @@ const loadProjectPage = async (targetProjectId: number): Promise<void> => {
       return;
     }
 
+    // Точечный запрос задачи запускается раньше загрузки окружения проекта.
+    const initialRouteTaskId = getRouteTaskId();
+    let linkedTaskPromise = openTaskFromRoute(initialRouteTaskId, false);
+    let linkedTaskRequestId = taskLinkRequestId;
+
     // Список проектов нужен обязательному фильтру и проверке создателя.
     const projectsResult = await taskBoardProjectsStore.fetchProjects();
     if (!projectsResult.ok) {
@@ -1923,6 +1975,21 @@ const loadProjectPage = async (targetProjectId: number): Promise<void> => {
     }
     if (requestId !== projectLoadRequestId) return;
 
+    // Если query изменился во время загрузки проекта, открываем только последнюю задачу.
+    const activeRouteTaskId = getRouteTaskId();
+    if (activeRouteTaskId !== initialRouteTaskId) {
+      linkedTaskPromise = openTaskFromRoute(activeRouteTaskId, false);
+      linkedTaskRequestId = taskLinkRequestId;
+    }
+    const linkedTaskLookup = await linkedTaskPromise;
+    if (requestId !== projectLoadRequestId) return;
+
+    // Модалка уже открыта; теперь можно спокойно подготовить её доску в фоне экрана.
+    if (linkedTaskLookup) {
+      await prepareLinkedTaskBoard(linkedTaskLookup, linkedTaskRequestId);
+      if (requestId !== projectLoadRequestId) return;
+    }
+
     // После загрузки переключаем WebSocket на выбранную доску нового проекта.
     if (selectedBoardId.value) {
       boardSocket.joinBoard(selectedBoardId.value);
@@ -1933,9 +2000,6 @@ const loadProjectPage = async (targetProjectId: number): Promise<void> => {
     await nextTick();
     setupViewportObserver();
     await initializeViewportLoading();
-
-    // Прямая ссылка открывается после появления первой измеренной порции.
-    await openTaskFromRoute(getRouteTaskId());
   } finally {
     // Устаревший запрос не должен скрывать loader более нового проекта.
     if (requestId === projectLoadRequestId) {
@@ -1971,8 +2035,11 @@ watch(
 watch(
   () => route.query.task,
   async () => {
-    // Во время смены проекта задача будет открыта самим loadProjectPage.
-    if (state.isInitialLoading) return;
+    // Во время загрузки инвалидируем старый ответ; loadProjectPage откроет актуальную ссылку.
+    if (state.isInitialLoading) {
+      taskLinkRequestId += 1;
+      return;
+    }
     await openTaskFromRoute(getRouteTaskId());
   }
 );
@@ -2268,26 +2335,44 @@ const closeSubtaskModal = () => {
   void closeTaskLinkModal('subtask');
 };
 
-const openParentTask = (parentId: number) => {
-  const parent = tasks.value.find(t => t.id === parentId);
+/** Возвращает задачу из текущей страницы или подгружает её иерархию по прямому ID. */
+const ensureTaskLoaded = async (
+  taskId: number
+): Promise<ITaskBoardTask | null> => {
+  // Уже загруженная карточка не требует дополнительного HTTP-запроса.
+  const loadedTask = tasks.value.find(task => task.id === taskId);
+  if (loadedTask) return loadedTask;
+
+  const lookupResult = await taskBoardStore.fetchTaskById(taskId);
+  if (!lookupResult.ok || !lookupResult.data) {
+    // Ошибка объясняет, почему переход по номеру родителя не выполнен.
+    showError(lookupResult.message);
+    return null;
+  }
+
+  // Добавляем только отсутствующие элементы, сохраняя текущие реактивные ссылки.
+  const missingTasks = lookupResult.data.tasks.filter(
+    task => !tasks.value.some(loaded => loaded.id === task.id)
+  );
+  taskBoardStore.tasks.push(...missingTasks);
+  return tasks.value.find(task => task.id === taskId) || lookupResult.data.task;
+};
+
+/** Открывает родительскую задачу, даже если она находится за пределами загруженной страницы. */
+const openParentTask = async (parentId: number): Promise<void> => {
+  // Новый родитель мог быть выбран из полного списка доски и ещё не попасть в колонку.
+  const parent = await ensureTaskLoaded(parentId);
   if (!parent) return;
 
   if (state.editingTask?.id === parentId) {
+    // Возвращаемся из подзадачи в уже открытого родителя без дублирования модалки.
     void replaceTaskQuery(parentId);
     closeSubtaskModal();
     return;
   }
 
-  if (state.isSubtaskModalOpen) {
-    state.subtaskEditingTask = parent;
-    state.subtaskColumnId = parent.columnId;
-    void replaceTaskQuery(parentId);
-    return;
-  }
-
-  state.editingTask = parent;
-  state.taskColumnId = parent.columnId;
-  void replaceTaskQuery(parentId);
+  // Любой корневой родитель открывается как основная задача, а не как вложенная модалка.
+  await openTaskModal(parent);
 };
 
 /** Сохраняет подзадачу и блокирует повторную отправку до ответа API. */
@@ -2372,6 +2457,50 @@ const updateSubtaskField = async (
   }
 };
 
+/** Изменяет родителя листовой задачи, не подменяя открытый контекст модальных окон. */
+const handleTaskParentChange = async (
+  taskId: number,
+  parentTaskId: number
+): Promise<void> => {
+  const task = tasks.value.find(item => item.id === taskId);
+  if (!task) {
+    showError('Задача не найдена');
+    return;
+  }
+
+  // Клиент повторяет главное бизнес-ограничение до отправки запроса.
+  if (tasks.value.some(item => item.parentTaskId === taskId)) {
+    showError('Нельзя изменить родителя задачи, у которой есть подзадачи');
+    return;
+  }
+
+  const hadParent = Boolean(task.parentTaskId);
+  const result = await taskBoardStore.changeTaskParent(taskId, parentTaskId);
+  if (!result.ok || !result.data) {
+    showError(result.message);
+    return;
+  }
+
+  showSuccess(
+    hadParent ? 'Родительская задача изменена' : 'Задача прикреплена'
+  );
+};
+
+/** Разводит выбор нового родителя и подтверждаемый сценарий открепления. */
+const requestTaskParentChange = (
+  taskId: number,
+  parentTaskId: number | null
+): void => {
+  if (parentTaskId === null) {
+    // Существующее подтверждение открепления остаётся обязательным.
+    askDetachTask(taskId);
+    return;
+  }
+
+  // Прикрепление выполняется сразу после явного выбора задачи в фильтре.
+  void handleTaskParentChange(taskId, parentTaskId);
+};
+
 const handleDetachSubtask = async (taskId: number) => {
   const task = tasks.value.find(item => item.id === taskId);
   if (!task?.parentTaskId) {
@@ -2401,6 +2530,10 @@ const askDetachTask = (taskId: number) => {
   const task = tasks.value.find(item => item.id === taskId);
   if (!task?.parentTaskId) {
     showError('Подзадача не найдена');
+    return;
+  }
+  if (tasks.value.some(item => item.parentTaskId === taskId)) {
+    showError('Нельзя открепить задачу, у которой есть подзадачи');
     return;
   }
 

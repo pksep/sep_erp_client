@@ -135,10 +135,10 @@ watch(
 );
 
 watch(
-  () => props.listDetal,
+  () => [props.listDetal, props.isParentFilterActive] as const,
   async newValue => {
     clearFilters();
-    await updateData({ cbed: props.listCbed, detal: newValue });
+    await updateData({ cbed: props.listCbed, detal: newValue[0] });
   }
 );
 

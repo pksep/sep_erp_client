@@ -174,7 +174,7 @@ const getProductionTaskProps = (
   // Возвращаем полную строку для ExecutiveContent.
   return {
     id: position.productionItemId,
-    numberTask: `№ ${position.productionTaskId} от ${getLocalDate(position.productionTaskCreatedAt, '-')}`,
+    numberTask: `от ${getLocalDate(position.productionTaskCreatedAt, '-')}`,
     dateExecution: getLocalDate(position.productionTaskDueData, '-'),
     fabricationTime: String(
       position.metalloworkingTime + position.assembleTime
@@ -203,6 +203,8 @@ const getProductionTaskProps = (
     operationArr:
       position.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
     remaining: position.remainingByProductionTask,
+    transferableQuantity: position.transferableQuantity,
+    parentProductionTaskId: position.parentProductionTaskId,
     currentOperation: position.mainOperation
       ? getOperation(
           position.mainOperation,

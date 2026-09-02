@@ -26,6 +26,7 @@ export interface ITableCbedProps extends IDataTestidProp {
   listCbed?: IListCbedType[];
   idsToIgnore?: number[];
   filterParams?: IFilterBaseDetal;
+  isParentFilterActive?: boolean;
   light?: boolean;
   status?: 'active' | 'passive' | null;
   enableDiscontinuedView?: boolean;

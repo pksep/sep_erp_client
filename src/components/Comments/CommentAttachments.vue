@@ -104,6 +104,7 @@ const props = withDefaults(defineProps<ICommentAttachmentsProps>(), {
 const isMediaSliderEnabled = inject(COMMENT_MEDIA_SLIDER_ENABLED_KEY, false);
 const isMediaSliderOpen = ref(false);
 const activeMediaIndex = ref(0);
+const mediaSliderItems = ref<ICommentMediaSliderItem[]>([]);
 
 const visibleDocuments = computed(() =>
   (props.documents || []).filter(document => !document.ban)
@@ -164,7 +165,7 @@ const mediaDocuments = computed(() =>
 );
 
 /** Формирует список доступных медиа в формате YSliderModal. */
-const mediaSliderItems = computed<ICommentMediaSliderItem[]>(() => {
+const availableMediaSliderItems = computed<ICommentMediaSliderItem[]>(() => {
   // Файлы без публичного URL нельзя открыть во встроенном просмотрщике.
   return mediaDocuments.value
     .filter(document => Boolean(document.path))
@@ -196,13 +197,13 @@ const openMediaSlider = (document: ICommentDocument): void => {
   // Без публичного URL слайдер не сможет загрузить выбранный файл.
   if (!document.path) return;
 
-  // Порядок совпадает с видимым списком медиа, поэтому навигация предсказуема.
-  const mediaIndex = mediaSliderItems.value.findIndex(
-    item => item.path === document.path
-  );
+  // Фиксируем порядок на время просмотра, чтобы обновление комментария не сбросило текущий слайд.
+  const sliderItems = [...availableMediaSliderItems.value];
+  const mediaIndex = sliderItems.findIndex(item => item.path === document.path);
   if (mediaIndex === -1) return;
 
   // Сначала задаём слайд, затем открываем модальное окно sep-yui.
+  mediaSliderItems.value = sliderItems;
   activeMediaIndex.value = mediaIndex;
   isMediaSliderOpen.value = true;
 };

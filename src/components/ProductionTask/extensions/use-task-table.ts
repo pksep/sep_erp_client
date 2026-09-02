@@ -6,13 +6,14 @@ import { handlePagination, handleScroll } from '@/utils/pagination';
 import {
   GetProductionTaskDtoZodType,
   IPaginationReturnData,
-  ModelProductionTask,
+  ProductionTaskListItemZodType,
   StatusProductionTaskEnum,
   StockOrderType
 } from '@pksep/zod-shared';
 import { computed, onUnmounted, reactive, watch } from 'vue';
 import { showMessage } from '@/utils/helpers/show-message';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
+import mergeProductionTaskRows from './merge-production-task-rows';
 
 const useTaskTable = (
   options?: IExtenstionOptions & {
@@ -24,6 +25,7 @@ const useTaskTable = (
   }
 ) => {
   const productionTaskApi = useProductionTaskApi();
+  let activeRequestId = 0;
 
   const { setQueries } = useFilters();
 
@@ -43,7 +45,7 @@ const useTaskTable = (
   ]);
 
   const state = reactive<{
-    items: ModelProductionTask[];
+    items: ProductionTaskListItemZodType[];
     count: number;
     isScrolling: boolean;
     page: number;
@@ -80,6 +82,7 @@ const useTaskTable = (
       if (!state.isCanWatch) return;
       // Первая страница заменит строки только после успешного ответа.
       state.page = 0;
+      state.isCanPaginate = false;
       await fetchProductionTask();
     },
     {
@@ -93,13 +96,18 @@ const useTaskTable = (
    */
   const fetchProductionTask = async (): Promise<void> => {
     const func = async (): Promise<void> => {
+      // Сохраняем контекст запроса: реактивная страница может измениться до ответа.
+      const requestId = ++activeRequestId;
+      const requestPage = state.page;
+      let shouldContinuePagination = false;
+
       // Скрываем предыдущую ошибку перед новой попыткой загрузки.
       state.isErrorFetch = false;
 
       state.isFetching = true;
       try {
         const params: GetProductionTaskDtoZodType = {
-          page: state.page,
+          page: requestPage,
           isBan: state.status !== StatusProductionTaskEnum.active,
           responsibleUserIds: [],
           searchValue: state.searchValue,
@@ -118,6 +126,9 @@ const useTaskTable = (
         const res =
           await productionTaskApi.fetchGetProductionTaskPagination(params);
 
+        // Устаревший ответ не должен менять строки или состояние нового поиска.
+        if (requestId !== activeRequestId) return;
+
         if (!res) {
           // Показываем штатное уведомление о неуспешной загрузке.
           showMessage('', 'Не удалось загрузить производственные задания', 'e');
@@ -127,23 +138,25 @@ const useTaskTable = (
           return;
         }
 
-        refreshProductionTaskState(res);
-
-        if (state.isCanPaginate) {
-          await paginationFetch();
-
-          return;
-        }
-        return;
+        refreshProductionTaskState(res, requestPage);
+        shouldContinuePagination = state.isCanPaginate;
       } catch (error) {
+        // Ошибка устаревшего запроса не относится к текущему состоянию таблицы.
+        if (requestId !== activeRequestId) return;
+
         // Отмененный запрос не должен отображаться как ошибка таблицы.
         if (isAbortError(error)) return;
 
         // При сетевой ошибке сохраняем строки и показываем кнопку обновления.
         state.isErrorFetch = true;
       } finally {
-        state.isFetching = false;
+        // Старый запрос не должен снимать skeleton у более нового запроса.
+        if (requestId === activeRequestId) state.isFetching = false;
       }
+
+      // После снятия блокировки продолжаем штатное заполнение видимой области.
+      if (shouldContinuePagination && requestId === activeRequestId)
+        await paginationFetch();
     };
 
     if (options?.decorators?.fetch) {
@@ -158,13 +171,20 @@ const useTaskTable = (
   /**
    * Записывает данные производственных заданий в локальное состояние таблицы
    * @param result - результат запроса списка производственных заданий
+   * @param requestPage - страница, для которой был выполнен запрос
    */
   const refreshProductionTaskState = (
-    result: IPaginationReturnData<ModelProductionTask> | null
+    result: IPaginationReturnData<ProductionTaskListItemZodType> | null,
+    requestPage: number
   ): void => {
     if (!result) return;
 
-    state.items = state.page ? state.items.concat(result.rows) : result.rows;
+    // Решение о добавлении не зависит от страницы, изменившейся во время запроса.
+    state.items = mergeProductionTaskRows(
+      state.items,
+      result.rows,
+      requestPage > 0
+    );
     state.count = result.count;
   };
 
@@ -174,6 +194,8 @@ const useTaskTable = (
    */
   const clearPagination = (): void => {
     const func = (): void => {
+      // Любой выполняющийся запрос относится к очищенному состоянию и устаревает.
+      activeRequestId += 1;
       state.items = [];
       state.count = 0;
       state.page = 0;
@@ -204,16 +226,22 @@ const useTaskTable = (
    * Подгружает ещё произодственные задания
    */
   const paginationFetch = async (): Promise<void> => {
-    if (state.items.length) {
-      // Блокируем возможность прямой пагинации из-за множества событий
-      state.isCanPaginate = false;
-      state.page += 1;
-      return await handlePagination({
-        fetchFunction: fetchProductionTask,
-        itemsCount: state.count,
-        itemsLength: state.items.length
-      });
-    }
+    // Не запускаем конкурентную страницу и не изменяем номер без данных для неё.
+    if (
+      state.isFetching ||
+      !state.items.length ||
+      state.count <= state.items.length
+    )
+      return;
+
+    // Блокируем возможность прямой пагинации из-за множества событий.
+    state.isCanPaginate = false;
+    state.page += 1;
+    return await handlePagination({
+      fetchFunction: fetchProductionTask,
+      itemsCount: state.count,
+      itemsLength: state.items.length
+    });
   };
 
   /**

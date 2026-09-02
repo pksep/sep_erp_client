@@ -764,6 +764,7 @@ import {
   ModelComment,
   ModelUser,
   moreMinusNum,
+  Neo4jEntityTypes,
   openInNewTab
 } from '@pksep/zod-shared';
 import { isClientError } from '@pksep/reqi';
@@ -839,6 +840,8 @@ const { setQueries } = useFilters();
 const props = withDefaults(
   defineProps<{
     q?: string;
+    entityId?: string;
+    entityType?: string;
     userId?: string;
     sortKitCount?: string;
     orderId?: string;
@@ -1211,6 +1214,13 @@ const routerAssemblyId = () => {
   return Number(route.params.assemblyId);
 };
 
+const getRouteParamValue = (value: unknown): string | null => {
+  if (Array.isArray(value)) return value[0] ? String(value[0]) : null;
+  if (!value) return null;
+
+  return String(value);
+};
+
 /**
  * Загружает скомплектованные наборы с текущими фильтрами страницы.
  */
@@ -1218,6 +1228,10 @@ const updateData = async (): Promise<void> => {
   // Сбрасываем выбранную строку и прошлую ошибку перед новым запросом.
   state.selectedAssembly = null;
   state.isErrorFetch = false;
+  const entityId = Number(props.entityId);
+  const isCbedEntityFilter = props.entityType === Neo4jEntityTypes.cbed;
+  const isProductEntityFilter = props.entityType === Neo4jEntityTypes.product;
+  const childId = Number(getRouteParamValue(route.params?.childId));
 
   try {
     // Запрашиваем строки таблицы с текущей пагинацией и фильтрами.
@@ -1225,17 +1239,16 @@ const updateData = async (): Promise<void> => {
       currentPage: state.currentPage,
       offset: 0,
       status: state.val_status,
-      childId: Number(route.params?.childId)
-        ? Number(route.params?.childId)
-        : null,
-      childType: route.params?.childType || null,
+      childId: childId ? childId : null,
+      childType: getRouteParamValue(route.params?.childType),
       searchStr: state.searchStr,
       shipmentId: state.shipmentId,
       sortKitCount: state.sortKitCount,
       responsibleId: state.responsibleUser?.id,
       assemblyId: routerAssemblyId(),
-      cbedsIds: state.cbedsIds,
-      productIds: state.productIds,
+      cbedsIds: entityId && isCbedEntityFilter ? [entityId] : state.cbedsIds,
+      productIds:
+        entityId && isProductEntityFilter ? [entityId] : state.productIds,
       isShowDeactivate: state.isShowDeactivate
     });
   } catch (error) {
@@ -1383,6 +1396,8 @@ const setPath = (): void => {
       ? String(state.responsibleUser.id)
       : undefined,
     sortKitCount: state.sortKitCount || undefined,
+    entityId: props.entityId || undefined,
+    entityType: props.entityType || undefined,
     orderId: state.shipmentId ? String(state.shipmentId) : undefined,
     listType: state.listType || undefined
   };

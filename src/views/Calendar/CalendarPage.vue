@@ -48,6 +48,7 @@
             :view-mode="currentViewMode"
             :visible-days="visibleDays"
             :weekday-label="weekdayLabel"
+            @create="state.createModalOpen = true"
             @open-event="openEvent"
           />
 
@@ -62,6 +63,7 @@
             :is-weekend="isWeekend"
             :visible-days="visibleMonthDays"
             :weekdays="monthWeekdays"
+            @create="state.createModalOpen = true"
             @open-event="openEvent"
           />
 
@@ -77,6 +79,7 @@
             :year-day-popover-title="yearDayPopoverTitle"
             @close-day="closeYearDayPopover"
             @close-popover="closeYearDayPopoverByButton"
+            @create="state.createModalOpen = true"
             @open-event="openYearPopoverEvent"
             @toggle-day="toggleYearDayPopover"
           />
@@ -1252,6 +1255,7 @@ function isSameDay(left: Date, right: Date): boolean {
   width: 100%;
   min-height: calc(100vh - 120px);
   padding-top: 10px;
+  container: calendar-page / inline-size;
 }
 
 .calendar-workspace {
@@ -1898,6 +1902,42 @@ function isSameDay(left: Date, right: Date): boolean {
 @media (max-width: 820px) {
   .calendar-workspace {
     padding: 0 20px 20px;
+  }
+}
+
+@media (max-width: 820px) {
+  .calendar-workspace {
+    padding: 0 20px 20px;
+  }
+
+  .calendar-meeting-modal :deep(.modal-right__content) {
+    padding: 20px;
+  }
+
+  .calendar-meeting-modal :deep(.popover-content:has(.date-picker-yui-kit)) {
+    max-width: calc(100vw - 40px);
+  }
+
+  .calendar-meeting-form__participants :deep(.filter__options) {
+    right: 20px !important;
+    width: min(334px, calc(100vw - 40px));
+    max-width: calc(100vw - 40px);
+  }
+
+  .calendar-meeting-form__attribute {
+    gap: 10px;
+  }
+}
+
+@container calendar-page (max-width: 820px) {
+  .calendar-workspace {
+    padding: 0 16px 16px;
+  }
+}
+
+@container calendar-page (max-width: 480px) {
+  .calendar-workspace {
+    padding: 0 12px 12px;
   }
 }
 </style>

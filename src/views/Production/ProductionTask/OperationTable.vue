@@ -38,6 +38,7 @@
     :open="!!state.selectOperation"
     :operation="state.selectOperation"
     :operations="state.operations"
+    :qualified-users-only="props.qualifiedUsersOnly"
     :work-type="props.workType"
     @unmount-close="state.selectOperation = null"
   />

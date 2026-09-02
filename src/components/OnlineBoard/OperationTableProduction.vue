@@ -301,6 +301,7 @@ import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { DateAlertMessage } from '@/utils/enums';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import {
@@ -752,7 +753,7 @@ const renderProductionSortHeader = (
 const renderTextCell = (
   className: string | string[],
   dataTestId: string,
-  value: string | number,
+  value: VNodeChild,
   rowspan?: number
 ): VNode =>
   h(
@@ -1185,7 +1186,9 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
             renderTextCell(
               'center',
               'OperationTableProduction-tdDesignation',
-              data.productionItem.productionTaskId,
+              h(ProductionTaskNumber, {
+                productionTaskId: data.productionItem.productionTaskId
+              }),
               data.rowspan
             )
         });

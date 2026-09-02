@@ -1509,7 +1509,7 @@ const getItemWithAction = (
       },
 
       {
-        value: 'Принадлженость',
+        value: 'Принадлежность',
         function: () => {
           state.selectedDetalId = item.detalId;
           state.isShowBelongingModal = true;

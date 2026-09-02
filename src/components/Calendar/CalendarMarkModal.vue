@@ -7,7 +7,7 @@
   >
     <form class="calendar-mark-form" novalidate @submit.prevent>
       <div class="calendar-mark-form__header">
-        <span v-if="!event">Создание отметки</span>
+        <span>Отметка</span>
         <div v-if="event" class="calendar-mark-form__toolbar">
           <button
             aria-label="Копировать ссылку на отметку"

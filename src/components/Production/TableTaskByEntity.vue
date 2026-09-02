@@ -96,7 +96,7 @@
           class="table-task-by-entity__td center"
           :data-testid="`${dataTestid}-Row${item.id}-NumberPT`"
         >
-          {{ item.id }}
+          <ProductionTaskNumber :production-task-id="item.id" />
         </YTableTd>
 
         <!-- Дата создания -->
@@ -188,6 +188,7 @@ import {
   ITableTaskByEntityEmit,
   ITableTaskByEntityProps
 } from '@/components/Production/interface';
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 
 defineOptions({
   name: 'TableTaskByEntity'

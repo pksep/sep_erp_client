@@ -23,6 +23,16 @@ export interface ITaskLocationPickerProps {
   dataTestid?: string;
 }
 
+/** Событие перемещения карточек между колонками одной доски. */
+export interface ITaskMovedEvent {
+  taskId: number;
+  /** Точный состав перемещения; отсутствует в событиях старой версии сервера. */
+  taskIds?: number[];
+  fromColumnId: number;
+  toColumnId: number;
+  order: number;
+}
+
 export interface ITaskRelocatedEvent {
   task: unknown;
   taskIds: number[];

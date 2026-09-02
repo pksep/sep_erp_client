@@ -108,7 +108,7 @@
             :data-testid="`${dataTestid}-Row${task.id}-PTNumber`"
             :rowspan="task.items.length + 1 || 2"
           >
-            {{ task.id }}
+            <ProductionTaskNumber :production-task-id="task.id" />
           </YTableTd>
 
           <!-- Расчетное начало работ -->
@@ -236,6 +236,7 @@
 </template>
 
 <script setup lang="ts">
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import {

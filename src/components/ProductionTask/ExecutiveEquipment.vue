@@ -154,7 +154,7 @@
                   class="executive-table__wrapper"
                   :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
                 >
-                  <YPopover
+                  <ActionPopover
                     class="executive-table__popover"
                     :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
                     :is-show="
@@ -174,6 +174,24 @@
                         value: 'ПЗ по родителям',
                         function: () => {
                           openModalPTByParents(item);
+                        }
+                      },
+
+                      {
+                        value: 'Декомпозировать ПЗ',
+                        disabled:
+                          item.parentProductionTaskId !== null ||
+                          item.transferableQuantity <= 0,
+                        disabledReason:
+                          item.parentProductionTaskId !== null
+                            ? 'Декомпозированное ПЗ нельзя декомпозировать повторно'
+                            : 'Нельзя декомпозировать сущность с отметками',
+                        function: () => {
+                          emit(
+                            'unmount-decompose',
+                            item.productionTaskId,
+                            item.id
+                          );
                         }
                       }
                     ]"
@@ -349,6 +367,7 @@ import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter'
 import usePopover from '@/extensions/popover/use-popover';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
@@ -380,6 +399,7 @@ import draggableComponent from 'vuedraggable';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import {
@@ -706,7 +726,7 @@ const visibleColumns = computed<tablesEnumConfig[]>(
 const renderSimpleCell = (
   classes: string | string[],
   testId: string,
-  value: number | string
+  value: VNodeChild
 ) => {
   // TableTd используется как компонент yui, чтобы основной template рендерил component.
   return h(
@@ -1281,7 +1301,9 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderSimpleCell(
               'executive-table__td center',
               `${props.dataTestid}-Row${data.item.id}-NumberPT`,
-              data.item.productionTaskId
+              h(ProductionTaskNumber, {
+                productionTaskId: data.item.productionTaskId
+              })
             )
         });
         break;

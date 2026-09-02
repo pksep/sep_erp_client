@@ -85,6 +85,8 @@ const scaldChildren: RouteRecordRaw[] = [
       import('@/views/Sclad/Complect/ComplectKit/ComplectKit.vue'),
     props: route => ({
       q: route.query.q,
+      entityId: route.query.entityId,
+      entityType: route.query.entityType,
       userId: route.query.userId,
       sortKitCount: route.query.sortKitCount,
       orderId: route.query.orderId,

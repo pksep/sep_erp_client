@@ -121,4 +121,13 @@ watch(
   height: 100%;
   object-fit: cover;
 }
+
+.board-user-avatar > span {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(1px);
+}
 </style>

@@ -11,6 +11,7 @@ import { useDetalStore } from '@/stores/detal';
 import { useMaterialStore } from '@/stores/material';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useProductStore } from '@/stores/product';
+import { formatDeficitComplectationNumber } from './format-deficit-complectation-number';
 import {
   ActionEntityTypes,
   EdizmIdByName,
@@ -360,11 +361,18 @@ const useDeficitComplectation = () => {
   }): string => {
     if (!data.stockDeficit) return '0';
 
+    const stockDeficitLabel = formatDeficitComplectationNumber(
+      data.stockDeficit
+    );
+    const specificationDeficitLabel = formatDeficitComplectationNumber(
+      data.specificationDeficit
+    );
+
     if (isOnlyPiecesMaterial(data.material, data.measureId)) {
-      return `${data.stockDeficit} ${PIECES_UNIT_NAME}`;
+      return `${stockDeficitLabel} ${PIECES_UNIT_NAME}`;
     }
 
-    return `${data.stockDeficit} ${PIECES_UNIT_NAME} / ${data.specificationDeficit} ${returnEzName(data.measureId)}`;
+    return `${stockDeficitLabel} ${PIECES_UNIT_NAME} / ${specificationDeficitLabel} ${returnEzName(data.measureId)}`;
   };
 
   /**

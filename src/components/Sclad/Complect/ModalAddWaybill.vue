@@ -96,6 +96,7 @@
                       data-testid="ModalAddWaybill-WaybillDetails-NameCell"
                     >
                       <TableNameCell
+                        class="modal-add-waybill__waybill-name-cell"
                         :attention="
                           state.ass?.cbed?.attention || state.product?.attention
                         "
@@ -137,7 +138,12 @@
                       :class="{
                         link: assemblyId
                       }"
-                      @click="handleOpenComplect(state.ass?.id)"
+                      @click="
+                        handleOpenComplectByEntity(
+                          mainComplectEntity?.id,
+                          mainComplectEntity?.type
+                        )
+                      "
                     >
                       {{ state?.ass?.collected || 0 }}
                     </YTableTd>
@@ -781,7 +787,12 @@
                     <YTableTd
                       class="center link"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-CollectedSetsCell`"
-                      @click="handleOpenComplect(cbed.assemble.id)"
+                      @click="
+                        handleOpenComplectByEntity(
+                          cbed.id,
+                          Neo4jEntityTypes.cbed
+                        )
+                      "
                     >
                       {{ cbed?.assemble?.collected || 0 }}
                     </YTableTd>
@@ -795,7 +806,7 @@
                       {{
                         returnDeficit(
                           cbed.kolForIzd * state.myCount,
-                          cbed.quantity
+                          moreMinusNum(cbed.quantity - cbed.in_kit)
                         )
                       }}
                     </YTableTd>
@@ -2477,6 +2488,34 @@ const mainIsOrderedByStockOrder = computed(() => {
   );
 });
 
+const mainComplectEntity = computed(() => {
+  if (props.assemblyId && state.ass?.cbed_id) {
+    return {
+      id: state.ass.cbed_id,
+      type:
+        state.ass.type_izd === ActionEntityTypes.product
+          ? Neo4jEntityTypes.product
+          : Neo4jEntityTypes.cbed
+    };
+  }
+
+  if (props.productId) {
+    return {
+      id: props.productId,
+      type: Neo4jEntityTypes.product
+    };
+  }
+
+  if (props.cbedId) {
+    return {
+      id: props.cbedId,
+      type: Neo4jEntityTypes.cbed
+    };
+  }
+
+  return null;
+});
+
 const maxMeKol = computed(() => {
   if (props.typeOpen === 'change' || !props.assemblyId) {
     return Infinity;
@@ -2582,6 +2621,28 @@ const handleOpenComplect = (
       assembly_id: id,
       childId,
       childType
+    }
+  });
+  openInNewTab(route.fullPath);
+};
+
+const handleOpenComplectByEntity = (
+  entityId?: number,
+  entityType?: Neo4jEntityTypes
+): void => {
+  if (!entityId || !entityType) return;
+
+  const route = router.resolve({
+    name: 'complect-kit',
+    params: {
+      childId: 'null',
+      childType: 'null'
+    },
+    query: {
+      entityId: String(entityId),
+      entityType,
+      sortKitCount: 'all',
+      listType: 'all'
     }
   });
   openInNewTab(route.fullPath);
@@ -3884,6 +3945,28 @@ h3 {
 
 .modal-add-waybill__table td {
   height: 40px;
+}
+
+.modal-add-waybill__waybill-name-cell {
+  position: relative;
+}
+
+.modal-add-waybill__waybill-name-cell :deep(.table-name-cell__footer) {
+  display: flex;
+  justify-content: center;
+}
+
+.modal-add-waybill__waybill-name-cell :deep(.table-name-footer-status) {
+  display: inline-flex;
+  width: auto;
+  gap: 10px;
+  justify-content: center;
+}
+
+.modal-add-waybill__waybill-name-cell
+  :deep(.table-name-footer-status__section) {
+  flex: 0 0 auto;
+  justify-content: center;
 }
 
 .modal-add-waybill__table-row_stretch > td.table-td {

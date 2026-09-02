@@ -61,6 +61,7 @@
               :status="stateTaskTable.status"
               :style="'width: 100%'"
               @change-ban="banProductionTask"
+              @reorder-subtasks="reorderSubtasks"
               @unmount-click="selectRows"
               @unmount-dbclick="dbClickRows"
               @unmount-paginate="unmountPaginate"
@@ -160,6 +161,7 @@
         @unmont-delete-last-position="unmountDeleteLastPosition"
         @unmount-change-date="unmountChangeDate"
         @unmount-close="unmountCloseModal"
+        @unmount-updated="unmountRefresh"
       />
 
       <ModalSelectProductionType
@@ -205,6 +207,9 @@ import { useOnboardingStore } from '@/stores/onboarding';
 import { productionTaskTour } from './production-task.tour';
 import useFilters from '@/extensions/filters/use-filter';
 import { setQueryString } from '@/extensions/filters/query-filter-utils';
+import useProductionTaskApi from '@/api/production-task';
+import { isClientError } from '@pksep/reqi';
+import type { ProductionTaskSubtaskOrderChangeZodType } from '@pksep/zod-shared';
 
 const ModalSelectProductionType = defineAsyncComponent(
   () =>
@@ -233,6 +238,7 @@ const props = defineProps<{
 
 const usersStore = useUsersStore();
 const productionTaskStore = useProductionTaskStore();
+const { fetchReorderProductionSubtasks } = useProductionTaskApi();
 const {
   callPagination,
   state: stateTaskTable,
@@ -398,10 +404,74 @@ const selectRows = async (item?: ModelProductionTask): Promise<void> => {
  */
 const banProductionTask = async (item: any): Promise<void> => {
   if (item?.id) {
-    await productionTaskStore.fetchBanProductionTask(item.id);
-    const task = stateTaskTable.items.find(task => task.id === item.id);
+    try {
+      // Backend отличает ручную попытку от автоматического завершения семьи.
+      await productionTaskStore.fetchBanProductionTask(item.id);
+      const task = stateTaskTable.items.find(task => task.id === item.id);
 
-    if (task) task.ban = true;
+      if (task) task.ban = true;
+    } catch (error) {
+      if (isClientError(error)) {
+        // Сервер отклонил архивацию: возвращаем строке канонический активный статус.
+        const task = stateTaskTable.items.find(task => task.id === item.id);
+        if (task) task.ban = false;
+
+        showMessage('', error.message, 'w');
+        return;
+      }
+
+      throw error;
+    }
+  }
+};
+
+/**
+ * Сохраняет новый приоритет детей и переставляет только строки этой семьи.
+ * @param change - корневое ПЗ и полный порядок его активных детей
+ */
+const reorderSubtasks = async (
+  change: ProductionTaskSubtaskOrderChangeZodType
+): Promise<void> => {
+  try {
+    // Сервер пересчитывает plan_ready_time после фиксации нового порядка.
+    await fetchReorderProductionSubtasks(change.parentProductionTaskId, {
+      childProductionTaskIds: change.childProductionTaskIds
+    });
+
+    const orderById = new Map(
+      change.childProductionTaskIds.map((id, index) => [id, index])
+    );
+    const childIndexes: number[] = [];
+    const children = stateTaskTable.items
+      .filter(
+        task => task.parent_production_task_id === change.parentProductionTaskId
+      )
+      .sort(
+        (left, right) =>
+          Number(orderById.get(left.id)) - Number(orderById.get(right.id))
+      );
+
+    stateTaskTable.items.forEach((task, index) => {
+      if (task.parent_production_task_id === change.parentProductionTaskId)
+        childIndexes.push(index);
+    });
+
+    // Индексы корня и соседних семейств не меняются.
+    childIndexes.forEach((itemIndex, orderIndex) => {
+      const child = children[orderIndex];
+
+      if (!child) return;
+      child.subtask_order = orderIndex;
+      stateTaskTable.items[itemIndex] = child;
+    });
+    showMessage('', 'Порядок декомпозированных ПЗ сохранён', 's');
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
 };
 

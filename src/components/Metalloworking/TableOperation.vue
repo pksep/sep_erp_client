@@ -1,7 +1,7 @@
 <template>
   <YTable
     class="table-operation-new"
-    :column-count="21"
+    :column-count="22"
     :data-testid="`${props.dataTestid}-Element-Modifier`"
     :is-error="props.isErrorFetch"
     @error-handler="unmountRefreshTable"
@@ -81,6 +81,15 @@
           'no-print': !selectedColumns.has('orderedByProduction')
         }"
         :data-testid="`${props.dataTestid}-Table-ColumnOrderedByProduction`"
+      />
+
+      <!-- Готовность к комплектации -->
+      <col
+        style="width: 110px"
+        :class="{
+          'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnChildrenCalculateNeedsTime`"
       />
 
       <!-- Требуемое время готовности -->
@@ -312,6 +321,19 @@
           Заказано по ПЗ
         </TableThSort>
 
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_children-calculate-needs-time"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has(
+              'childrenCalculateNeedsTime'
+            ),
+            'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
+          }"
+          :data-testid="`${props.dataTestid}-ThChildrenCalculateNeedsTime-Element-Modifier`"
+        >
+          Готовность к комплектации
+        </YTableTh>
+
         <TableThSort
           v-model="
             state.sortThColumns[ProductionPlanSortField.calculatedCreateTime]
@@ -500,7 +522,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 10" :key="l" class="table-operation-new__row">
-          <YTableTd v-for="i in 10" :key="i" class="table-operation-new__td">
+          <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
             <YSkeleton class="table-operation-new__skeleton" />
           </YTableTd>
 
@@ -632,6 +654,7 @@
             <TableNameCell
               class="table-operation-new__name"
               :attention="item.attention"
+              :description="item.description"
               :discontinued="item.discontinued"
               :footer-data-testid="`${props.dataTestid}-TdNameFooter-${item.id}`"
               :is-ordered-by-stock-order="item.isOrderedByStockOrder"
@@ -664,6 +687,19 @@
             :data-testid="`${props.dataTestid}-TdOrderedByProduction-${item.id}`"
           >
             {{ item.orderedByProduction }}
+          </YTableTd>
+
+          <!-- Готовность к комплектации -->
+          <YTableTd
+            class="table-operation-new__td center"
+            :class="{
+              'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
+            }"
+            :data-testid="`${props.dataTestid}-TdChildrenCalculateNeedsTime-${item.id}`"
+          >
+            {{
+              getLocalDateAndTime(item.childrenCalculateNeedsTime, true) || '-'
+            }}
           </YTableTd>
 
           <!-- Требуемое время готовности -->
@@ -909,7 +945,7 @@
       </template>
 
       <YTableRow v-if="isPaginating" class="table-operation-new__row">
-        <YTableTd v-for="i in 10" :key="i" class="table-operation-new__td">
+        <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
           <YSkeleton class="table-operation-new__skeleton" />
         </YTableTd>
 
@@ -1383,7 +1419,7 @@ const getItemWithAction = (
       },
 
       {
-        value: 'Принадлженость',
+        value: 'Принадлежность',
         function: () => {
           state.selectedDetalId = item.detalId;
           state.isShowBelongingModal = true;
@@ -1401,7 +1437,7 @@ const getItemWithAction = (
       {
         value: 'Примечание',
         function: () => {
-          state.selectedDescription = item.descriptions;
+          state.selectedDescription = item.description;
           state.isShowDescription = true;
         }
       }

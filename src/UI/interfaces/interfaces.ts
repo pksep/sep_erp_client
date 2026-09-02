@@ -103,6 +103,8 @@ export interface ITableItemPopoverOption {
   value: string;
   function: () => void;
   style?: Record<string, string>;
+  disabled?: boolean;
+  disabledReason?: string;
 }
 
 export interface ITableItemPopover {

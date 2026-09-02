@@ -13,6 +13,7 @@
       title="Сборочная единица (Тип СБ)"
       type="cbed"
       :is-error-fetch="state.isErrorFetch"
+      :is-parent-filter-active="props.isParentFilterActive"
       :is-show-responsibleFilter="false"
       :items-length="state.allCbed?.length || 0"
       :light="props.light"
@@ -117,7 +118,7 @@
 </template>
 <script setup lang="ts">
 import BasePaginationTable from '@/UI/BasePaginationTable.vue';
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, reactive, onMounted, ref, watch } from 'vue';
 import { isClientError } from '@pksep/reqi';
 import { useCbedStore } from '@/stores/cbed';
 import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
@@ -166,6 +167,7 @@ const state = reactive({
 });
 
 const { entity, activateElement } = useActiveElements(props);
+const currentFetchId = ref(0);
 
 watch(
   () => props.filterParams,
@@ -260,17 +262,41 @@ const unmountDbClick = (cb: ModelCbed): void => {
   emits('unmount-dbl-set', cb);
 };
 
+const filterNoOperationCbedByParent = (items: any[]): any[] => {
+  if (!props.isParentFilterActive) return items;
+
+  const selectedIds = new Set((props.listCbed || []).map(cbed => cbed.id));
+
+  if (!selectedIds.size) return [];
+
+  return items.filter(item => {
+    const id = typeof item === 'number' ? item : item?.id;
+
+    return selectedIds.has(id);
+  });
+};
+
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   // Централизованно блокируем все повторные запросы закрытой таблицы.
   if (!canView.value) return;
+
+  const fetchId = currentFetchId.value + 1;
+  currentFetchId.value = fetchId;
 
   if (!props.refetchData) {
     cbedStore.clearAllCbed();
     return;
   }
 
+  if (props.isParentFilterActive && !props.listCbed?.length) {
+    state.withOperationsCbedCount = [];
+    cbedStore.clearAllCbed();
+    return;
+  }
+
   const parametrs = {
     ...state.unmountPaginationData,
+    listCbed: JSON.stringify(props.listCbed || []),
     isSortedByAttention: props.filterParams?.isSortedByAttention,
     isSortedByDate: props.filterParams?.isSortedByDate,
     isSortedByOwn: props.filterParams?.isSortedByOwn,
@@ -279,8 +305,14 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     enableIsDiscontinuedView: props.enableDiscontinuedView
   };
   try {
-    state.withOperationsCbedCount =
+    const withOperationsCbedCount =
       await cbedStore.getCbEdOperations(parametrs);
+
+    if (fetchId !== currentFetchId.value) return;
+
+    state.withOperationsCbedCount = filterNoOperationCbedByParent(
+      withOperationsCbedCount
+    );
   } catch (error) {
     if (isClientError(error)) {
       console.error('Ошибка при получении данных на клиенте', error);
@@ -288,6 +320,9 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     }
     throw error;
   }
+
+  if (fetchId !== currentFetchId.value) return;
+
   await cbedStore.fetchAllCbedPagination(parametrs, deleteOlds);
 };
 

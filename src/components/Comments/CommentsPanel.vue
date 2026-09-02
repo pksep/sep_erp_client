@@ -8,6 +8,7 @@
     <div class="modal-comment__input">
       <YContentEditor
         :key="rootEditorKey"
+        ref="rootEditor"
         v-model="commentText"
         class="modal-comment__input__editor"
         active-attach-file
@@ -27,10 +28,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { ActionEntityTypes, ModelComment } from '@pksep/zod-shared';
 import CommentsContent from '@/components/Comments/CommentsContent.vue';
-import type { ICommentEditorSendPayload } from '@/components/Comments/interfaces/interfaces';
+import type {
+  ICommentEditorExposed,
+  ICommentEditorSendPayload
+} from '@/components/Comments/interfaces/interfaces';
 import { getCommentEditorFiles } from '@/components/Comments/utils/comment-files';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import useSubmitLock from '@/extensions/actions/use-submit-lock';
@@ -53,6 +57,7 @@ const emits = defineEmits<ICommentsPanelEmit>();
 
 const commentText = ref('');
 const rootEditorKey = ref(0);
+const rootEditor = ref<ICommentEditorExposed | null>(null);
 const commentEntityStore = useCommentEntityStore();
 const { isSubmitting, runOnce } = useSubmitLock();
 
@@ -82,29 +87,24 @@ const resetPanelState = () => {
   state.page = 0;
   commentText.value = '';
   rootEditorKey.value += 1;
-  commentEntityStore.reset();
+  // Фоновая панель не должна очищать список другой активной сущности.
+  commentEntityStore.reset({
+    entityId: props.entityId,
+    entityType: props.entityType
+  });
 };
 
 /**
- * Отправляет комментарий с вложениями без параллельного повторного запроса.
+ * Возвращает выбранные на узком экране файлы во внутреннюю очередь редактора.
  * @param files Выбранные пользователем файлы.
+ * @param onlyMedia Признак набора, содержащего только фото и видео.
  */
-const handleAttachFiles = async (files: FileList): Promise<void> => {
-  await runCommentSubmission(async () => {
-    const documents = await commentEntityStore.uploadCommentDocuments(
-      Array.from(files || [])
-    );
-
-    await commentEntityStore.createCommentEntity({
-      content: commentText.value,
-      entityId: props.entityId,
-      entityType: props.entityType,
-      documents
-    });
-
-    commentText.value = '';
-    rootEditorKey.value += 1;
-  });
+const handleAttachFiles = async (
+  files: FileList,
+  onlyMedia: boolean
+): Promise<void> => {
+  // На мобильном редактор отдаёт файлы родителю; повторная постановка открывает штатный предпросмотр.
+  await rootEditor.value?.queueAttachFiles(files, onlyMedia);
 };
 
 /**
@@ -177,6 +177,14 @@ onMounted(async () => {
   if (props.active) {
     await initComments();
   }
+});
+
+onUnmounted(() => {
+  // Инвалидируем незавершённые запросы только если панель всё ещё владеет списком.
+  commentEntityStore.reset({
+    entityId: props.entityId,
+    entityType: props.entityType
+  });
 });
 </script>
 

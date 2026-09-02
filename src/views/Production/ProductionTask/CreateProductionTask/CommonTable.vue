@@ -167,8 +167,31 @@
           № Заказа покупателя
         </YTableTh>
 
+        <TableThSort
+          v-if="typeWorking === StockOrderType.metall && props.sortable"
+          v-model="
+            state.sortThColumns[
+              ProductionTaskPlanSortField.calculatedCreateTime
+            ].sortDesc
+          "
+          class="common-table__th"
+          data-testid="CommonTable-Header-RequiredTimeToReady"
+          :disabled="props.isLoading || props.isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionTaskPlanSortField.calculatedCreateTime)
+          "
+        >
+          <YTooltip
+            class="common-table__tooltip"
+            hint="Требуемое время готовности"
+            position="top-center"
+          >
+            Требуемое время готовности
+          </YTooltip>
+        </TableThSort>
+
         <YTableTh
-          v-if="typeWorking === StockOrderType.metall"
+          v-else-if="typeWorking === StockOrderType.metall"
           class="common-table__th"
           data-testid="CommonTable-Header-RequiredTimeToReady"
         >
@@ -181,21 +204,77 @@
           </YTooltip>
         </YTableTh>
 
+        <TableThSort
+          v-if="props.sortable"
+          v-model="
+            state.sortThColumns[ProductionTaskPlanSortField.ordered].sortDesc
+          "
+          class="common-table__th"
+          data-testid="CommonTable-Header-Ordered"
+          :disabled="props.isLoading || props.isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionTaskPlanSortField.ordered)
+          "
+        >
+          Заказано на складе
+        </TableThSort>
+
         <YTableTh
+          v-else
           class="common-table__th"
           data-testid="CommonTable-Header-Ordered"
         >
           Заказано на складе
         </YTableTh>
 
+        <TableThSort
+          v-if="props.sortable"
+          v-model="
+            state.sortThColumns[ProductionTaskPlanSortField.orderedByProduction]
+              .sortDesc
+          "
+          class="common-table__th"
+          data-testid="CommonTable-Header-PlannedByPZ"
+          :disabled="props.isLoading || props.isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionTaskPlanSortField.orderedByProduction)
+          "
+        >
+          Запланировано по ПЗ
+        </TableThSort>
+
         <YTableTh
+          v-else
           class="common-table__th"
           data-testid="CommonTable-Header-PlannedByPZ"
         >
           Запланировано по ПЗ
         </YTableTh>
 
+        <TableThSort
+          v-if="props.sortable"
+          v-model="
+            state.sortThColumns[ProductionTaskPlanSortField.maxAvailable]
+              .sortDesc
+          "
+          class="common-table__th"
+          data-testid="CommonTable-Header-AvailableForPZ"
+          :disabled="props.isLoading || props.isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionTaskPlanSortField.maxAvailable)
+          "
+        >
+          <YTooltip
+            class="common-table__tooltip"
+            hint="Доступно к планированию по ПЗ"
+            position="top-center"
+          >
+            Доступно к планированию по ПЗ
+          </YTooltip>
+        </TableThSort>
+
         <YTableTh
+          v-else
           class="common-table__th"
           data-testid="CommonTable-Header-AvailableForPZ"
         >
@@ -208,14 +287,53 @@
           </YTooltip>
         </YTableTh>
 
+        <TableThSort
+          v-if="props.sortable"
+          v-model="
+            state.sortThColumns[ProductionTaskPlanSortField.deficit].sortDesc
+          "
+          class="common-table__th"
+          data-testid="CommonTable-Header-Deficit"
+          :disabled="props.isLoading || props.isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionTaskPlanSortField.deficit)
+          "
+        >
+          Дефицит
+        </TableThSort>
+
         <YTableTh
+          v-else
           class="common-table__th"
           data-testid="CommonTable-Header-Deficit"
         >
           Дефицит
         </YTableTh>
 
+        <TableThSort
+          v-if="props.sortable"
+          v-model="
+            state.sortThColumns[ProductionTaskPlanSortField.shipmentDeficit]
+              .sortDesc
+          "
+          class="common-table__th"
+          data-testid="CommonTable-Header-DeficitBySO"
+          :disabled="props.isLoading || props.isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionTaskPlanSortField.shipmentDeficit)
+          "
+        >
+          <YTooltip
+            class="common-table__tooltip"
+            hint="Дефицит по заказам на отгрузку"
+            position="top-center"
+          >
+            Дефицит по ЗО
+          </YTooltip>
+        </TableThSort>
+
         <YTableTh
+          v-else
           class="common-table__th"
           data-testid="CommonTable-Header-DeficitBySO"
         >
@@ -228,16 +346,52 @@
           </YTooltip>
         </YTableTh>
 
+        <TableThSort
+          v-if="typeWorking === StockOrderType.metall && props.sortable"
+          v-model="
+            state.sortThColumns[
+              ProductionTaskPlanSortField.productionTaskDeficit
+            ].sortDesc
+          "
+          class="common-table__th"
+          data-testid="CommonTable-Header-DeficitByPT"
+          :disabled="props.isLoading || props.isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionTaskPlanSortField.productionTaskDeficit)
+          "
+        >
+          Дефицит по ПЗ
+        </TableThSort>
+
         <YTableTh
-          v-if="typeWorking === StockOrderType.metall"
+          v-else-if="typeWorking === StockOrderType.metall"
           class="common-table__th"
           data-testid="CommonTable-Header-DeficitByPT"
         >
           Дефицит по ПЗ
         </YTableTh>
 
+        <TableThSort
+          v-if="typeWorking === StockOrderType.metall && props.sortable"
+          v-model="
+            state.sortThColumns[
+              ProductionTaskPlanSortField.globalProductionTaskDeficit
+            ].sortDesc
+          "
+          class="common-table__th"
+          data-testid="CommonTable-Header-TotalDeficit"
+          :disabled="props.isLoading || props.isPaginating"
+          @unmount-change="
+            handleChangeSort(
+              ProductionTaskPlanSortField.globalProductionTaskDeficit
+            )
+          "
+        >
+          Общий дефицит по ПЗ
+        </TableThSort>
+
         <YTableTh
-          v-if="typeWorking === StockOrderType.metall"
+          v-else-if="typeWorking === StockOrderType.metall"
           class="common-table__th"
           data-testid="CommonTable-Header-TotalDeficit"
         >
@@ -344,7 +498,7 @@
           <YTableRow
             class="td-row"
             :data-testid="`CommonTable-Row${item.id}`"
-            @click="!props.deletePosition && toggleEntity(inx)"
+            @click="handleRowSelectionClick($event, inx)"
           >
             <template v-if="!props.deletePosition || item.isSelected">
               <YTableTd
@@ -367,12 +521,14 @@
                     v-if="!props.deletePosition"
                     hint="Вы не можете ставить значение меньше единицы"
                     position="top-left"
-                    :is-can-show="!item.myQuantity"
+                    :is-can-show="
+                      !props.alwaysEnableSelection && !item.myQuantity
+                    "
                   >
                     <YCheckbox
                       data-testid="CommonTable-Row-Select-Checkbox"
                       size="small"
-                      :disabled="!item.myQuantity || !item.maxAvailable"
+                      :disabled="!isItemSelectable(item)"
                       :model-value="item.isSelected"
                       @update:model-value="toggleEntity(inx)"
                     />
@@ -420,7 +576,11 @@
                 class="center"
                 data-testid="CommonTable-Row-Number"
               >
-                {{ item.productionTaskId || '-' }}
+                <ProductionTaskNumber
+                  v-if="item.productionTaskId"
+                  :production-task-id="item.productionTaskId"
+                />
+                <span v-else>-</span>
               </YTableTd>
 
               <!-- Изображение -->
@@ -586,7 +746,13 @@
               </YTableTd>
 
               <!-- Свое кол-во -->
-              <YTableTd class="center" data-testid="CommonTable-Row-MyQuantity">
+              <YTableTd
+                class="center"
+                data-testid="CommonTable-Row-MyQuantity"
+                data-ignore-row-selection
+                @click.stop
+                @mousedown.stop
+              >
                 <YInputNumber
                   v-model="item.myQuantity"
                   class="minor common-table__input"
@@ -594,7 +760,6 @@
                   is-integer
                   :max="item.maxAvailable"
                   :min="0"
-                  @click.stop
                 />
               </YTableTd>
 
@@ -706,8 +871,12 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { useUsersStore } from '@/stores/users';
 import {
   ICommonTableEmits,
-  ICommonTableProps
+  ICommonTableProps,
+  IProductionTaskPlanSortColumn,
+  IProductionTaskPlanSortItem,
+  ProductionTaskPlanSortField
 } from './interfaces/common-table';
+import { IProductionTaskItem } from './interfaces/production-task-extenstions';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -734,6 +903,9 @@ import { getTimeMinutes } from '@/utils/date/default-date';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableImage from '@/UI/TableImage.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -741,14 +913,62 @@ const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
 
-const props = defineProps<ICommonTableProps>();
+const props = withDefaults(defineProps<ICommonTableProps>(), {
+  sortable: false
+});
 
 const SKELETON_ROWS_COUNT = 15;
 
 const emits = defineEmits<ICommonTableEmits>();
 
+const sortThColumns = reactive<
+  Record<ProductionTaskPlanSortField, IProductionTaskPlanSortColumn>
+>({
+  [ProductionTaskPlanSortField.calculatedCreateTime]: {
+    sortField: ProductionTaskPlanSortField.calculatedCreateTime,
+    sortDesc: props.typeWorking === StockOrderType.metall ? false : undefined,
+    number: props.typeWorking === StockOrderType.metall ? 1 : 0
+  },
+  [ProductionTaskPlanSortField.ordered]: {
+    sortField: ProductionTaskPlanSortField.ordered,
+    sortDesc: undefined,
+    number: 0
+  },
+  [ProductionTaskPlanSortField.orderedByProduction]: {
+    sortField: ProductionTaskPlanSortField.orderedByProduction,
+    sortDesc: undefined,
+    number: 0
+  },
+  [ProductionTaskPlanSortField.maxAvailable]: {
+    sortField: ProductionTaskPlanSortField.maxAvailable,
+    sortDesc: true,
+    number: props.typeWorking === StockOrderType.metall ? 2 : 1
+  },
+  [ProductionTaskPlanSortField.deficit]: {
+    sortField: ProductionTaskPlanSortField.deficit,
+    sortDesc: undefined,
+    number: 0
+  },
+  [ProductionTaskPlanSortField.shipmentDeficit]: {
+    sortField: ProductionTaskPlanSortField.shipmentDeficit,
+    sortDesc: undefined,
+    number: 0
+  },
+  [ProductionTaskPlanSortField.productionTaskDeficit]: {
+    sortField: ProductionTaskPlanSortField.productionTaskDeficit,
+    sortDesc: undefined,
+    number: 0
+  },
+  [ProductionTaskPlanSortField.globalProductionTaskDeficit]: {
+    sortField: ProductionTaskPlanSortField.globalProductionTaskDeficit,
+    sortDesc: undefined,
+    number: 0
+  }
+});
+
 const state = reactive({
   items: computed(() => props.items),
+  sortThColumns,
   metalloworkingId: null,
   isShowMetalloworkinOperationModal: false,
   assemblyId: null,
@@ -787,6 +1007,70 @@ const unmountRefresh = (): void => {
   emits('unmount-refresh');
 };
 
+/** Возвращает активные правила сортировки с внутренним приоритетом. */
+const getActiveSortColumns = (): IProductionTaskPlanSortColumn[] => {
+  // Неактивное состояние undefined означает возврат к сортировке по умолчанию.
+  return Object.values(state.sortThColumns).filter(item =>
+    isSortDescActive(item.sortDesc)
+  );
+};
+
+/** Возвращает следующий номер приоритета для новой активной сортировки. */
+const getNextSortNumber = (): number => {
+  // Новое поле применяется после уже выбранных пользователем правил.
+  return Math.max(0, ...getActiveSortColumns().map(item => item.number)) + 1;
+};
+
+/** Перенумеровывает активные правила без пропусков в приоритетах. */
+const normalizeSortNumbers = (): void => {
+  const activeColumns = getActiveSortColumns().sort((first, second) => {
+    // Нулевой приоритет новой колонки временно располагается последним.
+    const firstNumber =
+      first.number === 0 ? Number.MAX_SAFE_INTEGER : first.number;
+    const secondNumber =
+      second.number === 0 ? Number.MAX_SAFE_INTEGER : second.number;
+
+    return firstNumber - secondNumber;
+  });
+
+  activeColumns.forEach((item, index) => {
+    // API ожидает правила в том же порядке, в котором их включил пользователь.
+    item.number = index + 1;
+  });
+};
+
+/** Возвращает API-контракт активных правил без внутреннего приоритета. */
+const getSortItemsForEmit = (): IProductionTaskPlanSortItem[] => {
+  // Поле number используется только состоянием заголовков таблицы.
+  return getActiveSortColumns()
+    .sort((first, second) => first.number - second.number)
+    .map(item => ({
+      sortField: item.sortField,
+      sortDesc: item.sortDesc
+    }));
+};
+
+/**
+ * Обновляет приоритет изменённого заголовка и передаёт сортировку владельцу данных.
+ * @param sortField Поле, направление которого изменил пользователь.
+ */
+const handleChangeSort = (sortField: ProductionTaskPlanSortField): void => {
+  const sortColumn = state.sortThColumns[sortField];
+
+  if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
+    // Новая активная колонка получает следующий свободный приоритет.
+    sortColumn.number = getNextSortNumber();
+  }
+
+  if (!isSortDescActive(sortColumn.sortDesc)) {
+    // Сброшенная колонка больше не участвует в отправляемом массиве.
+    sortColumn.number = 0;
+  }
+
+  normalizeSortNumbers();
+  emits('unmount-sort', getSortItemsForEmit());
+};
+
 /**
  * Возвращает типы skeleton-ячеек в том же количестве, что и реальные колонки.
  */
@@ -819,11 +1103,22 @@ const skeletonColumns = computed((): string[] => {
   return columns;
 });
 
+/**
+ * Определяет доступность выбора строки с учетом сценария таблицы.
+ * @param item - Позиция производственного задания.
+ * @returns Доступность чекбокса строки.
+ */
+const isItemSelectable = (item: IProductionTaskItem): boolean => {
+  // В декомпозиции промежуточное количество не должно блокировать чекбокс.
+  if (props.alwaysEnableSelection) return true;
+
+  // Обычное создание ПЗ сохраняет прежние ограничения доступного количества.
+  return item.myQuantity >= 1 && Boolean(item.maxAvailable);
+};
+
 const isDisabledCheckAll = computed(
   () =>
-    props.isLoading ||
-    props.isPaginating ||
-    !state.items.some(item => item.maxAvailable || item.myQuantity >= 1)
+    props.isLoading || props.isPaginating || !state.items.some(isItemSelectable)
 );
 
 watch(
@@ -831,9 +1126,7 @@ watch(
   (newVal, oldVal) => {
     if (JSON.stringify(newVal) !== JSON.stringify(oldVal)) {
       state.entiesToStartProduction = state.items.reduce((quantity, item) => {
-        return item.myQuantity >= 1 && item.maxAvailable
-          ? quantity + 1
-          : quantity;
+        return isItemSelectable(item) ? quantity + 1 : quantity;
       }, 0);
     }
   }
@@ -847,13 +1140,11 @@ watch(
 );
 
 const setCheckAll = (): void => {
-  const isExistActiveItems = state.items.some(
-    item => item.myQuantity >= 1 || item.maxAvailable
-  );
+  const isExistActiveItems = state.items.some(isItemSelectable);
 
   if (isExistActiveItems) {
     state.isCheckedAll = state.items.every(
-      item => item.isSelected || item.myQuantity < 1 || !item.maxAvailable
+      item => item.isSelected || !isItemSelectable(item)
     );
   } else {
     state.isCheckedAll = false;
@@ -904,7 +1195,7 @@ const handleClickOnRequiredTime = (item: any): void => {
   state.isShowOrders = true;
 };
 
-const showOperationLength = (entity): void =>
+const showOperationLength = (entity): number =>
   entity?.techProcesses?.operations?.length || 0;
 
 const openOperationPath = (item): void => {
@@ -921,14 +1212,35 @@ const openOperationPath = (item): void => {
 };
 
 const toggleEntity = (index: number): void => {
-  if (state.items[index].myQuantity < 1 || !state.items[index].maxAvailable)
-    return;
+  if (!isItemSelectable(state.items[index])) return;
 
   state.items[index].isSelected = !state.items[index].isSelected;
 
   setCheckAll();
 
   emitSelectPosition();
+};
+
+/**
+ * Переключает выбор строки только при клике вне интерактивной ячейки количества.
+ * @param event - Событие клика по строке таблицы.
+ * @param index - Индекс позиции в текущем списке.
+ */
+const handleRowSelectionClick = (event: MouseEvent, index: number): void => {
+  // В таблице удаления выбор строки по клику изначально отключён.
+  if (props.deletePosition) return;
+
+  // Поле «СВОЕ кол-во» управляет только количеством и не меняет чекбоксы.
+  const eventTarget = event.target;
+  if (
+    eventTarget instanceof Element &&
+    eventTarget.closest('[data-ignore-row-selection]')
+  ) {
+    return;
+  }
+
+  // Остальная площадь строки сохраняет существующее переключение выбора.
+  toggleEntity(index);
 };
 
 const selectAllItem = (): void => {
@@ -942,7 +1254,7 @@ const selectAllItem = (): void => {
     );
 
   for (const item of state.items) {
-    if (item.myQuantity >= 1 && item.maxAvailable) {
+    if (isItemSelectable(item)) {
       item.isSelected = newVal;
     }
   }
@@ -964,18 +1276,30 @@ const emitSelectPosition = (): void => {
   emits('unmount-change-position', state.items);
 };
 
+/**
+ * Открывает штатную модалку краткой информации производственной сущности.
+ * @param item - Строка доступной либо выбранной позиции ПЗ.
+ */
 const openInformationModal = (item): void => {
+  // Без сущности и её идентификатора модалка не сможет загрузить данные.
   const { entity } = item;
-  if (!entity) return showMessage('', 'Произошла ошибка при открытии', 'w');
+  if (!entity?.id) return showMessage('', 'Произошла ошибка при открытии', 'w');
 
+  // Обе формы поля типа встречаются в обычном создании и декомпозиции ПЗ.
+  const entityType = item.typeIzd || item.type_izd;
   state.selectEntityId = entity.id;
 
-  if (item?.type_izd) {
-    if (item.type_izd === IzdType.cbed) state.isShowCbedModal = true;
-    if (item.type_izd === IzdType.product) state.isShowProductModal = true;
+  if (entityType === IzdType.cbed) {
+    state.isShowCbedModal = true;
     return;
   }
 
+  if (entityType === IzdType.product) {
+    state.isShowProductModal = true;
+    return;
+  }
+
+  // Деталь является явным типом либо fallback для старых строк металлообработки.
   state.isShowDetalModal = true;
 };
 
@@ -1112,5 +1436,19 @@ td.common-table__td-name {
 
 .common-table__input {
   width: 100%;
+}
+
+:deep(
+    fieldset.input-yui-kit.common-table__input
+      .input-yui-kit__button-up:disabled
+  ),
+:deep(
+    fieldset.input-yui-kit.common-table__input
+      .input-yui-kit__button-down:disabled
+  ) {
+  background-color: var(--surface-disabled);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+  opacity: 0.35;
 }
 </style>

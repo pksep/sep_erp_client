@@ -367,6 +367,8 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       operationArr:
         item.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
       remaining: item.remainingByProductionTask,
+      transferableQuantity: item.transferableQuantity,
+      parentProductionTaskId: item.parentProductionTaskId,
       currentOperation: item.mainOperation
         ? getOperation(
             item.mainOperation,

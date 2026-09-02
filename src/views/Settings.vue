@@ -229,7 +229,7 @@
           }"
           data-testid="SettingsPage-Link-Actions"
           data-tour-id="SettingsPage-Link-Actions"
-          :to="{ name: 'actions' }"
+          :to="{ name: 'actions', query: { fromSettings: 'true' } }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.action') }}</template>

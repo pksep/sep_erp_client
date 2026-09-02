@@ -159,7 +159,7 @@
                     class="executive-table__wrapper"
                     :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
                   >
-                    <YPopover
+                    <ActionPopover
                       class="executive-table__popover"
                       :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
                       :is-show="
@@ -178,12 +178,30 @@
                           function: () => {
                             openModalPTByParents(position);
                           }
+                        },
+
+                        {
+                          value: 'Декомпозировать ПЗ',
+                          disabled:
+                            position.parentProductionTaskId !== null ||
+                            position.transferableQuantity <= 0,
+                          disabledReason:
+                            position.parentProductionTaskId !== null
+                              ? 'Декомпозированное ПЗ нельзя декомпозировать повторно'
+                              : 'Нельзя декомпозировать сущность с отметками',
+                          function: () => {
+                            emit(
+                              'unmount-decompose',
+                              position.productionTaskId,
+                              position.id
+                            );
+                          }
                         }
                       ]"
                       @click.stop="
                         togglePopover(position.operationPositionId, $event)
                       "
-                      @close="closePopover"
+                      @close="closePopover(position.operationPositionId)"
                     />
                   </div>
                 </YTableTd>
@@ -385,6 +403,7 @@ import printJS from 'print-js';
 import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -401,6 +420,7 @@ import getStartTimeClass, {
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import useUsersFilter from '@/extensions/users/use-users-filter';
@@ -1336,7 +1356,15 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           width: 50,
           dataTestId: 'ExecutiveTable-Th-NumberPT',
           render: (data: { position: IExecutiveContentItem }) =>
-            h(TableTd, null, { default: () => data.position.numberTask })
+            h(TableTd, null, {
+              default: () => [
+                '№ ',
+                h(ProductionTaskNumber, {
+                  productionTaskId: data.position.productionTaskId
+                }),
+                ` ${data.position.numberTask}`
+              ]
+            })
         });
         break;
 

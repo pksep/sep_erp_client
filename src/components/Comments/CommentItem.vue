@@ -153,6 +153,7 @@ import { ModelComment } from '@pksep/zod-shared';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import CommentAttachments from '@/components/Comments/CommentAttachments.vue';
 import type {
+  ICommentEditorExposed,
   ICommentEditorSendPayload,
   ICommentItemEmit
 } from './interfaces/interfaces';
@@ -173,7 +174,7 @@ const authUser = authStore.getAuth;
 const emit = defineEmits<ICommentItemEmit>();
 const commentText = ref('');
 const editedText = ref(props.comment.content);
-const editor = ref(null);
+const editor = ref<ICommentEditorExposed | null>(null);
 const replyEditorKey = ref(0);
 const { isSubmitting: isPinPending, runOnce: runPinOnce } = useSubmitLock();
 
@@ -215,8 +216,13 @@ const toggleShowButton = async (threadId: string): Promise<void> => {
   isShowedAllReplies.value = !isShowedAllReplies.value;
 };
 
-const handleAttachFiles = async (files: FileList): Promise<void> => {
-  await sendReply(commentText.value, undefined, Array.from(files || []));
+/** Возвращает выбранные на узком экране файлы в предпросмотр редактора ответа. */
+const handleAttachFiles = async (
+  files: FileList,
+  onlyMedia: boolean
+): Promise<void> => {
+  // Ответ отправится только после подтверждения, вместе с оставшимися в очереди файлами.
+  await editor.value?.queueAttachFiles(files, onlyMedia);
 };
 
 /** Передаёт ответ вместе с обеими группами вложений из редактора. */
