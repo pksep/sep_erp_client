@@ -1,8 +1,5 @@
 import { IOptionWithHint } from '@/components/interface';
-import {
-  IMetalloworkingExtensionTableItem,
-  IMetalloworkingTableItem
-} from '@/components/Metalloworking/interfaces/interfaces';
+import { IMetalloworkingExtensionTableItem } from '@/components/Metalloworking/interfaces/interfaces';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
@@ -21,12 +18,11 @@ import {
   ModelDetal,
   tablesEnumConfig,
   metalloworkingTableConfig,
-  ProductionPlanSortField
+  ProductionPlanSortField,
+  GetMetaloworkingPaginationDtoZodType
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, reactive, watch } from 'vue';
-import printJS from 'print-js';
-import { $tt } from '@/utils/translate';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 import useTablesStore from '@/stores/tables';
@@ -35,6 +31,8 @@ import { ITableSettingsItems } from '@/UI/Table/interface';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 import { isClientError } from '@pksep/reqi';
+import useExcelExport from '@/extensions/excel-export/use-excel-export';
+import type { MetalloworkingExcelExportColumn } from '@/api/interface/excel-export.interface';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -52,6 +50,7 @@ const useMetalloworkinTable = (options?: {
   const metalWorkingStore = useMetalworkingStore();
   const tablesStore = useTablesStore();
   const { configTables, isSending } = storeToRefs(tablesStore);
+  const { isExporting, startExcelExport } = useExcelExport();
 
   const {
     isOpen: isOpenSelectTablePrint,
@@ -444,6 +443,38 @@ const useMetalloworkinTable = (options?: {
     }
   );
 
+  /**
+   * Возвращает один набор фильтров для таблицы и полного Excel-экспорта.
+   */
+  const getMetalloworkingFilters = (): Omit<
+    GetMetaloworkingPaginationDtoZodType,
+    'page'
+  > => {
+    const orderIds: number[] =
+      state.typeEntity === OrderTypeEnum.buyer
+        ? state.shipmentsIds || []
+        : state.typeEntity === OrderTypeEnum.sclad
+          ? state.stockIds
+          : [];
+    const byOrder = orderIds.length
+      ? {
+          orderId: orderIds,
+          customer: state.typeEntity as OrderTypeEnum
+        }
+      : undefined;
+
+    return {
+      isBan: false,
+      childrenByProductionTaskIds: state.childrenByProductionTaskIds,
+      byParents: state.byParents,
+      byOrder,
+      searchString: String(state.searchString),
+      responsibleUserId: state.usersId[0] ? Number(state.usersId[0]) : null,
+      sort: state.sortThColumns.filter(item => item.sortDesc !== undefined),
+      isDiscontinued: false
+    };
+  };
+
   const fetchOrderPagination = async (): Promise<any | null> => {
     try {
       state.isErrorFetch = false;
@@ -453,35 +484,9 @@ const useMetalloworkinTable = (options?: {
           state.isLoading = true;
         }
 
-        let orderIds = [];
-
-        if (state.typeEntity === OrderTypeEnum.buyer) {
-          orderIds = state.shipmentsIds;
-        } else if (state.typeEntity === OrderTypeEnum.sclad) {
-          orderIds = state.stockIds;
-        }
-
-        const userId = state.usersId[0] ? Number(state.usersId[0]) : null;
-
-        let byOrder;
-        if (orderIds.length) {
-          byOrder = {
-            orderId: orderIds,
-            customer: state.typeEntity
-          };
-        }
-
         const res = await metalWorkingStore.fetchMetaloworkingPagination({
-          page: state.page,
-          isBan: false,
-          childrenByProductionTaskIds: state.childrenByProductionTaskIds,
-          byParents: state.byParents,
-          byOrder,
-          searchString: String(state.searchString),
-
-          responsibleUserId: userId,
-          sort: state.sortThColumns.filter(item => item.sortDesc !== undefined),
-          isDiscontinued: false
+          ...getMetalloworkingFilters(),
+          page: state.page
         });
 
         state.items = getMetalloworkingExtensionTableItems(
@@ -737,29 +742,19 @@ const useMetalloworkinTable = (options?: {
     await func();
   };
 
-  const handlePrint = (): void => {
-    let items: Partial<IMetalloworkingTableItem>[] = state.items;
-
-    if (state.selectColumns.has(tablesEnumConfig.number))
-      items = items.map((item, idx) => ({
-        ...item,
-        number: idx + 1
-      }));
-
-    const availableColumn = state.optionsSelectColumn.filter(column =>
-      state.selectColumns.has(column.field)
-    );
-
-    printJS({
-      printable: items,
-      properties: availableColumn.map(column => ({
-        field: column.field,
-        displayName: $tt(`metalloworkingTable.${column.label}`)
-      })),
-      type: 'json',
-      documentTitle: 'Металлобработка',
-      onPrintDialogClose: () => unmountCloseSelectTablePrint()
+  /**
+   * Передаёт текущую выборку металлообработки в общую очередь Excel-экспорта.
+   */
+  const handleExcelExport = async (): Promise<void> => {
+    const isDownloaded = await startExcelExport({
+      reportType: 'metalloworking.list',
+      columns: Array.from(
+        state.selectColumns
+      ) as MetalloworkingExcelExportColumn[],
+      filters: getMetalloworkingFilters()
     });
+
+    if (isDownloaded) unmountCloseSelectTablePrint();
   };
 
   const handleSaveConfig = async (
@@ -799,7 +794,7 @@ const useMetalloworkinTable = (options?: {
     fetchOrderPagination,
     paginationFetch,
     unmountArchive,
-    handlePrint,
+    handleExcelExport,
     unmountCloseSelectTableVisible,
     isOpenSelectTableVisible,
     unmountOpenSelectTableVisible,
@@ -807,6 +802,7 @@ const useMetalloworkinTable = (options?: {
     printedOptionsColumn,
     visibleColumns,
     isSending,
+    isExporting,
     unmountChangeSortTh
   };
 };

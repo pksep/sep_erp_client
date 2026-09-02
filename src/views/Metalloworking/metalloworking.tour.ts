@@ -204,13 +204,6 @@ export const metalloworkingColumnTourByField: Partial<
 
 export const metalloworkingFooterTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="Metalloworking-ColumnButton"]' },
-    content: {
-      title: 'Столбцы',
-      description: 'Настройка отображаемых колонок.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="Metalloworking-PrintButton"]' },
     content: {
       title: 'Экспорт',

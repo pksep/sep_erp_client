@@ -971,30 +971,12 @@
           class="assembly__buttons no-print"
           :data-testid="`Assembly-ButtonControl`"
         >
-          <YTooltip
-            hint="Сначала закончите настройку столбцов"
-            position="top-center"
-            :is-can-show="state.choosePrint"
-          >
-            <YButton
-              class="assembly__button"
-              data-tour-id="Assembly-ColumnButton"
-              size="small"
-              :data-testid="`Assembly-Button-PrintColumns`"
-              :disabled="state.choosePrint"
-              @click="openChoosePrint"
-            >
-              <YIcon height="16" name="printer" width="16" />
-              Столбцы для печати
-            </YButton>
-          </YTooltip>
-
           <YButton
-            data-tour-id="Assembly-PrintButton"
+            data-tour-id="Assembly-ExcelExportButton"
             size="small"
-            disabled
             :data-testid="`Assembly-Button-ExportToExcel`"
-            @click="exportToExcel"
+            :disabled="state.isExcelColumnSelectionOpen || isExporting"
+            @click="openExcelColumnSelection"
           >
             Экспорт в EXCEL
           </YButton>
@@ -1017,17 +999,37 @@
 
       <ShiftTransition>
         <ExportTable
-          v-if="state.choosePrint"
-          class="assembly__print-choose no-print"
+          v-if="state.isExcelColumnSelectionOpen"
+          class="assembly__excel-column-selection no-print"
           translation-prefix="assembleTable"
+          :check-columns="state.checkColumns"
           :columns="tableHeadersFiled"
           :data-testid="`Assembly`"
           :elements="state.assemblyBodyItems"
-          :type="ExportTypesEnum.pdf"
-          @unmount-cancel="state.choosePrint = false"
-          @unmount-print="unmountPrint"
+          :type="ExportTypesEnum.excel"
+          @unmount-cancel="state.isExcelColumnSelectionOpen = false"
           @unmount-select="unmountChooseColumns"
-        />
+        >
+          <template #title> Выбор столбцов </template>
+          <template #description>
+            Укажите, какие столбцы попадут в Excel
+          </template>
+          <template #active-button>
+            <YButton
+              class="export-table__table-button"
+              data-tour-id="Assembly-ExcelExportAction"
+              size="little"
+              :data-testid="`Assembly-Buttons-Export`"
+              :disabled="state.checkColumns.size === 0 || isExporting"
+              @click="exportAssemblyToExcel"
+            >
+              <template #left-icon>
+                <YIcon height="16" name="download" width="16" />
+              </template>
+              {{ isExporting ? 'Формирование файла...' : 'Экспортировать' }}
+            </YButton>
+          </template>
+        </ExportTable>
       </ShiftTransition>
     </div>
 
@@ -1116,7 +1118,6 @@
 </template>
 
 <script setup lang="ts">
-import * as XLSX from 'xlsx';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import {
@@ -1157,6 +1158,7 @@ import {
   IFiltersByByOrder,
   ProductionPlanSortField,
   ModelAssemble,
+  GetAssemblePaginationDtoZodType,
   precentWorksAsOperation,
   returnKolvoCreateWorking
 } from '@pksep/zod-shared';
@@ -1169,7 +1171,6 @@ import {
 import { TCroppedUser } from '@/stores/interfaces/users';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import Chip from '@/UI/Chips/Chip.vue';
-import printJS from 'print-js';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
@@ -1190,6 +1191,8 @@ import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import useAssemble from '@/api/assemble';
 import useSignal from '@/extensions/use-signal';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import useExcelExport from '@/extensions/excel-export/use-excel-export';
+import type { AssemblyExcelExportColumn } from '@/api/interface/excel-export.interface';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1239,6 +1242,7 @@ const { fetchAssemblePagination, deleteAssemble } = useAssemble();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 const { signal, createUpdateDataSignal } = useSignal();
+const { isExporting, startExcelExport } = useExcelExport();
 
 const { assemblyTableBodyItem, assemblyTableHeaderItems } = useAssembleTable();
 
@@ -1317,12 +1321,11 @@ const state = reactive({
   isScrolling: false,
   isArchive: false,
   searchString: '',
-  checkColumns: new Set(),
+  checkColumns: new Set<string>(),
 
   showShipments: false,
   banDialog: false,
-  choosePrint: false,
-  chooseExcel: false,
+  isExcelColumnSelectionOpen: false,
   openPopover: {},
   checkAss: new Set<number>(),
   byParents: {
@@ -1432,7 +1435,8 @@ const unmountOperationPath = async (assemble: ModelAssemble): Promise<void> => {
 };
 
 const unmountChooseColumns = (columns: Set<string | number>): void => {
-  state.checkColumns = columns;
+  // Компонент выбора отдаёт общий тип, но список страницы содержит только допустимые ключи отчёта «Сборка».
+  state.checkColumns = new Set(Array.from(columns).map(String));
 };
 
 const unmountParentFilter = async (
@@ -1494,8 +1498,29 @@ const openBanDialog = (): void => {
   state.banDialog = true;
 };
 
-const openChoosePrint = (): void => {
-  state.choosePrint = true;
+/**
+ * Открывает блок выбора столбцов для нового Excel-экспорта.
+ */
+const openExcelColumnSelection = (): void => {
+  // Кнопка Excel сразу открывает блок столбцов без промежуточного сценария печати.
+  state.isExcelColumnSelectionOpen = true;
+};
+
+/**
+ * Передаёт полный отчёт «Сборка» в общую очередь и закрывает выбор после скачивания.
+ */
+const exportAssemblyToExcel = async (): Promise<void> => {
+  // Сервер получит текущие фильтры и ключи выбранных пользователем столбцов.
+  const isDownloaded = await startExcelExport({
+    reportType: 'assembly.list',
+    columns: Array.from(state.checkColumns) as AssemblyExcelExportColumn[],
+    filters: getAssemblyFilters()
+  });
+
+  if (isDownloaded) {
+    // После готового файла возвращаем пользователя к обычной таблице.
+    state.isExcelColumnSelectionOpen = false;
+  }
 };
 
 const closePopover = (id: number): void => {
@@ -1671,49 +1696,6 @@ const openDocuments = async (id: number, typeIzd: IzdType): Promise<void> => {
   state.showModalFiles = true;
 
   state.itemFiles = entity.documents;
-};
-
-const exportToExcel = (): void => {
-  state.chooseExcel = true;
-  let dt: any = new Date().toLocaleString('ru-RU').split(', ');
-  dt = dt.join('_');
-
-  const tablebody = document.getElementById('assembly-body');
-  const formatName = `Сборка от ${dt}`;
-
-  const workbook = XLSX.utils.table_to_book(tablebody, {
-    sheet: 'sheet'
-  });
-
-  const wscols = Array.from({ length: 16 }, (_, inx) => {
-    if (inx === 0) return { wch: 5 };
-    return { wch: 20 };
-  });
-
-  const sheet = workbook.Sheets['sheet'];
-
-  sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
-  sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
-
-  sheet['!cols'] = wscols;
-  sheet['!cols'][7] = { hidden: true };
-  sheet['!cols'][8] = { hidden: true };
-  sheet['!cols'][10] = { hidden: true };
-  sheet['!cols'][12] = { hidden: true };
-  sheet['!cols'][15] = { hidden: true };
-
-  sheet['A2'] = { t: 's', v: formatName };
-
-  const wopts = {
-    bookType: 'xlsx',
-    bookSST: false,
-    type: 'base64'
-  };
-  const wbout = XLSX.write(workbook, wopts as any);
-  const mediaType =
-    'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
-    wbout;
-  window.location.href = mediaType;
 };
 
 const closeProduct = (): void => {
@@ -1924,6 +1906,50 @@ const updateAssemblyItems = (): AssembleTableBodyItem[] => {
   return updatedList;
 };
 
+/**
+ * Собирает единый набор фильтров для таблицы и полного Excel-экспорта.
+ * @returns Текущие фильтры и сортировка без номера страницы.
+ */
+const getAssemblyFilters = (): Omit<
+  GetAssemblePaginationDtoZodType,
+  'page'
+> => {
+  // Фильтр заказа использует тот же источник идентификаторов, что и экранная таблица.
+  let orderIds: number[] = [];
+
+  if (state.filteringType === OrderTypeEnum.buyer) {
+    orderIds = state.shipmentIds ?? [];
+  } else if (state.filteringType === OrderTypeEnum.sclad) {
+    orderIds = state.stockIds ?? [];
+  }
+
+  let byOrder: IFiltersByByOrder | undefined;
+
+  if (orderIds.length) {
+    byOrder = {
+      orderId: orderIds,
+      customer: state.filteringType
+    };
+  }
+
+  // Возвращаем один контракт, чтобы экран и экспорт не расходились по фильтрам.
+  return {
+    isBan: state.isArchive,
+    searchString: state.searchString,
+    type: state.sortTypeValue,
+    byParents: state.byParents,
+    byOrder,
+    sortReadines: state.sortReadiness,
+    responsibleUserId: state.userIds,
+    onlyCanComplect: state.isReadnessToComplectation,
+    notOrderedByProductionTask: state.notOrderedByProductionTask,
+    sort: getSortItemsForRequest()
+  };
+};
+
+/**
+ * Загружает очередную страницу основной таблицы сборок.
+ */
 const updateData = async (): Promise<void> => {
   // Сбрасываем прошлую ошибку перед новым запросом данных.
   state.isErrorFetch = false;
@@ -1935,36 +1961,10 @@ const updateData = async (): Promise<void> => {
   signal.value = currentSignal;
 
   try {
-    let orderIds = [];
-
-    if (state.filteringType === OrderTypeEnum.buyer) {
-      orderIds = state.shipmentIds;
-    } else if (state.filteringType === OrderTypeEnum.sclad) {
-      orderIds = state.stockIds;
-    }
-
-    let byOrder: IFiltersByByOrder | undefined = undefined;
-
-    if (orderIds && orderIds.length) {
-      byOrder = {
-        orderId: orderIds,
-        customer: state.filteringType
-      };
-    }
-
     const res = await fetchAssemblePagination(
       {
-        page: state.currentPage,
-        isBan: state.isArchive,
-        searchString: state.searchString,
-        type: state.sortTypeValue,
-        byParents: state.byParents,
-        byOrder,
-        sortReadines: state.sortReadiness,
-        responsibleUserId: state.userIds,
-        onlyCanComplect: state.isReadnessToComplectation,
-        notOrderedByProductionTask: state.notOrderedByProductionTask,
-        sort: getSortItemsForRequest()
+        ...getAssemblyFilters(),
+        page: state.currentPage
       },
       currentSignal
     );
@@ -2063,54 +2063,6 @@ const getCheck = (entity: AssembleTableBodyItem): void => {
   }
 };
 
-const unmountPrint = (): void => {
-  // Получаем все исппользуемые стили
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printJS({
-    printable: 'assembly-template',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Сборка',
-
-    style: `
-      ${styles}
-
-      @page {
-          size: A4 landscape !important;
-          margin: 10mm
-        }
-
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-          position: static !important;
-        }
-        body {
-          zoom: 0.7;
-        }
-
-        body .link {
-
-          text-decoration:none !important;
-        }
-
-        .no-print{
-          display: none !important;
-        }
-
-
-
-      }
-    `
-  });
-};
-
 onMounted(async () => {
   state.loader = true;
   state.searchString = '';
@@ -2167,7 +2119,7 @@ onBeforeUnmount(async () => {
   margin-top: 3px;
 }
 
-.assembly-order:has(aside.export-table.assembly__print-choose) {
+.assembly-order:has(aside.export-table.assembly__excel-column-selection) {
   grid-template-columns: auto 312px;
   overflow-x: hidden;
 
