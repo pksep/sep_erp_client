@@ -436,6 +436,7 @@
             :data-testid="`${dataTestid}-OperationByPT-Table`"
             :is-fetch-error="stateOperationByPt.isFetchError"
             :items="stateOperationByPt.items"
+            :production-task-id="props.productionTaskId"
             :type="entityType"
             @unmount-change-executer="unmountChangeExecuter"
             @unmount-refresh="init"
@@ -519,7 +520,7 @@ import { getTimeFromMinute } from '@/utils/time';
 import { isClientError } from '@pksep/reqi';
 import { EntityTypes, openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
-import { RouteLocationResolved, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 
 const { state: stateOperationByPt, fetchTaskByOperation } =
   useOperationByPtTable({
@@ -844,66 +845,78 @@ const handleChangeExecuter = async (
   }
 };
 
+/**
+ * Открывает страницу производственных заданий по основной операции модалки.
+ */
 const handleClickOnName = (): void => {
-  let route: RouteLocationResolved;
-  if (!state?.executerEntity?.id) {
-    if (state.executerType === ExecutiveTypeEnum.equipment) {
-      showMessage(
-        '',
-        'Не возможно перейти к пз по оборудованию. Нет оборудования',
-        'w'
-      );
-
-      return;
-    } else {
-      showMessage(
-        '',
-        'Не возможно перейти к пз по исполнителю. Нет исполнителя',
-        'w'
-      );
-
-      return;
-    }
+  // Без типа операции маршрут не сможет загрузить список ПЗ.
+  if (!state.typeOperationId) {
+    showMessage('', 'Не возможно перейти к ПЗ по операции', 'w');
+    return;
   }
+
+  // Для металлообработки используется отдельное представление ПЗ по операции.
   if (props.entityType === StockOrderType.metall) {
-    route = router.resolve({
+    const route = router.resolve({
+      name: 'task-by-toperation-metalloworking',
+      query: {
+        tOperationId: state.typeOperationId
+      }
+    });
+
+    // Сохраняем привычное открытие связанной страницы в новой вкладке.
+    openInNewTab(route.fullPath);
+    return;
+  }
+
+  // Для сборочных операций открываем общую страницу ПЗ по операции.
+  const route = router.resolve({
+    name: 'production-task-by-toperation',
+    query: {
+      tOperationId: state.typeOperationId
+    }
+  });
+
+  // Сохраняем привычное открытие связанной страницы в новой вкладке.
+  openInNewTab(route.fullPath);
+};
+
+/**
+ * Открывает страницу ПЗ по исполнителю основной операции.
+ *
+ * Для пользователя открывает ПЗ по пользователю, для оборудования — ПЗ по
+ * оборудованию.
+ */
+const handleClickOnExecuter = (): void => {
+  // Ссылка отображается только для назначенного исполнителя.
+  if (!state.executerEntity) return;
+
+  // Оборудование ведет на профильную страницу ПЗ по оборудованию.
+  if (state.executerType === ExecutiveTypeEnum.equipment) {
+    const route = router.resolve({
       name: 'task-by-equipment',
       params: {
         taskId: 'null',
         equipmentId: state.executerEntity.id
       }
     });
-  } else {
-    route = router.resolve({
-      name: 'task-by-user',
-      params: {
-        taskId: 'null',
-        userId: state.executerEntity.id
-      }
-    });
+
+    // Открываем связанную страницу в новой вкладке.
+    openInNewTab(route.fullPath);
+    return;
   }
 
+  // Пользователь ведет на страницу его производственных заданий.
+  const route = router.resolve({
+    name: 'task-by-user',
+    params: {
+      taskId: 'null',
+      userId: state.executerEntity.id
+    }
+  });
+
+  // Открываем связанную страницу в новой вкладке.
   openInNewTab(route.fullPath);
-};
-
-/**
- * Обрабатывает клик по исполнителю
- *
- * Открывает модально окно исполнителя (пользователя / оборудования)
- * @param position
- */
-const handleClickOnExecuter = (): void => {
-  if (!state.executerEntity) return;
-
-  state.selectedId = state.executerEntity.id;
-
-  if (state.executerType === ExecutiveTypeEnum.user) {
-    state.isShowUserModal = true;
-  }
-
-  if (state.executerType === ExecutiveTypeEnum.equipment) {
-    state.isShowEquipmentModal = true;
-  }
 };
 
 const handleClickOnMainTime = (): void => {
