@@ -115,6 +115,7 @@ export interface IAvatarBlockProps {
   url?: string;
   alt?: string;
   isEdit?: boolean;
+  editPermission?: IPermissionDisabledDirectiveValue;
   width?: number;
 }
 
@@ -201,6 +202,7 @@ export interface IStableContactInfoProps extends IUserContactInfoEntity {
   dateWorkUp?: Date;
   optionsRole: OptionsObject[];
   currentRole: OptionsObject | null;
+  rolePermission?: IPermissionDisabledDirectiveValue;
   optionsSubdivision: OptionsObject[];
   currentSubdivision: OptionsObject | null;
 }

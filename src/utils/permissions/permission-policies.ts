@@ -83,6 +83,22 @@ export const HOME_VIEW_PERMISSION = {
   action: 'view'
 } as const satisfies IPermissionRequirement;
 
+/** Разрешение на просмотр результатов выполненных работ. */
+export const WORK_RESULTS_VIEW_PERMISSION = {
+  resource: 'general.work-results',
+  action: 'view',
+  reason:
+    'Раздел заблокирован: у текущей роли нет разрешения на просмотр результатов работы'
+} as const satisfies IPermissionRequirement & Readonly<{ reason: string }>;
+
+/** Разрешение на просмотр истории изменений. */
+export const ACTION_HISTORY_VIEW_PERMISSION = {
+  resource: 'control.actions',
+  action: 'view',
+  reason:
+    'Кнопка заблокирована: у текущей роли нет разрешения на просмотр истории изменений'
+} as const satisfies IPermissionRequirement & Readonly<{ reason: string }>;
+
 /** Разрешение на просмотр производственных заданий и их подробной информации. */
 export const PRODUCTION_TASKS_VIEW_PERMISSION = {
   resource: 'production.tasks',
@@ -417,6 +433,20 @@ export const SETTINGS_EMPLOYEES_PERMISSIONS = {
 /** Разрешение на просмотр подробной информации о сотрудниках. */
 export const EMPLOYEES_VIEW_PERMISSION = SETTINGS_EMPLOYEES_PERMISSIONS.view;
 
+/**
+ * Доступ к списку ролей при работе с сотрудником.
+ * Политика совпадает с защитой `GET /roles` на сервере.
+ */
+export const USER_ROLE_OPTIONS_VIEW_POLICY = {
+  anyOf: [
+    { resource: 'settings.positions', action: 'view' },
+    { resource: 'settings.roles', action: 'view' },
+    SETTINGS_EMPLOYEES_PERMISSIONS.view
+  ],
+  reason:
+    'Поле заблокировано: у текущей роли нет разрешения на просмотр должностей сотрудников'
+} as const satisfies TPermissionPolicy & Readonly<{ reason: string }>;
+
 /** Разрешения личного кабинета по поддерживаемым действиям. */
 export const ACCOUNT_PROFILE_PERMISSIONS = {
   view: { resource: 'account.profile', action: 'view' },
@@ -431,6 +461,15 @@ export const ACCOUNT_PROFILE_VIEW_PERMISSION = ACCOUNT_PROFILE_PERMISSIONS.view;
 /** Разрешение на изменение данных личного профиля. */
 export const ACCOUNT_PROFILE_UPDATE_PERMISSION =
   ACCOUNT_PROFILE_PERMISSIONS.update;
+
+/** Разрешения файлов, прикреплённых к сотруднику или личному профилю. */
+export const USER_ATTACHMENT_PERMISSIONS = {
+  view: { resource: 'files.attachments.user', action: 'view' },
+  attach: { resource: 'files.attachments.user', action: 'attach' },
+  detach: { resource: 'files.attachments.user', action: 'detach' }
+} as const satisfies Readonly<
+  Record<'view' | 'attach' | 'detach', IPermissionRequirement>
+>;
 
 /** Разрешения справочника материалов в настройках. */
 export const SETTINGS_MATERIALS_PERMISSIONS = {

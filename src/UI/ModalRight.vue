@@ -131,36 +131,29 @@ import {
 } from 'vue';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import { subscribeForbiddenAccess } from '@/utils/api/forbidden-interceptor';
-import { IDataTestidProp } from '@/utils/types/types';
-import type { IYModal } from '@/UI/interfaces/interfaces';
+import type {
+  IModalRightEmits,
+  IModalRightProps,
+  IModalRightState
+} from '@/UI/interfaces/modal-right';
 
 defineOptions({
   name: 'ModalRight'
 });
 let unsubscribeForbiddenAccess: (() => void) | null = null;
 const slots = useSlots();
-const props = withDefaults(
-  defineProps<IYModal & { loader?: boolean } & IDataTestidProp>(),
-  {
-    height: '100%',
-    loader: false,
-    isError: false,
-    dataTestid: 'ModalRight',
-    displayCloseBtn: false
-  }
-);
-const emit = defineEmits<{
-  (e: 'unmount-close'): void;
-  (e: 'unmount-unmounted'): void;
-  (e: 'unmount-end-animation'): void;
-  (e: 'unmount-support'): void;
-  (e: 'unmount-refresh'): void;
-}>();
+const props = withDefaults(defineProps<IModalRightProps>(), {
+  height: '100%',
+  loader: false,
+  isError: false,
+  dataTestid: 'ModalRight',
+  displayCloseBtn: false
+});
+const emit = defineEmits<IModalRightEmits>();
 
-const state = reactive<{
-  openModal: boolean;
-}>({
-  openModal: false
+const state = reactive<IModalRightState>({
+  openModal: false,
+  hasForbiddenError: false
 });
 
 const isLoaderVisible = computed(
