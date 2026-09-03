@@ -1,14 +1,42 @@
 <template>
   <section class="permission-group">
-    <button
-      class="permission-group__header"
-      type="button"
-      :aria-expanded="state.isOpen"
-      @click="toggle"
-    >
-      <AccordionButton :is-open="state.isOpen" />
-      <span class="permission-group__title">{{ title }}</span>
-    </button>
+    <div class="permission-group__header">
+      <button
+        class="permission-group__header-button"
+        type="button"
+        :aria-expanded="state.isOpen"
+        @click="toggle"
+      >
+        <AccordionButton :is-open="state.isOpen" />
+        <span class="permission-group__title">{{ title }}</span>
+      </button>
+
+      <div class="permission-group__action-permissions">
+        <div
+          v-for="column in availableActionColumns"
+          :key="column.action"
+          class="permission-group__action-control"
+        >
+          <span class="permission-group__action-label">
+            {{ column.title }}
+            <small v-if="isActionPartiallySelected(column.action)">
+              часть
+            </small>
+          </span>
+          <YToggle
+            class="permission-group__action-toggle"
+            type="large"
+            :aria-label="getActionToggleAriaLabel(column)"
+            :disabled="disabled"
+            :model-value="isAnyActionPermissionSelected(column.action)"
+            :title="disabled ? disabledReason : undefined"
+            @update:model-value="
+              enabled => handleActionToggle(column.action, enabled)
+            "
+          />
+        </div>
+      </div>
+    </div>
 
     <div v-if="state.isOpen" class="permission-group__table-wrapper">
       <table class="permission-group__table">
@@ -80,7 +108,7 @@ import {
   TPermissionAction
 } from '@/stores/interfaces/permissions/interface';
 import AccordionButton from '@/UI/AccordionButton.vue';
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 
 defineOptions({
   name: 'PermissionGroup'
@@ -105,6 +133,51 @@ const actionColumns: IPermissionActionColumn[] = [
 const state = reactive({
   isOpen: props.firstOpen
 });
+
+/** Возвращает разрешения одного действия во всех строках текущей категории. */
+const getActionPermissionIds = (action: TPermissionAction): number[] =>
+  props.resources.flatMap(item =>
+    item.resource.permissions
+      .filter(permission => permission.action === action)
+      .map(permission => permission.id)
+  );
+
+/** Показывает только те действия, которые существуют в текущей категории. */
+const availableActionColumns = computed<IPermissionActionColumn[]>(() =>
+  actionColumns.filter(column => getActionPermissionIds(column.action).length)
+);
+
+/** Показывает, выбрано ли хотя бы одно разрешение указанного действия. */
+const isAnyActionPermissionSelected = (action: TPermissionAction): boolean =>
+  getActionPermissionIds(action).some(permissionId =>
+    props.selectedPermissionIds.includes(permissionId)
+  );
+
+/** Показывает, выбраны ли все существующие разрешения указанного действия. */
+const isEntireActionSelected = (action: TPermissionAction): boolean => {
+  const permissionIds = getActionPermissionIds(action);
+  return (
+    permissionIds.length > 0 &&
+    permissionIds.every(permissionId =>
+      props.selectedPermissionIds.includes(permissionId)
+    )
+  );
+};
+
+/** Обозначает частично заполненный столбец разрешений. */
+const isActionPartiallySelected = (action: TPermissionAction): boolean =>
+  isAnyActionPermissionSelected(action) && !isEntireActionSelected(action);
+
+/** Формирует понятное название массового переключателя для скринридера. */
+const getActionToggleAriaLabel = (column: IPermissionActionColumn): string => {
+  let selectionState = 'права не выбраны';
+  if (isEntireActionSelected(column.action)) {
+    selectionState = 'выбраны все права';
+  } else if (isActionPartiallySelected(column.action)) {
+    selectionState = 'выбрана часть прав';
+  }
+  return `${props.title}, ${column.title.toLowerCase()}: ${selectionState}`;
+};
 
 /** Открывает или закрывает таблицу выбранной группы. */
 const toggle = (): void => {
@@ -141,6 +214,16 @@ const handlePermissionToggle = (
   emit('toggle-permission', permissionId, enabled);
 };
 
+/** Передаёт массовое изменение одного столбца разрешений категории. */
+const handleActionToggle = (
+  action: TPermissionAction,
+  enabled: boolean
+): void => {
+  const permissionIds = getActionPermissionIds(action);
+  if (props.disabled || permissionIds.length === 0) return;
+  emit('toggle-action-permissions', permissionIds, enabled);
+};
+
 /** Формирует отступ для отображения вложенности ресурсов. */
 const getResourceIndent = (depth: number): Record<string, string> => {
   // Каждый уровень каталога добавляет небольшой визуальный отступ.
@@ -159,13 +242,54 @@ const getResourceIndent = (depth: number): Record<string, string> => {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 24px 32px;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 0 32px;
   border: 0;
   color: var(--text-primary);
   background: transparent;
+  text-align: left;
+}
+
+.permission-group__header-button {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 24px;
+  padding: 24px 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
   cursor: pointer;
   text-align: left;
+}
+
+.permission-group__action-permissions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  color: var(--gray-500);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.permission-group__action-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.permission-group__action-label {
+  white-space: nowrap;
+}
+
+.permission-group__action-label small {
+  color: var(--gray-500);
+  font-size: 11px;
+  font-weight: 500;
 }
 
 .permission-group__title {
@@ -235,5 +359,22 @@ const getResourceIndent = (depth: number): Record<string, string> => {
   :deep(.toggle-yui-kit-input:checked:disabled + label.toggle-yui-kit-label) {
   cursor: not-allowed;
   opacity: 0.65;
+}
+
+@media (max-width: 720px) {
+  .permission-group__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0;
+    padding-bottom: 20px;
+  }
+
+  .permission-group__header-button {
+    width: 100%;
+  }
+
+  .permission-group__action-permissions {
+    justify-content: flex-start;
+  }
 }
 </style>

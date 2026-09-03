@@ -48,6 +48,7 @@
                 v-slot="{ href, navigate }"
               >
                 <a
+                  v-permission-disabled="getMenuItemPermission(item)"
                   :aria-disabled="!hasMenuItemAccess(item)"
                   :class="[
                     'sclad-page__submenu-item',
@@ -63,9 +64,6 @@
                   :data-testid="item.dataTestid"
                   :href="hasMenuItemAccess(item) ? href : undefined"
                   :tabindex="hasMenuItemAccess(item) ? 0 : -1"
-                  :title="
-                    hasMenuItemAccess(item) ? undefined : 'Недостаточно прав'
-                  "
                   @click="event => handleMenuItemClick(event, navigate, item)"
                 >
                   <span class="sclad-page__submenu-item-label">
@@ -104,6 +102,7 @@ import type {
   IScladMenuItem
 } from '@/views/Sclad/interfaces/sclad-menu';
 import { SCLAD_MENU_GROUPS } from '@/views/Sclad/menu-groups';
+import type { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
 
 const permissionsStore = usePermissionsStore();
 const scladStore = useScladStore();
@@ -112,11 +111,18 @@ const router = useRouter();
 const SCLAD_MENU_GROUP_STORAGE_KEY = 'sclad-menu-group';
 const { getMenuIndicators } = storeToRefs(scladStore);
 
+/** Возвращает требование маршрута для стандартной ролевой подсказки. */
+const getMenuItemPermission = (
+  item: IScladMenuItem
+): TPermissionPolicy | undefined => {
+  // Маршрут остаётся единым источником правил доступа к разделу склада.
+  return router.resolve(item.to).meta.permission;
+};
+
 /** Проверяет доступ пользователя к подпункту меню. */
 const hasMenuItemAccess = (item: IScladMenuItem): boolean => {
-  // Роут является единым источником требования для пункта склада.
-  const routePermission = router.resolve(item.to).meta.permission;
-  return permissionsStore.canRequirement(routePermission);
+  // Проверка использует то же требование, которое передано ролевому тултипу.
+  return permissionsStore.canRequirement(getMenuItemPermission(item));
 };
 
 /** Все группы остаются видимыми; права меняют только интерактивность ссылок. */

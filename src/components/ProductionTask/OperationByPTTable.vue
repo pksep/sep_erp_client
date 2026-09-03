@@ -241,6 +241,7 @@
                   :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Wrapper`"
                 >
                   <div
+                    v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
                     class="operation-by-pt-table__executer link"
                     :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Executer`"
                     @click="handleClickOnExecuter(operation)"
@@ -459,6 +460,7 @@ import { getTimeFromMinute } from '@/utils/time';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed, onUnmounted, reactive } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const router = useRouter();
 

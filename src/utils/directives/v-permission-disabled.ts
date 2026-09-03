@@ -3,11 +3,10 @@ import {
   IPermissionDisabledDirectiveValue,
   IPermissionDisabledState
 } from '@/utils/directives/interface/v-permission-disabled.interface';
+import { PERMISSION_DENIED_ACTION_REASON } from '@/utils/permissions/permission-messages';
 import { Directive } from 'vue';
 
 const permissionStates = new WeakMap<HTMLElement, IPermissionDisabledState>();
-const DEFAULT_PERMISSION_DENIED_REASON =
-  'Кнопка заблокирована: у текущей роли нет разрешения на её использование';
 
 let permissionTooltip: HTMLDivElement | null = null;
 let permissionTooltipOwner: HTMLElement | null = null;
@@ -238,7 +237,7 @@ const applyPermissionState = (element: HTMLElement): void => {
     // Доступное описание сообщает причину блокировки без второго нативного tooltip.
     element.setAttribute(
       'aria-description',
-      state.value?.reason || DEFAULT_PERMISSION_DENIED_REASON
+      state.value?.reason || PERMISSION_DENIED_ACTION_REASON
     );
     element.removeAttribute('title');
     element.classList.add('permission-disabled');
@@ -297,10 +296,20 @@ const vPermissionDisabled: Directive<
 
       showPermissionTooltip(
         element,
-        state.value?.reason || DEFAULT_PERMISSION_DENIED_REASON
+        state.value?.reason || PERMISSION_DENIED_ACTION_REASON
       );
     };
     const hideTooltip = (): void => hidePermissionTooltip(element);
+
+    /** Не позволяет Vue вернуть нативный disabled поверх ролевого запрета. */
+    const nativeDisabledObserver = new MutationObserver(() => {
+      // Актуальное состояние читается из WeakMap, чтобы учитывать смену роли.
+      const state = permissionStates.get(element);
+      // Разрешённые и неформовые элементы сохраняют штатное DOM-состояние.
+      if (!state?.denied || !supportsDisabled(element)) return;
+      // Нативный disabled отключает hover/focus и тем самым скрывает tooltip.
+      if (element.disabled) element.disabled = false;
+    });
 
     // Начальное состояние содержит исходные значения, которые будут уточнены при deny.
     const state: IPermissionDisabledState = {
@@ -312,6 +321,7 @@ const vPermissionDisabled: Directive<
       previousAriaDisabled: null,
       previousAriaDescription: null,
       previousTabIndex: null,
+      nativeDisabledObserver,
       unsubscribe: null,
       blockInteraction,
       showTooltip,
@@ -319,6 +329,12 @@ const vPermissionDisabled: Directive<
     };
     // WeakMap не удерживает удалённые DOM-элементы в памяти.
     permissionStates.set(element, state);
+
+    // YButton может повторно добавить disabled после lifecycle-хука директивы.
+    nativeDisabledObserver.observe(element, {
+      attributes: true,
+      attributeFilter: ['disabled']
+    });
 
     // Capture-обработчики гарантируют отсутствие API-запроса от клика.
     element.addEventListener('click', blockInteraction, true);
@@ -366,6 +382,8 @@ const vPermissionDisabled: Directive<
     if (!state) return;
     // Подписка Pinia снимается во избежание вызовов для удалённого DOM.
     state.unsubscribe?.();
+    // DOM-наблюдатель больше не должен удерживать удалённый элемент.
+    state.nativeDisabledObserver.disconnect();
     // Capture-обработчики удаляются теми же ссылками.
     element.removeEventListener('click', state.blockInteraction, true);
     element.removeEventListener('dblclick', state.blockInteraction, true);

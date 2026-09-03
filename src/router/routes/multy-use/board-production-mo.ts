@@ -1,4 +1,5 @@
 import { RouteRecordRaw } from 'vue-router';
+import { PRODUCTION_BOARD_METALWORKING_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const boardProductionMORoute: RouteRecordRaw = {
   path: 'board-production-mo',
@@ -19,7 +20,7 @@ const boardProductionMORoute: RouteRecordRaw = {
   }),
   meta: {
     title: 'Онлайн табло для МО по ПЗ Сборки',
-    permission: { resource: 'production.board-metalworking', action: 'view' }
+    permission: PRODUCTION_BOARD_METALWORKING_VIEW_PERMISSION
   }
 };
 

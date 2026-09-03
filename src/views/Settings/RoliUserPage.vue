@@ -43,6 +43,7 @@
             :resources="group.resources"
             :selected-permission-ids="state.selectedPermissionIds"
             :title="group.title"
+            @toggle-action-permissions="toggleActionPermissions"
             @toggle-permission="togglePermission"
           />
         </div>
@@ -257,6 +258,22 @@ const togglePermission = (permissionId: number, enabled: boolean): void => {
   if (enabled) permissionIds.add(permissionId);
   else permissionIds.delete(permissionId);
   // Реактивный массив заменяется нормализованным значением.
+  state.selectedPermissionIds = normalizePermissionIds([...permissionIds]);
+};
+
+/** Массово изменяет разрешения одного действия в выбранной категории. */
+const toggleActionPermissions = (
+  actionPermissionIds: number[],
+  enabled: boolean
+): void => {
+  // Массовое действие подчиняется тем же ограничениям, что и одиночный toggle.
+  if (editingDisabled.value) return;
+
+  const permissionIds = new Set(state.selectedPermissionIds);
+  actionPermissionIds.forEach(permissionId => {
+    if (enabled) permissionIds.add(permissionId);
+    else permissionIds.delete(permissionId);
+  });
   state.selectedPermissionIds = normalizePermissionIds([...permissionIds]);
 };
 

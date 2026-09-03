@@ -12,6 +12,7 @@ export interface IPermissionDisabledState {
   previousAriaDisabled: string | null;
   previousAriaDescription: string | null;
   previousTabIndex: string | null;
+  nativeDisabledObserver: MutationObserver;
   unsubscribe: (() => void) | null;
   blockInteraction: (event: Event) => void;
   showTooltip: () => void;

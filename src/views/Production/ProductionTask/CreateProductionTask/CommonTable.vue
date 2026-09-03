@@ -609,6 +609,9 @@
 
               <!-- Обозначение -->
               <YTableTd
+                v-permission-disabled="
+                  getCatalogEntityViewPermission(item.typeIzd || item.type_izd)
+                "
                 data-testid="CommonTable-Row-Article"
                 @dblclick="openInformationModal(item)"
               >
@@ -621,6 +624,9 @@
 
               <!-- Наименование -->
               <YTableTd
+                v-permission-disabled="
+                  getCatalogEntityViewPermission(item.typeIzd || item.type_izd)
+                "
                 class="common-table__td-name"
                 data-testid="CommonTable-Row-Name"
                 @click.stop="openInformationModal(item)"
@@ -906,11 +912,14 @@ import TableImage from '@/UI/TableImage.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
 
 const props = withDefaults(defineProps<ICommonTableProps>(), {
@@ -1287,6 +1296,8 @@ const openInformationModal = (item): void => {
 
   // Обе формы поля типа встречаются в обычном создании и декомпозиции ПЗ.
   const entityType = item.typeIzd || item.type_izd;
+  if (!canViewCatalogEntity(entityType)) return;
+
   state.selectEntityId = entity.id;
 
   if (entityType === IzdType.cbed) {

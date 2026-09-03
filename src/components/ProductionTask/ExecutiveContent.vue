@@ -383,6 +383,7 @@ import {
   reactive,
   useTemplateRef,
   type VNodeChild,
+  withDirectives,
   watch
 } from 'vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
@@ -415,6 +416,8 @@ import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import getStartTimeClass, {
   getCheckLateStartTime,
   getCheckOverlayStartTime
@@ -934,17 +937,25 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                                 'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Wrapper`
                               },
                               [
-                                h(
-                                  'div',
-                                  {
-                                    class: 'executive-table__executer link',
-                                    'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Executer`,
-                                    onClick: () =>
-                                      handleClickOnUser(
-                                        data.position.responsibleUser?.id
-                                      )
-                                  },
-                                  data.position.responsibleUser?.login
+                                withDirectives(
+                                  h(
+                                    'div',
+                                    {
+                                      class: 'executive-table__executer link',
+                                      'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Executer`,
+                                      onClick: () =>
+                                        handleClickOnUser(
+                                          data.position.responsibleUser?.id
+                                        )
+                                    },
+                                    data.position.responsibleUser?.login
+                                  ),
+                                  [
+                                    [
+                                      vPermissionDisabled,
+                                      EMPLOYEES_VIEW_PERMISSION
+                                    ]
+                                  ]
                                 ),
                                 h(
                                   Button,

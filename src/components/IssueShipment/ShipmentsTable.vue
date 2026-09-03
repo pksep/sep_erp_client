@@ -317,6 +317,7 @@
 
                 <!-- Наименование -->
                 <YTableTd
+                  v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                   class="table-yui-kit__td left link"
                   :data-testid="`${props.dataTestid}-Tbody-Name${shipments.id}`"
                   :width="props.inModal ? '190' : '251'"
@@ -551,6 +552,8 @@ import { getTimeForRequest } from '@/utils/date/default-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PRODUCTS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const ModalShipments = defineAsyncComponent(
   () => import('@/components/IssueShipment/ModalShipments.vue')
@@ -576,6 +579,7 @@ const ModalCompany = defineAsyncComponent(
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
+const permissionsStore = usePermissionsStore();
 
 const emit = defineEmits([
   'unmount',
@@ -727,6 +731,8 @@ const updateClearPagination = async () => {
 };
 
 const handleClickName = (id?: number): void => {
+  if (!permissionsStore.canRequirement(PRODUCTS_VIEW_PERMISSION)) return;
+
   if (!id) {
     showMessage('', 'Невозможно открыть продукт', 'w');
     return;

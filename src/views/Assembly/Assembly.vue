@@ -625,6 +625,9 @@
 
                   <!-- Наименование -->
                   <YTableTd
+                    v-permission-disabled="
+                      getCatalogEntityViewPermission(assemble.type)
+                    "
                     id="th5"
                     class="assembly__td--long-names assembly__td-name"
                     :class="{
@@ -1190,6 +1193,7 @@ import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import useAssemble from '@/api/assemble';
 import useSignal from '@/extensions/use-signal';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import {
   PRODUCTION_ASSEMBLY_PERMISSIONS,
@@ -1244,6 +1248,8 @@ const { fetchAssemblePagination, deleteAssemble } = useAssemble();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 const { signal, createUpdateDataSignal } = useSignal();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const { assemblyTableBodyItem, assemblyTableHeaderItems } = useAssembleTable();
 
@@ -1560,6 +1566,9 @@ const handleBan = async (): Promise<void> => {
 };
 
 const openIzd = (ass: AssembleTableBodyItem): void => {
+  // Программный вызов не должен обходить ограничение клика по ячейке.
+  if (!canViewCatalogEntity(ass.type)) return;
+
   const id = ass.cbedId;
   if (!id) return;
   if (ass.type === IzdType.cbed) {

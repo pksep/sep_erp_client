@@ -284,6 +284,7 @@
 
             <!-- Наименование -->
             <YTableTd
+              v-permission-disabled="CATALOG_MATERIALS_PERMISSIONS.view"
               class="deficit-material-table__td deficit-material-table__td_name"
               :data-testid="`${dataTestid}-Table-Row${item.id}-TdName`"
               :rowspan="item.unitItems?.length + 1"
@@ -556,6 +557,7 @@ import {
   watch
 } from 'vue';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
+import { CATALOG_MATERIALS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalMaterialInformation = defineAsyncComponent(
   () => import('@/components/Materials/ModalMaterialInformation.vue')

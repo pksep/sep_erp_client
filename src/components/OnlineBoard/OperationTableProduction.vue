@@ -325,11 +325,15 @@ import {
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import vNumberColored from '@/utils/directives/v-number-colored';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import type { IOnlineBoardProductionItem } from './interfaces/interface';
 import usePopover from '@/extensions/popover/use-popover';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import { usePermissionsStore } from '@/stores/permissions';
-import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  getCatalogEntityViewPermission,
+  PRODUCTION_TASKS_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -848,35 +852,47 @@ const renderImageCell = (data: OperationProductionRenderData): VNodeChild =>
  * @returns VNode ячейки наименования.
  */
 const renderNameCell = (data: OperationProductionRenderData): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: 'operation-table__td operation-table__td_name link',
-      'data-testid': 'OperationTableProduction-tdName',
-      rowspan: data.rowspan,
-      onClick: () => openModal(data.productionItem)
-    },
-    {
-      default: () =>
-        h(
-          TableNameCell,
-          {
-            attention: data.productionItem?.entity?.attention,
-            description: data.productionItem?.entity?.description,
-            discontinued: data.productionItem?.entity?.discontinued,
-            footerDataTestid: `OperationTableProduction-Row${data.productionItem.id}-Name-Footer`,
-            isOrderedByStockOrder: data.productionItem?.isOrderedByStockOrder,
-            isShowReadness: false,
-            operations: data.productionItem.operations?.length || 0,
-            onUnmountClickOperation: () =>
-              openOperationPath(data.productionItem),
-            readness: 0
-          },
-          {
-            default: () => data.productionItem.entity?.name
-          }
+  withDirectives(
+    h(
+      TableTd,
+      {
+        class: 'operation-table__td operation-table__td_name link',
+        'data-testid': 'OperationTableProduction-tdName',
+        rowspan: data.rowspan,
+        onClick: () => openModal(data.productionItem)
+      },
+      {
+        default: () =>
+          h(
+            TableNameCell,
+            {
+              attention: data.productionItem?.entity?.attention,
+              description: data.productionItem?.entity?.description,
+              discontinued: data.productionItem?.entity?.discontinued,
+              footerDataTestid: `OperationTableProduction-Row${data.productionItem.id}-Name-Footer`,
+              isOrderedByStockOrder: data.productionItem?.isOrderedByStockOrder,
+              isShowReadness: false,
+              operations: data.productionItem.operations?.length || 0,
+              onUnmountClickOperation: () =>
+                openOperationPath(data.productionItem),
+              readness: 0
+            },
+            {
+              default: () => data.productionItem.entity?.name
+            }
+          )
+      }
+    ),
+    [
+      [
+        vPermissionDisabled,
+        getCatalogEntityViewPermission(
+          props.workingType === StockOrderType.metall
+            ? ActionEntityTypes.detal
+            : data.productionItem?.type_izd
         )
-    }
+      ]
+    ]
   );
 
 /**
@@ -2213,6 +2229,14 @@ const handleSearch = (val: string) => {
  * @param item - Строка таблицы.
  */
 const openModal = item => {
+  const entityType =
+    props.workingType === StockOrderType.metall
+      ? ActionEntityTypes.detal
+      : item?.type_izd;
+  const permission = getCatalogEntityViewPermission(entityType);
+
+  if (permission && !permissionsStore.canRequirement(permission)) return;
+
   // Для МО всегда открывается карточка детали.
   if (props.workingType === StockOrderType.metall) {
     state.openDetal = true;

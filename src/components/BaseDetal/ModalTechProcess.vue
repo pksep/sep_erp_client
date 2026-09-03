@@ -299,6 +299,7 @@
         </YButton>
 
         <YButton
+          v-permission-disabled="SETTINGS_OPERATIONS_PERMISSIONS.archive"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-ButtonUpdate`"
           :disabled="
@@ -507,7 +508,10 @@ import { isClientError } from '@pksep/reqi';
 import useTechProcess from '@/api/tech-process';
 import useOperation from '@/api/operation';
 import ModalRight from '@/UI/ModalRight.vue';
-import { getCatalogEntityUpdatePermission } from '@/utils/permissions/permission-policies';
+import {
+  getCatalogEntityUpdatePermission,
+  SETTINGS_OPERATIONS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 type typeOfItem = ActionEntityTypes | null;
 

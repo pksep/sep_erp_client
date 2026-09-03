@@ -350,10 +350,13 @@ import {
   reactive,
   useTemplateRef,
   type VNodeChild,
+  withDirectives,
   watch
 } from 'vue';
 import { useRoute } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import getStartTimeClass, {
   getCheckLateStartTime,
   getCheckOverlayStartTime
@@ -929,13 +932,18 @@ const renderExecuterCell = (data: { position: IExecutiveTableItemNew }) => {
           body: (slotBodyProps: { closeOpenList: () => void }) =>
             data.position.executerEntity
               ? h('div', { class: 'executive-table__executer-wrapper' }, [
-                  h(
-                    'div',
-                    {
-                      class: 'executive-table__executer link',
-                      onClick: () => handleClickOnExecuter(data.position)
-                    },
-                    data.position.executerEntity.label
+                  withDirectives(
+                    h(
+                      'div',
+                      {
+                        class: 'executive-table__executer link',
+                        onClick: () => handleClickOnExecuter(data.position)
+                      },
+                      data.position.executerEntity.label
+                    ),
+                    data.position.executerType === ExecutiveTypeEnum.user
+                      ? [[vPermissionDisabled, EMPLOYEES_VIEW_PERMISSION]]
+                      : []
                   ),
                   h(
                     Button,

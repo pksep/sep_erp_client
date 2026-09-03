@@ -588,6 +588,7 @@
 
                       <!-- Сотрудники -->
                       <YTableTd
+                        v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
                         class="link"
                         data-testid="ComplectKit-TableCell-Employee"
                         @click="handleOpenProfile(kit?.responsible_id)"
@@ -767,6 +768,7 @@ import {
   Neo4jEntityTypes,
   openInNewTab
 } from '@pksep/zod-shared';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { isClientError } from '@pksep/reqi';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { handleScroll } from '@/utils/pagination';

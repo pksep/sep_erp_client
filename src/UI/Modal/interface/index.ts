@@ -7,6 +7,7 @@ export interface IBaseModalEmit extends IYModalEmit {}
 
 export interface ITemplateRightModalProps extends IYModal, IDataTestidProp {
   actionLable?: string;
+  actionPermission?: IPermissionDisabledDirectiveValue;
   isActiveAction?: boolean;
   isShowPrint?: boolean;
   isActivePrint?: boolean;
@@ -34,6 +35,7 @@ export interface ITemplateItemModalProps extends IDataTestidProp, IYModal {
 
 export interface ITemplateRightModalProps extends IYModal, IDataTestidProp {
   actionLable?: string;
+  actionPermission?: IPermissionDisabledDirectiveValue;
   isActiveAction?: boolean;
   isShowPrint?: boolean;
   isActivePrint?: boolean;

@@ -273,6 +273,7 @@
 
           <!-- Наименование -->
           <YTableTd
+            v-permission-disabled="CBEDS_VIEW_PERMISSION"
             class="deficit-cbed-table__td"
             :data-testid="`${dataTestid}-Row${cbed.id}-TdName`"
             @click.stop="handleClickOnName(cbed)"
@@ -475,6 +476,7 @@ import {
 } from '@pksep/zod-shared';
 import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
+import { CBEDS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import {
   computed,
   defineAsyncComponent,

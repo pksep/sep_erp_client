@@ -3,8 +3,10 @@ import type {
   TPermissionPolicy
 } from '@/stores/interfaces/permissions/interface';
 import { SystemRoleIdEnum } from '@/stores/interfaces/permissions/interface';
+import type { IWarehouseStockOrderPermissions } from '@/utils/permissions/interface/warehouse-stock-order-permissions.interface';
 import {
   ActionEntityTypes,
+  IzdType,
   ModuleIncludeForDocumentEnum
 } from '@pksep/zod-shared';
 
@@ -87,6 +89,30 @@ export const PRODUCTION_TASKS_VIEW_PERMISSION = {
   action: 'view',
   reason:
     'Кнопка заблокирована: у текущей роли нет разрешения на просмотр производственных заданий'
+} as const satisfies IPermissionRequirement & Readonly<{ reason: string }>;
+
+/** Разрешение на просмотр общего онлайн-табло производства. */
+export const PRODUCTION_ONLINE_BOARD_VIEW_PERMISSION = {
+  resource: 'production.online-board',
+  action: 'view',
+  reason:
+    'Раздел заблокирован: у текущей роли нет разрешения на просмотр онлайн-табло'
+} as const satisfies IPermissionRequirement & Readonly<{ reason: string }>;
+
+/** Разрешение на просмотр онлайн-табло по производственным заданиям. */
+export const PRODUCTION_BOARD_VIEW_PERMISSION = {
+  resource: 'production.board',
+  action: 'view',
+  reason:
+    'Раздел заблокирован: у текущей роли нет разрешения на просмотр онлайн-табло по ПЗ'
+} as const satisfies IPermissionRequirement & Readonly<{ reason: string }>;
+
+/** Разрешение на просмотр онлайн-табло МО по ПЗ сборки. */
+export const PRODUCTION_BOARD_METALWORKING_VIEW_PERMISSION = {
+  resource: 'production.board-metalworking',
+  action: 'view',
+  reason:
+    'Раздел заблокирован: у текущей роли нет разрешения на просмотр онлайн-табло МО по ПЗ сборки'
 } as const satisfies IPermissionRequirement & Readonly<{ reason: string }>;
 
 /** Разрешения раздела календаря по поддерживаемым действиям. */
@@ -193,6 +219,21 @@ export const WAREHOUSE_ASSEMBLY_ORDERS_PERMISSIONS = {
   Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
 >;
 
+/**
+ * Просмотр заказов склада в общих модальных окнах.
+ *
+ * В модалке могут одновременно отображаться заказы на сборку и на
+ * металлообработку, поэтому достаточно права чтения хотя бы одного раздела.
+ */
+export const WAREHOUSE_STOCK_ORDERS_VIEW_POLICY = {
+  anyOf: [
+    WAREHOUSE_ASSEMBLY_ORDERS_PERMISSIONS.view,
+    WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS.view
+  ],
+  reason:
+    'Раздел заблокирован: у текущей роли нет разрешения на просмотр заказов склада'
+} as const satisfies TPermissionPolicy & Readonly<{ reason: string }>;
+
 /** Разрешения складского раздела «Отгруженные заказы». */
 export const WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS = {
   view: { resource: 'warehouse.shipped-orders', action: 'view' },
@@ -232,6 +273,31 @@ export const WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS = {
 } as const satisfies Readonly<
   Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
 >;
+
+/** Сопоставление типа складской сущности с управляющим разделом разрешений. */
+const WAREHOUSE_STOCK_ORDER_PERMISSIONS_BY_ENTITY: Readonly<
+  Partial<Record<IzdType, IWarehouseStockOrderPermissions>>
+> = {
+  [IzdType.product]: WAREHOUSE_ASSEMBLY_ORDERS_PERMISSIONS,
+  [IzdType.cbed]: WAREHOUSE_ASSEMBLY_ORDERS_PERMISSIONS,
+  [IzdType.detal]: WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS,
+  [IzdType.material]: WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS
+};
+
+/**
+ * Возвращает разрешения заказа склада для указанного типа сущности.
+ * @param entityType Тип изделия, сборки, детали или материала.
+ * @returns Разрешения управляющего складского раздела либо undefined.
+ */
+export const getWarehouseStockOrderPermissions = (
+  entityType?: IzdType | null
+): IWarehouseStockOrderPermissions | undefined => {
+  // Закрытая модалка может не иметь выбранного типа сущности.
+  if (!entityType) return undefined;
+
+  // Каждый тип использует разрешения своего складского раздела.
+  return WAREHOUSE_STOCK_ORDER_PERMISSIONS_BY_ENTITY[entityType];
+};
 
 /** Разрешения дефицита изделий. */
 export const WAREHOUSE_PRODUCT_DEFICIT_PERMISSIONS = {
@@ -274,6 +340,16 @@ export const SHIPPING_TASKS_PERMISSIONS = {
 } as const satisfies Readonly<
   Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
 >;
+
+/** Просмотр заказов покупателей из производственных и складских окон. */
+export const SHIPMENT_ORDERS_VIEW_POLICY = {
+  anyOf: [
+    SHIPPING_TASKS_PERMISSIONS.view,
+    WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.view
+  ],
+  reason:
+    'Раздел заблокирован: у текущей роли нет разрешения на просмотр задач на отгрузку'
+} as const satisfies TPermissionPolicy & Readonly<{ reason: string }>;
 
 /** Разрешения страниц, относящихся к операциям металлообработки. */
 export const PRODUCTION_OPERATION_METALWORKING_PERMISSIONS = {
@@ -465,8 +541,10 @@ export const DETALS_UPDATE_PERMISSION = {
 /** Разрешение на просмотр компаний. */
 export const COMPANIES_VIEW_PERMISSION = {
   resource: 'catalog.companies',
-  action: 'view'
-} as const satisfies IPermissionRequirement;
+  action: 'view',
+  reason:
+    'Компонент заблокирован: у текущей роли нет разрешения на просмотр компаний'
+} as const satisfies IPermissionRequirement & Readonly<{ reason: string }>;
 
 /**
  * Возвращает требование просмотра для поддерживаемого типа продукции.
@@ -476,7 +554,7 @@ export const COMPANIES_VIEW_PERMISSION = {
 export const getCatalogEntityViewPermission = (
   entityType?: string
 ): IPermissionRequirement | undefined => {
-  // Каждый редактор продукции защищается собственным ресурсом каталога.
+  // Каждая карточка сущности защищается правом просмотра соответствующей базы.
   switch (entityType) {
     case ActionEntityTypes.product:
       return PRODUCTS_VIEW_PERMISSION;
@@ -484,6 +562,16 @@ export const getCatalogEntityViewPermission = (
       return CBEDS_VIEW_PERMISSION;
     case ActionEntityTypes.detal:
       return DETALS_VIEW_PERMISSION;
+    case ActionEntityTypes.material:
+      return CATALOG_MATERIALS_PERMISSIONS.view;
+    case ActionEntityTypes.instrument:
+      return CATALOG_TOOLS_PERMISSIONS.view;
+    case ActionEntityTypes.equipment:
+      return CATALOG_EQUIPMENT_PERMISSIONS.view;
+    case ActionEntityTypes.inventary:
+      return CATALOG_INVENTORY_PERMISSIONS.view;
+    case ActionEntityTypes.company:
+      return COMPANIES_VIEW_PERMISSION;
     default:
       // Непокрытые типы сохраняют принятое в проекте поведение по умолчанию.
       return undefined;

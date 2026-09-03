@@ -161,6 +161,7 @@
                     <div class="center_block">
                       <span
                         v-if="!!kit?.receiving_user_id"
+                        v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
                         class="link left"
                         @click="handleOpenProfile(kit?.receiving_user_id)"
                       >
@@ -277,6 +278,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { computed, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';

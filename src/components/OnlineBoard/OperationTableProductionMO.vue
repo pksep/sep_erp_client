@@ -161,6 +161,10 @@
 
                     {
                       value: 'ПЗ по родителям',
+                      disabled: !permissionsStore.canRequirement(
+                        PRODUCTION_TASKS_VIEW_PERMISSION
+                      ),
+                      disabledReason: PRODUCTION_TASKS_VIEW_PERMISSION.reason,
                       function: () => {
                         handleClickOnParentPT(item.detalId);
                       }
@@ -353,9 +357,13 @@ import { TCalculatedCreatedAndNeedTimeProductionDelaySortField } from '@/utils/i
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import vNumberColored from '@/utils/directives/v-number-colored';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import { usePermissionsStore } from '@/stores/permissions';
-import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  DETALS_VIEW_PERMISSION,
+  PRODUCTION_TASKS_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -741,33 +749,36 @@ const renderImageCell = (data: OperationTableRenderData): VNodeChild =>
  * Рендерит кликабельную ячейку наименования с предупреждающими иконками.
  */
 const renderNameCell = (data: OperationTableRenderData): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: 'operation-table__td operation-table__td_name link',
-      'data-testid': 'OperationTable-tdName',
-      onClick: () => openModal(data.item.detalId)
-    },
-    {
-      default: () =>
-        h(
-          TableNameCell,
-          {
-            attention: data.item?.entity?.attention,
-            description: data.item?.entity?.description,
-            discontinued: data.item.entity?.discontinued,
-            footerDataTestid: `OperationTableProductionMO-Row${data.item.detalId}-Name-Footer`,
-            isOrderedByStockOrder: data.item?.isOrderedByStockOrder,
-            isShowReadness: false,
-            operations: data.item.detalTechProcess?.operations?.length || 0,
-            onUnmountClickOperation: () => openOperationPath(data.item),
-            readness: 0
-          },
-          {
-            default: () => data.item.detalName
-          }
-        )
-    }
+  withDirectives(
+    h(
+      TableTd,
+      {
+        class: 'operation-table__td operation-table__td_name link',
+        'data-testid': 'OperationTable-tdName',
+        onClick: () => openModal(data.item.detalId)
+      },
+      {
+        default: () =>
+          h(
+            TableNameCell,
+            {
+              attention: data.item?.entity?.attention,
+              description: data.item?.entity?.description,
+              discontinued: data.item.entity?.discontinued,
+              footerDataTestid: `OperationTableProductionMO-Row${data.item.detalId}-Name-Footer`,
+              isOrderedByStockOrder: data.item?.isOrderedByStockOrder,
+              isShowReadness: false,
+              operations: data.item.detalTechProcess?.operations?.length || 0,
+              onUnmountClickOperation: () => openOperationPath(data.item),
+              readness: 0
+            },
+            {
+              default: () => data.item.detalName
+            }
+          )
+      }
+    ),
+    [[vPermissionDisabled, DETALS_VIEW_PERMISSION]]
   );
 
 /**
@@ -1864,6 +1875,9 @@ const handleChangeThSort = (
  * @param id
  */
 const handleClickOnParentPT = (id: number): void => {
+  if (!permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION))
+    return;
+
   // Сохраняем id детали для модального окна ПЗ родителей.
   state.selectDetalId = id;
   state.isShowProductionTaskByParentsModal = true;
@@ -1889,6 +1903,8 @@ const drawOperations = (item: IGetDeficitsDetalByProductionTask) => {
  * Открывает карточку детали.
  */
 const openModal = (detalId: number) => {
+  if (!permissionsStore.canRequirement(DETALS_VIEW_PERMISSION)) return;
+
   // Сначала задаем флаг открытия, затем передаем id выбранной детали.
   state.openDetal = true;
   state.selectDetalId = detalId;

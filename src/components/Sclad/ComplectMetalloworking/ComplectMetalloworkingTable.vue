@@ -689,6 +689,7 @@
 
           <!-- Наименование -->
           <YTableTd
+            v-permission-disabled="DETALS_VIEW_PERMISSION"
             class="complect-metalloworking-table__td complect-metalloworking-table__td_name link"
             :class="{
               'no-print': !selectedColumns.has('name')
@@ -1147,7 +1148,10 @@ import {
   IComplectMetallTableOperationItemExtension,
   TComplectMetalloworkingTableOperationSortField
 } from '@/components/Sclad/ComplectMetalloworking/interface';
-import { PRODUCTION_OPERATION_METALWORKING_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import {
+  DETALS_VIEW_PERMISSION,
+  PRODUCTION_OPERATION_METALWORKING_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -1355,6 +1359,8 @@ const handleSelect = (
 };
 
 const handleClickName = (detalId: number): void => {
+  if (!permissionsStore.canRequirement(DETALS_VIEW_PERMISSION)) return;
+
   state.selectedDetalId = detalId;
   state.isShowDetalModal = true;
 };

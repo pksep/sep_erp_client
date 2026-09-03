@@ -72,6 +72,7 @@
           >
             <span
               v-if="state.selectedMaterial"
+              v-permission-disabled="CATALOG_MATERIALS_PERMISSIONS.view"
               class="characteristic__table-span link"
               :data-testid="`${props.dataTestid}-SelectedMaterialName-Text`"
               @click="openInformationModal(state.selectedMaterial)"
@@ -134,6 +135,7 @@
           >
             <span
               v-if="state.selectedZamMaterial"
+              v-permission-disabled="CATALOG_MATERIALS_PERMISSIONS.view"
               class="characteristic__table-span link"
               :data-testid="`${props.dataTestid}-MaterialZagZamName-Text`"
               @click="openInformationModal(state.selectedZamMaterial)"
@@ -293,11 +295,14 @@ import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpi
 
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { CATALOG_MATERIALS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 import type { ICharacteristicBlanksTableProps } from './interfaces/interfaces';
 
 const props = defineProps<ICharacteristicBlanksTableProps>();
+const permissionsStore = usePermissionsStore();
 
 const model = defineModel();
 
@@ -573,6 +578,9 @@ watch(
 );
 
 const openInformationModal = (material): void => {
+  if (!permissionsStore.canRequirement(CATALOG_MATERIALS_PERMISSIONS.view))
+    return;
+
   state.selectedMaterialIdForInfo = material.id;
   state.selectedMaterialShow = true;
 };

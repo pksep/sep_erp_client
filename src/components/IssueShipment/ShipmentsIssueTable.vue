@@ -322,6 +322,7 @@
 
                 <!-- Наименование -->
                 <YTableTd
+                  v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                   class="table-yui-kit__td left link"
                   :data-testid="`${props.dataTestid}-Tbody-Name${shipments.id}`"
                   :width="'251'"
@@ -558,6 +559,8 @@ import { getTimeForRequest } from '@/utils/date/default-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PRODUCTS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import useShipments from '@/api/shipments';
 import { isClientError } from '@pksep/reqi';
 import useSignal from '@/extensions/use-signal';
@@ -565,6 +568,8 @@ import TableThSort from '@/UI/Table/TableThSort.vue';
 import type { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import useAssemble from '@/api/assemble';
+
+const permissionsStore = usePermissionsStore();
 
 const ModalShipments = defineAsyncComponent(
   () => import('@/components/IssueShipment/ModalShipments.vue')
@@ -754,6 +759,8 @@ const updateClearPagination = async () => {
 };
 
 const handleClickName = (id?: number): void => {
+  if (!permissionsStore.canRequirement(PRODUCTS_VIEW_PERMISSION)) return;
+
   if (!id) {
     showMessage('', 'Невозможно открыть продукт', 'w');
     return;

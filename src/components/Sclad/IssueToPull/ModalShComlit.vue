@@ -376,6 +376,7 @@
                   <div class="center_block">
                     <span
                       v-if="!!shipmentShildren?.builder?.login"
+                      v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
                       class="link left"
                       @click="handleOpenProfile(shipmentShildren?.builder?.id)"
                     >
@@ -409,6 +410,7 @@
                   <div class="center_block">
                     <span
                       v-if="!!shipmentShildren?.controller?.login"
+                      v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
                       class="link left"
                       @click="
                         handleOpenProfile(shipmentShildren?.controller?.id)
@@ -590,6 +592,7 @@ import {
   ModelCompany,
   openInNewTab
 } from '@pksep/zod-shared';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { IModalShComlitProps } from './interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useUsersStore } from '@/stores/users';

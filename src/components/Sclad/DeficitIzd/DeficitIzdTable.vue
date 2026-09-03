@@ -296,6 +296,7 @@
 
           <!-- Наименование -->
           <YTableTd
+            v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
             class="deficit-izd-table__td deficit-izd-table__td_link"
             :data-testid="`${dataTestid}-Row-Name`"
             @click="handleClickOnName(product.id)"
@@ -479,6 +480,7 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
+import { PRODUCTS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 defineOptions({
   name: 'DeficitIzdTable'

@@ -293,6 +293,7 @@
 
           <!-- Наименование -->
           <YTableTd
+            v-permission-disabled="DETALS_VIEW_PERMISSION"
             class="deficit-detal-table__td deficit-detal-table__td_link"
             :data-testid="`DeficitIzdTable-Row-Name-${detal.id}`"
             @click="handleClickOnName(detal.id)"
@@ -546,6 +547,7 @@ import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
+import { DETALS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')

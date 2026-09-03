@@ -19,6 +19,11 @@ export interface IPermissionGroupProps {
 
 export interface IPermissionGroupEmit {
   (e: 'toggle-permission', permissionId: number, enabled: boolean): void;
+  (
+    e: 'toggle-action-permissions',
+    permissionIds: number[],
+    enabled: boolean
+  ): void;
 }
 
 export interface IPermissionActionColumn {

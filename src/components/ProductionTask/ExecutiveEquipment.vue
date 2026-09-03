@@ -392,6 +392,7 @@ import {
   h,
   reactive,
   useTemplateRef,
+  withDirectives,
   type VNodeChild,
   watch
 } from 'vue';
@@ -420,6 +421,8 @@ import {
   ITableHeaderRenderData,
   ITableSortItem
 } from '@/UI/interfaces/interfaces';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -481,6 +484,8 @@ const props = withDefaults(defineProps<IExecutiveTableProps>(), {
   sortArr: () => productionTaskByEquipmentTableConfig,
   tourIdPrefix: 'ExecutiveTable'
 });
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const emit = defineEmits<IExecutiveEquipmentEmit>();
 
@@ -989,32 +994,35 @@ const renderImageCell = (data: ExecutiveEquipmentRenderData) => {
  * @returns VNode ячейки наименования.
  */
 const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
-  return h(
-    TableTd,
-    {
-      class: 'executive-table__td executive-table__td_name link',
-      'data-testid': `${props.dataTestid}-Row${data.item.id}-Name`,
-      onClick: () => handleClickName(data.item)
-    },
-    () =>
-      h(
-        TableNameCell,
-        {
-          attention: data.item.attention,
-          dataTestid: `${props.dataTestid}-Row${data.item.id}-Name-TableNameCell`,
-          description: data.item?.description,
-          discontinued: data.item.discontinued,
-          footerDataTestid: `${props.dataTestid}-Row${data.item.id}-Name-Footer`,
-          isOrderedByStockOrder: data.item.isOrderedByStockOrder,
-          isShowReadness: false,
-          operations: data.item.operation,
-          onUnmountClickOperation: () => handleClickOperation(data.item),
-          readness: 0
-        },
-        {
-          default: () => data.item.name
-        }
-      )
+  return withDirectives(
+    h(
+      TableTd,
+      {
+        class: 'executive-table__td executive-table__td_name link',
+        'data-testid': `${props.dataTestid}-Row${data.item.id}-Name`,
+        onClick: () => handleClickName(data.item)
+      },
+      () =>
+        h(
+          TableNameCell,
+          {
+            attention: data.item.attention,
+            dataTestid: `${props.dataTestid}-Row${data.item.id}-Name-TableNameCell`,
+            description: data.item?.description,
+            discontinued: data.item.discontinued,
+            footerDataTestid: `${props.dataTestid}-Row${data.item.id}-Name-Footer`,
+            isOrderedByStockOrder: data.item.isOrderedByStockOrder,
+            isShowReadness: false,
+            operations: data.item.operation,
+            onUnmountClickOperation: () => handleClickOperation(data.item),
+            readness: 0
+          },
+          {
+            default: () => data.item.name
+          }
+        )
+    ),
+    [[vPermissionDisabled, getCatalogEntityViewPermission(data.item.type)]]
   );
 };
 
@@ -2089,6 +2097,8 @@ const handleClickOnMaterial = (item: IExecutiveTableItem): void => {
 };
 
 const handleClickName = (item: IExecutiveTableItem): void => {
+  if (!canViewCatalogEntity(item.type)) return;
+
   state.selectedId = item.entityId;
   state.selectedType = item.type;
   switch (item.type) {

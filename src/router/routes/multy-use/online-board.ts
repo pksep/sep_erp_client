@@ -1,4 +1,5 @@
 import { RouteRecordRaw } from 'vue-router';
+import { PRODUCTION_ONLINE_BOARD_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const onlineBoardRoute: RouteRecordRaw = {
   path: 'online-board/',
@@ -19,7 +20,7 @@ const onlineBoardRoute: RouteRecordRaw = {
   }),
   meta: {
     title: 'Онлайн табло',
-    permission: { resource: 'production.online-board', action: 'view' }
+    permission: PRODUCTION_ONLINE_BOARD_VIEW_PERMISSION
   }
 };
 

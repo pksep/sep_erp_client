@@ -184,6 +184,9 @@
 
             <!-- Наименование -->
             <YTableTd
+              v-permission-disabled="
+                getCatalogEntityViewPermission(entity.entityType)
+              "
               class="production-task-position-table__td production-task-position-table__td_name link"
               @click="handleClickName(entity)"
             >
@@ -356,6 +359,7 @@ import {
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import { defineAsyncComponent, onMounted, reactive, watch } from 'vue';
 import Draggable from 'vuedraggable';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -384,6 +388,8 @@ defineOptions({
   name: 'ProductionTaskPositionTable'
 });
 const { closePopover, state: statePopover, togglePopover } = usePopover();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const props = withDefaults(defineProps<IProductionTaskPositionTableProps>(), {
   dataTestid: 'ProductionTaskPositionTable',
@@ -465,6 +471,8 @@ const handleOpenOperation = (item: IProductionTaskPositionWithAction): void => {
  * @param item
  */
 const handleClickName = (item: IProductionTaskPositionWithAction): void => {
+  if (!canViewCatalogEntity(item.entityType)) return;
+
   state.selectedEntityId = item.entityId;
   switch (item.entityType) {
     case WorkingItemType.detal:

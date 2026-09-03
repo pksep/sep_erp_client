@@ -644,6 +644,7 @@
 
           <!-- Наименование -->
           <YTableTd
+            v-permission-disabled="DETALS_VIEW_PERMISSION"
             class="table-operation-new__td table-operation-new__td_name link"
             :class="{
               'no-print': !selectedColumns.has('name')
@@ -1070,7 +1071,10 @@ import {
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import { PRODUCTION_OPERATION_METALWORKING_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import {
+  DETALS_VIEW_PERMISSION,
+  PRODUCTION_OPERATION_METALWORKING_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -1267,6 +1271,8 @@ const handleSelect = (
 };
 
 const handleClickName = (detalId: number): void => {
+  if (!permissionsStore.canRequirement(DETALS_VIEW_PERMISSION)) return;
+
   state.selectedDetalId = detalId;
   state.isShowDetalModal = true;
 };

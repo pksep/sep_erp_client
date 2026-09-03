@@ -179,6 +179,7 @@
 
         <!-- Наименование -->
         <YTableTd
+          v-permission-disabled="getCatalogEntityViewPermission(coming.type)"
           class="coming-table__td coming-table__td_link"
           :data-testid="`${dataTestid}-Row${coming.id}-TdName`"
           @click="handleClickName(coming)"
@@ -347,6 +348,7 @@ import {
 } from '@pksep/zod-shared';
 import { random } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 defineOptions({
   name: 'ComingTable'
@@ -361,6 +363,8 @@ const isTotalAvailable = computed(() =>
 const props = withDefaults(defineProps<IComingTableProps>(), {
   dataTestid: 'comingTable'
 });
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const emit = defineEmits<IComingTableEmit>();
 
 const isCbed = computed(() => props.type === WaybilTypeComingEnums.cbed);
@@ -447,6 +451,8 @@ const handleClickOperations = (coming: IComing): void => {
 };
 
 const handleClickName = (coming: IComingWithPopover): void => {
+  if (!canViewCatalogEntity(coming.type)) return;
+
   state.selectedEntityId = coming.entityId;
   switch (coming.type) {
     case EntityTypes.detal:

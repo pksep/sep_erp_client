@@ -296,6 +296,9 @@ import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import vNumberColored from '@/utils/directives/v-number-colored';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
+import { usePermissionsStore } from '@/stores/permissions';
+import { DETALS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -325,6 +328,7 @@ defineOptions({
 const SKELETON_ROWS_COUNT = 15;
 
 const detalStore = useDetalStore();
+const permissionsStore = usePermissionsStore();
 
 const tablesStore = useTablesStore();
 const { configTables } = storeToRefs(tablesStore);
@@ -704,35 +708,38 @@ const renderImageCell = (data: MetalloworkingTableRenderData) =>
  * Рендерит кликабельную ячейку наименования.
  */
 const renderNameCell = (data: MetalloworkingTableRenderData) =>
-  h(
-    TableTd,
-    {
-      class: 'metalloworking-table__td metalloworking-table__td_name',
-      'data-testid': `${props.dataTestid}-Row${data.idx}-Name`,
-      onClick: (event: MouseEvent) =>
-        stopClick(event, () => handleClickName(data.item.entityId))
-    },
-    {
-      default: () =>
-        h(
-          TableNameCell,
-          {
-            attention: data.item.attention,
-            dataTestid: `${props.dataTestid}-Row${data.idx}-Name-TableNameCell`,
-            description: data.item.description,
-            discontinued: data.item.discontinued,
-            footerDataTestid: `${props.dataTestid}-Row${data.idx}-Name-Footer`,
-            isShowReadness: true,
-            isOrderedByStockOrder: data.item.isOrderedByStockOrder,
-            operations: data.item.operations,
-            onUnmountClickOperation: () => handleClickOperation(data.item),
-            readness: data.item.readness
-          },
-          {
-            default: () => data.item.name
-          }
-        )
-    }
+  withDirectives(
+    h(
+      TableTd,
+      {
+        class: 'metalloworking-table__td metalloworking-table__td_name',
+        'data-testid': `${props.dataTestid}-Row${data.idx}-Name`,
+        onClick: (event: MouseEvent) =>
+          stopClick(event, () => handleClickName(data.item.entityId))
+      },
+      {
+        default: () =>
+          h(
+            TableNameCell,
+            {
+              attention: data.item.attention,
+              dataTestid: `${props.dataTestid}-Row${data.idx}-Name-TableNameCell`,
+              description: data.item.description,
+              discontinued: data.item.discontinued,
+              footerDataTestid: `${props.dataTestid}-Row${data.idx}-Name-Footer`,
+              isShowReadness: true,
+              isOrderedByStockOrder: data.item.isOrderedByStockOrder,
+              operations: data.item.operations,
+              onUnmountClickOperation: () => handleClickOperation(data.item),
+              readness: data.item.readness
+            },
+            {
+              default: () => data.item.name
+            }
+          )
+      }
+    ),
+    [[vPermissionDisabled, DETALS_VIEW_PERMISSION]]
   );
 
 const renderRequiredTimeCell = (data: MetalloworkingTableRenderData) =>
@@ -1170,6 +1177,8 @@ watch(
 );
 
 const handleClickName = (detalId: number): void => {
+  if (!permissionsStore.canRequirement(DETALS_VIEW_PERMISSION)) return;
+
   state.selectedDetalId = detalId;
   state.isShowDetal = true;
 };

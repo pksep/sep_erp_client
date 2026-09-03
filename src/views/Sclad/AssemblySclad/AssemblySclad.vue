@@ -765,7 +765,7 @@
                       class="td-popover__wrapper"
                       :data-testid="`${'AssemblySclad'}-TableHead-PopoverWrapper`"
                     >
-                      <YPopover
+                      <ActionPopover
                         :is-show="state.openPopover[assemble.id]"
                         :options="getOptionsPopover(assemble)"
                         :tooltip="$tt(`views.assemblySclad.tooltipPopover`)"
@@ -834,6 +834,9 @@
 
                   <!-- Наименование -->
                   <YTableTd
+                    v-permission-disabled="
+                      getCatalogEntityViewPermission(assemble.type)
+                    "
                     id="th5"
                     class="assembly__td--long-names assembly__td-name"
                     :class="{
@@ -1190,7 +1193,6 @@
       @unmount-close="state.showDescriptionModal = false"
     />
     <ModalWorkersForIzd
-      :access="state.hasAcess"
       :data-testid="`${'AssemblySclad'}-PrintControls-ModalWorkersForIzd`"
       :izd="state.workersForIzd"
       :open="state.showModalWorkers"
@@ -1342,11 +1344,15 @@ import useSignal from '@/extensions/use-signal';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import type { LocationQueryValue } from 'vue-router';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 import { isEqual } from 'lodash';
 import {
   PRODUCTION_OPERATION_ASSEMBLY_PERMISSIONS,
   WAREHOUSE_ASSEMBLY_ORDERS_PERMISSIONS
 } from '@/utils/permissions/permission-policies';
+import { PERMISSION_DENIED_ACTION_REASON } from '@/utils/permissions/permission-messages';
+import { usePermissionsStore } from '@/stores/permissions';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 
 /**
  * Возвращает исходное состояние сортировки таблицы складской сборки.
@@ -1429,6 +1435,9 @@ const ModalShipments = defineAsyncComponent(
 );
 
 const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const assembleStore = useAssembleStore();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
@@ -1765,6 +1774,9 @@ const handleBan = async (): Promise<void> => {
 };
 
 const openIzd = (ass: AssembleTableBodyItem): void => {
+  // Программный вызов не должен обходить ограничение клика по ячейке.
+  if (!canViewCatalogEntity(ass.type)) return;
+
   const id = ass.cbedId;
   if (!id) return;
   if (ass.type === AssembleIzdEnum.cbed) {
@@ -1867,11 +1879,26 @@ const getOptionsPopover = computed(() => {
 
   return (assembly: any) => [
     orders(assembly),
-    { value: 'Редактирование', function: () => openWorkers(assembly) }
+    {
+      value: 'Редактирование',
+      function: () => openWorkers(assembly),
+      disabled: !permissionsStore.canRequirement(
+        WAREHOUSE_ASSEMBLY_ORDERS_PERMISSIONS.update
+      ),
+      disabledReason: PERMISSION_DENIED_ACTION_REASON
+    }
   ];
 });
 
 const openWorkers = (assembly: AssembleTableBodyItem): void => {
+  // Пункт меню не открывает редактор при программном обходе disabled-состояния.
+  if (
+    !permissionsStore.canRequirement(
+      WAREHOUSE_ASSEMBLY_ORDERS_PERMISSIONS.update
+    )
+  )
+    return;
+
   state.workersForIzd = {
     id: assembly.cbedId,
     type:

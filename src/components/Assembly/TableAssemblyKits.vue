@@ -83,6 +83,11 @@
 
             <!-- Наименование -->
             <YTableTd
+              v-permission-disabled="
+                getCatalogEntityViewPermission(
+                  item.type === 'ИЗД' ? EntityTypes.product : EntityTypes.cbed
+                )
+              "
               class="table-assembly-kits__td"
               :data-testid="`${dataTestid}-Row${item.id}-Name`"
               :rowspan="item.kits.length + 1"
@@ -187,6 +192,8 @@ import {
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import { reactive } from 'vue';
+import { EntityTypes } from '@pksep/zod-shared';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 defineOptions({
   name: 'TableAssemblyKits'
@@ -195,6 +202,8 @@ defineOptions({
 const props = withDefaults(defineProps<ITableAssemblyKitProps>(), {
   dataTestid: 'TableAssemblyKits'
 });
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const state = reactive<{
   isShowCbedModal: boolean;
@@ -213,6 +222,10 @@ const unmountCloseModal = (): void => {
 };
 
 const handleClickName = (item: ITableAssemblyKitItem): void => {
+  const entityType =
+    item.type === 'ИЗД' ? EntityTypes.product : EntityTypes.cbed;
+  if (!canViewCatalogEntity(entityType)) return;
+
   state.selecetedId = item.id;
   if (item.type === 'ИЗД') {
     state.isShowProductModal = true;

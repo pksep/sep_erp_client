@@ -260,6 +260,9 @@
 
             <!-- Наименование -->
             <YTableTd
+              v-permission-disabled="
+                getCatalogEntityViewPermission(item.entityType)
+              "
               class="consumption-sclad-table__td link"
               :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdName`"
               @click="handleClickName(item.entityId, item.entityType)"
@@ -415,6 +418,7 @@ import {
   watch
 } from 'vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -463,6 +467,8 @@ const { closePopover, state: statePopover, togglePopover } = usePopover();
 const props = withDefaults(defineProps<IConsumptionScladTableProps>(), {
   isErrorFetch: false
 });
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const emit = defineEmits<IConsumptionScladTableEmit>();
 
 /**
@@ -586,6 +592,8 @@ const handleClickBase = (id?: number): void => {
 };
 
 const handleClickName = (id: number, type: PositionItemType): void => {
+  if (!canViewCatalogEntity(type)) return;
+
   state.selectedId = id;
   switch (type) {
     case PositionItemType.cbed:
