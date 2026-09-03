@@ -152,9 +152,9 @@
       </div>
 
       <ModalAddProviderOrderSupply
-        :action-permission="WAREHOUSE_MATERIAL_DEFICIT_PERMISSIONS.update"
         data-testid="DeficitMaterial-ModalAddProviderOrderSupply"
         is-material-deficit-order
+        :action-permission="WAREHOUSE_MATERIAL_DEFICIT_PERMISSIONS.update"
         :open="state.isShowOrderSupply"
         :selected-items="state.selectedOriginItems"
         @unmount-close="unmountCloseModal"

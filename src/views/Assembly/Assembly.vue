@@ -625,10 +625,10 @@
 
                   <!-- Наименование -->
                   <YTableTd
+                    id="th5"
                     v-permission-disabled="
                       getCatalogEntityViewPermission(assemble.type)
                     "
-                    id="th5"
                     class="assembly__td--long-names assembly__td-name"
                     :class="{
                       'no-print': !state.checkColumns.has('name')
