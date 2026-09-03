@@ -15,7 +15,6 @@
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument';
-import { useAuthStore } from '@/stores/auth';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import CreatorInstrument from '@/views/Instrument/CreatorInstrument.vue';
@@ -24,7 +23,6 @@ import Loader from '@/UI/Loader.vue';
 const route = useRoute();
 const router = useRouter();
 const instrumentStore = useInstrumentStore();
-const authStore = useAuthStore();
 const state = reactive({
   formData: null,
   itemFiles: null,
@@ -51,10 +49,7 @@ const state = reactive({
   showModalFile: false,
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
-  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('baseTools', 'changeEverything')
-  )
+  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
 });
 
 const saveInstrument = async (formData: FormData): Promise<void> => {
@@ -94,7 +89,8 @@ const checkedUpdate = async (): Promise<void> => {
 };
 
 onMounted(async () => {
-  if (!route.params?.id || !state.hasAccess) return router.back();
+  // Маршрут уже защищён разрешением просмотра; изменение контролирует кнопка.
+  if (!route.params?.id) return router.back();
 
   state.loader = true;
   const res = await instrumentStore.fetchOneNameInstrument(+route.params.id);

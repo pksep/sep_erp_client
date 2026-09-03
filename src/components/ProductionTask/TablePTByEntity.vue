@@ -174,6 +174,7 @@
 
           <!-- Наименование -->
           <YTableTd
+            v-permission-disabled="getCatalogEntityViewPermission(item.type)"
             class="table-pt-by-entity__td"
             :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Name`"
             @click="handleClickOnName(item)"
@@ -250,6 +251,7 @@ import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { IzdType, openInNewTab } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 defineOptions({
   name: 'TablePTByEntity'
@@ -262,6 +264,8 @@ const props = withDefaults(defineProps<ITablePTByEntityProps>(), {
 const emit = defineEmits<ITablePTByEntityEmit>();
 
 const router = useRouter();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const state = reactive<{
   selectedId: number | null;
@@ -280,6 +284,9 @@ const unmountCloseModal = (): void => {
 };
 
 const handleClickOnName = (item: ITablePTByEntityItem): void => {
+  // Не открываем краткую информацию без права просмотра соответствующей базы.
+  if (!canViewCatalogEntity(item.type)) return;
+
   state.selectedId = item.id;
 
   switch (item.type) {

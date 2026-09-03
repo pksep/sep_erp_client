@@ -158,6 +158,7 @@
             :data-testid="`${dataTestid}-RowShipment-${shipment.id}`"
           >
             <YTableTd
+              v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
               class="order-complit-table__td"
               :data-testid="`${dataTestid}-RowShipment-${shipment.id}-TdPopover`"
               @click.stop="
@@ -252,6 +253,7 @@
           :key="state.keyComplectation"
           :data-testid="`OrderComplit-ModalKomplect-ComplectationModal${state.selectedShipment?.id}`"
           :shipment="state.selectedShipment"
+          @close="state.isShowComplecationModal = false"
         />
 
         <ModalShComlitUpdate
@@ -402,6 +404,8 @@ const handleOpenDesciption = (description: string): void => {
 };
 
 const handleOpenComplectetion = (shipment: ModelShipments): void => {
+  if (!canViewCatalogEntity(ActionEntityTypes.product)) return;
+
   state.keyComplectation = random(1, 999);
   state.selectedShipment = shipment;
   state.isShowComplecationModal = true;

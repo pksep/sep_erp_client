@@ -99,34 +99,38 @@ const state = reactive({
 onMounted(async () => {
   state.loader = true;
 
-  const product = await producStore.getAllProductById({
-    id: props.shipment?.productId
-  });
-  state.openModal = true;
+  try {
+    const product = await producStore.getAllProductById({
+      id: props.shipment?.productId
+    });
 
-  const getQuantity = (data: any[]) => {
-    const result = data
-      .map(item => {
-        return {
-          ...item,
-          quantity: item.quantity * (props.shipment?.kol || 1)
-        };
-      })
-      .filter(item => item.quantity);
+    const getQuantity = (data: any[]) => {
+      const result = data
+        .map(item => {
+          return {
+            ...item,
+            quantity: item.quantity * (props.shipment?.kol || 1)
+          };
+        })
+        .filter(item => item.quantity);
 
-    return result;
-  };
+      return result;
+    };
 
-  state.tableSpecification = useSpecificationItems({
-    entity: {
-      cbed: getQuantity(product.listCbed),
-      detal: getQuantity(product.listDetal),
-      pokDet: getQuantity(product.listPokDet),
-      material: getQuantity(product.materialList)
-    }
-  });
-
-  state.loader = false;
+    state.tableSpecification = useSpecificationItems({
+      entity: {
+        cbed: getQuantity(product.listCbed),
+        detal: getQuantity(product.listDetal),
+        pokDet: getQuantity(product.listPokDet),
+        material: getQuantity(product.materialList)
+      }
+    });
+    state.openModal = true;
+  } catch {
+    closeModal();
+  } finally {
+    state.loader = false;
+  }
 });
 
 const printComplit = () => {

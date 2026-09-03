@@ -172,6 +172,7 @@
 
               <YTableTd
                 v-else
+                v-permission-disabled="COMPANIES_VIEW_PERMISSION"
                 class="order-to-way-table__td link"
                 :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdProviderName`"
                 @click.stop="handleClickName(material)"
@@ -239,6 +240,8 @@ import {
   reactive,
   watch
 } from 'vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { COMPANIES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const ModalCompany = defineAsyncComponent(
   () => import('@/components/Company/ModalCompany.vue')
@@ -252,6 +255,7 @@ const props = withDefaults(defineProps<IOrderToWayTableProps>(), {
   isErrorFetch: false
 });
 const emit = defineEmits<IOrderToWayTableEmit>();
+const permissionsStore = usePermissionsStore();
 
 /**
  * Запрашивает повторную загрузку заказов в пути у родительского экрана.
@@ -285,6 +289,9 @@ const unmountCloseModal = (): void => {
 };
 
 const handleClickName = (item: IOrderToWayTableOrder): void => {
+  // Не открываем карточку поставщика без права просмотра компаний.
+  if (!permissionsStore.canRequirement(COMPANIES_VIEW_PERMISSION)) return;
+
   if (item.type === 'delivery' && item.companyId) {
     state.isShowCompanyModal = true;
     state.selectedId = item.companyId;

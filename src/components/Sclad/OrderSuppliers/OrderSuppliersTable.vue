@@ -118,6 +118,7 @@
               <!-- Наименование поставщика -->
               <YTableTd
                 v-if="item.type === EnumOrderSuppliers.provider"
+                v-permission-disabled="COMPANIES_VIEW_PERMISSION"
                 class="order-suppliers-table__td link"
                 :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdName`"
                 @click="handleClickName(item)"
@@ -226,7 +227,11 @@ import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { ModelStockOrder } from '@pksep/zod-shared';
 import { computed, defineAsyncComponent, reactive } from 'vue';
-import { WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import {
+  COMPANIES_VIEW_PERMISSION,
+  WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
+import { usePermissionsStore } from '@/stores/permissions';
 
 const ModalWorker = defineAsyncComponent(
   () => import('@/components/Sclad/ModalWorker.vue')
@@ -237,6 +242,7 @@ const ModalCompany = defineAsyncComponent(
 
 const { isWarehouseReadinessDateNeedsAttention } =
   useWarehouseReadinessDateAttention();
+const permissionsStore = usePermissionsStore();
 
 defineOptions({
   name: 'OrderSuppliersTable'
@@ -338,6 +344,9 @@ const handleDoubleClick = (item: IOrderSuppliersItem): void => {
 };
 
 const handleClickName = (item: IOrderSuppliersItem): void => {
+  // Не открываем карточку поставщика без права просмотра компаний.
+  if (!permissionsStore.canRequirement(COMPANIES_VIEW_PERMISSION)) return;
+
   if (item.type === EnumOrderSuppliers.provider) {
     state.selectedId = item.companyId;
     state.isShowCompanyModal = true;

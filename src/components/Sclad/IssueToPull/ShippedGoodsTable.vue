@@ -104,6 +104,7 @@
 
           <!-- Наименование изделия -->
           <YTableTd
+            v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
             class="shipped-goods-table__td link"
             @click="handleClickName(item.productId)"
           >
@@ -199,6 +200,8 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableUserCell from '@/UI/Table/TableUserCell.vue';
 import { ModelUser } from '@pksep/zod-shared';
 import { reactive } from 'vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PRODUCTS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 defineOptions({
   name: 'ShippedGoodsTable'
@@ -206,6 +209,7 @@ defineOptions({
 
 const props = defineProps<IShippedGoodsTableProps>();
 const emit = defineEmits<IShippedGoodsTableEmit>();
+const permissionsStore = usePermissionsStore();
 
 const state = reactive<{
   isShowProductModal: boolean;
@@ -251,6 +255,9 @@ const unmountChooseUser = (user: ModelUser): void => {
  * @param id
  */
 const handleClickName = (id: number): void => {
+  // Не открываем карточку изделия без права просмотра базы изделий.
+  if (!permissionsStore.canRequirement(PRODUCTS_VIEW_PERMISSION)) return;
+
   state.selectedProductId = id;
   state.isShowProductModal = true;
   state.isShowUserModal = false;

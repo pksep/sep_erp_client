@@ -188,6 +188,9 @@
 
             <!-- Наименование -->
             <YTableTd
+              v-permission-disabled="
+                getCatalogEntityViewPermission(item.entityType)
+              "
               class="table-demand-order__td"
               :data-testid="`${props.dataTestid}-Row${item.id}-Name`"
               @click="handleClickOnName(item)"
@@ -405,6 +408,7 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { IzdType, PlanningOrderDocument } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 defineOptions({
   name: 'TableDemandOrder'
@@ -418,6 +422,8 @@ const props = withDefaults(defineProps<ITableDemandOrderProps>(), {
 });
 
 const emit = defineEmits<ITableDemandOrderEmit>();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const SKELETON_COLUMNS_COUNT = 12;
 const IMAGE_SKELETON_COLUMN_INDEX = 4;
@@ -519,6 +525,9 @@ const unmountCloseModal = (): void => {
  * Открывает модальное окно сущности по клику на наименование строки.
  */
 const handleClickOnName = (item: ITableDemandOrderItem): void => {
+  // Не открываем краткую информацию без права просмотра соответствующей базы.
+  if (!canViewCatalogEntity(item.entityType)) return;
+
   // Запоминаем идентификатор сущности из строки потребности.
   state.selectedId = item.entityId;
 

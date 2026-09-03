@@ -432,6 +432,9 @@
 
                       <!-- Наименование -->
                       <YTableTd
+                        v-permission-disabled="
+                          getCatalogEntityViewPermission(ass.type_izd)
+                        "
                         class="complect-kit__name link"
                         data-testid="ComplectKit-TableCell-Name"
                         :rowspan="kitsLength(ass) + 1"
@@ -797,6 +800,7 @@ import useFilters from '@/extensions/filters/use-filter';
 import useUsers from '@/api/users';
 import { usePermissionsStore } from '@/stores/permissions';
 import { WAREHOUSE_COMPLETED_KITS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -832,6 +836,8 @@ const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
 const shipmentsStore = useShipmentStore();
 const permissionsStore = usePermissionsStore();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const route = useRoute();
 const router = useRouter();
 const scrollRef = ref(null);
@@ -1162,6 +1168,9 @@ const openDescription = (description: string) => {
 
 const showInformIzdel = ass => {
   const { cbed, type_izd } = ass;
+
+  // Не открываем карточку без права просмотра соответствующей базы.
+  if (!canViewCatalogEntity(type_izd)) return;
 
   if (!cbed || !cbed.id)
     return showMessage('', 'Ошибка при открытии подробной информации', 'w');

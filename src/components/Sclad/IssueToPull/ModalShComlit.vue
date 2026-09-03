@@ -240,6 +240,7 @@
               <YTableRow
                 v-for="(shipmentShildren, index) of state.childrens"
                 :key="shipmentShildren.id"
+                v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                 :data-testid="`ModalShComlit-TableBodyChildRow${shipmentShildren.id}`"
                 @dblclick="openComplectation(shipmentShildren)"
               >
@@ -252,6 +253,7 @@
 
                 <!-- Наименование изделия -->
                 <YTableTd
+                  v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                   data-testid="ModalShComlit-TableBodyChild-Complectation"
                   @click="handleClickOnProduct(shipmentShildren?.product?.id)"
                 >
@@ -328,10 +330,9 @@
                 </YTableTd>
                 <!-- Покупатель -->
                 <YTableTd
+                  v-permission-disabled="COMPANIES_VIEW_PERMISSION"
                   data-testid="ModalShComlit-TableBodyChild-Buyer"
-                  @click="
-                    state.selectedCopmanyId = shipmentShildren?.company?.id
-                  "
+                  @click="openCompany(shipmentShildren?.company?.id)"
                 >
                   <span
                     :class="{
@@ -592,7 +593,11 @@ import {
   ModelCompany,
   openInNewTab
 } from '@pksep/zod-shared';
-import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  COMPANIES_VIEW_PERMISSION,
+  EMPLOYEES_VIEW_PERMISSION,
+  PRODUCTS_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
 import { IModalShComlitProps } from './interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useUsersStore } from '@/stores/users';
@@ -708,6 +713,9 @@ const unmountUserModal = data => {
 };
 
 const handleOpenProfile = (id: number): void => {
+  // Не открываем профиль без права просмотра сотрудников.
+  if (!permissionsStore.canRequirement(EMPLOYEES_VIEW_PERMISSION)) return;
+
   const route = router.resolve({
     name: 'profile',
     params: {
@@ -720,8 +728,20 @@ const handleOpenProfile = (id: number): void => {
 const handleClickOnProduct = (id?: number): void => {
   if (!id) return;
 
+  // Не открываем карточку изделия без права просмотра базы изделий.
+  if (!permissionsStore.canRequirement(PRODUCTS_VIEW_PERMISSION)) return;
+
   state.selectedProductId = id;
   state.isShowProductModal = true;
+};
+
+/** Открывает карточку компании при наличии права просмотра компаний. */
+const openCompany = (companyId?: number): void => {
+  // Не меняем состояние модалки для запрещённой роли или пустой компании.
+  if (!companyId || !permissionsStore.canRequirement(COMPANIES_VIEW_PERMISSION))
+    return;
+
+  state.selectedCopmanyId = companyId;
 };
 
 const filterUsers = (
@@ -741,6 +761,8 @@ const update = () => {
 };
 
 const openComplectation = shipment => {
+  if (!permissionsStore.canRequirement(PRODUCTS_VIEW_PERMISSION)) return;
+
   state.showComplectModal = true;
   state.selectShipment = shipment;
 };

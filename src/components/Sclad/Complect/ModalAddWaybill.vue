@@ -744,6 +744,9 @@
 
                     <!-- Наименование -->
                     <YTableTd
+                      v-permission-disabled="
+                        getCatalogEntityViewPermission(ActionEntityTypes.cbed)
+                      "
                       class="link left modal-add-waybill__name modal-add-waybill__td_name"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameCell`"
                       @click.stop="openCbed(cbed)"
@@ -1208,6 +1211,9 @@
 
                     <!-- Наименование -->
                     <YTableTd
+                      v-permission-disabled="
+                        getCatalogEntityViewPermission(ActionEntityTypes.detal)
+                      "
                       class="link left modal-add-waybill__td_name"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NameCell`"
                       @click.stop="openDetal(det)"
@@ -1629,9 +1635,14 @@
 
                     <!-- Наименование -->
                     <YTableTd
+                      v-permission-disabled="
+                        getCatalogEntityViewPermission(
+                          ActionEntityTypes.material
+                        )
+                      "
                       class="link left"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NameCell`"
-                      @click.stop="state.modalMaterialId = mat.id"
+                      @click.stop="openMaterial(mat.id)"
                     >
                       {{ mat.name }}
                     </YTableTd>
@@ -2018,9 +2029,14 @@
 
                     <!-- Наименование -->
                     <YTableTd
+                      v-permission-disabled="
+                        getCatalogEntityViewPermission(
+                          ActionEntityTypes.material
+                        )
+                      "
                       class="link left"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NameCell`"
-                      @click.stop="state.modalMaterialId = mat.id"
+                      @click.stop="openMaterial(mat.id)"
                     >
                       {{ mat.name }}
                     </YTableTd>
@@ -2404,9 +2420,12 @@ import {
   WAREHOUSE_COMPLETED_KITS_PERMISSIONS,
   WAREHOUSE_RECEIPTS_PERMISSIONS
 } from '@/utils/permissions/permission-policies';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const stockOrderStore = useStockOrderStore();
 const permissionsStore = usePermissionsStore();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const { startThisTour } = useTour('modal-add-waybill', modalAddWaybillTour);
 const assembleStore = useAssembleStore();
 const cbedStore = useCbedStore();
@@ -3137,16 +3156,30 @@ const createComplectKit = async () => {
 };
 
 const openDetal = (detal: ModelDetal): void => {
+  // Не открываем карточку детали без права просмотра базы деталей.
+  if (!canViewCatalogEntity(ActionEntityTypes.detal)) return;
+
   state.modalDetalId = detal.id;
   state.isShowDetalModal = true;
 };
 
 const openCbed = (cbed: ModelCbed): void => {
+  // Не открываем карточку сборки без права просмотра базы сборок.
+  if (!canViewCatalogEntity(ActionEntityTypes.cbed)) return;
+
   if (!cbed?.id)
     return showMessage('', 'Не удалось открыть модальное окно', 'w');
 
   state.modalCbedId = cbed.id;
   state.isShowCbedModal = true;
+};
+
+/** Открывает карточку материала при наличии права просмотра базы материалов. */
+const openMaterial = (materialId: number): void => {
+  // Не изменяем состояние модалки, если роль не может читать материалы.
+  if (!canViewCatalogEntity(ActionEntityTypes.material)) return;
+
+  state.modalMaterialId = materialId;
 };
 
 const openShipments = _id => {

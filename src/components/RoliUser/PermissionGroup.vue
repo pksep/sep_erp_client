@@ -13,27 +13,29 @@
 
       <div class="permission-group__action-permissions">
         <div
-          v-for="column in availableActionColumns"
+          v-for="column in actionColumns"
           :key="column.action"
           class="permission-group__action-control"
         >
-          <span class="permission-group__action-label">
-            {{ column.title }}
-            <small v-if="isActionPartiallySelected(column.action)">
-              часть
-            </small>
-          </span>
-          <YToggle
-            class="permission-group__action-toggle"
-            type="large"
-            :aria-label="getActionToggleAriaLabel(column)"
-            :disabled="disabled"
-            :model-value="isAnyActionPermissionSelected(column.action)"
-            :title="disabled ? disabledReason : undefined"
-            @update:model-value="
-              enabled => handleActionToggle(column.action, enabled)
-            "
-          />
+          <template v-if="hasActionPermissions(column.action)">
+            <span class="permission-group__action-label">
+              {{ column.title }}
+              <small v-if="isActionPartiallySelected(column.action)">
+                часть
+              </small>
+            </span>
+            <YToggle
+              class="permission-group__action-toggle"
+              type="large"
+              :aria-label="getActionToggleAriaLabel(column)"
+              :disabled="disabled"
+              :model-value="isAnyActionPermissionSelected(column.action)"
+              :title="disabled ? disabledReason : undefined"
+              @update:model-value="
+                enabled => handleActionToggle(column.action, enabled)
+              "
+            />
+          </template>
         </div>
       </div>
     </div>
@@ -108,7 +110,7 @@ import {
   TPermissionAction
 } from '@/stores/interfaces/permissions/interface';
 import AccordionButton from '@/UI/AccordionButton.vue';
-import { computed, reactive } from 'vue';
+import { reactive } from 'vue';
 
 defineOptions({
   name: 'PermissionGroup'
@@ -142,10 +144,9 @@ const getActionPermissionIds = (action: TPermissionAction): number[] =>
       .map(permission => permission.id)
   );
 
-/** Показывает только те действия, которые существуют в текущей категории. */
-const availableActionColumns = computed<IPermissionActionColumn[]>(() =>
-  actionColumns.filter(column => getActionPermissionIds(column.action).length)
-);
+/** Проверяет наличие указанного действия хотя бы в одной строке категории. */
+const hasActionPermissions = (action: TPermissionAction): boolean =>
+  getActionPermissionIds(action).length > 0;
 
 /** Показывает, выбрано ли хотя бы одно разрешение указанного действия. */
 const isAnyActionPermissionSelected = (action: TPermissionAction): boolean =>
@@ -240,10 +241,9 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 
 .permission-group__header {
   width: 100%;
-  display: flex;
+  display: grid;
+  grid-template-columns: 34% 66%;
   align-items: center;
-  justify-content: space-between;
-  gap: 32px;
   padding: 0 32px;
   border: 0;
   color: var(--text-primary);
@@ -255,7 +255,6 @@ const getResourceIndent = (depth: number): Record<string, string> => {
   min-width: 0;
   display: flex;
   align-items: center;
-  flex: 1;
   gap: 24px;
   padding: 24px 0;
   border: 0;
@@ -266,20 +265,22 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 }
 
 .permission-group__action-permissions {
-  display: flex;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 14px 22px;
   color: var(--gray-500);
   font-size: 13px;
   font-weight: 600;
 }
 
 .permission-group__action-control {
+  min-width: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 4px;
 }
 
 .permission-group__action-label {
@@ -287,9 +288,8 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 }
 
 .permission-group__action-label small {
-  color: var(--gray-500);
-  font-size: 11px;
-  font-weight: 500;
+  color: inherit;
+  font: inherit;
 }
 
 .permission-group__title {
@@ -305,6 +305,7 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 .permission-group__table {
   width: 100%;
   min-width: 1040px;
+  table-layout: fixed;
   border-collapse: collapse;
 }
 
@@ -363,6 +364,7 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 
 @media (max-width: 720px) {
   .permission-group__header {
+    display: flex;
     align-items: flex-start;
     flex-direction: column;
     gap: 0;
@@ -374,7 +376,16 @@ const getResourceIndent = (depth: number): Record<string, string> => {
   }
 
   .permission-group__action-permissions {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 22px;
     justify-content: flex-start;
+  }
+
+  .permission-group__action-control {
+    flex-direction: row;
+    gap: 8px;
   }
 }
 </style>

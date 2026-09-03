@@ -1508,6 +1508,9 @@
                   </YTableTd>
 
                   <YTableTd
+                    v-permission-disabled="
+                      getCatalogEntityViewPermission(task.parentEntityType)
+                    "
                     class="modal-shipments-to-ized__td"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Name"
                     @click.stop="openParentInformation(task)"
@@ -2226,12 +2229,15 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import usePlanning from '@/api/planning';
 import { useRouter } from 'vue-router';
 import usePopover from '@/extensions/popover/use-popover';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const onboardingStore = useOnboardingStore();
 const permissionsStore = usePermissionsStore();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const router = useRouter();
 
 const authStore = useAuthStore();
@@ -4738,6 +4744,9 @@ const openParentInformation = (task: IProductionTaskByEntity): void => {
   ) {
     return;
   }
+
+  // Не открываем карточку родителя без права просмотра соответствующей базы.
+  if (!canViewCatalogEntity(task.parentEntityType)) return;
 
   // Сохраняем родителя, выбранного в таблице производственных заданий.
   state.selectedParentId = task.parentEntityId;

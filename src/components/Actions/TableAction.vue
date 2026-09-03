@@ -133,6 +133,11 @@
 
             <!-- Идентификатор сущности -->
             <YTableTd
+              v-permission-disabled="
+                getCatalogEntityViewPermission(
+                  getActionCatalogEntityType(action)
+                )
+              "
               class="table-action__td table-action__cell"
               :class="{
                 link: getIsLinkClass(action)
@@ -291,6 +296,7 @@ import {
 import { showMessage } from '@/utils';
 import { $tt } from '@/utils/translate';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -348,6 +354,8 @@ const props = withDefaults(defineProps<ITableActionProps>(), {
   isPaginating: false
 });
 const emit = defineEmits<ITableActionEmits>();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const SKELETON_ROWS_COUNT = 25;
 const ACTION_TABLE_COLUMNS_COUNT = 6;
 
@@ -492,7 +500,19 @@ const getIsLinkClass = (item: ModelActions): boolean => {
   return isLink;
 };
 
+/** Возвращает тип каталога, карточка которого открывается из действия. */
+const getActionCatalogEntityType = (action: ModelActions): string => {
+  // Для ревизии фактический тип сущности хранится во вложенном объекте.
+  if (action.type_object === ActionEntityTypes.revision)
+    return action.revision?.entity_type || action.type_object;
+
+  return action.type_object;
+};
+
 const handleClickOnName = (action: ModelActions): void => {
+  // Блокируем поддерживаемые карточки каталогов без права просмотра базы.
+  if (!canViewCatalogEntity(getActionCatalogEntityType(action))) return;
+
   switch (action.type_object) {
     case ActionEntityTypes.cbed:
       state.entityId = action.cbed_id;
