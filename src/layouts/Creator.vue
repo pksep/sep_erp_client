@@ -353,6 +353,10 @@ import {
 import { useTechProcess } from '@/stores/techprocess';
 import { specificationItemsType } from '@/extensions/interface/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import {
+  getDetalCharacteristicsPayload,
+  getWorkpieceCharacteristicsPayload
+} from '@/layouts/extensions/detal-payload';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -607,7 +611,11 @@ const save = async (): Promise<void> => {
 
   state.formData.append(
     'characteristic',
-    JSON.stringify(state.entity.characteristic)
+    JSON.stringify(
+      props.is === ActionEntityTypes.detal
+        ? getDetalCharacteristicsPayload(state.entity.characteristic)
+        : state.entity.characteristic
+    )
   );
 
   state.formData.append('name', state.entity.name);
@@ -652,13 +660,9 @@ const save = async (): Promise<void> => {
   state.formData.append('attention', state.entity.attention);
 
   if (state.entity.workpieceCharacterization) {
-    const workpieceCharacterizationValues =
+    const workpieceCharacterizationValues = getWorkpieceCharacteristicsPayload(
       state.entity.workpieceCharacterization
-        .filter(
-          item => item?.key && item.key !== 'mass' && item.key !== 'trash'
-        )
-        .map(item => ({ [item.key]: item.znach }))
-        .reduce((acc, entity) => ({ ...acc, ...entity }), {});
+    );
 
     state.formData.append(
       'workpiece_characterization',
