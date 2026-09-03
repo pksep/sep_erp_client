@@ -91,9 +91,6 @@
             :disabled="isExporting"
             @click="exportOperationPathToExcel"
           >
-            <template #left-icon>
-              <YIcon height="16" name="download" width="16" />
-            </template>
             Экспорт в EXCEL
           </YButton>
         </YTooltip>
