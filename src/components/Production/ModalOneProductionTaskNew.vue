@@ -153,6 +153,7 @@
 
         <YTooltip
           hint="В декомпозированное ПЗ нельзя добавлять позиции"
+          hint-class="modal-one-product-task__add-position-tooltip"
           position="top-right"
           :is-can-show="Boolean(state.task?.parent_production_task_id)"
         >
@@ -1690,5 +1691,11 @@ button.modal-one-product-task__button {
 
 :deep(button.modal-one-product-task__button span) {
   display: flex;
+}
+
+:deep(.modal-one-product-task__add-position-tooltip) {
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
 }
 </style>
