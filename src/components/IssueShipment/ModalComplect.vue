@@ -154,7 +154,7 @@
 
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import { computed, reactive, watchEffect } from 'vue';
+import { reactive, watchEffect } from 'vue';
 import { IModalKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { useShipmentStore } from '@/stores/shipments';
 import { IzdType, organiseListToFormat } from '@pksep/zod-shared';

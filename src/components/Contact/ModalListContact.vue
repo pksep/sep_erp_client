@@ -110,7 +110,7 @@
  * Кликнул на 'Присвоить к...' -> Присвоить к Поставщику
  */
 
-import { computed, onMounted, reactive } from 'vue';
+import { onMounted, reactive } from 'vue';
 import SelectContactTable from '@/components/Contact/SelectContactTable.vue';
 import { ModelContact } from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';

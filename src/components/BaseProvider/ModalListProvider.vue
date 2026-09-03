@@ -82,7 +82,7 @@
  * Кликнул на 'Присвоить к...' -> Присвоить к Поставщику
  */
 
-import { computed, onMounted, reactive } from 'vue';
+import { onMounted, reactive } from 'vue';
 import SelectProviderTable from '@/components/BaseProvider/SelectProviderTable.vue';
 import { ModelProviders } from '@pksep/zod-shared';
 

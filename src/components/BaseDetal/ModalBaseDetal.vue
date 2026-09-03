@@ -54,7 +54,7 @@
  * [DiscoveryConditions]:
  * Кликнул на селект "Добавить" 3 пункт - деталь (тип Д)
  */
-import { computed, onMounted, reactive } from 'vue';
+import { onMounted, reactive } from 'vue';
 import BaseModal from '@/layouts/BaseModal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
@@ -66,7 +66,6 @@ import { IModalBaseDetalProps } from '@/components/BaseDetal/interfaces/interfac
 import { IListType } from '@/layouts/interfaces/interfaces';
 import { useDetalsSelection } from '@/extensions/use-detals-selection';
 import { EntityTypes } from '@pksep/zod-shared';
-
 
 const props = withDefaults(defineProps<IModalBaseDetalProps>(), {
   dataTestid: 'ModalBaseDetal',

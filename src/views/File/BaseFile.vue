@@ -143,7 +143,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { computed, defineAsyncComponent, reactive, useTemplateRef } from 'vue';
+import { defineAsyncComponent, reactive, useTemplateRef } from 'vue';
 import type { LocationQueryValue } from 'vue-router';
 
 import BasePage from '@/components/BasePage/BasePage.vue';

@@ -64,7 +64,7 @@
  */
 
 import { random } from 'lodash';
-import { computed, onMounted, reactive } from 'vue';
+import { onMounted, reactive } from 'vue';
 import { IModalComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';

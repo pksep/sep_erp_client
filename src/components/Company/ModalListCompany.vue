@@ -110,7 +110,7 @@
  * Кликнул на 'Присвоить к...' -> Присвоить к Поставщику
  */
 
-import { computed, onMounted, reactive, watch } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 import SelectCompanyTable from '@/components/Company/SelectCompanyTable.vue';
 import type { IModalListCompanyProps } from './interfaces/interface.ts';
 import ModalRight from '@/UI/ModalRight.vue';
