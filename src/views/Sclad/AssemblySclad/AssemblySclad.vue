@@ -1617,7 +1617,8 @@ const isResetFiltersDisabled = computed(() => {
 const tableHeadersFiled = computed(() => {
   return state.assemblyTableHeaderItems.map(item => ({
     field: item.label,
-    label: item.label
+    label: item.label,
+    translationKey: item.selectionTranslationKey || item.label
   }));
 });
 

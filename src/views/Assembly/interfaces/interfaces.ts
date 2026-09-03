@@ -35,7 +35,7 @@ export interface AssembleTableBodyItem {
 
 export type TableHeaderItems = Array<{
   label: string;
-  labelTooltip?: string;
+  selectionTranslationKey?: string;
 }>;
 
 export enum AssemblyTableTypeEnum {

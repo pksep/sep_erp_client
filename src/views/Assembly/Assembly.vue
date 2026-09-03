@@ -1351,7 +1351,11 @@ const state = reactive({
 const tableHeadersFiled = computed(() => {
   return state.assemblyTableHeaderItems.map(item => ({
     field: item.label,
-    label: item.label
+    label: item.label,
+    translationKey:
+      'selectionTranslationKey' in item
+        ? item.selectionTranslationKey
+        : item.label
   }));
 });
 

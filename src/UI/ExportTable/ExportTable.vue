@@ -81,7 +81,9 @@
             >
               {{
                 props.translationPrefix
-                  ? $tt(`${props.translationPrefix}.${col.field}`)
+                  ? $tt(
+                      `${props.translationPrefix}.${col.translationKey || col.field}`
+                    )
                   : col.label
               }}
             </YTableTd>
