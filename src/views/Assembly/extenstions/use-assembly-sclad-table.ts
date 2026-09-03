@@ -36,8 +36,8 @@ export const useAssembleScladTable = (): {
     { label: 'ordered' },
     { label: 'calculateNeedsTime' },
     { label: 'warehouseReadyDate' },
-    { label: 'calculatedCreateTime' },
     { label: 'complectataionReadiness' },
+    { label: 'calculatedCreateTime' },
     { label: 'startTimeDelay' },
     { label: 'productionDelay' },
     {
