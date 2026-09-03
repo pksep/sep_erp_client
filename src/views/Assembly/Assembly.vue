@@ -1137,7 +1137,7 @@ import { useAssembleTable } from './extenstions/use-assembly-table';
 import { useTour } from '@/extensions/use-tour';
 import { assemblyTour } from './assembly.tour';
 
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useShipmentStore } from '@/stores/shipments';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
@@ -1243,7 +1243,7 @@ const ModalAttachFileComponent = defineAsyncComponent(
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const { fetchAssemblePagination, deleteAssemble } = useAssemble();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
@@ -1347,7 +1347,7 @@ const state = reactive({
   getAssemblesCount: 0,
   getComplectIds: [],
   hasAcess: computed(() =>
-    authStore.hasRoleAccess('assembly', 'changeEverything')
+    permissionsStore.canRequirement(PRODUCTION_ASSEMBLY_PERMISSIONS.update)
   ),
   assemblyTableHeaderItems,
   assemblyBodyItems: [],

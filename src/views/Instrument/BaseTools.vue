@@ -102,7 +102,6 @@
 import { computed, defineAsyncComponent, reactive } from 'vue';
 import type { LocationQueryValue } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument';
-import { useAuthStore } from '@/stores/auth';
 import TableInstrumentList from '@/components/Instrument/TableInstrumentList.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useTour } from '@/extensions/use-tour';
@@ -125,7 +124,6 @@ defineProps<{
 }>();
 
 const instrumentStore = useInstrumentStore();
-const authStore = useAuthStore();
 const { startThisTour } = useTour('base-tools-tour', baseToolsTour);
 const state = reactive({
   itemFiles: null,
@@ -137,10 +135,7 @@ const state = reactive({
   span: null,
   loader: false,
 
-  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseTools', 'changeEverything')
-  )
+  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
 });
 
 const openBan = (): void => {

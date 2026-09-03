@@ -332,7 +332,6 @@ import {
   useCalcParametersDetals
 } from '@/extensions/use-calc-parameters';
 import { ActionEntityTypes } from '@pksep/zod-shared';
-import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { unwrapTitle } from '@/utils';
@@ -357,7 +356,6 @@ import { specificationItemsType } from '@/extensions/interface/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
 
 const usersStore = useUsersStore();
-const authStore = useAuthStore();
 const techProcessStore = useTechProcess();
 const route = useRoute();
 
@@ -445,10 +443,7 @@ const state = reactive({
   idWithThisDesignation: -1,
   tableSpecification: null,
   loader: false,
-  getUsers: computed(() => usersStore.getUsers),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseCbed', 'changeEverything')
-  )
+  getUsers: computed(() => usersStore.getUsers)
 });
 
 const emits = defineEmits<{

@@ -278,9 +278,12 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
-import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  EMPLOYEES_VIEW_PERMISSION,
+  WAREHOUSE_COMPLETED_KITS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 import { computed, reactive, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { IModalComplectKitProps } from '@/components/Sclad/Complect/interfaces/interfaces';
@@ -291,7 +294,7 @@ import { useRouter } from 'vue-router';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const router = useRouter();
 
 const emit = defineEmits(['unmount']);
@@ -309,7 +312,7 @@ const state = reactive({
   selectKit: null,
   keyWhenModalGenerate: 0,
   hasAcess: computed(() =>
-    authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
+    permissionsStore.canRequirement(WAREHOUSE_COMPLETED_KITS_PERMISSIONS.update)
   ),
   getUsers: computed(() => usersStore.getUsers)
 });

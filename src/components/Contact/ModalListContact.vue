@@ -111,7 +111,6 @@
  */
 
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import SelectContactTable from '@/components/Contact/SelectContactTable.vue';
 import { ModelContact } from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
@@ -127,14 +126,10 @@ const props = withDefaults(defineProps<ModalListContact>(), {
 });
 
 const emits = defineEmits(['unmount', 'change']);
-const authStore = useAuthStore();
 
 const state = reactive({
   openModal: false,
-  selectedContacts: [],
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('contactBase', 'changeEverything')
-  )
+  selectedContacts: []
 });
 
 const selectContact = (contacts: ModelContact[]) => {

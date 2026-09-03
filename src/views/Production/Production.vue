@@ -183,7 +183,6 @@
 
 <script setup lang="ts">
 import { computed, reactive, onMounted, ref, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { EnumSubdivision } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -204,7 +203,6 @@ import {
   PRODUCTION_TASKS_VIEW_PERMISSION
 } from '@/utils/permissions/permission-policies';
 
-const authStore = useAuthStore();
 const productionTaskStore = useProductionTaskStore();
 const onboardingStore = useOnboardingStore();
 
@@ -212,7 +210,6 @@ const isProductionLoaded = ref(false);
 const isEquipmentLoaded = ref(false);
 
 const state = reactive({
-  hasRoleAcess: computed(() => authStore.hasRoleAccess),
   getAllTaskForAllUser: computed(
     () => productionTaskStore.getAllTaskForAllUser
   ),

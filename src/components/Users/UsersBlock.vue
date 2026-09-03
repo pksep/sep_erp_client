@@ -332,6 +332,8 @@ import { $tt } from '@/utils/translate';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import { isClientError } from '@pksep/reqi';
 import { useRolesStore } from '@/stores/roles';
+import { usePermissionsStore } from '@/stores/permissions';
+import { SETTINGS_EMPLOYEES_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 defineOptions({
   name: 'UsersBlock'
@@ -339,6 +341,7 @@ defineOptions({
 const markTable = useMarkTable();
 const rolesStore = useRolesStore();
 const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const {
   user,
   errorClass,
@@ -370,12 +373,7 @@ const props = withDefaults(defineProps<IUsersBlockProps>(), {
 const emit = defineEmits<IUsersBlockEmit>();
 
 const hasAccess = computed(() => {
-  return authStore.hasRoleAccess(
-    'settings',
-    'changeEverything',
-    'employees',
-    true
-  );
+  return permissionsStore.canRequirement(SETTINGS_EMPLOYEES_PERMISSIONS.update);
 });
 
 const authUser = authStore.getAuth;

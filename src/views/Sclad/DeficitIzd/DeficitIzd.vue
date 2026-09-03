@@ -159,7 +159,7 @@ import {
   useTemplateRef,
   defineAsyncComponent
 } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import {
   EntityTypes,
   IzdType,
@@ -202,7 +202,7 @@ const ModalNormTimeOperation = defineAsyncComponent(
   () => import('@/components/Sclad/ModalNormTimeOperation.vue')
 );
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const { startThisTour } = useTour('deficit-izd-tour', deficitizdTour);
 
 const props = defineProps<IDeficitIzdRouteProps>();
@@ -307,11 +307,8 @@ const state = reactive({
   isShowProductModal: false,
 
   hasAcess: computed(() =>
-    authStore.hasRoleAccess(
-      'sclad',
-      'changeEverything',
-      'deficitProduction',
-      true
+    permissionsStore.canRequirement(
+      WAREHOUSE_PRODUCT_DEFICIT_PERMISSIONS.update
     )
   ),
   isShowShipments: false

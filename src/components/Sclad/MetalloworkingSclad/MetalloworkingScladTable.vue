@@ -758,7 +758,6 @@ import {
 } from '@/components/Sclad/MetalloworkingSclad/interface';
 import TableImage from '@/UI/TableImage.vue';
 import usePopover from '@/extensions/popover/use-popover';
-import { useAuthStore } from '@/stores/auth';
 import {
   ITableSortThItem,
   ITableSortThItemWithNumber
@@ -830,7 +829,6 @@ const unmountRefreshTable = (): void => {
   emit('unmount-refresh');
 };
 
-const authStore = useAuthStore();
 const permissionsStore = usePermissionsStore();
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
 
@@ -841,11 +839,8 @@ const selectedIds = computed(() =>
 const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
 
 const hasAcess = computed(() =>
-  authStore.hasRoleAccess(
-    'sclad',
-    'changeEverything',
-    'stockOrderMetalworking',
-    true
+  permissionsStore.canRequirement(
+    WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS.update
   )
 );
 

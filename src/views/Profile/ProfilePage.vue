@@ -26,6 +26,7 @@ import {
 } from '@/components/Users/interfaces/interfaces';
 import UsersBlock from '@/components/Users/UsersBlock.vue';
 import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { IUserData } from '@/stores/interfaces/users';
 import { useUsersStore } from '@/stores/users';
 import { isAbortError, showMessage } from '@/utils';
@@ -36,7 +37,10 @@ import { useRoute } from 'vue-router';
 import { v4 } from 'uuid';
 import useUsers from '@/api/users';
 import useDocuments from '@/api/documents';
-import { ACCOUNT_PROFILE_UPDATE_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  ACCOUNT_PROFILE_UPDATE_PERMISSION,
+  SETTINGS_EMPLOYEES_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 import { isClientError } from '@pksep/reqi';
 
 defineOptions({
@@ -47,10 +51,11 @@ const route = useRoute();
 const userStore = useUsersStore();
 const { fetchGetUserById } = useUsers();
 const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const { pushDocuments } = useDocuments();
 
 const hasAccess = computed(() =>
-  authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
+  permissionsStore.canRequirement(SETTINGS_EMPLOYEES_PERMISSIONS.update)
 );
 
 const state = reactive<{

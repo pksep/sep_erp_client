@@ -60,7 +60,6 @@
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { ModelProduct, ModuleInclude } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
 import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -68,7 +67,6 @@ import { IYModal } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 
 const productStore = useProductStore();
-const authStore = useAuthStore();
 
 const emits = defineEmits(['unmount', 'close']);
 
@@ -83,10 +81,7 @@ const state = reactive({
   status: null,
 
   selecteProduct: null,
-  allProduct: computed(() => productStore.allProduct),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseProduct', 'changeEverything')
-  )
+  allProduct: computed(() => productStore.allProduct)
 });
 
 const unmountCloseModal = (): void => {

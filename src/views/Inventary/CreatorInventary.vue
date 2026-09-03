@@ -173,7 +173,6 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { ModelInventary, ModelPTInventary, ModelUser } from '@pksep/zod-shared';
-import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
@@ -189,7 +188,6 @@ import { OptionsObject } from '@/utils/types/types';
 import BasePage from '@/components/BasePage/BasePage.vue';
 
 const usersStore = useUsersStore();
-const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {});
 const inventaryStore = useInventaryStore();
@@ -226,14 +224,6 @@ const state = reactive({
   },
   editedParent: false,
   getUsers: computed(() => usersStore.getUsers),
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess(
-      'settings',
-      'changeEverything',
-      'nonProductionEquipmentAndInventory',
-      true
-    )
-  ),
   historyActionName: computed(() => [
     {
       key: 'Тип обьекта:',

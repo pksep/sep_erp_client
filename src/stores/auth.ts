@@ -27,18 +27,6 @@ export const useAuthStore = defineStore('auth', {
   }),
   getters: {
     getAuth: state => state._auth,
-    hasRoleAccess:
-      () =>
-      (relativeItem, acessType, childItem?, isChild = false) => {
-        // Старые потребители временно переводятся на новую матрицу централизованно.
-        const permissionsStore = usePermissionsStore();
-        return permissionsStore.canLegacyRoleAccess(
-          relativeItem,
-          acessType,
-          childItem,
-          isChild
-        );
-      },
     getSessionHistory: state => state._sessionHistory
   },
   actions: {

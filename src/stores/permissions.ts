@@ -8,76 +8,6 @@ import { defineStore } from 'pinia';
 
 const { getMyPermissions } = useAuthorizationApi();
 
-const LEGACY_RESOURCE_MAP: Record<string, string> = {
-  actions: 'control.actions',
-  archive: 'control.archive',
-  assembly: 'production.assembly',
-  baseBuyer: 'catalog.companies',
-  baseCbed: 'catalog.cbeds',
-  baseDetal: 'catalog.detals',
-  baseEquipment: 'catalog.equipment',
-  baseFile: 'files.library',
-  baseMaterial: 'catalog.materials',
-  baseProduct: 'catalog.products',
-  baseProvider: 'catalog.companies',
-  baseTech: 'catalog.inventory',
-  baseTools: 'catalog.tools',
-  companyBase: 'catalog.companies',
-  contactBase: 'catalog.contacts',
-  issueShipments: 'shipping.tasks',
-  marks: 'control.marks',
-  metalloworking: 'production.metalworking',
-  production: 'production.overview',
-  sclad: 'warehouse.overview',
-  settings: 'settings.overview',
-  workResult: 'general.work-results'
-};
-
-const LEGACY_CHILD_RESOURCE_MAP: Record<string, Record<string, string>> = {
-  sclad: {
-    completeSets: 'warehouse.completed-kits',
-    deficitCbed: 'warehouse.cbed-deficit',
-    deficitDetal: 'warehouse.detal-deficit',
-    deficitMaterial: 'warehouse.material-deficit',
-    deficitProduction: 'warehouse.product-deficit',
-    orderingSuppliers: 'warehouse.supplier-orders',
-    receiptsWarehouseForSuppliersAndProduction: 'warehouse.receipts',
-    residuals: 'warehouse.product-residuals',
-    revision: 'warehouse.revision',
-    shippingTasks: 'warehouse.shipping-tasks',
-    stockOrderAssembly: 'warehouse.assembly-orders',
-    stockOrderMetalworking: 'warehouse.metalworking-orders'
-  },
-  settings: {
-    backup: 'settings.backups',
-    deficit: 'settings.deficit',
-    employees: 'settings.employees',
-    equipment: 'settings.equipment',
-    material: 'settings.materials',
-    nonProductionEquipmentAndInventory: 'settings.inventory',
-    normHours: 'settings.norm-hours',
-    notifications: 'settings.notifications',
-    operations: 'settings.operations',
-    positionEmployees: 'settings.positions',
-    roles: 'settings.roles',
-    timeTracking: 'settings.time-tracking',
-    toolsAndAccessories: 'settings.tools'
-  }
-};
-
-/** Сопоставляет старую операцию с действием нормализованного каталога. */
-const resolveLegacyAction = (
-  accessType: string,
-  resource: string
-): TPermissionAction => {
-  // Чтение старой модели полностью соответствует просмотру новой модели.
-  if (accessType === 'read') return 'view';
-  // Создание резервной копии было записывающей операцией, но не обновлением.
-  if (resource === 'settings.backups') return 'create';
-  // changeEverything и другие старые записывающие признаки переходят в update.
-  return 'update';
-};
-
 export const usePermissionsStore = defineStore('permissions', {
   state: () => ({
     _permissionKeys: [] as string[],
@@ -130,26 +60,6 @@ export const usePermissionsStore = defineStore('permissions', {
         return state._permissionKeys.includes(
           `${permission.resource}:${permission.action}`
         );
-      },
-    canLegacyRoleAccess:
-      state =>
-      (
-        relativeItem: string,
-        accessType: string,
-        childItem?: string,
-        isChild = false
-      ): boolean => {
-        // Дочерний ресурс разрешается только по явной таблице соответствия.
-        const resource = isChild
-          ? LEGACY_CHILD_RESOURCE_MAP[relativeItem]?.[childItem ?? '']
-          : LEGACY_RESOURCE_MAP[relativeItem];
-        // Неописанная функциональность считается ещё не покрытой ролями.
-        if (!resource) return true;
-        // Известное старое требование запрещается без загруженной матрицы.
-        if (!state._available) return false;
-        // Решение принимается исключительно по загруженной новой матрице.
-        const action = resolveLegacyAction(accessType, resource);
-        return state._permissionKeys.includes(`${resource}:${action}`);
       }
   },
   actions: {

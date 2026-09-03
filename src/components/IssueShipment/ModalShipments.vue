@@ -335,7 +335,6 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader.vue';
 import { computed, reactive, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShipmentsProps } from '@/components/IssueShipment/interfaces/interfaces';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -357,7 +356,6 @@ import {
 } from '@/utils/permissions/permission-policies';
 
 const shipmentsStore = useShipmentStore();
-const authStore = useAuthStore();
 const permissionsStore = usePermissionsStore();
 const props = withDefaults(defineProps<IModalShipmentsProps>(), {});
 const emit = defineEmits<IModalShipmentsEmit>();
@@ -388,9 +386,6 @@ const state = reactive({
   childrens: [],
   buyer: null,
   actionModal: false,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('issueShipments', 'changeEverything')
-  ),
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
   showShipModal: false,
   selectedShipments: [],

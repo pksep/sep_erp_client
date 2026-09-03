@@ -145,7 +145,6 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { computed, defineAsyncComponent, reactive, useTemplateRef } from 'vue';
 import type { LocationQueryValue } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
 import Assign from '@/components/FileBase/Assign.vue';
@@ -177,7 +176,6 @@ defineProps<{
 }>();
 
 const { bannedFiles, fetchFileById } = useDocuments();
-const authStore = useAuthStore();
 const { startThisTour } = useTour('filebase-tour', fileBaseTour);
 
 const state = reactive({
@@ -188,10 +186,7 @@ const state = reactive({
   isDisabled: true,
   showMiniModal: false,
   banDialogOpen: false,
-  actionWord: '',
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('baseFile', 'changeEverything')
-  )
+  actionWord: ''
 });
 
 const fileWindowRef = useTemplateRef('fileWindow');

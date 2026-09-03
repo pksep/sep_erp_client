@@ -2170,6 +2170,7 @@ import type {
 import {
   PRODUCTION_TASKS_VIEW_PERMISSION,
   SHIPMENT_ORDERS_VIEW_POLICY,
+  WAREHOUSE_CBED_DEFICIT_PERMISSIONS,
   WAREHOUSE_STOCK_ORDERS_VIEW_POLICY
 } from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -2190,7 +2191,6 @@ import {
   PromisePoolService
 } from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
-import { useAuthStore } from '@/stores/auth';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
@@ -2240,7 +2240,6 @@ const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
 const router = useRouter();
 
-const authStore = useAuthStore();
 const {
   fetchMaterialById,
   fetchShipmentAndOrders,
@@ -2427,7 +2426,7 @@ const productionTaskTree = computed((): IProductionTaskByEntityTree[] => {
 });
 
 const hasAcess = computed(() =>
-  authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
+  permissionsStore.canRequirement(WAREHOUSE_CBED_DEFICIT_PERMISSIONS.update)
 );
 
 const isParentProductionTasksAvailable = computed(() =>

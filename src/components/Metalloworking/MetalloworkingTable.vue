@@ -254,7 +254,6 @@ import {
 } from '@/components/Metalloworking/interfaces/interfaces';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
 import usePopover from '@/extensions/popover/use-popover';
-import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import useTablesStore from '@/stores/tables';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
@@ -298,7 +297,10 @@ import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import vNumberColored from '@/utils/directives/v-number-colored';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import { usePermissionsStore } from '@/stores/permissions';
-import { DETALS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  DETALS_VIEW_PERMISSION,
+  WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -349,7 +351,6 @@ const unmountRefreshTable = (): void => {
   emit('unmount-refresh');
 };
 
-const authStore = useAuthStore();
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
 
 const state = reactive<{
@@ -461,11 +462,8 @@ const sortedColumnItemsBody = computed<MetalloworkingColumn[]>(
 const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
 
 const hasAcess = computed(() =>
-  authStore.hasRoleAccess(
-    'sclad',
-    'changeEverything',
-    'stockOrderMetalworking',
-    true
+  permissionsStore.canRequirement(
+    WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS.update
   )
 );
 

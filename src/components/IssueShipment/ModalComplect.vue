@@ -155,7 +155,6 @@
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import { computed, reactive, watchEffect } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { IModalKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { useShipmentStore } from '@/stores/shipments';
 import { IzdType, organiseListToFormat } from '@pksep/zod-shared';
@@ -164,7 +163,6 @@ import ModalRight from '@/UI/ModalRight.vue';
 import print from 'print-js';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
-const authStore = useAuthStore();
 const shipmentStore = useShipmentStore();
 
 const emit = defineEmits(['close']);
@@ -175,10 +173,7 @@ const state = reactive({
   parametrsCbed: null,
   isShowCbedModal: false,
   isShowDetalModal: false,
-  parametrsDetal: null,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('issueShipments', 'changeEverything')
-  )
+  parametrsDetal: null
 });
 
 const unmountCloseModal = (): void => {

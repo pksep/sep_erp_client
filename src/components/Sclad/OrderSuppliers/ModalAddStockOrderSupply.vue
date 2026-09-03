@@ -108,15 +108,16 @@ import {
 import StockChoosedOrderSupplyTable from '@/components/Sclad/OrderSuppliers/StockChoosedOrderSupplyTable.vue';
 import StockOrderSupplyTable from '@/components/Sclad/OrderSuppliers/StockOrderSupplyTable.vue';
 import TemplateModalOrderSuppliers from '@/components/Sclad/OrderSuppliers/TemplateModalOrderSuppliers.vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import { EntityTypes, IzdType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
+import { WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 defineOptions({
   name: 'ModalAddStockOrderSupply'
 });
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const {
   getWorkersData,
   getWorkersComplect,
@@ -153,12 +154,7 @@ const {
 
 // Доступ пользователя
 const hasAccess = computed(() =>
-  authStore.hasRoleAccess(
-    'sclad',
-    'changeEverything',
-    'orderingSuppliers',
-    true
-  )
+  permissionsStore.canRequirement(WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.update)
 );
 
 // Заголовок

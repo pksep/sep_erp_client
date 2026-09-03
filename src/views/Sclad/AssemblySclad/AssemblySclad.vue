@@ -1277,7 +1277,6 @@ import { useTour } from '@/extensions/use-tour';
 import { assemblyScladTour } from '@/views/Sclad/AssemblySclad/assembly-sclad.tour';
 
 import { useAssembleStore } from '@/stores/assemble';
-import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 
@@ -1434,7 +1433,6 @@ const ModalShipments = defineAsyncComponent(
   () => import('@/components/IssueShipment/ModalShipments.vue')
 );
 
-const authStore = useAuthStore();
 const permissionsStore = usePermissionsStore();
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
@@ -1575,7 +1573,9 @@ const state = reactive({
   getAssemblesCount: 0,
   getComplectIds: [] as number[],
   hasAcess: computed(() =>
-    authStore.hasRoleAccess('assembly', 'changeEverything')
+    permissionsStore.canRequirement(
+      WAREHOUSE_ASSEMBLY_ORDERS_PERMISSIONS.update
+    )
   ),
   assemblyTableHeaderItems,
   assemblyBodyItems: [],

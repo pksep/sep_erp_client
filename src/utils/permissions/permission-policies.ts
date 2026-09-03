@@ -502,6 +502,30 @@ export const SETTINGS_POSITIONS_PERMISSIONS = {
   Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
 >;
 
+/** Разрешение на создание резервной копии базы данных. */
+export const SETTINGS_BACKUPS_CREATE_PERMISSION = {
+  resource: 'settings.backups',
+  action: 'create'
+} as const satisfies IPermissionRequirement;
+
+/** Разрешение на изменение нормативной стоимости часа. */
+export const SETTINGS_NORM_HOURS_UPDATE_PERMISSION = {
+  resource: 'settings.norm-hours',
+  action: 'update'
+} as const satisfies IPermissionRequirement;
+
+/** Разрешение на изменение настроек дефицита. */
+export const SETTINGS_DEFICIT_UPDATE_PERMISSION = {
+  resource: 'settings.deficit',
+  action: 'update'
+} as const satisfies IPermissionRequirement;
+
+/** Разрешение на изменение настроек уведомлений. */
+export const SETTINGS_NOTIFICATIONS_UPDATE_PERMISSION = {
+  resource: 'settings.notifications',
+  action: 'update'
+} as const satisfies IPermissionRequirement;
+
 /** Разрешение на просмотр изделий. */
 export const PRODUCTS_VIEW_PERMISSION = {
   resource: 'catalog.products',

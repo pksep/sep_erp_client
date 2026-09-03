@@ -168,7 +168,6 @@
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import FileWindow from '@/components/FileBase/FileWindow.vue';
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { IModalBaseFilesProps } from '@/components/FileBase/interfaces/interfaces';
 import useDocuments from '@/api/documents';
 import { ModelDocuments } from '@pksep/zod-shared';
@@ -177,7 +176,6 @@ import { showMessage } from '@/utils';
 import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
 import { FILE_LIBRARY_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
-const authStore = useAuthStore();
 const { fetchFileById } = useDocuments();
 const props = withDefaults(defineProps<IModalBaseFilesProps>(), {
   dataTestid: 'ModalBaseFiles'
@@ -201,10 +199,7 @@ const state = reactive({
 
   WhenModalGenerateFileOpenShow: false,
 
-  modalArrFiles: [],
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseFile', 'changeEverything')
-  )
+  modalArrFiles: []
 });
 
 const handleClose = () => {

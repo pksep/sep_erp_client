@@ -519,7 +519,7 @@ import {
 } from '@/components/Sclad/DeficitDetal/interface/interface';
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { showMessage } from '@/utils';
 import {
   EntityTypes,
@@ -547,7 +547,10 @@ import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
-import { DETALS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  DETALS_VIEW_PERMISSION,
+  WAREHOUSE_DETAL_DEFICIT_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
@@ -572,10 +575,10 @@ defineOptions({
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
 const { isWarehouseReadinessDateNeedsAttention } =
   useWarehouseReadinessDateAttention();
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 
 const hasAcess = computed(() =>
-  authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
+  permissionsStore.canRequirement(WAREHOUSE_DETAL_DEFICIT_PERMISSIONS.update)
 );
 
 const props = withDefaults(defineProps<IDeficitDetalTableProps>(), {
