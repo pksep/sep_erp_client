@@ -11,6 +11,7 @@ const FORBIDDEN_NOTIFICATION_MESSAGE =
 let isInstalled = false;
 let lastNotificationAt = 0;
 const forbiddenAccessListeners = new Set<TForbiddenAccessListener>();
+const forbiddenResponseListeners = new Set<TForbiddenAccessListener>();
 
 /** Подписывает интерфейс на единое событие отказа в доступе. */
 export const subscribeForbiddenAccess = (
@@ -21,6 +22,17 @@ export const subscribeForbiddenAccess = (
 
   // Возвращаем функцию безопасной очистки подписки при размонтировании.
   return () => forbiddenAccessListeners.delete(listener);
+};
+
+/** Подписывает приложение на ответы 403, фактически полученные от сервера. */
+export const subscribeForbiddenResponse = (
+  listener: TForbiddenAccessListener
+): (() => void) => {
+  // Отдельная подписка не реагирует на локально заблокированные действия UI.
+  forbiddenResponseListeners.add(listener);
+
+  // Возвращаем функцию очистки для симметричного управления подпиской.
+  return () => forbiddenResponseListeners.delete(listener);
 };
 
 /** Показывает единое уведомление и объединяет параллельные ответы 403. */
@@ -43,6 +55,15 @@ export const showForbiddenNotification = (): void => {
   );
 };
 
+/** Обрабатывает серверный ответ 403 и уведомляет подписчиков синхронизации. */
+export const notifyForbiddenResponse = (): void => {
+  // Сохраняем единое уведомление и завершение зависших состояний загрузки.
+  showForbiddenNotification();
+
+  // Серверный отказ отдельно запускает обновление матрицы разрешений.
+  forbiddenResponseListeners.forEach(listener => listener());
+};
+
 /** Устанавливает глобальный перехватчик ответов 403 для всех fetch-клиентов. */
 export const installForbiddenInterceptor = (): void => {
   if (isInstalled) return;
@@ -53,7 +74,7 @@ export const installForbiddenInterceptor = (): void => {
     const response = await originalFetch(...args);
 
     if (response.status === FORBIDDEN_STATUS_CODE) {
-      showForbiddenNotification();
+      notifyForbiddenResponse();
     }
 
     return response;

@@ -1,6 +1,6 @@
 import PATH_TO_SERVER from '@/utils/path';
 import { isForbiddenError, isUnauthorizedError, Reqi } from '@pksep/reqi';
-import { showForbiddenNotification } from '@/utils/api/forbidden-interceptor';
+import { notifyForbiddenResponse } from '@/utils/api/forbidden-interceptor';
 
 const serverApi = new Reqi(PATH_TO_SERVER + 'api', {
   credentials: 'include'
@@ -9,7 +9,7 @@ const serverApi = new Reqi(PATH_TO_SERVER + 'api', {
 serverApi.on('error', async error => {
   // Типизированный перехват остаётся резервом для запросов вне window.fetch.
   if (isForbiddenError(error)) {
-    showForbiddenNotification();
+    notifyForbiddenResponse();
   }
 
   if (isUnauthorizedError(error)) {

@@ -21,13 +21,32 @@ import vNumberColored from '@/utils/directives/v-number-colored';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import {
   installForbiddenInterceptor,
-  showForbiddenNotification
+  showForbiddenNotification,
+  subscribeForbiddenResponse
 } from '@/utils/api/forbidden-interceptor';
 import isTypeError from '@/utils/helpers/is-type-error';
+import { usePermissionsStore } from '@/stores/permissions';
 
 // @ts-ignore
 const app = createApp(App);
 const piniaStore = createPinia();
+let permissionsRefreshPromise: Promise<void> | null = null;
+
+/** Обновляет разрешения после серверного 403 без повторной отправки запроса. */
+const refreshPermissionsAfterForbidden = (): void => {
+  // Параллельные перехватчики одного ответа используют общий запрос обновления.
+  if (permissionsRefreshPromise) return;
+
+  const permissionsStore = usePermissionsStore();
+
+  // Принудительная загрузка заменяет устаревшую матрицу актуальными правами.
+  permissionsRefreshPromise = permissionsStore
+    .loadPermissions(true)
+    .finally(() => {
+      // После завершения следующий независимый 403 сможет обновить права снова.
+      permissionsRefreshPromise = null;
+    });
+};
 
 // Modificate Translit
 app.config.globalProperties.$tt = $tt;
@@ -77,6 +96,7 @@ app.config.errorHandler = (err, instance, trace) => {
 };
 
 app.use(piniaStore);
+subscribeForbiddenResponse(refreshPermissionsAfterForbidden);
 installForbiddenInterceptor();
 
 /**
