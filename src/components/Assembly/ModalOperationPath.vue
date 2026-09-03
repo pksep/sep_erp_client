@@ -163,12 +163,9 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
-import useExcelExport from '@/extensions/excel-export/use-excel-export';
-import type { AssemblyOperationPathExcelExportColumn } from '@/api/interface/excel-export.interface';
+import useOperationPathExcelExport from '@/extensions/excel-export/use-operation-path-excel-export';
 
 const assembleStore = useAssembleStore();
-const { exportDisabledReason, isExporting, startExcelExport } =
-  useExcelExport();
 const {
   initComplectationTable,
   state: stateComplectTable,
@@ -178,25 +175,10 @@ const {
 const emits = defineEmits<IModalOperationPathEmit>();
 
 const props = withDefaults(defineProps<IModalOperationPathProps>(), {});
+const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
+  useOperationPathExcelExport('assembly', () => props.assembleId);
 
 const refsOperationTable = ref(null);
-
-const operationPathExcelColumns: AssemblyOperationPathExcelExportColumn[] = [
-  'number',
-  'operation',
-  'startTime',
-  'requiredTime',
-  'calculatedTime',
-  'unitTime',
-  'totalTime',
-  'remainingTime',
-  'completionPercent',
-  'maked',
-  'remainder',
-  'dateExecution',
-  'countOfComplete',
-  'executor'
-];
 
 const state = reactive({
   tp: null,
@@ -240,20 +222,6 @@ const addMarkChild = () => {
   if (!state.selectedOperation?.id) return;
   refsOperationTable.value.addMark(state.selectedOperation);
   state.selectedOperation = null;
-};
-
-/**
- * Ставит производственный путь текущей сборки в общую очередь Excel-экспорта.
- */
-const exportOperationPathToExcel = async (): Promise<void> => {
-  // Модальное окно не имеет выбора колонок, поэтому отправляем полный стабильный набор.
-  await startExcelExport({
-    reportType: 'assembly.operation-path',
-    columns: operationPathExcelColumns,
-    filters: {
-      assembleId: props.assembleId
-    }
-  });
 };
 
 /**

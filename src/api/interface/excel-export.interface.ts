@@ -49,7 +49,7 @@ export interface ICreateAssemblyOperationExcelExport {
   filters: Omit<GetAssembleByOperationPaginationDtoZodType, 'page'>;
 }
 
-export type AssemblyOperationPathExcelExportColumn =
+export type OperationPathExcelExportColumn =
   | 'number'
   | 'operation'
   | 'startTime'
@@ -65,11 +65,14 @@ export type AssemblyOperationPathExcelExportColumn =
   | 'countOfComplete'
   | 'executor';
 
-export interface ICreateAssemblyOperationPathExcelExport {
-  reportType: 'assembly.operation-path';
-  columns: AssemblyOperationPathExcelExportColumn[];
+export type OperationPathExcelExportSourceType = 'assembly' | 'metalworking';
+
+export interface ICreateOperationPathExcelExport {
+  reportType: 'production.operation-path';
+  columns: OperationPathExcelExportColumn[];
   filters: {
-    assembleId: number;
+    sourceType: OperationPathExcelExportSourceType;
+    sourceId: number;
   };
 }
 
@@ -101,7 +104,7 @@ export interface ICreateAssemblyStockOrderExcelExport {
 export type ICreateExcelExport =
   | ICreateAssemblyExcelExport
   | ICreateAssemblyOperationExcelExport
-  | ICreateAssemblyOperationPathExcelExport
+  | ICreateOperationPathExcelExport
   | ICreateAssemblyStockOrderExcelExport
   | ICreateMetalloworkingExcelExport;
 
