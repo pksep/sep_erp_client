@@ -1952,12 +1952,10 @@ const getAssemblyStockOrderFilters = (): Omit<
  * Ставит полный отчёт заказов склада на сборку в общую очередь экспорта.
  */
 const exportToExcel = async (): Promise<void> => {
-  // Выбранные поля передаём в порядке основной таблицы, а не в порядке кликов пользователя.
-  const columns = tableHeadersFiled.value
-    .map(({ field }) => field)
-    .filter((field): field is AssemblyStockOrderExcelExportColumn =>
-      state.checkColumns.has(field)
-    );
+  // Порядок выбранных полей совпадает с порядком в панели пользователя.
+  const columns = Array.from(
+    state.checkColumns
+  ) as AssemblyStockOrderExcelExportColumn[];
   const isDownloaded = await startExcelExport({
     reportType: 'assembly.stock-order-list',
     columns,
