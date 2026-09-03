@@ -151,14 +151,20 @@
           <template #default> Печать </template>
         </YButton>
 
-        <YButton
-          class="modal-one-product-task__button"
-          type="outline"
-          :disabled="Boolean(state.task?.parent_production_task_id)"
-          @click="handleOpenNewProduction"
+        <YTooltip
+          hint="В декомпозированное ПЗ нельзя добавлять позиции"
+          position="top-right"
+          :is-can-show="Boolean(state.task?.parent_production_task_id)"
         >
-          Добавить позиции
-        </YButton>
+          <YButton
+            class="modal-one-product-task__button"
+            type="outline"
+            :disabled="Boolean(state.task?.parent_production_task_id)"
+            @click="handleOpenNewProduction"
+          >
+            Добавить позиции
+          </YButton>
+        </YTooltip>
       </div>
 
       <Teleport to="body">
