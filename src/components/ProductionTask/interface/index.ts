@@ -370,6 +370,7 @@ export interface IOperationByPtTableProps extends IDataTestidProp {
   type: StockOrderType;
   items: IOperationByPtTableItem[];
   isFetchError?: boolean;
+  productionTaskId?: number;
 }
 
 export interface IOperationByPtTableEmit
