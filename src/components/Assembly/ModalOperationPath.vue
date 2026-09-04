@@ -153,7 +153,12 @@ import {
 } from '@/components/Assembly/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
-import { ActionEntityTypes, IzdType, ModelOperation } from '@pksep/zod-shared';
+import {
+  ActionEntityTypes,
+  IzdType,
+  ModelOperation,
+  OperationPathExcelExportSourceType
+} from '@pksep/zod-shared';
 import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.vue';
 import useComplectationTable from '@/components/Assembly/extenstions/use-complectation-table';
 import Accordion from '@/UI/Accordion/Accordion.vue';
@@ -173,7 +178,10 @@ const emits = defineEmits<IModalOperationPathEmit>();
 
 const props = withDefaults(defineProps<IModalOperationPathProps>(), {});
 const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
-  useOperationPathExcelExport('assembly', () => props.assembleId);
+  useOperationPathExcelExport(
+    OperationPathExcelExportSourceType.assembly,
+    () => props.assembleId
+  );
 
 const refsOperationTable = ref(null);
 

@@ -15,6 +15,7 @@ import {
   precentWorksAsOperation,
   IFiltersByParents,
   EntityTypes,
+  ExcelExportReportType,
   ModelDetal,
   tablesEnumConfig,
   metalloworkingTableConfig,
@@ -747,7 +748,7 @@ const useMetalloworkinTable = (options?: {
    */
   const handleExcelExport = async (): Promise<void> => {
     const isDownloaded = await startExcelExport({
-      reportType: 'metalloworking.list',
+      reportType: ExcelExportReportType.metalloworkingList,
       columns: Array.from(state.selectColumns),
       filters: getMetalloworkingFilters()
     });

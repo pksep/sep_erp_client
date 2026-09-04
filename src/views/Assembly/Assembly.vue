@@ -1126,6 +1126,7 @@ import {
   OrderTypeEnum,
   SortReadinesEnum,
   EntityTypes,
+  ExcelExportReportType,
   IzdType,
   ProductionOperationType,
   IFiltersByByOrder,
@@ -1489,7 +1490,7 @@ const openExcelColumnSelection = (): void => {
 const exportAssemblyToExcel = async (): Promise<void> => {
   // Сервер получит текущие фильтры и ключи выбранных пользователем столбцов.
   const isDownloaded = await startExcelExport({
-    reportType: 'assembly.list',
+    reportType: ExcelExportReportType.assemblyList,
     columns: Array.from(state.checkColumns).filter(isAssemblyTableColumn),
     filters: getAssemblyFilters()
   });

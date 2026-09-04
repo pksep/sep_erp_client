@@ -1304,6 +1304,7 @@ import {
   OrderTypeEnum,
   SortReadinesEnum,
   EntityTypes,
+  ExcelExportReportType,
   IzdType,
   ProductionOperationType,
   precentWorksAsOperation,
@@ -1353,9 +1354,11 @@ import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import type { LocationQueryValue } from 'vue-router';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
 import { isEqual } from 'lodash';
-import type { GetAssembleScladPaginationDtoZodType } from '@pksep/zod-shared';
+import type {
+  AssemblyStockOrderExcelExportColumn,
+  GetAssembleScladPaginationDtoZodType
+} from '@pksep/zod-shared';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
-import type { AssemblyStockOrderExcelExportColumn } from '@/api/interface/excel-export.interface';
 
 /**
  * Возвращает исходное состояние сортировки таблицы складской сборки.
@@ -1958,7 +1961,7 @@ const exportToExcel = async (): Promise<void> => {
     state.checkColumns
   ) as AssemblyStockOrderExcelExportColumn[];
   const isDownloaded = await startExcelExport({
-    reportType: 'assembly.stock-order-list',
+    reportType: ExcelExportReportType.assemblyStockOrderList,
     columns,
     filters: getAssemblyStockOrderFilters()
   });

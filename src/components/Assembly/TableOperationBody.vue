@@ -150,8 +150,16 @@ import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import useFilters from '@/extensions/filters/use-filter';
 
-import { AssembleStatus, EntityTypes, IzdType } from '@pksep/zod-shared';
-import type { GetAssembleByOperationPaginationDtoZodType } from '@pksep/zod-shared';
+import {
+  AssembleStatus,
+  EntityTypes,
+  ExcelExportReportType,
+  IzdType
+} from '@pksep/zod-shared';
+import type {
+  AssemblyOperationExcelExportColumn,
+  GetAssembleByOperationPaginationDtoZodType
+} from '@pksep/zod-shared';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import type { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
@@ -159,7 +167,6 @@ import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
-import type { AssemblyOperationExcelExportColumn } from '@/api/interface/excel-export.interface';
 
 const { assemblyTableOperationBodyItem, operationTableHead } =
   useOperationTable();
@@ -370,7 +377,7 @@ const getAssemblyOperationExcelColumns =
 const exportAssemblyOperationsToExcel = async (): Promise<void> => {
   // Сервер повторит текущую фильтрацию для всей выборки, а не только видимых строк.
   const isDownloaded = await startExcelExport({
-    reportType: 'assembly.operation-list',
+    reportType: ExcelExportReportType.assemblyOperationList,
     columns: getAssemblyOperationExcelColumns(),
     filters: getAssemblyOperationFilters()
   });

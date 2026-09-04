@@ -1,25 +1,8 @@
-import type {
-  OperationPathExcelExportColumn,
+import {
+  ExcelExportReportType,
   OperationPathExcelExportSourceType
-} from '@/api/interface/excel-export.interface';
+} from '@pksep/zod-shared';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
-
-const OPERATION_PATH_EXCEL_EXPORT_COLUMNS: OperationPathExcelExportColumn[] = [
-  'number',
-  'operation',
-  'startTime',
-  'requiredTime',
-  'calculatedTime',
-  'unitTime',
-  'totalTime',
-  'remainingTime',
-  'completionPercent',
-  'maked',
-  'remainder',
-  'dateExecution',
-  'countOfComplete',
-  'executor'
-];
 
 /**
  * Подключает единый Excel-экспорт к любой оболочке производственного пути.
@@ -44,10 +27,9 @@ const useOperationPathExcelExport = (
     // Закрытое или ещё не инициализированное окно не создаёт пустое задание.
     if (!sourceId) return false;
 
-    // Общая таблица не имеет выбора колонок, поэтому передаём полный набор.
+    // Общая таблица не имеет выбора колонок, поэтому полный набор определяет сервер.
     return startExcelExport({
-      reportType: 'production.operation-path',
-      columns: OPERATION_PATH_EXCEL_EXPORT_COLUMNS,
+      reportType: ExcelExportReportType.operationPath,
       filters: { sourceType, sourceId }
     });
   };

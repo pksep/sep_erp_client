@@ -133,7 +133,8 @@ import {
   ActionEntityTypes,
   IzdType,
   ModelMarks,
-  ModelOperation
+  ModelOperation,
+  OperationPathExcelExportSourceType
 } from '@pksep/zod-shared';
 import useComplectationTable from '@/components/Assembly/extenstions/use-complectation-table';
 import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.vue';
@@ -157,7 +158,10 @@ const props = withDefaults(
   {}
 );
 const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
-  useOperationPathExcelExport('metalworking', () => props.metaloworkingId);
+  useOperationPathExcelExport(
+    OperationPathExcelExportSourceType.metalworking,
+    () => props.metaloworkingId
+  );
 
 const state = reactive({
   fetchedMetaloworkingProcess: null,
