@@ -1,5 +1,8 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ActionEntityTypes } from '@pksep/zod-shared';
+import {
+  ActionEntityTypes,
+  type DetalWorkpieceCharacteristics
+} from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { RouteRecordName } from 'vue-router';
 import { IOption } from '@/components/interface';
@@ -11,6 +14,18 @@ export interface ICreatorProps extends IDataTestidProp {
   store?: any;
   style?: any;
   routeName?: RouteRecordName;
+}
+
+export interface IDetalCharacteristicFormItem {
+  name?: string | null;
+  ez?: string | null;
+  znach?: string | number | null;
+  [key: string]: unknown;
+}
+
+export interface IWorkpieceCharacteristicFormItem {
+  key?: keyof DetalWorkpieceCharacteristics;
+  znach?: unknown;
 }
 
 export interface IListType {
