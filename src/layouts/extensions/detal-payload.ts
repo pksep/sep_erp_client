@@ -14,7 +14,7 @@ import type {
  */
 const normalizeFormNumber = (value: unknown): number => {
   // Пустое или некорректное значение отправляем как безопасный ноль.
-  if (value === null || value === undefined || value === '') return 0;
+  if (!value) return 0;
 
   // Нормализуем локальный формат дробного числа перед преобразованием.
   const normalizedValue =
