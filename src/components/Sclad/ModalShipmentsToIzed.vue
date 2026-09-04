@@ -4452,11 +4452,7 @@ const openProductionTaskDecomposition = (
 
   // Разделённое ПЗ не может стать родителем следующего уровня.
   if (task.parent_production_task_id) {
-    showMessage(
-      '',
-      'Разделённое ПЗ нельзя разделить повторно',
-      'w'
-    );
+    showMessage('', 'Разделённое ПЗ нельзя разделить повторно', 'w');
     return;
   }
 

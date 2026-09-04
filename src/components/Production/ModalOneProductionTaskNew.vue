@@ -1172,11 +1172,7 @@ const handleOpenSplit = (entityId: number): boolean => {
   if (!state.task) return false;
 
   if (state.task.parent_production_task_id) {
-    showMessage(
-      '',
-      'Разделённое ПЗ нельзя разделить повторно',
-      'w'
-    );
+    showMessage('', 'Разделённое ПЗ нельзя разделить повторно', 'w');
     return false;
   }
 
@@ -1221,11 +1217,7 @@ const submitSplitProductionTask = async (
   if (!state.task) return;
 
   if (result.positions.length !== 1) {
-    showMessage(
-      '',
-      'За один раз можно разделить только одну сущность ПЗ',
-      'w'
-    );
+    showMessage('', 'За один раз можно разделить только одну сущность ПЗ', 'w');
     return;
   }
 

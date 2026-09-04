@@ -559,8 +559,7 @@ const getItemWithAction = (
                   {
                     value: 'Разделить ПЗ',
                     disabled: getTransferableQuantity(item) <= 0,
-                    disabledReason:
-                      'Нельзя разделить сущность с отметками',
+                    disabledReason: 'Нельзя разделить сущность с отметками',
                     function: () => {
                       // Родитель определяет допустимое количество по операциям позиции.
                       emit('unmount-split', item.id);
