@@ -897,12 +897,42 @@ const handleSearch = async (q: string): Promise<void> => {
   state.items = await unmountRefreshFilter();
 };
 
+/**
+ * Обрабатывает бесконечную пагинацию онлайн-доски.
+ * @param event - Событие прокрутки таблицы.
+ */
 const handlePaginate = (event: Event): void => {
+  // Смена режима временно сокращает таблицу до skeleton-строк и может породить
+  // служебный scroll у прежней нижней позиции. Во время полной загрузки такой
+  // scroll не должен отменять запрос первой страницы новым запросом пагинации.
+  if (state.isLoading || state.isPaginating) return;
+
+  /**
+   * Загружает следующую страницу, если источник таблицы не сменился.
+   * @returns Промис завершения попытки пагинации.
+   */
   const paginationFetch = async () => {
+    // Запоминаем источник и страницу, к которым относится текущий запрос.
+    const requestedWorkingType = state.workingType;
+    const requestedPage = state.page + 1;
+    const currentItems = state.items;
+
     try {
       state.isPaginating = true;
-      state.page++;
-      state.items = state.items.concat(await unmountRefreshFilter());
+      state.page = requestedPage;
+
+      // Загружаем страницу отдельно, чтобы не захватывать старый массив в concat.
+      const nextItems = await unmountRefreshFilter();
+
+      // Не смешиваем ответ с новым режимом или с заново загруженной первой страницей.
+      if (
+        state.workingType !== requestedWorkingType ||
+        state.page !== requestedPage
+      )
+        return;
+
+      // Добавляем только страницу того же набора данных.
+      state.items = currentItems.concat(nextItems || []);
     } finally {
       state.isPaginating = false;
     }
