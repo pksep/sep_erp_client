@@ -55,10 +55,10 @@
         >
           <YTooltip
             class="production-task-family-position-table__tooltip"
-            hint="Невыполненное количество родительского ПЗ, доступное для декомпозиции ПЗ"
+            hint="Невыполненное количество родительского ПЗ, доступное для разделения ПЗ"
             position="top-center"
           >
-            Можно декомпозировать ПЗ
+            Можно разделить ПЗ
           </YTooltip>
         </YTableTh>
         <YTableTh class="production-task-family-position-table__th_time">
@@ -328,7 +328,7 @@ const state = reactive<{
 
 /**
  * Возвращает время для собственного количества самостоятельной строки ПЗ.
- * @param item - Строка сущности обычного либо декомпозированного ПЗ.
+ * @param item - Строка сущности обычного либо разделённого ПЗ.
  * @returns Форматированное время изготовления.
  */
 const getDisplayedProductionTime = (
@@ -336,9 +336,9 @@ const getDisplayedProductionTime = (
 ): string => item.ownTimeToProductionMyQuantity;
 
 /**
- * Возвращает суммарное количество активных декомпозированных ПЗ выбранной сущности.
+ * Возвращает суммарное количество активных разделённых ПЗ выбранной сущности.
  * @param item - Корневая строка сущности в активной семье ПЗ.
- * @returns Количество в неархивных декомпозированных ПЗ.
+ * @returns Количество в неархивных разделённых ПЗ.
  */
 const getChildrenQuantity = (item: IProductionTaskFamilyPositionRow): number =>
   item.children.reduce(
@@ -480,9 +480,9 @@ const getItemWithAction = (
       ...(props.allowSplit && !item.parentProductionTaskId
         ? [
             {
-              value: 'Декомпозировать ПЗ',
+              value: 'Разделить ПЗ',
               disabled: item.transferableQuantity <= 0,
-              disabledReason: 'Нельзя декомпозировать сущность с отметками',
+              disabledReason: 'Нельзя разделить сущность с отметками',
               function: () => emit('unmount-split', item.entityPositionId)
             }
           ]

@@ -1728,7 +1728,7 @@
                     >
                       <YPopover
                         v-if="!task.parent_production_task_id"
-                        tooltip="Декомпозировать ПЗ"
+                        tooltip="Разделить ПЗ"
                         :data-testid="`ModalShipmentsToIzed-ProductionTask-${task.id}-Popover`"
                         :is-show="
                           productionTaskPopoverState.popoverOpen[
@@ -4441,7 +4441,7 @@ const getProductionTaskPopoverKey = (task: IProductionTaskByEntity): string =>
   String(task.id);
 
 /**
- * Открывает штатный мастер декомпозиции для сущности текущего модального окна.
+ * Открывает штатный мастер разделения для сущности текущего модального окна.
  * @param task Родительское ПЗ, выбранное в таблице текущей сущности.
  */
 const openProductionTaskDecomposition = (
@@ -4450,11 +4450,11 @@ const openProductionTaskDecomposition = (
   // Закрываем меню до открытия вложенного модального сценария.
   closeProductionTaskPopover(getProductionTaskPopoverKey(task));
 
-  // Декомпозированное ПЗ не может стать родителем следующего уровня.
+  // Разделённое ПЗ не может стать родителем следующего уровня.
   if (task.parent_production_task_id) {
     showMessage(
       '',
-      'Декомпозированное ПЗ нельзя декомпозировать повторно',
+      'Разделённое ПЗ нельзя разделить повторно',
       'w'
     );
     return;
@@ -4462,7 +4462,7 @@ const openProductionTaskDecomposition = (
 
   // Серверный список использует то же правило: количество минус максимум отметок.
   if (!task.entityPositionId || task.transferableQuantity <= 0) {
-    showMessage('', 'Нельзя декомпозировать сущность с отметками', 'w');
+    showMessage('', 'Нельзя разделить сущность с отметками', 'w');
     return;
   }
 
@@ -4472,12 +4472,12 @@ const openProductionTaskDecomposition = (
   state.isShowProductionModal = true;
 };
 
-/** Формирует единый пункт декомпозиции для корневой строки ПЗ. */
+/** Формирует единый пункт разделения для корневой строки ПЗ. */
 const getProductionTaskPopoverOptions = (task: IProductionTaskByEntity) => [
   {
-    value: 'Декомпозировать ПЗ',
+    value: 'Разделить ПЗ',
     disabled: !task.entityPositionId || task.transferableQuantity <= 0,
-    disabledReason: 'Нельзя декомпозировать сущность с отметками',
+    disabledReason: 'Нельзя разделить сущность с отметками',
     function: () => openProductionTaskDecomposition(task)
   }
 ];

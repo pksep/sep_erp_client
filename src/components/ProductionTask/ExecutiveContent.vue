@@ -181,14 +181,14 @@
                         },
 
                         {
-                          value: 'Декомпозировать ПЗ',
+                          value: 'Разделить ПЗ',
                           disabled:
                             position.parentProductionTaskId !== null ||
                             position.transferableQuantity <= 0,
                           disabledReason:
                             position.parentProductionTaskId !== null
-                              ? 'Декомпозированное ПЗ нельзя декомпозировать повторно'
-                              : 'Нельзя декомпозировать сущность с отметками',
+                              ? 'Разделённое ПЗ нельзя разделить повторно'
+                              : 'Нельзя разделить сущность с отметками',
                           function: () => {
                             emit(
                               'unmount-decompose',

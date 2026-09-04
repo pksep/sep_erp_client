@@ -91,10 +91,10 @@
         >
           <YTooltip
             class="production-task-position-table__tooltip"
-            hint="Невыполненное количество, доступное для декомпозиции ПЗ"
+            hint="Невыполненное количество, доступное для разделения ПЗ"
             position="top-center"
           >
-            Можно декомпозировать ПЗ
+            Можно разделить ПЗ
           </YTooltip>
         </YTableTh>
 
@@ -266,7 +266,7 @@
               </div>
             </YTableTd>
 
-            <!-- Доступное для декомпозиции невыполненное количество -->
+            <!-- Доступное для разделения невыполненное количество -->
             <YTableTd
               v-if="props.allowSplit"
               class="production-task-position-table__td center"
@@ -516,7 +516,7 @@ const handleInputQuantity = (id: number, value: number | null): void => {
 };
 
 /**
- * Возвращает невыполненный объём позиции, доступный для декомпозиции ПЗ.
+ * Возвращает невыполненный объём позиции, доступный для разделения ПЗ.
  * @param item Строка позиции текущего производственного задания.
  */
 const getTransferableQuantity = (item: IProductionTaskPosition): number => {
@@ -557,10 +557,10 @@ const getItemWithAction = (
             ...(props.allowSplit
               ? [
                   {
-                    value: 'Декомпозировать ПЗ',
+                    value: 'Разделить ПЗ',
                     disabled: getTransferableQuantity(item) <= 0,
                     disabledReason:
-                      'Нельзя декомпозировать сущность с отметками',
+                      'Нельзя разделить сущность с отметками',
                     function: () => {
                       // Родитель определяет допустимое количество по операциям позиции.
                       emit('unmount-split', item.id);
