@@ -151,13 +151,21 @@
           <template #default> Печать </template>
         </YButton>
 
-        <YButton
-          class="modal-one-product-task__button"
-          type="outline"
-          @click="handleOpenNewProduction"
+        <YTooltip
+          hint="В декомпозированное ПЗ нельзя добавлять позиции"
+          hint-class="modal-one-product-task__add-position-tooltip"
+          position="top-right"
+          :is-can-show="Boolean(state.task?.parent_production_task_id)"
         >
-          Добавить позиции
-        </YButton>
+          <YButton
+            class="modal-one-product-task__button"
+            type="outline"
+            :disabled="Boolean(state.task?.parent_production_task_id)"
+            @click="handleOpenNewProduction"
+          >
+            Добавить позиции
+          </YButton>
+        </YTooltip>
       </div>
 
       <Teleport to="body">
@@ -836,6 +844,9 @@ const deletePosition = async (): Promise<void> => {
  * Открывает модалку создания производтсвенной задачи
  */
 const handleOpenNewProduction = (): void => {
+  // Декомпозированное ПЗ не может получать дополнительные позиции.
+  if (state.task?.parent_production_task_id != null) return;
+
   state.isShowCreateProductionModal = true;
   state.keyModal++;
 };
@@ -1680,5 +1691,11 @@ button.modal-one-product-task__button {
 
 :deep(button.modal-one-product-task__button span) {
   display: flex;
+}
+
+:deep(.modal-one-product-task__add-position-tooltip) {
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
 }
 </style>

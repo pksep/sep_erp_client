@@ -1772,7 +1772,12 @@
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyProductionTask-DateOrder"
                   >
-                    {{ getLocalDateAndTime(task.plan_ready_time, true) }}
+                    {{
+                      getLocalDateAndTime(
+                        getProductionTaskPlanReadyDate(task),
+                        true
+                      )
+                    }}
                   </YTableTd>
 
                   <YTableTd
@@ -3329,6 +3334,49 @@ const ordersSummaryTableRows = computed<TOrdersSummaryTableRow[]>(() => {
 });
 
 const ordersSummaryTotals = computed(() => state.ordersSummaryTotals);
+
+/**
+ * Собирает даты готовности ПЗ из уже рассчитанных строк сводной таблицы.
+ */
+const ordersSummaryPlanReadyDateByProductionTask = computed(() => {
+  // Map позволяет получить дату каждой ПЗ без повторного обхода таблицы в шаблоне.
+  const planReadyDateByProductionTask = new Map<
+    number,
+    TOrdersSummaryByEntityRow['planReadyDate']
+  >();
+
+  ordersSummaryTableRows.value.forEach(row => {
+    // Дата объединённой ячейки хранится в первой строке визуальной группы ПЗ.
+    if (!row.isProductionTaskGroupStart || !row.productionTaskId) return;
+
+    planReadyDateByProductionTask.set(
+      row.productionTaskId,
+      row.firstPlanReadyDate
+    );
+  });
+
+  return planReadyDateByProductionTask;
+});
+
+/**
+ * Возвращает для таблицы ПЗ ту же дату, которая показана в сводной таблице.
+ */
+const getProductionTaskPlanReadyDate = (
+  task: IProductionTaskByEntity
+): Date | string | null => {
+  // Материалы не имеют сводной таблицы, поэтому сохраняют прежний источник даты.
+  if (!hasOrdersSummaryTable.value) return task.plan_ready_time;
+
+  // Наличие ключа важно: null из сводной должен отображаться прочерком без fallback.
+  if (ordersSummaryPlanReadyDateByProductionTask.value.has(task.id)) {
+    return (
+      ordersSummaryPlanReadyDateByProductionTask.value.get(task.id) || null
+    );
+  }
+
+  // ПЗ без строки сводной сохраняет доступную дату серверного списка.
+  return task.plan_ready_time;
+};
 
 const destroyModalF = (): void => {
   state.openModal = false;
