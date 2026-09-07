@@ -53,6 +53,7 @@
               :is-error-fetch="stateTable.isErrorFetch"
               :is-loading="stateTable.loader"
               :is-paginating="stateTable.isPaginating"
+              :selected-columns="selectedExcelColumns"
               :waybills="stateTable.waybills"
               @unmount-refresh="unmountRefresh"
               @unmount-scroll="callPagination"
@@ -64,11 +65,15 @@
             class="coming-to-sclad__buttons"
             data-testid="ComingToSclad-Main-Content-Buttons"
           >
-            <TableExcelExportButton
+            <TableExcelExportControl
               class="coming-to-sclad__button"
               data-testid="ComingToSclad-ExcelExport"
+              side-panel-target=".coming-to-sclad__table-wrapper"
+              side-panel
+              :column-definitions="WarehouseReceiptExcelExportColumnDefinitions"
               :create-request="createExcelExportRequest"
               :disabled="stateTable.loader || stateTable.isErrorFetch"
+              @selection-change="selectedExcelColumns = $event"
             />
 
             <YTooltip
@@ -102,14 +107,15 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { reactive, computed, onMounted, defineAsyncComponent } from 'vue';
+import { ref, reactive, computed, onMounted, defineAsyncComponent } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
-import TableExcelExportButton from '@/components/ExcelExport/TableExcelExportButton.vue';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   WaybilTypeComingEnums,
   ExcelExportReportType,
+  WarehouseReceiptExcelExportColumnDefinitions,
   type CreateWarehouseReceiptExcelExport
 } from '@pksep/zod-shared';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -120,6 +126,8 @@ const ModalComing = defineAsyncComponent(
 );
 
 const authStore = useAuthStore();
+
+const selectedExcelColumns = ref<Set<string>>(new Set());
 
 const props = defineProps<{
   q?: string;
@@ -197,10 +205,13 @@ const unmountCloseComing = (): void => {
 };
 
 /** Выгружает приходы выбранного типа с текущими поиском и датами. */
-const createExcelExportRequest = (): CreateWarehouseReceiptExcelExport => {
-  // Набор колонок фиксирован сервером, а тип поступления берём из переключателя.
+const createExcelExportRequest = (
+  columns: string[]
+): CreateWarehouseReceiptExcelExport => {
+  // Ключи проверит сервер; тип поступления берём из переключателя таблицы.
   return {
     reportType: ExcelExportReportType.warehouseReceiptList,
+    columns: columns as CreateWarehouseReceiptExcelExport['columns'],
     filters: {
       searchString: stateTable.searchString,
       typeComing: stateTable.typeComing,
@@ -290,5 +301,30 @@ onMounted(async () => {
 
 .coming-to-sclad__switch {
   align-self: flex-start;
+}
+
+/* Панель занимает высоту таблицы и действий, не меняя верхние фильтры. */
+.coming-to-sclad__content {
+  position: relative;
+  min-width: 0;
+}
+
+.coming-to-sclad__table-wrapper,
+.coming-to-sclad__buttons {
+  min-width: 0;
+}
+.coming-to-sclad__buttons {
+  display: flex;
+  justify-content: flex-end;
+}
+:global(
+    .coming-to-sclad__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+      :is(.coming-to-sclad__table-wrapper, .coming-to-sclad__buttons)
+  ) {
+  margin-right: 322px;
+  min-width: 0;
+  width: auto;
 }
 </style>

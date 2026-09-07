@@ -41,13 +41,23 @@
                 >
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th-number"
+                    data-excel-column="number"
                     data-testid="MovementObject-MovementObject-TableHeaderNumber"
+                    :class="{
+                      'excel-export-column-selected':
+                        selectedExcelColumns.has('number')
+                    }"
                   >
                     №
                   </YTableTh>
 
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_date"
+                    data-excel-column="date"
+                    :class="{
+                      'excel-export-column-selected':
+                        selectedExcelColumns.has('date')
+                    }"
                     :data-testid="`DeficitCbed-TableHeader-Date`"
                   >
                     Дата и время создания
@@ -55,6 +65,11 @@
 
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_name"
+                    data-excel-column="name"
+                    :class="{
+                      'excel-export-column-selected':
+                        selectedExcelColumns.has('name')
+                    }"
                     :data-testid="`DeficitCbed-TableHeader-Name`"
                   >
                     Наименование
@@ -62,6 +77,11 @@
 
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_responseble"
+                    data-excel-column="user"
+                    :class="{
+                      'excel-export-column-selected':
+                        selectedExcelColumns.has('user')
+                    }"
                     :data-testid="`DeficitCbed-TableHeader-Responseble`"
                   >
                     Ответственный
@@ -69,6 +89,11 @@
 
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_type"
+                    data-excel-column="type"
+                    :class="{
+                      'excel-export-column-selected':
+                        selectedExcelColumns.has('type')
+                    }"
                     :data-testid="`DeficitCbed-TableHeader-Type`"
                   >
                     Тип
@@ -76,6 +101,11 @@
 
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_start-remaining"
+                    data-excel-column="before"
+                    :class="{
+                      'excel-export-column-selected':
+                        selectedExcelColumns.has('before')
+                    }"
                     :data-testid="`DeficitCbed-TableHeader-StartRemaining`"
                   >
                     Начальный остаток
@@ -83,6 +113,11 @@
 
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_income"
+                    data-excel-column="movement"
+                    :class="{
+                      'excel-export-column-selected':
+                        selectedExcelColumns.has('movement')
+                    }"
                     :data-testid="`DeficitCbed-TableHeader-Income`"
                   >
                     Приход / Расход
@@ -90,6 +125,11 @@
 
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_end-remaining"
+                    data-excel-column="remainder"
+                    :class="{
+                      'excel-export-column-selected':
+                        selectedExcelColumns.has('remainder')
+                    }"
                     :data-testid="`DeficitCbed-TableHeader-EndRemaining`"
                   >
                     Конечный остаток
@@ -97,6 +137,11 @@
 
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_base"
+                    data-excel-column="base"
+                    :class="{
+                      'excel-export-column-selected':
+                        selectedExcelColumns.has('base')
+                    }"
                     :data-testid="`DeficitCbed-TableHeader-Base`"
                   >
                     Основание
@@ -315,12 +360,16 @@
           </section>
 
           <div class="movement-object__buttons">
-            <TableExcelExportButton
+            <TableExcelExportControl
               class="editor-buttons__button"
-              type="primary"
               data-testid="MovementObject-ExcelExport"
+              side-panel-target=".movement-object__section"
+              type="primary"
+              side-panel
+              :column-definitions="MovementObjectExcelExportColumnDefinitions"
               :create-request="createExcelExportRequest"
               :disabled="state.loader || !state.isCanFetch"
+              @selection-change="selectedExcelColumns = $event"
             />
           </div>
         </div>
@@ -374,6 +423,7 @@
 <script setup lang="ts">
 import { showMessage } from '@/utils';
 import {
+  ref,
   reactive,
   computed,
   onUnmounted,
@@ -389,9 +439,10 @@ import ParentFilter from '@/UI/ParentFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { handleScroll } from '@/utils/pagination';
-import TableExcelExportButton from '@/components/ExcelExport/TableExcelExportButton.vue';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   ExcelExportReportType,
+  MovementObjectExcelExportColumnDefinitions,
   type CreateMovementObjectExcelExport
 } from '@pksep/zod-shared';
 import { useRouter } from 'vue-router';
@@ -436,6 +487,8 @@ const router = useRouter();
 const movementObjectStore = useMovementObjectStore();
 const shipmentsStore = useShipmentStore();
 const { setQueries } = useFilters();
+
+const selectedExcelColumns = ref<Set<string>>(new Set());
 
 const props = defineProps<{
   parentIds?: string;
@@ -685,10 +738,13 @@ const callPagination = (event: Event): void => {
 };
 
 /** Выгружает движения с выбранными родительскими объектами и периодом. */
-const createExcelExportRequest = (): CreateMovementObjectExcelExport => {
+const createExcelExportRequest = (
+  columns: string[]
+): CreateMovementObjectExcelExport => {
   // Как и экран, не запрашиваем дочерние сущности; сервер читает все страницы.
   return {
     reportType: ExcelExportReportType.movementObjectList,
+    columns: columns as CreateMovementObjectExcelExport['columns'],
     filters: {
       byParents: { ...state.byParents, materialIds: [] },
       date: getTimeForRequest(range.value)
@@ -880,5 +936,33 @@ span.movement-object__table__td-consumption {
 
 .movement-object-table__skeleton {
   min-height: 1lh;
+}
+
+/* Панель занимает высоту таблицы и действий, не меняя верхние фильтры. */
+.movement-object__table-section {
+  position: relative;
+  min-width: 0;
+}
+
+.movement-object__section,
+.movement-object__buttons {
+  min-width: 0;
+}
+.movement-object__buttons {
+  display: flex;
+  justify-content: flex-end;
+}
+:global(
+    .movement-object__table-section:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+      :is(.movement-object__section, .movement-object__buttons)
+  ) {
+  margin-right: 322px;
+  min-width: 0;
+  width: auto;
+}
+.excel-export-column-selected {
+  background-color: var(--table-surface-accent) !important;
 }
 </style>

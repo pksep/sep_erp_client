@@ -62,6 +62,7 @@ export interface IShipmentsListTableProps extends IDataTestidProp {
 }
 
 export interface IShipmentsTableProps extends IDataTestidProp {
+  selectedColumns?: ReadonlySet<string>;
   isSclad?: boolean;
   range?: {
     start: string | Date | null;
@@ -82,6 +83,7 @@ export interface IShipmentsTableProps extends IDataTestidProp {
 }
 
 export interface IShipmentsTableBlockProps extends IDataTestidProp {
+  selectedColumns?: ReadonlySet<string>;
   isSclad?: boolean;
   isShowKitRemnants?: boolean;
   isShowPlus?: boolean;

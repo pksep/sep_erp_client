@@ -105,7 +105,10 @@ for (const [prefix, table, page] of cases) {
     table
   );
   const source = read(`src/views/Sclad/${page}.vue`);
-  assert(source.includes('<TableExcelExportButton'));
+  assert(source.includes('<TableExcelExportControl'));
+  assert(source.includes('side-panel-target='));
+  assert(source.includes('@selection-change='));
+  assert(!source.includes('<TableExcelExportButton'));
   assert(!/@click="(?:printPage|printOrder|handlePrint)"/.test(source));
   assert(!/from ['"]print-js['"]|printFromHtml/.test(source));
   console.log(`PASS ${prefix}: порядок, полные заголовки, замена печати`);

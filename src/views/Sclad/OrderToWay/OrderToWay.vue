@@ -47,6 +47,7 @@
               :is-paginating="stateTable.isPagination"
               :items="stateTable.items"
               :search-value="stateTable.searchString"
+              :selected-columns="selectedExcelColumns"
               @unmount-refresh="unmountRefresh"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
@@ -54,12 +55,18 @@
             />
           </div>
 
-          <TableExcelExportButton
-            class="order-to-way__button"
-            data-testid="OrderToWay-ExcelExport"
-            :create-request="createExcelExportRequest"
-            :disabled="stateTable.loader || stateTable.isErrorFetch"
-          />
+          <div class="order-to-way__buttons">
+            <TableExcelExportControl
+              class="order-to-way__button"
+              data-testid="OrderToWay-ExcelExport"
+              side-panel-target=".order-to-way__table-wrapper"
+              side-panel
+              :column-definitions="OrderToWayExcelExportColumnDefinitions"
+              :create-request="createExcelExportRequest"
+              :disabled="stateTable.loader || stateTable.isErrorFetch"
+              @selection-change="selectedExcelColumns = $event"
+            />
+          </div>
         </div>
       </div>
     </template>
@@ -68,6 +75,7 @@
 
 <script setup lang="ts">
 import {
+  ref,
   reactive,
   onMounted,
   computed,
@@ -79,11 +87,14 @@ import OrderToWayTable from '@/components/Sclad/OrderToWay/OrderToWayTable.vue';
 import useOrderToWayTable from '@/components/Sclad/OrderToWay/extensions/use-order-to-way-table';
 import {
   ExcelExportReportType,
+  OrderToWayExcelExportColumnDefinitions,
   type CreateOrderToWayExcelExport
 } from '@pksep/zod-shared';
-import TableExcelExportButton from '@/components/ExcelExport/TableExcelExportButton.vue';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { IOrderToWayTableOrder } from '@/components/Sclad/OrderToWay/interface';
+
+const selectedExcelColumns = ref<Set<string>>(new Set());
 
 const props = defineProps<{
   q?: string;
@@ -159,10 +170,13 @@ const unmountSelect = (ids: number[]): void => {
 };
 
 /** Выгружает отмеченные заказы, а без отметок — всю отфильтрованную выборку. */
-const createExcelExportRequest = (): CreateOrderToWayExcelExport => {
+const createExcelExportRequest = (
+  columns: string[]
+): CreateOrderToWayExcelExport => {
   // Передаём только идентификаторы; строки и порядок сервер получает штатным запросом.
   return {
     reportType: ExcelExportReportType.orderToWayList,
+    columns: columns as CreateOrderToWayExcelExport['columns'],
     filters: {
       searchString: stateTable.searchString,
       dateRange: getTimeForRequest(range.value),
@@ -240,5 +254,30 @@ onUnmounted(() => {
 
 .order-to-way__switch {
   align-self: flex-start;
+}
+
+/* Панель занимает высоту таблицы и действий, не меняя верхние фильтры. */
+.order-to-way__content {
+  position: relative;
+  min-width: 0;
+}
+
+.order-to-way__table-wrapper,
+.order-to-way__buttons {
+  min-width: 0;
+}
+.order-to-way__buttons {
+  display: flex;
+  justify-content: flex-end;
+}
+:global(
+    .order-to-way__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+      :is(.order-to-way__table-wrapper, .order-to-way__buttons)
+  ) {
+  margin-right: 322px;
+  min-width: 0;
+  width: auto;
 }
 </style>

@@ -21,6 +21,7 @@
               :is-loading="stateOrderComplitTable.loader"
               :is-paginating="stateOrderComplitTable.isPaginating"
               :search-value="stateOrderComplitTable.searchString"
+              :selected-columns="selectedExcelColumns"
               :sh-complits="stateOrderComplitTable.items"
               @unmount-refresh="unmountRefresh"
               @unmount-scroll="callPagination"
@@ -28,15 +29,21 @@
             />
           </div>
 
-          <TableExcelExportButton
-            class="order-complect__button"
-            data-testid="OrderComplit-ExcelExport"
-            :create-request="createExcelExportRequest"
-            :disabled="
-              stateOrderComplitTable.loader ||
-              stateOrderComplitTable.isErrorFetch
-            "
-          />
+          <div class="order-complect__buttons">
+            <TableExcelExportControl
+              class="order-complect__button"
+              data-testid="OrderComplit-ExcelExport"
+              side-panel-target=".order-complect__table-wrapper"
+              side-panel
+              :column-definitions="ShippedOrderExcelExportColumnDefinitions"
+              :create-request="createExcelExportRequest"
+              :disabled="
+                stateOrderComplitTable.loader ||
+                stateOrderComplitTable.isErrorFetch
+              "
+              @selection-change="selectedExcelColumns = $event"
+            />
+          </div>
         </div>
       </main>
     </template>
@@ -44,16 +51,19 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderComplitTable from '@/components/Sclad/OrderCompit/OrderComplitTable.vue';
 import useOrderComplitTable from '@/components/Sclad/OrderCompit/extensions/use-order-complit-table';
-import TableExcelExportButton from '@/components/ExcelExport/TableExcelExportButton.vue';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   ExcelExportReportType,
+  ShippedOrderExcelExportColumnDefinitions,
   type CreateShippedOrderExcelExport
 } from '@pksep/zod-shared';
 import { getTimeForRequest } from '@/utils/date/default-date';
+
+const selectedExcelColumns = ref<Set<string>>(new Set());
 
 const props = defineProps<{
   q?: string;
@@ -87,10 +97,13 @@ const {
 });
 
 /** Выгружает все отгрузки выбранного периода с текущим поиском. */
-const createExcelExportRequest = (): CreateShippedOrderExcelExport => {
+const createExcelExportRequest = (
+  columns: string[]
+): CreateShippedOrderExcelExport => {
   // Номер страницы не передаём: сервер последовательно прочитает всю выборку.
   return {
     reportType: ExcelExportReportType.shippedOrderList,
+    columns: columns as CreateShippedOrderExcelExport['columns'],
     filters: {
       searchString: stateOrderComplitTable.searchString,
       dateRange: getTimeForRequest(range.value)
@@ -163,5 +176,30 @@ onUnmounted(() => {
 :deep(button.order-complect__button) {
   padding: 8px 11.5px;
   height: 40px;
+}
+
+/* Панель занимает высоту таблицы и действий, не меняя верхние фильтры. */
+.order-complect__content {
+  position: relative;
+  min-width: 0;
+}
+
+.order-complect__table-wrapper,
+.order-complect__buttons {
+  min-width: 0;
+}
+.order-complect__buttons {
+  display: flex;
+  justify-content: flex-end;
+}
+:global(
+    .order-complect__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+      :is(.order-complect__table-wrapper, .order-complect__buttons)
+  ) {
+  margin-right: 322px;
+  min-width: 0;
+  width: auto;
 }
 </style>

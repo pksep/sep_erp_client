@@ -1,6 +1,51 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 
+const layouts = {
+  IssueToPull: {
+    prefix: 'WarehouseShipment',
+    layout: 'issue-to-pull__export-layout',
+    table: 'shipments-table-block__table-wrapper',
+    footer: 'action-btns',
+    filters: '.shipments_filter'
+  },
+  OrderComplit: {
+    prefix: 'ShippedOrder',
+    layout: 'order-complect__content',
+    table: 'order-complect__table-wrapper',
+    footer: 'order-complect__buttons',
+    filters: '.order-complect__calendar'
+  },
+  ConsumptionSclad: {
+    prefix: 'WarehouseConsumption',
+    layout: 'consumption-sclad__content',
+    table: 'consumption-sclad__table-wrapper',
+    footer: 'consumption-sclad__buttons',
+    filters: '.consumption-sclad__filters'
+  },
+  OrderToWay: {
+    prefix: 'OrderToWay',
+    layout: 'order-to-way__content',
+    table: 'order-to-way__table-wrapper',
+    footer: 'order-to-way__buttons',
+    filters: '.order-to-way__calendar'
+  },
+  ComingToSclad: {
+    prefix: 'WarehouseReceipt',
+    layout: 'coming-to-sclad__content',
+    table: 'coming-to-sclad__table-wrapper',
+    footer: 'coming-to-sclad__buttons',
+    filters: '.coming-to-sclad__filters'
+  },
+  MovementObject: {
+    prefix: 'MovementObject',
+    layout: 'movement-object__table-section',
+    table: 'movement-object__section',
+    footer: 'movement-object__buttons',
+    filters: '.movement-object__filters'
+  }
+};
+const shared = require('@pksep/zod-shared');
 const cases = [
   ['IssueToPull/IssueToPull', 'IssueToPull', 'warehouse.shipment-list'],
   ['OrderComplit/OrderComplit', 'OrderComplit', 'warehouse.shipped-order-list'],
@@ -24,7 +69,7 @@ async function main() {
   try {
     for (const [component, id, reportType] of cases) {
       const page = await browser.newPage({
-        viewport: { width: 1400, height: 950 }
+        viewport: { width: 1366, height: 768 }
       });
       const errors = [];
       const requests = [];
@@ -33,7 +78,7 @@ async function main() {
       await page.route('**/erp398-warehouse-check', route =>
         route.fulfill({
           contentType: 'text/html',
-          body: '<html><body><div id="check"></div></body></html>'
+          body: '<html lang="ru"><head><style>body{margin:0}#check{margin:55px 15px 15px 250px;min-width:0}</style></head><body><div id="app"><div id="check"></div></div></body></html>'
         })
       );
       await page.route('**/*', async route => {
@@ -121,92 +166,159 @@ async function main() {
         stylesheet.rel = 'stylesheet';
         stylesheet.href = '/node_modules/@pksep/yui/dist/style.css';
         document.head.append(stylesheet);
+        // Загружаем общие стили и шрифт ERP, а не только scoped-стили страниц.
+        await import('/node_modules/@fontsource-variable/inter/index.css');
+        await import('/src/assets/style/style.css');
+        await import('/src/App.vue?vue&type=style&index=1&lang.css');
       }, component);
-      const button = page.getByTestId(`${id}-ExcelExport`);
+
+      const config = layouts[id];
+      const keys = Object.keys(
+        shared[config.prefix + 'ExcelExportColumnDefinitions']
+      );
+      const button = page.getByTestId(`${id}-ExcelExport-Button`);
+      const panel = page.getByTestId(`${id}-ExcelExport-Aside`);
+      const exportButton = page.getByTestId(`${id}-ExcelExport-ExportButton`);
+      const cancel = page.getByTestId(`${id}-ExcelExport-Buttons-Cancel`);
+      const rows = page.locator(`[data-testid^="${id}-ExcelExport-TbodyRow"]`);
+      const table = page.locator('.' + config.table);
+      const footer = page.locator('.' + config.footer);
+      const filters = page.locator(config.filters);
       await button.waitFor({ state: 'visible', timeout: 30000 });
       await page.waitForFunction(
         id =>
-          !document.querySelector(`[data-testid="${id}-ExcelExport"]`)
+          !document.querySelector(`[data-testid="${id}-ExcelExport-Button"]`)
             ?.disabled,
-        id,
-        { timeout: 15000 }
+        id
       );
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(500);
       assert.deepEqual(
         await page.evaluate(() => window.componentErrors),
         [],
         id
       );
-      assert.equal(
-        await button.locator('svg').count(),
-        0,
-        `${id}: иконка отсутствует`
-      );
-      // Дожидаемся шрифта и начального перехода YUI, чтобы не сравнивать промежуточную раскладку.
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(400);
-      const before = await button.boundingBox();
-      const styleBefore = await button.evaluate(element => {
-        const style = getComputedStyle(element);
-        return Object.fromEntries(
-          [
-            'boxSizing',
-            'height',
-            'minHeight',
-            'padding',
-            'borderWidth',
-            'fontWeight',
-            'fontSize',
-            'fontFamily',
-            'lineHeight'
-          ].map(key => [key, style[key]])
-        );
-      });
+      assert.equal(await button.locator('svg').count(), 0);
+      const before = await table.boundingBox();
+      const footerBefore = await footer.boundingBox();
+      const filtersBefore = await filters.boundingBox();
       await button.click();
-      await page.waitForFunction(
-        id =>
-          document.querySelector(`[data-testid="${id}-ExcelExport"]`)?.disabled,
-        id
+      await panel.waitFor();
+      await page.waitForTimeout(400);
+      assert.equal(
+        requests.length,
+        0,
+        id + ': первый клик только открывает панель'
       );
-      assert.equal((await button.innerText()).trim(), 'Экспорт в EXCEL');
-      const pending = await button.boundingBox();
-      if (JSON.stringify(pending) !== JSON.stringify(before)) {
-        console.log(
-          id,
-          styleBefore,
-          await button.evaluate(element => {
-            const style = getComputedStyle(element);
-            return Object.fromEntries(
-              [
-                'boxSizing',
-                'height',
-                'minHeight',
-                'padding',
-                'borderWidth',
-                'fontWeight',
-                'fontSize',
-                'fontFamily',
-                'lineHeight'
-              ].map(key => [key, style[key]])
-            );
-          })
+      assert(
+        await exportButton.isDisabled(),
+        id + ': пустой выбор нельзя экспортировать'
+      );
+      const opened = await table.boundingBox();
+      const panelBox = await panel.boundingBox();
+      const footerBox = await footer.boundingBox();
+      const near = (actual, expected, message) =>
+        assert(
+          Math.abs(actual - expected) <= 2,
+          `${id}: ${message}: ${actual} != ${expected}`
+        );
+      near(opened.height, before.height, 'высота таблицы');
+      near(opened.y, before.y, 'верх таблицы');
+      near(
+        before.width - opened.width,
+        322,
+        'таблица сдвигается на ширину панели'
+      );
+      near(panelBox.y, opened.y, 'панель начинается от таблицы');
+      near(
+        panelBox.y + panelBox.height,
+        footerBox.y + footerBox.height,
+        'панель заканчивается по кнопкам'
+      );
+      near(footerBox.height, footerBefore.height, 'высота строки действий');
+      assert.deepEqual(
+        await filters.boundingBox(),
+        filtersBefore,
+        id + ': фильтры не сужаются'
+      );
+      assert(
+        panelBox.x >= opened.x + opened.width,
+        id + ': панель не перекрывает таблицу'
+      );
+      assert.equal(await rows.count(), keys.length);
+      const labels = await rows.locator('td:last-child').allTextContents();
+      assert.deepEqual(
+        labels.map(label => label.replace(/\\s+/g, ' ').trim()),
+        Object.values(
+          shared[config.prefix + 'ExcelExportColumnDefinitions']
+        ).map(def => def.header)
+      );
+      const list = panel.locator('.scroll-wrapper__slot');
+      if (id === 'IssueToPull') {
+        assert(
+          await list.evaluate(el => el.scrollHeight > el.clientHeight),
+          'Длинный список должен прокручиваться'
+        );
+        await list.evaluate(el => {
+          el.scrollTop = el.scrollHeight;
+        });
+        assert(
+          await list.evaluate(el => el.scrollTop > 0),
+          'Прокрутка действительно работает'
         );
       }
-      assert.deepEqual(
-        pending,
-        before,
-        `${id}: кнопка не меняет размер и положение`
+      const actionBox = await exportButton.boundingBox();
+      assert(
+        actionBox.y + actionBox.height <= panelBox.y + panelBox.height,
+        id + ': кнопки внутри панели'
       );
-      // После клика указатель уже над кнопкой; имитируем именно новое наведение.
-      await page.mouse.move(0, 0);
-      await button.hover({ force: true });
-      await page
-        .getByText('Файл формируется. Дождитесь завершения экспорта.', {
-          exact: true
-        })
-        .waitFor({ state: 'visible' });
+      assert(
+        actionBox.y + actionBox.height <= 768,
+        id + ': кнопки видимы в окне'
+      );
+      // Выбираем в обратном порядке; сервер должен получить порядок основной таблицы.
+      await rows.last().locator('td').last().click();
+      await rows.first().locator('td').last().click();
+      const highlighted = page.locator(
+        '[data-excel-column].excel-export-column-selected'
+      );
+      assert.deepEqual(
+        await highlighted.evaluateAll(els =>
+          els.map(el => el.dataset.excelColumn)
+        ),
+        [keys[0], keys.at(-1)]
+      );
+      assert(
+        await highlighted.first().evaluate(el => {
+          const selected = getComputedStyle(el).backgroundColor;
+          el.classList.remove('excel-export-column-selected');
+          const plain = getComputedStyle(el).backgroundColor;
+          el.classList.add('excel-export-column-selected');
+          return selected !== plain;
+        }),
+        id + ': подсветка видима'
+      );
+      if (process.env.EXCEL_EXPORT_SCREENSHOT_DIR) {
+        await page.screenshot({
+          path: require('node:path').join(
+            process.env.EXCEL_EXPORT_SCREENSHOT_DIR,
+            id + '.png'
+          ),
+          fullPage: true
+        });
+      }
+      await exportButton.click();
+      await page.waitForFunction(
+        id =>
+          document.querySelector(
+            `[data-testid="${id}-ExcelExport-ExportButton"]`
+          )?.disabled,
+        id
+      );
+      assert.equal((await exportButton.innerText()).trim(), 'Экспортировать');
       assert.equal(requests.length, 1);
+      assert.deepEqual(requests[0].columns, [keys[0], keys.at(-1)]);
       assert.equal(requests[0].reportType, reportType);
-      assert(!('columns' in requests[0]));
       assert(!('rows' in requests[0]));
       assert(!('page' in requests[0].filters));
       assert(!('offset' in requests[0].filters));
@@ -215,18 +327,56 @@ async function main() {
           requests[0].filters.searchStr || requests[0].filters.searchString,
           'Excel-проверка'
         );
+      await page.mouse.move(0, 0);
+      await exportButton.hover({ force: true });
+      await page
+        .getByText('Файл формируется. Дождитесь завершения экспорта.', {
+          exact: true
+        })
+        .waitFor();
       const downloaded = page.waitForEvent('download');
       complete = true;
       assert.equal((await downloaded).suggestedFilename(), 'warehouse.xlsx');
-      await page.waitForFunction(
-        id =>
-          !document.querySelector(`[data-testid="${id}-ExcelExport"]`)
-            ?.disabled,
+      await panel.waitFor({ state: 'hidden' });
+      assert.equal(await highlighted.count(), 0);
+      near(
+        (await table.boundingBox()).width,
+        before.width,
+        'ширина восстановлена'
+      );
+      await button.click();
+      const all = page.getByTestId('Checkbox-AllItems');
+      assert.equal(await all.isChecked(), false);
+      assert.equal(await panel.locator('input:checked').count(), 0);
+      await all.click({ force: true });
+      assert.equal(await all.isChecked(), true);
+      await rows.nth(1).locator('td').last().click();
+      assert.equal(await all.isChecked(), false);
+      await rows.nth(1).getByTestId('Checkbox-Element').click({ force: true });
+      assert.equal(await all.isChecked(), true);
+      assert.equal(await highlighted.count(), keys.length);
+      const fullDownload = page.waitForEvent('download');
+      await exportButton.click();
+      await fullDownload;
+      await panel.waitFor({ state: 'hidden' });
+      assert.deepEqual(requests[1].columns, keys);
+      await button.click();
+      assert.equal(await all.isChecked(), false);
+      await all.click({ force: true });
+      await cancel.click();
+      await panel.waitFor({ state: 'hidden' });
+      assert.equal(await highlighted.count(), 0);
+      await button.click();
+      assert.equal(await all.isChecked(), false);
+      await cancel.click();
+      assert.deepEqual(errors, [], id);
+      assert.deepEqual(
+        await page.evaluate(() => window.componentErrors),
+        [],
         id
       );
-      assert.deepEqual(errors, [], id);
       console.log(
-        `PASS ${id}: реальная страница, фильтры, disabled, подсказка, стабильная кнопка, скачивание`
+        `PASS ${id}: правая панель, границы, скролл, подсветка, порядок, subset/all export, сброс и повторное открытие`
       );
       await page.close();
     }

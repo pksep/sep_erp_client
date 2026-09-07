@@ -27,8 +27,13 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="number"
                 data-tour-id="IssueShipment-Table-Number"
                 width="40"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('number')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-Number`"
               >
                 №
@@ -36,8 +41,13 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="order"
                 data-tour-id="IssueShipment-Table-Order"
                 width="100"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('order')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-Order`"
               >
                 Заказ
@@ -45,8 +55,13 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="article"
                 data-tour-id="IssueShipment-Table-Article"
                 width="100"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('article')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-Article`"
               >
                 Артикул изделия
@@ -54,7 +69,12 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="name"
                 data-tour-id="IssueShipment-Table-Name"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('name')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
                 :width="180"
               >
@@ -63,8 +83,13 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="quantity"
                 data-tour-id="IssueShipment-Table-QuanityPies"
                 width="80"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('quantity')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-QuanityPies`"
               >
                 <YTooltip
@@ -79,8 +104,13 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="days"
                 data-tour-id="IssueShipment-Table-QuanityDays"
                 width="70"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('days')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
               >
                 Кол-во дней
@@ -88,8 +118,13 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="remainingDays"
                 data-tour-id="IssueShipment-Table-RemainDays"
                 width="70"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('remainingDays')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-RemainDays`"
               >
                 Осталось дней
@@ -97,8 +132,13 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="base"
                 data-tour-id="IssueShipment-Table-Main"
                 width="120"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('base')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-Main`"
               >
                 Основание
@@ -106,8 +146,13 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="buyer"
                 data-tour-id="IssueShipment-Table-Buyer"
                 width="140"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('buyer')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-Buyer`"
               >
                 Покупатель
@@ -115,8 +160,13 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="completion"
                 data-tour-id="IssueShipment-Table-LevelComplectation"
                 width="80"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('completion')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-LevelComplectation`"
               >
                 Уровень комплектации
@@ -124,8 +174,13 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="status"
                 data-tour-id="IssueShipment-Table-Status"
                 width="163"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('status')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-Status`"
               >
                 Статус
@@ -133,8 +188,13 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="startTime"
                 data-tour-id="IssueShipment-Table-StartTime"
                 width="90"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('startTime')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-StartTime`"
               >
                 Начало работ
@@ -147,8 +207,13 @@
                   ].sortDesc
                 "
                 class="table-yui-kit__th colored"
+                data-excel-column="calculatedTime"
                 data-tour-id="IssueShipment-Table-PlanReadiness"
                 width="110"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('calculatedTime')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-PlanReadiness`"
                 :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
@@ -163,7 +228,12 @@
                   ].sortDesc
                 "
                 class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date shipments-content__th_warehouse-readiness-date-storage"
+                data-excel-column="warehouseDate"
                 data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('warehouseDate')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
                 :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
@@ -173,8 +243,13 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="shipmentDate"
                 data-tour-id="IssueShipment-Table-DatePlannedLoad"
                 width="100"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('shipmentDate')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
               >
                 Дата плановой отгрузки
@@ -182,8 +257,13 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="actualDate"
                 data-tour-id="IssueShipment-Table-DateFactShipments"
                 width="90"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('actualDate')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
               >
                 Дата фактической отгрузки
@@ -191,8 +271,13 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="readiness"
                 data-tour-id="IssueShipment-Table-ComplectataionReadiness"
                 width="110"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('readiness')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-ComplectataionReadiness`"
               >
                 Готовность к комплектации
@@ -204,8 +289,13 @@
                     .sortDesc
                 "
                 class="table-yui-kit__th colored"
+                data-excel-column="startDelay"
                 data-tour-id="IssueShipment-Table-StartTimeDelay"
                 width="100"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('startDelay')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-StartTimeDelay`"
                 :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
@@ -219,8 +309,13 @@
                     .sortDesc
                 "
                 class="table-yui-kit__th colored"
+                data-excel-column="productionDelay"
                 data-tour-id="IssueShipment-Table-ExpirationMake"
                 width="100"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('productionDelay')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-ExpirationMake`"
                 @unmount-change="handleChangeSortTh"
               >
@@ -229,8 +324,13 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="comment"
                 data-tour-id="IssueShipment-Table-Comment"
                 width="120"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('comment')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-Comment`"
               >
                 Комментарии
@@ -238,8 +338,13 @@
 
               <YTableTh
                 class="table-yui-kit__th table-yui-kit__cell_time-on-mo colored"
+                data-excel-column="metalTime"
                 data-tour-id="IssueShipment-Table-TimeMetalloworking"
                 width="80"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('metalTime')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-TimeMetalloworking`"
               >
                 Время на МО ч/мин
@@ -247,8 +352,13 @@
 
               <YTableTh
                 class="table-yui-kit__th table-yui-kit__cell_time-on-assembly colored"
+                data-excel-column="assemblyTime"
                 data-tour-id="IssueShipment-Table-TimeAssemble"
                 width="80"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('assemblyTime')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-TimeAssemble`"
               >
                 Время на сборку ч/мин
@@ -256,8 +366,13 @@
 
               <YTableTh
                 class="table-yui-kit__th table-yui-kit__cell_total-time colored"
+                data-excel-column="totalTime"
                 data-tour-id="IssueShipment-Table-TimeAtAll"
                 width="80"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('totalTime')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-TimeAtAll`"
               >
                 <YTooltip
@@ -1336,27 +1451,33 @@ const clearAllFilters = async () => {
 };
 
 /** Снимает единый набор фильтров для таблицы и серверной выгрузки. */
-const createExcelExportRequest = (): CreateWarehouseShipmentExcelExport => {
+const getTableFilters = (): CreateWarehouseShipmentExcelExport['filters'] => {
   // Даты сериализуем так же, как API; сортировка берётся из активных заголовков.
   const dateRange = getTimeForRequest(state.range);
   return {
-    reportType: ExcelExportReportType.warehouseShipmentList,
-    filters: {
-      parentId: props.parentId || null,
-      status: props.shipmentStatus,
-      dateRange: {
-        start: dateRange.start.toISOString(),
-        end: dateRange.end.toISOString()
-      },
-      companyId: state.buyerIdFromProps,
-      searchStr: state.searchString,
-      warehouseReadinessDateFilter: props.warehouseReadinessDateFilter,
-      sort: Object.values(state.sortedThColumns).filter(
-        column => column.sortDesc !== undefined
-      )
-    }
+    parentId: props.parentId || null,
+    status: props.shipmentStatus,
+    dateRange: {
+      start: dateRange.start.toISOString(),
+      end: dateRange.end.toISOString()
+    },
+    companyId: state.buyerIdFromProps,
+    searchStr: state.searchString,
+    warehouseReadinessDateFilter: props.warehouseReadinessDateFilter,
+    sort: Object.values(state.sortedThColumns).filter(
+      column => column.sortDesc !== undefined
+    )
   };
 };
+
+/** Передаёт выбранные ключи вместе с актуальными фильтрами основной таблицы. */
+const createExcelExportRequest = (
+  columns: CreateWarehouseShipmentExcelExport['columns']
+): CreateWarehouseShipmentExcelExport => ({
+  reportType: ExcelExportReportType.warehouseShipmentList,
+  columns,
+  filters: getTableFilters()
+});
 const isExcelExportDisabled = computed(
   () => state.loader || state.isErrorFetch
 );
@@ -1378,7 +1499,7 @@ const updateData = async (): Promise<void> => {
 
     const res = await fetchShipmentsPagination(
       {
-        ...createExcelExportRequest().filters,
+        ...getTableFilters(),
         offset: state.currentPage
       },
       currentSignal
@@ -1757,5 +1878,8 @@ td:is(
 .table-yui-kit__td,
 .shipments-table__td {
   height: 40px;
+}
+.excel-export-column-selected {
+  background-color: var(--table-surface-accent) !important;
 }
 </style>

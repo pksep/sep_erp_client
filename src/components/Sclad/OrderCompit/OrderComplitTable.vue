@@ -18,6 +18,10 @@
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_number"
+          data-excel-column="number"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('number')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
         >
           №
@@ -25,6 +29,10 @@
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_shipment-date"
+          data-excel-column="date"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('date')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
         >
           {{ $t('orderComplit.table.headers.dateShipment') }}
@@ -32,6 +40,11 @@
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_number-shipment"
+          data-excel-column="shipment"
+          :class="{
+            'excel-export-column-selected':
+              props.selectedColumns?.has('shipment')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThNumberShipment`"
         >
           {{ $t('orderComplit.table.headers.numberShipment') }}
@@ -44,6 +57,10 @@
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_buyer"
+          data-excel-column="buyer"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('buyer')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThBuyer`"
         >
           {{ $t('orderComplit.table.headers.buyer') }}
@@ -51,6 +68,10 @@
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_number-order"
+          data-excel-column="order"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('order')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThNumberOrder`"
         >
           {{ $t('orderComplit.table.headers.numberOrder') }}
@@ -58,6 +79,11 @@
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_article"
+          data-excel-column="article"
+          :class="{
+            'excel-export-column-selected':
+              props.selectedColumns?.has('article')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThArticle`"
         >
           {{ $t('orderComplit.table.headers.article') }}
@@ -65,6 +91,10 @@
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_name"
+          data-excel-column="name"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('name')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThName`"
         >
           {{ $t('orderComplit.table.headers.name') }}
@@ -556,5 +586,8 @@ th.order-complit-table__th {
 
 .order-complit-table__skeleton {
   min-height: 1lh;
+}
+.excel-export-column-selected {
+  background-color: var(--table-surface-accent) !important;
 }
 </style>
