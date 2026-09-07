@@ -17,7 +17,7 @@ export const assemblyTableHeaderItems = [
   { label: 'readinessToComplectation' },
   {
     label: 'completionToBuild',
-    labelTooltip: 'completionToBuildTooltip'
+    selectionTranslationKey: 'completionToBuildTooltip'
   },
   { label: 'timeComplete' }
 ] as const;

@@ -40,6 +40,10 @@
           class="deficit-detal-table__th deficit-detal-table__th_number"
           data-testid="DeficitIzdTable-HeadRow-Number"
           data-tour-id="DeficitDetal-HeadRow-Number"
+          :class="{
+            'deficit-detal-table__th_selected':
+              props.selectedColumns.has('number')
+          }"
         >
           №
         </YTableTh>
@@ -48,6 +52,10 @@
           class="deficit-detal-table__th deficit-detal-table__th_designation"
           data-testid="DeficitIzdTable-HeadRow-Designation"
           data-tour-id="DeficitDetalTable-Designation"
+          :class="{
+            'deficit-detal-table__th_selected':
+              props.selectedColumns.has('designation')
+          }"
         >
           {{ $t('deficit.detal.table.headers.designation') }}
         </YTableTh>
@@ -56,6 +64,10 @@
           class="deficit-detal-table__th deficit-detal-table__th_name"
           data-testid="DeficitIzdTable-HeadRow-Name"
           data-tour-id="DeficitDetalTable-Name"
+          :class="{
+            'deficit-detal-table__th_selected':
+              props.selectedColumns.has('name')
+          }"
         >
           {{ $t('deficit.detal.table.headers.name') }}
         </YTableTh>
@@ -69,6 +81,11 @@
           class="deficit-detal-table__th deficit-detal-table__th_plane-ready"
           data-testid="DeficitIzdTable-HeadRow-datePlane"
           data-tour-id="DeficitDetalTable-DatePlaneReady"
+          :class="{
+            'deficit-detal-table__th_selected': props.selectedColumns.has(
+              'warehouseReadinessDate'
+            )
+          }"
           :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
@@ -79,6 +96,10 @@
           class="deficit-detal-table__th deficit-detal-table__th_deficit"
           data-testid="DeficitIzdTable-HeadRow-Deficit"
           data-tour-id="DeficitDetalTable-Deficit"
+          :class="{
+            'deficit-detal-table__th_selected':
+              props.selectedColumns.has('deficit')
+          }"
         >
           {{ $t('deficit.detal.table.headers.deficit') }}
         </YTableTh>
@@ -87,6 +108,10 @@
           class="deficit-detal-table__th deficit-detal-table__th_demand"
           data-testid="DeficitDetalTable-Demand"
           data-tour-id="DeficitDetalTable-Demand"
+          :class="{
+            'deficit-detal-table__th_selected':
+              props.selectedColumns.has('orderDemand')
+          }"
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
@@ -102,6 +127,10 @@
           class="deficit-detal-table__th deficit-detal-table__th_balance"
           data-testid="DeficitIzdTable-HeadRow-Balance"
           data-tour-id="DeficitDetalTable-Remaining"
+          :class="{
+            'deficit-detal-table__th_selected':
+              props.selectedColumns.has('remaining')
+          }"
         >
           {{ $t('deficit.detal.table.headers.balance') }}
         </YTableTh>
@@ -110,6 +139,10 @@
           class="deficit-detal-table__th deficit-detal-table__th_status"
           data-testid="DeficitIzdTable-HeadRow-Status"
           data-tour-id="DeficitDetalTable-Status"
+          :class="{
+            'deficit-detal-table__th_selected':
+              props.selectedColumns.has('status')
+          }"
         >
           {{ $t('deficit.detal.table.headers.status') }}
         </YTableTh>
@@ -118,6 +151,10 @@
           class="deficit-detal-table__th deficit-detal-table__th_min-balance"
           data-testid="DeficitIzdTable-HeadRow-MinBalance"
           data-tour-id="DeficitDetalTable-MinRemaining"
+          :class="{
+            'deficit-detal-table__th_selected':
+              props.selectedColumns.has('minRemaining')
+          }"
         >
           {{ $t('deficit.detal.table.headers.minBalance') }}
         </YTableTh>
@@ -126,6 +163,11 @@
           class="deficit-detal-table__th deficit-detal-table__th_reccomendend-balance"
           data-testid="DeficitIzdTable-HeadRow-ReccomendendBalance"
           data-tour-id="DeficitDetalTable-RecommendedRemaining"
+          :class="{
+            'deficit-detal-table__th_selected': props.selectedColumns.has(
+              'recommendedRemaining'
+            )
+          }"
         >
           {{ $t('deficit.detal.table.headers.recommendedBalance') }}
         </YTableTh>
@@ -134,6 +176,9 @@
           class="deficit-detal-table__th deficit-detal-table__th_cnc"
           data-testid="DeficitIzdTable-HeadRow-CNC"
           data-tour-id="DeficitDetalTable-CNC"
+          :class="{
+            'deficit-detal-table__th_selected': props.selectedColumns.has('cnc')
+          }"
         >
           {{ $t('deficit.detal.table.headers.CNC') }}
         </YTableTh>
@@ -142,6 +187,10 @@
           class="deficit-detal-table__th deficit-detal-table__th_standart-time"
           data-testid="DeficitIzdTable-HeadRow-StandartTimePerUnit"
           data-tour-id="DeficitDetalTable-TimeNorm"
+          :class="{
+            'deficit-detal-table__th_selected':
+              props.selectedColumns.has('timeNorm')
+          }"
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
@@ -157,6 +206,10 @@
           class="deficit-detal-table__th deficit-detal-table__th_count"
           data-testid="DeficitIzdTable-HeadRow-Count"
           data-tour-id="DeficitDetalTable-Quantity"
+          :class="{
+            'deficit-detal-table__th_selected':
+              props.selectedColumns.has('ownQuantity')
+          }"
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
@@ -172,6 +225,10 @@
           class="deficit-detal-table__th deficit-detal-table__th_order-from-production"
           data-testid="DeficitIzdTable-HeadRow-OrderFromProduction"
           data-tour-id="DeficitDetalTable-OrderByProduction"
+          :class="{
+            'deficit-detal-table__th_selected':
+              props.selectedColumns.has('ordered')
+          }"
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
@@ -187,6 +244,11 @@
           class="deficit-detal-table__th deficit-detal-table__th_deficit-taking-into-account"
           data-testid="DeficitIzdTable-HeadRow-deficitTakingIntoAccount"
           data-tour-id="DeficitDetalTable-deficitTakingIntoAccount"
+          :class="{
+            'deficit-detal-table__th_selected': props.selectedColumns.has(
+              'deficitWithProduction'
+            )
+          }"
         >
           {{ $t('deficit.detal.table.headers.deficitTakingIntoAccount') }}
         </YTableTh>
@@ -195,6 +257,10 @@
           class="deficit-detal-table__th deficit-detal-table__th_real-balance"
           data-testid="DeficitIzdTable-HeadRow-RealBalance"
           data-tour-id="DeficitDetalTable-RealRemaining"
+          :class="{
+            'deficit-detal-table__th_selected':
+              props.selectedColumns.has('realRemaining')
+          }"
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
@@ -578,7 +644,8 @@ const hasAcess = computed(() =>
 
 const props = withDefaults(defineProps<IDeficitDetalTableProps>(), {
   dataTestid: 'DeficitDetalTable',
-  isErrorFetch: false
+  isErrorFetch: false,
+  selectedColumns: () => new Set()
 });
 const emit = defineEmits<IDeficitDetalTableEmit>();
 
@@ -835,6 +902,10 @@ onUnmounted(() => {
 <style scoped>
 .deficit-detal-table {
   width: 100%;
+}
+
+th.deficit-detal-table__th_selected {
+  background-color: var(--table-surface-accent);
 }
 
 .deficit-detal-table__th_checkbox {

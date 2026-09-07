@@ -9,7 +9,10 @@ import { getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { IRangeForDatePicker } from '@/utils/interface';
 import { handleScroll } from '@/utils/pagination';
-import { ModelMarks } from '@pksep/zod-shared';
+import {
+  type GetResultWorkingPaginationDto,
+  ModelMarks
+} from '@pksep/zod-shared';
 import { nextTick, onMounted, onUnmounted, reactive, watch } from 'vue';
 
 const useResultWorkTable = (
@@ -89,6 +92,22 @@ const useResultWorkTable = (
   );
 
   /**
+   * Формирует единый снимок фильтров для экранной выборки и Excel-отчёта.
+   * @returns Фильтры без номера страницы, который каждый потребитель задаёт сам.
+   */
+  const getExcelExportFilters = (): Omit<
+    GetResultWorkingPaginationDto,
+    'page'
+  > => ({
+    dateRange: getTimeForRequest(range.value),
+    responsibleUserIds: state.responsibleUserIds,
+    searchString: state.searchString,
+    selectTypeOperation: state.selectTypeOperation
+      ? Number(state.selectTypeOperation)
+      : null
+  });
+
+  /**
    * Подгружает данные по результам работ
    * @returns
    */
@@ -106,18 +125,10 @@ const useResultWorkTable = (
       // Блокируем автоматические повторные запросы, пока текущий запрос не завершен.
       state.isCanFetch = false;
 
-      // Приводим выбранный диапазон дат к формату запроса.
-      const date = getTimeForRequest(range.value);
-
       // Получаем строки результата работ с учетом фильтров и текущей страницы.
       const res = await fetchResultWorkMarks({
-        dateRange: date,
-        page: state.page,
-        responsibleUserIds: state.responsibleUserIds,
-        searchString: state.searchString,
-        selectTypeOperation: state.selectTypeOperation
-          ? Number(state.selectTypeOperation)
-          : null
+        ...getExcelExportFilters(),
+        page: state.page
       });
 
       // Добавляем полученную страницу к текущим строкам таблицы.
@@ -373,7 +384,8 @@ const useResultWorkTable = (
     initUsersFilter,
     clearUserFilter,
     initOperation,
-    unmountOperation
+    unmountOperation,
+    getExcelExportFilters
   };
 };
 

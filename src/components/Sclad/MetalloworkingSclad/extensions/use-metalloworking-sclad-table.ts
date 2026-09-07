@@ -1,10 +1,6 @@
 import { IOptionWithHint } from '@/components/interface';
-import {
-  IMetalloworkingScladExtensionTableItem,
-  IMetalloworkingScladTableItem
-} from '@/components/Sclad/MetalloworkingSclad/interface';
+import { IMetalloworkingScladExtensionTableItem } from '@/components/Sclad/MetalloworkingSclad/interface';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
-import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import { showMessage } from '@/utils';
 import { IExtensionDecorators } from '@/utils/extensions/interface';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
@@ -17,6 +13,7 @@ import {
 import useFilters from '@/extensions/filters/use-filter';
 import {
   EntityTypes,
+  type CreateMetalloworkingStockOrderExcelExportDtoZodType,
   IFiltersByByOrder,
   IFiltersByParents,
   ModelMetaloworking,
@@ -28,8 +25,6 @@ import {
   returnDificit
 } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
-import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
-import printJS from 'print-js';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import useSignal from '@/extensions/use-signal';
 import useMetalloworking from '@/api/metalloworking';
@@ -53,19 +48,10 @@ const useMetalloworkinScladTable = (options?: {
   const { fetchPagination, deleteMetalloworking } = useMetalloworking();
   const { setQueries } = useFilters();
 
-  const {
-    isOpen: isOpenSelectTablePrint,
-    handleClose: handleCloseSelectTablePrint,
-    handleOpen: handleOpenSelectTablePrint
-  } = useExportTable();
-
   const { signal, createUpdateDataSignal } = useSignal();
 
   const state = reactive<{
     isScrolling: boolean;
-    optionsSelectColumn: IExportTableItems<
-      keyof IMetalloworkingScladTableItem
-    >[];
     items: IMetalloworkingScladExtensionTableItem[];
     itemsCount: number;
     page: number;
@@ -77,7 +63,6 @@ const useMetalloworkinScladTable = (options?: {
     isCanWatch: boolean;
     usersOptions: IOptionWithHint[];
     usersId: string[];
-    selectColumns: Set<keyof IMetalloworkingScladTableItem>;
     byParents: IFiltersByParents;
     loader: boolean;
     isErrorFetch: boolean;
@@ -95,66 +80,6 @@ const useMetalloworkinScladTable = (options?: {
     stockIds: [],
     searchString: '',
     typeEntity: OrderTypeEnum.buyer,
-    selectColumns: new Set(),
-    optionsSelectColumn: [
-      {
-        label: 'number',
-        field: 'number'
-      },
-
-      {
-        label: 'image',
-        field: 'image'
-      },
-
-      {
-        label: 'designation',
-        field: 'designation'
-      },
-
-      {
-        label: 'name',
-        field: 'name'
-      },
-      {
-        label: 'orderedByProduction',
-        field: 'orderedByProduction'
-      },
-      {
-        label: 'ordered',
-        field: 'ordered'
-      },
-
-      {
-        label: 'warehouseReadinessDate',
-        field: 'warehouseReadinessDate'
-      },
-
-      {
-        label: 'complectataionReadiness',
-        field: 'complectataionReadiness'
-      },
-
-      {
-        label: 'requiredDate',
-        field: 'requiredDate'
-      },
-
-      {
-        label: 'demand',
-        field: 'demand'
-      },
-
-      {
-        label: 'minRemainingDeficit',
-        field: 'minRemainingDeficit'
-      },
-
-      {
-        label: 'countOnWarehouse',
-        field: 'countOnWarehouse'
-      }
-    ],
     isCanWatch: true,
     usersOptions: [],
     usersId: [],
@@ -187,6 +112,42 @@ const useMetalloworkinScladTable = (options?: {
       }
     ]
   });
+
+  /**
+   * Формирует снимок фильтров заказа склада для Excel-отчёта.
+   * @returns Фильтры без номера страницы и без точечного обновления одной строки.
+   */
+  const getExcelExportFilters =
+    (): CreateMetalloworkingStockOrderExcelExportDtoZodType['filters'] => {
+      const orderIds =
+        state.typeEntity === OrderTypeEnum.buyer
+          ? state.shipmentsIds || []
+          : state.stockIds;
+      const byOrder: IFiltersByByOrder | undefined = orderIds.length
+        ? {
+            orderId: [...orderIds],
+            customer: state.typeEntity || OrderTypeEnum.buyer
+          }
+        : undefined;
+
+      return {
+        isBan: false,
+        childrenByProductionTaskIds: [...state.childrenByProductionTaskIds],
+        byOrder,
+        searchString: state.searchString,
+        byParents: {
+          cbedIds: [...state.byParents.cbedIds],
+          detalIds: [...state.byParents.detalIds],
+          productIds: [...state.byParents.productIds]
+        },
+        responsibleUserId: state.usersId[0] ? Number(state.usersId[0]) : null,
+        sort: state.sortedThColumns.filter(
+          column => column.sortDesc !== undefined
+        ),
+        warehouseReadinessDateFilter: state.warehouseReadinessDateFilter,
+        isDiscontinued: state.isDiscontinued
+      };
+    };
 
   const unmountUpdateByDetalId = async (detalId: number): Promise<void> => {
     const item = state.items.find(item => item.entityId === detalId);
@@ -316,38 +277,10 @@ const useMetalloworkinScladTable = (options?: {
       signal.value = currentSignal;
 
       try {
-        let orderIds = [];
-
-        if (state.typeEntity === OrderTypeEnum.buyer) {
-          orderIds = state.shipmentsIds;
-        } else if (state.typeEntity === OrderTypeEnum.sclad) {
-          orderIds = state.stockIds;
-        }
-
-        const userId = state.usersId[0] ? Number(state.usersId[0]) : null;
-
-        let byOrder: IFiltersByByOrder | undefined;
-        if (orderIds.length) {
-          byOrder = {
-            orderId: orderIds,
-            customer: state.typeEntity
-          };
-        }
-
         const res = await fetchPagination(
           {
-            page: state.page,
-            isBan: false,
-            childrenByProductionTaskIds: state.childrenByProductionTaskIds,
-            byOrder,
-            searchString: state.searchString,
-            byParents: state.byParents,
-            responsibleUserId: userId,
-            sort: state.sortedThColumns.filter(
-              column => column.sortDesc !== undefined
-            ),
-            warehouseReadinessDateFilter: state.warehouseReadinessDateFilter,
-            isDiscontinued: state.isDiscontinued
+            ...getExcelExportFilters(),
+            page: state.page
           },
           currentSignal
         );
@@ -507,12 +440,6 @@ const useMetalloworkinScladTable = (options?: {
     };
   };
 
-  function unmountSelectColumn(
-    items: Set<keyof IMetalloworkingScladTableItem>
-  ): void {
-    state.selectColumns = items;
-  }
-
   const unmountSearch = (value: string): void => {
     state.searchString = value;
   };
@@ -526,11 +453,6 @@ const useMetalloworkinScladTable = (options?: {
   ): void => {
     // Сохраняем полный список, чтобы watcher сбросил пагинацию и запросил данные заново.
     state.sortedThColumns = columns;
-  };
-
-  const unmountCloseSelectTablePrint = (): void => {
-    state.selectColumns.clear();
-    handleCloseSelectTablePrint();
   };
 
   const unmountChangePrantData = (
@@ -637,67 +559,18 @@ const useMetalloworkinScladTable = (options?: {
     }
   };
 
-  const handlePrint = (id: string): void => {
-    // Получаем все исппользуемые стили
-    const styles = Array.from(
-      document.querySelectorAll('link[rel="stylesheet"], style')
-    )
-      .map(node => node.outerHTML)
-      .join('\n');
-    printJS({
-      printable: id || 'metalloworking-sclad-table',
-      type: 'html',
-      targetStyles: ['*'],
-      documentTitle: 'Заказ склада на металлобработку',
-
-      style: `
-      ${styles}
-
-      @page {
-          size: A4 landscape !important;
-          margin: 10mm
-        }
-
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-          position: static !important;
-        }
-        body {
-          zoom: 0.7;
-        }
-
-        body .link {
-
-          text-decoration:none !important;
-        }
-
-        .no-print{
-          display: none !important;
-        }
-
-      }
-    `
-    });
-  };
-
   return {
     state,
-    isOpenSelectTablePrint,
-    unmountSelectColumn,
-    unmountCloseSelectTablePrint,
     unmountSearch,
     unmountSort,
     unmountUpdateByDetalId,
-    handleOpenSelectTablePrint,
     unmountChangePrantData,
     callPagination,
     clearPagination,
     fetchOrderPagination,
+    getExcelExportFilters,
     paginationFetch,
-    unmountArchive,
-    handlePrint
+    unmountArchive
   };
 };
 

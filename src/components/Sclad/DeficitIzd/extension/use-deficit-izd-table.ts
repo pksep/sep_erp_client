@@ -14,6 +14,7 @@ import { isAbortError, showMessage } from '@/utils';
 import { handleScroll } from '@/utils/pagination';
 import { isClientError } from '@pksep/reqi';
 import {
+  GetDeficitProductDtoType,
   IResponseRowsPagination,
   ModelProductDeficit,
   OrderTypeEnum,
@@ -37,6 +38,8 @@ export const useDeficitIzdTable = (options?: IDeficitIzdTableOptions) => {
   const { createUpdateDataSignal, signal } = useSignal();
 
   const { setQueries } = useFilters();
+  let resolvedProductIds: number[] = [];
+  let resolvedShipmentIds: number[] | null = null;
 
   const state = reactive<{
     isScrolling: boolean;
@@ -145,8 +148,8 @@ export const useDeficitIzdTable = (options?: IDeficitIzdTableOptions) => {
         // Сбрасываем прошлую ошибку перед новым запросом дефицита изделий.
         state.isErrorFetch = false;
 
-        let productIds = [];
-        let shipmentsIds = null;
+        let productIds: number[] = [];
+        let shipmentsIds: number[] | null = null;
 
         if (state.typeEntity === OrderTypeEnum.buyer) {
           const shipmentsList = shipmentStore.getShipments;
@@ -181,7 +184,11 @@ export const useDeficitIzdTable = (options?: IDeficitIzdTableOptions) => {
           shipmentsIds = state.shipmentsIds;
 
           if (state.shipmentsIds.length && !productIds.length) {
+            resolvedProductIds = [-1];
+            resolvedShipmentIds = [...state.shipmentsIds];
             clearPagination();
+            state.itemsTotalCount = 0;
+            state.loader = false;
             return null;
           }
         } else if (state.typeEntity === OrderTypeEnum.sclad) {
@@ -220,10 +227,16 @@ export const useDeficitIzdTable = (options?: IDeficitIzdTableOptions) => {
           productIds = productIds.flat();
 
           if (state.stockIds.length && !productIds.length) {
+            resolvedProductIds = [-1];
+            resolvedShipmentIds = null;
             clearPagination();
+            state.itemsTotalCount = 0;
+            state.loader = false;
             return null;
           }
         }
+        resolvedProductIds = [...productIds];
+        resolvedShipmentIds = shipmentsIds ? [...shipmentsIds] : null;
         // функция запроса данных
         const func =
           async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
@@ -232,19 +245,7 @@ export const useDeficitIzdTable = (options?: IDeficitIzdTableOptions) => {
             signal.value = currentSignal;
 
             const res = await fetchDeficit(
-              {
-                statusWorking: state.selectEnumStatus,
-                shipmentIds: shipmentsIds,
-                productIds: productIds,
-                searchString: state.searchString,
-                page: state.page,
-                sort: state.sortedThColumns.filter(
-                  column => column.sortDesc !== undefined
-                ),
-                isDiscontinued: state.isDiscontinued,
-                // @ts-ignore Поле поддерживается сервером, но отсутствует в текущей версии shared DTO.
-                warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
-              },
+              { ...getExcelExportFilters(), page: state.page },
               currentSignal
             );
 
@@ -287,6 +288,18 @@ export const useDeficitIzdTable = (options?: IDeficitIzdTableOptions) => {
         return null;
       }
     };
+
+  const getExcelExportFilters = (): Omit<GetDeficitProductDtoType, 'page'> => ({
+    statusWorking: state.selectEnumStatus,
+    shipmentIds: resolvedShipmentIds
+      ? [...resolvedShipmentIds]
+      : resolvedShipmentIds,
+    productIds: [...resolvedProductIds],
+    searchString: state.searchString,
+    sort: state.sortedThColumns.filter(column => column.sortDesc !== undefined),
+    isDiscontinued: state.isDiscontinued,
+    warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
+  });
 
   const paginationFetch = async (): Promise<void> => {
     state.page = state.page + 1;
@@ -427,6 +440,7 @@ export const useDeficitIzdTable = (options?: IDeficitIzdTableOptions) => {
     callPagination,
     clearPagination,
     resetFilters,
+    getExcelExportFilters,
     setProductById,
     unmountChangeSortTh
   };

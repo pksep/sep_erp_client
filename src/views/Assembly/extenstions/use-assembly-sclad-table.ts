@@ -34,15 +34,21 @@ export const useAssembleScladTable = (): {
     { label: 'startTime' },
     { label: 'orderedByPz' },
     { label: 'ordered' },
-    { label: 'calculateNeedsTime' },
+    {
+      label: 'calculateNeedsTime',
+      selectionTranslationKey: 'calculatedCreateTime'
+    },
     { label: 'warehouseReadyDate' },
-    { label: 'calculatedCreateTime' },
     { label: 'complectataionReadiness' },
+    {
+      label: 'calculatedCreateTime',
+      selectionTranslationKey: 'calculateNeedsTime'
+    },
     { label: 'startTimeDelay' },
     { label: 'productionDelay' },
     {
       label: 'orderDemand',
-      labelTooltip: 'orderDemandTooltip'
+      selectionTranslationKey: 'orderDemandTooltip'
     },
     { label: 'deficit' },
     { label: 'countOfSclad' }

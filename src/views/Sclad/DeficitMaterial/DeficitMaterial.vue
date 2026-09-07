@@ -118,6 +118,7 @@
                 :is-paginating="stateTable.isPaginating"
                 :items="stateTable.items"
                 :search-value="stateTable.searchValue"
+                :selected-columns="selectedExcelColumns"
                 @unmount-refresh="unmountRefresh"
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
@@ -128,26 +129,39 @@
           </div>
         </div>
 
-        <YButton
-          class="deficit-material__button"
-          data-testid="DeficitMaterial-Content-Button-IntoProduction"
-          data-tour-id="DeficitMaterial-StartButton"
-          size="small"
-          :disabled="isDisabledToCreateOrder"
-          @click="handleClickOnCreateOrder"
-        >
-          <template #left-icon>
-            <YIcon
-              class="deficit-material__icon"
-              data-testid="DeficitMaterial-Content-Button-IntoProduction-Icon"
-              height="16"
-              name="plus"
-              width="16"
-            />
-          </template>
+        <div class="deficit-material__footer">
+          <TableExcelExportControl
+            data-testid="DeficitMaterial-ExcelExport"
+            disabled-reason="Дождитесь загрузки таблицы"
+            side-panel-target=".deficit-material__table-wrapper"
+            side-panel
+            :column-definitions="MaterialDeficitExcelExportColumnDefinitions"
+            :create-request="createMaterialDeficitExcelExportRequest"
+            :disabled="stateTable.loader"
+            @selection-change="handleExcelColumnSelection"
+          />
 
-          <template #default> Создать заказ </template>
-        </YButton>
+          <YButton
+            class="deficit-material__button"
+            data-testid="DeficitMaterial-Content-Button-IntoProduction"
+            data-tour-id="DeficitMaterial-StartButton"
+            size="small"
+            :disabled="isDisabledToCreateOrder"
+            @click="handleClickOnCreateOrder"
+          >
+            <template #left-icon>
+              <YIcon
+                class="deficit-material__icon"
+                data-testid="DeficitMaterial-Content-Button-IntoProduction-Icon"
+                height="16"
+                name="plus"
+                width="16"
+              />
+            </template>
+
+            <template #default> Создать заказ </template>
+          </YButton>
+        </div>
       </div>
 
       <ModalAddProviderOrderSupply
@@ -166,16 +180,21 @@ import {
   defineAsyncComponent,
   onMounted,
   onUnmounted,
-  reactive
+  reactive,
+  ref
 } from 'vue';
 import useDeficitMaterialTable from '@/components/Sclad/DeficitMaterial/extension/use-deficit-material-table';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMaterialTable.vue';
 import {
+  CreateMaterialDeficitExcelExportDtoZodType,
   EnumEntityDeliveryItem,
+  ExcelExportReportType,
   InstansMaterial,
   IzdType,
+  MaterialDeficitExcelExportColumn,
+  MaterialDeficitExcelExportColumnDefinitions,
   MaterialDeficitSortField,
   ModelDeliveries,
   OrderTypeEnum,
@@ -197,6 +216,7 @@ import {
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 import { isEqual } from 'lodash';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 
 const ModalAddProviderOrderSupply = defineAsyncComponent(
   () =>
@@ -217,6 +237,7 @@ const { fetchMaterialById } = useMaterials();
 const { startThisTour } = useTour('deficit-material-tour', deficitmaterialTour);
 
 const props = defineProps<IDeficitMaterialRouteProps>();
+const selectedExcelColumns = ref<Set<string>>(new Set());
 
 const {
   unmountSearch,
@@ -224,6 +245,7 @@ const {
   state: stateTable,
   staticOrderIds,
   resetFilters,
+  getExcelExportFilters,
   fetchMaterials,
   subtypeEntityLabel,
   typeEntityLabel,
@@ -255,6 +277,18 @@ const {
     warehouseReadinessDateFilter: props.warehouseReadinessDateFilter
   }
 });
+
+const createMaterialDeficitExcelExportRequest = (
+  columns: string[]
+): CreateMaterialDeficitExcelExportDtoZodType => ({
+  reportType: ExcelExportReportType.materialDeficitList,
+  columns: columns as MaterialDeficitExcelExportColumn[],
+  filters: getExcelExportFilters()
+});
+
+const handleExcelColumnSelection = (columns: Set<string>): void => {
+  selectedExcelColumns.value = columns;
+};
 
 const state = reactive<{
   isShowOrderSupply: boolean;
@@ -460,9 +494,28 @@ onUnmounted(() => {
 .deficit-material__content {
   --horizontal-gap: 10px;
 
+  position: relative;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 15px;
+}
+
+:global(
+    .deficit-material__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+  ) {
+  overflow-x: hidden;
+}
+
+:global(
+    .deficit-material__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+      :is(.deficit-material__table-wrapper, .deficit-material__footer)
+  ) {
+  margin-right: 322px;
 }
 
 .deficit-material__body {
@@ -546,7 +599,14 @@ onUnmounted(() => {
 }
 
 .deficit-material__button {
-  align-self: flex-end;
+  align-self: center;
+}
+
+.deficit-material__footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
 }
 
 .deficit-material__recources {

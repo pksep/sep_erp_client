@@ -18,6 +18,7 @@ export interface IResultWorkTableProps extends ITableProps, ITableLoadProps {
   items: ModelMarks[];
   totalTime: number | undefined;
   isErrorFetch?: boolean;
+  selectedColumns?: ReadonlySet<string>;
 }
 
 export interface IResultWorkTableEmit extends ITableEmit, ITableRefreshEmit {}
