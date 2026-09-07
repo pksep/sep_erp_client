@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import type { ModelComment } from '@pksep/zod-shared';
-import { mergeCommentTreeUpdate } from '../src/components/Comments/utils/comment-tree';
+import {
+  compareComments,
+  mergeCommentTreeUpdate
+} from '../src/components/Comments/utils/comment-tree';
 
 /**
  * Создаёт минимальную модель комментария для проверки обновления дерева.
@@ -19,6 +22,32 @@ const createComment = (
   }) as ModelComment;
 
 describe('mergeCommentTreeUpdate', () => {
+  it('keeps pinned comments first in updated order after edits and unpinning', () => {
+    const comments = [
+      createComment('ordinary', {
+        created_at: '2026-09-07',
+        updated_at: '2026-09-08'
+      }),
+      createComment('pin-old', {
+        is_pinned: true,
+        created_at: '2026-09-01',
+        updated_at: '2026-09-02'
+      }),
+      createComment('pin-new', {
+        is_pinned: true,
+        created_at: '2026-08-01',
+        updated_at: '2026-09-06'
+      })
+    ];
+    expect(
+      [...comments].sort(compareComments).map(comment => comment.id)
+    ).toEqual(['pin-new', 'pin-old', 'ordinary']);
+    const edited = mergeCommentTreeUpdate(
+      comments,
+      createComment('pin-old', { is_pinned: true, updated_at: '2026-09-09' })
+    );
+    expect(edited.sort(compareComments)[0].id).toBe('pin-old');
+  });
   it('preserves loaded replies when pin response omits the thread', () => {
     const replies = [
       createComment('reply-1'),
