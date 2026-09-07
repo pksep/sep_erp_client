@@ -42,7 +42,7 @@ const unmountAddPosition = (): void => {
 };
 
 /**
- * Передаёт результат режима декомпозиции владельцу родительского ПЗ.
+ * Передаёт результат режима разделения владельцу родительского ПЗ.
  * @param result Сформированные штатным мастером позиции и назначения.
  */
 const unmountDecomposition = (result: SplitProductionTaskDtoZodType): void => {

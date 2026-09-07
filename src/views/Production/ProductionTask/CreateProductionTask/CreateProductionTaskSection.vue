@@ -120,7 +120,7 @@ const isDecomposition = computed(
  * Возвращает позиции, которые еще не добавлены в выбранный список ПЗ.
  */
 const tableItems = computed(() => {
-  // В декомпозиции поиск работает только по переданным позициям родителя.
+  // При разделении поиск работает только по переданным позициям родителя.
   const normalizedSearch = isDecomposition.value
     ? state.value.searchStr.trim().toLocaleLowerCase()
     : '';
@@ -218,11 +218,11 @@ const callPagination = (event: Event): void => {
 
 /**
  * Выполняет серверный поиск только для обычного планирования.
- * В декомпозиции набор ограничен позициями родителя и не требует запроса.
+ * При разделении набор ограничен позициями родителя и не требует запроса.
  * @param searchStr Строка поиска из штатной таблицы.
  */
 const handleSearchByMode = async (searchStr: string): Promise<void> => {
-  // Для фиксированного набора декомпозиции сохраняем строку локального поиска.
+  // Для фиксированного набора разделения сохраняем строку локального поиска.
   if (isDecomposition.value) {
     state.value.searchStr = searchStr;
     return;
