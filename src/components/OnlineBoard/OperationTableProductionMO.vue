@@ -905,7 +905,7 @@ const renderChildrenCalculateNeedsTimeCell = (
 const renderStartTimeDelayCell = (
   data: OperationTableRenderData
 ): VNodeChild => {
-  const startTimeDelay = (data.item as Record<string, any>).startTimeDelay;
+  const startTimeDelay = data.item.startTimeDelay;
   const isNumberDelay = typeof startTimeDelay === 'number';
 
   // Цвет применяем только для фактически полученного числового значения.
@@ -1188,8 +1188,8 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               false
             ),
           width: 100,
-          dataTestId: 'OperationTable-thPlanDate',
-          dataTourId: 'OperationTableProductionMO-thPlanDate',
+          dataTestId: 'OperationTable-thProductionDelay',
+          dataTourId: 'OperationTableProductionMO-thProductionDelay',
           render: data =>
             renderSimpleCellWithNumberDirective(
               ['center'],
