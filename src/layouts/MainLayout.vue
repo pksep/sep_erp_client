@@ -7,7 +7,10 @@
       <HeadersNav @exit="unAuth" />
       <MenuItem :active-menu="activeMenu" />
       <UserActionNotificationsVue />
-      <div :class="{ container: true, container__large: state.isCollapsed }">
+      <div
+        class="main-layout__content container"
+        :class="{ container__large: state.isCollapsed }"
+      >
         <YBreadCrumbs
           v-if="breadcrumbs"
           :key="route.path"
@@ -102,6 +105,16 @@ const unAuth = () => authStore.logout();
 </script>
 
 <style scoped>
+.main-layout__content {
+  margin-left: 230px;
+  min-width: 0;
+  transition: margin-left 0.3s;
+}
+
+.main-layout__content.container__large {
+  margin-left: 60px;
+}
+
 .main-layout__page-loader {
   position: fixed;
   top: 0;

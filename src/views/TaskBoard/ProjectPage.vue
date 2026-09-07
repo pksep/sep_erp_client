@@ -8,14 +8,30 @@
         class="project-page__initial-skeleton"
         data-testid="ProjectPage-InitialLoader"
         role="status"
+        aria-label="Загрузка доски"
       >
-        <YSkeleton class="project-page__initial-sidebar" />
-        <div class="project-page__initial-columns">
-          <YSkeleton
-            v-for="index in 3"
-            :key="index"
-            class="project-page__initial-column"
-          />
+        <div class="project-page__initial-filters" aria-hidden="true">
+          <YSkeleton class="project-page__initial-settings" />
+          <YSkeleton class="project-page__initial-search" />
+          <YSkeleton class="project-page__initial-filter" />
+          <YSkeleton class="project-page__initial-project" />
+        </div>
+        <div class="project-page__initial-content">
+          <div class="project-page__initial-sidebar" aria-hidden="true">
+            <YSkeleton class="project-page__initial-add-board" />
+            <YSkeleton
+              v-for="index in 3"
+              :key="index"
+              class="project-page__board-skeleton"
+            />
+          </div>
+          <div class="project-page__initial-columns">
+            <BoardLoadingColumn
+              v-for="index in 3"
+              :key="index"
+              class="project-page__initial-column"
+            />
+          </div>
         </div>
       </div>
       <TaskBoardFilters
@@ -175,7 +191,7 @@
             data-testid="ProjectPage-BoardLoader"
             role="status"
           >
-            <YSkeleton
+            <BoardLoadingColumn
               v-for="index in 3"
               :key="index"
               class="project-page__board-column-skeleton"
@@ -549,6 +565,7 @@ import ModalTask, {
   type ITaskSavePayload
 } from '@/views/TaskBoard/ModalTask.vue';
 import TaskCard from '@/views/TaskBoard/TaskCard.vue';
+import BoardLoadingColumn from '@/views/TaskBoard/BoardLoadingColumn.vue';
 import TaskBoardFilters from '@/views/TaskBoard/TaskBoardFilters.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import DeleteButton from '@/components/UI/DeleteButton.vue';
@@ -856,12 +873,12 @@ const getColumnSkeletonCount = (columnId: number): number => {
   const capacity = columnCapacities[columnId] || 1;
 
   // До первого ответа скелетоны заполняют оценённую видимую область.
-  if (!page?.initialized || page.isLoading) {
+  if (!page?.initialized) {
     return Math.max(1, capacity);
   }
 
-  // Один хвостовой скелетон создаёт понятную точку продолжения прокрутки.
-  return page.hasMore ? 1 : 0;
+  // Следующая страница не занимает место, пока запрос действительно не начался.
+  return page.isLoading ? 1 : 0;
 };
 
 /** Определяет число скелетонов в постраничном списке досок. */
@@ -870,7 +887,7 @@ const boardSkeletonCount = computed(() => {
   if (boardsLoading.value) {
     return Math.max(1, boardCapacity.value);
   }
-  return boardsHasMore.value ? 1 : 0;
+  return 0;
 });
 
 /** Запоминает DOM-контейнер колонки и подключает наблюдение за его размером. */
@@ -1823,6 +1840,10 @@ const refreshOpenTasks = async (): Promise<void> => {
 
 /** Регистрирует обработчики изменений текущей доски. */
 function setupWsHandlers() {
+  boardSocket.onUserAvailabilityChanged(data => {
+    taskBoardStore.applyUserAvailabilityChanged(data);
+    if (!data.ban) void taskBoardStore.loadUsers();
+  });
   // Задачи
   boardSocket.onTaskCreated((task: any) => {
     taskBoardStore.applyTaskCreated(task);
@@ -1873,7 +1894,10 @@ function setupWsHandlers() {
     const capacities = Object.fromEntries(
       boardColumns.value.map(column => [
         column.id,
-        columnCapacities[column.id] || 1
+        Math.max(
+          columnCapacities[column.id] || 1,
+          getColumnPageState(column.id)?.loaded || 0
+        )
       ])
     );
     const result = await taskBoardStore.reloadVisibleColumns(
@@ -1891,6 +1915,7 @@ function setupWsHandlers() {
       boardColumns.value.map(column => fillColumnViewport(column.id))
     );
     await refreshOpenTasks();
+    await taskBoardStore.loadUsers();
     console.info('[Доска] Связь восстановлена, данные доски обновлены.');
   });
 }
@@ -2577,17 +2602,69 @@ const confirmDeleteTask = async () => {
 
 .project-page__initial-skeleton {
   display: flex;
-  gap: 12px;
+  flex-direction: column;
+  gap: 5px;
   width: 100%;
-  height: calc(100vh - 150px);
-  padding-top: 12px;
+  height: calc(100vh - 159px);
   box-sizing: border-box;
 }
 
+.project-page__initial-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.project-page__initial-filters > * {
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 5px;
+}
+
+.project-page__initial-settings {
+  width: 45px;
+}
+
+.project-page__initial-search {
+  width: 220px;
+}
+
+.project-page__initial-filter {
+  width: 175px;
+}
+
+.project-page__initial-project {
+  width: 240px;
+}
+
+.project-page__initial-content {
+  display: flex;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .project-page__initial-sidebar {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
   width: 263px;
   height: 100%;
   flex-shrink: 0;
+  background: var(--surface-overlay);
+  border-radius: 5px;
+}
+
+.project-page__initial-add-board {
+  height: 40px;
+  flex-shrink: 0;
+  margin-bottom: 4px;
   border-radius: 5px;
 }
 
