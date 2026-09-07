@@ -158,6 +158,15 @@ export const issueShipmentTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-CalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description: 'Расчётное начало работ - Готовность к комплектации'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="IssueShipment-Table-StartTimeDelay"]'
     },
     content: {

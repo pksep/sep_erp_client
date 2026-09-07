@@ -15,6 +15,7 @@ export type TMetalloworkingScladSortField = Extract<
   | ProductionPlanSortField.orderedByProduction
   | ProductionPlanSortField.calculatedCreateTime
   | ProductionPlanSortField.productionDelay
+  | ProductionPlanSortField.calculatedStartTimeDelay
   | ProductionPlanSortField.calculateNeedsTime
 >;
 
@@ -29,6 +30,7 @@ export interface IMetalloworkingScladTableItem {
   ordered: number;
   demand: number;
   delayProduction: number;
+  calculatedStartTimeDelay: number | null;
   minRemainingDeficit: number;
   countOnWarehouse: number;
   operations: number;

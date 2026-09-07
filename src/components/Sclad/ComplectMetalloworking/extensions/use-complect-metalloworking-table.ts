@@ -169,6 +169,10 @@ const useComplectMetalloworkingTable = (
       {
         sortField: ProductionPlanSortField.startTimeDelay,
         sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.calculatedStartTimeDelay,
+        sortDesc: undefined
       }
     ],
     selectedColumns: new Set(),
@@ -241,6 +245,10 @@ const useComplectMetalloworkingTable = (
       {
         label: 'Просрочка начала работ,ч',
         field: 'startTimeDelay'
+      },
+      {
+        label: 'Просрочка расчётного начала работ, ч',
+        field: 'calculatedStartTimeDelay'
       },
       {
         label: 'Норма времени',
@@ -472,6 +480,7 @@ const useComplectMetalloworkingTable = (
       standartTime: getStandartTime(item),
       status,
       startTimeDelay: item.startTimeDelay,
+      calculatedStartTimeDelay: item.calculatedStartTimeDelay ?? null,
       detalId: item.detal_id,
       worked: getTimeFromMinute(
         workingForMarks(item.current, item.current.marks)

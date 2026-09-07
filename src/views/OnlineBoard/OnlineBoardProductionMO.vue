@@ -225,27 +225,32 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 14
   },
   {
+    label: 'Просрочка расчётного начала работ, ч',
+    field: tablesEnumConfig.calculatedStartTimeDelay,
+    position: 15
+  },
+  {
     label: 'Операции',
     field: tablesEnumConfig.operationList,
-    position: 16
+    position: 17
   },
   {
     label: '1 шт',
     field: tablesEnumConfig.totalTimePerItem,
-    position: 17,
+    position: 18,
     rowspan: 3,
     disabled: true
   },
   {
     label: 'Все',
     field: tablesEnumConfig.totalTime,
-    position: 18,
+    position: 19,
     disabled: true
   },
   {
     label: 'Оставшиеся',
     field: tablesEnumConfig.totalRemainingTime,
-    position: 19,
+    position: 20,
     disabled: true
   }
 ];
@@ -312,6 +317,10 @@ const state = reactive<{
     },
     {
       sortField: ProductionPlanSortField.startTimeDelay,
+      sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.calculatedStartTimeDelay,
       sortDesc: undefined
     },
     {
@@ -527,6 +536,10 @@ watch(
         ProductionPlanSortField.productionDelay
       ],
       [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay],
+      [
+        tablesEnumConfig.calculatedStartTimeDelay,
+        ProductionPlanSortField.calculatedStartTimeDelay
+      ],
       [
         tablesEnumConfig.orderedByProduction,
         ProductionPlanSortField.orderedByProduction

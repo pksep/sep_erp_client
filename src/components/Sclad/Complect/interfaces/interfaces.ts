@@ -81,6 +81,7 @@ export interface ITableComplectItem extends IComment {
   ordred: number;
   readinessToComplectDate: string;
   startTimeDelay: number;
+  calculatedStartTimeDelay: number | null;
   productionDelay: number;
   dataShipment: string;
   operations: number;

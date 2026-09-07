@@ -260,8 +260,26 @@
                   'no-print': !state.checkColumns.has('startTimeDelay')
                 }"
               />
+              <!-- Просрочка расчётного начала работ, ч -->
+              <col
+                class="assembly__table-calculatedCreateTime"
+                style="width: 100px"
+                :class="{
+                  'no-print': !state.checkColumns.has(
+                    'calculatedStartTimeDelay'
+                  )
+                }"
+              />
 
               <!-- Просрочка изготовления, ч  -->
+              <col
+                class="assembly__table-calculatedCreateTime"
+                style="width: 100px"
+                :class="{
+                  'no-print': !state.checkColumns.has('productionDelay')
+                }"
+              />
+              <!-- Просрочка расчётного начала работ, ч -->
               <col
                 class="assembly__table-calculatedCreateTime"
                 style="width: 100px"
@@ -615,6 +633,37 @@
                   "
                 >
                   Просрочка начала работ,ч
+                </TableThSort>
+
+                <TableThSort
+                  id="assembly-table-calculatedStartTimeDelay"
+                  v-model="
+                    state.sortedThColumns[
+                      ProductionPlanSortField.calculatedStartTimeDelay
+                    ].sortDesc
+                  "
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-calculatedStartTimeDelay"
+                  :class="[
+                    'assembly__table-calculatedStartTimeDelay',
+                    {
+                      'assembly__table-checked': state.checkColumns.has(
+                        'calculatedStartTimeDelay'
+                      ),
+                      'no-print': !state.checkColumns.has(
+                        'calculatedStartTimeDelay'
+                      )
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-calculatedStartTimeDelay`"
+                  :disabled="state.loader"
+                  @unmount-change="
+                    handleChangeSortTh(
+                      ProductionPlanSortField.calculatedStartTimeDelay
+                    )
+                  "
+                >
+                  Просрочка расчётного начала работ, ч
                 </TableThSort>
 
                 <TableThSort
@@ -1008,6 +1057,25 @@
                     {{ getTimeHoursFromMinutes(assemble.startTimeDelay) }}
                   </YTableTd>
 
+                  <YTableTd
+                    v-number-colored.isPositive
+                    class="center"
+                    data-testid="OperationTable-tdCalculatedStartTimeDelay"
+                    :class="{
+                      'no-print': !state.checkColumns.has(
+                        'calculatedStartTimeDelay'
+                      )
+                    }"
+                  >
+                    {{
+                      typeof assemble.calculatedStartTimeDelay === 'number'
+                        ? getTimeHoursFromMinutes(
+                            assemble.calculatedStartTimeDelay
+                          )
+                        : '-'
+                    }}
+                  </YTableTd>
+
                   <!-- Просрочка изготовления, ч  -->
                   <YTableTd
                     id="th6"
@@ -1379,6 +1447,11 @@ const getDefaultSortedThColumns = (): Record<
     [ProductionPlanSortField.startTimeDelay]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.startTimeDelay,
+      number: 0
+    },
+    [ProductionPlanSortField.calculatedStartTimeDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.calculatedStartTimeDelay,
       number: 0
     }
   };

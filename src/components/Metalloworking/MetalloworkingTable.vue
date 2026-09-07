@@ -409,6 +409,11 @@ const state = reactive<{
       sortDesc: undefined,
       number: 0
     },
+    [ProductionPlanSortField.calculatedStartTimeDelay]: {
+      sortField: ProductionPlanSortField.calculatedStartTimeDelay,
+      sortDesc: undefined,
+      number: 0
+    },
     [ProductionPlanSortField.startTimeDelay]: {
       sortField: ProductionPlanSortField.startTimeDelay,
       sortDesc: undefined,
@@ -473,6 +478,8 @@ type MetalloworkingTableRenderData = {
 type MetalloworkingColumn = ITableSortItem<tablesEnumConfig>;
 
 const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
+  [tablesEnumConfig.calculatedStartTimeDelay]:
+    'metalloworking-table__th_production-delay',
   [tablesEnumConfig.number]: 'metalloworking-table__th_number',
   [tablesEnumConfig.image]: 'metalloworking-table__th_image',
   [tablesEnumConfig.designation]: 'metalloworking-table__th_designation',
@@ -999,6 +1006,30 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
         });
         break;
 
+      case tablesEnumConfig.calculatedStartTimeDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderMetalloworkingSortHeader(
+              data,
+              'Просрочка расчётного начала работ, ч',
+              `${props.dataTestid}-HeadRow-CalculatedStartTimeDelay`,
+              'MetalloworkingTable-HeadRow-CalculatedStartTimeDelay',
+              ProductionPlanSortField.calculatedStartTimeDelay,
+              false
+            ),
+          render: (data: MetalloworkingTableRenderData) =>
+            renderSimpleCellWithNumberDirective(
+              'metalloworking-table__td  center',
+              `${props.dataTestid}-Row${data.idx}-CalculatedStartTimeDelay`,
+              typeof data.item.calculatedStartTimeDelay === 'number'
+                ? getTimeHoursFromMinutes(data.item.calculatedStartTimeDelay)
+                : '-',
+              true
+            )
+        });
+        break;
+
       case tablesEnumConfig.workpieceParameters:
         items.push({
           key: item,
@@ -1151,6 +1182,10 @@ watch(
       [
         tablesEnumConfig.productionDelay,
         ProductionPlanSortField.productionDelay
+      ],
+      [
+        tablesEnumConfig.calculatedStartTimeDelay,
+        ProductionPlanSortField.calculatedStartTimeDelay
       ]
     ];
 

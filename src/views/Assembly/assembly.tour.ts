@@ -183,6 +183,15 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-calculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description: 'Расчётное начало работ - Готовность к комплектации'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]'
     },
     content: {
