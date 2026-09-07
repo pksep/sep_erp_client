@@ -113,7 +113,11 @@ import {
   IShipmentsTableBlockEmit,
   IShipmentsTableBlockProps
 } from '@/components/IssueShipment/interfaces/interfaces';
-import { ModelCompany, statusShipment } from '@pksep/zod-shared';
+import {
+  ModelCompany,
+  statusShipment,
+  type CreateWarehouseShipmentExcelExport
+} from '@pksep/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
@@ -276,7 +280,18 @@ onMounted(async () => {
   }
 });
 
+/** Передаёт запрос складской таблицы без повторного описания её фильтров. */
+const createExcelExportRequest = (): CreateWarehouseShipmentExcelExport => {
+  // Используется только складской страницей после монтирования дочерней таблицы.
+  return shipmentsTableRef.value.createExcelExportRequest();
+};
+const isExcelExportDisabled = computed(
+  () => shipmentsTableRef.value?.isExcelExportDisabled ?? true
+);
+
 defineExpose({
+  createExcelExportRequest,
+  isExcelExportDisabled,
   shipmentComplit,
   deletePosition
 });

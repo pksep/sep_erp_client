@@ -824,7 +824,9 @@ import {
   IPaginationReturnData,
   ActionEntityTypes,
   ModelComment,
-  ProductionPlanSortField
+  ProductionPlanSortField,
+  ExcelExportReportType,
+  type CreateWarehouseShipmentExcelExport
 } from '@pksep/zod-shared';
 import {
   reactive,
@@ -1333,9 +1335,33 @@ const clearAllFilters = async () => {
   await updateData();
 };
 
-/**
- * Загружает задачи на отгрузку с текущими фильтрами и сортировкой.
- */
+/** Снимает единый набор фильтров для таблицы и серверной выгрузки. */
+const createExcelExportRequest = (): CreateWarehouseShipmentExcelExport => {
+  // Даты сериализуем так же, как API; сортировка берётся из активных заголовков.
+  const dateRange = getTimeForRequest(state.range);
+  return {
+    reportType: ExcelExportReportType.warehouseShipmentList,
+    filters: {
+      parentId: props.parentId || null,
+      status: props.shipmentStatus,
+      dateRange: {
+        start: dateRange.start.toISOString(),
+        end: dateRange.end.toISOString()
+      },
+      companyId: state.buyerIdFromProps,
+      searchStr: state.searchString,
+      warehouseReadinessDateFilter: props.warehouseReadinessDateFilter,
+      sort: Object.values(state.sortedThColumns).filter(
+        column => column.sortDesc !== undefined
+      )
+    }
+  };
+};
+const isExcelExportDisabled = computed(
+  () => state.loader || state.isErrorFetch
+);
+
+/** Загружает задачи на отгрузку с текущими фильтрами и сортировкой. */
 const updateData = async (): Promise<void> => {
   // Создаем отдельный signal, чтобы корректно проверить именно этот запрос.
   const currentSignal = createUpdateDataSignal();
@@ -1352,16 +1378,8 @@ const updateData = async (): Promise<void> => {
 
     const res = await fetchShipmentsPagination(
       {
-        offset: state.currentPage,
-        parentId: props?.parentId || null,
-        status: props.shipmentStatus,
-        dateRange: getTimeForRequest(state.range),
-        companyId: state.buyerIdFromProps,
-        searchStr: state.searchString,
-        warehouseReadinessDateFilter: props.warehouseReadinessDateFilter,
-        sort: Object.values(state.sortedThColumns).filter(
-          column => column.sortDesc !== undefined
-        )
+        ...createExcelExportRequest().filters,
+        offset: state.currentPage
       },
       currentSignal
     );
@@ -1540,6 +1558,8 @@ onMounted(async () => {
 });
 
 defineExpose({
+  createExcelExportRequest,
+  isExcelExportDisabled,
   clearAllFilters,
   updateClearPagination
 });

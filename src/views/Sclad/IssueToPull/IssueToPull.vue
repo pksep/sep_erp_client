@@ -47,17 +47,12 @@
         Отгрузить
       </YButton>
 
-      <YButton
-        data-testid="IssueToPull-Button-Print"
-        size="small"
+      <TableExcelExportButton
+        data-testid="IssueToPull-ExcelExport"
         type="primary"
-        @click="printPage"
-      >
-        <template v-slot:left-icon>
-          <YIcon name="printer" :height="16" :width="16" />
-        </template>
-        Печать
-      </YButton>
+        :create-request="createExcelExportRequest"
+        :disabled="shipmentsTableBlockRef?.isExcelExportDisabled ?? true"
+      />
     </div>
     <Loader v-if="state.loader" data-testid="IssueToPull-Loader-Loading" />
     <ModalShComlit
@@ -81,9 +76,13 @@ import { useAuthStore } from '@/stores/auth';
 import ModalShComplitList from '@/components/Sclad/ModalShComplitList.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
-import { ModelShipments, statusShipment } from '@pksep/zod-shared';
+import {
+  ModelShipments,
+  statusShipment,
+  type CreateWarehouseShipmentExcelExport
+} from '@pksep/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
-import print from 'print-js';
+import TableExcelExportButton from '@/components/ExcelExport/TableExcelExportButton.vue';
 import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@pksep/yui';
 import {
@@ -112,7 +111,6 @@ const initialStatus = props.status
 const state = reactive({
   loader: false,
   selectShipments: null,
-  isPrint: false,
   showShipmentModal: false,
   showShComplitModal: false,
   q: props.q || '',
@@ -184,31 +182,10 @@ const unmountWarehouseReadinessDateFilter = (
   syncQueries();
 };
 
-const printPage = () => {
-  print({
-    printable: 'issue-to-pull',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Склад: Задачи на отгрузку',
-    font_size: '10pt',
-    maxWidth: '100%',
-    ignoreElements: ['action-buttons'],
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.74;
-        }
-
-          .static {
-            position: static !important;
-          }
-      }
-    `
-  });
+/** Берёт фильтры вместе с сортировкой непосредственно у основной таблицы. */
+const createExcelExportRequest = (): CreateWarehouseShipmentExcelExport => {
+  // Кнопка недоступна до подключения таблицы, поэтому устаревшие параметры не используются.
+  return shipmentsTableBlockRef.value.createExcelExportRequest();
 };
 
 const openShComplit = () => {

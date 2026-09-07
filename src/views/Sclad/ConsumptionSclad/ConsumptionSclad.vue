@@ -53,24 +53,12 @@
           />
         </div>
 
-        <YButton
+        <TableExcelExportButton
           class="consumption-sclad__button"
-          data-testid="ConsumptionSclad-Content-Print"
-          size="small"
-          @click="printPage"
-        >
-          <template #left-icon>
-            <YIcon
-              class="consumption-sclad__icon"
-              data-testid="ConsumptionSclad-Content-Print-Icon"
-              height="16"
-              name="printer"
-              width="16"
-            />
-          </template>
-
-          <template #default> Печать </template>
-        </YButton>
+          data-testid="ConsumptionSclad-ExcelExport"
+          :create-request="createExcelExportRequest"
+          :disabled="stateTable.loader || stateTable.isErrorFetch"
+        />
       </div>
     </template>
   </BasePage>
@@ -81,8 +69,13 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterType from '@/UI/Filters/FilterType.vue';
 import useConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
 import ConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/ConsumptionScladTable.vue';
-import print from 'print-js';
-import { ExpenditureTypeEnum } from '@pksep/zod-shared';
+import TableExcelExportButton from '@/components/ExcelExport/TableExcelExportButton.vue';
+import {
+  ExpenditureTypeEnum,
+  ExcelExportReportType,
+  type CreateWarehouseConsumptionExcelExport
+} from '@pksep/zod-shared';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 const props = defineProps<{
   q?: string;
@@ -122,26 +115,17 @@ const {
   }
 });
 
-const printPage = () => {
-  print({
-    printable: 'consumption-sclad',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Расход со склада',
-    font_size: '10pt',
-    maxWidth: 100,
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.7;
-        }
-      }
-    `
-  });
+/** Сохраняет в выгрузке поиск, заказчика и период основной таблицы. */
+const createExcelExportRequest = (): CreateWarehouseConsumptionExcelExport => {
+  // Используем те же границы дат и единственного заказчика, что в запросе таблицы.
+  return {
+    reportType: ExcelExportReportType.warehouseConsumptionList,
+    filters: {
+      searchString: stateTable.searchString,
+      customer: stateTable.type?.[0] || null,
+      dateRange: getTimeForRequest(range.value)
+    }
+  };
 };
 
 /**

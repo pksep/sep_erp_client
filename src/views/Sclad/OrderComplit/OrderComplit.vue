@@ -28,22 +28,15 @@
             />
           </div>
 
-          <YButton
+          <TableExcelExportButton
             class="order-complect__button"
-            size="small"
-            @click="printOrder"
-          >
-            <template #left-icon>
-              <YIcon
-                class="order-complect__icon"
-                height="16"
-                name="printer"
-                width="16"
-              />
-            </template>
-
-            <template #default> Печать </template>
-          </YButton>
+            data-testid="OrderComplit-ExcelExport"
+            :create-request="createExcelExportRequest"
+            :disabled="
+              stateOrderComplitTable.loader ||
+              stateOrderComplitTable.isErrorFetch
+            "
+          />
         </div>
       </main>
     </template>
@@ -55,6 +48,12 @@ import { onMounted, onUnmounted } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderComplitTable from '@/components/Sclad/OrderCompit/OrderComplitTable.vue';
 import useOrderComplitTable from '@/components/Sclad/OrderCompit/extensions/use-order-complit-table';
+import TableExcelExportButton from '@/components/ExcelExport/TableExcelExportButton.vue';
+import {
+  ExcelExportReportType,
+  type CreateShippedOrderExcelExport
+} from '@pksep/zod-shared';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 const props = defineProps<{
   q?: string;
@@ -69,7 +68,6 @@ const {
   range,
   handleRange,
   state: stateOrderComplitTable,
-  printOrder,
   unmountSearch
 } = useOrderComplitTable({
   decorators: {
@@ -88,9 +86,19 @@ const {
   }
 });
 
-/**
- * Загружает отгрузки с текущими параметрами таблицы.
- */
+/** Выгружает все отгрузки выбранного периода с текущим поиском. */
+const createExcelExportRequest = (): CreateShippedOrderExcelExport => {
+  // Номер страницы не передаём: сервер последовательно прочитает всю выборку.
+  return {
+    reportType: ExcelExportReportType.shippedOrderList,
+    filters: {
+      searchString: stateOrderComplitTable.searchString,
+      dateRange: getTimeForRequest(range.value)
+    }
+  };
+};
+
+/** Загружает отгрузки с текущими параметрами таблицы. */
 const updateData = async (): Promise<void> => {
   // Выполняем запрос с сохраненными фильтрами и страницей.
   await fetchShComplitPagination();
@@ -148,8 +156,11 @@ onUnmounted(() => {
   padding: 0;
 }
 
-button.order-complect__button {
+.order-complect__button {
   align-self: flex-end;
+}
+
+:deep(button.order-complect__button) {
   padding: 8px 11.5px;
   height: 40px;
 }

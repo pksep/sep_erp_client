@@ -54,25 +54,12 @@
             />
           </div>
 
-          <YButton
+          <TableExcelExportButton
             class="order-to-way__button"
-            data-testid="OrderToWay-Main-Content-Button"
-            size="small"
-            :disabled="!isCanPrint"
-            @click="handlePrint"
-          >
-            <template #default>Печать</template>
-
-            <template #left-icon>
-              <YIcon
-                class="order-to-way__icon"
-                data-testid="OrderToWay-Main-Content-Button-Icon"
-                heihgt="16"
-                name="printer"
-                width="16"
-              />
-            </template>
-          </YButton>
+            data-testid="OrderToWay-ExcelExport"
+            :create-request="createExcelExportRequest"
+            :disabled="stateTable.loader || stateTable.isErrorFetch"
+          />
         </div>
       </div>
     </template>
@@ -87,14 +74,16 @@ import {
   useTemplateRef,
   onUnmounted
 } from 'vue';
-import { useStockOrderStore } from '@/stores/stock-order';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderToWayTable from '@/components/Sclad/OrderToWay/OrderToWayTable.vue';
 import useOrderToWayTable from '@/components/Sclad/OrderToWay/extensions/use-order-to-way-table';
-import { ModelStockOrder } from '@pksep/zod-shared';
+import {
+  ExcelExportReportType,
+  type CreateOrderToWayExcelExport
+} from '@pksep/zod-shared';
+import TableExcelExportButton from '@/components/ExcelExport/TableExcelExportButton.vue';
+import { getTimeForRequest } from '@/utils/date/default-date';
 import { IOrderToWayTableOrder } from '@/components/Sclad/OrderToWay/interface';
-
-const stockOrderStore = useStockOrderStore();
 
 const props = defineProps<{
   q?: string;
@@ -109,7 +98,6 @@ const {
   range,
   handleRange,
   clearPagination,
-  printOrders,
   unmountSearch,
   switchType,
   unmountSwitch,
@@ -152,11 +140,6 @@ const {
     type: props.type ? Number(props.type) : undefined
   }
 });
-const getStockOrders = computed<ModelStockOrder[]>(
-  () => stockOrderStore.getStockOrders
-);
-
-const isCanPrint = computed<boolean>(() => state.selectedIds.length !== 0);
 const isDiabledFilter = computed(
   () => stateTable.loader || stateTable.isPagination
 );
@@ -175,12 +158,18 @@ const unmountSelect = (ids: number[]): void => {
   state.selectedIds = ids;
 };
 
-const handlePrint = (): void => {
-  const orders = getStockOrders.value.filter(order =>
-    state.selectedIds.includes(order.id)
-  );
-
-  printOrders(orders);
+/** Выгружает отмеченные заказы, а без отметок — всю отфильтрованную выборку. */
+const createExcelExportRequest = (): CreateOrderToWayExcelExport => {
+  // Передаём только идентификаторы; строки и порядок сервер получает штатным запросом.
+  return {
+    reportType: ExcelExportReportType.orderToWayList,
+    filters: {
+      searchString: stateTable.searchString,
+      dateRange: getTimeForRequest(range.value),
+      type: stateTable.type as CreateOrderToWayExcelExport['filters']['type'],
+      selectedIds: [...state.selectedIds]
+    }
+  };
 };
 
 const updateData = async () => {
@@ -236,8 +225,11 @@ onUnmounted(() => {
   padding: 12px 1px 12px 12px;
 }
 
-button.order-to-way__button {
+.order-to-way__button {
   align-self: flex-end;
+}
+
+:deep(button.order-to-way__button) {
   padding: 8px 10px;
 }
 

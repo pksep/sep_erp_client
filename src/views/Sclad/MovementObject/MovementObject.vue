@@ -315,18 +315,13 @@
           </section>
 
           <div class="movement-object__buttons">
-            <YButton
+            <TableExcelExportButton
               class="editor-buttons__button"
-              size="small"
               type="primary"
-              :data-testid="`MovementObject-ButtonsRight-Print`"
-              @click="printPage"
-            >
-              <template v-slot:left-icon>
-                <YIcon height="16" name="printer" width="16" />
-              </template>
-              Печать
-            </YButton>
+              data-testid="MovementObject-ExcelExport"
+              :create-request="createExcelExportRequest"
+              :disabled="state.loader || !state.isCanFetch"
+            />
           </div>
         </div>
       </div>
@@ -394,7 +389,11 @@ import ParentFilter from '@/UI/ParentFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { handleScroll } from '@/utils/pagination';
-import { printFromHtml } from '@/utils/print/print-from-html';
+import TableExcelExportButton from '@/components/ExcelExport/TableExcelExportButton.vue';
+import {
+  ExcelExportReportType,
+  type CreateMovementObjectExcelExport
+} from '@pksep/zod-shared';
 import { useRouter } from 'vue-router';
 import {
   EntityTypes,
@@ -464,7 +463,6 @@ const state = reactive({
   loader: false,
   page: 0,
   data: null,
-  isPrint: false,
   isShowShComplitModal: false,
   isShowDetalModal: false,
   isShowProductModal: false,
@@ -686,9 +684,16 @@ const callPagination = (event: Event): void => {
   });
 };
 
-const printPage = (): void => {
-  state.isPrint = true;
-  printFromHtml('#movement-object');
+/** Выгружает движения с выбранными родительскими объектами и периодом. */
+const createExcelExportRequest = (): CreateMovementObjectExcelExport => {
+  // Как и экран, не запрашиваем дочерние сущности; сервер читает все страницы.
+  return {
+    reportType: ExcelExportReportType.movementObjectList,
+    filters: {
+      byParents: { ...state.byParents, materialIds: [] },
+      date: getTimeForRequest(range.value)
+    }
+  };
 };
 
 const openComing = (waybillId: number): void => {
@@ -864,7 +869,7 @@ span.movement-object__table__td-consumption {
   justify-self: end;
 }
 
-button.editor-buttons__button.button-yui-kit {
+:deep(button.editor-buttons__button.button-yui-kit) {
   height: 40px;
 }
 
@@ -875,15 +880,5 @@ button.editor-buttons__button.button-yui-kit {
 
 .movement-object-table__skeleton {
   min-height: 1lh;
-}
-</style>
-
-<style>
-@media print {
-  .movement-object {
-    rotate: 90deg;
-    -webkit-print-color-adjust: exact; /* Forces background color to print */
-    print-color-adjust: exact;
-  }
 }
 </style>

@@ -64,26 +64,12 @@
             class="coming-to-sclad__buttons"
             data-testid="ComingToSclad-Main-Content-Buttons"
           >
-            <YButton
+            <TableExcelExportButton
               class="coming-to-sclad__button"
-              data-testid="ComingToSclad-Main-Content-Buttons-Print"
-              size="small"
-              @click="handlePrint"
-            >
-              <template #left-icon>
-                <YIcon
-                  class="coming-to-sclad__icon"
-                  data-testid="ComingToSclad-Main-Content-Buttons-Print-Icon"
-                  height="16"
-                  name="printer"
-                  width="16"
-                />
-              </template>
-
-              <template #default>
-                {{ $t('comingToSclad.buttons.print') }}
-              </template>
-            </YButton>
+              data-testid="ComingToSclad-ExcelExport"
+              :create-request="createExcelExportRequest"
+              :disabled="stateTable.loader || stateTable.isErrorFetch"
+            />
 
             <YTooltip
               data-testid="ComingToSclad-Main-Content-Tooltip"
@@ -120,8 +106,13 @@ import { reactive, computed, onMounted, defineAsyncComponent } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
-import { printFromHtml } from '@/utils/print/print-from-html';
-import { WaybilTypeComingEnums } from '@pksep/zod-shared';
+import TableExcelExportButton from '@/components/ExcelExport/TableExcelExportButton.vue';
+import {
+  WaybilTypeComingEnums,
+  ExcelExportReportType,
+  type CreateWarehouseReceiptExcelExport
+} from '@pksep/zod-shared';
+import { getTimeForRequest } from '@/utils/date/default-date';
 import ComingToScladTable from '@/components/Sclad/ComingToSclad/ComingToScladTable.vue';
 
 const ModalComing = defineAsyncComponent(
@@ -205,14 +196,17 @@ const unmountCloseComing = (): void => {
   state.isShowComingModal = false;
 };
 
-const handlePrint = (): void => {
-  printFromHtml('#coming-to-sclad', {
-    changesStyles: {
-      '.coming-to-sclad__table': {
-        'max-height': 'none'
-      }
+/** Выгружает приходы выбранного типа с текущими поиском и датами. */
+const createExcelExportRequest = (): CreateWarehouseReceiptExcelExport => {
+  // Набор колонок фиксирован сервером, а тип поступления берём из переключателя.
+  return {
+    reportType: ExcelExportReportType.warehouseReceiptList,
+    filters: {
+      searchString: stateTable.searchString,
+      typeComing: stateTable.typeComing,
+      dateRange: getTimeForRequest(range.value)
     }
-  });
+  };
 };
 
 const handleComing = (): void => {
@@ -290,7 +284,7 @@ onMounted(async () => {
   justify-content: flex-end;
 }
 
-.coming-to-sclad__buttons button.coming-to-sclad__button {
+.coming-to-sclad__buttons :deep(button.coming-to-sclad__button) {
   padding: 10.5px 13px;
 }
 
