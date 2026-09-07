@@ -208,6 +208,16 @@ export const taskByUserTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]'
+    },
+    content: {
+      title: 'Просрочка готовности начала работ, ч',
+      description:
+        'Начало работ - Расчётная дата изготовления предыдущей операции'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
     content: {
       title: 'Дельта по времени',
@@ -353,6 +363,8 @@ export const taskByUserColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
   [tablesEnumConfig.calculateNeedsTime]:
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
+  [tablesEnumConfig.workStartReadinessDelay]:
+    '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
   [tablesEnumConfig.orderedByProduction]:
     '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]',

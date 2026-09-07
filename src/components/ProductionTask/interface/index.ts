@@ -77,6 +77,7 @@ export interface IExecutiveTableItem {
   idxByCurrentEquipment?: number;
   remainingByProductionTask?: number;
   timeToPrepare: string;
+  workStartReadinessDelay?: string;
   deltaTime: string;
   operation: number;
   operationArr: ModelOperation[];
@@ -124,6 +125,7 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   quantityByPt: number;
   remaining: number;
   timeToPrepare: string;
+  workStartReadinessDelay?: string;
   deltaTime: string;
   operations: number;
   calculateNeedsTime?: string;
@@ -213,6 +215,7 @@ export interface IExecutiveContentItem
   productionTaskId: number;
   operationPosId: number;
   startTime: string;
+  workStartReadinessDelay?: string;
   deltaTime: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;

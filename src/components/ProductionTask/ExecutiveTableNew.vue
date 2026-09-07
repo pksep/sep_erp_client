@@ -350,8 +350,10 @@ import {
   reactive,
   useTemplateRef,
   type VNodeChild,
-  watch
+  watch,
+  withDirectives
 } from 'vue';
+import vNumberColored from '@/utils/directives/v-number-colored';
 import { useRoute } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getStartTimeClass, {
@@ -1571,6 +1573,38 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               TableTd,
               { class: 'executive-table__td center' },
               () => data.position.timeToPrepareDeficit
+            )
+        });
+        break;
+
+      case tablesEnumConfig.workStartReadinessDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Просрочка готовности начала работ, ч',
+              'ExecutiveTable-Th-WorkStartReadinessDelay',
+              false
+            ),
+          width: 110,
+          dataTestId: 'ExecutiveTable-Th-WorkStartReadinessDelay',
+          render: (data: { position: IExecutiveTableItemNew }) =>
+            // Цвет совпадает с «Просрочкой изготовления» на онлайн-табло по ПЗ.
+            withDirectives(
+              h(
+                TableTd,
+                { class: 'executive-table__td center' },
+                () => data.position.workStartReadinessDelay ?? '-'
+              ),
+              [
+                [
+                  vNumberColored,
+                  data.position.workStartReadinessDelay ?? '-',
+                  undefined,
+                  { isPositive: true }
+                ]
+              ]
             )
         });
         break;

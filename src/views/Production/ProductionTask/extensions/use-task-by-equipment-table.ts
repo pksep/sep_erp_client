@@ -255,7 +255,10 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       name: String(dataOperation.fullName || dataOperation.name),
       complited: dataOperation.countCreated || 0,
       total: myQuantity,
-      dateExecute: dataOperation.calculateNeedsTime,
+      dateExecute:
+        dataOperation.calculateNeedsTime instanceof Date
+          ? dataOperation.calculateNeedsTime.toISOString()
+          : dataOperation.calculateNeedsTime,
       executionTime: worksHors(dataOperation as ModelOperation, remaining),
       mainTime: dataOperation.mainTime,
       isCorrectDate: !!dataOperation.isCorrectDate,
@@ -402,6 +405,10 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       startTime: item.startTime
         ? getLocalDateAndTime(item.startTime, true)
         : '-',
+      workStartReadinessDelay:
+        item.workStartReadinessDelay == null
+          ? '-'
+          : getTimeHoursFromMinutes(item.workStartReadinessDelay),
       deltaTime: getTimeHoursFromMinutes(item.deltaTime || 0),
       usedEquipmentsId: item.equipmentIds || []
     };
