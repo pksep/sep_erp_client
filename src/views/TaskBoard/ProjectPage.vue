@@ -247,7 +247,7 @@
                   @mouseup="state.canDrag = false"
                 />
 
-                <div class="board-column__actions">
+                <div class="board-column__title-wrap">
                   <!-- Название -->
                   <input
                     v-if="state.editingColumnId === col.id"
@@ -263,17 +263,26 @@
                     @click.stop
                     @keydown.enter="($event.target as HTMLInputElement).blur()"
                   />
-                  <p
+                  <YTooltip
                     v-else
-                    class="board-column__title"
-                    @click="state.editingColumnId = col.id"
+                    class="board-column__title-tooltip"
+                    :hint="col.title"
+                    position="bottom-center"
+                    type="white"
                   >
-                    {{ col.title }}
-
-                    <span class="board-column__tasks-count">
-                      {{ getColumnDisplayCount(col.id) }}
-                    </span>
-                  </p>
+                    <p
+                      class="board-column__title"
+                      @click="state.editingColumnId = col.id"
+                    >
+                      {{ col.title }}
+                    </p>
+                  </YTooltip>
+                  <span
+                    v-if="state.editingColumnId !== col.id"
+                    class="board-column__tasks-count"
+                  >
+                    {{ getColumnDisplayCount(col.id) }}
+                  </span>
                 </div>
               </div>
               <!-- Кнопки справа -->
@@ -3125,7 +3134,25 @@ const confirmDeleteTask = async () => {
 
 .board-column__header-info {
   display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
   gap: 8px;
+}
+
+.board-column__title-wrap {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+}
+
+/* Сжимается только название, счётчик и кнопки сохраняют своё место. */
+.board-column__title-tooltip {
+  display: block;
+  flex: 1;
+  min-width: 0;
 }
 
 .board-column__body {
@@ -3283,6 +3310,7 @@ const confirmDeleteTask = async () => {
 
 .board-column__tasks-count {
   color: var(--text-disabled);
+  flex-shrink: 0;
 }
 
 .board-column__action-btn {
