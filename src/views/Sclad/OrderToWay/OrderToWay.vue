@@ -221,7 +221,17 @@ onUnmounted(() => {
 }
 
 .order-to-way__content {
-  max-width: 1220px;
+  --warehouse-table-max-width: 1220px;
+  max-width: var(--warehouse-table-max-width);
+}
+
+/* Сначала занимаем свободное место справа, сужаем таблицу только при его нехватке. */
+:global(
+    .order-to-way__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+  ) {
+  max-width: calc(var(--warehouse-table-max-width) + 322px);
 }
 
 .order-to-way__table-wrapper {

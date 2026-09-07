@@ -230,6 +230,16 @@
             >
               {{ order.base }}
             </YTableTd>
+
+            <!-- Даже без позиций накладная сохраняет полную строку сетки. -->
+            <YTableTd
+              v-if="!order.items.length"
+              class="consumption-sclad-table__td center"
+              colspan="6"
+              :data-testid="`${props.dataTestid}-RowWaybill${order.id}-EmptyItems`"
+            >
+              —
+            </YTableTd>
           </YTableRow>
 
           <!-- Информация о заказе -->
@@ -719,12 +729,17 @@ onMounted(() => {
 
 <style scoped>
 .consumption-sclad-table__head-row {
-  --th-vertical-padding: 1px;
+  --th-vertical-padding: 8px;
+  --th-horizontal-padding: 8px;
 }
 
 .consumption-sclad-table__head-row_second {
-  color: var(--text-brand);
-  --th-vertical-padding: 10.5px;
+  color: var(--text-primary);
+}
+
+tr.consumption-sclad-table__row {
+  /* Изменение ширины не анимируем отдельно от неподвижной шапки. */
+  transition: background-color 0.2s ease;
 }
 
 .consumption-sclad-table__col_number {
@@ -773,8 +788,9 @@ onMounted(() => {
   border-right: 0.5px solid var(--border-table);
 }
 
-.consumption-sclad-table__row_waybill:not(
-    :has(~ .consumption-sclad-table__row_waybill)
+.consumption-sclad-table__row_waybill .consumption-sclad-table__td,
+.consumption-sclad-table__row_item:not(
+    :has(+ .consumption-sclad-table__row_item)
   )
   .consumption-sclad-table__td {
   border-bottom: 0.5px solid var(--border-table);

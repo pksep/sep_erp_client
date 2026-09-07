@@ -46,6 +46,27 @@ const layouts = {
   }
 };
 const shared = require('@pksep/zod-shared');
+const viewport = {
+  width: Number(process.env.EXCEL_EXPORT_VIEWPORT_WIDTH || 1366),
+  height: 768
+};
+// Накладные с несколькими позициями и без позиций: пустая таблица скрывала дефекты сетки.
+const consumptionRows = Array.from({ length: 9 }, (_, index) => ({
+  id: index + 1,
+  createdAt: '2026-09-07T09:00:00.000Z',
+  waybill_id: index + 101,
+  waybill: {
+    name: `ЗС-${index + 101}`,
+    documents: [
+      { id: index + 201, name: `Расходная накладная № ${index + 1}` }
+    ],
+    waybill_product: Array.from({ length: index === 1 ? 0 : 3 }, (_, item) => ({
+      entity_type: shared.PositionItemType.detal,
+      quantity: item + 1,
+      detal: { id: index * 3 + item + 1, name: `Деталь ${item + 1}` }
+    }))
+  }
+}));
 const cases = [
   ['IssueToPull/IssueToPull', 'IssueToPull', 'warehouse.shipment-list'],
   ['OrderComplit/OrderComplit', 'OrderComplit', 'warehouse.shipped-order-list'],
@@ -63,13 +84,69 @@ const cases = [
   ]
 ];
 
+/** Проверяет общую сетку двухуровневой шапки, позиций и накладной без позиций. */
+async function assertConsumptionLayout(table, stage) {
+  const grid = await table.evaluate(el => {
+    const measure = cell => {
+      const rect = cell.getBoundingClientRect();
+      return { x: rect.x, width: rect.width };
+    };
+    const headers = [
+      ...el.querySelectorAll('.consumption-sclad-table__head-row_second th')
+    ];
+    const waybill = el.querySelector('.consumption-sclad-table__row_waybill');
+    const item = el.querySelector('.consumption-sclad-table__row_item');
+    const empty = el.querySelector('[data-testid$="-EmptyItems"]');
+    return {
+      headers: headers.map(measure),
+      cells: [...waybill.children, ...item.children].map(measure),
+      empty: empty && { ...measure(empty), colspan: empty.colSpan },
+      colors: headers.map(cell => getComputedStyle(cell).color),
+      groupColor: getComputedStyle(el.querySelector('th')).color,
+      transition: getComputedStyle(item).transitionProperty,
+      itemCount: el.querySelectorAll('.consumption-sclad-table__row_item')
+        .length
+    };
+  });
+  assert.equal(grid.itemCount, 24, stage + ': позиции не потеряны');
+  assert.equal(grid.cells.length, grid.headers.length);
+  for (const [index, cell] of grid.cells.entries()) {
+    for (const dimension of ['x', 'width']) {
+      assert(
+        Math.abs(cell[dimension] - grid.headers[index][dimension]) <= 2,
+        `${stage}: столбец ${index}, ${dimension}: шапка и данные совпадают`
+      );
+    }
+  }
+  assert(grid.empty, stage + ': накладная без позиций не разрывает сетку');
+  assert.equal(grid.empty.colspan, 6);
+  assert(Math.abs(grid.empty.x - grid.headers[3].x) <= 2);
+  assert(
+    Math.abs(
+      grid.empty.width -
+        grid.headers.slice(3).reduce((sum, cell) => sum + cell.width, 0)
+    ) <= 2
+  );
+  assert(
+    grid.colors.every(color => color === grid.groupColor),
+    stage + ': единый цвет заголовков'
+  );
+  assert.equal(
+    grid.transition,
+    'background-color',
+    stage + ': ширина строк не анимируется отдельно от шапки'
+  );
+}
+
 /** Монтирует настоящие страницы с Vue/YUI, но не обращается к данным пользователя. */
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
     for (const [component, id, reportType] of cases) {
+      if (process.env.EXCEL_EXPORT_PAGE && process.env.EXCEL_EXPORT_PAGE !== id)
+        continue;
       const page = await browser.newPage({
-        viewport: { width: 1366, height: 768 }
+        viewport
       });
       const errors = [];
       const requests = [];
@@ -105,6 +182,10 @@ async function main() {
               'content-disposition': 'attachment; filename="warehouse.xlsx"'
             },
             body: 'test download'
+          });
+        if (path.endsWith('/expenditure'))
+          return route.fulfill({
+            json: { count: consumptionRows.length, rows: consumptionRows }
           });
         const emptyPage = {
           count: 0,
@@ -202,6 +283,36 @@ async function main() {
       const before = await table.boundingBox();
       const footerBefore = await footer.boundingBox();
       const filtersBefore = await filters.boundingBox();
+      const availableWidth = await page
+        .locator('.' + config.layout)
+        .evaluate(el => el.parentElement.clientWidth);
+      if (id === 'OrderComplit') {
+        assert(
+          Math.abs(before.width - availableWidth) <= 2,
+          'Отгруженные заказы занимают всю доступную ширину'
+        );
+        assert(
+          await table
+            .locator('table')
+            .evaluate(
+              el =>
+                el.getBoundingClientRect().width >=
+                el.closest('.scroll-wrapper__slot').clientWidth - 2
+            ),
+          'Растягивается сама таблица, а не только её фон'
+        );
+      }
+      if (id === 'ConsumptionSclad')
+        await assertConsumptionLayout(table, 'До открытия');
+      if (process.env.EXCEL_EXPORT_SCREENSHOT_DIR) {
+        await page.screenshot({
+          path: require('node:path').join(
+            process.env.EXCEL_EXPORT_SCREENSHOT_DIR,
+            id + '-closed.png'
+          ),
+          fullPage: true
+        });
+      }
       if (id === 'IssueToPull') {
         const footerStyle = await footer.evaluate(el => {
           const style = getComputedStyle(el);
@@ -249,9 +360,17 @@ async function main() {
       near(opened.height, before.height, 'высота таблицы');
       near(opened.y, before.y, 'верх таблицы');
       near(
-        before.width - opened.width,
-        322,
-        'таблица сдвигается на ширину панели'
+        opened.width,
+        ['OrderToWay', 'ComingToSclad'].includes(id)
+          ? Math.min(before.width, availableWidth - 322)
+          : before.width - 322,
+        'панель сначала использует свободное место справа'
+      );
+      near(opened.x, before.x, 'левый край таблицы неподвижен');
+      near(
+        panelBox.x - opened.x - opened.width,
+        10,
+        'отступ между таблицей и панелью'
       );
       near(panelBox.y, opened.y, 'панель начинается от таблицы');
       near(
@@ -269,6 +388,38 @@ async function main() {
         panelBox.x >= opened.x + opened.width,
         id + ': панель не перекрывает таблицу'
       );
+      if (['OrderToWay', 'ComingToSclad'].includes(id)) {
+        // Смена ширины уже открытого окна также должна перерассчитать свободное место.
+        for (const width of [
+          viewport.width === 1920 ? 1600 : 1920,
+          viewport.width
+        ]) {
+          await page.setViewportSize({ ...viewport, width });
+          await page.waitForTimeout(400);
+          const resized = await table.boundingBox();
+          const resizedPanel = await panel.boundingBox();
+          const resizedFooter = await footer.boundingBox();
+          const available = await page
+            .locator('.' + config.layout)
+            .evaluate(el => el.parentElement.clientWidth);
+          near(
+            resized.width,
+            Math.min(id === 'OrderToWay' ? 1220 : 1251, available - 322),
+            'автоматическая ширина при resize'
+          );
+          near(resized.height, before.height, 'высота при resize');
+          near(
+            resizedPanel.x - resized.x - resized.width,
+            10,
+            'панель следует за таблицей при resize'
+          );
+          near(
+            resizedPanel.y + resizedPanel.height,
+            resizedFooter.y + resizedFooter.height,
+            'низ панели при resize'
+          );
+        }
+      }
       assert.equal(await rows.count(), keys.length);
       const labels = await rows.locator('td:last-child').allTextContents();
       assert.deepEqual(
@@ -297,7 +448,7 @@ async function main() {
         id + ': кнопки внутри панели'
       );
       assert(
-        actionBox.y + actionBox.height <= 768,
+        actionBox.y + actionBox.height <= viewport.height,
         id + ': кнопки видимы в окне'
       );
       // Выбираем в обратном порядке; сервер должен получить порядок основной таблицы.
@@ -329,6 +480,31 @@ async function main() {
             id + '.png'
           ),
           fullPage: true
+        });
+      }
+      if (id === 'ConsumptionSclad') {
+        await assertConsumptionLayout(table, 'После выбора');
+        const headBeforeScroll = await table.locator('thead').boundingBox();
+        await table.locator('.scroll-wrapper__slot').evaluate(el => {
+          el.scrollTop = 150;
+          el.scrollLeft = 150;
+        });
+        await page.waitForTimeout(300);
+        assert(
+          await table
+            .locator('.scroll-wrapper__slot')
+            .evaluate(el => el.scrollTop > 0 && el.scrollLeft > 0),
+          'Обе прокрутки основной таблицы работают'
+        );
+        near(
+          (await table.locator('thead').boundingBox()).y,
+          headBeforeScroll.y,
+          'шапка закреплена при прокрутке'
+        );
+        await assertConsumptionLayout(table, 'После прокрутки');
+        await table.locator('.scroll-wrapper__slot').evaluate(el => {
+          el.scrollTop = 0;
+          el.scrollLeft = 0;
         });
       }
       await exportButton.click();
@@ -368,6 +544,8 @@ async function main() {
         before.width,
         'ширина восстановлена'
       );
+      if (id === 'ConsumptionSclad')
+        await assertConsumptionLayout(table, 'После закрытия');
       await button.click();
       const all = page.getByTestId('Checkbox-AllItems');
       assert.equal(await all.isChecked(), false);
@@ -400,7 +578,7 @@ async function main() {
         id
       );
       console.log(
-        `PASS ${id}: правая панель, границы, скролл, подсветка, порядок, subset/all export, сброс и повторное открытие`
+        `PASS ${id} (${viewport.width}px): правая панель, свободное место, границы, скролл, подсветка, порядок, subset/all export, сброс и повторное открытие`
       );
       await page.close();
     }

@@ -261,7 +261,17 @@ onMounted(async () => {
 }
 
 .coming-to-sclad__content {
-  max-width: 1251px;
+  --warehouse-table-max-width: 1251px;
+  max-width: var(--warehouse-table-max-width);
+}
+
+/* Сначала занимаем свободное место справа, сужаем таблицу только при его нехватке. */
+:global(
+    .coming-to-sclad__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+  ) {
+  max-width: calc(var(--warehouse-table-max-width) + 322px);
 }
 
 .coming-to-sclad__filters {
