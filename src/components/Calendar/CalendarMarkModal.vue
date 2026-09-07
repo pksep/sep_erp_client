@@ -266,6 +266,10 @@ function resetForm(): void {
       endDate: inclusiveEnd,
       description: props.event.description || ''
     });
+  } else if (props.initialContext) {
+    // Для новой отметки клик всегда задаёт один выбранный календарный день.
+    next.startDate = new Date(props.initialContext.date);
+    next.endDate = new Date(props.initialContext.date);
   }
   Object.assign(form, next);
   datePickerResetKey.value += 1;

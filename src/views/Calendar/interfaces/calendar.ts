@@ -3,6 +3,12 @@ import type { ICalendarEvent } from '@/api/calendar';
 
 export type CalendarViewMode = 'day' | 'week' | 'month' | 'year';
 
+export interface ICalendarCreateContext {
+  date: Date;
+  startAt: Date | null;
+  endAt: Date | null;
+}
+
 export interface ICalendarOption {
   key: string;
   value: string;
@@ -89,7 +95,7 @@ export interface ICalendarTimeGridProps {
 }
 
 export interface ICalendarTimeGridEmits {
-  (event: 'create'): void;
+  (event: 'create', context: ICalendarCreateContext): void;
   (event: 'open-event', calendarEvent: ICalendarEvent): void;
 }
 
@@ -105,7 +111,7 @@ export interface ICalendarMonthGridProps {
 }
 
 export interface ICalendarMonthGridEmits {
-  (event: 'create'): void;
+  (event: 'create', context: ICalendarCreateContext): void;
   (event: 'open-event', calendarEvent: ICalendarEvent): void;
 }
 
@@ -120,7 +126,7 @@ export interface ICalendarYearGridProps {
 }
 
 export interface ICalendarYearGridEmits {
-  (event: 'create'): void;
+  (event: 'create', context: ICalendarCreateContext): void;
   (event: 'toggle-day', dateKey: string): void;
   (event: 'close-day', dateKey: string): void;
   (event: 'close-popover'): void;

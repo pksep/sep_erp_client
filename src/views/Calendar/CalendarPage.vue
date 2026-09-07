@@ -25,7 +25,7 @@
             :show-user-filter="isAdmin"
             :user-options="calendarStore.userOptions"
             :view-mode-options="viewModeOptions"
-            @create="state.createModalOpen = true"
+            @create="openCreateModal()"
             @project-change="reloadWithProjectFilter"
             @shift="shiftPeriod"
             @today="goToday"
@@ -48,7 +48,7 @@
             :view-mode="currentViewMode"
             :visible-days="visibleDays"
             :weekday-label="weekdayLabel"
-            @create="state.createModalOpen = true"
+            @create="openCreateModal"
             @open-event="openEvent"
           />
 
@@ -63,7 +63,7 @@
             :is-weekend="isWeekend"
             :visible-days="visibleMonthDays"
             :weekdays="monthWeekdays"
-            @create="state.createModalOpen = true"
+            @create="openCreateModal"
             @open-event="openEvent"
           />
 
@@ -79,7 +79,7 @@
             :year-day-popover-title="yearDayPopoverTitle"
             @close-day="closeYearDayPopover"
             @close-popover="closeYearDayPopoverByButton"
-            @create="state.createModalOpen = true"
+            @create="openCreateModal"
             @open-event="openYearPopoverEvent"
             @toggle-day="toggleYearDayPopover"
           />
@@ -217,6 +217,7 @@
 
       <CalendarMeetingModal
         :event="editingMeetingEvent"
+        :initial-context="createContext"
         :open="state.meetingModalOpen"
         :user-options="calendarStore.userOptions"
         @close="closeMeetingModal"
@@ -225,6 +226,7 @@
       />
       <CalendarMarkModal
         :event="editingMarkEvent"
+        :initial-context="createContext"
         :open="state.markModalOpen"
         :users="calendarStore.users"
         @close="closeMarkModal"
@@ -268,6 +270,7 @@ import {
 } from '@/components/Calendar/utils/calendar-event-link';
 import type {
   CalendarViewMode,
+  ICalendarCreateContext,
   ICalendarEventLayout,
   ICalendarEventLayoutCandidate,
   ICalendarTimeGridExpose,
@@ -331,6 +334,7 @@ const selectedUserKeys = ref<string[]>([]);
 const calendarGridRef = ref<ICalendarTimeGridExpose | null>(null);
 const selectedViewModeKey = ref<CalendarViewMode>('week');
 const deepLinkedEvent = ref<ICalendarEvent | null>(null);
+const createContext = ref<ICalendarCreateContext | null>(null);
 let lastCalendarZoomWheelAt = 0;
 
 const selectedViewModeLabel = computed(() => {
@@ -592,6 +596,20 @@ function goToday() {
   reloadEvents();
 }
 
+/** Открывает выбор типа события с контекстом выбранной ячейки или без него. */
+function openCreateModal(context: ICalendarCreateContext | null = null): void {
+  // Клонируем даты, чтобы формы не могли изменить данные календарной сетки.
+  createContext.value = context
+    ? {
+        date: new Date(context.date),
+        startAt: context.startAt ? new Date(context.startAt) : null,
+        endAt: context.endAt ? new Date(context.endAt) : null
+      }
+    : null;
+  // После фиксации контекста открываем прежний выбор типа создаваемого события.
+  state.createModalOpen = true;
+}
+
 /** Открывает чистую форму создания встречи. */
 function startCreateMeeting(): void {
   // Закрываем окно выбора типа создаваемого события.
@@ -622,6 +640,8 @@ function resolveTaskProjectId(): number | null {
 /** Открывает существующий ProjectPage task modal для целевой доски. */
 async function openProjectsForTask() {
   state.createModalOpen = false;
+  // Контекст ячейки относится только к встречам и отметкам из этой задачи.
+  createContext.value = null;
 
   const projectId = resolveTaskProjectId();
   if (!projectId) {
@@ -673,6 +693,8 @@ async function openProjectsForTask() {
 
 function closeCreateModal() {
   state.createModalOpen = false;
+  // Закрытый выбор не должен влиять на следующее создание через кнопку.
+  createContext.value = null;
 }
 
 /** Закрывает task modal и очищает выбранный контекст доски. */
@@ -814,6 +836,8 @@ function closeMarkModal(): void {
   deepLinkedEvent.value = null;
   calendarStore.setSelectedEvent(null);
   clearCalendarEventId();
+  // Начальная дата использована и не переносится в следующую форму.
+  createContext.value = null;
 }
 
 /** Создаёт или обновляет отметку. */
@@ -907,6 +931,8 @@ function closeMeetingModal(): void {
   calendarStore.setSelectedEvent(null);
   // Удаляем идентификатор события из URL после закрытия.
   clearCalendarEventId();
+  // Начальный интервал использован и не переносится в следующую форму.
+  createContext.value = null;
 }
 
 /** Создаёт или обновляет встречу из payload модального компонента. */
