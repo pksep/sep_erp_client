@@ -19,6 +19,7 @@
       <col class="result-work__table-tr2__col-type" />
       <col class="result-work__table-tr2__col-designation" />
       <col class="result-work__table-tr2__col-name" />
+      <col class="result-work__table-tr2__col-quantity" />
       <col class="result-work__table-tr2__col-pre-time" />
       <col class="result-work__table-tr2__col-help-time" />
       <col class="result-work__table-tr2__col-main-time" />
@@ -42,6 +43,10 @@
           data-testid="ResultWork-TheadRow1-Number"
           data-tour-id="ResultWork-TheadRow1-Number"
           rowspan="2"
+          :class="{
+            'result-work__table-th_selected':
+              props.selectedColumns.has('number')
+          }"
         >
           №
         </YTableTh>
@@ -49,7 +54,14 @@
         <YTableTh
           v-for="(item, inx) in resultWorkItems.header"
           :key="inx"
-          :class="[`result-work__table-${item.label}`]"
+          :class="[
+            `result-work__table-${item.label}`,
+            {
+              'result-work__table-th_selected': isResultWorkHeaderSelected(
+                item.label
+              )
+            }
+          ]"
           :colspan="item?.colspan"
           :data-testid="`ResultWork-TheadRow1-${toPascalCase(item.label)}`"
           :data-tour-id="`ResultWork-TheadRow1-${toPascalCase(item.label)}`"
@@ -67,7 +79,13 @@
           v-for="(item, inx) in resultWorkItems.subHeader"
           :key="inx"
           scope="col"
-          :class="`result-work__table-${item.label}`"
+          :class="[
+            `result-work__table-${item.label}`,
+            {
+              'result-work__table-th_selected':
+                isResultWorkSubHeaderSelected(inx)
+            }
+          ]"
           :data-testid="`ResultWork-TheadRow2-${toPascalCase(item.label)}`"
           :data-tour-id="`ResultWork-TheadRow2-${toPascalCase(item.label)}-${inx}`"
         >
@@ -235,17 +253,21 @@
 
           <!-- Подг.вр., н-ч/мин -->
           <YTableTd class="center" data-testid="ResultWork-TbodyRow-HelperTime">
-            {{ getTimeFromMinute(mark.operation_execution_time.preTime) }}
+            {{ getTimeFromMinute(mark.operation_execution_time?.preTime ?? 0) }}
           </YTableTd>
 
           <!-- Всп.вр., н-ч/мин -->
           <YTableTd class="center" data-testid="ResultWork-TbodyRow-HelperTime">
-            {{ getTimeFromMinute(mark.operation_execution_time.helperTime) }}
+            {{
+              getTimeFromMinute(mark.operation_execution_time?.helperTime ?? 0)
+            }}
           </YTableTd>
 
           <!-- Маш.вр., н-ч/мин -->
           <YTableTd class="center" data-testid="ResultWork-TbodyRow-MainTime">
-            {{ getTimeFromMinute(mark.operation_execution_time.mainTime) }}
+            {{
+              getTimeFromMinute(mark.operation_execution_time?.mainTime ?? 0)
+            }}
           </YTableTd>
 
           <!-- Подг.вр., н-ч/мин -->
@@ -253,14 +275,14 @@
             class="center"
             data-testid="ResultWork-TbodyRow-preparationTime"
           >
-            {{ getTimeFromMinute(mark.operation_execution_time.preTime) }}
+            {{ getTimeFromMinute(mark.operation_execution_time?.preTime ?? 0) }}
           </YTableTd>
 
           <!-- Всп.вр., н-ч/мин -->
           <YTableTd class="center" data-testid="ResultWork-TbodyRow-helperTime">
             {{
               getTimeFromMinute(
-                mark.operation_execution_time.helperTime * mark.kol
+                (mark.operation_execution_time?.helperTime ?? 0) * mark.kol
               )
             }}
           </YTableTd>
@@ -272,7 +294,7 @@
           >
             {{
               getTimeFromMinute(
-                mark.operation_execution_time.mainTime * mark.kol
+                (mark.operation_execution_time?.mainTime ?? 0) * mark.kol
               )
             }}
           </YTableTd>
@@ -411,7 +433,8 @@ const ModalUserInfo = defineAsyncComponent(
 );
 
 const props = withDefaults(defineProps<IResultWorkTableProps>(), {
-  isErrorFetch: false
+  isErrorFetch: false,
+  selectedColumns: () => new Set()
 });
 const emit = defineEmits<IResultWorkTableEmit>();
 
@@ -426,6 +449,38 @@ const unmountRefreshTable = (): void => {
 const SKELETON_ROWS_COUNT = 25;
 const RESULT_WORK_TABLE_COLUMNS_COUNT = 18;
 const RESULT_WORK_TABLE_IMAGE_COLUMN_INDEX = 7;
+const resultWorkHeaderColumnFields: Readonly<Record<string, string>> = {
+  tabelNumber: 'tabelNumber',
+  employee: 'employee',
+  date: 'date',
+  operation: 'operation',
+  allTime: 'allTime'
+};
+const resultWorkSubHeaderColumnFields = [
+  'image',
+  'type',
+  'designation',
+  'name',
+  'quantity',
+  'oneItemPreTime',
+  'oneItemAuxTime',
+  'oneItemMachTime',
+  'batchPreTime',
+  'batchAuxTime',
+  'batchMachTime'
+] as const;
+
+const isResultWorkHeaderSelected = (label: string): boolean => {
+  const column = resultWorkHeaderColumnFields[label];
+
+  return Boolean(column && props.selectedColumns.has(column));
+};
+
+const isResultWorkSubHeaderSelected = (index: number): boolean => {
+  const column = resultWorkSubHeaderColumnFields[index];
+
+  return Boolean(column && props.selectedColumns.has(column));
+};
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
@@ -471,11 +526,12 @@ const unmountPaginate = (value: boolean): void => {
   emit('unmount-paginate', value);
 };
 
+/** Добавляет действия строки без сериализации всех накопленных данных. */
 const initItems = (): void => {
   if (!props.items || !Array.isArray(props.items)) return;
-  const originItems = JSON.parse(JSON.stringify(props.items));
 
-  stateNew.items = originItems.map(item => {
+  // Вложенные данные здесь только читаются; отдельная копия всей таблицы не нужна.
+  stateNew.items = props.items.map(item => {
     const popover: ITableItemPopover = {
       popover: [
         {
@@ -560,6 +616,10 @@ const handleOpenUserModal = (id?: number): void => {
 };
 </script>
 <style scoped>
+th.result-work__table-th_selected {
+  background-color: var(--table-surface-accent);
+}
+
 .result-work__table-tr2,
 .result-work__table-tr2:hover {
   color: var(--text-brand);
@@ -609,6 +669,7 @@ col.result-work__table-tr2__col-name {
   width: 180px;
 }
 
+col.result-work__table-tr2__col-quantity,
 col.result-work__table-tr2__col-help-time,
 col.result-work__table-tr2__col-main-time,
 col.result-work__table-tr2__col-pre-time {
@@ -616,7 +677,7 @@ col.result-work__table-tr2__col-pre-time {
 }
 
 col.result-work__table-tr2__col-fact-time {
-  width: 80px;
+  width: 100px;
 }
 
 .result-work__col_time-mark {
@@ -708,6 +769,15 @@ col.result-work__table-tr2__col-fact-time {
 .result-work__table-allTime,
 .result-work__td_all-time {
   right: 0;
+}
+
+/* Закреплённая ячейка перекрывает прокручиваемый текст, сохраняя цвет строки. */
+.result-work__tr {
+  background-color: var(--table-surface);
+}
+
+.result-work__td_all-time {
+  background-color: inherit;
 }
 
 .result-work .result-work__tr_result {

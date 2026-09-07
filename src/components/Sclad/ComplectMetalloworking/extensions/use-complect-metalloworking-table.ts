@@ -1,5 +1,4 @@
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { IFilterTypeOption } from '@/UI/Filters/interface';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
@@ -10,6 +9,7 @@ import { handleScroll } from '@/utils/pagination';
 import { getTimeFromMinute } from '@/utils/time';
 import {
   EntityTypes,
+  type CreateMetalloworkingComplectationExcelExportDtoZodType,
   IFiltersByByOrder,
   IFiltersByParents,
   leftToDoByMarks,
@@ -24,7 +24,6 @@ import {
   worksHors
 } from '@pksep/zod-shared';
 import useFilters from '@/extensions/filters/use-filter';
-import printJS from 'print-js';
 import {
   computed,
   onMounted,
@@ -109,9 +108,6 @@ const useComplectMetalloworkingTable = (
     shipmentsIds: number[];
     stockIds: number[];
     initialParentIds: IParentItems[];
-    optionsSelectedColumns: IExportTableItems<
-      keyof IComplectMetallTableOperationItem
-    >[];
     selectedColumns: Set<keyof IComplectMetallTableOperationItem>;
     sortThColumns: ITableSortThItem<TComplectMetalloworkingTableOperationSortField>[];
     loader: boolean;
@@ -171,98 +167,7 @@ const useComplectMetalloworkingTable = (
         sortDesc: undefined
       }
     ],
-    selectedColumns: new Set(),
-    optionsSelectedColumns: [
-      {
-        label: '№',
-        field: 'number'
-      },
-      {
-        label: 'Изображение',
-        field: 'image'
-      },
-      {
-        label: 'Обозначение',
-        field: 'designation'
-      },
-      {
-        label: 'Наименование',
-        field: 'name'
-      },
-      {
-        label: 'Кол-во, шт',
-        field: 'count'
-      },
-      {
-        label: 'Заказано по ПЗ',
-        field: 'orderedByProduction'
-      },
-      {
-        label: 'Требуемое время готовности',
-        field: 'calculatedCreateTime'
-      },
-      {
-        label: 'Расчётная дата изготовления',
-        field: 'calculateNeedsTime'
-      },
-      {
-        label: 'Дата плановой отгрузки',
-        field: 'dateShipment'
-      },
-      {
-        label: 'Параметры заготовки',
-        field: 'parametrs'
-      },
-      {
-        label: 'Заготовка',
-        field: 'workpiece'
-      },
-      {
-        label: 'Предыдущая операция',
-        field: 'prevOperation'
-      },
-      {
-        label: 'Статус',
-        field: 'status'
-      },
-
-      {
-        label: 'Сделано, шт',
-        field: 'complited'
-      },
-      {
-        label: 'Осталось, шт',
-        field: 'remaining'
-      },
-      {
-        label: 'Готовность к комплектации',
-        field: 'childrenCalculateNeedsTime'
-      },
-      {
-        label: 'Просрочка начала работ,ч',
-        field: 'startTimeDelay'
-      },
-      {
-        label: 'Норма времени',
-        field: 'standartTime'
-      },
-      {
-        label: 'Дата исполнения',
-        field: 'dataExecution'
-      },
-      {
-        label: 'Исполнитель',
-        field: 'executer'
-      },
-      {
-        label: 'Отработано, н.ч.',
-        field: 'worked'
-      },
-      {
-        label: 'Следущая операция',
-        field: 'nextOperation'
-      }
-    ]
+    selectedColumns: new Set()
   });
 
   const staticOrderIds = computed(() =>
@@ -310,6 +215,39 @@ const useComplectMetalloworkingTable = (
     }
   );
 
+  /**
+   * Формирует снимок активных фильтров комплектации для Excel-отчёта.
+   * @returns Фильтры без номера страницы, который перебирает обработчик отчёта.
+   */
+  const getExcelExportFilters =
+    (): CreateMetalloworkingComplectationExcelExportDtoZodType['filters'] => {
+      const orderIds =
+        state.orderTypeEntity === OrderTypeEnum.buyer
+          ? state.shipmentsIds
+          : state.stockIds;
+      const byOrder: IFiltersByByOrder | undefined = orderIds.length
+        ? {
+            orderId: [...orderIds],
+            customer: state.orderTypeEntity
+          }
+        : undefined;
+
+      return {
+        byParents: {
+          cbedIds: [...state.byParents.cbedIds],
+          detalIds: [...state.byParents.detalIds],
+          productIds: [...state.byParents.productIds]
+        },
+        byOrder,
+        searchString: state.searchString,
+        operationId: toValue(typeOperationId) || null,
+        status: state.status[0] || MetalloworkingStatus.all,
+        sort: state.sortThColumns.filter(
+          sortColumn => sortColumn.sortDesc !== undefined
+        )
+      };
+    };
+
   const fetchOperations = async (): Promise<any | null> => {
     // Сбрасываем прошлую ошибку перед новым запросом комплектации.
     state.isErrorFetch = false;
@@ -318,22 +256,6 @@ const useComplectMetalloworkingTable = (
     let currentSignal: AbortSignal | null = null;
 
     try {
-      let orderIds = [];
-
-      if (state.orderTypeEntity === OrderTypeEnum.buyer) {
-        orderIds = state.shipmentsIds;
-      } else if (state.orderTypeEntity === OrderTypeEnum.sclad) {
-        orderIds = state.stockIds;
-      }
-
-      let byOrder: IFiltersByByOrder | undefined;
-      if (orderIds.length) {
-        byOrder = {
-          orderId: orderIds,
-          customer: state.orderTypeEntity
-        };
-      }
-
       // функция запроса данных
       const func = async (): Promise<any | null> => {
         // Создаем signal текущего запроса и сохраняем его для последующей отмены.
@@ -341,15 +263,8 @@ const useComplectMetalloworkingTable = (
         signal.value = currentSignal;
         const res = await fetchMetalloworkingComplectation(
           {
-            page: state.page,
-            byParents: state.byParents,
-            byOrder,
-            searchString: state.searchString,
-            operationId: toValue(typeOperationId),
-            status: state.status[0] || MetalloworkingStatus.all,
-            sort: state.sortThColumns.filter(
-              sortColumn => sortColumn.sortDesc !== undefined
-            )
+            ...getExcelExportFilters(),
+            page: state.page
           },
           currentSignal
         );
@@ -646,51 +561,6 @@ const useComplectMetalloworkingTable = (
     state.sortThColumns = items;
   };
 
-  const unmountPrint = (): void => {
-    // Получаем все исппользуемые стили
-    const styles = Array.from(
-      document.querySelectorAll('link[rel="stylesheet"], style')
-    )
-      .map(node => node.outerHTML)
-      .join('\n');
-
-    printJS({
-      printable: 'metalloworking-operation',
-      type: 'html',
-      targetStyles: ['*'],
-      documentTitle: 'Сборка',
-
-      style: `
-      ${styles}
-
-      @page {
-          size: A4 landscape !important;
-          margin: 10mm
-        }
-
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-          position: static !important;
-        }
-        body {
-          zoom: 0.65;
-        }
-
-        body .link {
-
-          text-decoration:none !important;
-        }
-
-        .no-print{
-          display: none !important;
-        }
-      }
-    `
-    });
-  };
-
   const unmountSearch = (value: string): void => {
     state.searchString = value;
     setPath();
@@ -751,13 +621,13 @@ const useComplectMetalloworkingTable = (
     clearPagination,
     callPagination,
     fetchOperations,
+    getExcelExportFilters,
     paginationFetch,
     unmountChangePrantData,
     unmountChangeTypeOrderFilter,
     unmountSelectOrderFilter,
     unmountSelectColumns,
     unmountChangeSortTh,
-    unmountPrint,
     unmountSearch,
     setPath
   };

@@ -86,7 +86,13 @@ const useExcelExport = () => {
       const blob = await response.blob();
 
       loadFile(blob, getDownloadFileName(response));
-      showMessage('', `Excel-файл готов: ${state.rowCount || 0} строк`, 's');
+      // Большой отчёт приходит одним архивом, имя и расширение задаёт сервер.
+      const resultLabel = response.headers
+        .get('content-type')
+        ?.includes('application/zip')
+        ? 'ZIP с Excel-файлами готов'
+        : 'Excel-файл готов';
+      showMessage('', `${resultLabel}: ${state.rowCount || 0} строк`, 's');
 
       return true;
     } catch (error) {

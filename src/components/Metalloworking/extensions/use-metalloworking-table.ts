@@ -104,7 +104,7 @@ const useMetalloworkinTable = (options?: {
       position: 6
     },
     {
-      label: 'Заказано',
+      label: 'Заказано на складе',
       field: tablesEnumConfig.ordered,
       position: 7
     },

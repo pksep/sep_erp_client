@@ -41,92 +41,97 @@
         />
       </div>
 
-      <div class="order-filter__section">
-        <TableOperation
-          class="order-filter__table"
-          data-testid="TableOperationBody-TableOperation-TableOperation"
-          is-assembly
-          :is-error-fetch="state.isErrorFetch"
-          :is-loading="state.isLoading"
-          :is-paginating="state.isScrolling"
-          :search-value="state.searchString"
-          :selected="state.checkColumns"
-          :table-body="state.assemblyOperationBodyItems"
-          :table-header="operationTableHead"
-          @unmount-pagination="callPagination"
-          @unmount-refresh="unmountRefresh"
-          @unmount-search="handleSearch"
-        />
-      </div>
+      <div class="assembly-operation__table-layout">
+        <div class="order-filter__section">
+          <TableOperation
+            class="order-filter__table"
+            data-testid="TableOperationBody-TableOperation-TableOperation"
+            is-assembly
+            :is-error-fetch="state.isErrorFetch"
+            :is-loading="state.isLoading"
+            :is-paginating="state.isScrolling"
+            :search-value="state.searchString"
+            :selected="state.checkColumns"
+            :table-body="state.assemblyOperationBodyItems"
+            :table-header="operationTableHead"
+            @unmount-pagination="callPagination"
+            @unmount-refresh="unmountRefresh"
+            @unmount-search="handleSearch"
+          />
+        </div>
 
-      <div class="assembly-operation__buttons no-print">
-        <YTooltip
-          position="top-center"
-          :hint="excelButtonDisabledReason"
-          :is-can-show="Boolean(excelButtonDisabledReason)"
-        >
-          <YButton
-            class="assembly__button"
-            data-testid="TableOperationBody-Button-SelectTableColumns"
-            size="small"
-            :disabled="state.openPrint || isExporting"
-            @click="openExcelColumnSelection"
-          >
-            Экспорт в EXCEL
-          </YButton>
-        </YTooltip>
-
-        <YButton
-          data-testid="TableOperationBody-Button-ShapeBid"
-          size="small"
-          disabled
-          @click="shapeBid"
-        >
-          Сформировать заявку
-        </YButton>
-      </div>
-    </div>
-
-    <ShiftTransition>
-      <ExportTable
-        v-if="state.openPrint"
-        class="assembly__print-choose no-print"
-        translation-prefix="tableOperation"
-        :check-columns="state.checkColumns"
-        :columns="assemblyOperationHeader"
-        :data-testid="`${props.dataTestid}`"
-        :type="ExportTypesEnum.excel"
-        @unmount-cancel="state.openPrint = false"
-        @unmount-select="unmountChooseColumns"
-      >
-        <template #title>Выбор столбцов</template>
-        <template #description>
-          Укажите, какие столбцы попадут в Excel
-        </template>
-        <template #active-button>
+        <div class="assembly-operation__buttons no-print">
           <YTooltip
             position="top-center"
-            :hint="exportDisabledReason"
-            :is-can-show="Boolean(exportDisabledReason)"
+            :hint="excelButtonDisabledReason"
+            :is-can-show="Boolean(excelButtonDisabledReason)"
           >
             <YButton
-              class="export-table__table-button"
-              size="little"
-              :aria-label="
-                exportDisabledReason
-                  ? `Экспортировать. ${exportDisabledReason}`
-                  : 'Экспортировать'
-              "
-              :data-testid="`${props.dataTestid}-Buttons-Export`"
-              :disabled="state.checkColumns.size === 0 || isExporting"
-              @click="exportAssemblyOperationsToExcel"
+              class="assembly__button"
+              data-testid="TableOperationBody-Button-SelectTableColumns"
+              size="small"
+              :disabled="state.openPrint || isExporting"
+              @click="openExcelColumnSelection"
             >
-              Экспортировать
+              Экспорт в EXCEL
             </YButton>
           </YTooltip>
-        </template>
-      </ExportTable>
-    </ShiftTransition>
+
+          <YButton
+            data-testid="TableOperationBody-Button-ShapeBid"
+            size="small"
+            disabled
+            @click="shapeBid"
+          >
+            Сформировать заявку
+          </YButton>
+        </div>
+
+        <ShiftTransition>
+          <div
+            v-if="state.openPrint"
+            class="assembly-operation__excel-column-selection no-print"
+          >
+            <ExportTable
+              translation-prefix="tableOperation"
+              :check-columns="state.checkColumns"
+              :columns="assemblyOperationHeader"
+              :data-testid="`${props.dataTestid}`"
+              :type="ExportTypesEnum.excel"
+              @unmount-cancel="state.openPrint = false"
+              @unmount-select="unmountChooseColumns"
+            >
+              <template #title>Выбор столбцов</template>
+              <template #description>
+                Укажите, какие столбцы попадут в Excel
+              </template>
+              <template #active-button>
+                <YTooltip
+                  position="top-center"
+                  :hint="exportDisabledReason"
+                  :is-can-show="Boolean(exportDisabledReason)"
+                >
+                  <YButton
+                    class="export-table__table-button"
+                    size="little"
+                    :aria-label="
+                      exportDisabledReason
+                        ? `Экспортировать. ${exportDisabledReason}`
+                        : 'Экспортировать'
+                    "
+                    :data-testid="`${props.dataTestid}-Buttons-Export`"
+                    :disabled="state.checkColumns.size === 0 || isExporting"
+                    @click="exportAssemblyOperationsToExcel"
+                  >
+                    Экспортировать
+                  </YButton>
+                </YTooltip>
+              </template>
+            </ExportTable>
+          </div>
+        </ShiftTransition>
+      </div>
+    </div>
   </section>
 </template>
 
@@ -384,6 +389,7 @@ const exportAssemblyOperationsToExcel = async (): Promise<void> => {
 
   if (isDownloaded) {
     // После скачивания возвращаем пользователя к основной таблице.
+    state.checkColumns.clear();
     state.openPrint = false;
   }
 };
@@ -762,14 +768,53 @@ onUnmounted(async () => {
 }
 
 .assembly-operation__buttons {
-  grid-column: footer;
+  grid-area: footer;
   justify-self: end;
   display: flex;
   justify-content: start;
   gap: 10px;
 }
 
+.order-filter__with-filters {
+  grid-template-areas:
+    'filter filters'
+    'table-layout table-layout';
+}
+
+.order-filter__with-filters:has(.order-filter_open) {
+  grid-template-areas:
+    'filter filters'
+    'filter table-layout';
+}
+
+.assembly-operation__table-layout {
+  position: relative;
+  grid-area: table-layout;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'table'
+    'footer';
+  row-gap: 15px;
+  min-width: 0;
+}
+
+.assembly-operation__table-layout:has(
+    > .assembly-operation__excel-column-selection
+  ) {
+  grid-template-columns: minmax(0, 1fr) 312px;
+  grid-template-areas:
+    'table .'
+    'footer .';
+  column-gap: 10px;
+}
+
+.order-filter-wrapper__filters {
+  grid-area: filters;
+}
+
 .order-filter__section {
+  grid-area: table;
   --height: calc(100vh - 275px);
   padding: 10px;
   height: var(--height);
@@ -781,9 +826,56 @@ onUnmounted(async () => {
   min-height: 228px;
 }
 
-.assembly-operation:has(aside.export-table.assembly__print-choose) {
-  grid-template-columns: auto 312px;
-  --export-table-offset: 360px;
-  overflow-x: hidden;
+.assembly-operation__excel-column-selection {
+  position: absolute;
+  z-index: 20;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: 312px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.assembly-operation__excel-column-selection :deep(aside.export-table) {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  align-content: stretch;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.assembly-operation__excel-column-selection
+  :deep(.export-table__table-wrapper) {
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.assembly-operation__excel-column-selection :deep(.export-table__table) {
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  --scroll-wrapper-height: 100% !important;
+  --scroll-wrapper-max-height: 100% !important;
+}
+
+.assembly-operation__excel-column-selection :deep(.scroll-wrapper),
+.assembly-operation__excel-column-selection
+  :deep(.scroll-wrapper__vertical-wrapper),
+.assembly-operation__excel-column-selection
+  :deep(.scroll-wrapper__horizont-wrapper) {
+  height: 100%;
+  min-height: 0;
+}
+
+.assembly-operation__excel-column-selection :deep(.scroll-wrapper__slot) {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow-y: auto;
 }
 </style>

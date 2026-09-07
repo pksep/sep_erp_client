@@ -1,7 +1,7 @@
 <template>
   <ModalRight
     width="1500px"
-    :data-testid="props.dataTestid"
+    :data-testid="dataTestid"
     :is-error="state.isEntityFetchError"
     :loader="state.loader"
     :open
@@ -33,7 +33,7 @@
           ref="operationTable"
           data-testid="ModalOperationPathMetaloworking-OperationTable"
           :izdeles="state.fetchedMetaloworking"
-          :metaloworking-id="props.metaloworkingId"
+          :metaloworking-id="metaloworkingId"
           :tp="state.fetchedMetaloworkingProcess"
           @unmount-ban-mark="unmountBanMark"
           @unmount-change-operations="unmountChangeOperations"
