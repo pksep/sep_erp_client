@@ -220,13 +220,8 @@ const openShipment = () => {
   display: flex;
   justify-content: end;
   gap: 10px;
-  height: 60px;
-  background-color: var(--surface-overlay);
-  padding: 10px;
-  box-shadow: 0 0 22px 0 #00000008;
-  border-radius: 10px;
+  height: 40px;
   min-width: 0;
-  box-sizing: border-box;
 }
 
 :deep(.action-btns__btn svg) {

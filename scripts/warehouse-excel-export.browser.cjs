@@ -202,6 +202,30 @@ async function main() {
       const before = await table.boundingBox();
       const footerBefore = await footer.boundingBox();
       const filtersBefore = await filters.boundingBox();
+      if (id === 'IssueToPull') {
+        const footerStyle = await footer.evaluate(el => {
+          const style = getComputedStyle(el);
+          return {
+            background: style.backgroundColor,
+            shadow: style.boxShadow,
+            padding: style.padding
+          };
+        });
+        assert.deepEqual(footerStyle, {
+          background: 'rgba(0, 0, 0, 0)',
+          shadow: 'none',
+          padding: '0px'
+        });
+        assert.equal(
+          footerBefore.height,
+          40,
+          'Действия под таблицей, как в /issueshipment'
+        );
+        assert(
+          Math.abs(footerBefore.y - before.y - before.height - 10) <= 2,
+          'Отступ до кнопок 10 px'
+        );
+      }
       await button.click();
       await panel.waitFor();
       await page.waitForTimeout(400);
