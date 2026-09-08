@@ -43,12 +43,8 @@
         <YIcon name="trash" :height="24" :width="24" />
       </button>
     </div>
-    <p
-      v-if="downloads.actionErrors[entry.id] || entry.error"
-      class="download-file__error"
-      role="status"
-    >
-      {{ downloads.actionErrors[entry.id] || entry.error }}
+    <p v-if="visibleError" class="download-file__error" role="status">
+      {{ visibleError }}
     </p>
   </article>
 </template>
@@ -87,6 +83,14 @@ const canDownload = computed(
     !downloads.isDownloading &&
     !actionBusy.value
 );
+// Отмена уже обозначена статусом. Ошибку отдельного действия (например, удаления) не скрываем.
+const visibleError = computed(
+  () =>
+    downloads.actionErrors[props.entry.id] ||
+    (props.entry.status === ExcelExportStatus.cancelled
+      ? ''
+      : props.entry.error)
+);
 // Размер относится ко всему файлу; процент рядом показывает долю полученных байтов.
 const size = computed(() => {
   const bytes = props.entry.sizeBytes;
@@ -103,7 +107,7 @@ const statusLabel = computed(() => {
   // До передачи размер/процент формирования неизвестны; не выдаём ожидание за 0%.
   return {
     [ExcelExportStatus.queued]: 'В очереди',
-    [ExcelExportStatus.processing]: 'Формирование…',
+    [ExcelExportStatus.processing]: '',
     [ExcelExportStatus.cancelling]: 'Остановка…',
     [ExcelExportStatus.cancelled]: 'Отменено',
     [ExcelExportStatus.completed]: '',

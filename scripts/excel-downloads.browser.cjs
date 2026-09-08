@@ -83,6 +83,12 @@ async function main() {
     )
       return route.fallback();
     const tail = url.pathname.split('/excel-exports')[1];
+    if (tail === '' && route.request().method() === 'POST')
+      return route.fulfill({ json: { id: '51', status: 'queued' } });
+    if (tail === '/status/51')
+      return route.fulfill({
+        json: { id: '51', status: 'cancelled', error: 'Экспорт отменён.' }
+      });
     if (tail === '' && route.request().method() === 'GET') {
       if (apiError)
         return route.fulfill({
@@ -117,7 +123,9 @@ async function main() {
     }
     if (/^\/\d+\/cancel$/.test(tail)) {
       rows = rows.map(item =>
-        item.id === tail.split('/')[1] ? { ...item, status: 'cancelled' } : item
+        item.id === tail.split('/')[1]
+          ? { ...item, status: 'cancelled', error: 'Экспорт отменён.' }
+          : item
       );
       return route.fulfill({ status: 204 });
     }
@@ -225,6 +233,10 @@ async function main() {
     // Измеряем конечное положение, а не промежуточный translateX анимации ModalRight.
     await page.waitForTimeout(500);
     assert.equal(
+      await page.getByText('Формирование…', { exact: true }).count(),
+      0
+    );
+    assert.equal(
       await page
         .getByText('Файлы хранятся 5 дней после готовности', { exact: true })
         .count(),
@@ -330,6 +342,31 @@ async function main() {
       () => window.downloads.entries[0].status === 'cancelled'
     );
     assert.equal(await button.locator('.download-progress').count(), 0);
+    const cancelledCard = page.getByTestId('Downloads-File-50');
+    assert.equal(
+      await cancelledCard.getByText('Отменено', { exact: true }).count(),
+      1
+    );
+    assert.equal(
+      await cancelledCard.locator('.download-file__error').count(),
+      0
+    );
+    assert.equal(
+      await cancelledCard
+        .getByText('Экспорт отменён.', { exact: true })
+        .count(),
+      0
+    );
+    await page.evaluate(() => {
+      window.downloads.actionErrors['50'] = 'Не удалось удалить файл.';
+    });
+    assert.equal(
+      await cancelledCard.locator('.download-file__error').textContent(),
+      'Не удалось удалить файл.'
+    );
+    await page.evaluate(() => {
+      delete window.downloads.actionErrors['50'];
+    });
     for (let attempt = 0; attempt < 2; attempt++) {
       const saved = page.waitForEvent('download');
       await page
@@ -432,6 +469,32 @@ async function main() {
       .getByText('Повторить', { exact: true })
       .click();
     await page.getByTestId('Downloads-File-48').waitFor({ state: 'visible' });
+    const startNotifications = await page.evaluate(async () => {
+      const { useNotificationsStore } = await import(
+        '/src/stores/notifications.ts'
+      );
+      const messages = [];
+      const unsubscribe = useNotificationsStore().$onAction(
+        ({ name, args }) => {
+          if (name === 'addUserActionNotified') messages.push(args[0].message);
+        }
+      );
+      try {
+        await window.downloads.start({
+          reportType: 'warehouse.shipment-list',
+          columns: ['number'],
+          filters: {}
+        });
+        return messages;
+      } finally {
+        unsubscribe();
+      }
+    });
+    assert.deepEqual(
+      startNotifications,
+      [],
+      'Запуск и отмена экспорта не создают лишних уведомлений'
+    );
     await page.evaluate(() => window.downloads.setUser(null));
     assert.equal(await page.evaluate(() => window.downloads.entries.length), 0);
     assert.deepEqual(await page.evaluate(() => window.componentErrors), []);

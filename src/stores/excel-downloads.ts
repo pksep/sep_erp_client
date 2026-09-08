@@ -250,7 +250,6 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
       const created = await api.createExcelExport(request);
       if (session !== generation) return false;
       activeCount.value++;
-      showMessage('', 'Экспорт поставлен в общую очередь', 'i');
       void refresh();
       let state = await api.fetchExcelExportState(created.id);
       while (
