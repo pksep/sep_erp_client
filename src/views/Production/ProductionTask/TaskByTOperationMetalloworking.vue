@@ -300,6 +300,11 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 15
   },
   {
+    label: 'Просрочка готовности начала работ, ч',
+    field: tablesEnumConfig.workStartReadinessDelay,
+    position: 15.5
+  },
+  {
     label: 'Дельта по времени',
     field: tablesEnumConfig.deltaTime,
     position: 16
@@ -693,6 +698,10 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     id: item.productionTaskId,
     idx: item.operationPosId,
     operationPosId: item.operationPosId,
+    workStartReadinessDelay:
+      item.workStartReadinessDelay == null
+        ? '-'
+        : getTimeHoursFromMinutes(item.workStartReadinessDelay),
     deltaTime: getTimeHoursFromMinutes(item.deltaTime),
     dateExecution: item.productionTaskDueData
       ? getLocalDate(item.productionTaskDueData)

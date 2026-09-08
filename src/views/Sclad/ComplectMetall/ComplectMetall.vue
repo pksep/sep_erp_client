@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="complect-metall" data-testid="CuttingMetall">
+  <BasePage
+    class="complect-metall"
+    data-testid="CuttingMetall"
+    @unmount-support="startCalculatedStartDelayTour"
+  >
     <template #title> Комплектация Металлообработки </template>
 
     <template #default>
@@ -99,6 +103,12 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { calculatedStartDelayTour } from './calculated-start-delay.tour';
+const { startThisTour: startCalculatedStartDelayTour } = useTour(
+  'ComplectMetall-calculated-start-delay',
+  calculatedStartDelayTour
+);
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import BasePage from '@/components/BasePage/BasePage.vue';

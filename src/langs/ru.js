@@ -292,6 +292,7 @@ export default {
     assembly: 'Сборка'
   },
   metalloworkingTable: {
+    calculatedStartTimeDelay: 'Просрочка расчётного начала работ, ч',
     export: {
       title: 'Металлообработка'
     },
@@ -367,6 +368,7 @@ export default {
     calculateNeedsTime: 'Требуемое время готовности',
     calculatedCreateTime: 'Расчётная дата изготовления',
     complectataionReadiness: 'Готовность к комплектации',
+    calculatedStartTimeDelay: 'Просрочка расчётного начала работ, ч',
     startTimeDelay: 'Просрочка начала работ, ч',
     productionDelay: 'Просрочка изготовления, ч',
     dateByUrgency: 'Дата по срочности',
@@ -509,6 +511,7 @@ export default {
     calculateNeedsTime: 'Расчётная дата изготовления',
     nextOperation: 'Следущая операция',
     childrenCalculateNeedsTime: 'Готовность к комплектации',
+    calculatedStartTimeDelay: 'Просрочка расчётного начала работ, ч',
     startTimeDelay: 'Просрочка начала работ,ч'
   },
   entityTypes: {

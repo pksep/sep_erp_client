@@ -3,6 +3,7 @@
     id="metalloworking-sclad"
     class="metalloworking-sclad"
     data-testid="MetalloworkingSclad"
+    @unmount-support="startCalculatedStartDelayTour"
   >
     <template #title>Заказ склада на металлообработку</template>
 
@@ -234,6 +235,8 @@ import {
   ref
 } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import { useTour } from '@/extensions/use-tour';
+import { metalloworkingScladTour } from './metalloworking-sclad.tour';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import MetalloworkingScladTable from '@/components/Sclad/MetalloworkingSclad/MetalloworkingScladTable.vue';
 import type { IMetalloworkingScladTableItem } from '@/components/Sclad/MetalloworkingSclad/interface';
@@ -249,6 +252,10 @@ import {
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 import { isEqual } from 'lodash';
+const { startThisTour: startCalculatedStartDelayTour } = useTour(
+  'metalloworking-sclad',
+  metalloworkingScladTour
+);
 import useFilters from '@/extensions/filters/use-filter';
 
 const defaultSortedThColumns = [

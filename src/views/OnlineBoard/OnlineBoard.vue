@@ -271,17 +271,22 @@ const createDefaultExportColumns = (
       field: tablesEnumConfig.startTimeDelay,
       position: 13
     },
+    {
+      label: 'Просрочка расчётного начала работ, ч',
+      field: tablesEnumConfig.calculatedStartTimeDelay,
+      position: 14
+    },
 
     {
       label: 'Операции',
       field: tablesEnumConfig.operationList,
-      position: 15
+      position: 16
     },
 
     {
       label: '1 шт',
       field: tablesEnumConfig.totalTimePerItem,
-      position: 16,
+      position: 17,
       rowspan: 3,
       disabled: true
     },
@@ -289,14 +294,14 @@ const createDefaultExportColumns = (
     {
       label: 'Все',
       field: tablesEnumConfig.totalTime,
-      position: 17,
+      position: 18,
       disabled: true
     },
 
     {
       label: 'Оставшиеся',
       field: tablesEnumConfig.totalRemainingTime,
-      position: 18,
+      position: 19,
       disabled: true
     }
   ];
@@ -306,19 +311,19 @@ const createDefaultExportColumns = (
     items.splice(4, 0, {
       label: 'Тип',
       field: tablesEnumConfig.entityType,
-      position: 5
+      position: 6
     });
 
     items.splice(5, 0, {
       label: 'Начало работ',
       field: tablesEnumConfig.startTime,
-      position: 6
+      position: 7
     });
 
     items.splice(11, 0, {
       label: 'Готово к комплектации',
       field: tablesEnumConfig.readyToComplect,
-      position: 14
+      position: 15
     });
   }
 
@@ -363,6 +368,10 @@ const createDefaultSortThColumns =
       },
       {
         sortField: ProductionPlanSortField.startTimeDelay,
+        sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.calculatedStartTimeDelay,
         sortDesc: undefined
       }
     ];
@@ -615,7 +624,11 @@ const getSortableColumnPairs = (): [
       tablesEnumConfig.warehouseReadinessDate,
       ProductionPlanSortField.warehouseReadinessDate
     ],
-    [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
+    [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay],
+    [
+      tablesEnumConfig.calculatedStartTimeDelay,
+      ProductionPlanSortField.calculatedStartTimeDelay
+    ]
   ];
 };
 

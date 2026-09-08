@@ -289,6 +289,7 @@ const useAssembleComplectTable = (
   const getTableComplectItem = (
     assemble: ModelAssemble &
       IComment & {
+        calculatedStartTimeDelay?: number | null;
         precentCreated: string;
         startTime: string;
         totalNeedsByProductionTask: number;
@@ -335,6 +336,7 @@ const useAssembleComplectTable = (
       discontinued: assemble?.cbed?.discontinued || false,
       isOrderedByStockOrder: assemble?.isOrderedByStockOrder,
       startTimeDelay: assemble?.startTimeDelay,
+      calculatedStartTimeDelay: assemble?.calculatedStartTimeDelay ?? null,
       productionDelay: assemble?.productionDelay,
       readinessToComplectDate: assemble?.childrenCalculateNeedsTime,
       ordred: assemble.cbed?.production_ordered,

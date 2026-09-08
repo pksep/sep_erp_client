@@ -18,6 +18,7 @@ export interface AssembleTableBodyItem {
   completionPercent: number;
   complectataionReadiness: string;
   startTimeDelay: number;
+  calculatedStartTimeDelay: number | null;
   collected?: number;
   completionToBuild: string;
   timeComplete?: number;

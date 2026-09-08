@@ -422,6 +422,11 @@ const state = reactive({
       sortField: ProductionPlanSortField.startTimeDelay,
       sortDesc: undefined,
       number: 0
+    },
+    [ProductionPlanSortField.calculatedStartTimeDelay]: {
+      sortField: ProductionPlanSortField.calculatedStartTimeDelay,
+      sortDesc: undefined,
+      number: 0
     }
   } as Record<
     ProductionPlanSortField,
@@ -488,7 +493,11 @@ watch(
         tablesEnumConfig.productionDelay,
         ProductionPlanSortField.productionDelay
       ],
-      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
+      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay],
+      [
+        tablesEnumConfig.calculatedStartTimeDelay,
+        ProductionPlanSortField.calculatedStartTimeDelay
+      ]
     ];
 
     for (const [column, sortType] of checkedColumns) {
@@ -1064,20 +1073,27 @@ const renderChildrenCalculateNeedsTimeCell = (
   );
 
 /**
- * Рендерит просрочку начала работ.
+ * Рендерит фактическую или расчётную просрочку начала работ.
+ * @param isCalculated - Выбирает просрочку расчётного начала.
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки просрочки начала работ.
  */
 const renderStartTimeDelayCell = (
-  data: OperationProductionRenderData
+  data: OperationProductionRenderData,
+  isCalculated = false
 ): VNodeChild => {
-  const startTimeDelay = data.productionItem.startTimeDelay;
+  const startTimeDelay =
+    data.productionItem[
+      isCalculated ? 'calculatedStartTimeDelay' : 'startTimeDelay'
+    ];
   const isNumberDelay = typeof startTimeDelay === 'number';
 
   // Директиву применяем только для фактически полученного числового значения.
   return renderTextCellWithNumberDirective(
     'center',
-    'OperationTableProduction-tdStartTimeDelay',
+    isCalculated
+      ? 'OperationTableProduction-tdCalculatedStartTimeDelay'
+      : 'OperationTableProduction-tdStartTimeDelay',
     isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-',
     data.rowspan,
     isNumberDelay
@@ -1498,6 +1514,26 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           dataTestId: 'OperationTableProduction-thStartTimeDelay',
           dataTourId: 'OperationTableProduction-thStartTimeDelay',
           render: renderStartTimeDelayCell
+        });
+        break;
+
+      case tablesEnumConfig.calculatedStartTimeDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderProductionSortHeader(
+              data,
+              'Просрочка расчётного начала работ, ч',
+              'OperationTableProduction-thCalculatedStartTimeDelay',
+              'OperationTableProduction-thCalculatedStartTimeDelay',
+              ProductionPlanSortField.calculatedStartTimeDelay,
+              false,
+              ['operation-table__th_delay-start']
+            ),
+          width: 100,
+          dataTestId: 'OperationTableProduction-thCalculatedStartTimeDelay',
+          dataTourId: 'OperationTableProduction-thCalculatedStartTimeDelay',
+          render: data => renderStartTimeDelayCell(data, true)
         });
         break;
 

@@ -393,8 +393,10 @@ import {
   reactive,
   useTemplateRef,
   type VNodeChild,
-  watch
+  watch,
+  withDirectives
 } from 'vue';
+import vNumberColored from '@/utils/directives/v-number-colored';
 import draggableComponent from 'vuedraggable';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
@@ -1560,6 +1562,38 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           width: 90,
           dataTestId: 'ExecutiveTable-Th-CalculatedDate',
           render: renderCalculatedTimeCell
+        });
+        break;
+
+      case tablesEnumConfig.workStartReadinessDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderEquipmentHeader(
+              data,
+              'Просрочка готовности начала работ, ч',
+              'ExecutiveTable-Th-WorkStartReadinessDelay',
+              false
+            ),
+          width: 110,
+          dataTestId: 'ExecutiveTable-Th-WorkStartReadinessDelay',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            // Цвет совпадает с «Просрочкой изготовления» на онлайн-табло по ПЗ.
+            withDirectives(
+              renderSimpleCell(
+                'executive-table__td center',
+                `${props.dataTestid}-Row${data.item.id}-WorkStartReadinessDelay`,
+                data.item.workStartReadinessDelay ?? '-'
+              ),
+              [
+                [
+                  vNumberColored,
+                  data.item.workStartReadinessDelay ?? '-',
+                  undefined,
+                  { isPositive: true }
+                ]
+              ]
+            )
         });
         break;
 

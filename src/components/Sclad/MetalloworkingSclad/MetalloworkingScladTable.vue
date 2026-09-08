@@ -119,6 +119,14 @@
         }"
         :data-testid="`${props.dataTestid}-Table-delayProduction`"
       />
+      <!-- Просрочка расчётного начала работ, ч -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('calculatedStartTimeDelay')
+        }"
+        :data-testid="`${props.dataTestid}-Table-calculatedStartTimeDelay`"
+      />
 
       <!-- Потребность по заказам склада -->
       <col
@@ -347,6 +355,28 @@
           "
         >
           Просрочка изготовления, ч
+        </TableThSort>
+
+        <TableThSort
+          v-model="
+            state.sortThColumns[
+              ProductionPlanSortField.calculatedStartTimeDelay
+            ].sortDesc
+          "
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_delay-roduction"
+          data-tour-id="MetalloworkingScladTable-CalculatedStartTimeDelay"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.has('calculatedStartTimeDelay'),
+            'no-print': !props.selectedColumns.has('calculatedStartTimeDelay')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-calculatedStartTimeDelay`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSortTh(ProductionPlanSortField.calculatedStartTimeDelay)
+          "
+        >
+          Просрочка расчётного начала работ, ч
         </TableThSort>
 
         <YTableTh
@@ -646,6 +676,25 @@
             {{ getTimeHoursFromMinutes(item.delayProduction) }}
           </YTableTd>
 
+          <YTableTd
+            v-number-colored.isPositive
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('calculatedStartTimeDelay'),
+              'no-print': !props.selectedColumns.has('calculatedStartTimeDelay')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-CalculatedStartTimeDelay`"
+          >
+            {{
+              typeof item.calculatedStartTimeDelay === 'number'
+                ? typeof item.calculatedStartTimeDelay === 'number'
+                  ? getTimeHoursFromMinutes(item.calculatedStartTimeDelay)
+                  : '-'
+                : '-'
+            }}
+          </YTableTd>
+
           <!-- Потребность по заказам склада -->
           <YTableTd
             class="metalloworking-sclad-table__td center link"
@@ -889,6 +938,11 @@ const state = reactive<{
     },
     [ProductionPlanSortField.productionDelay]: {
       sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.calculatedStartTimeDelay]: {
+      sortField: ProductionPlanSortField.calculatedStartTimeDelay,
       sortDesc: undefined,
       number: 0
     },
