@@ -7,9 +7,6 @@
     @unmount-close="downloads.isOpen = false"
   >
     <template #title>Загрузки</template>
-    <p class="downloads-panel__notice">
-      Файлы хранятся 5 дней после готовности
-    </p>
     <div v-if="downloads.loadError" class="downloads-panel__empty" role="alert">
       {{ downloads.loadError }}
       <YButton size="small" type="outline" @click="downloads.refresh()"
@@ -20,7 +17,7 @@
       v-else-if="downloads.isLoading && !downloads.entries.length"
       class="downloads-panel__empty"
     >
-      <DownloadSpinner />
+      Загрузка списка…
     </div>
     <div v-else-if="!downloads.entries.length" class="downloads-panel__empty">
       Загрузок пока нет
@@ -58,7 +55,6 @@ import { computed } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useExcelDownloadsStore } from '@/stores/excel-downloads';
 import DownloadFileCard from './DownloadFileCard.vue';
-import DownloadSpinner from './DownloadSpinner.vue';
 import type { DownloadDayGroup } from './interface/interfaces';
 
 const downloads = useExcelDownloadsStore();
@@ -100,11 +96,6 @@ const groups = computed(() => {
   flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
-}
-.downloads-panel__notice {
-  font-size: 12px;
-  color: var(--text-secondary, #757d8a);
-  margin: 0;
 }
 .downloads-panel__list {
   flex: 1;

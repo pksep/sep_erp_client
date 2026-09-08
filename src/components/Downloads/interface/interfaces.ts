@@ -11,10 +11,10 @@ export interface DownloadDayGroup {
 }
 
 export interface DownloadFileIconProps {
-  isMeSender: boolean;
-  dataTestid?: string;
-  isLoaded?: boolean;
+  loading?: boolean;
   percent?: number | null;
-  backgroundColor?: string;
-  icon?: 'file' | 'download';
+}
+
+export interface DownloadProgressProps {
+  percent?: number | null;
 }

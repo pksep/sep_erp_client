@@ -4,24 +4,6 @@
     <div></div>
     <div class="header__user-menu" data-testid="Header-UserMenu">
       <button
-        class="header__icon header__downloads"
-        data-testid="Header-UserMenu-Downloads"
-        :aria-expanded="downloads.isOpen"
-        :aria-label="`Загрузки: ${downloads.unreadCount} новых готовых файлов`"
-        :class="{ 'header__icon--active': downloads.isOpen }"
-        @click="openDownloads"
-      >
-        <DownloadSpinner v-if="downloads.isBusy" />
-        <YIcon v-else name="download" :height="24" :width="24" />
-        <span
-          v-if="downloads.unreadCount > 0"
-          class="header__downloads-badge"
-          >{{
-            downloads.unreadCount > 99 ? '99+' : downloads.unreadCount
-          }}</span
-        >
-      </button>
-      <button
         class="header__icon"
         data-testid="Header-UserMenu-Message"
         @click="goToChat"
@@ -44,6 +26,27 @@
               : notificationStore.getUnreadCount
           }}
         </span>
+      </button>
+      <button
+        class="header__icon header__downloads"
+        data-testid="Header-UserMenu-Downloads"
+        :aria-expanded="downloads.isOpen"
+        :aria-label="`Загрузки: ${downloads.unreadCount} новых готовых файлов`"
+        :class="{ 'header__icon--active': downloads.isOpen }"
+        @click="openDownloads"
+      >
+        <DownloadProgress
+          v-if="downloads.isBusy"
+          :percent="downloads.currentDownloadProgress"
+        />
+        <YIcon v-else name="download" :height="24" :width="24" />
+        <span
+          v-if="downloads.unreadCount > 0"
+          class="header__downloads-badge"
+          >{{
+            downloads.unreadCount > 99 ? '99+' : downloads.unreadCount
+          }}</span
+        >
       </button>
       <YUserMenu
         class="header__profile"
@@ -104,7 +107,7 @@ import { showMessage } from '@/utils';
 import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
 import { useExcelDownloadsStore } from '@/stores/excel-downloads';
 import DownloadsPanel from '@/components/Downloads/DownloadsPanel.vue';
-import DownloadSpinner from '@/components/Downloads/DownloadSpinner.vue';
+import DownloadProgress from '@/components/Downloads/DownloadProgress.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();

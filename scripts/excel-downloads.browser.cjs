@@ -1,13 +1,49 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const http = require('node:http');
 
 /** Реальные HeaderNav/ModalRight/карточки; API изолирован от данных и бакета пользователя. */
 async function main() {
+  let transferResponse;
+  let transferClosed = false;
+  // Настоящая порционная HTTP-передача проверяет расчёт по байтам, а не подстановку процента в store.
+  const transferServer = http.createServer((request, response) => {
+    if (request.method === 'OPTIONS') {
+      response.writeHead(204, {
+        'Access-Control-Allow-Origin': 'http://127.0.0.1:8180',
+        'Access-Control-Allow-Credentials': 'true',
+        'Access-Control-Allow-Methods': 'GET, OPTIONS',
+        'Access-Control-Allow-Headers': 'Authorization, Content-Type'
+      });
+      response.end();
+      return;
+    }
+    transferResponse = response;
+    response.on('close', () => {
+      transferClosed = true;
+    });
+    response.writeHead(200, {
+      'Content-Type': 'application/octet-stream',
+      'Content-Length': '100000',
+      'Content-Disposition': 'attachment; filename="progress.xlsx"',
+      'Access-Control-Allow-Origin': 'http://127.0.0.1:8180',
+      'Access-Control-Allow-Credentials': 'true',
+      'Access-Control-Expose-Headers': 'Content-Length, Content-Disposition'
+    });
+    response.write(Buffer.alloc(15000));
+  });
+  await new Promise(resolve => transferServer.listen(0, '127.0.0.1', resolve));
+  const transferUrl = `http://127.0.0.1:${transferServer.address().port}/download`;
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await browser.newPage({
     viewport: { width: 1366, height: 768 },
     acceptDownloads: true
+  });
+  page.setDefaultTimeout(30000);
+  // Разрешение только для origin изолированного теста; защиту браузера глобально не отключаем.
+  await page.context().grantPermissions(['local-network-access'], {
+    origin: 'http://127.0.0.1:8180'
   });
   const errors = [];
   let slowDownload = false;
@@ -24,7 +60,12 @@ async function main() {
     finishedAt: Date.now(),
     expiresAt: Date.now() + 5 * 86400000,
     fileName: index === 0 ? undefined : `Задачи на отгрузку ${index}.xlsx`,
-    sizeBytes: index === 0 ? undefined : 1536,
+    sizeBytes:
+      index === 0
+        ? undefined
+        : index === 1
+          ? 100000
+          : Math.round(22.8 * 1024 ** 2),
     rowCount: 12
   }));
   page.on('pageerror', error => errors.push(error.message));
@@ -87,7 +128,7 @@ async function main() {
     }
     if (tail?.startsWith('/download/')) {
       if (slowDownload) {
-        await new Promise(resolve => setTimeout(resolve, 2000));
+        return route.continue({ url: transferUrl });
       }
       return route
         .fulfill({
@@ -169,7 +210,13 @@ async function main() {
       .boundingBox();
     assert.equal(badge.width, 18);
     assert.equal(badge.height, 18);
-    const spinner = await button.locator('.download-spinner').boundingBox();
+    assert.equal(
+      await button.evaluate(
+        element => element.previousElementSibling.dataset.testid
+      ),
+      'Header-UserMenu-Notification'
+    );
+    const spinner = await button.locator('.download-progress').boundingBox();
     assert.equal(spinner.width, 24);
     assert.equal(spinner.height, 24);
     await button.click();
@@ -177,6 +224,16 @@ async function main() {
     await page.waitForFunction(() => window.downloads.unreadCount === 0);
     // Измеряем конечное положение, а не промежуточный translateX анимации ModalRight.
     await page.waitForTimeout(500);
+    assert.equal(
+      await page
+        .getByText('Файлы хранятся 5 дней после готовности', { exact: true })
+        .count(),
+      0
+    );
+    assert.equal(
+      await button.locator('.download-progress').getAttribute('aria-valuenow'),
+      null
+    );
     assert.deepEqual(
       await page.locator('.downloads-panel__date').allTextContents(),
       ['12 сентября', '11 сентября']
@@ -187,6 +244,16 @@ async function main() {
         panel.querySelector('.downloads-panel__date')
       );
       const card = getComputedStyle(panel.querySelector('.download-file'));
+      const icon = panel.querySelector('.download-file-icon');
+      const name = getComputedStyle(
+        panel.querySelector('.download-file__name')
+      );
+      const meta = getComputedStyle(
+        panel.querySelector('.download-file__meta')
+      );
+      const link = getComputedStyle(
+        panel.querySelector('.download-file__link')
+      );
       const rect = panel.getBoundingClientRect();
       return {
         right: rect.right,
@@ -198,7 +265,21 @@ async function main() {
           color: date.color,
           align: date.textAlign
         },
-        padding: [card.paddingTop, card.paddingBottom]
+        padding: [
+          card.paddingTop,
+          card.paddingRight,
+          card.paddingBottom,
+          card.paddingLeft
+        ],
+        card: [card.backgroundColor, card.borderRadius],
+        icon: [
+          icon.clientWidth,
+          icon.clientHeight,
+          getComputedStyle(icon).backgroundColor
+        ],
+        name: [name.fontSize, name.fontWeight, name.color],
+        meta: [meta.fontSize, meta.fontWeight, meta.color],
+        link: [link.fontSize, link.fontWeight, link.color]
       };
     });
     assert(Math.abs(geometry.right - 1366) < 2);
@@ -210,7 +291,19 @@ async function main() {
       color: 'rgb(117, 125, 138)',
       align: 'center'
     });
-    assert.deepEqual(geometry.padding, ['10px', '10px']);
+    assert.deepEqual(geometry.padding, ['10px', '10px', '10px', '10px']);
+    assert.deepEqual(geometry.card, ['rgb(119, 166, 255)', '10px']);
+    assert.deepEqual(geometry.icon, [32, 32, 'rgb(255, 255, 255)']);
+    assert.deepEqual(geometry.name, ['14px', '400', 'rgb(255, 255, 255)']);
+    assert.deepEqual(geometry.meta, ['12px', '400', 'rgb(255, 255, 255)']);
+    assert.deepEqual(geometry.link, ['12px', '400', 'rgb(255, 255, 255)']);
+    assert.equal(
+      await page
+        .getByTestId('Downloads-File-48')
+        .locator('.download-file__size')
+        .textContent(),
+      '22.8 Mb'
+    );
     await page.screenshot({
       path: path.resolve(
         process.env.EXCEL_DOWNLOADS_SCREENSHOT ||
@@ -221,17 +314,17 @@ async function main() {
 
     await page
       .getByTestId('Downloads-File-50')
-      .getByTitle('Отменить загрузку')
+      .getByTitle('Остановить загрузку')
       .click();
     await page.waitForFunction(
       () => window.downloads.entries[0].status === 'cancelled'
     );
-    assert.equal(await button.locator('.download-spinner').count(), 0);
+    assert.equal(await button.locator('.download-progress').count(), 0);
     for (let attempt = 0; attempt < 2; attempt++) {
       const saved = page.waitForEvent('download');
       await page
         .getByTestId('Downloads-File-49')
-        .locator('.download-file__main')
+        .getByRole('button', { name: 'Скачать', exact: true })
         .click();
       assert.equal((await saved).suggestedFilename(), 'Задачи.xlsx');
       await page.waitForFunction(() => !window.downloads.isDownloading);
@@ -239,13 +332,70 @@ async function main() {
     slowDownload = true;
     await page
       .getByTestId('Downloads-File-49')
-      .locator('.download-file__main')
+      .getByRole('button', { name: 'Скачать', exact: true })
       .click();
+    await page.waitForFunction(
+      () =>
+        window.downloads.downloadProgress['49'] === 15 ||
+        window.downloads.actionErrors['49']
+    );
+    assert.equal(
+      await page.evaluate(() => window.downloads.actionErrors['49']),
+      undefined
+    );
+    const fileProgress = page
+      .getByTestId('Downloads-File-49')
+      .locator('.download-progress');
+    for (const progress of [
+      fileProgress,
+      button.locator('.download-progress')
+    ]) {
+      assert.equal(await progress.getAttribute('aria-valuenow'), '15');
+      assert.equal(
+        await progress
+          .locator('.download-progress__value')
+          .getAttribute('stroke-dashoffset'),
+        '85'
+      );
+      assert.equal(
+        await progress.evaluate(
+          element => element.getAnimations({ subtree: true }).length
+        ),
+        0
+      );
+    }
+    assert.equal(
+      await page
+        .getByTestId('Downloads-File-49')
+        .locator('.download-file__status')
+        .textContent(),
+      '15%'
+    );
+    await page.screenshot({
+      path: path.resolve(
+        '../../.isolated-runtime/excel-downloads-progress.png'
+      ),
+      fullPage: true
+    });
+    transferResponse.write(Buffer.alloc(45000));
+    await page.waitForFunction(
+      () => window.downloads.downloadProgress['49'] === 60
+    );
+    assert.equal(await fileProgress.getAttribute('aria-valuenow'), '60');
+    assert.equal(
+      await button
+        .locator('.download-progress__value')
+        .getAttribute('stroke-dashoffset'),
+      '40'
+    );
     await page
       .getByTestId('Downloads-File-49')
-      .getByTitle('Отменить загрузку')
+      .getByTitle('Остановить загрузку')
       .click();
     await page.waitForFunction(() => !window.downloads.isDownloading);
+    for (let attempt = 0; attempt < 20 && !transferClosed; attempt++)
+      await new Promise(resolve => setTimeout(resolve, 50));
+    assert(transferClosed, 'Остановка обрывает настоящий HTTP-поток');
     assert(
       rows.find(item => item.id === '49'),
       'Отмена скачивания не удаляет готовый файл'
@@ -277,10 +427,23 @@ async function main() {
     assert.deepEqual(await page.evaluate(() => window.componentErrors), []);
     assert.deepEqual(errors, []);
     console.log(
-      'PASS downloads header, dimensions, day groups, scroll, repeat download, cancel, delete, reload, error recovery, logout'
+      'PASS header order, card design, real 15%/60% progress without rotation, scroll, repeat download, HTTP cancel, delete, reload, error recovery, logout'
     );
+  } catch (error) {
+    console.error('Progress diagnostics', {
+      connected: Boolean(transferResponse),
+      closed: transferClosed,
+      state: await page.evaluate(() => ({
+        progress: window.downloads?.downloadProgress,
+        errors: window.downloads?.actionErrors
+      })),
+      errors
+    });
+    throw error;
   } finally {
     await browser.close();
+    transferServer.closeAllConnections();
+    await new Promise(resolve => transferServer.close(resolve));
   }
 }
 main().catch(error => {

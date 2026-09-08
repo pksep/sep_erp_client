@@ -48,6 +48,10 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
     () => Object.keys(downloadProgress.value).length > 0
   );
   const isBusy = computed(() => activeCount.value > 0 || isDownloading.value);
+  // Передача всегда одна: шапка показывает тот же фактический процент, что и карточка.
+  const currentDownloadProgress = computed(
+    () => Object.values(downloadProgress.value)[0] ?? null
+  );
 
   /** История читается порциями; обновление первой страницы не выбрасывает загруженные старые дни. */
   const refresh = async (loadMore = false): Promise<void> => {
@@ -297,6 +301,7 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
     busyActions,
     isDownloading,
     isBusy,
+    currentDownloadProgress,
     setUser,
     refresh,
     open,

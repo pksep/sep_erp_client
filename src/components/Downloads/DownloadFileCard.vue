@@ -1,45 +1,46 @@
 <template>
   <article class="download-file" :data-testid="`Downloads-File-${entry.id}`">
     <div class="download-file__row">
-      <button
-        class="download-file__main"
-        :disabled="!canDownload"
-        :title="fileName"
-        @click="downloads.download(entry.id)"
-      >
-        <DownloadFileIcon
-          :is-me-sender="false"
-          :is-loaded="!active && !transferring"
-          :percent="progress"
-          icon="download"
-        />
-        <span class="download-file__info">
-          <span class="download-file__name">{{ fileName }}</span>
-          <span class="download-file__size"
-            >{{ statusLabel
-            }}<template v-if="size"> · {{ size }}</template></span
+      <DownloadFileIcon :loading="active || transferring" :percent="progress" />
+      <div class="download-file__info">
+        <span class="download-file__name" :title="fileName">{{
+          fileName
+        }}</span>
+        <div class="download-file__meta">
+          <span v-if="statusLabel" class="download-file__status">{{
+            statusLabel
+          }}</span>
+          <span v-if="size" class="download-file__size">{{ size }}</span>
+          <button
+            v-if="active || transferring"
+            class="download-file__link"
+            title="Остановить загрузку"
+            :disabled="
+              actionBusy || entry.status === ExcelExportStatus.cancelling
+            "
+            @click="downloads.cancel(entry.id)"
           >
-        </span>
-      </button>
+            Остановить загрузку
+          </button>
+          <button
+            v-else-if="entry.status === ExcelExportStatus.completed"
+            class="download-file__link"
+            :disabled="!canDownload"
+            @click="downloads.download(entry.id)"
+          >
+            Скачать
+          </button>
+        </div>
+      </div>
       <button
-        v-if="active || transferring"
-        class="download-file__action"
-        :disabled="actionBusy || entry.status === ExcelExportStatus.cancelling"
-        :aria-label="`Отменить загрузку ${fileName}`"
-        title="Отменить загрузку"
-        @click="downloads.cancel(entry.id)"
-      >
-        <YIcon name="cross-small" :width="24" :height="24" />
-      </button>
-      <button
-        v-else
-        class="download-file__action"
-        :disabled="actionBusy"
-        :aria-label="`Удалить ${fileName}`"
+        v-if="!active && !transferring"
+        class="download-file__delete"
         title="Удалить файл из загрузок"
+        :aria-label="`Удалить ${fileName}`"
+        :disabled="actionBusy"
         @click="downloads.remove(entry.id)"
       >
-        <YIcon name="trash" :width="24" :height="24" />
+        <YIcon name="trash" :height="24" :width="24" />
       </button>
     </div>
     <p
@@ -86,36 +87,41 @@ const canDownload = computed(
     !downloads.isDownloading &&
     !actionBusy.value
 );
+// Размер относится ко всему файлу; процент рядом показывает долю полученных байтов.
 const size = computed(() => {
   const bytes = props.entry.sizeBytes;
   if (bytes === undefined) return '';
   return bytes < 1024
-    ? `${bytes} Б`
+    ? `${bytes} B`
     : bytes < 1024 ** 2
-      ? `${(bytes / 1024).toFixed(1)} КБ`
-      : `${(bytes / 1024 ** 2).toFixed(1)} МБ`;
+      ? `${(bytes / 1024).toFixed(1)} Kb`
+      : `${(bytes / 1024 ** 2).toFixed(1)} Mb`;
 });
 const statusLabel = computed(() => {
   if (transferring.value)
-    return progress.value === null
-      ? 'Скачивание…'
-      : `Скачивание ${progress.value}%`;
+    return progress.value === null ? 'Скачивание…' : `${progress.value}%`;
+  // До передачи размер/процент формирования неизвестны; не выдаём ожидание за 0%.
   return {
     [ExcelExportStatus.queued]: 'В очереди',
     [ExcelExportStatus.processing]: 'Формирование…',
-    [ExcelExportStatus.cancelling]: 'Отмена…',
+    [ExcelExportStatus.cancelling]: 'Остановка…',
     [ExcelExportStatus.cancelled]: 'Отменено',
-    [ExcelExportStatus.completed]: 'Скачать',
+    [ExcelExportStatus.completed]: '',
     [ExcelExportStatus.failed]: 'Ошибка формирования'
   }[props.entry.status];
 });
 </script>
 
 <style scoped>
-/* Геометрия и типографика MessageBubbleFiles из чата, без его служебных данных сообщения. */
 .download-file {
-  padding-block: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--action-primary-bg, #77a6ff);
+  color: var(--text-on-brand, #fff);
   min-width: 0;
+}
+.download-file + .download-file {
+  margin-top: 10px;
 }
 .download-file__row {
   display: flex;
@@ -123,66 +129,61 @@ const statusLabel = computed(() => {
   gap: 10px;
   min-width: 0;
 }
-.download-file__main {
-  all: unset;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: 1;
-  min-width: 0;
-  cursor: pointer;
-}
-.download-file__main:disabled {
-  cursor: default;
-}
-.download-file__main :deep(svg) {
-  flex: 0 0 48px;
-}
 .download-file__info {
   display: flex;
   flex-direction: column;
+  flex: 1;
   min-width: 0;
+  gap: 4px;
 }
 .download-file__name {
-  font-size: 16px;
-  line-height: 100%;
+  font-size: 14px;
+  line-height: 16px;
   font-weight: 400;
-  margin-right: 10px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--text-primary);
 }
-.download-file__size {
+.download-file__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   font-size: 12px;
   font-weight: 400;
-  line-height: 100%;
-  margin-top: 4px;
-  color: var(--text-secondary, #757d8a);
+  line-height: 14px;
 }
-.download-file__action {
+.download-file__link,
+.download-file__delete {
   all: unset;
-  display: flex;
+  color: inherit;
   cursor: pointer;
-  color: var(--text-secondary, #757d8a);
+}
+.download-file__link {
+  white-space: nowrap;
+}
+.download-file__link:hover {
+  text-decoration: underline;
+}
+.download-file__delete {
+  display: flex;
   flex: 0 0 24px;
 }
-.download-file__action:hover {
-  color: var(--text-link, #407bff);
-}
-.download-file__action:disabled {
+.download-file__link:disabled,
+.download-file__delete:disabled {
   cursor: default;
-  color: var(--text-disabled);
+  opacity: 0.65;
 }
-.download-file__main:focus-visible,
-.download-file__action:focus-visible {
-  outline: 2px solid var(--text-link, #407bff);
+.download-file__link:focus-visible,
+.download-file__delete:focus-visible {
+  outline: 2px solid var(--text-on-brand, #fff);
   outline-offset: 3px;
   border-radius: 4px;
 }
 .download-file__error {
-  margin: 4px 0 0 52px;
+  margin: 4px 0 0 42px;
   font-size: 12px;
-  color: var(--status-error);
+  font-weight: 400;
+  overflow-wrap: anywhere;
 }
 </style>
