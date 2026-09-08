@@ -381,14 +381,14 @@ const getAssemblyOperationExcelColumns =
  */
 const exportAssemblyOperationsToExcel = async (): Promise<void> => {
   // Сервер повторит текущую фильтрацию для всей выборки, а не только видимых строк.
-  const isDownloaded = await startExcelExport({
+  const isQueued = await startExcelExport({
     reportType: ExcelExportReportType.assemblyOperationList,
     columns: getAssemblyOperationExcelColumns(),
     filters: getAssemblyOperationFilters()
   });
 
-  if (isDownloaded) {
-    // После скачивания возвращаем пользователя к основной таблице.
+  if (isQueued) {
+    // Задание принято: возвращаем пользователя к таблице, файл продолжает формироваться.
     state.checkColumns.clear();
     state.openPrint = false;
   }

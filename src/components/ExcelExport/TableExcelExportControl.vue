@@ -238,11 +238,11 @@ const closeColumnSelection = (): void => {
 const handleExport = async (): Promise<void> => {
   if (selectedColumns.value.size === 0 || isExporting.value) return;
 
-  const isDownloaded = await startExcelExport(
+  const isQueued = await startExcelExport(
     props.createRequest(Array.from(selectedColumns.value))
   );
 
-  if (isDownloaded) closeColumnSelection();
+  if (isQueued) closeColumnSelection();
 };
 
 onBeforeUnmount(stopSidePanelAlignment);

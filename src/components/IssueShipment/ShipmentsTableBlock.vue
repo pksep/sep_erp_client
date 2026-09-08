@@ -86,6 +86,7 @@
           :is-show-plus="props.isShowPlus"
           :range="state.rangeToTable"
           :search-string="props.searchString"
+          :selected-columns="props.selectedColumns"
           :shipment-sclad="true"
           :shipment-status="state.status"
           :warehouse-readiness-date-filter="state.warehouseReadinessDateFilter"
@@ -113,7 +114,11 @@ import {
   IShipmentsTableBlockEmit,
   IShipmentsTableBlockProps
 } from '@/components/IssueShipment/interfaces/interfaces';
-import { ModelCompany, statusShipment } from '@pksep/zod-shared';
+import {
+  ModelCompany,
+  statusShipment,
+  type CreateWarehouseShipmentExcelExport
+} from '@pksep/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
@@ -276,7 +281,20 @@ onMounted(async () => {
   }
 });
 
+/** Передаёт запрос складской таблицы без повторного описания её фильтров. */
+const createExcelExportRequest = (
+  columns: CreateWarehouseShipmentExcelExport['columns']
+): CreateWarehouseShipmentExcelExport => {
+  // Используется только складской страницей после монтирования дочерней таблицы.
+  return shipmentsTableRef.value.createExcelExportRequest(columns);
+};
+const isExcelExportDisabled = computed(
+  () => shipmentsTableRef.value?.isExcelExportDisabled ?? true
+);
+
 defineExpose({
+  createExcelExportRequest,
+  isExcelExportDisabled,
   shipmentComplit,
   deletePosition
 });

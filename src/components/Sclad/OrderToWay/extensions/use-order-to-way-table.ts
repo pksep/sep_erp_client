@@ -16,7 +16,6 @@ import {
   StockOrderType
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
-import printJS from 'print-js';
 import { computed, nextTick, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { useRoute, useRouter } from 'vue-router';
@@ -258,69 +257,6 @@ const useOrderToWayTable = (
     return func();
   };
 
-  const printOrders = (orders: ModelStockOrder[]) => {
-    let ordersToWay = [];
-
-    if (state.type === 3) {
-      ordersToWay = getAllDeliveries.value.map(getItemByDelivery);
-    } else {
-      ordersToWay = getStockOrdersToWay(orders);
-    }
-
-    const printedOrders = ordersToWay.map((order, idx) => ({
-      ...order,
-      idx: idx + 1,
-      type:
-        state.type !== 3
-          ? $tt(`orderToWay.table.body.providerType.${order.type}`)
-          : order.name,
-      dateOrder: order.dateOrder
-        ? getLocalDate(String(order.dateOrder))
-        : order.numberBill,
-      createdAt: getLocalDate(String(order.createdAt))
-    }));
-
-    printJS({
-      printable: printedOrders,
-      type: 'json',
-      properties: [
-        {
-          field: 'idx',
-          displayName: '№'
-        },
-
-        {
-          field: 'numberOrder',
-          displayName: $tt('orderToWay.table.headers.number')
-        },
-
-        {
-          field: 'createdAt',
-          displayName: $tt('orderToWay.table.headers.dataCreate')
-        },
-
-        {
-          field: 'type',
-          displayName: $tt('orderToWay.table.headers.provider')
-        },
-
-        {
-          field: 'dateOrder',
-          displayName: $tt('orderToWay.table.headers.numberWaybillAndDate')
-        },
-
-        {
-          field: 'sum',
-          displayName: $tt('orderToWay.table.headers.sum')
-        }
-      ],
-      header: 'Заказано/в пути',
-      style: `
-      td:last-child, td:first-child, td:nth-child(3), td:nth-child(5) { text-align: center }
-      `
-    });
-  };
-
   const getStockOrdersToWay = (
     orders: ModelStockOrder[]
   ): IOrderToWayTableOrder[] => {
@@ -465,7 +401,6 @@ const useOrderToWayTable = (
     paginationFetch,
     resetFilter,
     clearPagination,
-    printOrders,
     getStockOrdersToWay,
     unmountSearch,
     switchType,
