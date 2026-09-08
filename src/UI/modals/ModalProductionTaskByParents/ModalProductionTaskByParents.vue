@@ -98,7 +98,11 @@
               class="modal-production-task-by-parents__label-title"
               :data-testid="`${dataTestid}-Content-BlockInfo-LabelDeficitByPTParents-LabelTitle`"
             >
-              Дефицит по ПЗ родителей:
+              {{
+                state.ordersSummary
+                  ? 'Дефицит по сводной таблице:'
+                  : 'Дефицит по ПЗ родителей:'
+              }}
             </div>
 
             <div
@@ -149,6 +153,7 @@
             :data-testid="`${dataTestid}-Content-BlockTable-Table`"
             :is-error-fetch="state.isFetchError"
             :tasks="state.tasks"
+            :summary-by-parent="summaryByParent"
             @open-operation-by-pt="openOperationByPt"
             @unmount-refresh="init"
           />
@@ -179,6 +184,8 @@
 import useCbed from '@/api/cbed';
 import useDetal from '@/api/detal';
 import useMaterials from '@/api/materials';
+import useProductionTask from '@/api/production-task';
+import { groupOrdersSummaryByParent } from '@/components/ProductionTask/extensions/group-orders-summary-by-parent';
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import usePTByEntity from '@/components/ProductionTask/extensions/use-pt-by-entity';
 import { ITablePTByEntityTask } from '@/components/ProductionTask/interface';
@@ -187,11 +194,12 @@ import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import {
   IModalProductionTaskByParentsEmit,
-  IModalProductionTaskByParentsProps
+  IModalProductionTaskByParentsProps,
+  IModalProductionTaskByParentsState
 } from '@/UI/modals/ModalProductionTaskByParents/interface/interface';
 import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
-import { IzdType, StockOrderType } from '@pksep/zod-shared';
+import { IzdType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 /**
@@ -216,31 +224,20 @@ const {
 } = useMaterials();
 
 const { getProductionTasks } = usePTByEntity();
+const { fetchOrdersSummaryByEntity } = useProductionTask();
 
 const props = withDefaults(defineProps<IModalProductionTaskByParentsProps>(), {
   dataTestid: 'ModalProductionTaskByParents'
 });
 const emit = defineEmits<IModalProductionTaskByParentsEmit>();
+let requestVersion = 0;
 
 const unmountClose = (): void => {
   emit('unmount-close');
 };
 
-const state = reactive<{
-  name: string;
-  designation: string;
-  demandByPTParents: number;
-  deficitByPTParents: number;
-  quantityOnStock: number;
-  loader: boolean;
-  isFetchError: boolean;
-  tasks: ITablePTByEntityTask[];
-  selectedOperationId: number | undefined;
-  selectedProductionEntityId: number | undefined;
-  selectedProductionEntityType: StockOrderType | undefined;
-  selectedProductionTaskId: number | undefined;
-  isShowOperationByPtModal: boolean;
-}>({
+const state = reactive<IModalProductionTaskByParentsState>({
+  ordersSummary: null,
   name: '',
   designation: '',
   demandByPTParents: 0,
@@ -255,6 +252,13 @@ const state = reactive<{
   selectedProductionTaskId: undefined,
   isShowOperationByPtModal: false
 });
+
+/** Используем ту же группировку готовых строк, что и окно сводной таблицы. */
+const summaryByParent = computed(() =>
+  state.ordersSummary
+    ? groupOrdersSummaryByParent(state.ordersSummary.rows)
+    : null
+);
 
 const typeLabel = computed(() => {
   if (props.type === IzdType.material) return 'материала';
@@ -294,8 +298,10 @@ const openOperationByPt = (task: ITablePTByEntityTask): void => {
  * Подгружает данные в зависимости от типа сущности и устанавливает значения в поля и в таблицу
  */
 const init = async (): Promise<void> => {
+  const version = ++requestVersion;
+  const { type, id } = props;
   // Закрываем окно, если обязательные параметры запроса отсутствуют.
-  if (!props.type || !props.id) return unmountClose();
+  if (!type || !id) return unmountClose();
 
   // Сбрасываем ошибку таблицы перед первоначальной и повторной загрузкой.
   state.isFetchError = false;
@@ -306,17 +312,17 @@ const init = async (): Promise<void> => {
     let res;
 
     // Грузим данные
-    switch (props.type) {
+    switch (type) {
       case IzdType.detal:
-        res = await fetchGetRelativesProductionTaskByDetal(props.id);
+        res = await fetchGetRelativesProductionTaskByDetal(id);
         break;
 
       case IzdType.cbed:
-        res = await fetchGetRelativesProductionTaskByCbed(props.id);
+        res = await fetchGetRelativesProductionTaskByCbed(id);
         break;
 
       case IzdType.material:
-        res = await fetchGetRelativesProductionTaskByMaterial(props.id);
+        res = await fetchGetRelativesProductionTaskByMaterial(id);
         break;
 
       case IzdType.product:
@@ -330,29 +336,48 @@ const init = async (): Promise<void> => {
         return;
     }
 
+    // Ответ закрытого окна или предыдущего обновления уже не актуален.
+    if (version !== requestVersion) return;
+
     // Пустой ответ считаем ошибкой загрузки, не очищая текущие данные.
     if (!res) {
       state.isFetchError = true;
       return;
     }
 
-    // Подготавливаем данные сущности после успешного ответа.
+    // Загружаем канонический расчёт; материалы пока не имеют сводной таблицы.
+    const ordersSummary =
+      type === IzdType.material
+        ? null
+        : await fetchOrdersSummaryByEntity(type, id);
+    if (version !== requestVersion) return;
+    if (type !== IzdType.material && !ordersSummary) {
+      state.isFetchError = true;
+      return;
+    }
+
+    // Подготавливаем оба ответа до изменения отображаемых значений.
     const item = res.relativeEntity;
+    const tasks = getProductionTasks(res.productionOperationPoses) || [];
 
     // Обновляем информационный блок только после успешной загрузки.
     state.name = item.name;
     state.designation = item.designation;
-    state.demandByPTParents = item.totalNeedsByRelatives;
-    state.deficitByPTParents = item.totalDeficitByRelatives;
+    state.demandByPTParents =
+      ordersSummary?.totalOrderNeed ?? item.totalNeedsByRelatives;
+    state.deficitByPTParents =
+      ordersSummary?.totalDeficit ?? item.totalDeficitByRelatives;
     state.quantityOnStock = item.quantity;
 
     // Заменяем строки таблицы только после успешной подготовки ответа.
-    state.tasks = getProductionTasks(res.productionOperationPoses) || [];
+    state.tasks = tasks;
+    state.ordersSummary = ordersSummary;
   } catch (error) {
+    if (version !== requestVersion) return;
     // Отмененный запрос не должен отображаться как ошибка таблицы.
     if (isAbortError(error)) return;
 
-    // Устанавливаем ошибку единственного запроса модального окна.
+    // Ошибка любого запроса сохраняет предыдущие данные и позволяет повторить загрузку.
     state.isFetchError = true;
 
     // Показываем сообщение клиентской ошибки через общий helper.
@@ -363,7 +388,7 @@ const init = async (): Promise<void> => {
     throw error;
   } finally {
     // Гарантированно скрываем loader после завершения запроса.
-    state.loader = false;
+    if (version === requestVersion) state.loader = false;
   }
 };
 
@@ -371,7 +396,11 @@ const init = async (): Promise<void> => {
  * Сбрасывает все поля
  */
 const reset = (): void => {
+  // Поздний ответ не должен восстанавливать данные закрытого окна.
+  requestVersion += 1;
+  state.loader = false;
   // Очищаем информационные поля после полного закрытия окна.
+  state.ordersSummary = null;
   state.name = '';
   state.designation = '';
   state.demandByPTParents = 0;

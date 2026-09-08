@@ -87,9 +87,9 @@
         <YTableRow
           class="table-pt-by-entity__row table-pt-by-entity__row_pt"
           :class="{
-            'table-pt-by-entity__row_not-deficit': task.items.every(
-              item => item.deficit === 0
-            )
+            'table-pt-by-entity__row_not-deficit': props.summaryByParent
+              ? getSummaryDeficit(task) === 0
+              : task.items.every(item => item.deficit === 0)
           }"
           :data-testid="`${dataTestid}-Row${task.id}`"
         >
@@ -145,11 +145,13 @@
         </YTableRow>
 
         <YTableRow
-          v-for="item in task.items"
+          v-for="(item, itemIndex) in task.items"
           :key="`${task.id}-${item.id}`"
           class="table-pt-by-entity__row table-pt-by-entity__row_entity"
           :class="{
-            'table-pt-by-entity__row_not-deficit': item.deficit === 0
+            'table-pt-by-entity__row_not-deficit': props.summaryByParent
+              ? getSummaryDeficit(task) === 0
+              : item.deficit === 0
           }"
           :data-testid="`${dataTestid}-Row${task.id}+${item.id}`"
         >
@@ -199,19 +201,27 @@
 
           <!-- Потребность по ПЗ -->
           <YTableTd
+            v-if="!props.summaryByParent || itemIndex === 0"
             class="table-pt-by-entity__td center"
             :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Demand`"
+            :rowspan="props.summaryByParent ? task.items.length : 1"
           >
-            {{ item.demand }}
+            {{
+              props.summaryByParent
+                ? props.summaryByParent.needByProductionTask.get(task.id) ?? 0
+                : item.demand
+            }}
           </YTableTd>
 
           <!-- Дефицит по ПЗ -->
           <YTableTd
+            v-if="!props.summaryByParent || itemIndex === 0"
             v-number-colored
             class="table-pt-by-entity__td center"
             :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Deficit`"
+            :rowspan="props.summaryByParent ? task.items.length : 1"
           >
-            {{ item.deficit }}
+            {{ props.summaryByParent ? getSummaryDeficit(task) : item.deficit }}
           </YTableTd>
         </YTableRow>
       </template>
@@ -262,6 +272,12 @@ const props = withDefaults(defineProps<ITablePTByEntityProps>(), {
 const emit = defineEmits<ITablePTByEntityEmit>();
 
 const router = useRouter();
+
+/** Возвращает общий дефицит ПЗ, не дублируя его на каждой сущности родителя. */
+const getSummaryDeficit = (task: ITablePTByEntityTask): number => {
+  // Отсутствующее в сводной ПЗ не имеет текущего дефицита.
+  return props.summaryByParent?.deficitByProductionTask.get(task.id) ?? 0;
+};
 
 const state = reactive<{
   selectedId: number | null;
