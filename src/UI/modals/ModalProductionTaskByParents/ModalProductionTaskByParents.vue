@@ -152,8 +152,8 @@
             class="modal-production-task-by-parents__table"
             :data-testid="`${dataTestid}-Content-BlockTable-Table`"
             :is-error-fetch="state.isFetchError"
-            :tasks="state.tasks"
             :summary-by-parent="summaryByParent"
+            :tasks="state.tasks"
             @open-operation-by-pt="openOperationByPt"
             @unmount-refresh="init"
           />
