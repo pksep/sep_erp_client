@@ -344,7 +344,8 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Equipment"]' },
       content: {
         title: 'Оборудование',
-        description: 'Название оборудование.'
+        description:
+          'Название оборудования. Плюсик в правом верхнем углу ячейки открывает «Выбранные позиции» для разделения ПЗ.'
       }
     },
     {
