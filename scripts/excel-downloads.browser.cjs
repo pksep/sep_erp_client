@@ -297,6 +297,16 @@ async function main() {
     assert.deepEqual(geometry.name, ['14px', '400', 'rgb(255, 255, 255)']);
     assert.deepEqual(geometry.meta, ['12px', '400', 'rgb(255, 255, 255)']);
     assert.deepEqual(geometry.link, ['12px', '400', 'rgb(255, 255, 255)']);
+    assert(
+      await page
+        .locator('.download-file__link')
+        .evaluateAll(links =>
+          links.every(
+            link => getComputedStyle(link).textDecorationLine === 'underline'
+          )
+        ),
+      'Скачать и Остановить загрузку подчёркнуты без наведения'
+    );
     assert.equal(
       await page
         .getByTestId('Downloads-File-48')

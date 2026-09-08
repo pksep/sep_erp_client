@@ -161,8 +161,6 @@ const statusLabel = computed(() => {
 }
 .download-file__link {
   white-space: nowrap;
-}
-.download-file__link:hover {
   text-decoration: underline;
 }
 .download-file__delete {
