@@ -5,19 +5,19 @@
     <template #default>
       <div
         v-if="state.isInitialLoading"
+        aria-label="Загрузка доски"
         class="project-page__initial-skeleton"
         data-testid="ProjectPage-InitialLoader"
         role="status"
-        aria-label="Загрузка доски"
       >
-        <div class="project-page__initial-filters" aria-hidden="true">
+        <div aria-hidden="true" class="project-page__initial-filters">
           <YSkeleton class="project-page__initial-settings" />
           <YSkeleton class="project-page__initial-search" />
           <YSkeleton class="project-page__initial-filter" />
           <YSkeleton class="project-page__initial-project" />
         </div>
         <div class="project-page__initial-content">
-          <div class="project-page__initial-sidebar" aria-hidden="true">
+          <div aria-hidden="true" class="project-page__initial-sidebar">
             <YSkeleton class="project-page__initial-add-board" />
             <YSkeleton
               v-for="index in 3"
@@ -266,9 +266,9 @@
                   <YTooltip
                     v-else
                     class="board-column__title-tooltip"
-                    :hint="col.title"
                     position="bottom-center"
                     type="white"
+                    :hint="col.title"
                   >
                     <p
                       class="board-column__title"

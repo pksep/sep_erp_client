@@ -1,5 +1,5 @@
 <template>
-  <div class="board-loading-column" aria-hidden="true">
+  <div aria-hidden="true" class="board-loading-column">
     <YSkeleton class="board-loading-column__header" />
     <div class="board-loading-column__cards">
       <YSkeleton
