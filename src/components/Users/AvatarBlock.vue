@@ -1,5 +1,9 @@
 <template>
-  <div class="avatar-block" data-testid="AvatarBlock">
+  <div
+    class="avatar-block"
+    data-testid="AvatarBlock"
+    :data-tour-id="props.dataTourId"
+  >
     <div class="avatar-block__content" data-testid="AvatarBlock-Content">
       <Avatar
         ref="avatarRef"

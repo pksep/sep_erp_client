@@ -2,10 +2,12 @@
   <UserContactInfo
     class="stable-contact-info"
     :data-testid="`StableContactInfo-${state.id}`"
+    :data-tour-id="props.dataTourId"
   >
     <UserRowInfo
       :can-edit="!isShow && hasAccess"
       :data-testid="`StableContactInfo-${state.id}-RowInfo`"
+      :data-tour-id="props.dataTourId ? `${props.dataTourId}-Role` : undefined"
       :is-show-delete="false"
     >
       <template #title>Должность</template>
@@ -31,6 +33,7 @@
     <UserRowInfo
       :can-edit="!isShow && hasAccess"
       :data-testid="`StableContactInfo-${state.id}-RowInfo-2`"
+      :data-tour-id="props.dataTourId ? `${props.dataTourId}-Tabel` : undefined"
       :is-show-delete="false"
     >
       <template #title>Табельный номер</template>
@@ -55,6 +58,7 @@
     <UserRowInfo
       :can-edit="!isShow && hasAccess"
       :data-testid="`StableContactInfo-${state.id}-RowInfo-3`"
+      :data-tour-id="props.dataTourId ? `${props.dataTourId}-Login` : undefined"
       :is-show-delete="false"
     >
       <template #title>Логин</template>
@@ -79,6 +83,9 @@
     <UserRowInfo
       :can-edit="!isShow && hasAccess"
       :data-testid="`StableContactInfo-${state.id}-RowInfo-4`"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-DateWork` : undefined
+      "
       :is-show-delete="false"
     >
       <template #title>Дата приема на работу</template>
@@ -102,6 +109,9 @@
     <UserRowInfo
       :can-edit="!isShow && hasAccess"
       :data-testid="`StableContactInfo-${state.id}-RowInfo-5`"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-Birthday` : undefined
+      "
       :is-show-delete="false"
     >
       <template #title>День рождения</template>
@@ -126,6 +136,9 @@
       v-if="!isShow"
       :can-edit="!isShow && hasAccess"
       :data-testid="`StableContactInfo-${state.id}-RowInfo-6`"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-Password` : undefined
+      "
       :is-show-delete="false"
     >
       <template #title>{{ passwordName }}</template>
@@ -150,6 +163,9 @@
     <UserRowInfo
       :can-edit="!isShow && hasAccess"
       :data-testid="`StableContactInfo-${state.id}-RowInfo`"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-Subdivision` : undefined
+      "
       :is-show-delete="false"
     >
       <template #title>Подразделение</template>
@@ -188,7 +204,7 @@ defineOptions({
   name: 'StableContactInfo'
 });
 
-withDefaults(defineProps<IStableContactInfoProps>(), {
+const props = withDefaults(defineProps<IStableContactInfoProps>(), {
   isShow: true,
   isCreated: false,
   isEdit: false,

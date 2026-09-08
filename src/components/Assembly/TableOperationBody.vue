@@ -3,6 +3,7 @@
     id="assemble-operation"
     class="assembly-operation"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.dataTourId"
   >
     <div
       class="order-filter__with-filters"
@@ -11,6 +12,9 @@
       <OrderFilter
         class="order-filter"
         data-testid="DeficitCbed-Filters-OrderFilter"
+        :data-tour-id="
+          props.dataTourId ? `${props.dataTourId}-OrderFilter` : undefined
+        "
         :selected-ids="selectedOrderIds"
         :subtype-entity="[IzdType.cbed, IzdType.product]"
         :type-entity="state.filteringType"
@@ -26,6 +30,9 @@
           is-one
           multiple
           :data-testid="`${props.dataTestid}-ParentFilter`"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-ParentFilter` : undefined
+          "
           :initial-ids="state.initialParentIds"
           :is-show-detal="false"
           @unmount-select="unmountParentFilter"
@@ -33,6 +40,9 @@
 
         <YFilterTag
           data-testid="DeficitCbed-Filters-Status"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-StatusFilter` : undefined
+          "
           title="Статус: "
           :multiply="false"
           :options="state.statusOperation"
@@ -45,6 +55,9 @@
         <TableOperation
           class="order-filter__table"
           data-testid="TableOperationBody-TableOperation-TableOperation"
+          :tour-id-prefix="
+            props.dataTourId ? `${props.dataTourId}-Table` : undefined
+          "
           is-assembly
           :is-error-fetch="state.isErrorFetch"
           :is-loading="state.isLoading"
@@ -68,6 +81,11 @@
           <YButton
             class="assembly__button"
             data-testid="TableOperationBody-Button-SelectTableColumns"
+            :data-tour-id="
+              props.dataTourId
+                ? `${props.dataTourId}-PrintColumnsButton`
+                : undefined
+            "
             size="small"
             :disabled="state.openPrint"
             @click="handlePrint"
@@ -79,6 +97,11 @@
 
         <YButton
           data-testid="TableOperationBody-Button-ExportToExcel"
+          :data-tour-id="
+            props.dataTourId
+              ? `${props.dataTourId}-ExportExcelButton`
+              : undefined
+          "
           size="small"
           disabled
           @click="uploadToExcel"
@@ -88,6 +111,9 @@
 
         <YButton
           data-testid="TableOperationBody-Button-ShapeBid"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-ShapeBidButton` : undefined
+          "
           size="small"
           disabled
           @click="shapeBid"

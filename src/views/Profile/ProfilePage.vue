@@ -1,11 +1,17 @@
 <template>
-  <BasePage class="profile-page" data-testid="ProfilePage">
+  <BasePage
+    class="profile-page"
+    data-testid="ProfilePage"
+    data-tour-id="ProfilePage-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>{{ $tt('views.profile') }}</template>
 
     <template #default>
       <UsersBlock
         class="profile-page__user-block"
         data-testid="ProfilePage-UserBlock"
+        data-tour-id="ProfilePage-UserBlock"
         type="edit"
         :is-fetch-error="state.isFetchError"
         :is-loading="state.loader"
@@ -36,6 +42,8 @@ import { v4 } from 'uuid';
 import useUsers from '@/api/users';
 import useDocuments from '@/api/documents';
 import { isClientError } from '@pksep/reqi';
+import { useTour } from '@/extensions/use-tour';
+import { profileTour } from '@/views/Profile/profile.tour';
 
 defineOptions({
   name: 'ProfilePage'
@@ -46,6 +54,7 @@ const userStore = useUsersStore();
 const { fetchGetUserById } = useUsers();
 const authStore = useAuthStore();
 const { pushDocuments } = useDocuments();
+const { startThisTour } = useTour('profile-tour', profileTour);
 
 const hasAccess = computed(() =>
   authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)

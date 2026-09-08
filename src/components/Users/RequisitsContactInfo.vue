@@ -2,11 +2,13 @@
   <UserContactInfo
     class="requisits-contact-info"
     data-testid="UsersBlock-Block-2-ContactInfo-2"
+    :data-tour-id="props.dataTourId"
     :can-create="(isEdit || isCreated) && hasAccess"
     @unmount-create="unmountsCreateAdditionalInfo"
   >
     <UserRowInfo
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-1"
+      :data-tour-id="props.dataTourId ? `${props.dataTourId}-Phone` : undefined"
       :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
@@ -31,6 +33,9 @@
 
     <UserRowInfo
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-5"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-AddressProps` : undefined
+      "
       :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
@@ -55,6 +60,9 @@
 
     <UserRowInfo
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-4"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-Address` : undefined
+      "
       :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
@@ -79,6 +87,7 @@
 
     <UserRowInfo
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-2"
+      :data-tour-id="props.dataTourId ? `${props.dataTourId}-Email` : undefined"
       :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
@@ -104,6 +113,9 @@
     <UserRowInfo
       ref="userRowInfoRef"
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-3"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-Telegram` : undefined
+      "
       :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
@@ -133,6 +145,9 @@
       can-delete
       :can-edit="!isShow && hasAccess"
       :data-testid="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}`"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-Additional` : undefined
+      "
       @unmount-delete="unmountsDeleteAdditionalInfo(info)"
     >
       <template #title>

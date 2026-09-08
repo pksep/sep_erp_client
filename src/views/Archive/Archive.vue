@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="archive" data-testid="Archive">
+  <BasePage
+    class="archive"
+    data-testid="Archive"
+    data-tour-id="Archive-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>Архив</template>
 
     <template #default>
@@ -7,6 +12,7 @@
         <FilterActionType
           v-model="state.chooseOptions"
           class="actions__select actions__select_type"
+          data-tour-id="Archive-EntityTypeFilter"
           :include-category="includeCategory"
           :is-posible-to-clear="false"
         />
@@ -14,6 +20,7 @@
         <ArchiveTable
           class="archive__table"
           data-testid="Archive-Content-Table"
+          data-tour-id="ArchiveTable"
           :data="state.data"
           :is-error-fetch="state.isErrorFetch"
           :is-loading="state.loader"
@@ -47,6 +54,12 @@ import useFilters from '@/extensions/filters/use-filter';
 import useDocuments from '@/api/documents';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
+import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
+import { useTour } from '@/extensions/use-tour';
+import {
+  archiveColumnTourSelectors,
+  archiveTour
+} from '@/views/Archive/archive.tour';
 
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
@@ -86,6 +99,16 @@ const state = reactive({
   documentParams: [],
   documentParamsCount: 0
 });
+
+const orderedArchiveTour = computed(() =>
+  createOrderedTour({
+    columnSelectors: archiveColumnTourSelectors,
+    orderedColumns: state.data.header.map(item => item.label),
+    tour: archiveTour
+  })
+);
+
+const { startThisTour } = useTour('archive-tour', orderedArchiveTour);
 
 const includeCategory = computed(() => [
   ActionEntityTypes.product,

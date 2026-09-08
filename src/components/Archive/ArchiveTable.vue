@@ -6,6 +6,7 @@
     <div
       class="archive-table__data-items"
       :data-testid="`${props.dataTestid}-Count`"
+      :data-tour-id="props.dataTourId ? `${props.dataTourId}-Count` : undefined"
     >
       <span> Кол-во: </span>
       <span class="data-items__count">
@@ -24,6 +25,7 @@
       :is-error-fetch="props.isErrorFetch"
       :is-loading="props.isLoading"
       :link-cell-labels="linkCellLabels"
+      :data-tour-id="props.dataTourId"
       @unmount-click="handleClickRow"
       @unmount-refresh="unmountRefreshTable"
       @unmount-scroll="unmountScroll"
