@@ -18,6 +18,7 @@ export interface AssembleTableBodyItem {
   completionPercent: number;
   complectataionReadiness: string;
   startTimeDelay: number;
+  calculatedStartTimeDelay: number | null;
   collected?: number;
   completionToBuild: string;
   timeComplete?: number;
@@ -35,7 +36,7 @@ export interface AssembleTableBodyItem {
 
 export type TableHeaderItems = Array<{
   label: string;
-  labelTooltip?: string;
+  selectionTranslationKey?: string;
 }>;
 
 export enum AssemblyTableTypeEnum {

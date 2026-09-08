@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="complect-cbed" data-testid="CompletCbed">
+  <BasePage
+    class="complect-cbed"
+    data-testid="CompletCbed"
+    @unmount-support="startCalculatedStartDelayTour"
+  >
     <template #title> Комплектация сборок на план </template>
 
     <template #default>
@@ -75,6 +79,12 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { calculatedStartDelayTour } from './calculated-start-delay.tour';
+const { startThisTour: startCalculatedStartDelayTour } = useTour(
+  'CompletCbed-calculated-start-delay',
+  calculatedStartDelayTour
+);
 import { onMounted } from 'vue';
 import { IzdType, OrderTypeEnum } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';

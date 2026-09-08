@@ -108,6 +108,7 @@ export interface IDeficitMaterialTableProps
     ITableLoadProps {
   items: IDeficitMaterialItem[];
   isErrorFetch?: boolean;
+  selectedColumns?: ReadonlySet<string>;
 }
 
 export interface IDeficitMaterialTableEmit

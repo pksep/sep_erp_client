@@ -783,6 +783,7 @@ const titleInputRef = ref<HTMLInputElement | null>(null);
 const compactCommentsTarget = ref<HTMLElement | null>(null);
 const expandedCommentsTarget = ref<HTMLElement | null>(null);
 const parentTaskCandidates = ref<ITaskParentOption[]>([]);
+const loadedParentTask = ref<ITaskParentOption | null>(null);
 const parentTaskFilterValue = ref('');
 let parentTaskRequestId = 0;
 
@@ -1085,12 +1086,21 @@ const mapParentTaskCandidates = (tasks: any[]): ITaskParentOption[] => {
 
 /** Приводит задачи к штатному формату вариантов YBaseFilter. */
 const parentTaskFilterOptions = computed(() =>
-  parentTaskCandidates.value.map(option => ({
-    key: String(option.id),
-    value: `${props.prefix ? `${props.prefix}-` : '№'}${option.taskNumber} ${
-      option.title
-    }`.trim()
-  }))
+  mapParentTaskCandidates([
+    ...props.allTasks,
+    ...parentTaskCandidates.value,
+    ...(loadedParentTask.value ? [loadedParentTask.value] : [])
+  ])
+    .filter(
+      (option, index, options) =>
+        options.findIndex(item => item.id === option.id) === index
+    )
+    .map(option => ({
+      key: String(option.id),
+      value: `${props.prefix ? `${props.prefix}-` : '№'}${option.taskNumber} ${
+        option.title
+      }`.trim()
+    }))
 );
 
 /** Загружает полный набор корневых задач выбранной доски для выбора родителя. */
@@ -1203,9 +1213,31 @@ const parentTask = computed(() => {
   return (
     props.allTasks.find(t => t.id === parentTaskId) ||
     parentTaskCandidates.value.find(task => task.id === parentTaskId) ||
+    (loadedParentTask.value?.id === parentTaskId
+      ? loadedParentTask.value
+      : null) ||
     null
   );
 });
+
+// Родитель может быть вне загруженной страницы; получаем его сразу при открытии подзадачи.
+watch(
+  [() => props.open, () => props.draftParentTaskId ?? props.task?.parentTaskId],
+  async ([open, parentId], _previous, onCleanup) => {
+    let cancelled = false;
+    onCleanup(() => {
+      cancelled = true;
+    });
+    loadedParentTask.value = null;
+    if (!open || !parentId || parentTask.value) return;
+    const result = await boardApi.fetchTask(Number(parentId));
+    if (!cancelled && result.ok && result.data) {
+      loadedParentTask.value =
+        mapParentTaskCandidates([result.data])[0] ?? null;
+    }
+  },
+  { immediate: true }
+);
 
 const getDraftContext = (): ITaskDraftContext => ({
   projectId: props.projectId ?? Number(route.params.id),

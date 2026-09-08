@@ -403,6 +403,11 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 14
   },
   {
+    label: 'Просрочка готовности начала работ, ч',
+    field: tablesEnumConfig.workStartReadinessDelay,
+    position: 14.5
+  },
+  {
     label: 'Дельта по времени',
     field: tablesEnumConfig.deltaTime,
     position: 15
@@ -798,9 +803,9 @@ const reloadTables = async (userId: number): Promise<void> => {
 };
 
 /**
- * Открывает ПЗ сразу в режиме декомпозиции выбранной сущности.
+ * Открывает ПЗ сразу в режиме разделения выбранной сущности.
  * @param productionTaskId - Id родительского производственного задания.
- * @param entityPositionId - Id производственной позиции ass/metall для декомпозиции.
+ * @param entityPositionId - Id производственной позиции ass/metall для разделения.
  */
 const openDecompositionModal = (
   productionTaskId: number,
@@ -809,7 +814,7 @@ const openDecompositionModal = (
   // Передаем модалке выбранное родительское ПЗ.
   decompositionModal.productionTaskId = productionTaskId;
 
-  // Передаем сущность для автоматического открытия мастера декомпозиции.
+  // Передаем сущность для автоматического открытия мастера разделения.
   decompositionModal.entityId = entityPositionId;
 
   // Показываем существующую модалку производственного задания.
@@ -1029,7 +1034,7 @@ const handleOperationsAccordionToggle = (isOpen: boolean): void => {
  * Сбрасывает состояние страницы.
  */
 const reset = (): void => {
-  // Закрываем мастер декомпозиции и очищаем выбранные идентификаторы.
+  // Закрываем мастер разделения и очищаем выбранные идентификаторы.
   closeDecompositionModal();
 
   // Закрываем модалки первой таблицы.

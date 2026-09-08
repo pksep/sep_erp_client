@@ -128,9 +128,6 @@
                     "
                     @click="handleExcelExport"
                   >
-                    <template #left-icon>
-                      <YIcon height="16" name="download" width="16" />
-                    </template>
                     Экспортировать
                   </YButton>
                 </YTooltip>

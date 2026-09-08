@@ -1,5 +1,6 @@
 import {
   IGetByUser,
+  IOperationReadiness,
   ModelOperation,
   ModelUser,
   WorkStartCalcTypeFilter
@@ -28,6 +29,14 @@ export interface ITaskByUserResponse {
   };
   user?: ModelUser;
 }
+
+export type TaskByUserOperation = ModelOperation &
+  IOperationReadiness & {
+    countCreated?: number;
+    fullName?: string;
+    isCorrectDate?: boolean;
+    startTime?: string;
+  };
 
 export type TaskByUserPosition = IGetByUser & {
   operationPosId?: number;
