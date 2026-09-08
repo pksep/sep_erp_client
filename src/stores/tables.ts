@@ -6,6 +6,10 @@ import { isClientError } from '@pksep/reqi';
 import {
   createCorrectColumnConfig,
   ModelUserTableConfig,
+  metalDeficitByAssembleTableConfig,
+  metalloworkingTableConfig,
+  onlineBoardProductionTableConfig,
+  onlineBoardTableConfig,
   productionTaskByEquipmentTableConfig,
   productionTaskByOperationTableConfig,
   productionTaskByUserTableConfig
@@ -39,6 +43,22 @@ const useTablesStore = defineStore('tables', () => {
     // Выполняется один раз при загрузке настроек, без дополнительных запросов.
     configTables.value = {
       ...loadedConfig,
+      metalworking: createCorrectColumnConfig(
+        loadedConfig.metalworking ?? [],
+        metalloworkingTableConfig
+      ),
+      online_board: createCorrectColumnConfig(
+        loadedConfig.online_board ?? [],
+        onlineBoardTableConfig
+      ),
+      online_board_production: createCorrectColumnConfig(
+        loadedConfig.online_board_production ?? [],
+        onlineBoardProductionTableConfig
+      ),
+      metalworking_deficit_by_assemble: createCorrectColumnConfig(
+        loadedConfig.metalworking_deficit_by_assemble ?? [],
+        metalDeficitByAssembleTableConfig
+      ),
       production_task_by_user: createCorrectColumnConfig(
         loadedConfig.production_task_by_user ?? [],
         productionTaskByUserTableConfig

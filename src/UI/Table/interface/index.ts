@@ -56,6 +56,8 @@ export interface ITableSettingsProps<T extends string | number, ExportElements>
   elements?: ExportElements[];
   checkColumns?: Set<T>;
   disabledAction?: boolean;
+  /** Разрешает обычным колонкам пересекать закреплённые группы целиком. */
+  allowMoveAcrossDisabled?: boolean;
 }
 
 export interface ITableSettingsItems<T extends string | number> {

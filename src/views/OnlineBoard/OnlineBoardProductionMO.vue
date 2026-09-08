@@ -51,6 +51,7 @@
         <TableSettings
           v-if="isOpen"
           class="online-tablo__select"
+          allow-move-across-disabled
           :check-columns="state.selectedColumns"
           :columns="state.exportColumns"
           :disabled-action="isSending"

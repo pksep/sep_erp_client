@@ -428,6 +428,15 @@ const isDisabledDragOrderValid = (
     state.rollbackColumns.length ? state.rollbackColumns : state.oldColumns
   );
 
+  if (props.allowMoveAcrossDisabled) {
+    // Перенос обычной колонки может сдвинуть группу, но не разделить её
+    // или поменять взаимный порядок закреплённых групп.
+    const disabledItems = items.filter(item => item.disabled);
+    return previousItems
+      .filter(item => item.disabled)
+      .every((item, index) => disabledItems[index]?.id === item.id);
+  }
+
   return previousItems.every((previousItem, index) => {
     if (!previousItem.disabled) return true;
 
