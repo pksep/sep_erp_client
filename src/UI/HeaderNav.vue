@@ -32,7 +32,6 @@
         data-testid="Header-UserMenu-Downloads"
         :aria-expanded="downloads.isOpen"
         :aria-label="`Загрузки: ${downloads.unreadCount} новых готовых файлов`"
-        :class="{ 'header__icon--active': downloads.isOpen }"
         @click="openDownloads"
       >
         <DownloadProgress
@@ -500,8 +499,7 @@ onUnmounted(() => {
   outline-offset: 4px;
 }
 
-.header__icon:hover,
-.header__icon--active {
+.header__icon:hover {
   color: var(--text-brand);
 }
 

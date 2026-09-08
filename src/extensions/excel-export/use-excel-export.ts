@@ -10,17 +10,23 @@ const useExcelExport = () => {
     isExporting.value ? 'Файл формируется. Дождитесь завершения экспорта.' : ''
   );
 
-  /** Повторный клик не создаёт дубликат; отмена и ошибка сохраняют выбранные столбцы. */
+  /** Возвращает принятие задания, чтобы закрыть выбор; повторный запуск блокирует до завершения. */
   const startExcelExport = async (
     request: CreateExcelExportDtoZodType
   ): Promise<boolean> => {
     if (isExporting.value) return false;
     isExporting.value = true;
-    try {
-      return await downloads.start(request);
-    } finally {
-      isExporting.value = false;
-    }
+    return new Promise<boolean>(resolve => {
+      // После queued окно уже можно закрыть; наблюдение и скачивание остаются в общем store.
+      void downloads
+        .start(request, () => resolve(true))
+        .catch(() => false)
+        .finally(() => {
+          isExporting.value = false;
+          // До queued ошибка оставляет выбор открытым; после queued результат уже возвращён.
+          resolve(false);
+        });
+    });
   };
 
   return { exportDisabledReason, isExporting, startExcelExport };

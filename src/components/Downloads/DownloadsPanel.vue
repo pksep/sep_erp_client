@@ -82,6 +82,7 @@ const groups = computed(() => {
   min-width: 587px;
 }
 .downloads-panel :deep(.modal-right__content) {
+  padding-bottom: 0;
   height: 100dvh;
   max-height: 100dvh;
   box-sizing: border-box;
@@ -96,6 +97,10 @@ const groups = computed(() => {
   flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
+}
+.downloads-panel :deep(.modal-right__bottom) {
+  bottom: 0;
+  flex-shrink: 0;
 }
 .downloads-panel__list {
   flex: 1;

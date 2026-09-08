@@ -48,12 +48,14 @@ async function main() {
   const errors = [];
   let slowDownload = false;
   let apiError = false;
+  let exportStatus = 'cancelled';
   const removed = [];
   const seen = new Set();
   let rows = Array.from({ length: 16 }, (_, index) => ({
     id: String(50 - index),
     reportType: 'warehouse.shipment-list',
-    status: index === 0 ? 'processing' : 'completed',
+    status: index === 0 ? 'processing' : index === 15 ? 'failed' : 'completed',
+    error: index === 15 ? 'Не удалось сформировать Excel-файл.' : undefined,
     createdAt: new Date(
       index < 8 ? '2026-09-12T08:00:00+03:00' : '2026-09-11T08:00:00+03:00'
     ).getTime(),
@@ -87,7 +89,14 @@ async function main() {
       return route.fulfill({ json: { id: '51', status: 'queued' } });
     if (tail === '/status/51')
       return route.fulfill({
-        json: { id: '51', status: 'cancelled', error: 'Экспорт отменён.' }
+        json: {
+          id: '51',
+          status: exportStatus,
+          error:
+            exportStatus === 'cancelled'
+              ? 'Экспорт отменён.'
+              : 'Не удалось сформировать Excel-файл.'
+        }
       });
     if (tail === '' && route.request().method() === 'GET') {
       if (apiError)
@@ -267,10 +276,16 @@ async function main() {
         panel.querySelector('.download-file__link')
       );
       const rect = panel.getBoundingClientRect();
+      const bottom = panel
+        .querySelector('.modal-right__bottom')
+        .getBoundingClientRect();
       return {
         right: rect.right,
         width: rect.width,
         scroll: main.scrollHeight > main.clientHeight,
+        bottomGap: window.innerHeight - bottom.bottom,
+        mainBottom: main.getBoundingClientRect().bottom,
+        footerTop: bottom.top,
         date: {
           size: date.fontSize,
           weight: date.fontWeight,
@@ -297,6 +312,14 @@ async function main() {
     assert(Math.abs(geometry.right - 1366) < 2);
     assert(Math.abs(geometry.width - 587) < 2);
     assert(geometry.scroll);
+    assert(
+      Math.abs(geometry.bottomGap) <= 1,
+      'Нижний блок без отступа от края окна'
+    );
+    assert(
+      geometry.mainBottom <= geometry.footerTop,
+      'Прокрутка списка не перекрывает кнопки'
+    );
     assert.deepEqual(geometry.date, {
       size: '14px',
       weight: '700',
@@ -342,6 +365,46 @@ async function main() {
       () => window.downloads.entries[0].status === 'cancelled'
     );
     assert.equal(await button.locator('.download-progress').count(), 0);
+    await page.mouse.move(0, 0);
+    const iconColors = await page.evaluate(() =>
+      ['Message', 'Notification', 'Downloads'].map(name => {
+        const icon = document.querySelector(
+          `[data-testid="Header-UserMenu-${name}"] svg`
+        );
+        return getComputedStyle(icon.querySelector('path')).stroke;
+      })
+    );
+    assert.equal(
+      iconColors[2],
+      iconColors[0],
+      'Цвет загрузок как у сообщений даже при открытой панели'
+    );
+    assert.equal(
+      iconColors[2],
+      iconColors[1],
+      'Цвет загрузок как у уведомлений'
+    );
+    // Панель закрываем, чтобы её подложка не перехватывала hover шапки.
+    await page
+      .getByTestId('DownloadsPanel-Bottom')
+      .getByRole('button', { name: 'Закрыть', exact: true })
+      .click();
+    await page.locator('.downloads-panel').waitFor({ state: 'hidden' });
+    const hoveredColors = [];
+    for (const name of ['Message', 'Notification', 'Downloads']) {
+      const headerIcon = page.getByTestId(`Header-UserMenu-${name}`);
+      await headerIcon.hover();
+      hoveredColors.push(
+        await headerIcon
+          .locator('svg path')
+          .first()
+          .evaluate(path => getComputedStyle(path).stroke)
+      );
+    }
+    assert.equal(hoveredColors[2], hoveredColors[0]);
+    assert.equal(hoveredColors[2], hoveredColors[1]);
+    await button.click();
+    await page.getByTestId('Downloads-File-50').waitFor({ state: 'visible' });
     const cancelledCard = page.getByTestId('Downloads-File-50');
     assert.equal(
       await cancelledCard.getByText('Отменено', { exact: true }).count(),
@@ -366,6 +429,30 @@ async function main() {
     );
     await page.evaluate(() => {
       delete window.downloads.actionErrors['50'];
+    });
+    const failedCard = page.getByTestId('Downloads-File-35');
+    assert.equal(
+      await failedCard
+        .getByText('Ошибка формирования', { exact: true })
+        .count(),
+      1
+    );
+    assert.equal(await failedCard.locator('.download-file__error').count(), 0);
+    assert.equal(
+      await failedCard
+        .getByText('Не удалось сформировать Excel-файл.', { exact: true })
+        .count(),
+      0
+    );
+    await page.evaluate(() => {
+      window.downloads.actionErrors['35'] = 'Не удалось удалить файл.';
+    });
+    assert.equal(
+      await failedCard.locator('.download-file__error').textContent(),
+      'Не удалось удалить файл.'
+    );
+    await page.evaluate(() => {
+      delete window.downloads.actionErrors['35'];
     });
     for (let attempt = 0; attempt < 2; attempt++) {
       const saved = page.waitForEvent('download');
@@ -469,38 +556,54 @@ async function main() {
       .getByText('Повторить', { exact: true })
       .click();
     await page.getByTestId('Downloads-File-48').waitFor({ state: 'visible' });
-    const startNotifications = await page.evaluate(async () => {
-      const { useNotificationsStore } = await import(
-        '/src/stores/notifications.ts'
-      );
-      const messages = [];
-      const unsubscribe = useNotificationsStore().$onAction(
-        ({ name, args }) => {
-          if (name === 'addUserActionNotified') messages.push(args[0].message);
+    for (const status of ['cancelled', 'failed']) {
+      exportStatus = status;
+      const startNotifications = await page.evaluate(async () => {
+        const { useNotificationsStore } = await import(
+          '/src/stores/notifications.ts'
+        );
+        const messages = [];
+        const unsubscribe = useNotificationsStore().$onAction(
+          ({ name, args }) => {
+            if (name === 'addUserActionNotified')
+              messages.push(args[0].message);
+          }
+        );
+        try {
+          await window.downloads.start({
+            reportType: 'warehouse.shipment-list',
+            columns: ['number'],
+            filters: {}
+          });
+          return messages;
+        } finally {
+          unsubscribe();
         }
+      });
+      assert.deepEqual(
+        startNotifications,
+        status === 'cancelled'
+          ? ['Экспорт поставлен в общую очередь']
+          : ['Экспорт поставлен в общую очередь', 'Ошибка формирования'],
+        'Уведомление о запуске возвращено; отмена без дубля, ошибка одной строкой'
       );
-      try {
-        await window.downloads.start({
-          reportType: 'warehouse.shipment-list',
-          columns: ['number'],
-          filters: {}
-        });
-        return messages;
-      } finally {
-        unsubscribe();
-      }
-    });
-    assert.deepEqual(
-      startNotifications,
-      [],
-      'Запуск и отмена экспорта не создают лишних уведомлений'
+    }
+    rows = [];
+    await page.evaluate(() => window.downloads.refresh());
+    await page.getByText('Загрузок пока нет', { exact: true }).waitFor();
+    const emptyFooter = await page
+      .getByTestId('DownloadsPanel-Bottom')
+      .boundingBox();
+    assert(
+      Math.abs(emptyFooter.y + emptyFooter.height - 768) <= 1,
+      'Пустая панель также без нижнего отступа'
     );
     await page.evaluate(() => window.downloads.setUser(null));
     assert.equal(await page.evaluate(() => window.downloads.entries.length), 0);
     assert.deepEqual(await page.evaluate(() => window.componentErrors), []);
     assert.deepEqual(errors, []);
     console.log(
-      'PASS header order, card design, real 15%/60% progress without rotation, scroll, repeat download, HTTP cancel, delete, reload, error recovery, logout'
+      'PASS header order, card design, real 15%/60% progress without rotation, scroll, flush footer, single error/cancel labels, queued notification, repeat download, HTTP cancel, delete, reload, error recovery, logout'
     );
   } catch (error) {
     console.error('Progress diagnostics', {

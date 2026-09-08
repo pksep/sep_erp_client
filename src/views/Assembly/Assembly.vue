@@ -1500,18 +1500,18 @@ const openExcelColumnSelection = (): void => {
 };
 
 /**
- * Передаёт полный отчёт «Сборка» в общую очередь и закрывает выбор после скачивания.
+ * Передаёт отчёт «Сборка» в общую очередь и закрывает выбор после принятия задания.
  */
 const exportAssemblyToExcel = async (): Promise<void> => {
   // Сервер получит текущие фильтры и ключи выбранных пользователем столбцов.
-  const isDownloaded = await startExcelExport({
+  const isQueued = await startExcelExport({
     reportType: ExcelExportReportType.assemblyList,
     columns: Array.from(state.checkColumns).filter(isAssemblyTableColumn),
     filters: getAssemblyFilters()
   });
 
-  if (isDownloaded) {
-    // После готового файла возвращаем пользователя к обычной таблице.
+  if (isQueued) {
+    // Задание принято: возвращаем пользователя к таблице, файл продолжает формироваться.
     state.checkColumns.clear();
     state.isExcelColumnSelectionOpen = false;
   }

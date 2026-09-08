@@ -241,15 +241,18 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
     });
   };
 
-  /** Сохраняет автоматическое первое скачивание и результат для кнопки выбора столбцов. */
+  /** Сообщает о принятии задания сразу; затем продолжает ожидание и автоматическое скачивание. */
   const start = async (
-    request: CreateExcelExportDtoZodType
+    request: CreateExcelExportDtoZodType,
+    onQueued?: () => void
   ): Promise<boolean> => {
     const session = generation;
     try {
       const created = await api.createExcelExport(request);
       if (session !== generation) return false;
       activeCount.value++;
+      showMessage('', 'Экспорт поставлен в общую очередь', 'i');
+      onQueued?.();
       void refresh();
       let state = await api.fetchExcelExportState(created.id);
       while (
@@ -269,7 +272,7 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
       )
         return false;
       if (state.status === ExcelExportStatus.failed)
-        throw new Error(state.error || 'Не удалось сформировать Excel-файл.');
+        throw new Error('Ошибка формирования');
       // Автоматические скачивания ждут своей очереди, не удерживая в памяти несколько файлов.
       while (isDownloading.value && session === generation) {
         await new Promise(resolve => setTimeout(resolve, 250));

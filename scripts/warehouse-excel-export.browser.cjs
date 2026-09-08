@@ -151,6 +151,10 @@ async function main() {
       const errors = [];
       const requests = [];
       let complete = false;
+      let rejectCreation = false;
+      let holdCreation = false;
+      let acceptCreation;
+      let nextExportId = 0;
       page.on('pageerror', error => errors.push(error.message));
       await page.route('**/erp398-warehouse-check', route =>
         route.fulfill({
@@ -173,7 +177,18 @@ async function main() {
               }
             });
           requests.push(route.request().postDataJSON());
-          return route.fulfill({ json: { id: 'test', status: 'queued' } });
+          if (rejectCreation)
+            return route.fulfill({
+              status: 503,
+              json: { message: 'Очередь экспорта временно недоступна.' }
+            });
+          if (holdCreation)
+            await new Promise(resolve => {
+              acceptCreation = resolve;
+            });
+          return route.fulfill({
+            json: { id: `test-${++nextExportId}`, status: 'queued' }
+          });
         }
         if (path.includes('/excel-exports/status/'))
           return route.fulfill({
@@ -516,6 +531,27 @@ async function main() {
           el.scrollLeft = 0;
         });
       }
+      // При отказе создать задание панель и выбранные столбцы остаются для повторной попытки.
+      rejectCreation = true;
+      const rejected = page.waitForResponse(
+        response =>
+          response.url().endsWith('/excel-exports') && response.status() === 503
+      );
+      await exportButton.click();
+      await rejected;
+      await page.waitForFunction(
+        id =>
+          !document.querySelector(
+            `[data-testid="${id}-ExcelExport-ExportButton"]`
+          )?.disabled,
+        id
+      );
+      assert(await panel.isVisible());
+      assert.equal(await panel.locator('input:checked').count(), 2);
+      rejectCreation = false;
+      requests.length = 0;
+      // Задержка подтверждения отделена от длительного формирования файла.
+      holdCreation = true;
       await exportButton.click();
       await page.waitForFunction(
         id =>
@@ -525,6 +561,13 @@ async function main() {
         id
       );
       assert.equal((await exportButton.innerText()).trim(), 'Экспортировать');
+      for (let attempt = 0; !acceptCreation && attempt < 100; attempt++)
+        await page.waitForTimeout(20);
+      assert(acceptCreation, 'Запрос создания дошёл до сервера');
+      assert(
+        await panel.isVisible(),
+        'До подтверждения сервера выбор не закрывается'
+      );
       assert.equal(requests.length, 1);
       assert.deepEqual(requests[0].columns, [keys[0], keys.at(-1)]);
       assert.equal(requests[0].reportType, reportType);
@@ -543,10 +586,14 @@ async function main() {
           exact: true
         })
         .waitFor();
-      const downloaded = page.waitForEvent('download');
-      complete = true;
-      assert.equal((await downloaded).suggestedFilename(), 'warehouse.xlsx');
+      holdCreation = false;
+      acceptCreation();
       await panel.waitFor({ state: 'hidden' });
+      assert.equal(complete, false, 'Выбор закрыт до завершения формирования');
+      assert(
+        await button.isDisabled(),
+        'Повторный запуск заблокирован до скачивания'
+      );
       assert.equal(await highlighted.count(), 0);
       near(
         (await table.boundingBox()).width,
@@ -555,6 +602,9 @@ async function main() {
       );
       if (id === 'ConsumptionSclad')
         await assertConsumptionLayout(table, 'После закрытия');
+      const downloaded = page.waitForEvent('download');
+      complete = true;
+      assert.equal((await downloaded).suggestedFilename(), 'warehouse.xlsx');
       await button.click();
       const all = page.getByTestId('Checkbox-AllItems');
       assert.equal(await all.isChecked(), false);
@@ -587,7 +637,7 @@ async function main() {
         id
       );
       console.log(
-        `PASS ${id} (${viewport.width}px): правая панель, свободное место, границы, скролл, подсветка, порядок, subset/all export, сброс и повторное открытие`
+        `PASS ${id} (${viewport.width}px): правая панель, свободное место, границы, скролл, подсветка, порядок, отказ сохраняет выбор, закрытие при queued, блокировка до скачивания, subset/all export, сброс и повторное открытие`
       );
       await page.close();
     }

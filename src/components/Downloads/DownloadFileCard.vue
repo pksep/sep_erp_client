@@ -83,11 +83,13 @@ const canDownload = computed(
     !downloads.isDownloading &&
     !actionBusy.value
 );
-// Отмена уже обозначена статусом. Ошибку отдельного действия (например, удаления) не скрываем.
+// Ошибка формирования и отмена уже обозначены статусом. Ошибки других действий не скрываем.
 const visibleError = computed(
   () =>
     downloads.actionErrors[props.entry.id] ||
-    (props.entry.status === ExcelExportStatus.cancelled
+    ([ExcelExportStatus.cancelled, ExcelExportStatus.failed].includes(
+      props.entry.status
+    )
       ? ''
       : props.entry.error)
 );
