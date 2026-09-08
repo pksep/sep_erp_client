@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="complect-idz" data-testid="CompletIzd">
+  <BasePage
+    class="complect-idz"
+    data-testid="CompletIzd"
+    @unmount-support="startCalculatedStartDelayTour"
+  >
     <template #title> Комплектация изделий на план </template>
 
     <template #default>
@@ -69,6 +73,12 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { calculatedStartDelayTour } from './calculated-start-delay.tour';
+const { startThisTour: startCalculatedStartDelayTour } = useTour(
+  'ComplectIzd-calculated-start-delay',
+  calculatedStartDelayTour
+);
 import { IzdType, OrderTypeEnum } from '@pksep/zod-shared';
 import { onMounted } from 'vue';
 import useAssembleComplectTable from '@/components/Sclad/Complect/extensions/use-assemble-complect-table';

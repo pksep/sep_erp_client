@@ -215,6 +215,22 @@
 
               <TableThSort
                 v-model="
+                  state.sortedThColumns[
+                    ProductionPlanSortField.calculatedStartTimeDelay
+                  ].sortDesc
+                "
+                class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-CalculatedStartTimeDelay"
+                width="100"
+                :data-testid="`${props.dataTestid}-Thead-CalculatedStartTimeDelay`"
+                :disabled="state.loader"
+                @unmount-change="handleChangeSortTh"
+              >
+                Просрочка расчётного начала работ, ч
+              </TableThSort>
+
+              <TableThSort
+                v-model="
                   state.sortedThColumns[ProductionPlanSortField.productionDelay]
                     .sortDesc
                 "
@@ -635,6 +651,21 @@
                   {{ getTimeHoursFromMinutes(shipments.startTimeDelay) }}
                 </YTableTd>
 
+                <YTableTd
+                  v-number-colored.isPositive
+                  class="table-yui-kit__td center"
+                  :data-testid="`${props.dataTestid}-Tbody-CalculatedStartTimeDelay${shipments.id}`"
+                  @click.stop
+                >
+                  {{
+                    typeof shipments.calculatedStartTimeDelay === 'number'
+                      ? getTimeHoursFromMinutes(
+                          shipments.calculatedStartTimeDelay
+                        )
+                      : '-'
+                  }}
+                </YTableTd>
+
                 <!-- Просрочка изготовления, ч   -->
                 <YTableTd
                   v-number-colored.isPositive
@@ -710,7 +741,7 @@
             >
               <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_result"
-                :colspan="21"
+                :colspan="22"
                 :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
               >
                 Итого:
@@ -818,6 +849,7 @@ import { showMessage } from '@/utils/';
 import {
   IzdType,
   ModelShipments,
+  ICalculatedStartTimeDelay,
   ProductionTimeType,
   OperationTime,
   ModelProduct,
@@ -984,6 +1016,10 @@ const state = reactive({
     [ProductionPlanSortField.startTimeDelay]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.startTimeDelay
+    },
+    [ProductionPlanSortField.calculatedStartTimeDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.calculatedStartTimeDelay
     }
   } as Record<
     TCalculatedNeedTimeWarehouseReadinessDelaySortField,
@@ -991,7 +1027,10 @@ const state = reactive({
   >
 });
 
-const rawShipments = ref<ModelShipments[]>([]);
+const rawShipments = ref<
+  (ModelShipments &
+    Pick<ICalculatedStartTimeDelay, 'calculatedStartTimeDelay'>)[]
+>([]);
 const { isWarehouseReadinessDateNeedsAttention } =
   useWarehouseReadinessDateAttention();
 

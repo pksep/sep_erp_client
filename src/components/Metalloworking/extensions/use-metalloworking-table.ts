@@ -15,6 +15,7 @@ import {
   precentWorksAsOperation,
   IFiltersByParents,
   EntityTypes,
+  ExcelExportReportType,
   ModelDetal,
   tablesEnumConfig,
   metalloworkingTableConfig,
@@ -39,6 +40,7 @@ const useMetalloworkinTable = (options?: {
   };
 }) => {
   type MetalloworkingTableSourceItem = ModelMetaloworking & {
+    calculatedStartTimeDelay?: number | null;
     calculateNeedsTime: string;
     calculatedCreateTime: string;
     precentCreated: string;
@@ -103,7 +105,7 @@ const useMetalloworkinTable = (options?: {
       position: 6
     },
     {
-      label: 'Заказано',
+      label: 'Заказано на складе',
       field: tablesEnumConfig.ordered,
       position: 7
     },
@@ -113,27 +115,32 @@ const useMetalloworkinTable = (options?: {
       field: tablesEnumConfig.productionDelay,
       position: 8
     },
+    {
+      label: 'Просрочка расчётного начала работ, ч',
+      field: tablesEnumConfig.calculatedStartTimeDelay,
+      position: 9
+    },
 
     {
       label: 'Параметры заготовки',
       field: tablesEnumConfig.workpieceParameters,
-      position: 9
+      position: 10
     },
     {
       label: 'Материал',
       field: tablesEnumConfig.material,
-      position: 10
+      position: 11
     },
 
     {
       label: 'Время на изготовление, ч/мин',
       field: tablesEnumConfig.timeToProduction,
-      position: 13
+      position: 14
     },
     {
       label: 'Отходы (стружка), кг',
       field: tablesEnumConfig.waste,
-      position: 14
+      position: 15
     }
   ];
 
@@ -205,6 +212,10 @@ const useMetalloworkinTable = (options?: {
 
       {
         sortField: ProductionPlanSortField.productionDelay,
+        sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.calculatedStartTimeDelay,
         sortDesc: undefined
       }
     ]
@@ -317,9 +328,23 @@ const useMetalloworkinTable = (options?: {
     if (sortedColumns.value.length === 0) return metalloworkingTableConfig;
 
     // Отображаем только включенные пользователем колонки.
-    return sortedColumns.value
+    const columns = sortedColumns.value
       .filter(item => item.isShow)
       .map(item => item.columnName);
+    // Новую колонку показываем и со старым конфигом; явное скрытие сохраняем.
+    if (
+      !sortedColumns.value.some(
+        item => item.columnName === tablesEnumConfig.calculatedStartTimeDelay
+      )
+    ) {
+      const delayIndex = columns.indexOf(tablesEnumConfig.productionDelay);
+      columns.splice(
+        delayIndex < 0 ? columns.length : delayIndex + 1,
+        0,
+        tablesEnumConfig.calculatedStartTimeDelay
+      );
+    }
+    return columns;
   });
 
   watch(
@@ -341,6 +366,10 @@ const useMetalloworkinTable = (options?: {
         [
           tablesEnumConfig.productionDelay,
           ProductionPlanSortField.productionDelay
+        ],
+        [
+          tablesEnumConfig.calculatedStartTimeDelay,
+          ProductionPlanSortField.calculatedStartTimeDelay
         ]
       ];
 
@@ -594,6 +623,7 @@ const useMetalloworkinTable = (options?: {
       isOrderedByStockOrder: item?.isOrderedByStockOrder,
       workpieceParameters: workpieceParameters,
       productionDelay: item?.productionDelay || 0,
+      calculatedStartTimeDelay: item?.calculatedStartTimeDelay ?? null,
       operations: item?.tech_process?.operations?.length || 0,
       designation: item?.detal?.designation || '-',
       name: item?.detal?.name || '-',
@@ -747,7 +777,7 @@ const useMetalloworkinTable = (options?: {
    */
   const handleExcelExport = async (): Promise<void> => {
     const isDownloaded = await startExcelExport({
-      reportType: 'metalloworking.list',
+      reportType: ExcelExportReportType.metalloworkingList,
       columns: Array.from(state.selectColumns),
       filters: getMetalloworkingFilters()
     });

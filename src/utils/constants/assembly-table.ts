@@ -12,12 +12,13 @@ export const assemblyTableHeaderItems = [
   { label: 'calculateNeedsTime' },
   { label: 'calculatedCreateTime' },
   { label: 'startTimeDelay' },
+  { label: 'calculatedStartTimeDelay' },
   { label: 'productionDelay' },
   { label: 'complectataionReadiness' },
   { label: 'readinessToComplectation' },
   {
     label: 'completionToBuild',
-    labelTooltip: 'completionToBuildTooltip'
+    selectionTranslationKey: 'completionToBuildTooltip'
   },
   { label: 'timeComplete' }
 ] as const;

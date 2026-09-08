@@ -23,6 +23,7 @@ import { getTimeFromHour } from '@/utils/time';
 import { isClientError } from '@pksep/reqi';
 import {
   enumDeficit,
+  GetDetalDeficitDtoType,
   IResponseRowsPagination,
   lessPlusNum,
   ModelDetalDeficit,
@@ -49,6 +50,8 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
 
   const { setQueries } = useFilters();
   const { createUpdateDataSignal, signal } = useSignal();
+  let resolvedDetalIds: number[] = [];
+  let resolvedShipmentIds: number[] | null = null;
 
   const state = reactive<{
     isScrolling: boolean;
@@ -145,8 +148,8 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
       // Сбрасываем прошлую ошибку перед новым запросом дефицита деталей.
       state.isErrorFetch = false;
 
-      let detalIds = [];
-      let shipmentsIds = null;
+      let detalIds: number[] = [];
+      let shipmentsIds: number[] | null = null;
 
       if (state.typeEntity === OrderTypeEnum.buyer) {
         const shipmentsList = shipmentStore.getShipments;
@@ -180,7 +183,11 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
         shipmentsIds = state.shipmentsIds;
 
         if (state.shipmentsIds.length && !detalIds.length) {
+          resolvedDetalIds = [-1];
+          resolvedShipmentIds = [...state.shipmentsIds];
           clearPagination();
+          state.countTotalItems = 0;
+          state.loader = false;
           return null;
         }
       } else if (state.typeEntity === OrderTypeEnum.sclad) {
@@ -219,10 +226,17 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
         detalIds = detalIds.flat();
 
         if (state.stockIds.length && !detalIds.length) {
+          resolvedDetalIds = [-1];
+          resolvedShipmentIds = null;
           clearPagination();
+          state.countTotalItems = 0;
+          state.loader = false;
           return null;
         }
       }
+
+      resolvedDetalIds = [...detalIds];
+      resolvedShipmentIds = shipmentsIds ? [...shipmentsIds] : null;
 
       // функция запроса данных
       const func =
@@ -235,18 +249,7 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
 
           try {
             const res = await fetchDetalDeficit(
-              {
-                statusWorking: state.selectEnumStatus,
-                shipmentIds: shipmentsIds,
-                detalIds: detalIds,
-                searchString: state.searchString,
-                page: state.page,
-                sort: state.sortedThColumns.filter(
-                  column => column.sortDesc !== undefined
-                ),
-                isDiscontinued: state.isDiscontinued,
-                warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
-              },
+              { ...getExcelExportFilters(), page: state.page },
               currentSignal
             );
 
@@ -291,6 +294,18 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
 
       return res;
     };
+
+  const getExcelExportFilters = (): Omit<GetDetalDeficitDtoType, 'page'> => ({
+    statusWorking: state.selectEnumStatus,
+    shipmentIds: resolvedShipmentIds
+      ? [...resolvedShipmentIds]
+      : resolvedShipmentIds,
+    detalIds: [...resolvedDetalIds],
+    searchString: state.searchString,
+    sort: state.sortedThColumns.filter(column => column.sortDesc !== undefined),
+    isDiscontinued: state.isDiscontinued,
+    warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
+  });
 
   const paginationFetch = async (): Promise<void> => {
     try {
@@ -395,7 +410,11 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
     if (!detal?.techProcesses?.operations?.length) return false;
     const op = detal.techProcesses.operations;
     for (const item of op) {
-      if (item?.typeOperation?.cpu) return true;
+      const typeOperation = (
+        item as typeof item & { typeOperation?: { cpu?: boolean } }
+      ).typeOperation;
+
+      if (typeOperation?.cpu) return true;
     }
     return false;
   };
@@ -604,6 +623,7 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
     staticOrderIds,
     clearPagination,
     resetFilters,
+    getExcelExportFilters,
     getDeficitDetal,
     unmountSelectOrderFilter,
     unmountChangeTypeOrderFilter,

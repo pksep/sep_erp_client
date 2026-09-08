@@ -53,7 +53,7 @@
           :is-paginating="stateOperations.isPaginating"
           :items="stateOperations.items"
           :search-value="stateOperations.searchString"
-          :selected-columns="stateOperations.selectedColumns"
+          :selected-columns="selectedTableColumns"
           @unmount-refresh="unmountRefresh"
           @unmount-scroll="callPagination"
           @unmount-search="unmountSearch"
@@ -65,42 +65,19 @@
         class="table-operation-body__buttons no-print"
         :data-testid="`${props.dataTestid}-Buttons`"
       >
-        <YTooltip
-          class="table-operation-body__tooltip"
-          hint="Сначала закончите настройку столбцов"
-          position="top-center"
-          :data-testid="`${props.dataTestid}-Tooltip`"
-          :is-can-show="state.isShowColumnsSelect"
-        >
-          <YButton
-            class="table-operation-body__button"
-            size="small"
-            :data-testid="`${props.dataTestid}-Button-Columns`"
-            :disabled="state.isShowColumnsSelect"
-            @click="handleClickShowColumnsSelect"
-          >
-            <template #left-icon>
-              <YIcon
-                class="table-operation-body__icon"
-                height="16"
-                name="printer"
-                width="16"
-                :data-testid="`${props.dataTestid}-Icon-Printer`"
-              />
-            </template>
-
-            <template #default> Столбцы для печати </template>
-          </YButton>
-        </YTooltip>
-
-        <YButton
+        <TableExcelExportControl
           class="table-operation-body__button"
-          size="small"
-          disabled
-          :data-testid="`${props.dataTestid}-Button-Export`"
-        >
-          Экспорт в EXCEL
-        </YButton>
+          disabled-reason="Дождитесь загрузки выбранной операции"
+          side-panel-target=".table-operation-body__table-wrapper"
+          side-panel
+          :column-definitions="
+            MetalloworkingOperationExcelExportColumnDefinitions
+          "
+          :create-request="createExcelExportRequest"
+          :data-testid="`${props.dataTestid}-ExcelExport`"
+          :disabled="stateOperations.loader || !props.typeOperationId"
+          @selection-change="handleExcelColumnSelection"
+        />
 
         <YButton
           class="table-operation-body__button"
@@ -111,43 +88,42 @@
           Сформировать заявку
         </YButton>
       </div>
-
-      <ShiftTransition>
-        <ExportTable
-          v-if="state.isShowColumnsSelect"
-          class="table-operation-body__select-сolumn no-print"
-          translation-prefix="operation"
-          :columns="stateOperations.optionsSelectedColumns"
-          :data-testid="`${props.dataTestid}-ExportTable`"
-          @unmount-cancel="unmountCloseSelectColumn"
-          @unmount-print="unmountPrint"
-          @unmount-select="unmountSelectColumns"
-        />
-      </ShiftTransition>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import useMetalloworkingTableOperation from '@/components/Metalloworking/extensions/use-metalloworking-table-operation';
-import { IMetalloworkingTableOperationBodyProps } from '@/components/Metalloworking/interfaces/interfaces';
+import {
+  IMetalloworkingTableOperationBodyProps,
+  IMetalloworkingTableOperationItem
+} from '@/components/Metalloworking/interfaces/interfaces';
 import TableOperation from '@/components/Metalloworking/TableOperation.vue';
-import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import FilterType from '@/UI/Filters/FilterType.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
-import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
-import { IzdType } from '@pksep/zod-shared';
-import { onMounted, reactive, watch } from 'vue';
+import {
+  CreateMetalloworkingOperationExcelExportDtoZodType,
+  ExcelExportReportType,
+  IzdType,
+  MetalloworkingOperationExcelExportColumn,
+  MetalloworkingOperationExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
+import { onMounted, ref, watch } from 'vue';
 
 defineOptions({
   name: 'TableOperationBody'
 });
 
 const props = defineProps<IMetalloworkingTableOperationBodyProps>();
+const selectedTableColumns = ref<Set<keyof IMetalloworkingTableOperationItem>>(
+  new Set()
+);
 
 const {
   fetchOperations,
+  getExcelExportFilters,
   state: stateOperations,
   staticOrderIds,
   clearPagination,
@@ -155,9 +131,7 @@ const {
   unmountChangePrantData,
   unmountChangeTypeOrderFilter,
   unmountSelectOrderFilter,
-  unmountSelectColumns,
   unmountChangeSortTh,
-  unmountPrint,
   unmountSearch,
   setPath
 } = useMetalloworkingTableOperation(() => props.typeOperationId, {
@@ -181,15 +155,23 @@ const {
   }
 });
 
-const state = reactive<{
-  isShowColumnsSelect: boolean;
-}>({
-  isShowColumnsSelect: false
+/** Создаёт запрос отчёта с текущими фильтрами и выбранным порядком столбцов. */
+const createExcelExportRequest = (
+  columns: string[]
+): CreateMetalloworkingOperationExcelExportDtoZodType => ({
+  reportType: ExcelExportReportType.metalloworkingOperationList,
+  columns: columns as MetalloworkingOperationExcelExportColumn[],
+  filters: getExcelExportFilters()
 });
 
-const unmountCloseSelectColumn = (): void => {
-  state.isShowColumnsSelect = false;
-  stateOperations.selectedColumns = new Set();
+const handleExcelColumnSelection = (columns: Set<string>): void => {
+  selectedTableColumns.value = new Set(
+    Array.from(columns, column =>
+      column === 'workpiece'
+        ? 'material'
+        : (column as keyof IMetalloworkingTableOperationItem)
+    )
+  );
 };
 
 watch(
@@ -198,10 +180,6 @@ watch(
     init();
   }
 );
-
-const handleClickShowColumnsSelect = (): void => {
-  state.isShowColumnsSelect = true;
-};
 
 const init = async (): Promise<void> => {
   // Сбрасываем страницу, сохраняя текущие строки до успешного ответа.
@@ -239,6 +217,7 @@ watch(
   gap: 15px;
 }
 .table-operation-body__content {
+  position: relative;
   display: grid;
   gap: 15px 10px;
   grid-template-columns: 400px minmax(100px, 1fr) auto;
@@ -258,20 +237,21 @@ watch(
     'order buttons buttons';
 }
 
-.table-operation-body__content:has(.export-table) {
-  grid-template-areas:
-    'order filter columns'
-    'table table columns'
-    'buttons buttons columns';
+:global(
+    .table-operation-body__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+  ) {
+  overflow-x: hidden;
 }
 
-.table-operation-body__content:has(
-    .order-filter_open
-  ).table-operation-body__content:has(.export-table) {
-  grid-template-areas:
-    'order filter columns'
-    'order table columns'
-    'order buttons columns';
+:global(
+    .table-operation-body__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+      :is(.table-operation-body__table-wrapper, .table-operation-body__buttons)
+  ) {
+  margin-right: 322px;
 }
 
 .table-operation-body__order-filter {
@@ -307,12 +287,6 @@ watch(
   height: calc(100vh - 310px);
 }
 
-.table-operation-body__select-сolumn {
-  --export-table-offset: 365px;
-  max-width: 312px;
-  grid-area: columns;
-}
-
 .table-operation-body__buttons {
   grid-area: buttons;
   display: flex;
@@ -338,27 +312,6 @@ watch(
       'order filter filter'
       'order table table'
       'order buttons buttons';
-  }
-
-  .table-operation-body__content:has(.export-table) {
-    grid-template-areas:
-      'order order columns'
-      'filter filter columns'
-      'table table columns'
-      'buttons buttons columns';
-  }
-
-  .table-operation-body__content:has(.order-filter_open) {
-    & .table-operation-body__content:has(.export-table) {
-      grid-template-areas:
-        'order order order'
-        'order filter filter'
-        'order table columns'
-        'order buttons columns';
-    }
-    & .table-operation-body__select-сolumn {
-      margin-top: 113px;
-    }
   }
 }
 </style>

@@ -44,6 +44,7 @@ export interface IDeficitIzdTableProps
     warehouseReadinessDate?: string | null;
   })[];
   isErrorFetch?: boolean;
+  selectedColumns?: ReadonlySet<string>;
 }
 
 export interface IDeficitIzdTableEmit

@@ -181,14 +181,14 @@
                         },
 
                         {
-                          value: 'Декомпозировать ПЗ',
+                          value: 'Разделить ПЗ',
                           disabled:
                             position.parentProductionTaskId !== null ||
                             position.transferableQuantity <= 0,
                           disabledReason:
                             position.parentProductionTaskId !== null
-                              ? 'Декомпозированное ПЗ нельзя декомпозировать повторно'
-                              : 'Нельзя декомпозировать сущность с отметками',
+                              ? 'Разделённое ПЗ нельзя разделить повторно'
+                              : 'Нельзя разделить сущность с отметками',
                           function: () => {
                             emit(
                               'unmount-decompose',
@@ -383,8 +383,10 @@ import {
   reactive,
   useTemplateRef,
   type VNodeChild,
-  watch
+  watch,
+  withDirectives
 } from 'vue';
+import vNumberColored from '@/utils/directives/v-number-colored';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
@@ -1222,6 +1224,38 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                     : ''
                 ]
               }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.workStartReadinessDelay:
+        visibleItems.push({
+          key: item,
+          headerLabel: data =>
+            renderExecutiveContentHeader(
+              data,
+              'Просрочка готовности начала работ, ч',
+              'ExecutiveTable-Th-WorkStartReadinessDelay',
+              false
+            ),
+          width: 110,
+          dataTestId: 'ExecutiveTable-Th-WorkStartReadinessDelay',
+          render: (data: { position: IExecutiveContentItem }) =>
+            // Цвет совпадает с «Просрочкой изготовления» на онлайн-табло по ПЗ.
+            withDirectives(
+              h(
+                TableTd,
+                { class: 'executive-table__td center' },
+                () => data.position.workStartReadinessDelay ?? '-'
+              ),
+              [
+                [
+                  vNumberColored,
+                  data.position.workStartReadinessDelay ?? '-',
+                  undefined,
+                  { isPositive: true }
+                ]
+              ]
             )
         });
         break;

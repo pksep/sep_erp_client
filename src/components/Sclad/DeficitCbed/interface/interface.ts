@@ -47,6 +47,7 @@ export interface IDeficitCbedTableProps
     ITableLoadProps {
   items: IDeficitCbedItem[];
   isErrorFetch?: boolean;
+  selectedColumns?: ReadonlySet<string>;
 }
 
 export interface IDeficitCbedTableEmit

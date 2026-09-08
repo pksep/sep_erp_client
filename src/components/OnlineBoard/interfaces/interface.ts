@@ -68,6 +68,7 @@ export interface IOnlineBoardProductionItem {
   quantityToComplect?: number;
   startTime?: string | Date | null;
   startTimeDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
   type_izd?: ActionEntityTypes;
   workingType: StockOrderType;
 }
@@ -83,6 +84,7 @@ export interface IOnlineBoardProductionTask {
   production: IOnlineBoardProductionSourceItem[];
   productionDelay?: number | null;
   startTimeDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
   working_type: StockOrderType;
 }
 
@@ -98,6 +100,7 @@ export type IOnlineBoardProductionSourceItem = Omit<
   | 'productionDelay'
   | 'productionTaskId'
   | 'startTimeDelay'
+  | 'calculatedStartTimeDelay'
   | 'workingType'
 >;
 

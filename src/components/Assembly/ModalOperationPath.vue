@@ -92,16 +92,25 @@
         >
           Обновить
         </YButton>
-        <YButton
-          data-testid="ModalOperationPath-btn-StatusPrint"
-          type="outline"
-          @click="printPage"
+        <YTooltip
+          position="top-center"
+          :hint="exportDisabledReason"
+          :is-can-show="Boolean(exportDisabledReason)"
         >
-          <template v-slot:left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
+          <YButton
+            data-testid="ModalOperationPath-btn-StatusPrint"
+            type="outline"
+            :aria-label="
+              exportDisabledReason
+                ? `Экспорт в EXCEL. ${exportDisabledReason}`
+                : 'Экспорт в EXCEL'
+            "
+            :disabled="isExporting"
+            @click="exportOperationPathToExcel"
+          >
+            Экспорт в EXCEL
+          </YButton>
+        </YTooltip>
 
         <YTooltip
           hint="Сначала выберите операцию"
@@ -137,7 +146,6 @@
 
 import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
 import { reactive, ref, watch } from 'vue';
-import print from 'print-js';
 import { useAssembleStore } from '@/stores/assemble';
 import {
   IModalOperationPathEmit,
@@ -145,13 +153,19 @@ import {
 } from '@/components/Assembly/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
-import { ActionEntityTypes, IzdType, ModelOperation } from '@pksep/zod-shared';
+import {
+  ActionEntityTypes,
+  IzdType,
+  ModelOperation,
+  OperationPathExcelExportSourceType
+} from '@pksep/zod-shared';
 import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.vue';
 import useComplectationTable from '@/components/Assembly/extenstions/use-complectation-table';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import useOperationPathExcelExport from '@/extensions/excel-export/use-operation-path-excel-export';
 
 const assembleStore = useAssembleStore();
 const {
@@ -163,6 +177,11 @@ const {
 const emits = defineEmits<IModalOperationPathEmit>();
 
 const props = withDefaults(defineProps<IModalOperationPathProps>(), {});
+const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
+  useOperationPathExcelExport(
+    OperationPathExcelExportSourceType.assembly,
+    () => props.assembleId
+  );
 
 const refsOperationTable = ref(null);
 
@@ -208,32 +227,6 @@ const addMarkChild = () => {
   if (!state.selectedOperation?.id) return;
   refsOperationTable.value.addMark(state.selectedOperation);
   state.selectedOperation = null;
-};
-
-const printPage = (): void => {
-  const style = document.createElement('style');
-  style.textContent = `.link {  }`;
-  document.head.appendChild(style);
-  print({
-    printable: 'spec_table',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Производственный путь',
-    font_size: '10pt',
-    maxWidth: '100%',
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.8;
-        }
-      }
-    `
-  } as any);
-  style.remove();
 };
 
 /**
