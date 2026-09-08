@@ -163,6 +163,15 @@ async function main() {
         if (!path.startsWith('/dev-erp-api/') && !path.startsWith('/api/'))
           return route.fallback();
         if (path.endsWith('/excel-exports')) {
+          if (route.request().method() === 'GET')
+            return route.fulfill({
+              json: {
+                rows: [],
+                unreadCount: 0,
+                activeCount: 0,
+                nextCursor: null
+              }
+            });
           requests.push(route.request().postDataJSON());
           return route.fulfill({ json: { id: 'test', status: 'queued' } });
         }

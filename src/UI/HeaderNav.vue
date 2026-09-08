@@ -4,6 +4,24 @@
     <div></div>
     <div class="header__user-menu" data-testid="Header-UserMenu">
       <button
+        class="header__icon header__downloads"
+        data-testid="Header-UserMenu-Downloads"
+        :aria-expanded="downloads.isOpen"
+        :aria-label="`Загрузки: ${downloads.unreadCount} новых готовых файлов`"
+        :class="{ 'header__icon--active': downloads.isOpen }"
+        @click="openDownloads"
+      >
+        <DownloadSpinner v-if="downloads.isBusy" />
+        <YIcon v-else name="download" :height="24" :width="24" />
+        <span
+          v-if="downloads.unreadCount > 0"
+          class="header__downloads-badge"
+          >{{
+            downloads.unreadCount > 99 ? '99+' : downloads.unreadCount
+          }}</span
+        >
+      </button>
+      <button
         class="header__icon"
         data-testid="Header-UserMenu-Message"
         @click="goToChat"
@@ -46,6 +64,7 @@
   />
 
   <Teleport to="body">
+    <DownloadsPanel />
     <QrAuth
       data-testid="Header-QrAuth"
       :open="state.authQrModalOpen"
@@ -83,11 +102,27 @@ import { MenuTypeEnum } from '@pksep/yui';
 import { DEFAULT_AVATAR } from '@/utils/path';
 import { showMessage } from '@/utils';
 import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
+import { useExcelDownloadsStore } from '@/stores/excel-downloads';
+import DownloadsPanel from '@/components/Downloads/DownloadsPanel.vue';
+import DownloadSpinner from '@/components/Downloads/DownloadSpinner.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
 const notificationStore = useNotificationStore();
 const themeStore = useThemeStore();
+const downloads = useExcelDownloadsStore();
+
+/** Не накладываем две правые панели друг на друга. */
+const openDownloads = (): void => {
+  closeNotificationModal();
+  void downloads.open();
+};
+
+watch(
+  () => authStore.getAuth?.id,
+  id => downloads.setUser(id || null),
+  { immediate: true }
+);
 const { getLoadFile } = useFile();
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;
@@ -231,6 +266,7 @@ const unmountDownloadChat = (): void => {
 };
 
 const openNotificationModal = async (): Promise<void> => {
+  downloads.isOpen = false;
   state.notificationModalOpen = true;
   await notificationStore.loadNotifications();
 };
@@ -359,6 +395,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  downloads.setUser(null);
   hideNotificationPush();
   notificationStore.cleanupWebSockets();
 });
@@ -431,6 +468,33 @@ onUnmounted(() => {
   justify-content: center;
   padding: 0 4px;
   border: 1.5px solid var(--surface-overlay);
+}
+
+.header__downloads {
+  position: relative;
+  display: flex;
+  width: 24px;
+  height: 24px;
+}
+.header__downloads-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-link, #407bff);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+.header__downloads:focus-visible {
+  outline: 2px solid var(--text-link, #407bff);
+  outline-offset: 4px;
 }
 
 .header__icon:hover,
