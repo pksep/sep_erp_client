@@ -70,6 +70,7 @@
           :is-show-plus="props.isShowPlus"
           :range="state.rangeToTable"
           :search-string="props.searchString"
+          :selected-columns="props.selectedColumns"
           :shipment-status="state.status"
           @unmount="unmountTableShipments"
           @unmount-search="handleSearchUpdate"
@@ -117,6 +118,7 @@ import {
 import {
   ModelCompany,
   statusShipment,
+  type CreateShipmentExcelExport,
   type CreateWarehouseShipmentExcelExport
 } from '@pksep/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
@@ -292,7 +294,15 @@ const isExcelExportDisabled = computed(
   () => shipmentsTableRef.value?.isExcelExportDisabled ?? true
 );
 
+/** Передаёт запрос основной таблицы заказов с её собственными фильтрами. */
+const createShipmentExcelExportRequest = (
+  columns: string[]
+): CreateShipmentExcelExport => {
+  return shipmentsTableRef.value.createExcelExportRequest(columns);
+};
+
 defineExpose({
+  createShipmentExcelExportRequest,
   createExcelExportRequest,
   isExcelExportDisabled,
   shipmentComplit,

@@ -93,11 +93,12 @@ export const taskByEquipmentTour: TourStep[] = [
   ...createExecutiveTableTourSteps('TaskByEquipment-OperationsTable'),
   {
     attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Operations-Print"]'
+      element: '[data-tour-id="TaskByEquipment-operations-ExcelExport"]'
     },
     content: {
-      title: 'Печать остальных типов',
-      description: 'Печать таблицы остальных типов расчета.'
+      title: 'Экспорт в Excel',
+      description:
+        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
     }
   },
   {
@@ -121,10 +122,13 @@ export const taskByEquipmentTour: TourStep[] = [
   },
   ...createExecutiveTableTourSteps('TaskByEquipment-AutomaticTable'),
   {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Automatic-Print"]' },
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-automatic-ExcelExport"]'
+    },
     content: {
-      title: 'Печать автоматического расчета',
-      description: 'Печать таблицы автоматического расчета.'
+      title: 'Экспорт в Excel',
+      description:
+        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
     }
   },
   {
@@ -149,10 +153,11 @@ export const taskByEquipmentTour: TourStep[] = [
   },
   ...createExecutiveTableTourSteps('TaskByEquipment-CbedTable'),
   {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Cbed-Print"]' },
+    attachTo: { element: '[data-tour-id="TaskByEquipment-cbed-ExcelExport"]' },
     content: {
-      title: 'Печать сборок и изделий',
-      description: 'Печать таблицы сборочных единиц и изделий.'
+      title: 'Экспорт в Excel',
+      description:
+        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
     }
   }
 ];
@@ -163,7 +168,7 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
       calendarSelectors: [
         '[data-tour-id="TaskByEquipment-Filter-Operations-Range"]'
       ],
-      printSelector: '[data-tour-id="TaskByEquipment-Operations-Print"]',
+      exportSelector: '[data-tour-id="TaskByEquipment-operations-ExcelExport"]',
       tourIdPrefix: 'TaskByEquipment-OperationsTable'
     },
     {
@@ -171,7 +176,7 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
         '[data-tour-id="TaskByEquipment-Filter-Automatic-Date"]',
         '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]'
       ],
-      printSelector: '[data-tour-id="TaskByEquipment-Automatic-Print"]',
+      exportSelector: '[data-tour-id="TaskByEquipment-automatic-ExcelExport"]',
       tourIdPrefix: 'TaskByEquipment-AutomaticTable'
     },
     {
@@ -179,7 +184,7 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
         '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]',
         '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]'
       ],
-      printSelector: '[data-tour-id="TaskByEquipment-Cbed-Print"]',
+      exportSelector: '[data-tour-id="TaskByEquipment-cbed-ExcelExport"]',
       tourIdPrefix: 'TaskByEquipment-CbedTable'
     }
   ];
@@ -247,7 +252,7 @@ export const taskByEquipmentColumnTourSelectors =
 /**
  * Создает полный порядок шагов тура для табличных секций.
  * @param orderedColumns - Текущий порядок видимых колонок таблиц.
- * @returns Селекторы в порядке: календарь, поиск, заголовки, печать.
+ * @returns Селекторы в порядке: календарь, поиск, заголовки, экспорт.
  */
 export const createTaskByEquipmentOrderedTourSelectors = (
   orderedColumns: tablesEnumConfig[]
@@ -289,8 +294,8 @@ export const createTaskByEquipmentOrderedTourSelectors = (
       orderedSelectors.push(selector);
     });
 
-    // Кнопка печати завершает блок текущей таблицы.
-    orderedSelectors.push(config.printSelector);
+    // Кнопка экспорта завершает блок текущей таблицы.
+    orderedSelectors.push(config.exportSelector);
   });
 
   return orderedSelectors;

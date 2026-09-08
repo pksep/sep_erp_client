@@ -74,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import type {
   CreateExcelExportDtoZodType,
   ExcelExportColumnDefinition
@@ -239,13 +239,28 @@ const handleExport = async (): Promise<void> => {
   if (selectedColumns.value.size === 0 || isExporting.value) return;
 
   const isQueued = await startExcelExport(
-    props.createRequest(Array.from(selectedColumns.value))
+    props.createRequest(
+      Object.keys(props.columnDefinitions).filter(key =>
+        selectedColumns.value.has(key)
+      )
+    )
   );
 
   if (isQueued) closeColumnSelection();
 };
 
 onBeforeUnmount(stopSidePanelAlignment);
+
+/** Скрытая в основной таблице колонка не должна остаться выбранной для Excel. */
+watch(columns, () => {
+  const available = new Set(columns.value.map(column => column.field));
+  selectedColumns.value = new Set(
+    [...selectedColumns.value].filter(key => available.has(key))
+  );
+  emit('selectionChange', new Set(selectedColumns.value));
+});
+
+defineExpose({ closeColumnSelection });
 </script>
 
 <style scoped>
@@ -307,7 +322,8 @@ onBeforeUnmount(stopSidePanelAlignment);
   :deep(.export-table__table) {
   height: 100%;
   max-height: 100%;
-  min-height: 0;
+  min-height: 0 !important;
+  --scroll-wrapper-min-height: 0px !important;
   --scroll-wrapper-height: 100% !important;
   --scroll-wrapper-max-height: 100% !important;
 }

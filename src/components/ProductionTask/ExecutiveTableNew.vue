@@ -320,6 +320,11 @@
 </template>
 
 <script setup lang="ts">
+import {
+  getVisibleExcelColumnDefinitions,
+  ProductionTaskAssemblyOperationExcelExportColumnDefinitions,
+  ProductionTaskMetalOperationExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
 import type { IOption } from '@/components/interface';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
@@ -2236,7 +2241,17 @@ onMounted(() => {
   }
 });
 
-defineExpose({ refreshPositions });
+/** Выбор Excel повторяет фактический colgroup после настройки видимости и группировки. */
+const excelColumnDefinitions = computed(() =>
+  getVisibleExcelColumnDefinitions(
+    props.productType === StockOrderType.metall
+      ? ProductionTaskMetalOperationExcelExportColumnDefinitions
+      : ProductionTaskAssemblyOperationExcelExportColumnDefinitions,
+    sortedColgroupItems.value.map(column => column.key)
+  )
+);
+
+defineExpose({ excelColumnDefinitions, refreshPositions });
 </script>
 
 <style scoped>

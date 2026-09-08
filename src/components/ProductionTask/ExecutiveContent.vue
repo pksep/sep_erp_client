@@ -266,26 +266,6 @@
       </template>
     </YTable>
   </div>
-  <YButton
-    id="task-by-user-print"
-    class="task-by-user__button"
-    data-tour-id="TaskByUser-PrintButton"
-    size="small"
-    :data-testid="`${dataTestid}-PrintButton`"
-    @click="handlePrint"
-  >
-    <template #left-icon>
-      <YIcon
-        class="task-by-user__icon"
-        height="16"
-        name="printer"
-        width="16"
-        :data-testid="`${dataTestid}-PrintButton-Icon`"
-      />
-    </template>
-
-    <template #default> Печать </template>
-  </YButton>
 
   <!-- Modals -->
   <Teleport to="body">
@@ -372,6 +352,10 @@
 
 <script setup lang="ts">
 import {
+  getVisibleExcelColumnDefinitions,
+  ProductionTaskUserExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
+import {
   IExecutiveContentEmit,
   IExecutiveContentItem,
   IExecutiveContentProps,
@@ -401,7 +385,6 @@ import {
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
-import printJS from 'print-js';
 import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
@@ -2119,47 +2102,6 @@ const handleLoadOptionsUsers = (typeOperationId: number): void => {
   }
 };
 
-const handlePrint = (): void => {
-  const style = document.createElement('style');
-  style.textContent = `
-    .executive-content * {  }
-    .no-print { display: none !important; }
-  `;
-  document.head.appendChild(style);
-
-  printJS({
-    printable: 'task-by-user-content',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Производственная задание',
-    ignoreElements: [
-      'task-by-user-print',
-      'executive-table__th_mark',
-      'executive-table__td_mark'
-    ],
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.5;
-        }
-
-        .link {
-          text-decoration:none !important;
-        }
-
-        .no-print {
-          display: none !important;
-        }
-      }
-    `
-  });
-  style.remove();
-};
-
 const handleClickOnUser = (id: number): void => {
   state.selectedId = id;
   state.isShowUserModal = true;
@@ -2177,10 +2119,15 @@ const openShipmentsModal = (item: IExecutiveContentItem): void => {
   state.selectedType = item.type;
 };
 
-defineExpose({
-  init,
-  unmountCloseModal
-});
+/** Выбор Excel повторяет фактический colgroup после настройки видимости и группировки. */
+const excelColumnDefinitions = computed(() =>
+  getVisibleExcelColumnDefinitions(
+    ProductionTaskUserExcelExportColumnDefinitions,
+    sortedColgroupItems.value.map(column => column.key)
+  )
+);
+
+defineExpose({ excelColumnDefinitions, init, unmountCloseModal });
 </script>
 
 <style scoped>

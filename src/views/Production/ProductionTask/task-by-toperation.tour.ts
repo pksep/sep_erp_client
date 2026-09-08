@@ -304,10 +304,11 @@ export const taskByTOperationTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="TaskByTOperation-Print"]' },
+    attachTo: { element: '[data-tour-id="TaskByTOperation-ExcelExport"]' },
     content: {
-      title: 'Печать',
-      description: 'Кнопка для печати списка заданий.'
+      title: 'Экспорт в Excel',
+      description:
+        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
     }
   }
 ];
@@ -361,5 +362,5 @@ export const taskByTOperationColumnTourSelectors: Partial<
 };
 
 export const taskByTOperationFooterTourSelectors = [
-  '[data-tour-id="TaskByTOperation-Print"]'
+  '[data-tour-id="TaskByTOperation-ExcelExport"]'
 ];

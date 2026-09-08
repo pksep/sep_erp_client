@@ -34,6 +34,7 @@
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_name"
           data-tour-id="EquipmentTable-Th-Name"
           rowspan="2"
+          :class="{ 'selected-th': props.selectedColumns?.has('name') }"
           :data-testid="`${dataTestid}-HeadRow-Name`"
         >
           Наименование
@@ -59,6 +60,7 @@
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_operations"
           data-tour-id="EquipmentTable-Th-Operations"
           rowspan="2"
+          :class="{ 'selected-th': props.selectedColumns?.has('operations') }"
           :data-testid="`${dataTestid}-HeadRow-Operations`"
         >
           Операции
@@ -72,6 +74,7 @@
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_count-position"
           data-tour-id="EquipmentTable-Th-Workload-CountPos"
+          :class="{ 'selected-th': props.selectedColumns?.has('positions') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountPosition`"
         >
           Кол-во позиций
@@ -80,6 +83,7 @@
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_count-entity"
           data-tour-id="EquipmentTable-Th-Workload-CountEntity"
+          :class="{ 'selected-th': props.selectedColumns?.has('entities') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountEntity`"
         >
           Кол-во сущностей
@@ -88,6 +92,7 @@
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_time"
           data-tour-id="EquipmentTable-Th-Workload-Time"
+          :class="{ 'selected-th': props.selectedColumns?.has('time') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
           Время, ч/мин
@@ -96,6 +101,9 @@
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_count-position"
           data-tour-id="EquipmentTable-Th-Current-CountPos"
+          :class="{
+            'selected-th': props.selectedColumns?.has('currentPositions')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountPosition`"
         >
           Кол-во позиций
@@ -104,6 +112,9 @@
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_count-entity"
           data-tour-id="EquipmentTable-Th-Current-CountEntity"
+          :class="{
+            'selected-th': props.selectedColumns?.has('currentEntities')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountEntity`"
         >
           Кол-во сущностей
@@ -112,6 +123,7 @@
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_time"
           data-tour-id="EquipmentTable-Th-Current-Time"
+          :class="{ 'selected-th': props.selectedColumns?.has('currentTime') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
           Время, ч/мин
@@ -402,5 +414,9 @@ th.table-equipment-by-production-task__th_operations {
 .table-equipment-by-production-task__wrapper {
   display: flex;
   justify-content: center;
+}
+
+th.selected-th {
+  background-color: var(--table-surface-accent);
 }
 </style>

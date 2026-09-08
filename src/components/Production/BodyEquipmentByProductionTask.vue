@@ -17,7 +17,7 @@
     />
 
     <div
-      class="body-equipment-by-production-task__table-wrapper"
+      class="body-equipment-by-production-task__table-wrapper body-equipment-by-production-task__export-layout"
       :data-testid="`${dataTestid}-TableWrapper`"
     >
       <TableEquipmentByProductionTask
@@ -26,30 +26,27 @@
         :is-fetch-error="stateTable.isFetchError"
         :items="stateTable.items"
         :order-type="stateTable.orderType"
+        :selected-columns="selectedExcelColumns"
         @unmount-refresh="fetchEquipmentsByProductionTask"
         @unmount-select-equipment="unmountSelectEquipment"
       />
-    </div>
 
-    <YButton
-      class="body-equipment-by-production-task__button"
-      data-tour-id="EquipmentTask-Print"
-      size="small"
-      :data-testid="`${dataTestid}-ButtonPrint`"
-      @click="handlePrint"
-    >
-      <template #left-icon>
-        <YIcon
-          class="body-equipment-by-production-task__icon"
-          height="16"
-          name="printer"
-          width="16"
-          :data-testid="`${dataTestid}-ButtonPrint-Icon`"
+      <div class="body-equipment-by-production-task__export-actions no-print">
+        <TableExcelExportControl
+          data-tour-id="EquipmentTask-ExcelExport"
+          disabled-reason="Дождитесь загрузки таблицы"
+          side-panel-target=".body-equipment-by-production-task__table"
+          side-panel
+          :column-definitions="
+            ProductionEquipmentSummaryExcelExportColumnDefinitions
+          "
+          :create-request="createExcelExportRequest"
+          :data-testid="`${dataTestid}-ExcelExport`"
+          :disabled="state.loader || stateTable.isFetchError"
+          @selection-change="selectedExcelColumns = $event"
         />
-      </template>
-
-      <template #default> Печать </template>
-    </YButton>
+      </div>
+    </div>
 
     <div v-if="state.loader" class="body-user-by-production-task__wrapper">
       <YLoader />
@@ -82,9 +79,11 @@
 </template>
 
 <script setup lang="ts">
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import { ProductionEquipmentSummaryExcelExportColumnDefinitions } from '@pksep/zod-shared';
 import TableEquipmentByProductionTask from '@/components/Production/TableEquipmentByProductionTask.vue';
 import { IDataTestidProp } from '@/utils/types/types';
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 import useTableEquipmentByProductionTask from '@/components/Production/extensions/use-table-equipment-by-production-task';
 import TableTaskByEntity from '@/components/Production/TableTaskByEntity.vue';
 import useTableTaskByEquipment from '@/components/Production/extensions/use-table-task-by-equipment';
@@ -99,7 +98,7 @@ withDefaults(defineProps<IDataTestidProp>(), {
 
 const {
   state: stateTable,
-  handlePrint,
+  createExcelExportRequest,
   stateTypeOperationFilter,
   fetchTasks: fetchEquipmentsByProductionTask
 } = useTableEquipmentByProductionTask({
@@ -135,6 +134,8 @@ const {
     }
   }
 });
+
+const selectedExcelColumns = ref<Set<string>>(new Set());
 
 const state = reactive<{
   loader: boolean;
@@ -184,5 +185,30 @@ const unmountSelectEquipment = async (id: number): Promise<void> => {
 
 .body-equipment-by-production-task__title {
   font-size: 18px;
+}
+
+.body-equipment-by-production-task__export-layout {
+  position: relative;
+  min-width: 0;
+}
+.body-equipment-by-production-task__export-layout
+  > .body-equipment-by-production-task__table {
+  min-height: 280px;
+  height: var(--max-height-table, 400px);
+}
+.body-equipment-by-production-task__export-actions {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 32px;
+}
+.body-equipment-by-production-task__export-layout:has(
+    .table-excel-export-control__column-selection_side-panel
+  )
+  :is(
+    .body-equipment-by-production-task__table,
+    .body-equipment-by-production-task__export-actions
+  ) {
+  width: calc(100% - 322px);
+  margin-right: 322px;
 }
 </style>

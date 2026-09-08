@@ -311,10 +311,11 @@ export const onlineBoardProductionTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OnlineBoard-PrintButton"]' },
+    attachTo: { element: '[data-tour-id="OnlineBoardProduction-ExcelExport"]' },
     content: {
-      title: 'Печать',
-      description: 'Печать текущего табло.'
+      title: 'Экспорт в Excel',
+      description:
+        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
     }
   }
 ];
@@ -373,5 +374,5 @@ export const onlineBoardProductionSearchTourSelector =
   '[data-tour-id="OperationTable-SearchInput"]';
 
 export const onlineBoardProductionFooterTourSelectors = [
-  '[data-tour-id="OnlineBoard-PrintButton"]'
+  '[data-tour-id="OnlineBoardProduction-ExcelExport"]'
 ];
