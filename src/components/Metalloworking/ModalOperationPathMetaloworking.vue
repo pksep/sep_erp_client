@@ -1,7 +1,7 @@
 <template>
   <ModalRight
     width="1500px"
-    :data-testid="props.dataTestid"
+    :data-testid="dataTestid"
     :is-error="state.isEntityFetchError"
     :loader="state.loader"
     :open
@@ -33,7 +33,7 @@
           ref="operationTable"
           data-testid="ModalOperationPathMetaloworking-OperationTable"
           :izdeles="state.fetchedMetaloworking"
-          :metaloworking-id="props.metaloworkingId"
+          :metaloworking-id="metaloworkingId"
           :tp="state.fetchedMetaloworkingProcess"
           @unmount-ban-mark="unmountBanMark"
           @unmount-change-operations="unmountChangeOperations"
@@ -75,16 +75,25 @@
         >
           Обновить
         </YButton>
-        <YButton
-          data-testid="ModalOperationPathMetaloworking-Button-Print"
-          type="outline"
-          @click="printPage"
+        <YTooltip
+          position="top-center"
+          :hint="exportDisabledReason"
+          :is-can-show="Boolean(exportDisabledReason)"
         >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
+          <YButton
+            data-testid="ModalOperationPathMetaloworking-Button-Export"
+            type="outline"
+            :aria-label="
+              exportDisabledReason
+                ? `Экспорт в EXCEL. ${exportDisabledReason}`
+                : 'Экспорт в EXCEL'
+            "
+            :disabled="isExporting"
+            @click="exportOperationPathToExcel"
+          >
+            Экспорт в EXCEL
+          </YButton>
+        </YTooltip>
         <YTooltip
           hint="Сначала выберите операцию"
           position="top-right"
@@ -118,14 +127,14 @@ import {
   IModalOperationPathMetaloworkingEmit,
   IModalOperationPathMetaloworkingProps
 } from '@/components/Metalloworking/interfaces/interfaces';
-import print from 'print-js';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
 import {
   ActionEntityTypes,
   IzdType,
   ModelMarks,
-  ModelOperation
+  ModelOperation,
+  OperationPathExcelExportSourceType
 } from '@pksep/zod-shared';
 import useComplectationTable from '@/components/Assembly/extenstions/use-complectation-table';
 import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.vue';
@@ -133,6 +142,7 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import useOperationPathExcelExport from '@/extensions/excel-export/use-operation-path-excel-export';
 
 const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits<IModalOperationPathMetaloworkingEmit>();
@@ -147,6 +157,11 @@ const props = withDefaults(
   defineProps<IModalOperationPathMetaloworkingProps>(),
   {}
 );
+const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
+  useOperationPathExcelExport(
+    OperationPathExcelExportSourceType.metalworking,
+    () => props.metaloworkingId
+  );
 
 const state = reactive({
   fetchedMetaloworkingProcess: null,
@@ -196,33 +211,6 @@ const addMarkChild = () => {
 
   operationTable.value.addMark(state.selectedOperation);
   state.selectedOperation = null;
-};
-
-const printPage = (): void => {
-  const style = document.createElement('style');
-  style.textContent = `.link {  }`;
-  document.head.appendChild(style);
-  print({
-    printable: 'spec_table',
-    type: 'html',
-    targetStyles: ['*'],
-    ignoreElements: ['button_control'],
-    documentTitle: 'Производственный путь детали',
-    font_size: '10pt',
-    maxWidth: '100%',
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.8;
-        }
-      }
-    `
-  } as any);
-  style.remove();
 };
 
 /**

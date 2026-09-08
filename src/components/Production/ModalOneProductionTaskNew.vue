@@ -152,7 +152,7 @@
         </YButton>
 
         <YTooltip
-          hint="В декомпозированное ПЗ нельзя добавлять позиции"
+          hint="В разделённое ПЗ нельзя добавлять позиции"
           hint-class="modal-one-product-task__add-position-tooltip"
           position="top-right"
           :is-can-show="Boolean(state.task?.parent_production_task_id)"
@@ -396,21 +396,21 @@ const taskNumberLabel = computed((): string => {
   return `${parentProductionTaskId}.${getProductionTaskSubtaskNumber(state.task) ?? 1}`;
 });
 
-/** Определяет самостоятельный сценарий декомпозиции без показа основной модалки ПЗ. */
+/** Определяет самостоятельный сценарий разделения без показа основной модалки ПЗ. */
 const isDecompositionOnlyScenario = computed(
   (): boolean =>
     Boolean(props.decompositionOnly) && props.initialSplitEntityId != null
 );
 
-/** Определяет видимость ПЗ после проверки автоматической декомпозиции. */
+/** Определяет видимость ПЗ после проверки автоматического разделения. */
 const isProductionTaskModalOpen = computed((): boolean => {
   // Обычное открытие ПЗ не требует предварительной проверки сущности.
   if (props.initialSplitEntityId == null) return props.open;
 
-  // Во внешней модалке оставляем видимым только мастер декомпозиции.
+  // Во внешней модалке оставляем видимым только мастер разделения.
   if (isDecompositionOnlyScenario.value) return false;
 
-  // На страницах исполнителя модалка появится только для доступной декомпозиции.
+  // На страницах исполнителя модалка появится только для доступного разделения.
   return props.open && state.isInitialSplitValidated;
 });
 
@@ -641,7 +641,7 @@ const unmountChangeQuantity = (id: number, quantity: number): void => {
   // Индекс позволяет синхронизировать семейную строку за один линейный проход.
   const currentItemById = new Map(state.items.map(item => [item.id, item]));
 
-  // Пересчитываем только соответствующий агрегат, не затрагивая количества декомпозированных ПЗ.
+  // Пересчитываем только соответствующий агрегат, не затрагивая количества разделённых ПЗ.
   state.familyItems = state.familyItems.map(familyItem => {
     const currentItem = currentItemById.get(familyItem.entityPositionId);
 
@@ -660,7 +660,7 @@ const unmountCloseModal = (): void => {
 };
 
 /**
- * Выбирает удаляемую позицию в конкретном родительском или декомпозированном ПЗ.
+ * Выбирает удаляемую позицию в конкретном родительском или разделённом ПЗ.
  * @param id Идентификатор производственной сущности.
  * @param productionTask ПЗ, которому принадлежит выбранная позиция.
  */
@@ -844,7 +844,7 @@ const deletePosition = async (): Promise<void> => {
  * Открывает модалку создания производтсвенной задачи
  */
 const handleOpenNewProduction = (): void => {
-  // Декомпозированное ПЗ не может получать дополнительные позиции.
+  // Разделённое ПЗ не может получать дополнительные позиции.
   if (state.task?.parent_production_task_id != null) return;
 
   state.isShowCreateProductionModal = true;
@@ -1015,7 +1015,7 @@ const setItems = (): void => {
 
 /**
  * Формирует строки таблицы для одного конкретного ПЗ без смешивания с семьёй.
- * @param task - родительское или декомпозированное ПЗ
+ * @param task - родительское или разделённое ПЗ
  * @returns строки с фактическими количествами конкретного ПЗ
  */
 const getTaskItems = (
@@ -1075,7 +1075,7 @@ const setCurrentTaskData = (): void => {
 
 /**
  * Формирует позиции родительского ПЗ для штатного мастера создания.
- * @param selectedEntityId Сущность, из меню которой запущена декомпозиция.
+ * @param selectedEntityId Сущность, из меню которой запущено разделение.
  * @returns Доступные остатки с исходными назначениями операций.
  */
 const buildDecompositionPositions = (
@@ -1163,20 +1163,16 @@ const buildDecompositionPositions = (
 };
 
 /**
- * Открывает штатный мастер создания ПЗ в режиме декомпозиции.
+ * Открывает штатный мастер создания ПЗ в режиме разделения.
  * @param entityId - Идентификатор переносимой производственной сущности.
- * @returns Признак успешного открытия мастера декомпозиции.
+ * @returns Признак успешного открытия мастера разделения.
  */
 const handleOpenSplit = (entityId: number): boolean => {
   // Без загруженного ПЗ проверять доступный остаток нельзя.
   if (!state.task) return false;
 
   if (state.task.parent_production_task_id) {
-    showMessage(
-      '',
-      'Декомпозированное ПЗ нельзя декомпозировать повторно',
-      'w'
-    );
+    showMessage('', 'Разделённое ПЗ нельзя разделить повторно', 'w');
     return false;
   }
 
@@ -1188,7 +1184,7 @@ const handleOpenSplit = (entityId: number): boolean => {
   state.decompositionPositions = buildDecompositionPositions(entityId);
 
   if (!state.decompositionPositions.some(position => position.isSelected)) {
-    showMessage('', 'Нельзя декомпозировать сущность с отметками', 'w');
+    showMessage('', 'Нельзя разделить сущность с отметками', 'w');
     state.decompositionPositions = [];
     return false;
   }
@@ -1198,13 +1194,13 @@ const handleOpenSplit = (entityId: number): boolean => {
   return true;
 };
 
-/** Закрывает окно декомпозиции и очищает выбранные позиции. */
+/** Закрывает окно разделения и очищает выбранные позиции. */
 const closeSplitModal = (): void => {
   state.isShowSplitModal = false;
   state.decompositionPositions = [];
 };
 
-/** Закрывает самостоятельный сценарий декомпозиции вместе со скрытой служебной модалкой ПЗ. */
+/** Закрывает самостоятельный сценарий разделения вместе со скрытой служебной модалкой ПЗ. */
 const handleCloseSplitModal = (): void => {
   closeSplitModal();
 
@@ -1212,7 +1208,7 @@ const handleCloseSplitModal = (): void => {
 };
 
 /**
- * Создаёт декомпозированное ПЗ по результату штатного мастера и обновляет семью.
+ * Создаёт разделённое ПЗ по результату штатного мастера и обновляет семью.
  * @param result Позиции, количества и назначения операций.
  */
 const submitSplitProductionTask = async (
@@ -1221,11 +1217,7 @@ const submitSplitProductionTask = async (
   if (!state.task) return;
 
   if (result.positions.length !== 1) {
-    showMessage(
-      '',
-      'За один раз можно декомпозировать только одну сущность ПЗ',
-      'w'
-    );
+    showMessage('', 'За один раз можно разделить только одну сущность ПЗ', 'w');
     return;
   }
 
@@ -1243,7 +1235,7 @@ const submitSplitProductionTask = async (
       childProductionTask.id
     ]);
 
-    // Закрываем мастер после успешного создания декомпозированного ПЗ.
+    // Закрываем мастер после успешного создания разделённого ПЗ.
     closeSplitModal();
 
     // Повторно получаем семейство ПЗ для обновления данных основной модалки.
@@ -1256,8 +1248,8 @@ const submitSplitProductionTask = async (
     // В самостоятельном сценарии основная модалка ПЗ скрыта и больше не нужна.
     if (isDecompositionOnlyScenario.value) unmountClose();
 
-    // Подтверждаем пользователю успешное завершение декомпозиции.
-    showMessage('', 'Декомпозированное ПЗ создано', 's');
+    // Подтверждаем пользователю успешное завершение разделения.
+    showMessage('', 'ПЗ разделено', 's');
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -1549,7 +1541,7 @@ const init = async (): Promise<void> => {
     // Проверяем остаток до визуального открытия основной модалки ПЗ.
     const isSplitOpened = handleOpenSplit(props.initialSplitEntityId);
 
-    // При недоступной декомпозиции оставляем модалку невидимой и закрываем сценарий.
+    // При недоступном разделении оставляем модалку невидимой и закрываем сценарий.
     if (!isSplitOpened) {
       state.loader = false;
       unmountClose();

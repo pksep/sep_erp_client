@@ -206,6 +206,11 @@ ul.menu__list {
   margin-inline: 2px;
 }
 
+/* При размере 20px и viewBox 24 линия 1.2 совпадает с линией 1px соседних иконок. */
+.menu__list-icon--knowledge-base :deep(path) {
+  stroke-width: 1.2;
+}
+
 .menu__list-item_active {
   background-color: var(--action-secondary-hover-bg);
   position: relative;

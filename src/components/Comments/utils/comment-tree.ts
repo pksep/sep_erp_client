@@ -1,5 +1,22 @@
 import type { ModelComment } from '@pksep/zod-shared';
 
+/** Сначала закреплённые по обновлению, затем обычные по времени создания. */
+export const compareComments = (
+  left: ModelComment,
+  right: ModelComment
+): number => {
+  const pinnedOrder =
+    Number(Boolean(right.is_pinned)) - Number(Boolean(left.is_pinned));
+  if (pinnedOrder) return pinnedOrder;
+  const leftDate = left.is_pinned
+    ? left.updated_at || left.created_at
+    : left.created_at;
+  const rightDate = right.is_pinned
+    ? right.updated_at || right.created_at
+    : right.created_at;
+  return new Date(rightDate).getTime() - new Date(leftDate).getTime();
+};
+
 /**
  * Объединяет частичный ответ мутации с уже загруженным комментарием.
  * @param current Текущее полное состояние комментария.

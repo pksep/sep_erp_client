@@ -73,42 +73,19 @@
             class="complect-metalloworking__buttons no-print"
             :data-testid="`${props.dataTestid}-Buttons`"
           >
-            <YTooltip
-              class="complect-metalloworking__tooltip"
-              hint="Сначала закончите настройку столбцов"
-              position="top-center"
-              :data-testid="`${props.dataTestid}-Tooltip`"
-              :is-can-show="state.isShowColumnsSelect"
-            >
-              <YButton
-                class="complect-metalloworking__button"
-                size="small"
-                :data-testid="`${props.dataTestid}-Button-Columns`"
-                :disabled="state.isShowColumnsSelect"
-                @click="handleClickShowColumnsSelect"
-              >
-                <template #left-icon>
-                  <YIcon
-                    class="complect-metalloworking__icon"
-                    height="16"
-                    name="printer"
-                    width="16"
-                    :data-testid="`${props.dataTestid}-Icon-Printer`"
-                  />
-                </template>
-
-                <template #default> Столбцы для печати </template>
-              </YButton>
-            </YTooltip>
-
-            <YButton
+            <TableExcelExportControl
               class="complect-metalloworking__button"
-              size="small"
-              disabled
-              :data-testid="`${props.dataTestid}-Button-Export`"
-            >
-              Экспорт в EXCEL
-            </YButton>
+              disabled-reason="Дождитесь загрузки операции комплектации"
+              side-panel-target=".complect-metalloworking__table-wrapper"
+              side-panel
+              :column-definitions="
+                MetalloworkingComplectationExcelExportColumnDefinitions
+              "
+              :create-request="createExcelExportRequest"
+              :data-testid="`${props.dataTestid}-ExcelExport`"
+              :disabled="stateOperations.loader || !state.typeOperationId"
+              @selection-change="handleExcelColumnSelection"
+            />
 
             <YButton
               class="complect-metalloworking__button"
@@ -119,19 +96,6 @@
               Сформировать заявку
             </YButton>
           </div>
-
-          <ShiftTransition>
-            <ExportTable
-              v-if="state.isShowColumnsSelect"
-              class="complect-metalloworking__select-сolumn no-print"
-              translation-prefix="operation"
-              :columns="stateOperations.optionsSelectedColumns"
-              :data-testid="`${props.dataTestid}-ExportTable`"
-              @unmount-cancel="unmountCloseSelectColumn"
-              @unmount-print="unmountPrint"
-              @unmount-select="unmountSelectColumns"
-            />
-          </ShiftTransition>
         </div>
       </div>
     </template>
@@ -148,16 +112,22 @@ const { startThisTour: startCalculatedStartDelayTour } = useTour(
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 
 import { IMetalloworkingTableOperationBodyProps } from '@/components/Metalloworking/interfaces/interfaces';
-import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import FilterType from '@/UI/Filters/FilterType.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
-import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
-import { IzdType } from '@pksep/zod-shared';
+import {
+  CreateMetalloworkingComplectationExcelExportDtoZodType,
+  ExcelExportReportType,
+  IzdType,
+  MetalloworkingComplectationExcelExportColumn,
+  MetalloworkingComplectationExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
 import ComplectMetalloworkingTable from '@/components/Sclad/ComplectMetalloworking/ComplectMetalloworkingTable.vue';
 import useComplectMetalloworkingTable from '@/components/Sclad/ComplectMetalloworking/extensions/use-complect-metalloworking-table';
+import type { IComplectMetallTableOperationItem } from '@/components/Sclad/ComplectMetalloworking/interface';
 
 defineOptions({
   name: 'TableOperationBody'
@@ -168,6 +138,7 @@ const props = defineProps<IMetalloworkingTableOperationBodyProps>();
 
 const {
   fetchOperations,
+  getExcelExportFilters,
   state: stateOperations,
   staticOrderIds,
   clearPagination,
@@ -177,7 +148,6 @@ const {
   unmountSelectOrderFilter,
   unmountSelectColumns,
   unmountChangeSortTh,
-  unmountPrint,
   unmountSearch,
   setPath
 } = useComplectMetalloworkingTable(() => state.typeOperationId, {
@@ -202,23 +172,34 @@ const {
 });
 
 const state = reactive<{
-  isShowColumnsSelect: boolean;
   typeOperationId: number | null;
 }>({
-  isShowColumnsSelect: false,
   typeOperationId: null
 });
 
+/** Создаёт запрос отчёта с текущими фильтрами комплектации и порядком колонок. */
+const createExcelExportRequest = (
+  columns: string[]
+): CreateMetalloworkingComplectationExcelExportDtoZodType => ({
+  reportType: ExcelExportReportType.metalloworkingComplectationList,
+  columns: columns as MetalloworkingComplectationExcelExportColumn[],
+  filters: getExcelExportFilters()
+});
+
+/** Подсвечивает столбцы таблицы по выбору в общей панели Excel. */
+const handleExcelColumnSelection = (columns: Set<string>): void => {
+  unmountSelectColumns(
+    new Set(
+      Array.from(columns, column =>
+        column === 'workpiece'
+          ? 'material'
+          : (column as keyof IComplectMetallTableOperationItem)
+      )
+    )
+  );
+};
+
 const getTypeOperations = computed(() => operationStore.getTypeOperations);
-
-const unmountCloseSelectColumn = (): void => {
-  state.isShowColumnsSelect = false;
-  stateOperations.selectedColumns = new Set();
-};
-
-const handleClickShowColumnsSelect = (): void => {
-  state.isShowColumnsSelect = true;
-};
 
 /**
  * Повторно загружает текущую страницу комплектации металлообработки.
@@ -264,6 +245,7 @@ onMounted(async () => {
   gap: 15px;
 }
 .complect-metalloworking__content {
+  position: relative;
   display: grid;
   gap: 15px 10px;
   grid-template-columns: 400px minmax(100px, 1fr) auto;
@@ -283,20 +265,24 @@ onMounted(async () => {
     'order buttons buttons';
 }
 
-.complect-metalloworking__content:has(.export-table) {
-  grid-template-areas:
-    'order filter columns'
-    'table table columns'
-    'buttons buttons columns';
+:global(
+    .complect-metalloworking__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+  ) {
+  overflow-x: hidden;
 }
 
-.complect-metalloworking__content:has(
-    .order-filter_open
-  ).complect-metalloworking__content:has(.export-table) {
-  grid-template-areas:
-    'order filter columns'
-    'order table columns'
-    'order buttons columns';
+:global(
+    .complect-metalloworking__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+      :is(
+        .complect-metalloworking__table-wrapper,
+        .complect-metalloworking__buttons
+      )
+  ) {
+  margin-right: 322px;
 }
 
 .complect-metalloworking__order-filter {
@@ -332,12 +318,6 @@ onMounted(async () => {
   height: calc(100vh - 310px);
 }
 
-.complect-metalloworking__select-сolumn {
-  --export-table-offset: 365px;
-  max-width: 312px;
-  grid-area: columns;
-}
-
 .complect-metalloworking__buttons {
   grid-area: buttons;
   display: flex;
@@ -363,27 +343,6 @@ onMounted(async () => {
       'order filter filter'
       'order table table'
       'order buttons buttons';
-  }
-
-  .complect-metalloworking__content:has(.export-table) {
-    grid-template-areas:
-      'order order columns'
-      'filter filter columns'
-      'table table columns'
-      'buttons buttons columns';
-  }
-
-  .complect-metalloworking__content:has(.order-filter_open) {
-    & .complect-metalloworking__content:has(.export-table) {
-      grid-template-areas:
-        'order order order'
-        'order filter filter'
-        'order table columns'
-        'order buttons columns';
-    }
-    & .complect-metalloworking__select-сolumn {
-      margin-top: 113px;
-    }
   }
 }
 </style>

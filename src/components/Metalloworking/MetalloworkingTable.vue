@@ -1502,7 +1502,7 @@ th.metalloworking-table__th_time {
 }
 
 th.metalloworking-table__th_selected {
-  background-color: var(----table-surface-accent);
+  background-color: var(--table-surface-accent);
 }
 
 .metalloworking-table__wrapper {

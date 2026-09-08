@@ -1,6 +1,6 @@
 import serverApi from '@/utils/api/server-api';
 import {
-  GetDeficitDtoZodType,
+  GetDeficitProductDtoType,
   GetIncludeDtoZodType,
   GetOneProductDtoZodType,
   IResponseRowsPagination,
@@ -172,7 +172,7 @@ const useProduct = () => {
    * @returns
    */
   const fetchDeficit = async (
-    data: GetDeficitDtoZodType,
+    data: GetDeficitProductDtoType,
     signal?: AbortSignal
   ): Promise<IResponseRowsPagination<ModelProductDeficit>> => {
     const result = await serverApi.post(`/product/deficits`, data, {

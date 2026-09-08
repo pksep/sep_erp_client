@@ -8,6 +8,7 @@ export enum ExportTypesEnum {
 export interface IExportTableItems<T extends string | number> {
   label: string;
   field?: T;
+  translationKey?: string;
 }
 
 export interface IExportTableProps<T extends string | number, ExportElements>

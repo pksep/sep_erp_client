@@ -1,10 +1,11 @@
-import { ref, onUnmounted } from 'vue';
+import { ref, shallowRef, onUnmounted } from 'vue';
 import { io, Socket } from 'socket.io-client';
 import type {
   ITaskMovedEvent,
   ITaskRelocatedEvent
 } from '@/views/TaskBoard/interface/task-location';
 import type { TBoardConnectionState } from '@/views/TaskBoard/interface/board-pagination';
+import type { IBoardUserAvailabilityEvent } from '@/views/TaskBoard/interface/user-availability';
 
 const BOARD_WS_URL = '/board';
 const BOARD_SOCKET_PATH =
@@ -16,11 +17,21 @@ const BOARD_SOCKET_PATH =
  * и вызывает callback'и при событиях.
  */
 export function useBoardSocket() {
-  const socket = ref<Socket | null>(null);
+  const socket = shallowRef<Socket | null>(null);
   const connectionState = ref<TBoardConnectionState>('connecting');
   let currentBoardId: number | null = null;
   let hasConnected = false;
   const connectionRestoredHandlers = new Set<() => void | Promise<void>>();
+  let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** Повторяет подключение после отказа сервера, для которого Socket.IO не делает автоповтор. */
+  function retryConnection(): void {
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      socket.value?.connect();
+    }, 2000);
+  }
 
   /** Создаёт соединение и отслеживает его состояние для интерфейса доски. */
   function connect() {
@@ -45,6 +56,8 @@ export function useBoardSocket() {
     });
 
     socket.value.on('connect', () => {
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      reconnectTimer = null;
       const isRestoredConnection = hasConnected;
       // Начальное подключение и восстановление различаются для диагностики в консоли.
       if (isRestoredConnection) {
@@ -58,14 +71,17 @@ export function useBoardSocket() {
       if (currentBoardId) {
         socket.value?.emit('board:join', { boardId: currentBoardId });
       }
+    });
 
-      // После разрыва HTTP-сверка закрывает промежуток потерянных событий.
-      if (isRestoredConnection) {
+    socket.value.on('board:joined', (data: { boardId: number }) => {
+      // Сверяем снимок после подписки: изменения между HTTP-загрузкой и join уже могли пройти.
+      if (data.boardId === currentBoardId) {
         connectionRestoredHandlers.forEach(handler => void handler());
       }
     });
 
     socket.value.on('disconnect', reason => {
+      if (reason === 'io server disconnect') retryConnection();
       // Клиентский disconnect окончательный, остальные причины допускают автоповтор.
       const isClientDisconnect = reason === 'io client disconnect';
       connectionState.value = isClientDisconnect
@@ -82,6 +98,7 @@ export function useBoardSocket() {
     });
 
     socket.value.on('connect_error', err => {
+      if (!socket.value?.active) retryConnection();
       console.warn('[Доска] Ошибка подключения к доске.', {
         message: err.message
       });
@@ -124,6 +141,12 @@ export function useBoardSocket() {
   }
 
   /** Подписка на события задач */
+  function onUserAvailabilityChanged(
+    cb: (data: IBoardUserAvailabilityEvent) => void
+  ) {
+    socket.value?.on('user:availability', cb);
+  }
+
   function onTaskCreated(cb: (task: any) => void) {
     socket.value?.on('task:created', cb);
   }
@@ -173,6 +196,8 @@ export function useBoardSocket() {
 
   /** Полностью закрывает realtime-канал и очищает его обработчики. */
   function disconnect() {
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+    reconnectTimer = null;
     leaveBoard();
     socket.value?.removeAllListeners();
     socket.value?.disconnect();
@@ -194,6 +219,7 @@ export function useBoardSocket() {
     joinBoard,
     leaveBoard,
     onTaskCreated,
+    onUserAvailabilityChanged,
     onTaskUpdated,
     onTaskDeleted,
     onTaskMoved,

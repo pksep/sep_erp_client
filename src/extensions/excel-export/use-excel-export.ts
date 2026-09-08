@@ -1,8 +1,10 @@
 import { computed, ref } from 'vue';
 import { isClientError } from '@pksep/reqi';
+import {
+  ExcelExportStatus,
+  type CreateExcelExportDtoZodType
+} from '@pksep/zod-shared';
 import useExcelExportApi from '@/api/excel-export';
-import type { ICreateExcelExport } from '@/api/interface/excel-export.interface';
-import { ExcelExportStatus } from '@/api/interface/excel-export.interface';
 import loadFile from '@/utils/file/load-file';
 import { showMessage } from '@/utils';
 
@@ -50,11 +52,11 @@ const useExcelExport = () => {
 
   /**
    * Ставит отчёт в очередь и скачивает его после завершения.
-   * @param request - Фильтры и выбранные столбцы отчёта.
+   * @param request - Тип отчёта и параметры его формирования.
    * @returns `true`, если файл успешно скачан.
    */
   const startExcelExport = async (
-    request: ICreateExcelExport
+    request: CreateExcelExportDtoZodType
   ): Promise<boolean> => {
     // Повторный клик не должен создавать дубликат текущего задания.
     if (isExporting.value) return false;
@@ -84,7 +86,13 @@ const useExcelExport = () => {
       const blob = await response.blob();
 
       loadFile(blob, getDownloadFileName(response));
-      showMessage('', `Excel-файл готов: ${state.rowCount || 0} строк`, 's');
+      // Большой отчёт приходит одним архивом, имя и расширение задаёт сервер.
+      const resultLabel = response.headers
+        .get('content-type')
+        ?.includes('application/zip')
+        ? 'ZIP с Excel-файлами готов'
+        : 'Excel-файл готов';
+      showMessage('', `${resultLabel}: ${state.rowCount || 0} строк`, 's');
 
       return true;
     } catch (error) {

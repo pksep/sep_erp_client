@@ -20,7 +20,7 @@
             Создание производственного задания
           </h3>
           <h3 v-else class="create-production-task__title-modal">
-            {{ isDecomposition ? 'Декомпозиция ПЗ' : 'Выбрать позиции для ПЗ' }}
+            {{ isDecomposition ? 'Разделить ПЗ' : 'Выбрать позиции для ПЗ' }}
           </h3>
           <CreateProductionTaskSection
             v-model="state"
@@ -153,7 +153,7 @@
                 "
                 @click="handleModalSubmit"
               >
-                {{ isDecomposition ? 'Декомпозировать ПЗ' : 'Сохранить ПЗ' }}
+                {{ isDecomposition ? 'Разделить ПЗ' : 'Сохранить ПЗ' }}
               </YButton>
             </div>
             <TaskByUsersTable
@@ -331,7 +331,7 @@ const handlePreviousOperationStep = (): void => {
 };
 
 /**
- * Формирует контракт декомпозиции из штатного выбора позиций и операций.
+ * Формирует контракт разделения из штатного выбора позиций и операций.
  * @returns Позиции исходного ПЗ с количеством и выбранными назначениями.
  */
 const buildDecompositionResult = (): SplitProductionTaskDtoZodType | null => {
