@@ -516,6 +516,13 @@ async function main() {
           const panel = page.getByTestId(testId + '-Aside');
           await panel.waitFor();
           await page.waitForTimeout(400);
+          if (id === 'TaskByEquipment') {
+            assert.equal(
+              await panel.evaluate(el => Boolean(el.closest('.accordion'))),
+              false,
+              'equipment column selection is outside the accordion, not inside its white card'
+            );
+          }
           const opened = await table.boundingBox(),
             panelBox = await panel.boundingBox(),
             footerBox = await footer.boundingBox();
@@ -560,11 +567,28 @@ async function main() {
                 BodyUserByProductionTask:
                   '.body-user-by-production-task__switch',
                 BodyEquipmentByProductionTask:
-                  '.body-equipment-by-production-task__filter'
+                  '.body-equipment-by-production-task__filter',
+                TaskByEquipment: '.task-by-equipment__accordion-table'
               }[id];
           const anchorBox = topTarget
             ? await layout.locator(topTarget).first().boundingBox()
             : opened;
+          if (id === 'TaskByEquipment') {
+            near(
+              (await layout.boundingBox()).height,
+              layoutBefore.height,
+              'opening the separate panel does not stretch the accordion'
+            );
+            near(
+              panelBox.x,
+              anchorBox.x + anchorBox.width + 10,
+              'the panel is separated from the whole accordion by the standard gap'
+            );
+            assert(
+              await button.evaluate(el => Boolean(el.closest('.accordion'))),
+              'the export trigger remains under its table inside the accordion'
+            );
+          }
           if (bodyIds[id]) {
             const filterBoxes = [];
             for (const filter of await scope
@@ -673,7 +697,9 @@ async function main() {
           }
           near(
             panelBox.y + panelBox.height,
-            footerBox.y + footerBox.height,
+            id === 'TaskByEquipment'
+              ? anchorBox.y + anchorBox.height
+              : footerBox.y + footerBox.height,
             'panel bottom aligns with footer'
           );
           near(
@@ -845,6 +871,26 @@ async function main() {
               before.width,
               'closing restores the original dashboard columns'
             );
+          }
+          if (id === 'TaskByEquipment') {
+            await button.click();
+            await panel.waitFor();
+            await checkboxes.first().locator('..').click();
+            const summary = layout.locator('.accordion__summary').first();
+            await summary.click();
+            await panel.waitFor({ state: 'hidden' });
+            await summary.click();
+            await button.waitFor();
+            await button.click();
+            await panel.waitFor();
+            assert(
+              await checkboxes.evaluateAll(items =>
+                items.every(input => !input.checked)
+              ),
+              'collapsing clears the external panel and its selection'
+            );
+            await page.getByTestId(testId + '-Buttons-Cancel').click();
+            await panel.waitFor({ state: 'hidden' });
           }
           console.log('PASS', testId, labels.length, 'columns');
         }

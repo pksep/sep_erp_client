@@ -232,7 +232,11 @@ for (const file of [
 ]) {
   const source = read(file);
   assert(source.includes('<TableExcelExportControl'), file);
-  assert(source.includes('side-panel-target='), file);
+  assert(
+    source.includes('side-panel-target=') ||
+      source.includes('side-panel-container='),
+    file
+  );
   assert(source.includes('@selection-change='), file);
   assert(
     !/from ['"]print-js['"]|printFromHtml|@click="(?:handlePrint|printPage)"/.test(

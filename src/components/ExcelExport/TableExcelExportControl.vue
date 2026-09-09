@@ -23,51 +23,56 @@
       </YButton>
     </YTooltip>
 
-    <ShiftTransition>
-      <div
-        v-if="isColumnSelectionOpen"
-        class="table-excel-export-control__column-selection no-print"
-        :class="{
-          'table-excel-export-control__column-selection_side-panel':
-            props.sidePanel
-        }"
-        :style="sidePanelStyle"
-      >
-        <ExportTable
-          :check-columns="selectedColumns"
-          :columns="columns"
-          :data-testid="props.dataTestid"
-          :show-description="false"
-          :type="ExportTypesEnum.excel"
-          @unmount-cancel="closeColumnSelection"
-          @unmount-select="handleSelectColumns"
+    <Teleport
+      :disabled="!sidePanelContainer"
+      :to="sidePanelContainer || 'body'"
+    >
+      <ShiftTransition>
+        <div
+          v-if="isColumnSelectionOpen"
+          class="table-excel-export-control__column-selection no-print"
+          :class="{
+            'table-excel-export-control__column-selection_side-panel':
+              props.sidePanel
+          }"
+          :style="sidePanelStyle"
         >
-          <template #title>Выбор столбцов</template>
-          <template #active-button>
-            <YTooltip
-              position="top-right"
-              :hint="exportButtonDisabledReason"
-              :is-can-show="Boolean(exportButtonDisabledReason)"
-            >
-              <YButton
-                class="export-table__table-button"
-                size="little"
-                :aria-label="
-                  exportButtonDisabledReason
-                    ? `Экспортировать. ${exportButtonDisabledReason}`
-                    : 'Экспортировать'
-                "
-                :data-testid="`${props.dataTestid}-ExportButton`"
-                :disabled="selectedColumns.size === 0 || isExporting"
-                @click="handleExport"
+          <ExportTable
+            :check-columns="selectedColumns"
+            :columns="columns"
+            :data-testid="props.dataTestid"
+            :show-description="false"
+            :type="ExportTypesEnum.excel"
+            @unmount-cancel="closeColumnSelection"
+            @unmount-select="handleSelectColumns"
+          >
+            <template #title>Выбор столбцов</template>
+            <template #active-button>
+              <YTooltip
+                position="top-right"
+                :hint="exportButtonDisabledReason"
+                :is-can-show="Boolean(exportButtonDisabledReason)"
               >
-                Экспортировать
-              </YButton>
-            </YTooltip>
-          </template>
-        </ExportTable>
-      </div>
-    </ShiftTransition>
+                <YButton
+                  class="export-table__table-button"
+                  size="little"
+                  :aria-label="
+                    exportButtonDisabledReason
+                      ? `Экспортировать. ${exportButtonDisabledReason}`
+                      : 'Экспортировать'
+                  "
+                  :data-testid="`${props.dataTestid}-ExportButton`"
+                  :disabled="selectedColumns.size === 0 || isExporting"
+                  @click="handleExport"
+                >
+                  Экспортировать
+                </YButton>
+              </YTooltip>
+            </template>
+          </ExportTable>
+        </div>
+      </ShiftTransition>
+    </Teleport>
   </div>
 </template>
 
@@ -91,6 +96,7 @@ const emit = defineEmits<{
   selectionChange: [columns: Set<string>];
 }>();
 const control = ref<HTMLElement | null>(null);
+const sidePanelContainer = ref<HTMLElement | null>(null);
 const selectedColumns = ref<Set<string>>(new Set());
 const isColumnSelectionOpen = ref(false);
 const sidePanelTop = ref<number | null>(null);
@@ -234,7 +240,13 @@ const startSidePanelAlignment = async (): Promise<void> => {
   window.addEventListener('resize', updateSidePanelAlignment);
 };
 
+/** Выносит выбор рядом с аккордеоном, если экран задал внешний контейнер. */
 const openColumnSelection = (): void => {
+  // Поиск от своей кнопки изолирует панели нескольких аккордеонов на одной странице.
+  sidePanelContainer.value =
+    props.sidePanel && props.sidePanelContainer
+      ? control.value?.closest<HTMLElement>(props.sidePanelContainer) ?? null
+      : null;
   isColumnSelectionOpen.value = true;
   void startSidePanelAlignment();
 };
