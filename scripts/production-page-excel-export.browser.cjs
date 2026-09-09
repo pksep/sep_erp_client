@@ -1,6 +1,7 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const shared = require('@pksep/zod-shared');
+const { taskPosition } = require('./fixtures/production-task-excel.cjs');
 const definitionPrefixes = {
   IssueShipment: 'Shipment',
   AddOrder: 'Shipment',
@@ -67,7 +68,11 @@ const cases = [
     id === 'TaskByUser'
       ? '.task-by-user__export-actions'
       : '.task-by-equipment__export-actions',
-    { taskId: '0', userId: '7', equipmentId: '7' }
+    {
+      taskId: process.env.EXCEL_EXPORT_TASK_ID || 'null',
+      userId: '7',
+      equipmentId: '25'
+    }
   ]),
   ...['TaskByTOperation', 'TaskByTOperationMetalloworking'].map(id => [
     `views/Production/ProductionTask/${id}`,
@@ -213,14 +218,20 @@ async function main() {
           return route.fulfill({ json: { rows: [], count: 0 } });
         if (/get\/start\/time/.test(path))
           return route.fulfill({ json: { time: '2026-09-08T08:00:00Z' } });
+        if (path.endsWith('/production-task/display-numbers'))
+          return route.fulfill({
+            json: [{ productionTaskId: 11, displayNumber: '11.2' }]
+          });
         if (
           /by-user|by-equipment|by-operation/.test(path) &&
           path.includes('production-task')
         )
           return route.fulfill({
             json: {
-              count: 0,
-              positions: [],
+              count: process.env.EXCEL_EXPORT_EMPTY_TASKS ? 0 : 1,
+              positions: process.env.EXCEL_EXPORT_EMPTY_TASKS
+                ? []
+                : [taskPosition],
               totalData: {
                 totalChildDeficit: 0,
                 totalRemaining: 0,
@@ -228,7 +239,7 @@ async function main() {
                 totalProductionTime: 0,
                 calculatedProductionTime: 0
               },
-              equipment: { id: 7, name: 'Станок' },
+              equipment: { id: 25, name: 'Станок' },
               user: { id: 7, login: 'Исполнитель' }
             }
           });
@@ -287,8 +298,13 @@ async function main() {
                   component: { render: () => null }
                 })),
                 {
-                  path: '/production/production-task/:taskId/:userId/:equipmentId',
-                  name: 'excel-check',
+                  path: '/production/production-task/task-by-user/:taskId/:userId',
+                  name: 'task-by-user',
+                  component: { render: () => null }
+                },
+                {
+                  path: '/production/production-task/task-by-equipment/:taskId/:equipmentId',
+                  name: 'task-by-equipment',
                   component: { render: () => null }
                 },
                 {
@@ -302,7 +318,11 @@ async function main() {
             await router.push(
               component.endsWith('/AddOrder')
                 ? '/issueshipment/edit/true/false/11'
-                : '/production/production-task/0/7/7'
+                : component.endsWith('/TaskByEquipment')
+                  ? `/production/production-task/task-by-equipment/${props.taskId}/${props.equipmentId}`
+                  : component.endsWith('/TaskByUser')
+                    ? `/production/production-task/task-by-user/${props.taskId}/${props.userId}`
+                    : '/production'
             );
             const { default: Page } = await import(
               '/src/' +
@@ -389,6 +409,15 @@ async function main() {
           [],
           id + ' component errors'
         );
+        if (id.startsWith('TaskBy') && !process.env.EXCEL_EXPORT_EMPTY_TASKS) {
+          assert(
+            (await scope
+              .getByText(taskPosition.entity.name, { exact: true })
+              .count()) > 0,
+            id +
+              ': the test must render actual task rows, not only an empty table'
+          );
+        }
         // Сегменты переключателя должны оставаться внутри собственной подложки.
         if (
           ['BodyProductionResultWork', 'BodyUserByProductionTask'].includes(id)
@@ -445,7 +474,11 @@ async function main() {
         }
         const controls = scope.locator('.table-excel-export-control');
         const count = await controls.count();
-        assert(count > 0, id + ': export exists');
+        assert.equal(
+          count,
+          id === 'TaskByEquipment' ? 3 : id === 'TaskByUser' ? 2 : 1,
+          id + ': every independent table has its own export'
+        );
         for (let i = 0; i < count; i++) {
           const control = controls.nth(i);
           const button = control.locator('[data-testid$="-Button"]');
@@ -755,6 +788,22 @@ async function main() {
           );
           if (sourceRequests.length && id !== 'AddOrder') {
             const sent = requests.at(-1);
+            if (id === 'TaskByEquipment' || id === 'TaskByUser') {
+              assert.equal(
+                sent.filters.taskId,
+                props.taskId === 'null' ? null : Number(props.taskId),
+                'route null means all tasks; a numeric route keeps its task filter'
+              );
+              assert.equal(
+                id === 'TaskByEquipment'
+                  ? sent.filters.equipmentId
+                  : sent.filters.userId,
+                Number(
+                  id === 'TaskByEquipment' ? props.equipmentId : props.userId
+                ),
+                'the export uses the entity from the real page route'
+              );
+            }
             const matchedSource = sourceRequests.some(filters => {
               const parsed = shared.CreateExcelExportRequestSchema.safeParse({
                 ...sent,
