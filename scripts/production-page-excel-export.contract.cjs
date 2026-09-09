@@ -113,6 +113,15 @@ for (const [prefix, file, props] of dynamicCases) {
   const definitions = shared[`${prefix}ExcelExportColumnDefinitions`];
   assert(definitions, `Нет опубликованного контракта ${prefix}`);
   const headers = dynamicHeaders(file, props);
+  // Проверяем и обратное соответствие: обход только definitions скрывает пропуски.
+  for (const key of Object.keys(headers).filter(
+    key => key !== 'createMarkLabel'
+  )) {
+    assert(
+      definitions[key],
+      `${prefix}.${key}: нет колонки в серверном экспорте`
+    );
+  }
   for (const [key, definition] of Object.entries(definitions)) {
     assert(
       headers[key],

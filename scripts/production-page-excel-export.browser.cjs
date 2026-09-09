@@ -82,6 +82,7 @@ const cases = [
     '.task-by-operation__export-actions',
     {
       tOperationId: '26',
+      productionTaskIds: '589',
       productionOperationType:
         id === 'TaskByTOperation'
           ? shared.StockOrderType.ass
@@ -322,7 +323,9 @@ async function main() {
                   ? `/production/production-task/task-by-equipment/${props.taskId}/${props.equipmentId}`
                   : component.endsWith('/TaskByUser')
                     ? `/production/production-task/task-by-user/${props.taskId}/${props.userId}`
-                    : '/production'
+                    : component.includes('/TaskByTOperation')
+                      ? `/production/production-task/task-by-toperation${component.endsWith('Metalloworking') ? '-metalloworking' : ''}?productionTaskIds=${props.productionTaskIds}&tOperationId=${props.tOperationId}&productionOperationType=${props.productionOperationType}`
+                      : '/production'
             );
             const { default: Page } = await import(
               '/src/' +
@@ -735,6 +738,40 @@ async function main() {
           await page.mouse.move(0, 0);
           const rows = page.locator(`[data-testid^="${testId}-TbodyRow"]`);
           const labels = await rows.allTextContents();
+          if (id.startsWith('TaskByTOperation')) {
+            // Не выводим ожидаемый набор из export definitions: так пропуски незаметны.
+            const workpieceHeaders = ['Заготовка', 'Параметры заготовки'];
+            const mainHeaders = await table.locator('th').allTextContents();
+            for (const label of workpieceHeaders) {
+              assert(
+                mainHeaders.some(header => header.trim() === label),
+                `main table has ${label}`
+              );
+              assert(
+                labels.some(header => header.trim() === label),
+                `export selector has ${label}`
+              );
+            }
+            assert.equal(
+              Math.sign(
+                labels.findIndex(
+                  label => label.trim() === workpieceHeaders[0]
+                ) -
+                  labels.findIndex(
+                    label => label.trim() === workpieceHeaders[1]
+                  )
+              ),
+              Math.sign(
+                mainHeaders.findIndex(
+                  label => label.trim() === workpieceHeaders[0]
+                ) -
+                  mainHeaders.findIndex(
+                    label => label.trim() === workpieceHeaders[1]
+                  )
+              ),
+              'workpiece columns follow the main table order'
+            );
+          }
           assert(
             labels.length > 0 && new Set(labels).size === labels.length,
             'nonempty unique column labels'
@@ -814,6 +851,18 @@ async function main() {
           );
           if (sourceRequests.length && id !== 'AddOrder') {
             const sent = requests.at(-1);
+            if (id.startsWith('TaskByTOperation')) {
+              assert.equal(
+                sent.filters.taskId,
+                589,
+                'operation export keeps the task from the URL'
+              );
+              assert.equal(sent.filters.operationTypeId, 26);
+              assert.equal(
+                sent.filters.productionOperationType,
+                props.productionOperationType
+              );
+            }
             if (id === 'TaskByEquipment' || id === 'TaskByUser') {
               assert.equal(
                 sent.filters.taskId,
