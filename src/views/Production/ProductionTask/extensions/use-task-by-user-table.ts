@@ -1,4 +1,9 @@
 import {
+  CreateProductionTaskUserExcelExportSchema,
+  ExcelExportReportType,
+  type CreateProductionTaskUserExcelExport
+} from '@pksep/zod-shared';
+import {
   IExecutiveBodyTotalProps,
   IExecutiveContentItem,
   IExecutiveMark,
@@ -10,6 +15,7 @@ import useCalendar from '@/extensions/use-calendar';
 import { showMessage } from '@/utils';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import {
+  getOptionalTimeForRequest,
   getTimeHoursFromMinutes,
   getTimeMinutes
 } from '@/utils/date/default-date';
@@ -336,22 +342,37 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     };
   };
 
-  /**
-   * Загружает страницу данных из API.
-   * @param userId - Id пользователя из маршрута.
-   */
+  /** Одна модель фильтров для загрузки таблицы и серверного экспорта. */
+  const getTableFilters = (userId: number) => ({
+    userId,
+    taskId: getTaskId(),
+    range: range.value,
+    searchString: state.searchString,
+    workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter
+  });
+
+  /** Выгружает все страницы текущего раздела, не только уже показанные строки. */
+  const createExcelExportRequest = (
+    columns: string[]
+  ): CreateProductionTaskUserExcelExport =>
+    CreateProductionTaskUserExcelExportSchema.parse({
+      reportType: ExcelExportReportType.productionTaskUserList,
+      columns,
+      filters: {
+        ...getTableFilters(Number(route.params.userId)),
+        range: getOptionalTimeForRequest(range.value)
+      }
+    });
+
+  /** Загружает одну порцию строк для пользователя из маршрута. */
   const getData = async (userId: number): Promise<void> => {
     // Без пользователя запрос не имеет смысла.
     if (!userId) return;
 
     // Получаем данные строго для фильтра расчета этого accordion.
     state.data = await fetchGetTaskByUser({
-      userId,
-      taskId: getTaskId(),
-      range: range.value,
-      page: state.page,
-      searchString: state.searchString,
-      workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter
+      ...getTableFilters(userId),
+      page: state.page
     });
 
     // count приходит с API для пагинации.
@@ -529,6 +550,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
   };
 
   return {
+    createExcelExportRequest,
     callPagination,
     changeResponsible,
     handleRange,

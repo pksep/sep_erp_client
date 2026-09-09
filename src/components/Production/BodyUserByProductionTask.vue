@@ -1,22 +1,22 @@
 <template>
   <div
     id="body-user-by-production-task"
-    class="body-user-by-production-task"
+    class="body-user-by-production-task body-user-by-production-task__export-layout"
     :data-testid
   >
+    <YSwitch
+      class="body-user-by-production-task__switch"
+      data-tour-id="UserTask-Switch"
+      theme="contrast"
+      :data-testid="`${dataTestid}-TableWrapper-Switch`"
+      :items="switchTypes"
+      @change="handleSwitch"
+    />
+
     <div
       class="body-user-by-production-task__table-wrapper"
       :data-testid="`${dataTestid}-TableWrapper`"
     >
-      <YSwitch
-        class="body-user-by-production-task__switch"
-        data-tour-id="UserTask-Switch"
-        theme="contrast"
-        :data-testid="`${dataTestid}-TableWrapper-Switch`"
-        :items="switchTypes"
-        @change="handleSwitch"
-      />
-
       <div v-if="state.loader" class="body-user-by-production-task__wrapper">
         <YLoader />
       </div>
@@ -28,30 +28,28 @@
         :is-fetch-error="stateTable.isFetchError"
         :items="stateTable.items"
         :order-type="stateTable.orderType"
+        :selected-columns="selectedExcelColumns"
         @unmount-refresh="fetchUsersByProductionTask"
         @unmount-select-user="unmountSelectUser"
       />
-    </div>
 
-    <YButton
-      class="body-user-by-production-task__button"
-      data-tour-id="UserTask-Print"
-      size="small"
-      :data-testid="`${dataTestid}-ButtonPrint`"
-      @click="handlePrint"
-    >
-      <template #left-icon>
-        <YIcon
-          class="body-user-by-production-task__icon"
-          height="16"
-          name="printer"
-          width="16"
-          :data-testid="`${dataTestid}-ButtonPrint-Icon`"
+      <div class="body-user-by-production-task__export-actions no-print">
+        <TableExcelExportControl
+          data-tour-id="UserTask-ExcelExport"
+          disabled-reason="Дождитесь загрузки таблицы"
+          side-panel-fallback-target=".body-user-by-production-task__table-wrapper > .body-user-by-production-task__table"
+          side-panel-target=".body-user-by-production-task__switch"
+          side-panel
+          :column-definitions="
+            ProductionUserSummaryExcelExportColumnDefinitions
+          "
+          :create-request="createExcelExportRequest"
+          :data-testid="`${dataTestid}-ExcelExport`"
+          :disabled="state.loader || stateTable.isFetchError"
+          @selection-change="selectedExcelColumns = $event"
         />
-      </template>
-
-      <template #default> Печать </template>
-    </YButton>
+      </div>
+    </div>
 
     <div
       class="body-user-by-production-task__block"
@@ -85,6 +83,8 @@
 </template>
 
 <script setup lang="ts">
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import { ProductionUserSummaryExcelExportColumnDefinitions } from '@pksep/zod-shared';
 import useTableTaskByUser from '@/components/Production/extensions/use-table-task-by-user';
 import useTableUserByProductionTask from '@/components/Production/extensions/use-table-user-by-production-task';
 import TableTaskByEntity from '@/components/Production/TableTaskByEntity.vue';
@@ -92,7 +92,7 @@ import TableUserByProductionTask from '@/components/Production/TableUserByProduc
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { IDataTestidProp } from '@/utils/types/types';
 import { EnumSubdivision } from '@pksep/zod-shared';
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 
 defineOptions({
   name: 'BodyUserByProductionTask'
@@ -106,7 +106,7 @@ const {
   unmountSwitch,
   switchTypes,
   state: stateTable,
-  handlePrint,
+  createExcelExportRequest,
   fetchTasks: fetchUsersByProductionTask
 } = useTableUserByProductionTask({
   decorators: {
@@ -143,6 +143,8 @@ const {
     }
   }
 });
+
+const selectedExcelColumns = ref<Set<string>>(new Set());
 
 const state = reactive<{
   loader: boolean;
@@ -182,6 +184,8 @@ const handleSwitch = (item: ISwitchEmitItem<EnumSubdivision>): void => {
 
 .body-user-by-production-task .body-user-by-production-task__switch {
   align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
 }
 
 .body-user-by-production-task__table {
@@ -199,5 +203,31 @@ const handleSwitch = (item: ISwitchEmitItem<EnumSubdivision>): void => {
 
 .body-user-by-production-task__title {
   font-size: 18px;
+}
+
+.body-user-by-production-task__export-layout {
+  position: relative;
+  min-width: 0;
+}
+.body-user-by-production-task__table-wrapper
+  > .body-user-by-production-task__table {
+  min-height: 280px;
+  height: var(--max-height-table, 400px);
+}
+.body-user-by-production-task__export-actions {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 32px;
+}
+.body-user-by-production-task__export-layout:has(
+    .table-excel-export-control__column-selection_side-panel
+  )
+  > .body-user-by-production-task__table-wrapper
+  > :is(
+    .body-user-by-production-task__table,
+    .body-user-by-production-task__export-actions
+  ) {
+  width: calc(100% - var(--production-excel-panel-space, 322px));
+  margin-right: var(--production-excel-panel-space, 322px);
 }
 </style>

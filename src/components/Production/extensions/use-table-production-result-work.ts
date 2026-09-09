@@ -1,3 +1,8 @@
+import {
+  CreateProductionResultSummaryExcelExportSchema,
+  ExcelExportReportType,
+  type CreateProductionResultSummaryExcelExport
+} from '@pksep/zod-shared';
 import { ITableProductionResultWorkItem } from '@/components/Production/interface';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useCalendar from '@/extensions/use-calendar';
@@ -6,7 +11,6 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { EnumSubdivision, ResultWorksData } from '@pksep/zod-shared';
-import printJS from 'print-js';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { showMessage } from '@/utils/helpers/show-message';
@@ -68,12 +72,8 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
     state.isFetchError = false;
 
     const func = async (): Promise<any | null> => {
-      const date = getTimeForRequest(range.value);
-
-      const res = await productionTaskStore.fetchGetResultWorks({
-        dateRange: date,
-        ...(state.type && { subdivisonType: state.type })
-      });
+      const res =
+        await productionTaskStore.fetchGetResultWorks(getExportFilters());
 
       if (!res) {
         // Показываем уведомление и сохраняем текущие результаты работ.
@@ -140,35 +140,21 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
     state.type = handleSwitch(choosed);
   };
 
-  const handlePrint = (): void => {
-    printJS({
-      printable: 'body-production-result-work',
-      type: 'html',
-      targetStyles: ['*'],
-      documentTitle: 'Результаты работ',
-      font_size: '10pt',
-      maxWidth: '100%',
-      style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.8;
-        }
+  /** Собирает текущие фильтры сводки без изменения таблицы. */
+  const getExportFilters = () => ({
+    dateRange: getTimeForRequest(range.value),
+    ...(state.type && { subdivisonType: state.type })
+  });
 
-        .no-print {
-          display: none !important;
-        }
-
-        .static {
-          position: static !important;
-        }
-      }
-    `
+  /** Проверяет колонки и передаёт штатную выборку общей очереди экспорта. */
+  const createExcelExportRequest = (
+    columns: string[]
+  ): CreateProductionResultSummaryExcelExport =>
+    CreateProductionResultSummaryExcelExportSchema.parse({
+      reportType: ExcelExportReportType.productionResultSummary,
+      columns,
+      filters: getExportFilters()
     });
-  };
 
   onMounted(async () => {
     clearPagination();
@@ -188,7 +174,7 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
     state,
     clearPagination,
     fetchTasks,
-    handlePrint
+    createExcelExportRequest
   };
 };
 

@@ -245,6 +245,10 @@
 </template>
 
 <script setup lang="ts">
+import {
+  getVisibleExcelColumnDefinitions,
+  OnlineBoardExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
 import { random } from 'lodash';
 import {
   computed,
@@ -2073,6 +2077,14 @@ const handleSearch = (val: string) => {
 const handlePaginate = (event: Event) => {
   emit('unmount-pagination', event);
 };
+/** Логическая колонка операций выбирается один раз, даже когда занимает несколько ячеек. */
+const excelColumnDefinitions = computed(() =>
+  getVisibleExcelColumnDefinitions(
+    OnlineBoardExcelExportColumnDefinitions,
+    sortedColumnItemsBody.value.map(column => column.key)
+  )
+);
+defineExpose({ excelColumnDefinitions });
 </script>
 
 <style scoped>

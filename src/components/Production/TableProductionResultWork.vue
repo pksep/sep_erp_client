@@ -22,6 +22,7 @@
         <YTableTh
           class="table-production-result-work__th"
           data-tour-id="ResultsTable-Th-Number"
+          :class="{ 'selected-th': props.selectedColumns?.has('number') }"
           :data-testid="`${dataTestid}-HeadRow-Number`"
         >
           №
@@ -30,6 +31,7 @@
         <YTableTh
           class="table-production-result-work__th"
           data-tour-id="ResultsTable-Th-Tabel"
+          :class="{ 'selected-th': props.selectedColumns?.has('tabel') }"
           :data-testid="`${dataTestid}-HeadRow-Tabel`"
         >
           Табель
@@ -38,6 +40,7 @@
         <YTableTh
           class="table-production-result-work__th"
           data-tour-id="ResultsTable-Th-Name"
+          :class="{ 'selected-th': props.selectedColumns?.has('name') }"
           :data-testid="`${dataTestid}-HeadRow-Name`"
         >
           ФИО
@@ -46,6 +49,7 @@
         <YTableTh
           class="table-production-result-work__th"
           data-tour-id="ResultsTable-Th-CountPos"
+          :class="{ 'selected-th': props.selectedColumns?.has('positions') }"
           :data-testid="`${dataTestid}-HeadRow-CountPosition`"
         >
           Кол-во позиций
@@ -54,6 +58,7 @@
         <YTableTh
           class="table-production-result-work__th"
           data-tour-id="ResultsTable-Th-CountEntity"
+          :class="{ 'selected-th': props.selectedColumns?.has('entities') }"
           :data-testid="`${dataTestid}-HeadRow-CountEntity`"
         >
           Кол-во сущностей
@@ -62,6 +67,7 @@
         <YTableTh
           class="table-production-result-work__th"
           data-tour-id="ResultsTable-Th-Time"
+          :class="{ 'selected-th': props.selectedColumns?.has('time') }"
           :data-testid="`${dataTestid}-HeadRow-ExecutionTime`"
         >
           Затраченное время ч/мин
@@ -245,5 +251,9 @@ th.table-production-result-work__th {
   .result-row {
     position: static;
   }
+}
+
+th.selected-th {
+  background-color: var(--table-surface-accent);
 }
 </style>

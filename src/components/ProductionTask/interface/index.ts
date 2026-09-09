@@ -250,8 +250,6 @@ export interface IExecutiveContentProps<
     ITableSelectProps<T>,
     ITableSortProps<T> {
   isTourEnabled?: boolean;
-  printButtonId?: string;
-  printTargetId?: string;
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
 }

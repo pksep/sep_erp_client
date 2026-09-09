@@ -91,74 +91,75 @@
           </SectionBlock>
         </div>
 
-        <div
-          class="task-by-operation__row-table"
-          data-testid="TaskByOperationMetalloworking-Content-RowTable"
-        >
+        <div class="task-by-operation__excel-layout">
           <div
-            class="task-by-operation__list"
-            data-testid="TaskByOperationMetalloworking-Content-RowTable-List"
+            class="task-by-operation__row-table"
+            data-testid="TaskByOperationMetalloworking-Content-RowTable"
           >
-            <ExecutiveTableNew
-              ref="table"
-              class="task-by-operation__table"
-              data-testid="TaskByOperationMetalloworking-Content-RowTable-List-Table"
-              :executer-options="stateEquipments.options"
-              :is-loading="state.isLoading"
-              :is-paginating="state.isPaginating"
-              :items="state.positions"
-              :product-type="StockOrderType.metall"
-              :search-value="state.searchString"
-              :selected-columns="state.selectedColumns"
-              :sort-arr="visibleColumns"
-              :total-info="state.totalInfo"
-              :type="ExecutiveTypeEnum.equipment"
-              @unmount-change-executer="unmountChangeExecuter"
-              @unmount-change-idx="unmountChangePosition"
-              @unmount-scroll="callPagination"
-              @unmount-search="unmountSearch"
-              @unmount-updated="init"
-            />
+            <div
+              class="task-by-operation__list"
+              data-testid="TaskByOperationMetalloworking-Content-RowTable-List"
+            >
+              <ExecutiveTableNew
+                ref="table"
+                class="task-by-operation__table"
+                data-testid="TaskByOperationMetalloworking-Content-RowTable-List-Table"
+                :executer-options="stateEquipments.options"
+                :is-loading="state.isLoading"
+                :is-paginating="state.isPaginating"
+                :items="state.positions"
+                :product-type="StockOrderType.metall"
+                :search-value="state.searchString"
+                :selected-columns="
+                  isOpen ? state.selectedColumns : selectedExcelColumns
+                "
+                :sort-arr="visibleColumns"
+                :total-info="state.totalInfo"
+                :type="ExecutiveTypeEnum.equipment"
+                @unmount-change-executer="unmountChangeExecuter"
+                @unmount-change-idx="unmountChangePosition"
+                @unmount-scroll="callPagination"
+                @unmount-search="unmountSearch"
+                @unmount-updated="init"
+              />
+            </div>
+
+            <ShiftTransition>
+              <TableSettings
+                v-if="isOpen"
+                class="task-by-operation__select"
+                data-testid="TaskByOperationMetalloworking-Content-RowTable-List-Select"
+                :check-columns="state.selectedColumns"
+                :columns="state.exportColumns"
+                :disabled-action="isSending"
+                @unmount-cancel="handleCloseSelectColumns"
+                @unmount-save="handleSaveConfig"
+                @unmount-select="unmountSelectColumn"
+              >
+                <template #description>
+                  Укажите какие столбцы будут отображаться в таблице
+                </template>
+              </TableSettings>
+            </ShiftTransition>
           </div>
 
-          <ShiftTransition>
-            <TableSettings
-              v-if="isOpen"
-              class="task-by-operation__select"
-              data-testid="TaskByOperationMetalloworking-Content-RowTable-List-Select"
-              :check-columns="state.selectedColumns"
-              :columns="state.exportColumns"
-              :disabled-action="isSending"
-              @unmount-cancel="handleCloseSelectColumns"
-              @unmount-save="handleSaveConfig"
-              @unmount-select="unmountSelectColumn"
-            >
-              <template #description>
-                Укажите какие столбцы будут отображаться в таблице
-              </template>
-            </TableSettings>
-          </ShiftTransition>
-        </div>
-
-        <YButton
-          id="task-by-operation-print"
-          class="task-by-operation__button"
-          data-testid="TaskByOperationMetalloworking-Content-ButtonPrint"
-          data-tour-id="TaskByTOperation-Print"
-          size="small"
-          @click="handlePrint"
-        >
-          <template #left-icon>
-            <YIcon
-              class="task-by-operation__icon"
-              height="16"
-              name="printer"
-              width="16"
+          <div class="task-by-operation__export-actions no-print">
+            <TableExcelExportControl
+              ref="excelExport"
+              data-testid="TaskByTOperationMetalloworking-ExcelExport"
+              data-tour-id="TaskByTOperationMetalloworking-ExcelExport"
+              disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+              side-panel-target=".task-by-operation__list"
+              side-panel
+              :column-definitions="table?.excelColumnDefinitions ?? {}"
+              :create-request="createExcelExportRequest"
+              :disabled="isOpen || state.isLoading || state.loader"
+              @selection-change="
+                selectedExcelColumns = $event as Set<tablesEnumConfig>
+              "
             />
-          </template>
-
-          <template #default> Печать </template>
-        </YButton>
+          </div>
+        </div>
       </div>
 
       <Loader v-if="state.loader" data-testid="TaskByEquipment-Loader" />
@@ -167,7 +168,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  CreateProductionTaskMetalOperationExcelExportSchema,
+  ExcelExportReportType,
+  type CreateProductionTaskMetalOperationExcelExport
+} from '@pksep/zod-shared';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -188,7 +195,6 @@ import {
   worksHors
 } from '@pksep/zod-shared';
 import { getTimeFromMinute } from '@/utils/time';
-import printJS from 'print-js';
 import ExecutiveTableNew from '@/components/ProductionTask/ExecutiveTableNew.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import { ProductTypeEnum } from '@/utils/enums';
@@ -201,7 +207,10 @@ import Loader from '@/UI/Loader.vue';
 import { IRangeForDatePicker } from '@/utils/interface';
 import { handleScroll } from '@/utils/pagination';
 import useFilters from '@/extensions/filters/use-filter';
-import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import {
+  getOptionalTimeForRequest,
+  getTimeHoursFromMinutes
+} from '@/utils/date/default-date';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 import {
@@ -228,6 +237,15 @@ const {
 } = useProductionTask();
 
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
+
+const table = useTemplateRef<InstanceType<typeof ExecutiveTableNew>>('table');
+const excelExport =
+  useTemplateRef<InstanceType<typeof TableExcelExportControl>>('excelExport');
+const selectedExcelColumns = ref<Set<tablesEnumConfig>>(new Set());
+watch(isOpen, opened => {
+  if (opened) excelExport.value?.closeColumnSelection();
+});
+
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 
@@ -818,68 +836,38 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
   };
 };
 
-const handlePrint = (): void => {
-  printJS({
-    printable: 'task-by-operation-content',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Производственная задание',
-    ignoreElements: [
-      'task-by-operation-print',
-      'executive-table__th_mark',
-      'executive-table__td_mark'
-    ],
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.5;
-        }
+/** Общие фильтры отображения и экспорта по выбранной операции. */
+const getTableFilters = () => ({
+  operationTypeId: Number(props.tOperationId),
+  taskId: Number(props.productionTaskIds) || null,
+  productionOperationType:
+    props.productionOperationType ?? StockOrderType.metall,
+  equipmentIds: stateEquipments.equipmentIds.map(Number),
+  range: range.value,
+  searchString: state.searchString
+});
 
-        .link {
-
-          text-decoration:none !important;
-        }
-
-        .no-print{
-          display: none !important;
-        }
-      }
-    `
+/** Экспортирует весь отфильтрованный список, а не только видимую порцию. */
+const createExcelExportRequest = (
+  columns: string[]
+): CreateProductionTaskMetalOperationExcelExport =>
+  CreateProductionTaskMetalOperationExcelExportSchema.parse({
+    reportType: ExcelExportReportType.productionTaskMetalOperationList,
+    columns,
+    filters: {
+      ...getTableFilters(),
+      range: getOptionalTimeForRequest(range.value)
+    }
   });
-};
 
-/**
- * Загружает текущую страницу производственных заданий по операции.
- */
+/** Загружает текущую страницу производственных заданий по операции. */
 const getData = async (): Promise<void> => {
-  // Id типа операции берется из входных параметров страницы.
-  const tOperationId = Number(props.tOperationId);
-
-  // Тип производства остается фильтром текущей страницы.
-  const productionOperationType = props.productionOperationType;
-
-  // Id ПЗ приходит строкой из маршрута, поэтому приводим к числу.
-  const porudciontTaskId = +props.productionTaskIds;
-
-  // Запрашиваем текущую страницу данных с актуальными фильтрами.
   state.data = await fetchProductionTaskByTOperation({
-    operationTypeId: tOperationId,
-    taskId: porudciontTaskId,
-    productionOperationType,
-    equipmentIds: stateEquipments.equipmentIds.map(Number),
-    range: range.value,
-    searchString: state.searchString,
+    ...getTableFilters(),
     page: state.page
   });
-
-  // Общее количество строк нужно для остановки бесконечной пагинации.
   state.itemsCount = state.data.count || 0;
 };
-
 /**
  * Добавляет текущую страницу данных в таблицу.
  */
@@ -1112,5 +1100,26 @@ onMounted(async () => {
 .task-by-operation__chip {
   padding: 9px;
   color: var(--text-secondary);
+}
+
+.task-by-operation__excel-layout {
+  position: relative;
+  min-width: 0;
+}
+.task-by-operation__list {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.task-by-operation__export-actions {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 32px;
+  margin-top: 10px;
+}
+.task-by-operation__excel-layout:has(
+    .table-excel-export-control__column-selection_side-panel
+  )
+  > :is(.task-by-operation__row-table, .task-by-operation__export-actions) {
+  margin-right: 322px;
 }
 </style>
