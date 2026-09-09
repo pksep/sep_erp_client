@@ -449,7 +449,6 @@ onUnmounted(() => {
 .header__icon {
   color: var(--text-disabled);
   &.notification {
-    margin-right: 5px;
     position: relative;
   }
 }
