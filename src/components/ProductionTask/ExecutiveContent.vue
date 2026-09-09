@@ -178,24 +178,6 @@
                           function: () => {
                             openModalPTByParents(position);
                           }
-                        },
-
-                        {
-                          value: 'Разделить ПЗ',
-                          disabled:
-                            position.parentProductionTaskId !== null ||
-                            position.transferableQuantity <= 0,
-                          disabledReason:
-                            position.parentProductionTaskId !== null
-                              ? 'Разделённое ПЗ нельзя разделить повторно'
-                              : 'Нельзя разделить сущность с отметками',
-                          function: () => {
-                            emit(
-                              'unmount-decompose',
-                              position.productionTaskId,
-                              position.id
-                            );
-                          }
                         }
                       ]"
                       @click.stop="
@@ -406,6 +388,7 @@ import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
+import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -902,93 +885,120 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             width: 140,
             dataTestId: 'ExecutiveTable-Th-Equipment',
             render: (data: { position: IExecutiveContentItem }) =>
-              h(TableTd, null, {
-                default: () =>
-                  h(
-                    BaseFilter,
-                    {
-                      class: 'executive-table__equipment-filter',
-                      isSearch: true,
-                      isUseAnchor: true,
-                      dataTestid: `${props.dataTestid}-Main-Info-Executer-Filter`,
-                      title: '',
-                      options:
-                        stateUsers.optionsByTypeOperationId[
-                          data.position.currentOperation.typeOperationId
-                        ] || [],
-                      onChange: (id: string) =>
-                        unmountChangeUser(
-                          id,
-                          data.position.operationPositionId
-                        ),
-                      onUnmountOpenOnce: () =>
-                        handleLoadOptionsUsers(
-                          data.position.currentOperation.typeOperationId
-                        )
-                    },
-                    {
-                      body: slotBodyProps =>
-                        data.position?.responsibleUser?.login
-                          ? h(
-                              'div',
-                              {
-                                class: 'executive-table__executer-wrapper',
-                                'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Wrapper`
-                              },
-                              [
-                                h(
-                                  'div',
-                                  {
-                                    class: 'executive-table__executer link',
-                                    'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Executer`,
-                                    onClick: () =>
-                                      handleClickOnUser(
-                                        data.position.responsibleUser?.id
-                                      )
-                                  },
-                                  data.position.responsibleUser?.login
-                                ),
-                                h(
-                                  Button,
-                                  {
-                                    class: 'executive-table__executer-button',
-                                    size: SizesEnum.little,
-                                    type: ButtonTypeEnum.secondary,
-                                    'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset`,
-                                    onClick: () => {
-                                      slotBodyProps.closeOpenList();
-                                    }
-                                  },
-                                  () =>
-                                    h(Icon, {
-                                      class: 'executive-table__executer-icon',
-                                      height: 16,
-                                      name: IconNameEnum.reset,
-                                      width: 16,
-                                      'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset-Icon`
-                                    })
-                                )
-                              ]
-                            )
-                          : h(
-                              'div',
-                              {
-                                class: 'executive-table__executer-empty',
-                                'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Empty`
-                              },
-                              h(Button, {
-                                class: 'executive-table__executer-button',
-                                size: SizesEnum.little,
-                                type: ButtonTypeEnum.secondary,
-                                'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Empty-Button`,
-                                onClick: () => {
-                                  slotBodyProps.closeOpenList();
-                                }
-                              })
-                            )
-                    }
-                  )
-              })
+              h(
+                ProductionTaskExecuterCell,
+                {
+                  splitDisabledReason:
+                    data.position.parentProductionTaskId !== null
+                      ? 'Разделённое ПЗ нельзя разделить повторно'
+                      : data.position.transferableQuantity <= 0
+                        ? 'Нельзя разделить сущность с отметками'
+                        : '',
+                  /** Открывает прежний мастер для выбранной производственной сущности. */
+                  onSplit: () => {
+                    // Сохраняем запрет и при программном вызове обработчика.
+                    if (
+                      data.position.parentProductionTaskId !== null ||
+                      data.position.transferableQuantity <= 0
+                    )
+                      return;
+
+                    // Id позиции ass/metall совпадает с аргументом прежнего пункта меню.
+                    emit(
+                      'unmount-decompose',
+                      data.position.productionTaskId,
+                      data.position.id
+                    );
+                  }
+                },
+                {
+                  default: () =>
+                    h(
+                      BaseFilter,
+                      {
+                        class: 'executive-table__equipment-filter',
+                        isSearch: true,
+                        isUseAnchor: true,
+                        dataTestid: `${props.dataTestid}-Main-Info-Executer-Filter`,
+                        title: '',
+                        options:
+                          stateUsers.optionsByTypeOperationId[
+                            data.position.currentOperation.typeOperationId
+                          ] || [],
+                        onChange: (id: string) =>
+                          unmountChangeUser(
+                            id,
+                            data.position.operationPositionId
+                          ),
+                        onUnmountOpenOnce: () =>
+                          handleLoadOptionsUsers(
+                            data.position.currentOperation.typeOperationId
+                          )
+                      },
+                      {
+                        body: slotBodyProps =>
+                          data.position?.responsibleUser?.login
+                            ? h(
+                                'div',
+                                {
+                                  class: 'executive-table__executer-wrapper',
+                                  'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Wrapper`
+                                },
+                                [
+                                  h(
+                                    'div',
+                                    {
+                                      class: 'executive-table__executer link',
+                                      'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Executer`,
+                                      onClick: () =>
+                                        handleClickOnUser(
+                                          data.position.responsibleUser?.id
+                                        )
+                                    },
+                                    data.position.responsibleUser?.login
+                                  ),
+                                  h(
+                                    Button,
+                                    {
+                                      class: 'executive-table__executer-button',
+                                      size: SizesEnum.little,
+                                      type: ButtonTypeEnum.secondary,
+                                      'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset`,
+                                      onClick: () => {
+                                        slotBodyProps.closeOpenList();
+                                      }
+                                    },
+                                    () =>
+                                      h(Icon, {
+                                        class: 'executive-table__executer-icon',
+                                        height: 16,
+                                        name: IconNameEnum.reset,
+                                        width: 16,
+                                        'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset-Icon`
+                                      })
+                                  )
+                                ]
+                              )
+                            : h(
+                                'div',
+                                {
+                                  class: 'executive-table__executer-empty',
+                                  'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Empty`
+                                },
+                                h(Button, {
+                                  class: 'executive-table__executer-button',
+                                  size: SizesEnum.little,
+                                  type: ButtonTypeEnum.secondary,
+                                  'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Empty-Button`,
+                                  onClick: () => {
+                                    slotBodyProps.closeOpenList();
+                                  }
+                                })
+                              )
+                      }
+                    )
+                }
+              )
           });
         }
         break;
