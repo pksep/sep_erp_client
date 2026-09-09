@@ -45,9 +45,7 @@
         <TableExcelExportControl
           data-tour-id="Results-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
-          side-panel-fallback-target=".body-production-result-work__table"
-          side-panel-target=".body-production-result-work__calendar, .body-production-result-work__switch"
-          side-panel
+          right-modal
           :column-definitions="
             ProductionResultSummaryExcelExportColumnDefinitions
           "
@@ -153,15 +151,5 @@ const state = reactive<{
   display: flex;
   justify-content: flex-end;
   min-height: 32px;
-}
-.body-production-result-work__export-layout:has(
-    .table-excel-export-control__column-selection_side-panel
-  )
-  :is(
-    .body-production-result-work__table,
-    .body-production-result-work__export-actions
-  ) {
-  width: calc(100% - var(--production-excel-panel-space, 322px));
-  margin-right: var(--production-excel-panel-space, 322px);
 }
 </style>

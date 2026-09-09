@@ -828,7 +828,8 @@ onUnmounted(async () => {
 
 .assembly-operation__excel-column-selection {
   position: absolute;
-  z-index: 20;
+  /* Выбор столбцов прокручивается под фиксированным хэдером (10). */
+  z-index: 9;
   inset: 0 0 0 auto;
   box-sizing: border-box;
   width: 312px;

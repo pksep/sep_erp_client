@@ -27,13 +27,30 @@
       :disabled="!sidePanelContainer"
       :to="sidePanelContainer || 'body'"
     >
-      <ShiftTransition>
+      <component
+        :is="props.rightModal ? ModalRight : ShiftTransition"
+        v-bind="
+          props.rightModal
+            ? {
+                open: isColumnSelectionOpen,
+                width: 'min(587px, 100vw)',
+                displayCloseBtn: true,
+                dataTestid: `${props.dataTestid}-Modal`
+              }
+            : {}
+        "
+        :class="{ 'table-excel-export-control__modal': props.rightModal }"
+        @unmount-close="closeColumnSelection"
+      >
+        <template v-if="props.rightModal" #title>Выбор столбцов</template>
         <div
           v-if="isColumnSelectionOpen"
           class="table-excel-export-control__column-selection no-print"
           :class="{
             'table-excel-export-control__column-selection_side-panel':
-              props.sidePanel
+              props.sidePanel,
+            'table-excel-export-control__column-selection_modal':
+              props.rightModal
           }"
           :style="sidePanelStyle"
         >
@@ -71,7 +88,7 @@
             </template>
           </ExportTable>
         </div>
-      </ShiftTransition>
+      </component>
     </Teleport>
   </div>
 </template>
@@ -82,6 +99,7 @@ import type { TableExcelExportControlProps } from './interface/table-excel-expor
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
 
 const props = withDefaults(defineProps<TableExcelExportControlProps>(), {
@@ -89,8 +107,8 @@ const props = withDefaults(defineProps<TableExcelExportControlProps>(), {
   disabled: false,
   disabledReason: '',
   sidePanel: false,
-  sidePanelTarget: '',
-  sidePanelFallbackTarget: ''
+  rightModal: false,
+  sidePanelTarget: ''
 });
 const emit = defineEmits<{
   selectionChange: [columns: Set<string>];
@@ -157,7 +175,7 @@ const stopSidePanelAlignment = (): void => {
   window.removeEventListener('resize', updateSidePanelAlignment);
 };
 
-/** Выравнивает панель по фильтрам либо ниже них, не меняя раскладку сводок. */
+/** Выравнивает панель от заданной верхней границы до кнопок под таблицей. */
 const updateSidePanelAlignment = (): void => {
   if (!props.sidePanel || !props.sidePanelTarget || !control.value) {
     sidePanelTop.value = null;
@@ -178,31 +196,8 @@ const updateSidePanelAlignment = (): void => {
   }
 
   const layoutRect = layoutContainer.getBoundingClientRect();
-  let targetRect = target.getBoundingClientRect();
+  const targetRect = target.getBoundingClientRect();
   const footerRect = footer.getBoundingClientRect();
-
-  if (props.sidePanelFallbackTarget) {
-    const panel = control.value.querySelector<HTMLElement>(
-      '.table-excel-export-control__column-selection_side-panel'
-    );
-    const fallback = layoutContainer.querySelector<HTMLElement>(
-      props.sidePanelFallbackTarget
-    );
-    // offsetWidth не зависит от анимации появления панели справа.
-    const panelLeft = layoutRect.right - (panel?.offsetWidth ?? 0);
-    const headers = layoutContainer.querySelectorAll<HTMLElement>(
-      props.sidePanelTarget
-    );
-    if (
-      panel &&
-      fallback &&
-      [...headers].some(
-        header => header.getBoundingClientRect().right + 10 > panelLeft
-      )
-    ) {
-      targetRect = fallback.getBoundingClientRect();
-    }
-  }
 
   sidePanelTop.value = Math.max(Math.round(targetRect.top - layoutRect.top), 0);
   sidePanelHeight.value = Math.max(
@@ -228,13 +223,9 @@ const startSidePanelAlignment = async (): Promise<void> => {
 
   sidePanelResizeObserver = new ResizeObserver(updateSidePanelAlignment);
   sidePanelResizeObserver.observe(layoutContainer);
-  // Наблюдаем также переключатель и резервную границу, не только первый фильтр.
+  // При составном селекторе наблюдаем все фильтры, не только первый.
   layoutContainer
-    .querySelectorAll<HTMLElement>(
-      [props.sidePanelTarget, props.sidePanelFallbackTarget]
-        .filter(Boolean)
-        .join(', ')
-    )
+    .querySelectorAll<HTMLElement>(props.sidePanelTarget)
     .forEach(element => sidePanelResizeObserver?.observe(element));
   sidePanelResizeObserver.observe(footer);
   window.addEventListener('resize', updateSidePanelAlignment);
@@ -318,17 +309,19 @@ defineExpose({ closeColumnSelection });
 }
 
 .table-excel-export-control__column-selection:not(
-    .table-excel-export-control__column-selection_side-panel
+    .table-excel-export-control__column-selection_side-panel,
+    .table-excel-export-control__column-selection_modal
   ) {
   position: absolute;
-  z-index: 20;
+  /* Ниже фиксированного хэдэра (10), выше содержимого таблицы. */
+  z-index: 9;
   right: 0;
   bottom: calc(100% + 10px);
 }
 
 .table-excel-export-control__column-selection_side-panel {
   position: absolute;
-  z-index: 20;
+  z-index: 9;
   top: var(--excel-export-panel-top, 0px);
   right: 0;
   height: var(--excel-export-panel-height, 100%);
@@ -336,7 +329,10 @@ defineExpose({ closeColumnSelection });
   overflow: hidden;
 }
 
-.table-excel-export-control__column-selection_side-panel
+.table-excel-export-control__column-selection:is(
+    .table-excel-export-control__column-selection_side-panel,
+    .table-excel-export-control__column-selection_modal
+  )
   :deep(aside.export-table) {
   height: 100%;
   max-height: 100%;
@@ -346,7 +342,10 @@ defineExpose({ closeColumnSelection });
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
-.table-excel-export-control__column-selection_side-panel
+.table-excel-export-control__column-selection:is(
+    .table-excel-export-control__column-selection_side-panel,
+    .table-excel-export-control__column-selection_modal
+  )
   :deep(.export-table__table-wrapper) {
   height: auto;
   max-height: none;
@@ -354,7 +353,10 @@ defineExpose({ closeColumnSelection });
   overflow: hidden;
 }
 
-.table-excel-export-control__column-selection_side-panel
+.table-excel-export-control__column-selection:is(
+    .table-excel-export-control__column-selection_side-panel,
+    .table-excel-export-control__column-selection_modal
+  )
   :deep(.export-table__table) {
   height: 100%;
   max-height: 100%;
@@ -364,16 +366,25 @@ defineExpose({ closeColumnSelection });
   --scroll-wrapper-max-height: 100% !important;
 }
 
-.table-excel-export-control__column-selection_side-panel :deep(.scroll-wrapper),
-.table-excel-export-control__column-selection_side-panel
-  :deep(.scroll-wrapper__vertical-wrapper),
-.table-excel-export-control__column-selection_side-panel
-  :deep(.scroll-wrapper__horizont-wrapper) {
+.table-excel-export-control__column-selection:is(
+    .table-excel-export-control__column-selection_side-panel,
+    .table-excel-export-control__column-selection_modal
+  )
+  :deep(
+    :is(
+        .scroll-wrapper,
+        .scroll-wrapper__vertical-wrapper,
+        .scroll-wrapper__horizont-wrapper
+      )
+  ) {
   height: 100%;
   min-height: 0;
 }
 
-.table-excel-export-control__column-selection_side-panel
+.table-excel-export-control__column-selection:is(
+    .table-excel-export-control__column-selection_side-panel,
+    .table-excel-export-control__column-selection_modal
+  )
   :deep(.scroll-wrapper__slot) {
   height: 100% !important;
   max-height: 100% !important;
@@ -381,11 +392,50 @@ defineExpose({ closeColumnSelection });
   overflow-y: auto;
 }
 
-.table-excel-export-control__column-selection_side-panel
+.table-excel-export-control__column-selection:is(
+    .table-excel-export-control__column-selection_side-panel,
+    .table-excel-export-control__column-selection_modal
+  )
   :deep(.export-table__table-buttons) {
   position: relative;
   z-index: 1;
   box-sizing: border-box;
   flex-shrink: 0;
+}
+
+/* Штатное правое окно; таблица под ним не участвует в расчёте его размеров. */
+.table-excel-export-control__modal :deep(.modal-right__content) {
+  height: 100dvh;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.table-excel-export-control__modal :deep(.modal-right__main) {
+  flex: 1;
+  min-height: 0;
+}
+
+.table-excel-export-control__column-selection_modal {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.table-excel-export-control__column-selection.table-excel-export-control__column-selection_modal
+  :deep(aside.export-table) {
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 0;
+}
+
+/* Заголовок и крестик уже находятся в шапке ModalRight. */
+.table-excel-export-control__column-selection_modal
+  :deep(.export-table__title) {
+  display: none;
+}
+
+.table-excel-export-control__column-selection_modal
+  :deep(.export-table__table-th_name) {
+  width: auto;
+  white-space: normal;
 }
 </style>

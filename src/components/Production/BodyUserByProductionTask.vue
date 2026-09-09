@@ -37,9 +37,7 @@
         <TableExcelExportControl
           data-tour-id="UserTask-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
-          side-panel-fallback-target=".body-user-by-production-task__table-wrapper > .body-user-by-production-task__table"
-          side-panel-target=".body-user-by-production-task__switch"
-          side-panel
+          right-modal
           :column-definitions="
             ProductionUserSummaryExcelExportColumnDefinitions
           "
@@ -218,16 +216,5 @@ const handleSwitch = (item: ISwitchEmitItem<EnumSubdivision>): void => {
   display: flex;
   justify-content: flex-end;
   min-height: 32px;
-}
-.body-user-by-production-task__export-layout:has(
-    .table-excel-export-control__column-selection_side-panel
-  )
-  > .body-user-by-production-task__table-wrapper
-  > :is(
-    .body-user-by-production-task__table,
-    .body-user-by-production-task__export-actions
-  ) {
-  width: calc(100% - var(--production-excel-panel-space, 322px));
-  margin-right: var(--production-excel-panel-space, 322px);
 }
 </style>

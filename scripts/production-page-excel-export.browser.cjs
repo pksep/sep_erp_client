@@ -2,6 +2,9 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const shared = require('@pksep/zod-shared');
 const { taskPosition } = require('./fixtures/production-task-excel.cjs');
+const {
+  assertPanelBelowHeader
+} = require('./fixtures/excel-export-header.cjs');
 const definitionPrefixes = {
   IssueShipment: 'Shipment',
   AddOrder: 'Shipment',
@@ -121,7 +124,7 @@ async function main() {
       const page = await browser.newPage({
         viewport: {
           width: Number(process.env.EXCEL_EXPORT_VIEWPORT_WIDTH || 1366),
-          height: 900
+          height: Number(process.env.EXCEL_EXPORT_VIEWPORT_HEIGHT || 900)
         }
       });
       const requests = [],
@@ -540,6 +543,13 @@ async function main() {
           const panel = page.getByTestId(testId + '-Aside');
           await panel.waitFor();
           await page.waitForTimeout(400);
+          if (!bodyIds[id]) await assertPanelBelowHeader(page, panel);
+          if (bodyIds[id]) {
+            assert(
+              await panel.evaluate(el => Boolean(el.closest('.modal-right'))),
+              'production column selection uses the right modal'
+            );
+          }
           if (id === 'TaskByEquipment' || id === 'TaskByUser') {
             assert.equal(
               await panel.evaluate(el => Boolean(el.closest('.accordion'))),
@@ -615,27 +625,68 @@ async function main() {
             );
           }
           if (bodyIds[id]) {
-            const filterBoxes = [];
-            for (const filter of await scope
-              .locator(
-                '.switch-yui-kit-list, .body-production-result-work__calendar, .body-equipment-by-production-task__filter'
-              )
-              .all()) {
-              const filterBox = await filter.boundingBox();
-              filterBoxes.push(filterBox);
-              assert(
-                filterBox.x + filterBox.width <= panelBox.x + 1 ||
-                  filterBox.y + filterBox.height <= panelBox.y,
-                'selection panel does not overlap the calendar or switch'
-              );
-            }
-            const headersFit = filterBoxes.every(
-              box => box.x + box.width + 10 <= panelBox.x + 1
+            const modal = page.getByTestId(testId + '-Modal');
+            const modalBox = await modal.boundingBox();
+            const contentBox = await modal
+              .locator('.modal-yui-kit__modal-content')
+              .boundingBox();
+            near(
+              contentBox.width,
+              Math.min(587, page.viewportSize().width),
+              'right modal has the standard fixed width'
+            );
+            const cancelBox = await page
+              .getByTestId(testId + '-Buttons-Cancel')
+              .boundingBox();
+            assert(
+              cancelBox.height <= 40,
+              'modal does not stretch the cancel button'
+            );
+            const actionBox = await page
+              .getByTestId(testId + '-Buttons')
+              .boundingBox();
+            assert(
+              actionBox.height <= 80,
+              'modal actions keep their normal height'
+            );
+            assert(
+              actionBox.y + actionBox.height <= page.viewportSize().height,
+              'modal actions stay inside the viewport'
             );
             near(
-              panelBox.y,
-              headersFit ? anchorBox.y : opened.y,
-              'panel starts alongside filters when space permits, otherwise below them'
+              opened.width,
+              before.width,
+              'modal does not shrink the main table'
+            );
+            near(
+              footerBox.width,
+              footerBefore.width,
+              'modal does not shrink the export actions'
+            );
+            near(
+              (await layout.boundingBox()).height,
+              layoutBefore.height,
+              'modal does not stretch the main block'
+            );
+            near(
+              modalBox.x + modalBox.width,
+              page.viewportSize().width,
+              'modal touches the right viewport edge'
+            );
+            near(modalBox.y, 0, 'modal starts at the top of the viewport');
+            near(
+              modalBox.height,
+              page.viewportSize().height,
+              'modal fills the viewport height'
+            );
+            assert.equal(
+              (await modal.locator('.modal-right__title').textContent()).trim(),
+              'Выбор столбцов',
+              'the standard modal header names the selection'
+            );
+            assert(
+              await panel.locator('.export-table__title').isHidden(),
+              'no duplicate title inside the modal'
             );
           } else {
             near(
@@ -691,25 +742,6 @@ async function main() {
                 decoration.verticalLines,
               'removing padding preserves the normal frame, cell borders, radii and shadows'
             );
-            for (const surface of [
-              panel,
-              panel.locator('.export-table__table-buttons')
-            ]) {
-              assert(
-                await surface.evaluate(el =>
-                  ['Top', 'Right', 'Bottom', 'Left'].every(
-                    side =>
-                      parseFloat(getComputedStyle(el)[`padding${side}`]) === 0
-                  )
-                ),
-                'no nested card padding'
-              );
-            }
-            near(
-              panelBox.width,
-              Math.min(282, layoutBefore.width - 170),
-              'compact panel preserves room for the main table and its button'
-            );
           }
           if (process.env.EXCEL_EXPORT_CAPTURE_OPEN_PANEL) {
             await page.screenshot({
@@ -717,25 +749,29 @@ async function main() {
                 process.env.EXCEL_EXPORT_SCREENSHOT_DIR,
                 `${testId}-${page.viewportSize().width}-open.png`
               ),
-              fullPage: true
+              fullPage: !bodyIds[id]
             });
           }
-          near(
-            panelBox.y + panelBox.height,
-            id === 'TaskByEquipment' || id === 'TaskByUser'
-              ? anchorBox.y + anchorBox.height
-              : footerBox.y + footerBox.height,
-            'panel bottom aligns with footer'
-          );
+          if (!bodyIds[id]) {
+            near(
+              panelBox.y + panelBox.height,
+              id === 'TaskByEquipment' || id === 'TaskByUser'
+                ? anchorBox.y + anchorBox.height
+                : footerBox.y + footerBox.height,
+              'panel bottom aligns with footer'
+            );
+          }
           near(
             footerBox.height,
             footerBefore.height,
             'footer height unchanged'
           );
-          assert(
-            panelBox.x >= opened.x + opened.width - 1,
-            'panel does not overlap table'
-          );
+          if (!bodyIds[id]) {
+            assert(
+              panelBox.x >= opened.x + opened.width - 1,
+              'panel does not overlap table'
+            );
+          }
           assert.equal(
             requests.length,
             requestedBefore,
@@ -935,6 +971,30 @@ async function main() {
           );
           await page.getByTestId(testId + '-Buttons-Cancel').click();
           await panel.waitFor({ state: 'hidden' });
+          if (bodyIds[id]) {
+            await button.click();
+            await panel.waitFor();
+            await checkboxes.first().locator('..').click();
+            await page.getByTestId(testId + '-Modal-Main-CloseButton').click();
+            await panel.waitFor({ state: 'hidden' });
+            assert.equal(
+              await table.locator('th.selected-th').count(),
+              0,
+              'closing modal clears highlights'
+            );
+            await button.click();
+            await panel.waitFor();
+            assert(
+              await checkboxes.evaluateAll(items =>
+                items.every(input => !input.checked)
+              ),
+              'modal close resets selection'
+            );
+            // YUI игнорирует закрытие в первые 300 мс анимации открытия.
+            await page.waitForTimeout(400);
+            await page.keyboard.press('Escape');
+            await panel.waitFor({ state: 'hidden' });
+          }
           if (inDashboard) {
             await page.waitForTimeout(300);
             near(

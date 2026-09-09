@@ -36,9 +36,7 @@
         <TableExcelExportControl
           data-tour-id="EquipmentTask-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
-          side-panel-fallback-target=".body-equipment-by-production-task__table-wrapper > .body-equipment-by-production-task__table"
-          side-panel-target=".body-equipment-by-production-task__filter"
-          side-panel
+          right-modal
           :column-definitions="
             ProductionEquipmentSummaryExcelExportColumnDefinitions
           "
@@ -202,23 +200,5 @@ const unmountSelectEquipment = async (id: number): Promise<void> => {
   display: flex;
   justify-content: flex-end;
   min-height: 32px;
-}
-.body-equipment-by-production-task__export-layout:has(
-    .table-excel-export-control__column-selection_side-panel
-  )
-  > .body-equipment-by-production-task__filter {
-  width: calc(100% - var(--production-excel-panel-space, 322px));
-  margin-right: var(--production-excel-panel-space, 322px);
-}
-.body-equipment-by-production-task__export-layout:has(
-    .table-excel-export-control__column-selection_side-panel
-  )
-  > .body-equipment-by-production-task__table-wrapper
-  > :is(
-    .body-equipment-by-production-task__table,
-    .body-equipment-by-production-task__export-actions
-  ) {
-  width: calc(100% - var(--production-excel-panel-space, 322px));
-  margin-right: var(--production-excel-panel-space, 322px);
 }
 </style>
