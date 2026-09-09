@@ -473,7 +473,7 @@ onMounted(async () => {
       }
     });
 
-    // В декомпозиции backend принимает только квалифицированных исполнителей.
+    // При разделении backend принимает только квалифицированных исполнителей.
     const availableUsers = props.qualifiedUsersOnly
       ? responsibleUsers
       : [...responsibleUsers, ...otherUsers];

@@ -1,5 +1,6 @@
 import {
   IGetByEquipment,
+  IOperationReadiness,
   ITotalTimeData,
   ModelEquipment,
   ModelOperation,
@@ -26,13 +27,13 @@ export interface ITaskByEquipmentResponse {
   totalData?: ITotalTimeData;
 }
 
-export type TaskByEquipmentOperation = ModelOperation & {
-  calculateNeedsTime?: string;
-  countCreated?: number;
-  fullName?: string;
-  isCorrectDate?: boolean;
-  startTime?: string;
-};
+export type TaskByEquipmentOperation = ModelOperation &
+  IOperationReadiness & {
+    countCreated?: number;
+    fullName?: string;
+    isCorrectDate?: boolean;
+    startTime?: string;
+  };
 
 export type TaskByEquipmentPosition = IGetByEquipment & {
   deltaTime?: number;

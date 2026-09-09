@@ -53,6 +53,7 @@
               :is-error-fetch="stateTable.isErrorFetch"
               :is-loading="stateTable.loader"
               :is-paginating="stateTable.isPaginating"
+              :selected-columns="selectedExcelColumns"
               :waybills="stateTable.waybills"
               @unmount-refresh="unmountRefresh"
               @unmount-scroll="callPagination"
@@ -64,26 +65,16 @@
             class="coming-to-sclad__buttons"
             data-testid="ComingToSclad-Main-Content-Buttons"
           >
-            <YButton
+            <TableExcelExportControl
               class="coming-to-sclad__button"
-              data-testid="ComingToSclad-Main-Content-Buttons-Print"
-              size="small"
-              @click="handlePrint"
-            >
-              <template #left-icon>
-                <YIcon
-                  class="coming-to-sclad__icon"
-                  data-testid="ComingToSclad-Main-Content-Buttons-Print-Icon"
-                  height="16"
-                  name="printer"
-                  width="16"
-                />
-              </template>
-
-              <template #default>
-                {{ $t('comingToSclad.buttons.print') }}
-              </template>
-            </YButton>
+              data-testid="ComingToSclad-ExcelExport"
+              side-panel-target=".coming-to-sclad__table-wrapper"
+              side-panel
+              :column-definitions="WarehouseReceiptExcelExportColumnDefinitions"
+              :create-request="createExcelExportRequest"
+              :disabled="stateTable.loader || stateTable.isErrorFetch"
+              @selection-change="selectedExcelColumns = $event"
+            />
 
             <YButton
               v-permission-disabled="WAREHOUSE_RECEIPTS_PERMISSIONS.create"
@@ -109,12 +100,19 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { reactive, computed, onMounted, defineAsyncComponent } from 'vue';
+import { ref, reactive, computed, onMounted, defineAsyncComponent } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
+import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
-import { printFromHtml } from '@/utils/print/print-from-html';
-import { WaybilTypeComingEnums } from '@pksep/zod-shared';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  WaybilTypeComingEnums,
+  ExcelExportReportType,
+  WarehouseReceiptExcelExportColumnDefinitions,
+  type CreateWarehouseReceiptExcelExport
+} from '@pksep/zod-shared';
+import { getTimeForRequest } from '@/utils/date/default-date';
 import ComingToScladTable from '@/components/Sclad/ComingToSclad/ComingToScladTable.vue';
 import { WAREHOUSE_RECEIPTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
@@ -123,6 +121,8 @@ const ModalComing = defineAsyncComponent(
 );
 
 const permissionsStore = usePermissionsStore();
+
+const selectedExcelColumns = ref<Set<string>>(new Set());
 
 const props = defineProps<{
   q?: string;
@@ -191,14 +191,20 @@ const unmountCloseComing = (): void => {
   state.isShowComingModal = false;
 };
 
-const handlePrint = (): void => {
-  printFromHtml('#coming-to-sclad', {
-    changesStyles: {
-      '.coming-to-sclad__table': {
-        'max-height': 'none'
-      }
+/** Выгружает приходы выбранного типа с текущими поиском и датами. */
+const createExcelExportRequest = (
+  columns: string[]
+): CreateWarehouseReceiptExcelExport => {
+  // Ключи проверит сервер; тип поступления берём из переключателя таблицы.
+  return {
+    reportType: ExcelExportReportType.warehouseReceiptList,
+    columns: columns as CreateWarehouseReceiptExcelExport['columns'],
+    filters: {
+      searchString: stateTable.searchString,
+      typeComing: stateTable.typeComing,
+      dateRange: getTimeForRequest(range.value)
     }
-  });
+  };
 };
 
 const handleComing = (): void => {
@@ -245,7 +251,17 @@ onMounted(async () => {
 }
 
 .coming-to-sclad__content {
-  max-width: 1251px;
+  --warehouse-table-max-width: 1251px;
+  max-width: var(--warehouse-table-max-width);
+}
+
+/* Сначала занимаем свободное место справа, сужаем таблицу только при его нехватке. */
+:global(
+    .coming-to-sclad__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+  ) {
+  max-width: calc(var(--warehouse-table-max-width) + 322px);
 }
 
 .coming-to-sclad__filters {
@@ -279,11 +295,36 @@ onMounted(async () => {
   justify-content: flex-end;
 }
 
-.coming-to-sclad__buttons button.coming-to-sclad__button {
+.coming-to-sclad__buttons :deep(button.coming-to-sclad__button) {
   padding: 10.5px 13px;
 }
 
 .coming-to-sclad__switch {
   align-self: flex-start;
+}
+
+/* Панель занимает высоту таблицы и действий, не меняя верхние фильтры. */
+.coming-to-sclad__content {
+  position: relative;
+  min-width: 0;
+}
+
+.coming-to-sclad__table-wrapper,
+.coming-to-sclad__buttons {
+  min-width: 0;
+}
+.coming-to-sclad__buttons {
+  display: flex;
+  justify-content: flex-end;
+}
+:global(
+    .coming-to-sclad__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+      :is(.coming-to-sclad__table-wrapper, .coming-to-sclad__buttons)
+  ) {
+  margin-right: 322px;
+  min-width: 0;
+  width: auto;
 }
 </style>

@@ -40,6 +40,10 @@
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_number"
           data-tour-id="DeficitIzd-HeadRow-Number"
+          :class="{
+            'deficit-izd-table__th_selected':
+              props.selectedColumns.has('number')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Number`"
         >
           №
@@ -48,6 +52,10 @@
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_designation"
           data-tour-id="DeficitIzdTable-Designation"
+          :class="{
+            'deficit-izd-table__th_selected':
+              props.selectedColumns.has('designation')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Designation`"
         >
           {{ $tt('deficit.izd.table.headers.designation') }}
@@ -56,6 +64,10 @@
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_article"
           data-tour-id="DeficitIzd-HeadRow-Article"
+          :class="{
+            'deficit-izd-table__th_selected':
+              props.selectedColumns.has('article')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Article`"
         >
           {{ $tt('deficit.izd.table.headers.article') }}
@@ -64,6 +76,9 @@
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_name"
           data-tour-id="DeficitIzdTable-Name"
+          :class="{
+            'deficit-izd-table__th_selected': props.selectedColumns.has('name')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Name`"
         >
           {{ $tt('deficit.izd.table.headers.name') }}
@@ -77,6 +92,11 @@
           "
           class="deficit-izd-table__th deficit-izd-table__th_date-plane-ready"
           data-tour-id="DeficitIzdTable-DateReady"
+          :class="{
+            'deficit-izd-table__th_selected': props.selectedColumns.has(
+              'warehouseReadinessDate'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRow-datePlaneReady`"
           :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
@@ -87,6 +107,10 @@
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_date-plane"
           data-tour-id="DeficitIzdTable-DateShipment"
+          :class="{
+            'deficit-izd-table__th_selected':
+              props.selectedColumns.has('shipmentDate')
+          }"
           :data-testid="`${dataTestid}-HeadRow-datePlane`"
         >
           {{ $tt('deficit.izd.table.headers.datePlane') }}
@@ -95,6 +119,10 @@
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_deficit"
           data-tour-id="DeficitIzdTable-Deficit"
+          :class="{
+            'deficit-izd-table__th_selected':
+              props.selectedColumns.has('deficit')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Deficit`"
         >
           {{ $tt('deficit.izd.table.headers.deficit') }}
@@ -103,6 +131,10 @@
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_order-demand"
           data-tour-id="DeficitIzdTable-Demand"
+          :class="{
+            'deficit-izd-table__th_selected':
+              props.selectedColumns.has('orderDemand')
+          }"
           :data-testid="`${dataTestid}-HeadRow-OrderDemand`"
         >
           <YTooltip
@@ -118,6 +150,10 @@
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_balance"
           data-tour-id="DeficitIzdTable-Remaining"
+          :class="{
+            'deficit-izd-table__th_selected':
+              props.selectedColumns.has('remaining')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Balance`"
         >
           {{ $tt('deficit.izd.table.headers.balance') }}
@@ -126,6 +162,10 @@
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_status"
           data-tour-id="DeficitIzdTable-Status"
+          :class="{
+            'deficit-izd-table__th_selected':
+              props.selectedColumns.has('status')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Status`"
         >
           {{ $tt('deficit.izd.table.headers.status') }}
@@ -134,6 +174,10 @@
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_min-balance"
           data-tour-id="DeficitIzdTable-MinRemaining"
+          :class="{
+            'deficit-izd-table__th_selected':
+              props.selectedColumns.has('minRemaining')
+          }"
           :data-testid="`${dataTestid}-HeadRow-MinBalance`"
         >
           {{ $tt('deficit.izd.table.headers.minBalance') }}
@@ -142,6 +186,11 @@
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_recommended-balance"
           data-tour-id="DeficitIzdTable-RecommendedRemaining"
+          :class="{
+            'deficit-izd-table__th_selected': props.selectedColumns.has(
+              'recommendedRemaining'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRow-ReccomendendBalance`"
         >
           {{ $tt('deficit.izd.table.headers.recommendedBalance') }}
@@ -150,6 +199,10 @@
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_standart-time-per-unit"
           data-tour-id="DeficitIzdTable-TimeNorm"
+          :class="{
+            'deficit-izd-table__th_selected':
+              props.selectedColumns.has('timeNorm')
+          }"
           :data-testid="`${dataTestid}-HeadRow-StandartTimePerUnit`"
         >
           <YTooltip
@@ -165,6 +218,10 @@
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_count"
           data-tour-id="DeficitIzdTable-Quantity"
+          :class="{
+            'deficit-izd-table__th_selected':
+              props.selectedColumns.has('ownQuantity')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Count`"
         >
           <YTooltip
@@ -180,6 +237,10 @@
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_order-from-production"
           data-tour-id="DeficitIzdTable-OrderByProduction"
+          :class="{
+            'deficit-izd-table__th_selected':
+              props.selectedColumns.has('ordered')
+          }"
           :data-testid="`${dataTestid}-HeadRow-OrderFromProduction`"
         >
           {{ $tt('deficit.izd.table.headers.orderFromProduction') }}
@@ -188,6 +249,10 @@
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_real-balance"
           data-tour-id="DeficitIzdTable-RealRemaining"
+          :class="{
+            'deficit-izd-table__th_selected':
+              props.selectedColumns.has('realRemaining')
+          }"
           :data-testid="`${dataTestid}-HeadRow-RealBalance`"
         >
           <YTooltip
@@ -488,7 +553,8 @@ defineOptions({
 
 const props = withDefaults(defineProps<IDeficitIzdTableProps>(), {
   dataTestid: 'DeficitIzdTable',
-  isErrorFetch: false
+  isErrorFetch: false,
+  selectedColumns: () => new Set()
 });
 const emit = defineEmits<IDeficitIzdTableEmit>();
 
@@ -707,6 +773,10 @@ onMounted(() => {
 <style scoped>
 .deficit-izd-table {
   color: var(--text-primary);
+}
+
+th.deficit-izd-table__th_selected {
+  background-color: var(--table-surface-accent);
 }
 
 .deficit-izd-table__th_checkbox {

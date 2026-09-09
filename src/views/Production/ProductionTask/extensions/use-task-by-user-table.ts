@@ -9,7 +9,10 @@ import useFilters from '@/extensions/filters/use-filter';
 import useCalendar from '@/extensions/use-calendar';
 import { showMessage } from '@/utils';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { getTimeMinutes } from '@/utils/date/default-date';
+import {
+  getTimeHoursFromMinutes,
+  getTimeMinutes
+} from '@/utils/date/default-date';
 import { ProductTypeEnum } from '@/utils/enums';
 import { IRangeForDatePicker } from '@/utils/interface';
 import { handleScroll } from '@/utils/pagination';
@@ -17,13 +20,13 @@ import { getTimeFromMinute } from '@/utils/time';
 import {
   ITaskByUserResponse,
   ITaskByUserTableOptions,
+  TaskByUserOperation,
   TaskByUserPosition
 } from '@/views/Production/ProductionTask/interfaces/task-by-user-table';
 import { isClientError } from '@pksep/reqi';
 import {
   IzdType,
   ModelMarks,
-  ModelOperation,
   ModelUser,
   ProductionOperationType,
   StockOrderType,
@@ -93,13 +96,7 @@ const returnFirstDate = (entity: TaskByUserPosition): string => {
  * @returns Описание операции для ExecutiveContent.
  */
 const getOperation = (
-  dataOperation: ModelOperation & {
-    calculateNeedsTime?: string;
-    countCreated?: number;
-    fullName?: string;
-    isCorrectDate?: boolean;
-    startTime?: string;
-  },
+  dataOperation: TaskByUserOperation,
   myQuantity: number,
   remaining: number,
   isHasMaterial: boolean
@@ -111,7 +108,10 @@ const getOperation = (
     name: String(dataOperation.fullName || dataOperation.name),
     complited: dataOperation.countCreated || 0,
     total: myQuantity,
-    dateExecute: dataOperation.calculateNeedsTime,
+    dateExecute:
+      dataOperation.calculateNeedsTime instanceof Date
+        ? dataOperation.calculateNeedsTime.toISOString()
+        : dataOperation.calculateNeedsTime,
     executionTime: worksHors(dataOperation, remaining),
     mainTime: dataOperation.mainTime,
     isCorrectDate: !!dataOperation.isCorrectDate,
@@ -203,7 +203,8 @@ const getProductionTaskProps = (
     operationArr:
       position.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
     remaining: position.remainingByProductionTask,
-    transferableQuantity: position.transferableQuantity,
+    // Без доступного остатка из API разделение нельзя разрешать.
+    transferableQuantity: position.transferableQuantity ?? 0,
     parentProductionTaskId: position.parentProductionTaskId,
     currentOperation: position.mainOperation
       ? getOperation(
@@ -239,6 +240,10 @@ const getProductionTaskProps = (
       : '-',
     calculatedTime: String(position.planReadyTime || ''),
     requiredTime: String(position.calculatedCreateTime || ''),
+    workStartReadinessDelay:
+      position.workStartReadinessDelay == null
+        ? '-'
+        : getTimeHoursFromMinutes(position.workStartReadinessDelay),
     deltaTime: String(position.deltaTime)
   };
 };

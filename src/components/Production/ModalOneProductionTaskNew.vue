@@ -58,7 +58,7 @@
 
         <ContrastBlock class="modal-one-product-task__block">
           <div class="modal-one-product-task__block-title">
-            Общая информация по активной семье ПЗ
+            Информация по производственному заданию
           </div>
           <ProductionTaskFamilyPositionTable
             class="modal-one-product-task__table"
@@ -67,7 +67,6 @@
             @unmount-change-order="unmountChangeQueue"
             @unmount-change-quantity="unmountChangeQuantity"
             @unmount-delete="handleFamilyDelete"
-            @unmount-reorder-subtasks="handleReorderFamilyChildren"
             @unmount-request-save="handleOpenSaveConfirm"
             @unmount-split="handleOpenSplit"
           />
@@ -152,13 +151,21 @@
           <template #default> Печать </template>
         </YButton>
 
-        <YButton
-          class="modal-one-product-task__button"
-          type="outline"
-          @click="handleOpenNewProduction"
+        <YTooltip
+          hint="В разделённое ПЗ нельзя добавлять позиции"
+          hint-class="modal-one-product-task__add-position-tooltip"
+          position="top-right"
+          :is-can-show="Boolean(state.task?.parent_production_task_id)"
         >
-          Добавить позиции
-        </YButton>
+          <YButton
+            class="modal-one-product-task__button"
+            type="outline"
+            :disabled="Boolean(state.task?.parent_production_task_id)"
+            @click="handleOpenNewProduction"
+          >
+            Добавить позиции
+          </YButton>
+        </YTooltip>
       </div>
 
       <Teleport to="body">
@@ -240,6 +247,7 @@ import useCalendar from '@/extensions/use-calendar';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { usePermissionsStore } from '@/stores/permissions';
+import { useProductionTaskDisplayNumberStore } from '@/stores/production-task-display-number';
 import { useShipmentStore } from '@/stores/shipments';
 import { useUsersStore } from '@/stores/users';
 import Accordion from '@/UI/Accordion/Accordion.vue';
@@ -291,17 +299,15 @@ defineOptions({
 
 const productionTaskStore = useProductionTaskStore();
 const permissionsStore = usePermissionsStore();
+const productionTaskDisplayNumberStore = useProductionTaskDisplayNumberStore();
 const userStore = useUsersStore();
 const shipmentsStore = useShipmentStore();
 const { getTableItem } = useTableProductionTaskModal();
 const { date, handleChange: handleChagneDate } = useCalendar();
 const dateMethods = new DateMethods();
 
-const {
-  fetchReorderProductionSubtasks,
-  fetchSplitProductionTask,
-  fetchUpdateProductionTaskPositions
-} = useProductionTask();
+const { fetchSplitProductionTask, fetchUpdateProductionTaskPositions } =
+  useProductionTask();
 
 const props = withDefaults(defineProps<IModalProductionTaskOneNewProps>(), {
   dataTestid: 'ModalOneProductionTask'
@@ -333,7 +339,6 @@ const state = reactive<{
   selectedDeletePosition: ProductionTaskWorkingPositionZodType | null;
   isShowCloseConfirmModal: boolean;
   isShowSaveConfirmModal: boolean;
-  children: ProductionTaskWithSubtasksZodType[];
   familyItems: IProductionTaskFamilyPositionRow[];
   decompositionPositions: ProductionTaskDecompositionPositionZodType[];
   isShowSplitModal: boolean;
@@ -361,7 +366,6 @@ const state = reactive<{
   selectedDeleteOperation: null,
   selectedDeleteTask: null,
   selectedDeletePosition: null,
-  children: [],
   familyItems: [],
   decompositionPositions: [],
   isShowSplitModal: false,
@@ -377,14 +381,25 @@ const choosedAssembleOrMetalloworkingIds = computed(() =>
 const taskNumberLabel = computed((): string => {
   if (!state.task) return '';
 
+  const cachedDisplayNumber =
+    productionTaskDisplayNumberStore.displayNumberById[state.task.id];
+
+  if (cachedDisplayNumber && cachedDisplayNumber !== '—') {
+    return cachedDisplayNumber;
+  }
+
   const parentProductionTaskId = state.task.parent_production_task_id;
 
-  if (parentProductionTaskId == null) return String(state.task.id);
+  if (parentProductionTaskId == null) {
+    return state.task.children?.length
+      ? `${state.task.id}.0`
+      : String(state.task.id);
+  }
 
   return `${parentProductionTaskId}.${getProductionTaskSubtaskNumber(state.task) ?? 1}`;
 });
 
-/** Определяет самостоятельный сценарий декомпозиции без показа основной модалки ПЗ. */
+/** Определяет самостоятельный сценарий разделения без показа основной модалки ПЗ. */
 const isDecompositionOnlyScenario = computed(
   (): boolean =>
     Boolean(props.decompositionOnly) && props.initialSplitEntityId != null
@@ -403,10 +418,10 @@ const isProductionTaskModalOpen = computed((): boolean => {
   // Обычное открытие ПЗ не требует предварительной проверки сущности.
   if (props.initialSplitEntityId == null) return props.open;
 
-  // Во внешней модалке оставляем видимым только мастер декомпозиции.
+  // Во внешней модалке оставляем видимым только мастер разделения.
   if (isDecompositionOnlyScenario.value) return false;
 
-  // На страницах исполнителя модалка появится только для доступной декомпозиции.
+  // На страницах исполнителя модалка появится только для доступного разделения.
   return props.open && state.isInitialSplitValidated;
 });
 
@@ -637,7 +652,7 @@ const unmountChangeQuantity = (id: number, quantity: number): void => {
   // Индекс позволяет синхронизировать семейную строку за один линейный проход.
   const currentItemById = new Map(state.items.map(item => [item.id, item]));
 
-  // Пересчитываем только соответствующий агрегат, не затрагивая количества декомпозированных ПЗ.
+  // Пересчитываем только соответствующий агрегат, не затрагивая количества разделённых ПЗ.
   state.familyItems = state.familyItems.map(familyItem => {
     const currentItem = currentItemById.get(familyItem.entityPositionId);
 
@@ -656,7 +671,7 @@ const unmountCloseModal = (): void => {
 };
 
 /**
- * Выбирает удаляемую позицию в конкретном родительском или декомпозированном ПЗ.
+ * Выбирает удаляемую позицию в конкретном родительском или разделённом ПЗ.
  * @param id Идентификатор производственной сущности.
  * @param productionTask ПЗ, которому принадлежит выбранная позиция.
  */
@@ -840,6 +855,9 @@ const deletePosition = async (): Promise<void> => {
  * Открывает модалку создания производтсвенной задачи
  */
 const handleOpenNewProduction = (): void => {
+  // Разделённое ПЗ не может получать дополнительные позиции.
+  if (state.task?.parent_production_task_id != null) return;
+
   state.isShowCreateProductionModal = true;
   state.keyModal++;
 };
@@ -1008,7 +1026,7 @@ const setItems = (): void => {
 
 /**
  * Формирует строки таблицы для одного конкретного ПЗ без смешивания с семьёй.
- * @param task - родительское или декомпозированное ПЗ
+ * @param task - родительское или разделённое ПЗ
  * @returns строки с фактическими количествами конкретного ПЗ
  */
 const getTaskItems = (
@@ -1039,88 +1057,36 @@ const getTaskItems = (
   return items;
 };
 
-/** Собирает агрегированные сущности семьи и строки декомпозированных ПЗ. */
-const setSubtaskData = (): void => {
-  if (!state.task) return;
+/** Собирает строки сущностей только открытого производственного задания. */
+const setCurrentTaskData = (): void => {
+  const task = state.task;
+  if (!task) return;
 
-  // Backend уже исключил архивных детей (ban=true) и вернул семейный порядок.
-  state.children = state.task.children || [];
-  const familyItemsByEntity = new Map<
-    string,
-    IProductionTaskFamilyPositionRow
-  >();
-
-  for (const familyTask of [state.task, ...state.children]) {
-    for (const item of getTaskItems(familyTask)) {
-      const key = `${item.stockOrderType}-${item.id}`;
-      let familyItem = familyItemsByEntity.get(key);
-
-      if (!familyItem) {
-        familyItem = {
-          ...item,
-          id: `family-${key}`,
-          entityPositionId: item.id,
-          isQuantityEditable: false,
-          productionTaskId: state.task.id,
-          parentProductionTaskId: null,
-          subtaskNumber: null,
-          subtaskOrder: null,
-          myQuantity: 0,
-          initialMyQuantity: 0,
-          ownTimeToProductionMyQuantity: getFormattedTimeToProductionMyQuantity(
-            item.id,
-            0
-          ),
-          transferableQuantity: 0,
-          children: []
-        };
-        familyItemsByEntity.set(key, familyItem);
-      }
-
-      // В сводке суммируется только собственный объём позиций семьи.
-      familyItem.myQuantity += item.myQuantity;
-      familyItem.initialMyQuantity = familyItem.myQuantity;
-      familyItem.timeToProductionMyQuantity =
-        getFormattedTimeToProductionMyQuantity(item.id, familyItem.myQuantity);
-
-      if (familyTask.id === state.task.id) {
-        familyItem.idx = item.idx;
-        // Собственное количество декомпозированного ПЗ фиксируется при создании и здесь доступно только для чтения.
-        familyItem.isQuantityEditable =
-          state.task.parent_production_task_id == null;
-        familyItem.ownTimeToProductionMyQuantity =
-          getFormattedTimeToProductionMyQuantity(item.id, item.myQuantity);
-        familyItem.transferableQuantity = Math.max(
-          0,
-          Number(item.myQuantity || 0) - Number(item.completedQuantity || 0)
-        );
-        continue;
-      }
-
-      familyItem.children.push({
-        ...item,
-        id: `subtask-${familyTask.id}-${key}`,
-        entityPositionId: item.id,
-        isQuantityEditable: false,
-        productionTaskId: familyTask.id,
-        parentProductionTaskId: state.task.id,
-        subtaskNumber: getProductionTaskSubtaskNumber(familyTask),
-        subtaskOrder: familyTask.subtask_order,
-        ownTimeToProductionMyQuantity: item.timeToProductionMyQuantity,
-        transferableQuantity: 0,
-        children: []
-      });
-    }
-  }
-
-  state.familyItems = Array.from(familyItemsByEntity.values()).sort(
-    (left, right) => left.idx - right.idx
-  );
+  state.familyItems = getTaskItems(task).map(item => ({
+    ...item,
+    id: `production-task-${task.id}-${item.stockOrderType}-${item.id}`,
+    entityPositionId: item.id,
+    isQuantityEditable: task.parent_production_task_id == null,
+    productionTaskId: task.id,
+    parentProductionTaskId: task.parent_production_task_id ?? null,
+    subtaskNumber: getProductionTaskSubtaskNumber(task),
+    subtaskOrder: task.subtask_order ?? null,
+    initialMyQuantity: item.myQuantity,
+    ownTimeToProductionMyQuantity: getFormattedTimeToProductionMyQuantity(
+      item.id,
+      item.myQuantity
+    ),
+    transferableQuantity: Math.max(
+      0,
+      Number(item.myQuantity || 0) - Number(item.completedQuantity || 0)
+    ),
+    children: []
+  }));
 };
 
 /**
  * Формирует позиции родительского ПЗ для штатного мастера создания.
- * @param selectedEntityId Сущность, из меню которой запущена декомпозиция.
+ * @param selectedEntityId Сущность, из меню которой запущено разделение.
  * @returns Доступные остатки с исходными назначениями операций.
  */
 const buildDecompositionPositions = (
@@ -1208,20 +1174,16 @@ const buildDecompositionPositions = (
 };
 
 /**
- * Открывает штатный мастер создания ПЗ в режиме декомпозиции.
+ * Открывает штатный мастер создания ПЗ в режиме разделения.
  * @param entityId - Идентификатор переносимой производственной сущности.
- * @returns Признак успешного открытия мастера декомпозиции.
+ * @returns Признак успешного открытия мастера разделения.
  */
 const handleOpenSplit = (entityId: number): boolean => {
   // Без загруженного ПЗ проверять доступный остаток нельзя.
   if (!state.task) return false;
 
   if (state.task.parent_production_task_id) {
-    showMessage(
-      '',
-      'Декомпозированное ПЗ нельзя декомпозировать повторно',
-      'w'
-    );
+    showMessage('', 'Разделённое ПЗ нельзя разделить повторно', 'w');
     return false;
   }
 
@@ -1233,7 +1195,7 @@ const handleOpenSplit = (entityId: number): boolean => {
   state.decompositionPositions = buildDecompositionPositions(entityId);
 
   if (!state.decompositionPositions.some(position => position.isSelected)) {
-    showMessage('', 'Нельзя декомпозировать сущность с отметками', 'w');
+    showMessage('', 'Нельзя разделить сущность с отметками', 'w');
     state.decompositionPositions = [];
     return false;
   }
@@ -1243,13 +1205,13 @@ const handleOpenSplit = (entityId: number): boolean => {
   return true;
 };
 
-/** Закрывает окно декомпозиции и очищает выбранные позиции. */
+/** Закрывает окно разделения и очищает выбранные позиции. */
 const closeSplitModal = (): void => {
   state.isShowSplitModal = false;
   state.decompositionPositions = [];
 };
 
-/** Закрывает самостоятельный сценарий декомпозиции вместе со скрытой служебной модалкой ПЗ. */
+/** Закрывает самостоятельный сценарий разделения вместе со скрытой служебной модалкой ПЗ. */
 const handleCloseSplitModal = (): void => {
   closeSplitModal();
 
@@ -1257,7 +1219,7 @@ const handleCloseSplitModal = (): void => {
 };
 
 /**
- * Создаёт декомпозированное ПЗ по результату штатного мастера и обновляет семью.
+ * Создаёт разделённое ПЗ по результату штатного мастера и обновляет семью.
  * @param result Позиции, количества и назначения операций.
  */
 const submitSplitProductionTask = async (
@@ -1266,11 +1228,7 @@ const submitSplitProductionTask = async (
   if (!state.task) return;
 
   if (result.positions.length !== 1) {
-    showMessage(
-      '',
-      'За один раз можно декомпозировать только одну сущность ПЗ',
-      'w'
-    );
+    showMessage('', 'За один раз можно разделить только одну сущность ПЗ', 'w');
     return;
   }
 
@@ -1278,9 +1236,17 @@ const submitSplitProductionTask = async (
 
   try {
     // Сервер повторно проверяет остатки и квалификации под блокировкой строк.
-    await fetchSplitProductionTask(state.task.id, result);
+    const childProductionTask = await fetchSplitProductionTask(
+      state.task.id,
+      result
+    );
 
-    // Закрываем мастер после успешного создания декомпозированного ПЗ.
+    productionTaskDisplayNumberStore.refreshDisplayNumbers([
+      state.task.id,
+      childProductionTask.id
+    ]);
+
+    // Закрываем мастер после успешного создания разделённого ПЗ.
     closeSplitModal();
 
     // Повторно получаем семейство ПЗ для обновления данных основной модалки.
@@ -1293,8 +1259,8 @@ const submitSplitProductionTask = async (
     // В самостоятельном сценарии основная модалка ПЗ скрыта и больше не нужна.
     if (isDecompositionOnlyScenario.value) unmountClose();
 
-    // Подтверждаем пользователю успешное завершение декомпозиции.
-    showMessage('', 'Декомпозированное ПЗ создано', 's');
+    // Подтверждаем пользователю успешное завершение разделения.
+    showMessage('', 'ПЗ разделено', 's');
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -1307,67 +1273,13 @@ const submitSplitProductionTask = async (
   }
 };
 
-/** Удаляет позицию из родителя или конкретного декомпозированного ПЗ. */
+/** Удаляет позицию только из открытого производственного задания. */
 const handleFamilyDelete = (
   entityId: number,
   productionTaskId: number
 ): void => {
-  if (!state.task) return;
-
-  const targetTask =
-    productionTaskId === state.task.id
-      ? state.task
-      : state.children.find(child => child.id === productionTaskId);
-
-  if (!targetTask) return;
-  unmountDeletePosition(entityId, targetTask);
-};
-
-/**
- * Сохраняет перестановку детей одной сущности внутри полного порядка семьи.
- * @param orderedEntityChildIds Новый порядок детей раскрытой сущности.
- */
-const handleReorderFamilyChildren = async (
-  orderedEntityChildIds: number[]
-): Promise<void> => {
-  if (!state.task || orderedEntityChildIds.length < 2) return;
-
-  const requestedIds = new Set(orderedEntityChildIds);
-  const childById = new Map(state.children.map(child => [child.id, child]));
-  let orderedIndex = 0;
-  const reorderedChildren = state.children.map(child => {
-    if (!requestedIds.has(child.id)) return child;
-
-    const nextChild = childById.get(orderedEntityChildIds[orderedIndex]);
-    orderedIndex++;
-    return nextChild || child;
-  });
-
-  state.children.splice(0, state.children.length, ...reorderedChildren);
-  state.children.forEach((child, index) => {
-    child.subtask_order = index;
-  });
-
-  try {
-    await fetchReorderProductionSubtasks(state.task.id, {
-      childProductionTaskIds: state.children.map(child => child.id)
-    });
-    setSubtaskData();
-
-    // Перестановка меняет расчетные времена в связанных очередях.
-    emit('unmount-updated');
-  } catch (error) {
-    // При конфликте возвращаем канонический порядок сервера.
-    await getProductionTaskFunc();
-    setSubtaskData();
-
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    throw error;
-  }
+  if (!state.task || productionTaskId !== state.task.id) return;
+  unmountDeletePosition(entityId, state.task);
 };
 
 /**
@@ -1620,7 +1532,8 @@ const init = async (): Promise<void> => {
 
   setDate();
   setItems();
-  setSubtaskData();
+  setCurrentTaskData();
+  productionTaskDisplayNumberStore.ensureDisplayNumber(state.task.id);
   setInitialTaskState();
   setInitialOperationPositionState();
   setInitialOperationEntityOrder();
@@ -1639,7 +1552,7 @@ const init = async (): Promise<void> => {
     // Проверяем остаток до визуального открытия основной модалки ПЗ.
     const isSplitOpened = handleOpenSplit(props.initialSplitEntityId);
 
-    // При недоступной декомпозиции оставляем модалку невидимой и закрываем сценарий.
+    // При недоступном разделении оставляем модалку невидимой и закрываем сценарий.
     if (!isSplitOpened) {
       state.loader = false;
       unmountClose();
@@ -1661,7 +1574,6 @@ const reset = (): void => {
   state.orders = [];
   state.users = [];
   state.items = [];
-  state.children = [];
   state.familyItems = [];
 
   // Разрешаем автооткрытие мастера при следующем открытии модалки.
@@ -1788,5 +1700,11 @@ button.modal-one-product-task__button {
 
 :deep(button.modal-one-product-task__button span) {
   display: flex;
+}
+
+:deep(.modal-one-product-task__add-position-tooltip) {
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
 }
 </style>

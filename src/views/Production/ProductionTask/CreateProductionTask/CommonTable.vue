@@ -1118,7 +1118,7 @@ const skeletonColumns = computed((): string[] => {
  * @returns Доступность чекбокса строки.
  */
 const isItemSelectable = (item: IProductionTaskItem): boolean => {
-  // В декомпозиции промежуточное количество не должно блокировать чекбокс.
+  // При разделении промежуточное количество не должно блокировать чекбокс.
   if (props.alwaysEnableSelection) return true;
 
   // Обычное создание ПЗ сохраняет прежние ограничения доступного количества.
@@ -1294,7 +1294,7 @@ const openInformationModal = (item): void => {
   const { entity } = item;
   if (!entity?.id) return showMessage('', 'Произошла ошибка при открытии', 'w');
 
-  // Обе формы поля типа встречаются в обычном создании и декомпозиции ПЗ.
+  // Обе формы поля типа встречаются в обычном создании и разделении ПЗ.
   const entityType = item.typeIzd || item.type_izd;
   if (!canViewCatalogEntity(entityType)) return;
 

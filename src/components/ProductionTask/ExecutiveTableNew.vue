@@ -229,6 +229,15 @@
       </template>
 
       <Teleport to="body">
+        <ModalOneProductionTaskNew
+          :id="decompositionModal.productionTaskId"
+          decomposition-only
+          :initial-split-entity-id="decompositionModal.entityId"
+          :open="decompositionModal.isOpen"
+          @unmount-close="closeDecompositionModal"
+          @unmount-updated="emit('unmount-updated')"
+        />
+
         <ModalProduct
           :id="state.selectedId"
           :open="state.isShowProductModal"
@@ -332,6 +341,7 @@ import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter'
 import useUsersFilter from '@/extensions/users/use-users-filter';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
+import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import { showMessage } from '@/utils';
@@ -353,6 +363,7 @@ import {
   withDirectives,
   watch
 } from 'vue';
+import vNumberColored from '@/utils/directives/v-number-colored';
 import { useRoute } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
@@ -443,6 +454,10 @@ const ModalUserInfo = defineAsyncComponent(
   () => import('@/components/Users/ModalUserInfo.vue')
 );
 
+const ModalOneProductionTaskNew = defineAsyncComponent(
+  () => import('@/components/Production/ModalOneProductionTaskNew.vue')
+);
+
 defineOptions({
   name: 'ExecutiveTable'
 });
@@ -453,6 +468,39 @@ const props = withDefaults(defineProps<IExecutiveTableNewProps>(), {
   sortArr: () => productionTaskByOperationTableConfig
 });
 const emit = defineEmits<IExecutiveTableEmit>();
+
+const decompositionModal = reactive({
+  productionTaskId: null as number | null,
+  entityId: null as number | null,
+  isOpen: false
+});
+
+/** Открывает штатный мастер, который проверяет остаток и родительское ПЗ. */
+const openDecompositionModal = (position: IExecutiveTableItemNew): void => {
+  // Сохраняем ограничения и при программном открытии мастера.
+  if (
+    position.parentProductionTaskId !== null ||
+    position.transferableQuantity <= 0
+  )
+    return;
+
+  // Мастеру нужен id ass/metall, а не id операции или изделия справочника.
+  const entityId = getOperationEntityId(position);
+  if (!entityId) return;
+
+  // Сохраняем выбранное ПЗ и сущность до асинхронной загрузки мастера.
+  decompositionModal.productionTaskId = position.id;
+  decompositionModal.entityId = entityId;
+  decompositionModal.isOpen = true;
+};
+
+/** Очищает выбранную сущность после отмены или завершения разделения. */
+const closeDecompositionModal = (): void => {
+  // Закрываем сценарий перед сбросом идентификаторов.
+  decompositionModal.isOpen = false;
+  decompositionModal.productionTaskId = null;
+  decompositionModal.entityId = null;
+};
 
 const route = useRoute();
 
@@ -907,88 +955,104 @@ const handleDisabledEquipmentOptionClick = (equipmentId: string): void => {
  * @returns VNode ячейки исполнителя.
  */
 const renderExecuterCell = (data: { position: IExecutiveTableItemNew }) => {
-  return h(TableTd, null, {
-    default: () =>
-      h(
-        BaseFilter,
-        {
-          class: 'executive-table__equipment-filter',
-          'data-tour-id': 'ExecutiveTable-ExecuterFilter',
-          isSearch: true,
-          isUseAnchor: true,
-          title: '',
-          options: getExecuterFilterOptions(data.position),
-          onChange: (id: string) =>
-            handleChangeExecuter(data.position.operationPosId, id),
-          onUnmountOpenOnce: isUserExecuterType()
-            ? () => handleLoadOptionsUsers(data.position)
-            : undefined,
-          onUnmountPagination: isUserExecuterType() ? undefined : paginate,
-          onDisabledClick: isUserExecuterType()
-            ? undefined
-            : handleDisabledEquipmentOptionClick
-        },
-        {
-          body: (slotBodyProps: { closeOpenList: () => void }) =>
-            data.position.executerEntity
-              ? h('div', { class: 'executive-table__executer-wrapper' }, [
-                  withDirectives(
-                    h(
-                      'div',
-                      {
-                        class: 'executive-table__executer link',
-                        onClick: () => handleClickOnExecuter(data.position)
-                      },
-                      data.position.executerEntity.label
+  return h(
+    ProductionTaskExecuterCell,
+    {
+      splitDisabledReason:
+        data.position.parentProductionTaskId !== null
+          ? 'Разделённое ПЗ нельзя разделить повторно'
+          : data.position.transferableQuantity <= 0
+            ? 'Нельзя разделить сущность с отметками'
+            : '',
+      /** Передаёт выбранную строку существующему мастеру разделения. */
+      onSplit: () => {
+        // Проверки выполняются мастером по актуальным данным полного ПЗ.
+        openDecompositionModal(data.position);
+      }
+    },
+    {
+      default: () =>
+        h(
+          BaseFilter,
+          {
+            class: 'executive-table__equipment-filter',
+            'data-tour-id': 'ExecutiveTable-ExecuterFilter',
+            isSearch: true,
+            isUseAnchor: true,
+            title: '',
+            options: getExecuterFilterOptions(data.position),
+            onChange: (id: string) =>
+              handleChangeExecuter(data.position.operationPosId, id),
+            onUnmountOpenOnce: isUserExecuterType()
+              ? () => handleLoadOptionsUsers(data.position)
+              : undefined,
+            onUnmountPagination: isUserExecuterType() ? undefined : paginate,
+            onDisabledClick: isUserExecuterType()
+              ? undefined
+              : handleDisabledEquipmentOptionClick
+          },
+          {
+            body: (slotBodyProps: { closeOpenList: () => void }) =>
+              data.position.executerEntity
+                ? h('div', { class: 'executive-table__executer-wrapper' }, [
+                    withDirectives(
+                      h(
+                        'div',
+                        {
+                          class: 'executive-table__executer link',
+                          onClick: () => handleClickOnExecuter(data.position)
+                        },
+                        data.position.executerEntity.label
+                      ),
+                      data.position.executerType === ExecutiveTypeEnum.user
+                        ? [[vPermissionDisabled, EMPLOYEES_VIEW_PERMISSION]]
+                        : []
                     ),
-                    data.position.executerType === ExecutiveTypeEnum.user
-                      ? [[vPermissionDisabled, EMPLOYEES_VIEW_PERMISSION]]
-                      : []
-                  ),
-                  h(
-                    Button,
-                    {
-                      class: 'executive-table__executer-button',
-                      size: SizesEnum.little,
-                      type: ButtonTypeEnum.secondary,
-                      onClick: () => {
-                        // Пользовательский reset только закрывает фильтр.
-                        if (!isUserExecuterType()) {
-                          handleResetExecuter(data.position.operationPosId);
-                        }
+                    h(
+                      Button,
+                      {
+                        class: 'executive-table__executer-button',
+                        size: SizesEnum.little,
+                        type: ButtonTypeEnum.secondary,
+                        onClick: () => {
+                          // Пользовательский reset только закрывает фильтр.
+                          if (!isUserExecuterType()) {
+                            handleResetExecuter(data.position.operationPosId);
+                          }
 
-                        // После клика закрываем выпадающий список фильтра.
-                        slotBodyProps.closeOpenList();
+                          // После клика закрываем выпадающий список фильтра.
+                          slotBodyProps.closeOpenList();
+                        }
+                      },
+                      {
+                        default: () =>
+                          h(Icon, {
+                            class: 'executive-table__executer-icon',
+                            height: 16,
+                            name: IconNameEnum.reset,
+                            width: 16
+                          })
                       }
-                    },
-                    {
-                      default: () =>
-                        h(Icon, {
-                          class: 'executive-table__executer-icon',
-                          height: 16,
-                          name: IconNameEnum.reset,
-                          width: 16
-                        })
-                    }
+                    )
+                  ])
+                : h(
+                    'div',
+                    { class: 'executive-table__executer-empty' },
+                    h(
+                      Button,
+                      {
+                        class: 'executive-table__executer-button',
+                        size: SizesEnum.little,
+                        type: ButtonTypeEnum.secondary,
+                        onClick: slotBodyProps.closeOpenList
+                      },
+                      { default: () => 'Выбрать' }
+                    )
                   )
-                ])
-              : h(
-                  'div',
-                  { class: 'executive-table__executer-empty' },
-                  h(
-                    Button,
-                    {
-                      class: 'executive-table__executer-button',
-                      size: SizesEnum.little,
-                      type: ButtonTypeEnum.secondary,
-                      onClick: slotBodyProps.closeOpenList
-                    },
-                    { default: () => 'Выбрать' }
-                  )
-                )
-        }
-      )
-  });
+          }
+        )
+    }
+  );
 };
 
 /**
@@ -1579,6 +1643,38 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
               TableTd,
               { class: 'executive-table__td center' },
               () => data.position.timeToPrepareDeficit
+            )
+        });
+        break;
+
+      case tablesEnumConfig.workStartReadinessDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Просрочка готовности начала работ, ч',
+              'ExecutiveTable-Th-WorkStartReadinessDelay',
+              false
+            ),
+          width: 110,
+          dataTestId: 'ExecutiveTable-Th-WorkStartReadinessDelay',
+          render: (data: { position: IExecutiveTableItemNew }) =>
+            // Цвет совпадает с «Просрочкой изготовления» на онлайн-табло по ПЗ.
+            withDirectives(
+              h(
+                TableTd,
+                { class: 'executive-table__td center' },
+                () => data.position.workStartReadinessDelay ?? '-'
+              ),
+              [
+                [
+                  vNumberColored,
+                  data.position.workStartReadinessDelay ?? '-',
+                  undefined,
+                  { isPositive: true }
+                ]
+              ]
             )
         });
         break;

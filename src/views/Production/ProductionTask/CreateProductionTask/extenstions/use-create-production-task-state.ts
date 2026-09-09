@@ -15,7 +15,7 @@ export const useCreateProductionTaskState = (
 ): {
   state: ICreateProductionTaskState;
 } => {
-  // Режим декомпозиции получает позиции от родительского ПЗ и не загружает план.
+  // Режим разделения получает позиции от родительского ПЗ и не загружает план.
   const isDecomposition =
     options.props.mode === CreateProductionTaskMode.decomposition;
 

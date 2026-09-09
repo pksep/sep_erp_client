@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import type { IBoardUserAvailabilityEvent } from '@/views/TaskBoard/interface/user-availability';
 import useBoardApi, {
   ensureBoardPayloadWithinLimit,
   extractBoardApiError,
@@ -1444,6 +1445,16 @@ export const useTaskBoardStore = defineStore('task_board', {
       this.syncSelectedBoardTasksCount();
 
       return result;
+    },
+
+    /** Убирает архивного сотрудника из выбора и из уже открытых карточек. */
+    applyUserAvailabilityChanged(data: IBoardUserAvailabilityEvent): void {
+      if (!data.ban) return;
+      const userId = String(data.id);
+      this.usersOptions = this.usersOptions.filter(user => user.key !== userId);
+      this.tasks.forEach(task => {
+        task.assigneeIds = task.assigneeIds.filter(id => id !== userId);
+      });
     },
 
     /** Применяет realtime-событие создания задачи без дублей и потери порядка. */

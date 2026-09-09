@@ -296,17 +296,22 @@ const createDefaultExportColumns = (
       field: tablesEnumConfig.startTimeDelay,
       position: 16
     },
+    {
+      label: 'Просрочка расчётного начала работ, ч',
+      field: tablesEnumConfig.calculatedStartTimeDelay,
+      position: 17
+    },
 
     {
       label: 'Операции',
       field: tablesEnumConfig.operationList,
-      position: 18
+      position: 19
     },
 
     {
       label: '1 шт',
       field: tablesEnumConfig.totalTimePerItem,
-      position: 19,
+      position: 20,
       rowspan: 3,
       disabled: true
     },
@@ -314,14 +319,14 @@ const createDefaultExportColumns = (
     {
       label: 'Все',
       field: tablesEnumConfig.totalTime,
-      position: 20,
+      position: 21,
       disabled: true
     },
 
     {
       label: 'Оставшиеся',
       field: tablesEnumConfig.totalRemainingTime,
-      position: 21,
+      position: 22,
       disabled: true
     }
   ];
@@ -331,19 +336,19 @@ const createDefaultExportColumns = (
     items.splice(6, 0, {
       label: 'Тип',
       field: tablesEnumConfig.entityType,
-      position: 6
+      position: 7
     });
 
     items.splice(7, 0, {
       label: 'Начало работ',
       field: tablesEnumConfig.startTime,
-      position: 7
+      position: 8
     });
 
     items.splice(13, 0, {
       label: 'Готово к комплектации',
       field: tablesEnumConfig.readyToComplect,
-      position: 16
+      position: 17
     });
   }
 
@@ -392,6 +397,10 @@ const createDefaultSortThColumns =
       },
       {
         sortField: ProductionPlanSortField.startTimeDelay,
+        sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.calculatedStartTimeDelay,
         sortDesc: undefined
       }
     ];
@@ -650,7 +659,11 @@ const getSortableColumnPairs = (): [
       ProductionPlanSortField.warehouseReadinessDate
     ],
     [tablesEnumConfig.productionDelay, ProductionPlanSortField.productionDelay],
-    [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
+    [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay],
+    [
+      tablesEnumConfig.calculatedStartTimeDelay,
+      ProductionPlanSortField.calculatedStartTimeDelay
+    ]
   ];
 };
 
@@ -771,6 +784,7 @@ const getOnlineBoardItems = computed<IOnlineBoardProductionItem[]>(() =>
         productionDelay: item.productionDelay,
         productionTaskId: item.id,
         startTimeDelay: item.startTimeDelay,
+        calculatedStartTimeDelay: item.calculatedStartTimeDelay ?? null,
         workingType: item.working_type
       }))
   )
@@ -1244,13 +1258,42 @@ const unmountChangeSortTh = async (
   state.items = await unmountRefreshFilter();
 };
 
+/**
+ * Обрабатывает бесконечную пагинацию онлайн-доски.
+ * @param event - Событие прокрутки таблицы.
+ */
 const handlePaginate = (event: Event): void => {
+  // Смена режима временно сокращает таблицу до skeleton-строк и может породить
+  // служебный scroll у прежней нижней позиции. Во время полной загрузки такой
+  // scroll не должен отменять запрос первой страницы новым запросом пагинации.
+  if (state.isLoading || state.isPaginating) return;
+
+  /**
+   * Загружает следующую страницу, если источник таблицы не сменился.
+   * @returns Промис завершения попытки пагинации.
+   */
   const paginationFetch = async () => {
+    // Запоминаем источник и страницу, к которым относится текущий запрос.
+    const requestedWorkingType = state.workingType;
+    const requestedPage = state.page + 1;
+    const currentItems = state.items;
+
     try {
       state.isPaginating = true;
-      state.page++;
+      state.page = requestedPage;
 
-      state.items = state.items.concat(await unmountRefreshFilter());
+      // Загружаем страницу отдельно, чтобы не захватывать старый массив в concat.
+      const nextItems = await unmountRefreshFilter();
+
+      // Не смешиваем ответ с новым режимом или с заново загруженной первой страницей.
+      if (
+        state.workingType !== requestedWorkingType ||
+        state.page !== requestedPage
+      )
+        return;
+
+      // Добавляем только страницу того же набора данных.
+      state.items = currentItems.concat(nextItems || []);
     } finally {
       state.isPaginating = false;
     }

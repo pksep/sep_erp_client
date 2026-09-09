@@ -31,6 +31,26 @@
           }}
         </span>
       </button>
+      <button
+        class="header__icon header__downloads"
+        data-testid="Header-UserMenu-Downloads"
+        :aria-expanded="downloads.isOpen"
+        :aria-label="`Загрузки: ${downloads.unreadCount} новых готовых файлов`"
+        @click="openDownloads"
+      >
+        <DownloadProgress
+          v-if="downloads.isBusy"
+          :percent="downloads.currentDownloadProgress"
+        />
+        <YIcon v-else name="download" :height="24" :width="24" />
+        <span
+          v-if="downloads.unreadCount > 0"
+          class="header__downloads-badge"
+          >{{
+            downloads.unreadCount > 99 ? '99+' : downloads.unreadCount
+          }}</span
+        >
+      </button>
       <YUserMenu
         class="header__profile"
         data-testid="Header-UserMenu-Block"
@@ -53,6 +73,7 @@
   />
 
   <Teleport to="body">
+    <DownloadsPanel />
     <QrAuth
       data-testid="Header-QrAuth"
       :open="state.authQrModalOpen"
@@ -92,12 +113,28 @@ import { showMessage } from '@/utils';
 import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
 import { usePermissionsStore } from '@/stores/permissions';
 import { ACCOUNT_PROFILE_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import { useExcelDownloadsStore } from '@/stores/excel-downloads';
+import DownloadsPanel from '@/components/Downloads/DownloadsPanel.vue';
+import DownloadProgress from '@/components/Downloads/DownloadProgress.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
 const permissionsStore = usePermissionsStore();
 const notificationStore = useNotificationStore();
 const themeStore = useThemeStore();
+const downloads = useExcelDownloadsStore();
+
+/** Не накладываем две правые панели друг на друга. */
+const openDownloads = (): void => {
+  closeNotificationModal();
+  void downloads.open();
+};
+
+watch(
+  () => authStore.getAuth?.id,
+  id => downloads.setUser(id || null),
+  { immediate: true }
+);
 const { getLoadFile } = useFile();
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;
@@ -270,6 +307,7 @@ const unmountDownloadChat = (): void => {
 };
 
 const openNotificationModal = async (): Promise<void> => {
+  downloads.isOpen = false;
   state.notificationModalOpen = true;
   await notificationStore.loadNotifications();
 };
@@ -398,6 +436,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  downloads.setUser(null);
   hideNotificationPush();
   notificationStore.cleanupWebSockets();
 });
@@ -449,7 +488,6 @@ onUnmounted(() => {
 .header__icon {
   color: var(--text-disabled);
   &.notification {
-    margin-right: 5px;
     position: relative;
   }
 }
@@ -472,8 +510,34 @@ onUnmounted(() => {
   border: 1.5px solid var(--surface-overlay);
 }
 
-.header__icon:hover,
-.header__icon--active {
+.header__downloads {
+  position: relative;
+  display: flex;
+  width: 24px;
+  height: 24px;
+}
+.header__downloads-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-link, #407bff);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+.header__downloads:focus-visible {
+  outline: 2px solid var(--text-link, #407bff);
+  outline-offset: 4px;
+}
+
+.header__icon:hover {
   color: var(--text-brand);
 }
 

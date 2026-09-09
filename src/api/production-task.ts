@@ -30,7 +30,8 @@ import {
   OrdersSummaryByEntityRowZodType,
   ProductionTaskWithSubtasksZodType,
   ProductionTaskListItemZodType,
-  ReorderProductionSubtasksDtoZodType,
+  ReorderProductionTasksDtoZodType,
+  ReorderProductionTasksResponseZodType,
   SplitProductionTaskDtoZodType,
   GetProductionTaskDisplayNumbersDtoZodType,
   ProductionTaskDisplayNumberZodType
@@ -215,10 +216,10 @@ const useProductionTask = () => {
   };
 
   /**
-   * Создаёт декомпозированное ПЗ из доступной части позиции родительского ПЗ.
+   * Создаёт разделённое ПЗ из доступной части позиции родительского ПЗ.
    * @param parentProductionTaskId - идентификатор корневого ПЗ
    * @param data - позиции, количества и назначения ответственных
-   * @returns созданное декомпозированное ПЗ
+   * @returns созданное разделённое ПЗ
    */
   const fetchSplitProductionTask = async (
     parentProductionTaskId: number,
@@ -231,7 +232,7 @@ const useProductionTask = () => {
       { parsed: true }
     );
 
-    // Эндпоинт обязан возвращать созданное декомпозированное ПЗ, а не текстовый ответ.
+    // Эндпоинт обязан возвращать созданное разделённое ПЗ, а не текстовый ответ.
     if (
       !response ||
       typeof response !== 'object' ||
@@ -245,26 +246,18 @@ const useProductionTask = () => {
   };
 
   /**
-   * Сохраняет полный порядок активных декомпозированных ПЗ одной семьи.
-   * @param parentProductionTaskId - идентификатор корневого ПЗ
-   * @param data - полный список активных детей в новом порядке
-   * @returns декомпозированные ПЗ в сохранённом порядке
+   * Перемещает любое ПЗ относительно другого в общей производственной очереди.
+   * @param data - источник, цель и сторона размещения
+   * @returns сохранённая глобальная позиция перемещённого ПЗ
    */
-  const fetchReorderProductionSubtasks = async (
-    parentProductionTaskId: number,
-    data: ReorderProductionSubtasksDtoZodType
-  ): Promise<ProductionTaskWithSubtasksZodType[]> => {
-    // Полный список не позволяет случайно потерять ребёнка при конкурентной правке.
-    const response = await serverApi.put<ProductionTaskWithSubtasksZodType[]>(
-      `/production-task/${parentProductionTaskId}/subtasks/order`,
+  const fetchReorderProductionTasks = async (
+    data: ReorderProductionTasksDtoZodType
+  ): Promise<ReorderProductionTasksResponseZodType> => {
+    return serverApi.put<ReorderProductionTasksResponseZodType>(
+      '/production-task/order',
       data,
       { parsed: true }
     );
-
-    // Эндпоинт сортировки обязан возвращать упорядоченный массив детей.
-    if (!Array.isArray(response)) throw new Error(String(response));
-
-    return response;
   };
 
   /**
@@ -641,7 +634,7 @@ const useProductionTask = () => {
     fetchPlanForProductionTask,
     fetchProductionTaskById,
     fetchSplitProductionTask,
-    fetchReorderProductionSubtasks,
+    fetchReorderProductionTasks,
     fetchProductionTasksByEntity,
     fetchProductionTasksByFirstLevelParents,
     fetchGetProductionTaskPagination,

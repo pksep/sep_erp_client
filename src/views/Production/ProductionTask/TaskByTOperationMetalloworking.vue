@@ -117,6 +117,7 @@
               @unmount-change-idx="unmountChangePosition"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
+              @unmount-updated="init"
             />
           </div>
 
@@ -298,6 +299,11 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     label: 'Дата планируемой готовности на операцию',
     field: tablesEnumConfig.calculateNeedsTime,
     position: 15
+  },
+  {
+    label: 'Просрочка готовности начала работ, ч',
+    field: tablesEnumConfig.workStartReadinessDelay,
+    position: 15.5
   },
   {
     label: 'Дельта по времени',
@@ -678,6 +684,9 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     designation: item.entity.designation,
     entityId: item.entity.id,
     remaining: item.remainingByProductionTask,
+    // При отсутствии новых полей API разделение остаётся недоступным.
+    parentProductionTaskId: item.parentProductionTaskId ?? null,
+    transferableQuantity: item.transferableQuantity ?? 0,
     startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
 
     type,
@@ -693,6 +702,10 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     id: item.productionTaskId,
     idx: item.operationPosId,
     operationPosId: item.operationPosId,
+    workStartReadinessDelay:
+      item.workStartReadinessDelay == null
+        ? '-'
+        : getTimeHoursFromMinutes(item.workStartReadinessDelay),
     deltaTime: getTimeHoursFromMinutes(item.deltaTime),
     dateExecution: item.productionTaskDueData
       ? getLocalDate(item.productionTaskDueData)

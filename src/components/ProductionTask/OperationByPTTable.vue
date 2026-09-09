@@ -104,6 +104,10 @@
       <template v-for="pt in sortedItems" :key="pt.id">
         <YTableRow
           class="operation-by-pt-table__row"
+          :class="{
+            'operation-by-pt-table__row_active':
+              pt.id === props.productionTaskId
+          }"
           :data-testid="`${dataTestid}-Row-${pt.id}`"
         >
           <!-- № ПЗ -->
@@ -129,13 +133,17 @@
           v-for="operation in pt.operations"
           :key="operation.id"
           class="operation-by-pt-table__row operation-by-pt-table__row_operation"
+          :class="{
+            'operation-by-pt-table__row_active':
+              pt.id === props.productionTaskId
+          }"
           :data-testid="`${dataTestid}-RowOperation-${pt.id}`"
         >
           <!-- Наименование операции -->
           <YTableTd
             class="operation-by-pt-table__td link"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-Name`"
-            @click="handleClickOnName(operation, null)"
+            @click="handleClickOnName(operation)"
           >
             {{ operation.name }}
           </YTableTd>
@@ -701,38 +709,80 @@ const unmountCloseModal = (): void => {
   state.selectedId = null;
 };
 
-const handleClickOnName = (
-  item: IOperationTableByPtOperation,
-  taskId?: number | null
-): void => {
-  let route: RouteLocationResolved;
-  if (item.type === StockOrderType.metall) {
-    if (!item.equipmentId) {
-      showMessage(
-        '',
-        'Не возможно перейти к пз по оборудованию. Нет оборудования',
-        'w'
-      );
-
-      return;
-    }
-    route = router.resolve({
-      name: 'task-by-equipment',
-      params: {
-        taskId: taskId ? taskId : 'null',
-        equipmentId: item.equipmentId
-      }
-    });
-  } else {
-    route = router.resolve({
-      name: 'task-by-user',
-      params: {
-        taskId: taskId ? taskId : 'null',
-        userId: item.userId
-      }
-    });
+/**
+ * Открывает страницу производственных заданий по выбранной операции.
+ *
+ * @param item - Операция из технологического процесса ПЗ.
+ */
+const handleClickOnName = (item: IOperationTableByPtOperation): void => {
+  // Без типа операции маршрут не сможет загрузить список ПЗ.
+  if (!item.typeOperationId) {
+    showMessage('', 'Не возможно перейти к ПЗ по операции', 'w');
+    return;
   }
 
+  // Для металлообработки используется отдельное представление ПЗ по операции.
+  if (item.type === StockOrderType.metall) {
+    const route = router.resolve({
+      name: 'task-by-toperation-metalloworking',
+      query: {
+        tOperationId: item.typeOperationId
+      }
+    });
+
+    // Сохраняем привычное открытие связанной страницы в новой вкладке.
+    openInNewTab(route.fullPath);
+    return;
+  }
+
+  // Для сборочных операций открываем общую страницу ПЗ по операции.
+  const route = router.resolve({
+    name: 'production-task-by-toperation',
+    query: {
+      tOperationId: item.typeOperationId
+    }
+  });
+
+  // Сохраняем привычное открытие связанной страницы в новой вкладке.
+  openInNewTab(route.fullPath);
+};
+
+/**
+ * Открывает страницу ПЗ по исполнителю выбранной операции.
+ *
+ * @param position - Операция с данными пользователя или оборудования.
+ */
+const handleClickOnExecuter = (
+  position: IOperationTableByPtOperation
+): void => {
+  // Ссылка отображается только для назначенного исполнителя.
+  if (!position.executerEntity) return;
+
+  // Оборудование ведет на профильную страницу ПЗ по оборудованию.
+  if (position.executerType === ExecutiveTypeEnum.equipment) {
+    const route = router.resolve({
+      name: 'task-by-equipment',
+      params: {
+        taskId: 'null',
+        equipmentId: position.executerEntity.id
+      }
+    });
+
+    // Открываем связанную страницу в новой вкладке.
+    openInNewTab(route.fullPath);
+    return;
+  }
+
+  // Пользователь ведет на страницу его производственных заданий.
+  const route = router.resolve({
+    name: 'task-by-user',
+    params: {
+      taskId: 'null',
+      userId: position.executerEntity.id
+    }
+  });
+
+  // Открываем связанную страницу в новой вкладке.
   openInNewTab(route.fullPath);
 };
 
@@ -844,28 +894,6 @@ const handleDisabledEquipmentOptionClick = (equipmentId: string): void => {
     `Нельзя выбрать ${equipmentLabel}, т.к. используется в другой операции`,
     'w'
   );
-};
-
-/**
- * Обрабатывает клик по исполнителю
- *
- * Открывает модально окно исполнителя (пользователя / оборудования)
- * @param position
- */
-const handleClickOnExecuter = (
-  position: IOperationTableByPtOperation
-): void => {
-  if (!position.executerEntity) return;
-
-  state.selectedId = position.executerEntity.id;
-
-  if (position.executerType === ExecutiveTypeEnum.user) {
-    state.isShowUserModal = true;
-  }
-
-  if (position.executerType === ExecutiveTypeEnum.equipment) {
-    state.isShowEquipmentModal = true;
-  }
 };
 
 /**

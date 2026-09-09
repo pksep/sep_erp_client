@@ -46,6 +46,7 @@
             :is-paginating="stateTable.isPaginating"
             :orders="stateTable.items"
             :search-value="stateTable.searchString"
+            :selected-columns="selectedExcelColumns"
             @unmount-refresh="unmountRefresh"
             @unmount-save-waybill="unmountChangeWaybill"
             @unmount-scroll="callPagination"
@@ -53,36 +54,40 @@
           />
         </div>
 
-        <YButton
-          class="consumption-sclad__button"
-          data-testid="ConsumptionSclad-Content-Print"
-          size="small"
-          @click="printPage"
-        >
-          <template #left-icon>
-            <YIcon
-              class="consumption-sclad__icon"
-              data-testid="ConsumptionSclad-Content-Print-Icon"
-              height="16"
-              name="printer"
-              width="16"
-            />
-          </template>
-
-          <template #default> Печать </template>
-        </YButton>
+        <div class="consumption-sclad__buttons">
+          <TableExcelExportControl
+            class="consumption-sclad__button"
+            data-testid="ConsumptionSclad-ExcelExport"
+            side-panel-target=".consumption-sclad__table-wrapper"
+            side-panel
+            :column-definitions="
+              WarehouseConsumptionExcelExportColumnDefinitions
+            "
+            :create-request="createExcelExportRequest"
+            :disabled="stateTable.loader || stateTable.isErrorFetch"
+            @selection-change="selectedExcelColumns = $event"
+          />
+        </div>
       </div>
     </template>
   </BasePage>
 </template>
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterType from '@/UI/Filters/FilterType.vue';
 import useConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
 import ConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/ConsumptionScladTable.vue';
-import print from 'print-js';
-import { ExpenditureTypeEnum } from '@pksep/zod-shared';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  ExpenditureTypeEnum,
+  ExcelExportReportType,
+  WarehouseConsumptionExcelExportColumnDefinitions,
+  type CreateWarehouseConsumptionExcelExport
+} from '@pksep/zod-shared';
+import { getTimeForRequest } from '@/utils/date/default-date';
+
+const selectedExcelColumns = ref<Set<string>>(new Set());
 
 const props = defineProps<{
   q?: string;
@@ -122,26 +127,20 @@ const {
   }
 });
 
-const printPage = () => {
-  print({
-    printable: 'consumption-sclad',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Расход со склада',
-    font_size: '10pt',
-    maxWidth: 100,
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.7;
-        }
-      }
-    `
-  });
+/** Сохраняет в выгрузке поиск, заказчика и период основной таблицы. */
+const createExcelExportRequest = (
+  columns: string[]
+): CreateWarehouseConsumptionExcelExport => {
+  // Используем те же границы дат и единственного заказчика, что в запросе таблицы.
+  return {
+    reportType: ExcelExportReportType.warehouseConsumptionList,
+    columns: columns as CreateWarehouseConsumptionExcelExport['columns'],
+    filters: {
+      searchString: stateTable.searchString,
+      customer: stateTable.type?.[0] || null,
+      dateRange: getTimeForRequest(range.value)
+    }
+  };
 };
 
 /**
@@ -199,5 +198,30 @@ onUnmounted(() => {
 
 .consumption-sclad__button {
   align-self: flex-end;
+}
+
+/* Панель занимает высоту таблицы и действий, не меняя верхние фильтры. */
+.consumption-sclad__content {
+  position: relative;
+  min-width: 0;
+}
+
+.consumption-sclad__table-wrapper,
+.consumption-sclad__buttons {
+  min-width: 0;
+}
+.consumption-sclad__buttons {
+  display: flex;
+  justify-content: flex-end;
+}
+:global(
+    .consumption-sclad__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+      :is(.consumption-sclad__table-wrapper, .consumption-sclad__buttons)
+  ) {
+  margin-right: 322px;
+  min-width: 0;
+  width: auto;
 }
 </style>

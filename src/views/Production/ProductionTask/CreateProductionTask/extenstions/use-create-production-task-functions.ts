@@ -355,7 +355,7 @@ export const useCreateProductionTaskFunctions = (
           el => el.tOperationId === operation.tOperationId
         );
 
-        // В декомпозиции наследуем текущие назначения исходной операции.
+        // При разделении наследуем текущие назначения исходной операции.
         const inheritedAssignment =
           props.mode === CreateProductionTaskMode.decomposition
             ? item.decompositionOperationAssignments?.[operation.id]

@@ -216,6 +216,8 @@ const taskByEquipmentBaseColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
   [tablesEnumConfig.calculateNeedsTime]:
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
+  [tablesEnumConfig.workStartReadinessDelay]:
+    '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
   [tablesEnumConfig.calculateAssembleTime]:
     '[data-tour-id="ExecutiveTable-Th-CalculateAssembleTime"]',
@@ -342,7 +344,8 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Equipment"]' },
       content: {
         title: 'Оборудование',
-        description: 'Название оборудование.'
+        description:
+          'Название оборудования. Плюсик в правом верхнем углу ячейки открывает «Выбранные позиции» для разделения ПЗ.'
       }
     },
     {
@@ -434,6 +437,16 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
         title: 'Дата планируемой готовности',
         description:
           'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля даты плановой готовности на операцию.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]'
+      },
+      content: {
+        title: 'Просрочка готовности начала работ, ч',
+        description:
+          'Начало работ - Расчётная дата изготовления предыдущей операции'
       }
     },
     {

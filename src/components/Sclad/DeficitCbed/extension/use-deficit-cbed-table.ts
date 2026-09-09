@@ -23,6 +23,7 @@ import { getTimeFromHour } from '@/utils/time';
 import { isClientError } from '@pksep/reqi';
 import {
   enumDeficit,
+  GetDeficitDtoZodType,
   IResponseRowsPagination,
   ModelCbed,
   ModelStockOrder,
@@ -48,6 +49,8 @@ const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
   const { fetchPaginateDeficit } = useCbed();
   const { setQueries } = useFilters();
   const { createUpdateDataSignal, signal } = useSignal();
+  let resolvedCbedIds: number[] = [];
+  let resolvedShipmentIds: number[] | null = null;
 
   const state = reactive<{
     searchValue: string;
@@ -199,8 +202,8 @@ const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
       // Сбрасываем прошлую ошибку перед новым запросом дефицита сборочных единиц.
       state.isErrorFetch = false;
 
-      let cbedIds = [];
-      let shipmentsIds = null;
+      let cbedIds: number[] = [];
+      let shipmentsIds: number[] | null = null;
 
       if (state.typeEntity === OrderTypeEnum.buyer) {
         const shipmentsList = shipmentStore.getShipments;
@@ -236,7 +239,10 @@ const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
         shipmentsIds = state.shipmentsIds;
 
         if (state.shipmentsIds.length && !cbedIds.length) {
+          resolvedCbedIds = [-1];
+          resolvedShipmentIds = [...state.shipmentsIds];
           clearPagination();
+          state.loader = false;
           return null;
         }
       } else if (state.typeEntity === OrderTypeEnum.sclad) {
@@ -275,10 +281,16 @@ const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
         cbedIds = cbedIds.flat();
 
         if (state.stockIds.length && !cbedIds.length) {
+          resolvedCbedIds = [-1];
+          resolvedShipmentIds = null;
           clearPagination();
+          state.loader = false;
           return null;
         }
       }
+
+      resolvedCbedIds = [...cbedIds];
+      resolvedShipmentIds = shipmentsIds ? [...shipmentsIds] : null;
 
       const func = async (): Promise<IResponseRowsPagination<ModelCbed>> => {
         // Создаем signal текущего запроса и сохраняем его для последующей отмены.
@@ -286,18 +298,7 @@ const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
         signal.value = currentSignal;
 
         const res = await fetchPaginateDeficit(
-          {
-            statusWorking: state.statusWorking,
-            cbedIds: cbedIds || [],
-            shipmentIds: shipmentsIds || [],
-            searchString: state.searchValue,
-            page: state.page,
-            sort: state.sortedThColumns.filter(
-              column => column.sortDesc !== undefined
-            ),
-            isDiscontinued: state.isDiscontinued,
-            warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
-          },
+          { ...getExcelExportFilters(), page: state.page },
           currentSignal
         );
 
@@ -341,6 +342,18 @@ const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
       return null;
     }
   };
+
+  const getExcelExportFilters = (): Omit<GetDeficitDtoZodType, 'page'> => ({
+    statusWorking: state.statusWorking,
+    cbedIds: [...resolvedCbedIds],
+    shipmentIds: resolvedShipmentIds
+      ? [...resolvedShipmentIds]
+      : resolvedShipmentIds,
+    searchString: state.searchValue,
+    sort: state.sortedThColumns.filter(column => column.sortDesc !== undefined),
+    isDiscontinued: state.isDiscontinued,
+    warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
+  });
 
   const paginationFetch = async (): Promise<void> => {
     state.page = state.page + 1;
@@ -426,6 +439,7 @@ const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
   const getDeficiCbedItem = (
     cbed: ModelCbed & {
       warehouseReadinessDate: string | null;
+      isOrderedByStockOrder?: boolean;
     }
   ): IDeficitCbedItem => {
     const statusType: 'green' | 'red' =
@@ -616,6 +630,7 @@ const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
     fetchCbedDeficit,
     clearPagination,
     resetFilters,
+    getExcelExportFilters,
     callPagination,
     unmountSearch,
     unmountPaginate,

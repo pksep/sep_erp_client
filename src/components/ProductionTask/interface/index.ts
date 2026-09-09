@@ -24,10 +24,7 @@ import {
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
-import type {
-  ProductionTaskListItemZodType,
-  ProductionTaskSubtaskOrderChangeZodType
-} from '@pksep/zod-shared';
+import type { ReorderProductionTasksDtoZodType } from '@pksep/zod-shared';
 
 export interface IShortOperationItem {
   id: number;
@@ -80,6 +77,7 @@ export interface IExecutiveTableItem {
   idxByCurrentEquipment?: number;
   remainingByProductionTask?: number;
   timeToPrepare: string;
+  workStartReadinessDelay?: string;
   deltaTime: string;
   operation: number;
   operationArr: ModelOperation[];
@@ -126,7 +124,10 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   startTime: string;
   quantityByPt: number;
   remaining: number;
+  parentProductionTaskId: number | null;
+  transferableQuantity: number;
   timeToPrepare: string;
+  workStartReadinessDelay?: string;
   deltaTime: string;
   operations: number;
   calculateNeedsTime?: string;
@@ -187,6 +188,7 @@ export interface IExecuterEmit {
 
 export interface IExecutiveTableEmit extends IExecuterEmit, ITableEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
+  (e: 'unmount-updated'): void;
 }
 
 export interface IExecutiveContentItem
@@ -216,6 +218,7 @@ export interface IExecutiveContentItem
   productionTaskId: number;
   operationPosId: number;
   startTime: string;
+  workStartReadinessDelay?: string;
   deltaTime: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
@@ -263,18 +266,12 @@ export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
   );
   (e: 'unmount-dbclick', item: ModelProductionTask): void;
   (e: 'update-data'): void;
-  (e: 'reorder-subtasks', data: ProductionTaskSubtaskOrderChangeZodType): void;
-}
-
-export interface IProductionTaskTableDisplayRow {
-  item: ProductionTaskListItemZodType;
-  level: 1 | 2;
-  hasChildren: boolean;
-  rootIndex: number;
+  (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
 }
 
 export interface IExecutiveContentEmit extends ITableEmit {
   (e: 'unmount-changed-idx', id: number, idx: number): void;
+  (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (
     e: 'unmount-decompose',
     productionTaskId: number,
@@ -324,6 +321,7 @@ export interface ITablePTByEntityEmit extends ITableRefreshEmit {
 
 export interface IExecutiveEquipmentEmit extends ITableEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
+  (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (
     e: 'unmount-decompose',
     productionTaskId: number,
@@ -378,6 +376,7 @@ export interface IOperationByPtTableProps extends IDataTestidProp {
   type: StockOrderType;
   items: IOperationByPtTableItem[];
   isFetchError?: boolean;
+  productionTaskId?: number;
 }
 
 export interface IOperationByPtTableEmit

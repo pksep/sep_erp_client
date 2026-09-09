@@ -183,6 +183,16 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-calculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description:
+        'Расчётное начало работ минус начало работ той же операции, в рабочих часах. Если одной из дат нет, отображается прочерк.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]'
     },
     content: {
@@ -238,17 +248,11 @@ export const assemblyTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Assembly-ColumnButton"]' },
-    content: {
-      title: 'Столбцы для печати',
-      description: 'Настройка видимости столбцов для вывода таблицы на печать.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="Assembly-PrintButton"]' },
+    attachTo: { element: '[data-tour-id="Assembly-ExcelExportButton"]' },
     content: {
       title: 'Экспорт в Excel',
-      description: 'Выгрузка текущего содержимого таблицы в файл формата Excel.'
+      description:
+        'Выбор столбцов и постановка в общую очередь полного списка с текущими фильтрами и сортировкой.'
     }
   },
   {

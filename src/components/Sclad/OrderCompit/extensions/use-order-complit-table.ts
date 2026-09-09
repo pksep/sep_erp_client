@@ -6,7 +6,6 @@ import { ModelShComplit } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
-import { printFromHtml } from '@/utils/print/print-from-html';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IRangeForDatePicker } from '@pksep/yui';
 import useFilters from '@/extensions/filters/use-filter';
@@ -157,10 +156,6 @@ const useOrderComplitTable = (
     });
   };
 
-  const printOrder = (): void => {
-    printFromHtml('#order-complect');
-  };
-
   const getActulaShipmentDate = (date: Date): string => getLocalDate(date, '-');
 
   /**
@@ -190,7 +185,6 @@ const useOrderComplitTable = (
     range,
     handleRange,
     getActulaShipmentDate,
-    printOrder,
     unmountSearch
   };
 };

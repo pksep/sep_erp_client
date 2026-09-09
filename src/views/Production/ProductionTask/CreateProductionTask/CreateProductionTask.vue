@@ -6,6 +6,8 @@
         ref="stepsRef"
         :class="{ 'in-modal': state.inModal }"
         :disabled-next="stepsDisabled"
+        :disabled-prev="isDecomposition && stepsRef?.activeStep === 2"
+        :initial-step="isDecomposition ? 2 : 1"
         :translate-x="state.inModal ? -20 : isCollapsedMenu ? 40 : 220"
         @step-change="unmountStep"
       >
@@ -18,7 +20,7 @@
             Создание производственного задания
           </h3>
           <h3 v-else class="create-production-task__title-modal">
-            {{ isDecomposition ? 'Декомпозиция ПЗ' : 'Выбрать позиции для ПЗ' }}
+            {{ isDecomposition ? 'Разделить ПЗ' : 'Выбрать позиции для ПЗ' }}
           </h3>
           <CreateProductionTaskSection
             v-model="state"
@@ -159,7 +161,7 @@
                 "
                 @click="handleModalSubmit"
               >
-                {{ isDecomposition ? 'Декомпозировать ПЗ' : 'Сохранить ПЗ' }}
+                {{ isDecomposition ? 'Разделить ПЗ' : 'Сохранить ПЗ' }}
               </YButton>
             </div>
             <TaskByUsersTable
@@ -175,7 +177,7 @@
 </template>
 
 <script setup lang="ts">
-import { useTemplateRef, computed, ref } from 'vue';
+import { useTemplateRef, computed, ref, watch } from 'vue';
 import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
 import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
@@ -184,6 +186,8 @@ import { useRoute } from 'vue-router';
 import { useGlobalStore } from '@/stores/global';
 import { useMainCreateProductionTask } from '@/views/Production/ProductionTask/CreateProductionTask/extenstions/use-main-create-production-task';
 import {
+  copyObject,
+  ProductionTaskDecompositionPositionZodType,
   SplitProductionTaskDtoZodType,
   SplitProductionTaskOperationAssignmentDtoZodType,
   StockOrderType
@@ -214,6 +218,7 @@ const stepsRef =
 const {
   state,
   handleSearch,
+  handleAddPositions,
   deletePosition,
   createProductionTask,
   addingProductionTask,
@@ -236,6 +241,38 @@ const operations = computed(() => {
 
 const isDecomposition = computed(
   () => props.mode === CreateProductionTaskMode.decomposition
+);
+
+/**
+ * Автоматически выбирает единственную позицию и открывает этап количества.
+ * @param positions - Актуальные позиции, подготовленные родительской модалкой.
+ */
+const synchronizeDecompositionPosition = (
+  positions: ProductionTaskDecompositionPositionZodType[]
+): void => {
+  // Обычный мастер создания ПЗ сохраняет ручной выбор первого этапа.
+  if (!isDecomposition.value) return;
+
+  // Очищаем прежний выбор перед повторным открытием мастера.
+  state.selectedPositionPO = [];
+  state.items = copyObject(positions);
+  isOperationStep.value = false;
+
+  // Неполные входные данные не переводят мастер на пустой следующий этап.
+  if (state.items.length !== 1) return;
+
+  // Переиспользуем штатное перемещение отмеченной строки в выбранные позиции.
+  state.items[0].isSelected = true;
+  handleAddPositions();
+
+  // Поздняя загрузка сущности на внешних страницах также переводит мастер вперёд.
+  stepsRef.value?.goToStep(2);
+};
+
+watch(
+  () => props.decompositionPositions,
+  positions => synchronizeDecompositionPosition(positions),
+  { immediate: true, flush: 'post' }
 );
 
 /** Определяет наличие выбранного ненулевого объёма для формирования операций. */
@@ -302,7 +339,7 @@ const handlePreviousOperationStep = (): void => {
 };
 
 /**
- * Формирует контракт декомпозиции из штатного выбора позиций и операций.
+ * Формирует контракт разделения из штатного выбора позиций и операций.
  * @returns Позиции исходного ПЗ с количеством и выбранными назначениями.
  */
 const buildDecompositionResult = (): SplitProductionTaskDtoZodType | null => {

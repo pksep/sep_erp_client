@@ -11,5 +11,6 @@ export interface IBasePageEmit {
 export interface IPageStepsProps extends IDataTestidProp {
   disabledNext?: boolean;
   disabledPrev?: boolean;
+  initialStep?: number;
   translateX?: number;
 }

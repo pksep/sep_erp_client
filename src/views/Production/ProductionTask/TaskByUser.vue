@@ -104,6 +104,7 @@
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
                   :total-info="operationTable.state.totalInfo"
+                  @reorder-production-tasks="handleReorderProductionTasks"
                   @unmount-change-executer="
                     (operationPosId, userId) =>
                       handleChangeResponsible(
@@ -167,6 +168,7 @@
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
                   :total-info="automaticTable.state.totalInfo"
+                  @reorder-production-tasks="handleReorderProductionTasks"
                   @unmount-change-executer="
                     (operationPosId, userId) =>
                       handleChangeResponsible(
@@ -204,6 +206,7 @@
 
         <ModalOneProductionTaskNew
           :id="decompositionModal.productionTaskId"
+          decomposition-only
           :initial-split-entity-id="decompositionModal.entityId"
           :open="decompositionModal.isOpen"
           @unmount-close="closeDecompositionModal"
@@ -231,6 +234,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import {
   productionTaskByUserTableConfig,
+  ReorderProductionTasksDtoZodType,
   StockOrderType,
   tablesEnumConfig,
   WorkStartCalcTypeFilter
@@ -268,8 +272,11 @@ const ModalOneProductionTaskNew = defineAsyncComponent(
 
 const route = useRoute();
 const router = useRouter();
-const { fetchGetStartTimeByUserID, fetchSetStartTimeByUserId } =
-  useProductionTask();
+const {
+  fetchGetStartTimeByUserID,
+  fetchReorderProductionTasks,
+  fetchSetStartTimeByUserId
+} = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
@@ -395,6 +402,11 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     label: 'Дата планируемой готовности на операцию',
     field: tablesEnumConfig.calculateNeedsTime,
     position: 14
+  },
+  {
+    label: 'Просрочка готовности начала работ, ч',
+    field: tablesEnumConfig.workStartReadinessDelay,
+    position: 14.5
   },
   {
     label: 'Дельта по времени',
@@ -792,9 +804,9 @@ const reloadTables = async (userId: number): Promise<void> => {
 };
 
 /**
- * Открывает ПЗ сразу в режиме декомпозиции выбранной сущности.
+ * Открывает ПЗ сразу в режиме разделения выбранной сущности.
  * @param productionTaskId - Id родительского производственного задания.
- * @param entityPositionId - Id производственной позиции ass/metall для декомпозиции.
+ * @param entityPositionId - Id производственной позиции ass/metall для разделения.
  */
 const openDecompositionModal = (
   productionTaskId: number,
@@ -803,7 +815,7 @@ const openDecompositionModal = (
   // Передаем модалке выбранное родительское ПЗ.
   decompositionModal.productionTaskId = productionTaskId;
 
-  // Передаем сущность для автоматического открытия мастера декомпозиции.
+  // Передаем сущность для автоматического открытия мастера разделения.
   decompositionModal.entityId = entityPositionId;
 
   // Показываем существующую модалку производственного задания.
@@ -832,6 +844,26 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
 
   // Обновляем агрегированную загрузку после получения актуального состава очередей.
   reloadWorkload(userId);
+};
+
+/** Сохраняет глобальную перестановку и перечитывает обе очереди пользователя. */
+const handleReorderProductionTasks = async (
+  change: ReorderProductionTasksDtoZodType
+): Promise<void> => {
+  try {
+    await fetchReorderProductionTasks(change);
+    await handleProductionTaskUpdated();
+    showMessage('', 'Порядок производственных заданий сохранён', 's');
+  } catch (error) {
+    await handleProductionTaskUpdated();
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 /**
@@ -1003,7 +1035,7 @@ const handleOperationsAccordionToggle = (isOpen: boolean): void => {
  * Сбрасывает состояние страницы.
  */
 const reset = (): void => {
-  // Закрываем мастер декомпозиции и очищаем выбранные идентификаторы.
+  // Закрываем мастер разделения и очищаем выбранные идентификаторы.
   closeDecompositionModal();
 
   // Закрываем модалки первой таблицы.

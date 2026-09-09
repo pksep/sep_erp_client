@@ -1,63 +1,64 @@
 <template>
   <BasePage id="issue-to-pull" data-testid="IssueToPull">
     <template #title> Склад: Задачи на отгрузку </template>
-    <ShipmentsTableBlock
-      ref="shipmentsTableBlockRef"
-      data-testid="IssueToPull-ShipmentsTableBlock-ShippingTasks"
-      :buyer-id="state.buyerId"
-      :is-sclad="true"
-      :is-show-kit-remnants="true"
-      :is-show-plus="true"
-      :range="state.range"
-      :search-string="state.q"
-      :shipment-status="state.status"
-      :warehouse-readiness-date-filter="state.warehouseReadinessDateFilter"
-      @unmount-buyer-id="unmountBuyerId"
-      @unmount-range="unmountRange"
-      @unmount-search="unmountSearch"
-      @unmount-select-shipment="unmountSelectShipment"
-      @unmount-shipment-status="unmountShipmentStatus"
-      @unmount-warehouse-readiness-date-filter="
-        unmountWarehouseReadinessDateFilter
-      "
-    />
-    <div
-      id="action-buttons"
-      class="action-btns"
-      data-testid="IssueToPull-ActionsButtons"
-    >
-      <YButton
-        data-testid="IssueToPull-Button-Ship-Complit"
-        size="small"
-        type="primary"
-        :disabled="!state.selectShipments?.id"
-        @click="openShComplit"
+    <div class="issue-to-pull__export-layout">
+      <ShipmentsTableBlock
+        ref="shipmentsTableBlockRef"
+        data-testid="IssueToPull-ShipmentsTableBlock-ShippingTasks"
+        :buyer-id="state.buyerId"
+        :is-sclad="true"
+        :is-show-kit-remnants="true"
+        :is-show-plus="true"
+        :range="state.range"
+        :search-string="state.q"
+        :selected-columns="selectedExcelColumns"
+        :shipment-status="state.status"
+        :warehouse-readiness-date-filter="state.warehouseReadinessDateFilter"
+        @unmount-buyer-id="unmountBuyerId"
+        @unmount-range="unmountRange"
+        @unmount-search="unmountSearch"
+        @unmount-select-shipment="unmountSelectShipment"
+        @unmount-shipment-status="unmountShipmentStatus"
+        @unmount-warehouse-readiness-date-filter="
+          unmountWarehouseReadinessDateFilter
+        "
+      />
+      <div
+        id="action-buttons"
+        class="action-btns"
+        data-testid="IssueToPull-ActionsButtons"
       >
-        Открыть отгрузки
-      </YButton>
+        <YButton
+          data-testid="IssueToPull-Button-Ship-Complit"
+          size="small"
+          type="primary"
+          :disabled="!state.selectShipments?.id"
+          @click="openShComplit"
+        >
+          Открыть отгрузки
+        </YButton>
 
-      <YButton
-        v-permission-disabled="WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.create"
-        data-testid="IssueToPull-Button-Ship"
-        size="small"
-        type="primary"
-        :disabled="!state.selectShipments?.id"
-        @click="openShipment"
-      >
-        Отгрузить
-      </YButton>
+        <YButton
+          v-permission-disabled="WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.create"
+          data-testid="IssueToPull-Button-Ship"
+          size="small"
+          type="primary"
+          :disabled="!state.selectShipments?.id"
+          @click="openShipment"
+        >
+          Отгрузить
+        </YButton>
 
-      <YButton
-        data-testid="IssueToPull-Button-Print"
-        size="small"
-        type="primary"
-        @click="printPage"
-      >
-        <template v-slot:left-icon>
-          <YIcon name="printer" :height="16" :width="16" />
-        </template>
-        Печать
-      </YButton>
+        <TableExcelExportControl
+          data-testid="IssueToPull-ExcelExport"
+          side-panel-target=".shipments-table-block__table-wrapper"
+          side-panel
+          :column-definitions="WarehouseShipmentExcelExportColumnDefinitions"
+          :create-request="createExcelExportRequest"
+          :disabled="shipmentsTableBlockRef?.isExcelExportDisabled ?? true"
+          @selection-change="selectedExcelColumns = $event"
+        />
+      </div>
     </div>
     <Loader v-if="state.loader" data-testid="IssueToPull-Loader-Loading" />
     <ModalShComlit
@@ -80,9 +81,14 @@ import { computed, reactive, ref } from 'vue';
 import ModalShComplitList from '@/components/Sclad/ModalShComplitList.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
-import { ModelShipments, statusShipment } from '@pksep/zod-shared';
+import {
+  ModelShipments,
+  statusShipment,
+  WarehouseShipmentExcelExportColumnDefinitions,
+  type CreateWarehouseShipmentExcelExport
+} from '@pksep/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
-import print from 'print-js';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@pksep/yui';
 import {
@@ -91,6 +97,8 @@ import {
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 import { WAREHOUSE_SHIPPING_TASKS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+
+const selectedExcelColumns = ref<Set<string>>(new Set());
 
 const props = defineProps<{
   q?: string;
@@ -111,7 +119,6 @@ const initialStatus = props.status
 const state = reactive({
   loader: false,
   selectShipments: null,
-  isPrint: false,
   showShipmentModal: false,
   showShComplitModal: false,
   q: props.q || '',
@@ -180,31 +187,14 @@ const unmountWarehouseReadinessDateFilter = (
   syncQueries();
 };
 
-const printPage = () => {
-  print({
-    printable: 'issue-to-pull',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Склад: Задачи на отгрузку',
-    font_size: '10pt',
-    maxWidth: '100%',
-    ignoreElements: ['action-buttons'],
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.74;
-        }
-
-          .static {
-            position: static !important;
-          }
-      }
-    `
-  });
+/** Берёт фильтры вместе с сортировкой непосредственно у основной таблицы. */
+const createExcelExportRequest = (
+  columns: string[]
+): CreateWarehouseShipmentExcelExport => {
+  // Кнопка недоступна до подключения таблицы, поэтому устаревшие параметры не используются.
+  return shipmentsTableBlockRef.value.createExcelExportRequest(
+    columns as CreateWarehouseShipmentExcelExport['columns']
+  );
 };
 
 const openShComplit = () => {
@@ -226,17 +216,33 @@ const openShipment = () => {
   display: flex;
   justify-content: end;
   gap: 10px;
-  height: 60px;
-  background-color: var(--surface-overlay);
-  padding: 10px;
-  box-shadow: 0 0 22px 0 #00000008;
-  border-radius: 10px;
-  position: fixed;
-  width: calc(100% - 265px);
-  bottom: 15px;
+  height: 40px;
+  min-width: 0;
 }
 
 :deep(.action-btns__btn svg) {
   display: flex;
+}
+
+/* Панель занимает высоту таблицы и действий, не меняя верхние фильтры. */
+.issue-to-pull__export-layout {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+.issue-to-pull__export-layout > :deep(section) {
+  min-width: 0;
+}
+
+:global(
+    .issue-to-pull__export-layout:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+      :is(.shipments_block, .action-btns)
+  ) {
+  margin-right: 322px;
+  min-width: 0;
+  width: auto;
 }
 </style>

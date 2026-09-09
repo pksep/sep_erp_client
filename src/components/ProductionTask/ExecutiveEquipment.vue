@@ -175,24 +175,6 @@
                         function: () => {
                           openModalPTByParents(item);
                         }
-                      },
-
-                      {
-                        value: 'Декомпозировать ПЗ',
-                        disabled:
-                          item.parentProductionTaskId !== null ||
-                          item.transferableQuantity <= 0,
-                        disabledReason:
-                          item.parentProductionTaskId !== null
-                            ? 'Декомпозированное ПЗ нельзя декомпозировать повторно'
-                            : 'Нельзя декомпозировать сущность с отметками',
-                        function: () => {
-                          emit(
-                            'unmount-decompose',
-                            item.productionTaskId,
-                            item.id
-                          );
-                        }
                       }
                     ]"
                     @click.stop="
@@ -368,6 +350,7 @@ import usePopover from '@/extensions/popover/use-popover';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
+import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
@@ -396,6 +379,7 @@ import {
   type VNodeChild,
   watch
 } from 'vue';
+import vNumberColored from '@/utils/directives/v-number-colored';
 import draggableComponent from 'vuedraggable';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
@@ -751,10 +735,21 @@ const renderSimpleCell = (
  */
 const renderEquipmentCell = (data: ExecutiveEquipmentRenderData) => {
   return h(
-    TableTd,
+    ProductionTaskExecuterCell,
     {
       class: 'executive-table__td center',
-      'data-testid': `${props.dataTestid}-Row${data.item.id}-Equipment`
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-Equipment`,
+      splitDisabledReason:
+        data.item.parentProductionTaskId !== null
+          ? 'Разделённое ПЗ нельзя разделить повторно'
+          : data.item.transferableQuantity <= 0
+            ? 'Нельзя разделить сущность с отметками'
+            : '',
+      /** Открывает прежний мастер для выбранной производственной сущности. */
+      onSplit: () => {
+        // Сохраняем идентификаторы из прежнего пункта меню.
+        emit('unmount-decompose', data.item.productionTaskId, data.item.id);
+      }
     },
     () =>
       h(
@@ -1571,6 +1566,38 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
         });
         break;
 
+      case tablesEnumConfig.workStartReadinessDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderEquipmentHeader(
+              data,
+              'Просрочка готовности начала работ, ч',
+              'ExecutiveTable-Th-WorkStartReadinessDelay',
+              false
+            ),
+          width: 110,
+          dataTestId: 'ExecutiveTable-Th-WorkStartReadinessDelay',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            // Цвет совпадает с «Просрочкой изготовления» на онлайн-табло по ПЗ.
+            withDirectives(
+              renderSimpleCell(
+                'executive-table__td center',
+                `${props.dataTestid}-Row${data.item.id}-WorkStartReadinessDelay`,
+                data.item.workStartReadinessDelay ?? '-'
+              ),
+              [
+                [
+                  vNumberColored,
+                  data.item.workStartReadinessDelay ?? '-',
+                  undefined,
+                  { isPositive: true }
+                ]
+              ]
+            )
+        });
+        break;
+
       case tablesEnumConfig.deltaTime:
         items.push({
           key: item,
@@ -2223,9 +2250,22 @@ const handleClickMark = (
 const handleChangeOrder = (val: {
   moved: { oldIndex: number; newIndex: number; element: IExecutiveTableItem };
 }): void => {
-  const newIdx = props.items[val.moved.newIndex].idxByCurrentEquipment;
+  const target = props.items[val.moved.newIndex];
 
-  emit('unmount-change-idx', val.moved.element.operationPosId, newIdx);
+  if (val.moved.element.productionTaskId !== target.productionTaskId) {
+    emit('reorder-production-tasks', {
+      sourceProductionTaskId: val.moved.element.productionTaskId,
+      targetProductionTaskId: target.productionTaskId,
+      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
+    });
+    return;
+  }
+
+  emit(
+    'unmount-change-idx',
+    val.moved.element.operationPosId,
+    target.idxByCurrentEquipment
+  );
 };
 
 const handleLoadOptionsEquipment = (typeOperationId: number): void => {

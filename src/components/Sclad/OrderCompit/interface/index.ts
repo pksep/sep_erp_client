@@ -12,6 +12,7 @@ export interface IOrderComplitTableProps
     ITableLoadProps,
     ITableProps {
   shComplits: ModelShComplit[];
+  selectedColumns?: ReadonlySet<string>;
 }
 
 export interface IOrderComplitTableEmit

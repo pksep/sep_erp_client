@@ -102,11 +102,40 @@
               v-if="isOpenSelectTablePrint"
               class="metalloworking__select-print"
               data-testid="Metalloworking-Content-WithFilters-Table-SelectTablePrint"
+              :check-columns="stateMetalloworkinTable.selectColumns"
               :columns="printedOptionsColumn"
+              :type="ExportTypesEnum.excel"
               @unmount-cancel="unmountCloseSelectTablePrint"
-              @unmount-print="handlePrint"
               @unmount-select="unmountSelectColumn"
-            />
+            >
+              <template #title> Выбор столбцов </template>
+              <template #description>
+                Укажите, какие столбцы попадут в Excel
+              </template>
+              <template #active-button>
+                <YTooltip
+                  position="top-center"
+                  :hint="exportDisabledReason"
+                  :is-can-show="Boolean(exportDisabledReason)"
+                >
+                  <YButton
+                    size="little"
+                    :aria-label="
+                      exportDisabledReason
+                        ? `Экспортировать. ${exportDisabledReason}`
+                        : 'Экспортировать'
+                    "
+                    :disabled="
+                      stateMetalloworkinTable.selectColumns.size === 0 ||
+                      isExporting
+                    "
+                    @click="handleExcelExport"
+                  >
+                    Экспортировать
+                  </YButton>
+                </YTooltip>
+              </template>
+            </ExportTable>
 
             <TableSettings
               v-if="isOpenSelectTableVisible"
@@ -128,41 +157,13 @@
             class="metalloworking__buttons"
             data-testid="Metalloworking-Content-WithFilters-Buttons"
           >
-            <YTooltip
-              class="metalloworking__tooltip"
-              data-testid="Metalloworking-Content-WithFilters-Buttons-Tooltip"
-              hint="Сначала закончите настройку столбцов"
-              position="top-center"
-              :is-can-show="isOpenSelectTablePrint"
-            >
-              <YButton
-                class="metalloworking__button"
-                data-testid="Metalloworking-Content-WithFilters-Buttons-ColumnButton"
-                data-tour-id="Metalloworking-ColumnButton"
-                size="small"
-                :disabled="isOpenSelectTablePrint"
-                @click="handleOpenSelectTablePrint"
-              >
-                <template #left-icon>
-                  <YIcon
-                    class="metalloworking__icon"
-                    data-testid="Metalloworking-Content-WithFilters-Buttons-ColumnButton-Icon"
-                    height="16"
-                    name="printer"
-                    width="16"
-                  />
-                </template>
-
-                <template #default> Столбцы для печати </template>
-              </YButton>
-            </YTooltip>
-
             <YButton
               class="metalloworking__button"
               data-testid="Metalloworking-Content-WithFilters-Buttons-PrintButton"
               data-tour-id="Metalloworking-PrintButton"
               size="small"
-              disabled
+              :disabled="isOpenSelectTablePrint || isExporting"
+              @click="handleOpenSelectTablePrint"
             >
               Экспорт в EXCEL
             </YButton>
@@ -254,6 +255,7 @@ import ParentFilter from '@/UI/ParentFilter.vue';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import MetalloworkingTable from '@/components/Metalloworking/MetalloworkingTable.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import { showMessage } from '@/utils';
 import { useTour } from '@/extensions/use-tour';
 import {
@@ -295,7 +297,7 @@ const {
   callPagination: unmountScroll,
   clearPagination,
   fetchOrderPagination,
-  handlePrint,
+  handleExcelExport,
   unmountCloseSelectTableVisible,
   isOpenSelectTableVisible,
   unmountOpenSelectTableVisible,
@@ -303,6 +305,8 @@ const {
   printedOptionsColumn,
   visibleColumns,
   isSending,
+  exportDisabledReason,
+  isExporting,
   unmountChangeSortTh
 } = useMetalloworkinTable({
   decorators: {

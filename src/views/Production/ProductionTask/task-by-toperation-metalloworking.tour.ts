@@ -133,7 +133,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Оборудование',
       description:
-        'Название оборудования, которое назначено на выполнение операции. Можно изменить на другое оборудование, которое доступно для выполнения данной операции.'
+        'Название оборудования, которое назначено на выполнение операции. Можно изменить на другое оборудование, которое доступно для выполнения данной операции. Плюсик в правом верхнем углу ячейки открывает «Выбранные позиции» для разделения ПЗ.'
     }
   },
   {
@@ -225,6 +225,16 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
       title: 'Дата планируемой готовности',
       description:
         'Рассчетная дата выполнения на операцию, рассчитывается по формуле: Начало работ по операции + (подготовительное время + (основное время + вспомогательное) * Кол-во заказанное по ПЗ).'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]'
+    },
+    content: {
+      title: 'Просрочка готовности начала работ, ч',
+      description:
+        'Начало работ - Расчётная дата изготовления предыдущей операции'
     }
   },
   {
@@ -357,6 +367,8 @@ export const taskByTOperationMetalloworkingColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
   [tablesEnumConfig.calculateNeedsTime]:
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
+  [tablesEnumConfig.workStartReadinessDelay]:
+    '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
   [tablesEnumConfig.orderedByProduction]:
     '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]',

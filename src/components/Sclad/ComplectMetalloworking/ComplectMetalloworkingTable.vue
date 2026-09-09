@@ -171,6 +171,14 @@
         }"
         :data-testid="`${props.dataTestid}-Table-ColumnStartTimeDelay`"
       />
+      <!-- Просрочка расчётного начала работ, ч -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !selectedColumns.has('calculatedStartTimeDelay')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnCalculatedStartTimeDelay`"
+      />
 
       <!-- Норма времени -->
       <col
@@ -475,6 +483,28 @@
           "
         >
           Просрочка начала работ,ч
+        </TableThSort>
+
+        <TableThSort
+          v-model="
+            state.sortThColumns[
+              ProductionPlanSortField.calculatedStartTimeDelay
+            ].sortDesc
+          "
+          class="complect-metalloworking-table__th complect-metalloworking-table__th_start-time-delay"
+          data-tour-id="TableOperation-ThCalculatedStartTimeDelay"
+          :class="{
+            'complect-metalloworking-table__th_selected': selectedColumns.has(
+              'calculatedStartTimeDelay'
+            ),
+            'no-print': !selectedColumns.has('calculatedStartTimeDelay')
+          }"
+          :data-testid="`${props.dataTestid}-ThCalculatedStartTimeDelay-Element-Modifier`"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.calculatedStartTimeDelay)
+          "
+        >
+          Просрочка расчётного начала работ, ч
         </TableThSort>
 
         <YTableTh
@@ -928,6 +958,26 @@
             }}
           </YTableTd>
 
+          <YTableTd
+            class="complect-metalloworking-table__td center"
+            :class="{
+              'no-print': !selectedColumns.has('calculatedStartTimeDelay'),
+              color_red:
+                typeof item.calculatedStartTimeDelay === 'number' &&
+                item.calculatedStartTimeDelay < 0,
+              color_green:
+                typeof item.calculatedStartTimeDelay === 'number' &&
+                item.calculatedStartTimeDelay >= 0
+            }"
+            :data-testid="`${props.dataTestid}-TdCalculatedStartTimeDelay-${item.id}`"
+          >
+            {{
+              typeof item.calculatedStartTimeDelay === 'number'
+                ? getTimeHoursFromMinutes(item.calculatedStartTimeDelay)
+                : '-'
+            }}
+          </YTableTd>
+
           <!-- Норма времени -->
           <YTableTd
             class="complect-metalloworking-table__td center"
@@ -1287,6 +1337,11 @@ const state = reactive<{
 
     [ProductionPlanSortField.startTimeDelay]: {
       sortField: ProductionPlanSortField.startTimeDelay,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.calculatedStartTimeDelay]: {
+      sortField: ProductionPlanSortField.calculatedStartTimeDelay,
       sortDesc: undefined,
       number: 0
     }

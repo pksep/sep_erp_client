@@ -81,6 +81,7 @@
             :is-paginating="stateDeficitIzdTable.isPaginating"
             :products="stateDeficitIzdTable.items"
             :search-value="stateDeficitIzdTable.searchString"
+            :selected-columns="selectedExcelColumns"
             @unmount-open-description="unmountOpenDescription"
             @unmount-open-order="unmountOpenOrder"
             @unmount-open-product="unmountOpenProduct"
@@ -93,6 +94,17 @@
         </div>
 
         <div class="deficit-izd__footer" data-testid="DeficitIzd-Main-Footer">
+          <TableExcelExportControl
+            data-testid="DeficitIzd-ExcelExport"
+            disabled-reason="Дождитесь загрузки таблицы"
+            side-panel-target=".deficit-izd__table-wrapper"
+            side-panel
+            :column-definitions="ProductDeficitExcelExportColumnDefinitions"
+            :create-request="createProductDeficitExcelExportRequest"
+            :disabled="stateDeficitIzdTable.loader"
+            @selection-change="handleExcelColumnSelection"
+          />
+
           <YButton
             v-permission-disabled="WAREHOUSE_PRODUCT_DEFICIT_PERMISSIONS.update"
             class="deficit-izd__button"
@@ -156,18 +168,23 @@ import {
   computed,
   onBeforeMount,
   onBeforeUnmount,
+  ref,
   useTemplateRef,
   defineAsyncComponent
 } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import {
+  CreateProductDeficitExcelExportDtoZodType,
   EntityTypes,
+  ExcelExportReportType,
   IzdType,
   ModelProductDeficit,
   ModelStockOrder,
   ModelStockOrderItem,
   OrderTypeEnum,
   ProductionPlanSortField,
+  ProductDeficitExcelExportColumn,
+  ProductDeficitExcelExportColumnDefinitions,
   moreMinusNum,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
@@ -179,6 +196,7 @@ import { useDeficitIzdTable } from '@/components/Sclad/DeficitIzd/extension/use-
 import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
 import { useTour } from '@/extensions/use-tour';
 import Chip from '@/UI/Chips/Chip.vue';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { IDeficitIzdRouteProps } from '@/components/Sclad/DeficitIzd/interface/interface';
 import {
   getWarehouseReadinessDateFilterByActiveState,
@@ -206,6 +224,7 @@ const permissionsStore = usePermissionsStore();
 const { startThisTour } = useTour('deficit-izd-tour', deficitizdTour);
 
 const props = defineProps<IDeficitIzdRouteProps>();
+const selectedExcelColumns = ref<Set<string>>(new Set());
 const {
   fetchProductDeficit,
   callPagination,
@@ -214,6 +233,7 @@ const {
   setProductById,
   staticOrderIds,
   resetFilters,
+  getExcelExportFilters,
   unmountChangeSortTh
 } = useDeficitIzdTable({
   decorators: {
@@ -238,6 +258,18 @@ const {
     warehouseReadinessDateFilter: props.warehouseReadinessDateFilter
   }
 });
+
+const createProductDeficitExcelExportRequest = (
+  columns: string[]
+): CreateProductDeficitExcelExportDtoZodType => ({
+  reportType: ExcelExportReportType.productDeficitList,
+  columns: columns as ProductDeficitExcelExportColumn[],
+  filters: getExcelExportFilters()
+});
+
+const handleExcelColumnSelection = (columns: Set<string>): void => {
+  selectedExcelColumns.value = columns;
+};
 
 const isDisabledPutIntoProductin = computed(
   () => state.toProductionArr.length === 0
@@ -508,6 +540,8 @@ onBeforeUnmount(() => {
   width: 100%;
 }
 .deficit-izd__content {
+  position: relative;
+  box-sizing: border-box;
   width: 100%;
   display: grid;
   gap: 15px 10px;
@@ -517,6 +551,23 @@ onBeforeUnmount(() => {
     'order filter'
     'table table'
     'footer footer';
+}
+
+:global(
+    .deficit-izd__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+  ) {
+  overflow-x: hidden;
+}
+
+:global(
+    .deficit-izd__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+      :is(.deficit-izd__table-wrapper, .deficit-izd__footer)
+  ) {
+  margin-right: 322px;
 }
 
 .deficit-izd:has(.order-filter_open) .deficit-izd__content {
@@ -578,6 +629,7 @@ onBeforeUnmount(() => {
   grid-area: footer;
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
 
 button.deficit-izd__button {

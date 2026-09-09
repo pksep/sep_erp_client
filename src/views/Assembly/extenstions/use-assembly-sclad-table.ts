@@ -34,15 +34,22 @@ export const useAssembleScladTable = (): {
     { label: 'startTime' },
     { label: 'orderedByPz' },
     { label: 'ordered' },
-    { label: 'calculateNeedsTime' },
+    {
+      label: 'calculateNeedsTime',
+      selectionTranslationKey: 'calculatedCreateTime'
+    },
     { label: 'warehouseReadyDate' },
-    { label: 'calculatedCreateTime' },
     { label: 'complectataionReadiness' },
+    {
+      label: 'calculatedCreateTime',
+      selectionTranslationKey: 'calculateNeedsTime'
+    },
     { label: 'startTimeDelay' },
+    { label: 'calculatedStartTimeDelay' },
     { label: 'productionDelay' },
     {
       label: 'orderDemand',
-      labelTooltip: 'orderDemandTooltip'
+      selectionTranslationKey: 'orderDemandTooltip'
     },
     { label: 'deficit' },
     { label: 'countOfSclad' }
@@ -85,6 +92,7 @@ export const useAssembleScladTable = (): {
       productionDelay: item?.productionDelay,
       complectataionReadiness: serverItem.childrenCalculateNeedsTime,
       startTimeDelay: serverItem.startTimeDelay,
+      calculatedStartTimeDelay: serverItem.calculatedStartTimeDelay ?? null,
       prevStartTime: item.calculatedCreateTime,
       firstPlanReadyDate: item.firstPlanReadyDate,
       shipmentId: item?.shipment_id,
