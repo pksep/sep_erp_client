@@ -123,7 +123,8 @@ export const taskByTOperationTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Equipment"]' },
     content: {
       title: 'Исполнитель',
-      description: 'Исполнитель или оборудование, назначенное на операцию.'
+      description:
+        'Исполнитель или оборудование, назначенное на операцию. Плюсик в правом верхнем углу ячейки открывает «Выбранные позиции» для разделения ПЗ.'
     }
   },
   {

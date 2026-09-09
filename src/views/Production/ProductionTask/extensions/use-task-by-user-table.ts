@@ -209,7 +209,8 @@ const getProductionTaskProps = (
     operationArr:
       position.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
     remaining: position.remainingByProductionTask,
-    transferableQuantity: position.transferableQuantity,
+    // Без доступного остатка из API разделение нельзя разрешать.
+    transferableQuantity: position.transferableQuantity ?? 0,
     parentProductionTaskId: position.parentProductionTaskId,
     currentOperation: position.mainOperation
       ? getOperation(

@@ -119,6 +119,7 @@
                 @unmount-change-idx="unmountChangePosition"
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
+                @unmount-updated="init"
               />
             </div>
 
@@ -701,6 +702,9 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     designation: item.entity.designation,
     entityId: item.entity.id,
     remaining: item.remainingByProductionTask,
+    // При отсутствии новых полей API разделение остаётся недоступным.
+    parentProductionTaskId: item.parentProductionTaskId ?? null,
+    transferableQuantity: item.transferableQuantity ?? 0,
     startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
 
     type,
