@@ -1,7 +1,7 @@
 <template>
   <div
     id="body-production-result-work"
-    class="body-production-result-work"
+    class="body-production-result-work body-production-result-work__export-layout"
     :data-testid
   >
     <YCalendar
@@ -23,7 +23,7 @@
     />
 
     <div
-      class="body-production-result-work__table-wrapper body-production-result-work__export-layout"
+      class="body-production-result-work__table-wrapper"
       :data-test="`${dataTestid}-TableWrapper`"
     >
       <div v-if="state.loader" class="body-production-result-work__wrapper">
@@ -45,7 +45,8 @@
         <TableExcelExportControl
           data-tour-id="Results-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
-          side-panel-target=".body-production-result-work__table"
+          side-panel-fallback-target=".body-production-result-work__table"
+          side-panel-target=".body-production-result-work__calendar, .body-production-result-work__switch"
           side-panel
           :column-definitions="
             ProductionResultSummaryExcelExportColumnDefinitions
@@ -130,6 +131,8 @@ const state = reactive<{
 
 .body-production-result-work .body-production-result-work__switch {
   align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
 }
 
 .body-production-result-work__table {
@@ -158,7 +161,7 @@ const state = reactive<{
     .body-production-result-work__table,
     .body-production-result-work__export-actions
   ) {
-  width: calc(100% - 322px);
-  margin-right: 322px;
+  width: calc(100% - var(--production-excel-panel-space, 322px));
+  margin-right: var(--production-excel-panel-space, 322px);
 }
 </style>

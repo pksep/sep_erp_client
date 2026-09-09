@@ -75,7 +75,7 @@
           data-testid="OnlineBoardProductionMO-ExcelExport"
           data-tour-id="OnlineBoardProductionMO-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
-          side-panel-target=".operation-table"
+          side-panel-target=".content-block"
           side-panel
           :column-definitions="excelTable?.excelColumnDefinitions ?? {}"
           :create-request="createExcelExportRequest"

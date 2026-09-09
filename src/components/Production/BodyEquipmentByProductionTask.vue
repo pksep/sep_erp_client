@@ -1,11 +1,12 @@
 <template>
   <div
     id="body-equipment-by-production-task"
-    class="body-equipment-by-production-task"
+    class="body-equipment-by-production-task body-equipment-by-production-task__export-layout"
     :data-testid
   >
     <YBaseFilter
       v-model="stateTable.typeOperationId"
+      class="body-equipment-by-production-task__filter"
       data-tour-id="EquipmentTask-OperationTypeFilter"
       default-option="Все"
       no-option-text="Все"
@@ -17,7 +18,7 @@
     />
 
     <div
-      class="body-equipment-by-production-task__table-wrapper body-equipment-by-production-task__export-layout"
+      class="body-equipment-by-production-task__table-wrapper"
       :data-testid="`${dataTestid}-TableWrapper`"
     >
       <TableEquipmentByProductionTask
@@ -35,7 +36,8 @@
         <TableExcelExportControl
           data-tour-id="EquipmentTask-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
-          side-panel-target=".body-equipment-by-production-task__table"
+          side-panel-fallback-target=".body-equipment-by-production-task__table-wrapper > .body-equipment-by-production-task__table"
+          side-panel-target=".body-equipment-by-production-task__filter"
           side-panel
           :column-definitions="
             ProductionEquipmentSummaryExcelExportColumnDefinitions
@@ -191,7 +193,7 @@ const unmountSelectEquipment = async (id: number): Promise<void> => {
   position: relative;
   min-width: 0;
 }
-.body-equipment-by-production-task__export-layout
+.body-equipment-by-production-task__table-wrapper
   > .body-equipment-by-production-task__table {
   min-height: 280px;
   height: var(--max-height-table, 400px);
@@ -204,11 +206,19 @@ const unmountSelectEquipment = async (id: number): Promise<void> => {
 .body-equipment-by-production-task__export-layout:has(
     .table-excel-export-control__column-selection_side-panel
   )
-  :is(
+  > .body-equipment-by-production-task__filter {
+  width: calc(100% - var(--production-excel-panel-space, 322px));
+  margin-right: var(--production-excel-panel-space, 322px);
+}
+.body-equipment-by-production-task__export-layout:has(
+    .table-excel-export-control__column-selection_side-panel
+  )
+  > .body-equipment-by-production-task__table-wrapper
+  > :is(
     .body-equipment-by-production-task__table,
     .body-equipment-by-production-task__export-actions
   ) {
-  width: calc(100% - 322px);
-  margin-right: 322px;
+  width: calc(100% - var(--production-excel-panel-space, 322px));
+  margin-right: var(--production-excel-panel-space, 322px);
 }
 </style>

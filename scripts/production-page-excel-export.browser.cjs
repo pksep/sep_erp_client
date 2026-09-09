@@ -109,6 +109,9 @@ async function main() {
     ] of cases) {
       if (process.env.EXCEL_EXPORT_PAGE && process.env.EXCEL_EXPORT_PAGE !== id)
         continue;
+      const inDashboard = Boolean(process.env.EXCEL_EXPORT_IN_DASHBOARD);
+      if (inDashboard && !component.startsWith('components/Production/Body'))
+        continue;
       const page = await browser.newPage({
         viewport: {
           width: Number(process.env.EXCEL_EXPORT_VIEWPORT_WIDTH || 1366),
@@ -131,6 +134,20 @@ async function main() {
         if (!path.startsWith('/dev-erp-api/') && !path.startsWith('/api/'))
           return route.fallback();
         apiPaths.add(path);
+        // У сводок фильтры передаются в URL, а не в теле POST-запроса.
+        if (path.includes('/for-all-users/')) {
+          sourceRequests.push({ subdivision: path.split('/').at(-1) });
+        }
+        if (path.endsWith('/for-all-equipments')) {
+          sourceRequests.push({
+            typeOperationId:
+              Number(
+                new URL(route.request().url()).searchParams.get(
+                  'typeOperationId'
+                )
+              ) || null
+          });
+        }
         if (
           route.request().method() === 'POST' &&
           /by-user|by-equipment|by-operation|online-board|shipments\/pagination|result-works|detal\/deficit/.test(
@@ -238,7 +255,7 @@ async function main() {
       try {
         await page.goto('http://127.0.0.1:8180/erp398-production-check');
         await page.evaluate(
-          async ({ component, props }) => {
+          async ({ component, props, inDashboard }) => {
             const source = await (await fetch('/src/main.ts')).text();
             const dep = name =>
               source.match(
@@ -257,6 +274,18 @@ async function main() {
             const router = createRouter({
               history: createMemoryHistory(),
               routes: [
+                ...[
+                  'metalloworking',
+                  'assembly',
+                  'production-task',
+                  'production-online-board',
+                  'production-board-production',
+                  'production-board-production-mo'
+                ].map(name => ({
+                  path: '/' + name,
+                  name,
+                  component: { render: () => null }
+                })),
                 {
                   path: '/production/production-task/:taskId/:userId/:equipmentId',
                   name: 'excel-check',
@@ -276,7 +305,9 @@ async function main() {
                 : '/production/production-task/0/7/7'
             );
             const { default: Page } = await import(
-              '/src/' + component + '.vue'
+              '/src/' +
+                (inDashboard ? 'views/Production/Production' : component) +
+                '.vue'
             );
             const { default: Loader } = await import('/src/UI/Loader.vue');
             const filterProps = component.includes('/TaskBy')
@@ -284,16 +315,25 @@ async function main() {
                   automaticStartDate: '2026-09-01T00:00:00+03:00',
                   automaticEndDate: '2026-09-08T00:00:00+03:00',
                   operationsStartDate: '2026-08-30T00:00:00+03:00',
-                qAutomatic: 'автоматический',
-                qOperations: 'по операциям',
-                qCbed: 'сборка',
+                  qAutomatic: 'автоматический',
+                  qOperations: 'по операциям',
+                  qCbed: 'сборка',
                   ...(component.includes('/TaskByTOperation')
                     ? { endDate: '2026-09-08T00:00:00+03:00' }
                     : {})
                 }
               : {};
             const app = createApp({
-              render: () => h(Page, { ...props, ...filterProps })
+              // Production.vue задаёт дочерним сводкам width: 100%.
+              // Без этого унаследованная ширина YSwitch маскируется в изоляции.
+              render: () =>
+                h(Page, {
+                  ...props,
+                  ...filterProps,
+                  ...(component.startsWith('components/Production/Body')
+                    ? { style: { width: '100%' } }
+                    : {})
+                })
             });
             window.componentErrors = [];
             app.config.errorHandler = error =>
@@ -316,10 +356,29 @@ async function main() {
             await import('/src/assets/style/style.css');
             await import('/src/App.vue?vue&type=style&index=1&lang.css');
           },
-          { component, props }
+          { component, props, inDashboard }
         );
+        const bodyIds = {
+          BodyProductionResultWork: 'body-production-result-work',
+          BodyUserByProductionTask: 'body-user-by-production-task',
+          BodyEquipmentByProductionTask: 'body-equipment-by-production-task'
+        };
+        if (inDashboard && id !== 'BodyProductionResultWork') {
+          const section =
+            id === 'BodyUserByProductionTask'
+              ? 'UserByProductionTask'
+              : 'EquipmentByProductionTask';
+          await page
+            .getByTestId(
+              'Production-Container-Row-Accordion-' +
+                section +
+                '-Accordion-Summary'
+            )
+            .click();
+        }
+        const scope = inDashboard ? page.locator('#' + bodyIds[id]) : page;
         // Каждый accordion имеет независимый выбор, проверяем все открытые таблицы.
-        const buttons = page.locator(
+        const buttons = scope.locator(
           '.table-excel-export-control [data-testid$="-Button"]'
         );
         await buttons.first().waitFor({ timeout: 30000 });
@@ -330,7 +389,61 @@ async function main() {
           [],
           id + ' component errors'
         );
-        const controls = page.locator('.table-excel-export-control');
+        // Сегменты переключателя должны оставаться внутри собственной подложки.
+        if (
+          ['BodyProductionResultWork', 'BodyUserByProductionTask'].includes(id)
+        ) {
+          const toggle = scope.locator('.switch-yui-kit-list').first();
+          const bounds = await toggle.boundingBox();
+          const contentWidth = await toggle.evaluate(el => {
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            const root = getComputedStyle(el);
+            return [...el.children].reduce(
+              (width, child) => {
+                const style = getComputedStyle(child);
+                context.font = style.font;
+                return (
+                  width +
+                  context.measureText(child.textContent.trim()).width +
+                  parseFloat(style.paddingLeft) +
+                  parseFloat(style.paddingRight)
+                );
+              },
+              parseFloat(root.paddingLeft) +
+                parseFloat(root.paddingRight) +
+                (el.children.length - 1) * parseFloat(root.columnGap)
+            );
+          });
+          assert(
+            Math.abs(bounds.width - contentWidth) < 3,
+            id + ': switch width follows its labels, not the whole parent'
+          );
+          for (const item of await toggle.locator('li').all()) {
+            const itemBounds = await item.boundingBox();
+            assert(
+              itemBounds.x >= bounds.x &&
+                itemBounds.x + itemBounds.width <= bounds.x + bounds.width + 1,
+              id + ': switch items stay inside their background'
+            );
+            assert(
+              itemBounds.y >= bounds.y &&
+                itemBounds.y + itemBounds.height <=
+                  bounds.y + bounds.height + 1,
+              id + ': switch remains one line'
+            );
+          }
+          await toggle.locator('li').last().click();
+          await page.waitForTimeout(300);
+          assert(
+            await toggle
+              .locator('li')
+              .last()
+              .evaluate(el => el.classList.contains('switch-yui-kit-active')),
+            id + ': switch changes selection'
+          );
+        }
+        const controls = scope.locator('.table-excel-export-control');
         const count = await controls.count();
         assert(count > 0, id + ': export exists');
         for (let i = 0; i < count; i++) {
@@ -352,6 +465,17 @@ async function main() {
           const table = layout.locator(tableSelector).first();
           const footer = layout.locator(footerSelector).first();
           const before = await table.boundingBox();
+          const layoutBefore = await layout.boundingBox();
+          const dashboardBefore = inDashboard
+            ? await page
+                .locator('.production__accordions')
+                .evaluateAll(elements =>
+                  elements.map(el => ({
+                    x: el.getBoundingClientRect().x,
+                    width: el.getBoundingClientRect().width
+                  }))
+                )
+            : [];
           const footerBefore = await footer.boundingBox();
           assert(before && footerBefore, `${id}: table/footer located`);
           const requestedBefore = requests.length;
@@ -365,8 +489,155 @@ async function main() {
           const near = (a, b, message) =>
             assert(Math.abs(a - b) <= 2, `${testId}: ${message}: ${a} != ${b}`);
           near(opened.height, before.height, 'table height unchanged');
-          near(opened.x, before.x, 'left edge unchanged');
-          near(panelBox.y, opened.y, 'panel top aligns with table');
+          if (inDashboard) {
+            const layoutAfter = await layout.boundingBox();
+            const dashboardAfter = await page
+              .locator('.production__accordions')
+              .evaluateAll(elements =>
+                elements.map(el => ({
+                  x: el.getBoundingClientRect().x,
+                  width: el.getBoundingClientRect().width
+                }))
+              );
+            dashboardAfter.forEach((column, index) => {
+              near(
+                column.x,
+                dashboardBefore[index].x,
+                'neighbouring dashboard column stays in place'
+              );
+              near(
+                column.width,
+                dashboardBefore[index].width,
+                'dashboard retains both original column widths'
+              );
+            });
+            near(
+              opened.x - layoutAfter.x,
+              before.x - layoutBefore.x,
+              'left edge stays aligned inside its accordion'
+            );
+          } else {
+            near(opened.x, before.x, 'left edge unchanged');
+          }
+          const topTarget = id.startsWith('OnlineBoard')
+            ? '.content-block'
+            : {
+                BodyProductionResultWork:
+                  '.body-production-result-work__calendar',
+                BodyUserByProductionTask:
+                  '.body-user-by-production-task__switch',
+                BodyEquipmentByProductionTask:
+                  '.body-equipment-by-production-task__filter'
+              }[id];
+          const anchorBox = topTarget
+            ? await layout.locator(topTarget).first().boundingBox()
+            : opened;
+          if (bodyIds[id]) {
+            const filterBoxes = [];
+            for (const filter of await scope
+              .locator(
+                '.switch-yui-kit-list, .body-production-result-work__calendar, .body-equipment-by-production-task__filter'
+              )
+              .all()) {
+              const filterBox = await filter.boundingBox();
+              filterBoxes.push(filterBox);
+              assert(
+                filterBox.x + filterBox.width <= panelBox.x + 1 ||
+                  filterBox.y + filterBox.height <= panelBox.y,
+                'selection panel does not overlap the calendar or switch'
+              );
+            }
+            const headersFit = filterBoxes.every(
+              box => box.x + box.width + 10 <= panelBox.x + 1
+            );
+            near(
+              panelBox.y,
+              headersFit ? anchorBox.y : opened.y,
+              'panel starts alongside filters when space permits, otherwise below them'
+            );
+          } else {
+            near(
+              panelBox.y,
+              anchorBox.y,
+              'panel includes the header/filter area'
+            );
+          }
+          assert.equal(
+            await panel.locator('.export-table__description').count(),
+            0,
+            'no redundant description'
+          );
+          if (inDashboard) {
+            const decoration = await panel.evaluate(el => {
+              const cards = [
+                el,
+                el.querySelector('.export-table__table-buttons')
+              ];
+              const frame = getComputedStyle(
+                el.querySelector('.scroll-wrapper__slot')
+              );
+              const cells = [...el.querySelectorAll('th, td')].map(cell =>
+                getComputedStyle(cell)
+              );
+              return {
+                cardsStyled: cards.every(card => {
+                  const style = getComputedStyle(card);
+                  return (
+                    style.boxShadow !== 'none' &&
+                    parseFloat(style.borderTopLeftRadius) > 0
+                  );
+                }),
+                frameBorder: parseFloat(frame.borderTopWidth),
+                frameRadius: parseFloat(frame.borderTopLeftRadius),
+                horizontalLines: cells.some(
+                  style =>
+                    parseFloat(style.borderBottomWidth) > 0 ||
+                    parseFloat(style.borderTopWidth) > 0
+                ),
+                verticalLines: cells.some(
+                  style =>
+                    parseFloat(style.borderLeftWidth) > 0 ||
+                    parseFloat(style.borderRightWidth) > 0
+                )
+              };
+            });
+            assert(
+              decoration.cardsStyled &&
+                decoration.frameBorder > 0 &&
+                decoration.frameRadius > 0 &&
+                decoration.horizontalLines &&
+                decoration.verticalLines,
+              'removing padding preserves the normal frame, cell borders, radii and shadows'
+            );
+            for (const surface of [
+              panel,
+              panel.locator('.export-table__table-buttons')
+            ]) {
+              assert(
+                await surface.evaluate(el =>
+                  ['Top', 'Right', 'Bottom', 'Left'].every(
+                    side =>
+                      parseFloat(getComputedStyle(el)[`padding${side}`]) === 0
+                  )
+                ),
+                'no nested card padding'
+              );
+            }
+            near(
+              panelBox.width,
+              Math.min(282, layoutBefore.width - 170),
+              'compact panel preserves room for the main table and its button'
+            );
+          }
+          if (process.env.EXCEL_EXPORT_CAPTURE_OPEN_PANEL) {
+            await page.screenshot({
+              path: require('node:path').join(
+                process.env.EXCEL_EXPORT_SCREENSHOT_DIR,
+                `${testId}-${page.viewportSize().width}-open.png`
+              ),
+              fullPage: true
+            });
+          }
           near(
             panelBox.y + panelBox.height,
             footerBox.y + footerBox.height,
@@ -388,6 +659,21 @@ async function main() {
           );
           const exportButton = page.getByTestId(testId + '-ExportButton');
           assert(await exportButton.isDisabled(), 'empty selection disabled');
+          // Без отступа новая кнопка может оказаться точно под указателем старой.
+          // Проверяем настоящее повторное наведение, а не mousemove в той же точке.
+          await page.mouse.move(0, 0);
+          await exportButton.locator('..').hover();
+          const hint = page
+            .locator('.tooltip-yui-kit__hint_show')
+            .filter({ hasText: 'Выберите хотя бы один столбец' });
+          await hint.waitFor();
+          const hintBox = await hint.boundingBox();
+          assert(
+            hintBox.x >= 0 &&
+              hintBox.x + hintBox.width <= page.viewportSize().width,
+            'disabled export tooltip stays inside the viewport'
+          );
+          await page.mouse.move(0, 0);
           const rows = page.locator(`[data-testid^="${testId}-TbodyRow"]`);
           const labels = await rows.allTextContents();
           assert(
@@ -414,8 +700,16 @@ async function main() {
           const list = panel.locator('.scroll-wrapper__slot').first();
           const scroll = await list.evaluate(el => ({
             height: el.clientHeight,
-            content: el.scrollHeight
+            content: el.scrollHeight,
+            width: el.clientWidth,
+            contentWidth: el.scrollWidth
           }));
+          if (inDashboard) {
+            assert(
+              scroll.contentWidth <= scroll.width + 1,
+              'compact column labels fit without horizontal scrolling'
+            );
+          }
           assert(
             scroll.height > 40,
             'column selection viewport remains usable'
@@ -495,6 +789,14 @@ async function main() {
           );
           await page.getByTestId(testId + '-Buttons-Cancel').click();
           await panel.waitFor({ state: 'hidden' });
+          if (inDashboard) {
+            await page.waitForTimeout(300);
+            near(
+              (await table.boundingBox()).width,
+              before.width,
+              'closing restores the original dashboard columns'
+            );
+          }
           console.log('PASS', testId, labels.length, 'columns');
         }
         assert.deepEqual(errors, [], id + ' browser errors');

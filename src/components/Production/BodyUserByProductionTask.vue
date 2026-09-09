@@ -1,7 +1,7 @@
 <template>
   <div
     id="body-user-by-production-task"
-    class="body-user-by-production-task"
+    class="body-user-by-production-task body-user-by-production-task__export-layout"
     :data-testid
   >
     <YSwitch
@@ -14,7 +14,7 @@
     />
 
     <div
-      class="body-user-by-production-task__table-wrapper body-user-by-production-task__export-layout"
+      class="body-user-by-production-task__table-wrapper"
       :data-testid="`${dataTestid}-TableWrapper`"
     >
       <div v-if="state.loader" class="body-user-by-production-task__wrapper">
@@ -37,7 +37,8 @@
         <TableExcelExportControl
           data-tour-id="UserTask-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
-          side-panel-target=".body-user-by-production-task__table"
+          side-panel-fallback-target=".body-user-by-production-task__table-wrapper > .body-user-by-production-task__table"
+          side-panel-target=".body-user-by-production-task__switch"
           side-panel
           :column-definitions="
             ProductionUserSummaryExcelExportColumnDefinitions
@@ -183,6 +184,8 @@ const handleSwitch = (item: ISwitchEmitItem<EnumSubdivision>): void => {
 
 .body-user-by-production-task .body-user-by-production-task__switch {
   align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
 }
 
 .body-user-by-production-task__table {
@@ -206,7 +209,7 @@ const handleSwitch = (item: ISwitchEmitItem<EnumSubdivision>): void => {
   position: relative;
   min-width: 0;
 }
-.body-user-by-production-task__export-layout
+.body-user-by-production-task__table-wrapper
   > .body-user-by-production-task__table {
   min-height: 280px;
   height: var(--max-height-table, 400px);
@@ -219,11 +222,12 @@ const handleSwitch = (item: ISwitchEmitItem<EnumSubdivision>): void => {
 .body-user-by-production-task__export-layout:has(
     .table-excel-export-control__column-selection_side-panel
   )
-  :is(
+  > .body-user-by-production-task__table-wrapper
+  > :is(
     .body-user-by-production-task__table,
     .body-user-by-production-task__export-actions
   ) {
-  width: calc(100% - 322px);
-  margin-right: 322px;
+  width: calc(100% - var(--production-excel-panel-space, 322px));
+  margin-right: var(--production-excel-panel-space, 322px);
 }
 </style>

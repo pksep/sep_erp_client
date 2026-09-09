@@ -18,6 +18,7 @@ export interface IExportTableProps<T extends string | number, ExportElements>
   checkColumns?: Set<T>;
   translationPrefix?: string;
   type?: ExportTypesEnum;
+  showDescription?: boolean;
   onUnmountPrint?: () => void;
 }
 

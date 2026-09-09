@@ -8,7 +8,7 @@
     :data-testid="props.dataTestid"
   >
     <YTooltip
-      position="top-center"
+      position="top-right"
       :hint="triggerDisabledReason"
       :is-can-show="Boolean(triggerDisabledReason)"
     >
@@ -37,17 +37,15 @@
           :check-columns="selectedColumns"
           :columns="columns"
           :data-testid="props.dataTestid"
+          :show-description="false"
           :type="ExportTypesEnum.excel"
           @unmount-cancel="closeColumnSelection"
           @unmount-select="handleSelectColumns"
         >
           <template #title>Выбор столбцов</template>
-          <template #description>
-            Укажите, какие столбцы попадут в Excel
-          </template>
           <template #active-button>
             <YTooltip
-              position="top-center"
+              position="top-right"
               :hint="exportButtonDisabledReason"
               :is-can-show="Boolean(exportButtonDisabledReason)"
             >
@@ -75,31 +73,19 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
-import type {
-  CreateExcelExportDtoZodType,
-  ExcelExportColumnDefinition
-} from '@pksep/zod-shared';
+import type { TableExcelExportControlProps } from './interface/table-excel-export-control';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
 
-interface Props {
-  columnDefinitions: Readonly<Record<string, ExcelExportColumnDefinition>>;
-  createRequest: (columns: string[]) => CreateExcelExportDtoZodType;
-  dataTestid?: string;
-  disabled?: boolean;
-  disabledReason?: string;
-  sidePanel?: boolean;
-  sidePanelTarget?: string;
-}
-
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<TableExcelExportControlProps>(), {
   dataTestid: 'TableExcelExport',
   disabled: false,
   disabledReason: '',
   sidePanel: false,
-  sidePanelTarget: ''
+  sidePanelTarget: '',
+  sidePanelFallbackTarget: ''
 });
 const emit = defineEmits<{
   selectionChange: [columns: Set<string>];
@@ -165,6 +151,7 @@ const stopSidePanelAlignment = (): void => {
   window.removeEventListener('resize', updateSidePanelAlignment);
 };
 
+/** Выравнивает панель по фильтрам либо ниже них, не меняя раскладку сводок. */
 const updateSidePanelAlignment = (): void => {
   if (!props.sidePanel || !props.sidePanelTarget || !control.value) {
     sidePanelTop.value = null;
@@ -185,8 +172,31 @@ const updateSidePanelAlignment = (): void => {
   }
 
   const layoutRect = layoutContainer.getBoundingClientRect();
-  const targetRect = target.getBoundingClientRect();
+  let targetRect = target.getBoundingClientRect();
   const footerRect = footer.getBoundingClientRect();
+
+  if (props.sidePanelFallbackTarget) {
+    const panel = control.value.querySelector<HTMLElement>(
+      '.table-excel-export-control__column-selection_side-panel'
+    );
+    const fallback = layoutContainer.querySelector<HTMLElement>(
+      props.sidePanelFallbackTarget
+    );
+    // offsetWidth не зависит от анимации появления панели справа.
+    const panelLeft = layoutRect.right - (panel?.offsetWidth ?? 0);
+    const headers = layoutContainer.querySelectorAll<HTMLElement>(
+      props.sidePanelTarget
+    );
+    if (
+      panel &&
+      fallback &&
+      [...headers].some(
+        header => header.getBoundingClientRect().right + 10 > panelLeft
+      )
+    ) {
+      targetRect = fallback.getBoundingClientRect();
+    }
+  }
 
   sidePanelTop.value = Math.max(Math.round(targetRect.top - layoutRect.top), 0);
   sidePanelHeight.value = Math.max(
@@ -195,6 +205,7 @@ const updateSidePanelAlignment = (): void => {
   );
 };
 
+/** Следит за размерами таблицы, фильтров и кнопок, в том числе после смены ширины окна. */
 const startSidePanelAlignment = async (): Promise<void> => {
   if (!props.sidePanel || !props.sidePanelTarget) return;
 
@@ -211,7 +222,14 @@ const startSidePanelAlignment = async (): Promise<void> => {
 
   sidePanelResizeObserver = new ResizeObserver(updateSidePanelAlignment);
   sidePanelResizeObserver.observe(layoutContainer);
-  sidePanelResizeObserver.observe(target);
+  // Наблюдаем также переключатель и резервную границу, не только первый фильтр.
+  layoutContainer
+    .querySelectorAll<HTMLElement>(
+      [props.sidePanelTarget, props.sidePanelFallbackTarget]
+        .filter(Boolean)
+        .join(', ')
+    )
+    .forEach(element => sidePanelResizeObserver?.observe(element));
   sidePanelResizeObserver.observe(footer);
   window.addEventListener('resize', updateSidePanelAlignment);
 };
@@ -272,6 +290,12 @@ defineExpose({ closeColumnSelection });
   position: static;
 }
 
+/* Наведение принимает оболочка подсказки: disabled-кнопка не должна его перехватывать. */
+.table-excel-export-control__button:disabled,
+.export-table__table-button:disabled {
+  pointer-events: none;
+}
+
 .table-excel-export-control__column-selection {
   width: 312px;
 }
@@ -307,7 +331,7 @@ defineExpose({ closeColumnSelection });
   min-height: 0;
   overflow: hidden;
   align-content: stretch;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
 .table-excel-export-control__column-selection_side-panel

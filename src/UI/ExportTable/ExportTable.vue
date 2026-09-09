@@ -6,6 +6,7 @@
       </slot>
     </h4>
     <p
+      v-if="props.showDescription"
       class="export-table__description"
       :data-testid="`${props.dataTestid}-Description`"
     >
@@ -138,6 +139,7 @@ import { ExportTypesEnum } from './interface/interface';
 
 const props = withDefaults(defineProps<IExportTableProps<T, ExportData>>(), {
   dataTestid: 'ExportTable',
+  showDescription: true,
   type: ExportTypesEnum.pdf
 });
 
