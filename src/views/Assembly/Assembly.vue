@@ -1267,8 +1267,7 @@ const { fetchAssemblePagination, deleteAssemble } = useAssemble();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 const { signal, createUpdateDataSignal } = useSignal();
-const { canViewCatalogEntity, getCatalogEntityViewPermission } =
-  useCatalogEntityPermissions();
+const { canViewCatalogEntity } = useCatalogEntityPermissions();
 const { exportDisabledReason, isExporting, startExcelExport } =
   useExcelExport();
 

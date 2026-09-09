@@ -102,7 +102,6 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, defineAsyncComponent } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
-import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';

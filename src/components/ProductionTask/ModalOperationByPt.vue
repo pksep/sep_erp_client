@@ -521,7 +521,7 @@ import { getTimeFromMinute } from '@/utils/time';
 import { isClientError } from '@pksep/reqi';
 import { EntityTypes, openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
-import { RouteLocationResolved, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const { state: stateOperationByPt, fetchTaskByOperation } =

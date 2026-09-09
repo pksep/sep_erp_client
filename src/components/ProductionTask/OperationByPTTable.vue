@@ -467,7 +467,7 @@ import { DateAlertMessage } from '@/utils/enums';
 import { getTimeFromMinute } from '@/utils/time';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed, onUnmounted, reactive } from 'vue';
-import { RouteLocationResolved, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const router = useRouter();

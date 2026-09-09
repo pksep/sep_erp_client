@@ -1452,7 +1452,6 @@ import {
 } from '@/utils/permissions/permission-policies';
 import { PERMISSION_DENIED_ACTION_REASON } from '@/utils/permissions/permission-messages';
 import { usePermissionsStore } from '@/stores/permissions';
-import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import type {
   AssemblyStockOrderExcelExportColumn,
   GetAssembleScladPaginationDtoZodType
@@ -1545,8 +1544,7 @@ const ModalShipments = defineAsyncComponent(
 );
 
 const permissionsStore = usePermissionsStore();
-const { canViewCatalogEntity, getCatalogEntityViewPermission } =
-  useCatalogEntityPermissions();
+const { canViewCatalogEntity } = useCatalogEntityPermissions();
 const assembleStore = useAssembleStore();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
