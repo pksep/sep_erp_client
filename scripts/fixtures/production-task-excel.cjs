@@ -1,4 +1,5 @@
 const { IzdType, StockOrderType } = require('@pksep/zod-shared');
+const isProduct = process.env.EXCEL_EXPORT_TASK_PRODUCT === '1';
 
 // Один штатный ответ для трёх адаптеров ПЗ: заполненные операции, отметки и заготовка.
 const operation = {
@@ -24,7 +25,9 @@ const operation = {
 };
 const entity = {
   id: 9,
-  name: 'ERP398 — проверка заполненной строки',
+  name: isProduct
+    ? 'КИ ГЕРМЕС 14.05.2026 089.01-00СБ Опорный мост с регулируемый кареткой (ОМ15Р) ОМ20Р'
+    : 'ERP398 — проверка заполненной строки',
   designation: 'А-9',
   avaPath: null,
   ava_path: null,
@@ -44,7 +47,7 @@ module.exports.taskPosition = {
   productionTaskCreatedAt: '2026-09-08T08:15:00Z',
   productionTaskDueData: '2026-09-10T08:15:00Z',
   productionTaskDescription: 'Комментарий задания',
-  entityType: IzdType.cbed,
+  entityType: isProduct ? IzdType.product : IzdType.cbed,
   entity,
   mainEntity: entity,
   mainOperation: operation,

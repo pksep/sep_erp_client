@@ -514,16 +514,37 @@ async function main() {
             : [];
           const footerBefore = await footer.boundingBox();
           assert(before && footerBefore, `${id}: table/footer located`);
+          if (id === 'TaskByUser') {
+            assert.equal(
+              await table
+                .locator('col[data-testid$="ColumnentityType"]')
+                .evaluate(el => el.style.width),
+              '55px',
+              'user task type column includes the requested extra 5 px'
+            );
+            if (
+              process.env.EXCEL_EXPORT_TASK_PRODUCT &&
+              !process.env.EXCEL_EXPORT_EMPTY_TASKS
+            ) {
+              const badge = table.locator('.executive-table__badges').first();
+              const fits = await badge.evaluate(el => {
+                const cell = el.closest('td').getBoundingClientRect();
+                const box = el.getBoundingClientRect();
+                return box.left >= cell.left && box.right <= cell.right;
+              });
+              assert(fits, 'the product type badge fits inside its cell');
+            }
+          }
           const requestedBefore = requests.length;
           await button.click();
           const panel = page.getByTestId(testId + '-Aside');
           await panel.waitFor();
           await page.waitForTimeout(400);
-          if (id === 'TaskByEquipment') {
+          if (id === 'TaskByEquipment' || id === 'TaskByUser') {
             assert.equal(
               await panel.evaluate(el => Boolean(el.closest('.accordion'))),
               false,
-              'equipment column selection is outside the accordion, not inside its white card'
+              'column selection is outside the accordion, not inside its white card'
             );
           }
           const opened = await table.boundingBox(),
@@ -571,12 +592,13 @@ async function main() {
                   '.body-user-by-production-task__switch',
                 BodyEquipmentByProductionTask:
                   '.body-equipment-by-production-task__filter',
-                TaskByEquipment: '.task-by-equipment__accordion-table'
+                TaskByEquipment: '.task-by-equipment__accordion-table',
+                TaskByUser: '.task-by-user__accordion_main'
               }[id];
           const anchorBox = topTarget
             ? await layout.locator(topTarget).first().boundingBox()
             : opened;
-          if (id === 'TaskByEquipment') {
+          if (id === 'TaskByEquipment' || id === 'TaskByUser') {
             near(
               (await layout.boundingBox()).height,
               layoutBefore.height,
@@ -700,7 +722,7 @@ async function main() {
           }
           near(
             panelBox.y + panelBox.height,
-            id === 'TaskByEquipment'
+            id === 'TaskByEquipment' || id === 'TaskByUser'
               ? anchorBox.y + anchorBox.height
               : footerBox.y + footerBox.height,
             'panel bottom aligns with footer'
@@ -921,7 +943,7 @@ async function main() {
               'closing restores the original dashboard columns'
             );
           }
-          if (id === 'TaskByEquipment') {
+          if (id === 'TaskByEquipment' || id === 'TaskByUser') {
             await button.click();
             await panel.waitFor();
             await checkboxes.first().locator('..').click();

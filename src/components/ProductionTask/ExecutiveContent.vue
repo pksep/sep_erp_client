@@ -1464,7 +1464,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-Type',
               false
             ),
-          width: 50,
+          width: 55,
           dataTestId: 'ExecutiveTable-Th-Type',
           render: (data: { position: IExecutiveContentItem }) =>
             h(TableTd, null, {
