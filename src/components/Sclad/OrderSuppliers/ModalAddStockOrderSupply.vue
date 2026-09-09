@@ -3,6 +3,7 @@
     v-bind="props"
     class="modal-add-stock-order-supply"
     :action-disabled="saveDisabled"
+    :action-permission="WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.create"
     :data-testid="`${props.dataTestid}`"
     :loader="state.loader"
     @unmount-close="unmountClose"
@@ -154,7 +155,7 @@ const {
 
 // Доступ пользователя
 const hasAccess = computed(() =>
-  permissionsStore.canRequirement(WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.update)
+  permissionsStore.canRequirement(WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.create)
 );
 
 // Заголовок
@@ -281,6 +282,10 @@ const unmountChangeChoosedItem = (data: {
  * Создает новый заказ
  */
 const unmountStartProduction = async (): Promise<void> => {
+  // Повторно проверяем роль и состояние формы перед отправкой события.
+  if (saveDisabled.value) return;
+
+  state.isSendingSaveRequest = true;
   try {
     // подготавливаем данные
     const workersData = await getWorkersData({
@@ -288,7 +293,6 @@ const unmountStartProduction = async (): Promise<void> => {
       type: izdTypeValue.value
     });
     const workersComplect = getWorkersComplect(state.choosedItems);
-    state.isSendingSaveRequest = true;
 
     // создаем заказ
     const res = await startProduction({

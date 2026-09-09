@@ -239,7 +239,7 @@ defineOptions({
   name: 'DeficitMaterial'
 });
 
-const { fetchMaterialById } = useMaterials();
+const { fetchDeficitMaterial } = useMaterials();
 const { startThisTour } = useTour('deficit-material-tour', deficitmaterialTour);
 
 const props = defineProps<IDeficitMaterialRouteProps>();
@@ -412,7 +412,9 @@ const unmountSelectItems = (items: IDeficitMaterialItem[]): void => {
  * Получает оригинальные данные элементов из таблицы и делает перерасчет значений
  * @param deliver
  */
-const unmountCreateDelivery = (deliver: ModelDeliveries): void => {
+const unmountCreateDelivery = async (
+  deliver: ModelDeliveries
+): Promise<void> => {
   // Очередь в 10 одновременных выполнений
   const pool = new PromisePoolService(10);
   const promises = [];
@@ -434,8 +436,14 @@ const unmountCreateDelivery = (deliver: ModelDeliveries): void => {
     if (!loadedOriginItem || !loadedItem) continue;
 
     const promiseFunc = async (): Promise<void> => {
-      // Для каждой позиции подгружаем новый ModelMaterial
-      const material = await fetchMaterialById(loadedOriginItem.id);
+      // Обновление дефицита не должно требовать чтения карточки из базы.
+      const { rows } = await fetchDeficitMaterial({
+        ...getExcelExportFilters(),
+        materialIds: [loadedOriginItem.id],
+        statusWorking: statusWorkingsDeficit.all,
+        page: 1
+      });
+      const material = rows.find(item => item.id === loadedOriginItem.id);
 
       if (!material) return;
 
@@ -458,7 +466,7 @@ const unmountCreateDelivery = (deliver: ModelDeliveries): void => {
   }
 
   // Запускаем выполнение функций из очереди
-  pool.runTasks(promises);
+  await pool.runTasks(promises);
 };
 
 /**

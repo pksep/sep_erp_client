@@ -29,6 +29,15 @@ const useDocuments = () => {
     return res;
   };
 
+  /** Получает документы из общего архива без доступа к обычной базе файлов. */
+  const fetchArchiveFiles = async (
+    data: QueryPaginationDtoType
+  ): Promise<IPaginationReturnData<ModelDocuments> | null> => {
+    return serverApi.post(`/documents/archive`, data, {
+      parsed: true
+    });
+  };
+
   /**
    * Проверяет уникальность имени документа.
    * @param name имя документа для проверки
@@ -165,6 +174,7 @@ const useDocuments = () => {
 
   return {
     fetchFilesByParams,
+    fetchArchiveFiles,
     checkNameUniq,
     pushDocuments,
     bannedFiles,

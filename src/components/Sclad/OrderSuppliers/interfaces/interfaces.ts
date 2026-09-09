@@ -80,6 +80,7 @@ export interface ITemplateModalOrderSuppliersProps
   extends IYModal,
     IDataTestidProp {
   actionDisabled?: boolean;
+  actionPermission?: IPermissionDisabledDirectiveValue;
   isCanPrint?: boolean;
 }
 

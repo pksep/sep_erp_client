@@ -94,6 +94,9 @@
                 v-model="state.entity.documents"
                 :data-testid="`${props.dataTestid}-AttachFileComponent`"
                 :editable="state.isEdit"
+                :permission-resource="
+                  PermissionResource.FilesAttachmentsCompany
+                "
               />
             </section>
           </div>
@@ -441,6 +444,7 @@ import {
   EnumCompanyType,
   EnumRequisitesType,
   EnumStatusOrder,
+  PermissionResource,
   ModelCompany,
   ModelDocuments,
   CreateCompanyDtoZodType,

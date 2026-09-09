@@ -26,6 +26,9 @@
                 v-if="isEdit || state.documents.length"
                 v-model="state.documents"
                 :editable="isEdit"
+                :permission-resource="
+                  PermissionResource.FilesAttachmentsWaybill
+                "
               />
 
               <div v-else class="waybill-template-modal__block-info">
@@ -65,7 +68,11 @@ import {
 import { useWaybillsStore } from '@/stores/waybills';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import { ModelDocuments, ModelWaybill } from '@pksep/zod-shared';
+import {
+  ModelDocuments,
+  ModelWaybill,
+  PermissionResource
+} from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 defineOptions({
