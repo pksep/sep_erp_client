@@ -435,7 +435,7 @@
                   class="table-complect__wrapper"
                   :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper`"
                 >
-                  <YPopover
+                  <ActionPopover
                     class="table-complect__popover"
                     tooltip="Заказы и др."
                     :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper-Popover`"
@@ -970,6 +970,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import {
   ITableComplectEmit,
@@ -1282,6 +1284,7 @@ const getItemsWithAction = (
     shipmentPopover: [
       {
         value: 'Заказы',
+        permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           state.keyModal++;
           state.isShowOrders = true;

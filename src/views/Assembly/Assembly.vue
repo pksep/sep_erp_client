@@ -573,7 +573,7 @@
                         class="td-popover__wrapper"
                         :data-testid="`Assembly-TableHead-PopoverWrapper`"
                       >
-                        <YPopover
+                        <ActionPopover
                           :is-show="state.openPopover[assemble.id]"
                           :options="getOptionsPopover(assemble)"
                           :tooltip="$tt(`views.assembly.tooltipPopover`)"
@@ -705,6 +705,7 @@
 
                     <!-- Начало работ -->
                     <YTableTd
+                      v-permission-disabled="ORDERS_LIST_VIEW_POLICY"
                       class="center assembly-template__td"
                       data-testid="OperationTable-tdStartTime"
                       :class="[
@@ -1135,6 +1136,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import {
@@ -1682,6 +1685,7 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
 const getOptionsPopover = computed(() => {
   const orders = (assembly: AssembleTableBodyItem) => ({
     value: 'Заказы',
+    permission: ORDERS_LIST_VIEW_POLICY,
     function: () => returnShipmentsDateModal(assembly)
   });
 

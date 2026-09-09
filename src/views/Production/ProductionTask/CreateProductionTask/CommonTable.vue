@@ -550,7 +550,7 @@
                 @click.stop="togglePopover(item.id, $event)"
               >
                 <div class="center_block">
-                  <YPopover
+                  <ActionPopover
                     data-testid="CommonTable-Row-Popover-Popover"
                     tooltip="Заказы и др."
                     :is-show="statePopovers.popoverOpen[item.id]"
@@ -870,6 +870,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import { computed, reactive, watch } from 'vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
@@ -1340,6 +1342,7 @@ const getItemPopovers = (item: any) => {
   return [
     {
       value: 'Заказы',
+      permission: ORDERS_LIST_VIEW_POLICY,
       function: () => {
         state.selectEntityId = item.entity.id;
         state.typeForShipment = item.typeIzd;

@@ -140,6 +140,7 @@
                   :options="[
                     {
                       value: 'Заказы',
+                      permission: ORDERS_LIST_VIEW_POLICY,
                       function: () => openShipments(item)
                     },
                     {
@@ -299,6 +300,7 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import {
   computed,
   defineAsyncComponent,
@@ -823,24 +825,27 @@ const renderStartTimeCell = (data: OperationTableRenderData): VNodeChild =>
  * Рендерит ячейку требуемого времени готовности.
  */
 const renderRequiredTimeCell = (data: OperationTableRenderData): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: [
-        'center operation-table-production-mo__td',
-        {
-          link: data.item.startTime
-        }
-      ],
-      'data-testid': 'OperationTable-tdUrgencyDate',
-      onClick: () => handleClickOnRequiredTime(data.item)
-    },
-    {
-      default: () =>
-        data.item.startTime
-          ? getLocalDateAndTime(data.item.startTime, true)
-          : '-'
-    }
+  withDirectives(
+    h(
+      TableTd,
+      {
+        class: [
+          'center operation-table-production-mo__td',
+          {
+            link: data.item.startTime
+          }
+        ],
+        'data-testid': 'OperationTable-tdUrgencyDate',
+        onClick: () => handleClickOnRequiredTime(data.item)
+      },
+      {
+        default: () =>
+          data.item.startTime
+            ? getLocalDateAndTime(data.item.startTime, true)
+            : '-'
+      }
+    ),
+    [[vPermissionDisabled, ORDERS_LIST_VIEW_POLICY]]
   );
 
 /**

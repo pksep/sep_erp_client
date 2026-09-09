@@ -218,21 +218,19 @@ export const CATALOG_TOOLS_PERMISSIONS = {
 /** Разрешения страницы «Заказ склада на металлообработку». */
 export const WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS = {
   view: { resource: 'warehouse.metalworking-orders', action: 'view' },
-  create: { resource: 'warehouse.metalworking-orders', action: 'create' },
   update: { resource: 'warehouse.metalworking-orders', action: 'update' },
   archive: { resource: 'warehouse.metalworking-orders', action: 'archive' }
 } as const satisfies Readonly<
-  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+  Record<'view' | 'update' | 'archive', IPermissionRequirement>
 >;
 
 /** Разрешения страницы «Заказ склада на сборку». */
 export const WAREHOUSE_ASSEMBLY_ORDERS_PERMISSIONS = {
   view: { resource: 'warehouse.assembly-orders', action: 'view' },
-  create: { resource: 'warehouse.assembly-orders', action: 'create' },
   update: { resource: 'warehouse.assembly-orders', action: 'update' },
   archive: { resource: 'warehouse.assembly-orders', action: 'archive' }
 } as const satisfies Readonly<
-  Record<'view' | 'create' | 'update' | 'archive', IPermissionRequirement>
+  Record<'view' | 'update' | 'archive', IPermissionRequirement>
 >;
 
 /**
@@ -365,6 +363,17 @@ export const SHIPMENT_ORDERS_VIEW_POLICY = {
   ],
   reason:
     'Раздел заблокирован: у текущей роли нет разрешения на просмотр задач на отгрузку'
+} as const satisfies TPermissionPolicy & Readonly<{ reason: string }>;
+
+/** Вход в список заказов возможен при доступе хотя бы к одному его разделу. */
+export const ORDERS_LIST_VIEW_POLICY = {
+  anyOf: [
+    PRODUCTION_TASKS_VIEW_PERMISSION,
+    ...SHIPMENT_ORDERS_VIEW_POLICY.anyOf,
+    ...WAREHOUSE_STOCK_ORDERS_VIEW_POLICY.anyOf
+  ],
+  reason:
+    'Кнопка заблокирована: у текущей роли нет разрешения на просмотр ПЗ, заказов склада или задач на отгрузку'
 } as const satisfies TPermissionPolicy & Readonly<{ reason: string }>;
 
 /** Разрешения страниц, относящихся к операциям металлообработки. */

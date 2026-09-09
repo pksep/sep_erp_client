@@ -823,7 +823,7 @@
                         class="td-popover__wrapper"
                         :data-testid="`${'AssemblySclad'}-TableHead-PopoverWrapper`"
                       >
-                        <YPopover
+                        <ActionPopover
                           :is-show="state.openPopover[assemble.id]"
                           :options="getOptionsPopover(assemble)"
                           :tooltip="$tt(`views.assemblySclad.tooltipPopover`)"
@@ -1363,6 +1363,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import { showMessage } from '@/utils';
 import {
   computed,
@@ -2000,6 +2002,7 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
 const getOptionsPopover = computed(() => {
   const orders = (assembly: AssembleTableBodyItem) => ({
     value: 'Заказы',
+    permission: ORDERS_LIST_VIEW_POLICY,
     function: () => returnShipmentsDateModal(assembly)
   });
 

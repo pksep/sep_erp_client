@@ -247,6 +247,7 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import {
   IProductionTaskFamilyPositionRow,
   IProductionTaskFamilyPositionRowWithAction,
@@ -497,6 +498,7 @@ const getItemWithAction = (
         : []),
       {
         value: 'Заказы',
+        permission: ORDERS_LIST_VIEW_POLICY,
         function: () => handleClickOnOrders(item)
       },
       ...(item.stockOrderType === StockOrderType.ass

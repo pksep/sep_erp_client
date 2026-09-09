@@ -341,6 +341,7 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import {
   IProductionTaskPosition,
   IProductionTaskPositionQueueItem,
@@ -578,6 +579,7 @@ const getItemWithAction = (
 
             {
               value: 'Заказы',
+              permission: ORDERS_LIST_VIEW_POLICY,
               function: () => {
                 handleClickOnOrders(item);
               }

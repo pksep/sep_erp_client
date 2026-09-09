@@ -125,12 +125,13 @@
             @click.stop
           >
             <div class="center_block">
-              <YPopover
+              <ActionPopover
                 tooltip="Заказы"
                 :is-show="state.openPopover[item.id]"
                 :options="[
                   {
                     value: 'Заказы',
+                    permission: ORDERS_LIST_VIEW_POLICY,
                     function: () => openShipments(item)
                   }
                 ]"
@@ -245,6 +246,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import { random } from 'lodash';
 import {
   computed,
@@ -910,24 +913,27 @@ const renderStartTimeCell = (data: OperationRenderData): VNodeChild =>
  * @returns VNode ячейки требуемого времени.
  */
 const renderRequiredTimeCell = (data: OperationRenderData): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: [
-        'center operation-table__td',
-        {
-          link: data.item.calculatedCreateTime
-        }
-      ],
-      'data-testid': 'OperationTable-tdStartTime',
-      onClick: () => handleClickOnRequiredTime(data.item)
-    },
-    {
-      default: () =>
-        data.item.calculatedCreateTime
-          ? getLocalDateAndTime(data.item.calculatedCreateTime, true)
-          : '-'
-    }
+  withDirectives(
+    h(
+      TableTd,
+      {
+        class: [
+          'center operation-table__td',
+          {
+            link: data.item.calculatedCreateTime
+          }
+        ],
+        'data-testid': 'OperationTable-tdStartTime',
+        onClick: () => handleClickOnRequiredTime(data.item)
+      },
+      {
+        default: () =>
+          data.item.calculatedCreateTime
+            ? getLocalDateAndTime(data.item.calculatedCreateTime, true)
+            : '-'
+      }
+    ),
+    [[vPermissionDisabled, ORDERS_LIST_VIEW_POLICY]]
   );
 
 /**

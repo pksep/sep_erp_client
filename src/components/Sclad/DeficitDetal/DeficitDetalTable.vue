@@ -330,7 +330,7 @@
             @mousedown.stop
           >
             <div class="deficit-detal-table__wrapper">
-              <YPopover
+              <ActionPopover
                 class="deficit-detal-table__popover"
                 data-testid="DeficitIzdTable-Row-Actions-Popover"
                 :is-show="statePopovers.popoverOpen[detal.id]"
@@ -577,6 +577,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import {
   IDeficitDetalTableEmit,
   IDeficitDetalTableItem,
@@ -850,6 +852,7 @@ const getPopoverOptions = (
   const options = [
     {
       value: $tt('deficit.detal.table.actions.order'),
+      permission: ORDERS_LIST_VIEW_POLICY,
       function: () => emitOpenOrder(detal)
     },
 

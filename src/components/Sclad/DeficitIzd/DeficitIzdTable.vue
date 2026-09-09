@@ -325,7 +325,7 @@
             @mousedown.stop
           >
             <div class="center_block">
-              <YPopover
+              <ActionPopover
                 class="deficit-izd-table__popover"
                 :data-testid="`${dataTestid}-Row-Actions-Popover`"
                 :is-show="statePopover.popoverOpen[product.id]"
@@ -411,6 +411,7 @@
 
           <!-- Потребность по заказам покупателя -->
           <YTableTd
+            v-permission-disabled="ORDERS_LIST_VIEW_POLICY"
             class="deficit-izd-table__td deficit-izd-table__td_center deficit-izd-table__td_link"
             :data-testid="`${dataTestid}-Row-Demand`"
             @click="handleClickOnDemand(product)"
@@ -524,6 +525,8 @@
 </template>
 
 <script setup lang="ts">
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import {
   IDeficitIzdTableEmit,
   IDeficitIzdTableProps,
@@ -702,6 +705,7 @@ const getPopoverOption = (product: ModelProductDeficit) => {
   const options = [
     {
       value: $tt('deficit.izd.table.actions.order'),
+      permission: ORDERS_LIST_VIEW_POLICY,
       function: () => emitOpenOrder(product)
     },
 

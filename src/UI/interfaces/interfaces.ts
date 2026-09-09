@@ -100,6 +100,7 @@ export interface ITableItemSelected {
 }
 
 export interface ITableItemPopoverOption {
+  permission?: TPermissionPolicy & Readonly<{ reason?: string }>;
   value: string;
   function: () => void;
   style?: Record<string, string>;

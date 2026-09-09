@@ -176,6 +176,8 @@
 </template>
 
 <script setup lang="ts">
+import { usePermissionsStore } from '@/stores/permissions';
+import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import useCbed from '@/api/cbed';
 import useDetal from '@/api/detal';
 import useMaterials from '@/api/materials';
@@ -216,6 +218,7 @@ const {
 } = useMaterials();
 
 const { getProductionTasks } = usePTByEntity();
+const permissionsStore = usePermissionsStore();
 
 const props = withDefaults(defineProps<IModalProductionTaskByParentsProps>(), {
   dataTestid: 'ModalProductionTaskByParents'
@@ -294,6 +297,9 @@ const openOperationByPt = (task: ITablePTByEntityTask): void => {
  * Подгружает данные в зависимости от типа сущности и устанавливает значения в поля и в таблицу
  */
 const init = async (): Promise<void> => {
+  // Не запрашиваем данные при программном открытии без права просмотра ПЗ.
+  if (!permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION))
+    return unmountClose();
   // Закрываем окно, если обязательные параметры запроса отсутствуют.
   if (!props.type || !props.id) return unmountClose();
 

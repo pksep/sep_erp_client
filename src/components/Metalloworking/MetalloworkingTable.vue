@@ -137,7 +137,7 @@
               class="metalloworking-table__wrapper"
               :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper`"
             >
-              <YPopover
+              <ActionPopover
                 class="metalloworking-table__popover"
                 tooltip="Заказы и др."
                 :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
@@ -246,6 +246,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import {
   IMetalloworkingExtensionTableItem,
   IMetalloworkingTableEmit,
@@ -1396,6 +1398,7 @@ const getItemsWithActions = (
       popovers: [
         {
           value: 'Заказы',
+          permission: ORDERS_LIST_VIEW_POLICY,
           function: () => {
             state.selectedDetalId = item.entityId;
             state.isShowOrders = true;

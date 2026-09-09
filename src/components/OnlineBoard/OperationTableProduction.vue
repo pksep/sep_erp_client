@@ -142,6 +142,7 @@
                     },
                     {
                       value: 'Заказы',
+                      permission: ORDERS_LIST_VIEW_POLICY,
                       function: () => openShipments(productionItem)
                     }
                   ]"
@@ -260,6 +261,7 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import { random } from 'lodash';
 import {
   computed,
@@ -996,25 +998,31 @@ const renderStartTimeCell = (data: OperationProductionRenderData): VNodeChild =>
 const renderRequiredTimeCell = (
   data: OperationProductionRenderData
 ): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: [
-        'operation-table-production__td center',
-        {
-          link: data.productionItem.calculatedCreateTime
-        }
-      ],
-      'data-testid': 'OperationTableProduction-tdUrgencyDate',
-      rowspan: data.rowspan,
-      onClick: () => handleClickOnRequiredTime(data.productionItem)
-    },
-    {
-      default: () =>
-        data.productionItem.calculatedCreateTime
-          ? getLocalDateAndTime(data.productionItem.calculatedCreateTime, true)
-          : '-'
-    }
+  withDirectives(
+    h(
+      TableTd,
+      {
+        class: [
+          'operation-table-production__td center',
+          {
+            link: data.productionItem.calculatedCreateTime
+          }
+        ],
+        'data-testid': 'OperationTableProduction-tdUrgencyDate',
+        rowspan: data.rowspan,
+        onClick: () => handleClickOnRequiredTime(data.productionItem)
+      },
+      {
+        default: () =>
+          data.productionItem.calculatedCreateTime
+            ? getLocalDateAndTime(
+                data.productionItem.calculatedCreateTime,
+                true
+              )
+            : '-'
+      }
+    ),
+    [[vPermissionDisabled, ORDERS_LIST_VIEW_POLICY]]
   );
 
 /**

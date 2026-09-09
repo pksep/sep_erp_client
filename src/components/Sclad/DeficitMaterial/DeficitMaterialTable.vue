@@ -329,7 +329,7 @@
                 class="deficit-material-table__wrapper"
                 :data-testid="`${dataTestid}-Table-Row${item.id}-TdPopover-Wrapper`"
               >
-                <YPopover
+                <ActionPopover
                   class="deficit-material-table__popover"
                   tooltip="Заказы и др."
                   :data-testid="`${dataTestid}-Table-Row${item.id}-TdPopover-Popover`"
@@ -600,6 +600,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import {
   IDeficitMaterialTableEmit,
   IDeficitMaterialItem,
@@ -841,6 +843,7 @@ const init = (): void => {
     popover: [
       {
         value: 'Заказы',
+        permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           state.selectedId = item.id;
           state.isShowOrderModal = true;

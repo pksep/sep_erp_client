@@ -145,7 +145,7 @@
             class="coming-table__wrapper"
             :data-testid="`${dataTestid}-Row${coming.id}-TdPopover-Wrapper`"
           >
-            <YPopover
+            <ActionPopover
               class="coming-table__popver"
               tooltip="Заказы, операции"
               :data-testid="`${dataTestid}-Row${coming.id}-TdPopover-Wrapper-Popover`"
@@ -320,6 +320,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -541,6 +543,7 @@ const getComings = (): IComingWithPopover[] => {
     popover: [
       {
         value: 'Заказы',
+        permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           handleClickOrders(coming);
         }

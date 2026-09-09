@@ -569,7 +569,7 @@
             @click.stop="togglePopover(idx, $event)"
           >
             <div class="table-operation-new__wrapper">
-              <YPopover
+              <ActionPopover
                 class="table-operation-new__popover"
                 tooltip="Примечание и др."
                 :data-testid="`${props.dataTestid}-Popover-Element-Modifier`"
@@ -1027,6 +1027,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import {
   IMetalloworkingTableOperationItemExtenasion,
   IMetalloworkingTableOperationItemWithAction,
@@ -1417,6 +1419,7 @@ const getItemWithAction = (
     popover: [
       {
         value: 'Заказ',
+        permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           state.selectedShipmentId = item.detalId;
           state.isShowOrderModal = true;

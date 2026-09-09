@@ -305,7 +305,7 @@
             "
           >
             <div class="table-operation__wrapper">
-              <YPopover
+              <ActionPopover
                 tooltip="Заказы"
                 :data-testid="`${props.dataTestid}-MainPopover-${assemble.id}`"
                 :is-show="
@@ -316,6 +316,7 @@
                 :options="[
                   {
                     value: 'Заказ',
+                    permission: ORDERS_LIST_VIEW_POLICY,
                     function: () => {
                       openShipmentsModal(assemble);
                     }
@@ -676,6 +677,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import { random } from 'lodash';
 import { showMessage, toPascalCase } from '@/utils/';
 import { defineAsyncComponent, onBeforeMount, reactive } from 'vue';

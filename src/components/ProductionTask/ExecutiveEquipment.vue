@@ -165,6 +165,7 @@
                     :options="[
                       {
                         value: 'Список заказов',
+                        permission: ORDERS_LIST_VIEW_POLICY,
                         function: () => {
                           openShipmentsModal(item);
                         }
@@ -172,6 +173,10 @@
 
                       {
                         value: 'ПЗ по родителям',
+                        disabled: !permissionsStore.canRequirement(
+                          PRODUCTION_TASKS_VIEW_PERMISSION
+                        ),
+                        disabledReason: PRODUCTION_TASKS_VIEW_PERMISSION.reason,
                         function: () => {
                           openModalPTByParents(item);
                         }
@@ -337,6 +342,9 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
@@ -455,6 +463,8 @@ const ModalProductionTaskByParents = defineAsyncComponent(
 const ModalMaterialInformation = defineAsyncComponent(
   () => import('@/components/Materials/ModalMaterialInformation.vue')
 );
+
+const permissionsStore = usePermissionsStore();
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -2293,7 +2303,11 @@ const handleClickOnExecuter = (position: IExecutiveTableItem): void => {
   }
 };
 
+/** Открывает родительские ПЗ только при разрешённом просмотре заданий. */
 const openModalPTByParents = (item: IExecutiveTableItem): void => {
+  // Защищаем обработчик дополнительно к disabled пункту меню.
+  if (!permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION))
+    return;
   state.selectedEntityId = item.entityId;
   state.selectedType = item.type;
   state.isShowPTByParentModal = true;

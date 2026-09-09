@@ -686,7 +686,7 @@
                       class="p-5"
                       @click.stop="togglePopover(`cbed${cbed.id}`)"
                     >
-                      <YPopover
+                      <ActionPopover
                         tooltip="Документы, примечание и др."
                         :data-testid="`${props.dataTestid}-Popover${cbed.id}`"
                         :is-show="state.openPopoverId === `cbed${cbed.id}`"
@@ -706,6 +706,7 @@
                           },
                           {
                             value: 'Заказы',
+                            permission: ORDERS_LIST_VIEW_POLICY,
                             function: () => returnShipmentsDateModal(cbed)
                           }
                         ]"
@@ -1152,7 +1153,7 @@
                   >
                     <!-- popover -->
                     <YTableTd @click.stop="togglePopover(`det${det.id}`)">
-                      <YPopover
+                      <ActionPopover
                         tooltip="Документы, примечание и др."
                         :data-testid="`${props.dataTestid}-Popover${det.id}`"
                         :is-show="state.openPopoverId === `det${det.id}`"
@@ -1172,6 +1173,7 @@
                           },
                           {
                             value: 'Заказы',
+                            permission: ORDERS_LIST_VIEW_POLICY,
                             function: () =>
                               returnShipmentsDateModal(det, EntityTypes.detal)
                           }
@@ -1592,7 +1594,7 @@
                       @click.stop="togglePopover(`materialPok${mat.id}`)"
                     >
                       <div class="modal-add-waybill__wrapper">
-                        <YPopover
+                        <ActionPopover
                           tooltip="Документы и примечание"
                           :data-testid="`${props.dataTestid}-Popover${mat.id}`"
                           :is-show="
@@ -1613,6 +1615,7 @@
                             },
                             {
                               value: 'Заказы',
+                              permission: ORDERS_LIST_VIEW_POLICY,
                               function: () =>
                                 returnShipmentsDateModal(
                                   mat,
@@ -1988,7 +1991,7 @@
                     <!-- popover -->
                     <YTableTd @click.stop="togglePopover(`mat${mat.id}`)">
                       <div class="modal-add-waybill__wrapper">
-                        <YPopover
+                        <ActionPopover
                           tooltip="Документы и примечание"
                           :data-testid="`${props.dataTestid}-Popover${mat.id}`"
                           :is-show="state.openPopoverId === `mat${mat.id}`"
@@ -2007,6 +2010,7 @@
                             },
                             {
                               value: 'Заказы',
+                              permission: ORDERS_LIST_VIEW_POLICY,
                               function: () =>
                                 returnShipmentsDateModal(
                                   mat,
@@ -2346,6 +2350,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 /**
  * [TemplateDiscovery]:
  * Комплектация сборок на план

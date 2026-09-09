@@ -798,6 +798,7 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import {
   IMetalloworkingScladExtensionTableItem,
   IMetalloworkingScladTableEmit,
@@ -1187,6 +1188,7 @@ const getItemsWithActions = (
       popovers: [
         {
           value: 'Заказы',
+          permission: ORDERS_LIST_VIEW_POLICY,
           function: () => {
             state.selectedDetalId = item.entityId;
             state.isShowOrders = true;
