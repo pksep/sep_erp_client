@@ -4,6 +4,8 @@
     width="590px"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
+    data-tour-id="ModalUncomplectKit-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Раскомплектовка</template>
     <template #default>
@@ -67,21 +69,25 @@
                 >
                   <YTableTh
                     :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitNumber`"
+                    data-tour-id="ModalUncomplectKit-Column-Nabora-1"
                   >
                     № набора
                   </YTableTh>
                   <YTableTh
                     :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitQuantity`"
+                    data-tour-id="ModalUncomplectKit-Column-KolVoVNabore-2"
                   >
                     Кол-во в наборе
                   </YTableTh>
                   <YTableTh
                     :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitTransferred`"
+                    data-tour-id="ModalUncomplectKit-Column-PeredanoNaSborku-3"
                   >
                     Передано на сборку
                   </YTableTh>
                   <YTableTh
                     :data-testid="`ModalUncomplectKit-AssemblyTableHeaderUncomplect`"
+                    data-tour-id="ModalUncomplectKit-Column-KRaskomplektovke-4"
                   >
                     К раскомплектовке
                   </YTableTh>
@@ -152,6 +158,7 @@
             autofocus
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Cancel`"
             @click="closeModal"
+            data-tour-id="ModalUncomplectKit-Button-Otmenit-1"
           >
             Отменить
           </YButton>
@@ -164,6 +171,7 @@
               state.assemblyKits.every(ass => !Number(ass.uncomplectQuntity))
             "
             @click="startToWokring()"
+            data-tour-id="ModalUncomplectKit-Button-Raskomplektovat-2"
           >
             Раскомплектовать
           </YButton>
@@ -175,6 +183,8 @@
   <Loader v-if="state.loader" data-testid="ModalUncomplectKit-Loader" />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalUncomplectKitTour } from './modal-uncomplect-kit.tour';
 /**
  * [TemplateDiscovery]:
  * /complect_kit/0 Скомплектованные наборы
@@ -252,6 +262,11 @@ watch(
       closeModal();
     }
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-uncomplect-kit-tour',
+  modalUncomplectKitTour
 );
 </script>
 

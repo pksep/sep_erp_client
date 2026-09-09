@@ -179,15 +179,27 @@
 
               <template #head>
                 <YHeadTableRow class="modal-shipments-to-ized__head-row">
-                  <YTableTh class="modal-shipments-to-ized__th" rowspan="2">
+                  <YTableTh
+                    class="modal-shipments-to-ized__th"
+                    rowspan="2"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersProductiontasknumber-1"
+                  >
                     {{ $tt('orderList.summary.headers.productionTaskNumber') }}
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th" rowspan="2">
+                  <YTableTh
+                    class="modal-shipments-to-ized__th"
+                    rowspan="2"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersQuantitybyproductiontask-2"
+                  >
                     {{
                       $tt('orderList.summary.headers.quantityByProductionTask')
                     }}
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th" rowspan="2">
+                  <YTableTh
+                    class="modal-shipments-to-ized__th"
+                    rowspan="2"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersFirstplanreadydate-3"
+                  >
                     <YTooltip
                       class="modal-shipments-to-ized__th-tooltip"
                       position="top-center"
@@ -202,12 +214,17 @@
                       </span>
                     </YTooltip>
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th" rowspan="2">
+                  <YTableTh
+                    class="modal-shipments-to-ized__th"
+                    rowspan="2"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersPositionnumber-4"
+                  >
                     {{ $tt('orderList.summary.headers.positionNumber') }}
                   </YTableTh>
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_group"
                     colspan="4"
+                    data-tour-id="ModalShipmentsToIzed-Column-PzPoRoditelyu-5"
                   >
                     {{
                       showOrdersSummaryParentPTColumns
@@ -218,12 +235,14 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_group"
                     colspan="4"
+                    data-tour-id="ModalShipmentsToIzed-Column-ZakazySklada-6"
                   >
                     {{ 'Заказы склада' }}
                   </YTableTh>
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_group"
                     colspan="4"
+                    data-tour-id="ModalShipmentsToIzed-Column-TekuschayaSuschnost-7"
                   >
                     {{ 'Текущая сущность' }}
                   </YTableTh>
@@ -233,10 +252,16 @@
                   class="modal-shipments-to-ized__head-row modal-shipments-to-ized__head-row_sub"
                 >
                   <template v-if="showOrdersSummaryParentPTColumns">
-                    <YTableTh class="modal-shipments-to-ized__th">
+                    <YTableTh
+                      class="modal-shipments-to-ized__th"
+                      data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersParentptnumber-8"
+                    >
                       {{ $tt('orderList.summary.headers.parentPTNumber') }}
                     </YTableTh>
-                    <YTableTh class="modal-shipments-to-ized__th">
+                    <YTableTh
+                      class="modal-shipments-to-ized__th"
+                      data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersParentptquantity-9"
+                    >
                       <YTooltip
                         class="modal-shipments-to-ized__th-tooltip"
                         position="top-center"
@@ -251,10 +276,16 @@
                         </span>
                       </YTooltip>
                     </YTableTh>
-                    <YTableTh class="modal-shipments-to-ized__th">
+                    <YTableTh
+                      class="modal-shipments-to-ized__th"
+                      data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersParentptneed-10"
+                    >
                       {{ $tt('orderList.summary.headers.parentPTNeed') }}
                     </YTableTh>
-                    <YTableTh class="modal-shipments-to-ized__th">
+                    <YTableTh
+                      class="modal-shipments-to-ized__th"
+                      data-tour-id="ModalShipmentsToIzed-Column-Stolbec11-11"
+                    >
                       <YTooltip
                         class="modal-shipments-to-ized__th-tooltip"
                         position="top-center"
@@ -267,18 +298,30 @@
                     </YTableTh>
                   </template>
                   <template v-else>
-                    <YTableTh class="modal-shipments-to-ized__th">
+                    <YTableTh
+                      class="modal-shipments-to-ized__th"
+                      data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersCustomerordernumber-12"
+                    >
                       {{ $tt('orderList.summary.headers.customerOrderNumber') }}
                     </YTableTh>
-                    <YTableTh class="modal-shipments-to-ized__th">
+                    <YTableTh
+                      class="modal-shipments-to-ized__th"
+                      data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersQuantitybycustomerorder-13"
+                    >
                       {{
                         $tt('orderList.summary.headers.quantityByCustomerOrder')
                       }}
                     </YTableTh>
-                    <YTableTh class="modal-shipments-to-ized__th">
+                    <YTableTh
+                      class="modal-shipments-to-ized__th"
+                      data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersCustomerorderneed-14"
+                    >
                       {{ $tt('orderList.summary.headers.customerOrderNeed') }}
                     </YTableTh>
-                    <YTableTh class="modal-shipments-to-ized__th">
+                    <YTableTh
+                      class="modal-shipments-to-ized__th"
+                      data-tour-id="ModalShipmentsToIzed-Column-Stolbec15-15"
+                    >
                       <YTooltip
                         class="modal-shipments-to-ized__th-tooltip"
                         position="top-center"
@@ -290,16 +333,28 @@
                       </YTooltip>
                     </YTableTh>
                   </template>
-                  <YTableTh class="modal-shipments-to-ized__th">
+                  <YTableTh
+                    class="modal-shipments-to-ized__th"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersStockordernumber-16"
+                  >
                     {{ $tt('orderList.summary.headers.stockOrderNumber') }}
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th">
+                  <YTableTh
+                    class="modal-shipments-to-ized__th"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersQuantitybystockorder-17"
+                  >
                     {{ $tt('orderList.summary.headers.quantityByStockOrder') }}
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th">
+                  <YTableTh
+                    class="modal-shipments-to-ized__th"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersStockorderneed-18"
+                  >
                     {{ $tt('orderList.summary.headers.stockOrderNeed') }}
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th">
+                  <YTableTh
+                    class="modal-shipments-to-ized__th"
+                    data-tour-id="ModalShipmentsToIzed-Column-Stolbec19-19"
+                  >
                     <YTooltip
                       class="modal-shipments-to-ized__th-tooltip"
                       position="top-center"
@@ -310,7 +365,10 @@
                       </span>
                     </YTooltip>
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th">
+                  <YTableTh
+                    class="modal-shipments-to-ized__th"
+                    data-tour-id="ModalShipmentsToIzed-Column-Stolbec20-20"
+                  >
                     <YTooltip
                       class="modal-shipments-to-ized__th-tooltip"
                       position="top-center"
@@ -321,17 +379,26 @@
                       </span>
                     </YTooltip>
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th">
+                  <YTableTh
+                    class="modal-shipments-to-ized__th"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersPlannedincoming-21"
+                  >
                     {{ $tt('orderList.summary.headers.plannedIncoming') }}
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th">
+                  <YTableTh
+                    class="modal-shipments-to-ized__th"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersDeficitwithplannedincoming-22"
+                  >
                     {{
                       $tt(
                         'orderList.summary.headers.deficitWithPlannedIncoming'
                       )
                     }}
                   </YTableTh>
-                  <YTableTh class="modal-shipments-to-ized__th">
+                  <YTableTh
+                    class="modal-shipments-to-ized__th"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersDeficit-23"
+                  >
                     {{ $tt('orderList.summary.headers.deficit') }}
                   </YTableTh>
                 </YHeadTableRow>
@@ -1341,11 +1408,13 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Actions"
+                    data-tour-id="ModalShipmentsToIzed-Column-Stolbec30-30"
                   />
 
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Number"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersParentnumber-31"
                   >
                     {{ $tt('orderList.table.headers.parentNumber') }}
                   </YTableTh>
@@ -1353,6 +1422,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Designation"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersParentdesignation-32"
                   >
                     {{ $tt('orderList.table.headers.parentDesignation') }}
                   </YTableTh>
@@ -1360,6 +1430,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Name"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersParentname-33"
                   >
                     {{ $tt('orderList.table.headers.parentName') }}
                   </YTableTh>
@@ -1367,6 +1438,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Photo"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersParentphoto-34"
                   >
                     {{ $tt('orderList.table.headers.parentPhoto') }}
                   </YTableTh>
@@ -1374,6 +1446,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-ProductionTaskNumber"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersProductiontasknumber-35"
                   >
                     {{ $tt('orderList.table.headers.productionTaskNumber') }}
                   </YTableTh>
@@ -1381,6 +1454,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Date"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersDatecreate-36"
                   >
                     {{ $tt('orderList.table.headers.dateCreate') }}
                   </YTableTh>
@@ -1396,6 +1470,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Colvo"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersCounttask-37"
                   >
                     {{ $tt('orderList.table.headers.countTask') }}
                   </YTableTh>
@@ -1403,6 +1478,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-StockQuantity"
+                    data-tour-id="ModalShipmentsToIzed-Column-OstatokNaSklade-38"
                   >
                     Остаток на складе
                   </YTableTh>
@@ -1410,6 +1486,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-AssembledQuantity"
+                    data-tour-id="ModalShipmentsToIzed-Column-SkomplektovannoeKolichestvo-39"
                   >
                     Скомплектованное количество
                   </YTableTh>
@@ -1417,6 +1494,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Capitalized"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersPz-40"
                   >
                     {{ $tt('orderList.table.headers.pz') }}
                   </YTableTh>
@@ -1424,6 +1502,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Need"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersParentproductiontaskneed-41"
                   >
                     {{
                       $tt('orderList.table.headers.parentProductionTaskNeed')
@@ -1433,6 +1512,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-Deficit"
+                    data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersParentproductiontaskdeficit-42"
                   >
                     {{
                       $tt('orderList.table.headers.parentProductionTaskDeficit')
@@ -1638,11 +1718,13 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ProductionTask-Row-Drag"
+                    data-tour-id="ModalShipmentsToIzed-Column-Stolbec43-43"
                   />
 
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                     data-testid="ModalShipmentsToIzed-ProductionTask-Row-Actions"
+                    data-tour-id="ModalShipmentsToIzed-Column-Stolbec44-44"
                   />
 
                   <YTableTh
@@ -1859,6 +1941,7 @@
                     <YTableTh
                       class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                       data-testid="ModalShipmentsToIzed-DeliveryList-Row-Number"
+                      data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersNumber-50"
                     >
                       {{ $tt('orderList.table.headers.number') }}
                     </YTableTh>
@@ -1866,6 +1949,7 @@
                     <YTableTh
                       class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                       data-testid="ModalShipmentsToIzed-DeliveryList-Row-Date"
+                      data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersDatecreate-51"
                     >
                       {{ $tt('orderList.table.headers.dateCreate') }}
                     </YTableTh>
@@ -1873,6 +1957,7 @@
                     <YTableTh
                       class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                       data-testid="ModalShipmentsToIzed-DeliveryList-Row-Colvo"
+                      data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersCountdelivery-52"
                     >
                       {{ $tt('orderList.table.headers.countDelivery') }}
                     </YTableTh>
@@ -1880,6 +1965,7 @@
                     <YTableTh
                       class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                       data-testid="ModalShipmentsToIzed-DeliveryList-Row-Colvo"
+                      data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersMeasurementunit-53"
                     >
                       {{ $tt('orderList.table.headers.measurementUnit') }}
                     </YTableTh>
@@ -1887,6 +1973,7 @@
                     <YTableTh
                       class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                       data-testid="ModalShipmentsToIzed-DeliveryList-Row-Shipped"
+                      data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersShippeddelivery-54"
                     >
                       {{ $tt('orderList.table.headers.shippedDelivery') }}
                     </YTableTh>
@@ -1894,6 +1981,7 @@
                     <YTableTh
                       class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery"
                       data-testid="ModalShipmentsToIzed-DeliveryList-Row-Company"
+                      data-tour-id="ModalShipmentsToIzed-Column-OrderlistTableHeadersProvider-55"
                     >
                       {{ $tt('orderList.table.headers.provider') }}
                     </YTableTh>
@@ -2086,6 +2174,7 @@
           data-testid="ModalShipmentsToIzed-ButtonClose"
           type="outline"
           @click="destroyModalF"
+          data-tour-id="ModalShipmentsToIzed-Button-Zakryt-1"
         >
           Закрыть
         </YButton>

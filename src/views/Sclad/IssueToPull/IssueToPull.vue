@@ -1,5 +1,10 @@
 <template>
-  <BasePage id="issue-to-pull" data-testid="IssueToPull">
+  <BasePage
+    id="issue-to-pull"
+    data-testid="IssueToPull"
+    data-tour-id="IssueToPull-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> Склад: Задачи на отгрузку </template>
     <ShipmentsTableBlock
       ref="shipmentsTableBlockRef"
@@ -32,6 +37,7 @@
         type="primary"
         :disabled="!state.selectShipments?.id"
         @click="openShComplit"
+        data-tour-id="IssueToPull-Button-OtkrytOtgruzki-1"
       >
         Открыть отгрузки
       </YButton>
@@ -43,6 +49,7 @@
         type="primary"
         :disabled="!state.selectShipments?.id"
         @click="openShipment"
+        data-tour-id="IssueToPull-Button-Otgruzit-2"
       >
         Отгрузить
       </YButton>
@@ -52,6 +59,7 @@
         size="small"
         type="primary"
         @click="printPage"
+        data-tour-id="IssueToPull-Button-Pechat-3"
       >
         <template v-slot:left-icon>
           <YIcon name="printer" :height="16" :width="16" />
@@ -76,6 +84,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { issueToPullTour } from './issue-to-pull.tour';
 import { computed, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import ModalShComplitList from '@/components/Sclad/ModalShComplitList.vue';
@@ -218,6 +228,8 @@ const openShComplit = () => {
 const openShipment = () => {
   state.showShipmentModal = true;
 };
+
+const { startThisTour } = useTour('issue-to-pull-tour', issueToPullTour);
 </script>
 
 <style scoped>

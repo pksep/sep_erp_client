@@ -29,6 +29,7 @@
                   class="secondary editor__information-input"
                   placeholder="Введите наименование"
                   :data-testid="`${dataTestid}-Layout-Left-Information-Inputs-InputName`"
+                  data-tour-id="CreatorEquipment-Field-VvediteNaimenovanie-1"
                 />
               </div>
 
@@ -37,6 +38,7 @@
                 :data-testid="`${dataTestid}-Layout-Left-Information-ButtonHistory`"
                 :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.historyModal = true"
+                data-tour-id="CreatorEquipment-Button-IstoriyaIzmenenii-1"
               >
                 История изменений
               </YButton>
@@ -84,6 +86,7 @@
                 :data-testid="`${dataTestid}-Layout-Left-Specification-Header-Button`"
                 :disabled="!state.entity.parentId && !state.editedParent"
                 @click="handleChangeParent"
+                data-tour-id="CreatorEquipment-Button-Izmenit-2"
               >
                 {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
               </YButton>
@@ -147,6 +150,7 @@
                   :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-Responsible-SelectFilter`"
                   :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
+                  data-tour-id="CreatorEquipment-Filter-Otvetstvennyi-1"
                 />
               </div>
 
@@ -170,6 +174,7 @@
                   :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-Operation-SelectFilter`"
                   :options="unwrapTitleOperations(state.accessedTypeOperation)"
                   @change="handleSelect"
+                  data-tour-id="CreatorEquipment-Filter-TipOperacii-2"
                 />
               </div>
 
@@ -266,6 +271,7 @@
               maxlength="250"
               placeholder="Введите описание / примечание"
               :data-testid="`${dataTestid}-Layout-Right-Description-Textarea`"
+              data-tour-id="CreatorEquipment-Field-VvediteOpisaniePrimechanie-2"
             />
           </section>
 

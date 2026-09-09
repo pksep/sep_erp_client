@@ -9,6 +9,8 @@
     @unmount-end-animation="$emit('unmount-end-animation')"
     @unmount-refresh="init"
     @unmount-unmounted="$emit('unmount-unmounted')"
+    data-tour-id="ModalOperationByPt-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>ПЗ по операциям</template>
 
@@ -56,6 +58,7 @@
                   (id: string) => handleChangeExecuter(state.operationPosId, id)
                 "
                 @disabled-click="handleDisabledEquipmentOptionClick"
+                data-tour-id="ModalOperationByPt-Filter-Vybrat-1"
               >
                 <template #body="slotBodyProps">
                   <div
@@ -82,6 +85,7 @@
                           slotBodyProps.closeOpenList();
                         }
                       "
+                      data-tour-id="ModalOperationByPt-Button-Deistvie1-1"
                     >
                       <YIcon
                         class="modal-operation-by-pt__executer-icon"
@@ -104,6 +108,7 @@
                       type="secondary"
                       :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Empty-Button`"
                       @click="slotBodyProps.closeOpenList"
+                      data-tour-id="ModalOperationByPt-Button-Vybrat-2"
                     >
                       Выбрать
                     </YButton>
@@ -128,6 +133,7 @@
                 :data-testid="`${dataTestid}-Main-Info-Executer-Filter`"
                 :options="stateUsers.options"
                 @change="(id: string) => unmountUserModal(id)"
+                data-tour-id="ModalOperationByPt-Filter-Vybrat-2"
               >
                 <template #body="slotBodyProps">
                   <div
@@ -154,6 +160,7 @@
                           slotBodyProps.closeOpenList();
                         }
                       "
+                      data-tour-id="ModalOperationByPt-Button-Deistvie3-3"
                     >
                       <YIcon
                         class="modal-operation-by-pt__executer-icon"
@@ -176,6 +183,7 @@
                       type="secondary"
                       :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Empty-Button`"
                       @click="slotBodyProps.closeOpenList"
+                      data-tour-id="ModalOperationByPt-Button-Vybrat-4"
                     >
                       Выбрать
                     </YButton>
@@ -233,6 +241,7 @@
                 <YTableTh
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_number"
                   :data-testid="`${dataTestid}-Operation-Table-Head-ThNumber`"
+                  data-tour-id="ModalOperationByPt-Column-Pz-1"
                 >
                   № ПЗ
                 </YTableTh>
@@ -240,6 +249,7 @@
                 <YTableTh
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_time-to-prepare"
                   :data-testid="`${dataTestid}-Operation-Table-Head-ThTimeToPrepare`"
+                  data-tour-id="ModalOperationByPt-Column-VremyaNaIzgotovlenieChMin-2"
                 >
                   Время на изготовление ч/мин
                 </YTableTh>
@@ -247,6 +257,7 @@
                 <YTableTh
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_main-time"
                   :data-testid="`${dataTestid}-Operation-Table-Head-ThMainTime`"
+                  data-tour-id="ModalOperationByPt-Column-OsnovnoeVremya-3"
                 >
                   Основное время
                 </YTableTh>
@@ -254,6 +265,7 @@
                 <YTableTh
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_plan-time-before"
                   :data-testid="`${dataTestid}-Operation-Table-Head-ThPlanTimeBefore`"
+                  data-tour-id="ModalOperationByPt-Column-RaschetnayaDataIzgotovleniyaNaPredOperaciyu-4"
                 >
                   Расчётная дата изготовления на пред. операцию
                 </YTableTh>
@@ -261,6 +273,7 @@
                 <YTableTh
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_start-time"
                   :data-testid="`${dataTestid}-Operation-Table-Head-ThStartTime`"
+                  data-tour-id="ModalOperationByPt-Column-NachaloRabotPoOperacii-5"
                 >
                   Начало работ по операции
                 </YTableTh>
@@ -268,6 +281,7 @@
                 <YTableTh
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_required-time"
                   :data-testid="`${dataTestid}-Operation-Table-Head-ThRequiredTime`"
+                  data-tour-id="ModalOperationByPt-Column-DataTrebuemoiGotovnostiNaOperaciyu-6"
                 >
                   Дата требуемой готовности на операцию
                 </YTableTh>
@@ -275,6 +289,7 @@
                 <YTableTh
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_plan-time"
                   :data-testid="`${dataTestid}-Operation-Table-Head-ThPlanTime`"
+                  data-tour-id="ModalOperationByPt-Column-RaschetnayaDataIzgotovleniyaNaOperaciyu-7"
                 >
                   Расчётная дата изготовления на операцию
                 </YTableTh>
@@ -477,6 +492,7 @@
           type="outline"
           :data-testid="`${dataTestid}-Bottom-Cancel`"
           @click="$emit('unmount-close')"
+          data-tour-id="ModalOperationByPt-Button-Zakryt-5"
         >
           Закрыть
         </YButton>
@@ -486,6 +502,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalOperationByPtTour } from './modal-operation-by-pt.tour';
 import useProductionTask from '@/api/production-task';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation.vue';
@@ -1077,6 +1095,11 @@ watch(
       reset();
     }
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-operation-by-pt-tour',
+  modalOperationByPtTour
 );
 </script>
 

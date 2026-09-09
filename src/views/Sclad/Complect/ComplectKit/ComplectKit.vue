@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="complect-kit">
+  <BasePage
+    class="complect-kit"
+    data-tour-id="ComplectKit-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> Скомплектованные наборы </template>
 
     <template #default>
@@ -12,6 +16,7 @@
           :selected-ids="state.shipmentId ? [state.shipmentId] : []"
           @unmount-open="open => (state.openOrderFilter = open)"
           @unmount-select="toSetOrders"
+          data-tour-id="ComplectKit-Filter-Filtr1-1"
         />
 
         <div
@@ -24,6 +29,7 @@
             :selected-label="state.responsibleUser?.login"
             @clear="unmountUser(null)"
             @click="selectUser('filter_responsible')"
+            data-tour-id="ComplectKit-Filter-Sborschik-2"
           />
 
           <YFilterTag
@@ -44,6 +50,7 @@
             ]"
             :selected-values="[state.sortKitCount]"
             @change="values => (state.sortKitCount = values[0])"
+            data-tour-id="ComplectKit-Filter-PoNaboram-3"
           />
         </div>
 
@@ -162,10 +169,12 @@
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Check"
                     rowspan="3"
+                    data-tour-id="ComplectKit-Column-Stolbec1-1"
                   />
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Number"
                     rowspan="3"
+                    data-tour-id="ComplectKit-Column-Element-2"
                   >
                     №
                   </YTableTh>
@@ -173,6 +182,7 @@
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Image"
                     rowspan="3"
+                    data-tour-id="ComplectKit-Column-Izobrazhenie-3"
                   >
                     Изображение
                   </YTableTh>
@@ -180,6 +190,7 @@
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Type"
                     rowspan="3"
+                    data-tour-id="ComplectKit-Column-Tip-4"
                   >
                     Тип
                   </YTableTh>
@@ -187,6 +198,7 @@
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Designation"
                     rowspan="3"
+                    data-tour-id="ComplectKit-Column-Oboznachenie-5"
                   >
                     Обозначение
                   </YTableTh>
@@ -194,6 +206,7 @@
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Name"
                     rowspan="3"
+                    data-tour-id="ComplectKit-Column-Naimenovanie-6"
                   >
                     Наименование
                   </YTableTh>
@@ -201,6 +214,7 @@
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Ordered"
                     rowspan="3"
+                    data-tour-id="ComplectKit-Column-ZakazanoNaSklade-7"
                   >
                     Заказано на складе
                   </YTableTh>
@@ -209,6 +223,7 @@
                     class="p-5"
                     data-testid="ComplectKit-TableHeader-StartTime"
                     rowspan="3"
+                    data-tour-id="ComplectKit-Column-NachaloRabot-8"
                   >
                     Начало работ
                   </YTableTh>
@@ -217,6 +232,7 @@
                     class="p-5"
                     data-testid="ComplectKit-TableHeader-EstimateDate"
                     rowspan="3"
+                    data-tour-id="ComplectKit-Column-RaschetnayaDataIzgotovleniya-9"
                   >
                     Расчётная дата изготовления
                   </YTableTh>
@@ -225,6 +241,7 @@
                     class="complect-kit__th complect-kit__th_warehouse-readiness-date"
                     data-testid="ComplectKit-TableHeader-PlannedShipmentDate"
                     rowspan="3"
+                    data-tour-id="ComplectKit-Column-DataPlanovoiOtgruzki-10"
                   >
                     Дата плановой отгрузки
                   </YTableTh>
@@ -232,6 +249,7 @@
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Assembled"
                     rowspan="3"
+                    data-tour-id="ComplectKit-Column-Sobrano-11"
                   >
                     Собрано
                   </YTableTh>
@@ -239,6 +257,7 @@
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Comment"
                     rowspan="3"
+                    data-tour-id="ComplectKit-Column-Kommentarii-12"
                   >
                     Комментарии
                   </YTableTh>
@@ -246,11 +265,13 @@
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Popover"
                     rowspan="3"
+                    data-tour-id="ComplectKit-Column-Stolbec13-13"
                   />
 
                   <YTableTh
                     colspan="8"
                     data-testid="ComplectKit-TableHeader-Kits"
+                    data-tour-id="ComplectKit-Column-Nabory-14"
                   >
                     Наборы
                   </YTableTh>
@@ -264,6 +285,7 @@
                     class="border-left"
                     colspan="4"
                     data-testid="ComplectKit-TableHeader-AssemblyInfo"
+                    data-tour-id="ComplectKit-Column-InformaciyaOSborkeNabora-15"
                   >
                     Информация о сборке набора
                   </YTableTh>
@@ -271,6 +293,7 @@
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-RemainingToAssemble"
                     rowspan="2"
+                    data-tour-id="ComplectKit-Column-OstalosSobrat-16"
                   >
                     Осталось собрать
                   </YTableTh>
@@ -278,6 +301,7 @@
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-InStock"
                     rowspan="2"
+                    data-tour-id="ComplectKit-Column-NaSklade-17"
                   >
                     На складе
                   </YTableTh>
@@ -285,6 +309,7 @@
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-TransferredToAssembly"
                     rowspan="2"
+                    data-tour-id="ComplectKit-Column-PeredanoNaSborku-18"
                   >
                     Передано на сборку
                   </YTableTh>
@@ -292,6 +317,7 @@
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-RemainingToTransfer"
                     rowspan="2"
+                    data-tour-id="ComplectKit-Column-OstalosPeredat-19"
                   >
                     Осталось передать
                   </YTableTh>
@@ -304,24 +330,28 @@
                   <YTableTh
                     class="border-left"
                     data-testid="ComplectKit-MovementTable-QuantityColumn"
+                    data-tour-id="ComplectKit-Column-KolVo-20"
                   >
                     Кол-во
                   </YTableTh>
 
                   <YTableTh
                     data-testid="ComplectKit-MovementTable-OrderNumberColumn"
+                    data-tour-id="ComplectKit-Column-Zakaza-21"
                   >
                     № заказа
                   </YTableTh>
 
                   <YTableTh
                     data-testid="ComplectKit-MovementTable-KitNumberColumn"
+                    data-tour-id="ComplectKit-Column-Komplektacii-22"
                   >
                     № Комплектации
                   </YTableTh>
 
                   <YTableTh
                     data-testid="ComplectKit-MovementTable-EmployeeColumn"
+                    data-tour-id="ComplectKit-Column-Sotrudnik-23"
                   >
                     Сотрудник
                   </YTableTh>
@@ -337,6 +367,7 @@
                   show-history
                   @choosed="keySearch"
                   @enter="keySearch"
+                  data-tour-id="ComplectKit-Filter-PoiskPoOboznacheniyuINaimenovaniyu-4"
                 />
               </template>
 
@@ -654,6 +685,7 @@
           <YButton
             v-if="routerAssemblyId()"
             data-testid="ComplectKit-Button-ShowAllKits"
+            data-tour-id="ComplectKit-Button-PokazatVseNabory-1"
           >
             <router-link to="/complect_kit/0/null/null">
               Показать все наборы</router-link
@@ -663,6 +695,7 @@
             data-testid="ComplectKit-Button-Unassemble"
             :disabled="!state.selectedAssembly"
             @click="uncomplect"
+            data-tour-id="ComplectKit-Button-Raskomplektovat-2"
           >
             Раскомплектовать
           </YButton>
@@ -671,6 +704,7 @@
             data-testid="ComplectKit-Button-TransferToAssembly"
             :disabled="!state.selectedAssembly"
             @click="start"
+            data-tour-id="ComplectKit-Button-PeredatNaSborku-3"
           >
             Передать на сборку
           </YButton>
@@ -752,6 +786,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { complectKitTour } from './complect-kit.tour';
 import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils/';
 import {
@@ -1458,6 +1494,8 @@ onUnmounted(() => {
   clearAllKomplect();
   clearAssembleFilters();
 });
+
+const { startThisTour } = useTour('complect-kit-tour', complectKitTour);
 </script>
 <style scoped>
 .red_back {

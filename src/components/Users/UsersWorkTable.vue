@@ -29,6 +29,7 @@
           :data-tour-id="
             props.dataTourId ? `${props.dataTourId}-Date` : undefined
           "
+          data-tour-id="UsersWorkTable-Column-Data-1"
           >Дата</YTableTh
         >
 
@@ -37,6 +38,7 @@
           :data-tour-id="
             props.dataTourId ? `${props.dataTourId}-OrderNumber` : undefined
           "
+          data-tour-id="UsersWorkTable-Column-Zakaza-2"
           >№ заказа</YTableTh
         >
 
@@ -45,6 +47,7 @@
           :data-tour-id="
             props.dataTourId ? `${props.dataTourId}-Entity` : undefined
           "
+          data-tour-id="UsersWorkTable-Column-Izdelie-3"
           >Изделие</YTableTh
         >
 
@@ -53,6 +56,7 @@
           :data-tour-id="
             props.dataTourId ? `${props.dataTourId}-Operation` : undefined
           "
+          data-tour-id="UsersWorkTable-Column-Operaciya-4"
           >Операция</YTableTh
         >
 
@@ -61,6 +65,7 @@
           :data-tour-id="
             props.dataTourId ? `${props.dataTourId}-NormHours` : undefined
           "
+          data-tour-id="UsersWorkTable-Column-NormaCh-5"
           >Норма ч.</YTableTh
         >
 
@@ -69,6 +74,7 @@
           :data-tour-id="
             props.dataTourId ? `${props.dataTourId}-QuantityHours` : undefined
           "
+          data-tour-id="UsersWorkTable-Column-KolVoCh-6"
           >Кол-во, ч.</YTableTh
         >
 
@@ -77,6 +83,7 @@
           :data-tour-id="
             props.dataTourId ? `${props.dataTourId}-TotalHours` : undefined
           "
+          data-tour-id="UsersWorkTable-Column-ItogoCh-7"
           >Итого, ч.</YTableTh
         >
       </YHeadTableRow>

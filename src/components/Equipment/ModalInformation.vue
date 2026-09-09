@@ -5,6 +5,8 @@
     :is-error="state.isFetchError"
     @unmount-close="closeModal"
     @unmount-refresh="loadEquipment"
+    data-tour-id="ModalInformation-Main"
+    @unmount-support="startThisTour"
   >
     <section
       v-if="state.equipment && state.equipment.name"
@@ -69,6 +71,7 @@
           v-if="state.equipment"
           type="outline"
           @click="handleClickFullInformation"
+          data-tour-id="ModalInformation-Button-PolnayaInformaciya-1"
         >
           Полная информация
         </YButton>
@@ -100,6 +103,7 @@
           title="Описание"
           readonly
           :value="state.equipment.description"
+          data-tour-id="ModalInformation-Field-Otsutsvuet-1"
         />
       </div>
       <YButton
@@ -108,6 +112,7 @@
         type="outline"
         :data-testid="`${props.dataTestid}-HistoryButton`"
         @click="state.historyShow = true"
+        data-tour-id="ModalInformation-Button-IstoriyaIzmenenii-2"
         >История изменений</YButton
       >
     </section>
@@ -123,6 +128,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalInformationTour } from './modal-information.tour';
 /**
  * [TemplateDiscovery]:
  * /baseequipment База Оборудования
@@ -222,6 +229,11 @@ watch(
       state.isFetchError = false;
     }
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-information-tour',
+  modalInformationTour
 );
 </script>
 

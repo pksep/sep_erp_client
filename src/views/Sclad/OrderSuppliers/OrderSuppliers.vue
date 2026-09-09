@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="order-suppliers" data-testid="OrderSuppliers">
+  <BasePage
+    class="order-suppliers"
+    data-testid="OrderSuppliers"
+    data-tour-id="OrderSuppliers-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>{{ $t('sclad.suppliers') }}</template>
 
     <template #default>
@@ -29,6 +34,7 @@
             :selected-values="stateOrderSuppliersTable.status"
             :title="`Статус:`"
             @change="unmountChangeStatus"
+            data-tour-id="OrderSuppliers-Filter-Filtr1-1"
           />
 
           <Chip
@@ -52,6 +58,7 @@
             pill
             :disabled="isResetFiltersDisabled"
             @click="handleResetFilters"
+            data-tour-id="OrderSuppliers-Button-Sbrosit-1"
           >
             Сбросить
           </YButton>
@@ -102,6 +109,7 @@
             size="small"
             :disabled="!hasAccess"
             @click="handleOpenModalCreate"
+            data-tour-id="OrderSuppliers-Button-SozdatZakaz-2"
           >
             <template #left-icon>
               <YIcon
@@ -129,6 +137,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { orderSuppliersTour } from './order-suppliers.tour';
 import {
   ModelDeliveries,
   ModelStockOrder,
@@ -314,6 +324,8 @@ onMounted(async () => {
   stateOrderSuppliersTable.loader = true;
   await fetchOrderSuppliers();
 });
+
+const { startThisTour } = useTour('order-suppliers-tour', orderSuppliersTour);
 </script>
 
 <style scoped>

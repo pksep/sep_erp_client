@@ -14,6 +14,7 @@
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_number"
           :data-testid="`${props.dataTestid}-HeadRow-ThNumber`"
+          data-tour-id="OrderSuppliersTable-Column-Zakaza-1"
         >
           № Заказа
         </YTableTh>
@@ -21,6 +22,7 @@
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_date-create"
           :data-testid="`${props.dataTestid}-HeadRow-ThDateCreate`"
+          data-tour-id="OrderSuppliersTable-Column-DataSozdaniya-2"
         >
           Дата создания
         </YTableTh>
@@ -28,6 +30,7 @@
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_name"
           :data-testid="`${props.dataTestid}-HeadRow-ThName`"
+          data-tour-id="OrderSuppliersTable-Column-Postavschik-3"
         >
           Поставщик
         </YTableTh>
@@ -35,6 +38,7 @@
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_number-bill"
           :data-testid="`${props.dataTestid}-HeadRow-ThNumberBill`"
+          data-tour-id="OrderSuppliersTable-Column-SchetaIData-4"
         >
           № счета и дата
         </YTableTh>
@@ -42,6 +46,7 @@
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_sum"
           :data-testid="`${props.dataTestid}-HeadRow-ThSum`"
+          data-tour-id="OrderSuppliersTable-Column-SummaRub-5"
         >
           Сумма, руб
         </YTableTh>
@@ -49,6 +54,7 @@
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_date-coming"
           :data-testid="`${props.dataTestid}-HeadRow-ThDateComing`"
+          data-tour-id="OrderSuppliersTable-Column-Stolbec6-6"
         >
           {{ labelDate }}
         </YTableTh>
@@ -56,6 +62,7 @@
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_status"
           :data-testid="`${props.dataTestid}-HeadRow-ThStatus`"
+          data-tour-id="OrderSuppliersTable-Column-Status-7"
         >
           Статус
         </YTableTh>
@@ -71,6 +78,7 @@
         :data-testid="`${props.dataTestid}-Search`"
         @choosed="unmountSearch"
         @enter="unmountSearch"
+        data-tour-id="OrderSuppliersTable-Filter-PoiskPoOboznacheniyuNaimenovaniyuINomeruZakaza-1"
       />
     </template>
 

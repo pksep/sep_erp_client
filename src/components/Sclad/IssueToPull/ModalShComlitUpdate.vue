@@ -9,6 +9,8 @@
     @unmount-end-animation="$emit('unmount-end-animation')"
     @unmount-refresh="init"
     @unmount-unmounted="$emit('unmount-unmounted')"
+    data-tour-id="ModalShComlitUpdate-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Информация об отгрузке</template>
 
@@ -56,6 +58,7 @@
               class="modal-sh-complit-list__button"
               size="little"
               @click="handleClickCompanyChoose"
+              data-tour-id="ModalShComlitUpdate-Button-Vybrat-1"
             >
               Выбрать
             </YButton>
@@ -94,6 +97,7 @@
               v-model="stateNew.description"
               class="modal-sh-complit-list__textarea minor"
               placeholder="Введите примечание"
+              data-tour-id="ModalShComlitUpdate-Field-VveditePrimechanie-1"
             />
           </div>
         </div>
@@ -120,6 +124,7 @@
             type="outline"
             autofocus
             @click="closeModal"
+            data-tour-id="ModalShComlitUpdate-Button-Otmenit-2"
           >
             Отменить
           </YButton>
@@ -128,6 +133,7 @@
             class="modal-sh-complit-list__button"
             :disabled="!hasAccess"
             @click="handleClickSave"
+            data-tour-id="ModalShComlitUpdate-Button-Sohranit-3"
           >
             Сохранить
           </YButton>
@@ -138,6 +144,7 @@
             class="modal-sh-complit-list__button"
             :disabled="!hasAccess || !isCanComeBack"
             @click="handleClickComeback"
+            data-tour-id="ModalShComlitUpdate-Button-OtmenitOtgruzku-4"
           >
             Отменить отгрузку
           </YButton>
@@ -148,6 +155,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalShComlitUpdateTour } from './modal-sh-comlit-update.tour';
 /**
  * [TemplateDiscovery]:
  * Информация об отгрузке
@@ -502,6 +511,11 @@ watch(
     }
   },
   { immediate: true }
+);
+
+const { startThisTour } = useTour(
+  'modal-sh-comlit-update-tour',
+  modalShComlitUpdateTour
 );
 </script>
 

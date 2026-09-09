@@ -29,6 +29,7 @@
             "
             :disabled="!canCreate"
             @click="unmountsCreate"
+            data-tour-id="UserContactInfo-Button-Dobavit-1"
           >
             <template #left-icon>
               <YIcon

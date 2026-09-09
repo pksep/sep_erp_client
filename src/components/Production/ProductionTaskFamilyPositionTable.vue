@@ -2,42 +2,84 @@
   <YTable class="production-task-family-position-table">
     <template #head>
       <YHeadTableRow>
-        <YTableTh class="production-task-family-position-table__th_handle" />
-        <YTableTh class="production-task-family-position-table__th_actions" />
-        <YTableTh class="production-task-family-position-table__th_number">
+        <YTableTh
+          class="production-task-family-position-table__th_handle"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Stolbec1-1"
+        />
+        <YTableTh
+          class="production-task-family-position-table__th_actions"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Stolbec2-2"
+        />
+        <YTableTh
+          class="production-task-family-position-table__th_number"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Element-3"
+        >
           №
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_image">
+        <YTableTh
+          class="production-task-family-position-table__th_image"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Izobrazhenie-4"
+        >
           Изображение
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_designation">
+        <YTableTh
+          class="production-task-family-position-table__th_designation"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Oboznachenie-5"
+        >
           Обозначение
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_name">
+        <YTableTh
+          class="production-task-family-position-table__th_name"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Naimenovanie-6"
+        >
           Наименование
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_order">
+        <YTableTh
+          class="production-task-family-position-table__th_order"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-ZakazaPokupatelya-7"
+        >
           № заказа покупателя
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_date">
+        <YTableTh
+          class="production-task-family-position-table__th_date"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-DataPlanovoiOtgruzki-8"
+        >
           Дата плановой отгрузки
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_count">
+        <YTableTh
+          class="production-task-family-position-table__th_count"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Zakazano-9"
+        >
           Заказано
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_count">
+        <YTableTh
+          class="production-task-family-position-table__th_count"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-ZaplanirovanoPoPz-10"
+        >
           Запланировано по ПЗ
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_count">
+        <YTableTh
+          class="production-task-family-position-table__th_count"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-DostupnoKPlanirovaniyuPoPz-11"
+        >
           Доступно к планированию по ПЗ
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_count">
+        <YTableTh
+          class="production-task-family-position-table__th_count"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Deficit-12"
+        >
           Дефицит
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_time">
+        <YTableTh
+          class="production-task-family-position-table__th_time"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-VremyaIzgotovleniya1ShtChMin-13"
+        >
           Время изготовления 1 шт ч/мин
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_count">
+        <YTableTh
+          class="production-task-family-position-table__th_count"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-ObscheeZakazannoeKolVo-14"
+        >
           <YTooltip
             class="production-task-family-position-table__tooltip"
             hint="Общее заказанное количество по активной семье ПЗ"
@@ -46,12 +88,16 @@
             Общее заказанное кол-во
           </YTooltip>
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_count">
+        <YTableTh
+          class="production-task-family-position-table__th_count"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-ZakazannoeKolVo-15"
+        >
           Заказанное кол-во
         </YTableTh>
         <YTableTh
           v-if="props.allowSplit"
           class="production-task-family-position-table__th_count"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-MozhnoDekompozirovatPz-16"
         >
           <YTooltip
             class="production-task-family-position-table__tooltip"
@@ -61,7 +107,10 @@
             Можно декомпозировать ПЗ
           </YTooltip>
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_time">
+        <YTableTh
+          class="production-task-family-position-table__th_time"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-VremyaIzgotovleniyaSvoegoChMin-17"
+        >
           <YTooltip
             class="production-task-family-position-table__tooltip"
             hint="Время изготовления СВОЕго ч/мин"

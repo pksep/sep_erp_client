@@ -10,6 +10,8 @@
     @unmount-close="unmountClose"
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
+    data-tour-id="ModalUpComing-Main"
+    @unmount-support="startThisTour"
   >
     <template #title> Накладная {{ state.waybill?.name }} </template>
 
@@ -84,6 +86,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockCenter-Cancel`"
             @click="unmountClose"
+            data-tour-id="ModalUpComing-Button-Otmenit-1"
           >
             Отменить
           </YButton>
@@ -92,6 +95,7 @@
             class="modal-up-coming__button"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockCenter-Save`"
             @click="handleSave"
+            data-tour-id="ModalUpComing-Button-Sohranit-2"
           >
             Сохранить
           </YButton>
@@ -107,6 +111,7 @@
             disabled
             :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockRight-Print`"
             @click="handlePrint"
+            data-tour-id="ModalUpComing-Button-Pechat-3"
           >
             <template #left-icon>
               <YIcon
@@ -126,6 +131,8 @@
   </WaybillTemplateModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalUpComingTour } from './modal-up-coming.tour';
 /**
  * [TemplateDiscovery]:
  * Приход на склад от поставщика и производства
@@ -357,6 +364,8 @@ watch(
   },
   { immediate: true }
 );
+
+const { startThisTour } = useTour('modal-up-coming-tour', modalUpComingTour);
 </script>
 
 <style scoped>

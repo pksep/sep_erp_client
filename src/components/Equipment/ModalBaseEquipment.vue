@@ -14,6 +14,8 @@
     @response="response"
     @response-add="unmountAddSelectItem"
     @unmount="closeModal"
+    data-tour-id="ModalBaseEquipment-Main"
+    @unmount-support="startThisTour"
   >
     <template #filters>
       <div class="modal-base-equipment__filters">
@@ -59,6 +61,8 @@
   </BaseModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalBaseEquipmentTour } from './modal-base-equipment.tour';
 /**
  * [TemplateDiscovery]:
  * /filebase База Файлов
@@ -154,6 +158,11 @@ watch(
       props.listEquipment.forEach(el => state.selectedEquipments.push(el));
     }
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-base-equipment-tour',
+  modalBaseEquipmentTour
 );
 </script>
 

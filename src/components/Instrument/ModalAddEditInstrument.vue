@@ -5,6 +5,8 @@
     :data-testid="dataTestid"
     :open
     @unmount-close="handleCancel"
+    data-tour-id="ModalAddEditInstrument-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>
       {{ state.labelAction }} {{ state.labelType }} инструмента или оснастки
@@ -45,6 +47,7 @@
             class="minor"
             placeholder="Введите наименование"
             @change="checkNameExistingHandle"
+            data-tour-id="ModalAddEditInstrument-Field-VvediteNaimenovanie-1"
           />
         </div>
 
@@ -96,11 +99,13 @@
           type="outline"
           autofocus
           @click="handleCancel"
+          data-tour-id="ModalAddEditInstrument-Button-Otmenit-1"
           >Отменить</YButton
         >
         <YButton
           data-testid="ModalAddEditInstrument-Content-Buttons-Button-2"
           @click="handleSave"
+          data-tour-id="ModalAddEditInstrument-Button-Sohranit-2"
         >
           Сохранить
         </YButton>
@@ -110,6 +115,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAddEditInstrumentTour } from './modal-add-edit-instrument.tour';
 import { useAuthStore } from '@/stores/auth';
 import { computed, ComputedRef, reactive, watch } from 'vue';
 import {
@@ -217,6 +224,11 @@ const handleSave = async (): Promise<void> => {
     throw error;
   }
 };
+
+const { startThisTour } = useTour(
+  'modal-add-edit-instrument-tour',
+  modalAddEditInstrumentTour
+);
 </script>
 
 <style scoped>

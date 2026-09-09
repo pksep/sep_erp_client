@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="cutting-list" data-testid="CuttingList">
+  <BasePage
+    class="cutting-list"
+    data-testid="CuttingList"
+    data-tour-id="CuttingList-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> Резка листа </template>
 
     <template #default>
@@ -19,6 +24,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { cuttingListTour } from './cutting-list.tour';
 import { computed, onMounted, reactive } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -55,6 +62,8 @@ onMounted(async () => {
     }
   }
 });
+
+const { startThisTour } = useTour('cutting-list-tour', cuttingListTour);
 </script>
 
 <style lang="css" scoped>

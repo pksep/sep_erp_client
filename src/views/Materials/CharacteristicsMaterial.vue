@@ -2,11 +2,25 @@
   <YTable class="table-yui-kit">
     <template #head>
       <YHeadTableRow class="table-yui-kit__tr">
-        <YTableTh class="table-yui-kit__th colored" width="42%">
+        <YTableTh
+          class="table-yui-kit__th colored"
+          width="42%"
+          data-tour-id="CharacteristicsMaterial-Column-Naimenovanie-1"
+        >
           Наименование
         </YTableTh>
-        <YTableTh class="table-yui-kit__th colored" width="22%"> ЕИ </YTableTh>
-        <YTableTh class="table-yui-kit__th colored" width="34%">
+        <YTableTh
+          class="table-yui-kit__th colored"
+          width="22%"
+          data-tour-id="CharacteristicsMaterial-Column-Ei-2"
+        >
+          ЕИ
+        </YTableTh>
+        <YTableTh
+          class="table-yui-kit__th colored"
+          width="34%"
+          data-tour-id="CharacteristicsMaterial-Column-Znachenie-3"
+        >
           Значение
         </YTableTh>
       </YHeadTableRow>

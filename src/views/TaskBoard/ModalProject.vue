@@ -4,6 +4,8 @@
     :data-testid="props.dataTestid"
     :open="props.open"
     @unmount-close="handleCancel"
+    data-tour-id="ModalProject-Main"
+    @unmount-support="startThisTour"
   >
     <template #default>
       <section
@@ -43,6 +45,7 @@
             hide-clear-button
             :data-testid="`${props.dataTestid}-NameInput`"
             :placeholder="isEditMode ? '' : 'Введите наименование'"
+            data-tour-id="ModalProject-Field-Pole1-1"
           />
         </div>
 
@@ -55,6 +58,7 @@
             disabled
             hide-clear-button
             :data-testid="`${props.dataTestid}-PrefixInput`"
+            data-tour-id="ModalProject-Field-Pole2-2"
           />
         </div>
 
@@ -67,6 +71,7 @@
             title="Участники:"
             :data-testid="`${props.dataTestid}-MembersFilter`"
             :options="usersOptions"
+            data-tour-id="ModalProject-Filter-Uchastniki-1"
           />
         </div>
 
@@ -86,6 +91,7 @@
                 class="project-modal__tag-remove"
                 :style="{ color: tag.color }"
                 @click.stop="confirmDeleteTag(tag)"
+                data-tour-id="ModalProject-Button-Element-1"
               >
                 ✕
               </button>
@@ -94,6 +100,7 @@
               class="project-modal__tag-add"
               :data-testid="`${props.dataTestid}-AddTagBtn`"
               @click="openCreateTag"
+              data-tour-id="ModalProject-Button-DobavitTeg-2"
             >
               + Добавить тег
             </button>
@@ -109,6 +116,7 @@
             placeholder="Введите описание проекта"
             type="minor"
             :data-testid="`${props.dataTestid}-DescriptionTextarea`"
+            data-tour-id="ModalProject-Field-VvediteOpisanieProekta-3"
           />
         </div>
       </section>
@@ -121,6 +129,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-CancelBtn`"
             @click="handleCancel"
+            data-tour-id="ModalProject-Button-Otmenit-3"
           >
             Отменить
           </YButton>
@@ -129,6 +138,7 @@
             :data-testid="`${props.dataTestid}-SaveBtn`"
             :disabled="props.isSaving"
             @click="handleSave"
+            data-tour-id="ModalProject-Button-Sohranit-4"
           >
             {{ isEditMode ? 'Сохранить' : 'Создать' }}
           </YButton>
@@ -141,6 +151,7 @@
           :data-testid="`${props.dataTestid}-ArchiveBtn`"
           :disabled="props.isSaving"
           @click="state.isConfirmOpen = true"
+          data-tour-id="ModalProject-Button-VArhiv-5"
         >
           В Архив
         </YButton>
@@ -180,6 +191,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalProjectTour } from './modal-project.tour';
 import { computed, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
@@ -397,6 +410,8 @@ const handleDeleteTagFromModal = (value: string) => {
   state.isTagModalOpen = false;
   state.form.tags = state.form.tags.filter(t => t.value !== value);
 };
+
+const { startThisTour } = useTour('modal-project-tour', modalProjectTour);
 </script>
 
 <style scoped>

@@ -12,6 +12,7 @@
         type="outline"
         :disabled="props.isDemonstration"
         @click="openModalComplect"
+        data-tour-id="Specification-Button-PolnayaSpecifikaciya-1"
       >
         Полная спецификация
       </YButton>
@@ -21,6 +22,7 @@
         data-testid="Specification-Buttons-addingSpecification"
         size="small"
         @click="handleClickAddButton"
+        data-tour-id="Specification-Button-Dobavit-2"
       >
         <YIcon height="16" name="plus16" width="16" />
         Добавить

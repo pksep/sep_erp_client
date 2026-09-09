@@ -8,6 +8,7 @@
         <YTableTh
           class="expenditures-complectation-table__th expenditures-complectation-table__th_number"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
+          data-tour-id="ExpendituresComplectationTable-Column-Element-1"
         >
           №
         </YTableTh>
@@ -15,6 +16,7 @@
         <YTableTh
           class="expenditures-complectation-table__th expenditures-complectation-table__th_designation"
           :data-testid="`${dataTestid}-HeadRow-ThDesignation`"
+          data-tour-id="ExpendituresComplectationTable-Column-Oboznachenie-2"
         >
           Обозначение
         </YTableTh>
@@ -22,6 +24,7 @@
         <YTableTh
           class="expenditures-complectation-table__th expenditures-complectation-table__th_name"
           :data-testid="`${dataTestid}-HeadRow-ThName`"
+          data-tour-id="ExpendituresComplectationTable-Column-Naimenovanie-3"
         >
           Наименование
         </YTableTh>
@@ -29,6 +32,7 @@
         <YTableTh
           class="expenditures-complectation-table__th expenditures-complectation-table__th_count"
           :data-testid="`${dataTestid}-HeadRow-ThCount`"
+          data-tour-id="ExpendituresComplectationTable-Column-KolVo-4"
         >
           Кол-во
         </YTableTh>
@@ -36,6 +40,7 @@
         <YTableTh
           class="expenditures-complectation-table__th expenditures-complectation-table__th_price"
           :data-testid="`${dataTestid}-HeadRow-ThPrice`"
+          data-tour-id="ExpendituresComplectationTable-Column-Stoimost-5"
         >
           Стоимость
         </YTableTh>

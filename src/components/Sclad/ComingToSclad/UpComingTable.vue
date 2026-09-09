@@ -2,11 +2,17 @@
   <YTable class="up-coming-table" :data-testid>
     <template #head>
       <YHeadTableRow class="up-coming-table__head-row">
-        <YTableTh class="up-coming-table__th up-coming-table__th_designation">
+        <YTableTh
+          class="up-coming-table__th up-coming-table__th_designation"
+          data-tour-id="UpComingTable-Column-Oboznachenie-1"
+        >
           Обозначение
         </YTableTh>
 
-        <YTableTh class="up-coming-table__th up-coming-table__th_name">
+        <YTableTh
+          class="up-coming-table__th up-coming-table__th_name"
+          data-tour-id="UpComingTable-Column-Naimenovanie-2"
+        >
           Наименование
         </YTableTh>
 
@@ -14,6 +20,7 @@
           v-if="isProvider || isAssemble"
           class="up-coming-table__th up-coming-table__th_type"
           :class="{ 'up-coming-table__th_type-wide': isProvider }"
+          data-tour-id="UpComingTable-Column-Tip-3"
         >
           Тип
         </YTableTh>
@@ -21,17 +28,22 @@
         <YTableTh
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_ez"
+          data-tour-id="UpComingTable-Column-Ei-4"
         >
           ЕИ
         </YTableTh>
 
-        <YTableTh class="up-coming-table__th up-coming-table__th_count">
+        <YTableTh
+          class="up-coming-table__th up-coming-table__th_count"
+          data-tour-id="UpComingTable-Column-KolVo-5"
+        >
           Кол-во
         </YTableTh>
 
         <YTableTh
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_note"
+          data-tour-id="UpComingTable-Column-Primechanie-6"
         >
           Примечание
         </YTableTh>
@@ -39,6 +51,7 @@
         <YTableTh
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_sum"
+          data-tour-id="UpComingTable-Column-Summa-7"
         >
           Сумма
         </YTableTh>

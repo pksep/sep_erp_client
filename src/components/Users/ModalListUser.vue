@@ -7,6 +7,8 @@
     :open="state.openModal"
     @close="closeModal"
     @unmount-refresh="loadUsers"
+    data-tour-id="ModalListUser-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Сотрудники</template>
 
@@ -42,24 +44,28 @@
                 <YTableTh
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Number"
+                  data-tour-id="ModalListUser-Column-Element-1"
                 >
                   №
                 </YTableTh>
                 <YTableTh
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Login"
+                  data-tour-id="ModalListUser-Column-TabelnyiNomer-2"
                 >
                   Табельный номер
                 </YTableTh>
                 <YTableTh
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Login"
+                  data-tour-id="ModalListUser-Column-Fio-3"
                 >
                   ФИО
                 </YTableTh>
                 <YTableTh
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Remove"
+                  data-tour-id="ModalListUser-Column-Stolbec4-4"
                 />
               </YHeadTableRow>
             </template>
@@ -117,6 +123,7 @@
           size="medium"
           type="outline"
           @click="closeModal"
+          data-tour-id="ModalListUser-Button-Otmenit-1"
           >Отменить</YButton
         >
         <YButton
@@ -124,6 +131,7 @@
           size="medium"
           :disabled="!state.userListArr.length"
           @click="response"
+          data-tour-id="ModalListUser-Button-Dobavit-2"
         >
           Добавить
         </YButton>
@@ -132,6 +140,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalListUserTour } from './modal-list-user.tour';
 /**
  * [TemplateDiscovery]:
  * Действия пользователей => Выбрать сотрудника
@@ -291,6 +301,8 @@ onMounted(async () => {
     await loadUsers();
   }
 });
+
+const { startThisTour } = useTour('modal-list-user-tour', modalListUserTour);
 </script>
 
 <style scoped>

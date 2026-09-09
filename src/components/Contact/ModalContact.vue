@@ -7,6 +7,8 @@
     :is-error="state.isFetchError"
     @unmount-close="closeModal"
     @unmount-refresh="loadContact"
+    data-tour-id="ModalContact-Main"
+    @unmount-support="startThisTour"
   >
     <div v-if="state.entity" class="contact-modal">
       <div
@@ -97,6 +99,7 @@
             class="initial"
             placeholder="Введите ФИО"
             :data-testid="`${props.dataTestid}-Input-Initial`"
+            data-tour-id="ModalContact-Field-VvediteFio-1"
           />
 
           <h4>Должность</h4>
@@ -105,6 +108,7 @@
             class="initial"
             placeholder="Введите должность"
             :data-testid="`${props.dataTestid}-Input-Position`"
+            data-tour-id="ModalContact-Field-VvediteDolzhnost-2"
           />
         </div>
 
@@ -121,6 +125,7 @@
           :data-testid="`${props.dataTestid}-Textarea-Description`"
           :placeholder="primetchPlaceholder"
           :readonly="!state.isEdit"
+          data-tour-id="ModalContact-Field-Pole3-3"
         />
 
         <h4>Компании</h4>
@@ -141,12 +146,14 @@
             autofocus
             :data-testid="`${props.dataTestid}-Button-Cancel`"
             @click="closeModal"
+            data-tour-id="ModalContact-Button-Otmenit-1"
             >Отменить</YButton
           >
 
           <YButton
             :data-testid="`${props.dataTestid}-Button-Edit`"
             @click="state.isEdit = true"
+            data-tour-id="ModalContact-Button-Redaktirovat-2"
           >
             <template #left-icon>
               <YIcon name="editing" :height="16" :width="16" />
@@ -155,7 +162,10 @@
             <template #default> Редактировать </template>
           </YButton>
 
-          <YButton v-if="false" :data-testid="`${props.dataTestid}-Button-Add`"
+          <YButton
+            v-if="false"
+            :data-testid="`${props.dataTestid}-Button-Add`"
+            data-tour-id="ModalContact-Button-Dobavit-3"
             >Добавить</YButton
           >
         </template>
@@ -165,11 +175,13 @@
             type="outline"
             :data-testid="`${props.dataTestid}-Button-Cancel`"
             @click="cancelEdit"
+            data-tour-id="ModalContact-Button-Otmenit-4"
             >Отменить</YButton
           >
           <YButton
             :data-testid="`${props.dataTestid}-Button-Save`"
             @click="saveContact"
+            data-tour-id="ModalContact-Button-Sozdat-5"
             >{{
               state.action === ActionsEnum.create ? 'Создать' : 'Сохранить'
             }}</YButton
@@ -191,6 +203,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalContactTour } from './modal-contact.tour';
 import { computed, onUnmounted, reactive, watch } from 'vue';
 import { IModalContact } from '@/components/Contact/interfaces/interface';
 import { useContactsStore } from '@/stores/contacts';
@@ -393,6 +407,8 @@ const cancelEdit = (): void => {
   }
   state.entity = JSON.parse(JSON.stringify(state.contact));
 };
+
+const { startThisTour } = useTour('modal-contact-tour', modalContactTour);
 </script>
 
 <style scoped>

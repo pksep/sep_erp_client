@@ -4,6 +4,7 @@
     <FilterOrders
       :data-testid="`${props.dataTestid}-FilterOrders`"
       :type="props.type"
+      data-tour-id="CompanyOrders-Filter-Filtr1-1"
     />
     <YFilterTag
       class="company_orders__filter"
@@ -12,6 +13,7 @@
       :options="deliveryStatusFilterOptions"
       :selected-values="state.statuses"
       @change="handleChangeStatus"
+      data-tour-id="CompanyOrders-Filter-Status-2"
     />
 
     <YTable
@@ -24,6 +26,7 @@
             class="table-yui-kit__th colored center"
             width="70"
             :data-testid="`${props.dataTestid}-Thead-Index`"
+            data-tour-id="CompanyOrders-Column-Element-1"
           >
             №
           </YTableTh>
@@ -32,6 +35,7 @@
             class="table-yui-kit__th colored"
             width="140"
             :data-testid="`${props.dataTestid}-Thead-NumberOrder`"
+            data-tour-id="CompanyOrders-Column-NomerZakaza-2"
           >
             Номер заказа
           </YTableTh>
@@ -39,6 +43,7 @@
             class="table-yui-kit__th colored"
             width="140"
             :data-testid="`${props.dataTestid}-Thead-DateComing`"
+            data-tour-id="CompanyOrders-Column-PlaniruemayaDataPrihoda-3"
           >
             Планируемая дата прихода
           </YTableTh>
@@ -46,6 +51,7 @@
             class="table-yui-kit__th colored"
             width="135"
             :data-testid="`${props.dataTestid}-Thead-DateOrder`"
+            data-tour-id="CompanyOrders-Column-DataZakaza-4"
           >
             Дата заказа
           </YTableTh>
@@ -53,6 +59,7 @@
             class="table-yui-kit__th colored"
             width="140"
             :data-testid="`${props.dataTestid}-Thead-Sum`"
+            data-tour-id="CompanyOrders-Column-SummaRub-5"
           >
             Сумма, руб
           </YTableTh>
@@ -60,6 +67,7 @@
             class="table-yui-kit__th colored"
             width="100"
             :data-testid="`${props.dataTestid}-Thead-Check`"
+            data-tour-id="CompanyOrders-Column-Schet-6"
           >
             Счет
           </YTableTh>
@@ -67,6 +75,7 @@
             class="table-yui-kit__th colored"
             width="100"
             :data-testid="`${props.dataTestid}-Thead-Count`"
+            data-tour-id="CompanyOrders-Column-KolVoPozicii-7"
           >
             Кол-во позиций
           </YTableTh>
@@ -74,6 +83,7 @@
             class="table-yui-kit__th colored"
             width="100"
             :data-testid="`${props.dataTestid}-Thead-Description`"
+            data-tour-id="CompanyOrders-Column-Primechanie-8"
           >
             Примечание
           </YTableTh>
@@ -81,6 +91,7 @@
             class="table-yui-kit__th colored"
             width="105"
             :data-testid="`${props.dataTestid}-Thead-Status`"
+            data-tour-id="CompanyOrders-Column-Status-9"
           >
             Статус
           </YTableTh>
@@ -93,6 +104,7 @@
           class="company-orders__search"
           placeholder="Поиск по номеру счета и заказа"
           show-history
+          data-tour-id="CompanyOrders-Filter-PoiskPoNomeruSchetaIZakaza-3"
         />
       </template>
 

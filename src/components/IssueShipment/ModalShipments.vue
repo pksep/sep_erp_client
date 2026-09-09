@@ -8,6 +8,8 @@
     :open="props.open"
     @unmount-close="handleCloseModal"
     @unmount-refresh="loadData"
+    data-tour-id="ModalShipments-Main"
+    @unmount-support="startThisTour"
   >
     <div
       v-if="state.getOneShipments"
@@ -159,6 +161,7 @@
               placeholder="Отсутсвует"
               readonly
               :data-testid="`${props.dataTestid}-Description-Textarea`"
+              data-tour-id="ModalShipments-Field-Otsutsvuet-1"
             />
           </div>
           <YButton
@@ -166,6 +169,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-HistoryAction`"
             @click="historyAction"
+            data-tour-id="ModalShipments-Button-IstoriyaIzmenenii-1"
             >История изменений</YButton
           >
         </div>
@@ -212,6 +216,7 @@
         :data-testid="`${props.dataTestid}-AddButton`"
         :disabled="!state.selectedShipments.length"
         @click="handleAddShipment"
+        data-tour-id="ModalShipments-Button-Dobavit-2"
       >
         <template v-slot:left-icon>
           <YIcon height="16" name="plus" width="16" />
@@ -281,6 +286,7 @@
         type="outline"
         :data-testid="`${props.dataTestid}-CancelButton`"
         @click="handleCloseModal"
+        data-tour-id="ModalShipments-Button-Otmenit-3"
       >
         Отменить
       </YButton>
@@ -288,6 +294,7 @@
         :data-testid="`${props.dataTestid}-ReturnButton-AddedShipment`"
         :disabled="!state.addedShipments.length"
         @click="handleShip"
+        data-tour-id="ModalShipments-Button-Otgruzit-4"
         >Отгрузить</YButton
       >
 
@@ -299,6 +306,7 @@
           :data-testid="`${props.dataTestid}-HandlePrint`"
           :disabled="!state.addedShipments.length"
           @click="printSelectedShipments"
+          data-tour-id="ModalShipments-Button-PechatSVybrannymi-5"
         >
           <template #left-icon>
             <YIcon height="16" name="printer" width="16" />
@@ -311,6 +319,7 @@
           type="outline"
           :data-testid="`${props.dataTestid}-HandlePrint`"
           @click="printShipments"
+          data-tour-id="ModalShipments-Button-Pechat-6"
         >
           <template #left-icon>
             <YIcon height="16" name="printer" width="16" />
@@ -322,6 +331,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalShipmentsTour } from './modal-shipments.tour';
 /**
  * [TemplateDiscovery]:
  * /assembly Сборка
@@ -708,6 +719,8 @@ watch(
   },
   { immediate: true }
 );
+
+const { startThisTour } = useTour('modal-shipments-tour', modalShipmentsTour);
 </script>
 
 <style scoped>

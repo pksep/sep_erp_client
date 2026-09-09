@@ -14,11 +14,13 @@
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_popover"
           :data-testid="`${dataTestid}-HeadRow-ThPopover`"
+          data-tour-id="OrderComplitTable-Column-Stolbec1-1"
         />
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_number"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
+          data-tour-id="OrderComplitTable-Column-Element-2"
         >
           №
         </YTableTh>
@@ -26,6 +28,7 @@
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_shipment-date"
           :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
+          data-tour-id="OrderComplitTable-Column-OrdercomplitTableHeadersDateshipment-3"
         >
           {{ $t('orderComplit.table.headers.dateShipment') }}
         </YTableTh>
@@ -33,6 +36,7 @@
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_number-shipment"
           :data-testid="`${dataTestid}-HeadRow-ThNumberShipment`"
+          data-tour-id="OrderComplitTable-Column-OrdercomplitTableHeadersNumbershipment-4"
         >
           {{ $t('orderComplit.table.headers.numberShipment') }}
         </YTableTh>
@@ -40,11 +44,13 @@
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_popover"
           :data-testid="`${dataTestid}-HeadRow-ThPopoverProduct`"
+          data-tour-id="OrderComplitTable-Column-Stolbec5-5"
         />
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_buyer"
           :data-testid="`${dataTestid}-HeadRow-ThBuyer`"
+          data-tour-id="OrderComplitTable-Column-OrdercomplitTableHeadersBuyer-6"
         >
           {{ $t('orderComplit.table.headers.buyer') }}
         </YTableTh>
@@ -52,6 +58,7 @@
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_number-order"
           :data-testid="`${dataTestid}-HeadRow-ThNumberOrder`"
+          data-tour-id="OrderComplitTable-Column-OrdercomplitTableHeadersNumberorder-7"
         >
           {{ $t('orderComplit.table.headers.numberOrder') }}
         </YTableTh>
@@ -59,6 +66,7 @@
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_article"
           :data-testid="`${dataTestid}-HeadRow-ThArticle`"
+          data-tour-id="OrderComplitTable-Column-OrdercomplitTableHeadersArticle-8"
         >
           {{ $t('orderComplit.table.headers.article') }}
         </YTableTh>
@@ -66,6 +74,7 @@
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_name"
           :data-testid="`${dataTestid}-HeadRow-ThName`"
+          data-tour-id="OrderComplitTable-Column-OrdercomplitTableHeadersName-9"
         >
           {{ $t('orderComplit.table.headers.name') }}
         </YTableTh>
@@ -81,6 +90,7 @@
         :placeholder="$t('orderComplit.table.search.placeholder')"
         @choosed="unmountSearch"
         @enter="unmountSearch"
+        data-tour-id="OrderComplitTable-Filter-Filtr1-1"
       />
     </template>
 

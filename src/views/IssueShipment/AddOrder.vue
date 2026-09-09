@@ -1,8 +1,14 @@
 <template>
-  <div class="add-order-component" :data-testid="props.dataTestid">
-    <h3
+  <div
+    class="add-order-component"
+    :data-testid="props.dataTestid"
+    data-tour-id="AddOrder-Main"
+    @unmount-support="startThisTour"
+  >
+    <BaseTitle
       v-if="!Number(route.params.parent)"
       :data-testid="`${props.dataTestid}-EditTitle`"
+      @unmount-support="startThisTour"
     >
       {{
         route.params?.edit === 'true'
@@ -10,10 +16,14 @@
           : 'Создать заказ'
       }}
       {{ state.numberOrder }}
-    </h3>
-    <h3 v-else :data-testid="`${props.dataTestid}-AddTitle`">
+    </BaseTitle>
+    <BaseTitle
+      v-else
+      :data-testid="`${props.dataTestid}-AddTitle`"
+      @unmount-support="startThisTour"
+    >
       Добавить позицию к заказу {{ state.parentShipment?.number_order }}
-    </h3>
+    </BaseTitle>
     <div
       id="addOrderComponents"
       :data-testid="`${props.dataTestid}-AddOrderComponenets`"
@@ -162,6 +172,7 @@
                     class="no-print"
                     :data-testid="`${props.dataTestid}-AttachmentsButtons-Select`"
                     @click="openChangeProductModal"
+                    data-tour-id="AddOrder-Button-Vybrat-1"
                     >Выбрать</YButton
                   >
                   <YButton
@@ -169,6 +180,7 @@
                     :data-testid="`${props.dataTestid}-AttachmentsButtons-CopyProduct`"
                     :disabled="!state.selectedProduct"
                     @click="copyProduct"
+                    data-tour-id="AddOrder-Button-SozdatKopirovaniem-2"
                   >
                     <template #left-icon>
                       <YIcon height="16" name="plus16" width="16" />
@@ -209,6 +221,7 @@
                     class="no-print"
                     :data-testid="`${props.dataTestid}-OpenBuyersButton`"
                     @click="openBuyersModal"
+                    data-tour-id="AddOrder-Button-Vybrat-3"
                     >Выбрать</YButton
                   >
                 </div>
@@ -262,6 +275,7 @@
                 :data-testid="`${props.dataTestid}-Base-SelectFilter`"
                 :options="state.userOptions"
                 @change="handleManagerSelect"
+                data-tour-id="AddOrder-Filter-Menedzher-1"
               />
             </div>
           </div>
@@ -278,6 +292,7 @@
               maxlength="250"
               placeholder="Введите Примечание"
               :data-testid="`${props.dataTestid}-Description-Textarea`"
+              data-tour-id="AddOrder-Field-VveditePrimechanie-1"
             />
           </div>
           <YButton
@@ -286,6 +301,7 @@
             :data-testid="`${props.dataTestid}-HistoryChanges`"
             :disabled="route.params.edit !== 'true'"
             @click="state.historyModal = true"
+            data-tour-id="AddOrder-Button-IstoriyaIzmenenii-4"
             >История изменений</YButton
           >
         </div>
@@ -390,6 +406,9 @@
   </div>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { addOrderTour } from './add-order.tour';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 /**
  * [TemplateDiscovery]:
  * /addorder/false/false/0
@@ -1005,6 +1024,8 @@ onMounted(async () => {
   }));
   state.loader = false;
 });
+
+const { startThisTour } = useTour('add-order-tour', addOrderTour);
 </script>
 
 <style scoped>

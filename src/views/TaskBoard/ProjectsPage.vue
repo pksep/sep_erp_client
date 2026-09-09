@@ -1,5 +1,9 @@
 <template>
-  <BasePage data-testid="ProjectsPage">
+  <BasePage
+    data-testid="ProjectsPage"
+    data-tour-id="ProjectsPage-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> {{ $tt('leftMenu.projects') }} </template>
 
     <template #default>
@@ -40,6 +44,7 @@
                   class="project-card__star project-card__star--active"
                   data-testid="ProjectsPage-StarBtn"
                   @click.stop="toggleFavorite(project)"
+                  data-tour-id="ProjectsPage-Button-Deistvie1-1"
                 >
                   <img
                     alt="Убрать из избранного"
@@ -51,6 +56,7 @@
                   class="project-card__edit"
                   data-testid="ProjectsPage-EditBtn"
                   @click.stop="openEditModal(project)"
+                  data-tour-id="ProjectsPage-Button-Deistvie2-2"
                 >
                   <YIcon
                     color="var(--text-secondary)"
@@ -134,6 +140,7 @@
                     { 'project-card__star--active': project.isFavorite }
                   ]"
                   @click.stop="toggleFavorite(project)"
+                  data-tour-id="ProjectsPage-Button-Deistvie3-3"
                 >
                   <img
                     v-if="project.isFavorite"
@@ -151,6 +158,7 @@
                   class="project-card__edit"
                   data-testid="ProjectsPage-EditBtn"
                   @click.stop="openEditModal(project)"
+                  data-tour-id="ProjectsPage-Button-Deistvie4-4"
                 >
                   <YIcon
                     color="var(--text-secondary)"
@@ -205,6 +213,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { projectsPageTour } from './projects-page.tour';
 import { onMounted, reactive } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
@@ -421,6 +431,8 @@ const handleDeleteProject = async (id: number) => {
   showSuccess(result.message);
   closeModal();
 };
+
+const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 </script>
 
 <style scoped>

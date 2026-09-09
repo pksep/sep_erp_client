@@ -219,6 +219,7 @@
           class="table-operation-new__th table-operation-new__th_checkbox no-print"
           style="display: none"
           :data-testid="`${props.dataTestid}-ThCheckbox-Element-Modifier`"
+          data-tour-id="TableOperation-Column-Stolbec1-1"
         >
           <div class="table-operation-new__wrapper">
             <YCheckbox
@@ -234,6 +235,7 @@
         <YTableTh
           class="table-operation-new__th table-operation-new__th_popover no-print"
           :data-testid="`${props.dataTestid}-ThPopover-Element-Modifier`"
+          data-tour-id="TableOperation-Column-Stolbec2-2"
         />
 
         <YTableTh
@@ -243,6 +245,7 @@
             'no-print': !selectedColumns.has('number')
           }"
           :data-testid="`${props.dataTestid}-ThNumber-Element-Modifier`"
+          data-tour-id="TableOperation-Column-Element-3"
         >
           №
         </YTableTh>
@@ -250,6 +253,7 @@
         <YTableTh
           class="table-operation-new__th table-operation-new__th_create-mark no-print"
           :data-testid="`${props.dataTestid}-ThCreateMark-Element-Modifier`"
+          data-tour-id="TableOperation-Column-SozdatOtmetku-4"
         >
           Создать отметку
         </YTableTh>
@@ -261,6 +265,7 @@
             'no-print': !selectedColumns.has('image')
           }"
           :data-testid="`${props.dataTestid}-ThImage-Element-Modifier`"
+          data-tour-id="TableOperation-Column-Izobrazhenie-5"
         >
           Изображение
         </YTableTh>
@@ -273,6 +278,7 @@
             'no-print': !selectedColumns.has('designation')
           }"
           :data-testid="`${props.dataTestid}-ThDesignation-Element-Modifier`"
+          data-tour-id="TableOperation-Column-Oboznachenie-6"
         >
           Обозначение
         </YTableTh>
@@ -284,6 +290,7 @@
             'no-print': !selectedColumns.has('name')
           }"
           :data-testid="`${props.dataTestid}-ThName-Element-Modifier`"
+          data-tour-id="TableOperation-Column-Naimenovanie-7"
         >
           Наименование
         </YTableTh>
@@ -295,6 +302,7 @@
             'no-print': !selectedColumns.has('count')
           }"
           :data-testid="`${props.dataTestid}-ThCount-Element-Modifier`"
+          data-tour-id="TableOperation-Column-ZakazanoNaSklade-8"
         >
           Заказано на складе
         </YTableTh>
@@ -330,6 +338,7 @@
             'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
           }"
           :data-testid="`${props.dataTestid}-ThChildrenCalculateNeedsTime-Element-Modifier`"
+          data-tour-id="TableOperation-Column-GotovnostKKomplektacii-9"
         >
           Готовность к комплектации
         </YTableTh>
@@ -385,6 +394,7 @@
             'no-print': !selectedColumns.has('parametrs')
           }"
           :data-testid="`${props.dataTestid}-ThParameters-Element-Modifier`"
+          data-tour-id="TableOperation-Column-ParametryZagotovki-10"
         >
           Параметры заготовки
         </YTableTh>
@@ -396,6 +406,7 @@
             'no-print': !selectedColumns.has('material')
           }"
           :data-testid="`${props.dataTestid}-ThWorkpiece-Element-Modifier`"
+          data-tour-id="TableOperation-Column-Zagotovka-11"
         >
           Заготовка
         </YTableTh>
@@ -408,6 +419,7 @@
             'no-print': !selectedColumns.has('prevOperation')
           }"
           :data-testid="`${props.dataTestid}-ThPrevOperation-Element-Modifier`"
+          data-tour-id="TableOperation-Column-PredyduschayaOperaciya-12"
         >
           Предыдущая операция
         </YTableTh>
@@ -419,6 +431,7 @@
             'no-print': !selectedColumns.has('status')
           }"
           :data-testid="`${props.dataTestid}-ThStatus-Element-Modifier`"
+          data-tour-id="TableOperation-Column-Status-13"
         >
           Статус
         </YTableTh>
@@ -431,6 +444,7 @@
             'no-print': !selectedColumns.has('complited')
           }"
           :data-testid="`${props.dataTestid}-ThCompleted-Element-Modifier`"
+          data-tour-id="TableOperation-Column-SdelanoSht-14"
         >
           Сделано, шт
         </YTableTh>
@@ -443,6 +457,7 @@
             'no-print': !selectedColumns.has('remaining')
           }"
           :data-testid="`${props.dataTestid}-ThRemaining-Element-Modifier`"
+          data-tour-id="TableOperation-Column-OstalosSht-15"
         >
           Осталось, шт
         </YTableTh>
@@ -455,6 +470,7 @@
             'no-print': !selectedColumns.has('standartTime')
           }"
           :data-testid="`${props.dataTestid}-ThStandardTime-Element-Modifier`"
+          data-tour-id="TableOperation-Column-NormaVremeniChMin-16"
         >
           Норма времени ч/мин
         </YTableTh>
@@ -467,6 +483,7 @@
             'no-print': !selectedColumns.has('dataExecution')
           }"
           :data-testid="`${props.dataTestid}-ThDateExecution-Element-Modifier`"
+          data-tour-id="TableOperation-Column-DataIspolneniya-17"
         >
           Дата исполнения
         </YTableTh>
@@ -478,6 +495,7 @@
             'no-print': !selectedColumns.has('executer')
           }"
           :data-testid="`${props.dataTestid}-ThExecutor-Element-Modifier`"
+          data-tour-id="TableOperation-Column-Ispolnitel-18"
         >
           Исполнитель
         </YTableTh>
@@ -489,6 +507,7 @@
             'no-print': !selectedColumns.has('worked')
           }"
           :data-testid="`${props.dataTestid}-ThWorked-Element-Modifier`"
+          data-tour-id="TableOperation-Column-OtrabotanoChMin-19"
         >
           Отработано ч/мин
         </YTableTh>
@@ -501,6 +520,7 @@
             'no-print': !selectedColumns.has('nextOperation')
           }"
           :data-testid="`${props.dataTestid}-ThNextOperation-Element-Modifier`"
+          data-tour-id="TableOperation-Column-SleduschayaOperaciya-20"
         >
           Следущая операция
         </YTableTh>
@@ -516,6 +536,7 @@
         :data-testid="`${props.dataTestid}-Search-Element-Modifier`"
         @choosed="unmounSerach"
         @enter="unmounSerach"
+        data-tour-id="TableOperation-Filter-PoiskPoOboznacheniyuNaimenovaniyuIZagotovke-1"
       />
     </template>
 
@@ -603,6 +624,7 @@
                 class="table-operation-new__button"
                 type="secondary"
                 :data-testid="`${props.dataTestid}-ButtonCreateMark-Element-Modifier`"
+                data-tour-id="TableOperation-Button-Deistvie1-1"
               >
                 <YIcon
                   class="table-operation-new__icon"

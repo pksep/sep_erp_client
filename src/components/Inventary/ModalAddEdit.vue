@@ -5,6 +5,8 @@
     :data-testid="dataTestid"
     :open
     @unmount-close="unmountsCancel"
+    data-tour-id="ModalAddEdit-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>
       {{ state.labelAction }} {{ state.labelType }} непроизв. техники и
@@ -46,6 +48,7 @@
             class="minor"
             placeholder="Введите наименование"
             @change="checkNameExistingHandle"
+            data-tour-id="ModalAddEdit-Field-VvediteNaimenovanie-1"
           />
         </div>
       </div>
@@ -62,11 +65,13 @@
           type="outline"
           autofocus
           @click="unmountsCancel"
+          data-tour-id="ModalAddEdit-Button-Otmenit-1"
           >Отменить</YButton
         >
         <YButton
           data-testid="ModalAddEditInventary-Content-Buttons-Button-2"
           @click="unmountsSave"
+          data-tour-id="ModalAddEdit-Button-Sohranit-2"
         >
           Сохранить
         </YButton>
@@ -75,6 +80,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAddEditTour } from './modal-add-edit.tour';
 /**
  * [TemplateDiscovery]:
  * /basetech База непроизводственной техники и инвентаря
@@ -176,6 +183,8 @@ const unmountsSave = async (): Promise<void> => {
     emit('unmount-close');
   }
 };
+
+const { startThisTour } = useTour('modal-add-edit-tour', modalAddEditTour);
 </script>
 
 <style scoped>

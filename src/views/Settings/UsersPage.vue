@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="users-page">
+  <BasePage
+    class="users-page"
+    data-tour-id="UsersPage-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>{{ $tt('settings.staff') }}</template>
 
     <template #default>
@@ -14,6 +18,7 @@
             :model-value="''"
             :options="unwrapTitle(state.roles)"
             @change="handleSelectRole"
+            data-tour-id="UsersPage-Filter-Rol-1"
           />
           <div class="users-page__list-wrapper">
             <div class="users-page__list-title">
@@ -42,6 +47,7 @@
               size="small"
               :disabled="!hasAccess"
               @click="unmountsChooseCreate"
+              data-tour-id="UsersPage-Button-Dobavit-1"
             >
               <template #left-icon>
                 <YIcon
@@ -62,6 +68,7 @@
               size="small"
               :disabled="!isUserChoosen || !hasAccess"
               @click="unmountsChooseEdit"
+              data-tour-id="UsersPage-Button-Redaktirovat-2"
             >
               <template #left-icon>
                 <YIcon
@@ -81,6 +88,7 @@
               size="small"
               :disabled="!isUserChoosen || !hasAccess"
               @click="showConfirm"
+              data-tour-id="UsersPage-Button-Arhiv-3"
             >
               <template #left-icon>
                 <YIcon
@@ -129,6 +137,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { usersPageTour } from './users-page.tour';
 import {
   computed,
   nextTick,
@@ -560,6 +570,8 @@ onUnmounted(() => {
     overflow: 'initial'
   });
 });
+
+const { startThisTour } = useTour('users-page-tour', usersPageTour);
 </script>
 
 <style scoped>

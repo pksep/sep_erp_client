@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="complect-idz" data-testid="CompletIzd">
+  <BasePage
+    class="complect-idz"
+    data-testid="CompletIzd"
+    data-tour-id="ComplectIzd-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> Комплектация изделий на план </template>
 
     <template #default>
@@ -12,6 +17,7 @@
           :type-entity="stateTable.typeEntity"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
+          data-tour-id="ComplectIzd-Filter-Filtr1-1"
         />
 
         <div
@@ -69,6 +75,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { complectIzdTour } from './complect-izd.tour';
 import { IzdType, OrderTypeEnum } from '@pksep/zod-shared';
 import { onMounted } from 'vue';
 import useAssembleComplectTable from '@/components/Sclad/Complect/extensions/use-assemble-complect-table';
@@ -149,6 +157,8 @@ onMounted(async () => {
   stateTable.loader = true;
   await fetchComplects();
 });
+
+const { startThisTour } = useTour('complect-izd-tour', complectIzdTour);
 </script>
 
 <style scoped>

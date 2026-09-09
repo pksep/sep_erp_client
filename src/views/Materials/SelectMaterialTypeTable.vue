@@ -17,6 +17,7 @@
             <YTableTh
               class="select-material-type-table__th"
               :data-testid="`${dataTestid}-Wrapper-Border-Table-Thead-Tr-Th`"
+              data-tour-id="SelectMaterialTypeTable-Column-Stolbec1-1"
             >
               {{ title }}
             </YTableTh>
@@ -29,6 +30,7 @@
             placeholder="Поиск по наименованию"
             show-history
             :data-testid="`${dataTestid}-Wrapper-Border-Table-Thead-TrSearch-Td-Search`"
+            data-tour-id="SelectMaterialTypeTable-Filter-PoiskPoNaimenovaniyu-1"
           />
         </template>
 

@@ -14,11 +14,13 @@
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_popover"
           :data-testid="`${dataTestid}-HeadRow-ThPopover`"
+          data-tour-id="ComingToScladTable-Column-Stolbec1-1"
         />
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_number"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
+          data-tour-id="ComingToScladTable-Column-Element-2"
         >
           №
         </YTableTh>
@@ -26,6 +28,7 @@
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_number-waybill"
           :data-testid="`${dataTestid}-HeadRow-ThNumberWaybill`"
+          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersNumberwaybill-3"
         >
           {{ $t('comingToSclad.table.headers.numberWaybill') }}
         </YTableTh>
@@ -33,6 +36,7 @@
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_date-arrival"
           :data-testid="`${dataTestid}-HeadRow-ThDateArrival`"
+          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersDatearrival-4"
         >
           {{ $t('comingToSclad.table.headers.dateArrival') }}
         </YTableTh>
@@ -40,6 +44,7 @@
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_number-order"
           :data-testid="`${dataTestid}-HeadRow-ThNumberOrder`"
+          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersNumberorder-5"
         >
           {{ $t('comingToSclad.table.headers.numberOrder') }}
         </YTableTh>
@@ -47,6 +52,7 @@
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_provider"
           :data-testid="`${dataTestid}-HeadRow-ThProvider`"
+          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersProvider-6"
         >
           {{ $t('comingToSclad.table.headers.provider') }}
         </YTableTh>
@@ -54,6 +60,7 @@
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_cause"
           :data-testid="`${dataTestid}-HeadRow-ThCause`"
+          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersCause-7"
         >
           {{ $t('comingToSclad.table.headers.cause') }}
         </YTableTh>
@@ -61,6 +68,7 @@
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_sum"
           :data-testid="`${dataTestid}-HeadRow-ThSum`"
+          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersSum-8"
         >
           {{ $t('comingToSclad.table.headers.sum') }}
         </YTableTh>
@@ -75,6 +83,7 @@
         :placeholder="$t('comingToSclad.table.search.placeholder')"
         @choosed="unmountSearch"
         @enter="unmountSearch"
+        data-tour-id="ComingToScladTable-Filter-Filtr1-1"
       />
     </template>
 

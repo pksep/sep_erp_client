@@ -19,6 +19,7 @@
             class="table-document__th"
             width="40"
             :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            data-tour-id="TableDocument-Column-Element-1"
           >
             №
           </YTableTh>
@@ -27,6 +28,7 @@
             class="table-document__th"
             width="100%"
             :data-testid="`${props.dataTestid}-Thead-Files`"
+            data-tour-id="TableDocument-Column-Faily-2"
           >
             Файлы
           </YTableTh>
@@ -35,6 +37,7 @@
             class="table-document__th"
             width="36"
             :data-testid="`${props.dataTestid}-Thead-Checkbox`"
+            data-tour-id="TableDocument-Column-Stolbec3-3"
           >
             <div
               class="table-document__wrapper"
@@ -119,6 +122,7 @@
         :data-testid="`${props.dataTestid}-Buttons-ButtonPrint`"
         :disabled="!Object.values(state.checked).includes(true)"
         @click="printDocuments"
+        data-tour-id="TableDocument-Button-Pechat-1"
       >
         <template v-slot:left-icon>
           <YIcon height="16" name="printer" width="16" />
@@ -132,6 +136,7 @@
         :data-testid="`${props.dataTestid}-Buttons-DeleteDoc`"
         :disabled="!Object.values(state.checked).includes(true)"
         @click="deleteDoc"
+        data-tour-id="TableDocument-Button-Udalit-2"
       >
         <template v-slot:left-icon>
           <YIcon height="16" name="delete-small" width="16" />

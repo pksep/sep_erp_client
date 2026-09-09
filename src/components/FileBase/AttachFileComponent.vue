@@ -45,6 +45,7 @@
         size="small"
         :data-testid="`${props.dataTestid}-AddFileButton`"
         @click="addFileModal"
+        data-tour-id="AttachFileComponent-Button-DobavitIzBazy-1"
       >
         <YIcon height="16" name="plus16" width="16" />
         Добавить из базы

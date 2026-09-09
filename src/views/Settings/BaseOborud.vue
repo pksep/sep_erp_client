@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="base-oborud" data-testid="BaseOborud">
+  <BasePage
+    class="base-oborud"
+    data-testid="BaseOborud"
+    data-tour-id="BaseOborud-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> База оборудования </template>
 
     <template #default>
@@ -65,6 +70,7 @@
             data-testid="BaseOborud-Content-Buttons-Button-1"
             size="small"
             @click="create(TypeSubTypeEntities.type)"
+            data-tour-id="BaseOborud-Button-SozdatTip-1"
           >
             <template #left-icon>
               <YIcon
@@ -90,6 +96,7 @@
               size="small"
               :disabled="!state.typeId"
               @click="create(TypeSubTypeEntities.subtype)"
+              data-tour-id="BaseOborud-Button-SozdatPodtip-2"
             >
               <template #left-icon>
                 <YIcon
@@ -110,6 +117,7 @@
             size="small"
             :disabled="!state.typeId && !state.subTypeId"
             @click="edit()"
+            data-tour-id="BaseOborud-Button-Redaktirovat-3"
           >
             <template #left-icon>
               <YIcon
@@ -129,6 +137,7 @@
             size="small"
             :disabled="!state.typeId && !state.subTypeId"
             @click="showConfirmRemove"
+            data-tour-id="BaseOborud-Button-Arhiv-4"
           >
             <template #left-icon>
               <YIcon
@@ -171,6 +180,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { baseOborudTour } from './base-oborud.tour';
 import { debounce, random } from 'lodash';
 import { computed, reactive, ref } from 'vue';
 import ModalAddEditEquipment from '@/components/Equipment/ModalAddEditEquipment.vue';
@@ -500,6 +511,8 @@ const remove = async (): Promise<void> => {
   }
   state.loader = false;
 };
+
+const { startThisTour } = useTour('base-oborud-tour', baseOborudTour);
 </script>
 
 <style scoped>

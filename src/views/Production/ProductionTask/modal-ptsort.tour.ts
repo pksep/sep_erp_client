@@ -1,0 +1,278 @@
+import type { TourStep } from '@/stores/onboarding';
+
+/**
+ * @title Сортировка ПЗ
+ * @type Modal
+ */
+export const modalPTSortTour: TourStep[] = [
+  {
+    attachTo: { element: '[data-tour-id="ModalPTSort-Main"]' },
+    content: {
+      title: 'Сортировка ПЗ',
+      description: 'Основные элементы модального окна «Сортировка ПЗ».'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="CreateProductionTask-Button-SformirovatOperacii-1"]'
+    },
+    content: {
+      title: 'Сформировать операции',
+      description: 'Выполняет действие «Сформировать операции».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CreateProductionTask-Field-VvediteOpisanie-1"]'
+    },
+    content: {
+      title: 'Введите описание',
+      description: 'Поле «Введите описание».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CreateProductionTask-Button-SohranitPz-2"]'
+    },
+    content: {
+      title: 'Сохранить ПЗ',
+      description: 'Выполняет действие «Сохранить ПЗ».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CreateProductionTask-Button-Otmenit-3"]'
+    },
+    content: {
+      title: 'Отменить',
+      description: 'Закрытие без сохранения изменений.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CreateProductionTask-Button-DekompozirovatPz-4"]'
+    },
+    content: {
+      title: 'Декомпозировать ПЗ',
+      description: 'Выполняет действие «Декомпозировать ПЗ».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CommonTable-Column-Stolbec1-1"]' },
+    content: {
+      title: 'Служебный столбец',
+      description:
+        'Выбор записи или доступ к дополнительным действиям со строкой.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CommonTable-Column-Stolbec2-2"]' },
+    content: {
+      title: 'Служебный столбец',
+      description:
+        'Выбор записи или доступ к дополнительным действиям со строкой.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CommonTable-Column-Stolbec3-3"]' },
+    content: {
+      title: 'Служебный столбец',
+      description:
+        'Выбор записи или доступ к дополнительным действиям со строкой.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CommonTable-Column-Element-4"]' },
+    content: {
+      title: '№',
+      description: 'Порядковый номер в списке.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CommonTable-Column-NomerPzSborki-5"]'
+    },
+    content: {
+      title: 'Номер ПЗ сборки',
+      description: 'Номер ПЗ сборки для текущей записи.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CommonTable-Column-Izobrazhenie-6"]' },
+    content: {
+      title: 'Изображение',
+      description: 'превью детали'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CommonTable-Column-Tip-7"]' },
+    content: {
+      title: 'Тип',
+      description: 'Тип документа (Медиа, КД, ЧЖ и т.д.).'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CommonTable-Column-Oboznachenie-8"]' },
+    content: {
+      title: 'Обозначение',
+      description: '"Обозначение сущности."'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CommonTable-Column-Naimenovanie-9"]' },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование детали'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CommonTable-Column-ZakazaPokupatelya-10"]'
+    },
+    content: {
+      title: '№ Заказа покупателя',
+      description:
+        'Номер заказа покупателя. Формат: «№ ГГ-НННН /Р от ДД.ММ.ГГГГ», где ГГ — год, НННН — порядковый номер, Р — ревизия. Например: «№ 26-4397 /0 от 22.01.2026».'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="CommonTable-Column-TrebuemoeVremyaGotovnosti-11"]'
+    },
+    content: {
+      title: 'Требуемое время готовности',
+      description: 'Требуемое время готовности для текущей записи.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CommonTable-Column-ZakazanoNaSklade-12"]'
+    },
+    content: {
+      title: 'Заказано на складе',
+      description:
+        '`"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"`'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CommonTable-Column-ZaplanirovanoPoPz-13"]'
+    },
+    content: {
+      title: 'Запланировано по ПЗ',
+      description: 'сумма всех заказов данной сущности в ПЗ'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="CommonTable-Column-DostupnoKPlanirovaniyuPoPz-14"]'
+    },
+    content: {
+      title: 'Доступно к планированию по ПЗ',
+      description: 'Доступно к планированию по ПЗ для текущей записи.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CommonTable-Column-Deficit-15"]' },
+    content: {
+      title: 'Дефицит',
+      description: '`"Кол-во" - "Минимальный остаток" + "Потребность по ЗО"`'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CommonTable-Column-DeficitPoZo-16"]' },
+    content: {
+      title: 'Дефицит по ЗО',
+      description: 'Дефицит по ЗО для текущей записи.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CommonTable-Column-DeficitPoPz-17"]' },
+    content: {
+      title: 'Дефицит по ПЗ',
+      description: 'Дефицит по ПЗ для текущей записи.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CommonTable-Column-ObschiiDeficitPoPz-18"]'
+    },
+    content: {
+      title: 'Общий дефицит по ПЗ',
+      description: 'Общий дефицит по ПЗ для текущей записи.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="CommonTable-Column-VremyaIzgotovleniya1ShtChMin-19"]'
+    },
+    content: {
+      title: 'Время изготовления 1 шт ч/мин',
+      description: 'сумма времен производства всех операций ТП текущей сущности'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CommonTable-Column-PotrebnostPoZo-20"]'
+    },
+    content: {
+      title: 'Потребность по ЗО',
+      description: 'Потребность по ЗО для текущей записи.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CommonTable-Column-SvobodnoeKolVo-21"]'
+    },
+    content: {
+      title: 'Свободное кол-во',
+      description: '"Кол-во на складе" - "в наборах"'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CommonTable-Column-SvoeKolVo-22"]' },
+    content: {
+      title: 'СВОЕ кол-во',
+      description: 'СВОЕ кол-во для текущей записи.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="CommonTable-Column-VremyaIzgotovleniyaSvoeChMin-23"]'
+    },
+    content: {
+      title: 'Время изготовления СВОЕ ч/мин',
+      description: 'Время изготовления СВОЕ ч/мин для текущей записи.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="CommonTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"]'
+    },
+    content: {
+      title: 'Поиск по обозначению и наименованию',
+      description:
+        'Фильтрация данных по значению «Поиск по обозначению и наименованию».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="PageSteps-Button-Deistvie1-1"]' },
+    content: {
+      title: 'Действие 1',
+      description: 'Выполняет действие «Действие 1».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="PageSteps-Button-Deistvie2-2"]' },
+    content: {
+      title: 'Действие 2',
+      description: 'Выполняет действие «Действие 2».'
+    }
+  }
+];

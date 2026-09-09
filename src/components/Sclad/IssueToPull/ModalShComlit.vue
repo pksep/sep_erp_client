@@ -7,6 +7,8 @@
     :loader="state.loader"
     @close="closeModal"
     @unmount-refresh="loadShipment"
+    data-tour-id="ModalShComlit-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Отгрузка</template>
     <div id="modal-shComplit" class="modal-content">
@@ -57,6 +59,7 @@
               :data-testid="`${props.dataTestid}-SelectFilter-creater`"
               :options="unwrapTitle(state.getUsers)"
               @change="val => filterUsers(val, 'createrUser')"
+              data-tour-id="ModalShComlit-Filter-Ispolnyayuschii-1"
             />
           </div>
 
@@ -70,6 +73,7 @@
               :data-testid="`${props.dataTestid}-SelectFilter-Responsible`"
               :options="unwrapTitle(state.getUsers)"
               @change="val => filterUsers(val, 'responsibleUser')"
+              data-tour-id="ModalShComlit-Filter-Otvetstvennyi-2"
             />
           </div>
 
@@ -106,6 +110,7 @@
               data-testid="ModalShComlit-Label-SelectCompanyButton"
               size="small"
               @click="state.showCompanyModal = true"
+              data-tour-id="ModalShComlit-Button-Vybrat-1"
               >Выбрать</YButton
             >
           </div>
@@ -174,15 +179,24 @@
 
             <template #head>
               <YHeadTableRow data-testid="ModalShComlit-TableHeadRow">
-                <YTableTh data-testid="ModalShComlit-TableHead-number">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-number"
+                  data-tour-id="ModalShComlit-Column-Element-1"
+                >
                   №
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-ProductName">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-ProductName"
+                  data-tour-id="ModalShComlit-Column-NaimenovanieIzdeliya-2"
+                >
                   Наименование изделия
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-Quantity">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-Quantity"
+                  data-tour-id="ModalShComlit-Column-PotrebnostPoZakazamPokupatelya-3"
+                >
                   <YTooltip
                     class="modal-sh-comlit__tooltip"
                     data-testid="ModalShComlit-TableHead-Quantity-Tooltip"
@@ -193,44 +207,72 @@
                   </YTooltip>
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-Shipped">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-Shipped"
+                  data-tour-id="ModalShComlit-Column-OtgruzhennoeKolVo-4"
+                >
                   Отгруженное кол-во
                 </YTableTh>
 
                 <YTableTh
                   data-testid="ModalShComlit-TableHead-Need-By-Shipment"
+                  data-tour-id="ModalShComlit-Column-KolVoKOtgruzke-5"
                 >
                   Кол-во к отгрузке
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-FreeQuantity">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-FreeQuantity"
+                  data-tour-id="ModalShComlit-Column-SvobodnoeKolVo-6"
+                >
                   Свободное кол-во
                 </YTableTh>
-                <YTableTh data-testid="ModalShComlit-TableHead-Base">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-Base"
+                  data-tour-id="ModalShComlit-Column-Osnovanie-7"
+                >
                   Основание
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-Buyer">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-Buyer"
+                  data-tour-id="ModalShComlit-Column-Pokupatel-8"
+                >
                   Покупатель
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-NeedForShipment">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-NeedForShipment"
+                  data-tour-id="ModalShComlit-Column-PotrebnostKOtgruzke-9"
+                >
                   Потребность к отгрузке
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-FabricNumber">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-FabricNumber"
+                  data-tour-id="ModalShComlit-Column-Artikul-10"
+                >
                   Артикул
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-ShipmentDate">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-ShipmentDate"
+                  data-tour-id="ModalShComlit-Column-DataPlanovoiOtgruzki-11"
+                >
                   Дата плановой отгрузки
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-Executor">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-Executor"
+                  data-tour-id="ModalShComlit-Column-FioSborschika-12"
+                >
                   ФИО сборщика
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-Controller">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-Controller"
+                  data-tour-id="ModalShComlit-Column-FioKontrol-13"
+                >
                   ФИО контроль
                 </YTableTh>
               </YHeadTableRow>
@@ -388,6 +430,7 @@
                       size="small"
                       type="secondary"
                       @click.stop="selectUser('executor', shipmentShildren.id)"
+                      data-tour-id="ModalShComlit-Button-Vybrat-2"
                     >
                       Выбрать
                     </YButton>
@@ -398,6 +441,7 @@
                       size="small"
                       type="secondary"
                       @click.stop="shipmentShildren['builder'] = null"
+                      data-tour-id="ModalShComlit-Button-Deistvie3-3"
                     >
                       <YIcon height="18" name="reset" width="18" />
                     </YButton>
@@ -425,6 +469,7 @@
                       @click.stop="
                         selectUser('controller', shipmentShildren.id)
                       "
+                      data-tour-id="ModalShComlit-Button-Vybrat-4"
                     >
                       Выбрать
                     </YButton>
@@ -435,6 +480,7 @@
                       size="small"
                       type="secondary"
                       @click.stop="shipmentShildren['controller'] = null"
+                      data-tour-id="ModalShComlit-Button-Deistvie5-5"
                     >
                       <YIcon height="18" name="reset" width="18" />
                     </YButton>
@@ -472,6 +518,7 @@
             data-testid="ModalShComlit-Input-Note"
             maxlength="250"
             placeholder="Введите примечание"
+            data-tour-id="ModalShComlit-Field-VveditePrimechanie-1"
           />
         </div>
       </div>
@@ -482,6 +529,7 @@
         data-testid="ModalShComlit-Button-Cancel"
         type="outline"
         @click="closeModal(false)"
+        data-tour-id="ModalShComlit-Button-Otmenit-6"
       >
         Отменить
       </YButton>
@@ -490,6 +538,7 @@
         v-if="state.isReadyForShipping && state.hasAcess"
         data-testid="ModalShComlit-Button-Ship"
         @click="save"
+        data-tour-id="ModalShComlit-Button-Otgruzit-7"
       >
         Отгрузить
       </YButton>
@@ -500,7 +549,11 @@
         position="top-left"
         size="small"
       >
-        <YButton data-testid="ModalShComlit-Button-Ship" disabled>
+        <YButton
+          data-testid="ModalShComlit-Button-Ship"
+          disabled
+          data-tour-id="ModalShComlit-Button-Otgruzit-8"
+        >
           Отгрузить
         </YButton>
       </YTooltip>
@@ -510,6 +563,7 @@
         type="outline"
         :data-testid="`${props.dataTestid}-Button-Print`"
         @click="printModal"
+        data-tour-id="ModalShComlit-Button-Pechat-9"
       >
         <template v-slot:left-icon>
           <YIcon height="16" name="printer" width="16" />
@@ -575,6 +629,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalShComlitTour } from './modal-sh-comlit.tour';
 /**
  * [TemplateDiscovery]:
  * Склад Задачи на отгрузку
@@ -929,6 +985,8 @@ const printModal = (): void => {
     `
   });
 };
+
+const { startThisTour } = useTour('modal-sh-comlit-tour', modalShComlitTour);
 </script>
 
 <style scoped>

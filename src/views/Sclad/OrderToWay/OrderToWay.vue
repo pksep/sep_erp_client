@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="order-to-way" data-testid="OrderToWay">
+  <BasePage
+    class="order-to-way"
+    data-testid="OrderToWay"
+    data-tour-id="OrderToWay-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>
       {{ $t('sclad.transit') }}
     </template>
@@ -60,6 +65,7 @@
             size="small"
             :disabled="!isCanPrint"
             @click="handlePrint"
+            data-tour-id="OrderToWay-Button-Pechat-1"
           >
             <template #default>Печать</template>
 
@@ -80,6 +86,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { orderToWayTour } from './order-to-way.tour';
 import {
   reactive,
   onMounted,
@@ -206,6 +214,8 @@ onMounted(async () => {
 onUnmounted(() => {
   clearPagination();
 });
+
+const { startThisTour } = useTour('order-to-way-tour', orderToWayTour);
 </script>
 
 <style scoped>

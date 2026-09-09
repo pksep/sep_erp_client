@@ -14,12 +14,14 @@
                   v-model="state.entity.name"
                   class="secondary editor__information-input"
                   placeholder="Введите наименование"
+                  data-tour-id="CreatorInventary-Field-VvediteNaimenovanie-1"
                 />
               </div>
               <YButton
                 type="outline"
                 :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.historyModal = true"
+                data-tour-id="CreatorInventary-Button-IstoriyaIzmenenii-1"
               >
                 История изменений
               </YButton>
@@ -45,6 +47,7 @@
                 type="secondary"
                 :disabled="!state.entity.parentId && !state.editedParent"
                 @click="handleChangeParent"
+                data-tour-id="CreatorInventary-Button-Izmenit-2"
               >
                 {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
               </YButton>
@@ -82,6 +85,7 @@
                   is-search
                   :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
+                  data-tour-id="CreatorInventary-Filter-Otvetstvennyi-1"
                 />
               </div>
               <div>
@@ -128,6 +132,7 @@
               class="initial editor__description-textarea"
               maxlength="250"
               placeholder="Введите описание / примечание"
+              data-tour-id="CreatorInventary-Field-VvediteOpisaniePrimechanie-2"
             />
           </section>
           <section class="editor__media">

@@ -3,6 +3,8 @@
     id="consumption-sclad"
     class="consumption-sclad"
     data-testid="ConsumptionSclad"
+    data-tour-id="ConsumptionSclad-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Расход со склада</template>
 
@@ -31,6 +33,7 @@
             show-clear-button
             :multipy="false"
             :options="stateTable.optionsType"
+            data-tour-id="ConsumptionSclad-Filter-Zakazchik-1"
           />
         </div>
 
@@ -58,6 +61,7 @@
           data-testid="ConsumptionSclad-Content-Print"
           size="small"
           @click="printPage"
+          data-tour-id="ConsumptionSclad-Button-Pechat-1"
         >
           <template #left-icon>
             <YIcon
@@ -76,6 +80,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { consumptionScladTour } from './consumption-sclad.tour';
 import { onMounted, onUnmounted } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterType from '@/UI/Filters/FilterType.vue';
@@ -163,6 +169,11 @@ onMounted(async () => {
 onUnmounted(() => {
   resetFilters();
 });
+
+const { startThisTour } = useTour(
+  'consumption-sclad-tour',
+  consumptionScladTour
+);
 </script>
 
 <style scoped>

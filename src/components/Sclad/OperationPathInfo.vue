@@ -70,11 +70,16 @@
           <YTableTh
             colspan="11"
             data-testid="OperationPathInfo-TableHead-Operations"
+            data-tour-id="OperationPathInfo-Column-Prinadlezhnost-1"
           >
             Принадлежность
           </YTableTh>
 
-          <YTableTh colspan="4" data-testid="OperationPathInfo-TableHead-Marks">
+          <YTableTh
+            colspan="4"
+            data-testid="OperationPathInfo-TableHead-Marks"
+            data-tour-id="OperationPathInfo-Column-Otmetki-2"
+          >
             Отметки
           </YTableTh>
         </YHeadTableRow>
@@ -83,19 +88,31 @@
           data-testid="OperationPathInfo-TheadTableRow"
           style="height: 56px; color: var(--text-brand)"
         >
-          <YTableTh data-testid="OperationPathInfo-TheadTableRow-Number">
+          <YTableTh
+            data-testid="OperationPathInfo-TheadTableRow-Number"
+            data-tour-id="OperationPathInfo-Column-Element-3"
+          >
             №
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-Operation">
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-Operation"
+            data-tour-id="OperationPathInfo-Column-Operacii-4"
+          >
             Операции
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-StartTime">
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-StartTime"
+            data-tour-id="OperationPathInfo-Column-NachaloRabotPoOperacii-5"
+          >
             Начало работ по операции
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-RequiredTime">
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-RequiredTime"
+            data-tour-id="OperationPathInfo-Column-DataTrebuemoiGotovnostiNaOperaciyu-6"
+          >
             <YTooltip
               class="operation-path-info__tooltip"
               data-testid="OperationPathInfo-Thead-RequiredTime-Tooltip"
@@ -106,7 +123,10 @@
             </YTooltip>
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-PlanedTime">
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-PlanedTime"
+            data-tour-id="OperationPathInfo-Column-RaschetnayaDataIzgotovleniyaNaOperaciyu-7"
+          >
             <YTooltip
               class="operation-path-info__tooltip"
               data-testid="OperationPathInfo-Thead-PlanedTime-Tooltip"
@@ -117,41 +137,68 @@
             </YTooltip>
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-TimeForm1">
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-TimeForm1"
+            data-tour-id="OperationPathInfo-Column-NormaVrNa1ShtChMin-8"
+          >
             Норма вр., на 1 шт, ч/мин
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-TimeNorm">
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-TimeNorm"
+            data-tour-id="OperationPathInfo-Column-NormaVrItogoChMin-9"
+          >
             Норма вр., Итого ч/мин
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-Complete">
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-Complete"
+            data-tour-id="OperationPathInfo-Column-OstalosVNormoChMin-10"
+          >
             Осталось в нормо ч/мин
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-Status">
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-Status"
+            data-tour-id="OperationPathInfo-Column-GotovnostV-11"
+          >
             Готовность в %
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-Maked">
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-Maked"
+            data-tour-id="OperationPathInfo-Column-SdelanoSht-12"
+          >
             Сделано, шт
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-RemainsToDo">
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-RemainsToDo"
+            data-tour-id="OperationPathInfo-Column-OstalosSdelatSht-13"
+          >
             Осталось сделать, шт.
           </YTableTh>
 
-          <YTableTh />
+          <YTableTh data-tour-id="OperationPathInfo-Column-Stolbec14-14" />
 
-          <YTableTh data-testid="OperationPathInfo-Thead-DateExucator">
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-DateExucator"
+            data-tour-id="OperationPathInfo-Column-DataIspolneniya-15"
+          >
             Дата исполнения
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-Make">
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-Make"
+            data-tour-id="OperationPathInfo-Column-KolVoSdelanoSht-16"
+          >
             Кол-во сделано, шт.
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-Exucator">
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-Exucator"
+            data-tour-id="OperationPathInfo-Column-Ispolnitel-17"
+          >
             Исполнитель
           </YTableTh>
         </YHeadTableRow>

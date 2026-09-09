@@ -14,6 +14,7 @@
         <YTableTh
           class="order-to-way-table__th order-to-way-table__th_checkbox"
           :data-testid="`${dataTestid}-HeadRow-ThCheckbox`"
+          data-tour-id="OrderToWayTable-Column-Stolbec1-1"
         >
           <div
             class="order-to-way-table__wrapper"
@@ -32,6 +33,7 @@
         <YTableTh
           class="order-to-way-table__th order-to-way-table__th_count"
           :data-testid="`${dataTestid}-HeadRow-ThCount`"
+          data-tour-id="OrderToWayTable-Column-Element-2"
         >
           №
         </YTableTh>
@@ -39,6 +41,7 @@
         <YTableTh
           class="order-to-way-table order-to-way-table__th_number"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
+          data-tour-id="OrderToWayTable-Column-OrdertowayTableHeadersNumber-3"
         >
           {{ $t('orderToWay.table.headers.number') }}
         </YTableTh>
@@ -46,6 +49,7 @@
         <YTableTh
           class="order-to-way-table order-to-way-table__th_date-create"
           :data-testid="`${dataTestid}-HeadRow-ThDateCreate`"
+          data-tour-id="OrderToWayTable-Column-OrdertowayTableHeadersDatacreate-4"
         >
           {{ $t('orderToWay.table.headers.dataCreate') }}
         </YTableTh>
@@ -53,6 +57,7 @@
         <YTableTh
           class="order-to-way-table order-to-way-table__th_provider"
           :data-testid="`${dataTestid}-HeadRow-ThProvider`"
+          data-tour-id="OrderToWayTable-Column-OrdertowayTableHeadersProvider-5"
         >
           {{ $t('orderToWay.table.headers.provider') }}
         </YTableTh>
@@ -60,6 +65,7 @@
         <YTableTh
           class="order-to-way-table order-to-way-table__th_number-waybill"
           :data-testid="`${dataTestid}-HeadRow-ThNumberWaybill`"
+          data-tour-id="OrderToWayTable-Column-OrdertowayTableHeadersNumberwaybillanddate-6"
         >
           {{ $t('orderToWay.table.headers.numberWaybillAndDate') }}
         </YTableTh>
@@ -67,6 +73,7 @@
         <YTableTh
           class="order-to-way-table order-to-way-table__th_sum"
           :data-testid="`${dataTestid}-HeadRow-ThSum`"
+          data-tour-id="OrderToWayTable-Column-OrdertowayTableHeadersSum-7"
         >
           {{ $t('orderToWay.table.headers.sum') }}
         </YTableTh>
@@ -82,6 +89,7 @@
         :placeholder="$t('orderToWay.table.search.placeholder')"
         @choosed="handleSearch"
         @enter="handleSearch"
+        data-tour-id="OrderToWayTable-Filter-Filtr1-1"
       />
     </template>
 

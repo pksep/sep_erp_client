@@ -1,5 +1,11 @@
 <template>
-  <ModalRight v-bind="props" width="758px" @close="closeModal">
+  <ModalRight
+    v-bind="props"
+    width="758px"
+    @close="closeModal"
+    data-tour-id="ModalComplect-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title
       >Комплектация заказа {{ props.shipments?.number_order }}</template
     >
@@ -15,12 +21,15 @@
             </template>
             <template #head>
               <YHeadTableRowNew data-testid="ModalKomplect-TableHead-Row">
-                <YTableTh data-testid="ModalKomplect-TableHead-Number"
+                <YTableTh
+                  data-testid="ModalKomplect-TableHead-Number"
+                  data-tour-id="ModalComplect-Column-Element-1"
                   >№</YTableTh
                 >
                 <YTableTh
                   v-if="props.change_complect || props.is_change_komplit"
                   data-testid="ModalKomplect-TableHead-Action"
+                  data-tour-id="ModalComplect-Column-Stolbec2-2"
                 >
                   <unicon
                     data-testid="ModalKomplect-TableHead-ActionIcon"
@@ -29,13 +38,20 @@
                     width="20"
                   />
                 </YTableTh>
-                <YTableTh data-testid="ModalKomplect-TableHead-Designation">
+                <YTableTh
+                  data-testid="ModalKomplect-TableHead-Designation"
+                  data-tour-id="ModalComplect-Column-Oboznachenie-3"
+                >
                   Обозначение
                 </YTableTh>
-                <YTableTh data-testid="ModalKomplect-TableHead-Name"
+                <YTableTh
+                  data-testid="ModalKomplect-TableHead-Name"
+                  data-tour-id="ModalComplect-Column-Naimenovanie-4"
                   >Наименование</YTableTh
                 >
-                <YTableTh data-testid="ModalKomplect-TableHead-Quantity"
+                <YTableTh
+                  data-testid="ModalKomplect-TableHead-Quantity"
+                  data-tour-id="ModalComplect-Column-KolVo-5"
                   >Кол-во</YTableTh
                 >
               </YHeadTableRowNew>
@@ -100,6 +116,7 @@
                     type="number"
                     :data-testid="`ModalKomplect-TableBody-RowQuantityInput${izd.id}`"
                     @change="e => changeKolIzd(inx, e.target)"
+                    data-tour-id="ModalComplect-Field-Pole1-1"
                   />
                   <span
                     v-else
@@ -117,6 +134,7 @@
               data-testid="ModalKomplect-Button-Print"
               size="small"
               @click="printComplit"
+              data-tour-id="ModalComplect-Button-Pechat-1"
             >
               <template v-slot:left-icon>
                 <YIcon height="16" name="printer" width="16" />
@@ -145,6 +163,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalComplectTour } from './modal-complect.tour';
 /**
  * [TemplateDiscovery]:
  * /assembly Сборка далее модальное окно ShipmentsModal
@@ -248,6 +268,8 @@ watchEffect(async () => {
     return closeModal();
   }
 });
+
+const { startThisTour } = useTour('modal-complect-tour', modalComplectTour);
 </script>
 
 <style scoped>

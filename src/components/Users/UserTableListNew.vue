@@ -9,15 +9,24 @@
   >
     <template #head>
       <YHeadTableRow class="user-table-list-new__head-row">
-        <YTableTh class="user-table-list-new__th user-table-list-new__cell">
+        <YTableTh
+          class="user-table-list-new__th user-table-list-new__cell"
+          data-tour-id="UserTableListNew-Column-StaffTableHeadersTabel-1"
+        >
           {{ $t('staff.table.headers.tabel') }}
         </YTableTh>
 
-        <YTableTh class="user-table-list-new__th user-table-list-new__cell">
+        <YTableTh
+          class="user-table-list-new__th user-table-list-new__cell"
+          data-tour-id="UserTableListNew-Column-StaffTableHeadersJobtitle-2"
+        >
           {{ $t('staff.table.headers.jobTitle') }}
         </YTableTh>
 
-        <YTableTh class="user-table-list-new__th user-table-list-new__cell">
+        <YTableTh
+          class="user-table-list-new__th user-table-list-new__cell"
+          data-tour-id="UserTableListNew-Column-StaffTableHeadersFullname-3"
+        >
           {{ $t('staff.table.headers.fullName') }}
         </YTableTh>
       </YHeadTableRow>
@@ -30,6 +39,7 @@
         placeholder="Поиск по табельному номеру или ФИО"
         show-history
         @enter="handleSearch"
+        data-tour-id="UserTableListNew-Filter-PoiskPoTabelnomuNomeruIliFio-1"
       />
     </template>
 

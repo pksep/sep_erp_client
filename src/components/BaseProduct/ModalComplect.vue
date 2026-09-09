@@ -4,6 +4,8 @@
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @close="closeModal"
+    data-tour-id="ModalComplect-Main"
+    @unmount-support="startThisTour"
   >
     <template #title> Полная спецификация </template>
     <Loader
@@ -115,6 +117,7 @@
               :data-testid="`${props.dataTestid}-HandlePrint`"
               :disabled="state.loader || state.printLoader"
               @click="handlePrint"
+              data-tour-id="ModalComplect-Button-Pechat-1"
             >
               <template #left-icon>
                 <YIcon height="16" name="printer" width="16" />
@@ -165,54 +168,63 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Thead-Number`"
+                      data-tour-id="ModalComplect-Column-Element-1"
                     >
                       №
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Thead-TypeParent`"
+                      data-tour-id="ModalComplect-Column-TipRoditelya-2"
                     >
                       Тип родителя
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Thead-ImageParent`"
+                      data-tour-id="ModalComplect-Column-IzobrazhenieRoditelya-3"
                     >
                       Изображение родителя
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Thead-DesignationParent`"
+                      data-tour-id="ModalComplect-Column-OboznachenieRoditelya-4"
                     >
                       Обозначение родителя
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Thead-CountByParent`"
+                      data-tour-id="ModalComplect-Column-KolVoPoRoditelyu-5"
                     >
                       Кол-во по родителю
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Thead-Photo`"
+                      data-tour-id="ModalComplect-Column-Foto-6"
                     >
                       Фото
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Thead-Designation`"
+                      data-tour-id="ModalComplect-Column-Oboznachenie-7"
                     >
                       Обозначение
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Thead-Name`"
+                      data-tour-id="ModalComplect-Column-NaimenovanieSb-8"
                     >
                       Наименование СБ
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Thead-Needs`"
+                      data-tour-id="ModalComplect-Column-Potrebnost-9"
                     >
                       Потребность
                     </YTableTh>
@@ -433,66 +445,77 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th center"
                       :data-testid="`${props.dataTestid}-AccordionThead-Number`"
+                      data-tour-id="ModalComplect-Column-Element-10"
                     >
                       №
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-AccordionThead-TypeParent`"
+                      data-tour-id="ModalComplect-Column-TipRoditelya-11"
                     >
                       Тип родителя
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-AccordionThead-ImageParent`"
+                      data-tour-id="ModalComplect-Column-IzobrazhenieRoditelya-12"
                     >
                       Изображение родителя
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-AccordionThead-DesignationParent`"
+                      data-tour-id="ModalComplect-Column-OboznachenieRoditelya-13"
                     >
                       Обозначение родителя
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-AccordionThead-CountParent`"
+                      data-tour-id="ModalComplect-Column-KolVoPoRoditelyu-14"
                     >
                       Кол-во по родителю
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-AccordionThead-Photo`"
+                      data-tour-id="ModalComplect-Column-Foto-15"
                     >
                       Фото
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-AccordionThead-Designation`"
+                      data-tour-id="ModalComplect-Column-Oboznachenie-16"
                     >
                       Обозначение
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-AccordionThead-NameDetal`"
+                      data-tour-id="ModalComplect-Column-NaimenovanieDetali-17"
                     >
                       Наименование детали
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-AccordionThead-Material`"
+                      data-tour-id="ModalComplect-Column-MaterialZagotovki-18"
                     >
                       Материал заготовки
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored table-in-column modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-AccordionThead-Size`"
+                      data-tour-id="ModalComplect-Column-RazmerZagotovki-19"
                     >
                       Размер заготовки
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-AccordionThead-Need`"
+                      data-tour-id="ModalComplect-Column-Potrebnost-20"
                     >
                       Потребность
                     </YTableTh>
@@ -711,18 +734,21 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Thead-Number`"
+                      data-tour-id="ModalComplect-Column-Element-21"
                     >
                       №
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Thead-Name`"
+                      data-tour-id="ModalComplect-Column-Naimenovanie-22"
                     >
                       Наименование
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Thead-Count`"
+                      data-tour-id="ModalComplect-Column-KolVo-23"
                     >
                       Кол-во
                     </YTableTh>
@@ -819,12 +845,14 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Thead-Number`"
+                      data-tour-id="ModalComplect-Column-Element-24"
                     >
                       №
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Thead-Name`"
+                      data-tour-id="ModalComplect-Column-Naimenovanie-25"
                     >
                       Наименование
                     </YTableTh>
@@ -832,6 +860,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Thead-Meters`"
+                      data-tour-id="ModalComplect-Column-Parametry-26"
                     >
                       Параметры
                     </YTableTh>
@@ -930,18 +959,21 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Thead-Number`"
+                      data-tour-id="ModalComplect-Column-Element-27"
                     >
                       №
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Thead-Name`"
+                      data-tour-id="ModalComplect-Column-Naimenovanie-28"
                     >
                       Наименование
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Thead-Count`"
+                      data-tour-id="ModalComplect-Column-KolVo-29"
                     >
                       Кол-во
                     </YTableTh>
@@ -1027,6 +1059,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalComplectTour } from './modal-complect.tour';
 /**
  * [TemplateDiscovery]:
  * /cbed База сборочных единиц
@@ -1449,6 +1483,8 @@ onMounted(async () => {
 
   state.loader = false;
 });
+
+const { startThisTour } = useTour('modal-complect-tour', modalComplectTour);
 </script>
 
 <style scoped>

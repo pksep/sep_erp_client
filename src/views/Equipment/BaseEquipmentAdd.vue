@@ -4,9 +4,13 @@
     title="Создание оборудования"
     :action="ActionsEnum.create"
     @save="saveEquipment"
+    data-tour-id="BaseEquipmentAdd-Main"
+    @unmount-support="startThisTour"
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { baseEquipmentAddTour } from './base-equipment-add.tour';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import CreatorEquipment from '@/views/Equipment/CreatorEquipment.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
@@ -34,4 +38,9 @@ const saveEquipment = async (formData: FormData): Promise<void> => {
     }, 1000);
   }
 };
+
+const { startThisTour } = useTour(
+  'base-equipment-add-tour',
+  baseEquipmentAddTour
+);
 </script>

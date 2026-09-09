@@ -4,6 +4,8 @@
     width="590px"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
+    data-tour-id="ModalComplectKit-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Передача на сборку</template>
 
@@ -101,27 +103,32 @@
                 >
                   <YTableTh
                     :data-testid="`ModalComplectKit-AssemblyTableHeaderKitNumber`"
+                    data-tour-id="ModalComplectKit-Column-Nabora-1"
                   >
                     № набора
                   </YTableTh>
                   <YTableTh
                     :data-testid="`ModalComplectKit-AssemblyTableHeaderKitQuantity`"
+                    data-tour-id="ModalComplectKit-Column-KolVoVNabore-2"
                   >
                     Кол-во <br />
                     в наборе
                   </YTableTh>
                   <YTableTh
                     :data-testid="`ModalComplectKit-AssemblyTableHeaderKitTransferred`"
+                    data-tour-id="ModalComplectKit-Column-PeredanoNaSborku-3"
                   >
                     Передано на сборку
                   </YTableTh>
                   <YTableTh
                     :data-testid="`ModalComplectKit-AssemblyTableHeaderReceiver`"
+                    data-tour-id="ModalComplectKit-Column-Poluchatel-4"
                   >
                     Получатель
                   </YTableTh>
                   <YTableTh
                     :data-testid="`ModalComplectKit-AssemblyTableHeaderSelect`"
+                    data-tour-id="ModalComplectKit-Column-Vydelit-5"
                   >
                     Выделить
                   </YTableTh>
@@ -173,6 +180,7 @@
                         type="secondary"
                         :disabled="!Number(kit.setValue)"
                         @click="selectUser(kit)"
+                        data-tour-id="ModalComplectKit-Button-Vybrat-1"
                       >
                         Выбрать
                       </YButton>
@@ -185,6 +193,7 @@
                         size="small"
                         type="secondary"
                         @click.stop="kit.receiving_user_id = null"
+                        data-tour-id="ModalComplectKit-Button-Deistvie2-2"
                       >
                         <YIcon height="18" name="reset" width="18" />
                       </YButton>
@@ -234,6 +243,7 @@
             autofocus
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Cancel`"
             @click="closeModal"
+            data-tour-id="ModalComplectKit-Button-Otmenit-3"
           >
             Отменить
           </YButton>
@@ -246,6 +256,7 @@
               state.assemblyKit.every(ass => !Number(ass.setValue))
             "
             @click="startToWokring()"
+            data-tour-id="ModalComplectKit-Button-Provesti-4"
           >
             Провести
           </YButton>
@@ -267,6 +278,8 @@
   <Loader v-if="state.loader" data-testid="ModalComplectKit-Loader" />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalComplectKitTour } from './modal-complect-kit.tour';
 /**
  * [TemplateDiscovery]:
  * Скомплектованные наборы
@@ -435,6 +448,11 @@ watch(
       closeModal();
     }
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-complect-kit-tour',
+  modalComplectKitTour
 );
 </script>
 

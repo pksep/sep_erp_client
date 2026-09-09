@@ -23,6 +23,7 @@
         class="avatar-block__input"
         type="file"
         @change="handleEdit"
+        data-tour-id="AvatarBlock-Field-Pole1-1"
       />
       <YIcon
         class="avatar-block__edit-icon"

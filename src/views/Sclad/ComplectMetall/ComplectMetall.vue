@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="complect-metall" data-testid="CuttingMetall">
+  <BasePage
+    class="complect-metall"
+    data-testid="CuttingMetall"
+    data-tour-id="ComplectMetall-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> Комплектация Металлообработки </template>
 
     <template #default>
@@ -20,6 +25,7 @@
             :type-entity="stateOperations.orderTypeEntity"
             @unmount-select="unmountSelectOrderFilter"
             @unmount-type="unmountChangeTypeOrderFilter"
+            data-tour-id="ComplectMetall-Filter-Filtr1-1"
           />
 
           <div
@@ -32,6 +38,7 @@
               :data-testid="`${props.dataTestid}-ParentFilter`"
               :initial-ids="stateOperations.initialParentIds"
               @unmount-select="unmountChangePrantData"
+              data-tour-id="ComplectMetall-Filter-Filtr2-2"
             />
 
             <FilterType
@@ -42,6 +49,7 @@
               :data-testid="`${props.dataTestid}-FilterType`"
               :multiply="false"
               :options="stateOperations.typeOptions"
+              data-tour-id="ComplectMetall-Filter-Status-3"
             />
           </div>
 
@@ -82,6 +90,7 @@
                 :data-testid="`${props.dataTestid}-Button-Columns`"
                 :disabled="state.isShowColumnsSelect"
                 @click="handleClickShowColumnsSelect"
+                data-tour-id="ComplectMetall-Button-StolbcyDlyaPechati-1"
               >
                 <template #left-icon>
                   <YIcon
@@ -102,6 +111,7 @@
               size="small"
               disabled
               :data-testid="`${props.dataTestid}-Button-Export`"
+              data-tour-id="ComplectMetall-Button-EksportVExcel-2"
             >
               Экспорт в EXCEL
             </YButton>
@@ -111,6 +121,7 @@
               size="small"
               disabled
               :data-testid="`${props.dataTestid}-Button-Request`"
+              data-tour-id="ComplectMetall-Button-SformirovatZayavku-3"
             >
               Сформировать заявку
             </YButton>
@@ -135,6 +146,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { complectMetallTour } from './complect-metall.tour';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -246,6 +259,8 @@ onMounted(async () => {
 
   init();
 });
+
+const { startThisTour } = useTour('complect-metall-tour', complectMetallTour);
 </script>
 
 <style scoped>

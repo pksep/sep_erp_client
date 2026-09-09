@@ -1,5 +1,5 @@
 <template>
-  <BasePage>
+  <BasePage data-tour-id="PriceHorsPage-Main" @unmount-support="startThisTour">
     <template #title>{{ $tt('views.settings.priceHors') }}</template>
 
     <template #default>
@@ -24,6 +24,7 @@
             size="small"
             :disabled="isOldValue || !hasAcess"
             @click="unmountsUpdate"
+            data-tour-id="PriceHorsPage-Button-Sohranit-1"
           >
             Сохранить
           </YButton>
@@ -36,6 +37,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { priceHorsPageTour } from './price-hors-page.tour';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -66,6 +69,8 @@ onMounted(async () => {
   await getNormHourse();
   state.loader = false;
 });
+
+const { startThisTour } = useTour('price-hors-page-tour', priceHorsPageTour);
 </script>
 
 <style scoped>

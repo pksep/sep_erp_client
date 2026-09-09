@@ -9,6 +9,7 @@
           <YHeadTableRow>
             <YTableTh
               class="select-provider-table__th select-provider-table__th_checkbox"
+              data-tour-id="SelectProviderTable-Column-Stolbec1-1"
             >
               <div class="select-provider-table__wrapper">
                 <YCheckbox
@@ -21,12 +22,14 @@
 
             <YTableTh
               class="select-provider-table__th select-provider-table__th_inn"
+              data-tour-id="SelectProviderTable-Column-Inn-2"
             >
               ИНН
             </YTableTh>
 
             <YTableTh
               class="select-provider-table__th select-provider-table__th_name"
+              data-tour-id="SelectProviderTable-Column-NaimenovaniePostavschika-3"
             >
               Наименование поставщика
             </YTableTh>
@@ -39,6 +42,7 @@
             placeholder="Поиск по ИНН и наименованию"
             show-history
             @enter="keySearch"
+            data-tour-id="SelectProviderTable-Filter-PoiskPoInnINaimenovaniyu-1"
           />
         </template>
 
@@ -81,6 +85,7 @@
       size="small"
       :disabled="!state.checkedProviders.length"
       @click="setSelected"
+      data-tour-id="SelectProviderTable-Button-Dobavit-1"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />

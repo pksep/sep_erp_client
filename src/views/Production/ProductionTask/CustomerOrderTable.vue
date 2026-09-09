@@ -4,18 +4,21 @@
       <YHeadTableRow class="customer-order-table__head-row">
         <YTableTh
           class="customer-order-table__th customer-order-table__th_number"
+          data-tour-id="CustomerOrderTable-Column-Element-1"
         >
           №
         </YTableTh>
 
         <YTableTh
           class="customer-order-table__th customer-order-table__th_choosed"
+          data-tour-id="CustomerOrderTable-Column-VybrannyeZakazyPokupatelya-2"
         >
           Выбранные заказы покупателя
         </YTableTh>
 
         <YTableTh
           class="customer-order-table__th customer-order-table__th_data-shipment"
+          data-tour-id="CustomerOrderTable-Column-DataPlanovoiOtgruzki-3"
         >
           Дата плановой отгрузки
         </YTableTh>

@@ -5,6 +5,8 @@
     :data-testid="props.dataTestid"
     :open="props.open"
     @unmount-close="handleClose"
+    data-tour-id="ModalHistoryAction-Main"
+    @unmount-support="startThisTour"
   >
     <template #title> История изменений </template>
 
@@ -57,11 +59,13 @@
             <FilterUser
               v-model="state.responsibleId"
               class="modal-history-action__filter"
+              data-tour-id="ModalHistoryAction-Filter-Filtr1-1"
             />
 
             <FilterActionType
               v-model="state.choosenCategory"
               class="modal-history-action__filter"
+              data-tour-id="ModalHistoryAction-Filter-Filtr2-2"
             />
 
             <YButton
@@ -69,6 +73,7 @@
               size="small"
               :disabled="isDisabledResetButton"
               @click="handleResetButton"
+              data-tour-id="ModalHistoryAction-Button-Sbrosit-1"
             >
               Сбросить
             </YButton>
@@ -92,6 +97,7 @@
                 class="modal-history-action__th modal-history-action__th_date"
                 width="160"
                 :data-testid="`${props.dataTestid}-Thead-Date`"
+                data-tour-id="ModalHistoryAction-Column-DataIVremya-1"
               >
                 Дата и время
               </YTableTh>
@@ -100,6 +106,7 @@
                 class="modal-history-action__th modal-history-action__th_user"
                 width="130"
                 :data-testid="`${props.dataTestid}-Thead-User`"
+                data-tour-id="ModalHistoryAction-Column-Sotrudnik-2"
               >
                 Сотрудник
               </YTableTh>
@@ -109,6 +116,7 @@
                 class="modal-history-action__th modal-history-action__th_type"
                 width="150"
                 :data-testid="`${props.dataTestid}-Thead-Type`"
+                data-tour-id="ModalHistoryAction-Column-TipSuschnosti-3"
               >
                 Тип сущности
               </YTableTh>
@@ -117,6 +125,7 @@
                 class="modal-history-action__th modal-history-action__th_job"
                 width="258"
                 :data-testid="`${props.dataTestid}-Thead-Action`"
+                data-tour-id="ModalHistoryAction-Column-Deistvie-4"
               >
                 Действие
               </YTableTh>
@@ -246,6 +255,7 @@
           class="modal-history-action__button"
           type="outline"
           @click="handleClose"
+          data-tour-id="ModalHistoryAction-Button-Zakryt-2"
         >
           Закрыть
         </YButton>
@@ -254,6 +264,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalHistoryActionTour } from './modal-history-action.tour';
 /**
  * [TemplateDiscovery]:
  * Склад => заказано у поставщиков => создать заказ => поставщик
@@ -713,6 +725,11 @@ watch(
       reset();
     }
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-history-action-tour',
+  modalHistoryActionTour
 );
 </script>
 

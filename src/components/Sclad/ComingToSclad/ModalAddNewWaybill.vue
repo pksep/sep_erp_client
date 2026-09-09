@@ -12,6 +12,8 @@
     @unmount-documents="unmountDocuments"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-unmounted="unmountUnmounted"
+    data-tour-id="ModalAddNewWaybill-Main"
+    @unmount-support="startThisTour"
   >
     <template #default>
       <div
@@ -48,6 +50,7 @@
           :selected-label="stateProvider.selectedProvider?.name"
           @clear="unmountClearProvider"
           @click="state.isShowProvidersModal = true"
+          data-tour-id="ModalAddNewWaybill-Filter-Postavschik-1"
         />
 
         <ContrastBlock
@@ -183,6 +186,7 @@
               :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Button-Add`"
               :disabled="!isDisabled"
               @click="handleChoseComings"
+              data-tour-id="ModalAddNewWaybill-Button-Dobavit-1"
             >
               <template #left-icon>
                 <YIcon
@@ -242,6 +246,7 @@
           autofocus
           :data-testid="`${dataTestid}-Buttons-Cancel`"
           @click="unmountClose"
+          data-tour-id="ModalAddNewWaybill-Button-Otmenit-2"
         >
           Отменить
         </YButton>
@@ -251,6 +256,7 @@
           :data-testid="`${dataTestid}-Buttons-Create`"
           :disabled="!hasAccess || !isExitsChoosedItems"
           @click="handleCreateWaybill"
+          data-tour-id="ModalAddNewWaybill-Button-Sozdat-3"
         >
           Создать
         </YButton>
@@ -285,6 +291,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAddNewWaybillTour } from './modal-add-new-waybill.tour';
 import useDelivery from '@/api/delivery';
 import type {
   IDeliveryByCompany,
@@ -1241,6 +1249,11 @@ watch(
   {
     immediate: true
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-add-new-waybill-tour',
+  modalAddNewWaybillTour
 );
 </script>
 

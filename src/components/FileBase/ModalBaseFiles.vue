@@ -4,6 +4,8 @@
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @close="handleClose"
+    data-tour-id="ModalBaseFiles-Main"
+    @unmount-support="startThisTour"
   >
     <div
       class="modal-files-content"
@@ -37,6 +39,7 @@
                 class="table-yui-kit__th"
                 width="40px"
                 :data-testid="`${props.dataTestid}-Thead-Number`"
+                data-tour-id="ModalBaseFiles-Column-Element-1"
               >
                 №
               </YTableTh>
@@ -45,6 +48,7 @@
                 class="table-yui-kit__th"
                 width="50px"
                 :data-testid="`${props.dataTestid}-Thead-Type`"
+                data-tour-id="ModalBaseFiles-Column-Tip-2"
               >
                 Тип
               </YTableTh>
@@ -53,6 +57,7 @@
                 class="table-yui-kit__th"
                 width="380px"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
+                data-tour-id="ModalBaseFiles-Column-Vybrannoe-3"
               >
                 Выбранное
               </YTableTh>
@@ -61,6 +66,7 @@
                 class="table-yui-kit__th"
                 width="34px"
                 :data-testid="`${props.dataTestid}-Thead-Remove`"
+                data-tour-id="ModalBaseFiles-Column-Stolbec4-4"
               />
             </YHeadTableRow>
           </thead>
@@ -105,6 +111,7 @@
                     type="ghost"
                     :data-testid="`${props.dataTestid}-ButtonRemove${file.id}`"
                     @click="deleteFile(file.id)"
+                    data-tour-id="ModalBaseFiles-Button-Deistvie1-1"
                   >
                     <YIcon
                       name="delete-small"
@@ -129,6 +136,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-FooterButtons-CancelButton`"
             @click="handleClose"
+            data-tour-id="ModalBaseFiles-Button-Otmenit-2"
           >
             Отменить</YButton
           >
@@ -139,6 +147,7 @@
               JSON.stringify(state.modalArrFiles)
             "
             @click="returnFileSelectList"
+            data-tour-id="ModalBaseFiles-Button-Dobavit-3"
           >
             Добавить</YButton
           >
@@ -154,6 +163,8 @@
   </YModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalBaseFilesTour } from './modal-base-files.tour';
 /**
  * [TemplateDiscovery]:
  * /detal/add Добавление детали
@@ -244,6 +255,8 @@ onMounted(async () => {
   if (props.fileArrModal) state.modalArrFiles = props.fileArrModal;
   state.openModal = true;
 });
+
+const { startThisTour } = useTour('modal-base-files-tour', modalBaseFilesTour);
 </script>
 
 <style scoped>

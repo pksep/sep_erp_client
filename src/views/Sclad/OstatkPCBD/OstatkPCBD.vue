@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="ostatki-pcbd" data-testid="OstatkPCBD-Div-Container">
+  <BasePage
+    class="ostatki-pcbd"
+    data-testid="OstatkPCBD-Div-Container"
+    data-tour-id="OstatkPCBD-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>
       {{ $tt('views.ostatkiPCBD.title') }}
       {{ $tt('views.ostatkiPCBD.additionToTitle') }}
@@ -100,6 +105,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { ostatkPCBDTour } from './ostatk-pcbd.tour';
 import { reactive, computed, defineAsyncComponent } from 'vue';
 
 import { useAuthStore } from '@/stores/auth';
@@ -356,6 +363,8 @@ const loadDetal = async (data: GetRemainsDetalDtoType) => {
     state.isDetalLoading = false;
   }
 };
+
+const { startThisTour } = useTour('ostatk-pcbd-tour', ostatkPCBDTour);
 </script>
 
 <style scoped>

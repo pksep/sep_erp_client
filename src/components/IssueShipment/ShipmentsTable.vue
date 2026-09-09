@@ -23,6 +23,7 @@
                 class="table-yui-kit__th colored"
                 width="26"
                 :data-testid="`${props.dataTestid}-Thead-Popover`"
+                data-tour-id="ShipmentsTable-Column-Stolbec1-1"
               >
                 <YCheckbox
                   v-if="!props.deleteIcon"

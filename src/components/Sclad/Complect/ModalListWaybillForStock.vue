@@ -6,6 +6,8 @@
     :loader="state.loader"
     @unmount-close="closeModal"
     @unmount-refresh="loadWaybills"
+    data-tour-id="ModalListWaybillForStock-Main"
+    @unmount-support="startThisTour"
   >
     <template #title> Список отгрузок </template>
     <template #default>
@@ -27,18 +29,25 @@
               >
                 <YTableTh
                   data-testid="ModalListWaybillForStock-TableHeadNumber"
+                  data-tour-id="ModalListWaybillForStock-Column-Element-1"
                 >
                   №
                 </YTableTh>
-                <YTableTh data-testid="ModalListWaybillForStock-TableHeadDate">
+                <YTableTh
+                  data-testid="ModalListWaybillForStock-TableHeadDate"
+                  data-tour-id="ModalListWaybillForStock-Column-DataIVremya-2"
+                >
                   Дата и время
                 </YTableTh>
                 <YTableTh
                   data-testid="ModalListWaybillForStock-TableHeadQuantity"
+                  data-tour-id="ModalListWaybillForStock-Column-KolVo-3"
                 >
                   Кол-во
                 </YTableTh>
-                <YTableTh data-testid="ModalListWaybillForStock-TableHeadFIO"
+                <YTableTh
+                  data-testid="ModalListWaybillForStock-TableHeadFIO"
+                  data-tour-id="ModalListWaybillForStock-Column-Fio-4"
                   >ФИО</YTableTh
                 >
               </YHeadTableRow>
@@ -82,6 +91,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalListWaybillForStockTour } from './modal-list-waybill-for-stock.tour';
 /**
  * [TemplateDiscovery]:
  * /complect_kit/0/null/null Скомплектованные наборы
@@ -193,6 +204,11 @@ watch(
     // При открытии выполняем основной запрос модального окна.
     await loadWaybills();
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-list-waybill-for-stock-tour',
+  modalListWaybillForStockTour
 );
 </script>
 

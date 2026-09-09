@@ -16,8 +16,22 @@
       }}"?
     </span>
     <div class="dialog-change-urgency__buttons">
-      <YButton size="small" type="secondary" @click="cancel"> Нет </YButton>
-      <YButton size="small" type="primary" @click="change"> Да </YButton>
+      <YButton
+        size="small"
+        type="secondary"
+        @click="cancel"
+        data-tour-id="DueCalendar-Button-Net-1"
+      >
+        Нет
+      </YButton>
+      <YButton
+        size="small"
+        type="primary"
+        @click="change"
+        data-tour-id="DueCalendar-Button-Da-2"
+      >
+        Да
+      </YButton>
     </div>
   </YDialog>
 </template>

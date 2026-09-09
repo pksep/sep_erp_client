@@ -4,6 +4,8 @@
     class="modal-start-production"
     width="870px"
     @unmount-close="unmountCloseModal"
+    data-tour-id="ModalStartProduction-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>{{ $t('startProduction.title') }}</template>
 
@@ -57,6 +59,7 @@
                 <YTableTh
                   class="modal-start-production__th modal-start-production__th_designation"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Designation"
+                  data-tour-id="ModalStartProduction-Column-StartproductionTableHeadersDesignation-1"
                 >
                   {{ $t('startProduction.table.headers.designation') }}
                 </YTableTh>
@@ -64,6 +67,7 @@
                 <YTableTh
                   class="modal-start-production__th modal-start-production__th_name"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Name"
+                  data-tour-id="ModalStartProduction-Column-StartproductionTableHeadersName-2"
                 >
                   {{ $t('startProduction.table.headers.name') }}
                 </YTableTh>
@@ -71,6 +75,7 @@
                 <YTableTh
                   class="modal-start-production__th modal-start-production__th_date"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Date"
+                  data-tour-id="ModalStartProduction-Column-DataTrebuemoiGotovnostiSklada-3"
                 >
                   Дата требуемой готовности склада
                 </YTableTh>
@@ -78,6 +83,7 @@
                 <YTableTh
                   class="modal-start-production__th modal-start-production__th_count"
                   data-testid="ModalStartProduction-ComplectationTableHeader-OrderQuantity"
+                  data-tour-id="ModalStartProduction-Column-StartproductionTableHeadersQuantitybycustomerorders-4"
                 >
                   <YTooltip
                     class="modal-start-production__tooltip"
@@ -100,6 +106,7 @@
                 <YTableTh
                   class="modal-start-production__th modal-start-production__th_recomendation"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Recommendation"
+                  data-tour-id="ModalStartProduction-Column-StartproductionTableHeadersRecommendationforordering-5"
                 >
                   {{
                     $t(
@@ -111,6 +118,7 @@
                 <YTableTh
                   class="modal-start-production__th modal-start-production__th_quantity"
                   data-testid="ModalStartProduction-ComplectationTableHeader-MyQuantity"
+                  data-tour-id="ModalStartProduction-Column-StartproductionTableHeadersMyquantity-6"
                 >
                   {{ $t('startProduction.table.headers.myQuantity') }}
                 </YTableTh>
@@ -208,6 +216,7 @@
             class="modal-start-production__textarea minor"
             data-testid="ModalStartProduction-NoteTextarea"
             :placeholder="$t('startProduction.textarea.placeholder')"
+            data-tour-id="ModalStartProduction-Field-Pole1-1"
           />
         </div>
       </section>
@@ -230,6 +239,7 @@
           type="outline"
           autofocus
           @click="unmountCloseModal"
+          data-tour-id="ModalStartProduction-Button-StartproductionButtonsCancel-1"
         >
           {{ $t('startProduction.buttons.cancel') }}
         </YButton>
@@ -239,6 +249,7 @@
           data-testid="ModalStartProduction-ComplectationTable-InProduction"
           :disabled="state.loader"
           @click="start"
+          data-tour-id="ModalStartProduction-Button-StartproductionButtonsIntoproduction-2"
         >
           {{ $t('startProduction.buttons.intoProduction') }}
         </YButton>
@@ -247,6 +258,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalStartProductionTour } from './modal-start-production.tour';
 /**
  * [TemplateDiscovery]:
  * Дефицит сборочных единиц => Запустить в производство
@@ -382,6 +395,11 @@ const endResult = async (res): Promise<void> => {
   emit('unmount-save', results);
   unmountCloseModal();
 };
+
+const { startThisTour } = useTour(
+  'modal-start-production-tour',
+  modalStartProductionTour
+);
 </script>
 
 <style scoped>

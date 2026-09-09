@@ -55,6 +55,7 @@
           class="consumption-sclad-table__th"
           colspan="3"
           :data-testid="`${props.dataTestid}-HeadRow-ThNumber`"
+          data-tour-id="ConsumptionScladTable-Column-Nakladnye-1"
         >
           Накладные
         </YTableTh>
@@ -63,6 +64,7 @@
           class="consumption-sclad-table__th"
           colspan="6"
           :data-testid="`${props.dataTestid}-HeadRow-ThPopover`"
+          data-tour-id="ConsumptionScladTable-Column-InformaciyaOZakaze-2"
         >
           Информация о заказе
         </YTableTh>
@@ -75,6 +77,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThNumber`"
+          data-tour-id="ConsumptionScladTable-Column-Element-3"
         >
           №
         </YTableTh>
@@ -82,6 +85,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThDate`"
+          data-tour-id="ConsumptionScladTable-Column-Data-4"
         >
           Дата
         </YTableTh>
@@ -89,6 +93,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThBase`"
+          data-tour-id="ConsumptionScladTable-Column-Osnovanie-5"
         >
           Основание
         </YTableTh>
@@ -96,11 +101,13 @@
         <YTableTh
           class="consumption-sclad-table__th"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThPopover`"
+          data-tour-id="ConsumptionScladTable-Column-Stolbec6-6"
         />
 
         <YTableTh
           class="consumption-sclad-table__th"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThNumberOrder`"
+          data-tour-id="ConsumptionScladTable-Column-Zakaza-7"
         >
           № заказа
         </YTableTh>
@@ -108,6 +115,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThType`"
+          data-tour-id="ConsumptionScladTable-Column-TipSuschnosti-8"
         >
           Тип сущности
         </YTableTh>
@@ -115,6 +123,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThName`"
+          data-tour-id="ConsumptionScladTable-Column-Naimenovanie-9"
         >
           Наименование
         </YTableTh>
@@ -122,6 +131,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThCount`"
+          data-tour-id="ConsumptionScladTable-Column-KolVo-10"
         >
           Кол-во
         </YTableTh>
@@ -129,6 +139,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThCustomer`"
+          data-tour-id="ConsumptionScladTable-Column-Zakazchik-11"
         >
           Заказчик
         </YTableTh>
@@ -144,6 +155,7 @@
         :data-testid="`${props.dataTestid}-Search`"
         @choosed="unmountSearch"
         @enter="unmountSearch"
+        data-tour-id="ConsumptionScladTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
       />
     </template>
 

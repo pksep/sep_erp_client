@@ -13,6 +13,7 @@
         <YTableTh
           class="table-demand-order__th table-demand-order__th_number"
           :data-testid="`${props.dataTestid}-HeadRow-Number`"
+          data-tour-id="TableDemandOrder-Column-Element-1"
         >
           №
         </YTableTh>
@@ -20,6 +21,7 @@
         <YTableTh
           class="table-demand-order__th table-demand-order__th_designation"
           :data-testid="`${props.dataTestid}-HeadRow-Designation`"
+          data-tour-id="TableDemandOrder-Column-Oboznachenie-2"
         >
           Обозначение
         </YTableTh>
@@ -27,6 +29,7 @@
         <YTableTh
           class="table-demand-order__th table-demand-order__th_name"
           :data-testid="`${props.dataTestid}-HeadRow-Name`"
+          data-tour-id="TableDemandOrder-Column-Naimenovanie-3"
         >
           Наименование
         </YTableTh>
@@ -34,6 +37,7 @@
         <YTableTh
           class="table-demand-order__th table-demand-order__th_image"
           :data-testid="`${props.dataTestid}-HeadRow-Image`"
+          data-tour-id="TableDemandOrder-Column-Foto-4"
         >
           Фото
         </YTableTh>
@@ -41,6 +45,7 @@
         <YTableTh
           class="table-demand-order__th table-demand-order__th_order-number"
           :data-testid="`${props.dataTestid}-HeadRow-NumberCustomerOrder`"
+          data-tour-id="TableDemandOrder-Column-ZakazaPokupatelyaZp-5"
         >
           № Заказа покупателя (ЗП)
         </YTableTh>
@@ -48,6 +53,7 @@
         <YTableTh
           class="table-demand-order__th table-demand-order__th_order-number"
           :data-testid="`${props.dataTestid}-HeadRow-NumberStockOrder`"
+          data-tour-id="TableDemandOrder-Column-ZakazaSkladaZs-6"
         >
           № Заказа склада (ЗС)
         </YTableTh>
@@ -55,6 +61,7 @@
         <YTableTh
           class="table-demand-order__th table-demand-order__th_order-number"
           :data-testid="`${props.dataTestid}-HeadRow-NumberProductionTask`"
+          data-tour-id="TableDemandOrder-Column-Pz-7"
         >
           № ПЗ
         </YTableTh>
@@ -62,6 +69,7 @@
         <YTableTh
           class="table-demand-order__th table-demand-order__th_orders"
           :data-testid="`${props.dataTestid}-HeadRow-Orders`"
+          data-tour-id="TableDemandOrder-Column-Zakazy-8"
         >
           Заказы
         </YTableTh>
@@ -69,6 +77,7 @@
         <YTableTh
           class="table-demand-order__th table-demand-order__th_required-time"
           :data-testid="`${props.dataTestid}-HeadRow-RequiredTime`"
+          data-tour-id="TableDemandOrder-Column-TrebuemoeVremyaGotovnostiTekuscheiSuschnosti-9"
         >
           <YTooltip
             class="table-demand-order__tooltip"
@@ -83,6 +92,7 @@
         <YTableTh
           class="table-demand-order__th table-demand-order__th_count"
           :data-testid="`${props.dataTestid}-HeadRow-CountOnOrder`"
+          data-tour-id="TableDemandOrder-Column-KolVoNaZakaz-10"
         >
           Кол-во на заказ
         </YTableTh>
@@ -90,6 +100,7 @@
         <YTableTh
           class="table-demand-order__th table-demand-order__th_demand"
           :data-testid="`${props.dataTestid}-HeadRow-Demand`"
+          data-tour-id="TableDemandOrder-Column-PotrebNostNaZakaz-11"
         >
           Потреб-ность на заказ
         </YTableTh>
@@ -97,6 +108,7 @@
         <YTableTh
           class="table-demand-order__th table-demand-order__th_deficit"
           :data-testid="`${props.dataTestid}-HeadRow-DeficitOnOrder`"
+          data-tour-id="TableDemandOrder-Column-DeficitNaZakaz-12"
         >
           Дефицит на заказ
         </YTableTh>

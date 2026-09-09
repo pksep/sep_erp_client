@@ -3,6 +3,8 @@
     class="modal-files right-menu-modal"
     :open="state.openModal"
     @close="handleClose"
+    data-tour-id="ModalAttachFileComponent-Main"
+    @unmount-support="startThisTour"
   >
     <div class="modal-files-content">
       <h3 class="modal-files-title">Библиотека документов</h3>
@@ -12,6 +14,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAttachFileComponentTour } from './modal-attach-file-component.tour';
 import { onMounted, reactive, watch } from 'vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import { IAttachFileComponentModal } from '@/components/Contact/interfaces/interface';
@@ -46,6 +50,11 @@ onMounted(() => {
     state.openModal = true;
   }
 });
+
+const { startThisTour } = useTour(
+  'modal-attach-file-component-tour',
+  modalAttachFileComponentTour
+);
 </script>
 <style scoped>
 .modal-files {

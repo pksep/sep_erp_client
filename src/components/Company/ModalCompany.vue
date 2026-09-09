@@ -7,6 +7,8 @@
     :is-error="state.isFetchError"
     @unmount-close="closeModal"
     @unmount-refresh="loadCompany"
+    data-tour-id="ModalCompany-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>
       <template v-if="!state.isEdit">
@@ -49,6 +51,7 @@
                 type="outline"
                 :data-testid="`${props.dataTestid}-ModalCompany-Button`"
                 @click="state.historyModal = true"
+                data-tour-id="ModalCompany-Button-IstoriyaIzmenenii-1"
                 >История изменений</YButton
               >
 
@@ -84,6 +87,7 @@
               placeholder="Введите примечание"
               :data-testid="`${props.dataTestid}-Textarea`"
               :readonly="!state.isEdit"
+              data-tour-id="ModalCompany-Field-VveditePrimechanie-1"
             />
 
             <section :data-testid="`${props.dataTestid}-MediaSlider`">
@@ -178,6 +182,7 @@
                     class="initial short-information__information-input minor"
                     placeholder="Введите Наименование"
                     :data-testid="`${props.dataTestid}-Name-Input`"
+                    data-tour-id="ModalCompany-Field-VvediteNaimenovanie-2"
                   />
                   <div
                     v-else
@@ -199,6 +204,7 @@
                     class="initial short-information__information-input minor"
                     placeholder="Введите ИНН"
                     :data-testid="`${props.dataTestid}-Inn-Input`"
+                    data-tour-id="ModalCompany-Field-VvediteInn-3"
                   />
                   <div
                     v-else
@@ -222,6 +228,7 @@
                     class="initial short-information__information-input minor"
                     placeholder="Введите КПП"
                     :data-testid="`${props.dataTestid}-Kpp-Input`"
+                    data-tour-id="ModalCompany-Field-VvediteKpp-4"
                   />
                   <div
                     v-else
@@ -285,6 +292,7 @@
               :data-testid="`${props.dataTestid}-Buttons-ArchiveDelivery`"
               :disabled="isDisabledArchiveDelivery"
               @click="state.deliveryBanDialogOpen = true"
+              data-tour-id="ModalCompany-Button-Arhiv-2"
             >
               <template #left-icon>
                 <YIcon height="16" name="archive" width="16" />
@@ -318,11 +326,13 @@
           type="outline"
           :data-testid="`${props.dataTestid}-Buttons-Cancel`"
           @click="closeModal"
+          data-tour-id="ModalCompany-Button-Otmenit-3"
           >Отменить</YButton
         >
         <YButton
           :data-testid="`${props.dataTestid}-Buttons-Print`"
           @click="handlePrint"
+          data-tour-id="ModalCompany-Button-Pechat-4"
         >
           <template #left-icon>
             <YIcon height="16" name="printer" width="16" />
@@ -335,6 +345,7 @@
           type="outline"
           :data-testid="`${props.dataTestid}-Buttons-Edit`"
           @click="state.isEdit = true"
+          data-tour-id="ModalCompany-Button-Redaktirovat-5"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="editing" width="16" />
@@ -352,12 +363,14 @@
           type="outline"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Cancel`"
           @click="cancelEdit"
+          data-tour-id="ModalCompany-Button-Otmenit-6"
           >Отменить</YButton
         >
 
         <YButton
           :data-testid="`${props.dataTestid}-CompaniesButtons-Save`"
           @click="saveCompany"
+          data-tour-id="ModalCompany-Button-Sohranit-7"
           >Сохранить</YButton
         >
 
@@ -366,6 +379,7 @@
           type="outline"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Remove`"
           @click="state.banDialogOpen = true"
+          data-tour-id="ModalCompany-Button-Arhiv-8"
         >
           <template v-slot:left-icon>
             <YIcon height="18" name="archive" width="18" /> </template
@@ -410,6 +424,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalCompanyTour } from './modal-company.tour';
 import { computed, onUnmounted, reactive, watch } from 'vue';
 import {
   IAttachmentList,
@@ -853,6 +869,8 @@ const handlePrint = (): void => {
 onUnmounted(() => {
   closeModal();
 });
+
+const { startThisTour } = useTour('modal-company-tour', modalCompanyTour);
 </script>
 
 <style scoped>

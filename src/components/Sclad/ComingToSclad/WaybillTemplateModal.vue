@@ -5,6 +5,8 @@
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-unmounted="unmountUnmounted"
+    data-tour-id="WaybillTemplateModal-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>
       <slot name="title"> Создать приход. {{ titleLable }} </slot>
@@ -44,6 +46,7 @@
               class="waybill-template-modal__description minor"
               :placeholder
               :readonly="!isEdit"
+              data-tour-id="WaybillTemplateModal-Field-Pole1-1"
             />
           </div>
         </div>
@@ -57,6 +60,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { waybillTemplateModalTour } from './waybill-template-modal.tour';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import {
   IWaybillTamplateModalEmit,
@@ -148,6 +153,11 @@ watch(
   {
     immediate: true
   }
+);
+
+const { startThisTour } = useTour(
+  'waybill-template-modal-tour',
+  waybillTemplateModalTour
 );
 </script>
 

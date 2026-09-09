@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="main-dive operation-teh-page" data-testid="OperationTeh">
+  <BasePage
+    class="main-dive operation-teh-page"
+    data-testid="OperationTeh"
+    data-tour-id="OperationTehPage-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>
       {{ $tt('views.settings.technologicalProcessOperations') }}
     </template>
@@ -77,6 +82,7 @@
                 class="operation-teh-page__th"
                 data-testid="OperationTeh-Content-Table-HeadRow-1-th-1"
                 rowspan="2"
+                data-tour-id="OperationTehPage-Column-Element-1"
               >
                 №</YTableTh
               >
@@ -85,6 +91,7 @@
                 class="operation-teh-page__th"
                 data-testid="OperationTeh-Content-Table-HeadRow-1-th-2"
                 rowspan="2"
+                data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersNameoperation-2"
               >
                 {{
                   $tt(
@@ -97,6 +104,7 @@
                 class="operation-teh-page__th"
                 colspan="3"
                 data-testid="OperationTeh-Content-Table-HeadRow-1-th-3"
+                data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersAccounting-3"
               >
                 {{
                   $tt('technologicalProcessOperations.table.headers.accounting')
@@ -107,6 +115,7 @@
                 class="operation-teh-page__th"
                 colspan="5"
                 data-testid="OperationTeh-Content-Table-HeadRow-1-th-4"
+                data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersOthers-4"
               >
                 {{ $tt('technologicalProcessOperations.table.headers.others') }}
               </YTableTh>
@@ -119,6 +128,7 @@
               <YTableTh
                 class="operation-teh-page__th"
                 data-testid="OperationTeh-Content-Table-HeadRow-2-th-1"
+                data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersPreparatory-5"
               >
                 {{
                   $tt(
@@ -130,6 +140,7 @@
               <YTableTh
                 class="operation-teh-page__th"
                 data-testid="OperationTeh-Content-Table-HeadRow-2-th-2"
+                data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersAuxiliary-6"
               >
                 {{
                   $tt('technologicalProcessOperations.table.headers.auxiliary')
@@ -139,6 +150,7 @@
               <YTableTh
                 class="operation-teh-page__th"
                 data-testid="OperationTeh-Content-Table-HeadRow-2-th-3"
+                data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersMain-7"
               >
                 {{ $tt('technologicalProcessOperations.table.headers.main') }}
               </YTableTh>
@@ -146,6 +158,7 @@
               <YTableTh
                 class="operation-teh-page__th"
                 data-testid="OperationTeh-Content-Table-HeadRow-2-th-4"
+                data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersChpu-8"
               >
                 {{ $tt('technologicalProcessOperations.table.headers.CHPU') }}
               </YTableTh>
@@ -153,6 +166,7 @@
               <YTableTh
                 class="operation-teh-page__th"
                 data-testid="OperationTeh-Content-Table-HeadRow-2-th-5"
+                data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersCutcicrle-9"
               >
                 {{
                   $tt('technologicalProcessOperations.table.headers.cutCicrle')
@@ -162,6 +176,7 @@
               <YTableTh
                 class="operation-teh-page__th"
                 data-testid="OperationTeh-Content-Table-HeadRow-2-th-6"
+                data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersCutlist-10"
               >
                 {{
                   $tt('technologicalProcessOperations.table.headers.cutList')
@@ -171,6 +186,7 @@
               <YTableTh
                 class="operation-teh-page__th"
                 data-testid="OperationTeh-Content-Table-HeadRow-2-th-7"
+                data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersResponsible-11"
               >
                 {{
                   $tt(
@@ -182,6 +198,7 @@
               <YTableTh
                 class="operation-teh-page__th operation-teh-page__th_method"
                 data-testid="OperationTeh-Content-Table-HeadRow-2-th-8"
+                data-tour-id="OperationTehPage-Column-MetodRaschetaNachalaRabot-12"
               >
                 Метод расчета начала работ
               </YTableTh>
@@ -380,6 +397,7 @@
             data-testid="OperationTeh-Content-Buttons-Button-1"
             size="small"
             @click="showCreate"
+            data-tour-id="OperationTehPage-Button-Sozdat-1"
           >
             <template #left-icon>
               <YIcon
@@ -400,6 +418,7 @@
             size="small"
             :disabled="!isChoosenOperation"
             @click="showEdit"
+            data-tour-id="OperationTehPage-Button-Redaktirovat-2"
           >
             <template #left-icon>
               <YIcon
@@ -421,6 +440,7 @@
             size="small"
             :disabled="!isChoosenOperation"
             @click="showConfirm"
+            data-tour-id="OperationTehPage-Button-Arhiv-3"
           >
             <template #left-icon>
               <YIcon
@@ -471,6 +491,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { operationTehPageTour } from './operation-teh-page.tour';
 import { computed, defineAsyncComponent, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -813,6 +835,11 @@ const unmountRefresh = async (): Promise<void> => {
 };
 
 onMounted(loadInitialData);
+
+const { startThisTour } = useTour(
+  'operation-teh-page-tour',
+  operationTehPageTour
+);
 </script>
 
 <style scoped>

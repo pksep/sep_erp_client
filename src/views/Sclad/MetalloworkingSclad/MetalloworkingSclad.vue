@@ -3,6 +3,8 @@
     id="metalloworking-sclad"
     class="metalloworking-sclad"
     data-testid="MetalloworkingSclad"
+    data-tour-id="MetalloworkingSclad-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Заказ склада на металлообработку</template>
 
@@ -242,6 +244,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { metalloworkingScladTour } from './metalloworking-sclad.tour';
 /**
  * [TemplateDiscovery]:
  * /metalloworkingsclad  Металлообработка склад
@@ -575,6 +579,11 @@ onMounted(async () => {
 onUnmounted(() => {
   clearPagination();
 });
+
+const { startThisTour } = useTour(
+  'metalloworking-sclad-tour',
+  metalloworkingScladTour
+);
 </script>
 <style scoped>
 .metalloworking-sclad__main,

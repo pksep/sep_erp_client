@@ -5,6 +5,7 @@
       type="outline"
       :data-testid="`${props.dataTestid}-ButtonHistory`"
       @click="state.historyShow = true"
+      data-tour-id="Information-Button-IstoriyaIzmenenii-1"
       >История изменений</YButton
     >
   </div>
@@ -43,14 +44,19 @@
           >
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-DesignationColumn"
+              data-tour-id="Information-Column-Oboznachenie-1"
             >
               Обозначение
             </YTableTh>
-            <YTableTh data-testid="ModalAddWaybill-WaybillDetails-NameColumn">
+            <YTableTh
+              data-testid="ModalAddWaybill-WaybillDetails-NameColumn"
+              data-tour-id="Information-Column-Naimenovanie-2"
+            >
               Наименование
             </YTableTh>
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityColumn"
+              data-tour-id="Information-Column-NeobhodimoeKolVoPoZakazuSklada-3"
             >
               <YTooltip
                 class="information__tooltip"
@@ -62,6 +68,7 @@
             </YTableTh>
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityColumn"
+              data-tour-id="Information-Column-UrovenGotovnostiKKomplektaciiPoPz-4"
             >
               <YTooltip
                 class="information__tooltip"

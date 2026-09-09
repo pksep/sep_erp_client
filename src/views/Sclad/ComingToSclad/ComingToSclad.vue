@@ -3,6 +3,8 @@
     id="coming-to-sclad"
     class="coming-to-sclad"
     data-testid="ComingToSclad"
+    data-tour-id="ComingToSclad-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>
       {{ $t('sclad.warehouse') }}
@@ -69,6 +71,7 @@
               data-testid="ComingToSclad-Main-Content-Buttons-Print"
               size="small"
               @click="handlePrint"
+              data-tour-id="ComingToSclad-Button-ComingtoscladButtonsPrint-1"
             >
               <template #left-icon>
                 <YIcon
@@ -97,6 +100,7 @@
                 size="small"
                 :disabled="!hasAccess"
                 @click="handleComing"
+                data-tour-id="ComingToSclad-Button-ComingtoscladButtonsParish-2"
               >
                 {{ $t('comingToSclad.buttons.parish') }}
               </YButton>
@@ -116,6 +120,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { comingToScladTour } from './coming-to-sclad.tour';
 import { reactive, computed, onMounted, defineAsyncComponent } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -244,6 +250,8 @@ onMounted(async () => {
   // Не заменяем массив данных, если запрос завершился ошибкой.
   if (rows) stateTable.waybills = rows;
 });
+
+const { startThisTour } = useTour('coming-to-sclad-tour', comingToScladTour);
 </script>
 
 <style scoped>

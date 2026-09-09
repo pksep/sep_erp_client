@@ -17,6 +17,7 @@
               class="table-yui-kit__th colored center"
               width="52"
               :data-testid="`${props.dataTestid}-Thead-Checkbox`"
+              data-tour-id="BuyersTable-Column-Stolbec1-1"
             >
               <YCheckbox
                 size="small"
@@ -29,6 +30,7 @@
               class="table-yui-kit__th colored"
               width="677"
               :data-testid="`${props.dataTestid}-Thead-Name`"
+              data-tour-id="BuyersTable-Column-Naimenovanie-2"
             >
               Наименование
             </th>
@@ -37,6 +39,7 @@
               class="table-yui-kit__th colored"
               width="302"
               :data-testid="`${props.dataTestid}-Thead-Type`"
+              data-tour-id="BuyersTable-Column-TipKompanii-3"
             >
               Тип компании
             </th>
@@ -57,6 +60,7 @@
                 show-history
                 :data-testid="`${props.dataTestid}-TableRowSearch-SearchInput`"
                 @enter="onSearch"
+                data-tour-id="BuyersTable-Filter-PoiskPoNaimenovaniyu-1"
               />
             </td>
           </tr>

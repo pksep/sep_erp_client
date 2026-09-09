@@ -9,6 +9,7 @@
           <YTableTh
             class="attach-contact-component__th attach-contact-component__th_number"
             :data-testid="`${props.dataTestid}-Thead-Number`"
+            data-tour-id="AttachContactComponent-Column-Element-1"
           >
             №
           </YTableTh>
@@ -16,6 +17,7 @@
           <YTableTh
             class="attach-contact-component__th attach-contact-component__th_name"
             :data-testid="`${props.dataTestid}-Thead-Initial`"
+            data-tour-id="AttachContactComponent-Column-Fio-2"
           >
             ФИО
           </YTableTh>
@@ -23,6 +25,7 @@
           <YTableTh
             class="attach-contact-component__th attach-contact-component__th_job"
             :data-testid="`${props.dataTestid}-Thead-JobTitle`"
+            data-tour-id="AttachContactComponent-Column-Dolzhnost-3"
           >
             Должность
           </YTableTh>
@@ -31,6 +34,7 @@
             v-if="state.isEdit"
             class="attach-contact-component__th attach-contact-component__th_edit"
             :data-testid="`${props.dataTestid}-Thead-Edit`"
+            data-tour-id="AttachContactComponent-Column-Stolbec4-4"
           />
         </YHeadTableRow>
       </template>
@@ -98,6 +102,7 @@
                 type="ghost"
                 :data-testid="`${props.dataTestid}-YButton-AddContact`"
                 @click="addContact"
+                data-tour-id="AttachContactComponent-Button-Dobavit-1"
               >
                 <template v-slot:left-icon>
                   <YIcon height="16" name="plus" width="16" />
@@ -116,6 +121,7 @@
       size="small"
       :data-testid="`${props.dataTestid}-YButton-ShowModal`"
       @click="state.showSelectContactModal = true"
+      data-tour-id="AttachContactComponent-Button-DobavitIzBazy-2"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />

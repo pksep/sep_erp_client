@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="complect-cbed" data-testid="CompletCbed">
+  <BasePage
+    class="complect-cbed"
+    data-testid="CompletCbed"
+    data-tour-id="CompletCbed-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> Комплектация сборок на план </template>
 
     <template #default>
@@ -12,6 +17,7 @@
           :type-entity="stateTable.typeEntity"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
+          data-tour-id="CompletCbed-Filter-Filtr1-1"
         />
 
         <ParentFilter
@@ -21,6 +27,7 @@
           :initial-ids="initialParentIds"
           :is-show-detal="false"
           @unmount-select="unmountParent"
+          data-tour-id="CompletCbed-Filter-Filtr2-2"
         />
 
         <div
@@ -75,6 +82,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { completCbedTour } from './complet-cbed.tour';
 import { onMounted } from 'vue';
 import { IzdType, OrderTypeEnum } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -163,6 +172,8 @@ onMounted(async () => {
   stateTable.loader = true;
   await fetchComplects();
 });
+
+const { startThisTour } = useTour('complet-cbed-tour', completCbedTour);
 </script>
 
 <style scoped>

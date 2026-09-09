@@ -21,11 +21,20 @@
         <YTable class="select-attachment__table">
           <template #head>
             <YHeadTableRow class="select-attachment__head-row">
-              <YTableTh class="select-attachment__th" width="70px">
+              <YTableTh
+                class="select-attachment__th"
+                width="70px"
+                data-tour-id="SelectAttachment-Column-Element-1"
+              >
                 №
               </YTableTh>
 
-              <YTableTh class="select-attachment__th"> Наименование </YTableTh>
+              <YTableTh
+                class="select-attachment__th"
+                data-tour-id="SelectAttachment-Column-Naimenovanie-2"
+              >
+                Наименование
+              </YTableTh>
             </YHeadTableRow>
           </template>
 
@@ -34,6 +43,7 @@
               v-model="state.searchData"
               placeholder="Поиск"
               show-history
+              data-tour-id="SelectAttachment-Filter-Poisk-1"
             />
           </template>
 
@@ -79,6 +89,7 @@
           class="attach-contact-component__btn"
           size="small"
           @click="state.showDialog = true"
+          data-tour-id="SelectAttachment-Button-DobavitIzBazy-1"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="plus" width="16" />

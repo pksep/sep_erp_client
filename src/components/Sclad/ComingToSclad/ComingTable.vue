@@ -8,6 +8,7 @@
         <YTableTh
           class="coming-table__th coming-table__th_checkbox"
           :data-testid="`${dataTestid}-HeadRow-Checkbox`"
+          data-tour-id="ComingTable-Column-Stolbec1-1"
         >
           <div
             class="coming-table__wrapper"
@@ -27,11 +28,13 @@
         <YTableTh
           class="coming-table__th coming-table__th_popover"
           :data-testid="`${dataTestid}-HeadRow-ThPopover`"
+          data-tour-id="ComingTable-Column-Stolbec2-2"
         />
 
         <YTableTh
           class="coming-table__th coming-table__th_designation"
           :data-testid="`${dataTestid}-HeadRow-ThDesignation`"
+          data-tour-id="ComingTable-Column-Oboznachenie-3"
         >
           Обозначение
         </YTableTh>
@@ -39,6 +42,7 @@
         <YTableTh
           class="coming-table__th coming-table__th_image"
           :data-testid="`${dataTestid}-HeadRow-ThImage`"
+          data-tour-id="ComingTable-Column-Izobrazhenie-4"
         >
           Изображение
         </YTableTh>
@@ -46,6 +50,7 @@
         <YTableTh
           class="coming-table__th coming-table__th_name"
           :data-testid="`${dataTestid}-HeadRow-ThName`"
+          data-tour-id="ComingTable-Column-Naimenovanie-5"
         >
           Наименование
         </YTableTh>
@@ -54,6 +59,7 @@
           v-if="isCbed"
           class="coming-table__th coming-table__th_type"
           :data-testid="`${dataTestid}-HeadRow-ThType`"
+          data-tour-id="ComingTable-Column-Tip-6"
         >
           Тип
         </YTableTh>
@@ -61,6 +67,7 @@
         <YTableTh
           class="coming-table__th coming-table__th_counts"
           :data-testid="`${dataTestid}-HeadRow-ThCounts`"
+          data-tour-id="ComingTable-Column-Zakazano-7"
         >
           Заказано
         </YTableTh>
@@ -68,6 +75,7 @@
         <YTableTh
           class="coming-table__th coming-table__th_count-parish"
           :data-testid="`${dataTestid}-HeadRow-ThCountParish`"
+          data-tour-id="ComingTable-Column-KolVoNaPrihod-8"
         >
           Кол-во на приход
         </YTableTh>
@@ -75,6 +83,7 @@
         <YTableTh
           class="coming-table__th coming-table__th_max"
           :data-testid="`${dataTestid}-HeadRow-ThMax`"
+          data-tour-id="ComingTable-Column-MaksDostupnoePoOtmetkam-9"
         >
           Макс. доступное по отметкам
         </YTableTh>
@@ -82,6 +91,7 @@
         <YTableTh
           class="coming-table__th coming-table__th_procent"
           :data-testid="`${dataTestid}-HeadRow-ThProcent`"
+          data-tour-id="ComingTable-Column-ProcentGotovnosti-10"
         >
           Процент готовности
         </YTableTh>
@@ -89,6 +99,7 @@
         <YTableTh
           class="coming-table__th coming-table__th_plane"
           :data-testid="`${dataTestid}-HeadRow-ThPlane`"
+          data-tour-id="ComingTable-Column-PlanDataPrihoda-11"
         >
           План. дата прихода
         </YTableTh>
@@ -103,6 +114,7 @@
         :data-testid="`${dataTestid}-Search`"
         @choosed="unmountSearch"
         @enter="unmountSearch"
+        data-tour-id="ComingTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
       />
     </template>
 

@@ -36,7 +36,11 @@
         </div>
       </div>
 
-      <YButton size="small" @click="handleRefreshUsersBlock">
+      <YButton
+        size="small"
+        @click="handleRefreshUsersBlock"
+        data-tour-id="UsersBlock-Button-ObnovitDannye-1"
+      >
         <template #left-icon>
           <div class="users-block__fetch-error-button-icon">
             <YIcon name="rearrange" :height="16" :width="16" />
@@ -91,6 +95,7 @@
               :class="errorClass.initial"
               :inputMessage="state.inputMessage"
               @update:model-value="unmountsInputName"
+              data-tour-id="UsersBlock-Field-VvediteFio-1"
             />
 
             <div
@@ -121,6 +126,7 @@
               size="small"
               type="outline"
               @click="unmountsShowHistoryModal"
+              data-tour-id="UsersBlock-Button-IstoriyaIzmenenii-2"
             >
               История изменений
             </YButton>
@@ -220,6 +226,7 @@
             type="minor"
             :class="errorClass.primetch"
             :readonly="isShow || !hasAccess"
+            data-tour-id="UsersBlock-Field-VveditePrimechanie-2"
           />
         </div>
 
@@ -249,6 +256,7 @@
             type="minor"
             :class="errorClass.haracteristic"
             :readonly="isShow || !hasAccess"
+            data-tour-id="UsersBlock-Field-VvediteHarakteristiki-3"
           />
         </div>
       </div>
@@ -330,6 +338,7 @@
           "
           type="outline"
           @click="rejectSave"
+          data-tour-id="UsersBlock-Button-Otmenit-3"
         >
           Отменить
         </YButton>
@@ -340,6 +349,7 @@
             props.dataTourId ? `${props.dataTourId}-SaveButton` : undefined
           "
           @click="saveData"
+          data-tour-id="UsersBlock-Button-Sohranit-4"
         >
           Сохранить
         </YButton>

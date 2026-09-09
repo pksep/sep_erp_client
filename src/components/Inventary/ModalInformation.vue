@@ -5,6 +5,8 @@
     :is-error="state.isFetchError"
     @unmount-close="closeModal"
     @unmount-refresh="loadInventary"
+    data-tour-id="ModalInformation-Main"
+    @unmount-support="startThisTour"
   >
     <section
       v-if="state.inventary && state.inventary.name"
@@ -75,6 +77,7 @@
               params: { copy: 'false', id: state.inventary.id }
             })
           "
+          data-tour-id="ModalInformation-Button-PolnayaInformaciya-1"
         >
           Полная информация
         </YButton>
@@ -106,6 +109,7 @@
           title="Описание"
           readonly
           :value="state.inventary.description"
+          data-tour-id="ModalInformation-Field-Otsutstvuet-1"
         />
       </div>
       <YButton
@@ -114,6 +118,7 @@
         type="outline"
         :data-testid="`${props.dataTestid}-HistoryButton`"
         @click="state.historyShow = true"
+        data-tour-id="ModalInformation-Button-IstoriyaIzmenenii-2"
         >История изменений</YButton
       >
     </section>
@@ -129,6 +134,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalInformationTour } from './modal-information.tour';
 import { random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import TableDocument from '@/components/FileBase/TableDocument.vue';
@@ -215,6 +222,11 @@ watch(
   {
     immediate: true
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-information-tour',
+  modalInformationTour
 );
 </script>
 <style scoped>

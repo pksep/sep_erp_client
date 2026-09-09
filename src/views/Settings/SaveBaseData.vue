@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="save-base-data">
+  <BasePage
+    class="save-base-data"
+    data-tour-id="SaveBaseData-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>
       Сохранение баз данных, настроек, истории действий
     </template>
@@ -25,6 +29,7 @@
                 type="outline"
                 :disalbed="!hasAccess"
                 @click="unmountsPushNewDB"
+                data-tour-id="SaveBaseData-Button-GenerirovatNovuyu-1"
               >
                 Генерировать новую
               </YButton>
@@ -35,6 +40,7 @@
                   size="small"
                   :disabled="!choosedDb"
                   @click="unmountsLoadDb"
+                  data-tour-id="SaveBaseData-Button-Zapustit-2"
                 >
                   Запустить
                 </YButton>
@@ -44,6 +50,7 @@
                   size="small"
                   :disabled="!choosedDb"
                   @click="unmountsDropDB"
+                  data-tour-id="SaveBaseData-Button-Udalit-3"
                 >
                   Удалить
                 </YButton>
@@ -53,6 +60,7 @@
                   size="small"
                   :disabled="!choosedDb"
                   @click="unmountsDownloadDb"
+                  data-tour-id="SaveBaseData-Button-Skachat-4"
                 >
                   <template #left-icon>
                     <YIcon name="uploadCloud" :height="16" :width="16" />
@@ -83,6 +91,7 @@
               style="height: 44px"
               :disabled="!hasAccess || !isCanChange"
               @click="unmountsSaveInaction"
+              data-tour-id="SaveBaseData-Button-Sohranit-5"
             >
               Сохранить
             </YButton>
@@ -95,6 +104,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { saveBaseDataTour } from './save-base-data.tour';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -181,6 +192,8 @@ onMounted(async () => {
   await fetchAllDump();
   state.loader = false;
 });
+
+const { startThisTour } = useTour('save-base-data-tour', saveBaseDataTour);
 </script>
 
 <style scoped>

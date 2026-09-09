@@ -7,6 +7,8 @@
     :open
     @unmount-close="closeModal"
     @unmount-refresh="initialize"
+    data-tour-id="ModalOperationPathMetaloworking-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Производственный путь</template>
     <div
@@ -72,6 +74,7 @@
           data-testid="ModalOperationPath-btn-Update"
           type="outline"
           @click="initialize()"
+          data-tour-id="ModalOperationPathMetaloworking-Button-Obnovit-1"
         >
           Обновить
         </YButton>
@@ -79,6 +82,7 @@
           data-testid="ModalOperationPathMetaloworking-Button-Print"
           type="outline"
           @click="printPage"
+          data-tour-id="ModalOperationPathMetaloworking-Button-Pechat-2"
         >
           <template #left-icon>
             <YIcon height="16" name="printer" width="16" />
@@ -96,6 +100,7 @@
             type="outline"
             :disabled="!state.selectedOperation?.id"
             @click="addMarkChild"
+            data-tour-id="ModalOperationPathMetaloworking-Button-DobavitOtmetku-3"
           >
             Добавить отметку
           </YButton>
@@ -105,6 +110,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalOperationPathMetaloworkingTour } from './modal-operation-path-metaloworking.tour';
 /**
  * [TemplateDiscovery]:
  * /metalloworkingsclad  Металлообработка склад
@@ -366,6 +373,11 @@ watch(
   {
     immediate: true
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-operation-path-metaloworking-tour',
+  modalOperationPathMetaloworkingTour
 );
 </script>
 

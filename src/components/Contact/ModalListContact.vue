@@ -4,6 +4,8 @@
     :data-testid="`${props.dataTestid}`"
     :open="state.openModal"
     @close="closeModal"
+    data-tour-id="ModalListContact-Main"
+    @unmount-support="startThisTour"
   >
     <div
       class="modal-contacts-content"
@@ -32,12 +34,14 @@
                 class="colored"
                 style="height: 40px"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
+                data-tour-id="ModalListContact-Column-Naimenovanie-1"
               >
                 Наименование
               </YTableTh>
               <YTableTh
                 class="colored"
                 :data-testid="`${props.dataTestid}-Thead-Remove`"
+                data-tour-id="ModalListContact-Column-Stolbec2-2"
               />
             </YHeadTableRow>
           </template>
@@ -67,6 +71,7 @@
                   size="small"
                   type="ghost"
                   :data-testid="`${props.dataTestid}-Button-Delete${contact.id}`"
+                  data-tour-id="ModalListContact-Button-Deistvie1-1"
                 >
                   <YIcon name="delete-small" style="color: red" />
                 </YButton>
@@ -87,6 +92,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-Button-Cancel`"
             @click="closeModal"
+            data-tour-id="ModalListContact-Button-Otmenit-2"
           >
             Отменить
           </YButton>
@@ -94,6 +100,7 @@
             :data-testid="`${props.dataTestid}-Button-Add`"
             :disabled="!state.selectedContacts.length"
             @click="unmountContacts"
+            data-tour-id="ModalListContact-Button-Dobavit-3"
           >
             Добавить
           </YButton>
@@ -103,6 +110,8 @@
   </YModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalListContactTour } from './modal-list-contact.tour';
 /**
  * [TemplateDiscovery]:
  * /filebase
@@ -160,6 +169,11 @@ onMounted(async () => {
   state.selectedContacts = props.defaultContacts;
   state.openModal = true;
 });
+
+const { startThisTour } = useTour(
+  'modal-list-contact-tour',
+  modalListContactTour
+);
 </script>
 
 <style scoped>

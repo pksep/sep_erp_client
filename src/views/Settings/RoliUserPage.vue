@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="roli-user-page">
+  <BasePage
+    class="roli-user-page"
+    data-tour-id="RoliUserPage-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>Роли пользователей</template>
 
     <template #default>
@@ -12,12 +16,14 @@
             is-search
             :options="state.roles"
             @change="changeRole"
+            data-tour-id="RoliUserPage-Filter-Rol-1"
           />
           <YButton
             class="roli-user-page__button"
             size="small"
             :disabled="!hasAcess"
             @click="update"
+            data-tour-id="RoliUserPage-Button-Sohranit-1"
           >
             Сохранить
           </YButton>
@@ -56,6 +62,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { roliUserPageTour } from './roli-user-page.tour';
 import { showMessage } from '@/utils';
 import {
   computed,
@@ -435,6 +443,8 @@ watchEffect(async () => {
   changeRole();
   state.loader = false;
 });
+
+const { startThisTour } = useTour('roli-user-page-tour', roliUserPageTour);
 </script>
 
 <style scoped>

@@ -3,6 +3,8 @@
     id="movement-object"
     class="movement-object"
     data-testid="MovementObject"
+    data-tour-id="MovementObject-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>
       {{ $tt('views.movement.title') }}
@@ -16,6 +18,7 @@
             multiple
             :initial-ids="initialParentIds"
             @unmount-select="unmountParentFilter"
+            data-tour-id="MovementObject-Filter-Filtr1-1"
           />
 
           <YCalendar
@@ -42,6 +45,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th-number"
                     data-testid="MovementObject-MovementObject-TableHeaderNumber"
+                    data-tour-id="MovementObject-Column-Element-1"
                   >
                     №
                   </YTableTh>
@@ -49,6 +53,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_date"
                     :data-testid="`DeficitCbed-TableHeader-Date`"
+                    data-tour-id="MovementObject-Column-DataIVremyaSozdaniya-2"
                   >
                     Дата и время создания
                   </YTableTh>
@@ -56,6 +61,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_name"
                     :data-testid="`DeficitCbed-TableHeader-Name`"
+                    data-tour-id="MovementObject-Column-Naimenovanie-3"
                   >
                     Наименование
                   </YTableTh>
@@ -63,6 +69,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_responseble"
                     :data-testid="`DeficitCbed-TableHeader-Responseble`"
+                    data-tour-id="MovementObject-Column-Otvetstvennyi-4"
                   >
                     Ответственный
                   </YTableTh>
@@ -70,6 +77,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_type"
                     :data-testid="`DeficitCbed-TableHeader-Type`"
+                    data-tour-id="MovementObject-Column-Tip-5"
                   >
                     Тип
                   </YTableTh>
@@ -77,6 +85,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_start-remaining"
                     :data-testid="`DeficitCbed-TableHeader-StartRemaining`"
+                    data-tour-id="MovementObject-Column-NachalnyiOstatok-6"
                   >
                     Начальный остаток
                   </YTableTh>
@@ -84,6 +93,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_income"
                     :data-testid="`DeficitCbed-TableHeader-Income`"
+                    data-tour-id="MovementObject-Column-PrihodRashod-7"
                   >
                     Приход / Расход
                   </YTableTh>
@@ -91,6 +101,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_end-remaining"
                     :data-testid="`DeficitCbed-TableHeader-EndRemaining`"
+                    data-tour-id="MovementObject-Column-KonechnyiOstatok-8"
                   >
                     Конечный остаток
                   </YTableTh>
@@ -98,6 +109,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_base"
                     :data-testid="`DeficitCbed-TableHeader-Base`"
+                    data-tour-id="MovementObject-Column-Osnovanie-9"
                   >
                     Основание
                   </YTableTh>
@@ -321,6 +333,7 @@
               type="primary"
               :data-testid="`MovementObject-ButtonsRight-Print`"
               @click="printPage"
+              data-tour-id="MovementObject-Button-Pechat-1"
             >
               <template v-slot:left-icon>
                 <YIcon height="16" name="printer" width="16" />
@@ -377,6 +390,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { movementObjectTour } from './movement-object.tour';
 import { showMessage } from '@/utils';
 import {
   reactive,
@@ -706,6 +721,8 @@ onMounted(async () => {
 onUnmounted(() => {
   clearHistory();
 });
+
+const { startThisTour } = useTour('movement-object-tour', movementObjectTour);
 </script>
 
 <style scoped>

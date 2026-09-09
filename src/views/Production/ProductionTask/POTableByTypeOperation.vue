@@ -32,32 +32,53 @@
           data-testid="POTableByTypeOperation-TableHeadRow"
           style="height: 66px"
         >
-          <YTableTh data-testid="POTableByTypeOperation-TableHeadNumber">
+          <YTableTh
+            data-testid="POTableByTypeOperation-TableHeadNumber"
+            data-tour-id="POTableByTypeOperation-Column-Element-1"
+          >
             №
           </YTableTh>
 
-          <YTableTh data-testid="POTableByTypeOperation-TableHeadImage">
+          <YTableTh
+            data-testid="POTableByTypeOperation-TableHeadImage"
+            data-tour-id="POTableByTypeOperation-Column-Izobrazhenie-2"
+          >
             Изображение
           </YTableTh>
 
-          <YTableTh data-testid="POTableByTypeOperation-TableHeadDesignation">
+          <YTableTh
+            data-testid="POTableByTypeOperation-TableHeadDesignation"
+            data-tour-id="POTableByTypeOperation-Column-Oboznachenie-3"
+          >
             Обозначение
           </YTableTh>
 
-          <YTableTh data-testid="POTableByTypeOperation-TableHeadName">
+          <YTableTh
+            data-testid="POTableByTypeOperation-TableHeadName"
+            data-tour-id="POTableByTypeOperation-Column-Naimenovanie-4"
+          >
             Наименование
           </YTableTh>
 
-          <YTableTh data-testid="POTableByTypeOperation-TableHeadQuantity">
+          <YTableTh
+            data-testid="POTableByTypeOperation-TableHeadQuantity"
+            data-tour-id="POTableByTypeOperation-Column-VybrannoeKolVo-5"
+          >
             <span class="table-by-type-operation__quantity-title">
               Выбранное<br />
               кол-во
             </span>
           </YTableTh>
-          <YTableTh data-testid="POTableByTypeOperation-TableHeadExecutors">
+          <YTableTh
+            data-testid="POTableByTypeOperation-TableHeadExecutors"
+            data-tour-id="POTableByTypeOperation-Column-Ispolniteli-6"
+          >
             Исполнители
           </YTableTh>
-          <YTableTh data-testid="POTableByTypeOperation-TableHeadEquipment">
+          <YTableTh
+            data-testid="POTableByTypeOperation-TableHeadEquipment"
+            data-tour-id="POTableByTypeOperation-Column-Oborudovanie-7"
+          >
             Оборудование
           </YTableTh>
         </YHeadTableRow>
@@ -125,6 +146,7 @@
               :model-value="defaultUser?.[inx]?.login || ''"
               :options="state.getUsersForMultiselect"
               @change="val => handleSelectUser(val, item)"
+              data-tour-id="POTableByTypeOperation-Filter-Filtr1-1"
             />
           </YTableTd>
 
@@ -143,6 +165,7 @@
               :options="getEquipmentOptions(item)"
               @change="val => handleSelectEquipment(val, item)"
               @disabled-click="val => handleSelectDisabledValue(val)"
+              data-tour-id="POTableByTypeOperation-Filter-Filtr2-2"
             />
           </YTableTd>
         </YTableRow>

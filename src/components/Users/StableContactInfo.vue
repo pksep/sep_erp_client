@@ -50,6 +50,7 @@
             placeholder="Введите ТН"
             :class="errorClass.tabel"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-2-Input`"
+            data-tour-id="StableContactInfo-Field-VvediteTn-1"
           />
         </template>
       </template>
@@ -75,6 +76,7 @@
             placeholder="Введите логин"
             :class="errorClass.login"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-3-input`"
+            data-tour-id="StableContactInfo-Field-VvediteLogin-2"
           />
         </template>
       </template>
@@ -155,6 +157,7 @@
             placeholder="Введите пароль"
             :class="errorClass.newPassword"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-6-input`"
+            data-tour-id="StableContactInfo-Field-VvediteParol-3"
           />
         </template>
       </template>

@@ -6,6 +6,8 @@
     :loader="state.loader"
     :open
     @close="closeModal"
+    data-tour-id="ModalAddOperation-Main"
+    @unmount-support="startThisTour"
   >
     <template #default>
       <div
@@ -53,6 +55,7 @@
                     "
                     :options="unwrapTitle(getTypeOperations)"
                     @change="handleSelect"
+                    data-tour-id="ModalAddOperation-Filter-TipOperacii-1"
                   />
                 </div>
               </div>
@@ -154,7 +157,10 @@
                     class="modal-add-operation__head-row"
                     :data-testid="`${dataTestid}-HeadRow`"
                   >
-                    <YTableTh class="modal-add-operation__th">
+                    <YTableTh
+                      class="modal-add-operation__th"
+                      data-tour-id="ModalAddOperation-Column-VybrannoeOborudovanie-1"
+                    >
                       Выбранное оборудование
                     </YTableTh>
                   </YHeadTableRow>
@@ -197,6 +203,7 @@
                 size="small"
                 :data-testid="`${dataTestid}-AddEquipmentBtn`"
                 @click="addAttachment('eq')"
+                data-tour-id="ModalAddOperation-Button-Dobavit-1"
               >
                 <template #left-icon>
                   <YIcon height="16" name="plus" width="16" />
@@ -234,6 +241,7 @@
                     <YTableTh
                       class="modal-add-operation__th"
                       :data-testid="`${dataTestid}-ThToolsName`"
+                      data-tour-id="ModalAddOperation-Column-VybrannyeInstrumenty-2"
                     >
                       Выбранные инструменты
                     </YTableTh>
@@ -277,6 +285,7 @@
                 size="small"
                 :data-testid="`${dataTestid}-AddToolsBtn`"
                 @click="addAttachment('instrument')"
+                data-tour-id="ModalAddOperation-Button-Dobavit-2"
               >
                 <template #left-icon>
                   <YIcon height="16" name="plus" width="16" />
@@ -314,6 +323,7 @@
                     <YTableTh
                       class="modal-add-operation__th"
                       :data-testid="`${dataTestid}-ThEquipmentName`"
+                      data-tour-id="ModalAddOperation-Column-VybrannayaOsnastka-3"
                     >
                       Выбранная оснастка
                     </YTableTh>
@@ -357,6 +367,7 @@
                 size="small"
                 :data-testid="`${dataTestid}-AddToolingBtn`"
                 @click="addAttachment('instrumentOsn')"
+                data-tour-id="ModalAddOperation-Button-Dobavit-3"
               >
                 <template #left-icon>
                   <YIcon height="16" name="plus" width="16" />
@@ -394,6 +405,7 @@
                     <YTableTh
                       class="modal-add-operation__th"
                       :data-testid="`${dataTestid}-ThInstrumentMerName`"
+                      data-tour-id="ModalAddOperation-Column-VybrannyiMeritelnyiInstrument-4"
                     >
                       Выбранный мерительный инструмент
                     </YTableTh>
@@ -437,6 +449,7 @@
                 size="small"
                 :data-testid="`${dataTestid}-AddResourcesBtn`"
                 @click="addAttachment('instrumentMer')"
+                data-tour-id="ModalAddOperation-Button-Dobavit-4"
               >
                 <template #left-icon>
                   <YIcon height="16" name="plus" width="16" />
@@ -465,6 +478,7 @@
             maxlength="250"
             placeholder="Введите примечание"
             :data-testid="`${dataTestid}-DescriptionInput`"
+            data-tour-id="ModalAddOperation-Field-VveditePrimechanie-1"
           />
         </div>
       </div>
@@ -495,6 +509,7 @@
             type="outline"
             :data-testid="`${dataTestid}-CancelButton`"
             @click="closeModal"
+            data-tour-id="ModalAddOperation-Button-Otmenit-5"
           >
             Отменить
           </YButton>
@@ -504,6 +519,7 @@
             :data-testid="`${dataTestid}-SaveButton`"
             :disabled="isDisabledSave"
             @click="saveOperation"
+            data-tour-id="ModalAddOperation-Button-Sohranit-6"
           >
             Сохранить
           </YButton>
@@ -518,6 +534,7 @@
             type="outline"
             :data-testid="`${dataTestid}-PrintButton`"
             @click="handlePrint"
+            data-tour-id="ModalAddOperation-Button-Pechat-7"
           >
             <template #left-icon>
               <YIcon height="16" name="printer" width="16" />
@@ -531,6 +548,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAddOperationTour } from './modal-add-operation.tour';
 /**
  * [TemplateDiscovery]:
  * /detal/add База деталей - Добавить деталь
@@ -906,6 +925,11 @@ onUnmounted(() => {
   closeModal();
   reset();
 });
+
+const { startThisTour } = useTour(
+  'modal-add-operation-tour',
+  modalAddOperationTour
+);
 </script>
 
 <style scoped>

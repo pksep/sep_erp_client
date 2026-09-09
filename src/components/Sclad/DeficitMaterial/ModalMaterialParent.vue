@@ -1,5 +1,10 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
+  <div
+    class="right-menu-modal"
+    :data-testid="props.dataTestid"
+    data-tour-id="ModalMaterialParent-Main"
+    @unmount-support="startThisTour"
+  >
     <div
       data-testid="ModalMaterialParent-LeftModalDestroy"
       :class="destroyModalLeft"
@@ -10,9 +15,12 @@
       :class="destroyModalRight"
     >
       <div data-testid="ModalMaterialParent-HiddenContent" :style="hiddens">
-        <h3 data-testid="ModalMaterialParent-Title">
+        <BaseTitle
+          data-testid="ModalMaterialParent-Title"
+          @unmount-support="startThisTour"
+        >
           Принадлежность материала.
-        </h3>
+        </BaseTitle>
         <div class="block" data-testid="ModalMaterialParent-Block">
           <p data-testid="ModalMaterialParent-Paragraph-BuyersParagraph">
             <strong data-testid="ModalMaterialParent-Paragraph-BuyersTitle"
@@ -61,6 +69,7 @@
                     colspan="3"
                     data-testid="ModalMaterialParent-ProductsTableHead-Izd"
                     rowspan="1"
+                    data-tour-id="ModalMaterialParent-Column-Izdelie-1"
                   >
                     Изделие
                   </th>
@@ -68,6 +77,7 @@
                     class="tooltip"
                     data-testid="ModalMaterialParent-ProductsTableHead-Material"
                     rowspan="2"
+                    data-tour-id="ModalMaterialParent-Column-MaterialKolVoMaterialaNa1Ed-2"
                   >
                     Материал
                     <p
@@ -81,17 +91,22 @@
                 <tr
                   data-testid="ModalMaterialParent-ProductsTableRow2-TableHead"
                 >
-                  <th data-testid="ModalMaterialParent-ProductsTableHead2-Name">
+                  <th
+                    data-testid="ModalMaterialParent-ProductsTableHead2-Name"
+                    data-tour-id="ModalMaterialParent-Column-Naimenovanie-3"
+                  >
                     Наименование
                   </th>
                   <th
                     data-testid="ModalMaterialParent-ProductsTableHead2-Deficit"
+                    data-tour-id="ModalMaterialParent-Column-Deficit-4"
                   >
                     Дефицит
                   </th>
                   <th
                     class="tooltip"
                     data-testid="ModalMaterialParent-ProductsTableHead2-DeficitByBuyers"
+                    data-tour-id="ModalMaterialParent-Column-DeficitPoZakazamPokupatelya-5"
                   >
                     Дефицит по заказам покупателя
                   </th>
@@ -162,6 +177,7 @@
                     colspan="3"
                     data-testid="ModalMaterialParent-TableHeadCbed-Cbed"
                     rowspan="1"
+                    data-tour-id="ModalMaterialParent-Column-SborochnayaEdinica-6"
                   >
                     Сборочная единица
                   </th>
@@ -169,6 +185,7 @@
                     class="tooltip"
                     data-testid="ModalMaterialParent-TableHeadCbed-Izd"
                     rowspan="2"
+                    data-tour-id="ModalMaterialParent-Column-Izdelie-7"
                   >
                     Изделие
                   </th>
@@ -176,6 +193,7 @@
                     class="tooltip"
                     data-testid="ModalMaterialParent-TableHeadCbed-Material"
                     rowspan="2"
+                    data-tour-id="ModalMaterialParent-Column-MaterialKolVoMaterialaNa1Ed-8"
                   >
                     Материал
                     <p
@@ -187,15 +205,22 @@
                   </th>
                 </tr>
                 <tr data-testid="ModalMaterialParent-TableHeadCbed-TableRow">
-                  <th data-testid="ModalMaterialParent-TableHead-Name">
+                  <th
+                    data-testid="ModalMaterialParent-TableHead-Name"
+                    data-tour-id="ModalMaterialParent-Column-Naimenovanie-9"
+                  >
                     Наименование
                   </th>
-                  <th data-testid="ModalMaterialParent-TableHead-Deficit">
+                  <th
+                    data-testid="ModalMaterialParent-TableHead-Deficit"
+                    data-tour-id="ModalMaterialParent-Column-Deficit-10"
+                  >
                     Дефицит
                   </th>
                   <th
                     class="tooltip"
                     data-testid="ModalMaterialParent-TableHead-Deficit"
+                    data-tour-id="ModalMaterialParent-Column-DeficitPoZakazamPokupatelya-11"
                   >
                     Дефицит по заказам покупателя
                   </th>
@@ -285,6 +310,7 @@
                     colspan="3"
                     data-testid="ModalMaterialParent-DetalThead-Detal"
                     rowspan="1"
+                    data-tour-id="ModalMaterialParent-Column-Detal-12"
                   >
                     Деталь
                   </th>
@@ -292,6 +318,7 @@
                     class="tooltip"
                     data-testid="ModalMaterialParent-DetalThead-Izd"
                     rowspan="2"
+                    data-tour-id="ModalMaterialParent-Column-Izdelie-13"
                   >
                     Изделие
                   </th>
@@ -299,6 +326,7 @@
                     class="tooltip"
                     data-testid="ModalMaterialParent-DetalThead-Material"
                     rowspan="2"
+                    data-tour-id="ModalMaterialParent-Column-MaterialKolVoMaterialaNa1Ed-14"
                   >
                     Материал
                     <p
@@ -310,15 +338,22 @@
                   </th>
                 </tr>
                 <tr data-testid="ModalMaterialParent-DetalThead-TableRow">
-                  <th data-testid="ModalMaterialParent-DetalThead-Name">
+                  <th
+                    data-testid="ModalMaterialParent-DetalThead-Name"
+                    data-tour-id="ModalMaterialParent-Column-Naimenovanie-15"
+                  >
                     >Наименование
                   </th>
-                  <th data-testid="ModalMaterialParent-DetalThead-Deficit">
+                  <th
+                    data-testid="ModalMaterialParent-DetalThead-Deficit"
+                    data-tour-id="ModalMaterialParent-Column-Deficit-16"
+                  >
                     >Дефицит
                   </th>
                   <th
                     class="tooltip"
                     data-testid="ModalMaterialParent-DetalThead-DeficitByBuyers"
+                    data-tour-id="ModalMaterialParent-Column-DeficitPoZakazamPokupatelya-17"
                   >
                     >Дефицит по заказам покупателя
                   </th>
@@ -397,6 +432,9 @@
   </div>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalMaterialParentTour } from './modal-material-parent.tour';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 /**
  * [TemplateDiscovery]:
  * Пока непонятно как проверить
@@ -456,6 +494,11 @@ onMounted(async () => {
       state.countProviders == item.count;
   }
 });
+
+const { startThisTour } = useTour(
+  'modal-material-parent-tour',
+  modalMaterialParentTour
+);
 </script>
 
 <style scoped>

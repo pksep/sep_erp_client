@@ -26,6 +26,7 @@
             class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-1-Input"
             placeholder="Введите номер"
+            data-tour-id="RequisitsContactInfo-Field-VvediteNomer-1"
           />
         </template>
       </template>
@@ -53,6 +54,7 @@
             class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-5-Input"
             placeholder="Введите адрес"
+            data-tour-id="RequisitsContactInfo-Field-VvediteAdres-2"
           />
         </template>
       </template>
@@ -80,6 +82,7 @@
             class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-4-Input"
             placeholder="Введите адрес"
+            data-tour-id="RequisitsContactInfo-Field-VvediteAdres-3"
           />
         </template>
       </template>
@@ -105,6 +108,7 @@
             class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-2-Input"
             placeholder="Введите почту"
+            data-tour-id="RequisitsContactInfo-Field-VveditePochtu-4"
           />
         </template>
       </template>
@@ -133,6 +137,7 @@
             class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-3-Input"
             placeholder="Введите ник"
+            data-tour-id="RequisitsContactInfo-Field-VvediteNik-5"
           />
         </template>
       </template>
@@ -177,6 +182,7 @@
             class="requisits-contact-info__row-input minor"
             :data-testid="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}-Input`"
             :placeholder="getPlaceholderType(info.title.type)"
+            data-tour-id="RequisitsContactInfo-Field-Pole6-6"
           />
         </template>
       </template>

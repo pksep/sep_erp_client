@@ -99,12 +99,14 @@
           class="table-complect__th table-complect__th_popover"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Popover`"
+          data-tour-id="TableComplect-Column-Stolbec1-1"
         />
 
         <YTableTh
           class="table-complect__th table-complect__th_number"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Number`"
+          data-tour-id="TableComplect-Column-Element-2"
         >
           №
         </YTableTh>
@@ -113,6 +115,7 @@
           class="table-complect__th table-complect__th_number-pt"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-NumberPT`"
+          data-tour-id="TableComplect-Column-NomerPz-3"
         >
           Номер ПЗ
         </YTableTh>
@@ -121,6 +124,7 @@
           class="table-complect__th table-complect__th_image"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Image`"
+          data-tour-id="TableComplect-Column-Izobrazhenie-4"
         >
           Изображение
         </YTableTh>
@@ -129,6 +133,7 @@
           class="table-complect__th table-complect__th_designation"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Designation`"
+          data-tour-id="TableComplect-Column-Oboznachenie-5"
         >
           Обозначение
         </YTableTh>
@@ -137,6 +142,7 @@
           class="table-complect__th table-complect__th_name"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Name`"
+          data-tour-id="TableComplect-Column-Naimenovanie-6"
         >
           Наименование
         </YTableTh>
@@ -145,6 +151,7 @@
           class="table-complect__th table-complect__th_ordered"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Ordered`"
+          data-tour-id="TableComplect-Column-ZakazanoNaSklade-7"
         >
           Заказано на складе
         </YTableTh>
@@ -169,6 +176,7 @@
           class="table-complect__th table-complect__th_date-urgency"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-StartTime`"
+          data-tour-id="TableComplect-Column-NachaloRabot-8"
         >
           Начало работ
         </YTableTh>
@@ -177,6 +185,7 @@
           class="table-complect__th table-complect__th_readiness-to-complectation"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-ReadinessToComplectation`"
+          data-tour-id="TableComplect-Column-GotovnostKKomplektacii-9"
         >
           Готовность к комплектации
         </YTableTh>
@@ -217,6 +226,7 @@
           class="table-complect__th table-complect__th_date-shipment"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-DateShipment`"
+          data-tour-id="TableComplect-Column-DataPlanovoiOtgruzki-10"
         >
           Дата плановой отгрузки
         </YTableTh>
@@ -225,6 +235,7 @@
           class="table-complect__th table-complect__th_readness"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Readness`"
+          data-tour-id="TableComplect-Column-GotovoKKomplektacii-11"
         >
           Готово к комплектации
         </YTableTh>
@@ -248,6 +259,7 @@
           class="table-complect__th table-complect__th_readness"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Readness`"
+          data-tour-id="TableComplect-Column-GotovoKKomplektacii-12"
         >
           Готово к комплектации
         </YTableTh>
@@ -256,6 +268,7 @@
           class="table-complect__th table-complect__th_status"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Status`"
+          data-tour-id="TableComplect-Column-Status-13"
         >
           Статус
         </YTableTh>
@@ -265,6 +278,7 @@
           class="table-complect__th table-complect__th_deficit"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Deficit`"
+          data-tour-id="TableComplect-Column-Deficity-14"
         >
           Дефициты
         </YTableTh>
@@ -273,6 +287,7 @@
           class="table-complect__th table-complect__th_readness"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Readness`"
+          data-tour-id="TableComplect-Column-UrovenGotovnostiKKomplektacii-15"
         >
           <YTooltip
             class="table-complect__tooltip"
@@ -288,6 +303,7 @@
           class="table-complect__th table-complect__th_complited"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Complited`"
+          data-tour-id="TableComplect-Column-SdelanoSht-16"
         >
           Сделано, шт
         </YTableTh>
@@ -296,6 +312,7 @@
           class="table-complect__th table-complect__th_remaining"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Remaining`"
+          data-tour-id="TableComplect-Column-OstalosSht-17"
         >
           Осталось, шт
         </YTableTh>
@@ -304,6 +321,7 @@
           class="table-complect__th table-complect__th_remaining-pt"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-RemainingPT`"
+          data-tour-id="TableComplect-Column-OstalosSdelatPoPz-18"
         >
           Осталось сделать по ПЗ
         </YTableTh>
@@ -312,6 +330,7 @@
           class="table-complect__th table-complect__th_comment"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Comment`"
+          data-tour-id="TableComplect-Column-Kommentarii-19"
         >
           Комментарии
         </YTableTh>
@@ -320,12 +339,14 @@
           class="table-complect__th table-complect__th_popover"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Popover`"
+          data-tour-id="TableComplect-Column-Stolbec20-20"
         />
 
         <YTableTh
           class="table-complect__th table-complect__th_kits"
           colspan="3"
           :data-testid="`${props.dataTestid}-Thead-Kits`"
+          data-tour-id="TableComplect-Column-Nabory-21"
         >
           Наборы
         </YTableTh>
@@ -338,6 +359,7 @@
         <YTableTh
           class="table-complect__th table-complect__th_date-complite"
           :data-testid="`${props.dataTestid}-Thead-DateComplite`"
+          data-tour-id="TableComplect-Column-DataIspolneniya-22"
         >
           Дата исполнения
         </YTableTh>
@@ -345,6 +367,7 @@
         <YTableTh
           class="table-complect__th table-complect__th_coun-complite"
           :data-testid="`${props.dataTestid}-Thead-CounComplite`"
+          data-tour-id="TableComplect-Column-KolVoSobrano-23"
         >
           Кол-во, собрано
         </YTableTh>
@@ -352,6 +375,7 @@
         <YTableTh
           class="table-complect__th table-complect__th_executor"
           :data-testid="`${props.dataTestid}-Thead-Executor`"
+          data-tour-id="TableComplect-Column-Ispolnitel-24"
         >
           Исполнитель
         </YTableTh>
@@ -365,6 +389,7 @@
           class="table-complect__th table-complect__th_search"
           :colspan="countCol"
           :data-testid="`${props.dataTestid}-Thead-Search`"
+          data-tour-id="TableComplect-Column-Stolbec25-25"
         >
           <YSearch
             v-model="state.searchValue"
@@ -374,6 +399,7 @@
             :data-testid="`${props.dataTestid}-SearchInput`"
             @choosed="unmountSearch"
             @enter="unmountSearch"
+            data-tour-id="TableComplect-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
           />
         </YTableTh>
       </YHeadTableRow>

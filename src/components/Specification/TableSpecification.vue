@@ -31,6 +31,7 @@
           <YTableTh
             class="table-specification__th"
             data-testid="TableSpecification-Thead-Number"
+            data-tour-id="TableSpecification-Column-Element-1"
           >
             №
           </YTableTh>
@@ -38,6 +39,7 @@
           <YTableTh
             class="table-specification__th"
             data-testid="TableSpecification-Thead-Designation"
+            data-tour-id="TableSpecification-Column-Oboznachenie-2"
           >
             Обозначение
           </YTableTh>
@@ -45,6 +47,7 @@
           <YTableTh
             class="table-specification__th"
             data-testid="TableSpecification-Thead-Name"
+            data-tour-id="TableSpecification-Column-Naimenovanie-3"
           >
             Наименование
           </YTableTh>
@@ -52,6 +55,7 @@
           <YTableTh
             class="table-specification__th"
             data-testid="TableSpecification-Thead-Ez"
+            data-tour-id="TableSpecification-Column-Ei-4"
           >
             ЕИ
           </YTableTh>
@@ -59,6 +63,7 @@
           <YTableTh
             class="table-specification__th"
             data-testid="TableSpecification-Thead-Quantity"
+            data-tour-id="TableSpecification-Column-KolVo-5"
           >
             Кол-во
           </YTableTh>

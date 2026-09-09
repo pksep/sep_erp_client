@@ -7,6 +7,8 @@
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="initialize"
+    data-tour-id="ModalOperationPath-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Производственный путь</template>
     <div id="spec_table" class="modal-operatiin-path__main">
@@ -89,6 +91,7 @@
           data-testid="ModalOperationPath-btn-Update"
           type="outline"
           @click="handleClickRefresh()"
+          data-tour-id="ModalOperationPath-Button-Obnovit-1"
         >
           Обновить
         </YButton>
@@ -96,6 +99,7 @@
           data-testid="ModalOperationPath-btn-StatusPrint"
           type="outline"
           @click="printPage"
+          data-tour-id="ModalOperationPath-Button-Pechat-2"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="printer" width="16" />
@@ -118,6 +122,7 @@
               !state.selectedOperation?.id || state.selectedOperation?.idx === 1
             "
             @click="addMarkChild"
+            data-tour-id="ModalOperationPath-Button-DobavitOtmetku-3"
           >
             Добавить отметку
           </YButton>
@@ -128,6 +133,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalOperationPathTour } from './modal-operation-path.tour';
 /**
  * [TemplateDiscovery]:
  * /assembly Сборка
@@ -384,6 +391,11 @@ watch(
     if (!props.assembleId) return closeModal();
     await initialize();
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-operation-path-tour',
+  modalOperationPathTour
 );
 </script>
 
