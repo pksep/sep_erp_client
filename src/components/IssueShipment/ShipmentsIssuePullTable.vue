@@ -448,13 +448,14 @@
                   @click.stop
                 >
                   <div class="shipments-table__wrapper">
-                    <YPopover
+                    <ActionPopover
                       tooltip="Комплектация, примечание и др."
                       :data-testid="`${props.dataTestid}-Popover${shipments.id}`"
                       :is-show="state.openPopover[shipments.id]"
                       :options="[
                         {
                           value: 'Комплектация',
+                          permission: SHIPMENT_COMPLECTATION_VIEW_POLICY,
                           function: () => {
                             state.selectedShipment = shipments;
                             if (shipments.productId) {
@@ -1011,7 +1012,11 @@ import type { TCalculatedNeedTimeWarehouseReadinessDelaySortField } from '@/util
 import PlannedDateLink from '@/UI/Table/PlannedDateLink.vue';
 import { WarehouseReadinessDateFilterEnum } from '@/utils/filters/warehouse-readiness-date-filter';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
-import { PRODUCTS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  PRODUCTS_VIEW_PERMISSION,
+  SHIPMENT_COMPLECTATION_VIEW_POLICY
+} from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')

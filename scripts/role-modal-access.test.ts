@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { parse } from '@vue/compiler-sfc';
 import ts from 'typescript';
 import { computed, reactive } from 'vue';
+import { getDeficitViewPermission } from '../src/utils/permissions/permission-policies';
+import { IzdType } from '@pksep/zod-shared';
 
 /** Загружает реальный initializer из SFC для проверки с контролируемыми API. */
 function initializer(path: string, name: string, dependencies: Record<string, unknown>) {
@@ -28,6 +30,142 @@ function initializer(path: string, name: string, dependencies: Record<string, un
 }
 
 describe('role restrictions on shared modals', () => {
+  it('stops the short-deficit loader after a failed component request', async () => {
+    const state = { loader: false };
+    const failure = new Error('Forbidden');
+    const load = initializer('components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject.vue', 'init', {
+      canViewDeficit: { value: true }, props: { assembleId: 1 }, state,
+      loadAssembly: async () => true,
+      loadComplectations: async () => { throw failure; }
+    });
+    await expect(load()).rejects.toBe(failure);
+    expect(state.loader).toBe(false);
+  });
+
+  it.each([
+    [IzdType.product, 'warehouse.product-deficit'],
+    [IzdType.cbed, 'warehouse.cbed-deficit'],
+    [IzdType.detal, 'warehouse.detal-deficit']
+  ])('uses the matching deficit view for %s', (type, resource) => {
+    expect(getDeficitViewPermission(type as IzdType)).toEqual({ resource, action: 'view' });
+  });
+
+  it.each(['ModalDeficitForObject', 'ModalDeepDeficitForObject'])('%s does not load when its deficit is forbidden', async name => {
+    const load = initializer(`components/Sclad/Complect/ModalsDeficit/${name}.vue`, 'init', {
+      canViewDeficit: { value: false }
+    });
+    await load();
+  });
+
+  it('keeps warehouse assembly footer visible and gates archive separately', () => {
+    const source = readFileSync(new URL('../src/views/Sclad/AssemblySclad/AssemblySclad.vue', import.meta.url), 'utf8');
+    const footer = source.match(/<div\s+class="assembly__buttons no-print"[\s\S]*?<\/div>/)?.[0];
+    expect(footer).toBeDefined();
+    expect(footer).not.toMatch(/v-if|v-show/);
+    expect(footer).toContain('WAREHOUSE_ASSEMBLY_ORDERS_PERMISSIONS.archive');
+    expect(footer).toContain('Button-ExportToExcel');
+    expect(footer).toContain('Button-Archive');
+  });
+
+  it('uses the same orders policy for the product-deficit menu and demand cell', () => {
+    const policy = { anyOf: [{ resource: 'production.tasks', action: 'view' }] };
+    const emitOpenOrder = mock();
+    const getOptions = initializer('components/Sclad/DeficitIzd/DeficitIzdTable.vue', 'getPopoverOption', {
+      ORDERS_LIST_VIEW_POLICY: policy, $tt: key => key, emitOpenOrder
+    });
+    const product = { id: 9 };
+    const options = getOptions(product);
+    expect(options[0].permission).toBe(policy);
+    options[0].function();
+    expect(emitOpenOrder).toHaveBeenCalledWith(product);
+    const source = readFileSync(new URL('../src/components/Sclad/DeficitIzd/DeficitIzdTable.vue', import.meta.url), 'utf8');
+    expect(source).toMatch(/v-permission-disabled="ORDERS_LIST_VIEW_POLICY"[\s\S]*?@click="handleClickOnDemand\(product\)"/);
+  });
+
+  it.each([false, true])('uses create/update for board save according to mode (%s)', edit => {
+    const permissions = { create: { action: 'create' }, update: { action: 'update' } };
+    const permission = initializer('views/TaskBoard/ModalBoard.vue', 'boardSavePermission', {
+      computed, isEditMode: { value: edit }, PROJECTS_PERMISSIONS: permissions
+    });
+    expect(permission.value).toBe(edit ? permissions.update : permissions.create);
+  });
+
+  it('loads shipment composition without querying the product catalog and preserves quantities', async () => {
+    const state = { openModal: false, loader: false, isFetchError: false, tableSpecification: [] };
+    const fetchShipmentComplectation = mock(async () => ({ product: {
+      listCbed: [{ id: 2, quantity: 3 }, { id: 3, quantity: 0 }], listDetal: [], listPokDet: [], materialList: []
+    } }));
+    const load = initializer('components/IssueShipment/ModalShipmentComplect.vue', 'init', {
+      state, props: { shipment: { id: 15, kol: 4 } },
+      permissionsStore: { canRequirement: () => true }, SHIPMENT_COMPLECTATION_VIEW_POLICY: {},
+      fetchShipmentComplectation, useSpecificationItems: ({ entity }) => entity
+    });
+    await load();
+    expect(fetchShipmentComplectation).toHaveBeenCalledWith(15);
+    expect(state.tableSpecification).toMatchObject({ cbed: [{ id: 2, quantity: 12 }] });
+    expect(state.openModal).toBe(true);
+    expect(state.loader).toBe(false);
+    expect(state.isFetchError).toBe(false);
+  });
+
+  it('leaves a retryable shipment modal after a failed request and stops the loader', async () => {
+    const state = { openModal: false, loader: false, isFetchError: false };
+    const load = initializer('components/IssueShipment/ModalShipmentComplect.vue', 'init', {
+      state, props: { shipment: { id: 15 } }, permissionsStore: { canRequirement: () => true },
+      SHIPMENT_COMPLECTATION_VIEW_POLICY: {}, fetchShipmentComplectation: async () => { throw new Error('403'); }
+    });
+    await load();
+    expect(state).toEqual({ openModal: true, loader: false, isFetchError: true });
+  });
+
+  it('does not open forbidden full specification from shipment composition', () => {
+    const state = { showComplectModal: false };
+    const open = initializer('components/IssueShipment/ModalShipmentComplect.vue', 'openModalComplect', {
+      state, permissionsStore: { canRequirement: () => false }, PRODUCTS_VIEW_PERMISSION: {}
+    });
+    open();
+    expect(state.showComplectModal).toBe(false);
+  });
+
+  it.each(['cbed', 'detal', 'material'])('blocks %s card from shipment specification without catalog view', type => {
+    const state = { parametrs: {}, isShowCbedModal: false, isShowDetalModal: false };
+    const open = initializer('components/Specification/TableSpecification.vue', 'clickFn', {
+      state, canViewCatalogEntity: () => false
+    });
+    open(type, 1);
+    expect(state).toEqual({ parametrs: {}, isShowCbedModal: false, isShowDetalModal: false });
+  });
+
+  it('initializes the detail editor with its workpiece without a material-directory request', async () => {
+    const material = { id: 56, name: 'Заготовка', typeMaterial: { characteristics: {} } };
+    const state = {
+      entity: {},
+      getOneSelectDetal: {
+        id: 12, characteristic: [], mat_zag: 56, mat_za_obj: material,
+        mat_zag_zam: 57, materials: [{ id: 57 }]
+      }
+    };
+    const getOneDetalTechProcess = mock(async () => ({ techProcesses: { id: 8 } }));
+    const load = initializer('views/Detal/EditDetal.vue', 'updateForEditDetal', {
+      state, detalStore: { getOneDetalTechProcess }
+    });
+    await load();
+    expect(state.entity).toMatchObject({
+      matZag: material, matZagZam: { id: 57 }, techProcesses: { id: 8 }
+    });
+    expect(getOneDetalTechProcess).toHaveBeenCalledWith(12);
+  });
+
+  it('does not reset the workpiece before opening a forbidden material picker', () => {
+    const state = { openBanDialog: false, resetMaterial: null };
+    const reset = initializer('components/Editor/CharacteristicBlanksTable.vue', 'getClearMaterial', {
+      state, permissionsStore: { canRequirement: () => false },
+      CATALOG_MATERIALS_PERMISSIONS: { view: {} }
+    });
+    reset('main');
+    expect(state).toEqual({ openBanDialog: false, resetMaterial: null });
+  });
+
   it('updates disabled menu items reactively without hiding them', () => {
     const access = reactive({ allowed: false });
     const permission = { resource: 'production.tasks', action: 'view', reason: 'Нет прав' };
@@ -85,6 +223,33 @@ describe('role restrictions on shared modals', () => {
     });
     await load();
     expect(state.izdels).toBeNull();
+  });
+
+  it.each(['cbed', 'product', 'detal'])('keeps %s orders open when catalog view is forbidden', async type => {
+    const state = { izdels: null, loader: false, isMainFetchError: false };
+    const destroyModalF = mock();
+    const loadOrdersSummary = mock(async () => {});
+    const load = initializer('components/Sclad/ModalShipmentsToIzed.vue', 'computedShipments', {
+      state, props: { type }, permissionsStore: { canRequirement: () => true },
+      ORDERS_LIST_VIEW_POLICY: {}, destroyModalF,
+      loadEntityInfo: async () => {}, canViewCatalogEntity: () => false,
+      EntityTypes: { material: 'material' }, getEmptyOrdersSummaryTotals: () => ({}),
+      loadOrdersSummary
+    });
+    await load();
+    expect(destroyModalF).not.toHaveBeenCalled();
+    expect(state.loader).toBe(false);
+    expect(state.isMainFetchError).toBe(false);
+    expect(loadOrdersSummary).toHaveBeenCalledTimes(1);
+  });
+
+  it('blocks orders before loading when no order section is permitted', async () => {
+    const destroyModalF = mock();
+    const load = initializer('components/Sclad/ModalShipmentsToIzed.vue', 'computedShipments', {
+      permissionsStore: { canRequirement: () => false }, ORDERS_LIST_VIEW_POLICY: {}, destroyModalF
+    });
+    await load();
+    expect(destroyModalF).toHaveBeenCalledTimes(1);
   });
 
   it('does not request production summary without task view', async () => {

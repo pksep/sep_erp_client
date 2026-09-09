@@ -188,7 +188,7 @@
             :data-testid="`${dataTestid}-RowShipment-${shipment.id}`"
           >
             <YTableTd
-              v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
+              v-permission-disabled="SHIPMENT_COMPLECTATION_VIEW_POLICY"
               class="order-complit-table__td"
               :data-testid="`${dataTestid}-RowShipment-${shipment.id}-TdPopover`"
               @click.stop="
@@ -326,7 +326,11 @@ import { defineAsyncComponent, onMounted, reactive, watch } from 'vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
-import { PRODUCTS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  PRODUCTS_VIEW_PERMISSION,
+  SHIPMENT_COMPLECTATION_VIEW_POLICY
+} from '@/utils/permissions/permission-policies';
+import { usePermissionsStore } from '@/stores/permissions';
 
 const ModalProduct = defineAsyncComponent(
   () => import('@/components/BaseProduct/ModalProduct.vue')
@@ -347,6 +351,7 @@ defineOptions({
 });
 
 const { $tt } = useTransate();
+const permissionsStore = usePermissionsStore();
 const { getActulaShipmentDate } = useOrderComplitTable();
 const { canViewCatalogEntity } = useCatalogEntityPermissions();
 const {
@@ -433,8 +438,10 @@ const handleOpenDesciption = (description: string): void => {
   state.isShowDescriptionModal = true;
 };
 
+/** Открывает состав заказа по правам отгрузки, независимо от базы изделий. */
 const handleOpenComplectetion = (shipment: ModelShipments): void => {
-  if (!canViewCatalogEntity(ActionEntityTypes.product)) return;
+  if (!permissionsStore.canRequirement(SHIPMENT_COMPLECTATION_VIEW_POLICY))
+    return;
 
   state.keyComplectation = random(1, 999);
   state.selectedShipment = shipment;

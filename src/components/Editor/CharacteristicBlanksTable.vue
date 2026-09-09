@@ -82,6 +82,7 @@
 
             <YButton
               v-else
+              v-permission-disabled="CATALOG_MATERIALS_PERMISSIONS.view"
               class="characteristic__table-td__button"
               size="small"
               type="secondary"
@@ -98,6 +99,7 @@
           >
             <div class="characteristic-blancks-table__wrapper">
               <YButton
+                v-permission-disabled="CATALOG_MATERIALS_PERMISSIONS.view"
                 class="characteristic__button-choose-modal"
                 size="small"
                 type="secondary"
@@ -145,6 +147,7 @@
 
             <YButton
               v-else
+              v-permission-disabled="CATALOG_MATERIALS_PERMISSIONS.view"
               class="characteristic__table-td__button"
               size="small"
               type="secondary"
@@ -161,6 +164,7 @@
           >
             <div class="characteristic-blancks-table__wrapper">
               <YButton
+                v-permission-disabled="CATALOG_MATERIALS_PERMISSIONS.view"
                 class="characteristic__button-choose-modal"
                 size="small"
                 type="secondary"
@@ -605,7 +609,11 @@ const unmountZamMaterial = (materials: ModelMaterial[]): void => {
   emits('change-mat-zag-zam', state.selectedZamMaterial);
 };
 
+/** Не сбрасывает материал перед открытием недоступного справочника. */
 const getClearMaterial = (type: 'main' | 'zam'): void => {
+  if (!permissionsStore.canRequirement(CATALOG_MATERIALS_PERMISSIONS.view))
+    return;
+
   state.openBanDialog = true;
   state.resetMaterial = type;
 };

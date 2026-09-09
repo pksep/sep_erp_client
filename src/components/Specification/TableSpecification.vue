@@ -115,7 +115,6 @@
                           :key="entity.id"
                           class="table-yui-kit__tr table-yui-kit__draggable"
                           :data-testid="`TableSpecification-TableRowEntity${entity.id}`"
-                          @click="clickFn(specification.type, entity.id)"
                         >
                           <YTableTd
                             class="table-specification__td"
@@ -125,16 +124,24 @@
                             {{ index + 1 }}
                           </YTableTd>
                           <YTableTd
+                            v-permission-disabled="
+                              getCatalogEntityViewPermission(specification.type)
+                            "
                             class="table-specification__td"
                             width="25%"
                             :data-testid="`TableSpecification-TableEntity-TableDataDesignation${entity.id}`"
+                            @click="clickFn(specification.type, entity.id)"
                           >
                             {{ entity.designation }}
                           </YTableTd>
                           <YTableTd
+                            v-permission-disabled="
+                              getCatalogEntityViewPermission(specification.type)
+                            "
                             class="table-specification__td table-specification__td_text-start"
                             width="40%"
                             :data-testid="`TableSpecification-TableEntity-TableDataName${entity.id}`"
+                            @click="clickFn(specification.type, entity.id)"
                           >
                             {{ entity.name }}
                             <AlertTriangle
@@ -215,9 +222,12 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { useEdizmStore } from '@/stores/edizm';
 import { storeToRefs } from 'pinia';
 import useTransate from '@/extensions/use-translate';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const emits = defineEmits<ISpecificationTableEmit>();
 const { $tt } = useTransate();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const edizmStore = useEdizmStore();
 const specificationStore = useSpecificationStore();
 
@@ -255,7 +265,9 @@ const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
 };
 
+/** Краткая карточка требует просмотра соответствующей базы. */
 const clickFn = (type: TSpecificatuionItemsType, id: number): void => {
+  if (!canViewCatalogEntity(type)) return;
   switch (type) {
     case ActionEntityTypes.cbed:
       state.parametrs.cbedId = id;
@@ -290,10 +302,13 @@ watch(
   async () => {
     state.tableSpecification = props.tableSpecification;
 
-    const cbedIds =
-      state.tableSpecification[0]?.entities.map(item => item.id) || [];
-    const detalIds =
-      state.tableSpecification[1]?.entities.map(item => item.id) || [];
+    // Состав заказа доступен независимо от дополнительных атрибутов его баз.
+    const cbedIds = canViewCatalogEntity(ActionEntityTypes.cbed)
+      ? state.tableSpecification[0]?.entities.map(item => item.id) || []
+      : [];
+    const detalIds = canViewCatalogEntity(ActionEntityTypes.detal)
+      ? state.tableSpecification[1]?.entities.map(item => item.id) || []
+      : [];
     if (cbedIds.length || detalIds.length) {
       const attributes = await specificationStore.getAttributesFromIds({
         cbedIds,

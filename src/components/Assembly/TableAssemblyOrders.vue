@@ -50,6 +50,7 @@
         :data-testid="`${dataTestid}-ShipmentTitle`"
       >
         <YTableTd
+          v-permission-disabled="SHIPMENT_ORDERS_VIEW_POLICY"
           class="table-assembly-orders__td table-assembly-orders__td_title center"
           colspan="4"
           :data-testid="`${dataTestid}-ShipmentTitle-Title`"
@@ -62,6 +63,7 @@
         <YTableRow
           v-for="item of shipemntOrders"
           :key="item.id"
+          v-permission-disabled="SHIPMENT_ORDERS_VIEW_POLICY"
           class="table-assembly-orders__row"
           :data-testid="`${dataTestid}-ShipmentRow${item.id}`"
           @click="handleClickShipment(item.id)"
@@ -119,6 +121,7 @@
         :data-testid="`${dataTestid}-StorageTitle`"
       >
         <YTableTd
+          v-permission-disabled="WAREHOUSE_STOCK_ORDERS_VIEW_POLICY"
           class="table-assembly-orders__td table-assembly-orders__td_title center"
           colspan="4"
           :data-testid="`${dataTestid}-StorageTitle-Title`"
@@ -128,10 +131,11 @@
         </YTableTd>
       </YTableRow>
 
-      <template v-if="shipemntOrders.length">
+      <template v-if="storageOrders.length">
         <YTableRow
           v-for="item of storageOrders"
           :key="item.id"
+          v-permission-disabled="WAREHOUSE_STOCK_ORDERS_VIEW_POLICY"
           class="table-assembly-orders__row"
           :data-testid="`${dataTestid}-StorageRow${item.id}`"
           @click="handleClickWorker(item.id)"
@@ -209,6 +213,11 @@ import {
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import { reactive } from 'vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import {
+  SHIPMENT_ORDERS_VIEW_POLICY,
+  WAREHOUSE_STOCK_ORDERS_VIEW_POLICY
+} from '@/utils/permissions/permission-policies';
 
 defineOptions({
   name: 'TableAssemblyOrdes'
@@ -220,6 +229,7 @@ const props = withDefaults(defineProps<ITableAssemblyOrdersProps>(), {
   isFetchError: false
 });
 const emit = defineEmits<ITableAssemblyOrdersEmit>();
+const permissionsStore = usePermissionsStore();
 
 const state = reactive<{
   isShowShipmentModal: boolean;
@@ -244,6 +254,7 @@ const unmountCloseModal = (): void => {
  * @param id
  */
 const handleClickShipment = (id: number): void => {
+  if (!permissionsStore.canRequirement(SHIPMENT_ORDERS_VIEW_POLICY)) return;
   state.isShowShipmentModal = true;
   state.selectedId = id;
 };
@@ -255,6 +266,8 @@ const handleClickShipment = (id: number): void => {
  * @param id
  */
 const handleClickWorker = (id: number): void => {
+  if (!permissionsStore.canRequirement(WAREHOUSE_STOCK_ORDERS_VIEW_POLICY))
+    return;
   state.isShowWorkerModal = true;
   state.selectedId = id;
 };

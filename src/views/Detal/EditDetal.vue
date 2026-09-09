@@ -23,7 +23,6 @@ import { useDetalStore } from '@/stores/detal';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes, ModuleInclude } from '@pksep/zod-shared';
 import Creator from '@/layouts/Creator.vue';
-import { useMaterialStore } from '@/stores/material';
 import Loader from '@/UI/Loader.vue';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
@@ -46,8 +45,8 @@ const state = reactive({
 const route = useRoute();
 const router = useRouter();
 const detalStore = useDetalStore();
-const materialStore = useMaterialStore();
 
+/** Заполняет редактор данными детали без запросов к сторонним справочникам. */
 const updateForEditDetal = async () => {
   const characteristic = state.getOneSelectDetal.characteristic.map(item => ({
     ...item,
@@ -72,16 +71,9 @@ const updateForEditDetal = async () => {
       products: state.getOneSelectDetal.products,
       cbeds: state.getOneSelectDetal.cbed
     },
-    matZag: null,
+    matZag: state.getOneSelectDetal.mat_za_obj || null,
     matZagZam: null
   };
-
-  if (state.getOneSelectDetal.mat_zag) {
-    state.entity.matZag = await materialStore.fetchGetOneMaterial({
-      id: state.getOneSelectDetal.mat_zag,
-      light: true
-    });
-  }
 
   state.entity.matZagZam = state.getOneSelectDetal.materials?.find(
     item => item.id === state.getOneSelectDetal.mat_zag_zam
@@ -148,6 +140,7 @@ const getDetal = async (id: number): Promise<void> => {
       ModuleInclude.document,
       ModuleInclude.product,
       ModuleInclude.cbed,
+      ModuleInclude.mat_za_obj,
       ModuleInclude.material
     ]
   });
@@ -164,8 +157,11 @@ const getDetal = async (id: number): Promise<void> => {
 onBeforeMount(async () => {
   if (!route.params?.id) return router.back();
   state.loader = true;
-  await getDetal(Number(route.params.id));
-  state.loader = false;
+  try {
+    await getDetal(Number(route.params.id));
+  } finally {
+    state.loader = false;
+  }
 });
 
 onBeforeRouteUpdate(async to => {

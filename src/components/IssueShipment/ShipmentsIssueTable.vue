@@ -257,13 +257,14 @@
                   @click.stop
                 >
                   <div class="shipments-table__wrapper">
-                    <YPopover
+                    <ActionPopover
                       tooltip="Комплектация, примечание и др."
                       :data-testid="`${props.dataTestid}-Popover${shipments.id}`"
                       :is-show="state.openPopover[shipments.id]"
                       :options="[
                         {
                           value: 'Комплектация',
+                          permission: SHIPMENT_COMPLECTATION_VIEW_POLICY,
                           function: () => {
                             state.selectedShipment = shipments;
                             if (shipments.productId) {
@@ -560,7 +561,11 @@ import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { usePermissionsStore } from '@/stores/permissions';
-import { PRODUCTS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  PRODUCTS_VIEW_PERMISSION,
+  SHIPMENT_COMPLECTATION_VIEW_POLICY
+} from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import useShipments from '@/api/shipments';
 import { isClientError } from '@pksep/reqi';
 import useSignal from '@/extensions/use-signal';

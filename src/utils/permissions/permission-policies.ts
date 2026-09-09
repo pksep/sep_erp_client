@@ -345,6 +345,25 @@ export const WAREHOUSE_MATERIAL_DEFICIT_PERMISSIONS = {
   Record<'view' | 'update', IPermissionRequirement>
 >;
 
+/** Возвращает право просмотра дефицита именно выбранного типа сущности. */
+export const getDeficitViewPermission = (
+  entityType: IzdType | ActionEntityTypes
+): TPermissionPolicy => {
+  switch (entityType) {
+    case IzdType.product:
+      return WAREHOUSE_PRODUCT_DEFICIT_PERMISSIONS.view;
+    case IzdType.cbed:
+      return WAREHOUSE_CBED_DEFICIT_PERMISSIONS.view;
+    case IzdType.detal:
+      return WAREHOUSE_DETAL_DEFICIT_PERMISSIONS.view;
+    case IzdType.material:
+      return WAREHOUSE_MATERIAL_DEFICIT_PERMISSIONS.view;
+    default:
+      // Неизвестный тип не должен получать доступ к произвольному дефициту.
+      return { anyOf: [] };
+  }
+};
+
 /** Разрешения раздела «Задачи на отгрузку». */
 export const SHIPPING_TASKS_PERMISSIONS = {
   view: { resource: 'shipping.tasks', action: 'view' },
@@ -364,6 +383,14 @@ export const SHIPMENT_ORDERS_VIEW_POLICY = {
   reason:
     'Раздел заблокирован: у текущей роли нет разрешения на просмотр задач на отгрузку'
 } as const satisfies TPermissionPolicy & Readonly<{ reason: string }>;
+
+/** Комплектация заказа доступна из задач на отгрузку и отгруженных заказов. */
+export const SHIPMENT_COMPLECTATION_VIEW_POLICY = {
+  anyOf: [
+    ...SHIPMENT_ORDERS_VIEW_POLICY.anyOf,
+    WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.view
+  ]
+} as const satisfies TPermissionPolicy;
 
 /** Вход в список заказов возможен при доступе хотя бы к одному его разделу. */
 export const ORDERS_LIST_VIEW_POLICY = {

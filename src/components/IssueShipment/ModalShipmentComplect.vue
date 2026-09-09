@@ -1,11 +1,12 @@
 <template>
-  <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
-
   <ModalRight
     class="short-information__modal right-menu-modal modal-yui-kit shipment-short-information"
     :data-testid="props.dataTestid"
+    :is-error="state.isFetchError"
+    :loader="state.loader"
     :open="state.openModal"
     @unmount-close="closeModal"
+    @unmount-refresh="init"
   >
     <div :data-testid="`${props.dataTestid}-WrapperComplect1`">
       <div :data-testid="`${props.dataTestid}-WrapperComplect2`">
@@ -14,6 +15,7 @@
         </h3>
 
         <YButton
+          v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
           class="specification__btns-full"
           size="small"
           type="outline"
@@ -66,15 +68,24 @@
 import { random } from 'lodash';
 import { onMounted, reactive } from 'vue';
 import { IModalComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
-import { ActionEntityTypes } from '@pksep/zod-shared';
+import {
+  ActionEntityTypes,
+  type EntityCommonSpecificationArray
+} from '@pksep/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
 import print from 'print-js';
-import { useProductStore } from '@/stores/product';
+import useShipments from '@/api/shipments';
+import { usePermissionsStore } from '@/stores/permissions';
+import {
+  PRODUCTS_VIEW_PERMISSION,
+  SHIPMENT_COMPLECTATION_VIEW_POLICY
+} from '@/utils/permissions/permission-policies';
 import ModalRight from '@/UI/ModalRight.vue';
 
-const producStore = useProductStore();
+const { fetchShipmentComplectation } = useShipments();
+const permissionsStore = usePermissionsStore();
 const emits = defineEmits(['close']);
 const props = withDefaults(defineProps<IModalComplectProps>(), {
   dataTestid: 'ModalShipmentComplect'
@@ -88,18 +99,30 @@ const state = reactive({
   detalModalKey: random(1, 999),
   tableSpecification: [],
   showComplectModal: false,
-  loader: false
+  loader: false,
+  isFetchError: false
 });
 
-onMounted(async () => {
+/** Загружает состав конкретного заказа, не запрашивая полную карточку изделия. */
+const init = async (): Promise<void> => {
+  if (!permissionsStore.canRequirement(SHIPMENT_COMPLECTATION_VIEW_POLICY)) {
+    closeModal();
+    return;
+  }
+  state.openModal = true;
+  state.isFetchError = false;
   state.loader = true;
 
   try {
-    const product = await producStore.getAllProductById({
-      id: props.shipment?.productId
-    });
+    const shipment = await fetchShipmentComplectation(props.shipment.id);
+    const product = shipment?.product;
+    if (!product) {
+      state.isFetchError = true;
+      return;
+    }
 
-    const getQuantity = (data: any[]) => {
+    /** Сохраняет прежний пересчёт состава на количество в заказе. */
+    const getQuantity = (data: EntityCommonSpecificationArray = []) => {
       const result = data
         .map(item => {
           return {
@@ -120,13 +143,15 @@ onMounted(async () => {
         material: getQuantity(product.materialList)
       }
     });
-    state.openModal = true;
   } catch {
-    closeModal();
+    // Глобальный перехватчик сообщает об ошибке; окно остаётся для повторной загрузки.
+    state.isFetchError = true;
   } finally {
     state.loader = false;
   }
-});
+};
+
+onMounted(init);
 
 const printComplit = () => {
   print({
@@ -138,7 +163,9 @@ const printComplit = () => {
   });
 };
 
+/** Полная спецификация по-прежнему требует просмотра базы изделий. */
 const openModalComplect = (): void => {
+  if (!permissionsStore.canRequirement(PRODUCTS_VIEW_PERMISSION)) return;
   state.showComplectModal = true;
 };
 

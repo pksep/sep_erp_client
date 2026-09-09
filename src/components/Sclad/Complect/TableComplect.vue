@@ -953,6 +953,7 @@
         />
         <ModalDeficitForObjectNew
           :assemble-id="state.selectedId"
+          :entity-type="props.type"
           :open="state.isShowDeficit"
           @unmount-close="unmountCloseModal"
         />
@@ -1023,7 +1024,8 @@ import {
   PRODUCTS_VIEW_PERMISSION,
   WAREHOUSE_COMPLETED_KITS_PERMISSIONS,
   WAREHOUSE_CBED_COMPLETION_VIEW_PERMISSION,
-  WAREHOUSE_PRODUCT_COMPLETION_VIEW_PERMISSION
+  WAREHOUSE_PRODUCT_COMPLETION_VIEW_PERMISSION,
+  getDeficitViewPermission
 } from '@/utils/permissions/permission-policies';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
@@ -1294,7 +1296,14 @@ const getItemsWithAction = (
 
       {
         value: 'Дефициты',
+        permission: getDeficitViewPermission(props.type),
         function: () => {
+          if (
+            !permissionsStore.canRequirement(
+              getDeficitViewPermission(props.type)
+            )
+          )
+            return;
           state.isShowDeficit = true;
           state.selectedId = item.id;
         }
