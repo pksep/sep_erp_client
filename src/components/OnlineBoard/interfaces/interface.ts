@@ -3,7 +3,6 @@ import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import {
   ActionEntityTypes,
   IFiltersByUserProductionTask,
-  ITotalTimeForOnlineBoard,
   ModelMarks,
   ModelOperation,
   ModelProductionTask,
@@ -13,6 +12,7 @@ import {
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
+import type { ITotalTimeForOnlineBoard } from '@pksep/zod-shared/dist/production-tasks/interfaces/online-board';
 import { IRangeForDatePicker } from '@pksep/yui';
 import { ComputedRef } from 'vue';
 import {

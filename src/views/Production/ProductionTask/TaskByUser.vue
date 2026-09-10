@@ -92,32 +92,55 @@
                   </YTooltip>
                 </div>
 
-                <ExecutiveContent
-                  ref="operationExecutiveContent"
-                  class="task-by-user__executive-content"
-                  data-testid="TaskByUser-Content-List-OperationsExecutiveContent"
-                  print-button-id="task-by-user-print-operations"
-                  print-target-id="task-by-user-operations-print-content"
-                  :is-tour-enabled="false"
-                  :positions="operationTable.state.positions"
-                  :search-value="operationTable.state.searchString"
-                  :selected-columns="settingsState.selectedColumns"
-                  :sort-arr="visibleColumns"
-                  :total-info="operationTable.state.totalInfo"
-                  @reorder-production-tasks="handleReorderProductionTasks"
-                  @unmount-change-executer="
-                    (operationPosId, userId) =>
-                      handleChangeResponsible(
-                        operationTable,
-                        operationPosId,
-                        userId
-                      )
-                  "
-                  @unmount-changed-idx="unmountChangeIndex"
-                  @unmount-decompose="openDecompositionModal"
-                  @unmount-scroll="operationTable.callPagination"
-                  @unmount-search="operationTable.handleSearch"
-                />
+                <div class="task-by-user__excel-layout">
+                  <ExecutiveContent
+                    ref="operationExecutiveContent"
+                    class="task-by-user__executive-content"
+                    data-testid="TaskByUser-Content-List-OperationsExecutiveContent"
+                    :is-tour-enabled="false"
+                    :positions="operationTable.state.positions"
+                    :search-value="operationTable.state.searchString"
+                    :selected-columns="
+                      isOpen
+                        ? settingsState.selectedColumns
+                        : excelSelection.operations
+                    "
+                    :sort-arr="visibleColumns"
+                    :total-info="operationTable.state.totalInfo"
+                    @reorder-production-tasks="handleReorderProductionTasks"
+                    @unmount-change-executer="
+                      (operationPosId, userId) =>
+                        handleChangeResponsible(
+                          operationTable,
+                          operationPosId,
+                          userId
+                        )
+                    "
+                    @unmount-changed-idx="unmountChangeIndex"
+                    @unmount-decompose="openDecompositionModal"
+                    @unmount-scroll="operationTable.callPagination"
+                    @unmount-search="operationTable.handleSearch"
+                  />
+                  <div class="task-by-user__export-actions no-print">
+                    <TableExcelExportControl
+                      ref="operationExcelExport"
+                      data-testid="TaskByUser-operations-ExcelExport"
+                      data-tour-id="TaskByUser-operations-ExcelExport"
+                      disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                      side-panel-target=".executive-content"
+                      side-panel
+                      :column-definitions="
+                        operationExecutiveContent?.excelColumnDefinitions ?? {}
+                      "
+                      :create-request="operationTable.createExcelExportRequest"
+                      :disabled="operationTable.state.loader || isOpen"
+                      @selection-change="
+                        excelSelection.operations =
+                          $event as Set<tablesEnumConfig>
+                      "
+                    />
+                  </div>
+                </div>
               </div>
             </Accordion>
 
@@ -158,30 +181,54 @@
                   </YTooltip>
                 </div>
 
-                <ExecutiveContent
-                  ref="automaticExecutiveContent"
-                  class="task-by-user__executive-content"
-                  data-testid="TaskByUser-Content-List-AutomaticExecutiveContent"
-                  print-target-id="task-by-user-automatic-print-content"
-                  :positions="automaticTable.state.positions"
-                  :search-value="automaticTable.state.searchString"
-                  :selected-columns="settingsState.selectedColumns"
-                  :sort-arr="visibleColumns"
-                  :total-info="automaticTable.state.totalInfo"
-                  @reorder-production-tasks="handleReorderProductionTasks"
-                  @unmount-change-executer="
-                    (operationPosId, userId) =>
-                      handleChangeResponsible(
-                        automaticTable,
-                        operationPosId,
-                        userId
-                      )
-                  "
-                  @unmount-changed-idx="unmountChangeIndex"
-                  @unmount-decompose="openDecompositionModal"
-                  @unmount-scroll="automaticTable.callPagination"
-                  @unmount-search="automaticTable.handleSearch"
-                />
+                <div class="task-by-user__excel-layout">
+                  <ExecutiveContent
+                    ref="automaticExecutiveContent"
+                    class="task-by-user__executive-content"
+                    data-testid="TaskByUser-Content-List-AutomaticExecutiveContent"
+                    :positions="automaticTable.state.positions"
+                    :search-value="automaticTable.state.searchString"
+                    :selected-columns="
+                      isOpen
+                        ? settingsState.selectedColumns
+                        : excelSelection.automatic
+                    "
+                    :sort-arr="visibleColumns"
+                    :total-info="automaticTable.state.totalInfo"
+                    @reorder-production-tasks="handleReorderProductionTasks"
+                    @unmount-change-executer="
+                      (operationPosId, userId) =>
+                        handleChangeResponsible(
+                          automaticTable,
+                          operationPosId,
+                          userId
+                        )
+                    "
+                    @unmount-changed-idx="unmountChangeIndex"
+                    @unmount-decompose="openDecompositionModal"
+                    @unmount-scroll="automaticTable.callPagination"
+                    @unmount-search="automaticTable.handleSearch"
+                  />
+                  <div class="task-by-user__export-actions no-print">
+                    <TableExcelExportControl
+                      ref="automaticExcelExport"
+                      data-testid="TaskByUser-automatic-ExcelExport"
+                      data-tour-id="TaskByUser-automatic-ExcelExport"
+                      disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                      side-panel-target=".executive-content"
+                      side-panel
+                      :column-definitions="
+                        automaticExecutiveContent?.excelColumnDefinitions ?? {}
+                      "
+                      :create-request="automaticTable.createExcelExportRequest"
+                      :disabled="automaticTable.state.loader || isOpen"
+                      @selection-change="
+                        excelSelection.automatic =
+                          $event as Set<tablesEnumConfig>
+                      "
+                    />
+                  </div>
+                </div>
               </div>
             </Accordion>
           </div>
@@ -206,6 +253,7 @@
 
         <ModalOneProductionTaskNew
           :id="decompositionModal.productionTaskId"
+          decomposition-only
           :initial-split-entity-id="decompositionModal.entityId"
           :open="decompositionModal.isOpen"
           @unmount-close="closeDecompositionModal"
@@ -217,6 +265,7 @@
 </template>
 
 <script setup lang="ts">
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   computed,
   defineAsyncComponent,
@@ -277,6 +326,25 @@ const {
   fetchSetStartTimeByUserId
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
+
+const excelSelection = reactive({
+  operations: new Set<tablesEnumConfig>(),
+  automatic: new Set<tablesEnumConfig>()
+});
+const operationExcelExport = useTemplateRef<
+  InstanceType<typeof TableExcelExportControl>
+>('operationExcelExport');
+const automaticExcelExport = useTemplateRef<
+  InstanceType<typeof TableExcelExportControl>
+>('automaticExcelExport');
+/** Настройка видимости и выбор Excel не должны занимать две боковые панели одновременно. */
+watch(isOpen, opened => {
+  if (opened) {
+    operationExcelExport.value?.closeColumnSelection();
+    automaticExcelExport.value?.closeColumnSelection();
+  }
+});
+
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
@@ -1233,5 +1301,33 @@ onUnmounted(() => {
 .task-by-user__date
   :is(button button, .time-picker-select-content .time-picker-select-clear) {
   display: none;
+}
+
+.task-by-user__excel-layout {
+  position: relative;
+  min-width: 0;
+}
+.task-by-user__export-actions {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 32px;
+  margin-top: 10px;
+}
+.task-by-user__excel-layout:has(
+    .table-excel-export-control__column-selection_side-panel
+  )
+  :deep(.executive-content),
+.task-by-user__excel-layout:has(
+    .table-excel-export-control__column-selection_side-panel
+  )
+  > .task-by-user__export-actions {
+  width: calc(100% - 322px);
+  margin-right: 322px;
+  min-width: 0;
+}
+.task-by-user__list {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
 }
 </style>

@@ -31,6 +31,10 @@
 
         <YTableTh
           class="order-to-way-table__th order-to-way-table__th_count"
+          data-excel-column="number"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('number')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThCount`"
         >
           №
@@ -38,6 +42,10 @@
 
         <YTableTh
           class="order-to-way-table order-to-way-table__th_number"
+          data-excel-column="order"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('order')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
         >
           {{ $t('orderToWay.table.headers.number') }}
@@ -45,6 +53,10 @@
 
         <YTableTh
           class="order-to-way-table order-to-way-table__th_date-create"
+          data-excel-column="date"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('date')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThDateCreate`"
         >
           {{ $t('orderToWay.table.headers.dataCreate') }}
@@ -52,6 +64,11 @@
 
         <YTableTh
           class="order-to-way-table order-to-way-table__th_provider"
+          data-excel-column="provider"
+          :class="{
+            'excel-export-column-selected':
+              props.selectedColumns?.has('provider')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThProvider`"
         >
           {{ $t('orderToWay.table.headers.provider') }}
@@ -59,6 +76,10 @@
 
         <YTableTh
           class="order-to-way-table order-to-way-table__th_number-waybill"
+          data-excel-column="bill"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('bill')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThNumberWaybill`"
         >
           {{ $t('orderToWay.table.headers.numberWaybillAndDate') }}
@@ -66,6 +87,10 @@
 
         <YTableTh
           class="order-to-way-table order-to-way-table__th_sum"
+          data-excel-column="sum"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('sum')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThSum`"
         >
           {{ $t('orderToWay.table.headers.sum') }}
@@ -417,5 +442,8 @@ th.order-to-way-table__th {
 
 .order-to-way-table__skeleton {
   min-height: 1lh;
+}
+.excel-export-column-selected {
+  background-color: var(--table-surface-accent) !important;
 }
 </style>

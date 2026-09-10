@@ -236,10 +236,11 @@ export const productionTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="UserTask-Print"]' },
+    attachTo: { element: '[data-tour-id="UserTask-ExcelExport"]' },
     content: {
-      title: 'Печать',
-      description: 'Печать текущей таблицы пользователей.'
+      title: 'Экспорт в Excel',
+      description:
+        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
     }
   },
   // Common Entity Tables (triggered when opening valid rows)
@@ -393,10 +394,11 @@ export const productionTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="EquipmentTask-Print"]' },
+    attachTo: { element: '[data-tour-id="EquipmentTask-ExcelExport"]' },
     content: {
-      title: 'Печать',
-      description: 'Печать текущей таблицы оборудования.'
+      title: 'Экспорт в Excel',
+      description:
+        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
     }
   },
   // Results Accordion
@@ -465,10 +467,11 @@ export const productionTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Results-Print"]' },
+    attachTo: { element: '[data-tour-id="Results-ExcelExport"]' },
     content: {
-      title: 'Печать',
-      description: 'Печать текущего отчета по результатам работ.'
+      title: 'Экспорт в Excel',
+      description:
+        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
     }
   }
 ];

@@ -2055,14 +2055,14 @@ const exportToExcel = async (): Promise<void> => {
   const columns = Array.from(
     state.checkColumns
   ) as AssemblyStockOrderExcelExportColumn[];
-  const isDownloaded = await startExcelExport({
+  const isQueued = await startExcelExport({
     reportType: ExcelExportReportType.assemblyStockOrderList,
     columns,
     filters: getAssemblyStockOrderFilters()
   });
 
-  if (isDownloaded) {
-    // После скачивания возвращаем пользователя к основной таблице.
+  if (isQueued) {
+    // Задание принято: возвращаем пользователя к таблице, файл продолжает формироваться.
     state.checkColumns.clear();
     state.choosePrint = false;
   }

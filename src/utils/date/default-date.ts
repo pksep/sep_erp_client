@@ -45,6 +45,15 @@ export const getTimeForRequest = (
   return newRange;
 };
 
+/**
+ * Применяет те же границы календарных дней к таблице и экспорту.
+ * Пустой календарь не добавляет ограничение по датам.
+ */
+export const getOptionalTimeForRequest = (
+  range?: IRangeForDatePicker | null
+): IRangeForDatePicker | undefined =>
+  range?.start || range?.end ? getTimeForRequest(range) : undefined;
+
 export const getFormatedDate = (date: Date): string => {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');

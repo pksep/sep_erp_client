@@ -100,54 +100,56 @@
                   </YTooltip>
                 </div>
 
-                <ExecutiveEquipment
-                  ref="operationExecutiveEquipment"
-                  class="task-by-equipment__table"
-                  data-testid="TaskByEquipment-Content-List-OperationsExecutiveEquipment"
-                  tour-id-prefix="TaskByEquipment-OperationsTable"
-                  :items="stateOperation.tasks"
-                  :search-value="stateOperation.searchString"
-                  :selected-columns="settingsState.selectedColumns"
-                  :sort-arr="visibleColumns"
-                  :total-info="stateOperation.totalInfo"
-                  @reorder-production-tasks="handleReorderProductionTasks"
-                  @unmount-change-executer="
-                    (operationPosId, equipmentId) =>
-                      handleChangeEquipment(
-                        changeEquipmentOperation,
-                        operationPosId,
-                        equipmentId
-                      )
-                  "
-                  @unmount-change-idx="unmountChangeIndex"
-                  @unmount-decompose="openDecompositionModal"
-                  @unmount-scroll="callPaginationOperation"
-                  @unmount-search="handleSearchOperation"
-                />
-
-                <YButton
-                  id="task-by-equipment-print-operations"
-                  class="task-by-equipment__button"
-                  data-testid="TaskByEquipment-Content-Operations-ButtonPrint"
-                  data-tour-id="TaskByEquipment-Operations-Print"
-                  size="small"
-                  :disabled="isSending"
-                  @click="
-                    handlePrint('task-by-equipment-operations-print-content')
-                  "
-                >
-                  <template #left-icon>
-                    <YIcon
-                      class="task-by-equipment__icon"
-                      data-testid="TaskByEquipment-Content-Operations-ButtonPrint-Icon"
-                      height="16"
-                      name="printer"
-                      width="16"
+                <div class="task-by-equipment__excel-layout">
+                  <ExecutiveEquipment
+                    ref="operationExecutiveEquipment"
+                    class="task-by-equipment__table"
+                    data-testid="TaskByEquipment-Content-List-OperationsExecutiveEquipment"
+                    tour-id-prefix="TaskByEquipment-OperationsTable"
+                    :items="stateOperation.tasks"
+                    :search-value="stateOperation.searchString"
+                    :selected-columns="
+                      isOpen
+                        ? settingsState.selectedColumns
+                        : excelSelection.operations
+                    "
+                    :sort-arr="visibleColumns"
+                    :total-info="stateOperation.totalInfo"
+                    @reorder-production-tasks="handleReorderProductionTasks"
+                    @unmount-change-executer="
+                      (operationPosId, equipmentId) =>
+                        handleChangeEquipment(
+                          changeEquipmentOperation,
+                          operationPosId,
+                          equipmentId
+                        )
+                    "
+                    @unmount-change-idx="unmountChangeIndex"
+                    @unmount-decompose="openDecompositionModal"
+                    @unmount-scroll="callPaginationOperation"
+                    @unmount-search="handleSearchOperation"
+                  />
+                  <div class="task-by-equipment__export-actions no-print">
+                    <TableExcelExportControl
+                      ref="operationExcelExport"
+                      data-testid="TaskByEquipment-operations-ExcelExport"
+                      data-tour-id="TaskByEquipment-operations-ExcelExport"
+                      disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                      side-panel-target=".executive-table"
+                      side-panel
+                      :column-definitions="
+                        operationExecutiveEquipment?.excelColumnDefinitions ??
+                        {}
+                      "
+                      :create-request="createOperationExcelExportRequest"
+                      :disabled="stateOperation.loader || isOpen"
+                      @selection-change="
+                        excelSelection.operations =
+                          $event as Set<tablesEnumConfig>
+                      "
                     />
-                  </template>
-
-                  <template #default> Печать </template>
-                </YButton>
+                  </div>
+                </div>
               </div>
             </Accordion>
 
@@ -188,54 +190,56 @@
                   </YTooltip>
                 </div>
 
-                <ExecutiveEquipment
-                  ref="automaticExecutiveEquipment"
-                  class="task-by-equipment__table"
-                  data-testid="TaskByEquipment-Content-List-AutomaticExecutiveEquipment"
-                  tour-id-prefix="TaskByEquipment-AutomaticTable"
-                  :items="stateAutomatic.tasks"
-                  :search-value="stateAutomatic.searchString"
-                  :selected-columns="settingsState.selectedColumns"
-                  :sort-arr="visibleColumns"
-                  :total-info="stateAutomatic.totalInfo"
-                  @reorder-production-tasks="handleReorderProductionTasks"
-                  @unmount-change-executer="
-                    (operationPosId, equipmentId) =>
-                      handleChangeEquipment(
-                        changeEquipmentAutomatic,
-                        operationPosId,
-                        equipmentId
-                      )
-                  "
-                  @unmount-change-idx="unmountChangeIndex"
-                  @unmount-decompose="openDecompositionModal"
-                  @unmount-scroll="callPaginationAutomatic"
-                  @unmount-search="handleSearchAutomatic"
-                />
-
-                <YButton
-                  id="task-by-equipment-print-automatic"
-                  class="task-by-equipment__button"
-                  data-testid="TaskByEquipment-Content-Automatic-ButtonPrint"
-                  data-tour-id="TaskByEquipment-Automatic-Print"
-                  size="small"
-                  :disabled="isSending"
-                  @click="
-                    handlePrint('task-by-equipment-automatic-print-content')
-                  "
-                >
-                  <template #left-icon>
-                    <YIcon
-                      class="task-by-equipment__icon"
-                      data-testid="TaskByEquipment-Content-Automatic-ButtonPrint-Icon"
-                      height="16"
-                      name="printer"
-                      width="16"
+                <div class="task-by-equipment__excel-layout">
+                  <ExecutiveEquipment
+                    ref="automaticExecutiveEquipment"
+                    class="task-by-equipment__table"
+                    data-testid="TaskByEquipment-Content-List-AutomaticExecutiveEquipment"
+                    tour-id-prefix="TaskByEquipment-AutomaticTable"
+                    :items="stateAutomatic.tasks"
+                    :search-value="stateAutomatic.searchString"
+                    :selected-columns="
+                      isOpen
+                        ? settingsState.selectedColumns
+                        : excelSelection.automatic
+                    "
+                    :sort-arr="visibleColumns"
+                    :total-info="stateAutomatic.totalInfo"
+                    @reorder-production-tasks="handleReorderProductionTasks"
+                    @unmount-change-executer="
+                      (operationPosId, equipmentId) =>
+                        handleChangeEquipment(
+                          changeEquipmentAutomatic,
+                          operationPosId,
+                          equipmentId
+                        )
+                    "
+                    @unmount-change-idx="unmountChangeIndex"
+                    @unmount-decompose="openDecompositionModal"
+                    @unmount-scroll="callPaginationAutomatic"
+                    @unmount-search="handleSearchAutomatic"
+                  />
+                  <div class="task-by-equipment__export-actions no-print">
+                    <TableExcelExportControl
+                      ref="automaticExcelExport"
+                      data-testid="TaskByEquipment-automatic-ExcelExport"
+                      data-tour-id="TaskByEquipment-automatic-ExcelExport"
+                      disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                      side-panel-target=".executive-table"
+                      side-panel
+                      :column-definitions="
+                        automaticExecutiveEquipment?.excelColumnDefinitions ??
+                        {}
+                      "
+                      :create-request="createAutomaticExcelExportRequest"
+                      :disabled="stateAutomatic.loader || isOpen"
+                      @selection-change="
+                        excelSelection.automatic =
+                          $event as Set<tablesEnumConfig>
+                      "
                     />
-                  </template>
-
-                  <template #default> Печать </template>
-                </YButton>
+                  </div>
+                </div>
               </div>
             </Accordion>
 
@@ -276,52 +280,54 @@
                   </YTooltip>
                 </div>
 
-                <ExecutiveEquipment
-                  ref="cbedExecutiveEquipment"
-                  class="task-by-equipment__table"
-                  data-testid="TaskByEquipment-Content-List-CbedExecutiveEquipment"
-                  tour-id-prefix="TaskByEquipment-CbedTable"
-                  :items="stateCbed.tasks"
-                  :search-value="stateCbed.searchString"
-                  :selected-columns="settingsState.selectedColumns"
-                  :sort-arr="visibleColumns"
-                  :total-info="stateCbed.totalInfo"
-                  @reorder-production-tasks="handleReorderProductionTasks"
-                  @unmount-change-executer="
-                    (operationPosId, equipmentId) =>
-                      handleChangeEquipment(
-                        changeEquipmentCbed,
-                        operationPosId,
-                        equipmentId
-                      )
-                  "
-                  @unmount-change-idx="unmountChangeIndex"
-                  @unmount-decompose="openDecompositionModal"
-                  @unmount-scroll="callPaginationCbed"
-                  @unmount-search="handleSearchCbed"
-                />
-
-                <YButton
-                  id="task-by-equipment-print-cbed"
-                  class="task-by-equipment__button"
-                  data-testid="TaskByEquipment-Content-Cbed-ButtonPrint"
-                  data-tour-id="TaskByEquipment-Cbed-Print"
-                  size="small"
-                  :disabled="isSending"
-                  @click="handlePrint('task-by-equipment-cbed-print-content')"
-                >
-                  <template #left-icon>
-                    <YIcon
-                      class="task-by-equipment__icon"
-                      data-testid="TaskByEquipment-Content-Cbed-ButtonPrint-Icon"
-                      height="16"
-                      name="printer"
-                      width="16"
+                <div class="task-by-equipment__excel-layout">
+                  <ExecutiveEquipment
+                    ref="cbedExecutiveEquipment"
+                    class="task-by-equipment__table"
+                    data-testid="TaskByEquipment-Content-List-CbedExecutiveEquipment"
+                    tour-id-prefix="TaskByEquipment-CbedTable"
+                    :items="stateCbed.tasks"
+                    :search-value="stateCbed.searchString"
+                    :selected-columns="
+                      isOpen
+                        ? settingsState.selectedColumns
+                        : excelSelection.cbed
+                    "
+                    :sort-arr="visibleColumns"
+                    :total-info="stateCbed.totalInfo"
+                    @reorder-production-tasks="handleReorderProductionTasks"
+                    @unmount-change-executer="
+                      (operationPosId, equipmentId) =>
+                        handleChangeEquipment(
+                          changeEquipmentCbed,
+                          operationPosId,
+                          equipmentId
+                        )
+                    "
+                    @unmount-change-idx="unmountChangeIndex"
+                    @unmount-decompose="openDecompositionModal"
+                    @unmount-scroll="callPaginationCbed"
+                    @unmount-search="handleSearchCbed"
+                  />
+                  <div class="task-by-equipment__export-actions no-print">
+                    <TableExcelExportControl
+                      ref="cbedExcelExport"
+                      data-testid="TaskByEquipment-cbed-ExcelExport"
+                      data-tour-id="TaskByEquipment-cbed-ExcelExport"
+                      disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                      side-panel-target=".executive-table"
+                      side-panel
+                      :column-definitions="
+                        cbedExecutiveEquipment?.excelColumnDefinitions ?? {}
+                      "
+                      :create-request="createCbedExcelExportRequest"
+                      :disabled="stateCbed.loader || isOpen"
+                      @selection-change="
+                        excelSelection.cbed = $event as Set<tablesEnumConfig>
+                      "
                     />
-                  </template>
-
-                  <template #default> Печать </template>
-                </YButton>
+                  </div>
+                </div>
               </div>
             </Accordion>
           </div>
@@ -346,6 +352,7 @@
 
         <ModalOneProductionTaskNew
           :id="decompositionModal.productionTaskId"
+          decomposition-only
           :initial-split-entity-id="decompositionModal.entityId"
           :open="decompositionModal.isOpen"
           @unmount-close="closeDecompositionModal"
@@ -357,6 +364,7 @@
 </template>
 
 <script setup lang="ts">
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   computed,
   defineAsyncComponent,
@@ -376,7 +384,6 @@ import {
   tablesEnumConfig,
   WorkStartCalcTypeFilter
 } from '@pksep/zod-shared';
-import printJS from 'print-js';
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
 import useCalendar from '@/extensions/use-calendar';
 import useProductionTask from '@/api/production-task';
@@ -417,6 +424,31 @@ const {
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
+
+const excelSelection = reactive({
+  operations: new Set<tablesEnumConfig>(),
+  automatic: new Set<tablesEnumConfig>(),
+  cbed: new Set<tablesEnumConfig>()
+});
+const operationExcelExport = useTemplateRef<
+  InstanceType<typeof TableExcelExportControl>
+>('operationExcelExport');
+const automaticExcelExport = useTemplateRef<
+  InstanceType<typeof TableExcelExportControl>
+>('automaticExcelExport');
+const cbedExcelExport =
+  useTemplateRef<InstanceType<typeof TableExcelExportControl>>(
+    'cbedExcelExport'
+  );
+/** Настройка видимости и выбор Excel не должны занимать две боковые панели одновременно. */
+watch(isOpen, opened => {
+  if (opened) {
+    operationExcelExport.value?.closeColumnSelection();
+    automaticExcelExport.value?.closeColumnSelection();
+    cbedExcelExport.value?.closeColumnSelection();
+  }
+});
+
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 const accordionOpenState = reactive({
@@ -473,6 +505,7 @@ const {
   range: rangeAutomatic,
   handleRange: handleRangeAutomatic,
   reset: resetAutomatic,
+  createExcelExportRequest: createAutomaticExcelExportRequest,
   state: stateAutomatic,
   reload: reloadAutomatic,
   handleSearch: handleSearchAutomatic,
@@ -498,6 +531,7 @@ const {
   range: rangeOperations,
   reset: resetOperation,
   reload: reloadOperation,
+  createExcelExportRequest: createOperationExcelExportRequest,
   state: stateOperation,
   callPagination: callPaginationOperation
 } = useTaskByEquipmentTable({
@@ -523,6 +557,7 @@ const {
   range: rangeCbed,
   reset: resetCbed,
   reload: reloadCbed,
+  createExcelExportRequest: createCbedExcelExportRequest,
   state: stateCbed,
   callPagination: callPaginationCbed
 } = useTaskByEquipmentTable({
@@ -1253,64 +1288,6 @@ const handleCbedAccordionToggle = (isOpen: boolean): void => {
 };
 
 /**
- * Печатает только содержимое выбранного accordion.
- * @param printTargetId - Id блока accordion для печати.
- */
-const handlePrint = (printTargetId: string): void => {
-  // Если блок не найден, print-js нечего печатать.
-  if (!document.getElementById(printTargetId)) {
-    showMessage('', 'Не удалось найти таблицу для печати', 'e');
-    return;
-  }
-
-  // Передаем в печать только выбранный accordion.
-  printJS({
-    printable: printTargetId,
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Производственное задание',
-    ignoreElements: [
-      'task-by-equipment-print-automatic',
-      'task-by-equipment-print-operations',
-      'task-by-equipment-print-cbed',
-      'executive-table__th_mark',
-      'executive-table__td_mark'
-    ],
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.5;
-        }
-
-        .link {
-
-          text-decoration:none !important;
-        }
-
-        .no-print{
-          display: none !important;
-        }
-
-        div.table__image-div img.table__image {
-          object-fit: cover;
-          width: 86px !important;
-          height: 75px !important;
-        }
-
-        .executive-equipment__col_image,
-        .executive-table__th_image {
-          width: 140px !important;
-        }
-      }
-    `
-  });
-};
-
-/**
  * Сбрасывает состояние страницы.
  */
 const reset = (): void => {
@@ -1582,5 +1559,28 @@ onUnmounted(() => {
 .task-by-equipment__date
   :is(button button, .time-picker-select-content .time-picker-select-clear) {
   display: none;
+}
+
+.task-by-equipment__excel-layout {
+  position: relative;
+  min-width: 0;
+}
+.task-by-equipment__export-actions {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 32px;
+  margin-top: 10px;
+}
+.task-by-equipment__excel-layout:has(
+    .table-excel-export-control__column-selection_side-panel
+  )
+  :deep(.executive-table),
+.task-by-equipment__excel-layout:has(
+    .table-excel-export-control__column-selection_side-panel
+  )
+  > .task-by-equipment__export-actions {
+  width: calc(100% - 322px);
+  margin-right: 322px;
+  min-width: 0;
 }
 </style>

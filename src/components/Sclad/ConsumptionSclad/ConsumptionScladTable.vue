@@ -74,6 +74,10 @@
       >
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="number"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('number')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThNumber`"
         >
           №
@@ -81,6 +85,10 @@
 
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="date"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('date')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThDate`"
         >
           Дата
@@ -88,6 +96,10 @@
 
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="base"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('base')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThBase`"
         >
           Основание
@@ -100,6 +112,10 @@
 
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="order"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('order')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThNumberOrder`"
         >
           № заказа
@@ -107,6 +123,10 @@
 
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="type"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('type')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThType`"
         >
           Тип сущности
@@ -114,6 +134,10 @@
 
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="name"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('name')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThName`"
         >
           Наименование
@@ -121,6 +145,11 @@
 
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="quantity"
+          :class="{
+            'excel-export-column-selected':
+              props.selectedColumns?.has('quantity')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThCount`"
         >
           Кол-во
@@ -128,6 +157,11 @@
 
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="customer"
+          :class="{
+            'excel-export-column-selected':
+              props.selectedColumns?.has('customer')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThCustomer`"
         >
           Заказчик
@@ -195,6 +229,16 @@
               @dblclick.stop
             >
               {{ order.base }}
+            </YTableTd>
+
+            <!-- Даже без позиций накладная сохраняет полную строку сетки. -->
+            <YTableTd
+              v-if="!order.items.length"
+              class="consumption-sclad-table__td center"
+              colspan="6"
+              :data-testid="`${props.dataTestid}-RowWaybill${order.id}-EmptyItems`"
+            >
+              —
             </YTableTd>
           </YTableRow>
 
@@ -685,12 +729,17 @@ onMounted(() => {
 
 <style scoped>
 .consumption-sclad-table__head-row {
-  --th-vertical-padding: 1px;
+  --th-vertical-padding: 8px;
+  --th-horizontal-padding: 8px;
 }
 
 .consumption-sclad-table__head-row_second {
-  color: var(--text-brand);
-  --th-vertical-padding: 10.5px;
+  color: var(--text-primary);
+}
+
+tr.consumption-sclad-table__row {
+  /* Изменение ширины не анимируем отдельно от неподвижной шапки. */
+  transition: background-color 0.2s ease;
 }
 
 .consumption-sclad-table__col_number {
@@ -739,8 +788,9 @@ onMounted(() => {
   border-right: 0.5px solid var(--border-table);
 }
 
-.consumption-sclad-table__row_waybill:not(
-    :has(~ .consumption-sclad-table__row_waybill)
+.consumption-sclad-table__row_waybill .consumption-sclad-table__td,
+.consumption-sclad-table__row_item:not(
+    :has(+ .consumption-sclad-table__row_item)
   )
   .consumption-sclad-table__td {
   border-bottom: 0.5px solid var(--border-table);
@@ -769,5 +819,8 @@ onMounted(() => {
 
 .consumption-sclad-table__skeleton {
   min-height: 1lh;
+}
+.excel-export-column-selected {
+  background-color: var(--table-surface-accent) !important;
 }
 </style>

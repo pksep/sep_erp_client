@@ -18,6 +18,10 @@
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_number"
+          data-excel-column="number"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('number')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
         >
           №
@@ -25,6 +29,11 @@
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_number-waybill"
+          data-excel-column="waybill"
+          :class="{
+            'excel-export-column-selected':
+              props.selectedColumns?.has('waybill')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThNumberWaybill`"
         >
           {{ $t('comingToSclad.table.headers.numberWaybill') }}
@@ -32,6 +41,10 @@
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_date-arrival"
+          data-excel-column="date"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('date')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThDateArrival`"
         >
           {{ $t('comingToSclad.table.headers.dateArrival') }}
@@ -39,6 +52,10 @@
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_number-order"
+          data-excel-column="order"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('order')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThNumberOrder`"
         >
           {{ $t('comingToSclad.table.headers.numberOrder') }}
@@ -46,6 +63,11 @@
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_provider"
+          data-excel-column="provider"
+          :class="{
+            'excel-export-column-selected':
+              props.selectedColumns?.has('provider')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThProvider`"
         >
           {{ $t('comingToSclad.table.headers.provider') }}
@@ -53,6 +75,10 @@
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_cause"
+          data-excel-column="base"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('base')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThCause`"
         >
           {{ $t('comingToSclad.table.headers.cause') }}
@@ -60,6 +86,10 @@
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_sum"
+          data-excel-column="sum"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('sum')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThSum`"
         >
           {{ $t('comingToSclad.table.headers.sum') }}
@@ -485,5 +515,8 @@ onMounted(() => {
 
 .coming-to-sclad-table__skeleton {
   min-height: 1lh;
+}
+.excel-export-column-selected {
+  background-color: var(--table-surface-accent) !important;
 }
 </style>

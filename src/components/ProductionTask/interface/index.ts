@@ -124,6 +124,8 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   startTime: string;
   quantityByPt: number;
   remaining: number;
+  parentProductionTaskId: number | null;
+  transferableQuantity: number;
   timeToPrepare: string;
   workStartReadinessDelay?: string;
   deltaTime: string;
@@ -186,6 +188,7 @@ export interface IExecuterEmit {
 
 export interface IExecutiveTableEmit extends IExecuterEmit, ITableEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
+  (e: 'unmount-updated'): void;
 }
 
 export interface IExecutiveContentItem
@@ -247,8 +250,6 @@ export interface IExecutiveContentProps<
     ITableSelectProps<T>,
     ITableSortProps<T> {
   isTourEnabled?: boolean;
-  printButtonId?: string;
-  printTargetId?: string;
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
 }

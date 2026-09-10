@@ -47,6 +47,7 @@ export interface IConsumptionScladTableProps
     ITableLoadProps,
     ITableProps {
   orders: IConsumptionOrder[];
+  selectedColumns?: ReadonlySet<string>;
 }
 
 export interface IUnmountSaveExpenditureWaybill {
