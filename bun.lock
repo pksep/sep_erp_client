@@ -8,8 +8,8 @@
         "@fontsource-variable/inter": "^5.3.0",
         "@hocuspocus/provider": "^3.4.4",
         "@pksep/reqi": "^0.0.26",
-        "@pksep/yui": "0.1.311",
-        "@pksep/zod-shared": "^0.0.566",
+        "@pksep/yui": "0.1.308",
+        "@pksep/zod-shared": "0.0.572",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
         "@tiptap/core": "^3.29.2",
@@ -360,7 +360,7 @@
 
     "@pksep/yui": ["@pksep/yui@0.1.308", "", { "dependencies": { "@floating-ui/vue": "^1.1.11", "@fontsource-variable/inter": "^5.2.8", "@fontsource/source-sans-pro": "^5.2.5", "@panzoom/panzoom": "^4.6.2", "@pksep/col-cal": "^1.0.4", "@tiptap/core": "^3.27.3", "@tiptap/extension-image": "^3.27.3", "@tiptap/extension-link": "^3.27.3", "@tiptap/extension-placeholder": "^3.27.3", "@tiptap/pm": "^3.27.3", "@tiptap/starter-kit": "^3.27.3", "@tiptap/vue-3": "^3.27.3", "@vueuse/components": "^11.3.0", "@vueuse/core": "^11.3.0", "pdfjs-dist": "^5.7.284", "print-js": "^1.6.0", "vue": "^3.5.39", "vue3-emoji-picker": "^1.1.8", "vue3-perfect-scrollbar": "^2.0.0" } }, "sha512-gHdmuj1gjmfAWiwWagS1rX5ofEI83yoamxjKizfPHy9BA+Ck648t0vFmOCmflHcIm7tAjBh2GisVbvh6rrZs9A=="],
 
-    "@pksep/zod-shared": ["@pksep/zod-shared@0.0.566", "", { "dependencies": { "@types/lodash": "^4.17.7", "lodash": "^4.17.21", "lz-string": "^1.5.0", "zod": "^3.23.8" } }, "sha512-aY9mNXRLOhImSLXxQGE7YnHGDGQZhjOlEfsPOWhrayEIjUGjrCWTJ9Mb2R1sd+gpCy2tLpB9feaJKdAVi4Uy0A=="],
+    "@pksep/zod-shared": ["@pksep/zod-shared@0.0.572", "", { "dependencies": { "@types/lodash": "^4.17.7", "lodash": "^4.17.21", "lz-string": "^1.5.0", "zod": "^3.23.8" } }, "sha512-sg6vLp/YbC4jtAokEV+gZNOemvAHZpkhn0AJubSYTytXibeVqe8MAWbSn2VwKG+4mknQNCAhvocepyLiDA3h+g=="],
 
     "@pnpm/config.env-replace": ["@pnpm/config.env-replace@1.1.0", "", {}, "sha512-htyl8TWnKL7K/ESFa1oW2UB5lVDxuF5DpM7tBi6Hu2LNL3mWkIzNLG6N4zoCUP1lCKNxWy/3iu8mS8MvToGd6w=="],
 
