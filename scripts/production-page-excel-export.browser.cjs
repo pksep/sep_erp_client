@@ -697,6 +697,10 @@ async function main() {
                     style.getPropertyValue('--modal-right-vertical-padding')
                   ),
                   bottom: parent.getBoundingClientRect().bottom,
+                  gap: parseFloat(style.rowGap),
+                  mainPaddingBottom: parseFloat(
+                    getComputedStyle(el.previousElementSibling).paddingBottom
+                  ),
                   siblingOfMain:
                     el.previousElementSibling?.classList.contains(
                       'modal-right__main'
@@ -711,6 +715,16 @@ async function main() {
               parentLayout.paddingBottom,
               parentLayout.standardPadding,
               'modal parent preserves its standard bottom padding'
+            );
+            assert.equal(
+              parentLayout.mainPaddingBottom,
+              0,
+              'column list has no extra bottom padding'
+            );
+            near(
+              modalFooterBox.y - panelBox.y - panelBox.height,
+              parentLayout.gap,
+              'only the parent gap separates the column list and action panel'
             );
             near(
               modalFooterBox.y + modalFooterBox.height,
