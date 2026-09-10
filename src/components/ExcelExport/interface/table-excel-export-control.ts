@@ -7,6 +7,7 @@ export interface TableExcelExportControlProps {
   columnDefinitions: Readonly<Record<string, ExcelExportColumnDefinition>>;
   createRequest: (columns: string[]) => CreateExcelExportDtoZodType;
   dataTestid?: string;
+  buttonLabel?: string;
   disabled?: boolean;
   disabledReason?: string;
   sidePanel?: boolean;

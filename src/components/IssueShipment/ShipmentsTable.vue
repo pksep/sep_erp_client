@@ -695,7 +695,10 @@ const createExcelExportRequest = (
     return CreateShipmentOrderPositionsExcelExportSchema.parse({
       reportType: ExcelExportReportType.shipmentOrderPositions,
       columns,
-      filters: { shipmentId: props.parentId }
+      filters: {
+        shipmentId: props.parentId,
+        positionIds: rawShipments.value.map(shipment => shipment.id)
+      }
     });
   }
   return CreateShipmentExcelExportSchema.parse({

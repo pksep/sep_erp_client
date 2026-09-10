@@ -4,6 +4,7 @@
   <ModalRight
     class="short-information__modal right-menu-modal modal-yui-kit shipment-short-information"
     :data-testid="props.dataTestid"
+    :is-error="state.isFetchError"
     :open="state.openModal"
     @unmount-close="closeModal"
   >
@@ -29,21 +30,23 @@
           <TableSpecification
             ref="refTableSpecification"
             :data-testid="`${props.dataTestid}-TableSpecification`"
+            :selected-columns="selectedExcelColumns"
             :table-specification="state.tableSpecification"
             :type="ActionEntityTypes.cbed"
           />
         </div>
-        <YButton
-          class="print-btn"
-          size="small"
-          :data-testid="`${props.dataTestid}-PrintComplit`"
-          @click="printComplit"
-        >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
+        <TableExcelExportControl
+          class="shipment-short-information__excel-button"
+          disabled-reason="Сначала загрузите сохранённый заказ"
+          right-modal
+          :column-definitions="
+            ShipmentSpecificationExcelExportColumnDefinitions
+          "
+          :create-request="createExcelRequest"
+          :data-testid="`${props.dataTestid}-ExcelExport`"
+          :disabled="state.loader || state.isFetchError || !props.shipment?.id"
+          @selection-change="selectedExcelColumns = $event"
+        />
       </div>
     </div>
     <ModalComplect
@@ -64,14 +67,19 @@
  */
 
 import { random } from 'lodash';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { IModalComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
-import print from 'print-js';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  CreateShipmentSpecificationExcelExportSchema,
+  ExcelExportReportType,
+  ShipmentSpecificationExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
 import { useProductStore } from '@/stores/product';
 import ModalRight from '@/UI/ModalRight.vue';
 
@@ -93,51 +101,48 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
-  loader: false
+  loader: false,
+  isFetchError: false
 });
 
 onMounted(async () => {
   state.loader = true;
-
-  const product = await producStore.getAllProductById({
-    id: props.shipment?.productId
-  });
   state.openModal = true;
-
-  const getQuantity = (data: any[]) => {
-    const result = data
-      .map(item => {
-        return {
-          ...item,
-          quantity: item.quantity * (props.shipment?.kol || 1)
-        };
-      })
-      .filter(item => item.quantity);
-
-    return result;
-  };
-
-  state.tableSpecification = useSpecificationItems({
-    entity: {
-      cbed: getQuantity(product.listCbed),
-      detal: getQuantity(product.listDetal),
-      pokDet: getQuantity(product.listPokDet),
-      material: getQuantity(product.materialList)
+  try {
+    const product = await producStore.getAllProductById({
+      id: props.shipment?.productId,
+      modelsInclude: []
+    });
+    if (!product) {
+      state.isFetchError = true;
+      return;
     }
-  });
-
-  state.loader = false;
+    state.tableSpecification = useSpecificationItems({
+      entity: {
+        cbed: product.listCbed,
+        detal: product.listDetal,
+        pokDet: product.listPokDet,
+        material: product.materialList
+      },
+      kol: props.shipment?.kol || 1
+    }).map(group => ({
+      ...group,
+      entities: group.entities.filter(item => item.quantity)
+    }));
+  } catch {
+    state.isFetchError = true;
+  } finally {
+    state.loader = false;
+  }
 });
 
-const printComplit = () => {
-  print({
-    printable: 'table',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: `Комплектация заказа ${props.shipment.product.articl}`,
-    font_size: '10pt'
+const selectedExcelColumns = ref<Set<string>>(new Set());
+const createExcelRequest = (columns: string[]) =>
+  CreateShipmentSpecificationExcelExportSchema.parse({
+    reportType: ExcelExportReportType.shipmentSpecification,
+    columns,
+    filters: { shipmentId: props.shipment.id }
   });
-};
 
 const openModalComplect = (): void => {
   state.showComplectModal = true;
@@ -168,7 +173,7 @@ const closeModal = () => {
     justify-content: center;
   }
 
-  .print-btn {
+  .shipment-short-information__excel-button {
     height: 40px;
     margin-left: auto;
     margin-top: 10px;

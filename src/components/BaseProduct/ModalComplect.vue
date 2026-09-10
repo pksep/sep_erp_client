@@ -6,10 +6,7 @@
     @close="closeModal"
   >
     <template #title> Полная спецификация </template>
-    <Loader
-      v-if="state.printLoader"
-      :data-testid="`${props.dataTestid}-PrintLoader`"
-    />
+
     <div :data-testid="`${props.dataTestid}-Content`">
       <div
         :id="`modal-complect-${props.id}`"
@@ -106,21 +103,15 @@
               </h3>
             </div>
 
-            <YButton
-              id="print-button"
-              class="no-print print-button"
-              size="small"
-              type="primary"
-              :aria-busy="state.printLoader"
-              :data-testid="`${props.dataTestid}-HandlePrint`"
-              :disabled="state.loader || state.printLoader"
-              @click="handlePrint"
-            >
-              <template #left-icon>
-                <YIcon height="16" name="printer" width="16" />
-              </template>
-              Печать
-            </YButton>
+            <TableExcelExportControl
+              disabled-reason="Сначала загрузите полную спецификацию"
+              right-modal
+              :column-definitions="FullSpecificationExcelColumnDefinitions"
+              :create-request="createExcelRequest"
+              :data-testid="`${props.dataTestid}-ExcelExport`"
+              :disabled="state.loader || !state.deepSpetification"
+              @selection-change="selectedExcelColumns = $event"
+            />
           </div>
         </div>
 
@@ -164,54 +155,88 @@
                   >
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has('cbeds.number')
+                      }"
                       :data-testid="`${props.dataTestid}-Thead-Number`"
                     >
                       №
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th':
+                          selectedExcelColumns.has('cbeds.parentType')
+                      }"
                       :data-testid="`${props.dataTestid}-Thead-TypeParent`"
                     >
                       Тип родителя
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th':
+                          selectedExcelColumns.has('cbeds.parentImage')
+                      }"
                       :data-testid="`${props.dataTestid}-Thead-ImageParent`"
                     >
                       Изображение родителя
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has(
+                          'cbeds.parentDesignation'
+                        )
+                      }"
                       :data-testid="`${props.dataTestid}-Thead-DesignationParent`"
                     >
                       Обозначение родителя
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has(
+                          'cbeds.parentQuantity'
+                        )
+                      }"
                       :data-testid="`${props.dataTestid}-Thead-CountByParent`"
                     >
                       Кол-во по родителю
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has('cbeds.image')
+                      }"
                       :data-testid="`${props.dataTestid}-Thead-Photo`"
                     >
                       Фото
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th':
+                          selectedExcelColumns.has('cbeds.designation')
+                      }"
                       :data-testid="`${props.dataTestid}-Thead-Designation`"
                     >
                       Обозначение
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has('cbeds.name')
+                      }"
                       :data-testid="`${props.dataTestid}-Thead-Name`"
                     >
                       Наименование СБ
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has('cbeds.needs')
+                      }"
                       :data-testid="`${props.dataTestid}-Thead-Needs`"
                     >
                       Потребность
@@ -432,66 +457,108 @@
                   >
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th center"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has('detals.number')
+                      }"
                       :data-testid="`${props.dataTestid}-AccordionThead-Number`"
                     >
                       №
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th':
+                          selectedExcelColumns.has('detals.parentType')
+                      }"
                       :data-testid="`${props.dataTestid}-AccordionThead-TypeParent`"
                     >
                       Тип родителя
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th':
+                          selectedExcelColumns.has('detals.parentImage')
+                      }"
                       :data-testid="`${props.dataTestid}-AccordionThead-ImageParent`"
                     >
                       Изображение родителя
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has(
+                          'detals.parentDesignation'
+                        )
+                      }"
                       :data-testid="`${props.dataTestid}-AccordionThead-DesignationParent`"
                     >
                       Обозначение родителя
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has(
+                          'detals.parentQuantity'
+                        )
+                      }"
                       :data-testid="`${props.dataTestid}-AccordionThead-CountParent`"
                     >
                       Кол-во по родителю
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has('detals.image')
+                      }"
                       :data-testid="`${props.dataTestid}-AccordionThead-Photo`"
                     >
                       Фото
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th':
+                          selectedExcelColumns.has('detals.designation')
+                      }"
                       :data-testid="`${props.dataTestid}-AccordionThead-Designation`"
                     >
                       Обозначение
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has('detals.name')
+                      }"
                       :data-testid="`${props.dataTestid}-AccordionThead-NameDetal`"
                     >
                       Наименование детали
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th':
+                          selectedExcelColumns.has('detals.workpiece')
+                      }"
                       :data-testid="`${props.dataTestid}-AccordionThead-Material`"
                     >
                       Материал заготовки
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored table-in-column modal-complect-table__th"
+                      :class="{
+                        'selected-th':
+                          selectedExcelColumns.has('detals.parameters')
+                      }"
                       :data-testid="`${props.dataTestid}-AccordionThead-Size`"
                     >
                       Размер заготовки
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has('detals.needs')
+                      }"
                       :data-testid="`${props.dataTestid}-AccordionThead-Need`"
                     >
                       Потребность
@@ -710,18 +777,28 @@
                   >
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has('bought.number')
+                      }"
                       :data-testid="`${props.dataTestid}-Thead-Number`"
                     >
                       №
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has('bought.name')
+                      }"
                       :data-testid="`${props.dataTestid}-Thead-Name`"
                     >
                       Наименование
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th':
+                          selectedExcelColumns.has('bought.quantity')
+                      }"
                       :data-testid="`${props.dataTestid}-Thead-Count`"
                     >
                       Кол-во
@@ -818,12 +895,18 @@
                   >
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has('raw.number')
+                      }"
                       :data-testid="`${props.dataTestid}-Thead-Number`"
                     >
                       №
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has('raw.name')
+                      }"
                       :data-testid="`${props.dataTestid}-Thead-Name`"
                     >
                       Наименование
@@ -831,6 +914,10 @@
 
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th':
+                          selectedExcelColumns.has('raw.parameters')
+                      }"
                       :data-testid="`${props.dataTestid}-Thead-Meters`"
                     >
                       Параметры
@@ -929,18 +1016,31 @@
                   >
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th':
+                          selectedExcelColumns.has('consumables.number')
+                      }"
                       :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Thead-Number`"
                     >
                       №
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th':
+                          selectedExcelColumns.has('consumables.name')
+                      }"
                       :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Thead-Name`"
                     >
                       Наименование
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has(
+                          'consumables.quantity'
+                        )
+                      }"
                       :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Thead-Count`"
                     >
                       Кол-во
@@ -1038,14 +1138,22 @@ import { showMessage } from '@/utils';
 import { random } from 'lodash';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import { nextTick, reactive, onMounted } from 'vue';
+import { ref, reactive, onMounted } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
-import { ActionEntityTypes, IzdType, copyObject } from '@pksep/zod-shared';
+import {
+  ActionEntityTypes,
+  IzdType,
+  buildFullSpecificationTables,
+  fullSpecificationIncludes,
+  CreateFullSpecificationExcelExportSchema,
+  ExcelExportReportType,
+  FullSpecificationExcelColumnDefinitions
+} from '@pksep/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import print from 'print-js';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import TableZagMaterial from '../Metalloworking/TableZagMaterial.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
@@ -1069,7 +1177,6 @@ const MATERIALS_TABLE_COLUMNS_COUNT = 3;
 const state = reactive({
   openModal: false,
   loader: false,
-  printLoader: false,
   parametrsCbed: null,
   isShowCbedModal: false,
   parametrsDetal: null,
@@ -1098,72 +1205,13 @@ const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
 };
 
-/**
- * Завершает состояние ожидания открытия системного окна печати.
- */
-const stopPrintLoader = (): void => {
-  state.printLoader = false;
-};
-
-/**
- * Дает браузеру отрисовать overlay до тяжелого клонирования DOM в print-js.
- */
-const waitPrintLoaderRender = async (): Promise<void> => {
-  await nextTick();
-  await new Promise<void>(resolve => {
-    requestAnimationFrame(() => setTimeout(resolve));
+const selectedExcelColumns = ref<Set<string>>(new Set());
+const createExcelRequest = (columns: string[]) =>
+  CreateFullSpecificationExcelExportSchema.parse({
+    reportType: ExcelExportReportType.fullSpecification,
+    columns,
+    filters: { entityId: props.id, entityType: props.type }
   });
-};
-
-/**
- * Открывает печать полной спецификации текущей модалки.
- */
-const handlePrint = async (): Promise<void> => {
-  if (state.printLoader) return;
-
-  const printable = `modal-complect-${props.id}`;
-
-  if (!document.getElementById(printable)) {
-    showMessage('', 'Не найден блок для печати', 'w');
-    return;
-  }
-
-  state.printLoader = true;
-  await waitPrintLoaderRender();
-
-  try {
-    // Передаем id контейнера, чтобы print-js забрал только содержимое спецификации.
-    print({
-      printable,
-      type: 'html',
-      targetStyles: ['*'],
-      scanStyles: true,
-      documentTitle: 'Полная спецификация',
-      ignoreElements: ['print-button'],
-      font_size: '10pt',
-      maxWidth: 9999,
-      onLoadingEnd: stopPrintLoader,
-      onError: () => {
-        stopPrintLoader();
-        showMessage('', 'Не удалось открыть окно печати', 'e');
-      },
-      style: `
-        @media print {
-          * {
-            overflow: visible !important;
-            height: auto !important;
-          }
-          body {
-            zoom: 0.8;
-          }
-        }
-      `
-    });
-  } catch (error) {
-    stopPrintLoader();
-    showMessage('', 'Не удалось открыть окно печати', 'e');
-  }
-};
 
 /**
  * Закрывает текущую модалку и уведомляет родителя о размонтировании.
@@ -1206,131 +1254,6 @@ const openMaterial = (id: number): void => {
 };
 
 /**
- * Объединяет повторяющиеся позиции и считает потребность по родителям.
- *
- * @param targetArray - Список деталей или сборочных единиц из графа спецификации.
- * @returns Список уникальных позиций с родителями и суммарной потребностью.
- */
-const appendNeeds = (targetArray: any[]): any[] => {
-  const resultArray = [];
-  const alreadyInIdsArray = new Set<number>();
-
-  for (const item of targetArray) {
-    // Повторно встреченные сущности уже будут учтены через duplicateItems.
-    if (alreadyInIdsArray.has(item.id)) continue;
-    const updatedItem = Object.assign({}, item);
-    alreadyInIdsArray.add(updatedItem.id);
-
-    const duplicateItems = targetArray.filter(
-      targetArrayItem => targetArrayItem.id === updatedItem.id
-    );
-
-    const relativesIds = new Set();
-    const filteredItems = [];
-
-    for (const duplicateItem of duplicateItems) {
-      // Родитель определяется парой id + type, так как id может пересекаться между типами сущностей.
-      const compositeKey = `${duplicateItem.parent_id}_${duplicateItem.parent_type}`;
-
-      if (relativesIds.has(compositeKey)) {
-        const addedDuplicateItemIndex = filteredItems.findIndex(
-          filteredItemsItem =>
-            filteredItemsItem.parent_id === duplicateItem.parent_id &&
-            filteredItemsItem.parent_type === duplicateItem.parent_type
-        );
-
-        filteredItems.splice(addedDuplicateItemIndex, 1, {
-          ...filteredItems[addedDuplicateItemIndex],
-          needs:
-            filteredItems[addedDuplicateItemIndex].needs + duplicateItem.needs
-        });
-      } else {
-        // Первый проход по родителю сохраняет строку, последующие проходы суммируются выше.
-        relativesIds.add(compositeKey);
-        filteredItems.push(duplicateItem);
-      }
-    }
-
-    updatedItem.rowColumn = filteredItems.length;
-    updatedItem.commonNeeds = filteredItems.reduce((prev, current) => {
-      return prev + current.needs;
-    }, 0);
-    updatedItem.parents = filteredItems.map(currentItem => ({
-      parent_ava: currentItem.parent_ava,
-      needsByParent: currentItem.needs,
-      parent_designation: currentItem.parent_designation,
-      parent_name: currentItem.parent_name,
-      parent_type: currentItem.parent_type,
-      parent_id: currentItem.parent_id
-    }));
-    resultArray.push(updatedItem);
-  }
-  return resultArray;
-};
-
-/**
- * Фильтрует материалы по типу и суммирует параметры заготовок для деталей.
- *
- * @param deepSpetification - Полная спецификация изделия или сборочной единицы.
- * @param instanceType - Тип материала из materialGraph.
- * @returns Список материалов с рассчитанными массой, длиной и площадью.
- */
-const filterMaterials = (
-  deepSpetification: any,
-  instanceType: number
-): any[] => {
-  const resultMaterials = [];
-  // Берем только материалы нужной категории: для деталей, покупные или расходные.
-  const filteredMaterial = deepSpetification.materialGraph.filter(
-    material => material.instance_type == instanceType
-  );
-
-  for (const material of filteredMaterial) {
-    const materialIndex = resultMaterials.findIndex(
-      item => item.id === material.id
-    );
-    const detalsWithCurrentMaterial = state.detals.filter(
-      detal => detal.mat_zag === material.id
-    );
-
-    const copyMaterial = copyObject(material);
-    copyMaterial.mass = 0;
-    copyMaterial.len = 0;
-    copyMaterial.square = 0;
-    for (const detal of detalsWithCurrentMaterial) {
-      // Характеристики детали хранят числовые параметры как строки, поэтому приводим их к Number.
-      const { workpiece_characterization, characteristic } = detal;
-      copyMaterial.mass += Number(characteristic[0]?.znach) || 0;
-
-      copyMaterial.square += Number(
-        ((workpiece_characterization?.length || 0) *
-          (workpiece_characterization?.width || 0)) /
-          1000000
-      );
-
-      copyMaterial.workpieceCharacterization = workpiece_characterization;
-
-      copyMaterial.len += Number(
-        ((workpiece_characterization?.length || 0) / 1000).toFixed(3)
-      );
-    }
-
-    // Округляем агрегаты до трех знаков, чтобы таблица не показывала длинные дроби.
-    copyMaterial.square = Number(copyMaterial.square.toFixed(3));
-    copyMaterial.mass = Number(copyMaterial.mass.toFixed(3));
-    copyMaterial.len = Number(copyMaterial.len.toFixed(3));
-
-    if (materialIndex === -1) {
-      resultMaterials.push(copyMaterial);
-    } else {
-      resultMaterials[materialIndex].needs += copyMaterial.needs;
-    }
-  }
-
-  return resultMaterials;
-};
-
-/**
  * Загружает полную спецификацию и раскладывает данные по таблицам модалки.
  */
 onMounted(async () => {
@@ -1339,42 +1262,7 @@ onMounted(async () => {
   }
 
   // Единый набор include/attributes нужен для запроса изделия и сборочной единицы.
-  const incldes = {
-    isAppendedMaterials: true,
-    includesDetals: ['materials'],
-    attributes: [
-      'id',
-      'name',
-      'designation',
-      'ava_path',
-      'discontinued',
-      'attention',
-      'description'
-    ],
-    attributesCbeds: [
-      'id',
-      'name',
-      'designation',
-      'ava_path',
-      'discontinued',
-      'attention',
-      'description'
-    ],
-    attributesDetals: [
-      'id',
-      'name',
-      'designation',
-      'ava_path',
-      'mat_zag',
-      'characteristic',
-      'workpiece_characterization',
-      'discontinued',
-      'attention',
-      'description'
-    ],
-    attributesMaterials: ['id', 'name', 'instance_type'],
-    isAppendedParentAttr: true
-  };
+  const incldes = fullSpecificationIncludes();
 
   state.openModal = true;
 
@@ -1398,54 +1286,14 @@ onMounted(async () => {
     return showMessage('', 'Произошла ошибка', 'w');
   }
 
-  // Для строк СБ подтягиваем изображение родителя из корневой спецификации или cbedGraph.
-  state.cbeds = state.deepSpetification.cbedGraph.map(cbed => {
-    if (cbed.parent_type === IzdType.product)
-      cbed.parent_ava = state.deepSpetification.ava_path;
-    else {
-      const findParent = state.deepSpetification.cbedGraph.find(
-        cbed => cbed.id === cbed.parent_id
-      );
-      if (findParent) cbed.parent_ava = findParent.ava_path;
-    }
-
-    return cbed;
+  const tables = buildFullSpecificationTables({
+    ...state.deepSpetification,
+    entity_type:
+      props.type === ActionEntityTypes.cbed ? IzdType.cbed : IzdType.product
   });
-  // Для деталей дополнительно связываем материал заготовки и изображение родителя.
-  state.detals = state.deepSpetification.detalsGraph.map(detal => {
-    const findMaterial = state.deepSpetification.materialGraph.find(
-      material => material.id === detal.mat_zag
-    );
-    if (findMaterial) {
-      detal.zag = findMaterial;
-      const { workpiece_characterization, characteristic } = detal;
-      findMaterial.mass = Number(characteristic[0]?.znach) || 0;
-
-      findMaterial.len = Number(
-        ((workpiece_characterization?.length || 0) / 1000).toFixed(3)
-      );
-    }
-
-    if (detal.parent_type === IzdType.product)
-      detal.parent_ava = state.deepSpetification.ava_path;
-    else {
-      const findParent = state.deepSpetification.cbedGraph.find(
-        cbed => cbed.id === detal.parent_id
-      );
-      if (findParent) detal.parent_ava = findParent.ava_path;
-    }
-
-    return detal;
-  });
-
-  // После привязки родителей агрегируем потребности для строк с rowspan.
-  state.detals = appendNeeds(state.detals);
-  state.cbeds = appendNeeds(state.cbeds);
-
-  // Материалы раскладываются по трем отдельным таблицам.
-  state.materials.one = filterMaterials(state.deepSpetification, 1);
-  state.materials.two = filterMaterials(state.deepSpetification, 2);
-  state.materials.three = filterMaterials(state.deepSpetification, 3);
+  state.cbeds = tables.cbeds;
+  state.detals = tables.detals;
+  state.materials = tables.materials;
 
   state.loader = false;
 });
@@ -1471,10 +1319,6 @@ onMounted(async () => {
 .head_block {
   display: flex;
   gap: 30px;
-
-  & .print-button {
-    height: 40px;
-  }
 }
 
 .description_main_block {

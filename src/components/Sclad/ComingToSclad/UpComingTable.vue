@@ -2,18 +2,27 @@
   <YTable class="up-coming-table" :data-testid>
     <template #head>
       <YHeadTableRow class="up-coming-table__head-row">
-        <YTableTh class="up-coming-table__th up-coming-table__th_designation">
+        <YTableTh
+          class="up-coming-table__th up-coming-table__th_designation"
+          :class="{ 'selected-th': props.selectedColumns?.has('designation') }"
+        >
           Обозначение
         </YTableTh>
 
-        <YTableTh class="up-coming-table__th up-coming-table__th_name">
+        <YTableTh
+          class="up-coming-table__th up-coming-table__th_name"
+          :class="{ 'selected-th': props.selectedColumns?.has('name') }"
+        >
           Наименование
         </YTableTh>
 
         <YTableTh
           v-if="isProvider || isAssemble"
           class="up-coming-table__th up-coming-table__th_type"
-          :class="{ 'up-coming-table__th_type-wide': isProvider }"
+          :class="{
+            'up-coming-table__th_type-wide': isProvider,
+            'selected-th': props.selectedColumns?.has('type')
+          }"
         >
           Тип
         </YTableTh>
@@ -21,17 +30,22 @@
         <YTableTh
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_ez"
+          :class="{ 'selected-th': props.selectedColumns?.has('unit') }"
         >
           ЕИ
         </YTableTh>
 
-        <YTableTh class="up-coming-table__th up-coming-table__th_count">
+        <YTableTh
+          class="up-coming-table__th up-coming-table__th_count"
+          :class="{ 'selected-th': props.selectedColumns?.has('quantity') }"
+        >
           Кол-во
         </YTableTh>
 
         <YTableTh
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_note"
+          :class="{ 'selected-th': props.selectedColumns?.has('description') }"
         >
           Примечание
         </YTableTh>
@@ -39,6 +53,7 @@
         <YTableTh
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_sum"
+          :class="{ 'selected-th': props.selectedColumns?.has('sum') }"
         >
           Сумма
         </YTableTh>

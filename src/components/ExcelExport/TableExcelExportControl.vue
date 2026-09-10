@@ -19,7 +19,7 @@
         :disabled="isTriggerDisabled"
         @click="openColumnSelection"
       >
-        Экспорт в EXCEL
+        {{ props.buttonLabel }}
       </YButton>
     </YTooltip>
 
@@ -79,7 +79,9 @@
                       : 'Экспортировать'
                   "
                   :data-testid="`${props.dataTestid}-ExportButton`"
-                  :disabled="selectedColumns.size === 0 || isExporting"
+                  :disabled="
+                    selectedColumns.size === 0 || isExporting || props.disabled
+                  "
                   :size="props.rightModal ? 'medium' : 'little'"
                   @click="handleExport"
                 >
@@ -108,6 +110,7 @@ import useExcelExport from '@/extensions/excel-export/use-excel-export';
 
 const props = withDefaults(defineProps<TableExcelExportControlProps>(), {
   dataTestid: 'TableExcelExport',
+  buttonLabel: 'Экспорт в EXCEL',
   disabled: false,
   disabledReason: '',
   sidePanel: false,
@@ -131,7 +134,9 @@ const { exportDisabledReason, isExporting, startExcelExport } =
 const columns = computed(() =>
   Object.entries(props.columnDefinitions).map(([field, definition]) => ({
     field,
-    label: definition.header
+    label: definition.group
+      ? `${definition.group} — ${definition.header}`
+      : definition.header
   }))
 );
 
@@ -147,6 +152,8 @@ const triggerDisabledReason = computed(() => {
 });
 
 const exportButtonDisabledReason = computed(() => {
+  if (props.disabled)
+    return props.disabledReason || 'Экспорт временно недоступен';
   if (isExporting.value) return exportDisabledReason.value;
   if (selectedColumns.value.size === 0) {
     return 'Выберите хотя бы один столбец';
@@ -262,7 +269,8 @@ const closeColumnSelection = (): void => {
 };
 
 const handleExport = async (): Promise<void> => {
-  if (selectedColumns.value.size === 0 || isExporting.value) return;
+  if (props.disabled || selectedColumns.value.size === 0 || isExporting.value)
+    return;
 
   const isQueued = await startExcelExport(
     props.createRequest(
