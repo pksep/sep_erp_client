@@ -411,8 +411,15 @@ defineExpose({ closeColumnSelection });
 /* Штатное правое окно; таблица под ним не участвует в расчёте его размеров. */
 .table-excel-export-control__modal :deep(.modal-right__content) {
   height: 100dvh;
+  padding-bottom: 0;
   box-sizing: border-box;
   overflow: hidden;
+}
+
+/* Как в DownloadsPanel: убираем внешний зазор, сохраняя внутренние отступы и рамку. */
+.table-excel-export-control__modal :deep(.modal-right__bottom) {
+  bottom: 0;
+  flex-shrink: 0;
 }
 
 .table-excel-export-control__modal :deep(.modal-right__main) {

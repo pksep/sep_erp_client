@@ -683,6 +683,14 @@ async function main() {
             );
             assert.equal(footerStyle.radius, '10px');
             const modalBox = await modal.boundingBox();
+            const modalFooterBox = await modal
+              .locator('.modal-right__bottom')
+              .boundingBox();
+            near(
+              modalFooterBox.y + modalFooterBox.height,
+              modalBox.y + modalBox.height,
+              'modal footer touches the bottom edge without an outer gap'
+            );
             const contentBox = await modal
               .locator('.modal-yui-kit__modal-content')
               .boundingBox();
@@ -924,6 +932,16 @@ async function main() {
             assert(
               await list.evaluate(el => el.scrollTop > 0),
               'column list scrolls'
+            );
+          }
+          if (bodyIds[id]) {
+            const footerAfterScroll = await page
+              .getByTestId(testId + '-Modal-Bottom')
+              .boundingBox();
+            near(
+              footerAfterScroll.y + footerAfterScroll.height,
+              page.viewportSize().height,
+              'scrolling the column list does not move the footer from the bottom edge'
             );
           }
           await rows.last().locator('td').last().click();
