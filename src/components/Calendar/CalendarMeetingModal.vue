@@ -949,11 +949,11 @@ function isMeetingTimeRangeValid(startAt: string, endAt: string): boolean {
 
 .calendar-meeting-form__date :deep(.date-picker-yui-kit__wrapper) {
   position: relative;
-  z-index: 100;
+  z-index: 10;
 }
 
 .calendar-meeting-modal :deep(.popover-content:has(.date-picker-yui-kit)) {
-  z-index: 9999;
+  z-index: 20;
   max-width: calc(100vw - 60px);
   max-height: calc(100vh - 20px);
   overflow: auto;

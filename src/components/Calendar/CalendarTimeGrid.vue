@@ -125,6 +125,8 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 
 <style scoped>
 .calendar-grid-wrapper {
+  /* Удерживаем слои сетки под меню шапки и выпадающими фильтрами. */
+  isolation: isolate;
   height: calc(100vh - 270px);
   height: calc(100dvh - 270px);
   --scroll-track-margin-top: 40px;
@@ -145,14 +147,14 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 .calendar-grid__day-head {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 8;
   background: var(--surface-overlay);
   border-bottom: 2px solid var(--border-table);
 }
 
 .calendar-grid__corner {
   left: 0;
-  z-index: 21;
+  z-index: 9;
   border-right: 2px solid var(--border-table);
 }
 
@@ -234,7 +236,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 .calendar-grid__times {
   position: sticky;
   left: 0;
-  z-index: 10;
+  z-index: 6;
   grid-column: 1;
   display: flex;
   flex-direction: column;

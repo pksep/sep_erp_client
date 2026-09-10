@@ -1776,7 +1776,7 @@ function isSameDay(left: Date, right: Date): boolean {
   right: 0;
   left: 0;
   box-sizing: border-box;
-  z-index: 1000;
+  z-index: 5;
   width: min(326px, calc(100vw - 16px));
   max-width: min(326px, calc(100vw - 16px));
   height: 33px;
