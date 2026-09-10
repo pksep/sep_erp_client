@@ -113,6 +113,15 @@ for (const [prefix, file, props] of dynamicCases) {
   const definitions = shared[`${prefix}ExcelExportColumnDefinitions`];
   assert(definitions, `Нет опубликованного контракта ${prefix}`);
   const headers = dynamicHeaders(file, props);
+  // Проверяем и обратное соответствие: обход только definitions скрывает пропуски.
+  for (const key of Object.keys(headers).filter(
+    key => key !== 'createMarkLabel'
+  )) {
+    assert(
+      definitions[key],
+      `${prefix}.${key}: нет колонки в серверном экспорте`
+    );
+  }
   for (const [key, definition] of Object.entries(definitions)) {
     assert(
       headers[key],
@@ -232,7 +241,13 @@ for (const file of [
 ]) {
   const source = read(file);
   assert(source.includes('<TableExcelExportControl'), file);
-  assert(source.includes('side-panel-target='), file);
+  assert(
+    file.startsWith('src/components/Production/Body')
+      ? source.includes('right-modal') && !source.includes('side-panel')
+      : source.includes('side-panel-target=') ||
+          source.includes('side-panel-container='),
+    file
+  );
   assert(source.includes('@selection-change='), file);
   assert(
     !/from ['"]print-js['"]|printFromHtml|@click="(?:handlePrint|printPage)"/.test(
@@ -254,3 +269,30 @@ assert(
 console.log(
   'PASS: единый боковой выбор, подсветка, замена табличной печати без изменения печати формы'
 );
+
+const headerLayer = Number(
+  read('src/UI/HeaderNav.vue').match(/\.header\s*\{[^}]*z-index:\s*(\d+)/)[1]
+);
+for (const [file, selector] of [
+  [
+    'src/components/ExcelExport/TableExcelExportControl.vue',
+    'table-excel-export-control__column-selection_side-panel'
+  ],
+  [
+    'src/components/Assembly/TableOperationBody.vue',
+    'assembly-operation__excel-column-selection'
+  ],
+  [
+    'src/views/Sclad/AssemblySclad/AssemblySclad.vue',
+    'assembly-sclad__excel-column-selection'
+  ]
+]) {
+  const rule = read(file).match(
+    new RegExp(`\\.${selector}\\s*\\{([^}]+)\\}`)
+  )[1];
+  assert(
+    Number(rule.match(/z-index:\s*(\d+)/)[1]) < headerLayer,
+    `${file}: выбор столбцов ниже фиксированного хэдэра`
+  );
+}
+console.log('PASS: слой боковых панелей ниже фиксированного хэдэра');

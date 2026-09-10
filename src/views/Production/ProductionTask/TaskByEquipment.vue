@@ -73,263 +73,269 @@
             class="task-by-equipment__list"
             data-testid="TaskByEquipment-Content-List"
           >
-            <Accordion
-              class="task-by-equipment__accordion-table"
-              title="Остальные типы расчета"
-              :open="accordionOpenState.operations"
-              :type="AccordionTypeEnum.white"
-              @unmount-toggle="handleOperationsAccordionToggle"
-            >
-              <div
-                id="task-by-equipment-operations-print-content"
-                class="task-by-equipment__print-content"
+            <div class="task-by-equipment__excel-layout">
+              <Accordion
+                class="task-by-equipment__accordion-table"
+                title="Остальные типы расчета"
+                :open="accordionOpenState.operations"
+                :type="AccordionTypeEnum.white"
+                @unmount-toggle="handleOperationsAccordionToggle"
               >
-                <div class="task-by-equipment__table-filter">
-                  <YTooltip
-                    hint="Начало работ по операции"
-                    position="top-center"
-                    :data-testid="`TaskByEquipment-Content-Operations-RangeTooltip`"
-                  >
-                    <YCalendar
-                      data-testid="TaskByEquipment-Content-Operations-Range"
-                      data-tour-id="TaskByEquipment-Filter-Operations-Range"
-                      is-range
-                      :range="rangeOperations"
-                      @change="handleRangeOperation"
-                    />
-                  </YTooltip>
-                </div>
+                <div
+                  id="task-by-equipment-operations-print-content"
+                  class="task-by-equipment__print-content"
+                >
+                  <div class="task-by-equipment__table-filter">
+                    <YTooltip
+                      hint="Начало работ по операции"
+                      position="top-center"
+                      :data-testid="`TaskByEquipment-Content-Operations-RangeTooltip`"
+                    >
+                      <YCalendar
+                        data-testid="TaskByEquipment-Content-Operations-Range"
+                        data-tour-id="TaskByEquipment-Filter-Operations-Range"
+                        is-range
+                        :range="rangeOperations"
+                        @change="handleRangeOperation"
+                      />
+                    </YTooltip>
+                  </div>
 
-                <div class="task-by-equipment__excel-layout">
-                  <ExecutiveEquipment
-                    ref="operationExecutiveEquipment"
-                    class="task-by-equipment__table"
-                    data-testid="TaskByEquipment-Content-List-OperationsExecutiveEquipment"
-                    tour-id-prefix="TaskByEquipment-OperationsTable"
-                    :items="stateOperation.tasks"
-                    :search-value="stateOperation.searchString"
-                    :selected-columns="
-                      isOpen
-                        ? settingsState.selectedColumns
-                        : excelSelection.operations
-                    "
-                    :sort-arr="visibleColumns"
-                    :total-info="stateOperation.totalInfo"
-                    @reorder-production-tasks="handleReorderProductionTasks"
-                    @unmount-change-executer="
-                      (operationPosId, equipmentId) =>
-                        handleChangeEquipment(
-                          changeEquipmentOperation,
-                          operationPosId,
-                          equipmentId
-                        )
-                    "
-                    @unmount-change-idx="unmountChangeIndex"
-                    @unmount-decompose="openDecompositionModal"
-                    @unmount-scroll="callPaginationOperation"
-                    @unmount-search="handleSearchOperation"
-                  />
-                  <div class="task-by-equipment__export-actions no-print">
-                    <TableExcelExportControl
-                      ref="operationExcelExport"
-                      data-testid="TaskByEquipment-operations-ExcelExport"
-                      data-tour-id="TaskByEquipment-operations-ExcelExport"
-                      disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
-                      side-panel-target=".executive-table"
-                      side-panel
-                      :column-definitions="
-                        operationExecutiveEquipment?.excelColumnDefinitions ??
-                        {}
+                  <div class="task-by-equipment__table-layout">
+                    <ExecutiveEquipment
+                      ref="operationExecutiveEquipment"
+                      class="task-by-equipment__table"
+                      data-testid="TaskByEquipment-Content-List-OperationsExecutiveEquipment"
+                      tour-id-prefix="TaskByEquipment-OperationsTable"
+                      :items="stateOperation.tasks"
+                      :search-value="stateOperation.searchString"
+                      :selected-columns="
+                        isOpen
+                          ? settingsState.selectedColumns
+                          : excelSelection.operations
                       "
-                      :create-request="createOperationExcelExportRequest"
-                      :disabled="stateOperation.loader || isOpen"
-                      @selection-change="
-                        excelSelection.operations =
-                          $event as Set<tablesEnumConfig>
+                      :sort-arr="visibleColumns"
+                      :total-info="stateOperation.totalInfo"
+                      @reorder-production-tasks="handleReorderProductionTasks"
+                      @unmount-change-executer="
+                        (operationPosId, equipmentId) =>
+                          handleChangeEquipment(
+                            changeEquipmentOperation,
+                            operationPosId,
+                            equipmentId
+                          )
                       "
+                      @unmount-change-idx="unmountChangeIndex"
+                      @unmount-decompose="openDecompositionModal"
+                      @unmount-scroll="callPaginationOperation"
+                      @unmount-search="handleSearchOperation"
                     />
+                    <div class="task-by-equipment__export-actions no-print">
+                      <TableExcelExportControl
+                        ref="operationExcelExport"
+                        data-testid="TaskByEquipment-operations-ExcelExport"
+                        data-tour-id="TaskByEquipment-operations-ExcelExport"
+                        disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                        side-panel-container=".task-by-equipment__excel-layout"
+                        side-panel
+                        :column-definitions="
+                          operationExecutiveEquipment?.excelColumnDefinitions ??
+                          {}
+                        "
+                        :create-request="createOperationExcelExportRequest"
+                        :disabled="stateOperation.loader || isOpen"
+                        @selection-change="
+                          excelSelection.operations =
+                            $event as Set<tablesEnumConfig>
+                        "
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            </Accordion>
+              </Accordion>
+            </div>
 
-            <Accordion
-              class="task-by-equipment__accordion-table"
-              title="Типа расчета “Автоматически”"
-              :open="accordionOpenState.automatic"
-              :type="AccordionTypeEnum.white"
-              @unmount-toggle="handleAutomaticAccordionToggle"
-            >
-              <div
-                id="task-by-equipment-automatic-print-content"
-                class="task-by-equipment__print-content"
+            <div class="task-by-equipment__excel-layout">
+              <Accordion
+                class="task-by-equipment__accordion-table"
+                title="Типа расчета “Автоматически”"
+                :open="accordionOpenState.automatic"
+                :type="AccordionTypeEnum.white"
+                @unmount-toggle="handleAutomaticAccordionToggle"
               >
-                <div class="task-by-equipment__table-filter">
-                  <YCalendar
-                    class="task-by-equipment__date"
-                    data-testid="TaskByEquipment-Content-Automatic-DatePicter"
-                    data-tour-id="TaskByEquipment-Filter-Automatic-Date"
-                    is-select-time
-                    is-small
-                    :set-date="date"
-                    @change="handleChangeDate"
-                  />
-
-                  <YTooltip
-                    hint="Начало работ по операции"
-                    position="top-center"
-                    :data-testid="`TaskByEquipment-Content-Automatic-RangeTooltip`"
-                  >
+                <div
+                  id="task-by-equipment-automatic-print-content"
+                  class="task-by-equipment__print-content"
+                >
+                  <div class="task-by-equipment__table-filter">
                     <YCalendar
-                      data-testid="TaskByEquipment-Content-Automatic-Range"
-                      data-tour-id="TaskByEquipment-Filter-Automatic-Range"
-                      is-range
-                      :range="rangeAutomatic"
-                      @change="handleRangeAutomatic"
+                      class="task-by-equipment__date"
+                      data-testid="TaskByEquipment-Content-Automatic-DatePicter"
+                      data-tour-id="TaskByEquipment-Filter-Automatic-Date"
+                      is-select-time
+                      is-small
+                      :set-date="date"
+                      @change="handleChangeDate"
                     />
-                  </YTooltip>
-                </div>
 
-                <div class="task-by-equipment__excel-layout">
-                  <ExecutiveEquipment
-                    ref="automaticExecutiveEquipment"
-                    class="task-by-equipment__table"
-                    data-testid="TaskByEquipment-Content-List-AutomaticExecutiveEquipment"
-                    tour-id-prefix="TaskByEquipment-AutomaticTable"
-                    :items="stateAutomatic.tasks"
-                    :search-value="stateAutomatic.searchString"
-                    :selected-columns="
-                      isOpen
-                        ? settingsState.selectedColumns
-                        : excelSelection.automatic
-                    "
-                    :sort-arr="visibleColumns"
-                    :total-info="stateAutomatic.totalInfo"
-                    @reorder-production-tasks="handleReorderProductionTasks"
-                    @unmount-change-executer="
-                      (operationPosId, equipmentId) =>
-                        handleChangeEquipment(
-                          changeEquipmentAutomatic,
-                          operationPosId,
-                          equipmentId
-                        )
-                    "
-                    @unmount-change-idx="unmountChangeIndex"
-                    @unmount-decompose="openDecompositionModal"
-                    @unmount-scroll="callPaginationAutomatic"
-                    @unmount-search="handleSearchAutomatic"
-                  />
-                  <div class="task-by-equipment__export-actions no-print">
-                    <TableExcelExportControl
-                      ref="automaticExcelExport"
-                      data-testid="TaskByEquipment-automatic-ExcelExport"
-                      data-tour-id="TaskByEquipment-automatic-ExcelExport"
-                      disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
-                      side-panel-target=".executive-table"
-                      side-panel
-                      :column-definitions="
-                        automaticExecutiveEquipment?.excelColumnDefinitions ??
-                        {}
+                    <YTooltip
+                      hint="Начало работ по операции"
+                      position="top-center"
+                      :data-testid="`TaskByEquipment-Content-Automatic-RangeTooltip`"
+                    >
+                      <YCalendar
+                        data-testid="TaskByEquipment-Content-Automatic-Range"
+                        data-tour-id="TaskByEquipment-Filter-Automatic-Range"
+                        is-range
+                        :range="rangeAutomatic"
+                        @change="handleRangeAutomatic"
+                      />
+                    </YTooltip>
+                  </div>
+
+                  <div class="task-by-equipment__table-layout">
+                    <ExecutiveEquipment
+                      ref="automaticExecutiveEquipment"
+                      class="task-by-equipment__table"
+                      data-testid="TaskByEquipment-Content-List-AutomaticExecutiveEquipment"
+                      tour-id-prefix="TaskByEquipment-AutomaticTable"
+                      :items="stateAutomatic.tasks"
+                      :search-value="stateAutomatic.searchString"
+                      :selected-columns="
+                        isOpen
+                          ? settingsState.selectedColumns
+                          : excelSelection.automatic
                       "
-                      :create-request="createAutomaticExcelExportRequest"
-                      :disabled="stateAutomatic.loader || isOpen"
-                      @selection-change="
-                        excelSelection.automatic =
-                          $event as Set<tablesEnumConfig>
+                      :sort-arr="visibleColumns"
+                      :total-info="stateAutomatic.totalInfo"
+                      @reorder-production-tasks="handleReorderProductionTasks"
+                      @unmount-change-executer="
+                        (operationPosId, equipmentId) =>
+                          handleChangeEquipment(
+                            changeEquipmentAutomatic,
+                            operationPosId,
+                            equipmentId
+                          )
                       "
+                      @unmount-change-idx="unmountChangeIndex"
+                      @unmount-decompose="openDecompositionModal"
+                      @unmount-scroll="callPaginationAutomatic"
+                      @unmount-search="handleSearchAutomatic"
                     />
+                    <div class="task-by-equipment__export-actions no-print">
+                      <TableExcelExportControl
+                        ref="automaticExcelExport"
+                        data-testid="TaskByEquipment-automatic-ExcelExport"
+                        data-tour-id="TaskByEquipment-automatic-ExcelExport"
+                        disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                        side-panel-container=".task-by-equipment__excel-layout"
+                        side-panel
+                        :column-definitions="
+                          automaticExecutiveEquipment?.excelColumnDefinitions ??
+                          {}
+                        "
+                        :create-request="createAutomaticExcelExportRequest"
+                        :disabled="stateAutomatic.loader || isOpen"
+                        @selection-change="
+                          excelSelection.automatic =
+                            $event as Set<tablesEnumConfig>
+                        "
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            </Accordion>
+              </Accordion>
+            </div>
 
-            <Accordion
-              class="task-by-equipment__accordion-table"
-              title="Сборочные единицы и Изделия"
-              :open="accordionOpenState.cbed"
-              :type="AccordionTypeEnum.white"
-              @unmount-toggle="handleCbedAccordionToggle"
-            >
-              <div
-                id="task-by-equipment-cbed-print-content"
-                class="task-by-equipment__print-content"
+            <div class="task-by-equipment__excel-layout">
+              <Accordion
+                class="task-by-equipment__accordion-table"
+                title="Сборочные единицы и Изделия"
+                :open="accordionOpenState.cbed"
+                :type="AccordionTypeEnum.white"
+                @unmount-toggle="handleCbedAccordionToggle"
               >
-                <div class="task-by-equipment__table-filter">
-                  <YCalendar
-                    class="task-by-equipment__date"
-                    data-testid="TaskByEquipment-Content-Cbed-DatePicter"
-                    data-tour-id="TaskByEquipment-Filter-Cbed-Date"
-                    is-select-time
-                    is-small
-                    :set-date="date"
-                    @change="handleChangeDate"
-                  />
-
-                  <YTooltip
-                    hint="Начало работ по операции"
-                    position="top-center"
-                    :data-testid="`TaskByEquipment-Content-Cbed-RangeTooltip`"
-                  >
+                <div
+                  id="task-by-equipment-cbed-print-content"
+                  class="task-by-equipment__print-content"
+                >
+                  <div class="task-by-equipment__table-filter">
                     <YCalendar
-                      data-testid="TaskByEquipment-Content-Cbed-Range"
-                      data-tour-id="TaskByEquipment-Filter-Cbed-Range"
-                      is-range
-                      :range="rangeCbed"
-                      @change="handleRangeCbed"
+                      class="task-by-equipment__date"
+                      data-testid="TaskByEquipment-Content-Cbed-DatePicter"
+                      data-tour-id="TaskByEquipment-Filter-Cbed-Date"
+                      is-select-time
+                      is-small
+                      :set-date="date"
+                      @change="handleChangeDate"
                     />
-                  </YTooltip>
-                </div>
 
-                <div class="task-by-equipment__excel-layout">
-                  <ExecutiveEquipment
-                    ref="cbedExecutiveEquipment"
-                    class="task-by-equipment__table"
-                    data-testid="TaskByEquipment-Content-List-CbedExecutiveEquipment"
-                    tour-id-prefix="TaskByEquipment-CbedTable"
-                    :items="stateCbed.tasks"
-                    :search-value="stateCbed.searchString"
-                    :selected-columns="
-                      isOpen
-                        ? settingsState.selectedColumns
-                        : excelSelection.cbed
-                    "
-                    :sort-arr="visibleColumns"
-                    :total-info="stateCbed.totalInfo"
-                    @reorder-production-tasks="handleReorderProductionTasks"
-                    @unmount-change-executer="
-                      (operationPosId, equipmentId) =>
-                        handleChangeEquipment(
-                          changeEquipmentCbed,
-                          operationPosId,
-                          equipmentId
-                        )
-                    "
-                    @unmount-change-idx="unmountChangeIndex"
-                    @unmount-decompose="openDecompositionModal"
-                    @unmount-scroll="callPaginationCbed"
-                    @unmount-search="handleSearchCbed"
-                  />
-                  <div class="task-by-equipment__export-actions no-print">
-                    <TableExcelExportControl
-                      ref="cbedExcelExport"
-                      data-testid="TaskByEquipment-cbed-ExcelExport"
-                      data-tour-id="TaskByEquipment-cbed-ExcelExport"
-                      disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
-                      side-panel-target=".executive-table"
-                      side-panel
-                      :column-definitions="
-                        cbedExecutiveEquipment?.excelColumnDefinitions ?? {}
+                    <YTooltip
+                      hint="Начало работ по операции"
+                      position="top-center"
+                      :data-testid="`TaskByEquipment-Content-Cbed-RangeTooltip`"
+                    >
+                      <YCalendar
+                        data-testid="TaskByEquipment-Content-Cbed-Range"
+                        data-tour-id="TaskByEquipment-Filter-Cbed-Range"
+                        is-range
+                        :range="rangeCbed"
+                        @change="handleRangeCbed"
+                      />
+                    </YTooltip>
+                  </div>
+
+                  <div class="task-by-equipment__table-layout">
+                    <ExecutiveEquipment
+                      ref="cbedExecutiveEquipment"
+                      class="task-by-equipment__table"
+                      data-testid="TaskByEquipment-Content-List-CbedExecutiveEquipment"
+                      tour-id-prefix="TaskByEquipment-CbedTable"
+                      :items="stateCbed.tasks"
+                      :search-value="stateCbed.searchString"
+                      :selected-columns="
+                        isOpen
+                          ? settingsState.selectedColumns
+                          : excelSelection.cbed
                       "
-                      :create-request="createCbedExcelExportRequest"
-                      :disabled="stateCbed.loader || isOpen"
-                      @selection-change="
-                        excelSelection.cbed = $event as Set<tablesEnumConfig>
+                      :sort-arr="visibleColumns"
+                      :total-info="stateCbed.totalInfo"
+                      @reorder-production-tasks="handleReorderProductionTasks"
+                      @unmount-change-executer="
+                        (operationPosId, equipmentId) =>
+                          handleChangeEquipment(
+                            changeEquipmentCbed,
+                            operationPosId,
+                            equipmentId
+                          )
                       "
+                      @unmount-change-idx="unmountChangeIndex"
+                      @unmount-decompose="openDecompositionModal"
+                      @unmount-scroll="callPaginationCbed"
+                      @unmount-search="handleSearchCbed"
                     />
+                    <div class="task-by-equipment__export-actions no-print">
+                      <TableExcelExportControl
+                        ref="cbedExcelExport"
+                        data-testid="TaskByEquipment-cbed-ExcelExport"
+                        data-tour-id="TaskByEquipment-cbed-ExcelExport"
+                        disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                        side-panel-container=".task-by-equipment__excel-layout"
+                        side-panel
+                        :column-definitions="
+                          cbedExecutiveEquipment?.excelColumnDefinitions ?? {}
+                        "
+                        :create-request="createCbedExcelExportRequest"
+                        :disabled="stateCbed.loader || isOpen"
+                        @selection-change="
+                          excelSelection.cbed = $event as Set<tablesEnumConfig>
+                        "
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            </Accordion>
+              </Accordion>
+            </div>
           </div>
 
           <ShiftTransition>
@@ -1265,6 +1271,7 @@ const reloadTablesByChangedDates = async (
  * @param isOpen - Текущее состояние accordion.
  */
 const handleAutomaticAccordionToggle = (isOpen: boolean): void => {
+  if (!isOpen) automaticExcelExport.value?.closeColumnSelection();
   // Синхронизируем локальное состояние открытия.
   accordionOpenState.automatic = isOpen;
 };
@@ -1274,6 +1281,7 @@ const handleAutomaticAccordionToggle = (isOpen: boolean): void => {
  * @param isOpen - Текущее состояние accordion.
  */
 const handleOperationsAccordionToggle = (isOpen: boolean): void => {
+  if (!isOpen) operationExcelExport.value?.closeColumnSelection();
   // Синхронизируем локальное состояние открытия.
   accordionOpenState.operations = isOpen;
 };
@@ -1283,6 +1291,7 @@ const handleOperationsAccordionToggle = (isOpen: boolean): void => {
  * @param isOpen - Текущее состояние accordion.
  */
 const handleCbedAccordionToggle = (isOpen: boolean): void => {
+  if (!isOpen) cbedExcelExport.value?.closeColumnSelection();
   // Синхронизируем локальное состояние открытия.
   accordionOpenState.cbed = isOpen;
 };
@@ -1453,7 +1462,9 @@ onUnmounted(() => {
 }
 
 .task-by-equipment__accordion-table {
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
 }
 
 .task-by-equipment__row-table,
@@ -1561,7 +1572,8 @@ onUnmounted(() => {
   display: none;
 }
 
-.task-by-equipment__excel-layout {
+.task-by-equipment__excel-layout,
+.task-by-equipment__table-layout {
   position: relative;
   min-width: 0;
 }
@@ -1572,13 +1584,9 @@ onUnmounted(() => {
   margin-top: 10px;
 }
 .task-by-equipment__excel-layout:has(
-    .table-excel-export-control__column-selection_side-panel
+    > .table-excel-export-control__column-selection_side-panel
   )
-  :deep(.executive-table),
-.task-by-equipment__excel-layout:has(
-    .table-excel-export-control__column-selection_side-panel
-  )
-  > .task-by-equipment__export-actions {
+  > .task-by-equipment__accordion-table {
   width: calc(100% - 322px);
   margin-right: 322px;
   min-width: 0;

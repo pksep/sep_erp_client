@@ -288,26 +288,6 @@ onMounted(() => {
 .production__body {
   width: 100%;
   min-height: calc(100vh - 476px);
-  --production-excel-panel-width: min(282px, calc(100% - 170px));
-  --production-excel-panel-space: calc(
-    var(--production-excel-panel-width) + 10px
-  );
-}
-
-/* Убираем только вложенные отступы; рамки и оформление штатного ExportTable сохраняются. */
-.production__body
-  :deep(.table-excel-export-control__column-selection_side-panel) {
-  width: var(--production-excel-panel-width);
-}
-
-.production__body :deep(aside.export-table),
-.production__body :deep(.export-table__table-buttons) {
-  padding: 0;
-}
-
-.production__body :deep(aside.export-table .export-table__table-th_name) {
-  width: auto;
-  white-space: normal;
 }
 
 .production__accordion::-webkit-scrollbar {
@@ -316,6 +296,11 @@ onMounted(() => {
 
 .production__accordions:first-child {
   width: 60%;
+}
+
+.production__accordions {
+  /* Ширину колонки задаёт layout, а не содержимое появившейся таблицы. */
+  min-width: 0;
 }
 
 .production__accordions:last-child {

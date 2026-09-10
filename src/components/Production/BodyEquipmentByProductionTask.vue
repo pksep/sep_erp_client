@@ -21,7 +21,18 @@
       class="body-equipment-by-production-task__table-wrapper"
       :data-testid="`${dataTestid}-TableWrapper`"
     >
+      <!-- Основная сводка сохраняет размер; загрузка выбранного ПЗ остаётся ниже. -->
+      <div
+        v-if="stateTable.isFetching"
+        aria-label="Загрузка таблицы"
+        class="body-equipment-by-production-task__table body-equipment-by-production-task__table_loading"
+        role="status"
+      >
+        <YLoader />
+      </div>
+
       <TableEquipmentByProductionTask
+        v-else
         class="body-equipment-by-production-task__table"
         :data-testid="`${dataTestid}-TableWrapper-Table`"
         :is-fetch-error="stateTable.isFetchError"
@@ -36,9 +47,7 @@
         <TableExcelExportControl
           data-tour-id="EquipmentTask-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
-          side-panel-fallback-target=".body-equipment-by-production-task__table-wrapper > .body-equipment-by-production-task__table"
-          side-panel-target=".body-equipment-by-production-task__filter"
-          side-panel
+          right-modal
           :column-definitions="
             ProductionEquipmentSummaryExcelExportColumnDefinitions
           "
@@ -50,7 +59,10 @@
       </div>
     </div>
 
-    <div v-if="state.loader" class="body-user-by-production-task__wrapper">
+    <div
+      v-if="state.loader && !stateTable.isFetching"
+      class="body-user-by-production-task__wrapper"
+    >
       <YLoader />
     </div>
     <template v-else>
@@ -198,27 +210,13 @@ const unmountSelectEquipment = async (id: number): Promise<void> => {
   min-height: 280px;
   height: var(--max-height-table, 400px);
 }
+.body-equipment-by-production-task__table_loading {
+  display: grid;
+  place-items: center;
+}
 .body-equipment-by-production-task__export-actions {
   display: flex;
   justify-content: flex-end;
   min-height: 32px;
-}
-.body-equipment-by-production-task__export-layout:has(
-    .table-excel-export-control__column-selection_side-panel
-  )
-  > .body-equipment-by-production-task__filter {
-  width: calc(100% - var(--production-excel-panel-space, 322px));
-  margin-right: var(--production-excel-panel-space, 322px);
-}
-.body-equipment-by-production-task__export-layout:has(
-    .table-excel-export-control__column-selection_side-panel
-  )
-  > .body-equipment-by-production-task__table-wrapper
-  > :is(
-    .body-equipment-by-production-task__table,
-    .body-equipment-by-production-task__export-actions
-  ) {
-  width: calc(100% - var(--production-excel-panel-space, 322px));
-  margin-right: var(--production-excel-panel-space, 322px);
 }
 </style>
