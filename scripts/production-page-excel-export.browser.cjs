@@ -686,10 +686,36 @@ async function main() {
             const modalFooterBox = await modal
               .locator('.modal-right__bottom')
               .boundingBox();
+            const parentLayout = await modal
+              .locator('.modal-right__bottom')
+              .evaluate(el => {
+                const parent = el.parentElement;
+                const style = getComputedStyle(parent);
+                return {
+                  paddingBottom: parseFloat(style.paddingBottom),
+                  standardPadding: parseFloat(
+                    style.getPropertyValue('--modal-right-vertical-padding')
+                  ),
+                  bottom: parent.getBoundingClientRect().bottom,
+                  siblingOfMain:
+                    el.previousElementSibling?.classList.contains(
+                      'modal-right__main'
+                    ) && parent.classList.contains('modal-right__content')
+                };
+              });
+            assert(
+              parentLayout.siblingOfMain,
+              'modal footer is a sibling of the main content, not inside its scrolling area'
+            );
+            near(
+              parentLayout.paddingBottom,
+              parentLayout.standardPadding,
+              'modal parent preserves its standard bottom padding'
+            );
             near(
               modalFooterBox.y + modalFooterBox.height,
-              modalBox.y + modalBox.height,
-              'modal footer touches the bottom edge without an outer gap'
+              parentLayout.bottom - parentLayout.paddingBottom,
+              'modal footer ends at the parent padding without an extra offset'
             );
             const contentBox = await modal
               .locator('.modal-yui-kit__modal-content')
@@ -937,11 +963,17 @@ async function main() {
           if (bodyIds[id]) {
             const footerAfterScroll = await page
               .getByTestId(testId + '-Modal-Bottom')
-              .boundingBox();
+              .evaluate(el => ({
+                bottom: el.getBoundingClientRect().bottom,
+                parentBottom: el.parentElement.getBoundingClientRect().bottom,
+                parentPadding: parseFloat(
+                  getComputedStyle(el.parentElement).paddingBottom
+                )
+              }));
             near(
-              footerAfterScroll.y + footerAfterScroll.height,
-              page.viewportSize().height,
-              'scrolling the column list does not move the footer from the bottom edge'
+              footerAfterScroll.bottom,
+              footerAfterScroll.parentBottom - footerAfterScroll.parentPadding,
+              'scrolling the column list preserves only the parent bottom padding'
             );
           }
           await rows.last().locator('td').last().click();
