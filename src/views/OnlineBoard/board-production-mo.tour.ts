@@ -305,11 +305,12 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OnlineBoardProductionMO-PrintButton"]'
+      element: '[data-tour-id="OnlineBoardProductionMO-ExcelExport"]'
     },
     content: {
-      title: 'Печать',
-      description: 'Вывод текущего состояния табло на печать.'
+      title: 'Экспорт в Excel',
+      description:
+        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
     }
   }
 ];
@@ -357,5 +358,5 @@ export const boardProductionMOColumnTourSelectors: Partial<
 };
 
 export const boardProductionMOFooterTourSelectors = [
-  '[data-tour-id="OnlineBoardProductionMO-PrintButton"]'
+  '[data-tour-id="OnlineBoardProductionMO-ExcelExport"]'
 ];

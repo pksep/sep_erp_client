@@ -1,9 +1,13 @@
+import {
+  CreateProductionEquipmentSummaryExcelExportSchema,
+  ExcelExportReportType,
+  type CreateProductionEquipmentSummaryExcelExport
+} from '@pksep/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
 import useTypeOperationFilter from '@/UI/Filters/extension/use-type-operation-filter';
 import { showMessage } from '@/utils/helpers/show-message';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
-import { printFromHtml } from '@/utils/print/print-from-html';
 import { isClientError } from '@pksep/reqi';
 import { StockOrderType } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
@@ -121,11 +125,20 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
     };
   };
 
-  const handlePrint = (): void => {
-    printFromHtml('#body-equipment-by-production-task', {
-      documentTitle: 'Оборудование по производственным заданиям'
+  /** Собирает текущие фильтры сводки без изменения таблицы. */
+  const getExportFilters = () => ({
+    typeOperationId: Number(state.typeOperationId) || null
+  });
+
+  /** Проверяет колонки и передаёт штатную выборку общей очереди экспорта. */
+  const createExcelExportRequest = (
+    columns: string[]
+  ): CreateProductionEquipmentSummaryExcelExport =>
+    CreateProductionEquipmentSummaryExcelExportSchema.parse({
+      reportType: ExcelExportReportType.productionEquipmentSummary,
+      columns,
+      filters: getExportFilters()
     });
-  };
 
   onMounted(async () => {
     clearPagination();
@@ -140,7 +153,7 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
     state,
     clearPagination,
     fetchTasks,
-    handlePrint,
+    createExcelExportRequest,
     stateTypeOperationFilter
   };
 };

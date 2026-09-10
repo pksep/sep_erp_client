@@ -298,6 +298,11 @@ onMounted(() => {
   width: 60%;
 }
 
+.production__accordions {
+  /* Ширину колонки задаёт layout, а не содержимое появившейся таблицы. */
+  min-width: 0;
+}
+
 .production__accordions:last-child {
   width: 40%;
 }

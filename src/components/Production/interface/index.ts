@@ -42,6 +42,7 @@ export interface ITableUserByProductionTaskItemWithAction
 export interface ITableUserByProductionTaskProps
   extends IDataTestidProp,
     IProductionFetchErrorProps {
+  selectedColumns?: Set<string>;
   items: ITableUserByProductionTaskItem[];
   orderType: StockOrderType;
 }
@@ -96,6 +97,7 @@ export interface ITableTaskByEquipmentItem {
 export interface ITableEquipmentByProductionTaskProps
   extends IDataTestidProp,
     IProductionFetchErrorProps {
+  selectedColumns?: Set<string>;
   items: ITableEntityByProductionTaskItem[];
 }
 
@@ -111,6 +113,7 @@ export interface ITableProductionResultWorkItem {
 export interface ITableProductionResultWorkProps
   extends IDataTestidProp,
     IProductionFetchErrorProps {
+  selectedColumns?: Set<string>;
   items: ITableProductionResultWorkItem[];
   range?: IRangeForDatePicker;
 }

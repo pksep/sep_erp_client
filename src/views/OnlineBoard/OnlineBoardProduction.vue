@@ -23,75 +23,86 @@
         />
       </div>
 
-      <div class="online-tablo__row">
-        <div
-          class="content-block"
-          :class="{ 'content-block-small': state.openOrderFilter }"
-        >
-          <YSwitch
-            class="switch"
-            data-tour-id="OnlineBoard-SwitchType"
-            theme="contrast"
-            :default-value="state.defaultWorkingLabel"
-            :disabled="isDisabledFilter"
-            :items="types"
-            @change="filterTypeWorkers"
-          />
-          <OperationTableProduction
-            data-testid="OnlineBoard-operationTable"
-            data-tour-id="OnlineBoard-operationTable"
-            :is-error-fetch="state.isErrorFetch"
-            :is-loading="state.isLoading"
-            :is-paginating="state.isPaginating"
-            :items="getOnlineBoardItems"
-            :page="state.page"
-            :search-string="state.searchString"
-            :selected-columns="state.selectedColumns"
-            :sort-arr="visibleColumns"
-            :total-remaining-time="state.totalRemainingTime"
-            :total-time="state.totalTime"
-            :total-time-per-item="state.totalTimePerItem"
-            :type-operation-ids="state.filters?.typeOperationIds"
-            :working-type="state.workingType"
-            @unmount-change-operations="unmountChangeOperations"
-            @unmount-dbclick="dbClickRows"
-            @unmount-pagination="handlePaginate"
-            @unmount-refresh="unmountRefresh"
-            @unmount-search="handleSearch"
-            @unmount-sort="unmountChangeSortTh"
-          />
+      <div class="online-tablo__excel-layout">
+        <div class="online-tablo__row">
+          <div
+            class="content-block"
+            :class="{ 'content-block-small': state.openOrderFilter }"
+          >
+            <YSwitch
+              class="switch"
+              data-tour-id="OnlineBoard-SwitchType"
+              theme="contrast"
+              :default-value="state.defaultWorkingLabel"
+              :disabled="isDisabledFilter"
+              :items="types"
+              @change="filterTypeWorkers"
+            />
+            <OperationTableProduction
+              ref="excelTable"
+              data-testid="OnlineBoard-operationTable"
+              data-tour-id="OnlineBoard-operationTable"
+              :is-error-fetch="state.isErrorFetch"
+              :is-loading="state.isLoading"
+              :is-paginating="state.isPaginating"
+              :items="getOnlineBoardItems"
+              :page="state.page"
+              :search-string="state.searchString"
+              :selected-columns="
+                isOpen ? state.selectedColumns : selectedExcelColumns
+              "
+              :sort-arr="visibleColumns"
+              :total-remaining-time="state.totalRemainingTime"
+              :total-time="state.totalTime"
+              :total-time-per-item="state.totalTimePerItem"
+              :type-operation-ids="state.filters?.typeOperationIds"
+              :working-type="state.workingType"
+              @unmount-change-operations="unmountChangeOperations"
+              @unmount-dbclick="dbClickRows"
+              @unmount-pagination="handlePaginate"
+              @unmount-refresh="unmountRefresh"
+              @unmount-search="handleSearch"
+              @unmount-sort="unmountChangeSortTh"
+            />
+          </div>
+
+          <ShiftTransition>
+            <TableSettings
+              v-if="isOpen"
+              class="online-tablo__select"
+              :check-columns="state.selectedColumns"
+              :columns="state.exportColumns"
+              :disabled-action="isSending"
+              @unmount-cancel="handleCloseSelectColumns"
+              @unmount-save="handleSaveConfig"
+              @unmount-select="unmountSelectColumn"
+            >
+              <template #description>
+                Укажите какие столбцы будут отображаться в таблице
+              </template>
+            </TableSettings>
+          </ShiftTransition>
         </div>
 
-        <ShiftTransition>
-          <TableSettings
-            v-if="isOpen"
-            class="online-tablo__select"
-            :check-columns="state.selectedColumns"
-            :columns="state.exportColumns"
-            :disabled-action="isSending"
-            @unmount-cancel="handleCloseSelectColumns"
-            @unmount-save="handleSaveConfig"
-            @unmount-select="unmountSelectColumn"
-          >
-            <template #description>
-              Укажите какие столбцы будут отображаться в таблице
-            </template>
-          </TableSettings>
-        </ShiftTransition>
-      </div>
-
-      <div class="action-buttons no-print" data-testid="OnlineBoard-btnControl">
-        <YButton
-          data-testid="OnlineBoard-PrintButton"
-          data-tour-id="OnlineBoard-PrintButton"
-          size="small"
-          @click="printPage"
+        <div
+          class="action-buttons no-print"
+          data-testid="OnlineBoard-btnControl"
         >
-          <template v-slot:left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
+          <TableExcelExportControl
+            ref="excelExport"
+            data-testid="OnlineBoardProduction-ExcelExport"
+            data-tour-id="OnlineBoardProduction-ExcelExport"
+            disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+            side-panel-target=".content-block"
+            side-panel
+            :column-definitions="excelTable?.excelColumnDefinitions ?? {}"
+            :create-request="createExcelExportRequest"
+            :disabled="isOpen || state.isLoading || state.isErrorFetch"
+            @selection-change="
+              selectedExcelColumns = $event as Set<tablesEnumConfig>
+            "
+          />
+        </div>
       </div>
     </div>
   </BasePage>
@@ -104,8 +115,14 @@
 </template>
 
 <script setup lang="ts">
-import print from 'print-js';
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import { ref, useTemplateRef } from 'vue';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  CreateOnlineBoardProductionExcelExportSchema,
+  ExcelExportReportType,
+  type CreateOnlineBoardProductionExcelExport
+} from '@pksep/zod-shared';
+import { computed, onMounted, reactive, watch } from 'vue';
 import {
   ModelOperation,
   onlineBoardProductionTableConfig,
@@ -876,6 +893,48 @@ const unmountRefresh = async (): Promise<void> => {
  * @param filters - Новые фильтры, если загрузка вызвана изменением фильтра.
  * @returns Строки текущей страницы для локального state.
  */
+/** Общие фильтры сохраняют поиск, порядок и принадлежность текущей таблицы. */
+const getTableFilters = () => ({
+  workingType: state.workingType,
+
+  typeOperationIds: state.filters.typeOperationIds,
+  employeIds: state.filters.employeIds,
+  range:
+    state.filters.range?.start || state.filters.range?.end
+      ? getTimeForRequest(state.filters.range)
+      : { start: null, end: null },
+  searchStr: state.searchString,
+  byParents: state.filters.byParents,
+  byOrder: state.filters.byOrder,
+  childrenByProductionTaskIds: state.filters.childrenByProductionTaskIds || [],
+  userByProductioinTask: state.filters.userByProductioinTask,
+  isComplect: state.filters.isReadnessToComplectation || false,
+
+  sort: state.sortThColumns.filter(item => item.sortDesc !== undefined)
+});
+
+const excelTable =
+  useTemplateRef<InstanceType<typeof OperationTableProduction>>('excelTable');
+const excelExport =
+  useTemplateRef<InstanceType<typeof TableExcelExportControl>>('excelExport');
+const selectedExcelColumns = ref<Set<tablesEnumConfig>>(new Set());
+watch(isOpen, opened => {
+  if (opened) excelExport.value?.closeColumnSelection();
+});
+
+/** Сервер самостоятельно обновляет готовность, не доверяя устаревшему списку загруженных id. */
+const createExcelExportRequest = (
+  columns: string[]
+): CreateOnlineBoardProductionExcelExport =>
+  CreateOnlineBoardProductionExcelExportSchema.parse({
+    reportType: ExcelExportReportType.onlineBoardProduction,
+    columns,
+    filters: {
+      ...getTableFilters(),
+      readyToComplectOnly: Boolean(state.filters.isReadnessToComplectation)
+    }
+  });
+
 const unmountRefreshFilter = async (
   filters?: IFilterObject
 ): Promise<any[]> => {
@@ -894,32 +953,10 @@ const unmountRefreshFilter = async (
     }
 
     state.historySearch = null;
-    let range;
-
-    if (state.filters.range?.start || state.filters.range?.end) {
-      range = getTimeForRequest(state.filters.range);
-    } else {
-      range = {
-        start: null,
-        end: null
-      };
-    }
-
     const parametrs = {
+      ...getTableFilters(),
       page: state.page,
-      workingType: state.workingType,
-      typeOperationIds: state.filters.typeOperationIds,
-      employeIds: state.filters.employeIds,
-      range: range,
-      searchStr: state.searchString,
-      productionIds: undefined,
-      byParents: state.filters.byParents,
-      byOrder: state.filters.byOrder,
-      childrenByProductionTaskIds:
-        state.filters.childrenByProductionTaskIds || [],
-      userByProductioinTask: state?.filters?.userByProductioinTask,
-      isComplect: state.filters.isReadnessToComplectation || false,
-      sort: state.sortThColumns.filter(item => item.sortDesc !== undefined)
+      productionIds: undefined as number[] | undefined
     };
 
     if (filters?.byOrder?.orderId) {
@@ -1168,57 +1205,6 @@ const handleFilters = async (filter?: IFilterObject): Promise<void> => {
   state.items = await unmountRefreshFilter(filter);
 };
 
-const printPage = () => {
-  nextTick(() => {
-    print({
-      printable: 'online-tablo',
-      type: 'html',
-      targetStyles: ['*'],
-      documentTitle: 'Онлайн табло',
-      ignoreElements: [
-        'checbox_th',
-        'search_th',
-        'btn-container',
-        'result-row'
-      ],
-      font_size: '10pt',
-      maxWidth: 100,
-      style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-          position: static !important;
-        }
-        .operation-table-production__td {
-          position: relative !important;
-        }
-        .operation-table-production__icon_time,
-        .operation-table-production__icon_not-exist,
-        .table-is-not-exist-time-icon__tooltip {
-          position: absolute !important;
-        }
-        .operation-table-production__icon_time {
-          left: 8px !important;
-          bottom: 8px !important;
-        }
-        .operation-table-production__icon_not-exist,
-        .table-is-not-exist-time-icon__tooltip {
-          right: 8px !important;
-          bottom: 8px !important;
-        }
-        body {
-          zoom: 0.69;
-        }
-        .no-print{
-          display: none !important;
-        }
-      }
-    `
-    });
-  });
-};
-
 const handleOpenSelectedVisible = (): void => {
   state.selectedColumns = new Set();
 
@@ -1413,5 +1399,21 @@ onMounted(() => {
 .online-tablo__select {
   width: 312px;
   --export-table-offset: 520px;
+}
+
+.online-tablo__excel-layout {
+  position: relative;
+  min-width: 0;
+}
+.online-tablo__row > .content-block {
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.online-tablo__excel-layout:has(
+    .table-excel-export-control__column-selection_side-panel
+  )
+  > :is(.online-tablo__row, .action-buttons) {
+  margin-right: 322px;
 }
 </style>

@@ -776,13 +776,13 @@ const useMetalloworkinTable = (options?: {
    * Передаёт текущую выборку металлообработки в общую очередь Excel-экспорта.
    */
   const handleExcelExport = async (): Promise<void> => {
-    const isDownloaded = await startExcelExport({
+    const isQueued = await startExcelExport({
       reportType: ExcelExportReportType.metalloworkingList,
       columns: Array.from(state.selectColumns),
       filters: getMetalloworkingFilters()
     });
 
-    if (isDownloaded) unmountCloseSelectTablePrint();
+    if (isQueued) unmountCloseSelectTablePrint();
   };
 
   const handleSaveConfig = async (
