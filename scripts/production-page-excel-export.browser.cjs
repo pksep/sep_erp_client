@@ -1,6 +1,13 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const shared = require('@pksep/zod-shared');
+const { taskPosition } = require('./fixtures/production-task-excel.cjs');
+const {
+  productionSummaryResponse
+} = require('./fixtures/production-summary.cjs');
+const {
+  assertPanelBelowHeader
+} = require('./fixtures/excel-export-header.cjs');
 const definitionPrefixes = {
   IssueShipment: 'Shipment',
   AddOrder: 'Shipment',
@@ -67,7 +74,11 @@ const cases = [
     id === 'TaskByUser'
       ? '.task-by-user__export-actions'
       : '.task-by-equipment__export-actions',
-    { taskId: '0', userId: '7', equipmentId: '7' }
+    {
+      taskId: process.env.EXCEL_EXPORT_TASK_ID || 'null',
+      userId: '7',
+      equipmentId: '25'
+    }
   ]),
   ...['TaskByTOperation', 'TaskByTOperationMetalloworking'].map(id => [
     `views/Production/ProductionTask/${id}`,
@@ -77,6 +88,7 @@ const cases = [
     '.task-by-operation__export-actions',
     {
       tOperationId: '26',
+      productionTaskIds: '589',
       productionOperationType:
         id === 'TaskByTOperation'
           ? shared.StockOrderType.ass
@@ -115,13 +127,19 @@ async function main() {
       const page = await browser.newPage({
         viewport: {
           width: Number(process.env.EXCEL_EXPORT_VIEWPORT_WIDTH || 1366),
-          height: 900
+          height: Number(process.env.EXCEL_EXPORT_VIEWPORT_HEIGHT || 900)
         }
       });
       const requests = [],
         sourceRequests = [],
         errors = [],
         apiPaths = new Set();
+      // Удерживаем первый ответ сводки: измеряем реальную фазу загрузки.
+      let releaseSummary;
+      let summaryHeld = false;
+      const summaryReady = new Promise(resolve => {
+        releaseSummary = resolve;
+      });
       page.on('pageerror', error => errors.push(error.message));
       await page.route('**/erp398-production-check', route =>
         route.fulfill({
@@ -134,6 +152,16 @@ async function main() {
         if (!path.startsWith('/dev-erp-api/') && !path.startsWith('/api/'))
           return route.fallback();
         apiPaths.add(path);
+        const isTargetSummary =
+          (id === 'BodyUserByProductionTask' &&
+            path.includes('/for-all-users/')) ||
+          (id === 'BodyEquipmentByProductionTask' &&
+            path.endsWith('/for-all-equipments')) ||
+          (id === 'BodyProductionResultWork' && path.endsWith('/result-works'));
+        if (isTargetSummary && !summaryHeld) {
+          summaryHeld = true;
+          await summaryReady;
+        }
         // У сводок фильтры передаются в URL, а не в теле POST-запроса.
         if (path.includes('/for-all-users/')) {
           sourceRequests.push({ subdivision: path.split('/').at(-1) });
@@ -155,6 +183,13 @@ async function main() {
           )
         )
           sourceRequests.push(route.request().postDataJSON());
+        if (isTargetSummary)
+          return route.fulfill({
+            json: productionSummaryResponse(
+              id,
+              Number(process.env.EXCEL_EXPORT_SUMMARY_ROWS || 0)
+            )
+          });
         if (path.endsWith('/excel-exports')) {
           if (route.request().method() === 'GET')
             return route.fulfill({
@@ -213,14 +248,20 @@ async function main() {
           return route.fulfill({ json: { rows: [], count: 0 } });
         if (/get\/start\/time/.test(path))
           return route.fulfill({ json: { time: '2026-09-08T08:00:00Z' } });
+        if (path.endsWith('/production-task/display-numbers'))
+          return route.fulfill({
+            json: [{ productionTaskId: 11, displayNumber: '11.2' }]
+          });
         if (
           /by-user|by-equipment|by-operation/.test(path) &&
           path.includes('production-task')
         )
           return route.fulfill({
             json: {
-              count: 0,
-              positions: [],
+              count: process.env.EXCEL_EXPORT_EMPTY_TASKS ? 0 : 1,
+              positions: process.env.EXCEL_EXPORT_EMPTY_TASKS
+                ? []
+                : [taskPosition],
               totalData: {
                 totalChildDeficit: 0,
                 totalRemaining: 0,
@@ -228,7 +269,7 @@ async function main() {
                 totalProductionTime: 0,
                 calculatedProductionTime: 0
               },
-              equipment: { id: 7, name: 'Станок' },
+              equipment: { id: 25, name: 'Станок' },
               user: { id: 7, login: 'Исполнитель' }
             }
           });
@@ -287,8 +328,13 @@ async function main() {
                   component: { render: () => null }
                 })),
                 {
-                  path: '/production/production-task/:taskId/:userId/:equipmentId',
-                  name: 'excel-check',
+                  path: '/production/production-task/task-by-user/:taskId/:userId',
+                  name: 'task-by-user',
+                  component: { render: () => null }
+                },
+                {
+                  path: '/production/production-task/task-by-equipment/:taskId/:equipmentId',
+                  name: 'task-by-equipment',
                   component: { render: () => null }
                 },
                 {
@@ -302,7 +348,13 @@ async function main() {
             await router.push(
               component.endsWith('/AddOrder')
                 ? '/issueshipment/edit/true/false/11'
-                : '/production/production-task/0/7/7'
+                : component.endsWith('/TaskByEquipment')
+                  ? `/production/production-task/task-by-equipment/${props.taskId}/${props.equipmentId}`
+                  : component.endsWith('/TaskByUser')
+                    ? `/production/production-task/task-by-user/${props.taskId}/${props.userId}`
+                    : component.includes('/TaskByTOperation')
+                      ? `/production/production-task/task-by-toperation${component.endsWith('Metalloworking') ? '-metalloworking' : ''}?productionTaskIds=${props.productionTaskIds}&tOperationId=${props.tOperationId}&productionOperationType=${props.productionOperationType}`
+                      : '/production'
             );
             const { default: Page } = await import(
               '/src/' +
@@ -384,11 +436,75 @@ async function main() {
         await buttons.first().waitFor({ timeout: 30000 });
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(700);
+        if (id.startsWith('Body')) {
+          assert(summaryHeld, id + ': source request must be pending');
+          const loading = scope.getByRole('status', {
+            name: 'Загрузка таблицы'
+          });
+          const table = scope.locator(tableSelector).first();
+          const footer = scope.locator(footerSelector);
+          const accordion = scope.locator(
+            'xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " accordion ")][1]'
+          );
+          assert(await loading.isVisible(), id + ': loader replaces the table');
+          assert.equal(await scope.locator('table').count(), 0);
+          assert(await buttons.first().isDisabled());
+          const before = {
+            table: await table.boundingBox(),
+            footer: await footer.boundingBox(),
+            accordion: inDashboard ? await accordion.boundingBox() : null
+          };
+          if (process.env.EXCEL_EXPORT_SCREENSHOT_DIR) {
+            await page.screenshot({
+              path: `${process.env.EXCEL_EXPORT_SCREENSHOT_DIR}/${id}-${page.viewportSize().width}-loading.png`
+            });
+          }
+          releaseSummary();
+          await loading.waitFor({ state: 'hidden' });
+          await scope.locator('table').first().waitFor();
+          if (Number(process.env.EXCEL_EXPORT_SUMMARY_ROWS || 0) > 0) {
+            assert(
+              await scope
+                .getByText(
+                  id === 'BodyEquipmentByProductionTask'
+                    ? 'Оборудование 1'
+                    : 'Исполнитель 1',
+                  { exact: true }
+                )
+                .isVisible(),
+              id + ': loaded table renders actual rows'
+            );
+          }
+          const after = {
+            table: await table.boundingBox(),
+            footer: await footer.boundingBox(),
+            accordion: inDashboard ? await accordion.boundingBox() : null
+          };
+          for (const part of Object.keys(before)) {
+            if (!before[part]) continue;
+            for (const dimension of ['x', 'y', 'width', 'height']) {
+              assert(
+                Math.abs(before[part][dimension] - after[part][dimension]) < 2,
+                `${id}: ${part}.${dimension} changes after loading: ${before[part][dimension]} -> ${after[part][dimension]}`
+              );
+            }
+          }
+          console.log('PASS', id, 'stable loading layout');
+        }
         assert.deepEqual(
           await page.evaluate(() => window.componentErrors),
           [],
           id + ' component errors'
         );
+        if (id.startsWith('TaskBy') && !process.env.EXCEL_EXPORT_EMPTY_TASKS) {
+          assert(
+            (await scope
+              .getByText(taskPosition.entity.name, { exact: true })
+              .count()) > 0,
+            id +
+              ': the test must render actual task rows, not only an empty table'
+          );
+        }
         // Сегменты переключателя должны оставаться внутри собственной подложки.
         if (
           ['BodyProductionResultWork', 'BodyUserByProductionTask'].includes(id)
@@ -445,7 +561,11 @@ async function main() {
         }
         const controls = scope.locator('.table-excel-export-control');
         const count = await controls.count();
-        assert(count > 0, id + ': export exists');
+        assert.equal(
+          count,
+          id === 'TaskByEquipment' ? 3 : id === 'TaskByUser' ? 2 : 1,
+          id + ': every independent table has its own export'
+        );
         for (let i = 0; i < count; i++) {
           const control = controls.nth(i);
           const button = control.locator('[data-testid$="-Button"]');
@@ -478,11 +598,46 @@ async function main() {
             : [];
           const footerBefore = await footer.boundingBox();
           assert(before && footerBefore, `${id}: table/footer located`);
+          if (id === 'TaskByUser') {
+            assert.equal(
+              await table
+                .locator('col[data-testid$="ColumnentityType"]')
+                .evaluate(el => el.style.width),
+              '55px',
+              'user task type column includes the requested extra 5 px'
+            );
+            if (
+              process.env.EXCEL_EXPORT_TASK_PRODUCT &&
+              !process.env.EXCEL_EXPORT_EMPTY_TASKS
+            ) {
+              const badge = table.locator('.executive-table__badges').first();
+              const fits = await badge.evaluate(el => {
+                const cell = el.closest('td').getBoundingClientRect();
+                const box = el.getBoundingClientRect();
+                return box.left >= cell.left && box.right <= cell.right;
+              });
+              assert(fits, 'the product type badge fits inside its cell');
+            }
+          }
           const requestedBefore = requests.length;
           await button.click();
           const panel = page.getByTestId(testId + '-Aside');
           await panel.waitFor();
           await page.waitForTimeout(400);
+          if (!bodyIds[id]) await assertPanelBelowHeader(page, panel);
+          if (bodyIds[id]) {
+            assert(
+              await panel.evaluate(el => Boolean(el.closest('.modal-right'))),
+              'production column selection uses the right modal'
+            );
+          }
+          if (id === 'TaskByEquipment' || id === 'TaskByUser') {
+            assert.equal(
+              await panel.evaluate(el => Boolean(el.closest('.accordion'))),
+              false,
+              'column selection is outside the accordion, not inside its white card'
+            );
+          }
           const opened = await table.boundingBox(),
             panelBox = await panel.boundingBox(),
             footerBox = await footer.boundingBox();
@@ -527,33 +682,189 @@ async function main() {
                 BodyUserByProductionTask:
                   '.body-user-by-production-task__switch',
                 BodyEquipmentByProductionTask:
-                  '.body-equipment-by-production-task__filter'
+                  '.body-equipment-by-production-task__filter',
+                TaskByEquipment: '.task-by-equipment__accordion-table',
+                TaskByUser: '.task-by-user__accordion_main'
               }[id];
           const anchorBox = topTarget
             ? await layout.locator(topTarget).first().boundingBox()
             : opened;
-          if (bodyIds[id]) {
-            const filterBoxes = [];
-            for (const filter of await scope
-              .locator(
-                '.switch-yui-kit-list, .body-production-result-work__calendar, .body-equipment-by-production-task__filter'
-              )
-              .all()) {
-              const filterBox = await filter.boundingBox();
-              filterBoxes.push(filterBox);
-              assert(
-                filterBox.x + filterBox.width <= panelBox.x + 1 ||
-                  filterBox.y + filterBox.height <= panelBox.y,
-                'selection panel does not overlap the calendar or switch'
-              );
-            }
-            const headersFit = filterBoxes.every(
-              box => box.x + box.width + 10 <= panelBox.x + 1
+          if (id === 'TaskByEquipment' || id === 'TaskByUser') {
+            near(
+              (await layout.boundingBox()).height,
+              layoutBefore.height,
+              'opening the separate panel does not stretch the accordion'
             );
             near(
-              panelBox.y,
-              headersFit ? anchorBox.y : opened.y,
-              'panel starts alongside filters when space permits, otherwise below them'
+              panelBox.x,
+              anchorBox.x + anchorBox.width + 10,
+              'the panel is separated from the whole accordion by the standard gap'
+            );
+            assert(
+              await button.evaluate(el => Boolean(el.closest('.accordion'))),
+              'the export trigger remains under its table inside the accordion'
+            );
+          }
+          if (bodyIds[id]) {
+            const modal = page.getByTestId(testId + '-Modal');
+            const actions = page.getByTestId(testId + '-Buttons');
+            assert(
+              await actions.evaluate(
+                el =>
+                  Boolean(el.closest('.modal-right__bottom')) &&
+                  !el.closest('aside.export-table')
+              ),
+              'export actions use the standard modal footer outside the column table'
+            );
+            for (const action of [
+              page.getByTestId(testId + '-Buttons-Cancel'),
+              page.getByTestId(testId + '-ExportButton')
+            ]) {
+              assert(
+                await action.evaluate(el => el.classList.contains('medium')),
+                'modal uses standard buttons, not compact table buttons'
+              );
+              const sizes = await action.evaluate(el => {
+                // Эталон — та же YButton без классов таблицы и её родительской сетки.
+                const standard = el.cloneNode(true);
+                standard.classList.remove(
+                  'export-table__table-button',
+                  'export-table__table-button_cancel'
+                );
+                standard.style.position = 'fixed';
+                standard.style.visibility = 'hidden';
+                document.body.append(standard);
+                const sizes = {
+                  actual: el.getBoundingClientRect().height,
+                  standard: standard.getBoundingClientRect().height
+                };
+                standard.remove();
+                return sizes;
+              });
+              near(
+                sizes.actual,
+                sizes.standard,
+                'modal keeps the standard button height'
+              );
+            }
+            const footerStyle = await modal
+              .locator('.modal-right__bottom')
+              .evaluate(el => {
+                const style = getComputedStyle(el);
+                return {
+                  padding: style.padding,
+                  border: parseFloat(style.borderTopWidth),
+                  radius: style.borderTopLeftRadius
+                };
+              });
+            assert.equal(footerStyle.padding, '15px');
+            assert(
+              footerStyle.border > 0,
+              'standard modal footer border remains visible'
+            );
+            assert.equal(footerStyle.radius, '10px');
+            const modalBox = await modal.boundingBox();
+            const modalFooterBox = await modal
+              .locator('.modal-right__bottom')
+              .boundingBox();
+            const parentLayout = await modal
+              .locator('.modal-right__bottom')
+              .evaluate(el => {
+                const parent = el.parentElement;
+                const style = getComputedStyle(parent);
+                return {
+                  paddingBottom: parseFloat(style.paddingBottom),
+                  standardPadding: parseFloat(
+                    style.getPropertyValue('--modal-right-vertical-padding')
+                  ),
+                  bottom: parent.getBoundingClientRect().bottom,
+                  gap: parseFloat(style.rowGap),
+                  mainPaddingBottom: parseFloat(
+                    getComputedStyle(el.previousElementSibling).paddingBottom
+                  ),
+                  siblingOfMain:
+                    el.previousElementSibling?.classList.contains(
+                      'modal-right__main'
+                    ) && parent.classList.contains('modal-right__content')
+                };
+              });
+            assert(
+              parentLayout.siblingOfMain,
+              'modal footer is a sibling of the main content, not inside its scrolling area'
+            );
+            near(
+              parentLayout.paddingBottom,
+              parentLayout.standardPadding,
+              'modal parent preserves its standard bottom padding'
+            );
+            assert.equal(
+              parentLayout.mainPaddingBottom,
+              0,
+              'column list has no extra bottom padding'
+            );
+            near(
+              modalFooterBox.y - panelBox.y - panelBox.height,
+              parentLayout.gap,
+              'only the parent gap separates the column list and action panel'
+            );
+            near(
+              modalFooterBox.y + modalFooterBox.height,
+              parentLayout.bottom - parentLayout.paddingBottom,
+              'modal footer ends at the parent padding without an extra offset'
+            );
+            const contentBox = await modal
+              .locator('.modal-yui-kit__modal-content')
+              .boundingBox();
+            near(
+              contentBox.width,
+              Math.min(587, page.viewportSize().width),
+              'right modal has the standard fixed width'
+            );
+            const actionBox = await page
+              .getByTestId(testId + '-Buttons')
+              .boundingBox();
+            assert(
+              actionBox.height <= 80,
+              'modal actions keep their normal height'
+            );
+            assert(
+              actionBox.y + actionBox.height <= page.viewportSize().height,
+              'modal actions stay inside the viewport'
+            );
+            near(
+              opened.width,
+              before.width,
+              'modal does not shrink the main table'
+            );
+            near(
+              footerBox.width,
+              footerBefore.width,
+              'modal does not shrink the export actions'
+            );
+            near(
+              (await layout.boundingBox()).height,
+              layoutBefore.height,
+              'modal does not stretch the main block'
+            );
+            near(
+              modalBox.x + modalBox.width,
+              page.viewportSize().width,
+              'modal touches the right viewport edge'
+            );
+            near(modalBox.y, 0, 'modal starts at the top of the viewport');
+            near(
+              modalBox.height,
+              page.viewportSize().height,
+              'modal fills the viewport height'
+            );
+            assert.equal(
+              (await modal.locator('.modal-right__title').textContent()).trim(),
+              'Выбор столбцов',
+              'the standard modal header names the selection'
+            );
+            assert(
+              await panel.locator('.export-table__title').isHidden(),
+              'no duplicate title inside the modal'
             );
           } else {
             near(
@@ -571,7 +882,7 @@ async function main() {
             const decoration = await panel.evaluate(el => {
               const cards = [
                 el,
-                el.querySelector('.export-table__table-buttons')
+                el.closest('.modal-right').querySelector('.modal-right__bottom')
               ];
               const frame = getComputedStyle(
                 el.querySelector('.scroll-wrapper__slot')
@@ -609,25 +920,6 @@ async function main() {
                 decoration.verticalLines,
               'removing padding preserves the normal frame, cell borders, radii and shadows'
             );
-            for (const surface of [
-              panel,
-              panel.locator('.export-table__table-buttons')
-            ]) {
-              assert(
-                await surface.evaluate(el =>
-                  ['Top', 'Right', 'Bottom', 'Left'].every(
-                    side =>
-                      parseFloat(getComputedStyle(el)[`padding${side}`]) === 0
-                  )
-                ),
-                'no nested card padding'
-              );
-            }
-            near(
-              panelBox.width,
-              Math.min(282, layoutBefore.width - 170),
-              'compact panel preserves room for the main table and its button'
-            );
           }
           if (process.env.EXCEL_EXPORT_CAPTURE_OPEN_PANEL) {
             await page.screenshot({
@@ -635,23 +927,29 @@ async function main() {
                 process.env.EXCEL_EXPORT_SCREENSHOT_DIR,
                 `${testId}-${page.viewportSize().width}-open.png`
               ),
-              fullPage: true
+              fullPage: !bodyIds[id]
             });
           }
-          near(
-            panelBox.y + panelBox.height,
-            footerBox.y + footerBox.height,
-            'panel bottom aligns with footer'
-          );
+          if (!bodyIds[id]) {
+            near(
+              panelBox.y + panelBox.height,
+              id === 'TaskByEquipment' || id === 'TaskByUser'
+                ? anchorBox.y + anchorBox.height
+                : footerBox.y + footerBox.height,
+              'panel bottom aligns with footer'
+            );
+          }
           near(
             footerBox.height,
             footerBefore.height,
             'footer height unchanged'
           );
-          assert(
-            panelBox.x >= opened.x + opened.width - 1,
-            'panel does not overlap table'
-          );
+          if (!bodyIds[id]) {
+            assert(
+              panelBox.x >= opened.x + opened.width - 1,
+              'panel does not overlap table'
+            );
+          }
           assert.equal(
             requests.length,
             requestedBefore,
@@ -676,6 +974,40 @@ async function main() {
           await page.mouse.move(0, 0);
           const rows = page.locator(`[data-testid^="${testId}-TbodyRow"]`);
           const labels = await rows.allTextContents();
+          if (id.startsWith('TaskByTOperation')) {
+            // Не выводим ожидаемый набор из export definitions: так пропуски незаметны.
+            const workpieceHeaders = ['Заготовка', 'Параметры заготовки'];
+            const mainHeaders = await table.locator('th').allTextContents();
+            for (const label of workpieceHeaders) {
+              assert(
+                mainHeaders.some(header => header.trim() === label),
+                `main table has ${label}`
+              );
+              assert(
+                labels.some(header => header.trim() === label),
+                `export selector has ${label}`
+              );
+            }
+            assert.equal(
+              Math.sign(
+                labels.findIndex(
+                  label => label.trim() === workpieceHeaders[0]
+                ) -
+                  labels.findIndex(
+                    label => label.trim() === workpieceHeaders[1]
+                  )
+              ),
+              Math.sign(
+                mainHeaders.findIndex(
+                  label => label.trim() === workpieceHeaders[0]
+                ) -
+                  mainHeaders.findIndex(
+                    label => label.trim() === workpieceHeaders[1]
+                  )
+              ),
+              'workpiece columns follow the main table order'
+            );
+          }
           assert(
             labels.length > 0 && new Set(labels).size === labels.length,
             'nonempty unique column labels'
@@ -723,6 +1055,22 @@ async function main() {
               'column list scrolls'
             );
           }
+          if (bodyIds[id]) {
+            const footerAfterScroll = await page
+              .getByTestId(testId + '-Modal-Bottom')
+              .evaluate(el => ({
+                bottom: el.getBoundingClientRect().bottom,
+                parentBottom: el.parentElement.getBoundingClientRect().bottom,
+                parentPadding: parseFloat(
+                  getComputedStyle(el.parentElement).paddingBottom
+                )
+              }));
+            near(
+              footerAfterScroll.bottom,
+              footerAfterScroll.parentBottom - footerAfterScroll.parentPadding,
+              'scrolling the column list preserves only the parent bottom padding'
+            );
+          }
           await rows.last().locator('td').last().click();
           await rows.first().locator('td').last().click();
           assert(
@@ -755,6 +1103,34 @@ async function main() {
           );
           if (sourceRequests.length && id !== 'AddOrder') {
             const sent = requests.at(-1);
+            if (id.startsWith('TaskByTOperation')) {
+              assert.equal(
+                sent.filters.taskId,
+                589,
+                'operation export keeps the task from the URL'
+              );
+              assert.equal(sent.filters.operationTypeId, 26);
+              assert.equal(
+                sent.filters.productionOperationType,
+                props.productionOperationType
+              );
+            }
+            if (id === 'TaskByEquipment' || id === 'TaskByUser') {
+              assert.equal(
+                sent.filters.taskId,
+                props.taskId === 'null' ? null : Number(props.taskId),
+                'route null means all tasks; a numeric route keeps its task filter'
+              );
+              assert.equal(
+                id === 'TaskByEquipment'
+                  ? sent.filters.equipmentId
+                  : sent.filters.userId,
+                Number(
+                  id === 'TaskByEquipment' ? props.equipmentId : props.userId
+                ),
+                'the export uses the entity from the real page route'
+              );
+            }
             const matchedSource = sourceRequests.some(filters => {
               const parsed = shared.CreateExcelExportRequestSchema.safeParse({
                 ...sent,
@@ -789,6 +1165,30 @@ async function main() {
           );
           await page.getByTestId(testId + '-Buttons-Cancel').click();
           await panel.waitFor({ state: 'hidden' });
+          if (bodyIds[id]) {
+            await button.click();
+            await panel.waitFor();
+            await checkboxes.first().locator('..').click();
+            await page.getByTestId(testId + '-Modal-Main-CloseButton').click();
+            await panel.waitFor({ state: 'hidden' });
+            assert.equal(
+              await table.locator('th.selected-th').count(),
+              0,
+              'closing modal clears highlights'
+            );
+            await button.click();
+            await panel.waitFor();
+            assert(
+              await checkboxes.evaluateAll(items =>
+                items.every(input => !input.checked)
+              ),
+              'modal close resets selection'
+            );
+            // YUI игнорирует закрытие в первые 300 мс анимации открытия.
+            await page.waitForTimeout(400);
+            await page.keyboard.press('Escape');
+            await panel.waitFor({ state: 'hidden' });
+          }
           if (inDashboard) {
             await page.waitForTimeout(300);
             near(
@@ -796,6 +1196,26 @@ async function main() {
               before.width,
               'closing restores the original dashboard columns'
             );
+          }
+          if (id === 'TaskByEquipment' || id === 'TaskByUser') {
+            await button.click();
+            await panel.waitFor();
+            await checkboxes.first().locator('..').click();
+            const summary = layout.locator('.accordion__summary').first();
+            await summary.click();
+            await panel.waitFor({ state: 'hidden' });
+            await summary.click();
+            await button.waitFor();
+            await button.click();
+            await panel.waitFor();
+            assert(
+              await checkboxes.evaluateAll(items =>
+                items.every(input => !input.checked)
+              ),
+              'collapsing clears the external panel and its selection'
+            );
+            await page.getByTestId(testId + '-Buttons-Cancel').click();
+            await panel.waitFor({ state: 'hidden' });
           }
           console.log('PASS', testId, labels.length, 'columns');
         }

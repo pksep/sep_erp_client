@@ -1,5 +1,8 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const {
+  assertPanelBelowHeader
+} = require('./fixtures/excel-export-header.cjs');
 
 const layouts = {
   IssueToPull: {
@@ -364,6 +367,7 @@ async function main() {
       await button.click();
       await panel.waitFor();
       await page.waitForTimeout(400);
+      await assertPanelBelowHeader(page, panel);
       assert.equal(
         requests.length,
         0,

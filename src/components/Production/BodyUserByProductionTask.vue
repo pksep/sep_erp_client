@@ -17,7 +17,13 @@
       class="body-user-by-production-task__table-wrapper"
       :data-testid="`${dataTestid}-TableWrapper`"
     >
-      <div v-if="state.loader" class="body-user-by-production-task__wrapper">
+      <!-- Загрузчик занимает тот же размер, что и таблица: кнопка не смещается. -->
+      <div
+        v-if="state.loader"
+        aria-label="Загрузка таблицы"
+        class="body-user-by-production-task__table body-user-by-production-task__table_loading"
+        role="status"
+      >
         <YLoader />
       </div>
 
@@ -37,9 +43,7 @@
         <TableExcelExportControl
           data-tour-id="UserTask-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
-          side-panel-fallback-target=".body-user-by-production-task__table-wrapper > .body-user-by-production-task__table"
-          side-panel-target=".body-user-by-production-task__switch"
-          side-panel
+          right-modal
           :column-definitions="
             ProductionUserSummaryExcelExportColumnDefinitions
           "
@@ -214,20 +218,13 @@ const handleSwitch = (item: ISwitchEmitItem<EnumSubdivision>): void => {
   min-height: 280px;
   height: var(--max-height-table, 400px);
 }
+.body-user-by-production-task__table_loading {
+  display: grid;
+  place-items: center;
+}
 .body-user-by-production-task__export-actions {
   display: flex;
   justify-content: flex-end;
   min-height: 32px;
-}
-.body-user-by-production-task__export-layout:has(
-    .table-excel-export-control__column-selection_side-panel
-  )
-  > .body-user-by-production-task__table-wrapper
-  > :is(
-    .body-user-by-production-task__table,
-    .body-user-by-production-task__export-actions
-  ) {
-  width: calc(100% - var(--production-excel-panel-space, 322px));
-  margin-right: var(--production-excel-panel-space, 322px);
 }
 </style>

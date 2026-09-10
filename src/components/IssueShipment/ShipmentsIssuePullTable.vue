@@ -310,8 +310,14 @@
                   ].sortDesc
                 "
                 class="table-yui-kit__th colored"
+                data-excel-column="calculatedStartTimeDelay"
                 data-tour-id="IssueShipment-Table-CalculatedStartTimeDelay"
                 width="100"
+                :class="{
+                  'excel-export-column-selected': props.selectedColumns?.has(
+                    'calculatedStartTimeDelay'
+                  )
+                }"
                 :data-testid="`${props.dataTestid}-Thead-CalculatedStartTimeDelay`"
                 :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"

@@ -26,7 +26,13 @@
       class="body-production-result-work__table-wrapper"
       :data-test="`${dataTestid}-TableWrapper`"
     >
-      <div v-if="state.loader" class="body-production-result-work__wrapper">
+      <!-- Загрузчик занимает тот же размер, что и таблица: кнопка не смещается. -->
+      <div
+        v-if="state.loader"
+        aria-label="Загрузка таблицы"
+        class="body-production-result-work__table body-production-result-work__table_loading"
+        role="status"
+      >
         <YLoader />
       </div>
 
@@ -45,9 +51,7 @@
         <TableExcelExportControl
           data-tour-id="Results-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
-          side-panel-fallback-target=".body-production-result-work__table"
-          side-panel-target=".body-production-result-work__calendar, .body-production-result-work__switch"
-          side-panel
+          right-modal
           :column-definitions="
             ProductionResultSummaryExcelExportColumnDefinitions
           "
@@ -141,6 +145,11 @@ const state = reactive<{
   max-height: max(280px, calc(100vh - 552px));
 }
 
+.body-production-result-work__table_loading {
+  display: grid;
+  place-items: center;
+}
+
 .body-production-result-work__button {
   align-self: flex-end;
 }
@@ -153,15 +162,5 @@ const state = reactive<{
   display: flex;
   justify-content: flex-end;
   min-height: 32px;
-}
-.body-production-result-work__export-layout:has(
-    .table-excel-export-control__column-selection_side-panel
-  )
-  :is(
-    .body-production-result-work__table,
-    .body-production-result-work__export-actions
-  ) {
-  width: calc(100% - var(--production-excel-panel-space, 322px));
-  margin-right: var(--production-excel-panel-space, 322px);
 }
 </style>
