@@ -21,7 +21,18 @@
       class="body-equipment-by-production-task__table-wrapper"
       :data-testid="`${dataTestid}-TableWrapper`"
     >
+      <!-- Основная сводка сохраняет размер; загрузка выбранного ПЗ остаётся ниже. -->
+      <div
+        v-if="stateTable.isFetching"
+        aria-label="Загрузка таблицы"
+        class="body-equipment-by-production-task__table body-equipment-by-production-task__table_loading"
+        role="status"
+      >
+        <YLoader />
+      </div>
+
       <TableEquipmentByProductionTask
+        v-else
         class="body-equipment-by-production-task__table"
         :data-testid="`${dataTestid}-TableWrapper-Table`"
         :is-fetch-error="stateTable.isFetchError"
@@ -48,7 +59,10 @@
       </div>
     </div>
 
-    <div v-if="state.loader" class="body-user-by-production-task__wrapper">
+    <div
+      v-if="state.loader && !stateTable.isFetching"
+      class="body-user-by-production-task__wrapper"
+    >
       <YLoader />
     </div>
     <template v-else>
@@ -195,6 +209,10 @@ const unmountSelectEquipment = async (id: number): Promise<void> => {
   > .body-equipment-by-production-task__table {
   min-height: 280px;
   height: var(--max-height-table, 400px);
+}
+.body-equipment-by-production-task__table_loading {
+  display: grid;
+  place-items: center;
 }
 .body-equipment-by-production-task__export-actions {
   display: flex;

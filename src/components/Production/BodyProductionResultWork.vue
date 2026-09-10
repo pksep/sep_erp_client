@@ -26,7 +26,13 @@
       class="body-production-result-work__table-wrapper"
       :data-test="`${dataTestid}-TableWrapper`"
     >
-      <div v-if="state.loader" class="body-production-result-work__wrapper">
+      <!-- Загрузчик занимает тот же размер, что и таблица: кнопка не смещается. -->
+      <div
+        v-if="state.loader"
+        aria-label="Загрузка таблицы"
+        class="body-production-result-work__table body-production-result-work__table_loading"
+        role="status"
+      >
         <YLoader />
       </div>
 
@@ -137,6 +143,11 @@ const state = reactive<{
   min-height: 280px;
   height: max(280px, calc(100vh - 552px));
   max-height: max(280px, calc(100vh - 552px));
+}
+
+.body-production-result-work__table_loading {
+  display: grid;
+  place-items: center;
 }
 
 .body-production-result-work__button {

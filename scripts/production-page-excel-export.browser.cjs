@@ -3,6 +3,9 @@ const assert = require('node:assert/strict');
 const shared = require('@pksep/zod-shared');
 const { taskPosition } = require('./fixtures/production-task-excel.cjs');
 const {
+  productionSummaryResponse
+} = require('./fixtures/production-summary.cjs');
+const {
   assertPanelBelowHeader
 } = require('./fixtures/excel-export-header.cjs');
 const definitionPrefixes = {
@@ -131,6 +134,12 @@ async function main() {
         sourceRequests = [],
         errors = [],
         apiPaths = new Set();
+      // Удерживаем первый ответ сводки: измеряем реальную фазу загрузки.
+      let releaseSummary;
+      let summaryHeld = false;
+      const summaryReady = new Promise(resolve => {
+        releaseSummary = resolve;
+      });
       page.on('pageerror', error => errors.push(error.message));
       await page.route('**/erp398-production-check', route =>
         route.fulfill({
@@ -143,6 +152,16 @@ async function main() {
         if (!path.startsWith('/dev-erp-api/') && !path.startsWith('/api/'))
           return route.fallback();
         apiPaths.add(path);
+        const isTargetSummary =
+          (id === 'BodyUserByProductionTask' &&
+            path.includes('/for-all-users/')) ||
+          (id === 'BodyEquipmentByProductionTask' &&
+            path.endsWith('/for-all-equipments')) ||
+          (id === 'BodyProductionResultWork' && path.endsWith('/result-works'));
+        if (isTargetSummary && !summaryHeld) {
+          summaryHeld = true;
+          await summaryReady;
+        }
         // У сводок фильтры передаются в URL, а не в теле POST-запроса.
         if (path.includes('/for-all-users/')) {
           sourceRequests.push({ subdivision: path.split('/').at(-1) });
@@ -164,6 +183,13 @@ async function main() {
           )
         )
           sourceRequests.push(route.request().postDataJSON());
+        if (isTargetSummary)
+          return route.fulfill({
+            json: productionSummaryResponse(
+              id,
+              Number(process.env.EXCEL_EXPORT_SUMMARY_ROWS || 0)
+            )
+          });
         if (path.endsWith('/excel-exports')) {
           if (route.request().method() === 'GET')
             return route.fulfill({
@@ -410,6 +436,61 @@ async function main() {
         await buttons.first().waitFor({ timeout: 30000 });
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(700);
+        if (id.startsWith('Body')) {
+          assert(summaryHeld, id + ': source request must be pending');
+          const loading = scope.getByRole('status', {
+            name: 'Загрузка таблицы'
+          });
+          const table = scope.locator(tableSelector).first();
+          const footer = scope.locator(footerSelector);
+          const accordion = scope.locator(
+            'xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " accordion ")][1]'
+          );
+          assert(await loading.isVisible(), id + ': loader replaces the table');
+          assert.equal(await scope.locator('table').count(), 0);
+          assert(await buttons.first().isDisabled());
+          const before = {
+            table: await table.boundingBox(),
+            footer: await footer.boundingBox(),
+            accordion: inDashboard ? await accordion.boundingBox() : null
+          };
+          if (process.env.EXCEL_EXPORT_SCREENSHOT_DIR) {
+            await page.screenshot({
+              path: `${process.env.EXCEL_EXPORT_SCREENSHOT_DIR}/${id}-${page.viewportSize().width}-loading.png`
+            });
+          }
+          releaseSummary();
+          await loading.waitFor({ state: 'hidden' });
+          await scope.locator('table').first().waitFor();
+          if (Number(process.env.EXCEL_EXPORT_SUMMARY_ROWS || 0) > 0) {
+            assert(
+              await scope
+                .getByText(
+                  id === 'BodyEquipmentByProductionTask'
+                    ? 'Оборудование 1'
+                    : 'Исполнитель 1',
+                  { exact: true }
+                )
+                .isVisible(),
+              id + ': loaded table renders actual rows'
+            );
+          }
+          const after = {
+            table: await table.boundingBox(),
+            footer: await footer.boundingBox(),
+            accordion: inDashboard ? await accordion.boundingBox() : null
+          };
+          for (const part of Object.keys(before)) {
+            if (!before[part]) continue;
+            for (const dimension of ['x', 'y', 'width', 'height']) {
+              assert(
+                Math.abs(before[part][dimension] - after[part][dimension]) < 2,
+                `${id}: ${part}.${dimension} changes after loading: ${before[part][dimension]} -> ${after[part][dimension]}`
+              );
+            }
+          }
+          console.log('PASS', id, 'stable loading layout');
+        }
         assert.deepEqual(
           await page.evaluate(() => window.componentErrors),
           [],

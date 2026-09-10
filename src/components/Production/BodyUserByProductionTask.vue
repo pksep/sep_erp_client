@@ -17,7 +17,13 @@
       class="body-user-by-production-task__table-wrapper"
       :data-testid="`${dataTestid}-TableWrapper`"
     >
-      <div v-if="state.loader" class="body-user-by-production-task__wrapper">
+      <!-- Загрузчик занимает тот же размер, что и таблица: кнопка не смещается. -->
+      <div
+        v-if="state.loader"
+        aria-label="Загрузка таблицы"
+        class="body-user-by-production-task__table body-user-by-production-task__table_loading"
+        role="status"
+      >
         <YLoader />
       </div>
 
@@ -211,6 +217,10 @@ const handleSwitch = (item: ISwitchEmitItem<EnumSubdivision>): void => {
   > .body-user-by-production-task__table {
   min-height: 280px;
   height: var(--max-height-table, 400px);
+}
+.body-user-by-production-task__table_loading {
+  display: grid;
+  place-items: center;
 }
 .body-user-by-production-task__export-actions {
   display: flex;
