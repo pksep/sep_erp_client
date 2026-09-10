@@ -379,6 +379,7 @@ const useMetalloworkinScladTable = (options?: {
   ): IMetalloworkingScladExtensionTableItem[] =>
     items.map(item => getMetalloworkingScladExtensionTableItem(item));
 
+  /** Преобразует серверную строку, сохраняя рассчитанный по сводке дефицит. */
   const getMetalloworkingScladExtensionTableItem = (
     item: ModelMetaloworking & {
       tech_process?: ModelTechProcess;
@@ -414,6 +415,10 @@ const useMetalloworkinScladTable = (options?: {
       0
     );
 
+    // Проверка поля поддерживает ответы сервера до обновления контракта.
+    const summaryDeficit =
+      'ordersSummaryDeficit' in item ? item.ordersSummaryDeficit : undefined;
+
     return {
       countOnWarehouse: item?.detal?.quantity || 0,
       discontinued: item?.detal?.discontinued || false,
@@ -426,9 +431,10 @@ const useMetalloworkinScladTable = (options?: {
       entityId: item?.detal_id,
       id: item?.id,
       image: item?.detal?.ava_path || '',
-      minRemainingDeficit: item?.detal
-        ? returnDificit(item?.detal, item?.detal.quantity)
-        : 0,
+      minRemainingDeficit: Number(
+        summaryDeficit ??
+          (item?.detal ? returnDificit(item.detal, item.detal.quantity) : 0)
+      ),
       operations: item?.tech_process?.operations?.length || 0,
       ordered: moreMinusNum(item?.kolvo_shipments - item?.kolvo_create),
       orderedByProduction,

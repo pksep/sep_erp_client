@@ -114,7 +114,8 @@ export const useAssembleScladTable = (): {
       ...defaultObject,
       orderedByPz: item?.actualCountByProduction || 0,
       orderDemand: getNeeds,
-      deficit: item?.cbed?.deficit,
+      // Итог сводки учитывает самостоятельные ЗС даже при наличии остатка.
+      deficit: serverItem.ordersSummaryDeficit ?? item?.cbed?.deficit,
       countOfSclad: item?.cbed?.quantity,
       totalTime: calculateEndDate(new Date(), totalTime)
     };
