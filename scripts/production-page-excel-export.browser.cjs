@@ -1,7 +1,10 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const shared = require('@pksep/zod-shared');
-const { taskPosition } = require('./fixtures/production-task-excel.cjs');
+const {
+  taskPosition,
+  metalTaskPosition
+} = require('./fixtures/production-task-excel.cjs');
 const {
   productionSummaryResponse
 } = require('./fixtures/production-summary.cjs');
@@ -261,7 +264,11 @@ async function main() {
               count: process.env.EXCEL_EXPORT_EMPTY_TASKS ? 0 : 1,
               positions: process.env.EXCEL_EXPORT_EMPTY_TASKS
                 ? []
-                : [taskPosition],
+                : [
+                    id === 'TaskByTOperationMetalloworking'
+                      ? metalTaskPosition
+                      : taskPosition
+                  ],
               totalData: {
                 totalChildDeficit: 0,
                 totalRemaining: 0,
@@ -987,6 +994,55 @@ async function main() {
                 labels.some(header => header.trim() === label),
                 `export selector has ${label}`
               );
+            }
+            if (!process.env.EXCEL_EXPORT_EMPTY_TASKS) {
+              // Сверяем значения основной таблицы, а не только наличие заголовков.
+              const materialColumn = mainHeaders.findIndex(
+                header => header.trim() === 'Заготовка'
+              );
+              const materialCell = table
+                .locator('tbody tr')
+                .filter({
+                  hasText: taskPosition.entity.name
+                })
+                .first()
+                .locator(':scope > td')
+                .nth(materialColumn);
+              const parametersCell = table
+                .locator('td[data-testid$="-WorkpieceParameters"]')
+                .first();
+              const isMetal = id === 'TaskByTOperationMetalloworking';
+              assert.equal(
+                (await materialCell.textContent()).trim(),
+                isMetal ? 'Сталь' : '-'
+              );
+              if (isMetal) {
+                assert.equal(
+                  (
+                    await parametersCell
+                      .getByTestId('TableZag-length-Value')
+                      .textContent()
+                  ).trim(),
+                  '120'
+                );
+                assert.equal(
+                  (
+                    await parametersCell
+                      .getByTestId('TableZag-length-Unit')
+                      .textContent()
+                  ).trim(),
+                  'мм'
+                );
+                assert.equal(
+                  await parametersCell
+                    .getByTestId('TableZag-width-Value')
+                    .count(),
+                  0,
+                  'unused workpiece characteristics are not shown'
+                );
+              } else {
+                assert.equal((await parametersCell.textContent()).trim(), '-');
+              }
             }
             assert.equal(
               Math.sign(
