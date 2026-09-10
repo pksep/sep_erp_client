@@ -626,6 +626,62 @@ async function main() {
           }
           if (bodyIds[id]) {
             const modal = page.getByTestId(testId + '-Modal');
+            const actions = page.getByTestId(testId + '-Buttons');
+            assert(
+              await actions.evaluate(
+                el =>
+                  Boolean(el.closest('.modal-right__bottom')) &&
+                  !el.closest('aside.export-table')
+              ),
+              'export actions use the standard modal footer outside the column table'
+            );
+            for (const action of [
+              page.getByTestId(testId + '-Buttons-Cancel'),
+              page.getByTestId(testId + '-ExportButton')
+            ]) {
+              assert(
+                await action.evaluate(el => el.classList.contains('medium')),
+                'modal uses standard buttons, not compact table buttons'
+              );
+              const sizes = await action.evaluate(el => {
+                // Эталон — та же YButton без классов таблицы и её родительской сетки.
+                const standard = el.cloneNode(true);
+                standard.classList.remove(
+                  'export-table__table-button',
+                  'export-table__table-button_cancel'
+                );
+                standard.style.position = 'fixed';
+                standard.style.visibility = 'hidden';
+                document.body.append(standard);
+                const sizes = {
+                  actual: el.getBoundingClientRect().height,
+                  standard: standard.getBoundingClientRect().height
+                };
+                standard.remove();
+                return sizes;
+              });
+              near(
+                sizes.actual,
+                sizes.standard,
+                'modal keeps the standard button height'
+              );
+            }
+            const footerStyle = await modal
+              .locator('.modal-right__bottom')
+              .evaluate(el => {
+                const style = getComputedStyle(el);
+                return {
+                  padding: style.padding,
+                  border: parseFloat(style.borderTopWidth),
+                  radius: style.borderTopLeftRadius
+                };
+              });
+            assert.equal(footerStyle.padding, '15px');
+            assert(
+              footerStyle.border > 0,
+              'standard modal footer border remains visible'
+            );
+            assert.equal(footerStyle.radius, '10px');
             const modalBox = await modal.boundingBox();
             const contentBox = await modal
               .locator('.modal-yui-kit__modal-content')
@@ -634,13 +690,6 @@ async function main() {
               contentBox.width,
               Math.min(587, page.viewportSize().width),
               'right modal has the standard fixed width'
-            );
-            const cancelBox = await page
-              .getByTestId(testId + '-Buttons-Cancel')
-              .boundingBox();
-            assert(
-              cancelBox.height <= 40,
-              'modal does not stretch the cancel button'
             );
             const actionBox = await page
               .getByTestId(testId + '-Buttons')
@@ -704,7 +753,7 @@ async function main() {
             const decoration = await panel.evaluate(el => {
               const cards = [
                 el,
-                el.querySelector('.export-table__table-buttons')
+                el.closest('.modal-right').querySelector('.modal-right__bottom')
               ];
               const frame = getComputedStyle(
                 el.querySelector('.scroll-wrapper__slot')

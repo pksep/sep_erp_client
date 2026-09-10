@@ -19,6 +19,8 @@ export interface IExportTableProps<T extends string | number, ExportElements>
   translationPrefix?: string;
   type?: ExportTypesEnum;
   showDescription?: boolean;
+  /** Штатная панель модального окна: переносит те же кнопки наружу в обычном размере. */
+  buttonsContainer?: HTMLElement | null;
   onUnmountPrint?: () => void;
 }
 

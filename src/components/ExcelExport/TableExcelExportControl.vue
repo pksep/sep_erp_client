@@ -55,6 +55,7 @@
           :style="sidePanelStyle"
         >
           <ExportTable
+            :buttons-container="props.rightModal ? modalButtonsContainer : null"
             :check-columns="selectedColumns"
             :columns="columns"
             :data-testid="props.dataTestid"
@@ -72,7 +73,6 @@
               >
                 <YButton
                   class="export-table__table-button"
-                  size="little"
                   :aria-label="
                     exportButtonDisabledReason
                       ? `Экспортировать. ${exportButtonDisabledReason}`
@@ -80,6 +80,7 @@
                   "
                   :data-testid="`${props.dataTestid}-ExportButton`"
                   :disabled="selectedColumns.size === 0 || isExporting"
+                  :size="props.rightModal ? 'medium' : 'little'"
                   @click="handleExport"
                 >
                   Экспортировать
@@ -88,6 +89,9 @@
             </template>
           </ExportTable>
         </div>
+        <template v-if="props.rightModal" #bottom>
+          <div ref="modalButtonsContainer"></div>
+        </template>
       </component>
     </Teleport>
   </div>
@@ -114,6 +118,7 @@ const emit = defineEmits<{
   selectionChange: [columns: Set<string>];
 }>();
 const control = ref<HTMLElement | null>(null);
+const modalButtonsContainer = ref<HTMLElement | null>(null);
 const sidePanelContainer = ref<HTMLElement | null>(null);
 const selectedColumns = ref<Set<string>>(new Set());
 const isColumnSelectionOpen = ref(false);
@@ -423,7 +428,7 @@ defineExpose({ closeColumnSelection });
 
 .table-excel-export-control__column-selection.table-excel-export-control__column-selection_modal
   :deep(aside.export-table) {
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
   padding: 0;
 }
 
