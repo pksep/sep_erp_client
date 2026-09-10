@@ -30,6 +30,32 @@ function initializer(path: string, name: string, dependencies: Record<string, un
 }
 
 describe('role restrictions on shared modals', () => {
+  it('keeps a failed detail editor closed and supports retry without a stuck loader', async () => {
+    const state = { loader: false, isFetchError: false };
+    const getDetal = mock(async () => {
+      expect(state.loader).toBe(true);
+      throw new Error('Failed to load detail');
+    });
+    const load = initializer('views/Detal/EditDetal.vue', 'loadDetal', {
+      state, getDetal
+    });
+    await load(12);
+    expect(state).toEqual({ loader: false, isFetchError: true });
+    getDetal.mockImplementation(async () => {
+      expect(state.loader).toBe(true);
+      expect(state.isFetchError).toBe(false);
+    });
+    await load(12);
+    expect(state).toEqual({ loader: false, isFetchError: false });
+    expect(getDetal).toHaveBeenCalledTimes(2);
+    expect(getDetal).toHaveBeenLastCalledWith(12);
+    const source = readFileSync(new URL('../src/views/Detal/EditDetal.vue', import.meta.url), 'utf8');
+    expect(source).toMatch(/v-else-if="state.isFetchError"/);
+    expect(source).toMatch(/<Creator[\s\S]*?v-else/);
+    expect(source).toContain('@click="loadDetal(Number(route.params.id))"');
+    expect(source).toContain('await loadDetal(Number(to.params?.id))');
+  });
+
   it('stops the short-deficit loader after a failed component request', async () => {
     const state = { loader: false };
     const failure = new Error('Forbidden');

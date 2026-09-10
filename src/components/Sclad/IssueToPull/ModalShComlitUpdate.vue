@@ -88,10 +88,8 @@
             <AttachFileComponent
               v-model="stateNew.documents"
               class="modal-sh-complit-list__attachment"
+              permission-resource="files.attachments.shipment-completion"
               editable
-              :permission-resource="
-                PermissionResource.FilesAttachmentsShipmentCompletion
-              "
             />
           </ContrastBlock>
 
@@ -184,7 +182,6 @@ import {
   ModelDocuments,
   ModelShComplit,
   ModelShipments,
-  PermissionResource,
   ModelUser
 } from '@pksep/zod-shared';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';

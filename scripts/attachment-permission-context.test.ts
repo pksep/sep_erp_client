@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { parse } from '@vue/compiler-sfc';
+import { compile } from '@vue/compiler-dom';
+import * as Vue from 'vue';
+import * as shared from '@pksep/zod-shared';
 
 describe('attachment permission context in entity modals', () => {
   it.each([
-    ['Company/ModalCompany.vue', 'FilesAttachmentsCompany'],
-    ['Sclad/ComingToSclad/WaybillTemplateModal.vue', 'FilesAttachmentsWaybill'],
+    ['Company/ModalCompany.vue', 'files.attachments.company'],
+    ['Sclad/ComingToSclad/WaybillTemplateModal.vue', 'files.attachments.waybill'],
     [
       'Sclad/IssueToPull/ModalShComlitUpdate.vue',
-      'FilesAttachmentsShipmentCompletion'
+      'files.attachments.shipment-completion'
     ]
   ])('%s passes its own resource to the shared file controls', (path, resource) => {
     // Проверяем привязку в шаблоне, где потеря контекста отключала attach/detach.
@@ -22,8 +25,20 @@ describe('attachment permission context in entity modals', () => {
       /<AttachFileComponent\b[\s\S]*?\/>/
     )?.[0];
     expect(attachment).toBeDefined();
-    expect(attachment).toMatch(
-      new RegExp(`:permission-resource="\\s*PermissionResource\\.${resource}\\s*"`)
-    );
+    // Исполняем реальный шаблон с установленной версией библиотеки:
+    // совпадение текста не обнаруживает отсутствующий runtime-export.
+    const { code } = compile(attachment!, { mode: 'function' });
+    const render = new Function('Vue', code)({
+      ...Vue,
+      resolveComponent: () => 'AttachFileComponent'
+    });
+    const vnode = render({
+      ...shared,
+      props: { dataTestid: 'attachment' },
+      state: { entity: { documents: [] }, documents: [], isEdit: true },
+      stateNew: { documents: [] },
+      isEdit: true
+    }, []);
+    expect(vnode.props['permission-resource']).toBe(resource);
   });
 });

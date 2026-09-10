@@ -1,5 +1,15 @@
 <template>
   <Loader v-if="state.loader" data-testid="EditDetal-Loader" />
+  <ContrastBlock
+    v-else-if="state.isFetchError"
+    data-testid="EditDetal-FetchError"
+    role="alert"
+  >
+    <p>Не удалось загрузить данные детали. Попробуйте обновить данные.</p>
+    <YButton size="small" @click="loadDetal(Number(route.params.id))">
+      Обновить данные
+    </YButton>
+  </ContrastBlock>
   <Creator
     :is="ActionEntityTypes.detal"
     v-else
@@ -24,11 +34,13 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes, ModuleInclude } from '@pksep/zod-shared';
 import Creator from '@/layouts/Creator.vue';
 import Loader from '@/UI/Loader.vue';
+import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 
 const state = reactive({
   loader: false,
+  isFetchError: false,
   entity: {},
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
   material: {
@@ -154,17 +166,26 @@ const getDetal = async (id: number): Promise<void> => {
   await updateForEditDetal();
 };
 
-onBeforeMount(async () => {
-  if (!route.params?.id) return router.back();
+/** Загружает редактор целиком и не открывает пустую форму после ошибки. */
+const loadDetal = async (id: number): Promise<void> => {
   state.loader = true;
+  state.isFetchError = false;
   try {
-    await getDetal(Number(route.params.id));
+    await getDetal(id);
+  } catch {
+    // Ошибка показана в самой странице; повторный toast здесь не нужен.
+    state.isFetchError = true;
   } finally {
     state.loader = false;
   }
+};
+
+onBeforeMount(async () => {
+  if (!route.params?.id) return router.back();
+  await loadDetal(Number(route.params.id));
 });
 
 onBeforeRouteUpdate(async to => {
-  await getDetal(Number(to.params?.id));
+  await loadDetal(Number(to.params?.id));
 });
 </script>
