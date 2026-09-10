@@ -2169,6 +2169,7 @@ import { $tt } from '@/utils/translate';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import useShipments from '@/api/shipments';
 import useProductionTask from '@/api/production-task';
+import { groupOrdersSummaryByParent } from '@/components/ProductionTask/extensions/group-orders-summary-by-parent';
 import useStockOrder from '@/api/stock-order';
 import useNeo4j from '@/api/neo4j';
 import TableStockOrderParent from '@/components/modals/ModalShipmentToIzed/TableStockOrderParent.vue';
@@ -2504,36 +2505,9 @@ const showOrdersSummaryParentPTColumns = computed(() =>
 /**
  * Собирает данные сводной таблицы по номеру родительского ПЗ.
  */
-const ordersSummaryDataByParentProductionTask = computed(() => {
-  // Одно родительское ПЗ может быть разбито на несколько строк сводной таблицы.
-  const needByProductionTask = new Map<number, number>();
-  const deficitByProductionTask = new Map<number, number>();
-
-  state.ordersSummaryByProductionTask.forEach(row => {
-    // Связываем строку сводной таблицы со строкой таблицы родительских ПЗ.
-    const productionTaskId = Number(row.parentPTNumber || 0);
-
-    // Строки без родительского ПЗ не относятся к таблице родителей.
-    if (!productionTaskId) return;
-
-    // Суммируем поля, показанные в колонках потребности и дефицита сводной таблицы.
-    needByProductionTask.set(
-      productionTaskId,
-      Number(needByProductionTask.get(productionTaskId) || 0) +
-        Number(row.parentPTNeed || 0)
-    );
-    deficitByProductionTask.set(
-      productionTaskId,
-      Number(deficitByProductionTask.get(productionTaskId) || 0) +
-        Number(row.deficit || 0)
-    );
-  });
-
-  return {
-    needByProductionTask,
-    deficitByProductionTask
-  };
-});
+const ordersSummaryDataByParentProductionTask = computed(() =>
+  groupOrdersSummaryByParent(state.ordersSummaryByProductionTask)
+);
 
 /**
  * Возвращает потребность родительского ПЗ из сводной таблицы.
