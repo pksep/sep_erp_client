@@ -281,6 +281,9 @@
             :data-testid="`${props.dataTestid}-CompanyOrders-Buttons`"
           >
             <YButton
+              v-permission-disabled="
+                WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.archive
+              "
               size="small"
               type="primary"
               :data-testid="`${props.dataTestid}-Buttons-ArchiveDelivery`"
@@ -455,6 +458,7 @@ import printJS from 'print-js';
 import useDelivery from '@/api/delivery';
 import { isAbortError, showMessage } from '@/utils';
 import { usePermissionsStore } from '@/stores/permissions';
+import { WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { isClientError } from '@pksep/reqi';
 import useCompany from '@/api/company';
 
@@ -527,6 +531,9 @@ const handleKnownCompanyError = (error: unknown): boolean => {
 
 const isDisabledArchiveDelivery = computed<boolean>(
   () =>
+    !permissionsStore.canRequirement(
+      WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.archive
+    ) ||
     !state.selectedDelivery?.id ||
     Boolean(state.selectedDelivery?.ban) ||
     ![EnumStatusOrder.overdue, EnumStatusOrder.ordered].includes(
@@ -786,6 +793,15 @@ const unmountSelectDelivery = (
  * Архивирует выбранную поставку поставщика.
  */
 const banDelivery = async (): Promise<void> => {
+  // Повторно проверяем право: оно могло измениться после открытия подтверждения.
+  if (
+    !permissionsStore.canRequirement(
+      WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.archive
+    )
+  ) {
+    state.deliveryBanDialogOpen = false;
+    return;
+  }
   // Если поставка не выбрана, просто закрываем confirm.
   if (!state.selectedDelivery?.id) {
     state.deliveryBanDialogOpen = false;

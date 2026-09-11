@@ -3,8 +3,11 @@ import { readFileSync } from 'node:fs';
 import { parse } from '@vue/compiler-sfc';
 import ts from 'typescript';
 import { computed, reactive } from 'vue';
-import { getDeficitViewPermission } from '../src/utils/permissions/permission-policies';
-import { IzdType } from '@pksep/zod-shared';
+import {
+  getDeficitViewPermission,
+  WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS
+} from '../src/utils/permissions/permission-policies';
+import { EnumStatusOrder, IzdType } from '@pksep/zod-shared';
 
 /** Загружает реальный initializer из SFC для проверки с контролируемыми API. */
 function initializer(path: string, name: string, dependencies: Record<string, unknown>) {
@@ -30,6 +33,53 @@ function initializer(path: string, name: string, dependencies: Record<string, un
 }
 
 describe('role restrictions on shared modals', () => {
+  it('keeps supplier archive disabled by role and by delivery state independently', () => {
+    const access = reactive({ allowed: false });
+    const state = reactive({
+      selectedDelivery: { id: 1, ban: false, status_computed: EnumStatusOrder.ordered }
+    });
+    const permissionsStore = {
+      canRequirement: (permission: unknown) => {
+        expect(permission).toEqual(WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.archive);
+        return access.allowed;
+      }
+    };
+    const disabled = initializer('components/Company/ModalCompany.vue', 'isDisabledArchiveDelivery', {
+      computed, state, permissionsStore, WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS, EnumStatusOrder
+    });
+    expect(disabled.value).toBe(true);
+    access.allowed = true;
+    expect(disabled.value).toBe(false);
+    state.selectedDelivery.ban = true;
+    expect(disabled.value).toBe(true);
+    state.selectedDelivery.ban = false;
+    state.selectedDelivery.id = 0;
+    expect(disabled.value).toBe(true);
+    state.selectedDelivery.id = 1;
+    access.allowed = false;
+    expect(disabled.value).toBe(true);
+  });
+
+  it('does not archive if permission was revoked while confirmation was open', async () => {
+    const state = { selectedDelivery: { id: 1 }, deliveryBanDialogOpen: true };
+    const fetchBannedDelivery = mock(async () => null);
+    const archive = initializer('components/Company/ModalCompany.vue', 'banDelivery', {
+      state, fetchBannedDelivery, WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS,
+      permissionsStore: { canRequirement: () => false }
+    });
+    await archive();
+    expect(fetchBannedDelivery).not.toHaveBeenCalled();
+    expect(state.deliveryBanDialogOpen).toBe(false);
+  });
+
+  it('connects the visible delivery archive button to the shared permission tooltip', () => {
+    const source = readFileSync(new URL('../src/components/Company/ModalCompany.vue', import.meta.url), 'utf8');
+    const button = source.match(/<YButton\b[^>]*Buttons-ArchiveDelivery[^>]*>/)?.[0];
+    expect(button).toBeDefined();
+    expect(button).toMatch(/v-permission-disabled="\s*WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS\.archive\s*"/);
+    expect(button).not.toContain('v-if');
+  });
+
   it('keeps a failed detail editor closed and supports retry without a stuck loader', async () => {
     const state = { loader: false, isFetchError: false };
     const getDetal = mock(async () => {
