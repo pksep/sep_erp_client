@@ -38,6 +38,7 @@ export function useBoardSocket() {
     if (socket.value?.connected) return;
 
     if (socket.value) {
+      if (!currentBoardId) return;
       // После выдачи board_token повторно используем сокет вместе с его обработчиками.
       connectionState.value = hasConnected ? 'reconnecting' : 'connecting';
       socket.value.connect();
@@ -50,6 +51,10 @@ export function useBoardSocket() {
     socket.value = io(BOARD_WS_URL, {
       path: BOARD_SOCKET_PATH,
       withCredentials: true,
+      autoConnect: false,
+      // WebSocket не требует закреплять HTTP-polling одной сессии за одним процессом сервера.
+      transports: ['websocket', 'polling'],
+      tryAllTransports: true,
       // Длительный перезапуск сервиса не должен навсегда отключать realtime.
       reconnectionAttempts: Infinity,
       reconnectionDelay: 2000
@@ -78,6 +83,11 @@ export function useBoardSocket() {
       if (data.boardId === currentBoardId) {
         connectionRestoredHandlers.forEach(handler => void handler());
       }
+    });
+
+    socket.value.on('board:resync', () => {
+      // Серверный Pub/Sub мог восстановиться без разрыва браузерного WebSocket.
+      connectionRestoredHandlers.forEach(handler => void handler());
     });
 
     socket.value.on('disconnect', reason => {
@@ -113,6 +123,8 @@ export function useBoardSocket() {
       );
       connectionState.value = 'disconnected';
     });
+    // Начальные REST-запросы выдают board_token. Подключение до их завершения могло сохранить чужой ERP ID.
+    if (currentBoardId) socket.value.connect();
   }
 
   /** Переключает realtime-подписку на выбранную доску. */
