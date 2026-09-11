@@ -295,42 +295,24 @@
         v-if="
           state.childrens && state.childrens.length && state.getOneShipments?.id
         "
-        class="add-order__positions-export-layout"
+        class="table-section"
+        :data-testid="`${props.dataTestid}-TableSection`"
       >
         <div
-          class="table-section"
-          :data-testid="`${props.dataTestid}-TableSection`"
+          :data-testid="`${props.dataTestid}-TableSection-PositionInAccount`"
         >
-          <div
-            :data-testid="`${props.dataTestid}-TableSection-PositionInAccount`"
-          >
-            <h4 :data-testid="`${props.dataTestid}-PositionInAccount-Title`">
-              Все позиции по заказу
-            </h4>
-            <div class="add-order__table-wrapper">
-              <ShipmentsTable
-                ref="orderPositionsTable"
-                in-modal
-                :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
-                :parent-id="state.shipIdForChildren"
-                :selected-columns="selectedExcelColumns"
-                :shipment-status="[statusShipment.all]"
-                :shipments="state.childrensToShow"
-                @setProps="setShipments"
-              />
-            </div>
-            <div class="add-order__positions-export-actions no-print">
-              <TableExcelExportControl
-                data-testid="AddOrder-Positions-ExcelExport"
-                data-tour-id="AddOrder-Positions-ExcelExport"
-                side-panel-container=".add-order__positions-export-layout"
-                side-panel
-                :column-definitions="ShipmentExcelExportColumnDefinitions"
-                :create-request="createPositionsExcelExportRequest"
-                :disabled="orderPositionsTable?.isExcelExportDisabled ?? true"
-                @selection-change="selectedExcelColumns = $event"
-              />
-            </div>
+          <h4 :data-testid="`${props.dataTestid}-PositionInAccount-Title`">
+            Все позиции по заказу
+          </h4>
+          <div class="add-order__table-wrapper">
+            <ShipmentsTable
+              in-modal
+              :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
+              :parent-id="state.shipIdForChildren"
+              :shipment-status="[statusShipment.all]"
+              :shipments="state.childrensToShow"
+              @setProps="setShipments"
+            />
           </div>
         </div>
       </div>
@@ -432,7 +414,6 @@ import {
   onMounted,
   reactive,
   ref,
-  useTemplateRef,
   watch
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -460,15 +441,12 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
-  ShipmentExcelExportColumnDefinitions,
   ShipmentOrderCardExcelColumnDefinitions,
   CreateShipmentOrderCardExcelExportSchema,
   ExcelExportReportType,
   type CreateExcelExportDtoZodType
 } from '@pksep/zod-shared';
 
-const orderPositionsTable = useTemplateRef('orderPositionsTable');
-const selectedExcelColumns = ref<Set<string>>(new Set());
 const savedOrderSnapshot = ref<string | null>(null);
 
 /** Сравнивает только редактируемые поля; выбор столбцов и поиск по позициям не меняют заказ. */
@@ -503,13 +481,6 @@ const createOrderCardExcelExportRequest = (
     columns,
     filters: { shipmentId: Number(route.params.id) }
   });
-
-/** Экспортирует только таблицу сохранённых позиций, не самостоятельную форму заказа. */
-const createPositionsExcelExportRequest = (
-  columns: string[]
-): CreateExcelExportDtoZodType => {
-  return orderPositionsTable.value.createExcelExportRequest(columns);
-};
 
 const ModalProduct = defineAsyncComponent(
   () => import('@/components/BaseProduct/ModalProduct.vue')
@@ -1244,34 +1215,8 @@ onMounted(async () => {
   height: 137px;
 }
 .add-order__table-wrapper {
-  margin-bottom: 100px;
+  margin-bottom: 0;
   border-radius: 10px;
   background-color: var(--surface-overlay);
-}
-
-.add-order__positions-export-layout {
-  position: relative;
-  min-width: 0;
-  margin-top: 20px;
-}
-.add-order__positions-export-layout .table-section {
-  margin-top: 0;
-  min-width: 0;
-}
-.add-order__positions-export-layout .add-order__table-wrapper {
-  margin-bottom: 0;
-}
-.add-order__positions-export-actions {
-  display: flex;
-  justify-content: flex-end;
-  height: 40px;
-  margin-top: 10px;
-}
-.add-order__positions-export-layout:has(
-    .table-excel-export-control__column-selection_side-panel
-  )
-  .table-section {
-  margin-right: 322px;
-  min-width: 0;
 }
 </style>

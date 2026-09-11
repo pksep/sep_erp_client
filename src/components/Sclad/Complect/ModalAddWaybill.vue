@@ -3,19 +3,17 @@
     v-bind="props"
     data-tour-id="ModalAddWaybill-Main"
     width="1720px"
+    :class="{ 'modal-add-waybill_loading': state.loader }"
     :data-testid="props.dataTestid"
     :is-error="state.isMainDataFetchError"
+    :loader="state.loader"
     @unmount-close="closeModal"
     @unmount-refresh="refreshMainData"
     @unmount-support="startThisTour"
   >
     <template #title> {{ modalLabel }} </template>
 
-    <MiniLoader
-      v-if="state.loader"
-      data-testid="ModalAddWaybill-ControlButtons-Loader"
-    />
-    <div v-else :id="`tablebody${state.ass?.id}`">
+    <div :id="`tablebody${state.ass?.id}`">
       <div class="row1" data-testid="ModalAddWaybill-WaybillDetails-Right">
         <div
           class="header-waybill"
@@ -2414,9 +2412,8 @@
       />
     </div>
 
-    <template #bottom>
+    <template v-if="!state.miniLoader && !state.loader" #bottom>
       <div
-        v-if="!state.miniLoader && !state.loader"
         id="btnelement"
         class="action-buttons"
         data-testid="ModalAddWaybill-ControlButtons-Container"
@@ -2442,6 +2439,7 @@
         <div>
           <TableExcelExportControl
             v-if="props.open"
+            button-size="medium"
             data-testid="ModalAddWaybill-ExcelExport"
             data-tour-id="ModalAddWaybill-PrintButton"
             right-modal
@@ -3886,8 +3884,14 @@ const closeModal = () => {
 </script>
 
 <style scoped>
-#btnelement {
-  align-items: center;
+/* Grid YModal не растягивает loader за границы ограниченного экраном окна. */
+.modal-right.modal-add-waybill_loading {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.modal-right.modal-add-waybill_loading :deep(.modal-yui-kit__modal-content) {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .header-waybill {
@@ -3931,7 +3935,7 @@ h3 {
 
 .action-buttons {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 15px;
@@ -3939,7 +3943,7 @@ h3 {
 
   & > div {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     flex-wrap: wrap;
     margin-left: auto;
     gap: 15px;

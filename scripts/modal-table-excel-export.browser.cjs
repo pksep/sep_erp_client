@@ -237,7 +237,10 @@ const cases = [
   ...['assemblyId', 'productId', 'cbedId'].map(key => [
     'Complectation-' + key,
     'Sclad/Complect/ModalAddWaybill',
-    { [key]: key === 'assemblyId' ? 8 : 1, typeOpen: 'see' },
+    {
+      [key]: key === 'assemblyId' ? 8 : 1,
+      typeOpen: process.env.EXCEL_EXPORT_WAYBILL_MODE || 'see'
+    },
     shared.ComplectationWaybillExcelColumnDefinitions
   ]),
   [
@@ -253,6 +256,44 @@ const cases = [
     shared.getWaybillPositionsExcelColumnDefinitions(type)
   ])
 ];
+
+/** Пока запрос удерживается тестом, окно показывает только штатный центральный loader. */
+async function checkWaybillLoading(page, id, phase) {
+  const modal = page.getByTestId('ModalReview');
+  const loader = modal.locator('.modal-right__loader');
+  await loader.waitFor();
+  await page.waitForTimeout(400);
+  assert.equal(
+    await modal.locator('.modal-right__bottom').count(),
+    0,
+    id + ': no footer shell while ' + phase
+  );
+  assert.equal(
+    await modal.locator('table').count(),
+    0,
+    id + ': no stale tables while ' + phase
+  );
+  const { bounds, spinner } = await modal.evaluate(element => ({
+    bounds: element.getBoundingClientRect().toJSON(),
+    spinner: element
+      .querySelector('.modal-right__loader')
+      .getBoundingClientRect()
+      .toJSON()
+  }));
+  if (process.env.EXCEL_EXPORT_LOADING_SCREENSHOT)
+    await page.screenshot({
+      path: process.env.EXCEL_EXPORT_LOADING_SCREENSHOT
+    });
+  assert(bounds && spinner, id + ': loading bounds');
+  assert(
+    Math.abs(spinner.x + spinner.width / 2 - bounds.x - bounds.width / 2) < 2,
+    id + ': loader horizontally centered ' + JSON.stringify({ bounds, spinner })
+  );
+  assert(
+    Math.abs(spinner.y + spinner.height / 2 - bounds.y - bounds.height / 2) < 2,
+    id + ': loader vertically centered ' + JSON.stringify({ bounds, spinner })
+  );
+}
 
 /** Реальные компоненты и правое окно; подменены только ответы API, записей в ERP нет. */
 async function main() {
@@ -275,6 +316,12 @@ async function main() {
         errors = [],
         paths = new Set(),
         forbidden = [];
+      let releaseMainData = () => {};
+      let mainDataGate = id.startsWith('Complectation-')
+        ? new Promise(resolve => {
+            releaseMainData = resolve;
+          })
+        : Promise.resolve();
       page.on('pageerror', error => errors.push(error.message));
       await page.route('**/erp398-modal-check', route =>
         route.fulfill({
@@ -287,6 +334,13 @@ async function main() {
         if (!path.startsWith('/dev-erp-api/') && !path.startsWith('/api/'))
           return route.fallback();
         paths.add(path);
+        if (
+          id.startsWith('Complectation-') &&
+          (/\/assemble\/(?:waybill\/)?8$/.test(path) ||
+            /\/(?:product|cbed)\/one\/?$/.test(path))
+        ) {
+          await mainDataGate;
+        }
         const method = route.request().method();
         if (['PUT', 'DELETE', 'PATCH'].includes(method)) {
           forbidden.push(method + ' ' + path);
@@ -480,6 +534,10 @@ async function main() {
           },
           { component, props }
         );
+        if (id.startsWith('Complectation-')) {
+          await checkWaybillLoading(page, id, 'initial load');
+          releaseMainData();
+        }
         const buttons = page.locator(
           '.table-excel-export-control__button:visible'
         );
@@ -550,6 +608,37 @@ async function main() {
           const actions = page.getByTestId(
             'ModalAddWaybill-ControlButtons-Container'
           );
+          const refresh = page.getByTestId(
+            'ModalAddWaybill-ControlButtons-ActualizeButton'
+          );
+          if (await refresh.count()) {
+            const exportHeight = (await button.boundingBox()).height;
+            for (const neighbor of await actions
+              .locator('button:visible')
+              .all()) {
+              assert(
+                Math.abs((await neighbor.boundingBox()).height - exportHeight) <
+                  1,
+                id +
+                  ': export matches all footer buttons ' +
+                  JSON.stringify({
+                    exportHeight,
+                    neighbor: await neighbor.textContent(),
+                    height: (await neighbor.boundingBox()).height
+                  })
+              );
+            }
+            mainDataGate = new Promise(resolve => {
+              releaseMainData = resolve;
+            });
+            await refresh.click();
+            await checkWaybillLoading(page, id, 'refresh');
+            releaseMainData();
+            await actions.waitFor();
+            await page
+              .locator('.modal-right__loader')
+              .waitFor({ state: 'hidden' });
+          }
           assert.equal(
             await actions.evaluate(
               el =>
@@ -833,6 +922,7 @@ async function main() {
         );
         failures.push(id + ': ' + error.message);
       } finally {
+        releaseMainData();
         await page.close();
       }
     }

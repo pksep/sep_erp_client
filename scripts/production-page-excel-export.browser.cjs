@@ -41,9 +41,9 @@ const cases = [
   [
     'views/IssueShipment/AddOrder',
     'AddOrder',
-    '.add-order__positions-export-layout',
+    '.table-section',
     '.add-order__table-wrapper',
-    '.add-order__positions-export-actions',
+    '.editor-buttons',
     {}
   ],
   [
@@ -570,6 +570,27 @@ async function main() {
           );
         }
         if (id === 'AddOrder') {
+          assert.equal(
+            await page
+              .locator(
+                '.add-order__positions-export-actions, [data-testid="AddOrder-Positions-ExcelExport"]'
+              )
+              .count(),
+            0,
+            'editor has no separate positions export'
+          );
+          const positions = page.getByTestId('AddOrder-TableSection');
+          await positions
+            .getByText('Все позиции по заказу', { exact: true })
+            .waitFor();
+          assert(
+            (await positions.locator('table').count()) > 0,
+            'positions table is preserved'
+          );
+          assert.equal(
+            await positions.locator('.table-excel-export-control').count(),
+            0
+          );
           const card = page.getByTestId('AddOrder-Card-ExcelExport-Button');
           await page.waitForFunction(
             () =>
@@ -639,7 +660,7 @@ async function main() {
               )?.disabled
           );
           console.log(
-            'PASS saved order card: sections, saved-only request, dirty guard, no print'
+            'PASS saved order card: sections, saved-only request, dirty guard; positions table preserved without separate export'
           );
         }
         const controls = scope.locator('.table-excel-export-control').filter({
@@ -648,7 +669,13 @@ async function main() {
         const count = await controls.count();
         assert.equal(
           count,
-          id === 'TaskByEquipment' ? 3 : id === 'TaskByUser' ? 2 : 1,
+          id === 'AddOrder'
+            ? 0
+            : id === 'TaskByEquipment'
+              ? 3
+              : id === 'TaskByUser'
+                ? 2
+                : 1,
           id + ': every independent table has its own export'
         );
         for (let i = 0; i < count; i++) {
@@ -769,32 +796,11 @@ async function main() {
                 BodyEquipmentByProductionTask:
                   '.body-equipment-by-production-task__filter',
                 TaskByEquipment: '.task-by-equipment__accordion-table',
-                TaskByUser: '.task-by-user__accordion_main',
-                AddOrder: '.table-section'
+                TaskByUser: '.task-by-user__accordion_main'
               }[id];
           const anchorBox = topTarget
             ? await layout.locator(topTarget).first().boundingBox()
             : opened;
-          if (id === 'AddOrder') {
-            assert.equal(
-              await panel.evaluate(el => Boolean(el.closest('.table-section'))),
-              false,
-              'selector is outside the whole order section'
-            );
-            near(
-              anchorBox.height,
-              layoutBefore.height,
-              'opening does not stretch the order section'
-            );
-            assert(
-              panelBox.x >= anchorBox.x + anchorBox.width,
-              'selector does not overlap the section'
-            );
-            assert(
-              footerBox.y - opened.y - opened.height <= 12,
-              'no excessive gap below positions'
-            );
-          }
           if (id === 'TaskByEquipment' || id === 'TaskByUser') {
             near(
               (await layout.boundingBox()).height,
