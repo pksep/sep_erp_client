@@ -2,6 +2,7 @@
   <ModalRight
     class="downloads-panel"
     data-testid="DownloadsPanel"
+    width="min(587px, 100vw)"
     display-close-btn
     :open="downloads.isOpen"
     @unmount-close="downloads.isOpen = false"
@@ -79,7 +80,15 @@ const groups = computed(() => {
 <style scoped>
 /* Шаблон NotificationModal: те же границы, прокрутка и нижняя кнопка. */
 .downloads-panel {
-  min-width: 587px;
+  width: min(587px, 100vw);
+  min-width: 0;
+  max-width: 100vw;
+}
+/* Длинное имя файла не участвует в расчёте ширины оболочки ModalRight. */
+.downloads-panel :deep(.modal-yui-kit__modal-content) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 .downloads-panel :deep(.modal-right__content) {
   padding-bottom: 0;

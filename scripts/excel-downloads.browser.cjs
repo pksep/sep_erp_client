@@ -241,6 +241,40 @@ async function main() {
     await page.waitForFunction(() => window.downloads.unreadCount === 0);
     // Измеряем конечное положение, а не промежуточный translateX анимации ModalRight.
     await page.waitForTimeout(500);
+    // Длинное имя не должно менять размер окна или положение нижней панели.
+    const initialWidth = await page
+      .locator('.downloads-panel')
+      .evaluate(el => el.getBoundingClientRect().width);
+    await page.evaluate(() => {
+      window.previousFileName = window.downloads.entries[1].fileName;
+      window.downloads.entries[1].fileName =
+        'Полная_спецификация_очень_длинное_имя_'.repeat(15) + '.xlsx';
+    });
+    await page.waitForTimeout(200);
+    const longNameWidth = await page
+      .locator('.downloads-panel')
+      .evaluate(el => el.getBoundingClientRect().width);
+    assert(
+      Math.abs(longNameWidth - initialWidth) <= 1,
+      'Long filenames do not change downloads width'
+    );
+    for (const width of [1920, 800, 360]) {
+      await page.setViewportSize({ width, height: 768 });
+      await page.waitForTimeout(200);
+      const rect = await page.locator('.downloads-panel').boundingBox();
+      assert(
+        Math.abs(rect.width - Math.min(587, width)) <= 1,
+        'Fixed width capped by viewport ' + width
+      );
+      assert(
+        Math.abs(rect.x + rect.width - width) <= 1,
+        'Panel stays at the right edge'
+      );
+    }
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.evaluate(() => {
+      window.downloads.entries[1].fileName = window.previousFileName;
+    });
     assert.equal(
       await page.getByText('Формирование…', { exact: true }).count(),
       0
@@ -550,6 +584,12 @@ async function main() {
     assert(
       await page.locator('.downloads-panel').getByRole('alert').isVisible()
     );
+    assert(
+      Math.abs(
+        (await page.locator('.downloads-panel').boundingBox()).width - 587
+      ) <= 1,
+      'Error state keeps the same width'
+    );
     apiError = false;
     await page
       .locator('.downloads-panel')
@@ -591,6 +631,25 @@ async function main() {
     rows = [];
     await page.evaluate(() => window.downloads.refresh());
     await page.getByText('Загрузок пока нет', { exact: true }).waitFor();
+    assert(
+      Math.abs(
+        (await page.locator('.downloads-panel').boundingBox()).width - 587
+      ) <= 1,
+      'Empty state keeps the same width'
+    );
+    await page.evaluate(() => {
+      window.downloads.isLoading = true;
+    });
+    await page.getByText('Загрузка списка…', { exact: true }).waitFor();
+    assert(
+      Math.abs(
+        (await page.locator('.downloads-panel').boundingBox()).width - 587
+      ) <= 1,
+      'Loading state keeps the same width'
+    );
+    await page.evaluate(() => {
+      window.downloads.isLoading = false;
+    });
     const emptyFooter = await page
       .getByTestId('DownloadsPanel-Bottom')
       .boundingBox();
