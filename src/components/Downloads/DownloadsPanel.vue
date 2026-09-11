@@ -116,6 +116,8 @@ const groups = computed(() => {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  /* Зазор слева от полосы прокрутки, без сдвига шапки и нижней панели. */
+  padding-inline-end: 10px;
 }
 .downloads-panel__date {
   text-align: center;

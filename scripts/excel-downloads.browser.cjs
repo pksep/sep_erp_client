@@ -266,6 +266,24 @@ async function main() {
         Math.abs(rect.width - Math.min(587, width)) <= 1,
         'Fixed width capped by viewport ' + width
       );
+      const scrollbarGap = await page
+        .locator('.downloads-panel')
+        .evaluate(panel => {
+          const main = panel.querySelector('.modal-right__main');
+          const card = panel
+            .querySelector('.download-file')
+            .getBoundingClientRect();
+          return (
+            main.getBoundingClientRect().left +
+            main.clientLeft +
+            main.clientWidth -
+            card.right
+          );
+        });
+      assert(
+        Math.abs(scrollbarGap - 10) <= 1,
+        '10px between cards and scrollbar at width ' + width
+      );
       assert(
         Math.abs(rect.x + rect.width - width) <= 1,
         'Panel stays at the right edge'
@@ -317,6 +335,11 @@ async function main() {
         right: rect.right,
         width: rect.width,
         scroll: main.scrollHeight > main.clientHeight,
+        scrollbarGap:
+          main.getBoundingClientRect().left +
+          main.clientLeft +
+          main.clientWidth -
+          panel.querySelector('.download-file').getBoundingClientRect().right,
         bottomGap: window.innerHeight - bottom.bottom,
         mainBottom: main.getBoundingClientRect().bottom,
         footerTop: bottom.top,
@@ -346,6 +369,10 @@ async function main() {
     assert(Math.abs(geometry.right - 1366) < 2);
     assert(Math.abs(geometry.width - 587) < 2);
     assert(geometry.scroll);
+    assert(
+      Math.abs(geometry.scrollbarGap - 10) <= 1,
+      'Cards are separated from the scrollbar'
+    );
     assert(
       Math.abs(geometry.bottomGap) <= 1,
       'Нижний блок без отступа от края окна'
