@@ -1,0 +1,10 @@
+/* Коррекция относится только к календарям доски, без изменения общего UI-kit. */
+.task-board-calendar-popover {
+  position: fixed !important;
+  inset: 0 auto auto 0 !important;
+  transform: translate(
+    var(--task-calendar-x, 0px),
+    var(--task-calendar-y, 0px)
+  ) !important;
+  z-index: 9999 !important;
+}

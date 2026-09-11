@@ -119,12 +119,12 @@ const useBoardApi = () => {
   const fetchBoardTasks = (boardId: number) =>
     boardApi.get<any[]>(`/boards/${boardId}/tasks`);
 
-  /** Загружает одну страницу корневых задач конкретной колонки. */
+  /** Загружает страницу карточек колонки с учётом показа подзадач. */
   const fetchColumnTasksPage = (
     columnId: number,
     options: IColumnTaskPageQuery
   ) => {
-    // Offset считается по корневым карточкам; подзадачи приходят внутри родителя.
+    // Offset считается по карточкам выдачи: корням либо задачам вместе с подзадачами.
     const query = new URLSearchParams({
       limit: String(options.limit),
       offset: String(options.offset)
@@ -145,6 +145,7 @@ const useBoardApi = () => {
     }
     if (options.includeSubtasks) {
       query.set('includeSubtasks', 'true');
+      query.set('flatSubtasks', 'true');
     }
 
     // Каждая колонка может загружаться независимо от соседних.

@@ -11,9 +11,6 @@
       default-option="Проект"
       title=""
       is-search
-      :class="{
-        'task-location-picker__segment--locked': props.projectDisabled
-      }"
       :data-testid="`${props.dataTestid}-Project`"
       :disabled="
         props.disabled || props.projectDisabled || props.isProjectsLoading
@@ -36,9 +33,6 @@
       default-option="Доска"
       title=""
       is-search
-      :class="{
-        'task-location-picker__segment--locked': props.boardDisabled
-      }"
       :data-testid="`${props.dataTestid}-Board`"
       :disabled="
         props.disabled ||
@@ -140,7 +134,7 @@ const emit = defineEmits<{
   background: var(--table-surface-hover, #f2f7ff);
 }
 
-.task-location-picker__segment--locked
+.task-location-picker__segment
   :deep(.select-list-yui-kit__current.disabled-yui-kit) {
   background-color: transparent;
   color: var(--text-secondary);
