@@ -1,6 +1,9 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const shared = require('@pksep/zod-shared');
+const {
+  checkExcelColumnGroupStyle
+} = require('./fixtures/excel-column-group-style.cjs');
 
 const date = '2026-09-10T08:00:00Z';
 const spec = (id, name) => ({
@@ -263,7 +266,10 @@ async function main() {
       )
         continue;
       const page = await browser.newPage({
-        viewport: { width: 1720, height: 900 }
+        viewport: {
+          width: Number(process.env.EXCEL_EXPORT_VIEWPORT_WIDTH || 1720),
+          height: Number(process.env.EXCEL_EXPORT_VIEWPORT_HEIGHT || 900)
+        }
       });
       const requests = [],
         errors = [],
@@ -595,6 +601,12 @@ async function main() {
           ],
           id + ': one subheading per group'
         );
+        await checkExcelColumnGroupStyle(page, panel, id);
+        if (process.env.EXCEL_EXPORT_GROUP_SCREENSHOT) {
+          await page.screenshot({
+            path: process.env.EXCEL_EXPORT_GROUP_SCREENSHOT
+          });
+        }
         for (const definition of Object.values(definitions))
           assert(
             labels.some(text => text.includes(definition.header)),
@@ -643,7 +655,9 @@ async function main() {
         });
         const box = await submit.boundingBox();
         assert(
-          box && box.y + box.height <= 900 && box.x + box.width <= 1720,
+          box &&
+            box.y + box.height <= page.viewportSize().height &&
+            box.x + box.width <= page.viewportSize().width,
           id + ': footer in viewport'
         );
         const scroll = await panel

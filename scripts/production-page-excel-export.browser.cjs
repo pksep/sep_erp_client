@@ -2,6 +2,9 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const shared = require('@pksep/zod-shared');
 const {
+  checkExcelColumnGroupStyle
+} = require('./fixtures/excel-column-group-style.cjs');
+const {
   taskPosition,
   metalTaskPosition
 } = require('./fixtures/production-task-excel.cjs');
@@ -597,6 +600,13 @@ async function main() {
               'Комплектация заказа',
               'Все позиции по заказу'
             ]
+          );
+          await checkExcelColumnGroupStyle(
+            page,
+            modal.locator(
+              '.table-excel-export-control__column-selection_modal'
+            ),
+            id
           );
           await checks.first().locator('..').click();
           await page

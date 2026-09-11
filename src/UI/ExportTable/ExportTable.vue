@@ -65,8 +65,8 @@
               class="export-table__group"
               :data-testid="`${props.dataTestid}-Group${idx}`"
             >
-              <YTableTd :colspan="2">
-                <h5 class="export-table__group-title">{{ col.group }}</h5>
+              <YTableTd class="export-table__group-title" :colspan="2">
+                {{ col.group }}
               </YTableTd>
             </YTableRow>
             <YTableRow
@@ -382,14 +382,22 @@ button.export-table__table-button {
   justify-content: center;
 }
 
-.export-table__group-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.4;
-}
+/* Разделители повторяют ячейку TableSpecification, не оформление заголовков столбцов. */
+.export-table__table td.export-table__group-title {
+  height: 40px;
+  padding: 14.5px 0 !important;
+  font-size: 16px;
+  font-weight: bold;
+  line-height: normal;
+  text-align: center;
+  color: var(--text-brand);
+  background-color: var(--surface-overlay);
+  border-top: 0.5px solid var(--border-table);
+  border-bottom: none;
+  transition: all 0.2s ease;
 
-.export-table__group :deep(td) {
-  background-color: var(--table-surface-header);
+  &:hover {
+    background-color: var(--surface-overlay);
+  }
 }
 </style>
