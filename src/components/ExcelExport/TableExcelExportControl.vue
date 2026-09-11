@@ -3,7 +3,8 @@
     ref="control"
     class="table-excel-export-control"
     :class="{
-      'table-excel-export-control_side-panel': props.sidePanel
+      'table-excel-export-control_side-panel': props.sidePanel,
+      'table-excel-export-control_medium-button': props.buttonSize === 'medium'
     }"
     :data-testid="props.dataTestid"
   >
@@ -14,9 +15,9 @@
     >
       <YButton
         class="table-excel-export-control__button"
-        size="small"
         :data-testid="`${props.dataTestid}-Button`"
         :disabled="isTriggerDisabled"
+        :size="props.buttonSize"
         @click="openColumnSelection"
       >
         {{ props.buttonLabel }}
@@ -111,6 +112,7 @@ import useExcelExport from '@/extensions/excel-export/use-excel-export';
 const props = withDefaults(defineProps<TableExcelExportControlProps>(), {
   dataTestid: 'TableExcelExport',
   buttonLabel: 'Экспорт в EXCEL',
+  buttonSize: 'small',
   disabled: false,
   disabledReason: '',
   sidePanel: false,
@@ -134,9 +136,8 @@ const { exportDisabledReason, isExporting, startExcelExport } =
 const columns = computed(() =>
   Object.entries(props.columnDefinitions).map(([field, definition]) => ({
     field,
-    label: definition.group
-      ? `${definition.group} — ${definition.header}`
-      : definition.header
+    label: definition.header,
+    group: definition.group
   }))
 );
 
@@ -304,6 +305,16 @@ defineExpose({ closeColumnSelection });
 
 .table-excel-export-control_side-panel {
   position: static;
+}
+
+/* В панели flex/grid обёртка подсказки не оставляет кнопку короче соседей. */
+.table-excel-export-control_medium-button,
+.table-excel-export-control_medium-button > :deep(.tooltip-yui-kit) {
+  display: flex;
+  align-items: stretch;
+}
+.table-excel-export-control_medium-button .table-excel-export-control__button {
+  height: auto;
 }
 
 /* Наведение принимает оболочка подсказки: disabled-кнопка не должна его перехватывать. */

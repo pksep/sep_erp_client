@@ -566,7 +566,75 @@ async function main() {
             id + ': switch changes selection'
           );
         }
-        const controls = scope.locator('.table-excel-export-control');
+        if (id === 'AddOrder') {
+          const card = page.getByTestId('AddOrder-Card-ExcelExport-Button');
+          await page.waitForFunction(
+            () =>
+              !document.querySelector(
+                '[data-testid="AddOrder-Card-ExcelExport-Button"]'
+              )?.disabled
+          );
+          assert.equal(
+            await page
+              .getByTestId('AddOrder-ButtonSaveAndCancel-ButtonsRight-Print')
+              .count(),
+            0,
+            'editor print replaced'
+          );
+          await card.click();
+          const modal = page.getByTestId('AddOrder-Card-ExcelExport-Modal');
+          const checks = modal.locator('input[type="checkbox"]');
+          await checks.first().waitFor();
+          assert.equal(
+            await checks.count(),
+            Object.keys(shared.ShipmentOrderCardExcelColumnDefinitions).length +
+              1
+          );
+          assert.deepEqual(
+            await modal.locator('.export-table__group-title').allTextContents(),
+            [
+              'Информация по заказу',
+              'Комплектация заказа',
+              'Все позиции по заказу'
+            ]
+          );
+          await checks.first().locator('..').click();
+          await page
+            .getByTestId('AddOrder-Card-ExcelExport-ExportButton')
+            .click();
+          await modal.waitFor({ state: 'hidden' });
+          assert.equal(
+            requests.at(-1).reportType,
+            shared.ExcelExportReportType.shipmentOrderCard
+          );
+          assert.deepEqual(requests.at(-1).filters, { shipmentId: 11 });
+          const quantity = page
+            .getByTestId('AddOrder-Quantity-InputNumber')
+            .locator('input');
+          const before = await quantity.inputValue();
+          await quantity.fill('123');
+          await quantity.blur();
+          await page.waitForFunction(
+            () =>
+              document.querySelector(
+                '[data-testid="AddOrder-Card-ExcelExport-Button"]'
+              )?.disabled
+          );
+          await quantity.fill(before);
+          await quantity.blur();
+          await page.waitForFunction(
+            () =>
+              !document.querySelector(
+                '[data-testid="AddOrder-Card-ExcelExport-Button"]'
+              )?.disabled
+          );
+          console.log(
+            'PASS saved order card: sections, saved-only request, dirty guard, no print'
+          );
+        }
+        const controls = scope.locator('.table-excel-export-control').filter({
+          hasNot: page.getByTestId('AddOrder-Card-ExcelExport-Button')
+        });
         const count = await controls.count();
         assert.equal(
           count,
@@ -691,11 +759,32 @@ async function main() {
                 BodyEquipmentByProductionTask:
                   '.body-equipment-by-production-task__filter',
                 TaskByEquipment: '.task-by-equipment__accordion-table',
-                TaskByUser: '.task-by-user__accordion_main'
+                TaskByUser: '.task-by-user__accordion_main',
+                AddOrder: '.table-section'
               }[id];
           const anchorBox = topTarget
             ? await layout.locator(topTarget).first().boundingBox()
             : opened;
+          if (id === 'AddOrder') {
+            assert.equal(
+              await panel.evaluate(el => Boolean(el.closest('.table-section'))),
+              false,
+              'selector is outside the whole order section'
+            );
+            near(
+              anchorBox.height,
+              layoutBefore.height,
+              'opening does not stretch the order section'
+            );
+            assert(
+              panelBox.x >= anchorBox.x + anchorBox.width,
+              'selector does not overlap the section'
+            );
+            assert(
+              footerBox.y - opened.y - opened.height <= 12,
+              'no excessive gap below positions'
+            );
+          }
           if (id === 'TaskByEquipment' || id === 'TaskByUser') {
             near(
               (await layout.boundingBox()).height,
@@ -940,7 +1029,9 @@ async function main() {
           if (!bodyIds[id]) {
             near(
               panelBox.y + panelBox.height,
-              id === 'TaskByEquipment' || id === 'TaskByUser'
+              id === 'TaskByEquipment' ||
+                id === 'TaskByUser' ||
+                id === 'AddOrder'
                 ? anchorBox.y + anchorBox.height
                 : footerBox.y + footerBox.height,
               'panel bottom aligns with footer'

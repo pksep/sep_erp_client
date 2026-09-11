@@ -123,27 +123,29 @@
               </YTableRowNew>
             </template>
           </YTable>
-
-          <div class="btn-control" data-testid="ModalKomplect-Button-Control">
-            <TableExcelExportControl
-              disabled-reason="Экспорт доступен для сохранённой комплектации без редактирования"
-              right-modal
-              :column-definitions="excelColumnDefinitions"
-              :create-request="createExcelRequest"
-              :data-testid="`${props.dataTestid || 'ModalKomplect'}-ExcelExport`"
-              :disabled="
-                !props.shipmentId ||
-                Boolean(props.change_complect || props.is_change_komplit)
-              "
-              @selection-change="selectedExcelColumns = $event"
-            />
-          </div>
         </div>
         <strong v-else data-testid="ModalKomplect-NoCompletation"
           >Комплектация отсутствует</strong
         >
       </div>
     </div>
+    <template v-if="state.komplect.length" #bottom>
+      <div class="btn-control" data-testid="ModalKomplect-Button-Control">
+        <TableExcelExportControl
+          button-size="medium"
+          disabled-reason="Экспорт доступен для сохранённой комплектации без редактирования"
+          right-modal
+          :column-definitions="excelColumnDefinitions"
+          :create-request="createExcelRequest"
+          :data-testid="`${props.dataTestid || 'ModalKomplect'}-ExcelExport`"
+          :disabled="
+            !props.shipmentId ||
+            Boolean(props.change_complect || props.is_change_komplit)
+          "
+          @selection-change="selectedExcelColumns = $event"
+        />
+      </div>
+    </template>
     <ModalDetal
       :id="state.parametrsDetal"
       :data-testid="`ModalKomplect-Modal-Detal${state.parametrsDetal}`"

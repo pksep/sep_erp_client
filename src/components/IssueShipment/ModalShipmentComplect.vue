@@ -35,7 +35,12 @@
             :type="ActionEntityTypes.cbed"
           />
         </div>
+      </div>
+    </div>
+    <template #bottom>
+      <div class="shipment-short-information__buttons">
         <TableExcelExportControl
+          button-size="medium"
           class="shipment-short-information__excel-button"
           disabled-reason="Сначала загрузите сохранённый заказ"
           right-modal
@@ -48,7 +53,7 @@
           @selection-change="selectedExcelColumns = $event"
         />
       </div>
-    </div>
+    </template>
     <ModalComplect
       v-if="state.showComplectModal"
       :id="props.shipment.productId"
@@ -173,11 +178,9 @@ const closeModal = () => {
     justify-content: center;
   }
 
-  .shipment-short-information__excel-button {
-    height: 40px;
-    margin-left: auto;
-    margin-top: 10px;
-    padding-block: 5px;
+  .shipment-short-information__buttons {
+    display: flex;
+    justify-content: flex-end;
   }
 }
 

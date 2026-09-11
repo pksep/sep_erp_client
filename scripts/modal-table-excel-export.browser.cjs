@@ -490,6 +490,37 @@ async function main() {
           { timeout: 30000 }
         );
         await page.evaluate(() => document.fonts.ready);
+        if (id === 'ShortDeficit' || id === 'DeepDeficit') {
+          const sizes = await button.evaluate(el => ({
+            exportHeight: el.getBoundingClientRect().height,
+            others: [
+              ...el.closest('.modal-right__bottom').querySelectorAll('button')
+            ]
+              .filter(
+                item =>
+                  item !== el && !item.closest('.table-excel-export-control')
+              )
+              .map(item => item.getBoundingClientRect().height)
+              .filter(Boolean)
+          }));
+          assert(
+            sizes.others.length &&
+              sizes.others.every(
+                height => Math.abs(height - sizes.exportHeight) <= 1
+              ),
+            id +
+              ': export matches footer button height ' +
+              JSON.stringify(sizes)
+          );
+        }
+        if (id === 'LegacySpecification') {
+          assert(
+            await button.evaluate(el =>
+              Boolean(el.closest('.modal-right__bottom'))
+            ),
+            'shipment complectation export is in standard footer'
+          );
+        }
         assert.deepEqual(
           await page.evaluate(() => window.componentErrors),
           [],
@@ -549,6 +580,21 @@ async function main() {
           id + ': available columns'
         );
         const labels = await panel.locator('tbody tr').allTextContents();
+        assert(
+          !(await panel.textContent()).includes(' — '),
+          id + ': no repeated group separators'
+        );
+        assert.deepEqual(
+          await panel.locator('.export-table__group-title').allTextContents(),
+          [
+            ...new Set(
+              Object.values(definitions)
+                .map(item => item.group)
+                .filter(Boolean)
+            )
+          ],
+          id + ': one subheading per group'
+        );
         for (const definition of Object.values(definitions))
           assert(
             labels.some(text => text.includes(definition.header)),

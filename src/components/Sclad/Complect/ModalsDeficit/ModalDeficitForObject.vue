@@ -86,6 +86,7 @@
 
         <TableExcelExportControl
           v-if="props.open"
+          button-size="medium"
           data-tour-id="ModalDeficitForObject-PrintButton"
           disabled-reason="Сначала загрузите таблицы дефицита"
           right-modal

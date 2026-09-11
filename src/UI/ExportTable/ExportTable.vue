@@ -56,39 +56,54 @@
           />
         </template>
         <template #body>
-          <YTableRow
-            v-for="(col, idx) of state.columns"
-            :key="idx"
-            :data-testid="`${props.dataTestid}-TbodyRow${idx}`"
-            @click="handleSelect(col.field)"
-          >
-            <YTableTd
-              class="center"
-              :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(col.label)}`"
+          <template v-for="(col, idx) of state.columns" :key="col.field ?? idx">
+            <YTableRow
+              v-if="
+                col.group &&
+                (idx === 0 || col.group !== state.columns[idx - 1].group)
+              "
+              class="export-table__group"
+              :data-testid="`${props.dataTestid}-Group${idx}`"
             >
-              <div class="export-table__wrapper" data-testid="Checkbox-Wrapper">
-                <YCheckbox
-                  data-testid="Checkbox-Element"
-                  size="small"
-                  :model-value="state.checkColumns.has(col.field)"
-                  @click.stop
-                  @update:model-value="() => handleSelect(col.field)"
-                />
-              </div>
-            </YTableTd>
+              <YTableTd :colspan="2">
+                <h5 class="export-table__group-title">{{ col.group }}</h5>
+              </YTableTd>
+            </YTableRow>
+            <YTableRow
+              :data-testid="`${props.dataTestid}-TbodyRow${idx}`"
+              @click="handleSelect(col.field)"
+            >
+              <YTableTd
+                class="center"
+                :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(col.label)}`"
+              >
+                <div
+                  class="export-table__wrapper"
+                  data-testid="Checkbox-Wrapper"
+                >
+                  <YCheckbox
+                    data-testid="Checkbox-Element"
+                    size="small"
+                    :model-value="state.checkColumns.has(col.field)"
+                    @click.stop
+                    @update:model-value="() => handleSelect(col.field)"
+                  />
+                </div>
+              </YTableTd>
 
-            <YTableTd
-              :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(col.label)}`"
-            >
-              {{
-                props.translationPrefix
-                  ? $tt(
-                      `${props.translationPrefix}.${col.translationKey || col.field}`
-                    )
-                  : col.label
-              }}
-            </YTableTd>
-          </YTableRow>
+              <YTableTd
+                :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(col.label)}`"
+              >
+                {{
+                  props.translationPrefix
+                    ? $tt(
+                        `${props.translationPrefix}.${col.translationKey || col.field}`
+                      )
+                    : col.label
+                }}
+              </YTableTd>
+            </YTableRow>
+          </template>
         </template>
       </YTable>
     </div>
@@ -238,7 +253,7 @@ const handleSearch = (key: string): void => {
                 ? $tt(`${props.translationPrefix}.${col.field}`)
                 : col.label;
 
-              return field.toLowerCase().includes(val);
+              return `${col.group || ''} ${field}`.toLowerCase().includes(val);
             })
         )
       )
@@ -365,5 +380,16 @@ button.export-table__table-button {
 .export-table__wrapper {
   display: flex;
   justify-content: center;
+}
+
+.export-table__group-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.export-table__group :deep(td) {
+  background-color: var(--table-surface-header);
 }
 </style>

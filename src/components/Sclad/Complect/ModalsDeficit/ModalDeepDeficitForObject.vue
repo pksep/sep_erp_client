@@ -95,6 +95,7 @@
         <TableExcelExportControl
           v-if="props.open"
           button-label="Экспорт выбранных в EXCEL"
+          button-size="medium"
           data-tour-id="ModalDeepDeficitForObject-ComplectationSelectionFilter"
           disabled-reason="Загрузите комплектацию и выберите позиции для экспорта"
           right-modal
@@ -108,6 +109,7 @@
         <TableExcelExportControl
           v-if="props.open"
           button-label="Экспорт в EXCEL"
+          button-size="medium"
           data-tour-id="ModalDeepDeficitForObject-PrintPageButton"
           disabled-reason="Сначала загрузите таблицы дефицита"
           right-modal
