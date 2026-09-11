@@ -20,10 +20,10 @@
         >
           <div class="order-filter-table-row__cell-wrapper">
             <YCheckbox
-              :model-value="item.selected"
               class="order-filter-table-row__checkbox"
               size="small"
               :data-testid="`OrderFilterTableRow-Checkbox-${item.id}`"
+              :model-value="item.selected"
               @change="(isSelected: boolean) => handleSelect(item, isSelected)"
               @click.stop
             />
