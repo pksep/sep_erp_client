@@ -20,7 +20,7 @@
         >
           <div class="order-filter-table-row__cell-wrapper">
             <YCheckbox
-              v-model="item.selected"
+              :model-value="item.selected"
               class="order-filter-table-row__checkbox"
               size="small"
               :data-testid="`OrderFilterTableRow-Checkbox-${item.id}`"
@@ -76,6 +76,9 @@ const item = computed<IOrderFilterTableItemWithSelect>(() => {
 const props = defineProps<IOrderFilterTableRowProps>();
 const emit = defineEmits<IOrderFilterTableRowEmit>();
 
+/**
+ * Передаёт выбор в таблицу, которая синхронизирует идентификаторы и отметки строк.
+ */
 const handleSelect = (
   item: IOrderFilterTableItemWithSelect,
   isSelected: boolean
