@@ -152,7 +152,6 @@ import {
   onMounted,
   onUnmounted,
   reactive,
-  toRaw,
   useTemplateRef,
   watch
 } from 'vue';
@@ -191,7 +190,7 @@ const state = reactive<{
   items: IOrderFilterTableItemWithSelect[];
   searchString: string;
 }>({
-  selectedIds: props.selectedIds || [],
+  selectedIds: [...(props.selectedIds || [])],
   items: [],
   searchString: ''
 });
@@ -200,36 +199,29 @@ const unmountSearch = (value: string): void => {
   emit('unmount-search', value.trim());
 };
 
+/**
+ * Обновляет выбор без изменения массива родителя и передаёт его снимок странице.
+ */
 const unmountSelect = (
   item: IOrderFilterTableItemWithSelect,
   isSelected: boolean
 ): void => {
-  if (state.selectedIds) {
-    if (isSelected) {
-      if (props.isSingle) {
-        state.selectedIds = [item.id];
-      } else {
-        state.selectedIds.push(item.id);
+  // Снятие последней галочки формирует пустой массив, а не сохраняет прежний ID.
+  const ids = isSelected
+    ? props.isSingle
+      ? [item.id]
+      : Array.from(new Set([...state.selectedIds, item.id]))
+    : state.selectedIds.filter(id => id !== item.id);
 
-        state.selectedIds = Array.from(new Set(state.selectedIds));
-      }
-    } else {
-      state.selectedIds = state.selectedIds.filter(id => id !== item.id);
-    }
-  } else {
-    state.selectedIds = [item.id];
-  }
-
-  const cloned = structuredClone(toRaw(state.selectedIds));
-
-  emit('unmount-select', cloned);
+  setSelectedIds(ids);
+  emit('unmount-select', [...state.selectedIds]);
 };
 
+/**
+ * Очищает выбор тем же способом, что и снятие отдельных галочек.
+ */
 const handleResetSelected = (): void => {
-  state.selectedIds = [];
-  state.items.forEach(item => {
-    item.selected = false;
-  });
+  setSelectedIds([]);
   emit('unmount-select', []);
 };
 
@@ -255,21 +247,31 @@ watch(
   }
 );
 
+/**
+ * Сохраняет выбранные строки при поиске и обновлении страницы заказов.
+ */
 const setItems = (items: IOrderFilterTableItem[]): void => {
-  state.items = items.map(item => ({
+  const selectedIds = new Set(state.selectedIds);
+  const incomingIds = new Set(items.map(item => item.id));
+  // Выбранный заказ не должен становиться невидимым, продолжая фильтровать запрос.
+  const missingSelectedItems = state.items.filter(
+    item => selectedIds.has(item.id) && !incomingIds.has(item.id)
+  );
+
+  state.items = [...items, ...missingSelectedItems].map(item => ({
     ...item,
-    selected: state.selectedIds.includes(item.id)
+    selected: selectedIds.has(item.id)
   }));
 };
 
+/**
+ * Синхронизирует локальный выбор и строки независимо от обратного обновления props.
+ */
 const setSelectedIds = (ids?: number[]): void => {
-  state.selectedIds = ids || [];
-
-  state.items = state.items.map(item => {
-    item.selected = state.selectedIds.includes(item.id);
-
-    return item;
-  });
+  // Копия исключает изменение входных данных и ранее отправленных запросов.
+  state.selectedIds = [...(ids || [])];
+  // После снятия выбора убираем сохранённые строки, отсутствующие в текущем поиске.
+  setItems(props.items);
 };
 
 const setTheadHeight = (): void => {
@@ -311,7 +313,6 @@ const resizeObserver = new ResizeObserver(() => {
 
 onMounted(() => {
   setSelectedIds(props.selectedIds);
-  setItems(props.items);
   setTableHieght();
   setTheadHeight();
 
