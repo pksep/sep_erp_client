@@ -232,6 +232,7 @@
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
+import { useRoute, useRouter } from 'vue-router';
 import {
   computed,
   defineAsyncComponent,
@@ -260,6 +261,8 @@ const ModalCompany = defineAsyncComponent(
 );
 
 const contactStore = useContactsStore();
+const route = useRoute();
+const router = useRouter();
 
 const emit = defineEmits(['select', 'unmount-search']);
 
@@ -331,9 +334,16 @@ const checkContactsAll = (checked: boolean) => {
   emit('select', state.checkedIds);
 };
 
+/** Закрывает штатную карточку и удаляет параметр прямой ссылки из чата. */
 const closeModal = () => {
   state.selectedContactId = null;
   state.showModal = false;
+  // Остальные фильтры базы контактов сохраняются.
+  if (route.query.contactId !== undefined) {
+    const query = { ...route.query };
+    delete query.contactId;
+    void router.replace({ query });
+  }
 };
 
 const viewCompany = id => {
@@ -497,6 +507,25 @@ const openContactInfo = (id: number) => {
   state.selectedContactId = id;
   state.showModal = true;
 };
+
+/** Открывает контакт из СЭП Чата через ту же карточку и серверную загрузку. */
+const openContactFromLink = (value: unknown): void => {
+  // Принимаем только положительный целочисленный идентификатор.
+  if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value)) return;
+  const id = Number(value);
+  if (!Number.isSafeInteger(id)) return;
+  openContactInfo(id);
+};
+
+watch(
+  () => route.query.contactId,
+  (value, previous) => {
+    // Возврат назад из прямой ссылки закрывает её карточку.
+    if (value === undefined && previous !== undefined) closeModal();
+    else openContactFromLink(value);
+  },
+  { immediate: true }
+);
 
 const checkFirstOpenTable = async (): Promise<void> => {
   if (tableRef.value) {
