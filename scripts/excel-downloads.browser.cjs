@@ -293,6 +293,34 @@ async function main() {
     assert.equal(spinner.height, 24);
     await button.click();
     await page.getByTestId('Downloads-File-49').waitFor({ state: 'visible' });
+    const processingName = page
+      .getByTestId('Downloads-File-50')
+      .locator('.download-file__name');
+    assert.equal(
+      await processingName.textContent(),
+      'Склад: задачи на отгрузку'
+    );
+    await page.evaluate(async () => {
+      const { default: i18n } = await import('/src/langs/config.js');
+      i18n.global.locale.value = 'en';
+    });
+    await page.waitForFunction(
+      () =>
+        document.querySelector(
+          '[data-testid="Downloads-File-50"] .download-file__name'
+        ).textContent === 'Warehouse shipment tasks'
+    );
+    assert.equal(
+      await page
+        .getByTestId('Downloads-File-49')
+        .locator('.download-file__name')
+        .textContent(),
+      'Задачи на отгрузку 1.xlsx'
+    );
+    await page.evaluate(async () => {
+      const { default: i18n } = await import('/src/langs/config.js');
+      i18n.global.locale.value = 'ru';
+    });
     await page.waitForFunction(() => window.downloads.unreadCount === 0);
     // Измеряем конечное положение, а не промежуточный translateX анимации ModalRight.
     await page.waitForTimeout(500);
@@ -360,6 +388,10 @@ async function main() {
         assert(
           footer.y >= 0 && footer.y + footer.height <= height + 1,
           'Footer remains inside the viewport'
+        );
+        assert(
+          Math.abs(height - footer.y - footer.height - 30) <= 1,
+          `Standard modal footer inset at width ${width}: ${height - footer.y - footer.height}`
         );
       }
     }
@@ -483,8 +515,8 @@ async function main() {
       'Cards are separated from the scrollbar'
     );
     assert(
-      Math.abs(geometry.bottomGap) <= 1,
-      'Нижний блок без отступа от края окна'
+      Math.abs(geometry.bottomGap - 30) <= 1,
+      'Нижний блок со стандартным отступом 30 px от края окна'
     );
     assert(
       geometry.mainBottom <= geometry.footerTop,
@@ -778,7 +810,8 @@ async function main() {
     await page.evaluate(() => {
       window.downloads.isLoading = true;
     });
-    await page.getByText('Загрузка списка…', { exact: true }).waitFor();
+    await page.getByText('Загрузок пока нет', { exact: true }).waitFor();
+    assert.equal(await page.getByText('Загрузка списка…').count(), 0);
     await assertSingleScroll('History loading');
     assert(
       Math.abs(
@@ -793,15 +826,15 @@ async function main() {
       .getByTestId('DownloadsPanel-Bottom')
       .boundingBox();
     assert(
-      Math.abs(emptyFooter.y + emptyFooter.height - 768) <= 1,
-      'Пустая панель также без нижнего отступа'
+      Math.abs(768 - emptyFooter.y - emptyFooter.height - 30) <= 1,
+      'Пустая панель сохраняет стандартный нижний отступ'
     );
     await page.evaluate(() => window.downloads.setUser(null));
     assert.equal(await page.evaluate(() => window.downloads.entries.length), 0);
     assert.deepEqual(await page.evaluate(() => window.componentErrors), []);
     assert.deepEqual(errors, []);
     console.log(
-      'PASS header order, card design, real 15%/60% progress without rotation, single inner scroll in two themes and five viewports, fixed flush footer, single error/cancel labels, queued notification, repeat download, HTTP cancel, delete, reload, error recovery, logout'
+      'PASS header order, card design, real 15%/60% progress without rotation, single inner scroll in two themes and five viewports, standard footer inset, one empty label during loading, single error/cancel labels, queued notification, repeat download, HTTP cancel, delete, reload, error recovery, logout'
     );
   } catch (error) {
     console.error('Progress diagnostics', {

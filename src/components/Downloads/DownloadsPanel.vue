@@ -14,12 +14,6 @@
         >Повторить</YButton
       >
     </div>
-    <div
-      v-else-if="downloads.isLoading && !downloads.entries.length"
-      class="downloads-panel__empty"
-    >
-      Загрузка списка…
-    </div>
     <div v-else-if="!downloads.entries.length" class="downloads-panel__empty">
       Загрузок пока нет
     </div>
@@ -97,7 +91,6 @@ const groups = computed(() => {
   overflow: hidden;
 }
 .downloads-panel :deep(.modal-right__content) {
-  padding-bottom: 0;
   /* Вписываемся в оболочку с учётом её рамки, а не во всю высоту экрана. */
   height: 100%;
   max-height: 100%;
@@ -115,6 +108,7 @@ const groups = computed(() => {
   overflow-x: hidden;
 }
 .downloads-panel :deep(.modal-right__bottom) {
+  /* Стандартный отступ задаёт content; sticky не должен добавлять его второй раз. */
   bottom: 0;
   flex-shrink: 0;
 }
