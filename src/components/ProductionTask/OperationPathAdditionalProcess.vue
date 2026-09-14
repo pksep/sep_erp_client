@@ -22,6 +22,7 @@
       :data-testid="`${dataTestid}-Table`"
       :is-fetch-error="processState.isFetchError"
       :items="processState.items"
+      :production-task-id="localState.activeProductionTaskId || undefined"
       :type="entityType"
       @unmount-change-executer="handleChangeExecuter"
       @unmount-refresh="loadProcess(true)"
@@ -72,6 +73,7 @@ const localState = reactive({
   isLoading: false,
   isLoaded: false,
   isNoProductionTask: false,
+  activeProductionTaskId: null as number | null,
   requestVersion: 0
 });
 
@@ -85,6 +87,7 @@ const reset = (): void => {
   localState.isLoading = false;
   localState.isLoaded = false;
   localState.isNoProductionTask = false;
+  localState.activeProductionTaskId = null;
   resetOperationByPtTable();
 };
 
@@ -112,6 +115,7 @@ const loadProcess = async (force = false): Promise<void> => {
   const requestVersion = ++localState.requestVersion;
   localState.isLoading = true;
   localState.isNoProductionTask = false;
+  localState.activeProductionTaskId = null;
   processState.isFetchError = false;
 
   try {
@@ -147,6 +151,10 @@ const loadProcess = async (force = false): Promise<void> => {
       // Composable уже проигнорировал ответ после сброса или нового запроса.
       return;
     }
+
+    // Подсвечиваем ПЗ, которое сервер сопоставил с открытой сущностью.
+    localState.activeProductionTaskId =
+      result?.mainEntity?.productionTaskId || null;
 
     // Успешный результат кешируем до закрытия текущей модалки.
     localState.isLoaded = Boolean(result);

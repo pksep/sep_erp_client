@@ -1,90 +1,90 @@
 <template>
   <div
-    class="task-board-view-switch"
-    role="group"
     aria-label="Вид задач"
+    class="task-board-view-switch"
     data-testid="TaskBoardViewSwitch"
+    role="group"
   >
     <button
-      type="button"
-      class="task-board-view-switch__button"
       aria-label="Вид карточками"
-      :aria-pressed="model === 'cards'"
+      class="task-board-view-switch__button"
       data-testid="TaskBoardViewSwitch-Cards"
+      type="button"
+      :aria-pressed="model === 'cards'"
       @click="model = 'cards'"
     >
       <svg
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
         aria-hidden="true"
         data-icon="menu-mobile"
+        fill="none"
+        height="16"
+        viewBox="0 0 16 16"
+        width="16"
       >
         <!-- Геометрия исходника menu mobile.svg; цвет следует состоянию кнопки. -->
         <rect
-          x="1.46667"
-          y="1.46667"
-          width="5.4303"
           height="5.4303"
           rx="0.806061"
           stroke="currentColor"
           stroke-width="0.933334"
+          width="5.4303"
+          x="1.46667"
+          y="1.46667"
         />
         <rect
+          height="5.4303"
+          rx="0.806061"
+          stroke="currentColor"
+          stroke-width="0.933334"
+          width="5.4303"
           x="9.10299"
           y="1.46667"
-          width="5.4303"
+        />
+        <rect
           height="5.4303"
           rx="0.806061"
           stroke="currentColor"
           stroke-width="0.933334"
-        />
-        <rect
+          width="5.4303"
           x="1.46667"
           y="9.1029"
-          width="5.4303"
-          height="5.4303"
-          rx="0.806061"
-          stroke="currentColor"
-          stroke-width="0.933334"
         />
         <rect
-          x="9.10302"
-          y="9.10302"
-          width="5.4303"
           height="5.4303"
           rx="0.806061"
           stroke="currentColor"
           stroke-width="0.933334"
+          width="5.4303"
+          x="9.10302"
+          y="9.10302"
         />
       </svg>
     </button>
     <button
-      type="button"
-      class="task-board-view-switch__button"
       aria-label="Вид списком"
-      :aria-pressed="model === 'list'"
+      class="task-board-view-switch__button"
       data-testid="TaskBoardViewSwitch-List"
+      type="button"
+      :aria-pressed="model === 'list'"
       @click="model = 'list'"
     >
       <svg
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
         aria-hidden="true"
         data-icon="list"
+        fill="none"
+        height="16"
+        viewBox="0 0 16 16"
+        width="16"
       >
         <path
           d="M6 4H14M6 8H14M6 12H14"
           stroke="currentColor"
-          stroke-width="1.5"
           stroke-linecap="round"
+          stroke-width="1.5"
         />
-        <circle cx="2.5" cy="4" r="1" fill="currentColor" />
-        <circle cx="2.5" cy="8" r="1" fill="currentColor" />
-        <circle cx="2.5" cy="12" r="1" fill="currentColor" />
+        <circle cx="2.5" cy="4" fill="currentColor" r="1" />
+        <circle cx="2.5" cy="8" fill="currentColor" r="1" />
+        <circle cx="2.5" cy="12" fill="currentColor" r="1" />
       </svg>
     </button>
   </div>
