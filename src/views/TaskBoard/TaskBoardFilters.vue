@@ -3,9 +3,9 @@
     aria-label="Поиск и фильтры задач"
     class="task-board-filters"
     :data-testid="props.dataTestid"
-    @pointerover="positionFilterSummary"
-    @pointermove="positionFilterSummary"
     @focusin="positionFilterSummary"
+    @pointermove="positionFilterSummary"
+    @pointerover="positionFilterSummary"
   >
     <div
       class="task-board-filters__control task-board-filters__control--search"

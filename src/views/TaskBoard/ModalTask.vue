@@ -2,16 +2,16 @@
   <ModalRight
     class="task-modal short-information__modal"
     :class="{ 'task-modal--expanded': state.isExpanded }"
-    :data-testid="props.dataTestid"
     :data-save-state="saveStatus"
+    :data-testid="props.dataTestid"
     :open="props.open"
     @click.capture="handleTaskFieldClickCapture"
-    @keyup.capture="handleTaskFieldClickCapture"
-    @compositionstart.capture="isTextComposing = true"
     @compositionend.capture="handleCompositionEnd"
+    @compositionstart.capture="isTextComposing = true"
     @focusout.capture="handleAutosaveBlur"
-    @keydown.capture="handleSaveShortcut"
     @keydown="handleTaskEscape"
+    @keydown.capture="handleSaveShortcut"
+    @keyup.capture="handleTaskFieldClickCapture"
     @unmount-close="handleCancel"
   >
     <template #default>
@@ -283,8 +283,8 @@
                 placeholder="Описание задачи"
                 media-slider
                 :data-testid="`${props.dataTestid}-Description`"
-                :model-value="state.form.description"
                 :emit-model-sync="false"
+                :model-value="state.form.description"
                 :upload-fn="uploadTaskContentFile"
                 @update:model-value="handleDescriptionUpdate"
                 @uploading-change="handleContentUploading"
