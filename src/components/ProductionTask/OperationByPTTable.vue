@@ -68,6 +68,27 @@
           Начало работ по операции
         </YTableTh>
 
+        <YTableTh
+          class="operation-by-pt-table__th operation-by-pt-table__th_delay"
+          :data-testid="`${dataTestid}-HeadRow-ThReadinessDelay`"
+        >
+          Просрочка готовности начала работ, ч
+        </YTableTh>
+
+        <YTableTh
+          class="operation-by-pt-table__th operation-by-pt-table__th_delay"
+          :data-testid="`${dataTestid}-HeadRow-ThStartTimeDelay`"
+        >
+          Просрочка начала работ, ч
+        </YTableTh>
+
+        <YTableTh
+          class="operation-by-pt-table__th operation-by-pt-table__th_delay"
+          :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTimeDelay`"
+        >
+          Просрочка расчётного начала работ, ч
+        </YTableTh>
+
         <TableThSort
           v-model="state.sortDescRequiredTime"
           class="operation-by-pt-table__th operation-by-pt-table__th_required-time"
@@ -369,6 +390,33 @@
             />
           </YTableTd>
 
+          <!-- Просрочка готовности начала работ, ч -->
+          <YTableTd
+            v-number-colored.isPositive
+            class="operation-by-pt-table__td center"
+            :data-testid="`${dataTestid}-RowOperation-${pt.id}-ReadinessDelay`"
+          >
+            {{ formatDelay(operation.workStartReadinessDelay) }}
+          </YTableTd>
+
+          <!-- Просрочка начала работ, ч -->
+          <YTableTd
+            v-number-colored.isPositive
+            class="operation-by-pt-table__td center"
+            :data-testid="`${dataTestid}-RowOperation-${pt.id}-StartTimeDelay`"
+          >
+            {{ formatDelay(operation.startTimeDelay) }}
+          </YTableTd>
+
+          <!-- Просрочка расчётного начала работ, ч -->
+          <YTableTd
+            v-number-colored.isPositive
+            class="operation-by-pt-table__td center"
+            :data-testid="`${dataTestid}-RowOperation-${pt.id}-CalculatedStartTimeDelay`"
+          >
+            {{ formatDelay(operation.calculatedStartTimeDelay) }}
+          </YTableTd>
+
           <!-- Дата требуемой готовности на операцию -->
           <YTableTd
             class="operation-by-pt-table__td center"
@@ -467,6 +515,7 @@ import TableThSort from '@/UI/Table/TableThSort.vue';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import getStartTimeClass, {
@@ -487,6 +536,20 @@ const props = withDefaults(defineProps<IOperationByPtTableProps>(), {
 });
 
 const emit = defineEmits<IOperationByPtTableEmit>();
+
+/**
+ * Форматирует серверную просрочку из минут в часы для таблицы.
+ *
+ * @param delay Просрочка в рабочих минутах или отсутствие значения.
+ * @returns Значение в часах либо прочерк.
+ */
+const formatDelay = (delay?: number | null): string => {
+  // Отсутствующая серверная дата не должна выглядеть как нулевая просрочка.
+  if (typeof delay !== 'number') return '-';
+
+  // Повторяем формат основной таблицы производственного пути.
+  return getTimeHoursFromMinutes(delay);
+};
 
 /**
  * Передает запрос повторной загрузки владельцу данных таблицы операций.
@@ -956,6 +1019,10 @@ th.operation-by-pt-table__th {
 }
 .operation-by-pt-table__th_start-time,
 .operation-by-pt-table__th_calculated-start-time {
+  width: 90px;
+}
+
+.operation-by-pt-table__th_delay {
   width: 90px;
 }
 .operation-by-pt-table__th_ordered-by-pt {

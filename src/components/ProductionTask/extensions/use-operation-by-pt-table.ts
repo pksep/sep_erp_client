@@ -2,13 +2,14 @@ import useProductionTask from '@/api/production-task';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
   IExecutiveTableItemAbstact,
+  IGetTaskByOperationsWithDelays,
   IOperationByPtTableItem,
-  IOperationTableByPtOperation
+  IOperationTableByPtOperation,
+  ITaskByOperationsWithDelays
 } from '@/components/ProductionTask/interface';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import {
   IgetTaskByOperations,
-  ITaskByOperations,
   StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
@@ -48,12 +49,12 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
     state.isFetchError = false;
 
     const func = async (): Promise<IgetTaskByOperations | null> => {
-      const res = await fetchTaskByOperationApi(
+      const res = (await fetchTaskByOperationApi(
         id,
         type,
         operationId,
         productionId
-      );
+      )) as IGetTaskByOperationsWithDelays;
 
       if (currentRequestVersion !== requestVersion) {
         // Игнорируем ответ запроса, сброшенного или замененного новым.
@@ -67,7 +68,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
         return null;
       }
 
-      const ptMap = new Map<number, ITaskByOperations[]>();
+      const ptMap = new Map<number, ITaskByOperationsWithDelays[]>();
 
       res.allOperationPositions.forEach(item => {
         if (!ptMap.has(item.productionTaskId)) {
@@ -124,8 +125,8 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
   };
 
   const getItem = (
-    item: ITaskByOperations,
-    operations: ITaskByOperations[]
+    item: ITaskByOperationsWithDelays,
+    operations: ITaskByOperationsWithDelays[]
   ): IOperationByPtTableItem => {
     return {
       id: item.productionTaskId,
@@ -135,7 +136,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
   };
 
   const getOperation = (
-    item: ITaskByOperations
+    item: ITaskByOperationsWithDelays
   ): IOperationTableByPtOperation => {
     let executerEntity: IExecutiveTableItemAbstact | null = null;
     let executerType: ExecutiveTypeEnum = ExecutiveTypeEnum.user;
@@ -173,6 +174,9 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       timeToPrepare: worksHors(item),
       type: item.type,
       calculateStartTime: item.calculateStartTime?.toString(),
+      workStartReadinessDelay: item.workStartReadinessDelay,
+      startTimeDelay: item.startTimeDelay,
+      calculatedStartTimeDelay: item.calculatedStartTimeDelay,
       equipmentId: item.equipmentId,
       userId: item.userId,
       mainTime: item.mainTime,

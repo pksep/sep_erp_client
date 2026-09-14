@@ -130,8 +130,13 @@ const useAssemble = () => {
     id: number,
     productionTaskId?: number | null
   ): Promise<ModelAssemble> => {
+    // Runtime-проверка не допускает строковые undefined/null в query-параметре.
+    const isProductionTaskIdValid =
+      typeof productionTaskId === 'number' &&
+      Number.isInteger(productionTaskId) &&
+      productionTaskId > 0;
     // Для обычного производственного пути сохраняем прежний адрес запроса.
-    const productionTaskQuery = productionTaskId
+    const productionTaskQuery = isProductionTaskIdValid
       ? `?productionTaskId=${productionTaskId}`
       : '';
     const res = await serverApi.get(`/assemble/${id}${productionTaskQuery}`, {

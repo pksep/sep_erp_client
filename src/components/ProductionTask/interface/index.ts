@@ -17,6 +17,8 @@ import { IDataTestidProp } from '@/utils/types/types';
 import {
   DetalWorkpieceCharacteristics,
   EntityTypes,
+  IgetTaskByOperations,
+  ITaskByOperations,
   IzdType,
   ModelOperation,
   ModelProductionTask,
@@ -358,11 +360,25 @@ export interface IOperationTableByPtOperation {
   requiredTime: string | undefined;
   plannedTime: string | null;
   calculateStartTime: string | null;
+  workStartReadinessDelay?: number | null;
+  startTimeDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
   type: StockOrderType;
   executerEntity: IExecutiveTableItemAbstact | null;
   executerType: ExecutiveTypeEnum;
   typeOperationId?: number;
   firstPlanReadyDate?: string | null;
+}
+
+export interface ITaskByOperationsWithDelays extends ITaskByOperations {
+  workStartReadinessDelay?: number | null;
+  startTimeDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
+}
+
+export interface IGetTaskByOperationsWithDelays
+  extends Omit<IgetTaskByOperations, 'allOperationPositions'> {
+  allOperationPositions: ITaskByOperationsWithDelays[];
 }
 
 export interface IOperationByPtTableItem {
