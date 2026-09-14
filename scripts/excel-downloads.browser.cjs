@@ -218,6 +218,61 @@ async function main() {
     });
   };
 
+  const assertSingleScroll = async label => {
+    const layout = await page.locator('.downloads-panel').evaluate(panel => {
+      const main = panel.querySelector('.modal-right__main');
+      const outer = [
+        panel,
+        panel.querySelector('.modal-yui-kit__modal-content'),
+        panel.querySelector('.modal-right__content')
+      ].map(element => {
+        const style = getComputedStyle(element);
+        return {
+          name: element.className,
+          overflowX: style.overflowX,
+          overflowY: style.overflowY,
+          excessWidth: element.scrollWidth - element.clientWidth,
+          excessHeight: element.scrollHeight - element.clientHeight
+        };
+      });
+      return {
+        outer,
+        mainOverflowX: getComputedStyle(main).overflowX,
+        mainOverflowY: getComputedStyle(main).overflowY
+      };
+    });
+    for (const outer of layout.outer) {
+      assert.equal(
+        outer.overflowX,
+        'hidden',
+        `${label}: outer horizontal scroll ${JSON.stringify(outer)}`
+      );
+      assert.equal(
+        outer.overflowY,
+        'hidden',
+        `${label}: outer vertical scroll ${JSON.stringify(outer)}`
+      );
+      assert(
+        outer.excessWidth <= 1,
+        `${label}: outer content fits the width ${JSON.stringify(outer)}`
+      );
+      assert(
+        outer.excessHeight <= 1,
+        `${label}: outer content fits the height ${JSON.stringify(outer)}`
+      );
+    }
+    assert.equal(
+      layout.mainOverflowX,
+      'hidden',
+      `${label}: no horizontal list scrollbar`
+    );
+    assert.equal(
+      layout.mainOverflowY,
+      'auto',
+      `${label}: list remains scrollable`
+    );
+  };
+
   try {
     await mount();
     const button = page.getByTestId('Header-UserMenu-Downloads');
@@ -258,38 +313,92 @@ async function main() {
       Math.abs(longNameWidth - initialWidth) <= 1,
       'Long filenames do not change downloads width'
     );
-    for (const width of [1920, 800, 360]) {
-      await page.setViewportSize({ width, height: 768 });
-      await page.waitForTimeout(200);
-      const rect = await page.locator('.downloads-panel').boundingBox();
-      assert(
-        Math.abs(rect.width - Math.min(587, width)) <= 1,
-        'Fixed width capped by viewport ' + width
-      );
-      const scrollbarGap = await page
-        .locator('.downloads-panel')
-        .evaluate(panel => {
-          const main = panel.querySelector('.modal-right__main');
-          const card = panel
-            .querySelector('.download-file')
-            .getBoundingClientRect();
-          return (
-            main.getBoundingClientRect().left +
-            main.clientLeft +
-            main.clientWidth -
-            card.right
-          );
-        });
-      assert(
-        Math.abs(scrollbarGap - 10) <= 1,
-        '10px between cards and scrollbar at width ' + width
-      );
-      assert(
-        Math.abs(rect.x + rect.width - width) <= 1,
-        'Panel stays at the right edge'
-      );
+    for (const theme of ['dark', 'light']) {
+      await page.evaluate(value => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
+      for (const [width, height] of [
+        [1920, 1080],
+        [1366, 768],
+        [800, 768],
+        [360, 640],
+        [800, 400]
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(200);
+        await assertSingleScroll(`${theme}, ${width}x${height}, long filename`);
+        const rect = await page.locator('.downloads-panel').boundingBox();
+        assert(
+          Math.abs(rect.width - Math.min(587, width)) <= 1,
+          'Fixed width capped by viewport ' + width
+        );
+        const scrollbarGap = await page
+          .locator('.downloads-panel')
+          .evaluate(panel => {
+            const main = panel.querySelector('.modal-right__main');
+            const card = panel
+              .querySelector('.download-file')
+              .getBoundingClientRect();
+            return (
+              main.getBoundingClientRect().left +
+              main.clientLeft +
+              main.clientWidth -
+              card.right
+            );
+          });
+        assert(
+          Math.abs(scrollbarGap - 10) <= 1,
+          '10px between cards and scrollbar at width ' + width
+        );
+        assert(
+          Math.abs(rect.x + rect.width - width) <= 1,
+          'Panel stays at the right edge'
+        );
+        const footer = await page
+          .locator('.downloads-panel .modal-right__bottom')
+          .boundingBox();
+        assert(
+          footer.y >= 0 && footer.y + footer.height <= height + 1,
+          'Footer remains inside the viewport'
+        );
+      }
     }
     await page.setViewportSize({ width: 1366, height: 768 });
+    const scrollArea = page.locator('.downloads-panel .modal-right__main');
+    const footerBeforeScroll = await page
+      .locator('.downloads-panel .modal-right__bottom')
+      .boundingBox();
+    await scrollArea.hover();
+    await page.mouse.wheel(0, 300);
+    await page.waitForFunction(
+      () =>
+        document.querySelector('.downloads-panel .modal-right__main')
+          .scrollTop > 0
+    );
+    const footerAfterScroll = await page
+      .locator('.downloads-panel .modal-right__bottom')
+      .boundingBox();
+    assert.deepEqual(
+      footerAfterScroll,
+      footerBeforeScroll,
+      'Only the list moves; footer stays fixed'
+    );
+    await scrollArea.evaluate(element => {
+      element.scrollTop = element.scrollHeight;
+    });
+    const lastCard = await page
+      .locator('.downloads-panel .download-file')
+      .last()
+      .boundingBox();
+    const mainRect = await scrollArea.boundingBox();
+    assert(
+      lastCard.y >= mainRect.y &&
+        lastCard.y + lastCard.height <= mainRect.y + mainRect.height + 1,
+      'The last file is reachable using only the inner scrollbar'
+    );
+    await scrollArea.evaluate(element => {
+      element.scrollTop = 0;
+    });
     await page.evaluate(() => {
       window.downloads.entries[1].fileName = window.previousFileName;
     });
@@ -611,6 +720,7 @@ async function main() {
     assert(
       await page.locator('.downloads-panel').getByRole('alert').isVisible()
     );
+    await assertSingleScroll('History loading error');
     assert(
       Math.abs(
         (await page.locator('.downloads-panel').boundingBox()).width - 587
@@ -658,6 +768,7 @@ async function main() {
     rows = [];
     await page.evaluate(() => window.downloads.refresh());
     await page.getByText('Загрузок пока нет', { exact: true }).waitFor();
+    await assertSingleScroll('Empty history');
     assert(
       Math.abs(
         (await page.locator('.downloads-panel').boundingBox()).width - 587
@@ -668,6 +779,7 @@ async function main() {
       window.downloads.isLoading = true;
     });
     await page.getByText('Загрузка списка…', { exact: true }).waitFor();
+    await assertSingleScroll('History loading');
     assert(
       Math.abs(
         (await page.locator('.downloads-panel').boundingBox()).width - 587
@@ -689,7 +801,7 @@ async function main() {
     assert.deepEqual(await page.evaluate(() => window.componentErrors), []);
     assert.deepEqual(errors, []);
     console.log(
-      'PASS header order, card design, real 15%/60% progress without rotation, scroll, flush footer, single error/cancel labels, queued notification, repeat download, HTTP cancel, delete, reload, error recovery, logout'
+      'PASS header order, card design, real 15%/60% progress without rotation, single inner scroll in two themes and five viewports, fixed flush footer, single error/cancel labels, queued notification, repeat download, HTTP cancel, delete, reload, error recovery, logout'
     );
   } catch (error) {
     console.error('Progress diagnostics', {

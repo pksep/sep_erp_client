@@ -30,6 +30,34 @@ const operation = {
   marks: [],
   work_start_calc_type: 'automatic'
 };
+const operationCard = {
+  ...operation,
+  eqList: '[]',
+  instrumentList: '[]',
+  instrumentOsnList: '[]',
+  instrumentMerList: '[]',
+  description: 'Сохранённая операция',
+  typeOperation: { id: 26, name: 'Сборочная', workStartCalcType: 'automatic' }
+};
+const companyCard = {
+  id: 7,
+  name: 'Компания QA',
+  inn: '0012345678',
+  cpp: '001234567',
+  description: 'Примечание компании',
+  type: ['provider'],
+  requisites: [{ title: { type: 'phone' }, value: '+7 999 123-45-67' }],
+  documents: [],
+  contacts: [
+    { id: 2, initial: 'Контакт QA', position: 'Менеджер', requisites: [] }
+  ],
+  materials: [
+    { id: 2, name: 'Сталь', aliases: [{ id: 1, alias: 'Лист тестовый' }] }
+  ],
+  instruments: [],
+  equipments: [],
+  inventary: []
+};
 const product = {
   id: 1,
   name: 'Изделие для проверки',
@@ -193,6 +221,23 @@ const waybill = type => ({
 
 const cases = [
   [
+    'OperationCard',
+    'BaseDetal/ModalAddOperation',
+    {
+      operation: { id: 7 },
+      entityType: 'detal',
+      isCanUpdateTechProcess: true,
+      techProcessId: 7
+    },
+    shared.OperationCardExcelColumnDefinitions
+  ],
+  [
+    'CompanyCard',
+    'Company/ModalCompany',
+    { id: 7 },
+    shared.CompanyCardExcelColumnDefinitions
+  ],
+  [
     'TechProcess',
     'BaseDetal/ModalTechProcess',
     { techProcessId: 7, entityId: 3, entityType: 'detal', documents: [] },
@@ -306,6 +351,7 @@ async function main() {
         process.env.EXCEL_EXPORT_MODAL !== id
       )
         continue;
+      if (process.env.EXCEL_EXPORT_TRACE) console.log('START', id);
       const page = await browser.newPage({
         viewport: {
           width: Number(process.env.EXCEL_EXPORT_VIEWPORT_WIDTH || 1720),
@@ -369,13 +415,37 @@ async function main() {
           });
         if (
           method === 'POST' &&
-          !/\/(?:(?:product|cbed|detal)\/one\/?|(?:product|cbed)\/(?:graph-childrens|getinclude\/\d+)|shipments\/getinclude\/\d+\/?|specification\/attributes\/?|assemble\/deficit\/deep)$/.test(
+          !/\/(?:(?:product|cbed|detal)\/one\/?|(?:product|cbed)\/(?:graph-childrens|getinclude\/\d+)|shipments\/getinclude\/\d+\/?|specification\/attributes\/?|assemble\/deficit\/deep|companies\/include|deliveries\/by-company\/\d+|operation\/typeoperation\/get)$/.test(
             path
           )
         ) {
           forbidden.push(method + ' ' + path);
           return route.fulfill({ status: 400, json: {} });
         }
+        if (path.endsWith('/operation/operation/get/7'))
+          return route.fulfill({ json: operationCard });
+        if (path.includes('/operation/typeoperation/'))
+          return route.fulfill({ json: [operationCard.typeOperation] });
+        if (
+          path.endsWith('/companies/7') ||
+          path.endsWith('/companies/include')
+        )
+          return route.fulfill({ json: companyCard });
+        if (path.includes('/deliveries/by-company/'))
+          return route.fulfill({
+            json: [
+              {
+                id: 3,
+                number_order: 'Заказ QA',
+                number_check: 'Счёт QA',
+                count: 0,
+                date_shipments: date,
+                createdAt: date,
+                status_computed: 'ordered',
+                positions_count: 0
+              }
+            ]
+          });
         if (path.includes('/tech-process/'))
           return route.fulfill({
             json: {
@@ -463,6 +533,7 @@ async function main() {
       });
       try {
         await page.goto('http://127.0.0.1:8180/erp398-modal-check');
+        if (process.env.EXCEL_EXPORT_TRACE) console.log('MOUNT', id);
         await page.evaluate(
           async ({ component, props }) => {
             const source = await (await fetch('/src/main.ts')).text();
@@ -499,6 +570,7 @@ async function main() {
               dataTestid: 'ModalReview'
             });
             const app = createApp({ render: () => h(Page, state) });
+            window.reviewProps = state;
             window.componentErrors = [];
             app.config.errorHandler = error =>
               window.componentErrors.push(error.message);
@@ -542,6 +614,7 @@ async function main() {
           '.table-excel-export-control__button:visible'
         );
         await buttons.first().waitFor({ timeout: 30000 });
+        if (process.env.EXCEL_EXPORT_TRACE) console.log('BUTTON', id);
         // Полный дефицит: сначала проверяется выгрузка всего окна, без выделения строк.
         const button = id === 'DeepDeficit' ? buttons.last() : buttons.first();
         await page.waitForFunction(
@@ -604,6 +677,29 @@ async function main() {
           )
           .all())
           await summary.click();
+        if (['TechProcess', 'OperationCard', 'CompanyCard'].includes(id)) {
+          const footer = button.locator(
+            'xpath=ancestor::*[contains(@class,"modal-right__bottom")][1]'
+          );
+          const height = (await button.boundingBox()).height;
+          for (const neighbor of await footer.locator('button:visible').all()) {
+            assert(
+              Math.abs((await neighbor.boundingBox()).height - height) < 1,
+              id +
+                ': export has standard footer button height ' +
+                JSON.stringify({
+                  height,
+                  neighbor: await neighbor.textContent(),
+                  neighborHeight: (await neighbor.boundingBox()).height
+                })
+            );
+          }
+          assert.equal(
+            await footer.getByText('Печать', { exact: true }).count(),
+            0,
+            id + ': printing removed'
+          );
+        }
         if (id.startsWith('Complectation-')) {
           const actions = page.getByTestId(
             'ModalAddWaybill-ControlButtons-Container'
@@ -663,6 +759,37 @@ async function main() {
               path: process.env.EXCEL_EXPORT_SCREENSHOT
             });
         }
+        if (id === 'OperationCard') {
+          const time = page
+            .getByTestId('ModalReview-MainTimeInput')
+            .locator('input');
+          await time.fill('99');
+          await time.press('Tab');
+          assert(
+            await button.isDisabled(),
+            'Dirty operation cannot export saved values as if they were the draft'
+          );
+          assert.equal(
+            requests.length,
+            0,
+            'Editing does not enqueue or save anything'
+          );
+          await time.fill('2');
+          await time.press('Tab');
+          assert(
+            !(await button.isDisabled()),
+            'Restoring saved values enables export'
+          );
+        }
+        if (id === 'CompanyCard') {
+          await page
+            .getByPlaceholder('Поиск по номеру счета и заказа')
+            .fill('QA');
+          await page
+            .locator('.select_attachment')
+            .getByPlaceholder('Поиск', { exact: true })
+            .fill('лист');
+        }
         await button.click();
         const panel = page.locator(
           '.table-excel-export-control__column-selection_modal:visible'
@@ -709,7 +836,11 @@ async function main() {
         );
         assert.equal(
           await page.locator('th.selected-th').count(),
-          Object.keys(definitions).length,
+          id === 'OperationCard'
+            ? 4
+            : id === 'CompanyCard'
+              ? 15
+              : Object.keys(definitions).length,
           id + ': highlighting'
         );
         // Ключ в начале списка не перемещается в конец после выключения/включения.
@@ -770,6 +901,14 @@ async function main() {
           Object.keys(definitions),
           id + ': canonical request order'
         );
+        if (id === 'OperationCard')
+          assert.deepEqual(requests[0].filters, { operationId: 7 });
+        if (id === 'CompanyCard')
+          assert.deepEqual(requests[0].filters, {
+            companyId: 7,
+            deliveries: { searchString: 'QA', statuses: [] },
+            supplied: { category: 'material', search: 'лист' }
+          });
         await button.click();
         await panel.waitFor();
         assert.equal(
@@ -786,6 +925,39 @@ async function main() {
           .getByRole('button', { name: 'Отменить', exact: true })
           .click();
         await panel.waitFor({ state: 'hidden' });
+        if (id === 'OperationCard') {
+          await page.evaluate(() => {
+            window.reviewProps.open = false;
+          });
+          await page.waitForTimeout(500);
+          await page.evaluate(() => {
+            window.reviewProps.operation = null;
+            window.reviewProps.open = true;
+          });
+          await button.waitFor({ state: 'visible' });
+          assert(
+            await button.isDisabled(),
+            'New unsaved operation cannot be exported'
+          );
+          assert.equal(
+            requests.length,
+            1,
+            'No draft or business write was submitted'
+          );
+        }
+        if (id === 'CompanyCard') {
+          await page.getByTestId('ModalReview-Buttons-Edit').click();
+          assert.equal(
+            await buttons.count(),
+            0,
+            'Company export is unavailable in editing mode'
+          );
+          assert.equal(
+            requests.length,
+            1,
+            'Switching company to editing does not save or export'
+          );
+        }
         if (id === 'DeepDeficit') {
           assert.equal(
             await buttons.first().isDisabled(),

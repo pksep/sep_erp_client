@@ -83,17 +83,24 @@ const groups = computed(() => {
   width: min(587px, 100vw);
   min-width: 0;
   max-width: 100vw;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
 }
 /* Длинное имя файла не участвует в расчёте ширины оболочки ModalRight. */
 .downloads-panel :deep(.modal-yui-kit__modal-content) {
   width: 100%;
   min-width: 0;
   max-width: 100%;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
 .downloads-panel :deep(.modal-right__content) {
   padding-bottom: 0;
-  height: 100dvh;
-  max-height: 100dvh;
+  /* Вписываемся в оболочку с учётом её рамки, а не во всю высоту экрана. */
+  height: 100%;
+  max-height: 100%;
   box-sizing: border-box;
   overflow: hidden;
   display: flex;

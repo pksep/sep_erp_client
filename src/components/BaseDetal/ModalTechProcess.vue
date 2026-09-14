@@ -411,6 +411,7 @@
         <div class="modal-tech-process__btns-section">
           <TableExcelExportControl
             v-if="props.open"
+            button-size="medium"
             right-modal
             :column-definitions="TechProcessExcelExportColumnDefinitions"
             :create-request="createExcelRequest"
