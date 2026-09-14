@@ -175,24 +175,6 @@
                         function: () => {
                           openModalPTByParents(item);
                         }
-                      },
-
-                      {
-                        value: 'Разделить ПЗ',
-                        disabled:
-                          item.parentProductionTaskId !== null ||
-                          item.transferableQuantity <= 0,
-                        disabledReason:
-                          item.parentProductionTaskId !== null
-                            ? 'Разделённое ПЗ нельзя разделить повторно'
-                            : 'Нельзя разделить сущность с отметками',
-                        function: () => {
-                          emit(
-                            'unmount-decompose',
-                            item.productionTaskId,
-                            item.id
-                          );
-                        }
                       }
                     ]"
                     @click.stop="
@@ -355,6 +337,10 @@
 </template>
 
 <script setup lang="ts">
+import {
+  getVisibleExcelColumnDefinitions,
+  ProductionTaskEquipmentExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
@@ -368,6 +354,7 @@ import usePopover from '@/extensions/popover/use-popover';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
+import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
@@ -748,10 +735,21 @@ const renderSimpleCell = (
  */
 const renderEquipmentCell = (data: ExecutiveEquipmentRenderData) => {
   return h(
-    TableTd,
+    ProductionTaskExecuterCell,
     {
       class: 'executive-table__td center',
-      'data-testid': `${props.dataTestid}-Row${data.item.id}-Equipment`
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-Equipment`,
+      splitDisabledReason:
+        data.item.parentProductionTaskId !== null
+          ? 'Разделённое ПЗ нельзя разделить повторно'
+          : data.item.transferableQuantity <= 0
+            ? 'Нельзя разделить сущность с отметками'
+            : '',
+      /** Открывает прежний мастер для выбранной производственной сущности. */
+      onSplit: () => {
+        // Сохраняем идентификаторы из прежнего пункта меню.
+        emit('unmount-decompose', data.item.productionTaskId, data.item.id);
+      }
     },
     () =>
       h(
@@ -2302,10 +2300,15 @@ const openShipmentsModal = (item: IExecutiveTableItem): void => {
   state.selectedType = item.type;
 };
 
-defineExpose({
-  init,
-  unmountCloseModal
-});
+/** Выбор Excel повторяет фактический colgroup после настройки видимости и группировки. */
+const excelColumnDefinitions = computed(() =>
+  getVisibleExcelColumnDefinitions(
+    ProductionTaskEquipmentExcelExportColumnDefinitions,
+    sortedColgroupItems.value.map(column => column.key)
+  )
+);
+
+defineExpose({ excelColumnDefinitions, init, unmountCloseModal });
 </script>
 
 <style scoped>

@@ -1,9 +1,13 @@
+import {
+  CreateProductionUserSummaryExcelExportSchema,
+  ExcelExportReportType,
+  type CreateProductionUserSummaryExcelExport
+} from '@pksep/zod-shared';
 import { ITableUserByProductionTaskItem } from '@/components/Production/interface';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
-import { printFromHtml } from '@/utils/print/print-from-html';
 import { getTimeFromMinute } from '@/utils/time';
 import {
   EnumSubdivision,
@@ -67,7 +71,9 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
     state.isFetchError = false;
 
     const func = async (): Promise<any | null> => {
-      const res = await productionTaskStore.fetchGetTaskForAllUser(state.type);
+      const res = await productionTaskStore.fetchGetTaskForAllUser(
+        getExportFilters().subdivision
+      );
 
       if (!res) {
         // Показываем уведомление и сохраняем текущие строки таблицы.
@@ -153,11 +159,18 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
     }
   };
 
-  const handlePrint = (): void => {
-    printFromHtml('#body-user-by-production-task', {
-      documentTitle: 'Пользователи по производственным заданиям'
+  /** Собирает текущие фильтры сводки без изменения таблицы. */
+  const getExportFilters = () => ({ subdivision: state.type });
+
+  /** Проверяет колонки и передаёт штатную выборку общей очереди экспорта. */
+  const createExcelExportRequest = (
+    columns: string[]
+  ): CreateProductionUserSummaryExcelExport =>
+    CreateProductionUserSummaryExcelExportSchema.parse({
+      reportType: ExcelExportReportType.productionUserSummary,
+      columns,
+      filters: getExportFilters()
     });
-  };
 
   onMounted(async () => {
     clearPagination();
@@ -175,7 +188,7 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
     state,
     clearPagination,
     fetchTasks,
-    handlePrint
+    createExcelExportRequest
   };
 };
 

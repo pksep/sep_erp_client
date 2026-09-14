@@ -381,14 +381,14 @@ const getAssemblyOperationExcelColumns =
  */
 const exportAssemblyOperationsToExcel = async (): Promise<void> => {
   // Сервер повторит текущую фильтрацию для всей выборки, а не только видимых строк.
-  const isDownloaded = await startExcelExport({
+  const isQueued = await startExcelExport({
     reportType: ExcelExportReportType.assemblyOperationList,
     columns: getAssemblyOperationExcelColumns(),
     filters: getAssemblyOperationFilters()
   });
 
-  if (isDownloaded) {
-    // После скачивания возвращаем пользователя к основной таблице.
+  if (isQueued) {
+    // Задание принято: возвращаем пользователя к таблице, файл продолжает формироваться.
     state.checkColumns.clear();
     state.openPrint = false;
   }
@@ -828,7 +828,8 @@ onUnmounted(async () => {
 
 .assembly-operation__excel-column-selection {
   position: absolute;
-  z-index: 20;
+  /* Выбор столбцов прокручивается под фиксированным хэдером (10). */
+  z-index: 9;
   inset: 0 0 0 auto;
   box-sizing: border-box;
   width: 312px;

@@ -304,15 +304,31 @@
           <h4 :data-testid="`${props.dataTestid}-PositionInAccount-Title`">
             Все позиции по заказу
           </h4>
-          <div class="add-order__table-wrapper">
-            <ShipmentsTable
-              in-modal
-              :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
-              :parent-id="state.shipIdForChildren"
-              :shipment-status="[statusShipment.all]"
-              :shipments="state.childrensToShow"
-              @setProps="setShipments"
-            />
+          <div class="add-order__positions-export-layout">
+            <div class="add-order__table-wrapper">
+              <ShipmentsTable
+                ref="orderPositionsTable"
+                in-modal
+                :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
+                :parent-id="state.shipIdForChildren"
+                :selected-columns="selectedExcelColumns"
+                :shipment-status="[statusShipment.all]"
+                :shipments="state.childrensToShow"
+                @setProps="setShipments"
+              />
+            </div>
+            <div class="add-order__positions-export-actions no-print">
+              <TableExcelExportControl
+                data-testid="AddOrder-Positions-ExcelExport"
+                data-tour-id="AddOrder-Positions-ExcelExport"
+                side-panel-target=".add-order__table-wrapper"
+                side-panel
+                :column-definitions="ShipmentExcelExportColumnDefinitions"
+                :create-request="createPositionsExcelExportRequest"
+                :disabled="orderPositionsTable?.isExcelExportDisabled ?? true"
+                @selection-change="selectedExcelColumns = $event"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -403,6 +419,8 @@ import {
   nextTick,
   onMounted,
   reactive,
+  ref,
+  useTemplateRef,
   watch
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -430,6 +448,21 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import printJS from 'print-js';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  ShipmentExcelExportColumnDefinitions,
+  type CreateExcelExportDtoZodType
+} from '@pksep/zod-shared';
+
+const orderPositionsTable = useTemplateRef('orderPositionsTable');
+const selectedExcelColumns = ref<Set<string>>(new Set());
+
+/** Экспортирует только таблицу сохранённых позиций, не самостоятельную форму заказа. */
+const createPositionsExcelExportRequest = (
+  columns: string[]
+): CreateExcelExportDtoZodType => {
+  return orderPositionsTable.value.createExcelExportRequest(columns);
+};
 
 const ModalProduct = defineAsyncComponent(
   () => import('@/components/BaseProduct/ModalProduct.vue')
@@ -1225,5 +1258,27 @@ onMounted(async () => {
   margin-bottom: 100px;
   border-radius: 10px;
   background-color: var(--surface-overlay);
+}
+
+.add-order__positions-export-layout {
+  position: relative;
+  min-width: 0;
+  margin-bottom: 50px;
+}
+.add-order__positions-export-layout .add-order__table-wrapper {
+  margin-bottom: 0;
+}
+.add-order__positions-export-actions {
+  display: flex;
+  justify-content: flex-end;
+  height: 40px;
+  margin-top: 10px;
+}
+.add-order__positions-export-layout:has(
+    .table-excel-export-control__column-selection_side-panel
+  )
+  :is(.add-order__table-wrapper, .add-order__positions-export-actions) {
+  margin-right: 322px;
+  min-width: 0;
 }
 </style>
