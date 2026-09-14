@@ -26,6 +26,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
     items: [],
     isFetchError: false
   });
+  let requestVersion = 0;
 
   /**
    * Загружает основную операцию и остальной технологический процесс по ПЗ.
@@ -40,6 +41,9 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
     operationId: number,
     productionId?: number
   ): Promise<any | null> => {
+    // Фиксируем поколение запроса, чтобы поздний ответ не заменил новые данные.
+    const currentRequestVersion = ++requestVersion;
+
     // Скрываем предыдущую ошибку перед повторной попыткой загрузки.
     state.isFetchError = false;
 
@@ -50,6 +54,11 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
         operationId,
         productionId
       );
+
+      if (currentRequestVersion !== requestVersion) {
+        // Игнорируем ответ запроса, сброшенного или замененного новым.
+        return null;
+      }
 
       if (!res) {
         // Показываем штатное уведомление при пустом ответе API.
@@ -90,6 +99,11 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
 
       return await func();
     } catch (error) {
+      if (currentRequestVersion !== requestVersion) {
+        // Ошибка устаревшего запроса не относится к текущему состоянию таблицы.
+        return null;
+      }
+
       // Отмененный запрос не должен отображаться как ошибка таблиц.
       if (isAbortError(error)) return null;
 
@@ -97,6 +111,16 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       state.isFetchError = true;
       return null;
     }
+  };
+
+  /**
+   * Очищает таблицу и инвалидирует незавершенный запрос операций по ПЗ.
+   */
+  const resetOperationByPtTable = (): void => {
+    // Следующий ответ предыдущего поколения больше не сможет изменить таблицу.
+    requestVersion += 1;
+    state.items = [];
+    state.isFetchError = false;
   };
 
   const getItem = (
@@ -159,7 +183,8 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
 
   return {
     state,
-    fetchTaskByOperation
+    fetchTaskByOperation,
+    resetOperationByPtTable
   };
 };
 

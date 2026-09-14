@@ -48,6 +48,7 @@ const useComplectationTable = () => {
     shipmentQuantity: 0,
     isFetchError: false
   });
+  let requestVersion = 0;
 
   const getPercentComplect = (
     techProcesses: ModelTechProcess,
@@ -112,6 +113,9 @@ const useComplectationTable = () => {
     },
     collected: number = 0
   ): Promise<boolean> => {
+    // Фиксируем поколение, чтобы поздний ответ не заменил актуальную комплектацию.
+    const currentRequestVersion = ++requestVersion;
+
     // Сбрасываем ошибку только таблиц комплектации перед новой попыткой.
     state.isFetchError = false;
 
@@ -160,6 +164,11 @@ const useComplectationTable = () => {
       promises.push(promiseFuncGetUnit());
       await Promise.all(promises);
 
+      if (currentRequestVersion !== requestVersion) {
+        // Прекращаем обработку запроса, сброшенного или замененного новым.
+        return false;
+      }
+
       // Не продолжаем подготовку строк после пустого ответа потребности.
       if (!isNeedsResponseValid) {
         state.isFetchError = true;
@@ -171,6 +180,11 @@ const useComplectationTable = () => {
         itemId: entity.id,
         itemType: entityType
       });
+
+      if (currentRequestVersion !== requestVersion) {
+        // Не применяем спецификацию, полученную для прежней сущности.
+        return false;
+      }
 
       // Пустой ответ спецификации считаем ошибкой таблиц.
       if (!children) {
@@ -309,6 +323,11 @@ const useComplectationTable = () => {
       state.shipmentQuantity = entity.shipments_kolvo;
       return true;
     } catch (error) {
+      if (currentRequestVersion !== requestVersion) {
+        // Ошибка устаревшего запроса не относится к текущим таблицам.
+        return false;
+      }
+
       // Отмененный запрос не должен отображаться как ошибка таблиц.
       if (isAbortError(error)) return false;
 
@@ -329,6 +348,9 @@ const useComplectationTable = () => {
    * Полностью очищает таблицы комплектации при закрытии модального окна.
    */
   const resetComplectationTable = (): void => {
+    // Инвалидируем любой запрос, который был запущен до закрытия модалки.
+    requestVersion += 1;
+
     // Очищаем строки всех типов дочерних сущностей.
     state.cbeds = [];
     state.detals = [];

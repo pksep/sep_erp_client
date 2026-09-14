@@ -16,6 +16,7 @@ import { ProductTypeEnum } from '@/utils/enums';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   DetalWorkpieceCharacteristics,
+  EntityTypes,
   IzdType,
   ModelOperation,
   ModelProductionTask,
@@ -382,3 +383,12 @@ export interface IOperationByPtTableProps extends IDataTestidProp {
 export interface IOperationByPtTableEmit
   extends IExecuterEmit,
     ITableRefreshEmit {}
+
+export interface IOperationPathAdditionalProcessProps extends IDataTestidProp {
+  catalogEntityId?: number | null;
+  catalogEntityType?: EntityTypes | null;
+  entityId?: number | null;
+  entityType: StockOrderType;
+  modalOpen: boolean;
+  operationId?: number | null;
+}

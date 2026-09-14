@@ -24,10 +24,19 @@ import {
 export interface IComplectationTableProps extends IDataTestidProp {
   entity: any;
   collected?: number;
-  techProcessId?: number;
   metalloworkin?: ModelMetaloworking;
   assemble?: ModelAssemble;
   entityType?: ActionEntityTypes;
+  operation?: IOperationPathHeaderOperation | null;
+}
+
+export interface IOperationPathHeaderOperation extends ModelOperation {
+  equipmentId?: number | null;
+  equipmentName?: string | null;
+  userId?: number | null;
+  userLogin?: string | null;
+  equipment?: { id: number; name: string } | null;
+  user?: { id: number; login: string } | null;
 }
 
 export interface IComplectationTableItem
@@ -62,6 +71,8 @@ export interface ICOmplectationTableNewProps extends IDataTestidProp {
 }
 
 export interface IComplectationTableNewEmit extends ITableRefreshEmit {}
+
+export type TOperationPathComplectationTable = 'cbeds' | 'detals' | 'materials';
 
 export interface IModalOperationPathProps extends IDataTestidProp, IYModal {
   assembleId?: number | null;
