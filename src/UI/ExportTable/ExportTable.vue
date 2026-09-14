@@ -6,6 +6,7 @@
       </slot>
     </h4>
     <p
+      v-if="props.showDescription"
       class="export-table__description"
       :data-testid="`${props.dataTestid}-Description`"
     >
@@ -91,36 +92,44 @@
         </template>
       </YTable>
     </div>
-    <div
-      class="export-table__table-buttons"
-      :data-testid="`${props.dataTestid}-Buttons`"
+    <Teleport
+      :disabled="!props.buttonsContainer"
+      :to="props.buttonsContainer || 'body'"
     >
-      <YButton
-        class="export-table__table-button export-table__table-button_cancel"
-        size="little"
-        type="outline"
-        :data-testid="`${props.dataTestid}-Buttons-Cancel`"
-        @click="handleCancel"
+      <div
+        class="export-table__table-buttons"
+        :class="{
+          'export-table__table-buttons_external': props.buttonsContainer
+        }"
+        :data-testid="`${props.dataTestid}-Buttons`"
       >
-        {{ $tt('exportTable.buttons.cancel') }}
-      </YButton>
-
-      <slot name="active-button">
         <YButton
-          class="export-table__table-button export-table__table-button_print"
-          size="little"
-          :data-testid="`${props.dataTestid}-Buttons-Print`"
-          :disabled="!isCanPrint"
-          @click="handlePrint"
+          class="export-table__table-button export-table__table-button_cancel"
+          type="outline"
+          :data-testid="`${props.dataTestid}-Buttons-Cancel`"
+          :size="props.buttonsContainer ? 'medium' : 'little'"
+          @click="handleCancel"
         >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-
-          {{ $tt('exportTable.buttons.print') }}
+          {{ $tt('exportTable.buttons.cancel') }}
         </YButton>
-      </slot>
-    </div>
+
+        <slot name="active-button">
+          <YButton
+            class="export-table__table-button export-table__table-button_print"
+            :data-testid="`${props.dataTestid}-Buttons-Print`"
+            :disabled="!isCanPrint"
+            :size="props.buttonsContainer ? 'medium' : 'little'"
+            @click="handlePrint"
+          >
+            <template #left-icon>
+              <YIcon height="16" name="printer" width="16" />
+            </template>
+
+            {{ $tt('exportTable.buttons.print') }}
+          </YButton>
+        </slot>
+      </div>
+    </Teleport>
   </aside>
 </template>
 
@@ -138,6 +147,7 @@ import { ExportTypesEnum } from './interface/interface';
 
 const props = withDefaults(defineProps<IExportTableProps<T, ExportData>>(), {
   dataTestid: 'ExportTable',
+  showDescription: true,
   type: ExportTypesEnum.pdf
 });
 
@@ -303,6 +313,15 @@ p.export-table__description {
   background-color: var(--surface-overlay);
   border-radius: 10px;
   box-shadow: 0px 0px 22px 0px #00000012;
+}
+
+/* При переносе рамку и отступы уже предоставляет штатная панель ModalRight. */
+.export-table__table-buttons_external {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  align-items: center;
 }
 
 .export-table__table-wrapper {

@@ -2,6 +2,8 @@
 export interface IBoardListPage<T> {
   items: T[];
   total: number;
+  /** В плоской выдаче отдельно сохраняет прежний счётчик родительских задач доски. */
+  rootTotal?: number;
   limit: number;
   offset: number;
   hasMore: boolean;
@@ -27,12 +29,18 @@ export interface IColumnTaskPageQuery extends ITaskBoardQueryFilters {
 
 /** Состояние уже загруженной части задач одной колонки. */
 export interface IColumnTaskPageState {
+  /** Карточки страницы; общий кэш также содержит подзадачи и открытые по ссылке задачи. */
+  taskIds: number[];
   total: number;
+  rootTotal?: number;
   loaded: number;
   hasMore: boolean;
   isLoading: boolean;
   initialized: boolean;
   requestId: number;
+  error?: string;
+  /** Ненулевой идентификатор блокирует догрузку хвоста во время сверки нескольких страниц. */
+  refreshRequestId?: number;
 }
 
 /** Результат поиска задачи по прямой ссылке вместе с её доской и иерархией. */

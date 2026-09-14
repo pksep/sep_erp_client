@@ -302,6 +302,10 @@
 <script setup lang="ts">
 import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import {
+  getVisibleExcelColumnDefinitions,
+  OnlineBoardMetalByAssemblyExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
+import {
   computed,
   defineAsyncComponent,
   Fragment,
@@ -2057,6 +2061,14 @@ const handlePaginate = (event: Event) => {
   // YTable передает событие скролла, родитель решает загружать ли следующую страницу.
   emit('unmount-pagination', event);
 };
+/** Логическая колонка операций выбирается один раз, даже когда занимает несколько ячеек. */
+const excelColumnDefinitions = computed(() =>
+  getVisibleExcelColumnDefinitions(
+    OnlineBoardMetalByAssemblyExcelExportColumnDefinitions,
+    sortedColumnItemsBody.value.map(column => column.key)
+  )
+);
+defineExpose({ excelColumnDefinitions });
 </script>
 
 <style scoped>

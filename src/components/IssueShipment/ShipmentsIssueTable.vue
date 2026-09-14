@@ -76,6 +76,7 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Number"
                 width="64"
+                :class="{ 'selected-th': props.selectedColumns?.has('number') }"
                 :data-testid="`${props.dataTestid}-Thead-Number`"
               >
                 №
@@ -85,6 +86,7 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Order"
                 width="100"
+                :class="{ 'selected-th': props.selectedColumns?.has('order') }"
                 :data-testid="`${props.dataTestid}-Thead-Order`"
               >
                 Заказ
@@ -94,6 +96,9 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Article"
                 width="100"
+                :class="{
+                  'selected-th': props.selectedColumns?.has('article')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-Article`"
               >
                 Артикул изделия
@@ -102,6 +107,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Name"
+                :class="{ 'selected-th': props.selectedColumns?.has('name') }"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
                 :width="props.inModal ? '190' : '251'"
               >
@@ -112,6 +118,9 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-QuanityPies"
                 width="100"
+                :class="{
+                  'selected-th': props.selectedColumns?.has('quantity')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-QuanityPies`"
               >
                 <YTooltip
@@ -128,6 +137,7 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-QuanityDays"
                 width="69"
+                :class="{ 'selected-th': props.selectedColumns?.has('days') }"
                 :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
               >
                 Кол-во дней
@@ -137,6 +147,9 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-RemainDays"
                 width="84"
+                :class="{
+                  'selected-th': props.selectedColumns?.has('remainingDays')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-RemainDays`"
               >
                 Осталось дней
@@ -146,6 +159,7 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Main"
                 width="100"
+                :class="{ 'selected-th': props.selectedColumns?.has('base') }"
                 :data-testid="`${props.dataTestid}-Thead-Main`"
               >
                 Основание
@@ -155,6 +169,7 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Buyer"
                 width="100"
+                :class="{ 'selected-th': props.selectedColumns?.has('buyer') }"
                 :data-testid="`${props.dataTestid}-Thead-Buyer`"
               >
                 Покупатель
@@ -164,6 +179,9 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-LevelComplectation"
                 width="100"
+                :class="{
+                  'selected-th': props.selectedColumns?.has('completion')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-LevelComplectation`"
               >
                 Уровень комплектации
@@ -173,6 +191,7 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Status"
                 width="100"
+                :class="{ 'selected-th': props.selectedColumns?.has('status') }"
                 :data-testid="`${props.dataTestid}-Thead-Status`"
               >
                 Статус
@@ -186,6 +205,9 @@
                 "
                 class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date shipments-content__th_warehouse-readiness-date-storage"
                 data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
+                :class="{
+                  'selected-th': props.selectedColumns?.has('warehouseDate')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
                 @unmount-change="handleChangeSortTh"
               >
@@ -196,6 +218,9 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DatePlannedLoad"
                 width="100"
+                :class="{
+                  'selected-th': props.selectedColumns?.has('shipmentDate')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
               >
                 Дата плановой отгрузки
@@ -205,6 +230,9 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DateFactShipments"
                 width="100"
+                :class="{
+                  'selected-th': props.selectedColumns?.has('actualDate')
+                }"
                 :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
               >
                 Дата фактической отгрузки
@@ -570,6 +598,11 @@ import useShipments from '@/api/shipments';
 import { isClientError } from '@pksep/reqi';
 import useSignal from '@/extensions/use-signal';
 import TableThSort from '@/UI/Table/TableThSort.vue';
+import {
+  CreateShipmentExcelExportSchema,
+  ExcelExportReportType,
+  type CreateShipmentExcelExport
+} from '@pksep/zod-shared';
 import type { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import useAssemble from '@/api/assemble';
@@ -879,9 +912,40 @@ const clearAllFilters = async () => {
   await updateData();
 };
 
-/**
- * Загружает задачи на отгрузку с текущими фильтрами и сортировкой.
- */
+/** Единый набор текущих фильтров для основной таблицы и Excel. */
+const getTableFilters = (): CreateShipmentExcelExport['filters'] => {
+  // JSON-запрос таблицы и задание передают одинаковые границы дат.
+  const dateRange = getTimeForRequest(state.range);
+  return {
+    parentId: props.parentId || null,
+    status: props.shipmentStatus,
+    dateRange: {
+      start: dateRange.start.toISOString(),
+      end: dateRange.end.toISOString()
+    },
+    companyId: state.buyerIdFromProps,
+    searchStr: state.searchString,
+    sort: Object.values(state.sortedThColumns).filter(
+      column => column.sortDesc !== undefined
+    )
+  };
+};
+
+/** Проверяет выбранные ключи по опубликованной серверной схеме. */
+const createExcelExportRequest = (
+  columns: string[]
+): CreateShipmentExcelExport => {
+  return CreateShipmentExcelExportSchema.parse({
+    reportType: ExcelExportReportType.shipmentList,
+    columns,
+    filters: getTableFilters()
+  });
+};
+const isExcelExportDisabled = computed(
+  () => state.loader || state.isErrorFetch
+);
+
+/** Загружает задачи на отгрузку с текущими фильтрами и сортировкой. */
 const updateData = async (): Promise<void> => {
   // Создаем отдельный signal, чтобы проверять отмену именно этого запроса.
   const currentSignal = createUpdateDataSignal();
@@ -898,15 +962,8 @@ const updateData = async (): Promise<void> => {
 
     const res = await fetchShipmentsPagination(
       {
-        offset: state.currentPage,
-        parentId: props?.parentId || null,
-        status: props.shipmentStatus,
-        dateRange: getTimeForRequest(state.range),
-        companyId: state.buyerIdFromProps,
-        searchStr: state.searchString,
-        sort: Object.values(state.sortedThColumns).filter(
-          column => column.sortDesc !== undefined
-        )
+        ...getTableFilters(),
+        offset: state.currentPage
       },
       currentSignal
     );
@@ -1073,6 +1130,8 @@ onUnmounted(() => {
 });
 
 defineExpose({
+  createExcelExportRequest,
+  isExcelExportDisabled,
   clearAllFilters,
   updateClearPagination,
   deletePosition
@@ -1080,6 +1139,10 @@ defineExpose({
 </script>
 
 <style scoped>
+.selected-th {
+  background-color: var(--table-surface-accent) !important;
+}
+
 div.shipments-content {
   &:not(:has(.in-modal)).is-sclad {
     height: fit-content;

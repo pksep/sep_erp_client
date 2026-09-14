@@ -37,6 +37,7 @@
           class="table-user-by-production-task__th table-user-by-production-task__th_tabel-number"
           data-tour-id="UserTable-Th-Tabel"
           rowspan="2"
+          :class="{ 'selected-th': props.selectedColumns?.has('tabel') }"
           :data-testid="`${dataTestid}-HeadRow-TabelNumber`"
         >
           Табельный номер
@@ -46,6 +47,7 @@
           class="table-user-by-production-task__th table-user-by-production-task__th_name"
           data-tour-id="UserTable-Th-Name"
           rowspan="2"
+          :class="{ 'selected-th': props.selectedColumns?.has('name') }"
           :data-testid="`${dataTestid}-HeadRow-Name`"
         >
           ФИО
@@ -71,6 +73,7 @@
           class="table-user-by-production-task__th table-user-by-production-task__th_operations"
           data-tour-id="UserTable-Th-Operations"
           rowspan="2"
+          :class="{ 'selected-th': props.selectedColumns?.has('operations') }"
           :data-testid="`${dataTestid}-HeadRow-Operations`"
         >
           Операции
@@ -84,6 +87,7 @@
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-position"
           data-tour-id="UserTable-Th-Workload-CountPos"
+          :class="{ 'selected-th': props.selectedColumns?.has('positions') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountPosition`"
         >
           <YTooltip
@@ -100,6 +104,7 @@
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-entity"
           data-tour-id="UserTable-Th-Workload-CountEntity"
+          :class="{ 'selected-th': props.selectedColumns?.has('entities') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountEntity`"
         >
           <YTooltip
@@ -116,6 +121,7 @@
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
           data-tour-id="UserTable-Th-Workload-TimeStorage"
+          :class="{ 'selected-th': props.selectedColumns?.has('storageTime') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-StorageTime`"
         >
           Время, ч/мин ЗС
@@ -124,6 +130,7 @@
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
           data-tour-id="UserTable-Th-Workload-TimePT"
+          :class="{ 'selected-th': props.selectedColumns?.has('time') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
           Время, ч/мин ПЗ
@@ -132,6 +139,9 @@
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-position"
           data-tour-id="UserTable-Th-Current-CountPos"
+          :class="{
+            'selected-th': props.selectedColumns?.has('currentPositions')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountPosition`"
         >
           <YTooltip
@@ -148,6 +158,9 @@
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-entity"
           data-tour-id="UserTable-Th-Current-CountEntity"
+          :class="{
+            'selected-th': props.selectedColumns?.has('currentEntities')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountEntity`"
         >
           <YTooltip
@@ -164,6 +177,9 @@
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
           data-tour-id="UserTable-Th-Current-TimeStorage"
+          :class="{
+            'selected-th': props.selectedColumns?.has('currentStorageTime')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Sub-StorageTime`"
         >
           Время, ч/мин ЗС
@@ -172,6 +188,7 @@
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
           data-tour-id="UserTable-Th-Current-TimePT"
+          :class="{ 'selected-th': props.selectedColumns?.has('currentTime') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
           Время, ч/мин ПЗ
@@ -575,5 +592,9 @@ div.table-user-by-production-task__tooltip {
 
 :global(div.table-user-by-production-task__hint_entity.tooltip-yui-kit__hint) {
   --hint-width: 299px;
+}
+
+th.selected-th {
+  background-color: var(--table-surface-accent);
 }
 </style>

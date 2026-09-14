@@ -1,7 +1,7 @@
 <template>
   <div
     id="body-production-result-work"
-    class="body-production-result-work"
+    class="body-production-result-work body-production-result-work__export-layout"
     :data-testid
   >
     <YCalendar
@@ -13,20 +13,26 @@
       @change="handleChange"
     />
 
+    <YSwitch
+      class="body-production-result-work__switch"
+      data-tour-id="Results-Switch"
+      theme="contrast"
+      :data-testid="`${dataTestid}-TableWrapper-Switch`"
+      :items="switchTypes"
+      @change="unmountSwitch"
+    />
+
     <div
       class="body-production-result-work__table-wrapper"
       :data-test="`${dataTestid}-TableWrapper`"
     >
-      <YSwitch
-        class="body-production-result-work__switch"
-        data-tour-id="Results-Switch"
-        theme="contrast"
-        :data-testid="`${dataTestid}-TableWrapper-Switch`"
-        :items="switchTypes"
-        @change="unmountSwitch"
-      />
-
-      <div v-if="state.loader" class="body-production-result-work__wrapper">
+      <!-- Загрузчик занимает тот же размер, что и таблица: кнопка не смещается. -->
+      <div
+        v-if="state.loader"
+        aria-label="Загрузка таблицы"
+        class="body-production-result-work__table body-production-result-work__table_loading"
+        role="status"
+      >
         <YLoader />
       </div>
 
@@ -37,37 +43,35 @@
         :is-fetch-error="stateTable.isFetchError"
         :items="stateTable.items"
         :range
+        :selected-columns="selectedExcelColumns"
         @unmount-refresh="fetchResultWorks"
       />
-    </div>
 
-    <YButton
-      class="body-production-result-work__button no-print"
-      data-tour-id="Results-Print"
-      size="small"
-      :data-testid="`${dataTestid}-ButtonPrint`"
-      @click="handlePrint"
-    >
-      <template #left-icon>
-        <YIcon
-          class="body-production-result-work__icon"
-          height="16"
-          name="printer"
-          width="16"
-          :data-testid="`${dataTestid}-ButtonPrint-Icon`"
+      <div class="body-production-result-work__export-actions no-print">
+        <TableExcelExportControl
+          data-tour-id="Results-ExcelExport"
+          disabled-reason="Дождитесь загрузки таблицы"
+          right-modal
+          :column-definitions="
+            ProductionResultSummaryExcelExportColumnDefinitions
+          "
+          :create-request="createExcelExportRequest"
+          :data-testid="`${dataTestid}-ExcelExport`"
+          :disabled="state.loader || stateTable.isFetchError"
+          @selection-change="selectedExcelColumns = $event"
         />
-      </template>
-
-      <template #default> Печать </template>
-    </YButton>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import { ProductionResultSummaryExcelExportColumnDefinitions } from '@pksep/zod-shared';
 import useTableProductionResultWork from '@/components/Production/extensions/use-table-production-result-work';
 import TableProductionResultWork from '@/components/Production/TableProductionResultWork.vue';
 import { IDataTestidProp } from '@/utils/types/types';
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 
 defineOptions({
   name: 'BodyProductionResultWork'
@@ -82,7 +86,7 @@ const {
   switchTypes,
   range,
   handleChange,
-  handlePrint,
+  createExcelExportRequest,
   state: stateTable,
   fetchTasks: fetchResultWorks
 } = useTableProductionResultWork({
@@ -99,6 +103,8 @@ const {
     }
   }
 });
+
+const selectedExcelColumns = ref<Set<string>>(new Set());
 
 const state = reactive<{
   loader: boolean;
@@ -129,13 +135,32 @@ const state = reactive<{
 
 .body-production-result-work .body-production-result-work__switch {
   align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
 }
 
 .body-production-result-work__table {
-  max-height: calc(100vh - 552px);
+  min-height: 280px;
+  height: max(280px, calc(100vh - 552px));
+  max-height: max(280px, calc(100vh - 552px));
+}
+
+.body-production-result-work__table_loading {
+  display: grid;
+  place-items: center;
 }
 
 .body-production-result-work__button {
   align-self: flex-end;
+}
+
+.body-production-result-work__export-layout {
+  position: relative;
+  min-width: 0;
+}
+.body-production-result-work__export-actions {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 32px;
 }
 </style>

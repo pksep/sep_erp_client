@@ -38,7 +38,7 @@ import {
 } from '@pksep/zod-shared';
 import type { TOrdersSummaryByEntityResponse } from './interface/orders-summary-by-entity-response.type';
 import serverApi from '@/utils/api/server-api';
-import { getTimeForRequest } from '@/utils/date/default-date';
+import { getOptionalTimeForRequest } from '@/utils/date/default-date';
 import {
   IGetProductionTaskByOperationPayload,
   IOnlineBoardProductionMOResponse,
@@ -122,11 +122,7 @@ const useProductionTask = () => {
     positions: IGetByOperation[];
     operation: ModelTypeOperation;
   }> => {
-    let range = undefined;
-
-    if (data?.range?.start || data?.range?.end) {
-      range = getTimeForRequest(data.range as IRangeForDatePicker);
-    }
+    const range = getOptionalTimeForRequest(data.range as IRangeForDatePicker);
 
     const res = await serverApi.post(
       `/production-task/by-operation`,
@@ -150,11 +146,7 @@ const useProductionTask = () => {
     positions: IGetByEquipment[];
     equipment: ModelEquipment;
   }> => {
-    let range = undefined;
-
-    if (data?.range?.start || data?.range?.end) {
-      range = getTimeForRequest(data.range as IRangeForDatePicker);
-    }
+    const range = getOptionalTimeForRequest(data.range as IRangeForDatePicker);
 
     const response = serverApi.post(
       `/production-task/by-equipment`,
@@ -179,11 +171,7 @@ const useProductionTask = () => {
     totalData: ITotalTimeData;
     user: ModelUser;
   }> => {
-    let range = undefined;
-
-    if (data?.range?.start || data?.range?.end) {
-      range = getTimeForRequest(data.range as IRangeForDatePicker);
-    }
+    const range = getOptionalTimeForRequest(data.range as IRangeForDatePicker);
 
     const response = serverApi.post(
       `/production-task/by-user`,

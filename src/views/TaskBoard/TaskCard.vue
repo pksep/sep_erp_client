@@ -1,10 +1,17 @@
 <template>
-  <div class="task-card" :data-testid="dataTestid">
+  <div
+    class="task-card"
+    :class="{ 'task-card--list': view === 'list' }"
+    :data-testid="dataTestid"
+    @click.capture="handleTaskFieldClickCapture"
+    @keyup.capture="handleTaskFieldClickCapture"
+  >
     <!-- Верхняя строка: номер + аватарки -->
     <div class="task-card__top">
       <span class="task-card__number">{{ prefix }}-{{ task.taskNumber }}</span>
       <BoardUserFilter
         v-if="assignees.length"
+        class="task-card__assignees"
         v-model="assigneeIdsModel"
         v-permission-disabled="PROJECTS_PERMISSIONS.update"
         data-testid="TaskCard-Assignees"
@@ -43,7 +50,11 @@
       </div>
 
       <!-- Дата -->
-      <div v-if="task.dueDate" class="task-card__date" @click.stop>
+      <div
+        v-if="task.dueDate"
+        class="task-card__date"
+        @click.stop="handleTaskCalendarOpen"
+      >
         <YCalendar
           v-permission-disabled="PROJECTS_PERMISSIONS.update"
           is-small
@@ -62,6 +73,9 @@ import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import type { TTaskBoardView } from './interface/task-board-view';
+import { handleTaskCalendarOpen } from './utils/task-calendar-position';
+import { handleTaskFieldClickCapture } from './utils/task-field-popovers';
 
 export interface ITask {
   id: number;
@@ -87,6 +101,7 @@ export interface TagOption {
 
 interface IProps {
   task: ITask;
+  view?: TTaskBoardView;
   prefix?: string;
   users?: IBoardUserOption[];
   tagOptions?: TagOption[];
@@ -94,6 +109,7 @@ interface IProps {
 }
 
 const props = withDefaults(defineProps<IProps>(), {
+  view: 'cards',
   prefix: 'PRJ',
   users: () => [],
   tagOptions: () => [],
@@ -321,6 +337,65 @@ const assignees = computed(() =>
 
 .task-card__date :deep(.date-picker-yui-kit__header-btn__dash) {
   font-size: 11px;
+}
+
+/* Те же поля и редакторы в одной строке; высота не зависит от длины названия. */
+.task-card--list {
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  height: 50px;
+  min-height: 50px;
+  max-height: 50px;
+  padding: 0 10px 0 16px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border-table, #e7e7e7);
+}
+
+.task-card--list .task-card__top,
+.task-card--list .task-card__bottom,
+.task-card--list .task-card__bottom-left {
+  display: contents;
+}
+
+/* Один штатный редактор приоритета: в строке он предшествует номеру задачи. */
+.task-card--list .task-card__priority {
+  order: 0;
+  margin-right: 15px;
+}
+
+.task-card--list .task-card__number {
+  order: 1;
+  flex: 0 0 auto;
+  margin-right: 15px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.task-card--list .task-card__title {
+  order: 2;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-card--list .task-card__tags {
+  order: 3;
+  max-width: 140px;
+  margin-left: 12px;
+}
+
+.task-card--list .task-card__date {
+  order: 4;
+  margin-left: 12px;
+}
+
+.task-card--list .task-card__assignees {
+  order: 5;
+  margin-left: 12px;
 }
 </style>
 

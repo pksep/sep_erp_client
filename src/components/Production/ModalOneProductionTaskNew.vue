@@ -1139,7 +1139,8 @@ const buildDecompositionPositions = (
         operationPos.countByProductionTask || 0
       );
       const shipmentNeedsTotal = Number(entity?.shipments_kolvo || 0);
-      const shipmentDeficit = Number(entity?.shipments_deficit || 0);
+      // Используем дефицит таблицы потребности, рассчитанный сервером для позиции.
+      const shipmentDeficit = Number(workingPosition?.shipmentDeficit ?? 0);
       const freeQuantity = Math.max(
         0,
         Number(entity?.quantity || 0) - Number(entity?.in_kit || 0)

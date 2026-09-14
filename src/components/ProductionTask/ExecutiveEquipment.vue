@@ -345,6 +345,10 @@
 import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  getVisibleExcelColumnDefinitions,
+  ProductionTaskEquipmentExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
@@ -2319,10 +2323,15 @@ const openShipmentsModal = (item: IExecutiveTableItem): void => {
   state.selectedType = item.type;
 };
 
-defineExpose({
-  init,
-  unmountCloseModal
-});
+/** Выбор Excel повторяет фактический colgroup после настройки видимости и группировки. */
+const excelColumnDefinitions = computed(() =>
+  getVisibleExcelColumnDefinitions(
+    ProductionTaskEquipmentExcelExportColumnDefinitions,
+    sortedColgroupItems.value.map(column => column.key)
+  )
+);
+
+defineExpose({ excelColumnDefinitions, init, unmountCloseModal });
 </script>
 
 <style scoped>

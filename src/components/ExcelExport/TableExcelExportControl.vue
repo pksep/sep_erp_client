@@ -8,7 +8,7 @@
     :data-testid="props.dataTestid"
   >
     <YTooltip
-      position="top-center"
+      position="top-right"
       :hint="triggerDisabledReason"
       :is-can-show="Boolean(triggerDisabledReason)"
     >
@@ -23,88 +23,103 @@
       </YButton>
     </YTooltip>
 
-    <ShiftTransition>
-      <div
-        v-if="isColumnSelectionOpen"
-        class="table-excel-export-control__column-selection no-print"
-        :class="{
-          'table-excel-export-control__column-selection_side-panel':
-            props.sidePanel
-        }"
-        :style="sidePanelStyle"
+    <Teleport
+      :disabled="!sidePanelContainer"
+      :to="sidePanelContainer || 'body'"
+    >
+      <component
+        :is="props.rightModal ? ModalRight : ShiftTransition"
+        v-bind="
+          props.rightModal
+            ? {
+                open: isColumnSelectionOpen,
+                width: 'min(587px, 100vw)',
+                displayCloseBtn: true,
+                dataTestid: `${props.dataTestid}-Modal`
+              }
+            : {}
+        "
+        :class="{ 'table-excel-export-control__modal': props.rightModal }"
+        @unmount-close="closeColumnSelection"
       >
-        <ExportTable
-          :check-columns="selectedColumns"
-          :columns="columns"
-          :data-testid="props.dataTestid"
-          :type="ExportTypesEnum.excel"
-          @unmount-cancel="closeColumnSelection"
-          @unmount-select="handleSelectColumns"
+        <template v-if="props.rightModal" #title>Выбор столбцов</template>
+        <div
+          v-if="isColumnSelectionOpen"
+          class="table-excel-export-control__column-selection no-print"
+          :class="{
+            'table-excel-export-control__column-selection_side-panel':
+              props.sidePanel,
+            'table-excel-export-control__column-selection_modal':
+              props.rightModal
+          }"
+          :style="sidePanelStyle"
         >
-          <template #title>Выбор столбцов</template>
-          <template #description>
-            Укажите, какие столбцы попадут в Excel
-          </template>
-          <template #active-button>
-            <YTooltip
-              position="top-center"
-              :hint="exportButtonDisabledReason"
-              :is-can-show="Boolean(exportButtonDisabledReason)"
-            >
-              <YButton
-                class="export-table__table-button"
-                size="little"
-                :aria-label="
-                  exportButtonDisabledReason
-                    ? `Экспортировать. ${exportButtonDisabledReason}`
-                    : 'Экспортировать'
-                "
-                :data-testid="`${props.dataTestid}-ExportButton`"
-                :disabled="selectedColumns.size === 0 || isExporting"
-                @click="handleExport"
+          <ExportTable
+            :buttons-container="props.rightModal ? modalButtonsContainer : null"
+            :check-columns="selectedColumns"
+            :columns="columns"
+            :data-testid="props.dataTestid"
+            :show-description="false"
+            :type="ExportTypesEnum.excel"
+            @unmount-cancel="closeColumnSelection"
+            @unmount-select="handleSelectColumns"
+          >
+            <template #title>Выбор столбцов</template>
+            <template #active-button>
+              <YTooltip
+                position="top-right"
+                :hint="exportButtonDisabledReason"
+                :is-can-show="Boolean(exportButtonDisabledReason)"
               >
-                Экспортировать
-              </YButton>
-            </YTooltip>
-          </template>
-        </ExportTable>
-      </div>
-    </ShiftTransition>
+                <YButton
+                  class="export-table__table-button"
+                  :aria-label="
+                    exportButtonDisabledReason
+                      ? `Экспортировать. ${exportButtonDisabledReason}`
+                      : 'Экспортировать'
+                  "
+                  :data-testid="`${props.dataTestid}-ExportButton`"
+                  :disabled="selectedColumns.size === 0 || isExporting"
+                  :size="props.rightModal ? 'medium' : 'little'"
+                  @click="handleExport"
+                >
+                  Экспортировать
+                </YButton>
+              </YTooltip>
+            </template>
+          </ExportTable>
+        </div>
+        <template v-if="props.rightModal" #bottom>
+          <div ref="modalButtonsContainer"></div>
+        </template>
+      </component>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
-import type {
-  CreateExcelExportDtoZodType,
-  ExcelExportColumnDefinition
-} from '@pksep/zod-shared';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import type { TableExcelExportControlProps } from './interface/table-excel-export-control';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
 
-interface Props {
-  columnDefinitions: Readonly<Record<string, ExcelExportColumnDefinition>>;
-  createRequest: (columns: string[]) => CreateExcelExportDtoZodType;
-  dataTestid?: string;
-  disabled?: boolean;
-  disabledReason?: string;
-  sidePanel?: boolean;
-  sidePanelTarget?: string;
-}
-
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<TableExcelExportControlProps>(), {
   dataTestid: 'TableExcelExport',
   disabled: false,
   disabledReason: '',
   sidePanel: false,
+  rightModal: false,
   sidePanelTarget: ''
 });
 const emit = defineEmits<{
   selectionChange: [columns: Set<string>];
 }>();
 const control = ref<HTMLElement | null>(null);
+const modalButtonsContainer = ref<HTMLElement | null>(null);
+const sidePanelContainer = ref<HTMLElement | null>(null);
 const selectedColumns = ref<Set<string>>(new Set());
 const isColumnSelectionOpen = ref(false);
 const sidePanelTop = ref<number | null>(null);
@@ -165,6 +180,7 @@ const stopSidePanelAlignment = (): void => {
   window.removeEventListener('resize', updateSidePanelAlignment);
 };
 
+/** Выравнивает панель от заданной верхней границы до кнопок под таблицей. */
 const updateSidePanelAlignment = (): void => {
   if (!props.sidePanel || !props.sidePanelTarget || !control.value) {
     sidePanelTop.value = null;
@@ -195,6 +211,7 @@ const updateSidePanelAlignment = (): void => {
   );
 };
 
+/** Следит за размерами таблицы, фильтров и кнопок, в том числе после смены ширины окна. */
 const startSidePanelAlignment = async (): Promise<void> => {
   if (!props.sidePanel || !props.sidePanelTarget) return;
 
@@ -211,12 +228,21 @@ const startSidePanelAlignment = async (): Promise<void> => {
 
   sidePanelResizeObserver = new ResizeObserver(updateSidePanelAlignment);
   sidePanelResizeObserver.observe(layoutContainer);
-  sidePanelResizeObserver.observe(target);
+  // При составном селекторе наблюдаем все фильтры, не только первый.
+  layoutContainer
+    .querySelectorAll<HTMLElement>(props.sidePanelTarget)
+    .forEach(element => sidePanelResizeObserver?.observe(element));
   sidePanelResizeObserver.observe(footer);
   window.addEventListener('resize', updateSidePanelAlignment);
 };
 
+/** Выносит выбор рядом с аккордеоном, если экран задал внешний контейнер. */
 const openColumnSelection = (): void => {
+  // Поиск от своей кнопки изолирует панели нескольких аккордеонов на одной странице.
+  sidePanelContainer.value =
+    props.sidePanel && props.sidePanelContainer
+      ? control.value?.closest<HTMLElement>(props.sidePanelContainer) ?? null
+      : null;
   isColumnSelectionOpen.value = true;
   void startSidePanelAlignment();
 };
@@ -239,13 +265,28 @@ const handleExport = async (): Promise<void> => {
   if (selectedColumns.value.size === 0 || isExporting.value) return;
 
   const isQueued = await startExcelExport(
-    props.createRequest(Array.from(selectedColumns.value))
+    props.createRequest(
+      Object.keys(props.columnDefinitions).filter(key =>
+        selectedColumns.value.has(key)
+      )
+    )
   );
 
   if (isQueued) closeColumnSelection();
 };
 
 onBeforeUnmount(stopSidePanelAlignment);
+
+/** Скрытая в основной таблице колонка не должна остаться выбранной для Excel. */
+watch(columns, () => {
+  const available = new Set(columns.value.map(column => column.field));
+  selectedColumns.value = new Set(
+    [...selectedColumns.value].filter(key => available.has(key))
+  );
+  emit('selectionChange', new Set(selectedColumns.value));
+});
+
+defineExpose({ closeColumnSelection });
 </script>
 
 <style scoped>
@@ -255,6 +296,12 @@ onBeforeUnmount(stopSidePanelAlignment);
 
 .table-excel-export-control_side-panel {
   position: static;
+}
+
+/* Наведение принимает оболочка подсказки: disabled-кнопка не должна его перехватывать. */
+.table-excel-export-control__button:disabled,
+.export-table__table-button:disabled {
+  pointer-events: none;
 }
 
 .table-excel-export-control__column-selection {
@@ -267,17 +314,19 @@ onBeforeUnmount(stopSidePanelAlignment);
 }
 
 .table-excel-export-control__column-selection:not(
-    .table-excel-export-control__column-selection_side-panel
+    .table-excel-export-control__column-selection_side-panel,
+    .table-excel-export-control__column-selection_modal
   ) {
   position: absolute;
-  z-index: 20;
+  /* Ниже фиксированного хэдэра (10), выше содержимого таблицы. */
+  z-index: 9;
   right: 0;
   bottom: calc(100% + 10px);
 }
 
 .table-excel-export-control__column-selection_side-panel {
   position: absolute;
-  z-index: 20;
+  z-index: 9;
   top: var(--excel-export-panel-top, 0px);
   right: 0;
   height: var(--excel-export-panel-height, 100%);
@@ -285,17 +334,23 @@ onBeforeUnmount(stopSidePanelAlignment);
   overflow: hidden;
 }
 
-.table-excel-export-control__column-selection_side-panel
+.table-excel-export-control__column-selection:is(
+    .table-excel-export-control__column-selection_side-panel,
+    .table-excel-export-control__column-selection_modal
+  )
   :deep(aside.export-table) {
   height: 100%;
   max-height: 100%;
   min-height: 0;
   overflow: hidden;
   align-content: stretch;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
-.table-excel-export-control__column-selection_side-panel
+.table-excel-export-control__column-selection:is(
+    .table-excel-export-control__column-selection_side-panel,
+    .table-excel-export-control__column-selection_modal
+  )
   :deep(.export-table__table-wrapper) {
   height: auto;
   max-height: none;
@@ -303,25 +358,38 @@ onBeforeUnmount(stopSidePanelAlignment);
   overflow: hidden;
 }
 
-.table-excel-export-control__column-selection_side-panel
+.table-excel-export-control__column-selection:is(
+    .table-excel-export-control__column-selection_side-panel,
+    .table-excel-export-control__column-selection_modal
+  )
   :deep(.export-table__table) {
   height: 100%;
   max-height: 100%;
-  min-height: 0;
+  min-height: 0 !important;
+  --scroll-wrapper-min-height: 0px !important;
   --scroll-wrapper-height: 100% !important;
   --scroll-wrapper-max-height: 100% !important;
 }
 
-.table-excel-export-control__column-selection_side-panel :deep(.scroll-wrapper),
-.table-excel-export-control__column-selection_side-panel
-  :deep(.scroll-wrapper__vertical-wrapper),
-.table-excel-export-control__column-selection_side-panel
-  :deep(.scroll-wrapper__horizont-wrapper) {
+.table-excel-export-control__column-selection:is(
+    .table-excel-export-control__column-selection_side-panel,
+    .table-excel-export-control__column-selection_modal
+  )
+  :deep(
+    :is(
+        .scroll-wrapper,
+        .scroll-wrapper__vertical-wrapper,
+        .scroll-wrapper__horizont-wrapper
+      )
+  ) {
   height: 100%;
   min-height: 0;
 }
 
-.table-excel-export-control__column-selection_side-panel
+.table-excel-export-control__column-selection:is(
+    .table-excel-export-control__column-selection_side-panel,
+    .table-excel-export-control__column-selection_modal
+  )
   :deep(.scroll-wrapper__slot) {
   height: 100% !important;
   max-height: 100% !important;
@@ -329,11 +397,58 @@ onBeforeUnmount(stopSidePanelAlignment);
   overflow-y: auto;
 }
 
-.table-excel-export-control__column-selection_side-panel
+.table-excel-export-control__column-selection:is(
+    .table-excel-export-control__column-selection_side-panel,
+    .table-excel-export-control__column-selection_modal
+  )
   :deep(.export-table__table-buttons) {
   position: relative;
   z-index: 1;
   box-sizing: border-box;
   flex-shrink: 0;
+}
+
+/* Штатное правое окно; таблица под ним не участвует в расчёте его размеров. */
+.table-excel-export-control__modal :deep(.modal-right__content) {
+  height: 100dvh;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Отступ снизу задаёт родитель окна; соседняя панель не добавляет второй сдвиг. */
+.table-excel-export-control__modal :deep(.modal-right__bottom) {
+  bottom: 0;
+  flex-shrink: 0;
+}
+
+.table-excel-export-control__modal :deep(.modal-right__main) {
+  flex: 1;
+  min-height: 0;
+  /* Расстояние до панели кнопок задаёт gap родителя, без второго отступа списка. */
+  padding-bottom: 0;
+}
+
+.table-excel-export-control__column-selection_modal {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.table-excel-export-control__column-selection.table-excel-export-control__column-selection_modal
+  :deep(aside.export-table) {
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0;
+}
+
+/* Заголовок и крестик уже находятся в шапке ModalRight. */
+.table-excel-export-control__column-selection_modal
+  :deep(.export-table__title) {
+  display: none;
+}
+
+.table-excel-export-control__column-selection_modal
+  :deep(.export-table__table-th_name) {
+  width: auto;
+  white-space: normal;
 }
 </style>

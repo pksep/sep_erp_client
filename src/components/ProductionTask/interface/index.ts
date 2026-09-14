@@ -25,6 +25,7 @@ import {
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import type { ReorderProductionTasksDtoZodType } from '@pksep/zod-shared';
+import type { IOrdersSummaryByParent } from './orders-summary-by-parent.interface';
 
 export interface IShortOperationItem {
   id: number;
@@ -250,8 +251,6 @@ export interface IExecutiveContentProps<
     ITableSelectProps<T>,
     ITableSortProps<T> {
   isTourEnabled?: boolean;
-  printButtonId?: string;
-  printTargetId?: string;
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
 }
@@ -313,6 +312,7 @@ export interface ITablePTByEntityTask {
 
 export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
   tasks: ITablePTByEntityTask[];
+  summaryByParent?: IOrdersSummaryByParent | null;
 }
 
 export interface ITablePTByEntityEmit extends ITableRefreshEmit {

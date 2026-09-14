@@ -6,105 +6,106 @@
     @unmount-support="startThisTour"
   >
     <template #title> Задачи на отгрузку </template>
-    <ShipmentsTableBlock
-      ref="shipmentTableBlock"
-      data-testid="IssueShipment-ShipmentsTableBlock-Main"
-      data-tour-id="IssueShipment-ShipmentsTableBlock"
-      is-show-kit-remnants
-      :buyer-id="state.buyerId"
-      :is-sclad="false"
-      :is-show-plus="false"
-      :range="state.range"
-      :search-string="state.q"
-      :shipment-status="state.status"
-      @unmount-buyer-id="unmountBuyerId"
-      @unmount-range="unmountRange"
-      @unmount-search="unmountSearch"
-      @unmount-select-shipment="unmountSelectShipment"
-      @unmount-shipment-status="unmountShipmentStatus"
-    />
+    <div class="issue-shipment__export-layout">
+      <ShipmentsTableBlock
+        ref="shipmentTableBlock"
+        data-testid="IssueShipment-ShipmentsTableBlock-Main"
+        data-tour-id="IssueShipment-ShipmentsTableBlock"
+        is-show-kit-remnants
+        :buyer-id="state.buyerId"
+        :is-sclad="false"
+        :is-show-plus="false"
+        :range="state.range"
+        :search-string="state.q"
+        :selected-columns="selectedExcelColumns"
+        :shipment-status="state.status"
+        @unmount-buyer-id="unmountBuyerId"
+        @unmount-range="unmountRange"
+        @unmount-search="unmountSearch"
+        @unmount-select-shipment="unmountSelectShipment"
+        @unmount-shipment-status="unmountShipmentStatus"
+      />
 
-    <div class="action-btns" data-testid="IssueShipment-ActionsButtons">
-      <YButton
-        v-permission-disabled="{
-          resource: 'shipping.tasks',
-          action: 'create'
-        }"
-        class="action-btns__btn"
-        data-testid="IssueShipment-ActionsButtons-AddOrder"
-        data-tour-id="IssueShipment-Buttons-AddOrder"
-        size="small"
-        type="primary"
-        @click="
-          router.push({
-            name: 'issueshipment-add-order',
-            params: { edit: 'false', parent: 'null', id: 'null' }
-          })
-        "
-      >
-        <template v-slot:left-icon>
-          <YIcon name="plus" :height="16" :width="16" />
-        </template>
-        Создать заказ
-      </YButton>
+      <div class="action-btns" data-testid="IssueShipment-ActionsButtons">
+        <YButton
+          v-permission-disabled="{
+            resource: 'shipping.tasks',
+            action: 'create'
+          }"
+          class="action-btns__btn"
+          data-testid="IssueShipment-ActionsButtons-AddOrder"
+          data-tour-id="IssueShipment-Buttons-AddOrder"
+          size="small"
+          type="primary"
+          @click="
+            router.push({
+              name: 'issueshipment-add-order',
+              params: { edit: 'false', parent: 'null', id: 'null' }
+            })
+          "
+        >
+          <template v-slot:left-icon>
+            <YIcon name="plus" :height="16" :width="16" />
+          </template>
+          Создать заказ
+        </YButton>
 
-      <YButton
-        v-permission-disabled="{
-          resource: 'shipping.tasks',
-          action: 'update'
-        }"
-        data-testid="IssueShipment-ActionsButtons-EditOrder"
-        data-tour-id="IssueShipment-Buttons-EditOrder"
-        size="small"
-        type="primary"
-        :disabled="!state.selectShipments"
-        @click="
-          router.push({
-            name: 'issueshipment-edit-order',
-            params: {
-              edit: 'true',
-              parent: 'false',
-              id: state.selectShipments.id
-            }
-          })
-        "
-      >
-        <template v-slot:left-icon>
-          <YIcon name="editing" :height="16" :width="16" />
-        </template>
-        Редактировать
-      </YButton>
+        <YButton
+          v-permission-disabled="{
+            resource: 'shipping.tasks',
+            action: 'update'
+          }"
+          data-testid="IssueShipment-ActionsButtons-EditOrder"
+          data-tour-id="IssueShipment-Buttons-EditOrder"
+          size="small"
+          type="primary"
+          :disabled="!state.selectShipments"
+          @click="
+            router.push({
+              name: 'issueshipment-edit-order',
+              params: {
+                edit: 'true',
+                parent: 'false',
+                id: state.selectShipments.id
+              }
+            })
+          "
+        >
+          <template v-slot:left-icon>
+            <YIcon name="editing" :height="16" :width="16" />
+          </template>
+          Редактировать
+        </YButton>
 
-      <YButton
-        data-testid="IssueShipment-ActionsButtons-Print"
-        data-tour-id="IssueShipment-Buttons-Print"
-        size="small"
-        type="primary"
-        @click="printPage"
-      >
-        <template v-slot:left-icon>
-          <YIcon name="printer" :height="16" :width="16" />
-        </template>
-        Печать
-      </YButton>
+        <TableExcelExportControl
+          data-testid="IssueShipment-ExcelExport"
+          data-tour-id="IssueShipment-Buttons-ExcelExport"
+          side-panel-target=".shipments-table-block__table-wrapper"
+          side-panel
+          :column-definitions="ShipmentExcelExportColumnDefinitions"
+          :create-request="createExcelExportRequest"
+          :disabled="shipmentTableBlockRef?.isExcelExportDisabled ?? true"
+          @selection-change="selectedExcelColumns = $event"
+        />
 
-      <YButton
-        v-permission-disabled="{
-          resource: 'shipping.tasks',
-          action: 'archive'
-        }"
-        data-testid="IssueShipment-ActionsButtons-Archive"
-        data-tour-id="IssueShipment-Buttons-Archive"
-        size="small"
-        type="primary"
-        :disabled="!state.selectShipments"
-        @click="state.banDialog = true"
-      >
-        <template v-slot:left-icon>
-          <YIcon name="archive" :height="16" :width="16" />
-        </template>
-        Архив
-      </YButton>
+        <YButton
+          v-permission-disabled="{
+            resource: 'shipping.tasks',
+            action: 'archive'
+          }"
+          data-testid="IssueShipment-ActionsButtons-Archive"
+          data-tour-id="IssueShipment-Buttons-Archive"
+          size="small"
+          type="primary"
+          :disabled="!state.selectShipments"
+          @click="state.banDialog = true"
+        >
+          <template v-slot:left-icon>
+            <YIcon name="archive" :height="16" :width="16" />
+          </template>
+          Архив
+        </YButton>
+      </div>
     </div>
     <ModalPromptMini
       v-if="state.promtKeys"
@@ -135,7 +136,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { computed, reactive, useTemplateRef } from 'vue';
+import { computed, reactive, ref, useTemplateRef } from 'vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
 import { useShipmentStore } from '@/stores/shipments';
 import ModalPromptMini from '@/UI/ModalPromptMini';
@@ -144,7 +145,11 @@ import { showMessage } from '@/utils';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { ModelShipments, statusShipment } from '@pksep/zod-shared';
-import print from 'print-js';
+import {
+  ShipmentExcelExportColumnDefinitions,
+  type CreateShipmentExcelExport
+} from '@pksep/zod-shared';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { useTour } from '@/extensions/use-tour';
 import { issueShipmentTour } from './issue-shipment.tour';
 import useFilters from '@/extensions/filters/use-filter';
@@ -199,6 +204,14 @@ const state = reactive({
 });
 
 const shipmentTableBlockRef = useTemplateRef('shipmentTableBlock');
+const selectedExcelColumns = ref<Set<string>>(new Set());
+
+/** Запрашивает экспорт именно текущей выборки таблицы заказов. */
+const createExcelExportRequest = (
+  columns: string[]
+): CreateShipmentExcelExport => {
+  return shipmentTableBlockRef.value.createShipmentExcelExportRequest(columns);
+};
 
 /**
  * Сохраняет текущие фильтры страницы в query-параметры.
@@ -261,35 +274,26 @@ const unmount_promt = async result => {
   if (result) await archive();
   state.loader = false;
 };
-
-const printPage = () => {
-  print({
-    printable: 'issue-shipment',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Задачи на отгрузку',
-    font_size: '10pt',
-    maxWidth: '100%',
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.8;
-        }
-
-        .static {
-          position: static !important;
-        }
-      }
-    `
-  });
-};
 </script>
 
 <style scoped>
+.issue-shipment__export-layout {
+  position: relative;
+  min-width: 0;
+}
+
+/* Верхние фильтры остаются на месте; справа резервируется высота таблицы и действий. */
+:global(
+    .issue-shipment__export-layout:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+      :is(.shipments_block, .action-btns)
+  ) {
+  margin-right: 322px;
+  min-width: 0;
+  width: auto;
+}
+
 .action-btns {
   margin-top: 10px;
   display: flex;
