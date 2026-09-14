@@ -192,16 +192,16 @@
         <div
           ref="columnsRef"
           class="project-page__columns"
-          :class="{ 'project-page__columns--list': taskView === 'list' }"
           data-testid="ProjectPage-Columns"
-          :data-view="taskView"
           :aria-busy="state.isBoardLoading"
-          @wheel.capture="handleColumnsWheel"
-          @scroll.passive="handleTaskListScroll"
-          @dragover.capture="updateDragScroll($event.clientX, $event.clientY)"
-          @dragleave="handleDragLeave"
-          @drop.capture="stopDragScroll"
+          :class="{ 'project-page__columns--list': taskView === 'list' }"
+          :data-view="taskView"
           @dragend.capture="stopDragScroll"
+          @dragleave="handleDragLeave"
+          @dragover.capture="updateDragScroll($event.clientX, $event.clientY)"
+          @drop.capture="stopDragScroll"
+          @scroll.passive="handleTaskListScroll"
+          @wheel.capture="handleColumnsWheel"
         >
           <div
             v-if="state.isBoardLoading"
@@ -237,7 +237,6 @@
             :key="col.id"
             class="board-column"
             data-testid="ProjectPage-Column"
-            :data-task-column-id="col.id"
             :class="{
               'board-column--list': taskView === 'list',
               'board-column--collapsed':
@@ -246,8 +245,9 @@
               'board-column--drag-over':
                 state.dragOverId === col.id && state.draggedId !== col.id
             }"
-            :style="{ '--column-color': col.color || '#fff' }"
+            :data-task-column-id="col.id"
             :draggable="state.canDrag && canUpdateProjects"
+            :style="{ '--column-color': col.color || '#fff' }"
             @dragend="onDragEnd"
             @dragover.prevent="onDragOver(col.id)"
             @dragstart="onDragStart(col.id, $event)"
@@ -276,11 +276,11 @@
               <div class="board-column__header-info">
                 <button
                   v-if="taskView === 'list'"
-                  type="button"
                   class="board-column__collapse"
-                  :aria-label="`${collapsedColumnIds.has(col.id) ? 'Развернуть' : 'Свернуть'} колонку ${col.title}`"
-                  :aria-expanded="!collapsedColumnIds.has(col.id)"
+                  type="button"
                   :aria-controls="`task-column-${col.id}`"
+                  :aria-expanded="!collapsedColumnIds.has(col.id)"
+                  :aria-label="`${collapsedColumnIds.has(col.id) ? 'Развернуть' : 'Свернуть'} колонку ${col.title}`"
                   :data-testid="`ProjectPage-ColumnToggle-${col.id}`"
                   @click.stop="toggleTaskColumn(col.id)"
                 >
@@ -419,7 +419,6 @@
                 v-for="task in getVisibleColumnTasks(col.id)"
                 :key="task.id"
                 class="task-card-wrapper"
-                :data-task-id="task.id"
                 :class="{
                   'task-card-wrapper--drop-before':
                     state.taskDropTarget?.columnId === col.id &&
@@ -430,6 +429,7 @@
                     state.taskDropTarget?.taskId === task.id &&
                     state.taskDropTarget?.position === 'after'
                 }"
+                :data-task-id="task.id"
                 @dragover.prevent.stop="
                   onTaskDragOverCard(
                     col.id,
@@ -444,14 +444,14 @@
                   :prefix="projectPrefix"
                   :tag-options="tagOptions"
                   :task="task"
-                  :view="taskView"
                   :users="taskUsersOptions"
+                  :view="taskView"
                   @click="openEditTask(task)"
+                  @dragstart.stop.prevent
                   @pointerdown="
                     canUpdateProjects &&
                       taskPointerDrag.start($event, () => onTaskDragStart(task))
                   "
-                  @dragstart.stop.prevent
                   @update:assignee-ids="
                     val => handleTaskFieldUpdate(task.id, 'assigneeIds', val)
                   "
@@ -602,8 +602,8 @@
     :task="state.editingTask"
     :users="taskUsersOptions"
     @change-parent="requestTaskParentChange"
-    @location-saved="syncOpenTaskColumn"
     @create-subtask="createSubtask"
+    @location-saved="syncOpenTaskColumn"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeTaskModal"
@@ -630,8 +630,8 @@
     :task="state.subtaskEditingTask"
     :users="taskUsersOptions"
     @change-parent="requestTaskParentChange"
-    @location-saved="syncOpenTaskColumn"
     @create-subtask="createSubtask"
+    @location-saved="syncOpenTaskColumn"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeSubtaskModal"

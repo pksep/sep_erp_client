@@ -11,9 +11,9 @@
       <span class="task-card__number">{{ prefix }}-{{ task.taskNumber }}</span>
       <BoardUserFilter
         v-if="assignees.length"
-        class="task-card__assignees"
         v-model="assigneeIdsModel"
         v-permission-disabled="PROJECTS_PERMISSIONS.update"
+        class="task-card__assignees"
         data-testid="TaskCard-Assignees"
         variant="task-card"
         :options="users"
