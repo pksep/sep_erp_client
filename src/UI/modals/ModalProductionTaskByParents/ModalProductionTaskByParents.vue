@@ -281,7 +281,7 @@ const openOperationByPt = (task: ITablePTByEntityTask): void => {
     !task.productionEntityId ||
     !task.productionEntityType
   ) {
-    showMessage('', 'Нет данных для открытия ПЗ по операциям', 'w');
+    showMessage('', 'Нет данных для открытия производственного пути', 'w');
     return;
   }
 

@@ -391,4 +391,5 @@ export interface IOperationPathAdditionalProcessProps extends IDataTestidProp {
   entityType: StockOrderType;
   modalOpen: boolean;
   operationId?: number | null;
+  productionTaskId?: number | null;
 }

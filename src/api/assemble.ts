@@ -121,8 +121,20 @@ const useAssemble = () => {
     return res;
   };
 
-  const fetchAssembleById = async (id: number): Promise<ModelAssemble> => {
-    const res = await serverApi.get(`/assemble/${id}`, {
+  /**
+   * Загружает сборку и при необходимости привязывает операции к выбранному ПЗ.
+   * @param id Идентификатор сборки.
+   * @param productionTaskId Идентификатор выбранного производственного задания.
+   */
+  const fetchAssembleById = async (
+    id: number,
+    productionTaskId?: number | null
+  ): Promise<ModelAssemble> => {
+    // Для обычного производственного пути сохраняем прежний адрес запроса.
+    const productionTaskQuery = productionTaskId
+      ? `?productionTaskId=${productionTaskId}`
+      : '';
+    const res = await serverApi.get(`/assemble/${id}${productionTaskQuery}`, {
       parsed: true
     });
     return res;

@@ -144,7 +144,8 @@ const loadProcess = async (force = false): Promise<void> => {
     const result = await fetchTaskByOperation(
       props.entityId,
       props.entityType,
-      props.operationId
+      props.operationId,
+      props.productionTaskId || undefined
     );
 
     if (requestVersion !== localState.requestVersion) {
@@ -154,7 +155,7 @@ const loadProcess = async (force = false): Promise<void> => {
 
     // Подсвечиваем ПЗ, которое сервер сопоставил с открытой сущностью.
     localState.activeProductionTaskId =
-      result?.mainEntity?.productionTaskId || null;
+      props.productionTaskId || result?.mainEntity?.productionTaskId || null;
 
     // Успешный результат кешируем до закрытия текущей модалки.
     localState.isLoaded = Boolean(result);
@@ -276,7 +277,8 @@ watch(
     props.catalogEntityId,
     props.catalogEntityType,
     props.entityType,
-    props.operationId
+    props.operationId,
+    props.productionTaskId
   ],
   () => {
     // Исключаем перенос данных ПЗ между разными производственными сущностями.

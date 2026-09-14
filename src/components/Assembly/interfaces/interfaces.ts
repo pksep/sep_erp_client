@@ -76,6 +76,8 @@ export type TOperationPathComplectationTable = 'cbeds' | 'detals' | 'materials';
 
 export interface IModalOperationPathProps extends IDataTestidProp, IYModal {
   assembleId?: number | null;
+  operationId?: number | null;
+  productionTaskId?: number | null;
 }
 
 export interface IModalOperationPathEmit extends IYModalEmit {

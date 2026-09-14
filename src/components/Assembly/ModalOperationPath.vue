@@ -20,7 +20,7 @@
         :assemble="state.fetchedAssemble"
         :entity="state.fetchedAssemble.cbed"
         :entity-type="state.typeIzd"
-        :operation="state.fetchedAssembleTechProcess?.operations?.[0]"
+        :operation="displayedOperation"
       />
       <div data-testid="ModalOperationPath-OperationTable-Wrapper">
         <OperationTable
@@ -45,7 +45,8 @@
         :entity-id="props.assembleId"
         :entity-type="StockOrderType.ass"
         :modal-open="props.open"
-        :operation-id="state.fetchedAssembleTechProcess?.operations?.[0]?.id"
+        :operation-id="displayedOperation?.id"
+        :production-task-id="props.productionTaskId"
       />
 
       <Accordion
@@ -260,6 +261,23 @@ const productionTaskEntityType = computed<EntityTypes | null>(() => {
 });
 
 /**
+ * Возвращает операцию для информационного блока и связанного процесса ПЗ.
+ */
+const displayedOperation = computed<ModelOperation | null>(() => {
+  const operations = state.fetchedAssembleTechProcess?.operations || [];
+
+  // При открытии из ячейки операции показываем именно нажатую операцию.
+  if (props.operationId) {
+    return (
+      operations.find(operation => operation.id === props.operationId) || null
+    );
+  }
+
+  // Обычные точки входа сохраняют прежнюю первую операцию маршрута.
+  return operations[0] || null;
+});
+
+/**
  * Объединяет покупные и расходные позиции в таблицу «Материалы» из дизайна.
  */
 const materialItems = computed(() => [
@@ -364,7 +382,10 @@ const loadAssemble = async (): Promise<boolean> => {
 
   try {
     // Выполняем основной запрос, необходимый для отображения модального окна.
-    const assemble = await assembleStore.fetchAssembleById(props.assembleId);
+    const assemble = await assembleStore.fetchAssembleById(
+      props.assembleId,
+      props.productionTaskId
+    );
 
     if (!assemble) {
       // Пустой ответ основного запроса отображаем на все модальное окно.
@@ -504,6 +525,10 @@ watch(
     }
     if (!props.assembleId) return closeModal();
     await initialize();
+  },
+  {
+    // Адаптер операции может создать модалку уже с открытым состоянием.
+    immediate: true
   }
 );
 </script>
@@ -606,16 +631,17 @@ h4 {
 
 .operation-path-modal {
   --modal-right-vertical-padding: 15px;
-  --modal-right-horizontal-padding: 15px;
+  --modal-right-horizontal-padding: 30px;
 }
 
 .operation-path-modal :deep(.modal-right__title) {
-  --base-title-font-size: 14px;
+  --base-title-font-size: 20px;
+  font-weight: 700;
 }
 
 .operation-path-modal :deep(.base-title__icon) {
-  width: 14px;
-  height: 14px;
+  width: 24px;
+  height: 24px;
 }
 
 .operation-path-modal :deep(.operation-path-info__table),

@@ -24,7 +24,7 @@
         :entity="state.fetchedMetaloworking.detal"
         :entity-type="ActionEntityTypes.detal"
         :metalloworkin="state.fetchedMetaloworking"
-        :operation="state.fetchedMetaloworkingProcess?.operations?.[0]"
+        :operation="displayedOperation"
       />
 
       <div
@@ -57,7 +57,8 @@
         :entity-id="props.metaloworkingId"
         :entity-type="StockOrderType.metall"
         :modal-open="props.open"
-        :operation-id="state.fetchedMetaloworkingProcess?.operations?.[0]?.id"
+        :operation-id="displayedOperation?.id"
+        :production-task-id="props.productionTaskId"
       />
 
       <Accordion
@@ -224,6 +225,23 @@ const operationTable = ref();
 const information = ref<InstanceType<typeof Information> | null>(null);
 
 /**
+ * Возвращает операцию для информационного блока и связанного процесса ПЗ.
+ */
+const displayedOperation = computed<ModelOperation | null>(() => {
+  const operations = state.fetchedMetaloworkingProcess?.operations || [];
+
+  // При открытии из ячейки операции показываем именно нажатую операцию.
+  if (props.operationId) {
+    return (
+      operations.find(operation => operation.id === props.operationId) || null
+    );
+  }
+
+  // Обычные точки входа сохраняют прежнюю первую операцию маршрута.
+  return operations[0] || null;
+});
+
+/**
  * Показывает краткую подсказку для заголовка производственного пути.
  */
 const showProductionPathHelp = (): void => {
@@ -306,7 +324,8 @@ const loadMetalworking = async (): Promise<boolean> => {
 
     // Выполняем основной запрос, необходимый для отображения модального окна.
     const work = await metalworkingStore.fetchMetaloworkingById(
-      props.metaloworkingId
+      props.metaloworkingId,
+      props.productionTaskId
     );
 
     if (!work) {
@@ -597,16 +616,17 @@ table th {
 
 .operation-path-modal {
   --modal-right-vertical-padding: 15px;
-  --modal-right-horizontal-padding: 15px;
+  --modal-right-horizontal-padding: 30px;
 }
 
 .operation-path-modal :deep(.modal-right__title) {
-  --base-title-font-size: 14px;
+  --base-title-font-size: 20px;
+  font-weight: 700;
 }
 
 .operation-path-modal :deep(.base-title__icon) {
-  width: 14px;
-  height: 14px;
+  width: 24px;
+  height: 24px;
 }
 
 .operation-path-modal :deep(.operation-path-info__table),
