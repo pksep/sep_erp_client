@@ -408,7 +408,7 @@ h3 {
 
 .header-waybill {
   display: grid;
-  grid-template-columns: minmax(280px, 0.85fr) minmax(520px, 1.35fr) 400px;
+  grid-template-columns: 501px minmax(520px, 1fr) 400px;
   align-items: start;
   gap: 15px;
 }
@@ -416,12 +416,13 @@ h3 {
 .information__operation {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 15px;
 }
 
 .information__operation :deep(.row-label) {
   gap: 5px;
-  font-size: 14px;
+  font-size: 18px;
+  line-height: 24px;
 }
 
 .information__entity {

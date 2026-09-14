@@ -615,13 +615,17 @@ table th {
 }
 
 .operation-path-modal {
-  --modal-right-vertical-padding: 15px;
+  --modal-right-vertical-padding: 30px;
   --modal-right-horizontal-padding: 30px;
 }
 
 .operation-path-modal :deep(.modal-right__title) {
   --base-title-font-size: 20px;
   font-weight: 700;
+}
+
+.operation-path-modal :deep(.modal-right__title .base-title__title) {
+  line-height: 120%;
 }
 
 .operation-path-modal :deep(.base-title__icon) {

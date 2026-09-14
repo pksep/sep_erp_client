@@ -74,7 +74,7 @@
       <template #head>
         <YHeadTableRow
           data-testid="OperationPathInfo-TableRow"
-          style="height: 50px"
+          style="height: 30px"
         >
           <YTableTh
             colspan="14"
