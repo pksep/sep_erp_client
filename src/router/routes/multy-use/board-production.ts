@@ -1,4 +1,5 @@
 import { RouteRecordRaw } from 'vue-router';
+import { PRODUCTION_BOARD_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const boardProductionRoute: RouteRecordRaw = {
   path: 'board-production',
@@ -17,7 +18,10 @@ const boardProductionRoute: RouteRecordRaw = {
     orderType: route.query.orderType,
     isReadnessToComplectation: route.query.isReadnessToComplectation
   }),
-  meta: { title: 'Онлайн табло по ПЗ' }
+  meta: {
+    title: 'Онлайн табло по ПЗ',
+    permission: PRODUCTION_BOARD_VIEW_PERMISSION
+  }
 };
 
 export default boardProductionRoute;

@@ -33,7 +33,12 @@ export const routes: RouteRecordRaw[] = [
         path: '',
         name: 'main',
         component: WorkTable,
-        meta: { title: 'Главная' },
+        meta: {
+          // Главная служит безопасной точкой возврата, даже если роль не имеет
+          // разрешений на остальные разделы приложения.
+          title: 'Главная',
+          public: true
+        },
         props: route => ({
           type: route.query.type
         })
@@ -43,7 +48,10 @@ export const routes: RouteRecordRaw[] = [
         path: '/archive',
         name: 'archive',
         component: () => import('@/views/Archive/Archive.vue'),
-        meta: { title: 'Архив' },
+        meta: {
+          title: 'Архив',
+          permission: { resource: 'control.archive', action: 'view' }
+        },
         props: route => ({
           // Фильтр старта даты
           type: route.query.type,
@@ -60,13 +68,19 @@ export const routes: RouteRecordRaw[] = [
           {
             path: '',
             name: 'projects',
-            component: () => import('@/views/TaskBoard/ProjectsPage.vue')
+            component: () => import('@/views/TaskBoard/ProjectsPage.vue'),
+            meta: {
+              permission: { resource: 'general.projects', action: 'view' }
+            }
           },
           {
             path: ':id',
             name: 'project',
             component: () => import('@/views/TaskBoard/ProjectPage.vue'),
-            meta: { title: 'Проект' }
+            meta: {
+              title: 'Проект',
+              permission: { resource: 'general.projects', action: 'view' }
+            }
           }
         ]
       },
@@ -75,7 +89,10 @@ export const routes: RouteRecordRaw[] = [
         path: '/calendar',
         name: 'calendar',
         component: () => import('@/views/Calendar/CalendarPage.vue'),
-        meta: { title: 'Календарь' }
+        meta: {
+          title: 'Календарь',
+          permission: { resource: 'general.calendar', action: 'view' }
+        }
       },
 
       {
@@ -91,7 +108,8 @@ export const routes: RouteRecordRaw[] = [
         name: 'testImg',
         component: () => import('@/views/TestPages/TestImg.vue'),
         meta: {
-          title: 'Тестовая страница изображения'
+          title: 'Тестовая страница изображения',
+          system: true
         }
       },
 
@@ -115,7 +133,10 @@ export const routes: RouteRecordRaw[] = [
           // Поисковая строка
           q: route.query.q
         }),
-        meta: { title: 'Результаты работы' }
+        meta: {
+          title: 'Результаты работы',
+          permission: { resource: 'general.work-results', action: 'view' }
+        }
       },
 
       {
@@ -130,7 +151,10 @@ export const routes: RouteRecordRaw[] = [
           // Поисковая строка
           fileQ: route.query.fileQ
         }),
-        meta: { title: 'База Файлов' }
+        meta: {
+          title: 'База Файлов',
+          permission: { resource: 'files.library', action: 'view' }
+        }
       },
       {
         path: '/contactbase',
@@ -152,7 +176,10 @@ export const routes: RouteRecordRaw[] = [
           // Выбранные компании
           contactCompanyIds: route.query.contactCompanyIds
         }),
-        meta: { title: 'База контактов' }
+        meta: {
+          title: 'База контактов',
+          permission: { resource: 'catalog.contacts', action: 'view' }
+        }
       },
       {
         path: '/companybase',
@@ -178,7 +205,10 @@ export const routes: RouteRecordRaw[] = [
           // Выбранные материалы
           companyMaterialIds: route.query.companyMaterialIds
         }),
-        meta: { title: 'База компаний' }
+        meta: {
+          title: 'База компаний',
+          permission: { resource: 'catalog.companies', action: 'view' }
+        }
       },
 
       {
@@ -186,7 +216,8 @@ export const routes: RouteRecordRaw[] = [
         name: 'actions',
         component: () => import('@/views/Settings/Actions.vue'),
         meta: {
-          title: 'История действий'
+          title: 'История действий',
+          permission: { resource: 'control.actions', action: 'view' }
         },
         props: route => ({
           // Начальная дата фильтра
@@ -235,7 +266,8 @@ export const routes: RouteRecordRaw[] = [
     name: 'not-found',
     component: NotFound,
     meta: {
-      title: 'Страница не найдена'
+      title: 'Страница не найдена',
+      public: true
     }
   },
 
@@ -243,7 +275,8 @@ export const routes: RouteRecordRaw[] = [
     path: '/:catchAll(.*)',
     component: NotFound,
     meta: {
-      title: 'Страница не найдена'
+      title: 'Страница не найдена',
+      public: true
     }
   },
 
@@ -251,7 +284,8 @@ export const routes: RouteRecordRaw[] = [
     path: '/health',
     component: Health,
     meta: {
-      title: 'Проверка сервиса'
+      title: 'Проверка сервиса',
+      public: true
     }
   }
 ];

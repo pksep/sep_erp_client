@@ -188,6 +188,7 @@
             :data-testid="`${dataTestid}-RowShipment-${shipment.id}`"
           >
             <YTableTd
+              v-permission-disabled="SHIPMENT_COMPLECTATION_VIEW_POLICY"
               class="order-complit-table__td"
               :data-testid="`${dataTestid}-RowShipment-${shipment.id}-TdPopover`"
               @click.stop="
@@ -242,6 +243,7 @@
             </YTableTd>
 
             <YTableTd
+              v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
               class="order-complit-table__td order-complit-table__td_link"
               :data-testid="`${dataTestid}-RowShipment-${shipment.id}-TdNameProduct`"
               @click="handleOpenProduct(shipment.productId)"
@@ -281,6 +283,7 @@
           :key="state.keyComplectation"
           :data-testid="`OrderComplit-ModalKomplect-ComplectationModal${state.selectedShipment?.id}`"
           :shipment="state.selectedShipment"
+          @close="state.isShowComplecationModal = false"
         />
 
         <ModalShComlitUpdate
@@ -313,6 +316,7 @@ import {
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
 import {
+  ActionEntityTypes,
   dateToFormat,
   ModelShComplit,
   ModelShipments
@@ -321,6 +325,12 @@ import { random } from 'lodash';
 import { defineAsyncComponent, onMounted, reactive, watch } from 'vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
+import {
+  PRODUCTS_VIEW_PERMISSION,
+  SHIPMENT_COMPLECTATION_VIEW_POLICY
+} from '@/utils/permissions/permission-policies';
+import { usePermissionsStore } from '@/stores/permissions';
 
 const ModalProduct = defineAsyncComponent(
   () => import('@/components/BaseProduct/ModalProduct.vue')
@@ -341,7 +351,9 @@ defineOptions({
 });
 
 const { $tt } = useTransate();
+const permissionsStore = usePermissionsStore();
 const { getActulaShipmentDate } = useOrderComplitTable();
+const { canViewCatalogEntity } = useCatalogEntityPermissions();
 const {
   state: stateComplitPopover,
   closePopover: closePopoverComplit,
@@ -426,7 +438,11 @@ const handleOpenDesciption = (description: string): void => {
   state.isShowDescriptionModal = true;
 };
 
+/** Открывает состав заказа по правам отгрузки, независимо от базы изделий. */
 const handleOpenComplectetion = (shipment: ModelShipments): void => {
+  if (!permissionsStore.canRequirement(SHIPMENT_COMPLECTATION_VIEW_POLICY))
+    return;
+
   state.keyComplectation = random(1, 999);
   state.selectedShipment = shipment;
   state.isShowComplecationModal = true;
@@ -438,6 +454,8 @@ const handleOpenComplit = (complit: ModelShComplit): void => {
 };
 
 const handleOpenProduct = (id: number): void => {
+  if (!canViewCatalogEntity(ActionEntityTypes.product)) return;
+
   state.selectedProductId = id;
   state.isShowProductModal = true;
 };

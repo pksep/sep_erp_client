@@ -96,12 +96,13 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import BaseTable from '@/components/SaveBaseData/BaseTable.vue';
 import useDb from '@/components/SaveBaseData/extensions/use-db';
 import { showMessage } from '@/utils';
 import useInaction from '@/components/SaveBaseData/extensions/use-inaction';
+import { SETTINGS_BACKUPS_CREATE_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const composableDb = useDb();
 const {
@@ -112,12 +113,12 @@ const {
   handleChooseDb
 } = composableDb;
 const composableInaction = useInaction();
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 
 const { inaction, isCanChange } = composableInaction;
 
 const hasAccess = computed(() =>
-  authStore.hasRoleAccess('settings', 'changeEverything', 'backup', true)
+  permissionsStore.canRequirement(SETTINGS_BACKUPS_CREATE_PERMISSION)
 );
 
 const state = reactive<{

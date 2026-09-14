@@ -123,6 +123,7 @@
           >
             <!-- Оборудование / Исполнитель -->
             <YTableTd
+              v-permission-disabled="executerPermission"
               class="workload-table__td link"
               :data-testid="`${dataTestid}-TableRowOperation-${executer.executer.id}-OperationName`"
               @click="handleClickOnExecuter(executer.executer.id)"
@@ -234,6 +235,8 @@ import {
 } from '@/components/ProductionTask/Workload/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import { usePermissionsStore } from '@/stores/permissions';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
@@ -243,6 +246,7 @@ defineOptions({
 });
 
 const router = useRouter();
+const permissionsStore = usePermissionsStore();
 
 const props = withDefaults(defineProps<IWorkloadTableProps>(), {
   dataTestid: 'WorkloadTable',
@@ -262,6 +266,11 @@ const executerLabel = computed(() => {
   if (props.type === StockOrderType.ass) return 'Исполнитель';
   return 'Оборудование';
 });
+
+/** Право просмотра сотрудника применяется только к строкам исполнителей. */
+const executerPermission = computed(() =>
+  props.type === StockOrderType.ass ? EMPLOYEES_VIEW_PERMISSION : undefined
+);
 
 const datesArray = computed(() => {
   const dates = Array.from(
@@ -308,7 +317,18 @@ const handleClickOnOperation = (id: number): void => {
   openInNewTab(route.fullPath);
 };
 
+/**
+ * Открывает задания выбранного сотрудника или оборудования.
+ * @param id Идентификатор исполнителя либо оборудования.
+ */
 const handleClickOnExecuter = (id: number): void => {
+  // Переход к сотруднику запрещён без права просмотра его данных.
+  if (
+    props.type === StockOrderType.ass &&
+    !permissionsStore.canRequirement(EMPLOYEES_VIEW_PERMISSION)
+  )
+    return;
+
   let route: RouteLocationResolved;
 
   if (props.type === StockOrderType.metall) {

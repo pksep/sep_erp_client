@@ -165,6 +165,7 @@
                     :options="[
                       {
                         value: 'Список заказов',
+                        permission: ORDERS_LIST_VIEW_POLICY,
                         function: () => {
                           openShipmentsModal(item);
                         }
@@ -172,6 +173,10 @@
 
                       {
                         value: 'ПЗ по родителям',
+                        disabled: !permissionsStore.canRequirement(
+                          PRODUCTION_TASKS_VIEW_PERMISSION
+                        ),
+                        disabledReason: PRODUCTION_TASKS_VIEW_PERMISSION.reason,
                         function: () => {
                           openModalPTByParents(item);
                         }
@@ -337,6 +342,9 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import {
   getVisibleExcelColumnDefinitions,
   ProductionTaskEquipmentExcelExportColumnDefinitions
@@ -379,9 +387,9 @@ import {
   h,
   reactive,
   useTemplateRef,
+  withDirectives,
   type VNodeChild,
-  watch,
-  withDirectives
+  watch
 } from 'vue';
 import vNumberColored from '@/utils/directives/v-number-colored';
 import draggableComponent from 'vuedraggable';
@@ -409,6 +417,8 @@ import {
   ITableHeaderRenderData,
   ITableSortItem
 } from '@/UI/interfaces/interfaces';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -458,6 +468,8 @@ const ModalMaterialInformation = defineAsyncComponent(
   () => import('@/components/Materials/ModalMaterialInformation.vue')
 );
 
+const permissionsStore = usePermissionsStore();
+
 defineOptions({
   name: 'ExecutiveTable'
 });
@@ -470,6 +482,8 @@ const props = withDefaults(defineProps<IExecutiveTableProps>(), {
   sortArr: () => productionTaskByEquipmentTableConfig,
   tourIdPrefix: 'ExecutiveTable'
 });
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const emit = defineEmits<IExecutiveEquipmentEmit>();
 
@@ -989,32 +1003,35 @@ const renderImageCell = (data: ExecutiveEquipmentRenderData) => {
  * @returns VNode ячейки наименования.
  */
 const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
-  return h(
-    TableTd,
-    {
-      class: 'executive-table__td executive-table__td_name link',
-      'data-testid': `${props.dataTestid}-Row${data.item.id}-Name`,
-      onClick: () => handleClickName(data.item)
-    },
-    () =>
-      h(
-        TableNameCell,
-        {
-          attention: data.item.attention,
-          dataTestid: `${props.dataTestid}-Row${data.item.id}-Name-TableNameCell`,
-          description: data.item?.description,
-          discontinued: data.item.discontinued,
-          footerDataTestid: `${props.dataTestid}-Row${data.item.id}-Name-Footer`,
-          isOrderedByStockOrder: data.item.isOrderedByStockOrder,
-          isShowReadness: false,
-          operations: data.item.operation,
-          onUnmountClickOperation: () => handleClickOperation(data.item),
-          readness: 0
-        },
-        {
-          default: () => data.item.name
-        }
-      )
+  return withDirectives(
+    h(
+      TableTd,
+      {
+        class: 'executive-table__td executive-table__td_name link',
+        'data-testid': `${props.dataTestid}-Row${data.item.id}-Name`,
+        onClick: () => handleClickName(data.item)
+      },
+      () =>
+        h(
+          TableNameCell,
+          {
+            attention: data.item.attention,
+            dataTestid: `${props.dataTestid}-Row${data.item.id}-Name-TableNameCell`,
+            description: data.item?.description,
+            discontinued: data.item.discontinued,
+            footerDataTestid: `${props.dataTestid}-Row${data.item.id}-Name-Footer`,
+            isOrderedByStockOrder: data.item.isOrderedByStockOrder,
+            isShowReadness: false,
+            operations: data.item.operation,
+            onUnmountClickOperation: () => handleClickOperation(data.item),
+            readness: 0
+          },
+          {
+            default: () => data.item.name
+          }
+        )
+    ),
+    [[vPermissionDisabled, getCatalogEntityViewPermission(data.item.type)]]
   );
 };
 
@@ -2121,6 +2138,8 @@ const handleClickOnMaterial = (item: IExecutiveTableItem): void => {
 };
 
 const handleClickName = (item: IExecutiveTableItem): void => {
+  if (!canViewCatalogEntity(item.type)) return;
+
   state.selectedId = item.entityId;
   state.selectedType = item.type;
   switch (item.type) {
@@ -2288,7 +2307,11 @@ const handleClickOnExecuter = (position: IExecutiveTableItem): void => {
   }
 };
 
+/** Открывает родительские ПЗ только при разрешённом просмотре заданий. */
 const openModalPTByParents = (item: IExecutiveTableItem): void => {
+  // Защищаем обработчик дополнительно к disabled пункту меню.
+  if (!permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION))
+    return;
   state.selectedEntityId = item.entityId;
   state.selectedType = item.type;
   state.isShowPTByParentModal = true;

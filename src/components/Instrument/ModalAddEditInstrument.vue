@@ -87,7 +87,6 @@
 
     <template #bottom>
       <div
-        v-if="state.hasAcess"
         class="modal-instrument__buttons"
         data-testid="ModalAddEditInstrument-Content-Buttons"
       >
@@ -99,6 +98,7 @@
           >Отменить</YButton
         >
         <YButton
+          v-permission-disabled="savePermission"
           data-testid="ModalAddEditInstrument-Content-Buttons-Button-2"
           @click="handleSave"
         >
@@ -110,7 +110,7 @@
 </template>
 
 <script setup lang="ts">
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { computed, ComputedRef, reactive, watch } from 'vue';
 import {
   IModalAddEditInstrumentProps,
@@ -122,11 +122,12 @@ import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { isClientError } from '@pksep/reqi';
 import useInstrument from '@/api/instrument';
+import { SETTINGS_TOOLS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 defineOptions({
   name: 'ModalAddEditInstrument'
 });
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const { fetchCheckInstrumentNameExisting } = useInstrument();
 
 const props = defineProps<IModalAddEditInstrumentProps>();
@@ -138,13 +139,11 @@ const state = reactive<{
   instanceType: InstansTypeInstrument;
   labelAction: ComputedRef<string>;
   labelType: ComputedRef<string>;
-  hasAcess: ComputedRef<boolean>;
 }>({
   hashObjet: {},
   nameInstrument: '',
   instanceType:
     props.parametrs?.data?.instance_type || InstansTypeInstrument.tools,
-  hasAcess: authStore.hasRoleAccess('baseTools', 'changeEverything'),
   labelAction: computed(() => {
     let label: 'Создание' | 'Редактирование' = 'Создание';
     if (props.parametrs?.type !== ActionsEnum.create) label = 'Редактирование';
@@ -156,6 +155,13 @@ const state = reactive<{
     return label;
   })
 });
+
+/** Возвращает разрешение сохранения для текущего режима модального окна. */
+const savePermission = computed(() =>
+  props.parametrs?.type === ActionsEnum.update
+    ? SETTINGS_TOOLS_PERMISSIONS.update
+    : SETTINGS_TOOLS_PERMISSIONS.create
+);
 
 watch(
   () => props.open,
@@ -191,6 +197,9 @@ const handleCancel = (): void => {
 };
 
 const handleSave = async (): Promise<void> => {
+  // Программный вызов не должен отправлять данные без права текущей роли.
+  if (!permissionsStore.canRequirement(savePermission.value)) return;
+
   if (state.nameInstrument.length < 3) {
     showMessage('', 'Слишком короткое наименование', 'w');
     return;

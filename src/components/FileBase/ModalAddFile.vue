@@ -222,7 +222,6 @@
       </template>
     </section>
     <div
-      v-if="state.hasAcess"
       class="basefile__modal-btns"
       :data-testid="`${props.dataTestid}-Buttons`"
     >
@@ -240,6 +239,9 @@
         :is-can-show="isOverCountLimitFiles"
       >
         <YButton
+          v-permission-disabled="
+            props.uploadPermission || FILE_LIBRARY_CREATE_PERMISSION
+          "
           class="upload-btn"
           :data-testid="`${props.dataTestid}-Button-Upload`"
           :disabled="isOverCountLimitFiles"
@@ -267,7 +269,6 @@
  */
 
 import { computed, onMounted, reactive, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { FileType, photoPreloadUrl } from '@pksep/zod-shared';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
@@ -275,9 +276,9 @@ import type { IModalAddFileProps } from '@/components/FileBase/interfaces/interf
 import BaseImage from '@/UI/Files/BaseImage.vue';
 import useDocuments from '@/api/documents';
 import { isClientError } from '@pksep/reqi';
+import { FILE_LIBRARY_CREATE_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const { checkNameUniq, pushDocuments } = useDocuments();
-const authStore = useAuthStore();
 
 const emit = defineEmits(['unmount', 'close']);
 const props = withDefaults(defineProps<IModalAddFileProps>(), {
@@ -301,10 +302,7 @@ const state = reactive({
   docType: '',
   arrItemsFile: [],
   selectedItem: null,
-  isShowSlideModal: false,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseFile', 'changeEverything')
-  )
+  isShowSlideModal: false
 });
 
 // Кол-во файлов
@@ -365,7 +363,9 @@ const checkUniqueName = debounce(async (): Promise<void> => {
     const pormises = [];
     for (const fileName of uniqueNames) {
       const checkFuncPromise = async (): Promise<void> => {
-        const id = Number(await checkNameUniq(fileName));
+        const id = Number(
+          await checkNameUniq(fileName, props.attachmentEntityType)
+        );
         resultsMap.set(fileName, id);
       };
 
@@ -447,7 +447,7 @@ const addFiles = async (getFormData = 'pushfile') => {
   }
 
   try {
-    const res = await pushDocuments(formData);
+    const res = await pushDocuments(formData, props.attachmentEntityType);
 
     showMessage('', 'Файлы успешно загружены', 's');
 
@@ -496,7 +496,10 @@ const mountAddFile = async (): Promise<void> => {
 
     for (const doc of arr) {
       const index = arr.indexOf(doc);
-      const oldProductId = await checkNameUniq(doc.name);
+      const oldProductId = await checkNameUniq(
+        doc.name,
+        props.attachmentEntityType
+      );
       arr[index].isUnique = oldProductId !== 0;
 
       // Оборачиваем в промис, потому что функция photoPreloadUrl использует не callback не отслеживаем

@@ -1,5 +1,12 @@
 <template>
-  <div>
+  <div
+    v-permission-disabled="{
+      resource: 'catalog.products',
+      action: 'view',
+      reason:
+        'Таблица изделий недоступна: у текущей роли нет разрешения на просмотр изделий'
+    }"
+  >
     <BasePaginationTable
       ref="basePaginationTable"
       data-tour-id="BaseProducts-Table"
@@ -11,8 +18,10 @@
       :placeholder="$tt('tables.product.placeholder')"
       :search-string="props.searchString"
       :title="$tt('tables.product.title')"
-      :total-items-count="productStore.allProductsCount"
-      :with-operations-items-count="state.withOperationsProductsCount.length"
+      :total-items-count="canView ? productStore.allProductsCount : 0"
+      :with-operations-items-count="
+        canView ? state.withOperationsProductsCount.length : 0
+      "
       @clear-all-items-mutation="productStore.clearProduct"
       @unmount-pagination="unmountPagination"
     >
@@ -132,9 +141,16 @@ import type { ITableProductNewProps } from '@/components/BaseProduct/interfaces/
 import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { usePermissionsStore } from '@/stores/permissions';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 
 const productStore = useProductStore();
+const permissionsStore = usePermissionsStore();
+
+// Закрытая таблица остаётся видимой, но не раскрывает данные и не вызывает API.
+const canView = computed(() =>
+  permissionsStore.can('catalog.products', 'view')
+);
 
 const props = withDefaults(defineProps<ITableProductNewProps>(), {});
 
@@ -149,11 +165,13 @@ const state = reactive({
   isErrorFetch: false,
   withOperationsProductsCount: [],
   allProduct: computed(() =>
-    productStore.allProduct.filter(item =>
-      props.idsToIgnore !== undefined
-        ? !props.idsToIgnore.includes(item.id)
-        : item
-    )
+    canView.value
+      ? productStore.allProduct.filter(item =>
+          props.idsToIgnore !== undefined
+            ? !props.idsToIgnore.includes(item.id)
+            : item
+        )
+      : []
   ),
   unmountPaginationData: null
 });
@@ -165,6 +183,9 @@ const { entity, activateElement } = useActiveElements(props);
 watch(
   () => props.filterParams,
   async () => {
+    // Запрещённый просмотр не инициирует повторную загрузку по фильтру.
+    if (!canView.value) return;
+
     // Показываем полный скелетон, так как смена фильтра перезапрашивает таблицу с первой страницы.
     state.loader = true;
 
@@ -208,6 +229,9 @@ const setFetchError = (error: unknown): void => {
  * @param data Параметры страницы, поиска и связанных фильтров.
  */
 const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
+  // События внутреннего пагинатора не должны обходить ограничение просмотра.
+  if (!canView.value) return;
+
   // Пагинацией считаем только запросы страниц больше первой.
   const isPagination = data.page > 0;
 
@@ -249,6 +273,9 @@ const unmountDbClick = (product: ModelProduct): void =>
   emits('unmount-dbl-set', product);
 
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
+  // Централизованно блокируем все повторные запросы закрытой таблицы.
+  if (!canView.value) return;
+
   const parametrs = {
     ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams?.isSortedByAttention,
@@ -272,6 +299,9 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 };
 
 onMounted(async () => {
+  // Начальная загрузка выполняется только при наличии права просмотра изделий.
+  if (!canView.value) return;
+
   try {
     state.withOperationsProductsCount =
       await productStore.fetchAllProductOperation({

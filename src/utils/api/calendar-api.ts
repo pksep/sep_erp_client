@@ -1,14 +1,45 @@
+import type { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
+import { CALENDAR_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { guardPermissionRequest } from '@/utils/permissions/permission-request-guard';
+
 const CALENDAR_BASE = '/calendar-api';
 
 interface CalendarApiOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
 }
 
+/** Сопоставляет Calendar API-запрос с разрешением текущего раздела. */
+const getCalendarRequestPermission = (
+  path: string,
+  method?: string
+): TPermissionPolicy => {
+  // Добавление комментария меняет существующее событие, а не создаёт его.
+  if (method === 'POST' && /\/events\/[^/]+\/comments(?:\?|$)/.test(path)) {
+    return CALENDAR_PERMISSIONS.update;
+  }
+  // DELETE в календаре является архивированием события.
+  if (method === 'DELETE') return CALENDAR_PERMISSIONS.archive;
+  // POST создаёт встречу, отметку либо календарную ссылку задачи.
+  if (method === 'POST') return CALENDAR_PERMISSIONS.create;
+  // PATCH изменяет уже существующее событие.
+  if (method === 'PATCH' || method === 'PUT') {
+    return CALENDAR_PERMISSIONS.update;
+  }
+  // GET и запрос без явного метода относятся к просмотру календаря.
+  return CALENDAR_PERMISSIONS.view;
+};
+
 async function calendarApiFetch<T = unknown>(
   path: string,
   options: CalendarApiOptions = {}
 ): Promise<{ ok: boolean; status: number; data: T }> {
   const { body, headers, ...rest } = options;
+
+  // Ролевой отказ завершается до сетевого вызова и возвращает обычный API-ответ.
+  const deniedResult = guardPermissionRequest<T>(
+    getCalendarRequestPermission(path, options.method)
+  );
+  if (deniedResult) return deniedResult;
 
   let res: Response;
   try {

@@ -11,6 +11,7 @@
 
     <div
       v-if="isEdit"
+      v-permission-disabled="props.editPermission"
       class="avatar-block__edit"
       data-testid="AvatarBlock-Edit"
     >

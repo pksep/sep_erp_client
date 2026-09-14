@@ -4,6 +4,7 @@
     v-bind="props"
     width="1255px"
     is-edit
+    :action-permission="props.actionPermission"
     :data-testid="`${props.dataTestid}`"
     :description="stateForm.description"
     :documents="stateForm.documents"
@@ -105,6 +106,7 @@
         </div>
 
         <FilterSelect
+          v-permission-disabled="COMPANIES_VIEW_PERMISSION"
           class="modal-add-provider-order-supply__provider-filter"
           default-value="Не выбрано"
           title="Поставщик:"
@@ -202,12 +204,21 @@ import {
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import TemplateItemModal from '@/UI/Modal/TemplateItemModal.vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { COMPANIES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { EnumCompanyType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ModalAddProviderOrderSupply'
 });
+
+const props = withDefaults(defineProps<IModalAddProviderOrderSupplyProps>(), {
+  dataTestid: 'ModalAddProviderOrderSupply',
+  isMaterialDeficitOrder: false
+});
+const emit = defineEmits<IModelAddProviderOrderSupplyEmit>();
+const permissionsStore = usePermissionsStore();
 
 const {
   state: stateForm,
@@ -223,12 +234,9 @@ const {
   resetForm,
   replacementDeliveryItem: unmountReplacementDeliveryItem,
   createDelivery
-} = useDeliverySupplyForm();
-
-const props = withDefaults(defineProps<IModalAddProviderOrderSupplyProps>(), {
-  dataTestid: 'ModalAddProviderOrderSupply'
+} = useDeliverySupplyForm({
+  isMaterialDeficitOrder: props.isMaterialDeficitOrder
 });
-const emit = defineEmits<IModelAddProviderOrderSupplyEmit>();
 
 const isCanChoose = computed(() => Boolean(state.selectedItem));
 
@@ -285,7 +293,12 @@ const handleChoose = (): void => {
   state.selectedItem = null;
 };
 
+/** Открывает список поставщиков только при доступе к базе компаний. */
 const handleClickProviders = (): void => {
+  // Защитная проверка не позволяет смонтировать модалку и отправить запрос.
+  if (!permissionsStore.canRequirement(COMPANIES_VIEW_PERMISSION)) return;
+
+  // Разрешённый пользователь продолжает штатный сценарий выбора поставщика.
   state.isShowProvidersModal = true;
 };
 

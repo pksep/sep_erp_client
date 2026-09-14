@@ -54,12 +54,11 @@
  * [DiscoveryConditions]:
  * Кликнул на селект "Добавить" 3 пункт - деталь (тип Д)
  */
-import { computed, onMounted, reactive } from 'vue';
+import { onMounted, reactive } from 'vue';
 import BaseModal from '@/layouts/BaseModal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import { useAuthStore } from '@/stores/auth';
 import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
 import TableCbed from '@/components/CbEd/TableCbedNew.vue';
 import TableDetal from '@/components/BaseDetal/TableDetalNew.vue';
@@ -67,8 +66,6 @@ import { IModalBaseDetalProps } from '@/components/BaseDetal/interfaces/interfac
 import { IListType } from '@/layouts/interfaces/interfaces';
 import { useDetalsSelection } from '@/extensions/use-detals-selection';
 import { EntityTypes } from '@pksep/zod-shared';
-
-const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalBaseDetalProps>(), {
   dataTestid: 'ModalBaseDetal',
@@ -90,9 +87,6 @@ const {
 const state = reactive({
   isDisabledAdd: false,
   detalList: [],
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseDetal', 'changeEverything')
-  ),
   openModal: false,
   idsToIgnore: []
 });

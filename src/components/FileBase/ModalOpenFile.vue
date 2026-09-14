@@ -128,7 +128,8 @@
           :data-testid="`${props.dataTestid}-FileModalInfo-Block`"
         >
           <YButton
-            v-if="!state.isEdit && props.editable && state.hasAccess"
+            v-if="!state.isEdit && props.editable"
+            v-permission-disabled="FILE_LIBRARY_UPDATE_PERMISSION"
             class="file-modal__info__editing"
             size="small"
             type="secondary"
@@ -364,7 +365,6 @@
 
 import print from 'print-js';
 import { computed, reactive, ref } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { ActionEntityTypes, FileType, ModelUser } from '@pksep/zod-shared';
 import {
@@ -383,10 +383,10 @@ import useFile from '@/extensions/file/use-file';
 import ModalRight from '@/UI/ModalRight.vue';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
 import useDocuments from '@/api/documents';
+import { FILE_LIBRARY_UPDATE_PERMISSION } from '@/utils/permissions/permission-policies';
 import { isClientError } from '@pksep/reqi';
 
 const usersStore = useUsersStore();
-const authStore = useAuthStore();
 const { downloadFile, getLoadFile } = useFile();
 const { checkNameUniq, fetchFileById, updateDataFile } = useDocuments();
 
@@ -424,9 +424,6 @@ const state = reactive({
   responsibleUserId: 0,
   name: '',
   id: null,
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('baseFile', 'changeEverything')
-  ),
   getUsers: computed(() => usersStore.getUsers),
   type: '',
   ava: false,

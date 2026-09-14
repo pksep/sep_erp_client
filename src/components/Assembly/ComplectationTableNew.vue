@@ -166,6 +166,7 @@
 
         <!-- Наименование -->
         <YTableTd
+          v-permission-disabled="getCatalogEntityViewPermission(type)"
           class="complectation-table__td complectation-table__td_name link"
           @click="handleClickOnName(item.id)"
         >
@@ -342,6 +343,7 @@ import { IzdType } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import { ITableRefreshEmit } from '@/UI/interfaces/interfaces';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 defineOptions({
   name: 'ComplectationTableNew'
@@ -353,6 +355,8 @@ const { fetchMetalloworkingByDetalIdLight } = useMetalloworking();
 const props = withDefaults(defineProps<ICOmplectationTableNewProps>(), {
   dataTestid: 'ComplectationTableNew'
 });
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const emit = defineEmits<ITableRefreshEmit>();
 
@@ -434,6 +438,8 @@ const unmountCloseModal = (): void => {
 };
 
 const handleClickOnName = (id: number): void => {
+  if (!canViewCatalogEntity(props.type)) return;
+
   state.selectedId = id;
   switch (props.type) {
     case IzdType.cbed:

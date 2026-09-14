@@ -8,7 +8,7 @@
     @unmounted="$emit('unmount-unmounted')"
   >
     <div
-      v-if="loader"
+      v-if="isLoaderVisible"
       class="modal-right__loader-wrapper"
       :data-testid="`${props.dataTestid}-LoaderWrapper`"
     >
@@ -121,39 +121,44 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, reactive, useSlots } from 'vue';
-import type { IYModal } from '@/UI/interfaces/interfaces';
-import type { IDataTestidProp } from '@/utils/types/types';
+import {
+  computed,
+  onMounted,
+  onUnmounted,
+  reactive,
+  useSlots,
+  watch
+} from 'vue';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
+import { subscribeForbiddenAccess } from '@/utils/api/forbidden-interceptor';
+import type {
+  IModalRightEmits,
+  IModalRightProps,
+  IModalRightState
+} from '@/UI/interfaces/modal-right';
 
 defineOptions({
   name: 'ModalRight'
 });
-
+let unsubscribeForbiddenAccess: (() => void) | null = null;
 const slots = useSlots();
-const props = withDefaults(
-  defineProps<IYModal & { loader?: boolean } & IDataTestidProp>(),
-  {
-    height: '100%',
-    loader: false,
-    isError: false,
-    dataTestid: 'ModalRight',
-    displayCloseBtn: false
-  }
-);
-const emit = defineEmits<{
-  (e: 'unmount-close'): void;
-  (e: 'unmount-unmounted'): void;
-  (e: 'unmount-end-animation'): void;
-  (e: 'unmount-support'): void;
-  (e: 'unmount-refresh'): void;
-}>();
-
-const state = reactive<{
-  openModal: boolean;
-}>({
-  openModal: false
+const props = withDefaults(defineProps<IModalRightProps>(), {
+  height: '100%',
+  loader: false,
+  isError: false,
+  dataTestid: 'ModalRight',
+  displayCloseBtn: false
 });
+const emit = defineEmits<IModalRightEmits>();
+
+const state = reactive<IModalRightState>({
+  openModal: false,
+  hasForbiddenError: false
+});
+
+const isLoaderVisible = computed(
+  () => props.loader && !state.hasForbiddenError
+);
 
 const classMain = computed(() => [
   {
@@ -173,12 +178,42 @@ const closeModal = () => {
   emit('unmount-close');
 };
 
+/** Закрывает модалку, данные которой сервер запретил загружать текущей роли. */
+const handleForbiddenAccess = (): void => {
+  // Фоновый 403 не должен закрывать уже загруженное окно.
+  if (!props.loader || state.hasForbiddenError) return;
+
+  // Сначала скрываем loader, затем запускаем штатное закрытие потребителя.
+  state.hasForbiddenError = true;
+  closeModal();
+};
+
+watch(
+  () => props.open,
+  isOpen => {
+    // Новое открытие начинает независимый цикл загрузки.
+    if (isOpen) state.hasForbiddenError = false;
+  }
+);
+
+watch(
+  () => props.loader,
+  isLoading => {
+    // Успешное завершение очищает состояние предыдущей ошибки.
+    if (!isLoading) state.hasForbiddenError = false;
+  }
+);
+
 onUnmounted(() => {
+  // Удалённая модалка больше не реагирует на глобальные ошибки запросов.
+  unsubscribeForbiddenAccess?.();
   closeModal();
 });
 
 onMounted(() => {
   state.openModal = true;
+  // Каждая открытая модалка самостоятельно оценивает своё состояние loader.
+  unsubscribeForbiddenAccess = subscribeForbiddenAccess(handleForbiddenAccess);
 });
 </script>
 
