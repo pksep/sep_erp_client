@@ -89,33 +89,25 @@
           />
         </div>
 
-        <YTooltip
-          class="order-suppliers__tooltip"
-          data-testid="OrderSuppliers-Main-Button-Tooltip"
-          position="top-center"
-          :hint="createButtonHint"
-          :is-can-show="isShowTooltipCreateButton"
+        <YButton
+          v-permission-disabled="WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.create"
+          class="order-suppliers__button"
+          data-testid="OrderSuppliers-Main-Button"
+          size="small"
+          @click="handleOpenModalCreate"
         >
-          <YButton
-            class="order-suppliers__button"
-            data-testid="OrderSuppliers-Main-Button"
-            size="small"
-            :disabled="!hasAccess"
-            @click="handleOpenModalCreate"
-          >
-            <template #left-icon>
-              <YIcon
-                class="order-suppliers__icon"
-                data-testid="OrderSuppliers-Main-Button-Icon"
-                height="16"
-                name="plus16"
-                width="16"
-              />
-            </template>
+          <template #left-icon>
+            <YIcon
+              class="order-suppliers__icon"
+              data-testid="OrderSuppliers-Main-Button-Icon"
+              height="16"
+              name="plus16"
+              width="16"
+            />
+          </template>
 
-            <template #default> Создать заказ </template>
-          </YButton>
-        </YTooltip>
+          <template #default> Создать заказ </template>
+        </YButton>
       </div>
 
       <ModalAddOrder
@@ -134,7 +126,6 @@ import {
   ModelStockOrder,
   WarehouseReadinessDateFilterEnum
 } from '@pksep/zod-shared';
-import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, onMounted, defineAsyncComponent } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useOrderSuppliersTable from '@/components/Sclad/OrderSuppliers/extensions/use-order-suppliers-table';
@@ -143,12 +134,11 @@ import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import Chip from '@/UI/Chips/Chip.vue';
 import { IOrderSuppliersRouteProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import { getWarehouseReadinessDateFilterByActiveState } from '@/utils/filters/warehouse-readiness-date-filter';
+import { WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalAddOrder = defineAsyncComponent(
   () => import('@/components/Sclad/OrderSuppliers/ModalAddOrder.vue')
 );
-
-const authStore = useAuthStore();
 
 const props = defineProps<IOrderSuppliersRouteProps>();
 
@@ -209,21 +199,6 @@ const state = reactive<{
   isShowModalCreate: false,
   filterResetKey: 0
 });
-
-const hasAccess = computed(() =>
-  authStore.hasRoleAccess(
-    'sclad',
-    'changeEverything',
-    'orderingSuppliers',
-    true
-  )
-);
-
-const createButtonHint = computed(() => {
-  return !hasAccess.value ? 'Нет прав на создание' : '';
-});
-
-const isShowTooltipCreateButton = computed(() => !hasAccess.value);
 
 const disabledFilters = computed(
   () => stateOrderSuppliersTable.loader || stateOrderSuppliersTable.isPagination
@@ -357,7 +332,7 @@ onMounted(async () => {
   height: calc(100vh - 350px);
 }
 
-.order-suppliers__tooltip {
+.order-suppliers__button {
   align-self: flex-end;
 }
 </style>

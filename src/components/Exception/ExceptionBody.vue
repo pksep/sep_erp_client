@@ -20,6 +20,7 @@
 
     <div class="exception-body__buttons" :data-testid="`${dataTestid}-Buttons`">
       <YButton
+        v-permission-disabled="SETTINGS_EXCLUSIONS_PERMISSIONS.create"
         class="exception-body__button"
         size="small"
         :data-testid="`${dataTestid}-Buttons-Create`"
@@ -34,6 +35,7 @@
       </YButton>
 
       <YButton
+        v-permission-disabled="SETTINGS_EXCLUSIONS_PERMISSIONS.update"
         class="exception-body__button"
         size="small"
         :data-testid="`${dataTestid}-Buttons-Edit`"
@@ -49,6 +51,7 @@
       </YButton>
 
       <YButton
+        v-permission-disabled="SETTINGS_EXCLUSIONS_PERMISSIONS.archive"
         class="exception-body__button"
         size="small"
         :data-testid="`${dataTestid}-Buttons-Delete`"
@@ -97,6 +100,8 @@ import useExceptionTable from '@/components/Exception/extension/use-exception-ta
 import type { IExceptionBodyProps } from '@/components/Exception/interface';
 import { showMessage } from '@/utils';
 import { ModeInteractionEnum } from '@/utils/enums';
+import { SETTINGS_EXCLUSIONS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { usePermissionsStore } from '@/stores/permissions';
 import { isClientError, isConflictError } from '@pksep/reqi';
 import { IzdType } from '@pksep/zod-shared';
 import type { ModelExclusion } from '@pksep/zod-shared';
@@ -126,6 +131,7 @@ const props = withDefaults(defineProps<IExceptionBodyProps>(), {
 });
 
 const { fetchDeleteException } = useException();
+const permissionsStore = usePermissionsStore();
 
 const {
   fetchExceptions,
@@ -223,6 +229,10 @@ const handleSelectException = (id: number | null): void => {
  * @returns {void}
  */
 const handleClickCreateExecution = (): void => {
+  // Программный вызов не должен открывать форму без права создания.
+  if (!permissionsStore.canRequirement(SETTINGS_EXCLUSIONS_PERMISSIONS.create))
+    return;
+
   // Переключаем модальное окно в режим создания.
   state.modeExceptionModal = ModeInteractionEnum.create;
 
@@ -235,6 +245,10 @@ const handleClickCreateExecution = (): void => {
  * @returns {void}
  */
 const handleClickEditException = (): void => {
+  // Программный вызов не должен открывать форму без права изменения.
+  if (!permissionsStore.canRequirement(SETTINGS_EXCLUSIONS_PERMISSIONS.update))
+    return;
+
   // Не открываем редактирование без выбранной строки.
   if (state.selectedId === null) return;
 
@@ -250,6 +264,10 @@ const handleClickEditException = (): void => {
  * @returns {void}
  */
 const handleClickDeleteException = (): void => {
+  // Программный вызов не должен открывать подтверждение без права архивации.
+  if (!permissionsStore.canRequirement(SETTINGS_EXCLUSIONS_PERMISSIONS.archive))
+    return;
+
   // Не открываем подтверждение без выбранной строки.
   if (state.selectedId === null) return;
 
@@ -275,6 +293,10 @@ const handleSaveException = (item: ModelExclusion): void => {
  * @returns {Promise<void>} Promise завершения удаления исключения
  */
 const handleConfirmDeleteException = async (): Promise<void> => {
+  // Повторно проверяем право непосредственно перед изменяющим API-запросом.
+  if (!permissionsStore.canRequirement(SETTINGS_EXCLUSIONS_PERMISSIONS.archive))
+    return;
+
   // Не отправляем запрос без выбранного исключения.
   if (state.selectedId === null) return;
 

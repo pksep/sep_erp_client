@@ -11,7 +11,10 @@ const productionChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'production',
-    component: () => import('@/views/Production/Production.vue')
+    component: () => import('@/views/Production/Production.vue'),
+    meta: {
+      permission: { resource: 'production.overview', action: 'view' }
+    }
   },
 
   productionTaskRoute,
@@ -29,7 +32,8 @@ const productionRoute: RouteRecordRaw = {
   path: '/production',
   children: productionChildren,
   meta: {
-    title: 'Производство'
+    title: 'Производство',
+    permission: { resource: 'production.overview', action: 'view' }
   }
 };
 

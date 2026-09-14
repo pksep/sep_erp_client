@@ -6,7 +6,10 @@ const assembleChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'assembly',
-    component: () => import('@/views/Assembly/Assembly.vue')
+    component: () => import('@/views/Assembly/Assembly.vue'),
+    meta: {
+      permission: { resource: 'production.assembly', action: 'view' }
+    }
   },
   getMultyRoute(
     operationAssemblyRoute,
@@ -17,7 +20,10 @@ const assembleChildren: RouteRecordRaw[] = [
 const assembleProductionRoute: RouteRecordRaw = {
   path: 'assembly',
   children: assembleChildren,
-  meta: { title: 'Сборка' }
+  meta: {
+    title: 'Сборка',
+    permission: { resource: 'production.assembly', action: 'view' }
+  }
 };
 
 export default assembleProductionRoute;

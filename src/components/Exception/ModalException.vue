@@ -67,6 +67,7 @@
         </YButton>
 
         <YButton
+          v-permission-disabled="savePermission"
           class="exception-modal__button"
           data-tour-id="ModalException-SaveButton"
           :disabled="disabledSaveButton"
@@ -92,6 +93,8 @@ import { modalExceptionTour } from '@/components/Exception/modal-exception.tour'
 import { isAbortError, showMessage } from '@/utils';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import { ModeInteractionEnum } from '@/utils/enums';
+import { SETTINGS_EXCLUSIONS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { usePermissionsStore } from '@/stores/permissions';
 import { isClientError, isConflictError } from '@pksep/reqi';
 import { EnumExclusionType, IzdType } from '@pksep/zod-shared';
 import {
@@ -112,6 +115,7 @@ type TExceptionModalStyleProperty = '--width';
 
 const { fetchCreateException, fetchExceptionById, fetchUpdateException } =
   useException();
+const permissionsStore = usePermissionsStore();
 
 const emit = defineEmits<IExceptionModalEmit>();
 
@@ -167,6 +171,18 @@ const disabledSaveButton = computed(
     state.isLoading ||
     !state.exceptionType ||
     (!state.value && state.exceptionType === EnumExclusionType.disignation)
+);
+
+/** Возвращает разрешение для сохранения в текущем режиме модального окна. */
+const savePermission = computed(() =>
+  props.mode === ModeInteractionEnum.create
+    ? SETTINGS_EXCLUSIONS_PERMISSIONS.create
+    : SETTINGS_EXCLUSIONS_PERMISSIONS.update
+);
+
+/** Определяет, разрешено ли текущей роли сохранить исключение. */
+const canSaveByPermission = computed(() =>
+  permissionsStore.canRequirement(savePermission.value)
 );
 
 const titleLabel = computed(() => {
@@ -326,6 +342,9 @@ const initModalState = async (): Promise<void> => {
  * @returns {Promise<void>} Promise завершения сохранения исключения
  */
 const handleSave = async (): Promise<void> => {
+  // Программный вызов не должен отправлять изменяющий запрос без права роли.
+  if (!canSaveByPermission.value) return;
+
   if (!state.exceptionType) {
     showMessage('', 'Выберите тип поля', 'w');
     return;

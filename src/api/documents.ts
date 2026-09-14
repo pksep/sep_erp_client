@@ -3,6 +3,7 @@ import {
   AttachDocumentToEntityDtoType,
   IPaginationReturnData,
   ModelDocuments,
+  ModuleIncludeForDocumentEnum,
   QueryPaginationDtoType,
   UnpinDocumentDtoType,
   UpdateDocumentDtoType
@@ -28,16 +29,31 @@ const useDocuments = () => {
     return res;
   };
 
+  /** Получает документы из общего архива без доступа к обычной базе файлов. */
+  const fetchArchiveFiles = async (
+    data: QueryPaginationDtoType
+  ): Promise<IPaginationReturnData<ModelDocuments> | null> => {
+    return serverApi.post(`/documents/archive`, data, {
+      parsed: true
+    });
+  };
+
   /**
    * Проверяет уникальность имени документа.
    * @param name имя документа для проверки
+   * @param typeEntity контекст редактора сущности для проверки разрешения
    */
   const checkNameUniq = async (
-    name: string
+    name: string,
+    typeEntity?: ModuleIncludeForDocumentEnum
   ): Promise<number | boolean | null> => {
+    // Контекст разрешает проверку имени при загрузке непосредственно из редактора.
+    const query = typeEntity
+      ? `?typeEntity=${encodeURIComponent(typeEntity)}`
+      : '';
     // Отправляем на сервер нормализованное имя без крайних пробелов.
     const res = await serverApi.post(
-      `/documents/name/check`,
+      `/documents/name/check${query}`,
       { name: name.trim() },
       {
         parsed: true
@@ -51,12 +67,18 @@ const useDocuments = () => {
   /**
    * Создает несколько документов.
    * @param data данные для создания документов
+   * @param typeEntity контекст редактора сущности для проверки разрешения
    */
   const pushDocuments = async (
-    data: FormData
+    data: FormData,
+    typeEntity?: ModuleIncludeForDocumentEnum
   ): Promise<ModelDocuments[] | null> => {
+    // Multipart body недоступен guard до interceptor, поэтому контекст идёт в query.
+    const query = typeEntity
+      ? `?typeEntity=${encodeURIComponent(typeEntity)}`
+      : '';
     // Передаем DTO напрямую: serverApi сам сериализует объект запроса.
-    const res = await serverApi.post(`/documents/add`, data, {
+    const res = await serverApi.post(`/documents/add${query}`, data, {
       parsed: true
     });
 
@@ -152,6 +174,7 @@ const useDocuments = () => {
 
   return {
     fetchFilesByParams,
+    fetchArchiveFiles,
     checkNameUniq,
     pushDocuments,
     bannedFiles,

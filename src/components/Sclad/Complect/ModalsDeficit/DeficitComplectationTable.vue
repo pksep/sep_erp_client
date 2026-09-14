@@ -351,6 +351,9 @@
             <!-- Наименование принадлежности -->
             <YTableTd
               v-if="isFull"
+              v-permission-disabled="
+                getCatalogEntityViewPermission(item.parent?.type)
+              "
               class="deficit-complectation-table__td link"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SUBName`"
               @click="handleClickParentName(item)"
@@ -377,6 +380,11 @@
 
             <!-- Наименование -->
             <YTableTd
+              v-permission-disabled="
+                getCatalogEntityViewPermission(
+                  getComplectationCatalogEntityType(item.type)
+                )
+              "
               class="deficit-complectation-table__td deficit-complectation-table__td_name link"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Name`"
               @click="handleClickName(item)"
@@ -632,6 +640,7 @@ import {
 } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const PIECES_UNIT_ID = EdizmIdByName[UnitsEnum.pc];
 const PIECES_UNIT_NAME = returnEzName(PIECES_UNIT_ID);
@@ -642,6 +651,8 @@ defineOptions({
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 const router = useRouter();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const props = withDefaults(defineProps<IDeficitCompectationTableProps>(), {
   dataTestid: 'DeficitComplectationTable',
@@ -748,6 +759,21 @@ const getComplectationMeasureName = (
   return '';
 };
 
+/**
+ * Преобразует ключ раздела спецификации в тип сущности каталога.
+ */
+const getComplectationCatalogEntityType = (
+  type: SpetificationEntityKeys
+): ActionEntityTypes => {
+  // Сборочные единицы и детали имеют отдельные карточки каталогов.
+  if (type === SpetificationEntityKeys.listCbed) return ActionEntityTypes.cbed;
+  if (type === SpetificationEntityKeys.listDetal)
+    return ActionEntityTypes.detal;
+
+  // Покупные детали и материалы открываются одной карточкой материала.
+  return ActionEntityTypes.material;
+};
+
 watch(
   () => props.items,
   () => {
@@ -765,6 +791,10 @@ watch(
  * @param item
  */
 const handleClickName = (item: IDeficitComplectationItemWithAction): void => {
+  // Не открываем карточку без права просмотра соответствующего каталога.
+  if (!canViewCatalogEntity(getComplectationCatalogEntityType(item.type)))
+    return;
+
   state.selectedId = item.id;
   switch (item.type) {
     case SpetificationEntityKeys.listCbed:
@@ -792,6 +822,10 @@ const handleClickParentName = (
   item: IDeficitComplectationItemWithAction
 ): void => {
   if (!item.parent) return;
+
+  // Не открываем карточку принадлежности без права просмотра её каталога.
+  if (!canViewCatalogEntity(item.parent.type)) return;
+
   state.selectedId = item.parent.id;
   switch (item.parent.type) {
     case EntityTypes.cbed:

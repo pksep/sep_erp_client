@@ -22,6 +22,7 @@
     <div class="calendar-toolbar__actions">
       <div class="calendar-create">
         <YButton
+          v-permission-disabled="CALENDAR_PERMISSIONS.create"
           class="calendar-create__button"
           data-tour-id="Calendar-Create"
           :size="SizesEnum.small"
@@ -147,6 +148,7 @@ import type {
   ICalendarToolbarProps
 } from '@/views/Calendar/interfaces/calendar';
 import { withSelectedCalendarUsers } from '@/components/Calendar/utils/calendar-user-options';
+import { CALENDAR_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const props = defineProps<ICalendarToolbarProps>();
 const emit = defineEmits<ICalendarToolbarEmits>();
@@ -495,6 +497,13 @@ const userOptionsWithSelection = computed(() =>
   border: none;
   border-radius: 5px;
   box-shadow: none;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.calendar-create__button:not(.disabled-yui-kit):hover {
+  background: #5485f5;
 }
 
 .calendar-create__button :deep(span) {
@@ -502,9 +511,17 @@ const userOptionsWithSelection = computed(() =>
   align-items: center;
 }
 
+.calendar-create__button:not(.disabled-yui-kit) :deep(span) {
+  color: var(--white);
+}
+
 .calendar-create__button :deep(.icon-yui-kit) {
   width: 16px;
   height: 16px;
+}
+
+.calendar-create__button:not(.disabled-yui-kit) :deep(.icon-yui-kit) {
+  color: var(--white);
 }
 
 @media (max-width: 820px) {

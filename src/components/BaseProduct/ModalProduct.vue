@@ -158,6 +158,7 @@
 
           <TableDocument
             class="short-information__document"
+            permission-resource="files.attachments.product"
             :change-slide="changeSlide"
             :data-testid="`${props.dataTestid}-TableDocument`"
             :documents="state.selectedProduct.documents"
@@ -596,6 +597,7 @@ const updateProductForModal = async (): Promise<void> => {
   // Сбрасываем ошибку перед повторной загрузкой.
   state.isFetchError = false;
   state.loader = true;
+
   try {
     // Выполняем основной запрос модального окна.
     const product = await productStore.getAllProductById({
@@ -646,7 +648,10 @@ watch(
   () => props.open,
   async () => {
     if (props.open) {
-      if (!props.id) return closeModal();
+      if (!props.id) {
+        closeModal();
+        return;
+      }
 
       await updateProductForModal();
     } else {

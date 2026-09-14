@@ -4,8 +4,9 @@
 
     <template #default>
       <MaterialTableList light @unmount-set="unmountSetMaterial" />
-      <div v-if="state.hasAcess" class="action-btns">
+      <div class="action-btns">
         <YButton
+          v-permission-disabled="CATALOG_MATERIALS_PERMISSIONS.create"
           data-tour-id="BaseMaterials-CreateBtn"
           size="small"
           type="primary"
@@ -17,6 +18,7 @@
           Создать
         </YButton>
         <YButton
+          v-permission-disabled="CATALOG_MATERIALS_PERMISSIONS.create"
           data-tour-id="BaseMaterials-CreateCopyBtn"
           size="small"
           type="primary"
@@ -37,19 +39,12 @@
           Создать копированием
         </YButton>
         <YButton
+          v-permission-disabled="CATALOG_MATERIALS_PERMISSIONS.update"
           data-tour-id="BaseMaterials-EditBtn"
           size="small"
           type="primary"
           :disabled="!state.isSelected"
-          @click="
-            router.push({
-              name: 'material-edit',
-              params: {
-                copy: 'false',
-                id: state.selectedMaterial?.id
-              }
-            })
-          "
+          @click="openMaterialEditor"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="editing" width="16" />
@@ -57,6 +52,7 @@
           Редактировать
         </YButton>
         <YButton
+          v-permission-disabled="CATALOG_MATERIALS_PERMISSIONS.archive"
           data-tour-id="BaseMaterials-ArchiveBtn"
           size="small"
           type="primary"
@@ -89,8 +85,7 @@
 <script setup lang="ts">
 import { showMessage } from '@/utils';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
-import { computed, defineAsyncComponent, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { defineAsyncComponent, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import type { LocationQueryValue } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
@@ -99,6 +94,8 @@ import type { ModelMaterial } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useTour } from '@/extensions/use-tour';
 import { baseMaterialsTour } from './basematerials.tour';
+import { usePermissionsStore } from '@/stores/permissions';
+import { CATALOG_MATERIALS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
@@ -117,7 +114,7 @@ defineProps<{
 }>();
 
 const materialStore = useMaterialStore();
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const router = useRouter();
 const { startThisTour } = useTour('base-materials-tour', baseMaterialsTour);
 
@@ -125,12 +122,25 @@ const state = reactive({
   loader: false,
   banDialogOpen: false,
   keyModals: 0,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseMaterial', 'changeEverything')
-  ),
   isSelected: false,
-  selectedMaterial: null
+  selectedMaterial: null as ModelMaterial | null
 });
+
+/** Открывает редактор только при наличии разрешения на изменение материала. */
+const openMaterialEditor = async (): Promise<void> => {
+  // Переход разрешён только для реально выбранного материала.
+  if (!state.selectedMaterial) return;
+  // Проверка в обработчике дополняет визуальную блокировку общей директивы.
+  if (!permissionsStore.canRequirement(CATALOG_MATERIALS_PERMISSIONS.update)) {
+    return;
+  }
+
+  // Для разрешённой роли сохраняем прежнюю навигацию в редактор материала.
+  await router.push({
+    name: 'material-edit',
+    params: { copy: 'false', id: state.selectedMaterial.id }
+  });
+};
 
 const openBan = (): void => {
   state.banDialogOpen = !state.banDialogOpen;

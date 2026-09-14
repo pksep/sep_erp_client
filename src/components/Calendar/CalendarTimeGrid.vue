@@ -236,7 +236,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 .calendar-grid__times {
   position: sticky;
   left: 0;
-  z-index: 6;
+  z-index: 7;
   grid-column: 1;
   display: flex;
   flex-direction: column;

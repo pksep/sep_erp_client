@@ -110,8 +110,7 @@
  * Кликнул на 'Присвоить к...' -> Присвоить к Поставщику
  */
 
-import { computed, onMounted, reactive, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { onMounted, reactive, watch } from 'vue';
 import SelectCompanyTable from '@/components/Company/SelectCompanyTable.vue';
 import type { IModalListCompanyProps } from './interfaces/interface.ts';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -124,14 +123,10 @@ const props = withDefaults(defineProps<IModalListCompanyProps>(), {
 });
 
 const emits = defineEmits(['unmount', 'change']);
-const authStore = useAuthStore();
 
 const state = reactive({
   openModal: false,
-  selectedCompanies: [],
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('companyBase', 'changeEverything')
-  )
+  selectedCompanies: []
 });
 
 const selectCompany = (companies: ModelCompany[]) => {

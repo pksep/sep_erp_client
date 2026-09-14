@@ -4,6 +4,7 @@ import type {
   ModelInventary,
   ModelMaterial
 } from '@pksep/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 
 const parentElement = (e: Event): HTMLElement =>
   (e.target as HTMLElement).parentElement;
@@ -11,6 +12,7 @@ const parentElement = (e: Event): HTMLElement =>
 export const useAccessories = ({ entries, functions }): any => [
   {
     name: 'Изделие',
+    entityType: ActionEntityTypes.product,
     entries: entries.products,
     tableColumns: [
       { title: 'Обозначение', data: 'designation' },
@@ -21,6 +23,7 @@ export const useAccessories = ({ entries, functions }): any => [
   },
   {
     name: 'Сборочная единица',
+    entityType: ActionEntityTypes.cbed,
     entries: entries.cbeds,
     tableColumns: [
       { title: 'Обозначение', data: 'designation' },
@@ -31,6 +34,7 @@ export const useAccessories = ({ entries, functions }): any => [
   },
   {
     name: 'Деталь',
+    entityType: ActionEntityTypes.detal,
     entries: entries.detals,
     tableColumns: [
       { title: 'Обозначение', data: 'designation' },
@@ -41,6 +45,7 @@ export const useAccessories = ({ entries, functions }): any => [
   },
   {
     name: 'Материал',
+    entityType: ActionEntityTypes.material,
     entries: entries.materials,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
     clickFn: (e: Event, material: ModelMaterial): HTMLElement =>
@@ -48,6 +53,7 @@ export const useAccessories = ({ entries, functions }): any => [
   },
   {
     name: 'Оборудование',
+    entityType: ActionEntityTypes.equipment,
     entries: entries.equipments,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
     clickFn: (e: Event, equipments: any): HTMLElement =>
@@ -55,6 +61,7 @@ export const useAccessories = ({ entries, functions }): any => [
   },
   {
     name: 'Компании',
+    entityType: ActionEntityTypes.company,
     entries: entries.companies,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
     clickFn: (e: Event, companies: ModelCompany[]): HTMLElement =>
@@ -68,6 +75,7 @@ export const useAccessories = ({ entries, functions }): any => [
   },
   {
     name: 'Инструменты и оснастка',
+    entityType: ActionEntityTypes.instrument,
     entries: entries.instrument,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
     clickFn: (e: Event, instrument: ModelInstrument): HTMLElement =>
@@ -75,6 +83,7 @@ export const useAccessories = ({ entries, functions }): any => [
   },
   {
     name: 'Техника и Инвентарь',
+    entityType: ActionEntityTypes.inventary,
     entries: entries.inventary,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
     clickFn: (e: Event, inventary: ModelInventary) =>

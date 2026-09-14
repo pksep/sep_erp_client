@@ -188,6 +188,9 @@
 
                     <!-- Наименование -->
                     <YTableTd
+                      v-permission-disabled="
+                        getCatalogEntityViewPermission(hist.type)
+                      "
                       class="link"
                       :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
                       @click="handleClickOnName(hist)"
@@ -202,6 +205,7 @@
 
                     <!-- Ответственный -->
                     <YTableTd
+                      v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
                       class="link"
                       :data-testid="`MovementObject-MovementObject-TableCell-Responseble${hist.id}`"
                       @click="handleClickOnUser(hist?.user?.id)"
@@ -463,6 +467,8 @@ import { getTimeForRequest } from '@/utils/date/default-date';
 import useFilters from '@/extensions/filters/use-filter';
 import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalUserInfo = defineAsyncComponent(
   () => import('@/components/Users/ModalUserInfo.vue')
@@ -487,6 +493,8 @@ const router = useRouter();
 const movementObjectStore = useMovementObjectStore();
 const shipmentsStore = useShipmentStore();
 const { setQueries } = useFilters();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const selectedExcelColumns = ref<Set<string>>(new Set());
 
@@ -634,6 +642,8 @@ const handleClickOnName = (item: {
   material?: ModelMaterial;
   type: IzdType;
 }) => {
+  if (!canViewCatalogEntity(item.type)) return;
+
   state.selectedId =
     item.product?.id || item.cbed?.id || item.detal?.id || item.material?.id;
 

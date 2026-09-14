@@ -154,7 +154,7 @@
                   @click.stop="togglePopover(item.id, $event)"
                 >
                   <div class="modal-need-shipments-to-sclad__wrapper">
-                    <YPopover
+                    <ActionPopover
                       class="modal-need-shipments-to-sclad__popover"
                       hint-teleport-to=".modal-need-shipment-to-sclad__hint-storage"
                       tooltip="Заказы"
@@ -253,6 +253,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 /**
  * [TemplateDiscovery]:
  * Дефицит сборочных единиц
@@ -469,6 +471,7 @@ const getItem = (
   const popovers = [
     {
       value: 'Заказы',
+      permission: ORDERS_LIST_VIEW_POLICY,
       function: () => {
         state.selectedEntityId = item.id;
         state.selectedEntityType = EntityTypes[type];

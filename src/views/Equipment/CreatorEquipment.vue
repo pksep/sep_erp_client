@@ -282,6 +282,7 @@
 
             <AttachFileComponent
               v-model="state.entity.documents"
+              permission-resource="files.attachments.equipment"
               editable
               :data-testid="`${dataTestid}-Layout-Right-Media-AttachFile`"
             />
@@ -301,6 +302,7 @@
 
       <ModalBaseFiles
         v-if="state.modals.fileModal"
+        permission-resource="files.attachments.equipment"
         :data-testid="`${dataTestid}-ModalBaseFiles`"
         :fileArrModal="state.entity.documents"
         :search="state.entity.designation"
@@ -325,7 +327,6 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { ModelEquipment, ModelUser, ModelOperation } from '@pksep/zod-shared';
-import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
@@ -345,7 +346,6 @@ import { IOption } from '@/components/interface';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
-const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {
   dataTestid: 'CreatorEquipment'
@@ -387,9 +387,6 @@ const state = reactive({
   editedParent: false,
   getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations),
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('baseTools', 'changeEverything')
-  ),
   historyActionName: computed(() => [
     {
       key: 'Тип обьекта:',

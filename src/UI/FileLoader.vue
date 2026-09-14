@@ -9,9 +9,11 @@
 
   <ModalAddFile
     v-if="state.openAddFile"
+    :attachment-entity-type="props.attachmentEntityType"
     :data-testid="`${props.dataTestid}-ModalAddFile`"
     :open="state.openAddFile"
     :parametrs="state.docFiles"
+    :upload-permission="props.uploadPermission"
     @close="closeModal"
     @unmount="unmount"
   />
@@ -43,7 +45,8 @@ const state = reactive({
   openAddFile: false
 });
 
-const unmount = (res: any) => emits('unmount', res);
+/** Передаёт результат загрузки родительскому файловому редактору. */
+const unmount = (res: any): void => emits('unmount', res);
 
 /**
  * Приводит данные разных загрузчиков к единому массиву файлов.
@@ -52,6 +55,7 @@ const unmount = (res: any) => emits('unmount', res);
  * загрузчики могут передавать объект с полем files.
  */
 const normalizeDroppedFiles = (payload: FileDropPayload): File[] => {
+  // Создаём новый массив, чтобы watcher гарантированно увидел изменение.
   // Извлекаем files из объектного формата события, если он был передан.
   const source =
     payload && !Array.isArray(payload) && 'files' in payload
@@ -80,7 +84,7 @@ const fileDropped = (payload: FileDropPayload): void => {
 
 /** Закрывает форму добавления файлов. */
 const closeModal = (): void => {
-  // Скрываем только форму, оставляя обработку её данных дочернему компоненту.
+  // Закрытие не удаляет уже переданный родителю результат загрузки.
   state.openAddFile = false;
 };
 </script>
