@@ -142,6 +142,7 @@ import type {
 defineOptions({ name: 'TiptapEditor' });
 
 const props = withDefaults(defineProps<ITiptapEditorProps>(), {
+  emitModelSync: true,
   modelValue: '',
   placeholder: 'Описание задачи',
   editable: true,
@@ -976,7 +977,9 @@ watch(
     // Yjs сам применяет удалённые транзакции; setContent здесь создал бы дубликаты.
     if (props.collaboration) return;
     if (editor.value && editor.value.getHTML() !== val) {
-      editor.value.commands.setContent(val || '');
+      editor.value.commands.setContent(val || '', {
+        emitUpdate: props.emitModelSync
+      });
     }
   }
 );
