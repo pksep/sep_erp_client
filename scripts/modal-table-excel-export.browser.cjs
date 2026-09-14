@@ -220,6 +220,12 @@ const waybill = type => ({
 });
 
 const cases = [
+  ...[false, true].map(isChild => [
+    isChild ? 'ProductionTaskCard-Child' : 'ProductionTaskCard',
+    'Production/ModalOneProductionTaskNew',
+    { id: isChild ? 8 : 7 },
+    Object.fromEntries(Object.entries(shared.ProductionTaskCardExcelColumnDefinitions).filter(([key]) => !isChild || key !== 'positions.transferable'))
+  ]),
   [
     'OperationCard',
     'BaseDetal/ModalAddOperation',
@@ -388,6 +394,21 @@ async function main() {
           await mainDataGate;
         }
         const method = route.request().method();
+        if (id.startsWith('ProductionTaskCard')) {
+          if (path.includes('/production-task/by-id/')) {
+            const taskId = Number(path.split('/').pop());
+            return route.fulfill({ json: {
+              id: taskId, working_type: 'ass', parent_production_task_id: taskId === 8 ? 5 : null,
+              subtask_number: 2, due_data: date, description: 'Сохранённое ПЗ',
+              details_filters: { byOrder: { orderId: [11] } }, children: [],
+              workingPosition: [{ id: 9, idx: 0, cbed: child, myQuantity: 6, kolvo_shipments: 10, kolvo_create: 2, operationExecutionTime: 8, shipment: { number_order: '26-11', date_shipments: date } }],
+              production_operation_pos: [{ id: 1, ass_id: 9, type: 'ass', quantity: 6, idx: 0, countByProductionTask: 6, maxAvailable: 2, operation_positions: [{ operation_id: 7, user_id: 2, count_created: 2 }] }]
+            }});
+          }
+          if (path.endsWith('/production-task/display-numbers')) return route.fulfill({ json: [{ productionTaskId: props.id, displayNumber: props.id === 8 ? '5.2' : '7' }] });
+          if (/\/shipments\/attributes\/?$/.test(path)) return route.fulfill({ json: [{ id: 11, number_order: '26-11', date_shipments: date }] });
+          if (path.includes('/users/')) return route.fulfill({ json: [{ id: 2, login: 'Сотрудник QA', tabel: '0002', initial: 'Сотрудник QA' }] });
+        }
         if (['PUT', 'DELETE', 'PATCH'].includes(method)) {
           forbidden.push(method + ' ' + path);
           return route.fulfill({ status: 400, json: {} });
@@ -556,6 +577,8 @@ async function main() {
             const router = createRouter({
               history: createMemoryHistory(),
               routes: [
+                { name: 'production-task-by-toperation', path: '/qa-assembly-operation', component: { render: () => null } },
+                { name: 'task-by-toperation-metalloworking', path: '/qa-metal-operation', component: { render: () => null } },
                 { path: '/:pathMatch(.*)*', component: { render: () => null } }
               ]
             });
@@ -677,7 +700,7 @@ async function main() {
           )
           .all())
           await summary.click();
-        if (['TechProcess', 'OperationCard', 'CompanyCard'].includes(id)) {
+        if (['TechProcess', 'OperationCard', 'CompanyCard'].includes(id) || id.startsWith('ProductionTaskCard')) {
           const footer = button.locator(
             'xpath=ancestor::*[contains(@class,"modal-right__bottom")][1]'
           );
@@ -759,6 +782,17 @@ async function main() {
               path: process.env.EXCEL_EXPORT_SCREENSHOT
             });
         }
+        if (id.startsWith('ProductionTaskCard')) {
+          const description = page.locator('.modal-one-product-task__description textarea');
+          await description.fill('Несохранённое описание');
+          await description.press('Tab');
+          assert(await button.isDisabled(), 'Dirty production task cannot export saved values');
+          await description.fill('Сохранённое ПЗ');
+          await description.press('Tab');
+          assert(!(await button.isDisabled()), 'Restoring task fields allows export without saving');
+          const headers = await page.locator('.production-task-family-position-table thead th').allTextContents();
+          assert.equal(headers.some(header => header.includes('Можно разделить ПЗ')), id === 'ProductionTaskCard');
+        }
         if (id === 'OperationCard') {
           const time = page
             .getByTestId('ModalReview-MainTimeInput')
@@ -838,6 +872,8 @@ async function main() {
           await page.locator('th.selected-th').count(),
           id === 'OperationCard'
             ? 4
+            : id.startsWith('ProductionTaskCard')
+              ? (id === 'ProductionTaskCard' ? 22 : 21)
             : id === 'CompanyCard'
               ? 15
               : Object.keys(definitions).length,
@@ -903,6 +939,15 @@ async function main() {
         );
         if (id === 'OperationCard')
           assert.deepEqual(requests[0].filters, { operationId: 7 });
+        if (id.startsWith('ProductionTaskCard')) {
+          assert.equal(requests[0].reportType, 'production.task-card');
+          assert.deepEqual(requests[0].filters, {
+            productionTaskId: id === 'ProductionTaskCard' ? 7 : 8
+          });
+          assert.deepEqual(Object.keys(requests[0]).sort(), [
+            'columns', 'filters', 'reportType'
+          ]);
+        }
         if (id === 'CompanyCard')
           assert.deepEqual(requests[0].filters, {
             companyId: 7,

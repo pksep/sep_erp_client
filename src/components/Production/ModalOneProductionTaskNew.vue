@@ -38,6 +38,7 @@
             <CustomerOrderTable
               class="modal-one-product-task__table"
               :orders="state.orders"
+              :selected-excel-columns="selectedExcelColumns"
             />
           </div>
 
@@ -64,6 +65,7 @@
             class="modal-one-product-task__table"
             :allow-split="!state.task?.parent_production_task_id"
             :items="state.familyItems"
+            :selected-excel-columns="selectedExcelColumns"
             @unmount-change-order="unmountChangeQueue"
             @unmount-change-quantity="unmountChangeQuantity"
             @unmount-delete="handleFamilyDelete"
@@ -112,6 +114,7 @@
             <TaskByUsersTable
               v-if="state.task"
               :production-task-id="state.task.id"
+              :selected-excel-columns="selectedExcelColumns"
               :user-positions="state.users"
             />
             <div class="modal-one-product-task__table"></div>
@@ -138,18 +141,17 @@
 
     <template #right-buttons>
       <div class="modal-one-product-task__buttons">
-        <YButton class="modal-one-product-task__button" type="outline" disabled>
-          <template #left-icon>
-            <YIcon
-              class="modal-one-product-task__icon"
-              height="16"
-              name="printer"
-              width="16"
-            />
-          </template>
-
-          <template #default> Печать </template>
-        </YButton>
+        <TableExcelExportControl
+          v-if="props.open"
+          button-size="medium"
+          right-modal
+          :column-definitions="excelColumnDefinitions"
+          :create-request="createExcelRequest"
+          :data-testid="`${props.dataTestid}-ExcelExport`"
+          :disabled="Boolean(excelDisabledReason)"
+          :disabled-reason="excelDisabledReason"
+          @selection-change="selectedExcelColumns = $event"
+        />
 
         <YTooltip
           hint="В разделённое ПЗ нельзя добавлять позиции"
@@ -234,6 +236,7 @@
 
 <script setup lang="ts">
 import useProductionTask from '@/api/production-task';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { getTimeToProductionMyQuantity } from '@/components/Production/extensions/get-time-to-production-my-quantity';
 import useTableProductionTaskModal from '@/components/Production/extensions/use-table-production-task-modal';
 import {
@@ -268,22 +271,27 @@ import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable
 import { isClientError } from '@pksep/reqi';
 import {
   DateMethods,
-  ModelOperation,
   ModelProductionOperationPos,
   ProductionTaskDecompositionPositionZodType,
   ProductionTaskWorkingPositionZodType,
   ProductionTaskWithSubtasksZodType,
   SplitProductionTaskDtoZodType,
   ModelUser,
+  CreateProductionTaskCardExcelExportSchema,
+  ExcelExportReportType,
+  ProductionTaskCardExcelColumnDefinitions,
+  getProductionTaskCardPositions,
+  getProductionTaskCardOperations,
+  getProductionTaskCardUsers,
   EntityTypes,
-  StockOrderType,
-  worksHors
+  StockOrderType
 } from '@pksep/zod-shared';
 import {
   computed,
   defineAsyncComponent,
   onUnmounted,
   reactive,
+  ref,
   watch
 } from 'vue';
 
@@ -310,6 +318,34 @@ const props = withDefaults(defineProps<IModalProductionTaskOneNewProps>(), {
   dataTestid: 'ModalOneProductionTask'
 });
 const emit = defineEmits<IModalProductionTaskOneEmit>();
+const selectedExcelColumns = ref(new Set<string>());
+
+/** Выбор повторяет видимую таблицу: разделённое ПЗ нельзя разделить повторно. */
+const excelColumnDefinitions = computed(() =>
+  Object.fromEntries(
+    Object.entries(ProductionTaskCardExcelColumnDefinitions).filter(
+      ([key]) =>
+        key !== 'positions.transferable' ||
+        !state.task?.parent_production_task_id
+    )
+  )
+);
+
+/** Не допускает расхождения сохранённых данных Excel и несохранённой формы. */
+const excelDisabledReason = computed(() => {
+  if (state.loader || !state.task || state.task.id !== props.id)
+    return 'Сначала загрузите производственное задание';
+  if (getHasUnsavedChanges()) return 'Сохраните изменения ПЗ перед экспортом';
+  return '';
+});
+
+/** В очередь передаются только ID сохранённого задания и ключи серверных колонок. */
+const createExcelRequest = (columns: string[]) =>
+  CreateProductionTaskCardExcelExportSchema.parse({
+    reportType: ExcelExportReportType.productionTaskCard,
+    columns,
+    filters: { productionTaskId: props.id }
+  });
 
 const state = reactive<{
   loader: boolean;
@@ -932,52 +968,9 @@ const buildMoveOperations = (
  * Формирует массив типов операций
  */
 const setTypeOperation = (): void => {
-  if (!state.task) {
-    state.typeOperations = [];
-    return;
-  }
-
-  const operationsMap = new Map<number, IGetOperarationListResponse>();
-
-  state.task.production_operation_pos.forEach(operationPos => {
-    const typeId = operationPos.metall_id || operationPos.ass_id;
-    const item = state.task.workingPosition.find(item => item.id === typeId);
-
-    if (!item) return;
-
-    const entity = item.product || item.detal || item.cbed;
-    const operations: ModelOperation[] =
-      entity?.techProcesses?.operations || [];
-
-    operationPos.operation_positions.forEach(position => {
-      const findOperation = operations.find(
-        operation => operation.id === position.operation_id
-      );
-
-      if (!findOperation) return;
-
-      const tOperationId = Number(findOperation.name);
-
-      if (!tOperationId) return;
-
-      const currentOperation = operationsMap.get(tOperationId);
-
-      if (currentOperation) {
-        currentOperation.count++;
-        return;
-      }
-
-      operationsMap.set(tOperationId, {
-        tOperationId,
-        tOperationName: String(findOperation.full_name || findOperation.name),
-        count: 1
-      });
-    });
-  });
-
-  state.typeOperations = Array.from(operationsMap.values()).sort((a, b) =>
-    a.tOperationName.localeCompare(b.tOperationName)
-  );
+  state.typeOperations = state.task
+    ? getProductionTaskCardOperations(state.task)
+    : [];
 };
 
 /**
@@ -1020,31 +1013,10 @@ const setItems = (): void => {
  */
 const getTaskItems = (
   task: ProductionTaskWithSubtasksZodType
-): IProductionTaskPosition[] => {
-  // Индекс исключает повторный линейный поиск позиции для каждой сущности.
-  const operationPositionByEntityId = new Map(
-    task.production_operation_pos.map(operation => [
-      task.working_type === StockOrderType.ass
-        ? operation.ass_id
-        : operation.metall_id,
-      operation
-    ])
+): IProductionTaskPosition[] =>
+  getProductionTaskCardPositions(task).map(({ item, position }) =>
+    getTableItem(item, task.working_type, position)
   );
-  const items: IProductionTaskPosition[] = [];
-
-  // Копия массива не меняет порядок данных ответа при отображении деталей ребёнка.
-  for (const item of [...task.workingPosition].sort(
-    (left, right) => left.idx - right.idx
-  )) {
-    const operationPosition = operationPositionByEntityId.get(item.id);
-
-    // В таблицу попадают только сущности с активной позицией текущего ПЗ.
-    if (!operationPosition) continue;
-    items.push(getTableItem(item, task.working_type, operationPosition));
-  }
-
-  return items;
-};
 
 /** Собирает строки сущностей только открытого производственного задания. */
 const setCurrentTaskData = (): void => {
@@ -1275,62 +1247,9 @@ const handleFamilyDelete = (
  * Формиурет массив пользователей, связанных с производственной задачей
  */
 const setUsers = (): void => {
-  state.users = [];
-
-  state.task.production_operation_pos.forEach(operationPos => {
-    const { operation_positions: operationPositions } = operationPos;
-
-    // Поулчаем id сборки
-    const typeId = operationPos.metall_id || operationPos.ass_id;
-
-    // Пытаемся найти его
-    const item = state.task.workingPosition.find(item => item.id === typeId);
-
-    // Если не нашли, то не учитываем
-    if (!item) return;
-
-    const entity = item.product || item.detal || item.cbed;
-    const operations: ModelOperation[] =
-      entity?.techProcesses?.operations || [];
-    const operationTimeByUserId = new Map<number, number>();
-    const usersId = new Set<number>();
-
-    operationPositions.forEach(operation => {
-      usersId.add(operation.user_id);
-
-      const findOperation = operations.find(
-        techOperation => techOperation.id === operation.operation_id
-      );
-
-      if (!findOperation) return;
-
-      const currentTime = worksHors(findOperation, +operationPos.quantity);
-      operationTimeByUserId.set(
-        operation.user_id,
-        (operationTimeByUserId.get(operation.user_id) || 0) + currentTime
-      );
-    });
-
-    for (const userId of Array.from(usersId)) {
-      const findUser = state.users.find(el => userId === el.id);
-
-      if (!findUser) {
-        const user = users.value.find(el => el.id === userId);
-        if (user) {
-          state.users.push({
-            positionLength: 1,
-            requiredTime: operationTimeByUserId.get(userId) || 0,
-            ...user
-          });
-        }
-      } else {
-        findUser.positionLength++;
-        findUser.requiredTime += operationTimeByUserId.get(userId) || 0;
-      }
-    }
-  });
-
-  state.users.sort((a, b) => a.login.localeCompare(b.login));
+  state.users = state.task
+    ? getProductionTaskCardUsers(state.task, users.value)
+    : [];
 };
 
 /**
@@ -1557,6 +1476,7 @@ const init = async (): Promise<void> => {
 };
 
 const reset = (): void => {
+  selectedExcelColumns.value = new Set();
   state.isShowCreateProductionModal = false;
   state.task = null;
   state.typeOperations = [];
@@ -1678,7 +1598,7 @@ onUnmounted(() => {
 
 button.modal-one-product-task__button {
   gap: 10px;
-  align-self: flex-end;
+  align-self: stretch;
 }
 
 :deep(button.modal-one-product-task__button span) {
