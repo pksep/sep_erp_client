@@ -115,14 +115,16 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="WorkloadTable-Th-Date-0"]' },
     content: {
       title: 'Сегодня',
-      description: 'Загрузка ресурса на текущую дату.'
+      description:
+        'Суммарное время изготовления в часах по позициям ПЗ, у которых начало операции приходится на сегодня. Если работ нет, показан 0.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="WorkloadTable-Th-Date-1"]' },
     content: {
       title: 'Следующие дни',
-      description: 'Загрузка ресурса на следующую дату планирования.'
+      description:
+        'Суммарное время изготовления в часах по позициям ПЗ, у которых начало операции приходится на дату столбца.'
     }
   },
   // Users Accordion

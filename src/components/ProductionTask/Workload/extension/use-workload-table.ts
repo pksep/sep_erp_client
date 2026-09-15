@@ -96,6 +96,10 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
       const currentDay = aggregateDays[day.workDate];
 
       if (currentDay) {
+        // Суммируем операции ресурса, сохраняя отдельные показатели сроков.
+        currentDay.startWorkloadMinutes =
+          (currentDay.startWorkloadMinutes || 0) +
+          (day.positions.startWorkloadMinutes || 0);
         currentDay.deltaTime += day.positions.deltaTime;
         currentDay.normHours += day.positions.normHours;
         currentDay.datesToCheck.push(
@@ -107,6 +111,7 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
       } else {
         aggregateDays[day.workDate] = {
           workDate: day.workDate,
+          startWorkloadMinutes: day.positions.startWorkloadMinutes || 0,
           normHours: day.positions.normHours,
           deltaTime: day.positions.deltaTime,
           datesToCheck: day.positions.datesToCheck.map(obj => ({

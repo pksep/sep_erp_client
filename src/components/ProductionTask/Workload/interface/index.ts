@@ -5,6 +5,7 @@ import { StockOrderType } from '@pksep/zod-shared';
 
 export interface IWorkloadDay {
   workDate: string;
+  startWorkloadMinutes?: number;
   normHours: number;
   deltaTime: number;
   datesToCheck: {

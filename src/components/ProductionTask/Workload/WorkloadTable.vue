@@ -199,26 +199,12 @@
               ]"
               :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date-${executer.daysMap[date].workDate}`"
             >
-              <template
-                v-if="
-                  executer.daysMap[date]?.deltaTime !== 0 ||
-                  executer.daysMap[date]?.normHours !== 0
-                "
-              >
-                {{
-                  executer.daysMap[date]?.normHours
-                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.normHours)
-                    : 0
-                }}
-                /
-                {{
-                  executer.daysMap[date]?.deltaTime
-                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.deltaTime)
-                    : 0
-                }}
-              </template>
-
-              <template v-else> - </template>
+              <!-- Часы по дате начала; подсветка по срокам остаётся прежней. -->
+              {{
+                formatWorkloadHours(
+                  executer.daysMap[date]?.startWorkloadMinutes
+                )
+              }}
             </YTableTd>
           </YTableRow>
         </template>
@@ -234,7 +220,6 @@ import {
   IWorkloadTableProps
 } from '@/components/ProductionTask/Workload/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { usePermissionsStore } from '@/stores/permissions';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
@@ -253,6 +238,15 @@ const props = withDefaults(defineProps<IWorkloadTableProps>(), {
   isFetchError: false
 });
 const emit = defineEmits<IWorkloadTableEmit>();
+
+/** Возвращает загрузку в часах одним числом, включая дни без работ. */
+const formatWorkloadHours = (minutes = 0): string => {
+  // Округляем только общую сумму, чтобы не терять минуты отдельных позиций.
+  return (minutes / 60).toLocaleString('ru-RU', {
+    maximumFractionDigits: 2,
+    useGrouping: false
+  });
+};
 
 /**
  * Передает запрос повторной загрузки владельцу данных таблицы загрузки.
