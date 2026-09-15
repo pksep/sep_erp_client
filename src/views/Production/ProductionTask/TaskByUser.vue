@@ -281,6 +281,7 @@ import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportCo
 import {
   computed,
   defineAsyncComponent,
+  nextTick,
   onMounted,
   onUnmounted,
   reactive,
@@ -885,6 +886,32 @@ const reloadTables = async (userId: number): Promise<void> => {
 };
 
 /**
+ * Перечитывает сохранённое начало очереди пользователя.
+ * @param userId - Id пользователя из маршрута.
+ */
+const reloadStartTime = async (userId: number): Promise<void> => {
+  // Без пользователя стартовое время запрашивать нельзя.
+  if (!userId) return;
+
+  // Программное обновление календаря не должно запускать POST из watcher.
+  isStartTimeInitialized.value = false;
+
+  try {
+    // Используем существующий endpoint агрегата пользователя.
+    const startTime = await fetchGetStartTimeByUserID(userId);
+
+    // Обновляем календарь только при наличии серверной записи.
+    if (startTime?.time) date.value = new Date(startTime.time);
+
+    // Ждём выполнения watcher, пока его сохранение отключено.
+    await nextTick();
+  } finally {
+    // Возвращаем сохранение следующих пользовательских изменений.
+    isStartTimeInitialized.value = true;
+  }
+};
+
+/**
  * Открывает ПЗ сразу в режиме разделения выбранной сущности.
  * @param productionTaskId - Id родительского производственного задания.
  * @param entityPositionId - Id производственной позиции ass/metall для разделения.
@@ -920,8 +947,8 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
   // Получаем актуального пользователя из маршрута на момент завершения запроса.
   const userId = Number(route.params.userId);
 
-  // Повторно загружаем обе таблицы, поскольку операции могли перераспределиться.
-  await reloadTables(userId);
+  // Перечитываем строки и синхронизированное начало очереди пользователя.
+  await Promise.all([reloadTables(userId), reloadStartTime(userId)]);
 
   // Обновляем агрегированную загрузку после получения актуального состава очередей.
   reloadWorkload(userId);
@@ -1220,8 +1247,8 @@ onBeforeRouteUpdate(async (to, from) => {
     // Загружаем общую загрузку оборудования для нового пользователя.
     reloadWorkload(userId);
 
-    // Сразу загружаем таблицы нового пользователя.
-    await reloadTables(userId);
+    // Загружаем таблицы и начало очереди нового пользователя.
+    await Promise.all([reloadTables(userId), reloadStartTime(userId)]);
     return;
   }
 
@@ -1238,20 +1265,14 @@ onMounted(async () => {
     return router.go(-1);
   }
 
-  // Получаем сохраненное время начала работ.
-  const res = await fetchGetStartTimeByUserID(userId);
-
-  // Устанавливаем время в календарь первого accordion.
-  date.value = new Date(res?.time || Date.now());
+  // Получаем сохранённое время начала работ без обратного POST из watcher.
+  await reloadStartTime(userId);
 
   // Загружаем общую загрузку оборудования без ожидания открытия таблиц.
   reloadWorkload(userId);
 
   // Сразу загружаем обе таблицы страницы.
   await reloadTables(userId);
-
-  // После первичной загрузки пользовательские изменения времени можно сохранять.
-  isStartTimeInitialized.value = true;
 });
 
 onUnmounted(() => {

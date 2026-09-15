@@ -1055,6 +1055,24 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
 };
 
 /**
+ * Перечитывает сохранённое начало очереди оборудования.
+ * @param equipmentId - Id оборудования из маршрута.
+ */
+const reloadStartTime = async (equipmentId: number): Promise<void> => {
+  // Без оборудования стартовое время запрашивать нельзя.
+  if (!equipmentId) return;
+
+  // Используем существующий endpoint агрегата оборудования.
+  const startTime = await fetchGetStartTimeDetalByEquipmentId(equipmentId);
+
+  // При отсутствии записи сохраняем текущее fallback-значение календаря.
+  if (!startTime?.time) return;
+
+  // Обновляем календарь значением, сохранённым серверным каскадом.
+  date.value = new Date(startTime.time);
+};
+
+/**
  * Открывает ПЗ сразу в режиме разделения выбранной сущности.
  * @param productionTaskId - Id родительского производственного задания.
  * @param entityPositionId - Id производственной позиции ass/metall для разделения.
@@ -1090,8 +1108,8 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
   // Получаем актуальное оборудование из маршрута на момент завершения запроса.
   const equipmentId = Number(route.params.equipmentId);
 
-  // Повторно загружаем все три таблицы, поскольку операции могли перераспределиться.
-  await reloadTables(equipmentId);
+  // Перечитываем строки и синхронизированное начало очереди оборудования.
+  await Promise.all([reloadTables(equipmentId), reloadStartTime(equipmentId)]);
 
   // Обновляем агрегированную загрузку после получения актуального состава очередей.
   reloadWorkload(equipmentId);
@@ -1396,8 +1414,11 @@ onBeforeRouteUpdate(async (to, from) => {
     // Загружаем общую загрузку для нового оборудования.
     reloadWorkload(equipmentId);
 
-    // Сразу загружаем таблицы нового оборудования.
-    await reloadTables(equipmentId);
+    // Загружаем таблицы и начало очереди нового оборудования.
+    await Promise.all([
+      reloadTables(equipmentId),
+      reloadStartTime(equipmentId)
+    ]);
     return;
   }
 
@@ -1415,11 +1436,8 @@ onMounted(async () => {
   }
 
   try {
-    // Получаем сохраненное время начала работ.
-    const res = await fetchGetStartTimeDetalByEquipmentId(equipmentId);
-
-    // Устанавливаем время в календарь планирования.
-    date.value = new Date(res?.time || Date.now());
+    // Получаем сохранённое время начала работ через общий reload страницы.
+    await reloadStartTime(equipmentId);
 
     // Загружаем общую загрузку оборудования без ожидания открытия таблиц.
     reloadWorkload(equipmentId);
