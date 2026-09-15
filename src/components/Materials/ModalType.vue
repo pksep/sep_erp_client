@@ -213,11 +213,7 @@
     </template>
 
     <template #bottom>
-      <div
-        v-if="hasAcess"
-        class="modal-type__buttons"
-        data-testid="ModalType-Content-Buttons"
-      >
+      <div class="modal-type__buttons" data-testid="ModalType-Content-Buttons">
         <YButton
           data-testid="ModalType-Content-Buttons-Button-1"
           data-tour-id="ModalType-ButtonCancel"
@@ -227,8 +223,10 @@
           >Отменить</YButton
         >
         <YButton
+          v-permission-disabled="savePermission"
           data-testid="ModalType-Content-Buttons-Button-2"
           data-tour-id="ModalType-ButtonSave"
+          :disabled="!canSave"
           @click="create"
           >Сохранить</YButton
         >
@@ -248,7 +246,6 @@
 import { computed, onMounted, reactive, watch } from 'vue';
 
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
-import { useAuthStore } from '@/stores/auth';
 
 import ModalRight from '@/UI/ModalRight.vue';
 import { useTour } from '@/extensions/use-tour';
@@ -271,8 +268,10 @@ import useMaterials, {
   type IWorkpieceMassFormulasResponse
 } from '@/api/materials';
 import { isClientError } from '@pksep/reqi';
+import { usePermissionsStore } from '@/stores/permissions';
+import { SETTINGS_MATERIALS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const { fetchWorkpieceMassSettings, fetchCheckMaterialNameExisting } =
   useMaterials();
 let shouldSkipFormulaSync = false;
@@ -284,9 +283,18 @@ defineOptions({
 const props = defineProps<IModalTypeProps>();
 const emit = defineEmits<IModalTypeEmit>();
 
-const hasAcess = computed(() =>
-  authStore.hasRoleAccess('baseMaterial', 'changeEverything')
+/** Возвращает разрешение, соответствующее режиму создания или редактирования. */
+const savePermission = computed(() =>
+  props.typeMaterial
+    ? SETTINGS_MATERIALS_PERMISSIONS.update
+    : SETTINGS_MATERIALS_PERMISSIONS.create
 );
+
+/** Определяет доступность сохранения типа материала для текущей роли. */
+const canSave = computed(() =>
+  permissionsStore.canRequirement(savePermission.value)
+);
+
 const { startThisTour } = useTour('modal-type', modalTypeTour);
 
 const getEmptyCharacters = (): Record<TCharacter, IMaterialCharacter> =>
@@ -491,6 +499,9 @@ const getCharacteries = (): Partial<TItemCharacteristics> => {
 };
 
 const create = async (): Promise<void> => {
+  // Программная проверка исключает запрос даже при вызове обработчика не через UI.
+  if (!canSave.value) return;
+
   if (state.nameType.length < 2) {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;

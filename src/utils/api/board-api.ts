@@ -1,3 +1,7 @@
+import type { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { guardPermissionRequest } from '@/utils/permissions/permission-request-guard';
+
 /**
  * Обёртка над fetch для Board API.
  * - credentials: 'include' — отправляет httpOnly cookie access_token
@@ -17,6 +21,20 @@ let devLoginPromise: Promise<boolean> | null = null;
 interface BoardApiOptions extends Omit<RequestInit, 'body'> {
   body?: Record<string, unknown> | unknown[];
 }
+
+/** Сопоставляет HTTP-метод Board API с действием раздела проектов. */
+const getBoardRequestPermission = (method?: string): TPermissionPolicy => {
+  // Все архивирующие операции Board API используют DELETE.
+  if (method === 'DELETE') return PROJECTS_PERMISSIONS.archive;
+  // Создание проектов и вложенных сущностей выполняется через POST.
+  if (method === 'POST') return PROJECTS_PERMISSIONS.create;
+  // PUT и PATCH изменяют существующие сущности и их порядок.
+  if (method === 'PUT' || method === 'PATCH') {
+    return PROJECTS_PERMISSIONS.update;
+  }
+  // Запрос без метода и явный GET являются чтением раздела.
+  return PROJECTS_PERMISSIONS.view;
+};
 
 /**
  * Создаёт dev ERP-сессию через локальный Vite proxy.
@@ -52,6 +70,12 @@ async function boardApiFetch<T = unknown>(
   retryAfterDevLogin = true
 ): Promise<{ ok: boolean; status: number; data: T }> {
   const { body, headers, ...rest } = options;
+
+  // Запрещённый запрос не должен достигать внешнего Board API.
+  const deniedResult = guardPermissionRequest<T>(
+    getBoardRequestPermission(options.method)
+  );
+  if (deniedResult) return deniedResult;
 
   let res: Response;
   try {

@@ -9,6 +9,7 @@
         type="edit"
         :is-fetch-error="state.isFetchError"
         :is-loading="state.loader"
+        :save-permission="ACCOUNT_PROFILE_UPDATE_PERMISSION"
         :user="state.userData"
         @unmount-refresh="loadProfileData"
         @unmount-save="unmountsSaveUser"
@@ -25,6 +26,7 @@ import {
 } from '@/components/Users/interfaces/interfaces';
 import UsersBlock from '@/components/Users/UsersBlock.vue';
 import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { IUserData } from '@/stores/interfaces/users';
 import { useUsersStore } from '@/stores/users';
 import { isAbortError, showMessage } from '@/utils';
@@ -35,6 +37,7 @@ import { useRoute } from 'vue-router';
 import { v4 } from 'uuid';
 import useUsers from '@/api/users';
 import useDocuments from '@/api/documents';
+import { ACCOUNT_PROFILE_UPDATE_PERMISSION } from '@/utils/permissions/permission-policies';
 import { isClientError } from '@pksep/reqi';
 
 defineOptions({
@@ -45,10 +48,11 @@ const route = useRoute();
 const userStore = useUsersStore();
 const { fetchGetUserById } = useUsers();
 const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const { pushDocuments } = useDocuments();
 
 const hasAccess = computed(() =>
-  authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
+  permissionsStore.canRequirement(ACCOUNT_PROFILE_UPDATE_PERMISSION)
 );
 
 const state = reactive<{
@@ -67,40 +71,29 @@ const unmountsSaveUser = async (
   form: IUserForm,
   files?: IUsersBlockFiles
 ): Promise<void> => {
-  if (state.userData) {
-    state.loader = true;
-    let formData: FormData;
-    if (hasAccess.value) {
-      formData = getFormData({
-        birthday: form.birthday,
-        dateWork: form.dateWork,
-        haracteristic: form.haracteristic,
-        initial: form.initial,
-        login: form.login,
-        primetch: form.primetch,
-        remoteWork: JSON.stringify(form.remote_work),
-        roles: String(form.rolesId),
-        tabel: form.tabel,
-        dateUnWork: form.dateUnWork,
-        requisites: JSON.stringify(form.requisites)
-      });
-    } else {
-      formData = getFormData({
-        birthday: state.userData.birthday,
-        dateWork: state.userData.dateWork,
-        haracteristic: state.userData.haracteristic,
-        initial: state.userData.initial,
-        login: state.userData.login,
-        primetch: state.userData.primetch,
-        remoteWork: JSON.stringify(state.userData.remote_work),
-        roles: String(state.userData.rolesId),
-        tabel: state.userData.tabel,
-        dateUnWork: state.userData.dateUnWork,
-        requisites: JSON.stringify(state.userData.requisites)
-      });
-    }
+  // Программный обработчик не должен обходить disabled-состояние кнопки.
+  if (!hasAccess.value) return;
+  // Сохранение возможно только после успешной загрузки профиля.
+  if (!state.userData) return;
 
-    if (files.avatar) {
+  state.loader = true;
+
+  try {
+    const formData = getFormData({
+      birthday: form.birthday,
+      dateWork: form.dateWork,
+      haracteristic: form.haracteristic,
+      initial: form.initial,
+      login: form.login,
+      primetch: form.primetch,
+      remoteWork: JSON.stringify(form.remote_work),
+      roles: String(form.rolesId),
+      tabel: form.tabel,
+      dateUnWork: form.dateUnWork,
+      requisites: JSON.stringify(form.requisites)
+    });
+
+    if (files?.avatar) {
       const imageData = new FormData();
       imageData.append('document', files.avatar);
       imageData.append(
@@ -125,7 +118,7 @@ const unmountsSaveUser = async (
       }
     }
 
-    if (files.filebase) {
+    if (files?.filebase) {
       formData.append('documentIds', JSON.stringify(files.filebase));
     }
 
@@ -170,7 +163,8 @@ const unmountsSaveUser = async (
 
       showMessage('', 'Пользователь успешно обновлен', 's');
     }
-
+  } finally {
+    // Любой результат запроса, включая 403, завершает загрузку страницы.
     state.loader = false;
   }
 };

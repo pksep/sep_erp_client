@@ -18,6 +18,7 @@
           >
             <YCheckbox
               v-model="state.isTotalSelect"
+              v-permission-disabled="props.archivePermission"
               size="small"
               :data-testid="`${props.dataTestid}-Checkbox`"
               :disabled="isDisabledTotalSelect"
@@ -87,6 +88,7 @@
             :data-testid="`${props.dataTestid}-Row-TdCheckbox-Wrapper-${order.id}`"
           >
             <YCheckbox
+              v-permission-disabled="props.archivePermission"
               size="small"
               :data-testid="`${props.dataTestid}-Row-TdCheckbox-Wrapper-Checkbox-${order.id}`"
               :model-value="order.isSelected"
@@ -128,6 +130,7 @@
         >
           <div class="workers-for-izd-table__wrapper">
             <YCalendar
+              v-permission-disabled="props.updatePermission"
               is-select-time
               :set-date="order.wearehouseReadinessDate"
               @change="
@@ -151,6 +154,7 @@
         >
           <YInputNumber
             v-model="order.ordered"
+            v-permission-disabled="props.updatePermission"
             class="workers-for-izd-table__input minor"
             size="small"
             is-integer
@@ -173,6 +177,7 @@ import {
 } from '@/components/Sclad/WorkersForIzd/interface';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { usePermissionsStore } from '@/stores/permissions';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -181,6 +186,23 @@ defineOptions({
 
 const props = defineProps<IWorkersForIzdTableProps>();
 const emit = defineEmits<IWorkersForIzdTableEmits>();
+const permissionsStore = usePermissionsStore();
+
+/** Разрешено ли архивирование строк текущего складского раздела. */
+const canArchive = computed(() =>
+  Boolean(
+    props.archivePermission &&
+      permissionsStore.canRequirement(props.archivePermission)
+  )
+);
+
+/** Разрешено ли изменение строк текущего складского раздела. */
+const canUpdate = computed(() =>
+  Boolean(
+    props.updatePermission &&
+      permissionsStore.canRequirement(props.updatePermission)
+  )
+);
 
 const selectedIds = computed(() =>
   state.orders.filter(order => order.isSelected).map(order => order.id)
@@ -199,6 +221,9 @@ const state = reactive<{
 const unmountSelect = (): void => emit('unmount-select', selectedIds.value);
 
 const unmountChange = (id: number, value: string): void => {
+  // Изменение количества не выполняется при программном обходе UI-запрета.
+  if (!canUpdate.value) return;
+
   const newValue = Number(value);
   if (isNaN(newValue)) return showMessage('', 'Должно быть числом', 'w');
 
@@ -209,6 +234,9 @@ const unmountChangeWarehouseReadinessDate = (
   value: Date | null,
   id: number
 ): void => {
+  // Изменение даты не выполняется при программном обходе UI-запрета.
+  if (!canUpdate.value) return;
+
   emit('unmount-change-warehouse-readiness-date', id, value);
 };
 
@@ -227,6 +255,9 @@ watch(
  * @param {boolean} isSelected - total select checkbox state
  */
 const handleTotalSelect = (isSelected: boolean): void => {
+  // Запрещённое архивирование не должно менять локальный выбор строк.
+  if (!canArchive.value) return;
+
   state.isTotalSelect = isSelected;
 
   state.orders = state.orders.map(order => ({
@@ -246,6 +277,9 @@ const handleChangeSelect = (
   isSelected: boolean,
   order: IWorkersForIzdTableWithAction
 ): void => {
+  // Клик по строке не обходит disabled-состояние архивных чекбоксов.
+  if (!canArchive.value) return;
+
   order.isSelected = isSelected;
   checkAndSetTotalSelect();
   unmountSelect();

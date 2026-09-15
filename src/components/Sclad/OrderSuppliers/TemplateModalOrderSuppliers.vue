@@ -37,6 +37,7 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="props.actionPermission"
             class="template-modal-order-suppliers__button"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             :disabled="actionDisabled"

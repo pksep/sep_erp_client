@@ -81,6 +81,7 @@
       <TableDocument
         v-if="state.equipment.documents?.length"
         class="short-information__document"
+        permission-resource="files.attachments.equipment"
         :change-slide="changeSlide"
         :documents="state.equipment.documents"
       />

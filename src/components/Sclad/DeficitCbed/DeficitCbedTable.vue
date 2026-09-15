@@ -302,7 +302,7 @@
             @mousedown.stop
           >
             <div class="deficit-cbed-table__wrapper">
-              <YPopover
+              <ActionPopover
                 tooltip="Заказы, Примечание"
                 :data-testid="`${dataTestid}-Row${cbed.id}-TdPopover-Popover`"
                 :is-show="statePopover.popoverOpen[cbed.id]"
@@ -330,6 +330,7 @@
 
           <!-- Наименование -->
           <YTableTd
+            v-permission-disabled="CBEDS_VIEW_PERMISSION"
             class="deficit-cbed-table__td"
             :data-testid="`${dataTestid}-Row${cbed.id}-TdName`"
             @click.stop="handleClickOnName(cbed)"
@@ -510,6 +511,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import {
   IDeficitCbedItem,
   IDeficitCbedTableEmit,
@@ -532,6 +535,7 @@ import {
 } from '@pksep/zod-shared';
 import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
+import { CBEDS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import {
   computed,
   defineAsyncComponent,
@@ -757,6 +761,7 @@ const getPopoverOptions = (cbed: IDeficitCbedItem): ITableItemPopover => {
     popover: [
       {
         value: 'Заказы',
+        permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           handleClickOnOrder(cbed);
         }

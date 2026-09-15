@@ -240,6 +240,7 @@
               <YTableRow
                 v-for="(shipmentShildren, index) of state.childrens"
                 :key="shipmentShildren.id"
+                v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                 :data-testid="`ModalShComlit-TableBodyChildRow${shipmentShildren.id}`"
                 @dblclick="openComplectation(shipmentShildren)"
               >
@@ -252,6 +253,7 @@
 
                 <!-- Наименование изделия -->
                 <YTableTd
+                  v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                   data-testid="ModalShComlit-TableBodyChild-Complectation"
                   @click="handleClickOnProduct(shipmentShildren?.product?.id)"
                 >
@@ -328,10 +330,9 @@
                 </YTableTd>
                 <!-- Покупатель -->
                 <YTableTd
+                  v-permission-disabled="COMPANIES_VIEW_PERMISSION"
                   data-testid="ModalShComlit-TableBodyChild-Buyer"
-                  @click="
-                    state.selectedCopmanyId = shipmentShildren?.company?.id
-                  "
+                  @click="openCompany(shipmentShildren?.company?.id)"
                 >
                   <span
                     :class="{
@@ -376,6 +377,7 @@
                   <div class="center_block">
                     <span
                       v-if="!!shipmentShildren?.builder?.login"
+                      v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
                       class="link left"
                       @click="handleOpenProfile(shipmentShildren?.builder?.id)"
                     >
@@ -409,6 +411,7 @@
                   <div class="center_block">
                     <span
                       v-if="!!shipmentShildren?.controller?.login"
+                      v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
                       class="link left"
                       @click="
                         handleOpenProfile(shipmentShildren?.controller?.id)
@@ -486,21 +489,18 @@
         Отменить
       </YButton>
 
-      <YButton
-        v-if="state.isReadyForShipping && state.hasAcess"
-        data-testid="ModalShComlit-Button-Ship"
-        @click="save"
-      >
-        Отгрузить
-      </YButton>
-
       <YTooltip
-        v-else-if="state.hasAcess"
         hint="Вы не можете отгрузить заказ. Нет свободных изделий к отгрузке"
         position="top-left"
         size="small"
+        :is-can-show="state.hasAccess && !state.isReadyForShipping"
       >
-        <YButton data-testid="ModalShComlit-Button-Ship" disabled>
+        <YButton
+          v-permission-disabled="WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.create"
+          data-testid="ModalShComlit-Button-Ship"
+          :disabled="!state.isReadyForShipping"
+          @click="save"
+        >
           Отгрузить
         </YButton>
       </YTooltip>
@@ -586,13 +586,18 @@ import ModalListUser from '@/components/Users/ModalListUser';
 import { isAbortError, showMessage, toShortText, unwrapTitle } from '@/utils';
 import { isClientError } from '@pksep/reqi';
 import { computed, reactive, ref, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useShipmentStore } from '@/stores/shipments';
 import {
   dateToTimestampFormat,
   ModelCompany,
   openInNewTab
 } from '@pksep/zod-shared';
+import {
+  COMPANIES_VIEW_PERMISSION,
+  EMPLOYEES_VIEW_PERMISSION,
+  PRODUCTS_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
 import { IModalShComlitProps } from './interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useUsersStore } from '@/stores/users';
@@ -607,9 +612,10 @@ import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
+import { WAREHOUSE_SHIPPING_TASKS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const shipmentsStore = useShipmentStore();
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const usersStore = useUsersStore();
 const router = useRouter();
 
@@ -659,8 +665,11 @@ const state = reactive({
   isShowProductModal: false,
   openModalCompany: false,
   getUsers: computed(() => usersStore.getUsers),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
+  hasAccess: computed(() =>
+    permissionsStore.can(
+      WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.create.resource,
+      WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.create.action
+    )
   ),
 
   isReadyForShipping: computed((): boolean =>
@@ -704,6 +713,9 @@ const unmountUserModal = data => {
 };
 
 const handleOpenProfile = (id: number): void => {
+  // Не открываем профиль без права просмотра сотрудников.
+  if (!permissionsStore.canRequirement(EMPLOYEES_VIEW_PERMISSION)) return;
+
   const route = router.resolve({
     name: 'profile',
     params: {
@@ -716,8 +728,20 @@ const handleOpenProfile = (id: number): void => {
 const handleClickOnProduct = (id?: number): void => {
   if (!id) return;
 
+  // Не открываем карточку изделия без права просмотра базы изделий.
+  if (!permissionsStore.canRequirement(PRODUCTS_VIEW_PERMISSION)) return;
+
   state.selectedProductId = id;
   state.isShowProductModal = true;
+};
+
+/** Открывает карточку компании при наличии права просмотра компаний. */
+const openCompany = (companyId?: number): void => {
+  // Не меняем состояние модалки для запрещённой роли или пустой компании.
+  if (!companyId || !permissionsStore.canRequirement(COMPANIES_VIEW_PERMISSION))
+    return;
+
+  state.selectedCopmanyId = companyId;
 };
 
 const filterUsers = (
@@ -737,6 +761,8 @@ const update = () => {
 };
 
 const openComplectation = shipment => {
+  if (!permissionsStore.canRequirement(PRODUCTS_VIEW_PERMISSION)) return;
+
   state.showComplectModal = true;
   state.selectShipment = shipment;
 };

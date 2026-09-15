@@ -5,9 +5,11 @@ import {
   ActionEntityTypes,
   EnumCompanyType,
   ModelComment,
+  ModuleIncludeForDocumentEnum,
   ProductionPlanSortField
 } from '@pksep/zod-shared';
 import { IComment } from '@/components/Sclad/Complect/interfaces/interfaces';
+import type { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
 import { VNodeChild } from 'vue';
 
 type listItem = {
@@ -98,6 +100,7 @@ export interface ITableItemSelected {
 }
 
 export interface ITableItemPopoverOption {
+  permission?: TPermissionPolicy & Readonly<{ reason?: string }>;
   value: string;
   function: () => void;
   style?: Record<string, string>;
@@ -199,6 +202,8 @@ export interface IFileDropEventPayload {
 export type FileDropPayload = File[] | FileList | IFileDropEventPayload | null;
 
 export interface IFileLoaderProps extends IDropZoneProps, IDataTestidProp {
+  attachmentEntityType?: ModuleIncludeForDocumentEnum;
+  uploadPermission?: TPermissionPolicy;
   typeGetFile?: string;
   singleFileMode?: boolean;
   title?: string;

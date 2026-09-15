@@ -56,7 +56,7 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
-const { fetchFilesByParams } = useDocuments();
+const { fetchArchiveFiles } = useDocuments();
 
 const { setQueries } = useFilters();
 
@@ -241,7 +241,7 @@ const fetchDocuments = async (searchString: string = ''): Promise<void> => {
     itemsLength: state.documentParams.length,
     paginationFunction: async ({ page }) => {
       try {
-        const res = await fetchFilesByParams({
+        const res = await fetchArchiveFiles({
           searchString,
           page,
           filterOptions: {

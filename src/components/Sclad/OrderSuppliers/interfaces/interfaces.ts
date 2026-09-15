@@ -13,6 +13,7 @@ import {
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
+import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
 import {
   EntityTypes,
   EnumEntityDeliveryItem,
@@ -79,6 +80,7 @@ export interface ITemplateModalOrderSuppliersProps
   extends IYModal,
     IDataTestidProp {
   actionDisabled?: boolean;
+  actionPermission?: IPermissionDisabledDirectiveValue;
   isCanPrint?: boolean;
 }
 
@@ -148,4 +150,10 @@ export interface IModalAddProviderOrderSupplyProps
     IDataTestidProp {
   switchesType?: EnumEntityDeliveryItem[];
   selectedItems?: (TRecourceEntity & { myQuantity?: number })[];
+  isMaterialDeficitOrder?: boolean;
+  actionPermission?: IPermissionDisabledDirectiveValue;
+}
+
+export interface IUseDeliverySupplyFormOptions {
+  isMaterialDeficitOrder?: boolean;
 }

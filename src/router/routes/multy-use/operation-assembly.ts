@@ -12,7 +12,8 @@ const operationAssemblyRoute: RouteRecordRaw = {
     orderType: route.query.orderType
   }),
   meta: {
-    title: 'Операции сборки'
+    title: 'Операции сборки',
+    permission: { resource: 'production.operation-assembly', action: 'view' }
   }
 };
 

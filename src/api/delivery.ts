@@ -30,6 +30,21 @@ const useDelivery = () => {
     return res;
   };
 
+  /** Создаёт заказ поставщику из раздела дефицита материалов. */
+  const fetchNewMaterialDeficitDelivery = async (
+    data: CreateDeliveriesByPositionsDtoZodType
+  ): Promise<IModelDeliveriesExtended | null> => {
+    return serverApi.post('/deliveries/deficit/material', data, {
+      parsed: true,
+      requset: {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      }
+    });
+  };
+
   /**
    * Возвращает заказы у поставщиков с пагинацией
    */
@@ -125,6 +140,7 @@ const useDelivery = () => {
 
   return {
     fetchNewDeliveries,
+    fetchNewMaterialDeficitDelivery,
     fetchGetDeliveriesPagination,
     getOneDelivery,
     fetchDeliveryOrdersByCompany,

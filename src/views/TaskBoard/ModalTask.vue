@@ -62,6 +62,27 @@
           <span v-else class="task-modal__number-text">{{ draftTitle }}</span>
           <div v-if="hasPersistedTask" class="task-modal__header-actions">
             <YTooltip
+              v-if="canDetachSubtask"
+              hint="Открепить"
+              position="bottom-center"
+              size="small"
+            >
+              <YButton
+                v-permission-disabled="PROJECTS_PERMISSIONS.update"
+                class="task-modal__header-action"
+                type="secondary"
+                :data-testid="`${props.dataTestid}-DetachBtn`"
+                @click.stop="emit('detach-subtask', props.task!.id)"
+              >
+                <YIcon
+                  color="var(--text-disabled)"
+                  name="git-pull-request"
+                  :height="24"
+                  :width="24"
+                />
+              </YButton>
+            </YTooltip>
+            <YTooltip
               hint="Поделиться задачей"
               position="bottom-center"
               size="small"
@@ -80,8 +101,9 @@
                 />
               </YButton>
             </YTooltip>
-            <YTooltip hint="Удалить" position="bottom-center" size="small">
+            <YTooltip hint="В архив" position="bottom-center" size="small">
               <YButton
+                v-permission-disabled="PROJECTS_PERMISSIONS.archive"
                 class="task-modal__header-action"
                 type="secondary"
                 :data-testid="`${props.dataTestid}-DeleteBtn`"
@@ -307,6 +329,7 @@
                 </div>
                 <YButton
                   v-if="canCreateSubtasks"
+                  v-permission-disabled="PROJECTS_PERMISSIONS.create"
                   class="task-modal__add-subtask-btn"
                   size="small"
                   type="primary"
@@ -362,6 +385,7 @@
                         <!-- Приоритет -->
                         <div class="task-modal__subtask-ctrl">
                           <TaskPrioritySelect
+                            v-permission-disabled="PROJECTS_PERMISSIONS.update"
                             :model-value="sub.priority"
                             :placeholder="sub.priority ? '' : '—'"
                             @update:model-value="
@@ -377,6 +401,7 @@
                           class="task-modal__subtask-ctrl"
                         >
                           <TaskTagsSelect
+                            v-permission-disabled="PROJECTS_PERMISSIONS.update"
                             fixed-dropdown
                             :model-value="sub.tags"
                             :options="tagOptions"
@@ -401,20 +426,6 @@
                             "
                           />
                         </div>
-
-                        <!-- Исполнители -->
-                        <BoardUserFilter
-                          v-if="sub.assigneeIds.length"
-                          class="task-modal__subtask-assignees"
-                          variant="task-card"
-                          :data-testid="`${props.dataTestid}-Subtask-${sub.id}-Assignees`"
-                          :model-value="sub.assigneeIds"
-                          :options="usersOptions"
-                          @update:model-value="
-                            val =>
-                              emit('update-subtask', sub.id, 'assigneeIds', val)
-                          "
-                        />
 
                         <YBadges
                           class="task-modal__subtask-column-badge"
@@ -482,6 +493,7 @@
           Отмена
         </YButton>
         <YButton
+          v-permission-disabled="taskSavePermission"
           :aria-busy="props.isSaving || isTaskContentUploading"
           :data-testid="`${props.dataTestid}-SaveBtn`"
           :disabled="
@@ -532,6 +544,7 @@ import {
   loadTaskDraft,
   saveTaskDraft
 } from '@/views/TaskBoard/composables/useTaskDrafts';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 defineOptions({ name: 'ModalTask' });
 
@@ -642,6 +655,12 @@ const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
 const usersOptions = computed(() => props.users);
 const boardApi = useBoardApi();
 const hasPersistedTask = computed(() => Boolean(props.task?.id));
+/** Право сохранения зависит от режима создания или редактирования задачи. */
+const taskSavePermission = computed(() =>
+  hasPersistedTask.value
+    ? PROJECTS_PERMISSIONS.update
+    : PROJECTS_PERMISSIONS.create
+);
 const canChangeSubtaskColumn = computed(
   () => Boolean(props.task?.id) && Boolean(props.task?.parentTaskId)
 );

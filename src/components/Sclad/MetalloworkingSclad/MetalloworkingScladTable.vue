@@ -476,7 +476,7 @@
               class="metalloworking-sclad-table__wrapper"
               :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper`"
             >
-              <YPopover
+              <ActionPopover
                 class="metalloworking-sclad-table__popover"
                 tooltip="Заказы и др."
                 :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
@@ -534,6 +534,7 @@
 
           <!-- Наименование -->
           <YTableTd
+            v-permission-disabled="DETALS_VIEW_PERMISSION"
             class="metalloworking-sclad-table__td metalloworking-sclad-table__td_name link"
             :class="{
               'metalloworking-sclad-table__td_selected':
@@ -739,7 +740,6 @@
         />
 
         <ModalWorkersForIzd
-          :access="hasAcess"
           :data-testid="`${props.dataTestid}-ModalWorkersForIzd`"
           :izd="state.selectedDetal"
           :open="state.isShowEdit"
@@ -763,6 +763,7 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import {
   IMetalloworkingScladExtensionTableItem,
   IMetalloworkingScladTableEmit,
@@ -772,7 +773,6 @@ import {
 } from '@/components/Sclad/MetalloworkingSclad/interface';
 import TableImage from '@/UI/TableImage.vue';
 import usePopover from '@/extensions/popover/use-popover';
-import { useAuthStore } from '@/stores/auth';
 import {
   ITableSortThItem,
   ITableSortThItemWithNumber
@@ -796,6 +796,13 @@ import TableThSort from '@/UI/Table/TableThSort.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import {
+  DETALS_VIEW_PERMISSION,
+  WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
+import { PERMISSION_DENIED_ACTION_REASON } from '@/utils/permissions/permission-messages';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -837,7 +844,7 @@ const unmountRefreshTable = (): void => {
   emit('unmount-refresh');
 };
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
 
 const selectedIds = computed(() =>
@@ -847,11 +854,8 @@ const selectedIds = computed(() =>
 const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
 
 const hasAcess = computed(() =>
-  authStore.hasRoleAccess(
-    'sclad',
-    'changeEverything',
-    'stockOrderMetalworking',
-    true
+  permissionsStore.canRequirement(
+    WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS.update
   )
 );
 
@@ -1047,6 +1051,8 @@ watch(
 );
 
 const handleClickName = (detalId: number): void => {
+  if (!permissionsStore.canRequirement(DETALS_VIEW_PERMISSION)) return;
+
   state.selectedDetalId = detalId;
   state.isShowDetal = true;
 };
@@ -1114,6 +1120,14 @@ const init = (): void => {
 };
 
 const handleOpenEdit = (item: IMetalloworkingScladExtensionTableItem): void => {
+  // Пункт меню не открывает редактор при программном обходе disabled-состояния.
+  if (
+    !permissionsStore.canRequirement(
+      WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS.update
+    )
+  )
+    return;
+
   state.selectedDetal = {
     id: item.entityId,
     name: item.name,
@@ -1139,6 +1153,7 @@ const getItemsWithActions = (
       popovers: [
         {
           value: 'Заказы',
+          permission: ORDERS_LIST_VIEW_POLICY,
           function: () => {
             state.selectedDetalId = item.entityId;
             state.isShowOrders = true;
@@ -1147,6 +1162,10 @@ const getItemsWithActions = (
 
         {
           value: 'Редактирование',
+          disabled: !permissionsStore.canRequirement(
+            WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS.update
+          ),
+          disabledReason: PERMISSION_DENIED_ACTION_REASON,
           function: () => {
             handleOpenEdit(item);
           }

@@ -2,6 +2,7 @@ import { computed, reactive, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
+import { useUsersStore } from '@/stores/users';
 import useCalendarApi, {
   CalendarEventType,
   CalendarMarkType,
@@ -319,13 +320,13 @@ export const useCalendarStore = defineStore('calendar', () => {
         ok: false,
         message: extractCalendarApiError(
           result.data,
-          'Не удалось удалить встречу'
+          'Не удалось архивировать встречу'
         )
       };
     }
 
     removeEvent(id);
-    return { ok: true, message: 'Встреча удалена' };
+    return { ok: true, message: 'Встреча перенесена в архив' };
   }
 
   /** Создаёт отметку и применяет её к текущему календарю. */
@@ -375,13 +376,13 @@ export const useCalendarStore = defineStore('calendar', () => {
         ok: false,
         message: extractCalendarApiError(
           result.data,
-          'Не удалось удалить отметку'
+          'Не удалось архивировать отметку'
         )
       };
     }
 
     removeEvent(id);
-    return { ok: true, message: 'Отметка удалена' };
+    return { ok: true, message: 'Отметка перенесена в архив' };
   }
 
   /** Загружает комментарии выбранного события. */

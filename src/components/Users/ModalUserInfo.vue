@@ -72,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import { onUnmounted, reactive, watch } from 'vue';
+import { computed, onUnmounted, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { IModalUserInfo } from './interfaces/interfaces';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
@@ -81,6 +81,8 @@ import AvatarBlock from './AvatarBlock.vue';
 import UserContactInfo from './UserContactInfo.vue';
 import UserRowInfo from './UserRowInfo.vue';
 import useUsers from '@/api/users';
+import { usePermissionsStore } from '@/stores/permissions';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
 
@@ -95,11 +97,31 @@ const state = reactive({
 });
 
 const { fetchGetUserById } = useUsers();
+const permissionsStore = usePermissionsStore();
+
+/** Определяет доступность подробной информации о сотрудниках. */
+const canViewEmployee = computed<boolean>(() =>
+  permissionsStore.can(
+    EMPLOYEES_VIEW_PERMISSION.resource,
+    EMPLOYEES_VIEW_PERMISSION.action
+  )
+);
+const emits = defineEmits<IYModalEmit>();
+
+/** Очищает чувствительные данные и закрывает модальное окно. */
+const closeModal = (): void => {
+  state.user = null;
+  emits('unmount-close');
+};
 
 /** Загружает основную информацию о пользователе. */
 const loadUser = async (): Promise<void> => {
   // Не выполняем запрос без идентификатора пользователя.
   if (!props.id) return;
+  if (!canViewEmployee.value) {
+    closeModal();
+    return;
+  }
   // Сохраняем текущего пользователя для восстановления после ошибки.
   const previousUser = state.user;
   // Сбрасываем ошибку перед повторной загрузкой.
@@ -155,17 +177,6 @@ watch(
     }
   }
 );
-
-const emits = defineEmits<IYModalEmit>();
-
-/** Закрывает модальное окно и очищает его состояние. */
-const closeModal = (): void => {
-  // Очищаем данные текущего пользователя.
-  state.user = null;
-  state.isFetchError = false;
-  // Уведомляем родительский компонент о закрытии.
-  emits('unmount-close');
-};
 
 onUnmounted(() => {
   closeModal();

@@ -161,7 +161,7 @@
             class="stock-order-supply-table__wrapper"
             :data-testid="`${props.dataTestid}-Row${idx}-TdPopover-Wrapper`"
           >
-            <YPopover
+            <ActionPopover
               class="stock-order-supply-table__popover"
               tooltip="Заказы"
               :data-testid="`${props.dataTestid}-Row${idx}-TdPopover-Wrapper-Popover`"
@@ -204,6 +204,7 @@
 
         <!-- Наименование -->
         <YTableTd
+          v-permission-disabled="getCatalogEntityViewPermission(props.type)"
           class="stock-order-supply-table__td link"
           :data-testid="`${props.dataTestid}-Row${idx}-TdName`"
           @click="handleClickName(item.id)"
@@ -280,10 +281,13 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 import {
   IStockOrderSupplyTableProps,
   IStockOrderSupplyTableItem,
@@ -304,6 +308,8 @@ const { state: statePopover, closePopover, togglePopover } = usePopover();
 const props = withDefaults(defineProps<IStockOrderSupplyTableProps>(), {
   dataTestid: 'StockOrderSupplyTable'
 });
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const emit = defineEmits<IStockOrderSupplyEmit>();
 
 const selectedIds = computed<number[]>(() =>
@@ -383,6 +389,8 @@ const handleClickOrders = (id: number): void => {
  * @param id
  */
 const handleClickName = (id: number): void => {
+  if (!canViewCatalogEntity(props.type)) return;
+
   state.selectedId = id;
 
   switch (props.type) {
@@ -446,6 +454,7 @@ const getTableItems = (): IStockOrderSupplyTableItem[] => {
     popover: [
       {
         value: 'Заказы',
+        permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           handleClickOrders(item.id);
         }

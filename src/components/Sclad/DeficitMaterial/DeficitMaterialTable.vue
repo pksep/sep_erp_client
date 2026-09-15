@@ -329,7 +329,7 @@
                 class="deficit-material-table__wrapper"
                 :data-testid="`${dataTestid}-Table-Row${item.id}-TdPopover-Wrapper`"
               >
-                <YPopover
+                <ActionPopover
                   class="deficit-material-table__popover"
                   tooltip="Заказы и др."
                   :data-testid="`${dataTestid}-Table-Row${item.id}-TdPopover-Popover`"
@@ -351,6 +351,7 @@
 
             <!-- Наименование -->
             <YTableTd
+              v-permission-disabled="CATALOG_MATERIALS_PERMISSIONS.view"
               class="deficit-material-table__td deficit-material-table__td_name"
               :data-testid="`${dataTestid}-Table-Row${item.id}-TdName`"
               :rowspan="item.unitItems?.length + 1"
@@ -599,6 +600,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import {
   IDeficitMaterialTableEmit,
   IDeficitMaterialItem,
@@ -623,6 +626,7 @@ import {
   watch
 } from 'vue';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
+import { CATALOG_MATERIALS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalMaterialInformation = defineAsyncComponent(
   () => import('@/components/Materials/ModalMaterialInformation.vue')
@@ -839,6 +843,7 @@ const init = (): void => {
     popover: [
       {
         value: 'Заказы',
+        permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           state.selectedId = item.id;
           state.isShowOrderModal = true;

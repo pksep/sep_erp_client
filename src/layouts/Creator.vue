@@ -260,6 +260,7 @@
               editable
               :ava-path="state.entity.avaPath"
               :data-testid="`${props.dataTestid}-FileComponent`"
+              :permission-resource="attachmentPermissionResource"
               @delete-documents="deleteDocuments"
             />
           </section>
@@ -294,6 +295,7 @@
         :key="state.parametrs.fileKey"
         :data-testid="`${props.dataTestid}-ModalBaseFiles`"
         :file-arr-modal="state.entity.documents"
+        :permission-resource="attachmentPermissionResource"
         :search="state.entity.designation"
         @unmount="unmountFileModal"
       />
@@ -330,7 +332,6 @@ import {
   useCalcParametersDetals
 } from '@/extensions/use-calc-parameters';
 import { ActionEntityTypes } from '@pksep/zod-shared';
-import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { unwrapTitle } from '@/utils';
@@ -359,13 +360,16 @@ import {
 } from '@/layouts/extensions/detal-payload';
 
 const usersStore = useUsersStore();
-const authStore = useAuthStore();
 const techProcessStore = useTechProcess();
 const route = useRoute();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {
   dataTestid: 'Creator'
 });
+
+const attachmentPermissionResource = computed(
+  () => `files.attachments.${props.is}`
+);
 
 const state = reactive({
   entity: {
@@ -443,10 +447,7 @@ const state = reactive({
   idWithThisDesignation: -1,
   tableSpecification: null,
   loader: false,
-  getUsers: computed(() => usersStore.getUsers),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseCbed', 'changeEverything')
-  )
+  getUsers: computed(() => usersStore.getUsers)
 });
 
 const emits = defineEmits<{

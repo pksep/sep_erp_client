@@ -9,6 +9,7 @@ import type {
   ITableProps,
   ITableRefreshEmit
 } from '@/UI/interfaces/interfaces';
+import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
 
 export interface IUniTableProps<T extends { styleClass?: ClassValue }>
   extends IDataTestidProp,
@@ -24,6 +25,7 @@ export interface IUniTableProps<T extends { styleClass?: ClassValue }>
   translationPrefix?: string;
   dataTourId?: string;
   linkCellLabels?: string[];
+  linkPermission?: IPermissionDisabledDirectiveValue;
 }
 
 export interface IUniTableEmits<T> extends ITableRefreshEmit {

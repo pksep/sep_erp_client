@@ -6,6 +6,7 @@
     width="1536px"
     :is-error="state.isAssemblyFetchError"
     :loader="state.loader"
+    :open="props.open && canViewDeficit"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-refresh="handleRefresh"
@@ -16,6 +17,7 @@
 
     <template #default>
       <YButton
+        v-permission-disabled="deficitViewPermission"
         class="modal-deficit-for-object__button modal-deficit-for-object__button_full"
         data-tour-id="ModalDeficitForObject-FullDeficitButton"
         size="small"
@@ -124,7 +126,9 @@ import { isAbortError, showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
 import printJS from 'print-js';
-import { reactive, useTemplateRef, watch } from 'vue';
+import { computed, reactive, useTemplateRef, watch } from 'vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { getDeficitViewPermission } from '@/utils/permissions/permission-policies';
 import { modalDeficitForObjectTour } from './modal-deficit-for-object.tour';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { isClientError } from '@pksep/reqi';
@@ -144,6 +148,14 @@ const props = withDefaults(defineProps<IModalDeficitForObjectProps>(), {
   dataTestid: 'ModalDeficitForObject'
 });
 const emit = defineEmits<IYModalEmit>();
+const permissionsStore = usePermissionsStore();
+/** Проверяет дефицит выбранной сущности, а не доступ к её базе. */
+const deficitViewPermission = computed(() =>
+  getDeficitViewPermission(props.entityType)
+);
+const canViewDeficit = computed(() =>
+  permissionsStore.canRequirement(deficitViewPermission.value)
+);
 const { startThisTour } = useTour(
   'modal-deficit-for-object',
   modalDeficitForObjectTour
@@ -174,7 +186,9 @@ const unmountCloseModal = (): void => {
   state.isShowDeepDeficitModal = false;
 };
 
+/** Повторно проверяет доступ перед переходом к полному дефициту. */
 const handleClickOnDeepDeficit = (): void => {
+  if (!canViewDeficit.value) return;
   state.isShowDeepDeficitModal = true;
 };
 
@@ -381,6 +395,7 @@ const refreshComplectations = async (): Promise<void> => {
  * Инициализирует таблицу объекта и таблицу комплектации.
  */
 const init = async (): Promise<void> => {
+  if (!canViewDeficit.value) return;
   // Не запускаем загрузку без идентификатора сборки.
   if (!props.assembleId) return;
 

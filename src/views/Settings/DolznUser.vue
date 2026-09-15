@@ -15,9 +15,9 @@
 
         <div class="dolzn-user__buttons">
           <YButton
+            v-permission-disabled="SETTINGS_POSITIONS_PERMISSIONS.create"
             class="dolzn-user__button"
             size="small"
-            :disabled="!state.hasAcess"
             @click="handleCreate"
           >
             <template #left-icon>
@@ -30,6 +30,7 @@
           {{ state.paramters }}
 
           <YButton
+            v-permission-disabled="SETTINGS_POSITIONS_PERMISSIONS.update"
             class="dolzn-user__button"
             size="small"
             :disabled="!state.isCanChange"
@@ -42,18 +43,24 @@
             <template #default>Редактировать</template>
           </YButton>
 
-          <YButton
-            class="dolzn-user__button"
-            size="small"
-            :disabled="!state.isCanChange"
-            @click="handleDelete"
+          <span
+            class="dolzn-user__archive-control"
+            :title="archiveDisabledReason"
           >
-            <template #left-icon>
-              <YIcon name="archive" :height="16" :width="16" />
-            </template>
+            <YButton
+              v-permission-disabled="SETTINGS_POSITIONS_PERMISSIONS.archive"
+              class="dolzn-user__button"
+              size="small"
+              :disabled="!state.isCanArchive"
+              @click="handleArchive"
+            >
+              <template #left-icon>
+                <YIcon name="archive" :height="16" :width="16" />
+              </template>
 
-            <template #default>Архив</template>
-          </YButton>
+              <template #default>Архив</template>
+            </YButton>
+          </span>
         </div>
       </div>
 
@@ -67,7 +74,7 @@
       <ModalConfirm
         :open="state.isShowConfirm"
         @unmount-close="hideModal"
-        @unmount-confirm="deleteRole"
+        @unmount-confirm="handleArchiveConfirm"
       >
         <template #title>Архив</template>
 
@@ -88,7 +95,6 @@ import {
   reactive,
   useTemplateRef
 } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableDolzn from '@/components/DolznUser/TableDolzn.vue';
 import useDolznUser from '@/components/DolznUser/extensions/use-dolzn-user';
@@ -98,15 +104,18 @@ import { IModalRoleActionDto } from '@/components/DolznUser/interfaces/interface
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
+import { SETTINGS_POSITIONS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { usePermissionsStore } from '@/stores/permissions';
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
+
 const {
   allRoles,
   choosedRole,
   createRole,
   updateRole,
   fetchRoles,
-  deleteRole,
+  archiveRole,
   handleChoose: composableHandleChoose
 } = useDolznUser();
 
@@ -117,8 +126,8 @@ const state = reactive<{
   isTableLoading: boolean;
   type: ActionsEnum.create | ActionsEnum.update;
 
-  hasAcess: ComputedRef<boolean>;
   isCanChange: ComputedRef<boolean>;
+  isCanArchive: ComputedRef<boolean>;
 }>({
   isShowConfirm: false,
   isShowModal: false,
@@ -126,15 +135,22 @@ const state = reactive<{
   isTableLoading: false,
   type: ActionsEnum.create,
 
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess(
-      'settings',
-      'changeEverything',
-      'positionEmployees',
-      true
-    )
-  ),
-  isCanChange: computed(() => state.hasAcess && Boolean(choosedRole.value))
+  isCanChange: computed(() => Boolean(choosedRole.value)),
+  isCanArchive: computed(
+    () => Boolean(choosedRole.value) && !choosedRole.value?.is_system
+  )
+});
+
+/** Объясняет бизнес-причину недоступности архивирования роли. */
+const archiveDisabledReason = computed(() => {
+  // Без выбранной строки действие неприменимо.
+  if (!choosedRole.value) return 'Выберите роль';
+  // Администратор является постоянной системной ролью.
+  if (choosedRole.value.is_system) {
+    return 'Системную роль «Администратор» нельзя архивировать';
+  }
+  // Разрешённая обычная роль не требует дополнительной подсказки.
+  return undefined;
 });
 
 const parametrs = computed<{
@@ -162,7 +178,12 @@ const showModalRoles = (): void => {
   state.isShowModal = true;
 };
 
+/** Открывает подтверждение при наличии разрешения на архивирование должностей. */
 const showConfirm = (): void => {
+  // Программный вызов не должен обходить состояние disabled на кнопке.
+  if (!permissionsStore.canRequirement(SETTINGS_POSITIONS_PERMISSIONS.archive))
+    return;
+
   state.isShowConfirm = true;
 };
 
@@ -174,8 +195,17 @@ const handleCreate = (): void => {
   (state.type = ActionsEnum.create), showModalRoles();
 };
 
-const handleDelete = (): void => {
+const handleArchive = (): void => {
   showConfirm();
+};
+
+/** Архивирует выбранную должность только при актуальном разрешении роли. */
+const handleArchiveConfirm = async (): Promise<void> => {
+  // Повторная проверка защищает момент непосредственной отправки запроса.
+  if (!permissionsStore.canRequirement(SETTINGS_POSITIONS_PERMISSIONS.archive))
+    return;
+
+  await archiveRole();
 };
 
 const handleEdit = (): void => {

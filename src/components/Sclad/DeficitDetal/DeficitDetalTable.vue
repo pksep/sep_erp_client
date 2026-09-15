@@ -330,7 +330,7 @@
             @mousedown.stop
           >
             <div class="deficit-detal-table__wrapper">
-              <YPopover
+              <ActionPopover
                 class="deficit-detal-table__popover"
                 data-testid="DeficitIzdTable-Row-Actions-Popover"
                 :is-show="statePopovers.popoverOpen[detal.id]"
@@ -359,6 +359,7 @@
 
           <!-- Наименование -->
           <YTableTd
+            v-permission-disabled="DETALS_VIEW_PERMISSION"
             class="deficit-detal-table__td deficit-detal-table__td_link"
             :data-testid="`DeficitIzdTable-Row-Name-${detal.id}`"
             @click="handleClickOnName(detal.id)"
@@ -576,6 +577,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import {
   IDeficitDetalTableEmit,
   IDeficitDetalTableItem,
@@ -584,7 +587,7 @@ import {
 } from '@/components/Sclad/DeficitDetal/interface/interface';
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { showMessage } from '@/utils';
 import {
   EntityTypes,
@@ -612,6 +615,10 @@ import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
+import {
+  DETALS_VIEW_PERMISSION,
+  WAREHOUSE_DETAL_DEFICIT_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
@@ -636,10 +643,10 @@ defineOptions({
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
 const { isWarehouseReadinessDateNeedsAttention } =
   useWarehouseReadinessDateAttention();
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 
 const hasAcess = computed(() =>
-  authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
+  permissionsStore.canRequirement(WAREHOUSE_DETAL_DEFICIT_PERMISSIONS.update)
 );
 
 const props = withDefaults(defineProps<IDeficitDetalTableProps>(), {
@@ -845,6 +852,7 @@ const getPopoverOptions = (
   const options = [
     {
       value: $tt('deficit.detal.table.actions.order'),
+      permission: ORDERS_LIST_VIEW_POLICY,
       function: () => emitOpenOrder(detal)
     },
 

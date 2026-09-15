@@ -125,12 +125,13 @@
             @click.stop
           >
             <div class="center_block">
-              <YPopover
+              <ActionPopover
                 tooltip="Заказы"
                 :is-show="state.openPopover[item.id]"
                 :options="[
                   {
                     value: 'Заказы',
+                    permission: ORDERS_LIST_VIEW_POLICY,
                     function: () => openShipments(item)
                   }
                 ]"
@@ -245,6 +246,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import {
   getVisibleExcelColumnDefinitions,
   OnlineBoardExcelExportColumnDefinitions
@@ -312,6 +315,9 @@ import TableThSort from '@/UI/Table/TableThSort.vue';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import vNumberColored from '@/utils/directives/v-number-colored';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
+import { usePermissionsStore } from '@/stores/permissions';
+import { getCatalogEntityViewPermission } from '@/utils/permissions/permission-policies';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -357,6 +363,7 @@ const unmountRefreshTable = (): void => {
 };
 
 const productionTaskStore = useProductionTaskStore();
+const permissionsStore = usePermissionsStore();
 
 const markColumns = new Set<tablesEnumConfig>([
   tablesEnumConfig.totalTimePerItem,
@@ -794,33 +801,45 @@ const renderImageCell = (data: OperationRenderData): VNodeChild =>
  * @returns VNode ячейки наименования.
  */
 const renderNameCell = (data: OperationRenderData): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: 'operation-table__td operation-table__td_name link',
-      'data-testid': 'OperationTable-tdName',
-      onClick: () => openModal(data.item)
-    },
-    {
-      default: () =>
-        h(
-          TableNameCell,
-          {
-            attention: data.item?.entity?.attention,
-            description: data.item?.entity?.description,
-            discontinued: data.item.entity?.discontinued,
-            footerDataTestid: `OperationTable-Row${data.item.id}-Name-Footer`,
-            isOrderedByStockOrder: data.item?.isOrderedByStockOrder,
-            isShowReadness: false,
-            operations: data.item.operations?.length || 0,
-            onUnmountClickOperation: () => openOperationPath(data.item),
-            readness: 0
-          },
-          {
-            default: () => data.item.entity?.name
-          }
+  withDirectives(
+    h(
+      TableTd,
+      {
+        class: 'operation-table__td operation-table__td_name link',
+        'data-testid': 'OperationTable-tdName',
+        onClick: () => openModal(data.item)
+      },
+      {
+        default: () =>
+          h(
+            TableNameCell,
+            {
+              attention: data.item?.entity?.attention,
+              description: data.item?.entity?.description,
+              discontinued: data.item.entity?.discontinued,
+              footerDataTestid: `OperationTable-Row${data.item.id}-Name-Footer`,
+              isOrderedByStockOrder: data.item?.isOrderedByStockOrder,
+              isShowReadness: false,
+              operations: data.item.operations?.length || 0,
+              onUnmountClickOperation: () => openOperationPath(data.item),
+              readness: 0
+            },
+            {
+              default: () => data.item.entity?.name
+            }
+          )
+      }
+    ),
+    [
+      [
+        vPermissionDisabled,
+        getCatalogEntityViewPermission(
+          props.workingType === StockOrderType.metall
+            ? ActionEntityTypes.detal
+            : data.item?.type_izd
         )
-    }
+      ]
+    ]
   );
 
 /**
@@ -898,24 +917,27 @@ const renderStartTimeCell = (data: OperationRenderData): VNodeChild =>
  * @returns VNode ячейки требуемого времени.
  */
 const renderRequiredTimeCell = (data: OperationRenderData): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: [
-        'center operation-table__td',
-        {
-          link: data.item.calculatedCreateTime
-        }
-      ],
-      'data-testid': 'OperationTable-tdStartTime',
-      onClick: () => handleClickOnRequiredTime(data.item)
-    },
-    {
-      default: () =>
-        data.item.calculatedCreateTime
-          ? getLocalDateAndTime(data.item.calculatedCreateTime, true)
-          : '-'
-    }
+  withDirectives(
+    h(
+      TableTd,
+      {
+        class: [
+          'center operation-table__td',
+          {
+            link: data.item.calculatedCreateTime
+          }
+        ],
+        'data-testid': 'OperationTable-tdStartTime',
+        onClick: () => handleClickOnRequiredTime(data.item)
+      },
+      {
+        default: () =>
+          data.item.calculatedCreateTime
+            ? getLocalDateAndTime(data.item.calculatedCreateTime, true)
+            : '-'
+      }
+    ),
+    [[vPermissionDisabled, ORDERS_LIST_VIEW_POLICY]]
   );
 
 /**
@@ -1986,6 +2008,14 @@ const drawOperations = ({ entity }) => {
  * @param item - Строка таблицы.
  */
 const openModal = item => {
+  const entityType =
+    props.workingType === StockOrderType.metall
+      ? ActionEntityTypes.detal
+      : item?.type_izd;
+  const permission = getCatalogEntityViewPermission(entityType);
+
+  if (permission && !permissionsStore.canRequirement(permission)) return;
+
   // Для МО всегда открывается карточка детали.
   if (props.workingType === StockOrderType.metall) {
     state.openDetal = true;

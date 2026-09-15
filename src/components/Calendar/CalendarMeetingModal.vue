@@ -68,7 +68,8 @@
           </YTooltip>
 
           <button
-            aria-label="Удалить встречу"
+            v-permission-disabled="CALENDAR_PERMISSIONS.archive"
+            aria-label="Архивировать встречу"
             class="calendar-meeting-form__header-button"
             data-testid="CalendarPage-MeetingModal-Delete"
             type="button"
@@ -288,6 +289,7 @@
             Отменить
           </YButton>
           <YButton
+            v-permission-disabled="meetingSavePermission"
             class="calendar-meeting-form__submit-button"
             :disabled="!isMeetingFormValid"
             :size="SizesEnum.medium"
@@ -318,8 +320,10 @@ import {
   withSelectedCalendarUsers
 } from '@/components/Calendar/utils/calendar-user-options';
 import { useNotificationsStore } from '@/stores/notifications';
+import { usePermissionsStore } from '@/stores/permissions';
 import { showMessage } from '@/utils';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
+import { CALENDAR_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const MEETING_TITLE_MAX_LENGTH = 300;
 const MEETING_TITLE_LIMIT_WARNING_DELAY_MS = 1500;
@@ -327,6 +331,7 @@ const MEETING_TITLE_LIMIT_WARNING_DELAY_MS = 1500;
 const props = defineProps<ICalendarMeetingModalProps>();
 const emit = defineEmits<ICalendarMeetingModalEmits>();
 const notificationsStore = useNotificationsStore();
+const permissionsStore = usePermissionsStore();
 const form = reactive<ICalendarMeetingForm>(createEmptyMeetingForm());
 const timePickerResetKey = ref(0);
 let lastMeetingTitleLimitWarningAt = 0;
@@ -334,6 +339,11 @@ let lastMeetingTitleLimitWarningAt = 0;
 const isMeetingFormValid = computed(getIsMeetingFormValid);
 const meetingUserOptions = computed(getMeetingUserOptions);
 const meetingParticipantsTooltip = computed(getMeetingParticipantsTooltip);
+
+/** Право сохранения встречи зависит от режима создания или редактирования. */
+const meetingSavePermission = computed(() =>
+  props.event ? CALENDAR_PERMISSIONS.update : CALENDAR_PERMISSIONS.create
+);
 
 watch(toRef(props, 'open'), syncFormWhenOpened, { immediate: true });
 watch(toRef(props, 'event'), syncFormWhenEventChanges);
@@ -637,6 +647,9 @@ async function copyMeetingCallUrl(): Promise<void> {
 
 /** Формирует payload и передаёт сохранение встречи родительской странице. */
 function saveMeeting(): void {
+  // Не отправляем запрос, если операция запрещена текущей ролью.
+  if (!permissionsStore.canRequirement(meetingSavePermission.value)) return;
+
   // Заблокированная форма не должна отправлять неполные данные.
   if (!isMeetingFormValid.value) return;
 
@@ -667,12 +680,15 @@ function saveMeeting(): void {
   emit('save', payload);
 }
 
-/** Передаёт удаление редактируемой встречи родительской странице. */
+/** Передаёт архивирование редактируемой встречи родительской странице. */
 function deleteMeeting(): void {
-  // Новая встреча не имеет идентификатора и не может быть удалена.
+  // Новая встреча не имеет идентификатора и не может быть архивирована.
   if (!props.event) return;
 
-  // Родитель сохраняет прежнюю обработку API и уведомлений.
+  // Не передаём архивирование без соответствующего разрешения роли.
+  if (!permissionsStore.canRequirement(CALENDAR_PERMISSIONS.archive)) return;
+
+  // Родитель сохраняет прежнюю обработку API архивирования и уведомлений.
   emit('delete', props.event.id);
 }
 

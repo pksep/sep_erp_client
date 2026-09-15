@@ -70,6 +70,7 @@
       >
         <!-- Наименование -->
         <YTableTd
+          v-permission-disabled="getCatalogEntityViewPermission(item.type)"
           class="delivery-choosed-table__td link"
           :data-testid="`${props.dataTestid}-Row${idx}-TdName`"
           @click="handleClickName(item)"
@@ -239,6 +240,7 @@ import {
   UnitsEnum
 } from '@pksep/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 defineOptions({
   name: 'DeliveryChoosedTable'
@@ -248,6 +250,8 @@ const props = withDefaults(defineProps<IDeliveryChoosedTableProps>(), {
   dataTestid: 'DeliveryChoosedTable'
 });
 const emit = defineEmits<IDeliveryChoosedTableEmit>();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const state = reactive<{
   items: IDeliveryItem[];
@@ -336,6 +340,9 @@ const syncDefaultPlannedDate = (): void => {
 };
 
 const handleClickName = (item: IDeliveryItem): void => {
+  // Не открываем карточку без права просмотра соответствующей базы.
+  if (!canViewCatalogEntity(item.type)) return;
+
   state.selectedId = item.entityId;
 
   switch (item.type) {

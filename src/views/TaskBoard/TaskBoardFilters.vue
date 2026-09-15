@@ -24,6 +24,7 @@
       class="task-board-filters__control task-board-filters__control--settings"
     >
       <YButton
+        v-permission-disabled="PROJECTS_PERMISSIONS.update"
         aria-label="Открыть настройки проекта"
         class="task-board-filters__settings"
         type="ghost"
@@ -205,6 +206,7 @@ import type {
   ITaskBoardStoredFilterValues,
   TTaskBoardOptionalFilter
 } from '@/views/TaskBoard/interface/task-filters';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 defineOptions({ name: 'TaskBoardFilters' });
 
