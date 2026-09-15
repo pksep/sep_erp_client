@@ -127,13 +127,14 @@
                 class="executive-table__wrapper"
                 :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
               >
-                <YPopover
+                <ActionPopover
                   class="executive-table__popover"
                   :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
                   :is-show="statePopover.popoverOpen[position.operationPosId]"
                   :options="[
                     {
                       value: 'Список заказов',
+                      permission: ORDERS_LIST_VIEW_POLICY,
                       function: () => {
                         openShipmentsModal(position);
                       }
@@ -141,6 +142,10 @@
 
                     {
                       value: 'ПЗ по родителям',
+                      disabled: !permissionsStore.canRequirement(
+                        PRODUCTION_TASKS_VIEW_PERMISSION
+                      ),
+                      disabledReason: PRODUCTION_TASKS_VIEW_PERMISSION.reason,
                       function: () => {
                         openModalPTByParents(position);
                       }
@@ -329,6 +334,10 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import {
   getVisibleExcelColumnDefinitions,
   ProductionTaskAssemblyOperationExcelExportColumnDefinitions,
@@ -365,12 +374,14 @@ import {
   reactive,
   useTemplateRef,
   type VNodeChild,
-  watch,
-  withDirectives
+  withDirectives,
+  watch
 } from 'vue';
 import vNumberColored from '@/utils/directives/v-number-colored';
 import { useRoute } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import getStartTimeClass, {
   getCheckLateStartTime,
   getCheckOverlayStartTime
@@ -460,6 +471,8 @@ const ModalUserInfo = defineAsyncComponent(
 const ModalOneProductionTaskNew = defineAsyncComponent(
   () => import('@/components/Production/ModalOneProductionTaskNew.vue')
 );
+
+const permissionsStore = usePermissionsStore();
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -998,13 +1011,18 @@ const renderExecuterCell = (data: { position: IExecutiveTableItemNew }) => {
             body: (slotBodyProps: { closeOpenList: () => void }) =>
               data.position.executerEntity
                 ? h('div', { class: 'executive-table__executer-wrapper' }, [
-                    h(
-                      'div',
-                      {
-                        class: 'executive-table__executer link',
-                        onClick: () => handleClickOnExecuter(data.position)
-                      },
-                      data.position.executerEntity.label
+                    withDirectives(
+                      h(
+                        'div',
+                        {
+                          class: 'executive-table__executer link',
+                          onClick: () => handleClickOnExecuter(data.position)
+                        },
+                        data.position.executerEntity.label
+                      ),
+                      data.position.executerType === ExecutiveTypeEnum.user
+                        ? [[vPermissionDisabled, EMPLOYEES_VIEW_PERMISSION]]
+                        : []
                     ),
                     h(
                       Button,
@@ -2285,7 +2303,11 @@ const refreshPositions = (): void => {
   state.positons = JSON.parse(JSON.stringify(props.items));
 };
 
+/** Открывает родительские ПЗ только при разрешённом просмотре заданий. */
 const openModalPTByParents = (item: IExecutiveTableItemNew): void => {
+  // Защищаем обработчик дополнительно к disabled пункту меню.
+  if (!permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION))
+    return;
   state.selectedEntityId = item.entityId;
   state.selectedType = item.type;
   state.isShowPTByParentModal = true;

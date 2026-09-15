@@ -106,6 +106,7 @@
         @click="handleSelectItem(item, !item.isSelected)"
       >
         <YTableTd
+          v-permission-disabled="getCatalogEntityViewPermission(item.type)"
           class="coming-provider-table__td"
           :data-testid="`${dataTestid}-Row${item.id}-TdCheckbox`"
         >
@@ -254,12 +255,15 @@ import {
 import TableImage from '@/UI/TableImage.vue';
 import { RecourcesEntityEnum } from '@/utils/enums';
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 defineOptions({
   name: 'ComingProviderTable'
 });
 
 const { getProviderItemsComing } = useComingProviderTable();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const props = withDefaults(defineProps<IComingProviderTableProps>(), {
   provider: null,
@@ -370,6 +374,8 @@ const handleChangeAllSelected = (isSelected: boolean): void => {
  * @param item
  */
 const handleOpenModal = (item: IComingProviderItemWithSelect): void => {
+  if (!canViewCatalogEntity(item.type)) return;
+
   handleCloseModal();
   state.selectedEntityId = item.entityId ?? item.id;
 

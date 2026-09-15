@@ -100,6 +100,7 @@
               }"
             >
               <YButton
+                v-permission-disabled="PROJECTS_PERMISSIONS.create"
                 class="project-page__add-board-button"
                 data-testid="ProjectPage-AddBoardBtn"
                 size="small"
@@ -134,7 +135,7 @@
                   'board-item--active': selectedBoardId === board.id,
                   'board-item--drag-over': state.boardDropIndex === idx
                 }"
-                :draggable="!state.isBoardsPanelCollapsed"
+                :draggable="!state.isBoardsPanelCollapsed && canUpdateProjects"
                 @click="selectBoard(board.id)"
                 @dragend="onBoardDragEnd"
                 @dragleave="onBoardDragLeave"
@@ -149,6 +150,7 @@
                   <template v-if="!state.isBoardsPanelCollapsed">
                     <span class="board-item__title">{{ board.title }}</span>
                     <button
+                      v-permission-disabled="PROJECTS_PERMISSIONS.update"
                       class="board-item__menu-btn"
                       data-testid="ProjectPage-BoardEdit"
                       @click.stop="openEditBoard(board)"
@@ -190,16 +192,16 @@
         <div
           ref="columnsRef"
           class="project-page__columns"
-          :class="{ 'project-page__columns--list': taskView === 'list' }"
           data-testid="ProjectPage-Columns"
-          :data-view="taskView"
           :aria-busy="state.isBoardLoading"
-          @wheel.capture="handleColumnsWheel"
-          @scroll.passive="handleTaskListScroll"
-          @dragover.capture="updateDragScroll($event.clientX, $event.clientY)"
-          @dragleave="handleDragLeave"
-          @drop.capture="stopDragScroll"
+          :class="{ 'project-page__columns--list': taskView === 'list' }"
+          :data-view="taskView"
           @dragend.capture="stopDragScroll"
+          @dragleave="handleDragLeave"
+          @dragover.capture="updateDragScroll($event.clientX, $event.clientY)"
+          @drop.capture="stopDragScroll"
+          @scroll.passive="handleTaskListScroll"
+          @wheel.capture="handleColumnsWheel"
         >
           <div
             v-if="state.isBoardLoading"
@@ -235,7 +237,6 @@
             :key="col.id"
             class="board-column"
             data-testid="ProjectPage-Column"
-            :data-task-column-id="col.id"
             :class="{
               'board-column--list': taskView === 'list',
               'board-column--collapsed':
@@ -244,8 +245,9 @@
               'board-column--drag-over':
                 state.dragOverId === col.id && state.draggedId !== col.id
             }"
+            :data-task-column-id="col.id"
+            :draggable="state.canDrag && canUpdateProjects"
             :style="{ '--column-color': col.color || '#fff' }"
-            :draggable="state.canDrag"
             @dragend="onDragEnd"
             @dragover.prevent="onDragOver(col.id)"
             @dragstart="onDragStart(col.id, $event)"
@@ -274,11 +276,11 @@
               <div class="board-column__header-info">
                 <button
                   v-if="taskView === 'list'"
-                  type="button"
                   class="board-column__collapse"
-                  :aria-label="`${collapsedColumnIds.has(col.id) ? 'Развернуть' : 'Свернуть'} колонку ${col.title}`"
-                  :aria-expanded="!collapsedColumnIds.has(col.id)"
+                  type="button"
                   :aria-controls="`task-column-${col.id}`"
+                  :aria-expanded="!collapsedColumnIds.has(col.id)"
+                  :aria-label="`${collapsedColumnIds.has(col.id) ? 'Развернуть' : 'Свернуть'} колонку ${col.title}`"
                   :data-testid="`ProjectPage-ColumnToggle-${col.id}`"
                   @click.stop="toggleTaskColumn(col.id)"
                 >
@@ -313,6 +315,7 @@
                   />
                   <YTooltip
                     v-else
+                    v-permission-disabled="PROJECTS_PERMISSIONS.update"
                     class="board-column__title-tooltip"
                     position="bottom-center"
                     type="white"
@@ -336,6 +339,7 @@
               <!-- Кнопки справа -->
               <div class="board-column__actions">
                 <button
+                  v-permission-disabled="PROJECTS_PERMISSIONS.create"
                   class="board-column__action-btn"
                   data-testid="ProjectPage-ColumnMenu"
                   @click.stop="toggleColumnMenu(col.id, $event)"
@@ -364,6 +368,7 @@
                 <button
                   v-for="c in COLUMN_COLORS"
                   :key="c.var"
+                  v-permission-disabled="PROJECTS_PERMISSIONS.update"
                   class="column-popover__color"
                   :class="{
                     'column-popover__color--active': col.color === c.var
@@ -382,6 +387,7 @@
               </div>
               <hr class="column-popover__divider" />
               <DeleteButton
+                v-permission-disabled="PROJECTS_PERMISSIONS.archive"
                 data-testid="ProjectPage-ColumnDelete"
                 @click="askDeleteColumn(col.id, col.title)"
               />
@@ -413,7 +419,6 @@
                 v-for="task in getVisibleColumnTasks(col.id)"
                 :key="task.id"
                 class="task-card-wrapper"
-                :data-task-id="task.id"
                 :class="{
                   'task-card-wrapper--drop-before':
                     state.taskDropTarget?.columnId === col.id &&
@@ -424,6 +429,7 @@
                     state.taskDropTarget?.taskId === task.id &&
                     state.taskDropTarget?.position === 'after'
                 }"
+                :data-task-id="task.id"
                 @dragover.prevent.stop="
                   onTaskDragOverCard(
                     col.id,
@@ -438,13 +444,14 @@
                   :prefix="projectPrefix"
                   :tag-options="tagOptions"
                   :task="task"
-                  :view="taskView"
                   :users="taskUsersOptions"
+                  :view="taskView"
                   @click="openEditTask(task)"
-                  @pointerdown="
-                    taskPointerDrag.start($event, () => onTaskDragStart(task))
-                  "
                   @dragstart.stop.prevent
+                  @pointerdown="
+                    canUpdateProjects &&
+                      taskPointerDrag.start($event, () => onTaskDragStart(task))
+                  "
                   @update:assignee-ids="
                     val => handleTaskFieldUpdate(task.id, 'assigneeIds', val)
                   "
@@ -494,6 +501,7 @@
             <!-- Режим кнопки -->
             <button
               v-else
+              v-permission-disabled="PROJECTS_PERMISSIONS.create"
               class="board-column__add-btn"
               data-testid="ProjectPage-AddColumn"
               @click="openAddColumn"
@@ -519,8 +527,9 @@
     @unmount-close="state.isDeleteColumnConfirmOpen = false"
     @unmount-confirm="confirmDeleteColumn"
   >
-    <template #title>Удаление колонки</template>
-    Вы уверены, что хотите удалить колонку «{{ state.deletingColumnTitle }}»?
+    <template #title>Архивирование колонки</template>
+    Вы уверены, что хотите перенести колонку «{{ state.deletingColumnTitle }}» в
+    архив?
   </ModalConfirm>
 
   <!-- ModalConfirm удаления задачи -->
@@ -530,8 +539,9 @@
     @unmount-close="state.isDeleteTaskConfirmOpen = false"
     @unmount-confirm="confirmDeleteTask"
   >
-    <template #title>Удалить Задачу</template>
-    Вы уверены, что хотите удалить задачу №{{ state.deletingTaskNumber }}?
+    <template #title>Архивирование задачи</template>
+    Вы уверены, что хотите перенести задачу №{{ state.deletingTaskNumber }} в
+    архив?
   </ModalConfirm>
 
   <ModalConfirm
@@ -592,8 +602,8 @@
     :task="state.editingTask"
     :users="taskUsersOptions"
     @change-parent="requestTaskParentChange"
-    @location-saved="syncOpenTaskColumn"
     @create-subtask="createSubtask"
+    @location-saved="syncOpenTaskColumn"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeTaskModal"
@@ -620,8 +630,8 @@
     :task="state.subtaskEditingTask"
     :users="taskUsersOptions"
     @change-parent="requestTaskParentChange"
-    @location-saved="syncOpenTaskColumn"
     @create-subtask="createSubtask"
+    @location-saved="syncOpenTaskColumn"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeSubtaskModal"
@@ -679,7 +689,9 @@ import {
   useTaskBoardProjectsStore
 } from '@/stores/task-board-projects';
 import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import type { ITaskBoardFilterValues } from '@/views/TaskBoard/interface/task-filters';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import type {
   IBoardTaskLookup,
   ITaskBoardQueryFilters
@@ -688,6 +700,7 @@ import type {
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const {
   boards,
   selectedBoardId,
@@ -760,6 +773,11 @@ const projectOptions = computed(() => {
 const canEditCurrentProject = computed(
   () =>
     Number(authStore.getAuth?.id) === Number(currentProject.value?.createdById)
+);
+
+/** Разрешает операции drag-and-drop только роли с правом изменения проектов. */
+const canUpdateProjects = computed(() =>
+  permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
 );
 
 const filterState = reactive<ITaskBoardFilterValues>({

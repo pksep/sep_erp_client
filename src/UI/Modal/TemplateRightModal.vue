@@ -49,6 +49,7 @@
             </YButton>
 
             <YButton
+              v-permission-disabled="props.actionPermission"
               class="template-right-modal__button"
               :data-testid="`${props.dataTestid}-Bottom-CenterButtons-Save`"
               :disabled="!isActiveAction"

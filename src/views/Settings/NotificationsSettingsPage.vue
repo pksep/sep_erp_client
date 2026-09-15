@@ -44,26 +44,22 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useNotificationSettingsStore } from '@/stores/notification-settings';
 import { showMessage } from '@/utils';
 import { $tt } from '@/utils/translate';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import NotificationAccordion from '@/components/Notification/NotificationAccordion.vue';
+import { SETTINGS_NOTIFICATIONS_UPDATE_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const settingsStore = useNotificationSettingsStore();
 
 const currentUserId = computed(() => authStore.getAuth?.id ?? null);
 
 const canChangeNotificationsSettings = computed(() =>
-  Boolean(
-    authStore.hasRoleAccess(
-      'settings',
-      'changeEverything',
-      'notifications',
-      true
-    )
-  )
+  permissionsStore.canRequirement(SETTINGS_NOTIFICATIONS_UPDATE_PERMISSION)
 );
 
 onMounted(async () => {

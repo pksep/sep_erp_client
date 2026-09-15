@@ -1,10 +1,14 @@
 import { RouteRecordRaw } from 'vue-router';
+import { CATALOG_EQUIPMENT_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const equipmentChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'baseequipment',
     component: () => import('@/views/Equipment/BaseEquipment.vue'),
+    meta: {
+      permission: CATALOG_EQUIPMENT_PERMISSIONS.view
+    },
     props: route => ({
       // Фильтр по отметке
       equipmentAttention: route.query.equipmentAttention,
@@ -19,15 +23,21 @@ const equipmentChildren: RouteRecordRaw[] = [
     path: 'edit/:copy/:id',
     name: 'equipment-edit',
     component: () => import('@/views/Equipment/BaseEquipmentEdit.vue'),
-    props: true,
-    meta: { title: 'Редактирование оборудования' }
+    meta: {
+      title: 'Редактирование оборудования',
+      permission: CATALOG_EQUIPMENT_PERMISSIONS.view
+    },
+    props: true
   },
 
   {
     path: 'add',
     name: 'equipment-add',
     component: () => import('@/views/Equipment/BaseEquipmentAdd.vue'),
-    meta: { title: 'Создание оборудования' }
+    meta: {
+      title: 'Создание оборудования',
+      permission: CATALOG_EQUIPMENT_PERMISSIONS.view
+    }
   }
 ];
 

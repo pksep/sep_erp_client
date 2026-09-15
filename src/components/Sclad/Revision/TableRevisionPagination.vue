@@ -267,10 +267,7 @@ const state = reactive({
   items: [],
   revisionTableItems,
   searchString: props.initialSearchString || '',
-  userId: computed(() => authStore.getAuth?.id),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('sclad', 'changeEverything', 'revision', true)
-  )
+  userId: computed(() => authStore.getAuth?.id)
 });
 
 const countColumn = computed(() =>

@@ -14,6 +14,8 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
+import { contactPermission } from '@/utils/permissions/contact-permissions';
 import { showMessage } from '@/utils';
 import ModalContact from './ModalContact.vue';
 import type { IManagerContactEntry } from './interfaces/interface';
@@ -21,6 +23,7 @@ import type { IManagerContactEntry } from './interfaces/interface';
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const entry = ref<IManagerContactEntry | null>(null);
 const open = ref(false);
 let requestId = '';
@@ -48,7 +51,12 @@ function ready(): void {
 
 /** Открывает штатную карточку только с действующим правом редактирования контактов. */
 function showContact(data: IManagerContactEntry): void {
-  if (!authStore.hasRoleAccess('contactBase', 'changeEverything')) {
+  if (
+    !permissionsStore.canRequirement(contactPermission('view')) ||
+    !permissionsStore.canRequirement(
+      contactPermission(data.contactId ? 'update' : 'create')
+    )
+  ) {
     showMessage('', 'Нет права создавать или редактировать контакты', 'w');
     return;
   }

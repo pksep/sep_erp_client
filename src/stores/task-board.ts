@@ -589,11 +589,14 @@ export const useTaskBoardStore = defineStore('task_board', {
         if (requestId !== this.boardsLoadRequestId) {
           return { ok: true, message: '', data: this.boards };
         }
-        if (!ok || !data || !Array.isArray(data.items)) {
+        const isLegacyResponse = Array.isArray(data);
+        if (!ok || !data || (!isLegacyResponse && !Array.isArray(data.items))) {
           return { ok: false, message: 'Произошла ошибка при получении досок' };
         }
 
-        const mappedBoards = data.items.map(mapBoard);
+        // Старый Board API игнорирует пагинацию и возвращает полный массив.
+        const responseItems = isLegacyResponse ? data : data.items;
+        const mappedBoards = responseItems.map(mapBoard);
         const nextBoards = reset
           ? mappedBoards
           : [...this.boards, ...mappedBoards];
@@ -602,8 +605,8 @@ export const useTaskBoardStore = defineStore('task_board', {
           (board, index, source) =>
             source.findIndex(item => item.id === board.id) === index
         );
-        this.boardsTotal = data.total;
-        this.boardsHasMore = data.hasMore;
+        this.boardsTotal = isLegacyResponse ? mappedBoards.length : data.total;
+        this.boardsHasMore = isLegacyResponse ? false : data.hasMore;
 
         if (
           this.selectedBoardId &&
@@ -613,7 +616,11 @@ export const useTaskBoardStore = defineStore('task_board', {
         }
 
         if (this.boards.length && !this.selectedBoardId) {
-          const boardResult = await this.selectBoard(this.boards[0].id);
+          // Старому API нужна прежняя загрузка всех задач выбранной доски.
+          const boardResult = await this.selectBoard(
+            this.boards[0].id,
+            isLegacyResponse
+          );
           if (!boardResult.ok) {
             return { ok: false, message: boardResult.message };
           }

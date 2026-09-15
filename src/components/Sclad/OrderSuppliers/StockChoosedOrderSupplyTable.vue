@@ -65,6 +65,7 @@
         </YTableTd>
 
         <YTableTd
+          v-permission-disabled="getCatalogEntityViewPermission(props.type)"
           class="stock-choosed-order-supply-table__td link"
           :data-testid="`${props.dataTestid}-Row${item.id}-TdName`"
           @click="handleClickName(item.id)"
@@ -150,6 +151,7 @@
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 import {
   IStockChoosedOrderSupplyTableEmit,
   IStockChoosedOrderSupplyTableProps,
@@ -165,6 +167,8 @@ defineOptions({
 const props = withDefaults(defineProps<IStockChoosedOrderSupplyTableProps>(), {
   dataTestid: 'StockChoosedOrderSupplyTable'
 });
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const emit = defineEmits<IStockChoosedOrderSupplyTableEmit>();
 
 const state = reactive<{
@@ -217,6 +221,8 @@ const handleChangeItem = (id: number): void => {
  * @param id
  */
 const handleClickName = (id: number): void => {
+  if (!canViewCatalogEntity(props.type)) return;
+
   state.selectedId = id;
   switch (props.type) {
     case EntityTypes.cbed:

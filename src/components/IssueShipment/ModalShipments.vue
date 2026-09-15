@@ -102,9 +102,10 @@
                 </div>
               </YTooltip>
               <span
+                v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                 class="link break-all"
                 :data-testid="`${props.dataTestid}-Product-Name`"
-                @click="state.openModalProduct = true"
+                @click="handleOpenProduct"
                 >{{ state.getOneShipments.product?.name }}
               </span>
             </div>
@@ -115,9 +116,10 @@
                 >Покупатель:</span
               >
               <span
+                v-permission-disabled="COMPANIES_VIEW_PERMISSION"
                 class="link break-all"
                 :data-testid="`${props.dataTestid}-Company-Name`"
-                @click="state.openModalBuyer = true"
+                @click="handleOpenBuyer"
                 >{{ state.getOneShipments.company?.name }}</span
               >
             </div>
@@ -333,7 +335,6 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader.vue';
 import { computed, reactive, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShipmentsProps } from '@/components/IssueShipment/interfaces/interfaces';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -348,9 +349,14 @@ import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import print from 'print-js';
 import { isClientError } from '@pksep/reqi';
+import { usePermissionsStore } from '@/stores/permissions';
+import {
+  COMPANIES_VIEW_PERMISSION,
+  PRODUCTS_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
 
 const shipmentsStore = useShipmentStore();
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const props = withDefaults(defineProps<IModalShipmentsProps>(), {});
 const emit = defineEmits<IModalShipmentsEmit>();
 const state = reactive({
@@ -380,9 +386,6 @@ const state = reactive({
   childrens: [],
   buyer: null,
   actionModal: false,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('issueShipments', 'changeEverything')
-  ),
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
   showShipModal: false,
   selectedShipments: [],
@@ -398,6 +401,16 @@ const state = reactive({
 const unmountCloseModal = (): void => {
   state.openModalProduct = false;
   state.openModalBuyer = false;
+};
+
+const handleOpenProduct = (): void => {
+  if (!permissionsStore.canRequirement(PRODUCTS_VIEW_PERMISSION)) return;
+  state.openModalProduct = true;
+};
+
+const handleOpenBuyer = (): void => {
+  if (!permissionsStore.canRequirement(COMPANIES_VIEW_PERMISSION)) return;
+  state.openModalBuyer = true;
 };
 
 const handleCloseModal = (): void => {

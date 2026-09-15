@@ -1,15 +1,11 @@
-import useRolesApi from '@/api/roles';
 import { IRole } from '@/stores/interfaces/roles/interface';
 import Req from '@/utils/req';
 import {
   CreateRoleDtoZodType,
   ModelRole,
-  UpdateAssetsDtoZodType,
   UpdateRoleDtoZodType
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
-
-const { fetchUpdateAccessesRole: fetchUpdateAccessesRoleApi } = useRolesApi();
 
 export const useRolesStore = defineStore('roles', {
   state: () => ({
@@ -46,7 +42,9 @@ export const useRolesStore = defineStore('roles', {
       return res;
     },
 
-    async removeRole(id: number): Promise<boolean> {
+    /** Архивирует роль без физического удаления записи. */
+    async archiveRole(id: number): Promise<boolean> {
+      // Сервер выставляет роли признак ban = true.
       const res = await Req(`api/roles/${id}`, {
         method: 'delete'
       });
@@ -97,17 +95,6 @@ export const useRolesStore = defineStore('roles', {
       this.changeRole(res);
 
       return res;
-    },
-    async fetchUpdateAccessesRole(
-      data: UpdateAssetsDtoZodType
-    ): Promise<{ success: boolean; message?: string }> {
-      const result = await fetchUpdateAccessesRoleApi(data);
-
-      if (result.success) {
-        await this.fetchRoles();
-      }
-
-      return result;
     },
     changeRole(role: IRole): void {
       this._roles = this._roles.map(currentRole =>

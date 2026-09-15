@@ -28,6 +28,8 @@ export interface IAttachFileComponent extends IDataTestidProp {
   editable?: boolean;
   horizontal?: boolean;
   type?: 'primary' | 'secondary';
+  /** Контекстное разрешение вида files.attachments.product. */
+  permissionResource?: string;
 }
 
 export interface IAttachFileComponentModal

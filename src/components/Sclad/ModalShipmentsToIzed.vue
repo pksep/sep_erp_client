@@ -6,7 +6,10 @@
     width="1580px"
     :is-error="state.isMainFetchError"
     :loader="state.loader"
-    :open="state.openModal"
+    :open="
+      state.openModal &&
+      permissionsStore.canRequirement(ORDERS_LIST_VIEW_POLICY)
+    "
     @unmount-close="destroyModalF"
     @unmount-refresh="computedShipments"
     @unmount-support="startTour"
@@ -20,7 +23,10 @@
         class="modal-shipments-to-ized__section"
         :data-testid="props.dataTestid"
       >
-        <div class="modal-shipments-to-ized__info-block">
+        <div
+          v-if="canViewCatalogEntity(props.type)"
+          class="modal-shipments-to-ized__info-block"
+        >
           <TableImage
             class="modal-shipments-to-ized__header-image"
             :ava-alt="state.izdels?.name || ''"
@@ -139,7 +145,10 @@
 
         <Accordion
           v-if="hasOrdersSummaryTable"
-          open
+          v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
+          :open="
+            permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
+          "
           :title="$tt('orderList.summary.title')"
           :type="AccordionTypeEnum.minor"
         >
@@ -375,6 +384,7 @@
                     >
                       <span
                         v-if="row.productionTaskId"
+                        v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
                         class="link"
                         @click="openProductionTask(row.productionTaskId)"
                       >
@@ -461,6 +471,9 @@
                       >
                         <span
                           v-if="row.parentPTNumber"
+                          v-permission-disabled="
+                            PRODUCTION_TASKS_VIEW_PERMISSION
+                          "
                           class="link"
                           @click="openProductionTask(row.parentPTNumber)"
                         >
@@ -524,6 +537,9 @@
                               row,
                               getOrdersSummaryDemandRequiredReadyDate(row)
                             )
+                          "
+                          v-permission-disabled="
+                            PRODUCTION_TASKS_VIEW_PERMISSION
                           "
                           class="link"
                           @click="
@@ -621,6 +637,7 @@
                               getOrdersSummaryDemandRequiredReadyDate(row)
                             )
                           "
+                          v-permission-disabled="SHIPMENT_ORDERS_VIEW_POLICY"
                           class="link"
                           @click="
                             handleOrdersSummaryRequiredReadyDateClick(row)
@@ -661,6 +678,9 @@
                     >
                       <span
                         v-if="row.stockOrderId"
+                        v-permission-disabled="
+                          WAREHOUSE_STOCK_ORDERS_VIEW_POLICY
+                        "
                         class="link"
                         @click="openScladOrderById(row.stockOrderId)"
                       >
@@ -926,6 +946,7 @@
         </Accordion>
 
         <Accordion
+          v-permission-disabled="ORDERS_LIST_VIEW_POLICY"
           title="Потребность"
           :type="AccordionTypeEnum.minor"
           @unmount-toggle="handleDemandToggle"
@@ -961,6 +982,7 @@
         </Accordion>
 
         <Accordion
+          v-permission-disabled="SHIPMENT_ORDERS_VIEW_POLICY"
           data-tour-id="ModalShipmentsToIzed-Title-Block"
           :title="$tt('orderList.blockTitle.customerOrder')"
           :type="AccordionTypeEnum.minor"
@@ -1005,6 +1027,7 @@
 
         <Accordion
           v-if="props.type !== IzdType.product"
+          v-permission-disabled="WAREHOUSE_STOCK_ORDERS_VIEW_POLICY"
           data-tour-id="ModalShipmentsToIzed-TitleParentSclad-Orders"
           :title="$t('orderList.blockTitle.parentStorageOrder')"
           :type="AccordionTypeEnum.minor"
@@ -1074,6 +1097,7 @@
         </Accordion>
 
         <Accordion
+          v-permission-disabled="WAREHOUSE_STOCK_ORDERS_VIEW_POLICY"
           class="modal-shipments-to-ized__accordion_storage-orders"
           data-tour-id="ModalShipmentsToIzed-TitleSclad-Orders"
           :title="$tt('orderList.blockTitle.storageOrder')"
@@ -1293,6 +1317,7 @@
 
         <Accordion
           v-if="isParentProductionTasksAvailable"
+          v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
           class="modal-shipments-to-ized__accordion_parent-production-tasks"
           data-tour-id="ModalShipmentsToIzed-ParentProductionTask-Title"
           :title="$tt('orderList.blockTitle.parentProductionTasks')"
@@ -1445,6 +1470,7 @@
                 <YTableRow
                   v-for="(task, taskIndex) of sortedParentProductionTasks"
                   :key="`${task.id}-${task.parentEntityType}-${task.parentEntityId}`"
+                  v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
                   class="modal-shipments-to-ized__row"
                   :data-testid="`ModalShipmentsToIzed-TbodyParentProductionTask-ProductionTask${task.id}`"
                   @click="openProductionTask(task.id)"
@@ -1460,7 +1486,7 @@
                     "
                     @mousedown.stop
                   >
-                    <YPopover
+                    <ActionPopover
                       tooltip="Заказы"
                       :data-testid="`ModalShipmentsToIzed-ParentProductionTask-${task.id}-${task.parentEntityType}-${task.parentEntityId}-Popover`"
                       :is-show="
@@ -1492,6 +1518,9 @@
                   </YTableTd>
 
                   <YTableTd
+                    v-permission-disabled="
+                      getCatalogEntityViewPermission(task.parentEntityType)
+                    "
                     class="modal-shipments-to-ized__td"
                     data-testid="ModalShipmentsToIzed-TbodyParentProductionTask-Name"
                     @click.stop="openParentInformation(task)"
@@ -1598,6 +1627,7 @@
         </Accordion>
 
         <Accordion
+          v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
           class="modal-shipments-to-ized__accordion_production-tasks"
           data-tour-id="ModalShipmentsToIzed-ProductionTask-Title"
           :title="$tt('orderList.blockTitle.productionTasks')"
@@ -1728,6 +1758,7 @@
                     >
                       <YPopover
                         v-if="!task.parent_production_task_id"
+                        v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
                         tooltip="Разделить ПЗ"
                         :data-testid="`ModalShipmentsToIzed-ProductionTask-${task.id}-Popover`"
                         :is-show="
@@ -1753,6 +1784,7 @@
                       class="modal-shipments-to-ized__production-task-number"
                     >
                       <span
+                        v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
                         class="link"
                         @click.stop="openProductionTask(task.id)"
                       >
@@ -1809,6 +1841,7 @@
 
         <Accordion
           v-if="!props.onlyByerOrder && type === EntityTypes.material"
+          v-permission-disabled="getCatalogEntityViewPermission(props.type)"
           class="modal-shipments-to-ized__accordion_deliveries"
           :title="$tt('orderList.blockTitle.deliveries')"
           :type="AccordionTypeEnum.minor"
@@ -2094,6 +2127,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 /**
  * [TemplateDiscovery]:
  * Дефицит сборочных Единиц => колонка заказы => список заказов
@@ -2134,6 +2169,13 @@ import type {
   TSortableItem
 } from '@/components/Sclad/interfaces/modal-shipments-to-ized.types';
 import {
+  PRODUCTION_TASKS_VIEW_PERMISSION,
+  SHIPMENT_ORDERS_VIEW_POLICY,
+  WAREHOUSE_CBED_DEFICIT_PERMISSIONS,
+  WAREHOUSE_STOCK_ORDERS_VIEW_POLICY
+} from '@/utils/permissions/permission-policies';
+import { usePermissionsStore } from '@/stores/permissions';
+import {
   EntityTypes,
   EnumEntityDeliveryItem,
   IzdType,
@@ -2150,7 +2192,6 @@ import {
   PromisePoolService
 } from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
-import { useAuthStore } from '@/stores/auth';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
@@ -2189,14 +2230,17 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import usePlanning from '@/api/planning';
 import { useRouter } from 'vue-router';
 import usePopover from '@/extensions/popover/use-popover';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const onboardingStore = useOnboardingStore();
+const permissionsStore = usePermissionsStore();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const router = useRouter();
 
-const authStore = useAuthStore();
 const {
   fetchMaterialById,
   fetchShipmentAndOrders,
@@ -2350,7 +2394,7 @@ let relativesStairsPromise: Promise<Neo4jRelativesStairsResponse> | null = null;
 const { sortedShipmentsAndWorkings } = useShipmentsForIzd(state);
 
 const hasAcess = computed(() =>
-  authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
+  permissionsStore.canRequirement(WAREHOUSE_CBED_DEFICIT_PERMISSIONS.update)
 );
 
 const isParentProductionTasksAvailable = computed(() =>
@@ -2428,6 +2472,9 @@ const normalizeOrdersSummaryRows = (
  * Загружает актуальные строки и итоги сводной таблицы для текущей сущности.
  */
 const loadOrdersSummary = async (): Promise<void> => {
+  // Сводка ПЗ не запрашивается при доступе только к другим разделам заказов.
+  if (!permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION))
+    return;
   // Материалы не имеют сводной таблицы по производственным заданиям.
   if (props.type === EntityTypes.material) return;
 
@@ -2941,13 +2988,21 @@ const handleOrdersSummaryRequiredReadyDateClick = (
   row: TOrdersSummaryByEntityRow
 ): void => {
   if (showOrdersSummaryParentPTColumns.value) {
-    if (!row.parentPTNumber) return;
+    if (
+      !row.parentPTNumber ||
+      !permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
+    )
+      return;
 
     state.isShowProductionTaskByParentsModal = true;
     return;
   }
 
-  if (!row.shipmentId) return;
+  if (
+    !row.shipmentId ||
+    !permissionsStore.canRequirement(SHIPMENT_ORDERS_VIEW_POLICY)
+  )
+    return;
 
   state.shipmentsId = row.shipmentId;
   state.isShowShipmentModal = true;
@@ -3488,7 +3543,11 @@ const openComplectKits = (): void => {
 };
 
 const openScladOrderById = (stockOrderId: number | null): void => {
-  if (!stockOrderId) return;
+  if (
+    !stockOrderId ||
+    !permissionsStore.canRequirement(WAREHOUSE_STOCK_ORDERS_VIEW_POLICY)
+  )
+    return;
 
   state.selectScladOrderId = stockOrderId;
   state.isShowModalScladOrder = true;
@@ -3725,6 +3784,11 @@ const removeLoadingStockOrderChildrenId = (id: number | string): void => {
  * Загружает базовую информацию сущности и возвращает связанные складские заказы.
  */
 const loadEntityInfo = async (): Promise<void> => {
+  // Шапка с данными базы необязательна для просмотра разрешённых заказов.
+  if (!canViewCatalogEntity(props.type)) {
+    state.izdels = null;
+    return;
+  }
   // Выбираем API загрузки базовой сущности по ее типу.
   switch (props.type) {
     case EntityTypes.detal:
@@ -3773,6 +3837,18 @@ const loadEntityInfo = async (): Promise<void> => {
 const loadParentOrderItems = async (
   table: TModalShipmentsToIzedLazyTable
 ): Promise<void> => {
+  if (
+    table === 'shipments' &&
+    !permissionsStore.canRequirement(SHIPMENT_ORDERS_VIEW_POLICY)
+  )
+    return;
+
+  if (
+    table === 'stockOrders' &&
+    !permissionsStore.canRequirement(WAREHOUSE_STOCK_ORDERS_VIEW_POLICY)
+  )
+    return;
+
   if (table === 'shipments') state.isShipmentItemsLoading = true;
   if (table === 'stockOrders') state.isStockOrderParentItemsLoading = true;
   if (table === 'demand') state.isDemandItemsLoading = true;
@@ -3905,6 +3981,8 @@ const loadParentOrderItems = async (
 const handleLoadShipmentsChildren = async (
   item: ITableShipmentOrderParentItem
 ): Promise<void> => {
+  if (!permissionsStore.canRequirement(SHIPMENT_ORDERS_VIEW_POLICY)) return;
+
   // Показываем skeleton дочерних строк для раскрытого элемента.
   addLoadingShipmentChildrenId(item.loadedId);
 
@@ -3959,6 +4037,9 @@ const handleLoadShipmentsChildren = async (
 const handleLoadStockOrderChildren = async (
   item: ITableStockOrderParentItem
 ): Promise<void> => {
+  if (!permissionsStore.canRequirement(WAREHOUSE_STOCK_ORDERS_VIEW_POLICY))
+    return;
+
   // Показываем skeleton дочерних строк склада для раскрытого элемента.
   addLoadingStockOrderChildrenId(item.loadedId);
 
@@ -4018,6 +4099,9 @@ const showLazyTableLoadError = (error: unknown): void => {
 
 /** Загружает складские заказы текущей сущности при первом открытии таблицы. */
 const loadStockOrders = async (): Promise<void> => {
+  if (!permissionsStore.canRequirement(WAREHOUSE_STOCK_ORDERS_VIEW_POLICY))
+    return;
+
   state.isStockOrdersLoading = true;
 
   try {
@@ -4061,6 +4145,9 @@ const fetchRelativesProductionTasks =
 
 /** Загружает ПЗ непосредственных родителей при первом открытии таблицы. */
 const loadParentProductionTasks = async (): Promise<void> => {
+  if (!permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION))
+    return;
+
   state.isParentProductionTasksLoading = true;
 
   try {
@@ -4104,6 +4191,9 @@ const loadParentProductionTasks = async (): Promise<void> => {
 
 /** Загружает ПЗ текущей сущности при первом открытии таблицы. */
 const loadProductionTasks = async (): Promise<void> => {
+  if (!permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION))
+    return;
+
   state.isProductionTasksLoading = true;
 
   try {
@@ -4148,6 +4238,8 @@ const refreshProductionTaskData = async (): Promise<void> => {
 
 /** Загружает поставки материала при первом открытии таблицы. */
 const loadDeliveries = async (): Promise<void> => {
+  // Текущий запрос поставок материала защищён просмотром базы материалов.
+  if (!canViewCatalogEntity(props.type)) return;
   state.isDeliveriesLoading = true;
 
   try {
@@ -4167,7 +4259,12 @@ const loadDeliveries = async (): Promise<void> => {
 
 /** Запускает загрузку заказов покупателей только при первом открытии. */
 const handleCustomerOrdersToggle = async (isOpen: boolean): Promise<void> => {
-  if (!isOpen || state.isShipmentItemsLoaded || state.isShipmentItemsLoading)
+  if (
+    !isOpen ||
+    !permissionsStore.canRequirement(SHIPMENT_ORDERS_VIEW_POLICY) ||
+    state.isShipmentItemsLoaded ||
+    state.isShipmentItemsLoading
+  )
     return;
 
   // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
@@ -4214,6 +4311,7 @@ const handleParentStockOrdersToggle = async (
 ): Promise<void> => {
   if (
     !isOpen ||
+    !permissionsStore.canRequirement(WAREHOUSE_STOCK_ORDERS_VIEW_POLICY) ||
     state.isStockOrderParentItemsLoaded ||
     state.isStockOrderParentItemsLoading
   )
@@ -4237,7 +4335,12 @@ const handleParentStockOrdersToggle = async (
 
 /** Запускает загрузку складских заказов только при первом открытии. */
 const handleStockOrdersToggle = async (isOpen: boolean): Promise<void> => {
-  if (!isOpen || state.isStockOrdersLoaded || state.isStockOrdersLoading)
+  if (
+    !isOpen ||
+    !permissionsStore.canRequirement(WAREHOUSE_STOCK_ORDERS_VIEW_POLICY) ||
+    state.isStockOrdersLoaded ||
+    state.isStockOrdersLoading
+  )
     return;
 
   // Сбрасываем предыдущую ошибку перед новой попыткой загрузки таблицы.
@@ -4262,6 +4365,7 @@ const handleParentProductionTasksToggle = async (
 ): Promise<void> => {
   if (
     !isOpen ||
+    !permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION) ||
     state.isParentProductionTasksLoaded ||
     state.isParentProductionTasksLoading
   )
@@ -4287,6 +4391,7 @@ const handleParentProductionTasksToggle = async (
 const handleProductionTasksToggle = async (isOpen: boolean): Promise<void> => {
   if (
     !isOpen ||
+    !permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION) ||
     state.isProductionTasksLoaded ||
     state.isProductionTasksLoading
   )
@@ -4332,6 +4437,11 @@ const handleDeliveriesToggle = async (isOpen: boolean): Promise<void> => {
  * Загружает данные модального окна и управляет общим и табличным loader-состоянием.
  */
 const computedShipments = async (): Promise<void> => {
+  // Запрещаем также программные и вложенные открытия списка без прав.
+  if (!permissionsStore.canRequirement(ORDERS_LIST_VIEW_POLICY)) {
+    destroyModalF();
+    return;
+  }
   // Сохраняем текущую сущность для восстановления после ошибки обновления.
   const previousEntity = state.izdels;
   // Сбрасываем только ошибку основного запроса модального окна.
@@ -4342,7 +4452,7 @@ const computedShipments = async (): Promise<void> => {
   try {
     // Загружаем только базовую сущность, необходимую для шапки окна.
     await loadEntityInfo();
-    if (!state.izdels) {
+    if (canViewCatalogEntity(props.type) && !state.izdels) {
       // Пустой ответ основного запроса отображаем на все модальное окно.
       state.izdels = previousEntity;
       state.isMainFetchError = true;
@@ -4361,6 +4471,9 @@ const computedShipments = async (): Promise<void> => {
       return;
     }
     throw error;
+  } finally {
+    // Пустой ответ или ошибка шапки также должны завершать общий loader.
+    state.loader = false;
   }
 
   try {
@@ -4405,6 +4518,9 @@ const computedShipments = async (): Promise<void> => {
 };
 
 const openProductionTask = (taskId: number): void => {
+  if (!permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION))
+    return;
+
   state.selectProductionTaskId = taskId;
   state.selectProductionTaskDecompositionEntityId = null;
   state.isShowProductionModal = true;
@@ -4542,6 +4658,9 @@ const openParentInformation = (task: IProductionTaskByEntity): void => {
     return;
   }
 
+  // Не открываем карточку родителя без права просмотра соответствующей базы.
+  if (!canViewCatalogEntity(task.parentEntityType)) return;
+
   // Сохраняем родителя, выбранного в таблице производственных заданий.
   state.selectedParentId = task.parentEntityId;
 
@@ -4590,6 +4709,7 @@ const getParentProductionTaskPopoverOptions = (
 ) => [
   {
     value: 'Заказы',
+    permission: ORDERS_LIST_VIEW_POLICY,
     function: () => openParentOrdersModal(task)
   }
 ];

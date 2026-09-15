@@ -33,10 +33,11 @@
             </svg>
           </button>
           <button
-            aria-label="Удалить отметку"
+            v-permission-disabled="CALENDAR_PERMISSIONS.archive"
+            aria-label="Архивировать отметку"
             class="calendar-mark-form__toolbar-button"
             type="button"
-            @click="emit('delete', event.id)"
+            @click="archiveMark"
           >
             <svg fill="none" height="20" viewBox="0 0 20 20" width="20">
               <path
@@ -155,6 +156,7 @@
           Отменить
         </YButton>
         <YButton
+          v-permission-disabled="CALENDAR_MARK_ADMIN_POLICY"
           class="calendar-mark-form__submit"
           :disabled="!isFormValid"
           :size="SizesEnum.medium"
@@ -183,6 +185,7 @@ import {
   withSelectedCalendarUsers
 } from '@/components/Calendar/utils/calendar-user-options';
 import { useNotificationsStore } from '@/stores/notifications';
+import { usePermissionsStore } from '@/stores/permissions';
 import type {
   ICalendarMarkForm,
   ICalendarMarkModalEmits,
@@ -193,10 +196,15 @@ import {
   floatingCalendarDateFromIso,
   floatingCalendarDateToIso
 } from '@/utils/date/floating-calendar-date';
+import {
+  CALENDAR_MARK_ADMIN_POLICY,
+  CALENDAR_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 const props = defineProps<ICalendarMarkModalProps>();
 const emit = defineEmits<ICalendarMarkModalEmits>();
 const notificationsStore = useNotificationsStore();
+const permissionsStore = usePermissionsStore();
 const markFilterOptions = CALENDAR_MARK_FILTER_OPTIONS;
 const form = reactive<ICalendarMarkForm>(createEmptyForm());
 const datePickerResetKey = ref(0);
@@ -325,6 +333,9 @@ function exclusiveEndIso(date: Date): string {
 
 /** Отправляет валидную форму родительскому календарю. */
 function submitForm(): void {
+  // Создание и изменение отметок недоступно вне системной роли администратора.
+  if (!permissionsStore.canRequirement(CALENDAR_MARK_ADMIN_POLICY)) return;
+
   if (
     !isFormValid.value ||
     !form.markType ||
@@ -342,6 +353,17 @@ function submitForm(): void {
     timezone: 'UTC',
     description: form.description.trim() || undefined
   });
+}
+
+/** Передаёт архивирование отметки только при наличии разрешения роли. */
+function archiveMark(): void {
+  // Архивировать можно только уже существующую отметку.
+  if (!props.event) return;
+
+  // Дублируем UI-запрет перед отправкой события родительской странице.
+  if (!permissionsStore.canRequirement(CALENDAR_PERMISSIONS.archive)) return;
+
+  emit('delete', props.event.id);
 }
 
 /** Копирует глубокую ссылку на выбранную отметку. */

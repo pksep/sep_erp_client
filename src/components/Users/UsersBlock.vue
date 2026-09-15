@@ -1,7 +1,7 @@
 <template>
   <div class="users-block" data-testid="UsersBlock" :class="blockClass">
     <div
-      v-if="state.isFetchLoading || props.isLoading"
+      v-if="props.isLoading"
       class="users-block__fetch-state"
       data-testid="UsersBlock-FetchLoader"
     >
@@ -9,7 +9,7 @@
     </div>
 
     <div
-      v-else-if="state.isFetchError || props.isFetchError"
+      v-else-if="props.isFetchError"
       class="users-block__fetch-state users-block__fetch-error"
       data-testid="UsersBlock-FetchError"
     >
@@ -46,6 +46,7 @@
       <div class="users-block__block" data-testid="UsersBlock-Block-1">
         <AvatarBlock
           :alt="user.initial"
+          :edit-permission="avatarEditPermission"
           :is-edit="isCreated || isEdit"
           :url="state.imageSrc"
           @unmount-edit="unmountsEditAvatar"
@@ -94,6 +95,7 @@
             data-testid="UsersBlock-Block-1-Header-Attr"
           >
             <YButton
+              v-permission-disabled="ACTION_HISTORY_VIEW_PERMISSION"
               class="users-block__button"
               data-testid="UsersBlock-Block-1-Header-Attr-Button"
               size="small"
@@ -143,6 +145,7 @@
           :options-role
           :options-subdivision="optionsSubdivision"
           :password-name
+          :role-permission="USER_ROLE_OPTIONS_VIEW_POLICY"
           :user
           @unmount-change-birthday="handleChangeBirthday"
           @unmount-change-date-work-up="handleChangedateWorkUp"
@@ -220,13 +223,15 @@
 
         <AttachFileComponent
           v-model="state.files"
+          permission-resource="files.attachments.user"
           horizontal
-          :editable="(isEdit || isCreated) && hasAccess"
+          :editable="isEdit || isCreated"
         />
       </div>
 
       <div
         v-if="!isCreated"
+        v-permission-disabled="WORK_RESULTS_VIEW_PERMISSION"
         class="users-block__block"
         data-testid="UsersBlock-Block-5"
       >
@@ -250,7 +255,7 @@
           :is-fetch-error="markTable.state.isFetchError"
           :is-loading="markTable.state.isLoading"
           :is-paginating="markTable.state.isPaginating"
-          :results="sortedMarkByDate"
+          :results="canViewWorkResults ? sortedMarkByDate : []"
           @unmount-refresh="unmountRefreshWorks"
           @unmount-scroll="unmountsScrollWorks"
         />
@@ -269,7 +274,11 @@
           Отменить
         </YButton>
 
-        <YButton data-testid="UsersBlock-Bottom-Save" @click="saveData">
+        <YButton
+          v-permission-disabled="props.savePermission"
+          data-testid="UsersBlock-Bottom-Save"
+          @click="saveData"
+        >
           Сохранить
         </YButton>
       </div>
@@ -326,15 +335,24 @@ import { useAuthStore } from '@/stores/auth';
 import { EnumSubdivision } from '@pksep/zod-shared';
 import { $tt } from '@/utils/translate';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
-import { isClientError } from '@pksep/reqi';
-import useRolesApi from '@/api/roles';
+import { isClientError, isForbiddenError } from '@pksep/reqi';
+import { useRolesStore } from '@/stores/roles';
+import { usePermissionsStore } from '@/stores/permissions';
+import {
+  ACTION_HISTORY_VIEW_PERMISSION,
+  USER_ATTACHMENT_PERMISSIONS,
+  USER_ROLE_OPTIONS_VIEW_POLICY,
+  WORK_RESULTS_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
+import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
 
 defineOptions({
   name: 'UsersBlock'
 });
 const markTable = useMarkTable();
-const { fetchRoles } = useRolesApi();
+const rolesStore = useRolesStore();
 const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const {
   user,
   errorClass,
@@ -366,12 +384,41 @@ const props = withDefaults(defineProps<IUsersBlockProps>(), {
 const emit = defineEmits<IUsersBlockEmit>();
 
 const hasAccess = computed(() => {
-  return authStore.hasRoleAccess(
-    'settings',
-    'changeEverything',
-    'employees',
-    true
-  );
+  return permissionsStore.canRequirement(props.savePermission);
+});
+
+/** Определяет доступность справочника ролей для текущей формы. */
+const canViewRoleOptions = computed<boolean>(() =>
+  permissionsStore.canRequirement(USER_ROLE_OPTIONS_VIEW_POLICY)
+);
+
+/** Определяет доступность истории изменений пользователя. */
+const canViewActionHistory = computed<boolean>(() =>
+  permissionsStore.canRequirement(ACTION_HISTORY_VIEW_PERMISSION)
+);
+
+/** Определяет доступность таблицы выполненных работ пользователя. */
+const canViewWorkResults = computed<boolean>(() =>
+  permissionsStore.canRequirement(WORK_RESULTS_VIEW_PERMISSION)
+);
+
+/** Объединяет право формы и право загрузки файлов пользователя. */
+const avatarEditPermission = computed<
+  IPermissionDisabledDirectiveValue | undefined
+>(() => {
+  // Без требования формы сохраняем правило совместимости для старых вызовов.
+  if (!props.savePermission) return USER_ATTACHMENT_PERMISSIONS.attach;
+
+  // Оба текущих владельца UsersBlock передают одиночное разрешение сохранения.
+  if ('resource' in props.savePermission) {
+    return {
+      allOf: [props.savePermission, USER_ATTACHMENT_PERMISSIONS.attach],
+      reason:
+        'Кнопка заблокирована: у текущей роли нет разрешения на изменение профиля или загрузку файлов сотрудника'
+    };
+  }
+
+  return props.savePermission;
 });
 
 const authUser = authStore.getAuth;
@@ -401,7 +448,17 @@ const currentRole = computed<OptionsObject | null>(() => {
     role => String(user.value.rolesId) === role.key
   );
 
-  return role || null;
+  if (role) return role;
+
+  // Собственная роль приходит вместе с пользователем и не требует справочника.
+  if (props.user?.role && props.user.role.id === user.value.rolesId) {
+    return {
+      key: String(props.user.role.id),
+      value: props.user.role.name
+    };
+  }
+
+  return null;
 });
 
 const currentSubdivision = computed<OptionsObject | null>(() => {
@@ -470,8 +527,6 @@ const blockClass = computed(() => [
 
 const state = reactive<{
   loader: boolean;
-  isFetchLoading: boolean;
-  isFetchError: boolean;
   files: ModelDocuments[];
   roles: ModelRole[];
   imageFile: File | null;
@@ -488,8 +543,6 @@ const state = reactive<{
   isShowHistoryModal: boolean;
 }>({
   loader: false,
-  isFetchLoading: false,
-  isFetchError: false,
   files: [],
   roles: [],
   imageFile: null,
@@ -513,6 +566,9 @@ const unmountsModal = (): void => {
 };
 
 const unmountsShowHistoryModal = (): void => {
+  // Программный вызов не должен обходить disabled-состояние кнопки.
+  if (!canViewActionHistory.value) return;
+
   state.isShowHistoryModal = true;
 };
 
@@ -522,6 +578,9 @@ const unmountsEditAvatar = (file: File): void => {
 };
 
 const unmountsScrollWorks = async (e: Event): Promise<void> => {
+  // Закрытая секция не должна отправлять запрос пагинации.
+  if (!canViewWorkResults.value) return;
+
   await markTable.callPagination(e, computedMarkResultFetch.value);
 };
 
@@ -529,6 +588,9 @@ const unmountsScrollWorks = async (e: Event): Promise<void> => {
  * Повторяет ошибочный запрос таблицы выполненных работ текущего сотрудника.
  */
 const unmountRefreshWorks = async (): Promise<void> => {
+  // Повторный запрос доступен только вместе с самой таблицей результатов.
+  if (!canViewWorkResults.value) return;
+
   // Используем сохраненную страницу и актуальный диапазон дат.
   await markTable.unmountRefresh(computedMarkResultFetch.value);
 };
@@ -662,6 +724,9 @@ watch(dateWorkUp, () => {
 });
 
 const loadMarks = debounce(async () => {
+  // Вспомогательные данные страницы не запрашиваются без своего разрешения.
+  if (!canViewWorkResults.value) return;
+
   // Возвращаемся к первой странице, сохраняя строки до успешного ответа.
   markTable.page.value = 0;
   await markTable.updateDataWithSkeleton(computedMarkResultFetch.value);
@@ -718,6 +783,9 @@ const resetUnstageFile = (): void => {
 };
 
 const saveData = async () => {
+  // Обработчик компонента повторяет ограничение кнопки перед валидацией формы.
+  if (!permissionsStore.canRequirement(props.savePermission)) return;
+
   if (!(await getIsCorrectForm(props.type === 'create'))) {
     const errors = Object.values(userErrors.value).filter(error => error);
 
@@ -775,19 +843,22 @@ const rejectSave = () => {
 const loadUsersBlockData = async (): Promise<void> => {
   // Сохраняем последний успешно загруженный список для восстановления при ошибке.
   const previousRoles = state.roles;
-  // Скрываем предыдущую ошибку перед повторной попыткой.
-  state.isFetchError = false;
-  // Заменяем содержимое блока состоянием загрузки основного запроса.
-  state.isFetchLoading = true;
 
   try {
+    // Профиль остаётся доступным без разрешения на чтение справочника ролей.
+    if (!canViewRoleOptions.value) {
+      state.roles = [];
+      setStageData();
+      return;
+    }
+
     // Загружаем роли, необходимые для отображения и редактирования пользователя.
-    const roles = await fetchRoles();
+    const roles = await rolesStore.fetchRoles();
 
     if (!roles) {
-      // Пустой ответ считаем ошибкой загрузки основных данных.
+      // Ошибка необязательного справочника не должна скрывать профиль.
       state.roles = previousRoles;
-      state.isFetchError = true;
+      setStageData();
       return;
     }
 
@@ -797,26 +868,47 @@ const loadUsersBlockData = async (): Promise<void> => {
   } catch (error) {
     // Восстанавливаем последние успешно загруженные роли.
     state.roles = previousRoles;
+    // Данные пользователя не зависят от результата справочного запроса.
+    setStageData();
 
     // Отменённый запрос не отображаем как ошибку интерфейса.
     if (isAbortError(error)) return;
 
-    // Ошибка основного запроса заменяет весь контент блока сообщением.
-    state.isFetchError = true;
+    // Запрет вспомогательного справочника не должен скрывать данные профиля.
+    if (isForbiddenError(error)) {
+      state.roles = [];
+      return;
+    }
 
     if (isClientError(error)) {
-      // Показываем дополнительное сообщение только для клиентской ошибки.
+      // Ошибка справочника отображается сообщением без замены всего профиля.
       showMessage('', error.message, 'e');
       return;
     }
 
     // Неизвестную ошибку передаём глобальному обработчику приложения.
     throw error;
-  } finally {
-    // Завершаем состояние загрузки при любом результате запроса.
-    state.isFetchLoading = false;
   }
 };
+
+watch(canViewRoleOptions, async canView => {
+  // После обновления разрешений загружаем ранее недоступный справочник.
+  if (canView) {
+    await loadUsersBlockData();
+    return;
+  }
+
+  // При отзыве права оставляем профиль открытым и используем роль из пользователя.
+  state.roles = [];
+  setStageData();
+});
+
+watch(canViewWorkResults, async canView => {
+  // Получаем данные секции только после появления собственного разрешения.
+  if (canView && props.user && props.type !== 'create') {
+    await loadMarks();
+  }
+});
 
 /** Повторно загружает локальные данные и запрашивает обновление у страницы. */
 const handleRefreshUsersBlock = async (): Promise<void> => {

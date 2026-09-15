@@ -3,6 +3,7 @@
     v-bind="props"
     class="modal-workers-for-izd"
     width="780px"
+    :action-permission="updatePermission"
     :data-testid="`${props.dataTestid}`"
     :is-active-action="isCanSave"
     :loader="state.loader"
@@ -109,8 +110,10 @@
 
         <WorkersForIzdTable
           class="modal-workers-for-izd__table"
+          :archive-permission="archivePermission"
           :data-testid="`${props.dataTestid}-Content-Block-Table`"
           :orders="stateTable.items"
+          :update-permission="updatePermission"
           @unmount-change="unmountChange"
           @unmount-change-warehouse-readiness-date="
             unmountChangeWarehouseReadinessDate
@@ -126,6 +129,7 @@
         :data-testid="`${props.dataTestid}-RightButtons`"
       >
         <YButton
+          v-permission-disabled="archivePermission"
           class="modal-workers-for-izd__button"
           type="outline"
           :data-testid="`${props.dataTestid}-RightButtons-Archive`"
@@ -180,8 +184,11 @@ import { showMessage } from '@/utils';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import { useStockOrderStore } from '@/stores/stock-order';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { getWarehouseStockOrderPermissions } from '@/utils/permissions/permission-policies';
 
 const stockOrderStore = useStockOrderStore();
+const permissionsStore = usePermissionsStore();
 
 const {
   fetchWorkersForIzd,
@@ -207,14 +214,28 @@ const {
 });
 
 const props = withDefaults(defineProps<IModalWorkersForIzdProps>(), {
-  dataTestid: 'ModalWorkersForIzd',
-  access: false
+  dataTestid: 'ModalWorkersForIzd'
 });
 const emit = defineEmits<IModalWorkersForIzdEmit>();
 
-const isCanArchive = computed(() => props.access && state.selectedIds.length);
+/** Разрешения раздела, управляющего заказами выбранного типа сущности. */
+const stockOrderPermissions = computed(() =>
+  getWarehouseStockOrderPermissions(props.type)
+);
 
-const isCanSave = computed(() => props.access || true);
+/** Разрешение на изменение выбранного типа заказа склада. */
+const updatePermission = computed(() => stockOrderPermissions.value?.update);
+
+/** Разрешение на архивирование выбранного типа заказа склада. */
+const archivePermission = computed(() => stockOrderPermissions.value?.archive);
+
+/** Сохранение доступно только для поддерживаемого типа складской сущности. */
+const isCanSave = computed(() => Boolean(updatePermission.value));
+
+/** Архивирование дополнительно требует выбора хотя бы одной позиции. */
+const isCanArchive = computed(() =>
+  Boolean(archivePermission.value && state.selectedIds.length)
+);
 
 const state = reactive<{
   loader: boolean;
@@ -247,10 +268,24 @@ const unmountCloseDialog = (): void => {
 };
 
 const unmountOpenDialog = (): void => {
+  // Обработчик не открывает подтверждение при программном обходе UI-запрета.
+  if (
+    !archivePermission.value ||
+    !permissionsStore.canRequirement(archivePermission.value)
+  )
+    return;
+
   state.banDialogOpen = true;
 };
 
 const handleArchiveItems = async (): Promise<void> => {
+  // Серверный запрос не отправляется без архивного разрешения раздела.
+  if (
+    !archivePermission.value ||
+    !permissionsStore.canRequirement(archivePermission.value)
+  )
+    return;
+
   await fetchDeletedItems(state.selectedIds);
 
   if (!stateTable.items.length) {
@@ -262,6 +297,13 @@ const handleArchiveItems = async (): Promise<void> => {
 };
 
 const unmountSave = async (): Promise<void> => {
+  // Защищаем сохранение от программного вызова disabled-действия.
+  if (
+    !updatePermission.value ||
+    !permissionsStore.canRequirement(updatePermission.value)
+  )
+    return;
+
   try {
     await handleSave();
     if (props.izd?.id) emit('unmount-update', props.izd.id);

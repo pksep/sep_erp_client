@@ -14,6 +14,9 @@
           data-testid="Metalloworking-Content-RowDetal"
         >
           <YButton
+            v-permission-disabled="
+              PRODUCTION_OPERATION_METALWORKING_PERMISSIONS.view
+            "
             class="metalloworking__button"
             data-testid="Metalloworking-Content-RowDetal-ButtonDetalByOperation"
             data-tour-id="Metalloworking-DetalByOperation"
@@ -166,11 +169,14 @@
             </YButton>
 
             <YButton
+              v-permission-disabled="
+                PRODUCTION_METALWORKING_PERMISSIONS.archive
+              "
               class="metalloworking__button"
               data-testid="Metalloworking-Content-WithFilters-Buttons-ArchiveButton"
               data-tour-id="Metalloworking-ArchiveButton"
               size="small"
-              :disabled="!isCanToArchive"
+              :disabled="state.selectedMetalloworkingIds.length === 0"
               @click="handleClickArchive"
             >
               <template #left-icon>
@@ -241,7 +247,6 @@ import {
   reactive,
   watch
 } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useMetalloworkinTable from '@/components/Metalloworking/extensions/use-metalloworking-table';
 import { TCroppedUser } from '@/stores/interfaces/users';
@@ -263,6 +268,10 @@ import {
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import TableSettings from '@/UI/Table/TableSettings.vue';
 import type { TourStep } from '@/stores/onboarding';
+import {
+  PRODUCTION_METALWORKING_PERMISSIONS,
+  PRODUCTION_OPERATION_METALWORKING_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 const ModalUsersList = defineAsyncComponent(
   () => import('@/components/Users/ModalListUser.vue')
@@ -274,8 +283,6 @@ const ModalWorkingsOperations = defineAsyncComponent(
 const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
 );
-
-const authStore = useAuthStore();
 
 const {
   handleOpenSelectTablePrint,
@@ -340,16 +347,8 @@ const metalloworkingTour = computed<TourStep[]>(() => [
 
 const { startThisTour } = useTour('metalloworking-tour', metalloworkingTour);
 
-const hasAcess = computed(() =>
-  authStore.hasRoleAccess('metalloworking', 'changeEverything')
-);
-
 const responsibleUserId = computed(() =>
   stateMetalloworkinTable.usersId.map(id => Number(id))
-);
-
-const isCanToArchive = computed(
-  () => hasAcess.value && state.selectedMetalloworkingIds.length > 0
 );
 
 const state = reactive<{

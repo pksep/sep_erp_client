@@ -106,6 +106,7 @@
           />
 
           <YButton
+            v-permission-disabled="WAREHOUSE_DETAL_DEFICIT_PERMISSIONS.update"
             class="deficit-detal__button"
             data-testid="DeficitIzd-Main-Footer-Button-IntoProduction"
             data-tour-id="DeficitDetal-StartButton"
@@ -119,7 +120,7 @@
       </main>
 
       <ModalStartProduction
-        :acess="state.hasAcess"
+        :action-permission="WAREHOUSE_DETAL_DEFICIT_PERMISSIONS.update"
         :data-testid="`DeficitIzd-ModalStartProduction`"
         :open="state.isShowStartModal"
         :parametrs="state.parametrs"
@@ -140,7 +141,6 @@ import {
   ref,
   defineAsyncComponent
 } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import {
   CreateDetalDeficitExcelExportDtoZodType,
   DetalDeficitExcelExportColumn,
@@ -169,12 +169,12 @@ import {
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 import { isEqual } from 'lodash';
+import { WAREHOUSE_DETAL_DEFICIT_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalStartProduction = defineAsyncComponent(
   () => import('@/components/Sclad/ModalStartProduction.vue')
 );
 
-const authStore = useAuthStore();
 const { startThisTour } = useTour('deficit-detal-tour', deficitdetalTour);
 
 const props = defineProps<IDeficitDetalRouteProps>();
@@ -252,11 +252,7 @@ const state = reactive({
       value: statusWorkingsDeficit.notOrder,
       type: 'red'
     }
-  ],
-
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
-  )
+  ]
 });
 
 const isCanPutIntoProduction = computed(

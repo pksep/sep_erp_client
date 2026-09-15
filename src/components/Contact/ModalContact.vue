@@ -145,7 +145,9 @@
           >
 
           <YButton
+            v-permission-disabled="contactPermission('update')"
             :data-testid="`${props.dataTestid}-Button-Edit`"
+            :disabled="!canUpdateContact"
             @click="state.isEdit = true"
           >
             <template #left-icon>
@@ -168,6 +170,11 @@
             >Отменить</YButton
           >
           <YButton
+            v-permission-disabled="
+              contactPermission(
+                state.action === ActionsEnum.create ? 'create' : 'update'
+              )
+            "
             :data-testid="`${props.dataTestid}-Button-Save`"
             @click="saveContact"
             >{{
@@ -205,10 +212,18 @@ import {
   CreateContactDtoZodType,
   UpdateCompanyDtoZodType
 } from '@pksep/zod-shared';
+import { usePermissionsStore } from '@/stores/permissions';
+import { contactPermission } from '@/utils/permissions/contact-permissions';
 
 const props = withDefaults(defineProps<IModalContact>(), {});
 
 const contactStore = useContactsStore();
+const permissionsStore = usePermissionsStore();
+
+/** Определяет доступность перехода к редактированию контакта. */
+const canUpdateContact = computed<boolean>(() =>
+  permissionsStore.canRequirement(contactPermission('update'))
+);
 
 const primetchPlaceholder = computed(() =>
   state.isEdit ? 'Введите примечание' : 'Отсутствует'
