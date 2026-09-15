@@ -627,6 +627,14 @@ const compareItemsByActiveSortFields = (
       // Первый ненулевой результат определяет порядок строк.
       return compareResult;
     }
+
+    if (field === 'requiredTime') {
+      // Равные даты сохраняют глобальную очередь ПЗ в обоих направлениях.
+      const priorityDifference =
+        (firstItem.globalOrderIndex ?? Number.MAX_SAFE_INTEGER) -
+        (secondItem.globalOrderIndex ?? Number.MAX_SAFE_INTEGER);
+      if (priorityDifference) return priorityDifference;
+    }
   }
 
   // Если все активные поля равны, сохраняем исходный относительный порядок.
