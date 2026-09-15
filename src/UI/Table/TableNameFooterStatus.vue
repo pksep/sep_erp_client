@@ -200,6 +200,8 @@ const isShowOperations = computed(
   color: inherit;
   text-decoration: none !important;
   width: inherit;
-  gap: 0px;
+  line-height: 16px;
+  white-space: nowrap;
+  gap: 4px;
 }
 </style>

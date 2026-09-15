@@ -2210,7 +2210,9 @@ onBeforeUnmount(async () => {
 .assembly__excel-column-selection :deep(.export-table__table) {
   height: 100%;
   max-height: 100%;
-  min-height: 0;
+  /* YTable задаёт inline min-height по шапке: в ограниченной панели нужен свой скролл. */
+  min-height: 0 !important;
+  --scroll-wrapper-min-height: 0px !important;
   --scroll-wrapper-height: 100% !important;
   --scroll-wrapper-max-height: 100% !important;
 }
@@ -2355,6 +2357,7 @@ th.assembly__table-calculatedCreateTime {
 
 th.assembly__table-estimateDate,
 th.assembly__table-startTimeDelay,
+th.assembly__table-calculatedStartTimeDelay,
 th.assembly__table-productionDelay {
   width: 100px;
 }

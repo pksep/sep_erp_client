@@ -22,6 +22,9 @@
         <YTableTh
           data-testid="TaskByUsersTable-TableHeader-TableNumber"
           data-tour-id="ProductionTask-Executors-thTabel"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('users.tabel')
+          }"
         >
           Табельный номер
         </YTableTh>
@@ -29,6 +32,9 @@
         <YTableTh
           data-testid="TaskByUsersTable-TableHeader-UserName"
           data-tour-id="ProductionTask-Executors-thName"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('users.name')
+          }"
         >
           ФИО
         </YTableTh>
@@ -36,6 +42,9 @@
         <YTableTh
           data-testid="TaskByUsersTable-TableHeader-PositionLength"
           data-tour-id="ProductionTask-Executors-thCount"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('users.positions')
+          }"
         >
           Кол-во позиций
         </YTableTh>
@@ -43,6 +52,9 @@
         <YTableTh
           data-testid="TaskByUsersTable-TableHeader-RequiredTime"
           data-tour-id="ProductionTask-Executors-thTime"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('users.time')
+          }"
         >
           Необходимое время на ПЗ ч/мин
         </YTableTh>
@@ -164,6 +176,10 @@ const handleOpenTask = (
 </script>
 
 <style scoped>
+:deep(th.selected-th) {
+  background-color: var(--table-surface-accent);
+}
+
 .table-th {
   height: 66px;
   padding-inline: 20px !important;

@@ -1,3 +1,4 @@
+import excelExport from './excel-export/ru';
 import { EnumOrderSuppliersItemStatus } from '@/components/Sclad/OrderSuppliers/enum';
 import { MonthEnum, RecourcesEntityEnum } from '@/utils/enums';
 import {
@@ -13,6 +14,7 @@ import {
 } from '@pksep/zod-shared';
 
 export default {
+  excelExport,
   views: {
     settings: {
       unitsOfMeasurement: 'Единицы измерения (изменено)',

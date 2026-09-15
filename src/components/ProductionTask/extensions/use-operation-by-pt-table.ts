@@ -99,12 +99,18 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
     }
   };
 
+  /** Собирает строку ПЗ вместе с глобальным приоритетом для равных дат. */
   const getItem = (
     item: ITaskByOperations,
     operations: ITaskByOperations[]
   ): IOperationByPtTableItem => {
     return {
       id: item.productionTaskId,
+      // Старый ответ без индекса сохраняет исходный относительный порядок.
+      globalOrderIndex:
+        'globalOrderIndex' in item && item.globalOrderIndex != null
+          ? Number(item.globalOrderIndex)
+          : null,
       orderedByPt: item.quantity,
       operations: operations.map(operation => getOperation(operation))
     };
