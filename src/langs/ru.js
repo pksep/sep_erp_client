@@ -373,7 +373,7 @@ export default {
     productionDelay: 'Просрочка изготовления, ч',
     dateByUrgency: 'Дата по срочности',
     datePlanOrdered: 'Дата плановой отгрузки',
-    orderDemand: 'Потребность...',
+    orderDemand: 'Потребность по заказам склада и покупателя',
     orderDemandTooltip: 'Потребность по заказам склада или покупателя',
     deficit: 'Дефицит',
     deficitTooltip: 'Дефицит с учётом минимального остатка',
