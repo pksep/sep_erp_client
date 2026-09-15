@@ -420,6 +420,9 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       productionTaskId: item.productionTaskId,
       productionOperationType: operationTypeAssign[item.operationPosType],
       requiredTime: item.planReadyTime?.toString() || '',
+      manualPlanReadyTime: item.manualPlanReadyTime?.toString() || null,
+      // Редактирование определяется типом расчёта именно основной операции строки.
+      workStartCalcType: item.mainOperation?.workStartCalcType,
       calculatedTime: item.calculatedCreateTime?.toString() || '',
       startTime: item.startTime
         ? getLocalDateAndTime(item.startTime, true)

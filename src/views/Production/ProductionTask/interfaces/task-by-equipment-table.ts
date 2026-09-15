@@ -4,6 +4,7 @@ import {
   ITotalTimeData,
   ModelEquipment,
   ModelOperation,
+  WorkStartCalcType,
   WorkStartCalcTypeFilter
 } from '@pksep/zod-shared';
 
@@ -40,6 +41,7 @@ export type TaskByEquipmentPosition = IGetByEquipment & {
   equipmentIds?: number[];
   isHasMaterial?: boolean;
   mainOperation?: TaskByEquipmentOperation | null;
+  manualPlanReadyTime?: Date | null;
   nextOperation?: TaskByEquipmentOperation | null;
   operationPostionsId?: number;
   prevOperation?: TaskByEquipmentOperation | null;
@@ -49,4 +51,5 @@ export type TaskByEquipmentPosition = IGetByEquipment & {
   techProcess?: {
     operations?: ModelOperation[];
   };
+  workStartCalcType?: WorkStartCalcType;
 };

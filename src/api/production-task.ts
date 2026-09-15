@@ -47,6 +47,7 @@ import {
 import { IRangeForDatePicker } from '@pksep/yui';
 import { UpdateProductionTaskREsponsibleDtoZodType } from '@pksep/zod-shared/dist/production-tasks/dto/update-responsible.dto';
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
+import type { ISetOperationPositionPriorityDate } from '@/api/interface/operation-position-priority-date.interface';
 
 export type IOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType & {
   shipmentWarehouseReadinessDate?: string | Date | null;
@@ -412,6 +413,24 @@ const useProductionTask = () => {
   };
 
   /**
+   * Устанавливает или сбрасывает ручную дату приоритета автоматической операции.
+   * @param data - Позиция операции и новое nullable-значение даты.
+   * @returns Завершение серверного каскада перерасчёта.
+   */
+  const fetchSetOperationPositionPriorityDate = async (
+    data: ISetOperationPositionPriorityDate
+  ): Promise<void> => {
+    // Сервер атомарно обновляет дату, отметки и связанные ресурсные очереди.
+    await serverApi.put(
+      '/production-task/operation-position/priority-date',
+      data,
+      {
+        parsed: true
+      }
+    );
+  };
+
+  /**
    * Изменяет очередь по opreationPosId
    * @param id
    * @param index
@@ -636,6 +655,7 @@ const useProductionTask = () => {
     fetchGetStartTimeByUserID,
     fetchSetOrderIndex,
     fetchSetStartTimeByUserId,
+    fetchSetOperationPositionPriorityDate,
     fetchNeedsByProductionTask,
     fetchTaskByOperation,
     fetchSetResponsibleToProductionTaskItem,

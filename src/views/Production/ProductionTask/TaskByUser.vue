@@ -117,6 +117,7 @@
                             userId
                           )
                       "
+                      @unmount-change-priority-date="handleChangePriorityDate"
                       @unmount-changed-idx="unmountChangeIndex"
                       @unmount-decompose="openDecompositionModal"
                       @unmount-scroll="operationTable.callPagination"
@@ -210,6 +211,7 @@
                             userId
                           )
                       "
+                      @unmount-change-priority-date="handleChangePriorityDate"
                       @unmount-changed-idx="unmountChangeIndex"
                       @unmount-decompose="openDecompositionModal"
                       @unmount-scroll="automaticTable.callPagination"
@@ -333,6 +335,7 @@ const router = useRouter();
 const {
   fetchGetStartTimeByUserID,
   fetchReorderProductionTasks,
+  fetchSetOperationPositionPriorityDate,
   fetchSetStartTimeByUserId
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
@@ -424,7 +427,8 @@ const operationTable = useTaskByUserTable({
     startDate: props.operationsStartDate ?? props.startDate,
     workStartCalcTypeFilter: [
       WorkStartCalcTypeFilter.byNextOperation,
-      WorkStartCalcTypeFilter.byPrevOperation
+      WorkStartCalcTypeFilter.byPrevOperation,
+      'manualPriority' as WorkStartCalcTypeFilter
     ]
   }
 });
@@ -921,6 +925,44 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
 
   // Обновляем агрегированную загрузку после получения актуального состава очередей.
   reloadWorkload(userId);
+};
+
+/** Сохраняет ручную дату приоритета и перечитывает обе секции расчёта. */
+const handleChangePriorityDate = async (
+  operationPositionId: number,
+  priorityDate: Date | null
+): Promise<void> => {
+  try {
+    // Один endpoint обслуживает как установку, так и явный сброс через null.
+    await fetchSetOperationPositionPriorityDate({
+      operationPositionId,
+      priorityDate
+    });
+
+    // Строка может перейти между accordion, поэтому обновляем обе таблицы.
+    await handleProductionTaskUpdated();
+
+    // Сообщение отражает выбранное пользователем действие.
+    showMessage(
+      '',
+      priorityDate
+        ? 'Ручная дата приоритета сохранена'
+        : 'Ручная дата сброшена, восстановлен автоматический расчёт',
+      's'
+    );
+  } catch (error) {
+    // После ошибки возвращаем таблицы к подтверждённому серверному состоянию.
+    await handleProductionTaskUpdated();
+
+    if (isClientError(error)) {
+      // Серверные 4xx показываем как понятную ошибку бизнес-правила.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестную ошибку передаём глобальному обработчику приложения.
+    throw error;
+  }
 };
 
 /** Сохраняет глобальную перестановку и перечитывает обе очереди пользователя. */

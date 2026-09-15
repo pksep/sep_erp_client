@@ -1,13 +1,29 @@
 <template>
-  <div ref="plannedDateLinkRef" class="delivery-planned-date-link">
-    <span class="delivery-planned-date-link__text">
+  <div
+    ref="plannedDateLinkRef"
+    class="delivery-planned-date-link"
+    :class="{
+      'delivery-planned-date-link_clearable': props.clearable,
+      'delivery-planned-date-link_disabled': props.disabled,
+      'delivery-planned-date-link_time': props.isSelectTime
+    }"
+  >
+    <span v-if="!props.isSelectTime" class="delivery-planned-date-link__text">
+      {{ formattedDate }}
+    </span>
+    <span v-else class="delivery-planned-date-link__date-text">
       {{ getLocalDate(props.date, '-') }}
     </span>
 
     <YCalendar
       :key="calendarKey"
       class="delivery-planned-date-link__calendar"
+      :class="{
+        'delivery-planned-date-link__calendar_overlay': !props.isSelectTime
+      }"
       :data-testid="props.dataTestid"
+      :disabled="props.disabled"
+      :is-select-time="props.isSelectTime"
       :set-date="props.date"
       @change="handleChange"
       @click="handleCalendarClick"
@@ -16,9 +32,9 @@
 </template>
 
 <script setup lang="ts">
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { isDate } from 'lodash';
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 defineOptions({
   name: 'PlannedDateLink'
@@ -28,19 +44,33 @@ const props = withDefaults(
   defineProps<{
     date: Date | null | string;
     dataTestid?: string;
+    clearable?: boolean;
+    disabled?: boolean;
+    isSelectTime?: boolean;
   }>(),
   {
-    dataTestid: 'DeliveryPlannedDateLink'
+    dataTestid: 'DeliveryPlannedDateLink',
+    clearable: false,
+    disabled: false,
+    isSelectTime: false
   }
 );
 
 const emit = defineEmits<{
   (e: 'change', value: Date): void;
+  (e: 'clear'): void;
 }>();
 
 const plannedDateLinkRef = ref<HTMLElement | null>(null);
 const calendarKey = ref(0);
 const isCalendarOpen = ref(false);
+
+/** Форматирует ссылку с учётом включённого выбора времени. */
+const formattedDate = computed<string>(() =>
+  props.isSelectTime
+    ? getLocalDateAndTime(props.date, true) || '-'
+    : getLocalDate(props.date, '-')
+);
 
 /**
  * Проверяет, попал ли клик в телепортированный попап календаря.
@@ -86,6 +116,9 @@ const closeCalendar = (): void => {
  * Запоминает, что пользователь открыл календарь кликом по скрытому trigger.
  */
 const handleCalendarClick = (): void => {
+  // Отключённая ссылка не должна менять внутреннее состояние календаря.
+  if (props.disabled) return;
+
   // Флаг нужен, чтобы document-listener работал только после открытия календаря.
   isCalendarOpen.value = true;
 };
@@ -139,6 +172,13 @@ const removeDocumentClickListener = (): void => {
 const handleChange = (
   value: Date | { start: Date | null; end: Date | null } | null
 ): void => {
+  // Штатная очистка YCalendar сбрасывает значение только при явном разрешении.
+  if (value === null && props.clearable) {
+    isCalendarOpen.value = false;
+    emit('clear');
+    return;
+  }
+
   // Для одиночной даты компонент пропускает только Date.
   if (!isDate(value)) return;
 
@@ -168,14 +208,138 @@ onBeforeUnmount(removeDocumentClickListener);
   cursor: pointer;
 }
 
-.delivery-planned-date-link__calendar {
+.delivery-planned-date-link_disabled .delivery-planned-date-link__text {
+  color: inherit;
+  text-decoration: none;
+  cursor: default;
+}
+
+.delivery-planned-date-link_time {
+  width: 100%;
+}
+
+.delivery-planned-date-link_time .delivery-planned-date-link__calendar {
+  width: 100%;
+}
+
+.delivery-planned-date-link__date-text {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  color: var(--text-link);
+  text-decoration: underline;
+  pointer-events: none;
+}
+
+.delivery-planned-date-link_disabled .delivery-planned-date-link__date-text {
+  color: inherit;
+  text-decoration: none;
+}
+
+.delivery-planned-date-link_time
+  .delivery-planned-date-link__calendar
+  :deep(.data-picker-choose_time) {
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.delivery-planned-date-link_time
+  .delivery-planned-date-link__calendar
+  :deep(.date-picker-yui-kit__header-btn) {
+  justify-content: center;
+  width: 100%;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+}
+
+.delivery-planned-date-link_time
+  .delivery-planned-date-link__calendar
+  :deep(.date-picker-yui-kit__header-btn > span) {
+  visibility: hidden;
+}
+
+.delivery-planned-date-link_time
+  .delivery-planned-date-link__calendar
+  :deep(.date-picker-yui-kit__header-btn > .icon-yui-kit:first-child),
+.delivery-planned-date-link_time
+  .delivery-planned-date-link__calendar
+  :deep(.time-picker-select-content > .icon-yui-kit:first-child) {
+  display: none;
+}
+
+.delivery-planned-date-link_time
+  .delivery-planned-date-link__calendar
+  :deep(.time-picker-select) {
+  justify-content: center;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  background: transparent;
+}
+
+.delivery-planned-date-link_time
+  .delivery-planned-date-link__calendar
+  :deep(.time-picker-select-content) {
+  justify-content: center;
+  padding: 0;
+}
+
+.delivery-planned-date-link_time
+  .delivery-planned-date-link__calendar
+  :deep(.time-picker-select-content > span) {
+  color: var(--text-link);
+  text-decoration: underline;
+}
+
+.delivery-planned-date-link_disabled
+  .delivery-planned-date-link__calendar
+  :deep(.time-picker-select-content > span) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.delivery-planned-date-link_time:not(.delivery-planned-date-link_clearable)
+  .delivery-planned-date-link__calendar
+  :deep(.time-picker-select-clear) {
+  display: none;
+}
+
+.delivery-planned-date-link_time.delivery-planned-date-link_clearable
+  .delivery-planned-date-link__calendar
+  :deep(.time-picker-select-content) {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.delivery-planned-date-link_time.delivery-planned-date-link_clearable
+  .delivery-planned-date-link__calendar
+  :deep(.time-picker-select-clear) {
+  flex-shrink: 0;
+}
+
+.delivery-planned-date-link__calendar_overlay {
   position: absolute;
   inset: 0;
   width: 100%;
   opacity: 0;
 }
 
-.delivery-planned-date-link__calendar :deep(.date-picker-yui-kit__header-btn) {
+.delivery-planned-date-link__calendar_overlay
+  :deep(.date-picker-yui-kit__header-btn) {
   width: 100%;
   height: 100%;
   min-height: auto;
@@ -185,16 +349,18 @@ onBeforeUnmount(removeDocumentClickListener);
   border-radius: 0;
 }
 
-.delivery-planned-date-link__calendar
+.delivery-planned-date-link__calendar_overlay
   :deep(.date-picker-yui-kit__header-btn > .icon-yui-kit:first-child) {
   display: none;
 }
 
-.delivery-planned-date-link__calendar :deep(.date-picker-close-yui-kit) {
+.delivery-planned-date-link:not(.delivery-planned-date-link_clearable)
+  .delivery-planned-date-link__calendar_overlay
+  :deep(.date-picker-close-yui-kit) {
   display: none;
 }
 
-.delivery-planned-date-link__calendar :deep(.button-yui-kit) {
+.delivery-planned-date-link__calendar_overlay :deep(.button-yui-kit) {
   min-height: auto;
   padding: 0;
 }

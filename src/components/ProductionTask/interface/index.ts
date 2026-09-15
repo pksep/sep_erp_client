@@ -22,7 +22,8 @@ import {
   ModelUser,
   ProductionOperationType,
   StockOrderType,
-  tablesEnumConfig
+  tablesEnumConfig,
+  WorkStartCalcType
 } from '@pksep/zod-shared';
 import type { ReorderProductionTasksDtoZodType } from '@pksep/zod-shared';
 import type { IOrdersSummaryByParent } from './orders-summary-by-parent.interface';
@@ -91,6 +92,8 @@ export interface IExecutiveTableItem {
   marks: IExecutiveMark[];
   responsibleUser?: ModelUser;
   requiredTime?: string;
+  manualPlanReadyTime?: string | null;
+  workStartCalcType?: WorkStartCalcType;
   entityCalculatedCreateTime?: string;
   calculatedTime?: string;
   executerType?: ExecutiveTypeEnum;
@@ -233,6 +236,8 @@ export interface IExecutiveContentItem
   createTimeMax?: number;
   responsibleUser?: ModelUser;
   calculatedTime?: string;
+  manualPlanReadyTime?: string | null;
+  workStartCalcType?: WorkStartCalcType;
   entityCalculatedCreateTime?: string;
   firstPlanReadyDate?: string | null;
 }
@@ -281,6 +286,11 @@ export interface IExecutiveContentEmit extends ITableEmit {
     operationPosId: number,
     executerId: number,
     executerLabel: string
+  ): void;
+  (
+    e: 'unmount-change-priority-date',
+    operationPositionId: number,
+    priorityDate: Date | null
   ): void;
 }
 
@@ -334,6 +344,11 @@ export interface IExecutiveEquipmentEmit extends ITableEmit {
     executerLabel: string
   ): void;
   (e: 'unmount-reset-executer', operationPosId: number): void;
+  (
+    e: 'unmount-change-priority-date',
+    operationPositionId: number,
+    priorityDate: Date | null
+  ): void;
 }
 
 export interface IModalOperationByPt extends IYModal {

@@ -374,13 +374,15 @@ import {
   ProductionOperationType,
   productionTaskByUserTableConfig,
   StockOrderType,
-  tablesEnumConfig
+  tablesEnumConfig,
+  WorkStartCalcType
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
+import PlannedDateLink from '@/UI/Table/PlannedDateLink.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -1177,7 +1179,30 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               },
               {
                 default: () =>
-                  getLocalDateAndTime(data.position.calculatedTime, true)
+                  h(PlannedDateLink, {
+                    date:
+                      data.position.manualPlanReadyTime ||
+                      data.position.calculatedTime ||
+                      null,
+                    dataTestid: `${props.dataTestid}-Row${data.position.id}-PriorityDate`,
+                    clearable: Boolean(data.position.manualPlanReadyTime),
+                    disabled:
+                      data.position.workStartCalcType !==
+                      WorkStartCalcType.automatic,
+                    isSelectTime: true,
+                    onChange: (priorityDate: Date | null) =>
+                      emit(
+                        'unmount-change-priority-date',
+                        data.position.operationPositionId,
+                        priorityDate
+                      ),
+                    onClear: () =>
+                      emit(
+                        'unmount-change-priority-date',
+                        data.position.operationPositionId,
+                        null
+                      )
+                  })
               }
             )
         });

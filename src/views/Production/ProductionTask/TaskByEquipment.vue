@@ -126,6 +126,7 @@
                           )
                       "
                       @unmount-change-idx="unmountChangeIndex"
+                      @unmount-change-priority-date="handleChangePriorityDate"
                       @unmount-decompose="openDecompositionModal"
                       @unmount-scroll="callPaginationOperation"
                       @unmount-search="handleSearchOperation"
@@ -218,6 +219,7 @@
                           )
                       "
                       @unmount-change-idx="unmountChangeIndex"
+                      @unmount-change-priority-date="handleChangePriorityDate"
                       @unmount-decompose="openDecompositionModal"
                       @unmount-scroll="callPaginationAutomatic"
                       @unmount-search="handleSearchAutomatic"
@@ -310,6 +312,7 @@
                           )
                       "
                       @unmount-change-idx="unmountChangeIndex"
+                      @unmount-change-priority-date="handleChangePriorityDate"
                       @unmount-decompose="openDecompositionModal"
                       @unmount-scroll="callPaginationCbed"
                       @unmount-search="handleSearchCbed"
@@ -426,6 +429,7 @@ const router = useRouter();
 const {
   fetchGetStartTimeDetalByEquipmentId,
   fetchReorderProductionTasks,
+  fetchSetOperationPositionPriorityDate,
   fetchSetStartTimeDetalByEquipmentId
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
@@ -551,7 +555,8 @@ const {
     startDate: props.operationsStartDate ?? props.startDate,
     workStartCalcTypeFilter: [
       WorkStartCalcTypeFilter.byNextOperation,
-      WorkStartCalcTypeFilter.byPrevOperation
+      WorkStartCalcTypeFilter.byPrevOperation,
+      'manualPriority' as WorkStartCalcTypeFilter
     ]
   }
 });
@@ -1090,6 +1095,44 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
 
   // Обновляем агрегированную загрузку после получения актуального состава очередей.
   reloadWorkload(equipmentId);
+};
+
+/** Сохраняет ручную дату приоритета и перечитывает очереди оборудования. */
+const handleChangePriorityDate = async (
+  operationPositionId: number,
+  priorityDate: Date | null
+): Promise<void> => {
+  try {
+    // Null означает возврат позиции к автоматическому расчёту.
+    await fetchSetOperationPositionPriorityDate({
+      operationPositionId,
+      priorityDate
+    });
+
+    // Приоритет может переместить строку и перераспределить отметки.
+    await handleProductionTaskUpdated();
+
+    // Подтверждаем завершение всего серверного каскада.
+    showMessage(
+      '',
+      priorityDate
+        ? 'Ручная дата приоритета сохранена'
+        : 'Ручная дата сброшена, восстановлен автоматический расчёт',
+      's'
+    );
+  } catch (error) {
+    // Отменяем возможное оптимистичное состояние полным перечитыванием.
+    await handleProductionTaskUpdated();
+
+    if (isClientError(error)) {
+      // Конфликт типа расчёта возвращается пользователю без потери контекста.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Инфраструктурные ошибки обрабатывает глобальный error boundary.
+    throw error;
+  }
 };
 
 /** Сохраняет глобальную перестановку и перечитывает очереди оборудования. */

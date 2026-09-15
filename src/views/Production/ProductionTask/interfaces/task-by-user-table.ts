@@ -3,6 +3,7 @@ import {
   IOperationReadiness,
   ModelOperation,
   ModelUser,
+  WorkStartCalcType,
   WorkStartCalcTypeFilter
 } from '@pksep/zod-shared';
 
@@ -39,6 +40,7 @@ export type TaskByUserOperation = ModelOperation &
   };
 
 export type TaskByUserPosition = IGetByUser & {
+  manualPlanReadyTime?: Date | null;
   operationPosId?: number;
   operationPositionId?: number;
   productionOperationPositionId?: number;
@@ -49,4 +51,5 @@ export type TaskByUserPosition = IGetByUser & {
   techProcess?: {
     operations?: ModelOperation[];
   };
+  workStartCalcType?: WorkStartCalcType;
 };

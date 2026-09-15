@@ -379,7 +379,8 @@ import {
   ProductionOperationType,
   productionTaskByEquipmentTableConfig,
   StockOrderType,
-  tablesEnumConfig
+  tablesEnumConfig,
+  WorkStartCalcType
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -419,6 +420,7 @@ import {
 } from '@/UI/interfaces/interfaces';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
+import PlannedDateLink from '@/UI/Table/PlannedDateLink.vue';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -1104,12 +1106,39 @@ const renderStartTimeCell = (data: ExecutiveEquipmentRenderData) => {
  * @returns VNode ячейки требуемой готовности.
  */
 const renderRequiredTimeCell = (data: ExecutiveEquipmentRenderData) => {
-  return renderSimpleCell(
-    'executive-table__td center',
-    `${props.dataTestid}-Row${data.item.id}-DateShipment`,
-    data.item.requiredTime
-      ? getLocalDateAndTime(data.item.requiredTime, true)
-      : '-'
+  return h(
+    TableTd,
+    {
+      class: 'executive-table__td center',
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-DateShipment`
+    },
+    () =>
+      h(PlannedDateLink, {
+        date: data.item.manualPlanReadyTime || data.item.requiredTime || null,
+        dataTestid: `${props.dataTestid}-Row${data.item.id}-PriorityDate`,
+        clearable: Boolean(data.item.manualPlanReadyTime),
+        disabled:
+          !data.item.operationPosId ||
+          data.item.workStartCalcType !== WorkStartCalcType.automatic,
+        isSelectTime: true,
+        onChange: (priorityDate: Date | null) => {
+          // Строки API всегда содержат operationPosId; guard защищает неполные модели.
+          if (!data.item.operationPosId) return;
+
+          // Родитель страницы сохранит дату и перечитает обе секции расчёта.
+          emit(
+            'unmount-change-priority-date',
+            data.item.operationPosId,
+            priorityDate
+          );
+        },
+        onClear: () => {
+          // После ручной даты API-строка всегда содержит идентификатор позиции.
+          if (!data.item.operationPosId) return;
+
+          emit('unmount-change-priority-date', data.item.operationPosId, null);
+        }
+      })
   );
 };
 

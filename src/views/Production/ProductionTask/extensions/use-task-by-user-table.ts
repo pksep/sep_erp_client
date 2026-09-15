@@ -245,6 +245,11 @@ const getProductionTaskProps = (
       ? getLocalDateAndTime(position.startTime, true)
       : '-',
     calculatedTime: String(position.planReadyTime || ''),
+    manualPlanReadyTime: position.manualPlanReadyTime
+      ? String(position.manualPlanReadyTime)
+      : null,
+    // Редактирование определяется типом расчёта именно основной операции строки.
+    workStartCalcType: position.mainOperation?.workStartCalcType,
     requiredTime: String(position.calculatedCreateTime || ''),
     workStartReadinessDelay:
       position.workStartReadinessDelay == null
