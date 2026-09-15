@@ -19,6 +19,10 @@
             <th
               class="table-yui-kit__th"
               width="175"
+              :class="{
+                'selected-th':
+                  props.selectedExcelColumns?.has('requisites.title')
+              }"
               :data-testid="`${props.dataTestid}-Thead-Dropdown${i}`"
             >
               <YDropdown
@@ -105,6 +109,7 @@
 </template>
 
 <script setup lang="ts">
+import { CompanyRequisiteLabels } from '@pksep/zod-shared';
 import { onMounted, reactive, ref, shallowReactive, watch } from 'vue';
 import { IRequisiteTable } from '@/components/Contact/interfaces/interface';
 
@@ -114,13 +119,7 @@ const props = withDefaults(defineProps<IRequisiteTable>(), {
   dataTestid: 'RequistTable'
 });
 
-const requisiteLabel = ref({
-  address: 'Юр. адрес',
-  phone: 'Телефон',
-  website: 'Сайт',
-  email: 'Эл. почта',
-  telegram: 'Telegram'
-});
+const requisiteLabel = ref(CompanyRequisiteLabels);
 
 const requisitePlaceholders = ref({
   address: 'Введите юр. адрес',

@@ -309,31 +309,15 @@
           <h4 :data-testid="`${props.dataTestid}-PositionInAccount-Title`">
             Все позиции по заказу
           </h4>
-          <div class="add-order__positions-export-layout">
-            <div class="add-order__table-wrapper">
-              <ShipmentsTable
-                ref="orderPositionsTable"
-                in-modal
-                :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
-                :parent-id="state.shipIdForChildren"
-                :selected-columns="selectedExcelColumns"
-                :shipment-status="[statusShipment.all]"
-                :shipments="state.childrensToShow"
-                @setProps="setShipments"
-              />
-            </div>
-            <div class="add-order__positions-export-actions no-print">
-              <TableExcelExportControl
-                data-testid="AddOrder-Positions-ExcelExport"
-                data-tour-id="AddOrder-Positions-ExcelExport"
-                side-panel-target=".add-order__table-wrapper"
-                side-panel
-                :column-definitions="ShipmentExcelExportColumnDefinitions"
-                :create-request="createPositionsExcelExportRequest"
-                :disabled="orderPositionsTable?.isExcelExportDisabled ?? true"
-                @selection-change="selectedExcelColumns = $event"
-              />
-            </div>
+          <div class="add-order__table-wrapper">
+            <ShipmentsTable
+              in-modal
+              :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
+              :parent-id="state.shipIdForChildren"
+              :shipment-status="[statusShipment.all]"
+              :shipments="state.childrensToShow"
+              @setProps="setShipments"
+            />
           </div>
         </div>
       </div>
@@ -349,9 +333,26 @@
         :name="state.numberOrder"
         :parent-id="state.shipIdForChildren"
         :type="ActionEntityTypes.shipment"
-        @print="printPage"
         @save="saveOrder"
-      />
+      >
+        <template #print>
+          <TableExcelExportControl
+            v-if="route.params.edit === 'true'"
+            button-size="medium"
+            data-testid="AddOrder-Card-ExcelExport"
+            data-tour-id="AddOrder-Card-ExcelExport"
+            right-modal
+            :column-definitions="ShipmentOrderCardExcelColumnDefinitions"
+            :create-request="createOrderCardExcelExportRequest"
+            :disabled="state.loader || hasUnsavedOrderChanges"
+            :disabled-reason="
+              state.loader
+                ? 'Дождитесь загрузки заказа'
+                : 'Сначала сохраните изменения заказа'
+            "
+          />
+        </template>
+      </ButtonSaveAndCancel>
 
       <ModalProduct
         :id="state.selectedProduct?.id"
@@ -399,13 +400,6 @@
         :type="ActionEntityTypes.shipment"
         @unmount-close="state.historyModal = false"
       />
-
-      <PrintComplect
-        v-if="state.tablebody"
-        :data-testid="`${props.dataTestid}-ModalPrintComplect`"
-        :shipments="state.getOneShipments"
-        @unmount_print="unmount_print"
-      />
     </div>
     <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
   </div>
@@ -425,7 +419,6 @@ import {
   onMounted,
   reactive,
   ref,
-  useTemplateRef,
   watch
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -445,31 +438,56 @@ import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
 import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect.vue';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import PrintComplect from '@/components/IssueShipment/PrintComplect.vue';
 import Loader from '@/UI/Loader.vue';
 import type { IDataTestidProp } from '@/utils/types/types';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
-import printJS from 'print-js';
 import {
   COMPANIES_VIEW_PERMISSION,
   PRODUCTS_VIEW_PERMISSION
 } from '@/utils/permissions/permission-policies';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
-  ShipmentExcelExportColumnDefinitions,
+  ShipmentOrderCardExcelColumnDefinitions,
+  CreateShipmentOrderCardExcelExportSchema,
+  ExcelExportReportType,
   type CreateExcelExportDtoZodType
 } from '@pksep/zod-shared';
 
-const orderPositionsTable = useTemplateRef('orderPositionsTable');
-const selectedExcelColumns = ref<Set<string>>(new Set());
+const savedOrderSnapshot = ref<string | null>(null);
 
-/** Экспортирует только таблицу сохранённых позиций, не самостоятельную форму заказа. */
-const createPositionsExcelExportRequest = (
+/** Сравнивает только редактируемые поля; выбор столбцов и поиск по позициям не меняют заказ. */
+const getOrderSnapshot = (): string =>
+  JSON.stringify({
+    id: Number(route.params.id),
+    quantity: Number(state.kol),
+    highlighted: state.bron,
+    orderDate: new Date(state.date_order).getTime(),
+    shipmentDate: new Date(state.date_shipments).getTime(),
+    product: state.selectedProduct?.id,
+    buyer: state.selectedCompany?.id,
+    base: state.base,
+    manager: state.selectUser,
+    description: state.description,
+    documents: state.documentsData.map(item => item.id),
+    isCustomProduct: state.isCustomProduct,
+    nameCustomProduct: state.nameCustomProduct
+  });
+const hasUnsavedOrderChanges = computed(
+  () =>
+    savedOrderSnapshot.value === null ||
+    getOrderSnapshot() !== savedOrderSnapshot.value
+);
+
+/** В очередь уходит только ID сохранённого заказа; экспорт не вызывает сохранение формы. */
+const createOrderCardExcelExportRequest = (
   columns: string[]
-): CreateExcelExportDtoZodType => {
-  return orderPositionsTable.value.createExcelExportRequest(columns);
-};
+): CreateExcelExportDtoZodType =>
+  CreateShipmentOrderCardExcelExportSchema.parse({
+    reportType: ExcelExportReportType.shipmentOrderCard,
+    columns,
+    filters: { shipmentId: Number(route.params.id) }
+  });
 
 const ModalProduct = defineAsyncComponent(
   () => import('@/components/BaseProduct/ModalProduct.vue')
@@ -528,7 +546,6 @@ const state = reactive({
   numberOrder: null,
   childrens: [],
   childrensToShow: [],
-  tablebody: false,
   historyActionName: computed(() => [
     {
       key: 'Номер заказа:',
@@ -542,68 +559,6 @@ const state = reactive({
   selectUser: '',
   shipIdForChildren: null
 });
-
-const printPage = () => {
-  // Получаем все исппользуемые стили
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printJS({
-    printable: 'addOrderComponents',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: state.numberOrder,
-
-    style: `
-      ${styles}
-
-      @page {
-          size: A4 landscape !important;
-          margin: 10mm
-        }
-
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-          position: static !important;
-        }
-        body {
-          zoom: 0.7;
-        }
-
-        body .link {
-
-          text-decoration:none !important;
-        }
-
-        .no-print{
-          display: none !important;
-        }
-
-        .badges-text {
-        width: max-content !important;
-        }
-
-        td:last-child {
-        border-right: 0.5px solid var(--border-table) !important;
-        }
-
-        .add-order-component__info__left__content {
-        flex-direction: column !important;
-        }
-
-      }
-    `
-  });
-};
-
-const unmount_print = () => {
-  state.tablebody = false;
-};
 
 watch(
   () => state.kol,
@@ -775,6 +730,7 @@ const editVariable = async () => {
 };
 
 const updateData = async (id = Number(route.params.id)) => {
+  savedOrderSnapshot.value = null;
   const shipments = await shipmentsStore.fetchAllShipmentsById(+id);
   if (!shipments) {
     state.loader = false;
@@ -798,6 +754,8 @@ const updateData = async (id = Number(route.params.id)) => {
   }
 
   state.childrensToShow = state.childrens.slice();
+  await nextTick();
+  savedOrderSnapshot.value = getOrderSnapshot();
 };
 
 const changeDatePicter = (date: Date): void => {
@@ -1035,6 +993,8 @@ onMounted(async () => {
     used: item.login === state.selectUser,
     id: item.id
   }));
+  await nextTick();
+  if (edit === 'true') savedOrderSnapshot.value = getOrderSnapshot();
   state.loader = false;
 });
 </script>
@@ -1254,30 +1214,8 @@ onMounted(async () => {
   height: 137px;
 }
 .add-order__table-wrapper {
-  margin-bottom: 100px;
+  margin-bottom: 0;
   border-radius: 10px;
   background-color: var(--surface-overlay);
-}
-
-.add-order__positions-export-layout {
-  position: relative;
-  min-width: 0;
-  margin-bottom: 50px;
-}
-.add-order__positions-export-layout .add-order__table-wrapper {
-  margin-bottom: 0;
-}
-.add-order__positions-export-actions {
-  display: flex;
-  justify-content: flex-end;
-  height: 40px;
-  margin-top: 10px;
-}
-.add-order__positions-export-layout:has(
-    .table-excel-export-control__column-selection_side-panel
-  )
-  :is(.add-order__table-wrapper, .add-order__positions-export-actions) {
-  margin-right: 322px;
-  min-width: 0;
 }
 </style>

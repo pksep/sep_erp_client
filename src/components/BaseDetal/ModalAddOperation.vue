@@ -10,7 +10,6 @@
     <template #default>
       <div
         id="modal-operation-content"
-        ref="content"
         class="modal-add-operation__content"
         :data-testid="`${dataTestid}-ModalContent`"
       >
@@ -69,7 +68,7 @@
               <template v-if="state.typeOperation" #default>
                 <template v-if="!state.isLoadingTypeOperation">
                   {{
-                    WorkStartCalcTypeLabel[
+                    OperationWorkStartCalcLabels[
                       state.typeOperation.workStartCalcType
                     ]
                   }}
@@ -154,7 +153,12 @@
                     class="modal-add-operation__head-row"
                     :data-testid="`${dataTestid}-HeadRow`"
                   >
-                    <YTableTh class="modal-add-operation__th">
+                    <YTableTh
+                      class="modal-add-operation__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has('equipment')
+                      }"
+                    >
                       Выбранное оборудование
                     </YTableTh>
                   </YHeadTableRow>
@@ -233,6 +237,9 @@
                   >
                     <YTableTh
                       class="modal-add-operation__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has('instrument')
+                      }"
                       :data-testid="`${dataTestid}-ThToolsName`"
                     >
                       Выбранные инструменты
@@ -313,6 +320,9 @@
                   >
                     <YTableTh
                       class="modal-add-operation__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has('tooling')
+                      }"
                       :data-testid="`${dataTestid}-ThEquipmentName`"
                     >
                       Выбранная оснастка
@@ -393,6 +403,11 @@
                   >
                     <YTableTh
                       class="modal-add-operation__th"
+                      :class="{
+                        'selected-th': selectedExcelColumns.has(
+                          'measuringInstrument'
+                        )
+                      }"
                       :data-testid="`${dataTestid}-ThInstrumentMerName`"
                     >
                       Выбранный мерительный инструмент
@@ -509,22 +524,18 @@
           </YButton>
         </div>
 
-        <div
-          class="base-modal__section-button"
-          :data-testid="`${dataTestid}-PrintButton-Wrapper`"
-        >
-          <YButton
-            class="base-modal__button base-modal__button_print"
-            type="outline"
-            :data-testid="`${dataTestid}-PrintButton`"
-            @click="handlePrint"
-          >
-            <template #left-icon>
-              <YIcon height="16" name="printer" width="16" />
-            </template>
-
-            <template #default>Печать</template>
-          </YButton>
+        <div class="base-modal__section-button">
+          <TableExcelExportControl
+            v-if="props.open"
+            button-size="medium"
+            right-modal
+            :column-definitions="OperationCardExcelColumnDefinitions"
+            :create-request="createExcelRequest"
+            :data-testid="`${dataTestid}-ExcelExport`"
+            :disabled="Boolean(excelDisabledReason)"
+            :disabled-reason="excelDisabledReason"
+            @selection-change="selectedExcelColumns = $event"
+          />
         </div>
       </div>
     </template>
@@ -538,14 +549,7 @@
  * Кликнул на заголовок Технологический процесс -> Добавить операцию
  */
 
-import {
-  computed,
-  onUnmounted,
-  reactive,
-  ref,
-  useTemplateRef,
-  watch
-} from 'vue';
+import { computed, onUnmounted, reactive, ref, watch } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useOperationStore } from '@/stores/operation';
 import {
@@ -553,11 +557,18 @@ import {
   IModalAddOperationProps
 } from '@/components/BaseDetal/interfaces/interfaces';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
-import { IzdType, ModelOperation, WorkStartCalcType } from '@pksep/zod-shared';
+import {
+  IzdType,
+  ModelOperation,
+  CreateOperationCardExcelExportSchema,
+  ExcelExportReportType,
+  OperationCardExcelColumnDefinitions,
+  OperationWorkStartCalcLabels
+} from '@pksep/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
-import printJS from 'print-js';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { showMessage } from '@/utils';
-import { RecourcesEntityEnum, WorkStartCalcTypeLabelEnum } from '@/utils/enums';
+import { RecourcesEntityEnum } from '@/utils/enums';
 import ModalRight from '@/UI/ModalRight.vue';
 import { storeToRefs } from 'pinia';
 import useOperation from '@/api/operation';
@@ -580,20 +591,8 @@ const props = withDefaults(defineProps<IModalAddOperationProps>(), {
 const emits = defineEmits<IModalAddOperationEmit>();
 const defaultOption = ref(null);
 
-const WorkStartCalcTypeLabel: Record<
-  WorkStartCalcType,
-  WorkStartCalcTypeLabelEnum
-> = {
-  [WorkStartCalcType.automatic]: WorkStartCalcTypeLabelEnum.automatic,
-  [WorkStartCalcType.byStockOrderDate]:
-    WorkStartCalcTypeLabelEnum.byStockOrderDate,
-  [WorkStartCalcType.byDeficitChildren]:
-    WorkStartCalcTypeLabelEnum.byDeficitChildren,
-  [WorkStartCalcType.prevOperationReadinessDate]:
-    WorkStartCalcTypeLabelEnum.prevOperationReadinessDate,
-  [WorkStartCalcType.nextOperationWorkStart]:
-    WorkStartCalcTypeLabelEnum.nextOperationWorkStart
-};
+const savedExcelSnapshot = ref<string | null>(null);
+const selectedExcelColumns = ref(new Set<string>());
 
 type typeOfAttachment =
   | 'instrument'
@@ -649,7 +648,37 @@ const tableData = computed(() => {
   }
 });
 
-const contentRef = useTemplateRef<HTMLElement | null>('content');
+/** Сравнивает только поля формы, которые попадут в сохранённую карточку Excel. */
+const getExcelSnapshot = (): string =>
+  JSON.stringify({
+    name: state.name,
+    preTime: Number(state.preTime),
+    helperTime: Number(state.helperTime),
+    mainTime: Number(state.mainTime),
+    description: state.description || '',
+    equipment: state.eqList,
+    instrument: state.instrumentList,
+    tooling: state.instrumentOsnList,
+    measuringInstrument: state.instrumentMerList
+  });
+
+const excelDisabledReason = computed(() => {
+  if (state.loader || state.isLoadingTypeOperation || !savedExcelSnapshot.value)
+    return 'Сначала загрузите сохранённую операцию';
+  if (!state.id || state.id !== props.operation?.id)
+    return 'Сначала сохраните операцию';
+  if (savedExcelSnapshot.value !== getExcelSnapshot())
+    return 'Сохраните изменения операции перед экспортом';
+  return '';
+});
+
+/** Запрос содержит только сохранённый ID и выбранные серверные поля. */
+const createExcelRequest = (columns: string[]) =>
+  CreateOperationCardExcelExportSchema.parse({
+    reportType: ExcelExportReportType.operationCard,
+    columns,
+    filters: { operationId: state.id }
+  });
 
 const unwrapTitle = (objectItems: ModelOperation[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.name + '', value: item.name + '' }));
@@ -676,28 +705,6 @@ const instrumentTypeIndex = computed(() => {
 
   return 0;
 });
-
-const handlePrint = (): void => {
-  if (contentRef.value) {
-    // Получаем все исппользуемые стили
-    const styles = Array.from(
-      document.querySelectorAll('link[rel="stylesheet"], style')
-    )
-      .map(node => node.outerHTML)
-      .join('\n');
-
-    printJS({
-      printable: contentRef.value,
-      type: 'html',
-      targetStyles: ['*'],
-      font_size: '14pt',
-      style: `
-        ${styles}`,
-
-      documentTitle: 'Типы операций'
-    });
-  }
-};
 
 const setAttachment = (res: any) => {
   const data = res.map(item => ({ id: item.id, name: item.name }));
@@ -815,6 +822,7 @@ const closeModal = () => {
 };
 
 const init = async (): Promise<void> => {
+  savedExcelSnapshot.value = null;
   try {
     state.loader = true;
     state.isLoadingTypeOperation = true;
@@ -858,6 +866,8 @@ const init = async (): Promise<void> => {
     promises.push(promiseFuncGetType(), promiseFunctGetOperation());
 
     await Promise.all(promises);
+    if (state.id === props.operation?.id && state.id)
+      savedExcelSnapshot.value = getExcelSnapshot();
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -874,6 +884,7 @@ const init = async (): Promise<void> => {
 };
 
 const reset = (): void => {
+  savedExcelSnapshot.value = null;
   defaultOption.value = null;
   state.description = '';
   state.instrumentList = [];
@@ -922,6 +933,11 @@ onUnmounted(() => {
 
 .modal-add-operation__content {
   gap: 20px;
+}
+
+/* Та же итоговая высота, что у соседних кнопок с рамкой. */
+.modal-add-operation :deep(.table-excel-export-control__button) {
+  height: 52px;
 }
 
 .modal-add-operation__title {

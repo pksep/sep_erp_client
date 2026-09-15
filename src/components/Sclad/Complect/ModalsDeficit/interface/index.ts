@@ -33,6 +33,7 @@ export interface IDeficitObjectItem extends ITableItemState {
 }
 
 export interface IDeficitObjectTableProps extends IDataTestidProp, ITableProps {
+  selectedColumns?: ReadonlySet<string>;
   item?: IDeficitObjectItem;
   isFull?: boolean;
   dataTourPrefix?: string;
@@ -136,6 +137,7 @@ export interface IDeficitComplectationArrItems<T> {
   items: T[] | undefined | null;
 }
 export interface IDeficitCompectationTableProps extends IDataTestidProp {
+  selectedColumns?: ReadonlySet<string>;
   items: IDeficitComplectationArrItems<IDeficitCompectationItem>[] | undefined;
   isFull?: boolean;
   isSelect?: boolean;

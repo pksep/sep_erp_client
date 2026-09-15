@@ -7,7 +7,7 @@ import {
   getDeficitViewPermission,
   WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS
 } from '../src/utils/permissions/permission-policies';
-import { EnumStatusOrder, IzdType } from '@pksep/zod-shared';
+import { buildSpecificationGroups, EnumStatusOrder, IzdType } from '@pksep/zod-shared';
 
 /** Загружает реальный initializer из SFC для проверки с контролируемыми API. */
 function initializer(path: string, name: string, dependencies: Record<string, unknown>) {
@@ -174,11 +174,12 @@ describe('role restrictions on shared modals', () => {
     const load = initializer('components/IssueShipment/ModalShipmentComplect.vue', 'init', {
       state, props: { shipment: { id: 15, kol: 4 } },
       permissionsStore: { canRequirement: () => true }, SHIPMENT_COMPLECTATION_VIEW_POLICY: {},
-      fetchShipmentComplectation, useSpecificationItems: ({ entity }) => entity
+      fetchShipmentComplectation, useSpecificationItems: buildSpecificationGroups
     });
     await load();
     expect(fetchShipmentComplectation).toHaveBeenCalledWith(15);
-    expect(state.tableSpecification).toMatchObject({ cbed: [{ id: 2, quantity: 12 }] });
+    expect(state.tableSpecification[0]).toMatchObject({ entities: [{ id: 2, quantity: 12 }] });
+    expect(state.tableSpecification[0].entities).toHaveLength(1);
     expect(state.openModal).toBe(true);
     expect(state.loader).toBe(false);
     expect(state.isFetchError).toBe(false);

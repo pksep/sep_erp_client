@@ -312,8 +312,8 @@ export const modalDeficitForObjectTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalDeficitForObject-PrintButton"]' },
     content: {
-      title: 'Печать',
-      description: 'Печатает текущее содержимое модального окна.'
+      title: 'Экспорт в Excel',
+      description: 'Открывает выбор столбцов для экспорта таблиц дефицита.'
     }
   }
 ];

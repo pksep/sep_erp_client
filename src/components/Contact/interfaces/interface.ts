@@ -6,6 +6,7 @@ export interface IModalContact extends IDataTestidProp, IYModal {
 }
 
 export interface IRequisiteTable extends IDataTestidProp {
+  selectedExcelColumns?: Set<string>;
   editable?: boolean;
   requiredCountRequisites?: number;
 }
@@ -23,10 +24,12 @@ export interface IAttachFileComponentModal
     IAttachFileComponent {}
 
 export interface IAttachContactComponent extends IDataTestidProp {
+  selectedExcelColumns?: Set<string>;
   editable?: boolean;
 }
 
 export interface ISelectAttachmentComponent extends IDataTestidProp {
+  selectedExcelColumns?: Set<string>;
   editable?: boolean;
 }
 

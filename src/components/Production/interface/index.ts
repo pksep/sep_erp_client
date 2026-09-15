@@ -176,6 +176,7 @@ export interface IProductionTaskFamilyPositionTableProps
   extends IDataTestidProp {
   items: IProductionTaskFamilyPositionRow[];
   allowSplit?: boolean;
+  selectedExcelColumns?: ReadonlySet<string>;
 }
 
 export interface IProductionTaskFamilyPositionTableEmit {

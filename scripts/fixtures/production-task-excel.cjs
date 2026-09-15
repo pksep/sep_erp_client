@@ -1,7 +1,7 @@
 const { IzdType, StockOrderType } = require('@pksep/zod-shared');
 const isProduct = process.env.EXCEL_EXPORT_TASK_PRODUCT === '1';
 
-// Один штатный ответ для трёх адаптеров ПЗ: заполненные операции, отметки и заготовка.
+// Сборка/изделие не имеют собственной заготовки; деталь ниже задаётся отдельно.
 const operation = {
   id: 7,
   name: 26,
@@ -30,17 +30,9 @@ const entity = {
     : 'ERP398 — проверка заполненной строки',
   designation: 'А-9',
   avaPath: null,
-  ava_path: null,
-  material: {
-    name: 'Сталь',
-    characteristics: { length: { used: true, znach: 120 } }
-  },
-  mat_za_obj: {
-    name: 'Сталь',
-    characteristics: { length: { used: true, znach: 120 } }
-  }
+  ava_path: null
 };
-module.exports.taskPosition = {
+const taskPosition = {
   productionTaskId: 11,
   productionItemId: 9,
   productionEntityId: 9,
@@ -73,3 +65,20 @@ module.exports.taskPosition = {
   workStartReadinessDelay: -90,
   equipmentIds: []
 };
+const workpiece = {
+  id: 21,
+  name: 'Сталь',
+  characteristics: {
+    length: { used: true, znach: 120 },
+    width: { used: false, znach: 9 }
+  }
+};
+const metalTaskPosition = {
+  ...taskPosition,
+  entityType: IzdType.detal,
+  operationPosType: StockOrderType.metall,
+  entity: { ...entity, mat_za_obj: workpiece },
+  mainEntity: { ...entity, material: workpiece }
+};
+
+module.exports = { taskPosition, metalTaskPosition };
