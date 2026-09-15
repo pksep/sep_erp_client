@@ -245,6 +245,7 @@
         </YButton>
 
         <YButton
+          v-permission-disabled="props.actionPermission"
           class="modal-start-production__button"
           data-testid="ModalStartProduction-ComplectationTable-InProduction"
           :disabled="state.loader"
@@ -379,12 +380,17 @@ const start = async (): Promise<void> => {
     return showMessage('', 'Комплектация не определена', 'w');
 
   state.loader = true;
-  const res = await stockOrderStore.fetchCreateStockOrder({
-    workersComplect: working,
-    workersData
-  });
-  state.loader = false;
-  endResult(res);
+  try {
+    const res = await stockOrderStore.fetchCreateDeficitStockOrder({
+      workersComplect: working,
+      workersData
+    });
+    endResult(res);
+  } catch {
+    // Сообщение о 403 и других HTTP-ошибках показывает общий API-перехватчик.
+  } finally {
+    state.loader = false;
+  }
 };
 
 const endResult = async (res): Promise<void> => {

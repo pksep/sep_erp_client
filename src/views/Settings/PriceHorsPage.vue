@@ -40,16 +40,17 @@
 import { useTour } from '@/extensions/use-tour';
 import { priceHorsPageTour } from './price-hors-page.tour';
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import PriceHorsTable from '@/components/PriceHors/PriceHorsTable.vue';
 import usePriceHors from '@/components/PriceHors/extensions/use-price-hors';
+import { SETTINGS_NORM_HOURS_UPDATE_PERMISSION } from '@/utils/permissions/permission-policies';
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const { horsElement, isOldValue, updateHors, getNormHourse } = usePriceHors();
 
 const hasAcess = computed(() =>
-  authStore.hasRoleAccess('settings', 'changeEverything', 'normHours', true)
+  permissionsStore.canRequirement(SETTINGS_NORM_HOURS_UPDATE_PERMISSION)
 );
 
 const state = reactive<{

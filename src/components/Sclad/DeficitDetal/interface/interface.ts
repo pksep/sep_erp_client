@@ -77,6 +77,7 @@ export interface IDeficitDetalTableProps
     IDataTestidProp {
   detals: IDeficitDetalTableItem[];
   isErrorFetch?: boolean;
+  selectedColumns?: ReadonlySet<string>;
 }
 
 export interface IDeficitDetalTableEmit

@@ -4,7 +4,8 @@ import {
   ITableProps,
   ITableRefreshEmit,
   ITableSelectProps,
-  ITableSortEmit
+  ITableSortEmit,
+  ITableItemPopoverOption
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { ProductionPlanSortField } from '@pksep/zod-shared';
@@ -15,6 +16,7 @@ export type TMetalloworkingScladSortField = Extract<
   | ProductionPlanSortField.orderedByProduction
   | ProductionPlanSortField.calculatedCreateTime
   | ProductionPlanSortField.productionDelay
+  | ProductionPlanSortField.calculatedStartTimeDelay
   | ProductionPlanSortField.calculateNeedsTime
 >;
 
@@ -29,6 +31,7 @@ export interface IMetalloworkingScladTableItem {
   ordered: number;
   demand: number;
   delayProduction: number;
+  calculatedStartTimeDelay: number | null;
   minRemainingDeficit: number;
   countOnWarehouse: number;
   operations: number;
@@ -51,7 +54,7 @@ export interface IMetalloworkingScladExtensionTableItem
 export interface IMetalloworkinScladTableItemWithActions
   extends IMetalloworkingScladExtensionTableItem {
   isSelected: boolean;
-  popovers: { value: string; function: () => void }[];
+  popovers: ITableItemPopoverOption[];
 }
 
 export interface IMetalloworkingScladTableProps

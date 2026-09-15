@@ -144,6 +144,7 @@
               </YTableTd>
 
               <YTableTd
+                v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
                 class="modal-history-action__td link"
                 @click="handleOpenUserModal(action?.user?.id)"
               >
@@ -304,6 +305,7 @@ import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useActionTable from '@/extensions/actions/use-action-table';
 import { IRangeForDatePicker } from '@/utils/interface';
 import useDocuments from '@/api/documents';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const handleClose = () => {
   closeModal();

@@ -164,10 +164,11 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="WAREHOUSE_COMPLETED_KITS_PERMISSIONS.archive"
             class="template-item-modal__button"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             :disabled="
-              !state.hasAcess ||
+              state.loader ||
               state.assemblyKits.every(ass => !Number(ass.uncomplectQuntity))
             "
             @click="startToWokring()"
@@ -193,13 +194,12 @@ import { modalUncomplectKitTour } from './modal-uncomplect-kit.tour';
  */
 
 import { computed, reactive, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';
-import { IModalUncomplectKitProps } from '@/components/Sclad/Complect/interfaces/interfaces';
+import type { IModalUncomplectKitProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
+import { WAREHOUSE_COMPLETED_KITS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const assembleStore = useAssembleStore();
-const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalUncomplectKitProps>(), {});
 const filteredProps = computed(() => {
@@ -210,36 +210,38 @@ const filteredProps = computed(() => {
 const state = reactive({
   loader: false,
   assembly: null,
-  assemblyKits: [],
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
-  )
+  assemblyKits: []
 });
 
 const closeModal = (haveChange = false): void => {
   emit('unmount', haveChange);
 };
 
+/** Раскомплектовывает все наборы с указанным пользователем количеством. */
 const startToWokring = async (): Promise<void> => {
-  const updatePromises = state.assemblyKits
-    .filter(assemblyKit => assemblyKit.uncomplectQuntity)
-    .map(async assemblyKit => {
-      const { uncomplectQuntity, id } = assemblyKit;
+  // Один loader покрывает всю пачку запросов и блокирует повторную отправку.
+  state.loader = true;
 
-      state.loader = true;
-      const res = await assembleStore.fetchAssemblyKitUncomplect({
-        kitId: id,
-        uncomplectQuntity
-      });
-      state.loader = false;
+  try {
+    // Отправляем запросы только для строк с указанным количеством.
+    const results = await Promise.all(
+      state.assemblyKits
+        .filter(assemblyKit => assemblyKit.uncomplectQuntity)
+        .map(assemblyKit => {
+          const { uncomplectQuntity, id } = assemblyKit;
 
-      return res;
-    });
-  const results = await Promise.all(updatePromises);
-  if (results.every(Boolean)) {
-    closeModal(true);
-  } else {
-    closeModal(false);
+          return assembleStore.fetchAssemblyKitUncomplect({
+            kitId: id,
+            uncomplectQuntity
+          });
+        })
+    );
+
+    // Закрываем модальное окно только после успешной обработки всей пачки.
+    closeModal(results.every(Boolean));
+  } finally {
+    // В том числе 403 и сетевые ошибки больше не оставляют вечный loader.
+    state.loader = false;
   }
 };
 

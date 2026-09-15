@@ -8,7 +8,10 @@ import {
   ThreadEntityPaginationDtoType
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
-import { mergeCommentTreeUpdate } from '@/components/Comments/utils/comment-tree';
+import {
+  compareComments,
+  mergeCommentTreeUpdate
+} from '@/components/Comments/utils/comment-tree';
 
 type TCommentSortOptions = {
   reversedByCss?: boolean;
@@ -275,23 +278,9 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       options?: TCommentSortOptions
     ): ModelComment[] {
       return [...items].sort((a, b) => {
-        if (Boolean(a.is_pinned) !== Boolean(b.is_pinned)) {
-          if (options?.reversedByCss) {
-            return Number(Boolean(a.is_pinned)) - Number(Boolean(b.is_pinned));
-          }
-
-          return Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned));
-        }
-
-        if (options?.reversedByCss) {
-          return (
-            new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-          );
-        }
-
-        return (
-          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-        );
+        // Ответы отображаются column-reverse, поэтому инвертируем весь порядок.
+        const order = compareComments(a, b);
+        return options?.reversedByCss ? -order : order;
       });
     },
 
@@ -539,8 +528,10 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       const normalized = this.normalizeComment(data, { reversedByCss: true });
       if (!normalized) return;
 
-      this._commentEntities = this._commentEntities.map(item =>
-        item.thread_id === data.thread_id ? normalized : item
+      this._commentEntities = this.sortComments(
+        this._commentEntities.map(item =>
+          item.thread_id === data.thread_id ? normalized : item
+        )
       );
     },
 

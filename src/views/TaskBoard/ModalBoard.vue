@@ -55,6 +55,7 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="boardSavePermission"
             :data-testid="`${props.dataTestid}-SaveBtn`"
             :disabled="props.isSaving || !state.form.name.trim()"
             @click="handleSave"
@@ -66,13 +67,14 @@
 
         <YButton
           v-if="isEditMode"
+          v-permission-disabled="PROJECTS_PERMISSIONS.archive"
           type="outline"
           :data-testid="`${props.dataTestid}-DeleteBtn`"
           :disabled="props.isSaving"
           @click="state.isConfirmOpen = true"
           data-tour-id="ModalBoard-Button-Udalit-3"
         >
-          Удалить
+          В Архив
         </YButton>
       </div>
 
@@ -82,8 +84,8 @@
         @unmount-close="state.isConfirmOpen = false"
         @unmount-confirm="handleDelete"
       >
-        <template #title>Удаление доски</template>
-        Вы уверены, что хотите удалить доску «{{ state.form.name }}»?
+        <template #title>Архивирование доски</template>
+        Вы уверены, что хотите перенести доску «{{ state.form.name }}» в архив?
       </ModalConfirm>
     </template>
   </ModalRight>
@@ -95,6 +97,7 @@ import { modalBoardTour } from './modal-board.tour';
 import { computed, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 export interface IBoardModalProps {
   open: boolean;
@@ -125,6 +128,10 @@ const emit = defineEmits<{
 }>();
 
 const isEditMode = computed(() => !!props.board);
+/** Право сохранения зависит от режима создания или редактирования доски. */
+const boardSavePermission = computed(() =>
+  isEditMode.value ? PROJECTS_PERMISSIONS.update : PROJECTS_PERMISSIONS.create
+);
 const BOARD_TITLE_MAX_LENGTH = 255;
 
 const state = reactive({

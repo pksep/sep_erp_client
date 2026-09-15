@@ -89,6 +89,7 @@
       />
       <TableDocument
         class="short-information__document"
+        permission-resource="files.attachments.inventory"
         :change-slide="changeSlide"
         :documents="state.inventary.documents"
       />

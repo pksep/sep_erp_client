@@ -1,4 +1,6 @@
 import type { ModelDocuments } from '@pksep/zod-shared';
+import type { ModuleIncludeForDocumentEnum } from '@pksep/zod-shared';
+import type { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
 import type { ClassValue, IDataTestidProp } from '@/utils/types/types';
 import { IUniTableEmits, IUniTableProps } from '@/UI/interfaces/uni-table';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
@@ -35,8 +37,10 @@ export interface IMiniTableProps extends IDataTestidProp {
 }
 
 export interface IModalAddFileProps extends IDataTestidProp {
+  attachmentEntityType?: ModuleIncludeForDocumentEnum;
   parametrs: any;
   open?: boolean;
+  uploadPermission?: TPermissionPolicy;
 }
 
 export interface IModalAddFileEmit {
@@ -46,6 +50,8 @@ export interface IModalAddFileEmit {
 
 export interface IModalBaseFilesProps extends IDataTestidProp {
   fileArrModal: ModelDocuments[];
+  /** Контекстное разрешение вида files.attachments.product. */
+  permissionResource?: string;
 }
 
 export interface IModalOpenFileProps extends IDataTestidProp {
@@ -76,6 +82,8 @@ export interface ITableDocumentProps extends IDataTestidProp {
   changeSlide?: (id: number) => void;
   showAll?: boolean;
   searchData?: string;
+  /** Контекстное разрешение вида files.attachments.product. */
+  permissionResource?: string;
 }
 
 export interface IPropsFileWindow extends IDataTestidProp {

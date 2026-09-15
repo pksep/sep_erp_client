@@ -12,7 +12,10 @@
       {{ props.title }}
     </h4>
 
-    <YTable :data-testid="`${props.dataTestid}-Table`">
+    <YTable
+      v-permission-disabled="viewPermission"
+      :data-testid="`${props.dataTestid}-Table`"
+    >
       <template #head>
         <YHeadTableRow class="table-document__head-row">
           <YTableTh
@@ -117,6 +120,7 @@
       :data-testid="`${props.dataTestid}-Buttons`"
     >
       <YButton
+        v-permission-disabled="viewPermission"
         class="no-print"
         size="small"
         :data-testid="`${props.dataTestid}-Buttons-ButtonPrint`"
@@ -131,6 +135,7 @@
       </YButton>
       <YButton
         v-if="props.enableChange"
+        v-permission-disabled="detachPermission"
         class="no-print"
         size="small"
         :data-testid="`${props.dataTestid}-Buttons-DeleteDoc`"
@@ -141,7 +146,7 @@
         <template v-slot:left-icon>
           <YIcon height="16" name="delete-small" width="16" />
         </template>
-        Удалить
+        В архив
       </YButton>
     </div>
   </div>
@@ -152,14 +157,24 @@ import { ModelDocuments, photoPreloadUrl } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 
-import { onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import type { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
 import { ImageExtenstionsEnum } from '@/components/FileBase/enums/enums';
 import useFile from '@/extensions/file/use-file';
+import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
 
 const { getLoadFile } = useFile();
 
 const props = withDefaults(defineProps<ITableDocumentProps>(), {});
+
+const permissionFor = (
+  action: 'view' | 'detach'
+): IPermissionDisabledDirectiveValue | undefined =>
+  props.permissionResource
+    ? { resource: props.permissionResource, action }
+    : undefined;
+const viewPermission = computed(() => permissionFor('view'));
+const detachPermission = computed(() => permissionFor('detach'));
 
 const state = reactive({
   itemFile: null,
@@ -312,7 +327,6 @@ const deleteDoc = (): void => {
 onMounted(async () => {
   if (!props.documents) return false;
 
-  state.whiteDocuments = props.documents;
   for (const doc of props.documents) {
     if (!checkExtenstion(doc.name) || props.enableChange) {
       state.checked[doc.id] = false;

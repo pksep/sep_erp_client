@@ -122,7 +122,7 @@ export const useContactsStore = defineStore('contacts', {
         }
       });
       if (!res) {
-        showMessage('', 'Произошла ошибка при обновлении контакт', 'e');
+        showMessage('', 'Произошла ошибка при обновлении контакта', 'e');
         return false;
       }
 
@@ -140,7 +140,7 @@ export const useContactsStore = defineStore('contacts', {
         method: 'delete'
       });
       if (!res) {
-        showMessage('', 'Произошла ошибка при удалении контакт', 'e');
+        showMessage('', 'Произошла ошибка при удалении контакта', 'e');
         return false;
       }
 
@@ -155,7 +155,7 @@ export const useContactsStore = defineStore('contacts', {
         method: 'delete'
       });
       if (!res) {
-        showMessage('', 'Произошла ошибка при удалении контакт', 'e');
+        showMessage('', 'Произошла ошибка при удалении контакта', 'e');
         return false;
       }
 

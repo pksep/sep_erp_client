@@ -1,10 +1,8 @@
 import {
-  IMetalloworkingTableOperationItem,
   IMetalloworkingTableOperationItemExtenasion,
   TMetalloworkingTableOperationSortField
 } from '@/components/Metalloworking/interfaces/interfaces';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { IFilterTypeOption } from '@/UI/Filters/interface';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
@@ -15,6 +13,7 @@ import { handleScroll } from '@/utils/pagination';
 import { getTimeFromMinute } from '@/utils/time';
 import {
   EntityTypes,
+  type CreateMetalloworkingOperationExcelExportDtoZodType,
   IFiltersByByOrder,
   IFiltersByParents,
   leftToDoByMarks,
@@ -29,7 +28,6 @@ import {
   worksHors
 } from '@pksep/zod-shared';
 import useFilters from '@/extensions/filters/use-filter';
-import printJS from 'print-js';
 import {
   computed,
   onMounted,
@@ -109,10 +107,6 @@ const useMetalloworkingTableOperation = (
     shipmentsIds: number[];
     stockIds: number[];
     initialParentIds: IParentItems[];
-    optionsSelectedColumns: IExportTableItems<
-      keyof IMetalloworkingTableOperationItem
-    >[];
-    selectedColumns: Set<keyof IMetalloworkingTableOperationItem>;
     sortThColumns: ITableSortThItem<TMetalloworkingTableOperationSortField>[];
     loader: boolean;
     isPaginating: boolean;
@@ -166,94 +160,6 @@ const useMetalloworkingTableOperation = (
         sortField: ProductionPlanSortField.orderedByProduction,
         sortDesc: undefined
       }
-    ],
-    selectedColumns: new Set(),
-    optionsSelectedColumns: [
-      {
-        label: '№',
-        field: 'number'
-      },
-      {
-        label: 'Изображение',
-        field: 'image'
-      },
-      {
-        label: 'Обозначение',
-        field: 'designation'
-      },
-      {
-        label: 'Наименование',
-        field: 'name'
-      },
-      {
-        label: 'Кол-во, шт',
-        field: 'count'
-      },
-      {
-        label: 'Заказано по ПЗ',
-        field: 'orderedByProduction'
-      },
-      {
-        label: 'Готовность к комплектации',
-        field: 'childrenCalculateNeedsTime'
-      },
-      {
-        label: 'Требуемое время готовности',
-        field: 'calculatedCreateTime'
-      },
-      {
-        label: 'Расчётная дата изготовления',
-        field: 'calculateNeedsTime'
-      },
-      {
-        label: 'Дата плановой отгрузки',
-        field: 'dateShipment'
-      },
-      {
-        label: 'Параметры заготовки',
-        field: 'parametrs'
-      },
-      {
-        label: 'Заготовка',
-        field: 'workpiece'
-      },
-      {
-        label: 'Предыдущая операция',
-        field: 'prevOperation'
-      },
-      {
-        label: 'Статус',
-        field: 'status'
-      },
-      {
-        label: 'Сделано, шт',
-        field: 'complited'
-      },
-      {
-        label: 'Осталось, шт',
-        field: 'remaining'
-      },
-
-      {
-        label: 'Норма времени',
-        field: 'standartTime'
-      },
-      {
-        label: 'Дата исполнения',
-        field: 'dataExecution'
-      },
-      {
-        label: 'Исполнитель',
-        field: 'executer'
-      },
-      {
-        label: 'Отработано, н.ч.',
-        field: 'worked'
-      },
-      {
-        label: 'Следущая операция',
-        field: 'nextOperation'
-      }
     ]
   });
 
@@ -303,6 +209,39 @@ const useMetalloworkingTableOperation = (
   );
 
   /**
+   * Формирует снимок активных фильтров для экранной выборки и Excel-отчёта.
+   * @returns Фильтры без номера страницы, который сервер отчёта перебирает сам.
+   */
+  const getExcelExportFilters =
+    (): CreateMetalloworkingOperationExcelExportDtoZodType['filters'] => {
+      const orderIds =
+        state.orderTypeEntity === OrderTypeEnum.buyer
+          ? state.shipmentsIds
+          : state.stockIds;
+      const byOrder: IFiltersByByOrder | undefined = orderIds.length
+        ? {
+            orderId: [...orderIds],
+            customer: state.orderTypeEntity
+          }
+        : undefined;
+
+      return {
+        byParents: {
+          cbedIds: [...state.byParents.cbedIds],
+          detalIds: [...state.byParents.detalIds],
+          productIds: [...state.byParents.productIds]
+        },
+        byOrder,
+        searchString: state.searchString,
+        operationId: toValue(typeOperationId) || null,
+        status: state.status[0] || MetalloworkingStatus.all,
+        sort: state.sortThColumns.filter(
+          sortColumn => sortColumn.sortDesc !== undefined
+        )
+      };
+    };
+
+  /**
    * Загружает текущую страницу операций металлообработки.
    */
   const fetchOperations = async (): Promise<any | null> => {
@@ -310,22 +249,6 @@ const useMetalloworkingTableOperation = (
     state.isErrorFetch = false;
 
     try {
-      let orderIds = [];
-
-      if (state.orderTypeEntity === OrderTypeEnum.buyer) {
-        orderIds = state.shipmentsIds;
-      } else if (state.orderTypeEntity === OrderTypeEnum.sclad) {
-        orderIds = state.stockIds;
-      }
-
-      let byOrder: IFiltersByByOrder | undefined;
-      if (orderIds.length) {
-        byOrder = {
-          orderId: orderIds,
-          customer: state.orderTypeEntity
-        };
-      }
-
       // функция запроса данных
       const func = async (): Promise<any | null> => {
         // Создаем отдельный signal для проверки отмены именно этого запроса.
@@ -336,15 +259,8 @@ const useMetalloworkingTableOperation = (
           // Запрашиваем текущую страницу операций металлообработки.
           const res = await fetchOperationPagination(
             {
-              page: state.page,
-              byParents: state.byParents,
-              byOrder,
-              searchString: state.searchString,
-              operationId: toValue(typeOperationId),
-              status: state.status[0] || MetalloworkingStatus.all,
-              sort: state.sortThColumns.filter(
-                sortColumn => sortColumn.sortDesc !== undefined
-              )
+              ...getExcelExportFilters(),
+              page: state.page
             },
             currentSignal
           );
@@ -634,12 +550,6 @@ const useMetalloworkingTableOperation = (
     setPath();
   };
 
-  const unmountSelectColumns = (
-    columns: Set<keyof IMetalloworkingTableOperationItem>
-  ): void => {
-    state.selectedColumns = columns;
-  };
-
   /**
    * Обновляет активные сортировки таблицы операций.
    * @param items - Список активных сортировок в порядке приоритета.
@@ -649,51 +559,6 @@ const useMetalloworkingTableOperation = (
   ): void => {
     // Сохраняем сортировки в state, чтобы watcher перезагрузил первую страницу.
     state.sortThColumns = items;
-  };
-
-  const unmountPrint = (): void => {
-    // Получаем все исппользуемые стили
-    const styles = Array.from(
-      document.querySelectorAll('link[rel="stylesheet"], style')
-    )
-      .map(node => node.outerHTML)
-      .join('\n');
-
-    printJS({
-      printable: 'metalloworking-operation',
-      type: 'html',
-      targetStyles: ['*'],
-      documentTitle: 'Сборка',
-
-      style: `
-      ${styles}
-
-      @page {
-          size: A4 landscape !important;
-          margin: 10mm
-        }
-
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-          position: static !important;
-        }
-        body {
-          zoom: 0.65;
-        }
-
-        body .link {
-
-          text-decoration:none !important;
-        }
-
-        .no-print{
-          display: none !important;
-        }
-      }
-    `
-    });
   };
 
   const unmountSearch = (value: string): void => {
@@ -756,13 +621,12 @@ const useMetalloworkingTableOperation = (
     clearPagination,
     callPagination,
     fetchOperations,
+    getExcelExportFilters,
     paginationFetch,
     unmountChangePrantData,
     unmountChangeTypeOrderFilter,
     unmountSelectOrderFilter,
-    unmountSelectColumns,
     unmountChangeSortTh,
-    unmountPrint,
     unmountSearch,
     setPath
   };

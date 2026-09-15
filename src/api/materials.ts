@@ -11,7 +11,7 @@ import {
   IResponseRowsPagination,
   ModelMaterial,
   ModelMaterialShipmentsResponse,
-  GetMaterialDeficitDto,
+  GetMaterialDeficitDtoType,
   IPaginationReturnData,
   ModelSubtypeMaterial,
   ModelTypeMaterial,
@@ -34,7 +34,7 @@ const useMaterials = () => {
    * @returns
    */
   const fetchDeficitMaterial = async (
-    dto: GetMaterialDeficitDto,
+    dto: GetMaterialDeficitDtoType,
     signal?: AbortSignal
   ): Promise<IResponseRowsPagination<ModelMaterial>> => {
     const result = await serverApi.post('/material/deficits', dto, {

@@ -168,6 +168,7 @@
                       :options="[
                         {
                           value: 'Список заказов',
+                          permission: ORDERS_LIST_VIEW_POLICY,
                           function: () => {
                             openShipmentsModal(position);
                           }
@@ -175,26 +176,13 @@
 
                         {
                           value: 'ПЗ по родителям',
+                          disabled: !permissionsStore.canRequirement(
+                            PRODUCTION_TASKS_VIEW_PERMISSION
+                          ),
+                          disabledReason:
+                            PRODUCTION_TASKS_VIEW_PERMISSION.reason,
                           function: () => {
                             openModalPTByParents(position);
-                          }
-                        },
-
-                        {
-                          value: 'Декомпозировать ПЗ',
-                          disabled:
-                            position.parentProductionTaskId !== null ||
-                            position.transferableQuantity <= 0,
-                          disabledReason:
-                            position.parentProductionTaskId !== null
-                              ? 'Декомпозированное ПЗ нельзя декомпозировать повторно'
-                              : 'Нельзя декомпозировать сущность с отметками',
-                          function: () => {
-                            emit(
-                              'unmount-decompose',
-                              position.productionTaskId,
-                              position.id
-                            );
                           }
                         }
                       ]"
@@ -266,26 +254,6 @@
       </template>
     </YTable>
   </div>
-  <YButton
-    id="task-by-user-print"
-    class="task-by-user__button"
-    data-tour-id="TaskByUser-PrintButton"
-    size="small"
-    :data-testid="`${dataTestid}-PrintButton`"
-    @click="handlePrint"
-  >
-    <template #left-icon>
-      <YIcon
-        class="task-by-user__icon"
-        height="16"
-        name="printer"
-        width="16"
-        :data-testid="`${dataTestid}-PrintButton-Icon`"
-      />
-    </template>
-
-    <template #default> Печать </template>
-  </YButton>
 
   <!-- Modals -->
   <Teleport to="body">
@@ -371,6 +339,13 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  getVisibleExcelColumnDefinitions,
+  ProductionTaskUserExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
 import {
   IExecutiveContentEmit,
   IExecutiveContentItem,
@@ -383,8 +358,10 @@ import {
   reactive,
   useTemplateRef,
   type VNodeChild,
+  withDirectives,
   watch
 } from 'vue';
+import vNumberColored from '@/utils/directives/v-number-colored';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
@@ -399,11 +376,11 @@ import {
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
-import printJS from 'print-js';
 import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
+import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -415,6 +392,8 @@ import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import getStartTimeClass, {
   getCheckLateStartTime,
   getCheckOverlayStartTime
@@ -445,6 +424,8 @@ import {
   TableTh,
   Tooltip as YTooltip
 } from '@pksep/yui';
+
+const permissionsStore = usePermissionsStore();
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
@@ -900,93 +881,128 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             width: 140,
             dataTestId: 'ExecutiveTable-Th-Equipment',
             render: (data: { position: IExecutiveContentItem }) =>
-              h(TableTd, null, {
-                default: () =>
-                  h(
-                    BaseFilter,
-                    {
-                      class: 'executive-table__equipment-filter',
-                      isSearch: true,
-                      isUseAnchor: true,
-                      dataTestid: `${props.dataTestid}-Main-Info-Executer-Filter`,
-                      title: '',
-                      options:
-                        stateUsers.optionsByTypeOperationId[
-                          data.position.currentOperation.typeOperationId
-                        ] || [],
-                      onChange: (id: string) =>
-                        unmountChangeUser(
-                          id,
-                          data.position.operationPositionId
-                        ),
-                      onUnmountOpenOnce: () =>
-                        handleLoadOptionsUsers(
-                          data.position.currentOperation.typeOperationId
-                        )
-                    },
-                    {
-                      body: slotBodyProps =>
-                        data.position?.responsibleUser?.login
-                          ? h(
-                              'div',
-                              {
-                                class: 'executive-table__executer-wrapper',
-                                'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Wrapper`
-                              },
-                              [
-                                h(
-                                  'div',
-                                  {
-                                    class: 'executive-table__executer link',
-                                    'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Executer`,
-                                    onClick: () =>
-                                      handleClickOnUser(
-                                        data.position.responsibleUser?.id
-                                      )
-                                  },
-                                  data.position.responsibleUser?.login
-                                ),
-                                h(
-                                  Button,
-                                  {
-                                    class: 'executive-table__executer-button',
-                                    size: SizesEnum.little,
-                                    type: ButtonTypeEnum.secondary,
-                                    'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset`,
-                                    onClick: () => {
-                                      slotBodyProps.closeOpenList();
-                                    }
-                                  },
-                                  () =>
-                                    h(Icon, {
-                                      class: 'executive-table__executer-icon',
-                                      height: 16,
-                                      name: IconNameEnum.reset,
-                                      width: 16,
-                                      'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset-Icon`
-                                    })
-                                )
-                              ]
-                            )
-                          : h(
-                              'div',
-                              {
-                                class: 'executive-table__executer-empty',
-                                'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Empty`
-                              },
-                              h(Button, {
-                                class: 'executive-table__executer-button',
-                                size: SizesEnum.little,
-                                type: ButtonTypeEnum.secondary,
-                                'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Empty-Button`,
-                                onClick: () => {
-                                  slotBodyProps.closeOpenList();
-                                }
-                              })
-                            )
-                    }
-                  )
-              })
+              h(
+                ProductionTaskExecuterCell,
+                {
+                  splitDisabledReason:
+                    data.position.parentProductionTaskId !== null
+                      ? 'Разделённое ПЗ нельзя разделить повторно'
+                      : data.position.transferableQuantity <= 0
+                        ? 'Нельзя разделить сущность с отметками'
+                        : '',
+                  /** Открывает прежний мастер для выбранной производственной сущности. */
+                  onSplit: () => {
+                    // Сохраняем запрет и при программном вызове обработчика.
+                    if (
+                      data.position.parentProductionTaskId !== null ||
+                      data.position.transferableQuantity <= 0
+                    )
+                      return;
+
+                    // Id позиции ass/metall совпадает с аргументом прежнего пункта меню.
+                    emit(
+                      'unmount-decompose',
+                      data.position.productionTaskId,
+                      data.position.id
+                    );
+                  }
+                },
+                {
+                  default: () =>
+                    h(
+                      BaseFilter,
+                      {
+                        class: 'executive-table__equipment-filter',
+                        isSearch: true,
+                        isUseAnchor: true,
+                        dataTestid: `${props.dataTestid}-Main-Info-Executer-Filter`,
+                        title: '',
+                        options:
+                          stateUsers.optionsByTypeOperationId[
+                            data.position.currentOperation.typeOperationId
+                          ] || [],
+                        onChange: (id: string) =>
+                          unmountChangeUser(
+                            id,
+                            data.position.operationPositionId
+                          ),
+                        onUnmountOpenOnce: () =>
+                          handleLoadOptionsUsers(
+                            data.position.currentOperation.typeOperationId
+                          )
+                      },
+                      {
+                        body: slotBodyProps =>
+                          data.position?.responsibleUser?.login
+                            ? h(
+                                'div',
+                                {
+                                  class: 'executive-table__executer-wrapper',
+                                  'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Wrapper`
+                                },
+                                [
+                                  withDirectives(
+                                    h(
+                                      'div',
+                                      {
+                                        class: 'executive-table__executer link',
+                                        'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Executer`,
+                                        onClick: () =>
+                                          handleClickOnUser(
+                                            data.position.responsibleUser?.id
+                                          )
+                                      },
+                                      data.position.responsibleUser?.login
+                                    ),
+                                    [
+                                      [
+                                        vPermissionDisabled,
+                                        EMPLOYEES_VIEW_PERMISSION
+                                      ]
+                                    ]
+                                  ),
+                                  h(
+                                    Button,
+                                    {
+                                      class: 'executive-table__executer-button',
+                                      size: SizesEnum.little,
+                                      type: ButtonTypeEnum.secondary,
+                                      'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset`,
+                                      onClick: () => {
+                                        slotBodyProps.closeOpenList();
+                                      }
+                                    },
+                                    () =>
+                                      h(Icon, {
+                                        class: 'executive-table__executer-icon',
+                                        height: 16,
+                                        name: IconNameEnum.reset,
+                                        width: 16,
+                                        'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset-Icon`
+                                      })
+                                  )
+                                ]
+                              )
+                            : h(
+                                'div',
+                                {
+                                  class: 'executive-table__executer-empty',
+                                  'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Empty`
+                                },
+                                h(Button, {
+                                  class: 'executive-table__executer-button',
+                                  size: SizesEnum.little,
+                                  type: ButtonTypeEnum.secondary,
+                                  'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Empty-Button`,
+                                  onClick: () => {
+                                    slotBodyProps.closeOpenList();
+                                  }
+                                })
+                              )
+                      }
+                    )
+                }
+              )
           });
         }
         break;
@@ -1226,6 +1242,38 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
         });
         break;
 
+      case tablesEnumConfig.workStartReadinessDelay:
+        visibleItems.push({
+          key: item,
+          headerLabel: data =>
+            renderExecutiveContentHeader(
+              data,
+              'Просрочка готовности начала работ, ч',
+              'ExecutiveTable-Th-WorkStartReadinessDelay',
+              false
+            ),
+          width: 110,
+          dataTestId: 'ExecutiveTable-Th-WorkStartReadinessDelay',
+          render: (data: { position: IExecutiveContentItem }) =>
+            // Цвет совпадает с «Просрочкой изготовления» на онлайн-табло по ПЗ.
+            withDirectives(
+              h(
+                TableTd,
+                { class: 'executive-table__td center' },
+                () => data.position.workStartReadinessDelay ?? '-'
+              ),
+              [
+                [
+                  vNumberColored,
+                  data.position.workStartReadinessDelay ?? '-',
+                  undefined,
+                  { isPositive: true }
+                ]
+              ]
+            )
+        });
+        break;
+
       case tablesEnumConfig.deltaTime:
         visibleItems.push({
           key: item,
@@ -1437,7 +1485,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-Type',
               false
             ),
-          width: 50,
+          width: 55,
           dataTestId: 'ExecutiveTable-Th-Type',
           render: (data: { position: IExecutiveContentItem }) =>
             h(TableTd, null, {
@@ -2085,53 +2133,16 @@ const handleLoadOptionsUsers = (typeOperationId: number): void => {
   }
 };
 
-const handlePrint = (): void => {
-  const style = document.createElement('style');
-  style.textContent = `
-    .executive-content * {  }
-    .no-print { display: none !important; }
-  `;
-  document.head.appendChild(style);
-
-  printJS({
-    printable: 'task-by-user-content',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Производственная задание',
-    ignoreElements: [
-      'task-by-user-print',
-      'executive-table__th_mark',
-      'executive-table__td_mark'
-    ],
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.5;
-        }
-
-        .link {
-          text-decoration:none !important;
-        }
-
-        .no-print {
-          display: none !important;
-        }
-      }
-    `
-  });
-  style.remove();
-};
-
 const handleClickOnUser = (id: number): void => {
   state.selectedId = id;
   state.isShowUserModal = true;
 };
 
+/** Открывает родительские ПЗ только при разрешённом просмотре заданий. */
 const openModalPTByParents = (item: IExecutiveContentItem): void => {
+  // Защищаем обработчик дополнительно к disabled пункту меню.
+  if (!permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION))
+    return;
   state.selectedEntityId = item.entityId;
   state.selectedType = item.type;
   state.isShowPTByParentModal = true;
@@ -2143,10 +2154,15 @@ const openShipmentsModal = (item: IExecutiveContentItem): void => {
   state.selectedType = item.type;
 };
 
-defineExpose({
-  init,
-  unmountCloseModal
-});
+/** Выбор Excel повторяет фактический colgroup после настройки видимости и группировки. */
+const excelColumnDefinitions = computed(() =>
+  getVisibleExcelColumnDefinitions(
+    ProductionTaskUserExcelExportColumnDefinitions,
+    sortedColgroupItems.value.map(column => column.key)
+  )
+);
+
+defineExpose({ excelColumnDefinitions, init, unmountCloseModal });
 </script>
 
 <style scoped>

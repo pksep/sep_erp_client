@@ -18,7 +18,6 @@ import { useTour } from '@/extensions/use-tour';
 import { baseInventaryEditTour } from './base-inventary-edit.tour';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { showMessage } from '@/utils';
@@ -28,7 +27,6 @@ import CreatorInventary from '@/views/Inventary/CreatorInventary.vue';
 const route = useRoute();
 const router = useRouter();
 const inventaryStore = useInventaryStore();
-const authStore = useAuthStore();
 const state = reactive({
   formData: null,
   itemFiles: null,
@@ -52,10 +50,7 @@ const state = reactive({
   loader: false,
   hashObjet: {},
   showModalFile: false,
-  getOneNameInventary: computed(() => inventaryStore.getOneInventary),
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('baseTech', 'changeEverything')
-  )
+  getOneNameInventary: computed(() => inventaryStore.getOneInventary)
 });
 
 const saveInventary = async (formData: FormData): Promise<void> => {
@@ -106,7 +101,8 @@ const getInventory = async (id: number): Promise<void> => {
 };
 
 onMounted(async () => {
-  if (!route.params?.id || !state.hasAccess) return router.back();
+  // Маршрут уже защищён разрешением просмотра; изменение контролирует кнопка.
+  if (!route.params?.id) return router.back();
 
   state.loader = true;
   await getInventory(Number(route.params?.id));

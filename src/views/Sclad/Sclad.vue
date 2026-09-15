@@ -11,7 +11,7 @@
       <div class="sclad-page__menu-scroll">
         <div class="sclad-page__menu" data-testid="Sclad-Menu">
           <div
-            v-for="(group, index) in visibleMenuGroups"
+            v-for="(group, index) in menuGroups"
             :key="group.key"
             class="sclad-page__menu-group"
           >
@@ -49,32 +49,44 @@
               <router-link
                 v-for="item in group.items"
                 :key="item.key"
-                :class="[
-                  'sclad-page__submenu-item',
-                  {
-                    'sclad-page__submenu-item_alert': isMenuItemHighlighted(
-                      group,
-                      item
-                    )
-                  }
-                ]"
-                :data-testid="item.dataTestid"
+                custom
                 :to="item.to"
+                v-slot="{ href, navigate }"
               >
-                <span class="sclad-page__submenu-item-label">
-                  <span class="sclad-page__submenu-title">{{
-                    $tt(item.labelKey)
-                  }}</span>
+                <a
+                  v-permission-disabled="getMenuItemPermission(item)"
+                  :aria-disabled="!hasMenuItemAccess(item)"
+                  :class="[
+                    'sclad-page__submenu-item',
+                    {
+                      'sclad-page__submenu-item_alert': isMenuItemHighlighted(
+                        group,
+                        item
+                      ),
+                      'sclad-page__submenu-item_disabled':
+                        !hasMenuItemAccess(item)
+                    }
+                  ]"
+                  :data-testid="item.dataTestid"
+                  :href="hasMenuItemAccess(item) ? href : undefined"
+                  :tabindex="hasMenuItemAccess(item) ? 0 : -1"
+                  @click="event => handleMenuItemClick(event, navigate, item)"
+                >
+                  <span class="sclad-page__submenu-item-label">
+                    <span class="sclad-page__submenu-title">{{
+                      $tt(item.labelKey)
+                    }}</span>
 
-                  <YIcon
-                    v-if="isMenuItemHighlighted(group, item)"
-                    class="sclad-page__submenu-item-warning"
-                    color="var(--status-error)"
-                    height="20"
-                    name="warning"
-                    width="20"
-                  />
-                </span>
+                    <YIcon
+                      v-if="isMenuItemHighlighted(group, item)"
+                      class="sclad-page__submenu-item-warning"
+                      color="var(--status-error)"
+                      height="20"
+                      name="warning"
+                      width="20"
+                    />
+                  </span>
+                </a>
               </router-link>
             </div>
           </div>
@@ -90,7 +102,7 @@ import { scladTour } from './sclad.tour';
 import { computed, onMounted } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useScladStore } from '@/stores/sclad';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import type {
@@ -98,52 +110,46 @@ import type {
   IScladMenuItem
 } from '@/views/Sclad/interfaces/sclad-menu';
 import { SCLAD_MENU_GROUPS } from '@/views/Sclad/menu-groups';
+import type { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const scladStore = useScladStore();
 const route = useRoute();
 const router = useRouter();
 const SCLAD_MENU_GROUP_STORAGE_KEY = 'sclad-menu-group';
 const { getMenuIndicators } = storeToRefs(scladStore);
 
+/** Возвращает требование маршрута для стандартной ролевой подсказки. */
+const getMenuItemPermission = (
+  item: IScladMenuItem
+): TPermissionPolicy | undefined => {
+  // Маршрут остаётся единым источником правил доступа к разделу склада.
+  return router.resolve(item.to).meta.permission;
+};
+
 /** Проверяет доступ пользователя к подпункту меню. */
 const hasMenuItemAccess = (item: IScladMenuItem): boolean => {
-  if (!item.permission) {
-    return true;
-  }
-
-  if (!item.permission.resource) {
-    return authStore.hasRoleAccess(
-      item.permission.section,
-      item.permission.action
-    );
-  }
-
-  return authStore.hasRoleAccess(
-    item.permission.section,
-    item.permission.action,
-    item.permission.resource,
-    item.permission.strict ?? true
-  );
+  // Проверка использует то же требование, которое передано ролевому тултипу.
+  return permissionsStore.canRequirement(getMenuItemPermission(item));
 };
 
-/** Возвращает только доступные пользователю группы меню. */
-const getVisibleMenuGroups = (groups: IScladMenuGroup[]): IScladMenuGroup[] => {
-  return groups
-    .map(group => {
-      const items = group.items.filter(item => hasMenuItemAccess(item));
+/** Все группы остаются видимыми; права меняют только интерактивность ссылок. */
+const menuGroups = SCLAD_MENU_GROUPS;
 
-      return {
-        ...group,
-        items
-      };
-    })
-    .filter(group => group.items.length > 0);
+/** Не позволяет отключённому подпункту выполнить переход. */
+const handleMenuItemClick = (
+  event: MouseEvent,
+  navigate: (event?: MouseEvent) => void,
+  item: IScladMenuItem
+): void => {
+  if (!hasMenuItemAccess(item)) {
+    event.preventDefault();
+    event.stopPropagation();
+    return;
+  }
+
+  navigate(event);
 };
-
-const visibleMenuGroups = computed<IScladMenuGroup[]>(() =>
-  getVisibleMenuGroups(SCLAD_MENU_GROUPS)
-);
 
 /** Читает последний выбранный пункт меню из localStorage. */
 const getStoredMenuGroupKey = (): string | null => {
@@ -166,7 +172,7 @@ const selectedMenuGroupKey = computed<string | null>({
       typeof route.query.menuGroup === 'string' ? route.query.menuGroup : null;
     const menuGroupKey = routeMenuGroupKey ?? getStoredMenuGroupKey();
 
-    return visibleMenuGroups.value.some(group => group.key === menuGroupKey)
+    return menuGroups.some(group => group.key === menuGroupKey)
       ? menuGroupKey
       : null;
   },
@@ -227,7 +233,7 @@ const isMenuGroupActive = (groupKey: string): boolean => {
 
 /** Возвращает класс позиционирования подменю относительно карточки меню. */
 const getMenuGroupSubmenuClass = (index: number): string => {
-  if (visibleMenuGroups.value.length === 1) {
+  if (menuGroups.length === 1) {
     return 'sclad-page__submenu_center';
   }
 
@@ -235,7 +241,7 @@ const getMenuGroupSubmenuClass = (index: number): string => {
     return 'sclad-page__submenu_start';
   }
 
-  if (index === visibleMenuGroups.value.length - 1) {
+  if (index === menuGroups.length - 1) {
     return 'sclad-page__submenu_end';
   }
 
@@ -255,7 +261,7 @@ const syncStoredMenuGroupWithQuery = async (): Promise<void> => {
 
   if (
     !storedMenuGroupKey ||
-    !visibleMenuGroups.value.some(group => group.key === storedMenuGroupKey)
+    !menuGroups.some(group => group.key === storedMenuGroupKey)
   ) {
     return;
   }
@@ -416,6 +422,15 @@ const { startThisTour } = useTour('sclad-tour', scladTour);
 .sclad-page .sclad-page__submenu-item:hover {
   background: var(--action-secondary-hover-bg);
   border: 0.5px solid var(--text-brand);
+}
+
+.sclad-page .sclad-page__submenu-item_disabled,
+.sclad-page .sclad-page__submenu-item_disabled:hover {
+  cursor: not-allowed;
+  opacity: 0.5;
+  background: var(--surface-input-secondary);
+  border-color: transparent;
+  color: var(--text-disabled);
 }
 
 .sclad-page__submenu-item-label {

@@ -6,7 +6,10 @@ const metalloworkingChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'metalloworking',
-    component: () => import('@/views/Metalloworking/Metalloworking.vue')
+    component: () => import('@/views/Metalloworking/Metalloworking.vue'),
+    meta: {
+      permission: { resource: 'production.metalworking', action: 'view' }
+    }
   },
   getMultyRoute(
     operationMetallRoute,
@@ -17,7 +20,10 @@ const metalloworkingChildren: RouteRecordRaw[] = [
 const metalloworkingProductionRoute: RouteRecordRaw = {
   path: 'metalloworking',
   children: metalloworkingChildren,
-  meta: { title: 'Металлообработка' }
+  meta: {
+    title: 'Металлообработка',
+    permission: { resource: 'production.metalworking', action: 'view' }
+  }
 };
 
 export default metalloworkingProductionRoute;

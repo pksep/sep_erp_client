@@ -68,6 +68,7 @@
         </YTableTd>
 
         <YTableTd
+          v-permission-disabled="getCatalogEntityViewPermission(coming.type)"
           class="coming-selected-table__td coming-selected-table__td_link"
           :data-testid="`${dataTestid}-Row${coming.id}-TdName`"
           @click="handleClickOnName(coming)"
@@ -176,12 +177,15 @@ import {
   WaybilTypeComingEnums
 } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 defineOptions({
   name: 'ComingSelectedTable'
 });
 
 const props = defineProps<IComingSelectedTableProps>();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const emit = defineEmits<IComingSelectedTableEmit>();
 
 const isCbed = computed(() => props.type === WaybilTypeComingEnums.cbed);
@@ -214,6 +218,8 @@ const unmountCloseModal = (): void => {
 };
 
 const handleClickOnName = (coming: IComing): void => {
+  if (!canViewCatalogEntity(coming.type)) return;
+
   state.selectedEntityId = coming.entityId;
   switch (coming.type) {
     case EntityTypes.detal:

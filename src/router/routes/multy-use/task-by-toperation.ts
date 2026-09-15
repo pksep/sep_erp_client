@@ -5,7 +5,8 @@ const taskByToperationRoute: RouteRecordRaw = {
   component: () =>
     import('@/views/Production/ProductionTask/TaskByTOperation.vue'),
   meta: {
-    title: 'Производственные задания по операции'
+    title: 'Производственные задания по операции',
+    permission: { resource: 'production.tasks', action: 'view' }
   },
   props: route => ({
     productionOperationType: route.query.productionOperationType,

@@ -1,6 +1,7 @@
 import useDelivery from '@/api/delivery';
 import useDeliverChoosedTable from '@/components/Delivery/extensions/use-delivery-choosed-table';
 import { IDeliveryItem } from '@/components/Delivery/interface';
+import type { IUseDeliverySupplyFormOptions } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import useCalendar from '@/extensions/use-calendar';
 import { useEdizmStore } from '@/stores/edizm';
 import { showMessage } from '@/utils';
@@ -16,11 +17,11 @@ import {
 import { storeToRefs } from 'pinia';
 import { onMounted, reactive } from 'vue';
 
-const useDeliverySupplyForm = () => {
+const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
   const edizmStore = useEdizmStore();
 
   const { allTypeEdizm } = storeToRefs(edizmStore);
-  const { fetchNewDeliveries } = useDelivery();
+  const { fetchNewDeliveries, fetchNewMaterialDeficitDelivery } = useDelivery();
   const { date, handleChange: handleCalendar } = useCalendar({
     defaultDate: new Date()
   });
@@ -94,7 +95,10 @@ const useDeliverySupplyForm = () => {
     const documentsIds = state.documents.map(document => document.id);
 
     try {
-      const delivery = await fetchNewDeliveries({
+      const createDeliveryRequest = options.isMaterialDeficitOrder
+        ? fetchNewMaterialDeficitDelivery
+        : fetchNewDeliveries;
+      const delivery = await createDeliveryRequest({
         count: Number(state.sum),
         dateShipments: getUTCDate(date.value).toString(),
         positions,

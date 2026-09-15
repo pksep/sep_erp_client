@@ -15,6 +15,7 @@ export interface IOrderToWayTableProps
     IDataTestidProp,
     ITableLoadProps {
   items: IOrderToWayTableOrder[];
+  selectedColumns?: ReadonlySet<string>;
   isErrorFetch?: boolean;
 }
 

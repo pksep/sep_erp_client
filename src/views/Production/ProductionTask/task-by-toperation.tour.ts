@@ -123,7 +123,8 @@ export const taskByTOperationTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Equipment"]' },
     content: {
       title: 'Исполнитель',
-      description: 'Исполнитель или оборудование, назначенное на операцию.'
+      description:
+        'Исполнитель или оборудование, назначенное на операцию. Плюсик в правом верхнем углу ячейки открывает «Выбранные позиции» для разделения ПЗ.'
     }
   },
   {
@@ -194,6 +195,16 @@ export const taskByTOperationTour: TourStep[] = [
     content: {
       title: 'Дата планируемой готовности',
       description: 'Расчетная дата выполнения операции.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]'
+    },
+    content: {
+      title: 'Просрочка готовности начала работ, ч',
+      description:
+        'Начало работ - Расчётная дата изготовления предыдущей операции'
     }
   },
   {
@@ -294,10 +305,11 @@ export const taskByTOperationTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="TaskByTOperation-Print"]' },
+    attachTo: { element: '[data-tour-id="TaskByTOperation-ExcelExport"]' },
     content: {
-      title: 'Печать',
-      description: 'Кнопка для печати списка заданий.'
+      title: 'Экспорт в Excel',
+      description:
+        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
     }
   }
 ];
@@ -325,6 +337,8 @@ export const taskByTOperationColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
   [tablesEnumConfig.calculateNeedsTime]:
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
+  [tablesEnumConfig.workStartReadinessDelay]:
+    '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
   [tablesEnumConfig.calculateAssembleTime]:
     '[data-tour-id="ExecutiveTable-Th-CalculateAssembleTime"]',
@@ -349,5 +363,5 @@ export const taskByTOperationColumnTourSelectors: Partial<
 };
 
 export const taskByTOperationFooterTourSelectors = [
-  '[data-tour-id="TaskByTOperation-Print"]'
+  '[data-tour-id="TaskByTOperation-ExcelExport"]'
 ];

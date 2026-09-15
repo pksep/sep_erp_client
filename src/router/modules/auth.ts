@@ -1,7 +1,7 @@
 import { useAuthStore } from '@/stores/auth';
 import { showMessage } from '@/utils';
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
-import routesAcesses from './role-acesses';
+import permissionAccess from './permission-access';
 
 export async function isAuth(
   to: RouteLocationNormalized,
@@ -23,7 +23,7 @@ export async function isAuth(
         next();
       }
     } else {
-      await routesAcesses(to, from, next);
+      await permissionAccess(to, from, next);
     }
   } catch (err) {
     console.error(err);

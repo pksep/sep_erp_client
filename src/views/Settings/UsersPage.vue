@@ -42,10 +42,10 @@
 
           <div class="users-page__buttons">
             <YButton
+              v-permission-disabled="SETTINGS_EMPLOYEES_PERMISSIONS.create"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-1"
               size="small"
-              :disabled="!hasAccess"
               @click="unmountsChooseCreate"
               data-tour-id="UsersPage-Button-Dobavit-1"
             >
@@ -63,10 +63,11 @@
             </YButton>
 
             <YButton
+              v-permission-disabled="SETTINGS_EMPLOYEES_PERMISSIONS.update"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-3"
               size="small"
-              :disabled="!isUserChoosen || !hasAccess"
+              :disabled="!isUserChoosen"
               @click="unmountsChooseEdit"
               data-tour-id="UsersPage-Button-Redaktirovat-2"
             >
@@ -83,10 +84,11 @@
             </YButton>
 
             <YButton
+              v-permission-disabled="SETTINGS_EMPLOYEES_PERMISSIONS.archive"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-4"
               size="small"
-              :disabled="!isUserChoosen || !hasAccess"
+              :disabled="!isUserChoosen"
               @click="showConfirm"
               data-tour-id="UsersPage-Button-Arhiv-3"
             >
@@ -110,6 +112,7 @@
               v-if="state.selectUser || state.selectStatus === 'create'"
               :is-fetch-error="state.isUserDataFetchError"
               :is-loading="state.loader"
+              :save-permission="employeeSavePermission"
               :type="state.selectStatus"
               :user="state.userData"
               @unmount-cancel="unmountsCancelUser"
@@ -170,17 +173,15 @@ import { OptionsObject } from '@/utils/types/types';
 import useUsers from '@/api/users';
 import useDocuments from '@/api/documents';
 import { isClientError } from '@pksep/reqi';
+import { usePermissionsStore } from '@/stores/permissions';
+import { SETTINGS_EMPLOYEES_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const usersStore = useUsersStore();
 const { fetchGetUserById } = useUsers();
 const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const { pushDocuments } = useDocuments();
 const useRoles = useRolesStore();
-
-const hasAccess = computed(() =>
-  authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
-);
-const isUserChoosen = computed(() => Boolean(state.selectUser));
 
 const state = reactive<{
   loader: boolean;
@@ -200,6 +201,15 @@ const state = reactive<{
   userData: null,
   roles: []
 });
+
+const isUserChoosen = computed(() => Boolean(state.selectUser));
+
+/** Возвращает разрешение сохранения для текущего режима формы сотрудника. */
+const employeeSavePermission = computed(() =>
+  state.selectStatus === 'create'
+    ? SETTINGS_EMPLOYEES_PERMISSIONS.create
+    : SETTINGS_EMPLOYEES_PERMISSIONS.update
+);
 
 const checkFirstOpenTable = async (): Promise<void> => {
   // Ждем отрисовку строк после выключения полного skeleton.
@@ -324,11 +334,21 @@ const unmountRefreshUserBlock = async (): Promise<void> => {
   }
 };
 
+/** Переводит карточку сотрудника в режим редактирования при наличии права. */
 const unmountsChooseEdit = (): void => {
+  // Защищаем программный вызов независимо от состояния DOM-кнопки.
+  if (!permissionsStore.canRequirement(SETTINGS_EMPLOYEES_PERMISSIONS.update))
+    return;
+
   state.selectStatus = 'edit';
 };
 
+/** Открывает форму создания сотрудника при наличии права. */
 const unmountsChooseCreate = (): void => {
+  // Защищаем программный вызов независимо от состояния DOM-кнопки.
+  if (!permissionsStore.canRequirement(SETTINGS_EMPLOYEES_PERMISSIONS.create))
+    return;
+
   // Сбрасываем ошибку выбранного пользователя перед созданием нового.
   state.isUserDataFetchError = false;
   state.selectStatus = 'create';
@@ -341,11 +361,13 @@ const unmountsCancelUser = (): void => {
   state.selectStatus = 'show';
 };
 
+/** Сохраняет сотрудника согласно разрешению текущего режима формы. */
 const unmountsSaveUser = async (
   form: IUserForm,
   files?: IUsersBlockFiles
 ): Promise<void> => {
-  if (!hasAccess.value) {
+  // Действие сохранения зависит от режима создания или редактирования.
+  if (!permissionsStore.canRequirement(employeeSavePermission.value)) {
     showMessage('', 'У вас нет прав для данного действия', 'w');
 
     return;
@@ -495,7 +517,12 @@ const hideConfirm = (): void => {
   state.isShowConfirm = false;
 };
 
+/** Открывает подтверждение архивирования при наличии права. */
 const showConfirm = (): void => {
+  // Не допускаем программное открытие запрещённого действия.
+  if (!permissionsStore.canRequirement(SETTINGS_EMPLOYEES_PERMISSIONS.archive))
+    return;
+
   state.isShowConfirm = true;
 };
 
@@ -534,7 +561,12 @@ const getUserData = async (id: number): Promise<IUserData> => {
   return user;
 };
 
+/** Архивирует выбранного сотрудника при наличии соответствующего разрешения. */
 const banUser = async (): Promise<void> => {
+  // Повторно проверяем разрешение непосредственно перед запросом архивирования.
+  if (!permissionsStore.canRequirement(SETTINGS_EMPLOYEES_PERMISSIONS.archive))
+    return;
+
   if (!state.selectUser) showMessage('', 'Пользователь не выбран', 'w');
   state.loader = true;
 

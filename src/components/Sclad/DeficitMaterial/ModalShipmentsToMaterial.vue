@@ -134,12 +134,13 @@ import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted, computed } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { IModalShipmentsToMaterialProps } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { WAREHOUSE_MATERIAL_DEFICIT_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const emits = defineEmits(['unmount']);
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = withDefaults(defineProps<IModalShipmentsToMaterialProps>(), {});
@@ -154,11 +155,8 @@ const state = reactive({
   shipmentsList: [],
   allKolvo: 0,
   hasAcess: computed(() =>
-    authStore.hasRoleAccess(
-      'sclad',
-      'changeEverything',
-      'deficitMaterial',
-      true
+    permissionsStore.canRequirement(
+      WAREHOUSE_MATERIAL_DEFICIT_PERMISSIONS.update
     )
   )
 });

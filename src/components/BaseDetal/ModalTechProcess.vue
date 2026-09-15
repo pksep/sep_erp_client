@@ -313,6 +313,7 @@
         </YButton>
 
         <YButton
+          v-permission-disabled="SETTINGS_OPERATIONS_PERMISSIONS.archive"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-ButtonUpdate`"
           :disabled="
@@ -407,7 +408,9 @@
           </YButton>
 
           <YButton
-            v-if="state.hasAcess"
+            v-permission-disabled="
+              getCatalogEntityUpdatePermission(props.entityType)
+            "
             :data-testid="`${props.dataTestid}-Button-Save`"
             @click="saveTechProcess"
             data-tour-id="ModalTechProcess-Button-Sohranit-6"
@@ -512,7 +515,6 @@ import {
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
 import { computed, reactive, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import {
   IModalTechProcessEmit,
   IModalTechProcessProps
@@ -528,12 +530,15 @@ import { isClientError } from '@pksep/reqi';
 import useTechProcess from '@/api/tech-process';
 import useOperation from '@/api/operation';
 import ModalRight from '@/UI/ModalRight.vue';
+import {
+  getCatalogEntityUpdatePermission,
+  SETTINGS_OPERATIONS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 type typeOfItem = ActionEntityTypes | null;
 
 const { fetchGetTechProcess, fetchCreateOrUpdatedTechProcess } =
   useTechProcess();
-const authStore = useAuthStore();
 const { fetchBanOperation } = useOperation();
 
 const emits = defineEmits<IModalTechProcessEmit>();
@@ -562,11 +567,7 @@ const state = reactive({
   initialOperations: [] as ModelOperation[],
   isCanUpdatedTechProcess: false,
   loader: false,
-  isFetchError: false,
-
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseProduct', 'changeEverything')
-  )
+  isFetchError: false
 });
 
 const nameEntity = computed(() => {

@@ -162,6 +162,7 @@
         />
         <TableDocument
           class="short-information__document"
+          permission-resource="files.attachments.detal"
           :change-slide="changeSlide"
           :data-testid="`${props.dataTestid}-TableDocument`"
           :documents="state.getOneSelectDetal.documents"
@@ -497,10 +498,14 @@ const updateDetalForModal = async (): Promise<void> => {
   // Сбрасываем ошибку перед повторной загрузкой.
   state.isFetchError = false;
   state.loader = true;
+
   try {
     // Сначала загружаем обязательную сущность детали.
-    const isLoaded = await setDetal(props.id);
-    if (!isLoaded) return;
+
+    const isDetalLoaded = await setDetal(props.id);
+
+    // После пустого ответа модалка закрывается без обращения к отсутствующим полям.
+    if (!isDetalLoaded) return;
 
     state.getOneSelectDetal.materials.forEach(element => {
       if (element.id == state.getOneSelectDetal.mat_zag)

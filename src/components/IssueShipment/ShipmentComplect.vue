@@ -65,8 +65,7 @@
  */
 
 import { random } from 'lodash';
-import { computed, onMounted, reactive, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { onMounted, reactive, watch } from 'vue';
 import { IModalComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
@@ -75,7 +74,6 @@ import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
 import print from 'print-js';
 import { useProductStore } from '@/stores/product';
 
-const authStore = useAuthStore();
 const productStore = useProductStore();
 const emits = defineEmits(['close']);
 const props = withDefaults(defineProps<IModalComplectProps>(), {
@@ -108,9 +106,6 @@ const state = reactive({
     }
   ],
   showComplectModal: false,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('issueShipments', 'changeEverything')
-  ),
   loader: false
 });
 

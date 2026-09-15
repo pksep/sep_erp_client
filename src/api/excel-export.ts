@@ -1,9 +1,10 @@
 import serverApi from '@/utils/api/server-api';
 import type {
-  ICreateExcelExport,
-  IExcelExportCreated,
-  IExcelExportState
-} from './interface/excel-export.interface';
+  CreateExcelExportDtoZodType,
+  ExcelExportCreated,
+  ExcelExportStatusType,
+  ExcelExportHistory
+} from '@pksep/zod-shared';
 
 /**
  * Возвращает методы общего серверного экспорта в Excel.
@@ -12,19 +13,19 @@ import type {
 const useExcelExportApi = () => {
   /**
    * Ставит новый экспорт в общую очередь.
-   * @param request - Тип отчёта, фильтры и выбранные столбцы.
+   * @param request - Тип отчёта и параметры его формирования.
    * @returns Созданное задание экспорта.
    */
   const createExcelExport = async (
-    request: ICreateExcelExport
-  ): Promise<IExcelExportCreated> => {
+    request: CreateExcelExportDtoZodType
+  ): Promise<ExcelExportCreated> => {
     // Сервер сразу отвечает идентификатором, не удерживая HTTP-запрос до готовности файла.
     const response = await serverApi.post('/excel-exports', request, {
       parsed: true
     });
 
     // Reqi описывает любой разобранный ответ объединённым типом, контракт этого маршрута всегда объектный.
-    return response as IExcelExportCreated;
+    return response as ExcelExportCreated;
   };
 
   /**
@@ -34,14 +35,14 @@ const useExcelExportApi = () => {
    */
   const fetchExcelExportState = async (
     id: string
-  ): Promise<IExcelExportState> => {
+  ): Promise<ExcelExportStatusType> => {
     // Запрашиваем только лёгкий статус, пока worker формирует таблицу.
     const response = await serverApi.get(`/excel-exports/status/${id}`, {
       parsed: true
     });
 
     // Маршрут статуса возвращает объект единого контракта экспорта.
-    return response as IExcelExportState;
+    return response as ExcelExportStatusType;
   };
 
   /**
@@ -49,15 +50,51 @@ const useExcelExportApi = () => {
    * @param id - Идентификатор завершённого задания.
    * @returns HTTP-ответ с XLSX-файлом и его заголовками.
    */
-  const downloadExcelExport = async (id: string): Promise<Response> => {
+  const downloadExcelExport = async (
+    id: string,
+    signal?: AbortSignal
+  ): Promise<Response> => {
     // Оставляем ответ неразобранным, чтобы сохранить бинарный файл и исходное имя.
-    return serverApi.get(`/excel-exports/download/${id}`, { parsed: false });
+    return serverApi.get(`/excel-exports/download/${id}`, {
+      parsed: false,
+      request: { signal }
+    });
+  };
+
+  /** Читает одну ограниченную страницу истории владельца. */
+  const fetchHistory = async (before?: number): Promise<ExcelExportHistory> => {
+    return (await serverApi.get(
+      `/excel-exports${before ? `?before=${before}` : ''}`,
+      { parsed: true }
+    )) as ExcelExportHistory;
+  };
+  /** Отменяет выбранное задание, не затрагивая другие отчёты. */
+  const cancelExport = async (id: string): Promise<void> => {
+    await serverApi.post(`/excel-exports/${id}/cancel`, {});
+  };
+  /** Удаляет готовый файл владельца и запись истории. */
+  const removeExport = async (id: string): Promise<void> => {
+    await serverApi.delete(`/excel-exports/${id}`);
+  };
+  /** Отмечает просмотренными только показанные готовые файлы. */
+  const markSeen = async (
+    ids: string[]
+  ): Promise<Pick<ExcelExportHistory, 'unreadCount'>> => {
+    return (await serverApi.post(
+      '/excel-exports/seen',
+      { ids },
+      { parsed: true }
+    )) as Pick<ExcelExportHistory, 'unreadCount'>;
   };
 
   return {
     createExcelExport,
     fetchExcelExportState,
-    downloadExcelExport
+    downloadExcelExport,
+    fetchHistory,
+    cancelExport,
+    removeExport,
+    markSeen
   };
 };
 

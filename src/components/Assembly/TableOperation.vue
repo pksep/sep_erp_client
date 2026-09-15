@@ -319,7 +319,7 @@
             "
           >
             <div class="table-operation__wrapper">
-              <YPopover
+              <ActionPopover
                 tooltip="Заказы"
                 :data-testid="`${props.dataTestid}-MainPopover-${assemble.id}`"
                 :is-show="
@@ -330,6 +330,7 @@
                 :options="[
                   {
                     value: 'Заказ',
+                    permission: ORDERS_LIST_VIEW_POLICY,
                     function: () => {
                       openShipmentsModal(assemble);
                     }
@@ -416,6 +417,9 @@
           </YTableTd>
 
           <YTableTd
+            v-permission-disabled="
+              getCatalogEntityViewPermission(assemble.type)
+            "
             class="assembly__td--long-names table-operation__td_name link"
             :class="{
               'no-print': !props.selected.has('name')
@@ -687,6 +691,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import { random } from 'lodash';
 import { showMessage, toPascalCase } from '@/utils/';
 import { defineAsyncComponent, onBeforeMount, reactive } from 'vue';
@@ -707,6 +713,7 @@ import type {
   IAssemblyTableOperationBodyItem
 } from '@/components/Assembly/interfaces/interfaces';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalOpenFile = defineAsyncComponent(
   () => import('@/components/FileBase/ModalOpenFile.vue')
@@ -738,6 +745,8 @@ const ModalOperationPath = defineAsyncComponent(
 
 const router = useRouter();
 const assembleStore = useAssembleStore();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const emits = defineEmits<ITableOperationEmits>();
 const props = withDefaults(defineProps<ITableOperationProps>(), {
@@ -861,6 +870,7 @@ const handleCheck = (
 
 const openObject = (entityId: number, type: EntityTypes): void => {
   if (!entityId) return showMessage('', 'Нет детали!', 'w');
+  if (!canViewCatalogEntity(type)) return;
 
   state.parametrsObj = entityId;
   if (type === EntityTypes.cbed) {

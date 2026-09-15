@@ -24,6 +24,7 @@
 
           <YBaseFilter
             v-model="stateTable.choosenUsers"
+            v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
             class="result-work__select"
             data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
             data-tour-id="ResultWork-SelectEmployee"
@@ -69,6 +70,7 @@
             :is-paginating="stateTable.isPaginating"
             :items="stateTable.items"
             :search-value="stateTable.searchString"
+            :selected-columns="selectedExcelColumns"
             :total-time="stateTable.resultTime"
             @unmount-refresh="unmountRefresh"
             @unmount-scroll="callPagination"
@@ -76,18 +78,18 @@
           />
         </div>
 
-        <YButton
-          class="result-work__print-button no-print"
-          data-testid="ResultWork-Button-Print"
-          data-tour-id="ResultWork-Print"
-          size="small"
-          @click="printPage"
-        >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
+        <div class="result-work__actions">
+          <TableExcelExportControl
+            data-testid="ResultWork-ExcelExport"
+            disabled-reason="Дождитесь загрузки таблицы"
+            side-panel-target=".result-work__table-wrapper"
+            side-panel
+            :column-definitions="ResultWorkExcelExportColumnDefinitions"
+            :create-request="createResultWorkExcelExportRequest"
+            :disabled="stateTable.loader"
+            @selection-change="handleExcelColumnSelection"
+          />
+        </div>
 
         <ModalUsersList
           :data-testid="`ResultWork-ModalUsersList`"
@@ -108,6 +110,7 @@ import {
   nextTick,
   onMounted,
   reactive,
+  ref,
   watch
 } from 'vue';
 
@@ -116,16 +119,26 @@ import { useOperationStore } from '@/stores/operation';
 import { areDatesEqual } from '@/utils';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import useResultWorkTable from '@/components/ResultWork/extensions/use-result-work-table';
-import printJS from 'print-js';
 import { useOnboardingStore } from '@/stores/onboarding';
+import { usePermissionsStore } from '@/stores/permissions';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { resultWorkTour } from '@/views/ResultWork/result-work.tour';
+import {
+  CreateResultWorkExcelExportDtoZodType,
+  ExcelExportReportType,
+  ResultWorkExcelExportColumn,
+  ResultWorkExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
 
 const ModalUsersList = defineAsyncComponent(
   () => import('@/components/Users/ModalListUser.vue')
 );
 
 const operationStore = useOperationStore();
+const permissionsStore = usePermissionsStore();
+const selectedExcelColumns = ref<Set<string>>(new Set());
 
 const props = defineProps<{
   q?: string;
@@ -148,7 +161,8 @@ const {
   unmountUser,
   clearUserFilter,
   unmountOperation,
-  initOperation
+  initOperation,
+  getExcelExportFilters
 } = useResultWorkTable({
   filters: {
     q: props.q,
@@ -225,33 +239,26 @@ watch(
   }
 );
 
-const printPage = (): void => {
-  printJS({
-    printable: 'result-work',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Результаты работы',
-    font_size: '10pt',
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-          position: static !important;
-        }
-        body {
-          zoom: 0.7;
-        }
-
-        .no-print {
-          display: none !important;
-        }
-      }
-    `
-  });
+/** Формирует запрос на экспорт выбранных столбцов с активными фильтрами. */
+const createResultWorkExcelExportRequest = (
+  columns: string[]
+): CreateResultWorkExcelExportDtoZodType => {
+  return {
+    reportType: ExcelExportReportType.resultWorkList,
+    columns: columns as ResultWorkExcelExportColumn[],
+    filters: getExcelExportFilters()
+  };
 };
 
+const handleExcelColumnSelection = (columns: Set<string>): void => {
+  selectedExcelColumns.value = columns;
+};
+
+/** Открывает выбор сотрудников только при наличии права на их просмотр. */
 const selectUser = (): void => {
+  // Программная проверка дополняет блокировку и tooltip глобальной директивы.
+  if (!permissionsStore.canRequirement(EMPLOYEES_VIEW_PERMISSION)) return;
+
   state.openModal = true;
 };
 
@@ -293,9 +300,27 @@ onMounted(async () => {
 
 <style scoped>
 .result-work__content {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+:global(
+    .result-work__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+  ) {
+  overflow-x: hidden;
+}
+
+:global(
+    .result-work__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+      :is(.result-work__table-wrapper, .result-work__actions)
+  ) {
+  margin-right: 322px;
 }
 
 .result-work__responsible-block {
@@ -369,7 +394,9 @@ button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   }
 }
 
-.result-work__print-button {
+.result-work__actions {
   align-self: flex-end;
+  display: flex;
+  gap: 10px;
 }
 </style>

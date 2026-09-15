@@ -91,10 +91,10 @@
         >
           <YTooltip
             class="production-task-position-table__tooltip"
-            hint="Невыполненное количество, доступное для декомпозиции ПЗ"
+            hint="Невыполненное количество, доступное для разделения ПЗ"
             position="top-center"
           >
-            Можно декомпозировать ПЗ
+            Можно разделить ПЗ
           </YTooltip>
         </YTableTh>
 
@@ -184,6 +184,9 @@
 
             <!-- Наименование -->
             <YTableTd
+              v-permission-disabled="
+                getCatalogEntityViewPermission(entity.entityType)
+              "
               class="production-task-position-table__td production-task-position-table__td_name link"
               @click="handleClickName(entity)"
             >
@@ -266,7 +269,7 @@
               </div>
             </YTableTd>
 
-            <!-- Доступное для декомпозиции невыполненное количество -->
+            <!-- Доступное для разделения невыполненное количество -->
             <YTableTd
               v-if="props.allowSplit"
               class="production-task-position-table__td center"
@@ -338,6 +341,7 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import {
   IProductionTaskPosition,
   IProductionTaskPositionQueueItem,
@@ -356,6 +360,7 @@ import {
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import { defineAsyncComponent, onMounted, reactive, watch } from 'vue';
 import Draggable from 'vuedraggable';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -384,6 +389,8 @@ defineOptions({
   name: 'ProductionTaskPositionTable'
 });
 const { closePopover, state: statePopover, togglePopover } = usePopover();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const props = withDefaults(defineProps<IProductionTaskPositionTableProps>(), {
   dataTestid: 'ProductionTaskPositionTable',
@@ -465,6 +472,8 @@ const handleOpenOperation = (item: IProductionTaskPositionWithAction): void => {
  * @param item
  */
 const handleClickName = (item: IProductionTaskPositionWithAction): void => {
+  if (!canViewCatalogEntity(item.entityType)) return;
+
   state.selectedEntityId = item.entityId;
   switch (item.entityType) {
     case WorkingItemType.detal:
@@ -516,7 +525,7 @@ const handleInputQuantity = (id: number, value: number | null): void => {
 };
 
 /**
- * Возвращает невыполненный объём позиции, доступный для декомпозиции ПЗ.
+ * Возвращает невыполненный объём позиции, доступный для разделения ПЗ.
  * @param item Строка позиции текущего производственного задания.
  */
 const getTransferableQuantity = (item: IProductionTaskPosition): number => {
@@ -557,10 +566,9 @@ const getItemWithAction = (
             ...(props.allowSplit
               ? [
                   {
-                    value: 'Декомпозировать ПЗ',
+                    value: 'Разделить ПЗ',
                     disabled: getTransferableQuantity(item) <= 0,
-                    disabledReason:
-                      'Нельзя декомпозировать сущность с отметками',
+                    disabledReason: 'Нельзя разделить сущность с отметками',
                     function: () => {
                       // Родитель определяет допустимое количество по операциям позиции.
                       emit('unmount-split', item.id);
@@ -571,6 +579,7 @@ const getItemWithAction = (
 
             {
               value: 'Заказы',
+              permission: ORDERS_LIST_VIEW_POLICY,
               function: () => {
                 handleClickOnOrders(item);
               }

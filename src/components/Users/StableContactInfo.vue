@@ -19,6 +19,7 @@
 
         <template v-else>
           <YDropdown
+            v-permission-disabled="rolePermission"
             class="minor stable-contact-info__row-dropdown"
             :class="errorClass.rolesId"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-dropdown`"

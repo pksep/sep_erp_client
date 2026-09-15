@@ -69,6 +69,7 @@
 
 <script setup lang="ts">
 import { reactive, computed, ref, onMounted, onUnmounted, nextTick } from 'vue';
+import { closeTaskFieldPopovers } from './utils/task-field-popovers';
 
 interface PriorityOption {
   value: string;
@@ -136,7 +137,7 @@ const selectedOption = computed(() =>
 
 const toggle = () => {
   if (!state.isOpen) {
-    document.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    closeTaskFieldPopovers();
   }
   state.isOpen = !state.isOpen;
   if (state.isOpen && props.fixedDropdown) {

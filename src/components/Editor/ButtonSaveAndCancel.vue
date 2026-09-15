@@ -23,6 +23,7 @@
           Отменить
         </YButton>
         <YButton
+          v-permission-disabled="savePermission"
           size="medium"
           :data-testid="`${props.dataTestid}-ButtonsCenter-Save`"
           @click="save"
@@ -55,6 +56,7 @@
         </YButton>
         <YButton
           v-if="props.action === ActionsEnum.update"
+          v-permission-disabled="archivePermission"
           class="editor-buttons__button"
           size="medium"
           type="outline"
@@ -72,6 +74,7 @@
             props.action === ActionsEnum.update &&
             props.type === ActionEntityTypes.shipment
           "
+          v-permission-disabled="createPermission"
           class="editor-buttons__button"
           size="medium"
           type="outline"
@@ -95,6 +98,7 @@
         :data-testid="`${props.dataTestid}-ButtonsRight`"
       >
         <YButton
+          v-permission-disabled="archivePermission"
           class="editor-buttons__button"
           size="medium"
           type="outline"
@@ -108,6 +112,7 @@
           Архив
         </YButton>
         <YButton
+          v-permission-disabled="createPermission"
           class="editor-buttons__button"
           size="medium"
           type="outline"
@@ -153,6 +158,7 @@ import { useBanItem } from '@/extensions/use-ban-item';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { useGlobalStore } from '@/stores/global';
+import type { IPermissionRequirement } from '@/stores/interfaces/permissions/interface';
 
 const navigationStore = useNavigationStore();
 const globalStore = useGlobalStore();
@@ -165,6 +171,44 @@ const emits = defineEmits(['save', 'print']);
 const props = withDefaults(defineProps<IButtonSaveAndCancelProps>(), {
   dataTestid: 'ButtonSaveAndCancel'
 });
+
+const permissionResourceByEntity: Partial<Record<ActionEntityTypes, string>> = {
+  [ActionEntityTypes.product]: 'catalog.products',
+  [ActionEntityTypes.cbed]: 'catalog.cbeds',
+  [ActionEntityTypes.detal]: 'catalog.detals',
+  [ActionEntityTypes.material]: 'catalog.materials',
+  [ActionEntityTypes.instrument]: 'catalog.tools',
+  [ActionEntityTypes.equipment]: 'catalog.equipment',
+  [ActionEntityTypes.inventary]: 'catalog.inventory',
+  [ActionEntityTypes.shipment]: 'shipping.tasks',
+  [ActionEntityTypes.rack]: 'warehouse.racks'
+};
+
+const permissionResource = computed(() =>
+  props.type ? permissionResourceByEntity[props.type] : undefined
+);
+
+const buildPermission = (
+  action: IPermissionRequirement['action']
+): IPermissionRequirement | undefined =>
+  permissionResource.value
+    ? { resource: permissionResource.value, action }
+    : undefined;
+
+const savePermission = computed<IPermissionRequirement | undefined>(() => {
+  if (props.action === ActionsEnum.update) return buildPermission('update');
+  if (
+    props.action === ActionsEnum.create ||
+    props.action === ActionsEnum.copy
+  ) {
+    return buildPermission('create');
+  }
+
+  return undefined;
+});
+
+const createPermission = computed(() => buildPermission('create'));
+const archivePermission = computed(() => buildPermission('archive'));
 
 const state = reactive({
   banDialogOpen: false,

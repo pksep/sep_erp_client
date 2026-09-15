@@ -130,7 +130,7 @@
               @click.stop
             >
               <div class="center_block">
-                <YPopover
+                <ActionPopover
                   tooltip="Заказы и др."
                   :is-show="
                     state.openPopover[
@@ -140,10 +140,15 @@
                   :options="[
                     {
                       value: 'Заказы',
+                      permission: ORDERS_LIST_VIEW_POLICY,
                       function: () => openShipments(item)
                     },
                     {
                       value: 'Производственные задания',
+                      disabled: !permissionsStore.canRequirement(
+                        PRODUCTION_TASKS_VIEW_PERMISSION
+                      ),
+                      disabledReason: PRODUCTION_TASKS_VIEW_PERMISSION.reason,
                       function: () => {
                         state.selectProductionTaskId = item.productionTaskId;
                         state.isShowProductionTaskModal = true;
@@ -157,6 +162,10 @@
 
                     {
                       value: 'ПЗ по родителям',
+                      disabled: !permissionsStore.canRequirement(
+                        PRODUCTION_TASKS_VIEW_PERMISSION
+                      ),
+                      disabledReason: PRODUCTION_TASKS_VIEW_PERMISSION.reason,
                       function: () => {
                         handleClickOnParentPT(item.detalId);
                       }
@@ -291,6 +300,11 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import {
+  getVisibleExcelColumnDefinitions,
+  OnlineBoardMetalByAssemblyExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
 import {
   computed,
   defineAsyncComponent,
@@ -349,6 +363,13 @@ import { TCalculatedCreatedAndNeedTimeProductionDelaySortField } from '@/utils/i
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import vNumberColored from '@/utils/directives/v-number-colored';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import {
+  DETALS_VIEW_PERMISSION,
+  PRODUCTION_TASKS_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -394,6 +415,7 @@ const unmountRefreshTable = (): void => {
 };
 
 const productionTaskStore = useProductionTaskStore();
+const permissionsStore = usePermissionsStore();
 
 const tableStore = useTablesStore();
 const { configTables } = storeToRefs(tableStore);
@@ -733,33 +755,36 @@ const renderImageCell = (data: OperationTableRenderData): VNodeChild =>
  * Рендерит кликабельную ячейку наименования с предупреждающими иконками.
  */
 const renderNameCell = (data: OperationTableRenderData): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: 'operation-table__td operation-table__td_name link',
-      'data-testid': 'OperationTable-tdName',
-      onClick: () => openModal(data.item.detalId)
-    },
-    {
-      default: () =>
-        h(
-          TableNameCell,
-          {
-            attention: data.item?.entity?.attention,
-            description: data.item?.entity?.description,
-            discontinued: data.item.entity?.discontinued,
-            footerDataTestid: `OperationTableProductionMO-Row${data.item.detalId}-Name-Footer`,
-            isOrderedByStockOrder: data.item?.isOrderedByStockOrder,
-            isShowReadness: false,
-            operations: data.item.detalTechProcess?.operations?.length || 0,
-            onUnmountClickOperation: () => openOperationPath(data.item),
-            readness: 0
-          },
-          {
-            default: () => data.item.detalName
-          }
-        )
-    }
+  withDirectives(
+    h(
+      TableTd,
+      {
+        class: 'operation-table__td operation-table__td_name link',
+        'data-testid': 'OperationTable-tdName',
+        onClick: () => openModal(data.item.detalId)
+      },
+      {
+        default: () =>
+          h(
+            TableNameCell,
+            {
+              attention: data.item?.entity?.attention,
+              description: data.item?.entity?.description,
+              discontinued: data.item.entity?.discontinued,
+              footerDataTestid: `OperationTableProductionMO-Row${data.item.detalId}-Name-Footer`,
+              isOrderedByStockOrder: data.item?.isOrderedByStockOrder,
+              isShowReadness: false,
+              operations: data.item.detalTechProcess?.operations?.length || 0,
+              onUnmountClickOperation: () => openOperationPath(data.item),
+              readness: 0
+            },
+            {
+              default: () => data.item.detalName
+            }
+          )
+      }
+    ),
+    [[vPermissionDisabled, DETALS_VIEW_PERMISSION]]
   );
 
 /**
@@ -804,24 +829,27 @@ const renderStartTimeCell = (data: OperationTableRenderData): VNodeChild =>
  * Рендерит ячейку требуемого времени готовности.
  */
 const renderRequiredTimeCell = (data: OperationTableRenderData): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: [
-        'center operation-table-production-mo__td',
-        {
-          link: data.item.startTime
-        }
-      ],
-      'data-testid': 'OperationTable-tdUrgencyDate',
-      onClick: () => handleClickOnRequiredTime(data.item)
-    },
-    {
-      default: () =>
-        data.item.startTime
-          ? getLocalDateAndTime(data.item.startTime, true)
-          : '-'
-    }
+  withDirectives(
+    h(
+      TableTd,
+      {
+        class: [
+          'center operation-table-production-mo__td',
+          {
+            link: data.item.startTime
+          }
+        ],
+        'data-testid': 'OperationTable-tdUrgencyDate',
+        onClick: () => handleClickOnRequiredTime(data.item)
+      },
+      {
+        default: () =>
+          data.item.startTime
+            ? getLocalDateAndTime(data.item.startTime, true)
+            : '-'
+      }
+    ),
+    [[vPermissionDisabled, ORDERS_LIST_VIEW_POLICY]]
   );
 
 /**
@@ -898,20 +926,25 @@ const renderChildrenCalculateNeedsTimeCell = (
   );
 
 /**
- * Рендерит просрочку начала работ.
+ * Рендерит фактическую или расчётную просрочку начала работ.
+ * @param isCalculated - Выбирает просрочку расчётного начала.
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки просрочки начала работ.
  */
 const renderStartTimeDelayCell = (
-  data: OperationTableRenderData
+  data: OperationTableRenderData,
+  isCalculated = false
 ): VNodeChild => {
-  const startTimeDelay = (data.item as Record<string, any>).startTimeDelay;
+  const startTimeDelay =
+    data.item[isCalculated ? 'calculatedStartTimeDelay' : 'startTimeDelay'];
   const isNumberDelay = typeof startTimeDelay === 'number';
 
   // Цвет применяем только для фактически полученного числового значения.
   return renderSimpleCellWithNumberDirective(
     ['center'],
-    'OperationTable-tdStartTimeDelay',
+    isCalculated
+      ? 'OperationTable-tdCalculatedStartTimeDelay'
+      : 'OperationTable-tdStartTimeDelay',
     isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-',
     true
   );
@@ -1175,6 +1208,26 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
         });
         break;
 
+      case tablesEnumConfig.calculatedStartTimeDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderProductionMoSortHeader(
+              data,
+              'Просрочка расчётного начала работ, ч',
+              'OperationTable-thCalculatedStartTimeDelay',
+              'OperationTableProductionMO-thCalculatedStartTimeDelay',
+              ProductionPlanSortField.calculatedStartTimeDelay,
+              false,
+              ['operation-table__th_delay-start']
+            ),
+          width: 100,
+          dataTestId: 'OperationTable-thCalculatedStartTimeDelay',
+          dataTourId: 'OperationTableProductionMO-thCalculatedStartTimeDelay',
+          render: data => renderStartTimeDelayCell(data, true)
+        });
+        break;
+
       case tablesEnumConfig.productionDelay:
         items.push({
           key: item,
@@ -1188,8 +1241,8 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               false
             ),
           width: 100,
-          dataTestId: 'OperationTable-thPlanDate',
-          dataTourId: 'OperationTableProductionMO-thPlanDate',
+          dataTestId: 'OperationTable-thProductionDelay',
+          dataTourId: 'OperationTableProductionMO-thProductionDelay',
           render: data =>
             renderSimpleCellWithNumberDirective(
               ['center'],
@@ -1683,6 +1736,11 @@ const state = reactive({
       sortDesc: undefined,
       number: 0
     },
+    [ProductionPlanSortField.calculatedStartTimeDelay]: {
+      sortField: ProductionPlanSortField.calculatedStartTimeDelay,
+      sortDesc: undefined,
+      number: 0
+    },
     [ProductionPlanSortField.orderedByProduction]: {
       sortField: ProductionPlanSortField.orderedByProduction,
       sortDesc: undefined,
@@ -1719,7 +1777,11 @@ watch(
         tablesEnumConfig.productionDelay,
         ProductionPlanSortField.productionDelay
       ],
-      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
+      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay],
+      [
+        tablesEnumConfig.calculatedStartTimeDelay,
+        ProductionPlanSortField.calculatedStartTimeDelay
+      ]
     ];
 
     for (const [column, sortType] of checkedColumns) {
@@ -1856,6 +1918,9 @@ const handleChangeThSort = (
  * @param id
  */
 const handleClickOnParentPT = (id: number): void => {
+  if (!permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION))
+    return;
+
   // Сохраняем id детали для модального окна ПЗ родителей.
   state.selectDetalId = id;
   state.isShowProductionTaskByParentsModal = true;
@@ -1881,6 +1946,8 @@ const drawOperations = (item: IGetDeficitsDetalByProductionTask) => {
  * Открывает карточку детали.
  */
 const openModal = (detalId: number) => {
+  if (!permissionsStore.canRequirement(DETALS_VIEW_PERMISSION)) return;
+
   // Сначала задаем флаг открытия, затем передаем id выбранной детали.
   state.openDetal = true;
   state.selectDetalId = detalId;
@@ -1994,6 +2061,14 @@ const handlePaginate = (event: Event) => {
   // YTable передает событие скролла, родитель решает загружать ли следующую страницу.
   emit('unmount-pagination', event);
 };
+/** Логическая колонка операций выбирается один раз, даже когда занимает несколько ячеек. */
+const excelColumnDefinitions = computed(() =>
+  getVisibleExcelColumnDefinitions(
+    OnlineBoardMetalByAssemblyExcelExportColumnDefinitions,
+    sortedColumnItemsBody.value.map(column => column.key)
+  )
+);
+defineExpose({ excelColumnDefinitions });
 </script>
 
 <style scoped>

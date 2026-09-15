@@ -32,6 +32,10 @@
 
         <YTableTh
           class="order-to-way-table__th order-to-way-table__th_count"
+          data-excel-column="number"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('number')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThCount`"
           data-tour-id="OrderToWayTable-Column-Element-2"
         >
@@ -40,6 +44,10 @@
 
         <YTableTh
           class="order-to-way-table order-to-way-table__th_number"
+          data-excel-column="order"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('order')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
           data-tour-id="OrderToWayTable-Column-OrdertowayTableHeadersNumber-3"
         >
@@ -48,6 +56,10 @@
 
         <YTableTh
           class="order-to-way-table order-to-way-table__th_date-create"
+          data-excel-column="date"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('date')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThDateCreate`"
           data-tour-id="OrderToWayTable-Column-OrdertowayTableHeadersDatacreate-4"
         >
@@ -56,6 +68,11 @@
 
         <YTableTh
           class="order-to-way-table order-to-way-table__th_provider"
+          data-excel-column="provider"
+          :class="{
+            'excel-export-column-selected':
+              props.selectedColumns?.has('provider')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThProvider`"
           data-tour-id="OrderToWayTable-Column-OrdertowayTableHeadersProvider-5"
         >
@@ -64,6 +81,10 @@
 
         <YTableTh
           class="order-to-way-table order-to-way-table__th_number-waybill"
+          data-excel-column="bill"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('bill')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThNumberWaybill`"
           data-tour-id="OrderToWayTable-Column-OrdertowayTableHeadersNumberwaybillanddate-6"
         >
@@ -72,6 +93,10 @@
 
         <YTableTh
           class="order-to-way-table order-to-way-table__th_sum"
+          data-excel-column="sum"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('sum')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThSum`"
           data-tour-id="OrderToWayTable-Column-OrdertowayTableHeadersSum-7"
         >
@@ -180,6 +205,7 @@
 
               <YTableTd
                 v-else
+                v-permission-disabled="COMPANIES_VIEW_PERMISSION"
                 class="order-to-way-table__td link"
                 :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdProviderName`"
                 @click.stop="handleClickName(material)"
@@ -247,6 +273,8 @@ import {
   reactive,
   watch
 } from 'vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { COMPANIES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const ModalCompany = defineAsyncComponent(
   () => import('@/components/Company/ModalCompany.vue')
@@ -260,6 +288,7 @@ const props = withDefaults(defineProps<IOrderToWayTableProps>(), {
   isErrorFetch: false
 });
 const emit = defineEmits<IOrderToWayTableEmit>();
+const permissionsStore = usePermissionsStore();
 
 /**
  * Запрашивает повторную загрузку заказов в пути у родительского экрана.
@@ -293,6 +322,9 @@ const unmountCloseModal = (): void => {
 };
 
 const handleClickName = (item: IOrderToWayTableOrder): void => {
+  // Не открываем карточку поставщика без права просмотра компаний.
+  if (!permissionsStore.canRequirement(COMPANIES_VIEW_PERMISSION)) return;
+
   if (item.type === 'delivery' && item.companyId) {
     state.isShowCompanyModal = true;
     state.selectedId = item.companyId;
@@ -425,5 +457,8 @@ th.order-to-way-table__th {
 
 .order-to-way-table__skeleton {
   min-height: 1lh;
+}
+.excel-export-column-selected {
+  background-color: var(--table-surface-accent) !important;
 }
 </style>

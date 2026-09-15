@@ -114,6 +114,7 @@
           </YTableTd>
 
           <YTableTd
+            v-permission-disabled="getCatalogEntityViewPermission(item.typeIzd)"
             class="link"
             data-testid="POTableByTypeOperation-TableName"
             @click="handleOpenEntityModal(item)"
@@ -205,6 +206,7 @@ import { useEquipmentStore } from '@/stores/equipment';
 import TableImage from '@/UI/TableImage.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { showMessage } from '@/utils';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 interface IPOTableByTypeOperationProps {
   items: any[];
@@ -215,6 +217,8 @@ interface IPOTableByTypeOperationProps {
 
 const usersStore = useUsersStore();
 const equipmentStore = useEquipmentStore();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const defaultUser = ref(null);
 const defaultEquipment = ref({});
 const props = withDefaults(defineProps<IPOTableByTypeOperationProps>(), {
@@ -421,6 +425,8 @@ const setDefaultAvailableEquipment = (item, index: number): void => {
  * @param item - Позиция операции, по которой нужно открыть карточку сущности.
  */
 const handleOpenEntityModal = item => {
+  if (!canViewCatalogEntity(item.typeIzd)) return;
+
   // Запоминаем тип сущности для выбора нужной модалки.
 
   // Открываем модалку сборки.
@@ -490,7 +496,7 @@ onMounted(async () => {
       }
     });
 
-    // В декомпозиции backend принимает только квалифицированных исполнителей.
+    // При разделении backend принимает только квалифицированных исполнителей.
     const availableUsers = props.qualifiedUsersOnly
       ? responsibleUsers
       : [...responsibleUsers, ...otherUsers];

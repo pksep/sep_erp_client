@@ -2,7 +2,7 @@
   <YPopover
     :data-testid="props.dataTestid"
     :is-show="props.isShow"
-    :options="props.options"
+    :options="availableOptions"
     :tooltip="props.tooltip"
     @close="emit('close')"
   >
@@ -13,7 +13,7 @@
       :data-testid="`${props.dataTestid}-Options`"
     >
       <YTooltip
-        v-for="(option, index) in props.options"
+        v-for="(option, index) in availableOptions"
         :key="`${option.value}-${index}`"
         class="action-popover__option-wrapper"
         position="left-center"
@@ -39,6 +39,9 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PERMISSION_DENIED_ACTION_REASON } from '@/utils/permissions/permission-messages';
 import type { ITableItemPopoverOption } from '@/UI/interfaces/interfaces';
 import type {
   IActionPopoverEmit,
@@ -53,6 +56,22 @@ const props = withDefaults(defineProps<IActionPopoverProps>(), {
   tooltip: ''
 });
 const emit = defineEmits<IActionPopoverEmit>();
+const permissionsStore = usePermissionsStore();
+
+/** Применяет права к пунктам, сохраняя прежние бизнес-причины блокировки. */
+const availableOptions = computed<ITableItemPopoverOption[]>(() =>
+  props.options.map(option => {
+    // Политика пересчитывается при обновлении прав без перезагрузки страницы.
+    const forbidden = !permissionsStore.canRequirement(option.permission);
+    return {
+      ...option,
+      disabled: option.disabled || forbidden,
+      disabledReason: forbidden
+        ? option.permission?.reason || PERMISSION_DENIED_ACTION_REASON
+        : option.disabledReason
+    };
+  })
+);
 
 /**
  * Возвращает доступное скринридеру описание действия и причины блокировки.
@@ -73,7 +92,8 @@ const getOptionAriaLabel = (option: ITableItemPopoverOption): string => {
  */
 const handleOptionClick = (option: ITableItemPopoverOption): void => {
   // Дополнительная защита исключает запуск disabled-действия из кода.
-  if (option.disabled) return;
+  if (option.disabled || !permissionsStore.canRequirement(option.permission))
+    return;
 
   // Сохраняем штатный обработчик конкретного пункта.
   option.function();

@@ -86,6 +86,7 @@
             :is-paginating="stateTable.isPaginating"
             :items="stateTable.items"
             :search-value="stateTable.searchValue"
+            :selected-columns="selectedExcelColumns"
             @unmount-change-stock-order-item="unmountChangeStockOrderItem"
             @unmount-delete-stock-order="unmountDeleteStockOrder"
             @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
@@ -98,20 +99,34 @@
           />
         </section>
 
-        <YButton
-          class="deficit-cbed__start-button"
-          data-testid="DeficitCbed-StartButton"
-          data-tour-id="DeficitCbed-StartButton"
-          size="small"
-          :disabled="isDisabledPutIntoProductin"
-          @click="handlePutIntoProduction"
-        >
-          Запустить в производство
-        </YButton>
+        <div class="deficit-cbed__footer">
+          <TableExcelExportControl
+            data-testid="DeficitCbed-ExcelExport"
+            disabled-reason="Дождитесь загрузки таблицы"
+            side-panel-target=".deficit-cbed__section"
+            side-panel
+            :column-definitions="CbedDeficitExcelExportColumnDefinitions"
+            :create-request="createCbedDeficitExcelExportRequest"
+            :disabled="stateTable.loader"
+            @selection-change="handleExcelColumnSelection"
+          />
+
+          <YButton
+            v-permission-disabled="WAREHOUSE_CBED_DEFICIT_PERMISSIONS.update"
+            class="deficit-cbed__start-button"
+            data-testid="DeficitCbed-StartButton"
+            data-tour-id="DeficitCbed-StartButton"
+            size="small"
+            :disabled="isDisabledPutIntoProductin"
+            @click="handlePutIntoProduction"
+          >
+            Запустить в производство
+          </YButton>
+        </div>
       </div>
 
       <ModalStartProduction
-        :acess="hasAccess"
+        :action-permission="WAREHOUSE_CBED_DEFICIT_PERMISSIONS.update"
         :data-testid="`DeficitCbed-StartProductionModal`"
         :open="state.isShowStartModal"
         :parametrs="state.parametrs"
@@ -124,6 +139,10 @@
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
 import {
+  CbedDeficitExcelExportColumn,
+  CbedDeficitExcelExportColumnDefinitions,
+  CreateCbedDeficitExcelExportDtoZodType,
+  ExcelExportReportType,
   IzdType,
   ProductionPlanSortField,
   statusWorkingsDeficit
@@ -134,11 +153,11 @@ import {
   onBeforeUnmount,
   onMounted,
   reactive,
+  ref,
   useTemplateRef
 } from 'vue';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
-import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import DeficitCbedTable from '@/components/Sclad/DeficitCbed/DeficitCbedTable.vue';
@@ -150,21 +169,23 @@ import {
 import { useTour } from '@/extensions/use-tour';
 import { deficitСbedTour } from './deficit-cbed.tour';
 import Chip from '@/UI/Chips/Chip.vue';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   getWarehouseReadinessDateFilterByActiveState,
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 import { isEqual } from 'lodash';
+import { WAREHOUSE_CBED_DEFICIT_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalStartProduction = defineAsyncComponent(
   () => import('@/components/Sclad/ModalStartProduction.vue')
 );
 
 const cbedStore = useCbedStore();
-const authStore = useAuthStore();
 const { startThisTour } = useTour('deficit-cbed-tour', deficitСbedTour);
 
 const props = defineProps<IDeficitCbedRouteProps>();
+const selectedExcelColumns = ref<Set<string>>(new Set());
 
 const {
   fetchCbedDeficit,
@@ -176,6 +197,7 @@ const {
   changeMyQuantity,
   clearPagination,
   resetFilters,
+  getExcelExportFilters,
   unmountChangeStockOrderItem,
   unmountDeleteStockOrder,
   unmountDeleteStockOrderItem,
@@ -198,6 +220,18 @@ const {
   }
 });
 
+const createCbedDeficitExcelExportRequest = (
+  columns: string[]
+): CreateCbedDeficitExcelExportDtoZodType => ({
+  reportType: ExcelExportReportType.cbedDeficitList,
+  columns: columns as CbedDeficitExcelExportColumn[],
+  filters: getExcelExportFilters()
+});
+
+const handleExcelColumnSelection = (columns: Set<string>): void => {
+  selectedExcelColumns.value = columns;
+};
+
 const state = reactive<{
   parametrs: {
     izd: any;
@@ -215,10 +249,6 @@ const state = reactive<{
   isShowStartModal: false,
   filterResetKey: 0
 });
-
-const hasAccess = computed(() =>
-  authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
-);
 
 const deficitTable = useTemplateRef('deficitTable');
 
@@ -343,22 +373,43 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 10px;
   width: 100%;
+}
 
-  & .deficit-cbed__start-button {
-    grid-area: footer;
-    justify-self: end;
-  }
+.deficit-cbed__footer {
+  grid-area: footer;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 .deficit-cbed__with-filters {
   --order-filter-size: 382px;
+  position: relative;
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: var(--order-filter-size) auto;
+  grid-template-columns: var(--order-filter-size) minmax(0, 1fr);
   gap: 10px;
   grid-template-areas:
     'filter filters'
     'table table'
     'footer footer';
+}
+
+:global(
+    .deficit-cbed__with-filters:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+  ) {
+  overflow-x: hidden;
+}
+
+:global(
+    .deficit-cbed__with-filters:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+      :is(.deficit-cbed__section, .deficit-cbed__footer)
+  ) {
+  margin-right: 322px;
 }
 
 .deficit-cbed__filters {
@@ -386,7 +437,7 @@ onBeforeUnmount(() => {
   border-radius: 10px;
   overflow-x: hidden;
   grid-area: table;
-  max-width: calc(100vw - 265px);
+  min-width: 0;
 }
 
 .deficit-cbed__with-filters:has(.order-filter_open) {

@@ -256,6 +256,9 @@
                       <YTableRow
                         v-for="(parent, parentIndex) in cbed.parents"
                         :key="parent.id"
+                        v-permission-disabled="
+                          getCatalogEntityViewPermission(ActionEntityTypes.cbed)
+                        "
                         class="table-yui-kit__tr modal-complect-table__row"
                         :data-testid="`${props.dataTestid}-CbedsTbodyRow${cbed.id}-${parentIndex}`"
                         @click="
@@ -550,6 +553,11 @@
                       <YTableRow
                         v-for="(parent, parentIndex) in detal.parents"
                         :key="parent.id"
+                        v-permission-disabled="
+                          getCatalogEntityViewPermission(
+                            ActionEntityTypes.detal
+                          )
+                        "
                         class="table-yui-kit__tr modal-complect-table__row"
                         :data-testid="`${props.dataTestid}-Tbody-DetalsTableRow${detal.id}`"
                         @click="
@@ -779,6 +787,11 @@
                     <YTableRow
                       v-for="(material, inx) of state.materials.two"
                       :key="material.id"
+                      v-permission-disabled="
+                        getCatalogEntityViewPermission(
+                          ActionEntityTypes.material
+                        )
+                      "
                       class="table-yui-kit__tr modal-complect-table__row"
                       :data-testid="`${props.dataTestid}-Tbody-TableRow${material.id}`"
                       @click="openMaterial(material.id)"
@@ -891,6 +904,11 @@
                     <YTableRow
                       v-for="(material, inx) of state.materials.one"
                       :key="material.id"
+                      v-permission-disabled="
+                        getCatalogEntityViewPermission(
+                          ActionEntityTypes.material
+                        )
+                      "
                       class="table-yui-kit__tr modal-complect-table__row"
                       :data-testid="`${props.dataTestid}-Tbody-MaterialsOneTableRow${material.id}`"
                       @click="openMaterial(material.id)"
@@ -1004,6 +1022,11 @@
                     <YTableRow
                       v-for="(material, inx) of state.materials.three"
                       :key="material.id"
+                      v-permission-disabled="
+                        getCatalogEntityViewPermission(
+                          ActionEntityTypes.material
+                        )
+                      "
                       class="table-yui-kit__tr modal-complect-table__row"
                       :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Tbody-TableRow${material.id}`"
                       @click="openMaterial(material.id)"
@@ -1088,10 +1111,13 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import BaseImage from '@/UI/Files/BaseImage.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { ProductTypeEnum } from '@/utils/enums';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const emit = defineEmits(['unmount']);
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const props = withDefaults(defineProps<IModalComplectProps>(), {});
 
@@ -1217,6 +1243,10 @@ const closeModal = (): void => {
 const showInformIzdel = (id: number, type: ActionEntityTypes): void => {
   // Нулевой идентификатор не должен открывать пустую модалку.
   if (!id) return;
+
+  // Не открываем карточку без права просмотра соответствующей базы.
+  if (!canViewCatalogEntity(type)) return;
+
   if (type === ActionEntityTypes.cbed) {
     state.parametrsCbed = id;
     state.isShowCbedModal = true;
@@ -1234,6 +1264,9 @@ const showInformIzdel = (id: number, type: ActionEntityTypes): void => {
  * @param id - Идентификатор выбранного материала.
  */
 const openMaterial = (id: number): void => {
+  // Не открываем карточку материала без права просмотра базы материалов.
+  if (!canViewCatalogEntity(ActionEntityTypes.material)) return;
+
   // Обновляем ключ, чтобы вложенный компонент перечитал выбранный материал.
   state.materialKey = random(1, 999);
   state.materialId = id;

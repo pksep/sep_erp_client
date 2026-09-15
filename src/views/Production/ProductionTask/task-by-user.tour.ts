@@ -7,6 +7,14 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const taskByUserTour: TourStep[] = [
   {
+    attachTo: { element: '[data-tour-id="TaskByUser-operations-ExcelExport"]' },
+    content: {
+      title: 'Экспорт остальных типов расчёта',
+      description:
+        'Откройте выбор столбцов справа от этой таблицы. Excel сохранит её фильтры и порядок колонок; файл появится в загрузках.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="BasePage-Title"]' },
     content: {
       title: 'Производственные задания для пользователя',
@@ -122,7 +130,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Исполнитель',
       description:
-        'ФИО сотрудника, который назначен на выполнение операции. Можно изменить на другого сотрудника, который доступен для выполнения данной операции.'
+        'ФИО сотрудника, который назначен на выполнение операции. Можно изменить на другого сотрудника, который доступен для выполнения данной операции. Плюсик в правом верхнем углу ячейки открывает «Выбранные позиции» для разделения ПЗ.'
     }
   },
   {
@@ -205,6 +213,16 @@ export const taskByUserTour: TourStep[] = [
       title: 'Дата планируемой готовности',
       description:
         'Рассчетная дата выполнения на операцию, рассчитывается по формуле: Начало работ по операции + (подготовительное время + (основное время + вспомогательное) * Кол-во заказанное по ПЗ).'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]'
+    },
+    content: {
+      title: 'Просрочка готовности начала работ, ч',
+      description:
+        'Начало работ - Расчётная дата изготовления предыдущей операции'
     }
   },
   {
@@ -303,11 +321,12 @@ export const taskByUserTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="TaskByUser-PrintButton"]'
+      element: '[data-tour-id="TaskByUser-automatic-ExcelExport"]'
     },
     content: {
-      title: 'Печать',
-      description: 'Кнопка для печати списка задач.'
+      title: 'Экспорт в Excel',
+      description:
+        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
     }
   },
   {
@@ -353,6 +372,8 @@ export const taskByUserColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
   [tablesEnumConfig.calculateNeedsTime]:
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
+  [tablesEnumConfig.workStartReadinessDelay]:
+    '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
   [tablesEnumConfig.orderedByProduction]:
     '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]',
@@ -377,7 +398,8 @@ export const taskByUserColumnTourSelectors: Partial<
 };
 
 export const taskByUserFooterTourSelectors = [
-  '[data-tour-id="TaskByUser-PrintButton"]',
+  '[data-tour-id="TaskByUser-operations-ExcelExport"]',
+  '[data-tour-id="TaskByUser-automatic-ExcelExport"]',
   '[data-tour-id="TaskByUser-Filter-Date"]',
   '[data-tour-id="TaskByUser-Filter-Range"]'
 ];

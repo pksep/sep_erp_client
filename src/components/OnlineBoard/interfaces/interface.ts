@@ -3,7 +3,6 @@ import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import {
   ActionEntityTypes,
   IFiltersByUserProductionTask,
-  ITotalTimeForOnlineBoard,
   ModelMarks,
   ModelOperation,
   ModelProductionTask,
@@ -13,6 +12,7 @@ import {
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
+import type { ITotalTimeForOnlineBoard } from '@pksep/zod-shared/dist/production-tasks/interfaces/online-board';
 import { IRangeForDatePicker } from '@pksep/yui';
 import { ComputedRef } from 'vue';
 import {
@@ -68,6 +68,7 @@ export interface IOnlineBoardProductionItem {
   quantityToComplect?: number;
   startTime?: string | Date | null;
   startTimeDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
   type_izd?: ActionEntityTypes;
   workingType: StockOrderType;
 }
@@ -83,6 +84,7 @@ export interface IOnlineBoardProductionTask {
   production: IOnlineBoardProductionSourceItem[];
   productionDelay?: number | null;
   startTimeDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
   working_type: StockOrderType;
 }
 
@@ -98,6 +100,7 @@ export type IOnlineBoardProductionSourceItem = Omit<
   | 'productionDelay'
   | 'productionTaskId'
   | 'startTimeDelay'
+  | 'calculatedStartTimeDelay'
   | 'workingType'
 >;
 

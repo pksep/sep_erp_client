@@ -317,7 +317,7 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList.vue';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useWaybillsStore } from '@/stores/waybills';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import Chip from '@/UI/Chips/Chip.vue';
@@ -336,6 +336,7 @@ import {
 } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 import ModalListWayBillProviders from '@/components/Sclad/ComingToSclad/ModalListWayBillProviders.vue';
+import { WAREHOUSE_RECEIPTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 defineOptions({
   name: 'ModalAddNewWaybill'
 });
@@ -505,7 +506,7 @@ const {
   }
 });
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const {
   // fetchDeliveriesByCompany,
   fetchDeliveryOrdersByCompany,
@@ -555,12 +556,7 @@ const classes = computed(() => [
 ]);
 
 const hasAccess = computed(() =>
-  authStore.hasRoleAccess(
-    'sclad',
-    'changeEverything',
-    'receiptsWarehouseForSuppliersAndProduction',
-    true
-  )
+  permissionsStore.canRequirement(WAREHOUSE_RECEIPTS_PERMISSIONS.update)
 );
 
 const isProvider = computed(

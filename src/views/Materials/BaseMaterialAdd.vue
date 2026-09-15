@@ -15,14 +15,12 @@ import { useTour } from '@/extensions/use-tour';
 import { baseMaterialAddTour } from './base-material-add.tour';
 import { reactive, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { ActionEntityTypes, IUnitsMeasurement } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import CreatorMaterial from '@/views/Materials/CreatorMaterial.vue';
 import { showMessage } from '@/utils';
 
-const authStore = useAuthStore();
 const router = useRouter();
 const materialStore = useMaterialStore();
 
@@ -51,9 +49,6 @@ const state = reactive({
     ] as IUnitsMeasurement[],
     characteristics: null
   },
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('baseMaterial', 'changeEverything')
-  ),
   getOneMaterial: computed(() => materialStore.getOneMaterial)
 });
 

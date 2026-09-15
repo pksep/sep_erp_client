@@ -1,4 +1,9 @@
 import {
+  CreateProductionTaskEquipmentExcelExportSchema,
+  ExcelExportReportType,
+  type CreateProductionTaskEquipmentExcelExport
+} from '@pksep/zod-shared';
+import {
   IExecutiveBodyTotalProps,
   IExecutiveMark,
   IExecutiveTableItem,
@@ -10,7 +15,10 @@ import useFilters from '@/extensions/filters/use-filter';
 import useCalendar from '@/extensions/use-calendar';
 import { showMessage } from '@/utils';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import {
+  getOptionalTimeForRequest,
+  getTimeHoursFromMinutes
+} from '@/utils/date/default-date';
 import { IRangeForDatePicker } from '@/utils/interface';
 import { handleScroll } from '@/utils/pagination';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
@@ -152,25 +160,36 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     };
   };
 
-  /**
-   * Загружает данные из API.
-   * @param equipmentId - Id оборудования из маршрута.
-   */
+  /** Одна модель фильтров для загрузки таблицы и серверного экспорта. */
+  const getTableFilters = (equipmentId: number) => ({
+    equipmentId,
+    taskId: getTaskId(),
+    range: range.value,
+    searchString: state.searchString,
+    workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter,
+    isShowCbed: options.filters.isShowCbed
+  });
+
+  /** Выгружает все страницы текущего раздела, не только уже показанные строки. */
+  const createExcelExportRequest = (
+    columns: string[]
+  ): CreateProductionTaskEquipmentExcelExport =>
+    CreateProductionTaskEquipmentExcelExportSchema.parse({
+      reportType: ExcelExportReportType.productionTaskEquipmentList,
+      columns,
+      filters: {
+        ...getTableFilters(Number(route.params.equipmentId)),
+        range: getOptionalTimeForRequest(range.value)
+      }
+    });
+
+  /** Загружает одну порцию строк для оборудования из маршрута. */
   const getData = async (equipmentId: number): Promise<void> => {
     // Без оборудования запрос не имеет смысла.
     if (!equipmentId) return;
 
     // Локальная переменная позволяет передать page без расширения shared DTO-типа.
-    const requestData = {
-      equipmentId,
-      taskId: getTaskId(),
-      range: range.value,
-      page: state.page,
-      searchString: state.searchString,
-      workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter,
-      // Фильтр сборок фиксируется конфигурацией таблицы, а не UI-состоянием.
-      isShowCbed: options.filters.isShowCbed
-    };
+    const requestData = { ...getTableFilters(equipmentId), page: state.page };
 
     // Получаем данные только для фильтра расчета текущего accordion.
     state.data = await fetchGetTaskByEquipment(requestData);
@@ -255,7 +274,10 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       name: String(dataOperation.fullName || dataOperation.name),
       complited: dataOperation.countCreated || 0,
       total: myQuantity,
-      dateExecute: dataOperation.calculateNeedsTime,
+      dateExecute:
+        dataOperation.calculateNeedsTime instanceof Date
+          ? dataOperation.calculateNeedsTime.toISOString()
+          : dataOperation.calculateNeedsTime,
       executionTime: worksHors(dataOperation as ModelOperation, remaining),
       mainTime: dataOperation.mainTime,
       isCorrectDate: !!dataOperation.isCorrectDate,
@@ -402,6 +424,10 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       startTime: item.startTime
         ? getLocalDateAndTime(item.startTime, true)
         : '-',
+      workStartReadinessDelay:
+        item.workStartReadinessDelay == null
+          ? '-'
+          : getTimeHoursFromMinutes(item.workStartReadinessDelay),
       deltaTime: getTimeHoursFromMinutes(item.deltaTime || 0),
       usedEquipmentsId: item.equipmentIds || []
     };
@@ -544,6 +570,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
   };
 
   return {
+    createExcelExportRequest,
     callPagination,
     changeEquipment,
     handleRange,

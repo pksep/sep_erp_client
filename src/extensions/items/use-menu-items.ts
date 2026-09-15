@@ -1,9 +1,7 @@
-export const useMenuItems: {
-  name: string;
-  icon: string;
-  label: string;
-  accessKey?: string;
-}[] = [
+import type { IMenuItem } from '@/extensions/items/interface/menu-item.interface';
+import { BASE_PRODUCTS_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+
+export const useMenuItems: IMenuItem[] = [
   {
     name: '',
     icon: '',
@@ -12,24 +10,25 @@ export const useMenuItems: {
   {
     name: 'main',
     icon: 'mainPage',
-    label: 'leftMenu.generalPage',
-    accessKey: 'baseProduct'
+    label: 'leftMenu.generalPage'
   },
   {
     name: 'resultwork',
     icon: 'chartLine',
     label: 'leftMenu.results',
-    accessKey: 'workResult'
+    permission: { resource: 'general.work-results', action: 'view' }
   },
   {
     name: 'projects',
     icon: 'project',
-    label: 'leftMenu.projects'
+    label: 'leftMenu.projects',
+    permission: { resource: 'general.projects', action: 'view' }
   },
   {
     name: 'calendar',
     icon: 'calendar',
-    label: 'leftMenu.calendar'
+    label: 'leftMenu.calendar',
+    permission: { resource: 'general.calendar', action: 'view' }
   },
   {
     name: 'knowledge-base',
@@ -45,53 +44,55 @@ export const useMenuItems: {
     name: 'baseproduct',
     icon: 'baseProduct',
     label: 'leftMenu.partsDatabase',
-    accessKey: 'baseProduct'
+    permission: BASE_PRODUCTS_VIEW_POLICY
   },
   {
     name: 'basematerial',
     icon: 'theDatabaseOfMaterials',
     label: 'leftMenu.material',
-    accessKey: 'baseMaterial'
+    permission: { resource: 'catalog.materials', action: 'view' }
   },
   {
     name: 'basetools',
     icon: 'theBaseOfTheTool',
     label: 'leftMenu.equipment',
-    accessKey: 'baseTools'
+    permission: { resource: 'catalog.tools', action: 'view' }
   },
   {
     name: 'baseequipment',
     icon: 'equipmentBase',
     label: 'leftMenu.base',
-    accessKey: 'baseEquipment'
+    permission: { resource: 'catalog.equipment', action: 'view' }
   },
   {
     name: 'inventary',
     icon: 'baseOfEquipmentAndInventory',
     label: 'leftMenu.machinery',
-    accessKey: 'baseTech'
+    permission: { resource: 'catalog.inventory', action: 'view' }
   },
   {
     name: 'filebase',
     icon: 'fileDatabase',
     label: 'leftMenu.file',
-    accessKey: 'baseFile'
+    permission: { resource: 'files.library', action: 'view' }
   },
   {
     name: 'contactbase',
     icon: 'usersGroup',
-    label: 'leftMenu.contacts'
+    label: 'leftMenu.contacts',
+    permission: { resource: 'catalog.contacts', action: 'view' }
   },
   {
     name: 'companybase',
     icon: 'company',
-    label: 'leftMenu.companies'
+    label: 'leftMenu.companies',
+    permission: { resource: 'catalog.companies', action: 'view' }
   },
   {
     name: 'issueshipment',
     icon: 'shippingTasks',
     label: 'leftMenu.issueShipments',
-    accessKey: 'issueShipments'
+    permission: { resource: 'shipping.tasks', action: 'view' }
   },
   {
     name: '',
@@ -102,24 +103,24 @@ export const useMenuItems: {
     name: 'sclad',
     icon: 'warehouse',
     label: 'leftMenu.warehouse',
-    accessKey: 'sclad'
+    permission: { resource: 'warehouse.overview', action: 'view' }
   },
   {
     name: 'production',
     icon: 'production',
     label: 'leftMenu.production',
-    accessKey: 'production'
+    permission: { resource: 'production.overview', action: 'view' }
   },
   {
     name: 'actions',
     icon: 'action',
     label: 'leftMenu.actions',
-    accessKey: 'actions'
+    permission: { resource: 'control.actions', action: 'view' }
   },
   {
     name: 'archive',
     icon: 'menu-archive',
     label: 'leftMenu.archive',
-    accessKey: 'archive'
+    permission: { resource: 'control.archive', action: 'view' }
   }
 ];

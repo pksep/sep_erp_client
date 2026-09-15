@@ -66,124 +66,181 @@
 
         <div class="task-by-user__row-table">
           <div class="task-by-user__list" data-testid="TaskByUser-Content-List">
-            <Accordion
-              class="task-by-user__accordion task-by-user__accordion_main"
-              title="Остальные типы расчета"
-              :open="accordionOpenState.operations"
-              :type="AccordionTypeEnum.white"
-              @unmount-toggle="handleOperationsAccordionToggle"
-            >
-              <div
-                id="task-by-user-operations-print-content"
-                class="task-by-user__print-content"
+            <div class="task-by-user__excel-layout">
+              <Accordion
+                class="task-by-user__accordion task-by-user__accordion_main"
+                title="Остальные типы расчета"
+                :open="accordionOpenState.operations"
+                :type="AccordionTypeEnum.white"
+                @unmount-toggle="handleOperationsAccordionToggle"
               >
-                <div class="task-by-user__table-filter">
-                  <YTooltip
-                    hint="Начало работ по операции"
-                    position="top-center"
-                    :data-testid="`TaskByUser-Content-Operations-RangeTooltip`"
-                  >
-                    <YCalendar
-                      data-testid="TaskByUser-Content-Operations-Range"
-                      is-range
-                      :range="operationsRange"
-                      @change="operationTable.handleRange"
+                <div
+                  id="task-by-user-operations-print-content"
+                  class="task-by-user__print-content"
+                >
+                  <div class="task-by-user__table-filter">
+                    <YTooltip
+                      hint="Начало работ по операции"
+                      position="top-center"
+                      :data-testid="`TaskByUser-Content-Operations-RangeTooltip`"
+                    >
+                      <YCalendar
+                        data-testid="TaskByUser-Content-Operations-Range"
+                        is-range
+                        :range="operationsRange"
+                        @change="operationTable.handleRange"
+                      />
+                    </YTooltip>
+                  </div>
+
+                  <div class="task-by-user__table-layout">
+                    <ExecutiveContent
+                      ref="operationExecutiveContent"
+                      class="task-by-user__executive-content"
+                      data-testid="TaskByUser-Content-List-OperationsExecutiveContent"
+                      :is-tour-enabled="false"
+                      :positions="operationTable.state.positions"
+                      :search-value="operationTable.state.searchString"
+                      :selected-columns="
+                        isOpen
+                          ? settingsState.selectedColumns
+                          : excelSelection.operations
+                      "
+                      :sort-arr="visibleColumns"
+                      :total-info="operationTable.state.totalInfo"
+                      @reorder-production-tasks="handleReorderProductionTasks"
+                      @unmount-change-executer="
+                        (operationPosId, userId) =>
+                          handleChangeResponsible(
+                            operationTable,
+                            operationPosId,
+                            userId
+                          )
+                      "
+                      @unmount-changed-idx="unmountChangeIndex"
+                      @unmount-decompose="openDecompositionModal"
+                      @unmount-scroll="operationTable.callPagination"
+                      @unmount-search="operationTable.handleSearch"
                     />
-                  </YTooltip>
+                    <div class="task-by-user__export-actions no-print">
+                      <TableExcelExportControl
+                        ref="operationExcelExport"
+                        data-testid="TaskByUser-operations-ExcelExport"
+                        data-tour-id="TaskByUser-operations-ExcelExport"
+                        disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                        side-panel-container=".task-by-user__excel-layout"
+                        side-panel
+                        :column-definitions="
+                          operationExecutiveContent?.excelColumnDefinitions ??
+                          {}
+                        "
+                        :create-request="
+                          operationTable.createExcelExportRequest
+                        "
+                        :disabled="operationTable.state.loader || isOpen"
+                        @selection-change="
+                          excelSelection.operations =
+                            $event as Set<tablesEnumConfig>
+                        "
+                      />
+                    </div>
+                  </div>
                 </div>
+              </Accordion>
+            </div>
 
-                <ExecutiveContent
-                  ref="operationExecutiveContent"
-                  class="task-by-user__executive-content"
-                  data-testid="TaskByUser-Content-List-OperationsExecutiveContent"
-                  print-button-id="task-by-user-print-operations"
-                  print-target-id="task-by-user-operations-print-content"
-                  :is-tour-enabled="false"
-                  :positions="operationTable.state.positions"
-                  :search-value="operationTable.state.searchString"
-                  :selected-columns="settingsState.selectedColumns"
-                  :sort-arr="visibleColumns"
-                  :total-info="operationTable.state.totalInfo"
-                  @reorder-production-tasks="handleReorderProductionTasks"
-                  @unmount-change-executer="
-                    (operationPosId, userId) =>
-                      handleChangeResponsible(
-                        operationTable,
-                        operationPosId,
-                        userId
-                      )
-                  "
-                  @unmount-changed-idx="unmountChangeIndex"
-                  @unmount-decompose="openDecompositionModal"
-                  @unmount-scroll="operationTable.callPagination"
-                  @unmount-search="operationTable.handleSearch"
-                />
-              </div>
-            </Accordion>
-
-            <Accordion
-              class="task-by-user__accordion task-by-user__accordion_main"
-              title="Типа расчета “Автоматически”"
-              :open="accordionOpenState.automatic"
-              :type="AccordionTypeEnum.white"
-              @unmount-toggle="handleAutomaticAccordionToggle"
-            >
-              <div
-                id="task-by-user-automatic-print-content"
-                class="task-by-user__print-content"
+            <div class="task-by-user__excel-layout">
+              <Accordion
+                class="task-by-user__accordion task-by-user__accordion_main"
+                title="Типа расчета “Автоматически”"
+                :open="accordionOpenState.automatic"
+                :type="AccordionTypeEnum.white"
+                @unmount-toggle="handleAutomaticAccordionToggle"
               >
-                <div class="task-by-user__table-filter">
-                  <YCalendar
-                    class="task-by-user__date"
-                    data-testid="TaskByUser-Content-Automatic-DatePicter"
-                    data-tour-id="TaskByUser-Filter-Date"
-                    is-select-time
-                    is-small
-                    :set-date="date"
-                    @change="handleChangeDate"
-                  />
-
-                  <YTooltip
-                    hint="Начало работ по операции"
-                    position="top-center"
-                    :data-testid="`TaskByUser-Content-Automatic-RangeTooltip`"
-                  >
+                <div
+                  id="task-by-user-automatic-print-content"
+                  class="task-by-user__print-content"
+                >
+                  <div class="task-by-user__table-filter">
                     <YCalendar
-                      data-testid="TaskByUser-Content-Automatic-Range"
-                      data-tour-id="TaskByUser-Filter-Range"
-                      is-range
-                      :range="automaticRange"
-                      @change="automaticTable.handleRange"
+                      class="task-by-user__date"
+                      data-testid="TaskByUser-Content-Automatic-DatePicter"
+                      data-tour-id="TaskByUser-Filter-Date"
+                      is-select-time
+                      is-small
+                      :set-date="date"
+                      @change="handleChangeDate"
                     />
-                  </YTooltip>
-                </div>
 
-                <ExecutiveContent
-                  ref="automaticExecutiveContent"
-                  class="task-by-user__executive-content"
-                  data-testid="TaskByUser-Content-List-AutomaticExecutiveContent"
-                  print-target-id="task-by-user-automatic-print-content"
-                  :positions="automaticTable.state.positions"
-                  :search-value="automaticTable.state.searchString"
-                  :selected-columns="settingsState.selectedColumns"
-                  :sort-arr="visibleColumns"
-                  :total-info="automaticTable.state.totalInfo"
-                  @reorder-production-tasks="handleReorderProductionTasks"
-                  @unmount-change-executer="
-                    (operationPosId, userId) =>
-                      handleChangeResponsible(
-                        automaticTable,
-                        operationPosId,
-                        userId
-                      )
-                  "
-                  @unmount-changed-idx="unmountChangeIndex"
-                  @unmount-decompose="openDecompositionModal"
-                  @unmount-scroll="automaticTable.callPagination"
-                  @unmount-search="automaticTable.handleSearch"
-                />
-              </div>
-            </Accordion>
+                    <YTooltip
+                      hint="Начало работ по операции"
+                      position="top-center"
+                      :data-testid="`TaskByUser-Content-Automatic-RangeTooltip`"
+                    >
+                      <YCalendar
+                        data-testid="TaskByUser-Content-Automatic-Range"
+                        data-tour-id="TaskByUser-Filter-Range"
+                        is-range
+                        :range="automaticRange"
+                        @change="automaticTable.handleRange"
+                      />
+                    </YTooltip>
+                  </div>
+
+                  <div class="task-by-user__table-layout">
+                    <ExecutiveContent
+                      ref="automaticExecutiveContent"
+                      class="task-by-user__executive-content"
+                      data-testid="TaskByUser-Content-List-AutomaticExecutiveContent"
+                      :positions="automaticTable.state.positions"
+                      :search-value="automaticTable.state.searchString"
+                      :selected-columns="
+                        isOpen
+                          ? settingsState.selectedColumns
+                          : excelSelection.automatic
+                      "
+                      :sort-arr="visibleColumns"
+                      :total-info="automaticTable.state.totalInfo"
+                      @reorder-production-tasks="handleReorderProductionTasks"
+                      @unmount-change-executer="
+                        (operationPosId, userId) =>
+                          handleChangeResponsible(
+                            automaticTable,
+                            operationPosId,
+                            userId
+                          )
+                      "
+                      @unmount-changed-idx="unmountChangeIndex"
+                      @unmount-decompose="openDecompositionModal"
+                      @unmount-scroll="automaticTable.callPagination"
+                      @unmount-search="automaticTable.handleSearch"
+                    />
+                    <div class="task-by-user__export-actions no-print">
+                      <TableExcelExportControl
+                        ref="automaticExcelExport"
+                        data-testid="TaskByUser-automatic-ExcelExport"
+                        data-tour-id="TaskByUser-automatic-ExcelExport"
+                        disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                        side-panel-container=".task-by-user__excel-layout"
+                        side-panel
+                        :column-definitions="
+                          automaticExecutiveContent?.excelColumnDefinitions ??
+                          {}
+                        "
+                        :create-request="
+                          automaticTable.createExcelExportRequest
+                        "
+                        :disabled="automaticTable.state.loader || isOpen"
+                        @selection-change="
+                          excelSelection.automatic =
+                            $event as Set<tablesEnumConfig>
+                        "
+                      />
+                    </div>
+                  </div>
+                </div>
+              </Accordion>
+            </div>
           </div>
 
           <ShiftTransition>
@@ -206,6 +263,7 @@
 
         <ModalOneProductionTaskNew
           :id="decompositionModal.productionTaskId"
+          decomposition-only
           :initial-split-entity-id="decompositionModal.entityId"
           :open="decompositionModal.isOpen"
           @unmount-close="closeDecompositionModal"
@@ -217,6 +275,7 @@
 </template>
 
 <script setup lang="ts">
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   computed,
   defineAsyncComponent,
@@ -277,6 +336,25 @@ const {
   fetchSetStartTimeByUserId
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
+
+const excelSelection = reactive({
+  operations: new Set<tablesEnumConfig>(),
+  automatic: new Set<tablesEnumConfig>()
+});
+const operationExcelExport = useTemplateRef<
+  InstanceType<typeof TableExcelExportControl>
+>('operationExcelExport');
+const automaticExcelExport = useTemplateRef<
+  InstanceType<typeof TableExcelExportControl>
+>('automaticExcelExport');
+/** Настройка видимости и выбор Excel не должны занимать две боковые панели одновременно. */
+watch(isOpen, opened => {
+  if (opened) {
+    operationExcelExport.value?.closeColumnSelection();
+    automaticExcelExport.value?.closeColumnSelection();
+  }
+});
+
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
@@ -401,6 +479,11 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     label: 'Дата планируемой готовности на операцию',
     field: tablesEnumConfig.calculateNeedsTime,
     position: 14
+  },
+  {
+    label: 'Просрочка готовности начала работ, ч',
+    field: tablesEnumConfig.workStartReadinessDelay,
+    position: 14.5
   },
   {
     label: 'Дельта по времени',
@@ -798,9 +881,9 @@ const reloadTables = async (userId: number): Promise<void> => {
 };
 
 /**
- * Открывает ПЗ сразу в режиме декомпозиции выбранной сущности.
+ * Открывает ПЗ сразу в режиме разделения выбранной сущности.
  * @param productionTaskId - Id родительского производственного задания.
- * @param entityPositionId - Id производственной позиции ass/metall для декомпозиции.
+ * @param entityPositionId - Id производственной позиции ass/metall для разделения.
  */
 const openDecompositionModal = (
   productionTaskId: number,
@@ -809,7 +892,7 @@ const openDecompositionModal = (
   // Передаем модалке выбранное родительское ПЗ.
   decompositionModal.productionTaskId = productionTaskId;
 
-  // Передаем сущность для автоматического открытия мастера декомпозиции.
+  // Передаем сущность для автоматического открытия мастера разделения.
   decompositionModal.entityId = entityPositionId;
 
   // Показываем существующую модалку производственного задания.
@@ -1012,6 +1095,7 @@ const reloadTablesByChangedDates = async (
  * @param isOpen - Текущее состояние accordion.
  */
 const handleAutomaticAccordionToggle = (isOpen: boolean): void => {
+  if (!isOpen) automaticExcelExport.value?.closeColumnSelection();
   // Синхронизируем локальное состояние открытия.
   accordionOpenState.automatic = isOpen;
 };
@@ -1021,6 +1105,7 @@ const handleAutomaticAccordionToggle = (isOpen: boolean): void => {
  * @param isOpen - Текущее состояние accordion.
  */
 const handleOperationsAccordionToggle = (isOpen: boolean): void => {
+  if (!isOpen) operationExcelExport.value?.closeColumnSelection();
   // Синхронизируем локальное состояние открытия.
   accordionOpenState.operations = isOpen;
 };
@@ -1029,7 +1114,7 @@ const handleOperationsAccordionToggle = (isOpen: boolean): void => {
  * Сбрасывает состояние страницы.
  */
 const reset = (): void => {
-  // Закрываем мастер декомпозиции и очищаем выбранные идентификаторы.
+  // Закрываем мастер разделения и очищаем выбранные идентификаторы.
   closeDecompositionModal();
 
   // Закрываем модалки первой таблицы.
@@ -1195,7 +1280,8 @@ onUnmounted(() => {
 }
 
 .task-by-user__accordion_main {
-  min-width: none;
+  box-sizing: border-box;
+  min-width: 0;
   max-width: none;
 }
 
@@ -1228,5 +1314,30 @@ onUnmounted(() => {
 .task-by-user__date
   :is(button button, .time-picker-select-content .time-picker-select-clear) {
   display: none;
+}
+
+.task-by-user__excel-layout,
+.task-by-user__table-layout {
+  position: relative;
+  min-width: 0;
+}
+.task-by-user__export-actions {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 32px;
+  margin-top: 10px;
+}
+.task-by-user__excel-layout:has(
+    > .table-excel-export-control__column-selection_side-panel
+  )
+  > .task-by-user__accordion_main {
+  width: calc(100% - 322px);
+  margin-right: 322px;
+  min-width: 0;
+}
+.task-by-user__list {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
 }
 </style>

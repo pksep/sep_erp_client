@@ -24,23 +24,28 @@
           :data-testid="`${props.dataTestid}-DocumentTable`"
           :documents="filteringDocuments"
           :enable-change="state.isEdit"
+          :permission-resource="props.permissionResource"
           @unmount="unmountFileModal"
         />
       </div>
 
       <div
         v-if="state.isEdit"
+        v-permission-disabled="attachPermission"
         class="attach-file-component__dnd"
         :data-testid="`${props.dataTestid}-DragAndDrop-Wrapper`"
       >
         <FileLoader
+          :attachment-entity-type="attachmentEntityType"
           :data-testid="`${props.dataTestid}-DragAndDrop`"
           :type="props.type"
+          :upload-permission="attachPermission"
           @unmount="fileUnmount"
         />
       </div>
       <YButton
         v-if="state.isEdit"
+        v-permission-disabled="addFromLibraryPermission"
         class="attach-file-component__btn no-print"
         size="small"
         :data-testid="`${props.dataTestid}-AddFileButton`"
@@ -55,6 +60,7 @@
       v-if="state.fileModal"
       :data-testid="`${props.dataTestid}-ModalBaseFiles`"
       :fileArrModal="state.entity.documents"
+      :permission-resource="props.permissionResource"
       @close="state.fileModal = false"
       @unmount="unmountFileModal"
     />
@@ -70,6 +76,11 @@ import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles.vue';
 import { ModelDocuments } from '@pksep/zod-shared';
 import type { IAttachFileComponent } from '@/components/Contact/interfaces/interface';
+import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
+import {
+  getAddFromFileLibraryPolicy,
+  getDocumentEntityTypeByPermissionResource
+} from '@/utils/permissions/permission-policies';
 
 const props = withDefaults(defineProps<IAttachFileComponent>(), {
   editable: false,
@@ -93,6 +104,22 @@ const filteringDocuments = computed(() => {
     .filter(d => !d.ban)
     .sort((a, b) => Number(b.ava) - Number(a.ava));
 });
+
+const attachPermission = computed<
+  IPermissionDisabledDirectiveValue | undefined
+>(() =>
+  props.permissionResource
+    ? { resource: props.permissionResource, action: 'attach' }
+    : undefined
+);
+
+const attachmentEntityType = computed(() =>
+  getDocumentEntityTypeByPermissionResource(props.permissionResource)
+);
+
+const addFromLibraryPermission = computed(() =>
+  getAddFromFileLibraryPolicy(props.permissionResource)
+);
 
 const mediaSliderRef = ref(null);
 

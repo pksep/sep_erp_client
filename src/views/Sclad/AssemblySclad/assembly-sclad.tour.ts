@@ -25,13 +25,13 @@ const assemblyScladTourSelectorOrder = [
   '[data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"]',
   '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]',
   '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]',
+  '[data-tour-id="AssemblyTable-HeadRow-calculatedStartTimeDelay"]',
   '[data-tour-id="AssemblyTable-HeadRow-productionDelay"]',
   '[data-tour-id="AssemblyTable-HeadRow-orderDemand"]',
   '[data-tour-id="AssemblyTable-HeadRow-deficit"]',
   '[data-tour-id="AssemblyTable-HeadRow-countOfSclad"]',
   '[data-tour-id="Assembly-ScrollTable"]',
-  '[data-tour-id="Assembly-ColumnButton"]',
-  '[data-tour-id="Assembly-PrintButton"]',
+  '[data-tour-id="Assembly-ExcelExportButton"]',
   '[data-tour-id="Assembly-ArchiveButton"]'
 ];
 

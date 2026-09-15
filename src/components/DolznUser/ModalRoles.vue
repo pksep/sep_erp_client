@@ -49,6 +49,7 @@
           Отменить
         </YButton>
         <YButton
+          v-permission-disabled="savePermission"
           data-testid="modalRoles-Content-Button-2"
           @click="handleAction"
           data-tour-id="ModalRoles-Button-Sohranit-2"
@@ -79,6 +80,7 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import ModalRight from '@/UI/ModalRight.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { computed, reactive, watch } from 'vue';
+import { SETTINGS_POSITIONS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const roleStore = useRolesStore();
 
@@ -87,6 +89,13 @@ const emit = defineEmits<IModalAddRolesEmit>();
 
 const titleLabel = computed(() =>
   props.parametrs.type === ActionsEnum.create ? 'Добавление' : 'Редактирование'
+);
+
+/** Разрешение сохранения соответствует режиму открытия модального окна. */
+const savePermission = computed(() =>
+  props.parametrs.type === ActionsEnum.create
+    ? SETTINGS_POSITIONS_PERMISSIONS.create
+    : SETTINGS_POSITIONS_PERMISSIONS.update
 );
 
 const state = reactive<{

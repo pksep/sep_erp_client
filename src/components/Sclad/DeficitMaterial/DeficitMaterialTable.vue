@@ -38,6 +38,10 @@
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_number"
           data-tour-id="DeficitMaterial-HeadRow-Number"
+          :class="{
+            'deficit-material-table__th_selected':
+              props.selectedColumns.has('number')
+          }"
           :data-testid="`${dataTestid}-HeadRow-NumberTh`"
         >
           №
@@ -46,6 +50,10 @@
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_name"
           data-tour-id="DeficitMaterialTable-Name"
+          :class="{
+            'deficit-material-table__th_selected':
+              props.selectedColumns.has('name')
+          }"
           :data-testid="`${dataTestid}-HeadRow-NameTh`"
         >
           Наименование
@@ -58,6 +66,11 @@
           "
           class="deficit-material-table__th deficit-material-table__th_date-warehouse"
           data-tour-id="DeficitMaterialTable-DateReady"
+          :class="{
+            'deficit-material-table__th_selected': props.selectedColumns.has(
+              'plannedDeliveryDate'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRow-DateWarehouseTh`"
           :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
@@ -68,6 +81,10 @@
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_date-shipment"
           data-tour-id="DeficitMaterialTable-DateShipment"
+          :class="{
+            'deficit-material-table__th_selected':
+              props.selectedColumns.has('shipmentDate')
+          }"
           :data-testid="`${dataTestid}-HeadRow-DateShipmentTh`"
         >
           Дата плановой отгрузки
@@ -76,6 +93,10 @@
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_in-kit"
           data-tour-id="DeficitMaterialTable-InKit"
+          :class="{
+            'deficit-material-table__th_selected':
+              props.selectedColumns.has('inKit')
+          }"
           :data-testid="`${dataTestid}-HeadRow-InKitTh`"
         >
           В наборах
@@ -84,6 +105,10 @@
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_measurement"
           data-tour-id="DeficitMaterialTable-Measurement"
+          :class="{
+            'deficit-material-table__th_selected':
+              props.selectedColumns.has('measurement')
+          }"
           :data-testid="`${dataTestid}-HeadRow-MeasurementTh`"
         >
           ЕИ
@@ -92,6 +117,10 @@
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_deficit"
           data-tour-id="DeficitMaterialTable-Deficit"
+          :class="{
+            'deficit-material-table__th_selected':
+              props.selectedColumns.has('deficit')
+          }"
           :data-testid="`${dataTestid}-HeadRow-DeficitTh`"
         >
           Общий дефицит
@@ -100,6 +129,10 @@
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_demand"
           data-tour-id="DeficitMaterialTable-Demand"
+          :class="{
+            'deficit-material-table__th_selected':
+              props.selectedColumns.has('orderDemand')
+          }"
           :data-testid="`${dataTestid}-HeadRow-DemandTh`"
         >
           Потребность по ЗС
@@ -108,6 +141,10 @@
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_remaining"
           data-tour-id="DeficitMaterialTable-Remaining"
+          :class="{
+            'deficit-material-table__th_selected':
+              props.selectedColumns.has('remaining')
+          }"
           :data-testid="`${dataTestid}-HeadRow-RemainingTh`"
         >
           Остаток
@@ -116,6 +153,10 @@
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_status"
           data-tour-id="DeficitMaterialTable-Status"
+          :class="{
+            'deficit-material-table__th_selected':
+              props.selectedColumns.has('status')
+          }"
           :data-testid="`${dataTestid}-HeadRow-StatusTh`"
         >
           Статус
@@ -124,6 +165,10 @@
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_min-remaining"
           data-tour-id="DeficitMaterialTable-MinRemaining"
+          :class="{
+            'deficit-material-table__th_selected':
+              props.selectedColumns.has('minRemaining')
+          }"
           :data-testid="`${dataTestid}-HeadRow-MinRemainingTh`"
         >
           Мин. остаток
@@ -132,6 +177,11 @@
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_recommended-remaining"
           data-tour-id="DeficitMaterialTable-RecommendedRemaining"
+          :class="{
+            'deficit-material-table__th_selected': props.selectedColumns.has(
+              'recommendedRemaining'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRow-RecommendedRemainingTh`"
         >
           Рек. остаток
@@ -140,6 +190,10 @@
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_quantity"
           data-tour-id="DeficitMaterialTable-Quantity"
+          :class="{
+            'deficit-material-table__th_selected':
+              props.selectedColumns.has('ownQuantity')
+          }"
           :data-testid="`${dataTestid}-HeadRow-QuantityTh`"
         >
           <YTooltip
@@ -155,6 +209,10 @@
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_ordered"
           data-tour-id="DeficitMaterialTable-Ordered"
+          :class="{
+            'deficit-material-table__th_selected':
+              props.selectedColumns.has('ordered')
+          }"
           :data-testid="`${dataTestid}-HeadRow-OrderedTh`"
         >
           Заказано
@@ -163,6 +221,11 @@
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_deficit-with-production"
           data-tour-id="DeficitMaterialTable-DeficitWithProduction"
+          :class="{
+            'deficit-material-table__th_selected': props.selectedColumns.has(
+              'deficitWithIncoming'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRow-DeficitWithProductionTh`"
         >
           Дефицит с учетом прихода
@@ -171,6 +234,10 @@
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_real-remaining"
           data-tour-id="DeficitMaterialTable-RealRemaining"
+          :class="{
+            'deficit-material-table__th_selected':
+              props.selectedColumns.has('realRemaining')
+          }"
           :data-testid="`${dataTestid}-HeadRow-RealRemainingTh`"
         >
           <YTooltip
@@ -262,7 +329,7 @@
                 class="deficit-material-table__wrapper"
                 :data-testid="`${dataTestid}-Table-Row${item.id}-TdPopover-Wrapper`"
               >
-                <YPopover
+                <ActionPopover
                   class="deficit-material-table__popover"
                   tooltip="Заказы и др."
                   :data-testid="`${dataTestid}-Table-Row${item.id}-TdPopover-Popover`"
@@ -284,6 +351,7 @@
 
             <!-- Наименование -->
             <YTableTd
+              v-permission-disabled="CATALOG_MATERIALS_PERMISSIONS.view"
               class="deficit-material-table__td deficit-material-table__td_name"
               :data-testid="`${dataTestid}-Table-Row${item.id}-TdName`"
               :rowspan="item.unitItems?.length + 1"
@@ -532,6 +600,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import {
   IDeficitMaterialTableEmit,
   IDeficitMaterialItem,
@@ -556,6 +626,7 @@ import {
   watch
 } from 'vue';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
+import { CATALOG_MATERIALS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalMaterialInformation = defineAsyncComponent(
   () => import('@/components/Materials/ModalMaterialInformation.vue')
@@ -578,7 +649,8 @@ const { closePopover, togglePopover, state: statePopover } = usePopover();
 const { isWarehouseReadinessDateNeedsAttention } =
   useWarehouseReadinessDateAttention();
 const props = withDefaults(defineProps<IDeficitMaterialTableProps>(), {
-  dataTestid: 'DeficitMaterialTable'
+  dataTestid: 'DeficitMaterialTable',
+  selectedColumns: () => new Set()
 });
 
 const emits = defineEmits<IDeficitMaterialTableEmit>();
@@ -771,6 +843,7 @@ const init = (): void => {
     popover: [
       {
         value: 'Заказы',
+        permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           state.selectedId = item.id;
           state.isShowOrderModal = true;
@@ -793,6 +866,10 @@ onMounted(() => {
 </script>
 
 <style scoped>
+th.deficit-material-table__th_selected {
+  background-color: var(--table-surface-accent);
+}
+
 th.deficit-material-table__th {
   height: 66px;
   hyphens: auto;

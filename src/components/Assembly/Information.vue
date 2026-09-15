@@ -93,6 +93,9 @@
             </YTableTd>
             <!-- Обозначение -->
             <YTableTd
+              v-permission-disabled="
+                getCatalogEntityViewPermission(state.entityType)
+              "
               class="link"
               data-testid="ModalAddWaybill-WaybillDetails-NameCell"
               @click="handleClickOnName(state.izd.id)"
@@ -203,6 +206,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import useAssemblyOrders from '@/components/Assembly/extenstions/use-assembly-orders';
 import TableAssemblyOrders from '@/components/Assembly/TableAssemblyOrders.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -216,6 +220,8 @@ const ModalProduct = defineAsyncComponent(
 const ModalShipments = defineAsyncComponent(
   () => import('@/components/IssueShipment/ModalShipments.vue')
 );
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const ModalWorker = defineAsyncComponent(
   () => import('@/components/Sclad/ModalWorker.vue')
 );
@@ -282,6 +288,8 @@ const unmountCloseModal = (): void => {
 };
 
 const handleClickOnName = (id: number): void => {
+  if (!canViewCatalogEntity(state.entityType)) return;
+
   state.openEntityId = id;
   if (state.entityType === ActionEntityTypes.cbed) {
     state.isShowCbedModal = true;

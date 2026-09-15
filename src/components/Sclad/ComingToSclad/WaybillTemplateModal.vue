@@ -27,6 +27,7 @@
               <AttachFileComponent
                 v-if="isEdit || state.documents.length"
                 v-model="state.documents"
+                permission-resource="files.attachments.waybill"
                 :editable="isEdit"
               />
 

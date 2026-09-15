@@ -31,6 +31,10 @@
         <YTableRow
           v-for="(company, i) in state.entity.companies"
           :key="i"
+          v-permission-disabled="{
+            resource: 'catalog.companies',
+            action: 'view'
+          }"
           class="attach-company-component__row"
           @dblclick="openCompanyInfo(company.id)"
         >
@@ -62,6 +66,10 @@
 
     <YButton
       v-if="state.isEdit"
+      v-permission-disabled="{
+        resource: 'catalog.companies',
+        action: 'view'
+      }"
       size="small"
       :class="{
         'attach-company-component__btn': true,
@@ -77,6 +85,7 @@
     </YButton>
 
     <ModalCompany
+      v-if="canViewCompanies"
       :id="state.selectedCompanyId"
       :open="state.showModal"
       @close="closeModal"
@@ -92,14 +101,19 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { IAttachCompanyComponent } from '@/components/Company/interfaces/interface';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalListCompany from '@/components/Company/ModalListCompany.vue';
+import { usePermissionsStore } from '@/stores/permissions';
 
 const props = withDefaults(defineProps<IAttachCompanyComponent>(), {
   editable: false
 });
+const permissionsStore = usePermissionsStore();
+const canViewCompanies = computed(() =>
+  permissionsStore.can('catalog.companies', 'view')
+);
 
 const state = reactive({
   isEdit: props.editable,
@@ -125,6 +139,8 @@ watch(
 );
 
 const openCompanyInfo = (id: number) => {
+  if (!canViewCompanies.value) return;
+
   state.selectedCompanyId = id;
   state.showModal = true;
 };

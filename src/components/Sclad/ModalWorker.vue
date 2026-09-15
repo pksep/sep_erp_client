@@ -128,6 +128,7 @@
         </YButton>
 
         <YButton
+          v-permission-disabled="props.archivePermission"
           class="modal-worker__button modal-worker__button_right"
           type="outline"
           :data-testid="`${props.dataTestid}-Buttons-ButtonArchive`"

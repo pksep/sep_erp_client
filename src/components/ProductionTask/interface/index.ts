@@ -25,6 +25,7 @@ import {
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import type { ReorderProductionTasksDtoZodType } from '@pksep/zod-shared';
+import type { IOrdersSummaryByParent } from './orders-summary-by-parent.interface';
 
 export interface IShortOperationItem {
   id: number;
@@ -77,6 +78,7 @@ export interface IExecutiveTableItem {
   idxByCurrentEquipment?: number;
   remainingByProductionTask?: number;
   timeToPrepare: string;
+  workStartReadinessDelay?: string;
   deltaTime: string;
   operation: number;
   operationArr: ModelOperation[];
@@ -123,7 +125,10 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   startTime: string;
   quantityByPt: number;
   remaining: number;
+  parentProductionTaskId: number | null;
+  transferableQuantity: number;
   timeToPrepare: string;
+  workStartReadinessDelay?: string;
   deltaTime: string;
   operations: number;
   calculateNeedsTime?: string;
@@ -184,6 +189,7 @@ export interface IExecuterEmit {
 
 export interface IExecutiveTableEmit extends IExecuterEmit, ITableEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
+  (e: 'unmount-updated'): void;
 }
 
 export interface IExecutiveContentItem
@@ -213,6 +219,7 @@ export interface IExecutiveContentItem
   productionTaskId: number;
   operationPosId: number;
   startTime: string;
+  workStartReadinessDelay?: string;
   deltaTime: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
@@ -244,8 +251,6 @@ export interface IExecutiveContentProps<
     ITableSelectProps<T>,
     ITableSortProps<T> {
   isTourEnabled?: boolean;
-  printButtonId?: string;
-  printTargetId?: string;
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
 }
@@ -307,6 +312,7 @@ export interface ITablePTByEntityTask {
 
 export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
   tasks: ITablePTByEntityTask[];
+  summaryByParent?: IOrdersSummaryByParent | null;
 }
 
 export interface ITablePTByEntityEmit extends ITableRefreshEmit {

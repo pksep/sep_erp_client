@@ -1,4 +1,5 @@
 import type { IDataTestidProp } from '@/utils/types/types';
+import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
 import {
   ITableItemState,
   IYModal,
@@ -47,6 +48,8 @@ export type TShippedItemUser = 'collector' | 'controller';
 
 export interface IShippedGoodsTableProps extends IDataTestidProp {
   items: IShippedItemGoods[];
+  /** Разрешение на изменение ответственных за отгруженные товары. */
+  updatePermission?: IPermissionDisabledDirectiveValue;
 }
 
 export interface IShippedGoodsTableEmit {

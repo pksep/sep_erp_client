@@ -23,10 +23,10 @@ import { handleScroll } from '@/utils/pagination';
 import { $tt } from '@/utils/translate';
 import { isClientError } from '@pksep/reqi';
 import {
-  enumDeficit,
   EnumEntityDeliveryItem,
   InstansMaterial,
   InstansTypeInstrument,
+  GetMaterialDeficitDtoType,
   IResponseRowsPagination,
   IUnitsMeasurement,
   lessPlusNum,
@@ -52,6 +52,8 @@ const useDeficitMaterialTable = (options?: IDeficitMaterialTableOptions) => {
   const shipmentStore = useShipmentStore();
   const { fetchAllShipmentsById } = useShipments();
   const { createUpdateDataSignal, signal } = useSignal();
+  let resolvedMaterialIds: number[] = [];
+  let resolvedShipmentIds: number[] | null = null;
 
   const { allEdizm } = storeToRefs(storeMeasurements);
 
@@ -276,8 +278,8 @@ const useDeficitMaterialTable = (options?: IDeficitMaterialTableOptions) => {
       // Сбрасываем прошлую ошибку перед новым запросом дефицита материалов.
       state.isErrorFetch = false;
 
-      let materialIds = [];
-      let shipmentIds = null;
+      let materialIds: number[] = [];
+      let shipmentIds: number[] | null = null;
 
       if (state.selectedTypeOrder === OrderTypeEnum.buyer) {
         const shipmentsList = shipmentStore.getShipments;
@@ -313,43 +315,27 @@ const useDeficitMaterialTable = (options?: IDeficitMaterialTableOptions) => {
         shipmentIds = state.shipmentsIds;
 
         if (state.shipmentsIds.length && !materialIds.length) {
+          resolvedMaterialIds = [-1];
+          resolvedShipmentIds = [...state.shipmentsIds];
           clearPagination();
+          state.itemsTotalCount = 0;
+          state.loader = false;
           return null;
         }
       }
 
+      resolvedMaterialIds = [...materialIds];
+      resolvedShipmentIds = shipmentIds ? [...shipmentIds] : null;
+
       const fetch = async (): Promise<
         IResponseRowsPagination<ModelMaterial>
       > => {
-        const typeMaterialIds = state.entityTypeId ? [state.entityTypeId] : [];
-        const subTypeMaterialIds = state.entitySubtypeId
-          ? [state.entitySubtypeId]
-          : [];
-
         // Создаем signal текущего запроса и сохраняем его для последующей отмены.
         currentSignal = createUpdateDataSignal();
         signal.value = currentSignal;
 
         const result = await fetchDeficitMaterial(
-          {
-            statusWorking: state.selectedStatusWorking,
-            statusDeficit: enumDeficit.all,
-            shipmentIds,
-            materialIds,
-            typeMaterialIds,
-            subTypeMaterialIds,
-            searchString: state.searchValue,
-            page: state.page,
-            sort: state.sortedThColumns
-              .filter(column => column.sortDesc !== undefined)
-              .map(column => ({
-                sortField:
-                  column.sortField ||
-                  MaterialDeficitSortField.plannedDeliveryDate,
-                sortDesc: column.sortDesc
-              })),
-            warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
-          },
+          { ...getExcelExportFilters(), page: state.page },
           currentSignal
         );
 
@@ -399,6 +385,28 @@ const useDeficitMaterialTable = (options?: IDeficitMaterialTableOptions) => {
       return null;
     }
   };
+
+  const getExcelExportFilters = (): Omit<
+    GetMaterialDeficitDtoType,
+    'page'
+  > => ({
+    statusWorking: state.selectedStatusWorking,
+    shipmentIds: resolvedShipmentIds
+      ? [...resolvedShipmentIds]
+      : resolvedShipmentIds,
+    materialIds: [...resolvedMaterialIds],
+    typeMaterialIds: state.entityTypeId ? [state.entityTypeId] : [],
+    subTypeMaterialIds: state.entitySubtypeId ? [state.entitySubtypeId] : [],
+    searchString: state.searchValue,
+    sort: state.sortedThColumns
+      .filter(column => column.sortDesc !== undefined)
+      .map(column => ({
+        sortField:
+          column.sortField || MaterialDeficitSortField.plannedDeliveryDate,
+        sortDesc: column.sortDesc
+      })),
+    warehouseReadinessDateFilter: state.warehouseReadinessDateFilter
+  });
 
   const paginationFetch = async (): Promise<void> => {
     try {
@@ -491,6 +499,7 @@ const useDeficitMaterialTable = (options?: IDeficitMaterialTableOptions) => {
       myQuantity?: number;
       shipment?: ModelShipments;
       plannedDeliveryDate?: string | null;
+      aliases_snapshot?: IDeficitMaterialItem['aliases_snapshot'];
     }
   ): IDeficitMaterialItem => {
     const units: IDeficitMaterialUnitItem[] = [];
@@ -712,6 +721,7 @@ const useDeficitMaterialTable = (options?: IDeficitMaterialTableOptions) => {
     paginationFetch,
     clearPagination,
     resetFilters,
+    getExcelExportFilters,
     unmountSearch,
     callPagination,
     state,

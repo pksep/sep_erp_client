@@ -87,9 +87,9 @@
         <YTableRow
           class="table-pt-by-entity__row table-pt-by-entity__row_pt"
           :class="{
-            'table-pt-by-entity__row_not-deficit': task.items.every(
-              item => item.deficit === 0
-            )
+            'table-pt-by-entity__row_not-deficit': props.summaryByParent
+              ? getSummaryDeficit(task) === 0
+              : task.items.every(item => item.deficit === 0)
           }"
           :data-testid="`${dataTestid}-Row${task.id}`"
         >
@@ -145,11 +145,13 @@
         </YTableRow>
 
         <YTableRow
-          v-for="item in task.items"
+          v-for="(item, itemIndex) in task.items"
           :key="`${task.id}-${item.id}`"
           class="table-pt-by-entity__row table-pt-by-entity__row_entity"
           :class="{
-            'table-pt-by-entity__row_not-deficit': item.deficit === 0
+            'table-pt-by-entity__row_not-deficit': props.summaryByParent
+              ? getSummaryDeficit(task) === 0
+              : item.deficit === 0
           }"
           :data-testid="`${dataTestid}-Row${task.id}+${item.id}`"
         >
@@ -174,6 +176,7 @@
 
           <!-- Наименование -->
           <YTableTd
+            v-permission-disabled="getCatalogEntityViewPermission(item.type)"
             class="table-pt-by-entity__td"
             :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Name`"
             @click="handleClickOnName(item)"
@@ -199,19 +202,27 @@
 
           <!-- Потребность по ПЗ -->
           <YTableTd
+            v-if="!props.summaryByParent || itemIndex === 0"
             class="table-pt-by-entity__td center"
             :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Demand`"
+            :rowspan="props.summaryByParent ? task.items.length : 1"
           >
-            {{ item.demand }}
+            {{
+              props.summaryByParent
+                ? props.summaryByParent.needByProductionTask.get(task.id) ?? 0
+                : item.demand
+            }}
           </YTableTd>
 
           <!-- Дефицит по ПЗ -->
           <YTableTd
+            v-if="!props.summaryByParent || itemIndex === 0"
             v-number-colored
             class="table-pt-by-entity__td center"
             :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Deficit`"
+            :rowspan="props.summaryByParent ? task.items.length : 1"
           >
-            {{ item.deficit }}
+            {{ props.summaryByParent ? getSummaryDeficit(task) : item.deficit }}
           </YTableTd>
         </YTableRow>
       </template>
@@ -250,6 +261,7 @@ import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { IzdType, openInNewTab } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 defineOptions({
   name: 'TablePTByEntity'
@@ -262,6 +274,14 @@ const props = withDefaults(defineProps<ITablePTByEntityProps>(), {
 const emit = defineEmits<ITablePTByEntityEmit>();
 
 const router = useRouter();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
+
+/** Возвращает общий дефицит ПЗ, не дублируя его на каждой сущности родителя. */
+const getSummaryDeficit = (task: ITablePTByEntityTask): number => {
+  // Отсутствующее в сводной ПЗ не имеет текущего дефицита.
+  return props.summaryByParent?.deficitByProductionTask.get(task.id) ?? 0;
+};
 
 const state = reactive<{
   selectedId: number | null;
@@ -280,6 +300,9 @@ const unmountCloseModal = (): void => {
 };
 
 const handleClickOnName = (item: ITablePTByEntityItem): void => {
+  // Не открываем краткую информацию без права просмотра соответствующей базы.
+  if (!canViewCatalogEntity(item.type)) return;
+
   state.selectedId = item.id;
 
   switch (item.type) {

@@ -435,6 +435,7 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="SETTINGS_OPERATIONS_PERMISSIONS.archive"
             class="operation-teh-page__button"
             data-testid="OperationTeh-Content-Buttons-Button-3"
             size="small"
@@ -494,7 +495,9 @@
 import { useTour } from '@/extensions/use-tour';
 import { operationTehPageTour } from './operation-teh-page.tour';
 import { computed, defineAsyncComponent, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+
+import { usePermissionsStore } from '@/stores/permissions';
+
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
   OperationTehCutType,
@@ -508,6 +511,7 @@ import { IModalOperationTehForm } from '@/components/OperationTeh/interface';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { isAbortError, showMessage } from '@/utils';
 import { WorkStartCalcTypeLabelEnum } from '@/utils/enums';
+import { SETTINGS_OPERATIONS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import useOperation from '@/api/operation';
 import useUsers from '@/api/users';
 import { isClientError } from '@pksep/reqi';
@@ -516,7 +520,7 @@ const ModalOperationTeh = defineAsyncComponent(
   () => import('@/components/OperationTeh/ModalOperationTeh.vue')
 );
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const {
   getAllTypeOperations,
   fetchCreateTypeOperation,
@@ -541,10 +545,13 @@ const state = reactive<IOperationTehPageState>({
   typeEntity: OperationTehTypeEntity.create
 });
 
-const hasAccess = computed(() =>
-  authStore.hasRoleAccess('settings', 'changeEverything', 'operations', true)
-);
 const isChoosenOperation = computed(() => Boolean(state.currentOperation));
+
+/** Определяет доступность архивирования типа операции для текущей роли. */
+const canArchive = computed(() =>
+  permissionsStore.canRequirement(SETTINGS_OPERATIONS_PERMISSIONS.archive)
+);
+
 const computedOptions = computed((): IOperationTehOption[] =>
   state.operations.map(operation => {
     const cut: OperationTehCutType | null = operation.list
@@ -599,6 +606,9 @@ const showEdit = (): void => {
 };
 
 const showConfirm = (): void => {
+  // Диалог подтверждения не открывается для запрещённого ролевого действия.
+  if (!canArchive.value) return;
+
   state.isShowConfirm = true;
 };
 
@@ -631,8 +641,6 @@ const handleClose = (): void => {
 
 /** Сохраняет созданный или изменённый тип операции. */
 const handleSave = async (form: IModalOperationTehForm): Promise<void> => {
-  if (!hasAccess.value) return;
-
   // Показываем общий loader на время изменения данных.
   state.loader = true;
 
@@ -677,7 +685,7 @@ const handleSave = async (form: IModalOperationTehForm): Promise<void> => {
 
 /** Архивирует выбранный тип операции через API. */
 const handleDelete = async (): Promise<void> => {
-  if (!hasAccess.value || !state.currentOperation) return;
+  if (!canArchive.value || !state.currentOperation) return;
 
   // Сохраняем идентификатор до выполнения асинхронного запроса.
   const operationId = state.currentOperation.id;

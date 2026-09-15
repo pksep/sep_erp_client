@@ -142,6 +142,7 @@
                     :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Wrapper`"
                   >
                     <div
+                      v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
                       class="modal-operation-by-pt__executer link"
                       :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Executer`"
                       @click="handleClickOnExecuter()"
@@ -539,6 +540,7 @@ import { isClientError } from '@pksep/reqi';
 import { EntityTypes, openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const { state: stateOperationByPt, fetchTaskByOperation } =
   useOperationByPtTable({

@@ -119,6 +119,14 @@
         }"
         :data-testid="`${props.dataTestid}-Table-delayProduction`"
       />
+      <!-- Просрочка расчётного начала работ, ч -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('calculatedStartTimeDelay')
+        }"
+        :data-testid="`${props.dataTestid}-Table-calculatedStartTimeDelay`"
+      />
 
       <!-- Потребность по заказам склада -->
       <col
@@ -349,6 +357,28 @@
           Просрочка изготовления, ч
         </TableThSort>
 
+        <TableThSort
+          v-model="
+            state.sortThColumns[
+              ProductionPlanSortField.calculatedStartTimeDelay
+            ].sortDesc
+          "
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_delay-roduction"
+          data-tour-id="MetalloworkingScladTable-CalculatedStartTimeDelay"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.has('calculatedStartTimeDelay'),
+            'no-print': !props.selectedColumns.has('calculatedStartTimeDelay')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-calculatedStartTimeDelay`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSortTh(ProductionPlanSortField.calculatedStartTimeDelay)
+          "
+        >
+          Просрочка расчётного начала работ, ч
+        </TableThSort>
+
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_demand"
           :class="{
@@ -466,7 +496,7 @@
               class="metalloworking-sclad-table__wrapper"
               :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper`"
             >
-              <YPopover
+              <ActionPopover
                 class="metalloworking-sclad-table__popover"
                 tooltip="Заказы и др."
                 :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
@@ -524,6 +554,7 @@
 
           <!-- Наименование -->
           <YTableTd
+            v-permission-disabled="DETALS_VIEW_PERMISSION"
             class="metalloworking-sclad-table__td metalloworking-sclad-table__td_name link"
             :class="{
               'metalloworking-sclad-table__td_selected':
@@ -646,6 +677,25 @@
             {{ getTimeHoursFromMinutes(item.delayProduction) }}
           </YTableTd>
 
+          <YTableTd
+            v-number-colored.isPositive
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('calculatedStartTimeDelay'),
+              'no-print': !props.selectedColumns.has('calculatedStartTimeDelay')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-CalculatedStartTimeDelay`"
+          >
+            {{
+              typeof item.calculatedStartTimeDelay === 'number'
+                ? typeof item.calculatedStartTimeDelay === 'number'
+                  ? getTimeHoursFromMinutes(item.calculatedStartTimeDelay)
+                  : '-'
+                : '-'
+            }}
+          </YTableTd>
+
           <!-- Потребность по заказам склада -->
           <YTableTd
             class="metalloworking-sclad-table__td center link"
@@ -725,7 +775,6 @@
         />
 
         <ModalWorkersForIzd
-          :access="hasAcess"
           :data-testid="`${props.dataTestid}-ModalWorkersForIzd`"
           :izd="state.selectedDetal"
           :open="state.isShowEdit"
@@ -749,6 +798,7 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import {
   IMetalloworkingScladExtensionTableItem,
   IMetalloworkingScladTableEmit,
@@ -758,7 +808,6 @@ import {
 } from '@/components/Sclad/MetalloworkingSclad/interface';
 import TableImage from '@/UI/TableImage.vue';
 import usePopover from '@/extensions/popover/use-popover';
-import { useAuthStore } from '@/stores/auth';
 import {
   ITableSortThItem,
   ITableSortThItemWithNumber
@@ -782,6 +831,13 @@ import TableThSort from '@/UI/Table/TableThSort.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import {
+  DETALS_VIEW_PERMISSION,
+  WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
+import { PERMISSION_DENIED_ACTION_REASON } from '@/utils/permissions/permission-messages';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -823,7 +879,7 @@ const unmountRefreshTable = (): void => {
   emit('unmount-refresh');
 };
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
 
 const selectedIds = computed(() =>
@@ -833,11 +889,8 @@ const selectedIds = computed(() =>
 const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
 
 const hasAcess = computed(() =>
-  authStore.hasRoleAccess(
-    'sclad',
-    'changeEverything',
-    'stockOrderMetalworking',
-    true
+  permissionsStore.canRequirement(
+    WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS.update
   )
 );
 
@@ -889,6 +942,11 @@ const state = reactive<{
     },
     [ProductionPlanSortField.productionDelay]: {
       sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.calculatedStartTimeDelay]: {
+      sortField: ProductionPlanSortField.calculatedStartTimeDelay,
       sortDesc: undefined,
       number: 0
     },
@@ -1028,6 +1086,8 @@ watch(
 );
 
 const handleClickName = (detalId: number): void => {
+  if (!permissionsStore.canRequirement(DETALS_VIEW_PERMISSION)) return;
+
   state.selectedDetalId = detalId;
   state.isShowDetal = true;
 };
@@ -1095,6 +1155,14 @@ const init = (): void => {
 };
 
 const handleOpenEdit = (item: IMetalloworkingScladExtensionTableItem): void => {
+  // Пункт меню не открывает редактор при программном обходе disabled-состояния.
+  if (
+    !permissionsStore.canRequirement(
+      WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS.update
+    )
+  )
+    return;
+
   state.selectedDetal = {
     id: item.entityId,
     name: item.name,
@@ -1120,6 +1188,7 @@ const getItemsWithActions = (
       popovers: [
         {
           value: 'Заказы',
+          permission: ORDERS_LIST_VIEW_POLICY,
           function: () => {
             state.selectedDetalId = item.entityId;
             state.isShowOrders = true;
@@ -1128,6 +1197,10 @@ const getItemsWithActions = (
 
         {
           value: 'Редактирование',
+          disabled: !permissionsStore.canRequirement(
+            WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS.update
+          ),
+          disabledReason: PERMISSION_DENIED_ACTION_REASON,
           function: () => {
             handleOpenEdit(item);
           }

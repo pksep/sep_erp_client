@@ -3,7 +3,13 @@ import { useAuthStore } from '@/stores/auth';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import { showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
-import { ModelUserTableConfig } from '@pksep/zod-shared';
+import {
+  createCorrectColumnConfig,
+  ModelUserTableConfig,
+  productionTaskByEquipmentTableConfig,
+  productionTaskByOperationTableConfig,
+  productionTaskByUserTableConfig
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
@@ -26,7 +32,26 @@ const useTablesStore = defineStore('tables', () => {
 
     if (!auth) return;
 
-    configTables.value = await fetchGetTableConfigByUserId(auth.id);
+    const loadedConfig = await fetchGetTableConfigByUserId(auth.id);
+
+    // Старый сохранённый конфиг дополняем новыми колонками через общий
+    // алгоритм сервера, сохраняя порядок и явное скрытие пользователем.
+    // Выполняется один раз при загрузке настроек, без дополнительных запросов.
+    configTables.value = {
+      ...loadedConfig,
+      production_task_by_user: createCorrectColumnConfig(
+        loadedConfig.production_task_by_user ?? [],
+        productionTaskByUserTableConfig
+      ),
+      production_task_by_operation: createCorrectColumnConfig(
+        loadedConfig.production_task_by_operation ?? [],
+        productionTaskByOperationTableConfig
+      ),
+      production_task_by_equipment: createCorrectColumnConfig(
+        loadedConfig.production_task_by_equipment ?? [],
+        productionTaskByEquipmentTableConfig
+      )
+    };
 
     isLoad.value = true;
   };

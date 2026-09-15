@@ -109,7 +109,6 @@ import { useTour } from '@/extensions/use-tour';
 import { ostatkPCBDTour } from './ostatk-pcbd.tour';
 import { reactive, computed, defineAsyncComponent } from 'vue';
 
-import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
@@ -145,7 +144,6 @@ const ModalProduct = defineAsyncComponent(
 const cbedStore = useCbedStore();
 const productStore = useProductStore();
 const detalStore = useDetalStore();
-const authStore = useAuthStore();
 const { setQueries } = useFilters();
 
 const state = reactive({
@@ -190,10 +188,7 @@ const state = reactive({
   allProduct: computed(() => productStore.allProduct),
   allDetalCount: computed(() => detalStore.allDetalCount),
   totalCbedCount: computed(() => cbedStore.totalCbedCount),
-  allProductsCount: computed(() => productStore.allProductsCount),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('sclad', 'changeEverything', 'residuals', true)
-  )
+  allProductsCount: computed(() => productStore.allProductsCount)
 });
 
 const unmountCloseModal = (): void => {

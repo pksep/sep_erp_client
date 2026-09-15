@@ -146,6 +146,13 @@ const useShipments = () => {
     return res;
   };
 
+  /** Загружает спецификацию заказа по правам отгрузки, без доступа к базе изделий. */
+  const fetchShipmentComplectation = async (
+    id: number
+  ): Promise<ModelShipments> => {
+    return serverApi.get(`/shipments/complectation/${id}`, { parsed: true });
+  };
+
   const fetchAttributes = async (
     dto: GetAttributesDto
   ): Promise<ModelShipments[]> => {
@@ -255,6 +262,7 @@ const useShipments = () => {
     fetchIncludesFolderSh,
     fetchAllShipmentsById,
     fetchIzdToShipments,
+    fetchShipmentComplectation,
     fetchAttributes,
     fetchAllShipmentsListPagination,
     updateDateUrgency,

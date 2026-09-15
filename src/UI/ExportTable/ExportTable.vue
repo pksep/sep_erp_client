@@ -6,6 +6,7 @@
       </slot>
     </h4>
     <p
+      v-if="props.showDescription"
       class="export-table__description"
       :data-testid="`${props.dataTestid}-Description`"
     >
@@ -30,10 +31,10 @@
                 data-testid="TotalCheckbox-Wrapper"
               >
                 <YCheckbox
-                  v-model="state.totalChecked"
                   data-testid="Checkbox-AllItems"
                   size="small"
                   :disabled="state.columns.length === 0"
+                  :model-value="totalChecked"
                   @change="handleCheckAll"
                 />
               </div>
@@ -81,7 +82,9 @@
             >
               {{
                 props.translationPrefix
-                  ? $tt(`${props.translationPrefix}.${col.field}`)
+                  ? $tt(
+                      `${props.translationPrefix}.${col.translationKey || col.field}`
+                    )
                   : col.label
               }}
             </YTableTd>
@@ -89,41 +92,49 @@
         </template>
       </YTable>
     </div>
-    <div
-      class="export-table__table-buttons"
-      :data-testid="`${props.dataTestid}-Buttons`"
+    <Teleport
+      :disabled="!props.buttonsContainer"
+      :to="props.buttonsContainer || 'body'"
     >
-      <YButton
-        class="export-table__table-button export-table__table-button_cancel"
-        size="little"
-        type="outline"
-        :data-testid="`${props.dataTestid}-Buttons-Cancel`"
-        @click="handleCancel"
+      <div
+        class="export-table__table-buttons"
+        :class="{
+          'export-table__table-buttons_external': props.buttonsContainer
+        }"
+        :data-testid="`${props.dataTestid}-Buttons`"
       >
-        {{ $tt('exportTable.buttons.cancel') }}
-      </YButton>
-
-      <slot name="active-button">
         <YButton
-          class="export-table__table-button export-table__table-button_print"
-          size="little"
-          :data-testid="`${props.dataTestid}-Buttons-Print`"
-          :disabled="!isCanPrint"
-          @click="handlePrint"
+          class="export-table__table-button export-table__table-button_cancel"
+          type="outline"
+          :data-testid="`${props.dataTestid}-Buttons-Cancel`"
+          :size="props.buttonsContainer ? 'medium' : 'little'"
+          @click="handleCancel"
         >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-
-          {{ $tt('exportTable.buttons.print') }}
+          {{ $tt('exportTable.buttons.cancel') }}
         </YButton>
-      </slot>
-    </div>
+
+        <slot name="active-button">
+          <YButton
+            class="export-table__table-button export-table__table-button_print"
+            :data-testid="`${props.dataTestid}-Buttons-Print`"
+            :disabled="!isCanPrint"
+            :size="props.buttonsContainer ? 'medium' : 'little'"
+            @click="handlePrint"
+          >
+            <template #left-icon>
+              <YIcon height="16" name="printer" width="16" />
+            </template>
+
+            {{ $tt('exportTable.buttons.print') }}
+          </YButton>
+        </slot>
+      </div>
+    </Teleport>
   </aside>
 </template>
 
 <script setup lang="ts" generic="T extends string | number, ExportData">
-import { reactive, computed, watch, ComputedRef, onMounted } from 'vue';
+import { reactive, computed, watch, ComputedRef } from 'vue';
 import { $tt } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
 
@@ -136,6 +147,7 @@ import { ExportTypesEnum } from './interface/interface';
 
 const props = withDefaults(defineProps<IExportTableProps<T, ExportData>>(), {
   dataTestid: 'ExportTable',
+  showDescription: true,
   type: ExportTypesEnum.pdf
 });
 
@@ -148,19 +160,46 @@ const state = reactive<{
   setInformationOfExport: ComputedRef<string>;
   columns: IExportTableItems<T>[];
   searchString: string;
-  totalChecked: boolean;
 }>({
   checkColumns: props.checkColumns ?? new Set(),
   setInformationOfExport: computed(() =>
     props.type === ExportTypesEnum.pdf ? 'exportTable.pdf' : 'exportTable.excel'
   ),
   columns: [],
-  searchString: '',
-  totalChecked: false
+  searchString: ''
 });
 
+// Общий флажок всегда отражает видимые строки, а не отдельное устаревшее состояние.
+const totalChecked = computed(
+  () =>
+    state.columns.length > 0 &&
+    state.columns.every(column => state.checkColumns.has(column.field))
+);
+
+watch(
+  () => props.checkColumns,
+  columns => {
+    // Родитель может сбросить или заменить выбор после скачивания либо отмены.
+    if (props.type === ExportTypesEnum.excel) {
+      state.checkColumns = new Set(columns ?? []);
+    }
+  },
+  { deep: true, immediate: true }
+);
+
+/** Передаёт Excel-столбцы в порядке таблицы, независимо от порядка кликов. */
 const unmountSelect = (): void => {
-  emits('unmount-select', state.checkColumns);
+  // Set хранит историю включения: повторный выбор не должен перемещать колонку.
+  const selectedColumns =
+    props.type === ExportTypesEnum.excel
+      ? new Set(
+          props.columns
+            .filter(column => state.checkColumns.has(column.field))
+            .map(column => column.field)
+        )
+      : state.checkColumns;
+
+  emits('unmount-select', selectedColumns);
 };
 
 const handleCheckAll = (isSelected: boolean | null): void => {
@@ -169,7 +208,6 @@ const handleCheckAll = (isSelected: boolean | null): void => {
     state.columns.forEach(item => state.checkColumns.add(item.field));
   } else state.checkColumns.clear();
   unmountSelect();
-  setTotalCheck();
 };
 
 const handleSelect = (id: string | number): void => {
@@ -178,15 +216,7 @@ const handleSelect = (id: string | number): void => {
   } else {
     state.checkColumns.add(id);
   }
-  setTotalCheck();
   unmountSelect();
-};
-
-const setTotalCheck = (): void => {
-  const chekectColumns = Array.from(state.checkColumns);
-
-  state.totalChecked =
-    chekectColumns.length === state.columns.length && chekectColumns.length > 0;
 };
 
 const initColumns = (cols: unknown[]): void => {
@@ -195,6 +225,7 @@ const initColumns = (cols: unknown[]): void => {
 
 const handleSearch = (key: string): void => {
   state.checkColumns.clear();
+  unmountSelect();
   if (key !== '') {
     state.columns = JSON.parse(
       JSON.stringify(
@@ -224,8 +255,11 @@ watch(
   }
 );
 
+/** Сбрасывает также родительский Excel-выбор и подсветку перед закрытием. */
 const handleCancel = (): void => {
   state.checkColumns.clear();
+  // Excel-потребители получают отдельный Set: очистки локальной копии недостаточно.
+  if (props.type === ExportTypesEnum.excel) unmountSelect();
   emits('unmount-cancel');
 };
 
@@ -240,10 +274,6 @@ watch(
   },
   { immediate: true }
 );
-
-onMounted(() => {
-  setTotalCheck();
-});
 </script>
 
 <style scoped>
@@ -283,6 +313,15 @@ p.export-table__description {
   background-color: var(--surface-overlay);
   border-radius: 10px;
   box-shadow: 0px 0px 22px 0px #00000012;
+}
+
+/* При переносе рамку и отступы уже предоставляет штатная панель ModalRight. */
+.export-table__table-buttons_external {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  align-items: center;
 }
 
 .export-table__table-wrapper {

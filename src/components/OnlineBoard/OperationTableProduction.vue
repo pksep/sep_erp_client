@@ -126,7 +126,7 @@
               @click.stop
             >
               <div class="center_block">
-                <YPopover
+                <ActionPopover
                   tooltip="Заказы и производственные задания"
                   :is-show="
                     statePopover.popoverOpen[getPopoverId(productionItem, inx)]
@@ -134,10 +134,15 @@
                   :options="[
                     {
                       value: 'Производственные задания',
+                      disabled: !permissionsStore.canRequirement(
+                        PRODUCTION_TASKS_VIEW_PERMISSION
+                      ),
+                      disabledReason: PRODUCTION_TASKS_VIEW_PERMISSION.reason,
                       function: () => dbClick(productionItem)
                     },
                     {
                       value: 'Заказы',
+                      permission: ORDERS_LIST_VIEW_POLICY,
                       function: () => openShipments(productionItem)
                     }
                   ]"
@@ -256,6 +261,11 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import {
+  getVisibleExcelColumnDefinitions,
+  OnlineBoardProductionExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
 import { random } from 'lodash';
 import {
   computed,
@@ -321,8 +331,15 @@ import {
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import vNumberColored from '@/utils/directives/v-number-colored';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import type { IOnlineBoardProductionItem } from './interfaces/interface';
 import usePopover from '@/extensions/popover/use-popover';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import {
+  getCatalogEntityViewPermission,
+  PRODUCTION_TASKS_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -351,6 +368,7 @@ const ModalOneProductionTaskNew = defineAsyncComponent(
 );
 
 const productionTaskStore = useProductionTaskStore();
+const permissionsStore = usePermissionsStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const tableStore = useTablesStore();
@@ -422,6 +440,11 @@ const state = reactive({
       sortField: ProductionPlanSortField.startTimeDelay,
       sortDesc: undefined,
       number: 0
+    },
+    [ProductionPlanSortField.calculatedStartTimeDelay]: {
+      sortField: ProductionPlanSortField.calculatedStartTimeDelay,
+      sortDesc: undefined,
+      number: 0
     }
   } as Record<
     ProductionPlanSortField,
@@ -488,7 +511,11 @@ watch(
         tablesEnumConfig.productionDelay,
         ProductionPlanSortField.productionDelay
       ],
-      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
+      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay],
+      [
+        tablesEnumConfig.calculatedStartTimeDelay,
+        ProductionPlanSortField.calculatedStartTimeDelay
+      ]
     ];
 
     for (const [column, sortType] of checkedColumns) {
@@ -840,35 +867,47 @@ const renderImageCell = (data: OperationProductionRenderData): VNodeChild =>
  * @returns VNode ячейки наименования.
  */
 const renderNameCell = (data: OperationProductionRenderData): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: 'operation-table__td operation-table__td_name link',
-      'data-testid': 'OperationTableProduction-tdName',
-      rowspan: data.rowspan,
-      onClick: () => openModal(data.productionItem)
-    },
-    {
-      default: () =>
-        h(
-          TableNameCell,
-          {
-            attention: data.productionItem?.entity?.attention,
-            description: data.productionItem?.entity?.description,
-            discontinued: data.productionItem?.entity?.discontinued,
-            footerDataTestid: `OperationTableProduction-Row${data.productionItem.id}-Name-Footer`,
-            isOrderedByStockOrder: data.productionItem?.isOrderedByStockOrder,
-            isShowReadness: false,
-            operations: data.productionItem.operations?.length || 0,
-            onUnmountClickOperation: () =>
-              openOperationPath(data.productionItem),
-            readness: 0
-          },
-          {
-            default: () => data.productionItem.entity?.name
-          }
+  withDirectives(
+    h(
+      TableTd,
+      {
+        class: 'operation-table__td operation-table__td_name link',
+        'data-testid': 'OperationTableProduction-tdName',
+        rowspan: data.rowspan,
+        onClick: () => openModal(data.productionItem)
+      },
+      {
+        default: () =>
+          h(
+            TableNameCell,
+            {
+              attention: data.productionItem?.entity?.attention,
+              description: data.productionItem?.entity?.description,
+              discontinued: data.productionItem?.entity?.discontinued,
+              footerDataTestid: `OperationTableProduction-Row${data.productionItem.id}-Name-Footer`,
+              isOrderedByStockOrder: data.productionItem?.isOrderedByStockOrder,
+              isShowReadness: false,
+              operations: data.productionItem.operations?.length || 0,
+              onUnmountClickOperation: () =>
+                openOperationPath(data.productionItem),
+              readness: 0
+            },
+            {
+              default: () => data.productionItem.entity?.name
+            }
+          )
+      }
+    ),
+    [
+      [
+        vPermissionDisabled,
+        getCatalogEntityViewPermission(
+          props.workingType === StockOrderType.metall
+            ? ActionEntityTypes.detal
+            : data.productionItem?.type_izd
         )
-    }
+      ]
+    ]
   );
 
 /**
@@ -963,25 +1002,31 @@ const renderStartTimeCell = (data: OperationProductionRenderData): VNodeChild =>
 const renderRequiredTimeCell = (
   data: OperationProductionRenderData
 ): VNodeChild =>
-  h(
-    TableTd,
-    {
-      class: [
-        'operation-table-production__td center',
-        {
-          link: data.productionItem.calculatedCreateTime
-        }
-      ],
-      'data-testid': 'OperationTableProduction-tdUrgencyDate',
-      rowspan: data.rowspan,
-      onClick: () => handleClickOnRequiredTime(data.productionItem)
-    },
-    {
-      default: () =>
-        data.productionItem.calculatedCreateTime
-          ? getLocalDateAndTime(data.productionItem.calculatedCreateTime, true)
-          : '-'
-    }
+  withDirectives(
+    h(
+      TableTd,
+      {
+        class: [
+          'operation-table-production__td center',
+          {
+            link: data.productionItem.calculatedCreateTime
+          }
+        ],
+        'data-testid': 'OperationTableProduction-tdUrgencyDate',
+        rowspan: data.rowspan,
+        onClick: () => handleClickOnRequiredTime(data.productionItem)
+      },
+      {
+        default: () =>
+          data.productionItem.calculatedCreateTime
+            ? getLocalDateAndTime(
+                data.productionItem.calculatedCreateTime,
+                true
+              )
+            : '-'
+      }
+    ),
+    [[vPermissionDisabled, ORDERS_LIST_VIEW_POLICY]]
   );
 
 /**
@@ -1064,20 +1109,27 @@ const renderChildrenCalculateNeedsTimeCell = (
   );
 
 /**
- * Рендерит просрочку начала работ.
+ * Рендерит фактическую или расчётную просрочку начала работ.
+ * @param isCalculated - Выбирает просрочку расчётного начала.
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки просрочки начала работ.
  */
 const renderStartTimeDelayCell = (
-  data: OperationProductionRenderData
+  data: OperationProductionRenderData,
+  isCalculated = false
 ): VNodeChild => {
-  const startTimeDelay = data.productionItem.startTimeDelay;
+  const startTimeDelay =
+    data.productionItem[
+      isCalculated ? 'calculatedStartTimeDelay' : 'startTimeDelay'
+    ];
   const isNumberDelay = typeof startTimeDelay === 'number';
 
   // Директиву применяем только для фактически полученного числового значения.
   return renderTextCellWithNumberDirective(
     'center',
-    'OperationTableProduction-tdStartTimeDelay',
+    isCalculated
+      ? 'OperationTableProduction-tdCalculatedStartTimeDelay'
+      : 'OperationTableProduction-tdStartTimeDelay',
     isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-',
     data.rowspan,
     isNumberDelay
@@ -1498,6 +1550,26 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           dataTestId: 'OperationTableProduction-thStartTimeDelay',
           dataTourId: 'OperationTableProduction-thStartTimeDelay',
           render: renderStartTimeDelayCell
+        });
+        break;
+
+      case tablesEnumConfig.calculatedStartTimeDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderProductionSortHeader(
+              data,
+              'Просрочка расчётного начала работ, ч',
+              'OperationTableProduction-thCalculatedStartTimeDelay',
+              'OperationTableProduction-thCalculatedStartTimeDelay',
+              ProductionPlanSortField.calculatedStartTimeDelay,
+              false,
+              ['operation-table__th_delay-start']
+            ),
+          width: 100,
+          dataTestId: 'OperationTableProduction-thCalculatedStartTimeDelay',
+          dataTourId: 'OperationTableProduction-thCalculatedStartTimeDelay',
+          render: data => renderStartTimeDelayCell(data, true)
         });
         break;
 
@@ -2205,6 +2277,14 @@ const handleSearch = (val: string) => {
  * @param item - Строка таблицы.
  */
 const openModal = item => {
+  const entityType =
+    props.workingType === StockOrderType.metall
+      ? ActionEntityTypes.detal
+      : item?.type_izd;
+  const permission = getCatalogEntityViewPermission(entityType);
+
+  if (permission && !permissionsStore.canRequirement(permission)) return;
+
   // Для МО всегда открывается карточка детали.
   if (props.workingType === StockOrderType.metall) {
     state.openDetal = true;
@@ -2245,6 +2325,14 @@ const openShipments = item => {
 const handlePaginate = (event: Event) => {
   emit('unmount-pagination', event);
 };
+/** Логическая колонка операций выбирается один раз, даже когда занимает несколько ячеек. */
+const excelColumnDefinitions = computed(() =>
+  getVisibleExcelColumnDefinitions(
+    OnlineBoardProductionExcelExportColumnDefinitions,
+    sortedColumnItemsBody.value.map(column => column.key)
+  )
+);
+defineExpose({ excelColumnDefinitions });
 </script>
 
 <style scoped>

@@ -155,6 +155,7 @@
               >
                 <span
                   v-if="!!state.selectedProduct"
+                  v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                   class="link break-all"
                   :data-testid="`${props.dataTestid}-AttachmentsValue-Link`"
                   @click="openChangeProductModal"
@@ -169,6 +170,7 @@
                   :data-testid="`${props.dataTestid}-AttachmentsButtons-Wrapper`"
                 >
                   <YButton
+                    v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                     class="no-print"
                     :data-testid="`${props.dataTestid}-AttachmentsButtons-Select`"
                     @click="openChangeProductModal"
@@ -176,6 +178,7 @@
                     >Выбрать</YButton
                   >
                   <YButton
+                    v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                     class="attachments-buttons__button no-print"
                     :data-testid="`${props.dataTestid}-AttachmentsButtons-CopyProduct`"
                     :disabled="!state.selectedProduct"
@@ -208,6 +211,7 @@
               >
                 <span
                   v-if="!!state.selectedCompany"
+                  v-permission-disabled="COMPANIES_VIEW_PERMISSION"
                   class="link break-all"
                   :data-testid="`${props.dataTestid}-Buyer-SelectedCompany`"
                   @click="state.openModalBuyer = true"
@@ -218,6 +222,7 @@
                   :data-testid="`${props.dataTestid}-Buyer-AttachmentsButtons`"
                 >
                   <YButton
+                    v-permission-disabled="COMPANIES_VIEW_PERMISSION"
                     class="no-print"
                     :data-testid="`${props.dataTestid}-OpenBuyersButton`"
                     @click="openBuyersModal"
@@ -320,15 +325,31 @@
           <h4 :data-testid="`${props.dataTestid}-PositionInAccount-Title`">
             Все позиции по заказу
           </h4>
-          <div class="add-order__table-wrapper">
-            <ShipmentsTable
-              in-modal
-              :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
-              :parent-id="state.shipIdForChildren"
-              :shipment-status="[statusShipment.all]"
-              :shipments="state.childrensToShow"
-              @setProps="setShipments"
-            />
+          <div class="add-order__positions-export-layout">
+            <div class="add-order__table-wrapper">
+              <ShipmentsTable
+                ref="orderPositionsTable"
+                in-modal
+                :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
+                :parent-id="state.shipIdForChildren"
+                :selected-columns="selectedExcelColumns"
+                :shipment-status="[statusShipment.all]"
+                :shipments="state.childrensToShow"
+                @setProps="setShipments"
+              />
+            </div>
+            <div class="add-order__positions-export-actions no-print">
+              <TableExcelExportControl
+                data-testid="AddOrder-Positions-ExcelExport"
+                data-tour-id="AddOrder-Positions-ExcelExport"
+                side-panel-target=".add-order__table-wrapper"
+                side-panel
+                :column-definitions="ShipmentExcelExportColumnDefinitions"
+                :create-request="createPositionsExcelExportRequest"
+                :disabled="orderPositionsTable?.isExcelExportDisabled ?? true"
+                @selection-change="selectedExcelColumns = $event"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -422,6 +443,8 @@ import {
   nextTick,
   onMounted,
   reactive,
+  ref,
+  useTemplateRef,
   watch
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -431,12 +454,10 @@ import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import {
   ActionEntityTypes,
-  EnumCompanyType,
   IzdType,
   openInNewTab,
   statusShipment
 } from '@pksep/zod-shared';
-import { useCompanyStore } from '@/stores/company';
 import { useUsersStore } from '@/stores/users';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
@@ -449,6 +470,25 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import printJS from 'print-js';
+import {
+  COMPANIES_VIEW_PERMISSION,
+  PRODUCTS_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  ShipmentExcelExportColumnDefinitions,
+  type CreateExcelExportDtoZodType
+} from '@pksep/zod-shared';
+
+const orderPositionsTable = useTemplateRef('orderPositionsTable');
+const selectedExcelColumns = ref<Set<string>>(new Set());
+
+/** Экспортирует только таблицу сохранённых позиций, не самостоятельную форму заказа. */
+const createPositionsExcelExportRequest = (
+  columns: string[]
+): CreateExcelExportDtoZodType => {
+  return orderPositionsTable.value.createExcelExportRequest(columns);
+};
 
 const ModalProduct = defineAsyncComponent(
   () => import('@/components/BaseProduct/ModalProduct.vue')
@@ -471,7 +511,6 @@ const ModalCompany = defineAsyncComponent(
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
-const companyStore = useCompanyStore();
 const authStore = useAuthStore();
 const userStore = useUsersStore();
 const route = useRoute();
@@ -517,9 +556,6 @@ const state = reactive({
   ]),
   userOptions: [],
   changeKol: false,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('issueShipments', 'changeEverything')
-  ),
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
   parentShipment: null,
   selectUser: '',
@@ -975,10 +1011,6 @@ onMounted(async () => {
 
   state.loader = true;
 
-  await companyStore.fetchAllCompaniesPagination({
-    filterByTypes: [EnumCompanyType.buyer]
-  });
-
   state.listCbed = [];
   state.listDetal = [];
   state.listPokDet = [];
@@ -1246,5 +1278,27 @@ const { startThisTour } = useTour('add-order-tour', addOrderTour);
   margin-bottom: 100px;
   border-radius: 10px;
   background-color: var(--surface-overlay);
+}
+
+.add-order__positions-export-layout {
+  position: relative;
+  min-width: 0;
+  margin-bottom: 50px;
+}
+.add-order__positions-export-layout .add-order__table-wrapper {
+  margin-bottom: 0;
+}
+.add-order__positions-export-actions {
+  display: flex;
+  justify-content: flex-end;
+  height: 40px;
+  margin-top: 10px;
+}
+.add-order__positions-export-layout:has(
+    .table-excel-export-control__column-selection_side-panel
+  )
+  :is(.add-order__table-wrapper, .add-order__positions-export-actions) {
+  margin-right: 322px;
+  min-width: 0;
 }
 </style>

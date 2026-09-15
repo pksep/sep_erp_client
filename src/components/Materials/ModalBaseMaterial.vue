@@ -37,7 +37,6 @@ import { modalBaseMaterialTour } from './modal-base-material.tour';
  * Кликнул на "Комплектация - Добавить" Выбрать "Стандартную или покупную деталь (тип ПД)"
  */
 import { reactive, computed, onMounted } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import BaseModal from '@/layouts/BaseModal.vue';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
@@ -46,7 +45,6 @@ import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import { ModelMaterial } from '@pksep/zod-shared';
 
 const materialStore = useMaterialStore();
-const authStore = useAuthStore();
 const props = withDefaults(defineProps<IModalBaseMaterialProps>(), {
   light: false,
   title: 'Добавление материала'
@@ -66,9 +64,6 @@ const state = reactive({
   pokDetList: [],
   openBanDialog: false,
   openModal: false,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseMaterial', 'changeEverything')
-  ),
   idsToIgnore: []
 });
 

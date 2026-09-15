@@ -38,6 +38,10 @@
         <YTableTh
           class="deficit-cbed-table__th_number"
           data-tour-id="DeficitCbed-HeadRow-Number"
+          :class="{
+            'deficit-cbed-table__th_selected':
+              props.selectedColumns.has('number')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
         >
           №
@@ -46,6 +50,10 @@
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_designation"
           data-tour-id="DeficitCbedTable-Designation"
+          :class="{
+            'deficit-cbed-table__th_selected':
+              props.selectedColumns.has('designation')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThDesignation`"
         >
           Обозначение
@@ -54,6 +62,9 @@
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_name"
           data-tour-id="DeficitCbedTable-Name"
+          :class="{
+            'deficit-cbed-table__th_selected': props.selectedColumns.has('name')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThName`"
         >
           Наименование
@@ -67,6 +78,11 @@
           "
           class="deficit-cbed-table__th deficit-cbed-table__th_date-ready"
           data-tour-id="DeficitCbedTable-DateReady"
+          :class="{
+            'deficit-cbed-table__th_selected': props.selectedColumns.has(
+              'warehouseReadinessDate'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
           :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
@@ -77,6 +93,10 @@
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_deficit"
           data-tour-id="DeficitCbedTable-Deficit"
+          :class="{
+            'deficit-cbed-table__th_selected':
+              props.selectedColumns.has('deficit')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThDeficit`"
         >
           Общий дефицит
@@ -85,6 +105,10 @@
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_demand"
           data-tour-id="DeficitCbedTable-Demand"
+          :class="{
+            'deficit-cbed-table__th_selected':
+              props.selectedColumns.has('orderDemand')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThDemand`"
         >
           <YTooltip
@@ -100,6 +124,10 @@
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_remaining"
           data-tour-id="DeficitCbedTable-Remaining"
+          :class="{
+            'deficit-cbed-table__th_selected':
+              props.selectedColumns.has('remaining')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThRemaining`"
         >
           Кол-во
@@ -108,6 +136,10 @@
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_status"
           data-tour-id="DeficitCbedTable-Status"
+          :class="{
+            'deficit-cbed-table__th_selected':
+              props.selectedColumns.has('status')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThStatus`"
         >
           Статус
@@ -116,6 +148,10 @@
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_min-remaining"
           data-tour-id="DeficitCbedTable-MinRemaining"
+          :class="{
+            'deficit-cbed-table__th_selected':
+              props.selectedColumns.has('minRemaining')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThMinRemaining`"
         >
           Мин. остаток
@@ -124,6 +160,11 @@
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_recommend-remaining"
           data-tour-id="DeficitCbedTable-RecommendedRemaining"
+          :class="{
+            'deficit-cbed-table__th_selected': props.selectedColumns.has(
+              'recommendedRemaining'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThRecommendRemaining`"
         >
           Рек. остаток
@@ -132,6 +173,10 @@
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_time-norm"
           data-tour-id="DeficitCbedTable-TimeNorm"
+          :class="{
+            'deficit-cbed-table__th_selected':
+              props.selectedColumns.has('timeNorm')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThTimeNorm`"
         >
           <YTooltip
@@ -147,6 +192,10 @@
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_quantity"
           data-tour-id="DeficitCbedTable-Quantity"
+          :class="{
+            'deficit-cbed-table__th_selected':
+              props.selectedColumns.has('ownQuantity')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThQuantity`"
         >
           <YTooltip
@@ -162,6 +211,10 @@
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_order-by-production"
           data-tour-id="DeficitCbedTable-OrderByProduction"
+          :class="{
+            'deficit-cbed-table__th_selected':
+              props.selectedColumns.has('ordered')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThOrderByProduction`"
         >
           Заказано на складе
@@ -170,6 +223,10 @@
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_real-remaning"
           data-tour-id="DeficitCbedTable-RealRemaining"
+          :class="{
+            'deficit-cbed-table__th_selected':
+              props.selectedColumns.has('realRemaining')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThRealRemaining`"
         >
           <YTooltip
@@ -245,7 +302,7 @@
             @mousedown.stop
           >
             <div class="deficit-cbed-table__wrapper">
-              <YPopover
+              <ActionPopover
                 tooltip="Заказы, Примечание"
                 :data-testid="`${dataTestid}-Row${cbed.id}-TdPopover-Popover`"
                 :is-show="statePopover.popoverOpen[cbed.id]"
@@ -273,6 +330,7 @@
 
           <!-- Наименование -->
           <YTableTd
+            v-permission-disabled="CBEDS_VIEW_PERMISSION"
             class="deficit-cbed-table__td"
             :data-testid="`${dataTestid}-Row${cbed.id}-TdName`"
             @click.stop="handleClickOnName(cbed)"
@@ -453,6 +511,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import {
   IDeficitCbedItem,
   IDeficitCbedTableEmit,
@@ -475,6 +535,7 @@ import {
 } from '@pksep/zod-shared';
 import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import { useWarehouseReadinessDateAttention } from '@/extensions/use-warehouse-readiness-date-attention';
+import { CBEDS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import {
   computed,
   defineAsyncComponent,
@@ -502,7 +563,8 @@ defineOptions({
 
 const props = withDefaults(defineProps<IDeficitCbedTableProps>(), {
   dataTestid: 'DeficitCbedTable',
-  isErrorFetch: false
+  isErrorFetch: false,
+  selectedColumns: () => new Set()
 });
 const emit = defineEmits<IDeficitCbedTableEmit>();
 
@@ -699,6 +761,7 @@ const getPopoverOptions = (cbed: IDeficitCbedItem): ITableItemPopover => {
     popover: [
       {
         value: 'Заказы',
+        permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           handleClickOnOrder(cbed);
         }
@@ -789,6 +852,10 @@ defineExpose({
 </script>
 
 <style scoped>
+th.deficit-cbed-table__th_selected {
+  background-color: var(--table-surface-accent);
+}
+
 th.deficit-cbed-table__th {
   height: 66px;
   hyphens: auto;

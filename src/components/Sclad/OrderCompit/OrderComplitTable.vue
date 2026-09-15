@@ -19,6 +19,10 @@
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_number"
+          data-excel-column="number"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('number')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
           data-tour-id="OrderComplitTable-Column-Element-2"
         >
@@ -27,6 +31,10 @@
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_shipment-date"
+          data-excel-column="date"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('date')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
           data-tour-id="OrderComplitTable-Column-OrdercomplitTableHeadersDateshipment-3"
         >
@@ -35,6 +43,11 @@
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_number-shipment"
+          data-excel-column="shipment"
+          :class="{
+            'excel-export-column-selected':
+              props.selectedColumns?.has('shipment')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThNumberShipment`"
           data-tour-id="OrderComplitTable-Column-OrdercomplitTableHeadersNumbershipment-4"
         >
@@ -49,6 +62,10 @@
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_buyer"
+          data-excel-column="buyer"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('buyer')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThBuyer`"
           data-tour-id="OrderComplitTable-Column-OrdercomplitTableHeadersBuyer-6"
         >
@@ -57,6 +74,10 @@
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_number-order"
+          data-excel-column="order"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('order')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThNumberOrder`"
           data-tour-id="OrderComplitTable-Column-OrdercomplitTableHeadersNumberorder-7"
         >
@@ -65,6 +86,11 @@
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_article"
+          data-excel-column="article"
+          :class="{
+            'excel-export-column-selected':
+              props.selectedColumns?.has('article')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThArticle`"
           data-tour-id="OrderComplitTable-Column-OrdercomplitTableHeadersArticle-8"
         >
@@ -73,6 +99,10 @@
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_name"
+          data-excel-column="name"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('name')
+          }"
           :data-testid="`${dataTestid}-HeadRow-ThName`"
           data-tour-id="OrderComplitTable-Column-OrdercomplitTableHeadersName-9"
         >
@@ -168,6 +198,7 @@
             :data-testid="`${dataTestid}-RowShipment-${shipment.id}`"
           >
             <YTableTd
+              v-permission-disabled="SHIPMENT_COMPLECTATION_VIEW_POLICY"
               class="order-complit-table__td"
               :data-testid="`${dataTestid}-RowShipment-${shipment.id}-TdPopover`"
               @click.stop="
@@ -222,6 +253,7 @@
             </YTableTd>
 
             <YTableTd
+              v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
               class="order-complit-table__td order-complit-table__td_link"
               :data-testid="`${dataTestid}-RowShipment-${shipment.id}-TdNameProduct`"
               @click="handleOpenProduct(shipment.productId)"
@@ -261,6 +293,7 @@
           :key="state.keyComplectation"
           :data-testid="`OrderComplit-ModalKomplect-ComplectationModal${state.selectedShipment?.id}`"
           :shipment="state.selectedShipment"
+          @close="state.isShowComplecationModal = false"
         />
 
         <ModalShComlitUpdate
@@ -293,6 +326,7 @@ import {
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
 import {
+  ActionEntityTypes,
   dateToFormat,
   ModelShComplit,
   ModelShipments
@@ -301,6 +335,12 @@ import { random } from 'lodash';
 import { defineAsyncComponent, onMounted, reactive, watch } from 'vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
+import {
+  PRODUCTS_VIEW_PERMISSION,
+  SHIPMENT_COMPLECTATION_VIEW_POLICY
+} from '@/utils/permissions/permission-policies';
+import { usePermissionsStore } from '@/stores/permissions';
 
 const ModalProduct = defineAsyncComponent(
   () => import('@/components/BaseProduct/ModalProduct.vue')
@@ -321,7 +361,9 @@ defineOptions({
 });
 
 const { $tt } = useTransate();
+const permissionsStore = usePermissionsStore();
 const { getActulaShipmentDate } = useOrderComplitTable();
+const { canViewCatalogEntity } = useCatalogEntityPermissions();
 const {
   state: stateComplitPopover,
   closePopover: closePopoverComplit,
@@ -406,7 +448,11 @@ const handleOpenDesciption = (description: string): void => {
   state.isShowDescriptionModal = true;
 };
 
+/** Открывает состав заказа по правам отгрузки, независимо от базы изделий. */
 const handleOpenComplectetion = (shipment: ModelShipments): void => {
+  if (!permissionsStore.canRequirement(SHIPMENT_COMPLECTATION_VIEW_POLICY))
+    return;
+
   state.keyComplectation = random(1, 999);
   state.selectedShipment = shipment;
   state.isShowComplecationModal = true;
@@ -418,6 +464,8 @@ const handleOpenComplit = (complit: ModelShComplit): void => {
 };
 
 const handleOpenProduct = (id: number): void => {
+  if (!canViewCatalogEntity(ActionEntityTypes.product)) return;
+
   state.selectedProductId = id;
   state.isShowProductModal = true;
 };
@@ -566,5 +614,8 @@ th.order-complit-table__th {
 
 .order-complit-table__skeleton {
   min-height: 1lh;
+}
+.excel-export-column-selected {
+  background-color: var(--table-surface-accent) !important;
 }
 </style>

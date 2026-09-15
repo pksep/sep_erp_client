@@ -20,6 +20,10 @@
           />
           <div data-testid="BaseFile-DnD">
             <div
+              v-permission-disabled="{
+                resource: 'files.library',
+                action: 'create'
+              }"
               class="base-file-page__dnd"
               data-testid="BaseFile-FileLoader"
               data-tour-id="BaseFile-FileLoader"
@@ -29,12 +33,12 @@
                 @unmount="unmount"
               />
             </div>
-            <div
-              v-if="state.hasAccess"
-              class="base-file-page__btns"
-              data-testid="BaseFile-Buttons"
-            >
+            <div class="base-file-page__btns" data-testid="BaseFile-Buttons">
               <YButton
+                v-permission-disabled="{
+                  resource: 'files.library',
+                  action: 'update'
+                }"
                 data-testid="BaseFile-Buttons-Edit"
                 data-tour-id="BaseFile-Buttons-Edit"
                 size="small"
@@ -59,34 +63,40 @@
                 </template>
                 Присвоить
               </YButton>
-              <template v-if="state.hasAccess">
-                <YButton
-                  v-if="state.isBanCategory === FileCategory.ban"
-                  data-testid="BaseFile-Buttons-ChangeBan"
-                  data-tour-id="BaseFile-Buttons-ChangeBan"
-                  size="small"
-                  :disabled="state.isDisabled"
-                  @click="changeBanned"
-                >
-                  <template v-slot:left-icon>
-                    <YIcon height="16" name="archive" width="16" />
-                  </template>
-                  Вернуть из архива
-                </YButton>
-                <YButton
-                  v-if="state.isBanCategory !== FileCategory.ban"
-                  data-testid="BaseFile-Buttons-Ban"
-                  data-tour-id="BaseFile-Buttons-Ban"
-                  size="small"
-                  :disabled="state.isDisabled"
-                  @click="changeBanned"
-                >
-                  <template v-slot:left-icon>
-                    <YIcon height="18" name="archive" width="18" />
-                  </template>
-                  Архив
-                </YButton>
-              </template>
+              <YButton
+                v-if="state.isBanCategory === FileCategory.ban"
+                v-permission-disabled="{
+                  resource: 'files.library',
+                  action: 'archive'
+                }"
+                data-testid="BaseFile-Buttons-ChangeBan"
+                data-tour-id="BaseFile-Buttons-ChangeBan"
+                size="small"
+                :disabled="state.isDisabled"
+                @click="changeBanned"
+              >
+                <template v-slot:left-icon>
+                  <YIcon height="16" name="archive" width="16" />
+                </template>
+                Вернуть из архива
+              </YButton>
+              <YButton
+                v-else
+                v-permission-disabled="{
+                  resource: 'files.library',
+                  action: 'archive'
+                }"
+                data-testid="BaseFile-Buttons-Ban"
+                data-tour-id="BaseFile-Buttons-Ban"
+                size="small"
+                :disabled="state.isDisabled"
+                @click="changeBanned"
+              >
+                <template v-slot:left-icon>
+                  <YIcon height="18" name="archive" width="18" />
+                </template>
+                Архив
+              </YButton>
             </div>
 
             <Assign
@@ -133,9 +143,8 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { computed, defineAsyncComponent, reactive, useTemplateRef } from 'vue';
+import { defineAsyncComponent, reactive, useTemplateRef } from 'vue';
 import type { LocationQueryValue } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
 import Assign from '@/components/FileBase/Assign.vue';
@@ -167,7 +176,6 @@ defineProps<{
 }>();
 
 const { bannedFiles, fetchFileById } = useDocuments();
-const authStore = useAuthStore();
 const { startThisTour } = useTour('filebase-tour', fileBaseTour);
 
 const state = reactive({
@@ -178,10 +186,7 @@ const state = reactive({
   isDisabled: true,
   showMiniModal: false,
   banDialogOpen: false,
-  actionWord: '',
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('baseFile', 'changeEverything')
-  )
+  actionWord: ''
 });
 
 const fileWindowRef = useTemplateRef('fileWindow');

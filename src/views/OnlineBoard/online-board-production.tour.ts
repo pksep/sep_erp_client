@@ -195,6 +195,17 @@ export const onlineBoardProductionTour: TourStep[] = [
   },
   {
     attachTo: {
+      element:
+        '[data-tour-id="OperationTableProduction-thCalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description:
+        'Расчётное начало работ минус начало работ той же операции, в рабочих часах. Если одной из дат нет, отображается прочерк.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="OperationTableProduction-thStartTimeDelay"]'
     },
     content: {
@@ -300,10 +311,11 @@ export const onlineBoardProductionTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OnlineBoard-PrintButton"]' },
+    attachTo: { element: '[data-tour-id="OnlineBoardProduction-ExcelExport"]' },
     content: {
-      title: 'Печать',
-      description: 'Печать текущего табло.'
+      title: 'Экспорт в Excel',
+      description:
+        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
     }
   }
 ];
@@ -333,6 +345,8 @@ export const onlineBoardProductionColumnTourSelectors: Partial<
     '[data-tour-id="OperationTableProduction-thChildrenCalculateNeedsTime"]',
   [tablesEnumConfig.startTimeDelay]:
     '[data-tour-id="OperationTableProduction-thStartTimeDelay"]',
+  [tablesEnumConfig.calculatedStartTimeDelay]:
+    '[data-tour-id="OperationTableProduction-thCalculatedStartTimeDelay"]',
   [tablesEnumConfig.productionDelay]:
     '[data-tour-id="OperationTableProduction-thProductionDelay"]',
   [tablesEnumConfig.warehouseReadinessDate]:
@@ -360,5 +374,5 @@ export const onlineBoardProductionSearchTourSelector =
   '[data-tour-id="OperationTable-SearchInput"]';
 
 export const onlineBoardProductionFooterTourSelectors = [
-  '[data-tour-id="OnlineBoard-PrintButton"]'
+  '[data-tour-id="OnlineBoardProduction-ExcelExport"]'
 ];

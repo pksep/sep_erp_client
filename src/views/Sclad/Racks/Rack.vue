@@ -25,6 +25,10 @@
         />
         <div class="racks__buttons" data-testid="Rack-Div-BtnControl">
           <YButton
+            v-permission-disabled="{
+              resource: 'warehouse.racks',
+              action: 'create'
+            }"
             data-testid="Rack-Button-Create"
             size="small"
             @click="createRack"
@@ -34,6 +38,10 @@
             {{ $tt('views.buttons.create') }}
           </YButton>
           <YButton
+            v-permission-disabled="{
+              resource: 'warehouse.racks',
+              action: 'update'
+            }"
             data-testid="Rack-Button-Edit"
             size="small"
             :disabled="!state.selectedRackId"
@@ -46,6 +54,10 @@
             {{ $tt('views.buttons.edit') }}
           </YButton>
           <YButton
+            v-permission-disabled="{
+              resource: 'warehouse.racks',
+              action: 'archive'
+            }"
             data-testid="Rack-Button-Archive"
             size="small"
             :disabled="!state.selectedRackId"

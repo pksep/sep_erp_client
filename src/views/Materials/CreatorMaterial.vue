@@ -494,12 +494,12 @@
               </YTable>
 
               <div
-                v-if="state.hasAccess"
                 class="creator-material__wrapper"
                 data-testid="CreatorMaterial-Layout-Left-Providers-Add"
                 :class="{ 'justify-end': state.entity.providers.length > 0 }"
               >
                 <YButton
+                  v-permission-disabled="materialSavePermission"
                   data-testid="CreatorMaterial-Layout-Left-Providers-Add-Button"
                   size="small"
                   @click="addProvider"
@@ -558,6 +558,7 @@
             <AttachFileComponent
               v-model="state.entity.documents"
               data-testid="CreatorMaterial-Layout-Right-Media-Attach"
+              permission-resource="files.attachments.material"
               editable
               @delete-documents="deleteDocuments"
             />
@@ -577,6 +578,7 @@
       <ModalBaseFiles
         v-if="state.modals.fileModal"
         data-testid="CreatorMaterial-Layout-ModalBaseFiles"
+        permission-resource="files.attachments.material"
         :fileArrModal="state.entity.documents"
         :search="state.entity.designation"
         @close="unmountCloseModal"
@@ -638,7 +640,6 @@
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { useAuthStore } from '@/stores/auth';
 import { sha256 } from 'js-sha256';
 import { useMaterialStore } from '@/stores/material';
 import useMaterials from '@/api/materials';
@@ -654,6 +655,7 @@ import NodeTable from '@/components/FileBase/NodeTable.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 
 import { ActionsEnum } from '@/layouts/enums/enums';
+import { CATALOG_MATERIALS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import type {
@@ -671,7 +673,6 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { IMaterialAlias } from '@/api/interface/interface';
 import IconButton from '@/UI/Button/IconButton.vue';
 
-const authStore = useAuthStore();
 const edizmStore = useEdizmStore();
 const { $tt } = useTransate();
 
@@ -761,9 +762,6 @@ const state = reactive({
     confirmChangeUnitModal: false
   },
   editedParent: false,
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('baseMaterial', 'changeEverything')
-  ),
   materialAliases: computed<IMaterialAlias[]>(
     () => materialStore.getMaterialAliases
   ),
@@ -783,6 +781,12 @@ const state = reactive({
   edizmUnits: [] as ModelEdizm[],
   changeEdizmFunction: null
 });
+
+const materialSavePermission = computed(() =>
+  props.action === ActionsEnum.update
+    ? CATALOG_MATERIALS_PERMISSIONS.update
+    : CATALOG_MATERIALS_PERMISSIONS.create
+);
 
 // Допустимое кол-во единиц измерений (максимум 3)
 const edizmLength = computed<number>(() =>

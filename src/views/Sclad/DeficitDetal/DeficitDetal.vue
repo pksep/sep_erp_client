@@ -82,6 +82,7 @@
           :is-loading="stateDeficitDetalTable.loader"
           :is-paginating="stateDeficitDetalTable.isPaginating"
           :search-value="stateDeficitDetalTable.searchString"
+          :selected-columns="selectedExcelColumns"
           @unmount-change-stock-order-item="unmountChangeStockOrderItem"
           @unmount-delete-stock-order="unmountDeleteStockOrder"
           @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
@@ -93,7 +94,19 @@
         />
 
         <div class="deficit-detal__footer" data-testid="DeficitIzd-Main-Footer">
+          <TableExcelExportControl
+            data-testid="DeficitDetal-ExcelExport"
+            disabled-reason="Дождитесь загрузки таблицы"
+            side-panel-target=".deficit-detal__table"
+            side-panel
+            :column-definitions="DetalDeficitExcelExportColumnDefinitions"
+            :create-request="createDetalDeficitExcelExportRequest"
+            :disabled="stateDeficitDetalTable.loader"
+            @selection-change="handleExcelColumnSelection"
+          />
+
           <YButton
+            v-permission-disabled="WAREHOUSE_DETAL_DEFICIT_PERMISSIONS.update"
             class="deficit-detal__button"
             data-testid="DeficitIzd-Main-Footer-Button-IntoProduction"
             data-tour-id="DeficitDetal-StartButton"
@@ -107,7 +120,7 @@
       </main>
 
       <ModalStartProduction
-        :acess="state.hasAcess"
+        :action-permission="WAREHOUSE_DETAL_DEFICIT_PERMISSIONS.update"
         :data-testid="`DeficitIzd-ModalStartProduction`"
         :open="state.isShowStartModal"
         :parametrs="state.parametrs"
@@ -125,10 +138,14 @@ import {
   computed,
   onMounted,
   onUnmounted,
+  ref,
   defineAsyncComponent
 } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import {
+  CreateDetalDeficitExcelExportDtoZodType,
+  DetalDeficitExcelExportColumn,
+  DetalDeficitExcelExportColumnDefinitions,
+  ExcelExportReportType,
   IzdType,
   ModelDetal,
   ProductionPlanSortField,
@@ -146,20 +163,22 @@ import {
 import { useTour } from '@/extensions/use-tour';
 import { deficitdetalTour } from './deficit-detal.tour';
 import Chip from '@/UI/Chips/Chip.vue';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   getWarehouseReadinessDateFilterByActiveState,
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 import { isEqual } from 'lodash';
+import { WAREHOUSE_DETAL_DEFICIT_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalStartProduction = defineAsyncComponent(
   () => import('@/components/Sclad/ModalStartProduction.vue')
 );
 
-const authStore = useAuthStore();
 const { startThisTour } = useTour('deficit-detal-tour', deficitdetalTour);
 
 const props = defineProps<IDeficitDetalRouteProps>();
+const selectedExcelColumns = ref<Set<string>>(new Set());
 
 const {
   fetchProductDeficit,
@@ -168,6 +187,7 @@ const {
   staticOrderIds,
   state: stateDeficitDetalTable,
   clearPagination,
+  getExcelExportFilters,
   unmountChangeTypeOrderFilter,
   unmountSelectFilter,
   unmountSelectOrderFilter,
@@ -199,6 +219,18 @@ const {
   }
 });
 
+const createDetalDeficitExcelExportRequest = (
+  columns: string[]
+): CreateDetalDeficitExcelExportDtoZodType => ({
+  reportType: ExcelExportReportType.detalDeficitList,
+  columns: columns as DetalDeficitExcelExportColumn[],
+  filters: getExcelExportFilters()
+});
+
+const handleExcelColumnSelection = (columns: Set<string>): void => {
+  selectedExcelColumns.value = columns;
+};
+
 const state = reactive({
   isShowStartModal: false,
   showDescriptionModal: false,
@@ -220,11 +252,7 @@ const state = reactive({
       value: statusWorkingsDeficit.notOrder,
       type: 'red'
     }
-  ],
-
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
-  )
+  ]
 });
 
 const isCanPutIntoProduction = computed(
@@ -400,6 +428,8 @@ th {
   width: 100%;
 }
 .deficit-detal__content {
+  position: relative;
+  box-sizing: border-box;
   width: 100%;
   display: grid;
   gap: 15px 10px;
@@ -409,6 +439,24 @@ th {
     'order filter'
     'table table'
     'footer footer';
+}
+
+:global(
+    .deficit-detal__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+  ) {
+  overflow-x: hidden;
+}
+
+:global(
+    .deficit-detal__content:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
+      :is(.deficit-detal__table, .deficit-detal__footer)
+  ) {
+  width: auto;
+  margin-right: 322px;
 }
 
 .deficit-detal:has(.order-filter_open) .deficit-detal__content {
@@ -462,6 +510,7 @@ th {
   grid-area: footer;
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
 
 :deep(.deficit-detal__filter-tag_deficit) {

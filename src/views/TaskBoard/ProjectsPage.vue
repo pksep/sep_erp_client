@@ -41,6 +41,10 @@
                 @drop.prevent.stop="onProjectDrop(project)"
               >
                 <button
+                  v-permission-disabled="{
+                    resource: 'general.projects',
+                    action: 'update'
+                  }"
                   class="project-card__star project-card__star--active"
                   data-testid="ProjectsPage-StarBtn"
                   @click.stop="toggleFavorite(project)"
@@ -53,6 +57,10 @@
                 </button>
 
                 <button
+                  v-permission-disabled="{
+                    resource: 'general.projects',
+                    action: 'update'
+                  }"
                   class="project-card__edit"
                   data-testid="ProjectsPage-EditBtn"
                   @click.stop="openEditModal(project)"
@@ -101,6 +109,10 @@
             <div class="projects-grid">
               <!-- Карточка создания нового проекта -->
               <div
+                v-permission-disabled="{
+                  resource: 'general.projects',
+                  action: 'create'
+                }"
                 class="project-card project-card--new"
                 data-testid="ProjectsPage-NewCard"
                 @click="openCreateModal"
@@ -134,6 +146,10 @@
                 @drop.prevent.stop="onProjectDrop(project)"
               >
                 <button
+                  v-permission-disabled="{
+                    resource: 'general.projects',
+                    action: 'update'
+                  }"
                   data-testid="ProjectsPage-StarToggle"
                   :class="[
                     'project-card__star',
@@ -155,6 +171,10 @@
                 </button>
 
                 <button
+                  v-permission-disabled="{
+                    resource: 'general.projects',
+                    action: 'update'
+                  }"
                   class="project-card__edit"
                   data-testid="ProjectsPage-EditBtn"
                   @click.stop="openEditModal(project)"

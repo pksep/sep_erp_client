@@ -133,7 +133,6 @@
 
     <template #bottom>
       <div
-        v-if="hasAcess"
         class="modal-subtype__buttons"
         data-testid="ModalSubtype-Content-Buttons"
       >
@@ -148,9 +147,10 @@
         </YButton>
 
         <YButton
+          v-permission-disabled="savePermission"
           data-testid="ModalSubtype-Content-Button-2"
           data-tour-id="ModalSubtype-ButtonSave"
-          :disabled="isDiabledCreate"
+          :disabled="isDisabledCreate || !canSave"
           @click="create"
         >
           Сохранить
@@ -172,7 +172,7 @@ import {
   IModalSubtypeEmit,
   IModalSubtypeProps
 } from '@/components/Materials/interfaces/interfaces';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useTour } from '@/extensions/use-tour';
 import FilterTypeMaterial from '@/UI/Filters/FilterTypeMaterial.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -180,6 +180,7 @@ import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 import { modalSubtypeTour } from './modal-subtype.tour';
+import { SETTINGS_MATERIALS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { isClientError } from '@pksep/reqi';
 import useMaterials from '@/api/materials';
 
@@ -187,15 +188,24 @@ defineOptions({
   name: 'ModalSubtype'
 });
 
-const authStore = useAuthStore();
 const { fetchCheckMaterialNameExisting } = useMaterials();
+const permissionsStore = usePermissionsStore();
 
 const props = defineProps<IModalSubtypeProps>();
 const emit = defineEmits<IModalSubtypeEmit>();
 
-const hasAcess = computed(() =>
-  authStore.hasRoleAccess('baseMaterial', 'changeEverything')
+/** Возвращает разрешение, соответствующее режиму создания или редактирования. */
+const savePermission = computed(() =>
+  props.subtypeMaterial
+    ? SETTINGS_MATERIALS_PERMISSIONS.update
+    : SETTINGS_MATERIALS_PERMISSIONS.create
 );
+
+/** Определяет доступность сохранения подтипа материала для текущей роли. */
+const canSave = computed(() =>
+  permissionsStore.canRequirement(savePermission.value)
+);
+
 const { startThisTour } = useTour('modal-subtype', modalSubtypeTour);
 
 const state = reactive<{
@@ -212,7 +222,7 @@ const state = reactive<{
   initTypeIds: []
 });
 
-const isDiabledCreate = computed(() => state.typeIds.length === 0);
+const isDisabledCreate = computed(() => state.typeIds.length === 0);
 
 watch(
   () => props.open,
@@ -231,6 +241,9 @@ const handleCancel = () => {
 };
 
 const create = async (): Promise<void> => {
+  // Программная проверка исключает запрос даже при вызове обработчика не через UI.
+  if (!canSave.value) return;
+
   if (state.nameType.length < 2) {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;

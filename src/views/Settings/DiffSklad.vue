@@ -72,14 +72,15 @@
 import { useTour } from '@/extensions/use-tour';
 import { diffSkladTour } from './diff-sklad.tour';
 import { computed, ComputedRef, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useDeficitStore } from '@/stores/deficit';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { ModelDeficit } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import { isEqual } from 'lodash';
+import { SETTINGS_DEFICIT_UPDATE_PERMISSION } from '@/utils/permissions/permission-policies';
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const deficitStore = useDeficitStore();
 
 const isOldValues = computed(() => isEqual(state.model, state.oldValue));
@@ -113,7 +114,7 @@ const state = reactive<{
   updateDeficit: false,
   getDeficit: computed(() => deficitStore.getDeficit),
   hasAcess: computed(() =>
-    authStore.hasRoleAccess('settings', 'changeEverything', 'deficit', true)
+    permissionsStore.canRequirement(SETTINGS_DEFICIT_UPDATE_PERMISSION)
   )
 });
 

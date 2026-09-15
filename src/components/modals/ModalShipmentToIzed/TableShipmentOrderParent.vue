@@ -209,6 +209,7 @@
 
             <!-- Наименование -->
             <YTableTd
+              v-permission-disabled="getCatalogEntityViewPermission(item.type)"
               class="table-shipment-order-parent__td"
               :data-testid="`${props.dataTestid}-Row${item.id}-Name`"
               @click="handleClickOnName(item)"
@@ -410,6 +411,7 @@ import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { IzdType } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 defineOptions({
   name: 'TableShipmentOrderParent'
@@ -425,6 +427,8 @@ const props = withDefaults(defineProps<ITableShipmentOrderParentProps>(), {
 });
 
 const emit = defineEmits<ITableShipmentOrderParentEmit>();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const SKELETON_COLUMNS_COUNT = 12;
 const IMAGE_SKELETON_COLUMN_INDEX = 4;
@@ -574,6 +578,9 @@ const handleClickToOpenShipments = (
 };
 
 const handleClickOnName = (item: ITableShipmentOrderParentItem): void => {
+  // Не открываем краткую информацию без права просмотра соответствующей базы.
+  if (!canViewCatalogEntity(item.type)) return;
+
   // Показываем модальное окно с данными продукта.
 
   state.selectedId = item.entityId;

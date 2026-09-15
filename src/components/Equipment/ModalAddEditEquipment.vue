@@ -55,7 +55,6 @@
 
     <template #bottom>
       <div
-        v-if="state.hasAcess"
         class="modal-equipment__buttons"
         data-testid="ModalAddEditEquipment-Content-Buttons"
       >
@@ -68,6 +67,7 @@
           >Отменить</YButton
         >
         <YButton
+          v-permission-disabled="savePermission"
           data-testid="ModalAddEditEquipment-Content-Buttons-Button-2"
           @click="handleSave"
           data-tour-id="ModalAddEditEquipment-Button-Sohranit-2"
@@ -91,7 +91,7 @@ import { modalAddEditEquipmentTour } from './modal-add-edit-equipment.tour';
 import { computed, ComputedRef, reactive, watch } from 'vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { TypeSubTypeEntities } from '@pksep/zod-shared';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import {
   IModalAddEditEquipmentEmit,
   IModalAddEditEquipmentProps
@@ -99,8 +99,10 @@ import {
 import ModalRight from '@/UI/ModalRight.vue';
 import { isClientError } from '@pksep/reqi';
 import useEquipment from '@/api/equipment';
+import { ActionsEnum } from '@/layouts/enums/enums';
+import { SETTINGS_EQUIPMENT_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const { fetchCheckEquipmentNameExisting } = useEquipment();
 
 const emit = defineEmits<IModalAddEditEquipmentEmit>();
@@ -109,13 +111,11 @@ const props = withDefaults(defineProps<IModalAddEditEquipmentProps>(), {});
 const state = reactive<{
   nameEquipment: string;
   hashObjet: any;
-  hasAcess: ComputedRef<boolean>;
   labelAction: ComputedRef<string>;
   labelType: ComputedRef<string>;
 }>({
   hashObjet: {},
   nameEquipment: '',
-  hasAcess: authStore.hasRoleAccess('baseEquipment', 'changeEverything'),
   labelAction: computed(() => {
     let label: 'Создание' | 'Редактирование' = 'Создание';
     if (props.parametrs?.type !== 'create') label = 'Редактирование';
@@ -128,6 +128,13 @@ const state = reactive<{
     return label;
   })
 });
+
+/** Возвращает разрешение сохранения для текущего режима модального окна. */
+const savePermission = computed(() =>
+  props.parametrs?.type === ActionsEnum.update
+    ? SETTINGS_EQUIPMENT_PERMISSIONS.update
+    : SETTINGS_EQUIPMENT_PERMISSIONS.create
+);
 
 watch(
   () => props.open,
@@ -163,6 +170,9 @@ const checkNameExistingHandle = async (): Promise<boolean> => {
 };
 
 const handleSave = async (): Promise<void> => {
+  // Программный вызов не должен отправлять данные без права текущей роли.
+  if (!permissionsStore.canRequirement(savePermission.value)) return;
+
   if (state.nameEquipment.length < 3) {
     showMessage('', 'Слишком короткое наименование', 'w');
     return;

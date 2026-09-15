@@ -56,7 +56,6 @@
 
     <template #bottom>
       <div
-        v-if="state.hasAcess"
         class="modal-add-edit__buttons"
         data-testid="ModalAddEditInventary-Content-Buttons"
       >
@@ -69,6 +68,7 @@
           >Отменить</YButton
         >
         <YButton
+          v-permission-disabled="savePermission"
           data-testid="ModalAddEditInventary-Content-Buttons-Button-2"
           @click="unmountsSave"
           data-tour-id="ModalAddEdit-Button-Sohranit-2"
@@ -91,7 +91,7 @@ import { modalAddEditTour } from './modal-add-edit.tour';
 
 import { computed, ComputedRef, reactive, watch } from 'vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import {
   IModalAddEditProps,
   IModalInventoryEmit
@@ -99,29 +99,22 @@ import {
 import ModalRight from '@/UI/ModalRight.vue';
 import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import { useInventaryStore } from '@/stores/inventary';
+import { ActionsEnum } from '@/layouts/enums/enums';
+import { SETTINGS_INVENTORY_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const inventaryStore = useInventaryStore();
 
 const emit = defineEmits<IModalInventoryEmit>();
 const props = withDefaults(defineProps<IModalAddEditProps>(), {});
 
 const state = reactive<{
-  hasAcess: ComputedRef<boolean>;
   nameInventary: string;
   hashObjet: any;
   labelAction: ComputedRef<string>;
   labelType: ComputedRef<string>;
 }>({
   hashObjet: {},
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess(
-      'settings',
-      'changeEverything',
-      'nonProductionEquipmentAndInventory',
-      true
-    )
-  ),
   labelAction: computed(() => {
     let label: 'Создание' | 'Редактирование' = 'Создание';
     if (props.parametrs?.type !== 'create') label = 'Редактирование';
@@ -135,6 +128,13 @@ const state = reactive<{
   }),
   nameInventary: ''
 });
+
+/** Возвращает разрешение сохранения для текущего режима модального окна. */
+const savePermission = computed(() =>
+  props.parametrs?.type === ActionsEnum.update
+    ? SETTINGS_INVENTORY_PERMISSIONS.update
+    : SETTINGS_INVENTORY_PERMISSIONS.create
+);
 
 watch(
   () => props.open,
@@ -167,6 +167,9 @@ const checkNameExistingHandle = async (): Promise<boolean> => {
 };
 
 const unmountsSave = async (): Promise<void> => {
+  // Программный вызов не должен отправлять данные без права текущей роли.
+  if (!permissionsStore.canRequirement(savePermission.value)) return;
+
   if (state.nameInventary.length < 3) {
     showMessage('', 'Слишком короткое наименование', 'w');
     return;

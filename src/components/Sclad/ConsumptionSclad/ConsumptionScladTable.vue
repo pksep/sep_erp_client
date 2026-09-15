@@ -76,6 +76,10 @@
       >
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="number"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('number')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThNumber`"
           data-tour-id="ConsumptionScladTable-Column-Element-3"
         >
@@ -84,6 +88,10 @@
 
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="date"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('date')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThDate`"
           data-tour-id="ConsumptionScladTable-Column-Data-4"
         >
@@ -92,6 +100,10 @@
 
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="base"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('base')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThBase`"
           data-tour-id="ConsumptionScladTable-Column-Osnovanie-5"
         >
@@ -106,6 +118,10 @@
 
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="order"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('order')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThNumberOrder`"
           data-tour-id="ConsumptionScladTable-Column-Zakaza-7"
         >
@@ -114,6 +130,10 @@
 
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="type"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('type')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThType`"
           data-tour-id="ConsumptionScladTable-Column-TipSuschnosti-8"
         >
@@ -122,6 +142,10 @@
 
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="name"
+          :class="{
+            'excel-export-column-selected': props.selectedColumns?.has('name')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThName`"
           data-tour-id="ConsumptionScladTable-Column-Naimenovanie-9"
         >
@@ -130,6 +154,11 @@
 
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="quantity"
+          :class="{
+            'excel-export-column-selected':
+              props.selectedColumns?.has('quantity')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThCount`"
           data-tour-id="ConsumptionScladTable-Column-KolVo-10"
         >
@@ -138,6 +167,11 @@
 
         <YTableTh
           class="consumption-sclad-table__th"
+          data-excel-column="customer"
+          :class="{
+            'excel-export-column-selected':
+              props.selectedColumns?.has('customer')
+          }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThCustomer`"
           data-tour-id="ConsumptionScladTable-Column-Zakazchik-11"
         >
@@ -208,6 +242,16 @@
             >
               {{ order.base }}
             </YTableTd>
+
+            <!-- Даже без позиций накладная сохраняет полную строку сетки. -->
+            <YTableTd
+              v-if="!order.items.length"
+              class="consumption-sclad-table__td center"
+              colspan="6"
+              :data-testid="`${props.dataTestid}-RowWaybill${order.id}-EmptyItems`"
+            >
+              —
+            </YTableTd>
           </YTableRow>
 
           <!-- Информация о заказе -->
@@ -272,6 +316,9 @@
 
             <!-- Наименование -->
             <YTableTd
+              v-permission-disabled="
+                getCatalogEntityViewPermission(item.entityType)
+              "
               class="consumption-sclad-table__td link"
               :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdName`"
               @click="handleClickName(item.entityId, item.entityType)"
@@ -427,6 +474,7 @@ import {
   watch
 } from 'vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -475,6 +523,8 @@ const { closePopover, state: statePopover, togglePopover } = usePopover();
 const props = withDefaults(defineProps<IConsumptionScladTableProps>(), {
   isErrorFetch: false
 });
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const emit = defineEmits<IConsumptionScladTableEmit>();
 
 /**
@@ -598,6 +648,8 @@ const handleClickBase = (id?: number): void => {
 };
 
 const handleClickName = (id: number, type: PositionItemType): void => {
+  if (!canViewCatalogEntity(type)) return;
+
   state.selectedId = id;
   switch (type) {
     case PositionItemType.cbed:
@@ -697,12 +749,17 @@ onMounted(() => {
 
 <style scoped>
 .consumption-sclad-table__head-row {
-  --th-vertical-padding: 1px;
+  --th-vertical-padding: 8px;
+  --th-horizontal-padding: 8px;
 }
 
 .consumption-sclad-table__head-row_second {
-  color: var(--text-brand);
-  --th-vertical-padding: 10.5px;
+  color: var(--text-primary);
+}
+
+tr.consumption-sclad-table__row {
+  /* Изменение ширины не анимируем отдельно от неподвижной шапки. */
+  transition: background-color 0.2s ease;
 }
 
 .consumption-sclad-table__col_number {
@@ -751,8 +808,9 @@ onMounted(() => {
   border-right: 0.5px solid var(--border-table);
 }
 
-.consumption-sclad-table__row_waybill:not(
-    :has(~ .consumption-sclad-table__row_waybill)
+.consumption-sclad-table__row_waybill .consumption-sclad-table__td,
+.consumption-sclad-table__row_item:not(
+    :has(+ .consumption-sclad-table__row_item)
   )
   .consumption-sclad-table__td {
   border-bottom: 0.5px solid var(--border-table);
@@ -781,5 +839,8 @@ onMounted(() => {
 
 .consumption-sclad-table__skeleton {
   min-height: 1lh;
+}
+.excel-export-column-selected {
+  background-color: var(--table-surface-accent) !important;
 }
 </style>

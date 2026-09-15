@@ -114,6 +114,7 @@
                 >
                   <div class="uni-table__name-cell">
                     <span
+                      v-permission-disabled="props.linkPermission"
                       :class="{
                         'uni-table__cell-link': isLinkCell(entity.label)
                       }"
@@ -135,7 +136,10 @@
                   </div>
                 </template>
                 <template v-else-if="isLinkCell(entity.label)">
-                  <span class="uni-table__cell-link">
+                  <span
+                    v-permission-disabled="props.linkPermission"
+                    class="uni-table__cell-link"
+                  >
                     {{ item[entity.label] }}
                   </span>
                 </template>

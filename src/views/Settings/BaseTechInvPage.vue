@@ -66,11 +66,11 @@
         </div>
 
         <div
-          v-if="state.hasAcess"
           class="base-tech-inv-page__buttons"
           data-testid="BaseTechInvPage-Content-Buttons"
         >
           <YButton
+            v-permission-disabled="SETTINGS_INVENTORY_PERMISSIONS.create"
             class="base-tech-inv-page__button"
             data-testid="BaseTechInvPage-Content-Buttons-Button-1"
             size="small"
@@ -96,6 +96,7 @@
             :is-can-show="!state.typeId"
           >
             <YButton
+              v-permission-disabled="SETTINGS_INVENTORY_PERMISSIONS.create"
               class="base-tech-inv-page__button"
               data-testid="BaseTechInvPage-Content-Buttons-Button-2"
               size="small"
@@ -117,6 +118,7 @@
           </YTooltip>
 
           <YButton
+            v-permission-disabled="SETTINGS_INVENTORY_PERMISSIONS.update"
             class="base-tech-inv-page__button"
             data-testid="BaseTechInvPage-Content-Buttons-Button-3"
             size="small"
@@ -137,6 +139,7 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="SETTINGS_INVENTORY_PERMISSIONS.archive"
             class="base-tech-inv-page__button"
             data-testid="BaseTechInvPage-Content-Buttons-Button-4"
             size="small"
@@ -192,7 +195,7 @@ import ModalAddEdit from '@/components/Inventary/ModalAddEdit.vue';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import type { LocationQueryValue } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useInventaryStore } from '@/stores/inventary';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -209,6 +212,7 @@ import {
   setQueryString
 } from '@/extensions/filters/query-filter-utils';
 import type { TSettingsPaginationTableKey } from '@/views/Settings/interface';
+import { SETTINGS_INVENTORY_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 type QueryProp = LocationQueryValue | LocationQueryValue[];
 
@@ -220,7 +224,7 @@ defineProps<{
 }>();
 
 const inventaryStore = useInventaryStore();
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const route = useRoute();
 const { setQueries } = useFilters();
 const state = reactive({
@@ -253,14 +257,6 @@ const state = reactive({
   ),
   getTypeInventary: computed(() => inventaryStore.getTypeInventary),
   getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess(
-      'settings',
-      'changeEverything',
-      'nonProductionEquipmentAndInventory',
-      true
-    )
-  ),
   choosenItemLabel: computed(
     () => state.inventarySubtype?.name || state.inventaryType?.name || ''
   )
@@ -377,7 +373,17 @@ const updateTableData = async (
 // Дублирование происходит при срабатывании watch внутри PaginationTableNew.
 const debounceSubtypeFetch = debounce(fetchInventarySubtypePagination, 200);
 
+/** Применяет создание или изменение справочника при наличии права роли. */
 const unmount = async (res: IModalInventoryActionDto): Promise<void> => {
+  // Выбираем разрешение по фактическому действию модального окна.
+  const permission =
+    res.action === ActionsEnum.update
+      ? SETTINGS_INVENTORY_PERMISSIONS.update
+      : SETTINGS_INVENTORY_PERMISSIONS.create;
+
+  // Событие модалки не должно обходить ограничение текущей роли.
+  if (!permissionsStore.canRequirement(permission)) return;
+
   if (res.type === TypeSubTypeEntities.type) {
     if (res.action === ActionsEnum.update)
       await inventaryStore.updateNewTInventary({
@@ -415,7 +421,12 @@ const unmountsModal = (): void => {
   state.isShowConfirm = false;
 };
 
+/** Открывает подтверждение архивирования при наличии права роли. */
 const showConfirmRemove = (): void => {
+  // Программный вызов не должен открывать архивирование без права роли.
+  if (!permissionsStore.canRequirement(SETTINGS_INVENTORY_PERMISSIONS.archive))
+    return;
+
   state.isShowConfirm = true;
 };
 
@@ -459,7 +470,12 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
   }
 };
 
+/** Открывает создание типа или подтипа техники и инвентаря. */
 const create = (inventary: TypeSubTypeEntities): void => {
+  // Программный вызов не должен открывать создание без права роли.
+  if (!permissionsStore.canRequirement(SETTINGS_INVENTORY_PERMISSIONS.create))
+    return;
+
   const type = ActionsEnum.create;
   if (inventary === TypeSubTypeEntities.subtype) {
     if (!state.inventaryType) return;
@@ -472,7 +488,12 @@ const create = (inventary: TypeSubTypeEntities): void => {
   state.showModalInventary = true;
 };
 
+/** Открывает редактирование выбранного типа или подтипа. */
 const edit = (): void => {
+  // Программный вызов не должен открывать редактирование без права роли.
+  if (!permissionsStore.canRequirement(SETTINGS_INVENTORY_PERMISSIONS.update))
+    return;
+
   let inventary: TypeSubTypeEntities = TypeSubTypeEntities.type;
   if (state.subTypeId) inventary = TypeSubTypeEntities.subtype;
   const type = ActionsEnum.update;
@@ -524,7 +545,12 @@ const initSelectedFilters = async (): Promise<void> => {
   }
 };
 
+/** Архивирует выбранный тип или подтип техники и инвентаря. */
 const remove = async (): Promise<void> => {
+  // Повторно проверяем право непосредственно перед архивирующим запросом.
+  if (!permissionsStore.canRequirement(SETTINGS_INVENTORY_PERMISSIONS.archive))
+    return;
+
   state.loader = true;
 
   const type = state.subTypeId

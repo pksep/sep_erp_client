@@ -158,6 +158,16 @@ export const issueShipmentTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-CalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description:
+        'Расчётное начало работ минус начало работ той же операции, в рабочих часах. Если одной из дат нет, отображается прочерк.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="IssueShipment-Table-StartTimeDelay"]'
     },
     content: {
@@ -231,14 +241,15 @@ export const issueShipmentTour: TourStep[] = [
     content: {
       title: 'Редактировать',
       description:
-        'Редактирование выбранного заказа (требуется выбор позиции в таблице).'
+        'Редактирование выбранного заказа (требуется выбор позиции в таблице). У сохранённого заказа под таблицей «Все позиции по заказу» есть отдельный экспорт в Excel. Он не сохраняет и не выгружает черновик формы; печать формы остаётся самостоятельным действием.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="IssueShipment-Buttons-Print"]' },
+    attachTo: { element: '[data-tour-id="IssueShipment-Buttons-ExcelExport"]' },
     content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      title: 'Экспорт в EXCEL',
+      description:
+        'Откройте панель справа, выберите столбцы и экспортируйте все задачи по текущим фильтрам.'
     }
   },
   {

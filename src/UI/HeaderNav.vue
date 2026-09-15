@@ -2,7 +2,11 @@
   <header class="header" data-testid="Header">
     <div></div>
     <div></div>
-    <div class="header__user-menu" data-testid="Header-UserMenu">
+    <div
+      class="header__user-menu"
+      data-testid="Header-UserMenu"
+      @click.capture="blockRestrictedUserMenuItem"
+    >
       <button
         class="header__icon"
         data-testid="Header-UserMenu-Message"
@@ -27,11 +31,34 @@
           }}
         </span>
       </button>
+      <button
+        class="header__icon header__downloads"
+        data-testid="Header-UserMenu-Downloads"
+        :aria-expanded="downloads.isOpen"
+        :aria-label="`Загрузки: ${downloads.unreadCount} новых готовых файлов`"
+        @click="openDownloads"
+      >
+        <DownloadProgress
+          v-if="downloads.isBusy"
+          :percent="downloads.currentDownloadProgress"
+        />
+        <YIcon v-else name="download" :height="24" :width="24" />
+        <span
+          v-if="downloads.unreadCount > 0"
+          class="header__downloads-badge"
+          >{{
+            downloads.unreadCount > 99 ? '99+' : downloads.unreadCount
+          }}</span
+        >
+      </button>
       <YUserMenu
         class="header__profile"
         data-testid="Header-UserMenu-Block"
+        :class="{
+          'header__profile--profile-disabled': !canViewProfile
+        }"
         v-bind="context"
-        @click="(val: any) => transitions(val)"
+        @click="transitions"
         @language-switch="languageSwitch"
         @theme-change="themeChange"
         @unmount-qr-auth="unmountQrAuth"
@@ -46,6 +73,7 @@
   />
 
   <Teleport to="body">
+    <DownloadsPanel />
     <QrAuth
       data-testid="Header-QrAuth"
       :open="state.authQrModalOpen"
@@ -83,17 +111,39 @@ import { MenuTypeEnum } from '@pksep/yui';
 import { DEFAULT_AVATAR } from '@/utils/path';
 import { showMessage } from '@/utils';
 import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
+import { usePermissionsStore } from '@/stores/permissions';
+import { ACCOUNT_PROFILE_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import { useExcelDownloadsStore } from '@/stores/excel-downloads';
+import DownloadsPanel from '@/components/Downloads/DownloadsPanel.vue';
+import DownloadProgress from '@/components/Downloads/DownloadProgress.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const notificationStore = useNotificationStore();
 const themeStore = useThemeStore();
+const downloads = useExcelDownloadsStore();
+
+/** Не накладываем две правые панели друг на друга. */
+const openDownloads = (): void => {
+  closeNotificationModal();
+  void downloads.open();
+};
+
+watch(
+  () => authStore.getAuth?.id,
+  id => downloads.setUser(id || null),
+  { immediate: true }
+);
 const { getLoadFile } = useFile();
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;
 const isNotificationPushVisible = ref(false);
 const pushNotifications = computed(
   () => notificationStore.getPushNotifications
+);
+const canViewProfile = computed(() =>
+  permissionsStore.canRequirement(ACCOUNT_PROFILE_VIEW_PERMISSION)
 );
 const buildChatUrl = (token?: string): string => {
   if (!CHAT_URL) return '';
@@ -173,27 +223,53 @@ const context = computed(() => ({
 }));
 
 const emits = defineEmits(['exit']);
-const transitions = (options: string): void => {
+/** Выполняет действие выбранного пункта пользовательского меню. */
+const transitions = (options: MenuTypeEnum): void => {
   switch (options) {
-    case 'profile':
+    case MenuTypeEnum.profile:
+      // Дублируем DOM-блокировку перед программным переходом в личный кабинет.
+      if (!canViewProfile.value) return;
+
       router.push({ name: 'profile', params: { id: state.getAuth.id } });
       break;
-    case 'help':
+    case MenuTypeEnum.help:
       window.open(
         import.meta.env.VITE_LINK_DOCS ?? 'https://docs.pksep.ru/erp_docs',
         '_blank'
       );
       break;
-    case 'options':
+    case MenuTypeEnum.options:
       router.push({ name: 'settings' });
       break;
-    case 'exit':
+    case MenuTypeEnum.exit:
       emits('exit');
       break;
-    case 'download-chat':
+    case MenuTypeEnum.downloadChat:
       unmountDownloadChat();
       break;
   }
+};
+
+/** Блокирует клик по пункту «Профиль» до обработчика компонента YUserMenu. */
+const blockRestrictedUserMenuItem = (event: MouseEvent): void => {
+  // При наличии права пользовательское меню работает без вмешательства.
+  if (canViewProfile.value) return;
+
+  const target = event.target;
+  // Нестандартная цель события не относится к DOM-пунктам меню.
+  if (!(target instanceof Element)) return;
+
+  const profileMenu = target.closest('.header__profile');
+  const selectedItem = target.closest('.list-yui-kit__item');
+  // Профиль всегда является первым пунктом переданных категорий YUserMenu.
+  const profileItem = profileMenu?.querySelector('.list-yui-kit__item');
+
+  if (!selectedItem || selectedItem !== profileItem) return;
+
+  // Запрещённый пункт не закрывает меню и не отправляет событие перехода.
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
 };
 
 const languageSwitch = (lang: typeof i18n.global.locale): void => {
@@ -231,6 +307,7 @@ const unmountDownloadChat = (): void => {
 };
 
 const openNotificationModal = async (): Promise<void> => {
+  downloads.isOpen = false;
   state.notificationModalOpen = true;
   await notificationStore.loadNotifications();
 };
@@ -359,6 +436,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  downloads.setUser(null);
   hideNotificationPush();
   notificationStore.cleanupWebSockets();
 });
@@ -410,7 +488,6 @@ onUnmounted(() => {
 .header__icon {
   color: var(--text-disabled);
   &.notification {
-    margin-right: 5px;
     position: relative;
   }
 }
@@ -433,8 +510,34 @@ onUnmounted(() => {
   border: 1.5px solid var(--surface-overlay);
 }
 
-.header__icon:hover,
-.header__icon--active {
+.header__downloads {
+  position: relative;
+  display: flex;
+  width: 24px;
+  height: 24px;
+}
+.header__downloads-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-link, #407bff);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+.header__downloads:focus-visible {
+  outline: 2px solid var(--text-link, #407bff);
+  outline-offset: 4px;
+}
+
+.header__icon:hover {
   color: var(--text-brand);
 }
 
@@ -465,5 +568,27 @@ button {
 
 :deep(.header__profile .menu-yui-kit__avatar) {
   --size-avatar: calc(20px);
+}
+
+:deep(.header__profile--profile-disabled .list-yui-kit__item:first-child),
+:deep(
+    .header__profile--profile-disabled .list-yui-kit__item:first-child:hover
+  ) {
+  color: var(--text-disabled);
+  background-color: transparent;
+  cursor: not-allowed;
+}
+
+:deep(
+    .header__profile--profile-disabled
+      .list-yui-kit__item:first-child
+      svg.icon-yui-kit
+  ),
+:deep(
+    .header__profile--profile-disabled
+      .list-yui-kit__item:first-child:hover
+      svg.icon-yui-kit
+  ) {
+  color: var(--text-disabled);
 }
 </style>

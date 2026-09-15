@@ -165,6 +165,7 @@
                     :options="[
                       {
                         value: 'Список заказов',
+                        permission: ORDERS_LIST_VIEW_POLICY,
                         function: () => {
                           openShipmentsModal(item);
                         }
@@ -172,26 +173,12 @@
 
                       {
                         value: 'ПЗ по родителям',
+                        disabled: !permissionsStore.canRequirement(
+                          PRODUCTION_TASKS_VIEW_PERMISSION
+                        ),
+                        disabledReason: PRODUCTION_TASKS_VIEW_PERMISSION.reason,
                         function: () => {
                           openModalPTByParents(item);
-                        }
-                      },
-
-                      {
-                        value: 'Декомпозировать ПЗ',
-                        disabled:
-                          item.parentProductionTaskId !== null ||
-                          item.transferableQuantity <= 0,
-                        disabledReason:
-                          item.parentProductionTaskId !== null
-                            ? 'Декомпозированное ПЗ нельзя декомпозировать повторно'
-                            : 'Нельзя декомпозировать сущность с отметками',
-                        function: () => {
-                          emit(
-                            'unmount-decompose',
-                            item.productionTaskId,
-                            item.id
-                          );
                         }
                       }
                     ]"
@@ -355,6 +342,13 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  getVisibleExcelColumnDefinitions,
+  ProductionTaskEquipmentExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
@@ -368,6 +362,7 @@ import usePopover from '@/extensions/popover/use-popover';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
+import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
@@ -392,9 +387,11 @@ import {
   h,
   reactive,
   useTemplateRef,
+  withDirectives,
   type VNodeChild,
   watch
 } from 'vue';
+import vNumberColored from '@/utils/directives/v-number-colored';
 import draggableComponent from 'vuedraggable';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
@@ -420,6 +417,8 @@ import {
   ITableHeaderRenderData,
   ITableSortItem
 } from '@/UI/interfaces/interfaces';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -469,6 +468,8 @@ const ModalMaterialInformation = defineAsyncComponent(
   () => import('@/components/Materials/ModalMaterialInformation.vue')
 );
 
+const permissionsStore = usePermissionsStore();
+
 defineOptions({
   name: 'ExecutiveTable'
 });
@@ -481,6 +482,8 @@ const props = withDefaults(defineProps<IExecutiveTableProps>(), {
   sortArr: () => productionTaskByEquipmentTableConfig,
   tourIdPrefix: 'ExecutiveTable'
 });
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const emit = defineEmits<IExecutiveEquipmentEmit>();
 
@@ -746,10 +749,21 @@ const renderSimpleCell = (
  */
 const renderEquipmentCell = (data: ExecutiveEquipmentRenderData) => {
   return h(
-    TableTd,
+    ProductionTaskExecuterCell,
     {
       class: 'executive-table__td center',
-      'data-testid': `${props.dataTestid}-Row${data.item.id}-Equipment`
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-Equipment`,
+      splitDisabledReason:
+        data.item.parentProductionTaskId !== null
+          ? 'Разделённое ПЗ нельзя разделить повторно'
+          : data.item.transferableQuantity <= 0
+            ? 'Нельзя разделить сущность с отметками'
+            : '',
+      /** Открывает прежний мастер для выбранной производственной сущности. */
+      onSplit: () => {
+        // Сохраняем идентификаторы из прежнего пункта меню.
+        emit('unmount-decompose', data.item.productionTaskId, data.item.id);
+      }
     },
     () =>
       h(
@@ -989,32 +1003,35 @@ const renderImageCell = (data: ExecutiveEquipmentRenderData) => {
  * @returns VNode ячейки наименования.
  */
 const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
-  return h(
-    TableTd,
-    {
-      class: 'executive-table__td executive-table__td_name link',
-      'data-testid': `${props.dataTestid}-Row${data.item.id}-Name`,
-      onClick: () => handleClickName(data.item)
-    },
-    () =>
-      h(
-        TableNameCell,
-        {
-          attention: data.item.attention,
-          dataTestid: `${props.dataTestid}-Row${data.item.id}-Name-TableNameCell`,
-          description: data.item?.description,
-          discontinued: data.item.discontinued,
-          footerDataTestid: `${props.dataTestid}-Row${data.item.id}-Name-Footer`,
-          isOrderedByStockOrder: data.item.isOrderedByStockOrder,
-          isShowReadness: false,
-          operations: data.item.operation,
-          onUnmountClickOperation: () => handleClickOperation(data.item),
-          readness: 0
-        },
-        {
-          default: () => data.item.name
-        }
-      )
+  return withDirectives(
+    h(
+      TableTd,
+      {
+        class: 'executive-table__td executive-table__td_name link',
+        'data-testid': `${props.dataTestid}-Row${data.item.id}-Name`,
+        onClick: () => handleClickName(data.item)
+      },
+      () =>
+        h(
+          TableNameCell,
+          {
+            attention: data.item.attention,
+            dataTestid: `${props.dataTestid}-Row${data.item.id}-Name-TableNameCell`,
+            description: data.item?.description,
+            discontinued: data.item.discontinued,
+            footerDataTestid: `${props.dataTestid}-Row${data.item.id}-Name-Footer`,
+            isOrderedByStockOrder: data.item.isOrderedByStockOrder,
+            isShowReadness: false,
+            operations: data.item.operation,
+            onUnmountClickOperation: () => handleClickOperation(data.item),
+            readness: 0
+          },
+          {
+            default: () => data.item.name
+          }
+        )
+    ),
+    [[vPermissionDisabled, getCatalogEntityViewPermission(data.item.type)]]
   );
 };
 
@@ -1563,6 +1580,38 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
         });
         break;
 
+      case tablesEnumConfig.workStartReadinessDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderEquipmentHeader(
+              data,
+              'Просрочка готовности начала работ, ч',
+              'ExecutiveTable-Th-WorkStartReadinessDelay',
+              false
+            ),
+          width: 110,
+          dataTestId: 'ExecutiveTable-Th-WorkStartReadinessDelay',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            // Цвет совпадает с «Просрочкой изготовления» на онлайн-табло по ПЗ.
+            withDirectives(
+              renderSimpleCell(
+                'executive-table__td center',
+                `${props.dataTestid}-Row${data.item.id}-WorkStartReadinessDelay`,
+                data.item.workStartReadinessDelay ?? '-'
+              ),
+              [
+                [
+                  vNumberColored,
+                  data.item.workStartReadinessDelay ?? '-',
+                  undefined,
+                  { isPositive: true }
+                ]
+              ]
+            )
+        });
+        break;
+
       case tablesEnumConfig.deltaTime:
         items.push({
           key: item,
@@ -2089,6 +2138,8 @@ const handleClickOnMaterial = (item: IExecutiveTableItem): void => {
 };
 
 const handleClickName = (item: IExecutiveTableItem): void => {
+  if (!canViewCatalogEntity(item.type)) return;
+
   state.selectedId = item.entityId;
   state.selectedType = item.type;
   switch (item.type) {
@@ -2256,7 +2307,11 @@ const handleClickOnExecuter = (position: IExecutiveTableItem): void => {
   }
 };
 
+/** Открывает родительские ПЗ только при разрешённом просмотре заданий. */
 const openModalPTByParents = (item: IExecutiveTableItem): void => {
+  // Защищаем обработчик дополнительно к disabled пункту меню.
+  if (!permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION))
+    return;
   state.selectedEntityId = item.entityId;
   state.selectedType = item.type;
   state.isShowPTByParentModal = true;
@@ -2268,10 +2323,15 @@ const openShipmentsModal = (item: IExecutiveTableItem): void => {
   state.selectedType = item.type;
 };
 
-defineExpose({
-  init,
-  unmountCloseModal
-});
+/** Выбор Excel повторяет фактический colgroup после настройки видимости и группировки. */
+const excelColumnDefinitions = computed(() =>
+  getVisibleExcelColumnDefinitions(
+    ProductionTaskEquipmentExcelExportColumnDefinitions,
+    sortedColgroupItems.value.map(column => column.key)
+  )
+);
+
+defineExpose({ excelColumnDefinitions, init, unmountCloseModal });
 </script>
 
 <style scoped>

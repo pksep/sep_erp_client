@@ -576,7 +576,7 @@
                 @click.stop="togglePopover(item.id, $event)"
               >
                 <div class="center_block">
-                  <YPopover
+                  <ActionPopover
                     data-testid="CommonTable-Row-Popover-Popover"
                     tooltip="Заказы и др."
                     :is-show="statePopovers.popoverOpen[item.id]"
@@ -635,6 +635,9 @@
 
               <!-- Обозначение -->
               <YTableTd
+                v-permission-disabled="
+                  getCatalogEntityViewPermission(item.typeIzd || item.type_izd)
+                "
                 data-testid="CommonTable-Row-Article"
                 @dblclick="openInformationModal(item)"
               >
@@ -647,6 +650,9 @@
 
               <!-- Наименование -->
               <YTableTd
+                v-permission-disabled="
+                  getCatalogEntityViewPermission(item.typeIzd || item.type_izd)
+                "
                 class="common-table__td-name"
                 data-testid="CommonTable-Row-Name"
                 @click.stop="openInformationModal(item)"
@@ -890,6 +896,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import { computed, reactive, watch } from 'vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
@@ -932,11 +940,14 @@ import TableImage from '@/UI/TableImage.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
 
 const props = withDefaults(defineProps<ICommonTableProps>(), {
@@ -1135,7 +1146,7 @@ const skeletonColumns = computed((): string[] => {
  * @returns Доступность чекбокса строки.
  */
 const isItemSelectable = (item: IProductionTaskItem): boolean => {
-  // В декомпозиции промежуточное количество не должно блокировать чекбокс.
+  // При разделении промежуточное количество не должно блокировать чекбокс.
   if (props.alwaysEnableSelection) return true;
 
   // Обычное создание ПЗ сохраняет прежние ограничения доступного количества.
@@ -1311,8 +1322,10 @@ const openInformationModal = (item): void => {
   const { entity } = item;
   if (!entity?.id) return showMessage('', 'Произошла ошибка при открытии', 'w');
 
-  // Обе формы поля типа встречаются в обычном создании и декомпозиции ПЗ.
+  // Обе формы поля типа встречаются в обычном создании и разделении ПЗ.
   const entityType = item.typeIzd || item.type_izd;
+  if (!canViewCatalogEntity(entityType)) return;
+
   state.selectEntityId = entity.id;
 
   if (entityType === IzdType.cbed) {
@@ -1355,6 +1368,7 @@ const getItemPopovers = (item: any) => {
   return [
     {
       value: 'Заказы',
+      permission: ORDERS_LIST_VIEW_POLICY,
       function: () => {
         state.selectEntityId = item.entity.id;
         state.typeForShipment = item.typeIzd;

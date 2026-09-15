@@ -19,7 +19,6 @@ import { useTour } from '@/extensions/use-tour';
 import { baseEquipmentEditTour } from './base-equipment-edit.tour';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { showMessage } from '@/utils';
@@ -30,7 +29,6 @@ import Loader from '@/UI/Loader.vue';
 const route = useRoute();
 const router = useRouter();
 const equipmentStore = useEquipmentStore();
-const authStore = useAuthStore();
 const state = reactive({
   formData: null,
   itemFiles: null,
@@ -55,10 +53,7 @@ const state = reactive({
     typeOperations: []
   },
   loader: false,
-  getOneNameEquipment: computed(() => equipmentStore.equipment),
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('baseEquipment', 'changeEverything')
-  )
+  getOneNameEquipment: computed(() => equipmentStore.equipment)
 });
 
 const saveEquipment = async (formData: FormData): Promise<void> => {
@@ -113,7 +108,8 @@ const getEquipment = async (id: number): Promise<void> => {
 };
 
 onMounted(async () => {
-  if (!route.params?.id || !state.hasAccess) return router.back();
+  // Маршрут уже защищён разрешением просмотра; изменение контролирует кнопка.
+  if (!route.params?.id) return router.back();
 
   state.loader = true;
   await getEquipment(Number(route.params?.id));
